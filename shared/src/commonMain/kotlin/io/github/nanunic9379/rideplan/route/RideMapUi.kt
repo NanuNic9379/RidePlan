@@ -92,8 +92,14 @@ class RideMapActions(
     val cancel: () -> Unit,
     /** Deletes the saved map of the ride with this [RideMap.rideKey]. */
     val delete: (ride: String) -> Unit,
+    /** Downloads a short-lived map for navigation, using mobile data if needed. */
+    val downloadTemporary: (request: RideMapRequest) -> Unit = {},
+    /** Removes only the maps fetched temporarily for navigation. */
+    val clearTemporary: () -> Unit = {},
 ) {
     var saved by mutableStateOf<List<SavedRideMap>>(emptyList())
+    /** Current session's temporary maps are tracked separately and never exposed as saved data. */
+    var temporarySaved by mutableStateOf<List<SavedRideMap>>(emptyList())
     var status by mutableStateOf<RideMapStatus>(RideMapStatus.Idle)
 
     /** "Ready without signal" (#67, #68): the map with the road data; null = not offered. */

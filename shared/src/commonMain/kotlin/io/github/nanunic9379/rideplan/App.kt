@@ -182,6 +182,11 @@ fun App(
         // A ride received by link waits in "Received" until you keep or discard it (#48, #21).
         // A ride being planned (#33) is saved only on "Done", when the plan ends.
         val notices = rememberCoroutineScope()
+        LaunchedEffect(rides.navigating, ride, platform?.rideMap?.ready) {
+            val offline = platform?.rideMap?.ready
+            if (rides.navigating && ride != null) offline?.navigationStarted(ride)
+            else if (!rides.navigating) offline?.navigationEnded()
+        }
         LaunchedEffect(ride, rides.plan == null) {
             if (ride != null && store != null && rides.plan == null) {
                 val now = store.time()

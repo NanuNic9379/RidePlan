@@ -235,6 +235,8 @@ data class RideMapInfo(
     val savedAt: Long = 0,
     /** Set when the download reached the end. */
     val complete: Boolean = false,
+    /** Temporary map fetched for one navigation session; removed when that session ends. */
+    val temporary: Boolean = false,
 ) {
     fun encode(): ByteArray = json.encodeToString(serializer(), this).encodeToByteArray()
 

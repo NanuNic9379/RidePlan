@@ -183,6 +183,8 @@ class RideMapTest {
     fun infoSurvivesTheRoundTrip() {
         val info = RideMapInfo("abc", "Colle del Nivolet", 14, 1_800, 39_000_000, "20251119_001001_pt", 1_700_000_000_000, complete = true)
         assertEquals(info, RideMapInfo.decode(info.encode()))
+        val temporary = info.copy(temporary = true)
+        assertEquals(temporary, RideMapInfo.decode(temporary.encode()))
         assertNull(RideMapInfo.decode(null))
         assertNull(RideMapInfo.decode("not json".encodeToByteArray()))
         assertNull(RideMapInfo.decode(byteArrayOf()))
