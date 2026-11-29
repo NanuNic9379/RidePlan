@@ -727,6 +727,11 @@
     <string name="nostr_relays">Relays</string>
     <string name="nostr_relays_note">Servidores públicos que guardan y reenvían las rutas. Ven tu dirección IP y lo que publicas.</string>
     <string name="nostr_relay_remove">Quitar %1$s</string>
+    <string name="nostr_trusted_hints">Relays aprobados desde enlaces</string>
+    <string name="nostr_relay_hint_title">Relay externo</string>
+    <string name="nostr_relay_hint_text">Esta ruta usa el relay %1$s, que no está en tu lista. ¿Quieres conectarte?</string>
+    <string name="nostr_relay_hint_allow">Buscar allí</string>
+    <string name="nostr_relay_hint_deny">No conectar</string>
     <string name="nostr_add_relay">Añadir un relay</string>
     <string name="nostr_relay_invalid">Usa una dirección como wss://relay.example.org (como máximo 8 relays)</string>
     <string name="nostr_relays_reset">Restaurar los relays predeterminados</string>

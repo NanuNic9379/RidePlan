@@ -292,7 +292,38 @@ class NostrProtocolTest {
     @Test
     fun relaysForReadingAddHintsAfterMine() {
         val mine = listOf("wss://nos.lol", "wss://relay.damus.io")
-        val read = Relays.forReading(mine, listOf("wss://nos.lol", "relay.author.org", "ws://plain.org"))
+        val read = Relays.forReading(mine, listOf("wss://nos.lol", "relay.author.org", "ws://plain.org"), listOf("wss://relay.author.org"))
         assertEquals(mine + "wss://relay.author.org", read)
+    }
+
+    @Test
+    fun refusesIpLiteralsAndPrivateRelayNamesInHints() {
+        listOf(
+            "wss://127.0.0.1",
+            "wss://10.1.2.3",
+            "wss://172.16.0.1",
+            "wss://192.168.1.2",
+            "wss://127.1",
+            "wss://0x7f000001",
+            "wss://[::1]",
+            "wss://localhost",
+            "wss://printer.local",
+            "wss://router.lan",
+            "wss://relay.internal",
+        ).forEach { assertNull(Relays.safeHint(it), it) }
+        assertEquals("wss://relay.example.org", Relays.safeHint("relay.example.org"))
+    }
+
+    @Test
+    fun asksBeforeReadingAnUnconfiguredSafeHintAndRemembersItsOrigin() {
+        val mine = listOf("wss://nos.lol")
+        val hints = listOf("wss://192.168.1.1", "wss://author.example.org/path")
+        assertEquals("wss://author.example.org/path", Relays.firstUnapprovedHint(mine, hints, emptyList()))
+        assertEquals(listOf("wss://nos.lol"), Relays.forReading(mine, hints))
+        assertNull(Relays.firstUnapprovedHint(mine, hints, listOf("wss://author.example.org")))
+        assertEquals(
+            listOf("wss://nos.lol", "wss://author.example.org/path"),
+            Relays.forReading(mine, hints, listOf("wss://author.example.org")),
+        )
     }
 }

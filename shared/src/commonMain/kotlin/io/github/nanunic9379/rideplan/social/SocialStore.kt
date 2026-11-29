@@ -71,6 +71,8 @@ data class SocialData(
     val published: List<PublishedRide> = emptyList(),
     val publishedPhotoSpots: List<PublishedPhotoSpot> = emptyList(),
     val followed: List<FollowedRide> = emptyList(),
+    /** Relay origins explicitly approved from addresses shared by other riders. */
+    val approvedRelayHints: List<String> = emptyList(),
 ) {
     fun publishedFor(savedId: String): PublishedRide? = published.firstOrNull { it.savedId == savedId }
     fun publishedPhotoSpotFor(savedId: String): PublishedPhotoSpot? = publishedPhotoSpots.firstOrNull { it.savedId == savedId }

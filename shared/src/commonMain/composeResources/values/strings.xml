@@ -727,6 +727,11 @@
     <string name="nostr_relays">Relays</string>
     <string name="nostr_relays_note">Public servers that keep and pass on rides. They see your IP address and what you publish.</string>
     <string name="nostr_relay_remove">Remove %1$s</string>
+    <string name="nostr_trusted_hints">Approved link relays</string>
+    <string name="nostr_relay_hint_title">External relay</string>
+    <string name="nostr_relay_hint_text">This ride points to relay %1$s, which is not in your list. Contact it?</string>
+    <string name="nostr_relay_hint_allow">Look there</string>
+    <string name="nostr_relay_hint_deny">Do not contact</string>
     <string name="nostr_add_relay">Add a relay</string>
     <string name="nostr_relay_invalid">Use an address like wss://relay.example.org (at most 8 relays)</string>
     <string name="nostr_relays_reset">Restore the default relays</string>

@@ -54,7 +54,38 @@ object Relays {
         return list + url
     }
 
-    /** Where to look for a ride: the user's relays first, then the hints of its address. */
-    fun forReading(mine: List<String>, hints: List<String>): List<String> =
-        (mine + hints.mapNotNull(::normalize)).distinct().take(MAX)
+    /** Normalize an address hint and reject hosts that can target a local/private network. */
+    fun safeHint(text: String): String? {
+        val url = normalize(text) ?: return null
+        val hostPort = url.removePrefix("wss://").substringBefore('/')
+        val host = hostPort.substringBefore(':')
+        val labels = host.split('.')
+        val ipLike = labels.all { label ->
+            label.isNotEmpty() && (label.all(Char::isDigit) || label.matches(Regex("(?i)0x[0-9a-f]+")))
+        }
+        if (ipLike) return null // Includes non-canonical IPv4 forms such as 127.1 and 0x7f000001.
+        if (host == "localhost" || host.endsWith(".localhost") ||
+            host.endsWith(".local") || host.endsWith(".lan") || host.endsWith(".internal") ||
+            host == "home.arpa" || host.endsWith(".home.arpa") || host.endsWith(".test")
+        ) return null
+        return url
+    }
+
+    /** Origin used for consent: URL paths do not change which host sees the rider's IP. */
+    fun origin(url: String): String? = normalize(url)?.let {
+        "wss://${it.removePrefix("wss://").substringBefore('/')}"
+    }
+
+    /** First safe address hint not explicitly configured or approved, if any. */
+    fun firstUnapprovedHint(mine: List<String>, hints: List<String>, approvedOrigins: List<String>): String? {
+        val trusted = (mine.mapNotNull(::origin) + approvedOrigins.mapNotNull(::origin)).toSet()
+        return hints.mapNotNull(::safeHint).firstOrNull { origin(it) !in trusted }
+    }
+
+    /** Where to look: user's relays first, followed by safe hints whose host the user trusts. */
+    fun forReading(mine: List<String>, hints: List<String>, approvedOrigins: List<String> = emptyList()): List<String> {
+        val trusted = (mine.mapNotNull(::origin) + approvedOrigins.mapNotNull(::origin)).toSet()
+        val safeHints = hints.mapNotNull(::safeHint).filter { origin(it) in trusted }
+        return (mine.mapNotNull(::normalize) + safeHints).distinct().take(MAX)
+    }
 }
