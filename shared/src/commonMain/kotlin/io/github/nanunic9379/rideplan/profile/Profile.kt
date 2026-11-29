@@ -13,6 +13,8 @@ import io.github.nanunic9379.rideplan.route.ownOptions
 import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
+const val MAX_OUTING_NOTE = 120
+
 /**
  * Who uses the app on this phone (#41). No account: everything stays here.
  * [id]: random, created on first launch; it will be used to recognize each other when rides
@@ -72,6 +74,7 @@ data class Received(val at: Long, val via: String = "link")
  * the route: it is recalculated from the stops when reopened.
  * [ridden]: when you rode it (milliseconds), once per outing.
  * [riddenWith]: the bike used for an outing (by its time in [ridden]), by name.
+ * [riddenNotes]: a short private note for each outing.
  * [notes]: private notes; they never end up in a GPX file or a link.
  * [openedAt]: last time you opened it, for the "last opened" order.
  * [received]: not null while it is a received ride not kept yet.
@@ -92,6 +95,7 @@ data class SavedRide(
     val openedAt: Long? = null,
     val received: Received? = null,
     val riddenWith: Map<Long, String> = emptyMap(),
+    val riddenNotes: Map<Long, String> = emptyMap(),
     /** Daily cap of a multi-day trip (#12), see [SavedDayCap]. */
     val dayCap: SavedDayCap? = null,
     /** Version of the ride (#11); null for rides saved before versions existed. */
@@ -197,6 +201,7 @@ data class ProfileData(
             openedAt = old.openedAt,
             received = old.received,
             riddenWith = old.riddenWith,
+            riddenNotes = old.riddenNotes,
             version = nextVersion(old, fresh, ride.version, now),
             update = old.update,
         )
@@ -229,6 +234,7 @@ data class ProfileData(
             openedAt = old.openedAt,
             received = old.received,
             riddenWith = old.riddenWith,
+            riddenNotes = old.riddenNotes,
             version = incoming,
             update = RideUpdate.between(old.toRide(), ride, now),
         )
@@ -282,11 +288,13 @@ data class ProfileData(
     /** Keeps a received ride among your own. */
     fun keep(id: String): ProfileData = change(id) { it.copy(received = null) }
 
-    /** An outing on [day], with the bike you rode, if any. Riding a received ride keeps it. */
-    fun markRidden(id: String, day: Long, bike: String? = defaultBike?.name): ProfileData = change(id) {
+    /** An outing on [day], with its bike and short note. Riding a received ride keeps it. */
+    fun markRidden(id: String, day: Long, bike: String? = defaultBike?.name, note: String? = null): ProfileData = change(id) {
+        val shortNote = note?.replace('\n', ' ')?.trim()?.take(MAX_OUTING_NOTE).orEmpty()
         it.copy(
             ridden = it.ridden + day,
-            riddenWith = if (bike.isNullOrBlank()) it.riddenWith else it.riddenWith + (day to bike),
+            riddenWith = if (bike.isNullOrBlank()) it.riddenWith - day else it.riddenWith + (day to bike),
+            riddenNotes = if (shortNote.isEmpty()) it.riddenNotes - day else it.riddenNotes + (day to shortNote),
             received = null,
         )
     }
@@ -295,7 +303,22 @@ data class ProfileData(
     fun undoRidden(id: String): ProfileData = change(id) { r ->
         val last = r.ridden.lastOrNull() ?: return@change r
         val left = r.ridden.dropLast(1)
-        r.copy(ridden = left, riddenWith = if (last in left) r.riddenWith else r.riddenWith - last)
+        r.copy(
+            ridden = left,
+            riddenWith = if (last in left) r.riddenWith else r.riddenWith - last,
+            riddenNotes = if (last in left) r.riddenNotes else r.riddenNotes - last,
+        )
+    }
+
+    /** Restores an outing removed with "Remove last ride" when the rider taps Undo. */
+    fun restoreRidden(id: String, day: Long, bike: String?, note: String?): ProfileData = change(id) { r ->
+        if (day in r.ridden) return@change r
+        val shortNote = note?.replace('\n', ' ')?.trim()?.take(MAX_OUTING_NOTE).orEmpty()
+        r.copy(
+            ridden = r.ridden + day,
+            riddenWith = if (bike.isNullOrBlank()) r.riddenWith - day else r.riddenWith + (day to bike),
+            riddenNotes = if (shortNote.isEmpty()) r.riddenNotes - day else r.riddenNotes + (day to shortNote),
+        )
     }
 
     fun rename(id: String, name: String): ProfileData = change(id) { it.copy(name = name.trim().ifEmpty { null }) }
@@ -307,6 +330,12 @@ data class ProfileData(
     fun opened(id: String, now: Long): ProfileData = change(id) { it.copy(openedAt = now) }
 
     fun delete(id: String): ProfileData = copy(rides = rides.filter { it.id != id })
+
+    /** Restores a ride removed from the list while its Undo snackbar was visible. */
+    fun restoreDeletedRide(ride: SavedRide, index: Int): ProfileData {
+        if (rides.any { it.id == ride.id }) return this
+        return copy(rides = rides.toMutableList().apply { add(index.coerceIn(0, size), ride) })
+    }
 
     fun addZone(zone: PrivateZone): ProfileData = copy(privateZones = privateZones + zone)
 
@@ -361,6 +390,7 @@ data class ProfileData(
             merged[r.id] = newest.copy(
                 ridden = (old?.ridden.orEmpty() + r.ridden).distinct().sorted(),
                 riddenWith = r.riddenWith + old?.riddenWith.orEmpty(),
+                riddenNotes = r.riddenNotes + old?.riddenNotes.orEmpty(),
                 favourite = r.favourite || old?.favourite == true,
                 notes = newest.notes.ifBlank { older?.notes.orEmpty() },
                 // Kept on either side means kept.

@@ -33,8 +33,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -81,6 +84,9 @@ import io.github.nanunic9379.rideplan.MapDefaults
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.nav_arrived_text
 import io.github.nanunic9379.rideplan.resources.nav_arrived_title
+import io.github.nanunic9379.rideplan.resources.nav_arrival_bike
+import io.github.nanunic9379.rideplan.resources.nav_arrival_note
+import io.github.nanunic9379.rideplan.resources.nav_arrival_note_hint
 import io.github.nanunic9379.rideplan.resources.nav_exit
 import io.github.nanunic9379.rideplan.resources.nav_interrupted_skip
 import io.github.nanunic9379.rideplan.resources.nav_interrupted_text
@@ -116,7 +122,9 @@ import io.github.nanunic9379.rideplan.resources.nav_stop_number
 import io.github.nanunic9379.rideplan.personal.LocalUnits
 import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.profile.Measures
+import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
+import io.github.nanunic9379.rideplan.profile.MAX_OUTING_NOTE
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.of
 import io.github.nanunic9379.rideplan.resources.nav_battery_help
@@ -243,7 +251,7 @@ private fun NowPlayingBubble(
  * banner shows the next maneuver, the voice announces it. Location is used only while
  * navigating, also with the screen off or another app open (#65), with an ongoing notification.
  * Exit and Back ask first (#66): [exitAsked] shows the question, [onAskExit] changes it.
- * [onMarkDone]: marks the ride as done (null if it is not saved).
+ * [onMarkDone]: marks the ride as done (null if it is not saved), with the selected bike and note.
  */
 @Composable
 fun NavigationScreen(
@@ -252,7 +260,9 @@ fun NavigationScreen(
     onExit: () -> Unit,
     exitAsked: Boolean,
     onAskExit: (Boolean) -> Unit,
-    onMarkDone: (() -> Unit)? = null,
+    onMarkDone: ((Bike?, String?) -> Unit)? = null,
+    bikes: List<Bike> = emptyList(),
+    defaultBike: Bike? = null,
     /** Match the map style to the app's current light/dark theme. */
     darkMap: Boolean = false,
     /** Speed cameras (#13); null = none known. */
@@ -262,6 +272,9 @@ fun NavigationScreen(
     fuelStations: (suspend (List<LatLon>) -> List<FuelStation>?)? = null,
     nowPlayingEnabled: Boolean = false,
 ) {
+    var selectedBikeId by remember(bikes, defaultBike) { mutableStateOf(defaultBike?.id ?: bikes.firstOrNull()?.id) }
+    var arrivalNote by remember { mutableStateOf("") }
+    var bikeMenuExpanded by remember { mutableStateOf(false) }
     DisposableEffect(platform, nowPlayingEnabled) {
         platform.observeNowPlaying(nowPlayingEnabled)
         onDispose { platform.observeNowPlaying(false) }
@@ -450,7 +463,7 @@ fun NavigationScreen(
         text = { Text(stringResource(Res.string.nav_interrupted_text)) },
         confirmButton = {
             Button(
-                onClick = { interruptedCompletionAsked = false; onMarkDone?.invoke(); onExit() },
+                onClick = { interruptedCompletionAsked = false; onMarkDone?.invoke(null, null); onExit() },
                 Modifier.heightIn(min = ButtonHeight),
                 shape = Radius.Control,
             ) { Text(stringResource(Res.string.nav_mark_done)) }
@@ -492,10 +505,41 @@ fun NavigationScreen(
         AlertDialog(
             onDismissRequest = session::dismissArrival,
             title = { Text(stringResource(Res.string.nav_arrived_title)) },
-            text = if (onMarkDone != null) ({ Text(stringResource(Res.string.nav_arrived_text)) }) else null,
+            text = if (onMarkDone != null) ({
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(Res.string.nav_arrived_text))
+                    if (bikes.size > 1) {
+                        Box {
+                            OutlinedButton(onClick = { bikeMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text(bikes.firstOrNull { it.id == selectedBikeId }?.name ?: stringResource(Res.string.nav_arrival_bike))
+                            }
+                            DropdownMenu(expanded = bikeMenuExpanded, onDismissRequest = { bikeMenuExpanded = false }) {
+                                bikes.forEach { bike ->
+                                    DropdownMenuItem(
+                                        text = { Text(bike.name) },
+                                        onClick = { selectedBikeId = bike.id; bikeMenuExpanded = false },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = arrivalNote,
+                        onValueChange = { arrivalNote = it.take(MAX_OUTING_NOTE) },
+                        label = { Text(stringResource(Res.string.nav_arrival_note)) },
+                        placeholder = { Text(stringResource(Res.string.nav_arrival_note_hint)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }) else null,
             confirmButton = {
                 if (onMarkDone != null) {
-                    Button(onClick = { onMarkDone(); session.dismissArrival(); onExit() }, Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
+                    Button(onClick = {
+                        onMarkDone(bikes.firstOrNull { it.id == selectedBikeId }, arrivalNote.trim().takeIf { it.isNotEmpty() })
+                        session.dismissArrival()
+                        onExit()
+                    }, Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
                         Text(stringResource(Res.string.nav_mark_done))
                     }
                 } else {

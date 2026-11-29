@@ -68,8 +68,8 @@ object RideFilter {
 
 enum class Period { THIS_YEAR, LAST_YEAR, ALL }
 
-/** One outing: a ride done on a day, maybe with a bike. */
-data class Outing(val day: Long, val ride: SavedRide, val bike: String?) {
+/** One outing: a ride done on a day, maybe with a bike and a short note. */
+data class Outing(val day: Long, val ride: SavedRide, val bike: String?, val note: String? = null) {
     val km: Double get() = ride.km
 }
 
@@ -97,7 +97,7 @@ data class PeriodStats(
 
 object RideStats {
     fun outings(data: ProfileData): List<Outing> =
-        data.rides.flatMap { r -> r.ridden.map { Outing(it, r, r.riddenWith[it]) } }.sortedByDescending { it.day }
+        data.rides.flatMap { r -> r.ridden.map { Outing(it, r, r.riddenWith[it], r.riddenNotes[it]) } }.sortedByDescending { it.day }
 
     fun of(data: ProfileData, period: Period, now: Long): PeriodStats {
         val year = yearOf(now)

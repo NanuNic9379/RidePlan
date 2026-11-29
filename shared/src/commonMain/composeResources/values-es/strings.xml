@@ -147,6 +147,7 @@
     <string name="snack_deleted">Ruta eliminada</string>
     <string name="snack_undo">Deshacer</string>
     <string name="snack_done">Marcada como hecha</string>
+    <string name="snack_ride_removed">Última ruta eliminada</string>
     <string name="card_saved">Guardada en tus rutas</string>
     <string name="card_collapse">Menos</string>
     <string name="card_expand">Detalles</string>
@@ -231,6 +232,9 @@
     <string name="nav_skip_stop">Omitir</string>
     <string name="nav_arrived_title">Has llegado</string>
     <string name="nav_arrived_text">¿Marcar esta ruta como hecha hoy?</string>
+    <string name="nav_arrival_bike">Moto</string>
+    <string name="nav_arrival_note">Nota (opcional)</string>
+    <string name="nav_arrival_note_hint">Nota breve (máx. 120 caracteres)</string>
     <string name="nav_mark_done">Marcar como hecha</string>
     <string name="nav_not_now">Ahora no</string>
     <string name="nav_say_in">En %1$s, %2$s</string>

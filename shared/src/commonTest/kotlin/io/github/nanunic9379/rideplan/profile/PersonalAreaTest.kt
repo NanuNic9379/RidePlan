@@ -50,6 +50,7 @@ class PersonalAreaTest {
         assertNull(r.received)
         assertNull(r.openedAt)
         assertTrue(r.riddenWith.isEmpty())
+        assertTrue(r.riddenNotes.isEmpty())
         assertEquals(1, d.privateZones.size)
         assertEquals(AppSettings(), d.settings)
     }
@@ -80,13 +81,14 @@ class PersonalAreaTest {
     fun savingARideKeepsWhatOnlyTheListKnows() {
         val ride = Ride("Stelvio", emptyList(), listOf(Stop("A", LatLon(46.0, 10.0)), Stop("B", LatLon(46.1, 10.1))), Ride.Source.GOOGLE_LINK)
         val (d, id) = data().save(ride, null, 1)
-        val marked = d.setFavourite(id, true).setNotes(id, "early start").opened(id, 7).markRidden(id, 100, "Tracer")
+        val marked = d.setFavourite(id, true).setNotes(id, "early start").opened(id, 7).markRidden(id, 100, "Tracer", "fog on the pass")
         val (again, _) = marked.save(ride.copy(name = "Stelvio pass"), id, 9)
         val r = again.rides.single()
         assertTrue(r.favourite)
         assertEquals("early start", r.notes)
         assertEquals(7L, r.openedAt)
         assertEquals(mapOf(100L to "Tracer"), r.riddenWith)
+        assertEquals("fog on the pass", r.riddenNotes[100])
         assertEquals("Stelvio pass", r.name)
     }
 
@@ -107,6 +109,43 @@ class PersonalAreaTest {
         val undone = d.undoRidden("a").rides.single()
         assertEquals(listOf(100L), undone.ridden)
         assertEquals(mapOf(100L to "Tracer"), undone.riddenWith)
+    }
+
+    @Test
+    fun arrivalBikeAndShortNoteAreSavedInTheOutingAndCanBeUndone() {
+        val original = data(ride("a", 10.0))
+        val marked = original.markRidden("a", 100, "Tracer", "  fog on\nthe pass  ")
+        val outing = RideStats.outings(marked).single()
+        assertEquals("Tracer", outing.bike)
+        assertEquals("fog on the pass", outing.note)
+
+        val undone = marked.undoRidden("a").rides.single()
+        assertTrue(undone.ridden.isEmpty())
+        assertTrue(undone.riddenWith.isEmpty())
+        assertTrue(undone.riddenNotes.isEmpty())
+
+        val restored = marked.undoRidden("a").restoreRidden("a", 100, "Tracer", "fog on the pass").rides.single()
+        assertEquals(listOf(100L), restored.ridden)
+        assertEquals("Tracer", restored.riddenWith[100])
+        assertEquals("fog on the pass", restored.riddenNotes[100])
+    }
+
+    @Test
+    fun arrivalNoteIsLimitedToTheShortNoteMaximum() {
+        val note = "x".repeat(MAX_OUTING_NOTE + 20)
+        val saved = data(ride("a", 10.0)).markRidden("a", 100, "Tracer", note).rides.single()
+        assertEquals(MAX_OUTING_NOTE, saved.riddenNotes.getValue(100).length)
+    }
+
+    @Test
+    fun deletingReceivedRideCanRestoreItAtItsPreviousPosition() {
+        val first = ride("first", 10.0)
+        val received = ride("received", 20.0).copy(received = Received(30))
+        val last = ride("last", 30.0)
+        val before = data(first, received, last)
+        val restored = before.delete(received.id).restoreDeletedRide(received, 1)
+        assertEquals(listOf("first", "received", "last"), restored.rides.map { it.id })
+        assertEquals(received, restored.rides[1])
     }
 
     @Test

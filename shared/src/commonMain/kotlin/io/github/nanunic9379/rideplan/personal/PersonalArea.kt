@@ -5,7 +5,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.snack_undo
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import io.github.nanunic9379.rideplan.profile.BackupActions
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.ride.Dest
@@ -26,11 +31,17 @@ fun PersonalArea(
     platform: PlatformActions?,
     snackbar: SnackbarHostState,
 ) {
+    val scope = rememberCoroutineScope()
+    val undoSnackbar: (String, () -> Unit) -> Unit = { message, onUndo ->
+        scope.launch {
+            if (snackbar.showSnackbar(message, getString(Res.string.snack_undo)) == androidx.compose.material3.SnackbarResult.ActionPerformed) onUndo()
+        }
+    }
     val top = rides.stack.lastOrNull()
     if (top != null) {
         Surface(Modifier.fillMaxSize()) {
             when (top) {
-                is Dest.RideDetail -> RideDetailPage(store, rides, importActions, top.id, snackbar, platform)
+                is Dest.RideDetail -> RideDetailPage(store, rides, importActions, top.id, snackbar, platform, undoSnackbar)
                 Dest.EditProfile -> EditProfilePage(store, rides)
                 Dest.Stats -> StatsPage(store, rides)
                 Dest.Garage -> GaragePage(store, rides)

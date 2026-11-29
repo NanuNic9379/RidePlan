@@ -215,7 +215,11 @@ fun App(
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
                         fuelStations = routeActions?.fuelStations,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
-                        onMarkDone = if (store != null) rides.savedId?.let { id -> { store.update { it.markRidden(id, store.time()) } } } else null,
+                        bikes = store?.data?.bikes.orEmpty(),
+                        defaultBike = store?.data?.defaultBike,
+                        onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note ->
+                            store.update { data -> data.markRidden(id, store.time(), bike?.name ?: data.defaultBike?.name, note) }
+                        } } else null,
                     )
                     store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName)
                     !store.data.profile.welcomed -> Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }

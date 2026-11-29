@@ -147,6 +147,7 @@
     <string name="snack_deleted">Ride deleted</string>
     <string name="snack_undo">Undo</string>
     <string name="snack_done">Marked as ridden</string>
+    <string name="snack_ride_removed">Last ride removed</string>
     <string name="card_saved">Saved in your rides</string>
     <string name="card_collapse">Less</string>
     <string name="card_expand">Details</string>
@@ -231,6 +232,9 @@
     <string name="nav_skip_stop">Skip</string>
     <string name="nav_arrived_title">You have arrived</string>
     <string name="nav_arrived_text">Mark this ride as done today?</string>
+    <string name="nav_arrival_bike">Bike</string>
+    <string name="nav_arrival_note">Note (optional)</string>
+    <string name="nav_arrival_note_hint">Add a short note (up to 120 characters)</string>
     <string name="nav_mark_done">Mark as done</string>
     <string name="nav_not_now">Not now</string>
     <string name="nav_say_in">In %1$s, %2$s</string>

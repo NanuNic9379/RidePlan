@@ -147,6 +147,7 @@
     <string name="snack_deleted">Balade supprimée</string>
     <string name="snack_undo">Annuler</string>
     <string name="snack_done">Marquée comme faite</string>
+    <string name="snack_ride_removed">Dernière balade supprimée</string>
     <string name="card_saved">Enregistrée dans tes balades</string>
     <string name="card_collapse">Réduire</string>
     <string name="card_expand">Détails</string>
@@ -231,6 +232,9 @@
     <string name="nav_skip_stop">Passer</string>
     <string name="nav_arrived_title">Tu es arrivé</string>
     <string name="nav_arrived_text">Marquer cette balade comme faite aujourd'hui ?</string>
+    <string name="nav_arrival_bike">Moto</string>
+    <string name="nav_arrival_note">Note (facultative)</string>
+    <string name="nav_arrival_note_hint">Note courte (120 caractères max.)</string>
     <string name="nav_mark_done">Marquer comme faite</string>
     <string name="nav_not_now">Pas maintenant</string>
     <string name="nav_say_in">Dans %1$s, %2$s</string>
