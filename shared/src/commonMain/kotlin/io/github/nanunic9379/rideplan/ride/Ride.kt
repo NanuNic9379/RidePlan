@@ -114,6 +114,8 @@ data class Ride(
     val avoid: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList(),
     /** Alternative locally computed routes; transient and omitted from ride exports. */
     val routeAlternatives: List<Ride> = emptyList(),
+    /** The selected route's position in the original alternatives row; transient UI state. */
+    val routeChoiceIndex: Int = 0,
 ) {
     enum class Source {
         GPX, KML, GOOGLE_LINK, RIDEPLAN_LINK,
@@ -137,6 +139,17 @@ data class Ride(
     fun bounds(): Pair<LatLon, LatLon> {
         val all = line + stops.map { it.point }
         return LatLon(all.minOf { it.lat }, all.minOf { it.lon }) to LatLon(all.maxOf { it.lat }, all.maxOf { it.lon })
+    }
+}
+
+/** Reconstruct the original order of route choices after a different one becomes selected. */
+fun Ride.routeChoicesInStableOrder(): List<Ride> {
+    val selected = routeChoiceIndex.coerceIn(0, routeAlternatives.size)
+    val alternatives = routeAlternatives.iterator()
+    return buildList(routeAlternatives.size + 1) {
+        repeat(routeAlternatives.size + 1) { index ->
+            add(if (index == selected) this@routeChoicesInStableOrder else alternatives.next())
+        }
     }
 }
 

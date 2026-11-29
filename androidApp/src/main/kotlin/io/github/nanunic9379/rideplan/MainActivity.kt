@@ -43,6 +43,7 @@ import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.PlaceResult
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.routeChoicesInStableOrder
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.RouteActions
@@ -182,8 +183,12 @@ class MainActivity : ComponentActivity() {
             searchPlaces = ::searchPlaces,
             selectAlternative = { candidate ->
                 rides.ride?.let { current ->
-                    val choices = listOf(current) + current.routeAlternatives
-                    rides.ride = candidate.copy(routeAlternatives = choices.filterNot { it == candidate })
+                    val choices = current.routeChoicesInStableOrder()
+                    val selectedIndex = choices.indexOf(candidate).takeIf { it >= 0 } ?: 0
+                    rides.ride = candidate.copy(
+                        routeAlternatives = choices.filterIndexed { index, _ -> index != selectedIndex },
+                        routeChoiceIndex = selectedIndex,
+                    )
                 }
             },
         )
@@ -665,7 +670,7 @@ class MainActivity : ComponentActivity() {
                 ride.routed(alternative, data, outcome.options).copy(sharedOptions = asked)
             }
             rides.ride = ride.routed(outcome.result.copy(alternatives = emptyList()), data, outcome.options, baseline, outcome.loweredFrom)
-                .copy(sharedOptions = asked, routeAlternatives = alternatives)
+                .copy(sharedOptions = asked, routeAlternatives = alternatives, routeChoiceIndex = 0)
             rides.route = RouteState.Idle
         } else {
             // The ride changed meanwhile (a stop tapped while planning, #33, or edited during a

@@ -69,6 +69,7 @@ import io.github.nanunic9379.rideplan.resources.route_curves_normal
 import io.github.nanunic9379.rideplan.resources.route_curves_some
 import io.github.nanunic9379.rideplan.resources.route_retry
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.routeChoicesInStableOrder
 import io.github.nanunic9379.rideplan.personal.distanceText
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -234,10 +235,10 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) 
     }
     if (state == RouteState.Idle && ride != null && ride.routeAlternatives.isNotEmpty() && actions != null) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (listOf(ride) + ride.routeAlternatives).forEachIndexed { index, candidate ->
+            ride.routeChoicesInStableOrder().forEachIndexed { index, candidate ->
                 val route = candidate.route ?: return@forEachIndexed
                 val label = stringResource(Res.string.route_alternative, index + 1, distanceText(route.km), durationText(route.seconds))
-                if (candidate == ride) Button(onClick = {}, shape = Radius.Control) { Text(label) }
+                if (index == ride.routeChoiceIndex) Button(onClick = {}, shape = Radius.Control) { Text(label) }
                 else OutlinedButton(onClick = { actions.selectAlternative(candidate) }, shape = Radius.Control) { Text(label) }
             }
         }
