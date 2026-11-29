@@ -306,14 +306,14 @@ private fun StopPlanDialog(title: String, initial: StopPlan?, onDismiss: () -> U
                         selected = purpose == null,
                         onClick = { purpose = null },
                         label = { Text(stringResource(Res.string.plan_none)) },
-                        modifier = Modifier.heightIn(min = Touch.Min),
+                        modifier = Modifier.heightIn(min = Touch.Glove),
                     )
                     StopPlan.Purpose.entries.forEach { p ->
                         FilterChip(
                             selected = purpose == p,
                             onClick = { purpose = p },
                             label = { Text(purposeText(p)) },
-                            modifier = Modifier.heightIn(min = Touch.Min),
+                            modifier = Modifier.heightIn(min = Touch.Glove),
                         )
                     }
                 }
@@ -336,7 +336,7 @@ private fun StopPlanDialog(title: String, initial: StopPlan?, onDismiss: () -> U
                             selected = pause == m,
                             onClick = { pause = m },
                             label = { Text(if (m == 0) "0" else "$m min") },
-                            modifier = Modifier.heightIn(min = Touch.Min),
+                            modifier = Modifier.heightIn(min = Touch.Glove),
                         )
                     }
                 }

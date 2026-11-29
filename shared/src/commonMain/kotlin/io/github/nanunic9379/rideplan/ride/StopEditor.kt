@@ -47,6 +47,7 @@ import io.github.nanunic9379.rideplan.resources.stop_edit_later
 import io.github.nanunic9379.rideplan.resources.stop_edit_remove
 import io.github.nanunic9379.rideplan.resources.stop_edit_title
 import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.stringResource
 import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.interaction.MapInteractions
@@ -206,13 +207,13 @@ fun StopToolbar(
                 OutlinedButton(
                     onClick = { onReorder(index, index - 1) },
                     enabled = index > 0,
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = Touch.Glove),
                     shape = Radius.Control,
                 ) { Text("◀ " + stringResource(Res.string.stop_edit_earlier), maxLines = 1) }
                 OutlinedButton(
                     onClick = { onReorder(index, index + 1) },
                     enabled = index < ride.stops.lastIndex,
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = Touch.Glove),
                     shape = Radius.Control,
                 ) { Text(stringResource(Res.string.stop_edit_later) + " ▶", maxLines = 1) }
             }
@@ -220,9 +221,9 @@ fun StopToolbar(
                 TextButton(
                     onClick = { onRemove(index) },
                     enabled = canRemove,
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = Touch.Glove),
                 ) { Text(stringResource(Res.string.stop_edit_remove)) }
-                TextButton(onClick = onDone, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.stop_edit_done)) }
+                TextButton(onClick = onDone, modifier = Modifier.heightIn(min = Touch.Glove)) { Text(stringResource(Res.string.stop_edit_done)) }
             }
         }
     }

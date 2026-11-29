@@ -268,6 +268,7 @@
     <string name="new_ride_explore">Explorar el mapa</string>
     <string name="rides_empty_filter">Ninguna ruta con estos filtros.</string>
     <string name="rides_search">Buscar rutas, lugares, notas</string>
+    <string name="rides_search_clear">Borrar búsqueda</string>
     <string name="rides_sort">Ordenar y filtrar</string>
     <string name="sort_title">Ordenar por</string>
     <string name="sort_last_opened">Últimas abiertas</string>

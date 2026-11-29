@@ -268,6 +268,7 @@
     <string name="new_ride_explore">Explorer la carte</string>
     <string name="rides_empty_filter">Aucune balade avec ces filtres.</string>
     <string name="rides_search">Chercher balades, lieux, notes</string>
+    <string name="rides_search_clear">Effacer la recherche</string>
     <string name="rides_sort">Trier et filtrer</string>
     <string name="sort_title">Trier par</string>
     <string name="sort_last_opened">Dernières ouvertes</string>

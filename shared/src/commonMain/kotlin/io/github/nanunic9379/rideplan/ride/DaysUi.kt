@@ -148,7 +148,7 @@ private fun CapPicker(cap: DayCap, enabled: Boolean, onChange: (DayCap) -> Unit)
                 onClick = { if (cap.unit != unit) onChange(if (unit == DayCap.Unit.KM) DayCap.DEFAULT_KM else DayCap.DEFAULT_HOURS) },
                 enabled = enabled,
                 label = { Text(stringResource(label)) },
-                modifier = Modifier.heightIn(min = Touch.Min),
+                modifier = Modifier.heightIn(min = Touch.Glove),
             )
         }
     }
@@ -208,7 +208,7 @@ private fun OvernightChips(ride: Ride, enabled: Boolean, onChange: (Ride) -> Uni
                 leadingIcon = if (s.overnight) {
                     { Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
                 } else null,
-                modifier = Modifier.heightIn(min = Touch.Min),
+                modifier = Modifier.heightIn(min = Touch.Glove),
             )
         }
     }
