@@ -7,6 +7,7 @@
                                                                -> one .zip pack per grid cell, plus cells.json
                                                                   (and one fuel station list per cell, #7)
   python routing_data.py stale  CELLS.json < NAMES             -> old packs to remove from the Release
+  python routing_data.py verify-md5 PBF CHECKSUM            -> fail if a download differs from its MD5
 
 The data is built once for the whole of Italy, so downloaded cells always fit together
 (same build = same numbering of roads and junctions at the edges).
@@ -92,6 +93,27 @@ def release_problems(packs):
 def load(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def verify_md5(data_path, checksum_path):
+    """Fail unless data_path matches the MD5 published in checksum_path."""
+    with open(checksum_path, encoding="ascii") as f:
+        fields = f.read().split()
+    if not fields or not re.fullmatch(r"[0-9a-fA-F]{32}", fields[0]):
+        raise ValueError(f"invalid MD5 checksum file: {checksum_path}")
+    expected = fields[0].lower()
+    digest = hashlib.md5()
+    with open(data_path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    actual = digest.hexdigest()
+    if actual != expected:
+        raise ValueError(f"MD5 checksum mismatch for {data_path}: expected {expected}, got {actual}")
+    return actual
+
+
+def verify_md5_cli(data_path, checksum_path):
+    print(f"MD5 checksum OK: {verify_md5(data_path, checksum_path)}")
 
 
 def source(config_path):
@@ -366,4 +388,6 @@ if __name__ == "__main__":
     # Options --name=value (only cells has any); the rest are positional.
     options = dict(a[2:].split("=", 1) for a in args if a.startswith("--"))
     args = [a for a in args if not a.startswith("--")]
-    {"source": source, "poly": poly, "cells": cells, "stale": stale}[cmd](*args, **options)
+    commands = {"source": source, "poly": poly, "cells": cells, "stale": stale,
+                "verify-md5": verify_md5_cli}
+    commands[cmd](*args, **options)
