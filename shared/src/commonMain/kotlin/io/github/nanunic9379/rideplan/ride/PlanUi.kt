@@ -183,20 +183,29 @@ fun PlanTopBar(
                 }
             }
         }
-        Column {
-            places.take(5).forEach { place ->
-                TextButton(
-                    onClick = { onPlaceSelected(place); places = emptyList(); placeQuery = ""; searched = false },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min),
-                ) { Text(place.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
-            if (searched && places.isEmpty() && !searching) {
-                Text(
-                    stringResource(Res.string.plan_search_empty),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                )
+        if (places.isNotEmpty() || (searched && places.isEmpty() && !searching)) {
+            Surface(
+                shape = Radius.Card,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shadowElevation = 3.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column {
+                    places.take(5).forEach { place ->
+                        TextButton(
+                            onClick = { onPlaceSelected(place); places = emptyList(); placeQuery = ""; searched = false },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min),
+                        ) { Text(place.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    }
+                    if (searched && places.isEmpty() && !searching) {
+                        Text(
+                            stringResource(Res.string.plan_search_empty),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                        )
+                    }
+                }
             }
         }
     }
