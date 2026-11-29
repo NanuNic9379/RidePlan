@@ -816,6 +816,9 @@
     <string name="track_bans_partial">Seule une partie de la trace a pu être vérifiée avec les données routières.</string>
     <string name="track_bans_unchecked">Interdictions non vérifiées : aucune donnée routière pour cette trace sur le téléphone.</string>
     <string name="nav_end_title">Terminer la navigation ?</string>
+    <string name="nav_interrupted_title">Navigation interrompue</string>
+    <string name="nav_interrupted_text">Voulez-vous marquer cette balade comme effectuée ?</string>
+    <string name="nav_interrupted_skip">La laisser non effectuée</string>
     <string name="nav_end_confirm">Terminer</string>
     <string name="nav_keep_going">Continuer la navigation</string>
     <string name="nav_paused_text">Navigation en pause : tu es à l’arrêt depuis longtemps.</string>

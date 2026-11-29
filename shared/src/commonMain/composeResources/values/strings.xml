@@ -816,6 +816,9 @@
     <string name="track_bans_partial">Only part of the track could be checked against the road data.</string>
     <string name="track_bans_unchecked">Road rules not checked: there is no road data for this track on the phone.</string>
     <string name="nav_end_title">End navigation?</string>
+    <string name="nav_interrupted_title">Navigation ended early</string>
+    <string name="nav_interrupted_text">Do you want to mark this ride as completed?</string>
+    <string name="nav_interrupted_skip">Leave it uncompleted</string>
     <string name="nav_end_confirm">End</string>
     <string name="nav_keep_going">Keep navigating</string>
     <string name="nav_paused_text">Navigation paused: you have not moved for a long time.</string>
