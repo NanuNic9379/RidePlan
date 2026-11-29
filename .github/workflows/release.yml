@@ -80,9 +80,7 @@ jobs:
             cp "$f" "out/RidePlan-$VERSION-$abi.apk"
           done
           ls -la out
-          # Without strip the APK exceeds 150 MB: better no Release than a huge one.
-          big=$(find out -name '*.apk' -size +60M)
-          if [ -n "$big" ]; then echo "::error::APKs too large (symbols not stripped?): $big"; exit 1; fi
+          python3 scripts/report_apk_size.py out/*.apk
           python3 - "$VERSION" <<'PY'
           import hashlib
           import json

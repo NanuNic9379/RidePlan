@@ -35,8 +35,12 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: NDK to strip debug symbols from native libraries
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" > /dev/null
       - name: Build and test
-        run: ./gradlew --console=plain :androidApp:assembleDebug :shared:testAndroidHostTest
+        run: ./gradlew --console=plain :androidApp:assembleDebug :androidApp:assembleGithubRelease :shared:testAndroidHostTest
+      - name: Report APK sizes and enforce budgets
+        run: python3 scripts/report_apk_size.py androidApp/build/outputs/apk/github/release/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: rideplan-android-debug
