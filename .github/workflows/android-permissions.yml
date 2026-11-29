@@ -1,0 +1,32 @@
+name: Android permissions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  permissions:
+    name: Merged manifest allowlist
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Merge release manifests
+        run: ./gradlew --console=plain :androidApp:processGithubReleaseManifest :androidApp:processFdroidReleaseManifest
+      - name: Check GitHub release permissions
+        run: >-
+          python3 scripts/check_android_permissions.py androidApp/permissions/github.txt
+          androidApp/build/intermediates/merged_manifests/githubRelease/processGithubReleaseManifest
+      - name: Check F-Droid release permissions
+        run: >-
+          python3 scripts/check_android_permissions.py androidApp/permissions/fdroid.txt
+          androidApp/build/intermediates/merged_manifests/fdroidRelease/processFdroidReleaseManifest
