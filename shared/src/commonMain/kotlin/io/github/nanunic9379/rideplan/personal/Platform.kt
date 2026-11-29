@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import io.github.nanunic9379.rideplan.ride.LatLon
 import androidx.compose.runtime.setValue
 
 /** A piece of road data on the phone (#21): a region, or all the cells around your rides. */
@@ -38,6 +39,8 @@ class PlatformActions(
     val mediaAccess: MediaAccessActions? = null,
     /** Bundled, offline release highlights shown once for a version and available from Info. */
     val whatsNew: WhatsNewActions? = null,
+    /** Reverse-geocodes the start and end of a map-planned ride into a default ride name. */
+    val resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)

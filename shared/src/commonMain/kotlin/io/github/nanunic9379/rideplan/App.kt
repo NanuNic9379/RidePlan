@@ -212,10 +212,10 @@ fun App(
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
                         onMarkDone = if (store != null) rides.savedId?.let { id -> { store.update { it.markRidden(id, store.time()) } } } else null,
                     )
-                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl)
+                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName)
                     !store.data.profile.welcomed -> Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     rides.onMap -> Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, tabs = true, openPhotoUrl = platform?.openUrl) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName) }
                         MainNavBar(rides)
                     }
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar)
@@ -251,9 +251,11 @@ private fun MapScreen(
     tabs: Boolean,
     rideMap: io.github.nanunic9379.rideplan.route.RideMapActions? = null,
     openPhotoUrl: ((String) -> Unit)? = null,
+    resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
 ) {
     val ride = rides.ride
     val plan = rides.plan
+    val plannedRideFallback = stringResource(Res.string.plan_title)
     val roadNotes = if (ride != null && !ride.straightLines) {
         rememberNotesOnRide(ride.line, ride.lengthKm, routeActions?.roadNotes)
     } else null
@@ -527,7 +529,17 @@ private fun MapScreen(
                             }
                         },
                         onRoundTrip = { replan { it.withRoundTrip() } },
-                        onDone = { selected = null; rides.finishPlan() },
+                        onDone = {
+                            selected = null
+                            val draft = rides.plan
+                            if (draft == null) return@PlanSheet
+                            scope.launch {
+                                val defaultName = if (draft.name.isBlank()) {
+                                    resolveRideName?.invoke(draft.points)?.takeIf(String::isNotBlank) ?: plannedRideFallback
+                                } else null
+                                rides.finishPlan(defaultName)
+                            }
+                        },
                         modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { planSheet = with(density) { it.height.toDp() } },
                     )
                     if (rides.planLeaving) {
