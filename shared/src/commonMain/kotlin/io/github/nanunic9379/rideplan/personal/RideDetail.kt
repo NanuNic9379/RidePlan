@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -74,7 +73,7 @@ import io.github.nanunic9379.rideplan.resources.route_stops_title
 import io.github.nanunic9379.rideplan.resources.share_gpx
 import io.github.nanunic9379.rideplan.resources.snack_deleted
 import io.github.nanunic9379.rideplan.resources.snack_done
-import io.github.nanunic9379.rideplan.resources.snack_undo
+import io.github.nanunic9379.rideplan.resources.snack_ride_removed
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.QrDialog
@@ -109,13 +108,23 @@ fun openOnMap(store: ProfileStore, rides: RideScreenState, actions: ImportAction
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RideDetailPage(store: ProfileStore, rides: RideScreenState, actions: ImportActions?, id: String, snackbar: SnackbarHostState, platform: PlatformActions? = null) {
+fun RideDetailPage(
+    store: ProfileStore,
+    rides: RideScreenState,
+    actions: ImportActions?,
+    id: String,
+    snackbar: SnackbarHostState,
+    platform: PlatformActions? = null,
+    undoSnackbar: (String, () -> Unit) -> Unit,
+) {
     val saved = store.data.rides.firstOrNull { it.id == id }
     if (saved == null) {
         LaunchedEffect(Unit) { rides.back() }
         return
     }
     val scope = rememberCoroutineScope()
+    val deletedMessage = stringResource(Res.string.snack_deleted)
+    val removedOutingMessage = stringResource(Res.string.snack_ride_removed)
     val name = title(saved)
     var menu by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
@@ -142,11 +151,18 @@ fun RideDetailPage(store: ProfileStore, rides: RideScreenState, actions: ImportA
         val index = store.data.rides.indexOf(saved)
         store.update { it.delete(id) }
         rides.back()
-        scope.launch {
-            val r = snackbar.showSnackbar(getString(Res.string.snack_deleted), getString(Res.string.snack_undo), withDismissAction = false)
-            if (r == SnackbarResult.ActionPerformed) {
-                store.update { d -> d.copy(rides = d.rides.toMutableList().apply { add(index.coerceIn(0, size), saved) }) }
-            }
+        undoSnackbar(deletedMessage) {
+            store.update { d -> d.restoreDeletedRide(saved, index) }
+        }
+    }
+
+    fun removeLastOuting() {
+        val day = saved.ridden.lastOrNull() ?: return
+        val bike = saved.riddenWith[day]
+        val note = saved.riddenNotes[day]
+        store.update { it.undoRidden(id) }
+        undoSnackbar(removedOutingMessage) {
+            store.update { it.restoreRidden(id, day, bike, note) }
         }
     }
 
@@ -219,7 +235,7 @@ fun RideDetailPage(store: ProfileStore, rides: RideScreenState, actions: ImportA
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TonalAction(AppIcons.Map, stringResource(Res.string.detail_view_map), { openOnMap(store, rides, actions, saved) }, Modifier.weight(1f))
                 OutlinedButton(
-                    onClick = { store.update { it.delete(id) }; rides.back() },
+                    onClick = { delete() },
                     modifier = Modifier.weight(1f).heightIn(min = Touch.Glove),
                     shape = Radius.Control,
                 ) { Text(stringResource(Res.string.detail_discard)) }
@@ -254,7 +270,7 @@ fun RideDetailPage(store: ProfileStore, rides: RideScreenState, actions: ImportA
         platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrRideSection(it, store, saved, saved.toRide().ownOptions ?: rides.options, actions?.shareText) }
         if (received == null) {
             Notes(store, saved)
-            History(saved, onUndo = { store.update { it.undoRidden(id) } })
+            History(saved, onUndo = ::removeLastOuting)
         }
         Text(
             stringResource(Res.string.detail_footer, sourceText(saved.toRide()), dateText(saved.savedAt)),
@@ -352,7 +368,7 @@ private fun History(saved: SavedRide, onUndo: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.heightIn(min = 40.dp)) {
             Icon(AppIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Text(
-                listOfNotNull(dateText(day), saved.riddenWith[day]).joinToString(" · "),
+                listOfNotNull(dateText(day), saved.riddenWith[day], saved.riddenNotes[day]).joinToString(" · "),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }

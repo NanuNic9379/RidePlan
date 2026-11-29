@@ -146,6 +146,7 @@
     <string name="snack_deleted">Giro eliminato</string>
     <string name="snack_undo">Annulla</string>
     <string name="snack_done">Segnato come fatto</string>
+    <string name="snack_ride_removed">Ultimo giro rimosso</string>
     <string name="card_saved">Salvato nei tuoi giri</string>
     <string name="card_collapse">Riduci</string>
     <string name="card_expand">Dettagli</string>
@@ -230,6 +231,9 @@
     <string name="nav_skip_stop">Salta</string>
     <string name="nav_arrived_title">Sei arrivato</string>
     <string name="nav_arrived_text">Segno il giro come fatto oggi?</string>
+    <string name="nav_arrival_bike">Moto</string>
+    <string name="nav_arrival_note">Nota (facoltativa)</string>
+    <string name="nav_arrival_note_hint">Nota breve (max. 120 caratteri)</string>
     <string name="nav_mark_done">Segna come fatto</string>
     <string name="nav_not_now">Non ora</string>
     <string name="nav_say_in">Tra %1$s, %2$s</string>

@@ -291,7 +291,7 @@ fun LogPage(store: ProfileStore, rides: RideScreenState) {
                         Column(Modifier.weight(1f)) {
                             Text(title(o.ride), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                listOfNotNull(distanceText(o.km), o.bike).joinToString(" · "),
+                                listOfNotNull(distanceText(o.km), o.bike, o.note).joinToString(" · "),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

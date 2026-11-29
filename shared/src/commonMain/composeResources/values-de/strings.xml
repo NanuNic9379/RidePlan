@@ -146,6 +146,7 @@
     <string name="snack_deleted">Tour gelöscht</string>
     <string name="snack_undo">Rückgängig</string>
     <string name="snack_done">Als gefahren markiert</string>
+    <string name="snack_ride_removed">Letzte Fahrt entfernt</string>
     <string name="card_saved">In deinen Touren gespeichert</string>
     <string name="card_collapse">Weniger</string>
     <string name="card_expand">Details</string>
@@ -230,6 +231,9 @@
     <string name="nav_skip_stop">Überspringen</string>
     <string name="nav_arrived_title">Du bist angekommen</string>
     <string name="nav_arrived_text">Diese Tour als heute gefahren markieren?</string>
+    <string name="nav_arrival_bike">Motorrad</string>
+    <string name="nav_arrival_note">Notiz (optional)</string>
+    <string name="nav_arrival_note_hint">Kurze Notiz (max. 120 Zeichen)</string>
     <string name="nav_mark_done">Als gefahren markieren</string>
     <string name="nav_not_now">Nicht jetzt</string>
     <string name="nav_say_in">In %1$s: %2$s</string>
