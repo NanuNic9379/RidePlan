@@ -59,7 +59,11 @@ jobs:
       - name: OpenStreetMap Italy (openstreetmap.fr)
         run: |
           mkdir -p osm
-          curl -sSfL --retry 3 -o osm/all.osm.pbf "$(python3 data/routing_data.py source data/routing-data.json)"
+          url="$(python3 data/routing_data.py source data/routing-data.json)"
+          curl -sSfL --retry 3 -o osm/all.osm.pbf "$url"
+          curl -sSfL --retry 3 -o osm/all.osm.pbf.md5 "${url}.md5"
+          # The mirror publishes this checksum beside its extracts; never build from a partial PBF.
+          python3 data/routing_data.py verify-md5 osm/all.osm.pbf osm/all.osm.pbf.md5
           ls -la osm
       - id: osm
         name: Data date

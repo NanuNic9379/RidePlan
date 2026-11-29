@@ -45,6 +45,44 @@ def alps_cells():
     return cells | blocks
 
 
+class ChecksumTest(unittest.TestCase):
+    def test_published_md5_accepts_the_download(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = os.path.join(tmp, "all.osm.pbf")
+            checksum = os.path.join(tmp, "all.osm.pbf.md5")
+            with open(data, "wb") as f:
+                f.write(b"valid OSM extract")
+            expected = hashlib.md5(b"valid OSM extract").hexdigest()
+            with open(checksum, "w", encoding="ascii") as f:
+                f.write(f"{expected}  italy.osm.pbf\n")
+
+            self.assertEqual(expected, routing_data.verify_md5(data, checksum))
+
+    def test_corrupt_download_fails_checksum_verification(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = os.path.join(tmp, "all.osm.pbf")
+            checksum = os.path.join(tmp, "all.osm.pbf.md5")
+            with open(data, "wb") as f:
+                f.write(b"truncated OSM extract")
+            with open(checksum, "w", encoding="ascii") as f:
+                f.write(f"{hashlib.md5(b'complete OSM extract').hexdigest()}  italy.osm.pbf\n")
+
+            with self.assertRaisesRegex(ValueError, "MD5 checksum mismatch"):
+                routing_data.verify_md5(data, checksum)
+
+    def test_invalid_checksum_file_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = os.path.join(tmp, "all.osm.pbf")
+            checksum = os.path.join(tmp, "all.osm.pbf.md5")
+            with open(data, "wb") as f:
+                f.write(b"OSM")
+            with open(checksum, "w", encoding="ascii") as f:
+                f.write("not-a-checksum\n")
+
+            with self.assertRaisesRegex(ValueError, "invalid MD5 checksum file"):
+                routing_data.verify_md5(data, checksum)
+
+
 class AreaTest(unittest.TestCase):
     def test_failed_run_ferry_ends_are_dropped(self):
         sizes = {k: 5_000_000 for k in alps_cells()}
