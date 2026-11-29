@@ -599,6 +599,8 @@
     <string name="fuel_unknown">Fuel stations unknown here: the road data on the phone does not list them.</string>
     <string name="fuel_hide">Hide stations</string>
     <string name="fuel_station">Fuel station</string>
+    <string name="fuel_map_toggle">Show fuel stations on the map</string>
+    <string name="fuel_map_help">Show fuel station pins while exploring or viewing a ride. Add one to the ride only when you choose “Refuel here”.</string>
     <string name="fuel_refuel_here">Refuel here</string>
     <plurals name="fuel_show">
         <item quantity="one">Show 1 station along the ride</item>
