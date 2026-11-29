@@ -842,12 +842,12 @@
     <string name="ready_part_road">dati stradali</string>
     <string name="ready_part_map">mappa</string>
     <string name="ready_part_map_update">aggiornamento mappa</string>
-    <string name="ready_get_all">Scarica tutto per questo giro</string>
+    <string name="ready_get_all">Scarica ciò che manca</string>
     <string name="ready_checking">Controllo cosa c'è sul telefono…</string>
     <string name="ready_looking_up">Cerco cosa scaricare…</string>
-    <string name="ready_mobile_ask">Sei su rete mobile. Scaricare comunque tutto per questo giro? Usa circa %1$s del tuo piano dati.</string>
+    <string name="ready_mobile_ask">Sei su rete mobile. Scaricare ciò che manca? Usa circa %1$s del tuo piano dati.</string>
     <string name="ready_downloading_road">Scarico i dati stradali: %1$s di %2$s</string>
-    <string name="ready_downloading_map">Scarico la mappa di questo giro…</string>
+    <string name="ready_downloading_map">Scarico la mappa…</string>
     <string name="ready_err_network">Il download non è riuscito. Controlla la connessione e riprova.</string>
     <string name="ready_err_space">Spazio libero insufficiente sul telefono per i dati stradali.</string>
     <string name="ready_err_other">Il download non è riuscito: %1$s</string>

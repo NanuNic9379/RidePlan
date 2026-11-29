@@ -1,6 +1,8 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.DayCap
+import io.github.nanunic9379.rideplan.ride.Stages
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import kotlin.test.Test
@@ -113,6 +115,27 @@ class ReadyOfflineTest {
         assertNull(ReadyOffline.toGet(AreasDownload(listOf(CellsDownload(cells, emptyList(), wipe = false)), emptyList())))
         val r = ReadyOffline.check(MapState.SAVED, offer, roadData = false)
         assertTrue(ReadyOffline.getEverything(r, key, null, CellsDownload(cells, emptyList(), wipe = false)).empty)
+    }
+
+    @Test
+    fun eachStageHasItsOwnOfflineMapTrackAndRoadDataPoints() {
+        val tripTrack = east(300)
+        val trip = Ride(
+            "Three days",
+            tripTrack,
+            listOf(Stop("A", tripTrack.first()), Stop("B", tripTrack.last())),
+            Ride.Source.GPX,
+            dayCap = DayCap(DayCap.Unit.KM, 100.0),
+        )
+
+        val stages = Stages.split(trip)
+        assertEquals(3, stages.size)
+        val days = stages.mapIndexed { index, stage -> stage.toRide(trip, "Day ${index + 1}") }
+        assertEquals(3, days.map { RideMap.rideKey(it.track) }.distinct().size)
+        days.forEach { day ->
+            assertEquals(listOf(day.track.first(), day.track.last()), ReadyOffline.points(day))
+            assertTrue(day.track.size < trip.track.size)
+        }
     }
 
     @Test

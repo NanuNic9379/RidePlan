@@ -82,6 +82,7 @@ fun DaysSection(
     fallbackName: String,
     onChange: (Ride) -> Unit,
     share: ((List<Pair<String, String>>) -> Unit)?,
+    offlineDay: @Composable (Ride) -> Unit = {},
 ) {
     if (ride.line.size < 2) return
     val cap = ride.dayCap?.takeIf { it.valid }
@@ -115,7 +116,10 @@ fun DaysSection(
         OvernightChips(ride, enabled, onChange)
 
         if (Stages.active(ride) && days.isNotEmpty()) {
-            days.forEach { day -> DayRow(ride, day, fallbackName, share) }
+            days.forEach { day ->
+                DayRow(ride, day, fallbackName, share)
+                offlineDay(day.toRide(ride, ride.name.orEmpty()))
+            }
             if (share != null && days.size > 1) {
                 FilledTonalButton(
                     onClick = {

@@ -842,12 +842,12 @@
     <string name="ready_part_road">Straßendaten</string>
     <string name="ready_part_map">Karte</string>
     <string name="ready_part_map_update">Kartenaktualisierung</string>
-    <string name="ready_get_all">Alles für diese Tour laden</string>
+    <string name="ready_get_all">Fehlendes herunterladen</string>
     <string name="ready_checking">Prüfe, was auf dem Handy ist…</string>
     <string name="ready_looking_up">Suche, was geladen werden muss…</string>
-    <string name="ready_mobile_ask">Du bist im Mobilfunknetz. Trotzdem alles für diese Tour laden? Das verbraucht etwa %1$s deines Datenvolumens.</string>
+    <string name="ready_mobile_ask">Du bist im Mobilfunknetz. Fehlendes trotzdem herunterladen? Das verbraucht etwa %1$s deines Datenvolumens.</string>
     <string name="ready_downloading_road">Lade Straßendaten: %1$s von %2$s</string>
-    <string name="ready_downloading_map">Lade die Karte dieser Tour…</string>
+    <string name="ready_downloading_map">Lade die Karte…</string>
     <string name="ready_err_network">Der Download hat nicht geklappt. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="ready_err_space">Nicht genug freier Speicher auf dem Handy für die Straßendaten.</string>
     <string name="ready_err_other">Der Download hat nicht geklappt: %1$s</string>
