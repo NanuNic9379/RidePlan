@@ -36,9 +36,57 @@ class PlatformActions(
     val nostr: io.github.nanunic9379.rideplan.social.NostrService? = null,
     /** Android notification-listener access used only by the opt-in now-playing bubble. */
     val mediaAccess: MediaAccessActions? = null,
+    /** Bundled, offline release highlights shown once for a version and available from Info. */
+    val whatsNew: WhatsNewActions? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)
+}
+
+/** First-launch state for the bundled What's New dialog. The platform persists the dismissed build. */
+@Stable
+class WhatsNewActions(
+    val versionCode: Int,
+    val isDebugBuild: Boolean,
+    showAtStartup: Boolean,
+    private val markSeen: (Int) -> Unit,
+) {
+    var isOpen by mutableStateOf(showAtStartup)
+        private set
+    var releaseCode by mutableStateOf(WhatsNewCatalog.latestFor(versionCode, isDebugBuild))
+        private set
+
+    fun openLatest() {
+        val latest = WhatsNewCatalog.latestFor(versionCode, isDebugBuild) ?: return
+        releaseCode = latest
+        isOpen = true
+    }
+
+    fun dismiss() {
+        isOpen = false
+        markSeen(versionCode)
+    }
+
+    val canOpenLatest: Boolean get() = releaseCode != null
+}
+
+/** Release codes are the official version codes. Debug builds use the same code without +100. */
+object WhatsNewCatalog {
+    private val releasesWithHighlights = setOf(201, 202)
+
+    fun officialCode(versionCode: Int, isDebugBuild: Boolean): Int =
+        if (isDebugBuild) versionCode + 100 else versionCode
+
+    fun hasHighlights(versionCode: Int, isDebugBuild: Boolean): Boolean =
+        officialCode(versionCode, isDebugBuild) in releasesWithHighlights
+
+    fun latestFor(versionCode: Int, isDebugBuild: Boolean): Int? {
+        val installed = officialCode(versionCode, isDebugBuild)
+        return releasesWithHighlights.filter { it <= installed }.maxOrNull()
+    }
+
+    fun shouldShow(versionCode: Int, isDebugBuild: Boolean, lastSeenVersionCode: Int?): Boolean =
+        hasHighlights(versionCode, isDebugBuild) && lastSeenVersionCode != versionCode
 }
 
 @Stable

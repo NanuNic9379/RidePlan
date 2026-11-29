@@ -35,6 +35,8 @@ import io.github.nanunic9379.rideplan.personal.LanguageActions
 import io.github.nanunic9379.rideplan.personal.MapDataActions
 import io.github.nanunic9379.rideplan.personal.PlatformActions
 import io.github.nanunic9379.rideplan.personal.MediaAccessActions
+import io.github.nanunic9379.rideplan.personal.WhatsNewActions
+import io.github.nanunic9379.rideplan.personal.WhatsNewCatalog
 import io.github.nanunic9379.rideplan.ride.GpxExport
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.Page
@@ -199,6 +201,19 @@ class MainActivity : ComponentActivity() {
             save = { saveBackup.launch("rideplan-backup.json") },
             restore = { restoreBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
         )
+        val whatsNewPreferences = getSharedPreferences("whats_new", MODE_PRIVATE)
+        val whatsNewActions = WhatsNewActions(
+            versionCode = BuildConfig.VERSION_CODE,
+            isDebugBuild = BuildConfig.DEBUG,
+            showAtStartup = WhatsNewCatalog.shouldShow(
+                versionCode = BuildConfig.VERSION_CODE,
+                isDebugBuild = BuildConfig.DEBUG,
+                lastSeenVersionCode = whatsNewPreferences.getInt("last_seen_version_code", -1).takeIf { it >= 0 },
+            ),
+            markSeen = { versionCode ->
+                whatsNewPreferences.edit().putInt("last_seen_version_code", versionCode).apply()
+            },
+        )
         nostr = nostrService()
         platform = PlatformActions(
             versionName = BuildConfig.VERSION_NAME,
@@ -220,6 +235,7 @@ class MainActivity : ComponentActivity() {
                 granted = MediaSessionBridge.accessGranted,
                 openSettings = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } },
             ),
+            whatsNew = whatsNewActions,
         )
         onBackPressedDispatcher.addCallback(this, backToHome)
         setContent {

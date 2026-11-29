@@ -894,4 +894,11 @@
     <string name="hairpin_warnings_voice">Voix</string>
     <string name="nav_hairpin_ahead">Virage très serré à venir</string>
     <string name="nav_hairpins_series">Plusieurs virages serrés sur les prochains %1$s km</string>
+    <string name="whats_new_title">Nouveautés</string>
+    <string name="whats_new_intro">Voici les nouveautés de cette version.</string>
+    <string name="whats_new_201_map_markers">Les éléments de la carte sont plus faciles à distinguer : chaque type a désormais son propre repère.</string>
+    <string name="whats_new_202_first_launch">Un bref résumé s’affiche après une mise à jour ou une installation. Vous pouvez le retrouver dans Infos et mises à jour.</string>
+    <string name="whats_new_open">Nouveautés</string>
+    <string name="whats_new_open_sub">Voir les nouveautés de la dernière version</string>
+    <string name="whats_new_done">Compris</string>
 </resources>
