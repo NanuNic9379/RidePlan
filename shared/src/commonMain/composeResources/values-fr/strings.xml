@@ -416,6 +416,10 @@
     <string name="mapdata_none">Aucune donnée routière sur le téléphone</string>
     <string name="mapdata_none_text">RidePlan télécharge uniquement les routes autour de tes balades, quand il en calcule une.</string>
     <string name="mapdata_used">Utilisés</string>
+    <string name="mapdata_date">Données du %1$s</string>
+    <string name="mapdata_stale">Plus anciennes que 90 jours</string>
+    <string name="mapdata_update">Mettre à jour les données routières (%1$s)</string>
+    <string name="mapdata_update_failed">Impossible de mettre à jour les données routières. Vérifiez la connexion et réessayez.</string>
     <string name="mapdata_free">Libres</string>
     <string name="mapdata_list">Sur le téléphone</string>
     <string name="mapdata_cells">Routes autour de tes balades</string>

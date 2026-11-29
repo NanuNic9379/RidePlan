@@ -144,6 +144,8 @@ data class RouteInfo(
      * it went over unpaved road (#9, [CurvesFallback]); [options] then hold the level used.
      */
     val loweredFrom: Curves? = null,
+    /** Each road-data area's OpenStreetMap extract date used for this route. */
+    val osmDates: List<OsmAreaDate> = emptyList(),
 ) {
     data class Baseline(val km: Double, val seconds: Double)
 
@@ -155,6 +157,8 @@ data class RouteInfo(
         const val LONG_DETOUR = 0.20
     }
 }
+
+data class OsmAreaDate(val area: String, val date: String)
 
 /** Valhalla request and response, the same on every platform. */
 object ValhallaRoute {
@@ -468,11 +472,13 @@ sealed interface RoutingData {
     /** To repeat the same computation: the region or the build of the grid cells. */
     val dataId: String
     val osmDate: String
+    val osmDates: List<OsmAreaDate>
     val valhalla: String
 
     data class Region(val region: RoutingRegion) : RoutingData {
         override val dataId get() = region.id
         override val osmDate get() = region.osmDate
+        override val osmDates get() = listOf(OsmAreaDate(region.id, region.osmDate))
         override val valhalla get() = region.valhalla
     }
 
@@ -481,6 +487,7 @@ sealed interface RoutingData {
         // Italy keeps the id it had before #14: rides routed then still match.
         override val dataId get() = if (area == RoutingAreas.ITALY) "cells-${cells.build}" else "cells-$area-${cells.build}"
         override val osmDate get() = cells.osmDate
+        override val osmDates get() = listOf(OsmAreaDate(area, cells.osmDate))
         override val valhalla get() = cells.valhalla
     }
 
@@ -499,6 +506,7 @@ sealed interface RoutingData {
 
         /** The oldest data used: what the ride's roads can be trusted up to. */
         override val osmDate get() = parts.minOf { it.data.osmDate }
+        override val osmDates get() = parts.map { OsmAreaDate(it.data.area, it.data.cells.osmDate) }.distinctBy { it.area }
         override val valhalla get() = parts.first().data.valhalla
     }
 }
@@ -521,6 +529,7 @@ fun Ride.routed(
         result.km, result.seconds, data.dataId, data.osmDate, "valhalla ${data.valhalla}", options,
         baseline?.let { RouteInfo.Baseline(it.km, it.seconds) },
         loweredFrom,
+        data.osmDates,
     ),
 )
 

@@ -21,6 +21,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,7 @@ import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.symbol
 import io.github.nanunic9379.rideplan.profile.WipeSummary
+import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
@@ -100,6 +102,14 @@ import io.github.nanunic9379.rideplan.resources.mapdata_note
 import io.github.nanunic9379.rideplan.resources.mapdata_sub
 import io.github.nanunic9379.rideplan.resources.mapdata_title
 import io.github.nanunic9379.rideplan.resources.mapdata_used
+import io.github.nanunic9379.rideplan.resources.mapdata_date
+import io.github.nanunic9379.rideplan.resources.mapdata_stale
+import io.github.nanunic9379.rideplan.resources.mapdata_update
+import io.github.nanunic9379.rideplan.resources.mapdata_update_failed
+import io.github.nanunic9379.rideplan.resources.route_mobile_ask
+import io.github.nanunic9379.rideplan.resources.route_mobile_confirm
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import io.github.nanunic9379.rideplan.resources.privacy_asked
 import io.github.nanunic9379.rideplan.resources.privacy_asked_text
 import io.github.nanunic9379.rideplan.resources.privacy_leaves
@@ -350,11 +360,10 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
         SectionLabel(stringResource(Res.string.settings_maps))
         RowGroup {
             platform?.mapData?.let { md ->
-                val items = remember { md.list() }
                 NavRow(
                     AppIcons.Storage,
                     stringResource(Res.string.mapdata_title),
-                    if (items.isEmpty()) stringResource(Res.string.mapdata_none) else pluralStringResource(Res.plurals.mapdata_sub, items.size, items.size, sizeText(items.sumOf { it.bytes })),
+                    stringResource(Res.string.mapdata_note),
                     onClick = { rides.open(Dest.MapData) },
                 )
                 GroupDivider()
@@ -480,9 +489,27 @@ internal fun sizeText(bytes: Long): String {
 fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
     val md = platform?.mapData
     var version by remember { mutableIntStateOf(0) }
-    val items = remember(version) { md?.list().orEmpty() }
-    val free = remember(version) { md?.freeBytes() ?: 0L }
+    var items by remember(md) { mutableStateOf<List<MapDataItem>>(emptyList()) }
+    var free by remember(md) { mutableStateOf(0L) }
     var confirm by remember { mutableStateOf<MapDataItem?>(null) }
+    var confirmMobile by remember { mutableStateOf<MapDataItem?>(null) }
+    var updating by remember { mutableStateOf<String?>(null) }
+    var updateFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(md, version) {
+        val snapshot = withContext(Dispatchers.Default) {
+            (md?.list().orEmpty()) to (md?.freeBytes() ?: 0L)
+        }
+        items = snapshot.first
+        free = snapshot.second
+    }
+    fun update(item: MapDataItem, mobileConfirmed: Boolean) {
+        updating = item.id
+        md?.update?.invoke(item, mobileConfirmed) { success ->
+            updating = null
+            updateFailed = !success
+            if (success) version++
+        } ?: run { updating = null }
+    }
     SubPage(stringResource(Res.string.mapdata_title), onBack = { rides.back() }) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatTile(sizeText(items.sumOf { it.bytes }), stringResource(Res.string.mapdata_used), Modifier.weight(1f))
@@ -495,14 +522,30 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
             RowGroup {
                 items.forEachIndexed { i, item ->
                     if (i > 0) GroupDivider()
+                    val details = buildList {
+                        add(sizeText(item.bytes))
+                        item.osmDate?.takeIf(String::isNotBlank)?.let { add(stringResource(Res.string.mapdata_date, osmDateText(it))) }
+                        if (item.isStale) add(stringResource(Res.string.mapdata_stale))
+                        item.updateBytes?.takeIf { it > 0 }?.let { add(stringResource(Res.string.mapdata_update, sizeText(it))) }
+                    }.joinToString(" · ")
                     NavRow(
                         AppIcons.Map,
                         item.rideMap?.let { rideMapLabel(it) } ?: if (item.isCells) io.github.nanunic9379.rideplan.route.cellsLabel(item.area) else regionLabel(item.id),
-                        sizeText(item.bytes),
+                        details,
                         onClick = null,
                         end = {
-                            IconButton(onClick = { confirm = item }, modifier = Modifier.size(Touch.Min)) {
-                                Icon(AppIcons.Delete, contentDescription = stringResource(Res.string.zones_delete))
+                            Row {
+                                if (item.updateData != null && item.updateBytes != null && updating == null) {
+                                    IconButton(
+                                        onClick = { if (md?.mustAskForMobile?.invoke() == true) confirmMobile = item else update(item, false) },
+                                        modifier = Modifier.size(Touch.Min),
+                                    ) {
+                                        Icon(AppIcons.Refresh, contentDescription = stringResource(Res.string.mapdata_update, sizeText(item.updateBytes)))
+                                    }
+                                }
+                                IconButton(onClick = { confirm = item }, modifier = Modifier.size(Touch.Min)) {
+                                    Icon(AppIcons.Delete, contentDescription = stringResource(Res.string.zones_delete))
+                                }
                             }
                         },
                     )
@@ -510,6 +553,7 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
             }
         }
         Text(stringResource(Res.string.mapdata_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (updateFailed) Text(stringResource(Res.string.mapdata_update_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
     }
     confirm?.let { item ->
         androidx.compose.material3.AlertDialog(
@@ -523,6 +567,19 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
                 }
             },
             dismissButton = { TextButton(onClick = { confirm = null }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) } },
+        )
+    }
+    confirmMobile?.let { item ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmMobile = null },
+            title = { Text(stringResource(Res.string.mapdata_update, sizeText(item.updateBytes ?: 0L))) },
+            text = { Text(stringResource(Res.string.route_mobile_ask, sizeText(item.updateBytes ?: 0L))) },
+            confirmButton = {
+                Button(onClick = { confirmMobile = null; update(item, true) }, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
+                    Text(stringResource(Res.string.route_mobile_confirm))
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmMobile = null }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) } },
         )
     }
 }

@@ -416,6 +416,10 @@
     <string name="mapdata_none">No road data on the phone</string>
     <string name="mapdata_none_text">RidePlan downloads only the roads around your rides, when it calculates one.</string>
     <string name="mapdata_used">Used</string>
+    <string name="mapdata_date">Data from %1$s</string>
+    <string name="mapdata_stale">Older than 90 days</string>
+    <string name="mapdata_update">Update road data (%1$s)</string>
+    <string name="mapdata_update_failed">Road data could not be updated. Check your connection and try again.</string>
     <string name="mapdata_free">Free</string>
     <string name="mapdata_list">On the phone</string>
     <string name="mapdata_cells">Roads around your rides</string>
