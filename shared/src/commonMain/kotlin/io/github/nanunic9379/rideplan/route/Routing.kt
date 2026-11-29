@@ -516,6 +516,7 @@ fun Ride.routed(
     speedLimits = result.speedLimits,
     surfaces = result.surfaces,
     routeAlternatives = emptyList(),
+    routeChoiceIndex = 0,
     route = RouteInfo(
         result.km, result.seconds, data.dataId, data.osmDate, "valhalla ${data.valhalla}", options,
         baseline?.let { RouteInfo.Baseline(it.km, it.seconds) },
@@ -542,7 +543,7 @@ val Ride.ownOptions: RouteOptions?
 /** The ride as it was before routing, to route it again with other preferences. */
 fun Ride.unrouted(): Ride = if (route != null || routeAlternatives.isNotEmpty()) copy(
     track = emptyList(), route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE,
-    surfaces = RoadSurfaces.NONE, routeAlternatives = emptyList(),
+    surfaces = RoadSurfaces.NONE, routeAlternatives = emptyList(), routeChoiceIndex = 0,
 ) else this
 
 /** Re-routable: a ride made only of stops, already routed or not yet (not a GPX track). */
