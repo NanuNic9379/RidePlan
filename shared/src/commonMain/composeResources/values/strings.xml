@@ -55,7 +55,7 @@
     <string name="err_file_too_big">The file is too big (over 30 MB).</string>
     <string name="err_file_unreadable">The file cannot be opened.</string>
     <string name="err_zip_without_ride">The compressed file contains neither a KML nor a GPX.</string>
-    <string name="err_link_no_route">The Google link does not lead to a route.</string>
+    <string name="err_link_no_route">The Google link did not lead to a route. Export it as a GPX file from Google Maps and open that file in RidePlan.</string>
     <string name="err_link_too_many_redirects">The Google link goes through too many steps: open it in Google Maps and share it again.</string>
     <string name="err_network">No connection: opening a short Google link needs the internet.</string>
     <string name="err_unexpected">The ride cannot be opened: %1$s</string>
@@ -90,6 +90,8 @@
     <string name="route_needs_space">It takes about %1$s on the phone.</string>
     <string name="route_done_note">Route calculated on the phone · OpenStreetMap data of %1$s</string>
     <string name="route_retry">Retry</string>
+    <string name="route_alternative">Route %1$d · %2$s · %3$s</string>
+    <string name="route_alternatives_two_stops">Route alternatives are available when the ride has only a start and a destination.</string>
     <string name="route_opt_curves">Bends</string>
     <string name="route_curves_normal">Normal</string>
     <string name="route_curves_some">More</string>
@@ -223,6 +225,8 @@
     <string name="nav_speed_limit">Speed limit %1$s</string>
     <string name="nav_speed_over">over the limit</string>
     <string name="nav_stop_reached">Reached: %1$s</string>
+    <string name="nav_stop_number">Stop %1$d</string>
+    <string name="nav_skip_stop">Skip</string>
     <string name="nav_arrived_title">You have arrived</string>
     <string name="nav_arrived_text">Mark this ride as done today?</string>
     <string name="nav_mark_done">Mark as done</string>
@@ -550,6 +554,10 @@
     <string name="plan_name">Name (optional)</string>
     <string name="plan_one_more">Tap one more point on the map to get a route</string>
     <string name="plan_here">Start from my position</string>
+    <string name="plan_search_start">Search start or tap map</string>
+    <string name="plan_search_next">Search next stop or tap map</string>
+    <string name="plan_search">Search</string>
+    <string name="plan_search_empty">No places found</string>
     <string name="plan_locating">Finding your position…</string>
     <string name="plan_here_failed">Position not found. Check that location is on, or tap the map.</string>
     <string name="plan_round_trip">Round trip</string>

@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.ride
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,14 +19,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.CircleShape
 import io.github.nanunic9379.rideplan.nav.NavigationPlatform
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.plan_done
@@ -43,6 +51,10 @@ import io.github.nanunic9379.rideplan.resources.plan_name
 import io.github.nanunic9379.rideplan.resources.plan_one_more
 import io.github.nanunic9379.rideplan.resources.plan_round_trip
 import io.github.nanunic9379.rideplan.resources.plan_undo
+import io.github.nanunic9379.rideplan.resources.plan_search
+import io.github.nanunic9379.rideplan.resources.plan_search_empty
+import io.github.nanunic9379.rideplan.resources.plan_search_start
+import io.github.nanunic9379.rideplan.resources.plan_search_next
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.RouteSection
 import io.github.nanunic9379.rideplan.route.RouteState
@@ -50,6 +62,7 @@ import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import kotlin.coroutines.resume
@@ -72,31 +85,118 @@ suspend fun NavigationPlatform.currentPosition(timeoutMs: Long = 20_000): LatLon
 }
 
 /**
- * Top of the map while planning (#33): back, what a tap does now, "Undo last". Place search
- * will take the middle when the offline place index exists; for now taps only.
+ * Top of the map while planning (#33): back, place search and "Undo last". The placeholder
+ * also explains that a map tap can set the start or add another stop.
  */
 @Composable
-fun PlanTopBar(draft: PlanDraft, onBack: () -> Unit, onUndo: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(
-        shape = Radius.Card,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 3.dp,
-        modifier = modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+fun PlanTopBar(
+    draft: PlanDraft,
+    onBack: () -> Unit,
+    onUndo: () -> Unit,
+    searchPlaces: (suspend (String) -> List<PlaceResult>)? = null,
+    onPlaceSelected: (PlaceResult) -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    var placeQuery by remember { mutableStateOf("") }
+    var places by remember { mutableStateOf<List<PlaceResult>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+    var searched by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack, modifier = Modifier.size(Touch.Glove)) {
-                Icon(AppIcons.Back, contentDescription = stringResource(Res.string.plan_leave))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                onClick = onBack,
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shadowElevation = 3.dp,
+                modifier = Modifier.size(Touch.Glove),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(AppIcons.Back, contentDescription = stringResource(Res.string.plan_leave))
+                }
             }
-            Text(
-                stringResource(if (draft.points.isEmpty()) Res.string.plan_hint_start else Res.string.plan_hint_next),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onUndo, enabled = draft.canUndo, modifier = Modifier.size(Touch.Glove)) {
-                Icon(AppIcons.Undo, contentDescription = stringResource(Res.string.plan_undo))
+            if (searchPlaces != null) {
+                OutlinedTextField(
+                    value = placeQuery,
+                    onValueChange = { placeQuery = it; places = emptyList(); searched = false },
+                    placeholder = {
+                        Text(
+                            stringResource(if (draft.points.isEmpty()) Res.string.plan_search_start else Res.string.plan_search_next),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                val query = placeQuery.trim()
+                                if (query.isNotEmpty() && !searching) scope.launch {
+                                    searching = true
+                                    searched = true
+                                    places = runCatching { searchPlaces(query) }.getOrDefault(emptyList())
+                                    searching = false
+                                }
+                            },
+                            enabled = placeQuery.isNotBlank() && !searching,
+                        ) {
+                            if (searching) CircularProgressIndicator(Modifier.size(ButtonDefaults.IconSize), strokeWidth = 2.dp)
+                            else Icon(AppIcons.Search, contentDescription = stringResource(Res.string.plan_search))
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                Text(
+                    stringResource(if (draft.points.isEmpty()) Res.string.plan_hint_start else Res.string.plan_hint_next),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Surface(
+                onClick = onUndo,
+                enabled = draft.canUndo,
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shadowElevation = 3.dp,
+                modifier = Modifier.size(Touch.Glove),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        AppIcons.Undo,
+                        contentDescription = stringResource(Res.string.plan_undo),
+                        tint = if (draft.canUndo) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        Column {
+            places.take(5).forEach { place ->
+                TextButton(
+                    onClick = { onPlaceSelected(place); places = emptyList(); placeQuery = ""; searched = false },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min),
+                ) { Text(place.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
+            if (searched && places.isEmpty() && !searching) {
+                Text(
+                    stringResource(Res.string.plan_search_empty),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                )
             }
         }
     }
@@ -144,7 +244,8 @@ fun PlanSheet(
                 style = MaterialTheme.typography.titleMedium,
                 color = if (draft.canFinish) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (draft.canFinish) RouteSection(route, routeActions)
+            if (draft.canFinish) RouteSection(route, routeActions, ride)
+            PlanCameraSummary(ride, routeActions?.roadNotes)
             if (canLocate && draft.points.isEmpty()) {
                 FilledTonalButton(
                     onClick = onHere,

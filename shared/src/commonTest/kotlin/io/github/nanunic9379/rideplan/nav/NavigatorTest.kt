@@ -257,6 +257,28 @@ class NavigatorTest {
     }
 
     @Test
+    fun canSkipTheNextStopOnATrackWithoutRerouting() {
+        val shape = (0..40).map { at(it * 100.0) }
+        val stops = listOf(
+            Stop("Start", at(0.0)),
+            Stop("Coffee", at(1000.0), Stop.Kind.STOP),
+            Stop("Lunch", at(2500.0), Stop.Kind.STOP),
+            Stop("Finish", at(4000.0)),
+        )
+        val nav = Navigator(NavRoute(Ride("test", shape, stops, Ride.Source.GPX)))
+        assertFalse(nav.route.canReroute)
+        nav.update(fix(at(0.0), 0))
+        assertEquals("Coffee", nav.nextStop?.stop?.name)
+        assertEquals("Coffee", nav.skipNextStop()?.stop?.name)
+        assertEquals("Lunch", nav.nextStop?.stop?.name)
+
+        val arrivals = nav.ride(::at, 0.0, 4000.0, step = 100.0, t0 = 1)
+            .flatMap { it.announcements }
+            .filterIsInstance<Announcement.Arrived>()
+        assertEquals(listOf("Lunch", "Finish"), arrivals.map { it.stop.stop.name })
+    }
+
+    @Test
     fun stopsPlacedOnLegEnds() {
         // Two legs: the first arrival maneuver marks the intermediate stop.
         val ms = listOf(

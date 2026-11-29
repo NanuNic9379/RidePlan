@@ -84,6 +84,15 @@ class PlanDraftTest {
     }
 
     @Test
+    fun searchedPlacesKeepNamesThroughDraftEditsAndUndo() {
+        val d = PlanDraft().withPlace("Como", como).withPlace("Menaggio", menaggio).withPlace("Colico", colico)
+        assertEquals(listOf("Como", "Menaggio", "Colico"), d.stops.map { it.name })
+        val moved = d.withReordered(2, 1)
+        assertEquals(listOf("Como", "Colico", "Menaggio"), moved.stops.map { it.name })
+        assertEquals(listOf("Como", "Menaggio", "Colico"), moved.undone().stops.map { it.name })
+    }
+
+    @Test
     fun editsOnTheMapReuseTheStopTools() {
         val d = PlanDraft().withTap(como).withTap(menaggio).withTap(colico)
         assertEquals(listOf(como, colico, menaggio), d.withReordered(2, 1).points)

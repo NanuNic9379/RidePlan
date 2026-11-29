@@ -54,7 +54,7 @@
     <string name="err_file_too_big">Il file è troppo grande (oltre 30 MB).</string>
     <string name="err_file_unreadable">Non riesco ad aprire il file.</string>
     <string name="err_zip_without_ride">Nel file compresso non c’è né un KML né un GPX.</string>
-    <string name="err_link_no_route">Il link di Google non porta a un percorso.</string>
+    <string name="err_link_no_route">Il link Google non ha aperto un percorso. Esportalo da Google Maps come file GPX e aprilo in RidePlan.</string>
     <string name="err_link_too_many_redirects">Il link di Google fa troppi passaggi: aprilo in Google Maps e ricondividilo.</string>
     <string name="err_network">Nessuna connessione: per aprire un link corto di Google serve internet.</string>
     <string name="err_unexpected">Non riesco ad aprire il giro: %1$s</string>
@@ -89,6 +89,8 @@
     <string name="route_needs_space">Occupa circa %1$s sul telefono.</string>
     <string name="route_done_note">Percorso calcolato sul telefono · dati OpenStreetMap del %1$s</string>
     <string name="route_retry">Riprova</string>
+    <string name="route_alternative">Percorso %1$d · %2$s · %3$s</string>
+    <string name="route_alternatives_two_stops">Le alternative sono disponibili solo con partenza e destinazione, senza tappe intermedie.</string>
     <string name="route_opt_curves">Curve</string>
     <string name="route_curves_normal">Normali</string>
     <string name="route_curves_some">Più</string>
@@ -222,6 +224,8 @@
     <string name="nav_speed_limit">Limite di velocità %1$s</string>
     <string name="nav_speed_over">oltre il limite</string>
     <string name="nav_stop_reached">Raggiunto: %1$s</string>
+    <string name="nav_stop_number">Tappa %1$d</string>
+    <string name="nav_skip_stop">Salta</string>
     <string name="nav_arrived_title">Sei arrivato</string>
     <string name="nav_arrived_text">Segno il giro come fatto oggi?</string>
     <string name="nav_mark_done">Segna come fatto</string>
@@ -549,6 +553,10 @@
     <string name="plan_name">Nome (facoltativo)</string>
     <string name="plan_one_more">Tocca un altro punto sulla mappa per avere il percorso</string>
     <string name="plan_here">Parti dalla mia posizione</string>
+    <string name="plan_search_start">Cerca la partenza o tocca la mappa</string>
+    <string name="plan_search_next">Cerca una tappa o tocca la mappa</string>
+    <string name="plan_search">Cerca</string>
+    <string name="plan_search_empty">Nessun luogo trovato</string>
     <string name="plan_locating">Cerco la tua posizione…</string>
     <string name="plan_here_failed">Posizione non trovata. Controlla che la localizzazione sia attiva, oppure tocca la mappa.</string>
     <string name="plan_round_trip">Ad anello</string>

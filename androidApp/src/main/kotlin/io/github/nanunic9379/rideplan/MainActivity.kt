@@ -4,6 +4,7 @@ import android.app.LocaleManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.location.Geocoder
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
@@ -37,6 +38,7 @@ import io.github.nanunic9379.rideplan.personal.MediaAccessActions
 import io.github.nanunic9379.rideplan.ride.GpxExport
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.Page
+import io.github.nanunic9379.rideplan.ride.PlaceResult
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideScreenState
@@ -174,6 +176,13 @@ class MainActivity : ComponentActivity() {
                     ?.let { if (store.data.settings.speedCameras) it else it.copy(cameras = emptyList()) }
             },
             checkTrack = ::checkTrack,
+            searchPlaces = ::searchPlaces,
+            selectAlternative = { candidate ->
+                rides.ride?.let { current ->
+                    val choices = listOf(current) + current.routeAlternatives
+                    rides.ride = candidate.copy(routeAlternatives = choices.filterNot { it == candidate })
+                }
+            },
         )
         val fresh = session.store == null
         store = session.store ?: profileStore().also { session.store = it }
@@ -602,7 +611,9 @@ class MainActivity : ComponentActivity() {
         val options = asked.forBike(store.data.defaultBike)
         val (outcome, baseline) = withContext(Dispatchers.Default) {
             // Top curves level still on dirt: one level lower, and the ride sheet says so (#9).
-            val main = CurvesFallback.route(options) { router.route(ride, data, it) }
+            val main = CurvesFallback.route(options) {
+                router.route(ride, data, it, alternatives = ride.stops.size == 2)
+            }
             // Unless this is already the fastest route, also compute it (#30): the ride sheet and
             // the route settings tell how much longer the ride gets. Same data, no instructions:
             // one more local computation. If it fails it does not matter: the ride stays valid.
@@ -613,7 +624,11 @@ class MainActivity : ComponentActivity() {
         }
         if (rides.ride === ride) {
             // The options asked for stay with the ride (#64): saved, shared and reopened with it.
-            rides.ride = ride.routed(outcome.result, data, outcome.options, baseline, outcome.loweredFrom).copy(sharedOptions = asked)
+            val alternatives = outcome.result.alternatives.map { alternative ->
+                ride.routed(alternative, data, outcome.options).copy(sharedOptions = asked)
+            }
+            rides.ride = ride.routed(outcome.result.copy(alternatives = emptyList()), data, outcome.options, baseline, outcome.loweredFrom)
+                .copy(sharedOptions = asked, routeAlternatives = alternatives)
             rides.route = RouteState.Idle
         } else {
             // The ride changed meanwhile (a stop tapped while planning, #33, or edited during a
@@ -621,6 +636,21 @@ class MainActivity : ComponentActivity() {
             val now = rides.ride
             if (now != null && now.needsRoute) planRoute(now) else if (rides.route == RouteState.Computing) rides.route = RouteState.Idle
         }
+    }
+
+    /** Address lookup uses Android's configured geocoder and keeps only names and coordinates. */
+    private suspend fun searchPlaces(query: String): List<PlaceResult> = withContext(Dispatchers.IO) {
+        if (query.isBlank() || !Geocoder.isPresent()) return@withContext emptyList()
+        runCatching {
+            @Suppress("DEPRECATION")
+            Geocoder(this@MainActivity, java.util.Locale.getDefault()).getFromLocationName(query, 5)
+                .orEmpty()
+                .mapNotNull { address ->
+                    val label = address.getAddressLine(0) ?: address.featureName ?: return@mapNotNull null
+                    PlaceResult(label, LatLon(address.latitude, address.longitude))
+                }
+                .distinctBy { it.point }
+        }.getOrDefault(emptyList())
     }
 
     /** Routing errors in the ride card, only if the same ride is still on screen. */

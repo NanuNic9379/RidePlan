@@ -1,8 +1,12 @@
 package io.github.nanunic9379.rideplan.nav
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.semantics.contentDescription
@@ -104,6 +108,8 @@ import io.github.nanunic9379.rideplan.resources.nav_speed_kmh
 import io.github.nanunic9379.rideplan.resources.nav_speed_limit
 import io.github.nanunic9379.rideplan.resources.nav_speed_mph
 import io.github.nanunic9379.rideplan.resources.nav_speed_over
+import io.github.nanunic9379.rideplan.resources.nav_skip_stop
+import io.github.nanunic9379.rideplan.resources.nav_stop_number
 import io.github.nanunic9379.rideplan.personal.LocalUnits
 import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.profile.Measures
@@ -124,6 +130,7 @@ import io.github.nanunic9379.rideplan.resources.nav_hairpin_ahead
 import io.github.nanunic9379.rideplan.resources.nav_hairpins_series
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.EMPTY_FEATURES
 import io.github.nanunic9379.rideplan.ride.lineJson
 import io.github.nanunic9379.rideplan.ride.pointsJson
 import io.github.nanunic9379.rideplan.route.TurnSign
@@ -146,12 +153,15 @@ import org.maplibre.compose.style.BaseStyle
 import org.maplibre.compose.util.DpPadding
 import org.maplibre.spatialk.geojson.Position
 import kotlin.math.roundToInt
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 /** Navigation colours: kept here so the redesign can replace them in one place. */
 private object NavColors {
-    val Route = Color(0xFFFF8A1F)
-    val RouteCasing = Color(0xFF7A3300)
+    val Route = Color(0xFFE91E63)
+    val Ridden = Color(0xFF00897B)
+    val RouteCasing = Color(0xFF263238)
     val Me = Color(0xFF1A73E8)
     val MeStroke = Color.White
     val Stop = Color.White
@@ -240,6 +250,8 @@ fun NavigationScreen(
     exitAsked: Boolean,
     onAskExit: (Boolean) -> Unit,
     onMarkDone: (() -> Unit)? = null,
+    /** Match the map style to the app's current light/dark theme. */
+    darkMap: Boolean = false,
     /** Speed cameras (#13); null = none known. */
     roadNotes: (suspend () -> io.github.nanunic9379.rideplan.route.RoadNotes?)? = null,
     breakReminderMinutes: Int = 120,
@@ -301,18 +313,19 @@ fun NavigationScreen(
     val line = session.ride.line
     val cameras = rememberNavCameras(session, roadNotes)
     val state = rememberMapState(
-        baseStyle = BaseStyle.Uri(MapDefaults.STYLE),
+        baseStyle = BaseStyle.Uri(if (darkMap) MapDefaults.DARK_STYLE else MapDefaults.STYLE),
         initialCameraPosition = CameraPosition(
             center = Position(latitude = line.first().lat, longitude = line.first().lon),
             zoom = 15.0,
             pitch = 45.0,
         ),
     ) {
-        NavLayers(session.ride, session.update?.position)
+        NavLayers(session.ride, session.update)
         SpeedCameraLayer(cameras)
     }
     // Follows the rider until the map is moved by hand or "Route" is tapped (#37).
     var follow by remember { mutableStateOf(true) }
+    var maneuverExpanded by remember { mutableStateOf(false) }
     LaunchedEffect(state) {
         snapshotFlow { state.cameraMoveReason }.collect { if (it == CameraMoveReason.Gesture) follow = false }
     }
@@ -347,7 +360,7 @@ fun NavigationScreen(
             // Landscape: banner and bar on the left, the road stays visible on the right.
             val panel = if (maxWidth > maxHeight) Modifier.width(380.dp) else Modifier.fillMaxWidth()
             Column(Modifier.align(Alignment.TopStart).then(panel)) {
-                Banner(session, onExit)
+                Banner(session, onExit, maneuverExpanded, { maneuverExpanded = !maneuverExpanded })
                 if (session.breakReminderDue) {
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -472,12 +485,36 @@ fun NavigationScreen(
 
 /** Road, stops and your position. */
 @Composable
-private fun NavLayers(ride: Ride, me: LatLon?) {
-    val line = rememberGeoJsonSource(GeoJsonData.JsonString(lineJson(ride.line)))
+private fun NavLayers(ride: Ride, update: NavUpdate?) {
+    val (riddenPoints, remainingPoints) = remember(ride.line, update?.alongM) {
+        splitRouteAt(ride.line, update?.alongM ?: 0.0)
+    }
+    val ridden = rememberGeoJsonSource(GeoJsonData.JsonString(riddenPoints.lineGeoJson()))
+    val remaining = rememberGeoJsonSource(GeoJsonData.JsonString(remainingPoints.lineGeoJson()))
     val stops = rememberGeoJsonSource(GeoJsonData.JsonString(pointsJson(ride.stops.drop(1).map { it.point })))
-    val position = rememberGeoJsonSource(GeoJsonData.JsonString(pointsJson(listOfNotNull(me))))
-    LineLayer(id = "nav-casing", source = line, color = const(NavColors.RouteCasing), width = const(10.dp))
-    LineLayer(id = "nav-line", source = line, color = const(NavColors.Route), width = const(6.dp))
+    val target = update?.position
+    val latitude = remember { Animatable(0f) }
+    val longitude = remember { Animatable(0f) }
+    var hasMarker by remember { mutableStateOf(false) }
+    LaunchedEffect(target) {
+        val point = target ?: return@LaunchedEffect
+        if (!hasMarker) {
+            latitude.snapTo(point.lat.toFloat())
+            longitude.snapTo(point.lon.toFloat())
+            hasMarker = true
+        } else {
+            coroutineScope {
+                launch { latitude.animateTo(point.lat.toFloat(), tween(850, easing = LinearEasing)) }
+                launch { longitude.animateTo(point.lon.toFloat(), tween(850, easing = LinearEasing)) }
+            }
+        }
+    }
+    val marker = if (hasMarker) LatLon(latitude.value.toDouble(), longitude.value.toDouble()) else null
+    val position = rememberGeoJsonSource(GeoJsonData.JsonString(pointsJson(listOfNotNull(marker))))
+    LineLayer(id = "nav-ridden-casing", source = ridden, color = const(NavColors.RouteCasing), width = const(10.dp))
+    LineLayer(id = "nav-route-casing", source = remaining, color = const(NavColors.RouteCasing), width = const(10.dp))
+    LineLayer(id = "nav-ridden", source = ridden, color = const(NavColors.Ridden), width = const(6.dp))
+    LineLayer(id = "nav-route", source = remaining, color = const(NavColors.Route), width = const(6.dp))
     CircleLayer(
         id = "nav-stops", source = stops, color = const(NavColors.Stop), radius = const(7.dp),
         strokeColor = const(NavColors.StopStroke), strokeWidth = const(3.dp),
@@ -488,9 +525,30 @@ private fun NavLayers(ride: Ride, me: LatLon?) {
     )
 }
 
+/** Split the route at the rider's progress so the completed and remaining parts read differently. */
+private fun splitRouteAt(points: List<LatLon>, distanceM: Double): Pair<List<LatLon>, List<LatLon>> {
+    if (points.size < 2) return emptyList<LatLon>() to points
+    val line = RouteLine(points)
+    val at = distanceM.coerceIn(0.0, line.length)
+    if (at <= 0.0) return emptyList<LatLon>() to points
+    if (at >= line.length) return points to emptyList()
+
+    val next = line.along.indexOfFirst { it >= at }.coerceIn(1, points.lastIndex)
+    val previous = next - 1
+    val span = line.along[next] - line.along[previous]
+    val fraction = if (span == 0.0) 0.0 else (at - line.along[previous]) / span
+    val split = LatLon(
+        points[previous].lat + (points[next].lat - points[previous].lat) * fraction,
+        points[previous].lon + (points[next].lon - points[previous].lon) * fraction,
+    )
+    return (points.take(next) + split) to (listOf(split) + points.drop(next + 1))
+}
+
+private fun List<LatLon>.lineGeoJson(): String = if (size >= 2) lineJson(this) else EMPTY_FEATURES
+
 /** Next maneuver, or what the navigation is doing (waiting for GPS, recalculating, off track). */
 @Composable
-private fun Banner(session: NavigationSession, onExit: () -> Unit) {
+private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boolean, onToggle: () -> Unit) {
     val u = session.update
     val route = session.navigator.route
     val scheme = MaterialTheme.colorScheme
@@ -509,14 +567,16 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit) {
         u.offRoute && session.rerouteFailed -> Message(stringResource(Res.string.nav_reroute_failed), scheme.errorContainer, scheme.onErrorContainer)
         u.offRoute && !route.canReroute ->
             Message(stringResource(Res.string.nav_off_track, distanceText(u.offsetM)), scheme.errorContainer, scheme.onErrorContainer)
-        u.finished -> TurnBanner(TurnSign.ARRIVE, distanceText(u.remainingM), stringResource(Res.string.nav_arrived_title), null)
+        u.finished -> TurnBanner(TurnSign.ARRIVE, distanceText(u.remainingM), stringResource(Res.string.nav_arrived_title), null, expanded, onToggle)
         u.next != null && u.distanceToNextM != null -> TurnBanner(
             sign = u.next.maneuver.sign,
             distance = distanceText(u.distanceToNextM),
             text = u.next.maneuver.instruction,
             then = u.then,
+            expanded = expanded,
+            onToggle = onToggle,
         )
-        else -> TurnBanner(TurnSign.STRAIGHT, distanceText(u.remainingM), stringResource(Res.string.nav_follow_track), null)
+        else -> TurnBanner(TurnSign.STRAIGHT, distanceText(u.remainingM), stringResource(Res.string.nav_follow_track), null, expanded, onToggle)
     }
     val arrival = u?.lastArrival
     if (u != null && arrival != null && !arrival.finish && u.alongM - arrival.along < 300) {
@@ -528,24 +588,41 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit) {
             )
         }
     }
+    val nextStop = session.navigator.nextStop
+    if (u != null && nextStop != null) {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        ) {
+            Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                    Text(nextStop.stop.name ?: stringResource(Res.string.nav_stop_number, nextStop.index + 1), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(distanceText((nextStop.along - u.alongM).coerceAtLeast(0.0)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = session::skipNextStop, enabled = !session.rerouting) { Text(stringResource(Res.string.nav_skip_stop)) }
+            }
+        }
+    }
 }
 
 @Composable
-private fun TurnBanner(sign: TurnSign, distance: String, text: String, then: PlacedManeuver?) {
+private fun TurnBanner(sign: TurnSign, distance: String, text: String, then: PlacedManeuver?, expanded: Boolean, onToggle: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     // Dark on light, light on dark: the most contrast in direct sunlight. Orange stays the route's.
-    Surface(color = scheme.inverseSurface, contentColor = scheme.inverseOnSurface, shape = MaterialTheme.shapes.large, shadowElevation = 4.dp) {
+    Surface(color = scheme.inverseSurface, contentColor = scheme.inverseOnSurface, shape = MaterialTheme.shapes.large, shadowElevation = 4.dp, modifier = Modifier.clickable(onClick = onToggle)) {
         Column {
-            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                TurnArrow(sign, scheme.inverseOnSurface, Modifier.size(76.dp))
+            Row(Modifier.padding(if (expanded) 12.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                TurnArrow(sign, scheme.inverseOnSurface, Modifier.size(if (expanded) 64.dp else 40.dp))
                 Column(Modifier.padding(start = 12.dp)) {
                     // The distance to the turn rolls down as it changes; the speed below does not,
                     // as a number that moves every second would be harder to read at a glance.
-                    Figure(distance, TextStyle(fontSize = 40.sp, fontWeight = FontWeight.Medium, lineHeight = 44.sp).merge(TabularFigures))
-                    Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Figure(distance, TextStyle(fontSize = if (expanded) 36.sp else 26.sp, fontWeight = FontWeight.Medium, lineHeight = if (expanded) 40.sp else 30.sp).merge(TabularFigures))
+                    Text(text, style = if (expanded) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium, maxLines = if (expanded) 2 else 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (then != null) {
+            if (expanded && then != null) {
                 Surface(color = scheme.inverseOnSurface.copy(alpha = 0.12f), contentColor = scheme.inverseOnSurface) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(Res.string.nav_then), style = MaterialTheme.typography.titleSmall)

@@ -54,7 +54,7 @@
     <string name="err_file_too_big">Le fichier est trop volumineux (plus de 30 Mo).</string>
     <string name="err_file_unreadable">Impossible d’ouvrir le fichier.</string>
     <string name="err_zip_without_ride">Le fichier compressé ne contient ni KML ni GPX.</string>
-    <string name="err_link_no_route">Le lien Google ne mène pas à un itinéraire.</string>
+    <string name="err_link_no_route">Le lien Google n’a pas ouvert d’itinéraire. Exportez-le depuis Google Maps au format GPX et ouvrez le fichier dans RidePlan.</string>
     <string name="err_link_too_many_redirects">Le lien Google fait trop de redirections : ouvre-le dans Google Maps et partage-le à nouveau.</string>
     <string name="err_network">Pas de connexion : ouvrir un lien Google court nécessite Internet.</string>
     <string name="err_unexpected">Impossible d’ouvrir la balade : %1$s</string>
@@ -89,6 +89,8 @@
     <string name="route_needs_space">Occupe environ %1$s sur le téléphone.</string>
     <string name="route_done_note">Itinéraire calculé sur le téléphone · données OpenStreetMap du %1$s</string>
     <string name="route_retry">Réessayer</string>
+    <string name="route_alternative">Itinéraire %1$d · %2$s · %3$s</string>
+    <string name="route_alternatives_two_stops">Les itinéraires alternatifs sont disponibles uniquement sans étape intermédiaire.</string>
     <string name="route_opt_curves">Virages</string>
     <string name="route_curves_normal">Normaux</string>
     <string name="route_curves_some">Plus</string>
@@ -223,6 +225,8 @@
     <string name="nav_speed_limit">Limitation de vitesse %1$s</string>
     <string name="nav_speed_over">au-dessus de la limite</string>
     <string name="nav_stop_reached">Atteint : %1$s</string>
+    <string name="nav_stop_number">Étape %1$d</string>
+    <string name="nav_skip_stop">Passer</string>
     <string name="nav_arrived_title">Tu es arrivé</string>
     <string name="nav_arrived_text">Marquer cette balade comme faite aujourd'hui ?</string>
     <string name="nav_mark_done">Marquer comme faite</string>
@@ -550,6 +554,10 @@
     <string name="plan_name">Nom (facultatif)</string>
     <string name="plan_one_more">Touchez un autre point sur la carte pour obtenir l'itinéraire</string>
     <string name="plan_here">Partir de ma position</string>
+    <string name="plan_search_start">Rechercher un départ ou toucher la carte</string>
+    <string name="plan_search_next">Rechercher une étape ou toucher la carte</string>
+    <string name="plan_search">Rechercher</string>
+    <string name="plan_search_empty">Aucun lieu trouvé</string>
     <string name="plan_locating">Recherche de votre position…</string>
     <string name="plan_here_failed">Position introuvable. Vérifiez que la localisation est activée, ou touchez la carte.</string>
     <string name="plan_round_trip">Boucle</string>

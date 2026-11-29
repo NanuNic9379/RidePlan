@@ -540,7 +540,7 @@ fun RideSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             HorizontalDivider()
-            RouteSection(route, routeActions)
+            RouteSection(route, routeActions, ride)
             RideNotes(ride, route)
             FuelSection(state, routeActions, bike)
             RoadNotesSection(state, routeActions)

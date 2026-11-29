@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -42,6 +44,8 @@ import io.github.nanunic9379.rideplan.resources.region_it_sud
 import io.github.nanunic9379.rideplan.resources.ride_duration
 import io.github.nanunic9379.rideplan.resources.ride_duration_min
 import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.resources.route_alternative
+import io.github.nanunic9379.rideplan.resources.route_alternatives_two_stops
 import io.github.nanunic9379.rideplan.resources.route_checking
 import io.github.nanunic9379.rideplan.resources.route_computing
 import io.github.nanunic9379.rideplan.resources.route_done_note
@@ -65,6 +69,7 @@ import io.github.nanunic9379.rideplan.resources.route_curves_normal
 import io.github.nanunic9379.rideplan.resources.route_curves_some
 import io.github.nanunic9379.rideplan.resources.route_retry
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.personal.distanceText
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -112,6 +117,10 @@ class RouteActions(
     val roadNotes: (suspend () -> RoadNotes?)? = null,
     /** Ban check of a track drawn as it is (#9), on the road data on the phone; null = not checked. */
     val checkTrack: (suspend (track: List<io.github.nanunic9379.rideplan.ride.LatLon>, noMotorways: Boolean) -> TrackBans?)? = null,
+    /** Search a place name or address on the device and return map coordinates. */
+    val searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
+    /** Select one of the alternatives returned by the local router. */
+    val selectAlternative: (Ride) -> Unit = {},
 )
 
 /**
@@ -150,7 +159,7 @@ internal fun curvesLabel(level: Curves): String = when (level) {
  * tinted card with a full-width 56 dp button; waiting gets a progress bar.
  */
 @Composable
-fun RouteSection(state: RouteState, actions: RouteActions?) {
+fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) {
     // One state crossfades into the next; a download's progress stays the same content.
     AnimatedContent(
         targetState = state,
@@ -222,6 +231,19 @@ fun RouteSection(state: RouteState, actions: RouteActions?) {
                 }
             }
         }
+    }
+    if (state == RouteState.Idle && ride != null && ride.routeAlternatives.isNotEmpty() && actions != null) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (listOf(ride) + ride.routeAlternatives).forEachIndexed { index, candidate ->
+                val route = candidate.route ?: return@forEachIndexed
+                val label = stringResource(Res.string.route_alternative, index + 1, distanceText(route.km), durationText(route.seconds))
+                if (candidate == ride) Button(onClick = {}, shape = Radius.Control) { Text(label) }
+                else OutlinedButton(onClick = { actions.selectAlternative(candidate) }, shape = Radius.Control) { Text(label) }
+            }
+        }
+    }
+    if (state == RouteState.Idle && ride != null && ride.stops.size > 2) {
+        Text(stringResource(Res.string.route_alternatives_two_stops), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
