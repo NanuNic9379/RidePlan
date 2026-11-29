@@ -22,7 +22,9 @@
     <string name="share_privacy_note">Start und Ziel können verraten, wo du wohnst oder dein Motorrad steht.</string>
     <string name="share_trim_ends">Ersten und letzten km entfernen</string>
     <string name="share_confirm">GPX-Datei</string>
+    <string name="share_gpx_for">Für Navi-Apps und andere Navigationsprogramme: Exportiere die Tour als GPX-Datei.</string>
     <string name="share_qr">QR und Link</string>
+    <string name="share_qr_for">Für RidePlan-Nutzende: QR-Code scannen oder den Link öffnen, um diese Tour zu laden.</string>
     <string name="qr_title">Mit der Kamera scannen</string>
     <string name="qr_hint">Wer RidePlan hat, öffnet die Tour; die anderen sehen die Ziele im Browser. Nichts läuft über einen Server.</string>
     <string name="qr_send_link">Link senden</string>
@@ -30,13 +32,13 @@
     <string name="close">Schließen</string>
     <string name="ride_default_name">Importierte Tour</string>
     <string name="ride_km">%1$s km</string>
-    <string name="ride_km_straight">%1$s Luftlinie</string>
+    <string name="ride_km_straight">%1$s Luftlinienentfernung</string>
     <string name="ride_source_gpx">aus GPX</string>
     <string name="ride_source_kml">aus KML</string>
     <string name="ride_source_google">aus Google Maps</string>
     <string name="ride_source_link">aus einem RidePlan-Link</string>
     <string name="err_link_broken">Dieser RidePlan-Link ist unvollständig oder beschädigt. Lass ihn dir noch einmal schicken.</string>
-    <string name="ride_straight_lines_note">Google liefert nur die Stopps, nicht die Straße: vorerst sind sie mit geraden Linien verbunden.</string>
+    <string name="ride_straight_lines_note">Der Google-Maps-Link enthält die Stopps, aber nicht die Straßen dazwischen. Tippe auf Fertig, um eine Route zu berechnen; eventuell musst du zuerst die Straßendaten herunterladen.</string>
     <string name="link_dialog_title">Google-Maps-Link</string>
     <string name="link_dialog_help">Erstelle in Google Maps die Route mit ihren Stopps, tippe auf Teilen und kopiere den Link. Füge ihn dann hier ein.</string>
     <string name="link_dialog_label">Routen-Link</string>
@@ -101,9 +103,9 @@
     <string name="route_unpaved">Unbefestigte Straße auf dieser Tour: %1$s Schotter oder verdichteter Belag, längster Abschnitt %2$s. Braun auf der Karte.</string>
     <string name="route_unpaved_dirt">Unbefestigte Straße auf dieser Tour: %1$s, davon %2$s Erde oder schlechter; längster Abschnitt %3$s. Dunkelbraun auf der Karte: prüfe, ob das zu deinem Motorrad und zum Wetter passt.</string>
     <string name="route_stops_title">Zwischenziele</string>
-    <string name="route_stops_hint">Tippen zum Wählen: Halt (du fährst hin) oder vorbei (ohne durch den Ort zu fahren).</string>
+    <string name="route_stops_hint">Wähle, ob du hier anhältst oder den Ort ohne Stopp durchfährst.</string>
     <string name="route_stop_stop">Halt: %1$s</string>
-    <string name="route_stop_pass">Vorbei: %1$s</string>
+    <string name="route_stop_pass">Durchfahren: %1$s</string>
     <string name="stop_edit_hint">Lange auf die Karte drücken, um einen Halt hinzuzufügen. Einen Halt ziehen, um ihn zu verschieben, antippen, um ihn zu entfernen oder die Reihenfolge zu ändern.</string>
     <string name="stop_edit_title">Halt %1$d von %2$d</string>
     <string name="stop_edit_earlier">Früher</string>
@@ -728,7 +730,7 @@
     <string name="nostr_relay_invalid">Nutze eine Adresse wie wss://relay.example.org (höchstens 8 Relays)</string>
     <string name="nostr_relays_reset">Standard-Relays wiederherstellen</string>
     <string name="nostr_follow_title">Einer Tour folgen</string>
-    <string name="nostr_follow_hint">Füge die Nostr-Adresse einer Tour ein: du bekommst ihre neuen Versionen</string>
+    <string name="nostr_follow_hint">Füge die RidePlan-Adresse ein, die mit nostr:naddr beginnt und von der Person geteilt wurde, die die Tour veröffentlicht hat.</string>
     <string name="nostr_follow">Tour holen</string>
     <string name="nostr_checking">Frage die Relays…</string>
     <string name="nostr_open_ride">Tour öffnen</string>

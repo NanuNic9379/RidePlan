@@ -22,7 +22,9 @@
     <string name="share_privacy_note">La salida y la llegada pueden revelar dónde vives o guardas la moto.</string>
     <string name="share_trim_ends">Quitar el primer y el último km</string>
     <string name="share_confirm">Archivo GPX</string>
+    <string name="share_gpx_for">Para apps de GPS y otras herramientas de navegación: exporta la ruta como archivo GPX.</string>
     <string name="share_qr">QR y enlace</string>
+    <string name="share_qr_for">Para quienes usan RidePlan: pueden escanear el código o abrir la ruta desde el enlace.</string>
     <string name="qr_title">Escanea con la cámara</string>
     <string name="qr_hint">Quien tenga RidePlan abre la ruta; los demás ven las paradas en el navegador. Nada pasa por un servidor.</string>
     <string name="qr_send_link">Enviar el enlace</string>
@@ -30,13 +32,13 @@
     <string name="close">Cerrar</string>
     <string name="ride_default_name">Ruta importada</string>
     <string name="ride_km">%1$s km</string>
-    <string name="ride_km_straight">%1$s en línea recta</string>
+    <string name="ride_km_straight">%1$s de distancia en línea recta</string>
     <string name="ride_source_gpx">desde GPX</string>
     <string name="ride_source_kml">desde KML</string>
     <string name="ride_source_google">desde Google Maps</string>
     <string name="ride_source_link">desde un enlace de RidePlan</string>
     <string name="err_link_broken">Este enlace de RidePlan está incompleto o dañado. Pide que te lo envíen de nuevo.</string>
-    <string name="ride_straight_lines_note">Google solo comparte las paradas, no la carretera: por ahora están unidas en línea recta.</string>
+    <string name="ride_straight_lines_note">El enlace de Google Maps incluye las paradas, pero no las carreteras entre ellas. Pulsa Hecho para calcular la ruta; quizá tengas que descargar antes los datos de carreteras.</string>
     <string name="link_dialog_title">Enlace de Google Maps</string>
     <string name="link_dialog_help">En Google Maps, crea la ruta con sus paradas, toca Compartir y copia el enlace. Luego pégalo aquí.</string>
     <string name="link_dialog_label">Enlace de la ruta</string>
@@ -101,9 +103,9 @@
     <string name="route_unpaved">Tramos sin asfaltar en esta ruta: %1$s de grava o tierra compactada, tramo más largo %2$s. En marrón en el mapa.</string>
     <string name="route_unpaved_dirt">Tramos sin asfaltar en esta ruta: %1$s, de ellos %2$s de tierra o peor; tramo más largo %3$s. En marrón oscuro en el mapa: comprueba que va bien para tu moto y el tiempo.</string>
     <string name="route_stops_title">Paradas</string>
-    <string name="route_stops_hint">Toca para elegir: parada (vas allí) o pasar cerca (sin entrar en el pueblo).</string>
+    <string name="route_stops_hint">Elige si quieres parar en este lugar o atravesar la localidad sin detenerte.</string>
     <string name="route_stop_stop">Parada: %1$s</string>
-    <string name="route_stop_pass">Pasar cerca: %1$s</string>
+    <string name="route_stop_pass">Atravesar: %1$s</string>
     <string name="stop_edit_hint">Mantén pulsado el mapa para añadir una parada. Arrastra una parada para moverla, tócala para quitarla o cambiar su orden.</string>
     <string name="stop_edit_title">Parada %1$d de %2$d</string>
     <string name="stop_edit_earlier">Antes</string>
@@ -729,7 +731,7 @@
     <string name="nostr_relay_invalid">Usa una dirección como wss://relay.example.org (como máximo 8 relays)</string>
     <string name="nostr_relays_reset">Restaurar los relays predeterminados</string>
     <string name="nostr_follow_title">Seguir una ruta</string>
-    <string name="nostr_follow_hint">Pega la dirección Nostr de una ruta: recibirás sus nuevas versiones</string>
+    <string name="nostr_follow_hint">Pega la dirección de RidePlan que empieza por nostr:naddr y que te haya enviado quien publicó la ruta.</string>
     <string name="nostr_follow">Obtener la ruta</string>
     <string name="nostr_checking">Preguntando a los relays…</string>
     <string name="nostr_open_ride">Abrir la ruta</string>

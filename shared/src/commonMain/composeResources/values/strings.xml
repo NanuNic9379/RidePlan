@@ -23,7 +23,9 @@
     <string name="share_privacy_note">Start and finish can reveal where you live or keep your bike.</string>
     <string name="share_trim_ends">Remove the first and last km</string>
     <string name="share_confirm">GPX file</string>
+    <string name="share_gpx_for">For GPS apps and other navigation tools: export this ride as a GPX file.</string>
     <string name="share_qr">QR and link</string>
+    <string name="share_qr_for">For RidePlan riders: scan the code or open the link to get this ride.</string>
     <string name="qr_title">Scan with the camera</string>
     <string name="qr_hint">Anyone with RidePlan opens the ride; others see the stops in the browser. Nothing goes through a server.</string>
     <string name="qr_send_link">Send the link</string>
@@ -31,13 +33,13 @@
     <string name="close">Close</string>
     <string name="ride_default_name">Imported ride</string>
     <string name="ride_km">%1$s km</string>
-    <string name="ride_km_straight">%1$s as the crow flies</string>
+    <string name="ride_km_straight">%1$s straight-line distance</string>
     <string name="ride_source_gpx">from GPX</string>
     <string name="ride_source_kml">from KML</string>
     <string name="ride_source_google">from Google Maps</string>
     <string name="ride_source_link">from a RidePlan link</string>
     <string name="err_link_broken">This RidePlan link is incomplete or damaged. Ask for it again.</string>
-    <string name="ride_straight_lines_note">Google only shares the stops, not the road, so for now they are joined with straight lines.</string>
+    <string name="ride_straight_lines_note">The Google Maps link shared the stops, not the roads between them. Tap Done to calculate a route; RidePlan may ask you to download road data first.</string>
     <string name="link_dialog_title">Google Maps link</string>
     <string name="link_dialog_help">In Google Maps, build the route with its stops, tap Share and copy the link. Then paste it here.</string>
     <string name="link_dialog_label">Route link</string>
@@ -102,9 +104,9 @@
     <string name="route_unpaved">Unpaved road on this ride: %1$s of gravel or compacted surface, longest stretch %2$s. Shown brown on the map.</string>
     <string name="route_unpaved_dirt">Unpaved road on this ride: %1$s, of which %2$s dirt or worse; longest stretch %3$s. Shown dark brown on the map: check it suits your bike and the weather.</string>
     <string name="route_stops_title">Stops</string>
-    <string name="route_stops_hint">Tap to choose: stop (you go there) or pass by (without riding into town).</string>
+    <string name="route_stops_hint">Choose whether to stop at this place or ride through its town.</string>
     <string name="route_stop_stop">Stop: %1$s</string>
-    <string name="route_stop_pass">Pass by: %1$s</string>
+    <string name="route_stop_pass">Ride through: %1$s</string>
     <string name="stop_edit_hint">Long-press the map to add a stop. Drag a stop to move it, tap it to remove it or change its order.</string>
     <string name="stop_edit_title">Stop %1$d of %2$d</string>
     <string name="stop_edit_earlier">Earlier</string>
@@ -729,7 +731,7 @@
     <string name="nostr_relay_invalid">Use an address like wss://relay.example.org (at most 8 relays)</string>
     <string name="nostr_relays_reset">Restore the default relays</string>
     <string name="nostr_follow_title">Follow a ride</string>
-    <string name="nostr_follow_hint">Paste the Nostr address of a ride: you get its new versions</string>
+    <string name="nostr_follow_hint">Paste a RidePlan ride address starting with nostr:naddr, shared by the ride's author.</string>
     <string name="nostr_follow">Get the ride</string>
     <string name="nostr_checking">Asking the relays…</string>
     <string name="nostr_open_ride">Open the ride</string>
