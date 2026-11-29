@@ -548,7 +548,7 @@ fun RideSheet(
             RoadNotesSection(state, routeActions)
             CountryWarningsSection(ride)
             TrackBansSection(ride, bike?.avoidsMotorways == true, routeActions?.checkTrack)
-            if (route == RouteState.Idle) offlineMap(ride)
+            if (route == RouteState.Idle && !Stages.active(ride)) offlineMap(ride)
             if (routeActions != null && ride.routable && route !is RouteState.NotCovered) {
                 RidingModeRow(state.options, enabled = !busy, onOpen = { settingsOpen = true })
                 StopKindsRow(ride.stops, enabled = !busy, onToggle = routeActions.toggleStop)
@@ -556,7 +556,7 @@ fun RideSheet(
                     Text(stringResource(Res.string.stop_edit_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            DaysSection(ride, enabled = !busy, fallbackName = title, onChange = { state.ride = it }, share = actions?.shareFiles)
+            DaysSection(ride, enabled = !busy, fallbackName = title, onChange = { state.ride = it }, share = actions?.shareFiles, offlineDay = { if (route == RouteState.Idle) offlineMap(it) })
             HorizontalDivider()
             saved()
             if (actions != null) {

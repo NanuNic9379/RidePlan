@@ -843,12 +843,12 @@
     <string name="ready_part_road">données routières</string>
     <string name="ready_part_map">carte</string>
     <string name="ready_part_map_update">mise à jour de la carte</string>
-    <string name="ready_get_all">Tout télécharger pour cette balade</string>
+    <string name="ready_get_all">Télécharger ce qui manque</string>
     <string name="ready_checking">Vérification de ce qui est sur le téléphone…</string>
     <string name="ready_looking_up">Recherche de ce qu'il faut télécharger…</string>
-    <string name="ready_mobile_ask">Vous êtes en données mobiles. Tout télécharger quand même pour cette balade ? Cela utilise environ %1$s de votre forfait.</string>
+    <string name="ready_mobile_ask">Vous êtes en données mobiles. Télécharger ce qui manque ? Cela utilise environ %1$s de votre forfait.</string>
     <string name="ready_downloading_road">Téléchargement des données routières : %1$s sur %2$s</string>
-    <string name="ready_downloading_map">Téléchargement de la carte de cette balade…</string>
+    <string name="ready_downloading_map">Téléchargement de la carte…</string>
     <string name="ready_err_network">Le téléchargement a échoué. Vérifiez la connexion et réessayez.</string>
     <string name="ready_err_space">Pas assez d'espace libre sur le téléphone pour les données routières.</string>
     <string name="ready_err_other">Le téléchargement a échoué : %1$s</string>
