@@ -815,6 +815,9 @@
     <string name="track_bans_partial">Solo una parte della traccia è stata controllata sui dati stradali.</string>
     <string name="track_bans_unchecked">Divieti non controllati: sul telefono non ci sono dati stradali per questa traccia.</string>
     <string name="nav_end_title">Terminare la navigazione?</string>
+    <string name="nav_interrupted_title">Navigazione interrotta</string>
+    <string name="nav_interrupted_text">Vuoi segnare questo percorso come eseguito?</string>
+    <string name="nav_interrupted_skip">Lasciare come non eseguito</string>
     <string name="nav_end_confirm">Termina</string>
     <string name="nav_keep_going">Continua a navigare</string>
     <string name="nav_paused_text">Navigazione in pausa: sei fermo da molto tempo.</string>

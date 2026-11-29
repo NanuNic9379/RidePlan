@@ -82,6 +82,9 @@ import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.nav_arrived_text
 import io.github.nanunic9379.rideplan.resources.nav_arrived_title
 import io.github.nanunic9379.rideplan.resources.nav_exit
+import io.github.nanunic9379.rideplan.resources.nav_interrupted_skip
+import io.github.nanunic9379.rideplan.resources.nav_interrupted_text
+import io.github.nanunic9379.rideplan.resources.nav_interrupted_title
 import io.github.nanunic9379.rideplan.resources.nav_follow_track
 import io.github.nanunic9379.rideplan.resources.nav_mark_done
 import io.github.nanunic9379.rideplan.resources.nav_mute
@@ -278,6 +281,7 @@ fun NavigationScreen(
     }
     val update = session.update
     val navRide = session.ride
+    var interruptedCompletionAsked by remember(ride) { mutableStateOf(false) }
     val hairpinEvents = remember(navRide) { Hairpins.warnings(navRide.line) }
     val announcedHairpins = remember(navRide, hairpinWarnings) { mutableSetOf<Int>() }
     var stations by remember(navRide) { mutableStateOf<List<FuelStation>?>(null) }
@@ -431,7 +435,33 @@ fun NavigationScreen(
         }
     }
 
-    if (exitAsked) EndNavigationDialog(onEnd = { onAskExit(false); onExit() }, onKeep = { onAskExit(false) })
+    if (exitAsked) EndNavigationDialog(
+        onEnd = {
+            onAskExit(false)
+            if (shouldAskCompletionAfterEarlyExit(session.arrived, onMarkDone != null)) interruptedCompletionAsked = true
+            else onExit()
+        },
+        onKeep = { onAskExit(false) },
+    )
+
+    if (interruptedCompletionAsked) AlertDialog(
+        onDismissRequest = { interruptedCompletionAsked = false; onExit() },
+        title = { Text(stringResource(Res.string.nav_interrupted_title)) },
+        text = { Text(stringResource(Res.string.nav_interrupted_text)) },
+        confirmButton = {
+            Button(
+                onClick = { interruptedCompletionAsked = false; onMarkDone?.invoke(); onExit() },
+                Modifier.heightIn(min = ButtonHeight),
+                shape = Radius.Control,
+            ) { Text(stringResource(Res.string.nav_mark_done)) }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = { interruptedCompletionAsked = false; onExit() },
+                Modifier.heightIn(min = ButtonHeight),
+            ) { Text(stringResource(Res.string.nav_interrupted_skip)) }
+        },
+    )
 
     if (session.batteryPrompt) {
         AlertDialog(
