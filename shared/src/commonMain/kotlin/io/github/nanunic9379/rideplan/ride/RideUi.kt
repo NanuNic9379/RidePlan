@@ -271,11 +271,11 @@ class RideScreenState {
      * "Done" (#33): the planned ride becomes a ride like the others. Clearing [plan] lets [App]
      * save it to "Your rides"; the sheet opens on it and the camera frames it.
      */
-    fun finishPlan(): Ride? {
+    fun finishPlan(defaultName: String? = null): Ride? {
         val draft = plan ?: return null
         val current = ride ?: return null
         if (!draft.canFinish) return null
-        val done = draft.finished(current)
+        val done = draft.finished(current, defaultName)
         plan = null
         planLeaving = false
         ride = done

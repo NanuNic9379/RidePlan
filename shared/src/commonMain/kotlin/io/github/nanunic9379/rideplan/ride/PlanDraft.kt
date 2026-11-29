@@ -67,8 +67,8 @@ data class PlanDraft(
     fun ride(): Ride = Ride(null, emptyList(), stops, Ride.Source.PLANNED)
 
     /** "Done": [current] (the planned ride, routed or still being routed) with the typed name. */
-    fun finished(current: Ride): Ride {
-        val clean = name.trim().ifEmpty { null }
+    fun finished(current: Ride, defaultName: String? = null): Ride {
+        val clean = name.trim().ifEmpty { defaultName?.trim()?.takeIf(String::isNotEmpty) }
         return if (current.name == clean) current else current.copy(name = clean)
     }
 

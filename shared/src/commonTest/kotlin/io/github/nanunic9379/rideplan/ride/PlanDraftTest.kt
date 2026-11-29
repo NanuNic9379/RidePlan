@@ -116,6 +116,8 @@ class PlanDraftTest {
         val plain = PlanDraft().withTap(como).withTap(menaggio)
         val ride = plain.ride()
         assertSame(ride, plain.finished(ride))
+        assertEquals("Como - Menaggio", plain.finished(ride, "Como - Menaggio").name)
+        assertEquals("Custom", plain.withName(" Custom ").finished(ride, "Como - Menaggio").name)
         assertEquals(PlanDraft.MAX_NAME, PlanDraft().withName("x".repeat(200)).name.length)
     }
 

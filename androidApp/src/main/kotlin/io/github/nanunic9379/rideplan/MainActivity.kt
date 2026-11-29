@@ -77,6 +77,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -236,6 +237,7 @@ class MainActivity : ComponentActivity() {
                 openSettings = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } },
             ),
             whatsNew = whatsNewActions,
+            resolveRideName = ::resolveRideName,
         )
         onBackPressedDispatcher.addCallback(this, backToHome)
         setContent {
@@ -272,6 +274,25 @@ class MainActivity : ComponentActivity() {
             )
         }
         if (savedInstanceState == null) handle(intent)
+    }
+
+    /** Resolve a readable default name for a map-planned ride; null keeps the existing fallback. */
+    private suspend fun resolveRideName(points: List<LatLon>): String? = withContext(Dispatchers.IO) {
+        if (points.size < 2) return@withContext null
+        val geocoder = Geocoder(this@MainActivity, Locale.getDefault())
+        @Suppress("DEPRECATION")
+        fun locality(point: LatLon): String? = runCatching {
+            geocoder.getFromLocation(point.lat, point.lon, 1)?.firstOrNull()?.let { address ->
+                sequenceOf(address.locality, address.subLocality, address.subAdminArea, address.adminArea)
+                    .filterNotNull()
+                    .firstOrNull(String::isNotBlank)
+                    ?.trim()
+            }
+        }.getOrNull()
+
+        val start = locality(points.first()) ?: return@withContext null
+        val end = locality(points.last()) ?: return@withContext null
+        if (start.equals(end, ignoreCase = true)) start else "$start - $end"
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
