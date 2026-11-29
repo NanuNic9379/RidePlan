@@ -103,9 +103,11 @@ import io.github.nanunic9379.rideplan.resources.ride_stops
 import io.github.nanunic9379.rideplan.resources.ride_straight_lines_note
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.share_confirm
+import io.github.nanunic9379.rideplan.resources.share_gpx_for
 import io.github.nanunic9379.rideplan.resources.share_gpx
 import io.github.nanunic9379.rideplan.resources.share_privacy_note
 import io.github.nanunic9379.rideplan.resources.share_qr
+import io.github.nanunic9379.rideplan.resources.share_qr_for
 import io.github.nanunic9379.rideplan.resources.share_qr_deviation
 import io.github.nanunic9379.rideplan.resources.share_qr_deviation_far
 import io.github.nanunic9379.rideplan.resources.share_title
@@ -637,7 +639,17 @@ internal fun ShareDialog(ride: Ride, zones: List<PrivateZone>, onDismiss: () -> 
                         Text(stringResource(Res.string.share_confirm))
                     }
                 }
-                if (gpxFirst) { gpx(); qr() } else { qr(); gpx() }
+                if (gpxFirst) {
+                    gpx()
+                    Text(stringResource(Res.string.share_gpx_for), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    qr()
+                    Text(stringResource(Res.string.share_qr_for), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    qr()
+                    Text(stringResource(Res.string.share_qr_for), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    gpx()
+                    Text(stringResource(Res.string.share_gpx_for), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         },
         confirmButton = {},

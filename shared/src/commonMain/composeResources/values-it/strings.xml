@@ -22,7 +22,9 @@
     <string name="share_privacy_note">Partenza e arrivo possono rivelare dove abiti o dove tieni la moto.</string>
     <string name="share_trim_ends">Togli il primo e l'ultimo km</string>
     <string name="share_confirm">File GPX</string>
+    <string name="share_gpx_for">Per navigatori e altre app: esporta il giro come file GPX.</string>
     <string name="share_qr">QR e link</string>
+    <string name="share_qr_for">Per chi usa RidePlan: può scansionare il codice o aprire il giro dal link.</string>
     <string name="qr_title">Inquadra con la fotocamera</string>
     <string name="qr_hint">Chi ha RidePlan apre il giro; gli altri vedono le tappe nel browser. Niente passa da un server.</string>
     <string name="qr_send_link">Invia il link</string>
@@ -30,13 +32,13 @@
     <string name="close">Chiudi</string>
     <string name="ride_default_name">Giro importato</string>
     <string name="ride_km">%1$s km</string>
-    <string name="ride_km_straight">%1$s in linea d’aria</string>
+    <string name="ride_km_straight">%1$s in linea retta</string>
     <string name="ride_source_gpx">da GPX</string>
     <string name="ride_source_kml">da KML</string>
     <string name="ride_source_google">da Google Maps</string>
     <string name="ride_source_link">da un link RidePlan</string>
     <string name="err_link_broken">Questo link RidePlan è incompleto o rovinato. Fattelo mandare di nuovo.</string>
-    <string name="ride_straight_lines_note">Da Google arrivano solo le tappe, non la strada: per ora sono unite in linea retta.</string>
+    <string name="ride_straight_lines_note">Il link di Google Maps contiene le tappe, non le strade del percorso. Tocca Fatto per calcolare il giro; potrebbe essere necessario scaricare prima i dati stradali.</string>
     <string name="link_dialog_title">Link di Google Maps</string>
     <string name="link_dialog_help">In Google Maps crea il percorso con le tappe, tocca Condividi e copia il link. Poi incollalo qui.</string>
     <string name="link_dialog_label">Link del percorso</string>
@@ -101,9 +103,9 @@
     <string name="route_unpaved">Sterrato su questo giro: %1$s di ghiaia o terra battuta, tratto più lungo %2$s. In marrone sulla mappa.</string>
     <string name="route_unpaved_dirt">Sterrato su questo giro: %1$s, di cui %2$s di fondo naturale o peggio; tratto più lungo %3$s. In marrone scuro sulla mappa: valuta se va bene per la tua moto e per il meteo.</string>
     <string name="route_stops_title">Tappe</string>
-    <string name="route_stops_hint">Tocca per scegliere: sosta (ci arrivi) o passa vicino (senza entrare in paese).</string>
+    <string name="route_stops_hint">Scegli se fermarti in questo luogo o attraversarne il paese senza soste.</string>
     <string name="route_stop_stop">Sosta: %1$s</string>
-    <string name="route_stop_pass">Passa vicino: %1$s</string>
+    <string name="route_stop_pass">Attraversa: %1$s</string>
     <string name="stop_edit_hint">Tieni premuto sulla mappa per aggiungere una tappa. Trascina una tappa per spostarla, toccala per toglierla o cambiarne l’ordine.</string>
     <string name="stop_edit_title">Tappa %1$d di %2$d</string>
     <string name="stop_edit_earlier">Prima</string>
@@ -728,7 +730,7 @@
     <string name="nostr_relay_invalid">Usa un indirizzo come wss://relay.example.org (al massimo 8 relay)</string>
     <string name="nostr_relays_reset">Ripristina i relay predefiniti</string>
     <string name="nostr_follow_title">Segui un giro</string>
-    <string name="nostr_follow_hint">Incolla l'indirizzo Nostr di un giro: ne riceverai le nuove versioni</string>
+    <string name="nostr_follow_hint">Incolla l'indirizzo RidePlan che inizia con nostr:naddr, condiviso da chi ha pubblicato il giro.</string>
     <string name="nostr_follow">Scarica il giro</string>
     <string name="nostr_checking">Chiedo ai relay…</string>
     <string name="nostr_open_ride">Apri il giro</string>

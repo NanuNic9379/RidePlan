@@ -22,7 +22,9 @@
     <string name="share_privacy_note">Le départ et l'arrivée peuvent révéler où tu habites ou gares ta moto.</string>
     <string name="share_trim_ends">Retirer le premier et le dernier km</string>
     <string name="share_confirm">Fichier GPX</string>
+    <string name="share_gpx_for">Pour les applis GPS et autres outils de navigation : exporte la balade en fichier GPX.</string>
     <string name="share_qr">QR et lien</string>
+    <string name="share_qr_for">Pour les personnes qui utilisent RidePlan : elles peuvent scanner le code ou ouvrir la balade avec le lien.</string>
     <string name="qr_title">Scanne avec l'appareil photo</string>
     <string name="qr_hint">Avec RidePlan, la balade s'ouvre ; les autres voient les étapes dans le navigateur. Rien ne passe par un serveur.</string>
     <string name="qr_send_link">Envoyer le lien</string>
@@ -30,13 +32,13 @@
     <string name="close">Fermer</string>
     <string name="ride_default_name">Balade importée</string>
     <string name="ride_km">%1$s km</string>
-    <string name="ride_km_straight">%1$s à vol d’oiseau</string>
+    <string name="ride_km_straight">%1$s en ligne droite</string>
     <string name="ride_source_gpx">depuis GPX</string>
     <string name="ride_source_kml">depuis KML</string>
     <string name="ride_source_google">depuis Google Maps</string>
     <string name="ride_source_link">depuis un lien RidePlan</string>
     <string name="err_link_broken">Ce lien RidePlan est incomplet ou abîmé. Demande-le à nouveau.</string>
-    <string name="ride_straight_lines_note">Google ne partage que les étapes, pas la route : pour l’instant elles sont reliées en ligne droite.</string>
+    <string name="ride_straight_lines_note">Le lien Google Maps fournit les étapes, pas les routes entre elles. Appuie sur Terminé pour calculer l’itinéraire ; il faudra peut-être télécharger les données routières.</string>
     <string name="link_dialog_title">Lien Google Maps</string>
     <string name="link_dialog_help">Dans Google Maps, crée l’itinéraire avec ses étapes, touche Partager et copie le lien. Puis colle-le ici.</string>
     <string name="link_dialog_label">Lien de l’itinéraire</string>
@@ -101,9 +103,9 @@
     <string name="route_unpaved">Route non goudronnée sur ce parcours : %1$s de gravier ou de terre compactée, plus long tronçon %2$s. En marron sur la carte.</string>
     <string name="route_unpaved_dirt">Route non goudronnée sur ce parcours : %1$s, dont %2$s de terre ou pire ; plus long tronçon %3$s. En marron foncé sur la carte : vérifie que cela convient à ta moto et à la météo.</string>
     <string name="route_stops_title">Étapes</string>
-    <string name="route_stops_hint">Touche pour choisir : arrêt (tu y vas) ou passer à côté (sans traverser le village).</string>
+    <string name="route_stops_hint">Choisis si tu veux t’arrêter ici ou traverser la ville sans t’y arrêter.</string>
     <string name="route_stop_stop">Arrêt : %1$s</string>
-    <string name="route_stop_pass">Passer à côté : %1$s</string>
+    <string name="route_stop_pass">Traverser : %1$s</string>
     <string name="stop_edit_hint">Appuyez longuement sur la carte pour ajouter une étape. Faites glisser une étape pour la déplacer, touchez-la pour la retirer ou changer son ordre.</string>
     <string name="stop_edit_title">Étape %1$d sur %2$d</string>
     <string name="stop_edit_earlier">Avant</string>
@@ -729,7 +731,7 @@
     <string name="nostr_relay_invalid">Utilisez une adresse comme wss://relay.example.org (8 relais au plus)</string>
     <string name="nostr_relays_reset">Rétablir les relais par défaut</string>
     <string name="nostr_follow_title">Suivre une balade</string>
-    <string name="nostr_follow_hint">Collez l'adresse Nostr d'une balade : vous recevrez ses nouvelles versions</string>
+    <string name="nostr_follow_hint">Colle l’adresse RidePlan commençant par nostr:naddr, partagée par la personne qui a publié la balade.</string>
     <string name="nostr_follow">Récupérer la balade</string>
     <string name="nostr_checking">Interrogation des relais…</string>
     <string name="nostr_open_ride">Ouvrir la balade</string>
