@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.nav_offline_anyway
 import io.github.nanunic9379.rideplan.resources.nav_offline_download
-import io.github.nanunic9379.rideplan.resources.nav_offline_download_size
 import io.github.nanunic9379.rideplan.resources.nav_offline_text
 import io.github.nanunic9379.rideplan.resources.nav_offline_title
 import io.github.nanunic9379.rideplan.resources.ready_checking
@@ -116,6 +115,7 @@ class ReadyOfflineActions(
         private set
 
     private var job: Job? = null
+    private var navigationGeneration = 0
     private var offerKey: String? = null
     private var offer: RideMap.Offer? = null
 
@@ -156,6 +156,49 @@ class ReadyOfflineActions(
             }
             run(key, get, notCovered)
         }
+    }
+
+    /** Download only the road data needed for offline rerouting, not the visual map. */
+    fun getRoadData(ride: Ride) {
+        if (job?.isActive == true) return
+        val key = RideMap.rideKey(ride.track)
+        job = scope.launch {
+            status = ReadyStatus.LookingUp(key)
+            val planned = attempt(key) { planRoadData(ReadyOffline.points(ride)) } ?: return@launch
+            val road = planned.value
+            if (road == null) {
+                status = ReadyStatus.NotCovered(key)
+                checks++
+                return@launch
+            }
+            val get = GetEverything(road, map = null)
+            if (mustAskForMobile()) {
+                status = ReadyStatus.AskMobile(key, get)
+                return@launch
+            }
+            run(key, get, notCovered = false)
+        }
+    }
+
+    /** Start a temporary visual map download without waiting for Wi-Fi or delaying navigation. */
+    fun navigationStarted(ride: Ride) {
+        if (ride.straightLines) return
+        val generation = ++navigationGeneration
+        scope.launch {
+            val key = RideMap.rideKey(ride.track)
+            if (ReadyOffline.mapState(key, rideMap.saved) == MapState.SAVED) return@launch
+            if (rideMap.temporarySaved.any { it.info.ride == key && it.info.complete }) return@launch
+            if (rideMap.status is RideMapStatus.Downloading) return@launch
+            val plan = ReadyOffline.planOf(offer(key, ride.track)) ?: return@launch
+            if (generation != navigationGeneration) return@launch
+            rideMap.downloadTemporary(RideMapRequest(key, ride.name, plan))
+        }
+    }
+
+    /** Temporary map tiles are useful only until this navigation session ends. */
+    fun navigationEnded() {
+        navigationGeneration++
+        rideMap.clearTemporary()
     }
 
     /** The rider accepted mobile data for everything. */
@@ -334,35 +377,32 @@ private fun MainButton(text: String, enabled: Boolean = true, onClick: () -> Uni
 }
 
 /**
- * "Navigate" with a check first (#68): when the ride is not ready without signal, a warning
- * with "Download now" and "Navigate anyway"; otherwise navigation starts at once. While the
- * check is still running it does not hold the rider back. [onDownload]: the download started,
- * e.g. open the ride sheet so its progress shows.
+ * "Navigate" checks that road data for offline rerouting exists. The visual map downloads in the
+ * background once navigation starts and is discarded when it ends. [onDownload]: the road-data
+ * download started, e.g. open the ride sheet so its progress shows.
  */
 @Composable
 fun rememberNavigateCheck(ride: Ride?, ready: ReadyOfflineActions?, onDownload: () -> Unit, navigate: () -> Unit): () -> Unit {
     val readiness = rememberOfflineReadiness(ride, ready)
     var asking by remember { mutableStateOf(false) }
-    if (asking && ride != null && ready != null && readiness != null && !readiness.ready) {
+    val roadDataMissing = OfflineNeed.ROAD_DATA in readiness?.missing.orEmpty()
+    if (asking && ride != null && ready != null && roadDataMissing) {
         val key = remember(ride.track) { RideMap.rideKey(ride.track) }
         val busy = ready.busy(key) || ready.rideMap.status is RideMapStatus.Downloading
-        val canGet = readiness.canDownload && !busy
-        // Only the map size is known offline; the road data size comes once online.
-        val mapOnly = OfflineNeed.ROAD_DATA !in readiness.missing
-        val size = readiness.mapPlan?.estimate?.bytes?.takeIf { mapOnly }
+        val canGet = !busy
         AlertDialog(
             onDismissRequest = { asking = false },
             icon = { Icon(AppIcons.Warning, contentDescription = null) },
             title = { Text(stringResource(Res.string.nav_offline_title)) },
-            text = { Text(stringResource(Res.string.nav_offline_text, partsText(readiness.missing))) },
+            text = { Text(stringResource(Res.string.nav_offline_text, partsText(listOf(OfflineNeed.ROAD_DATA)))) },
             confirmButton = {
                 if (canGet) {
                     Button(
-                        onClick = { asking = false; ready.getEverything(ride, readiness); onDownload() },
+                        onClick = { asking = false; ready.getRoadData(ride); onDownload() },
                         modifier = Modifier.heightIn(min = Touch.Min),
                         shape = Radius.Control,
                     ) {
-                        Text(if (size != null) stringResource(Res.string.nav_offline_download_size, formatBytes(size)) else stringResource(Res.string.nav_offline_download))
+                        Text(stringResource(Res.string.nav_offline_download))
                     }
                 }
             },
@@ -373,5 +413,8 @@ fun rememberNavigateCheck(ride: Ride?, ready: ReadyOfflineActions?, onDownload: 
             },
         )
     }
-    return { if (readiness != null && !readiness.ready) asking = true else navigate() }
+    return {
+        if (roadDataMissing && ready != null) asking = true
+        else navigate()
+    }
 }

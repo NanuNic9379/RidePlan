@@ -196,22 +196,30 @@ object RideMapNetwork {
 }
 
 /**
- * The saved ride maps (#1): MapLibre offline packs in the map's own database, so the map uses
- * them by itself when there is no signal. One download at a time, always started by the rider.
+ * The saved ride maps (#1) and temporary navigation maps: MapLibre offline packs in its own
+ * database, so the map uses them without signal. One download at a time.
  */
 class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
     private val density = context.resources.displayMetrics.density
     private var job: Job? = null
+    private var temporaryDownload = false
 
     /** Set by the activity: "Download only on Wi-Fi" is on and the network is metered (#44). */
     var mustAskForMobile: () -> Boolean = { false }
 
-    val actions = RideMapActions(download = ::download, cancel = ::cancel, delete = ::delete)
+    val actions = RideMapActions(
+        download = { request, mobileConfirmed -> download(request, mobileConfirmed) },
+        cancel = ::cancel,
+        delete = ::delete,
+        downloadTemporary = { request -> download(request, mobileConfirmed = true, temporary = true) },
+        clearTemporary = ::clearTemporary,
+    )
 
     init {
         RideMapNetwork.configure(context)
         scope.launch {
             val storage = storage() ?: return@launch
+            packs(storage).filter { info(it)?.temporary == true }.forEach { runCatching { storage.delete(it) } }
             combine(storage.state, RideMapNetwork.latest) { state, _ -> state }.collect { state ->
                 if (state is OfflineStorageState.Ready) show(state.packs)
             }
@@ -238,25 +246,29 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    private fun download(request: RideMapRequest, mobileConfirmed: Boolean) {
+    private fun download(request: RideMapRequest, mobileConfirmed: Boolean, temporary: Boolean = false) {
         if (job?.isActive == true) return
         if (!mobileConfirmed && mustAskForMobile()) {
             actions.status = RideMapStatus.AskMobile(request)
             return
         }
+        temporaryDownload = temporary
         val estimate = request.plan.estimate
         actions.status = RideMapStatus.Downloading(request.ride, 0, estimate.tiles, 0)
         job = scope.launch {
             val storage = storage()
             if (storage == null) {
                 actions.status = RideMapStatus.Failed(request, RideMapError.OTHER, "map storage")
+                temporaryDownload = false
                 return@launch
             }
             val mine = packs(storage).filter { info(it)?.ride == request.ride }
             // The same unfinished map resumes; anything else of this ride (older tiles, other
             // detail) goes once the new one is complete, so the old map works until then.
-            var pack = mine.firstOrNull { p -> info(p)?.let { !it.complete && it.maxZoom == estimate.maxZoom } == true }
-            val older = mine - setOfNotNull(pack)
+            var pack = mine.firstOrNull { p ->
+                info(p)?.let { !it.complete && it.temporary == temporary && it.maxZoom == estimate.maxZoom } == true
+            }
+            val older = if (temporary) emptySet() else mine - setOfNotNull(pack)
             var done = false
             try {
                 if (pack == null) {
@@ -267,6 +279,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
                         tiles = estimate.tiles,
                         bytes = estimate.bytes,
                         savedAt = System.currentTimeMillis(),
+                        temporary = temporary,
                     )
                     pack = storage.create(definition(request.plan), info.encode())
                 }
@@ -339,6 +352,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
                         }
                     }
                     refresh(storage)
+                    temporaryDownload = false
                 }
             }
         }
@@ -359,6 +373,20 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    /** Cancel an in-flight temporary download and remove only temporary packs. */
+    private fun clearTemporary() {
+        val running = job.takeIf { temporaryDownload }
+        running?.cancel()
+        scope.launch {
+            running?.join()
+            val storage = storage() ?: return@launch
+            for (pack in packs(storage)) {
+                if (info(pack)?.temporary == true) runCatching { storage.delete(pack) }
+            }
+            refresh(storage)
+        }
+    }
+
     private suspend fun storage(): OfflineStorage? = runCatching {
         DefaultMapRuntime.instance.offlineStorage.also { s -> s.state.first { it is OfflineStorageState.Ready || it is OfflineStorageState.Failed } }
     }.getOrNull()
@@ -370,12 +398,14 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
 
     private fun show(packs: Set<OfflinePack>) {
         val latest = RideMapNetwork.latest.value
-        actions.saved = packs.mapNotNull { pack ->
+        val mapped = packs.mapNotNull { pack ->
             val info = info(pack) ?: return@mapNotNull null
             val bytes = (pack.downloadProgress.value as? DownloadProgress.Healthy)?.completedResourceBytes
                 ?.takeIf { it > 0 } ?: if (info.complete) info.bytes else 0
             SavedRideMap(info, bytes, stale = info.complete && info.version != null && latest != null && info.version != latest)
         }.sortedByDescending { it.info.savedAt }
+        actions.temporarySaved = mapped.filter { it.info.temporary }
+        actions.saved = mapped.filterNot { it.info.temporary }
     }
 
     private fun info(pack: OfflinePack): RideMapInfo? = RideMapInfo.decode(pack.metadata.value)
