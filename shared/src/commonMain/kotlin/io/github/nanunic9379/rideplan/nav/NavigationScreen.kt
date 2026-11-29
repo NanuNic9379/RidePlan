@@ -164,7 +164,7 @@ private object NavColors {
 }
 
 /** Big touch targets: usable with gloves. */
-private val ButtonHeight = 56.dp
+private val ButtonHeight = 64.dp
 
 @Composable
 private fun NowPlayingBubble(
@@ -218,7 +218,7 @@ private fun NowPlayingBubble(
             ) {
                 Text("⏭", Modifier.semantics { contentDescription = nextLabel }, style = MaterialTheme.typography.titleLarge)
             }
-            IconButton(onClick = onHide, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = onHide, modifier = Modifier.size(64.dp)) {
                 Icon(AppIcons.Close, contentDescription = stringResource(Res.string.now_playing_controls_hide))
             }
         }

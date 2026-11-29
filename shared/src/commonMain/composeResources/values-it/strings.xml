@@ -263,6 +263,7 @@
     <string name="new_ride_explore">Esplora la mappa</string>
     <string name="rides_empty_filter">Nessun giro con questi filtri.</string>
     <string name="rides_search">Cerca giri, posti, note</string>
+    <string name="rides_search_clear">Cancella ricerca</string>
     <string name="rides_sort">Ordina e filtra</string>
     <string name="sort_title">Ordina per</string>
     <string name="sort_last_opened">Ultimi aperti</string>

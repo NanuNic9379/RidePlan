@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan.ui
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -12,6 +13,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
 
 /**
  * RidePlan look (see docs/design/UX.md): asphalt and paper road maps. The chrome sits on a
@@ -48,7 +52,7 @@ object Radius {
 /** Figures that line up and do not jump while they change: km, time, speed. */
 val TabularFigures = TextStyle(fontFeatureSettings = "tnum")
 
-private val Light = lightColorScheme(
+internal val Light = lightColorScheme(
     // Darker than the brand orange so white text on it and orange text on the surface reach 4.5:1.
     primary = Color(0xFF9C4400),
     onPrimary = Color.White,
@@ -83,7 +87,7 @@ private val Light = lightColorScheme(
     inversePrimary = Color(0xFFFFB68A),
 )
 
-private val Dark = darkColorScheme(
+internal val Dark = darkColorScheme(
     // The brand orange itself: bright and readable on the dark surface (contrast about 7.8:1).
     primary = Brand.Orange,
     onPrimary = Color(0xFF2B1100),
@@ -139,6 +143,54 @@ private val Shape = Shapes(
     // Sheets and dialogs.
     extraLarge = RoundedCornerShape(24.dp),
 )
+
+/** One foreground/background pair included in the palette's contrast audit. */
+internal data class ContrastPair(val name: String, val foreground: Color, val background: Color, val minimum: Double)
+
+/** WCAG relative luminance contrast for opaque sRGB colors. */
+internal fun contrastRatio(first: Color, second: Color): Double {
+    fun luminance(color: Color): Double {
+        fun linear(channel: Float): Double {
+            val value = channel.toDouble()
+            return if (value <= 0.04045) value / 12.92 else ((value + 0.055) / 1.055).pow(2.4)
+        }
+        return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
+    }
+    val a = luminance(first)
+    val b = luminance(second)
+    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+}
+
+/** Text and icon foregrounds checked against the backgrounds used throughout the app. */
+internal fun contrastPairs(scheme: ColorScheme): List<ContrastPair> = buildList {
+    fun text(name: String, foreground: Color, background: Color) { add(ContrastPair(name, foreground, background, 4.5)) }
+    fun icon(name: String, foreground: Color, background: Color) { add(ContrastPair(name, foreground, background, 3.0)) }
+
+    text("onPrimary/primary", scheme.onPrimary, scheme.primary)
+    text("onPrimaryContainer/primaryContainer", scheme.onPrimaryContainer, scheme.primaryContainer)
+    text("onSecondary/secondary", scheme.onSecondary, scheme.secondary)
+    text("onSecondaryContainer/secondaryContainer", scheme.onSecondaryContainer, scheme.secondaryContainer)
+    text("onTertiary/tertiary", scheme.onTertiary, scheme.tertiary)
+    text("onTertiaryContainer/tertiaryContainer", scheme.onTertiaryContainer, scheme.tertiaryContainer)
+    text("onError/error", scheme.onError, scheme.error)
+    text("onErrorContainer/errorContainer", scheme.onErrorContainer, scheme.errorContainer)
+    text("onBackground/background", scheme.onBackground, scheme.background)
+    text("inverseOnSurface/inverseSurface", scheme.inverseOnSurface, scheme.inverseSurface)
+    val surfaces = listOf(
+        "surface" to scheme.surface,
+        "surfaceVariant" to scheme.surfaceVariant,
+        "surfaceContainerLowest" to scheme.surfaceContainerLowest,
+        "surfaceContainerLow" to scheme.surfaceContainerLow,
+        "surfaceContainer" to scheme.surfaceContainer,
+        "surfaceContainerHigh" to scheme.surfaceContainerHigh,
+        "surfaceContainerHighest" to scheme.surfaceContainerHighest,
+    )
+    surfaces.forEach { (name, color) ->
+        text("onSurface/$name", scheme.onSurface, color)
+        text("onSurfaceVariant/$name", scheme.onSurfaceVariant, color)
+        icon("outline/$name", scheme.outline, color)
+    }
+}
 
 @Composable
 fun RidePlanTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {

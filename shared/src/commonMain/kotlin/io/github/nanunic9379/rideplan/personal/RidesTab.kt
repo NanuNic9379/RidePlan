@@ -95,6 +95,7 @@ import io.github.nanunic9379.rideplan.resources.new_ride_explore
 import io.github.nanunic9379.rideplan.resources.ride_stops
 import io.github.nanunic9379.rideplan.resources.rides_empty_filter
 import io.github.nanunic9379.rideplan.resources.rides_search
+import io.github.nanunic9379.rideplan.resources.rides_search_clear
 import io.github.nanunic9379.rideplan.resources.rides_sort
 import io.github.nanunic9379.rideplan.resources.sort_last_done
 import io.github.nanunic9379.rideplan.resources.sort_last_opened
@@ -222,7 +223,9 @@ fun RidesTab(store: ProfileStore, rides: RideScreenState, padding: PaddingValues
                 placeholder = { Text(stringResource(Res.string.rides_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
                 trailingIcon = if (q.text.isNotEmpty()) ({
-                    IconButton(onClick = { rides.query = q.copy(text = "") }) { Icon(AppIcons.Close, contentDescription = null) }
+                    IconButton(onClick = { rides.query = q.copy(text = "") }, modifier = Modifier.size(Touch.Glove)) {
+                        Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_search_clear))
+                    }
                 }) else null,
                 singleLine = true,
                 shape = Radius.Control,

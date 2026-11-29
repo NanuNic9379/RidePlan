@@ -264,6 +264,7 @@
     <string name="new_ride_explore">Explore the map</string>
     <string name="rides_empty_filter">No rides with these filters.</string>
     <string name="rides_search">Search rides, places, notes</string>
+    <string name="rides_search_clear">Clear search</string>
     <string name="rides_sort">Sort and filter</string>
     <string name="sort_title">Sort by</string>
     <string name="sort_last_opened">Last opened</string>
