@@ -891,4 +891,11 @@
     <string name="hairpin_warnings_voice">Voice</string>
     <string name="nav_hairpin_ahead">Tight hairpin ahead</string>
     <string name="nav_hairpins_series">Several tight hairpins over the next %1$s km</string>
+    <string name="whats_new_title">What’s new</string>
+    <string name="whats_new_intro">Here are the highlights in this version.</string>
+    <string name="whats_new_201_map_markers">Map features are easier to tell apart: each type now has its own pin.</string>
+    <string name="whats_new_202_first_launch">A short summary now appears after an update or installation. You can open it again from Info &amp; updates.</string>
+    <string name="whats_new_open">What’s new</string>
+    <string name="whats_new_open_sub">See the latest release highlights</string>
+    <string name="whats_new_done">Got it</string>
 </resources>

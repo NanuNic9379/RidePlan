@@ -890,4 +890,11 @@
     <string name="hairpin_warnings_voice">Sprache</string>
     <string name="nav_hairpin_ahead">Enge Kehre voraus</string>
     <string name="nav_hairpins_series">Mehrere enge Kehren auf den nächsten %1$s km</string>
+    <string name="whats_new_title">Neuigkeiten</string>
+    <string name="whats_new_intro">Das sind die Neuerungen dieser Version.</string>
+    <string name="whats_new_201_map_markers">Kartenelemente sind leichter zu unterscheiden: Jeder Typ hat jetzt eine eigene Markierung.</string>
+    <string name="whats_new_202_first_launch">Nach einem Update oder einer Installation erscheint eine kurze Übersicht. Du kannst sie unter Info und Updates erneut öffnen.</string>
+    <string name="whats_new_open">Neuigkeiten</string>
+    <string name="whats_new_open_sub">Die Neuerungen der aktuellen Version ansehen</string>
+    <string name="whats_new_done">Verstanden</string>
 </resources>

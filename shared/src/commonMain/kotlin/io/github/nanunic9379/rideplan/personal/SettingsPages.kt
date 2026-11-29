@@ -83,6 +83,8 @@ import io.github.nanunic9379.rideplan.resources.info_source
 import io.github.nanunic9379.rideplan.resources.info_source_text
 import io.github.nanunic9379.rideplan.resources.info_title
 import io.github.nanunic9379.rideplan.resources.info_version
+import io.github.nanunic9379.rideplan.resources.whats_new_open
+import io.github.nanunic9379.rideplan.resources.whats_new_open_sub
 import io.github.nanunic9379.rideplan.resources.language_help
 import io.github.nanunic9379.rideplan.resources.language_phone
 import io.github.nanunic9379.rideplan.resources.language_title
@@ -559,6 +561,16 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
                 SwitchRow(AppIcons.Refresh, stringResource(Res.string.update_check_start), stringResource(Res.string.update_check_text), s.checkUpdates) { v ->
                     store.update { it.copy(settings = it.settings.copy(checkUpdates = v)) }
                 }
+            }
+        }
+        platform?.whatsNew?.takeIf { it.canOpenLatest }?.let { whatsNew ->
+            RowGroup {
+                NavRow(
+                    AppIcons.Info,
+                    stringResource(Res.string.whats_new_open),
+                    stringResource(Res.string.whats_new_open_sub),
+                    onClick = whatsNew::openLatest,
+                )
             }
         }
         val open = platform?.openUrl

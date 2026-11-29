@@ -52,6 +52,7 @@ import io.github.nanunic9379.rideplan.profile.unitsFor
 import io.github.nanunic9379.rideplan.personal.MainNavBar
 import io.github.nanunic9379.rideplan.personal.PersonalArea
 import io.github.nanunic9379.rideplan.personal.PlatformActions
+import io.github.nanunic9379.rideplan.personal.WhatsNewDialog
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.ImportFab
 import io.github.nanunic9379.rideplan.ride.ImportStatus
@@ -220,6 +221,12 @@ fun App(
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar)
                 }
                 overlay()
+                platform?.whatsNew?.let { actions ->
+                    val releaseCode = actions.releaseCode
+                    if (actions.isOpen && releaseCode != null) {
+                        WhatsNewDialog(releaseCode, actions::dismiss)
+                    }
+                }
             }
         }
       }

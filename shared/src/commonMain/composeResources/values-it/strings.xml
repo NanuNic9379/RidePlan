@@ -890,4 +890,11 @@
     <string name="hairpin_warnings_voice">Voce</string>
     <string name="nav_hairpin_ahead">Tornante stretto in arrivo</string>
     <string name="nav_hairpins_series">Diversi tornanti stretti nei prossimi %1$s km</string>
+    <string name="whats_new_title">Novità</string>
+    <string name="whats_new_intro">Ecco le novità di questa versione.</string>
+    <string name="whats_new_201_map_markers">Gli elementi sulla mappa si distinguono meglio: ogni tipo ha il proprio segnaposto.</string>
+    <string name="whats_new_202_first_launch">Dopo un aggiornamento o una nuova installazione trovi un riepilogo, che puoi riaprire da Info e aggiornamenti.</string>
+    <string name="whats_new_open">Novità</string>
+    <string name="whats_new_open_sub">Scopri le novità dell’ultima versione</string>
+    <string name="whats_new_done">Ho capito</string>
 </resources>
