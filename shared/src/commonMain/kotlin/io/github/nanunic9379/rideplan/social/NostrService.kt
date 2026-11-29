@@ -45,6 +45,8 @@ sealed interface FollowOutcome {
     data object NotFound : FollowOutcome
     /** The text is not the address of a RidePlan ride. */
     data object BadAddress : FollowOutcome
+    /** The address contains a safe relay not configured or approved by the rider. */
+    data class NeedsRelayApproval(val relay: String) : FollowOutcome
 }
 
 /** Result of importing a public photographer spot by its `naddr`. */
@@ -138,7 +140,7 @@ class NostrService(
         if (!data.enabled) return FollowPhotoSpotOutcome.Disabled
         val address = Nip19.parseNaddr(text)?.takeIf { it.kind == PhotoSpotEvent.KIND && it.d.isNotBlank() }
             ?: return FollowPhotoSpotOutcome.BadAddress
-        val relays = Relays.forReading(data.relays, address.relays)
+        val relays = Relays.forReading(data.relays, address.relays, data.approvedRelayHints)
         if (relays.isEmpty()) return FollowPhotoSpotOutcome.NoAnswer
         val fetched = pool.fetch(NostrFilter.of(address), relays)
         if (fetched.answered == 0) return FollowPhotoSpotOutcome.NoAnswer
@@ -167,7 +169,9 @@ class NostrService(
     }
 
     private suspend fun check(address: NostrAddress, savedId: String?, known: FollowedRide?): FollowOutcome {
-        val relays = Relays.forReading(data.relays, address.relays)
+        val pendingHint = Relays.firstUnapprovedHint(data.relays, address.relays, data.approvedRelayHints)
+        if (pendingHint != null) return FollowOutcome.NeedsRelayApproval(pendingHint)
+        val relays = Relays.forReading(data.relays, address.relays, data.approvedRelayHints)
         if (relays.isEmpty()) return FollowOutcome.NoAnswer
         val fetched = pool.fetch(NostrFilter.of(address), relays)
         val current = savedId?.let { id -> profile.data.rides.firstOrNull { it.id == id }?.version }
@@ -223,7 +227,19 @@ class NostrService(
 
     fun removeRelay(url: String) = store.update { it.copy(relays = it.relays - url) }
 
-    fun resetRelays() = store.update { it.copy(relays = Relays.DEFAULTS.map { d -> d.url }) }
+    fun resetRelays() = store.update { it.copy(relays = Relays.DEFAULTS.map { d -> d.url }, approvedRelayHints = emptyList()) }
+
+    /** The rider explicitly allowed a safe external hint; store only its origin, never its path. */
+    fun approveRelayHint(url: String): Boolean {
+        val safe = Relays.safeHint(url) ?: return false
+        val origin = Relays.origin(safe) ?: return false
+        store.update { it.copy(approvedRelayHints = (it.approvedRelayHints + origin).distinct()) }
+        return true
+    }
+
+    fun removeApprovedRelayHint(origin: String) = store.update {
+        it.copy(approvedRelayHints = it.approvedRelayHints - origin)
+    }
 
     fun unfollow(savedId: String) = store.update { it.copy(followed = it.followed.filter { f -> f.savedId != savedId }) }
 }

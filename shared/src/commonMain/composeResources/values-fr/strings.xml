@@ -725,6 +725,11 @@
     <string name="nostr_relays">Relais</string>
     <string name="nostr_relays_note">Serveurs publics qui gardent et transmettent les balades. Ils voient votre adresse IP et ce que vous publiez.</string>
     <string name="nostr_relay_remove">Retirer %1$s</string>
+    <string name="nostr_trusted_hints">Relais approuvés depuis les liens</string>
+    <string name="nostr_relay_hint_title">Relais externe</string>
+    <string name="nostr_relay_hint_text">Cette balade indique le relais %1$s, absent de votre liste. Voulez-vous le contacter ?</string>
+    <string name="nostr_relay_hint_allow">Chercher là-bas</string>
+    <string name="nostr_relay_hint_deny">Ne pas contacter</string>
     <string name="nostr_add_relay">Ajouter un relais</string>
     <string name="nostr_relay_invalid">Utilisez une adresse comme wss://relay.example.org (8 relais au plus)</string>
     <string name="nostr_relays_reset">Rétablir les relais par défaut</string>

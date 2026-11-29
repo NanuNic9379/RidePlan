@@ -724,6 +724,11 @@
     <string name="nostr_relays">Relays</string>
     <string name="nostr_relays_note">Öffentliche Server, die Touren speichern und weitergeben. Sie sehen deine IP-Adresse und was du veröffentlichst.</string>
     <string name="nostr_relay_remove">%1$s entfernen</string>
+    <string name="nostr_trusted_hints">Über Links freigegebene Relays</string>
+    <string name="nostr_relay_hint_title">Externes Relay</string>
+    <string name="nostr_relay_hint_text">Diese Tour verweist auf %1$s, das nicht in deiner Liste steht. Möchtest du es kontaktieren?</string>
+    <string name="nostr_relay_hint_allow">Dort suchen</string>
+    <string name="nostr_relay_hint_deny">Nicht kontaktieren</string>
     <string name="nostr_add_relay">Relay hinzufügen</string>
     <string name="nostr_relay_invalid">Nutze eine Adresse wie wss://relay.example.org (höchstens 8 Relays)</string>
     <string name="nostr_relays_reset">Standard-Relays wiederherstellen</string>

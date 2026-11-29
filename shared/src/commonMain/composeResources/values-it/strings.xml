@@ -724,6 +724,11 @@
     <string name="nostr_relays">Relay</string>
     <string name="nostr_relays_note">Server pubblici che conservano e passano i giri. Vedono il tuo indirizzo IP e quello che pubblichi.</string>
     <string name="nostr_relay_remove">Togli %1$s</string>
+    <string name="nostr_trusted_hints">Relay approvati dai link</string>
+    <string name="nostr_relay_hint_title">Relay esterno</string>
+    <string name="nostr_relay_hint_text">Questo giro usa il relay %1$s, che non è nella tua lista. Vuoi contattarlo?</string>
+    <string name="nostr_relay_hint_allow">Cerca lì</string>
+    <string name="nostr_relay_hint_deny">Non contattare</string>
     <string name="nostr_add_relay">Aggiungi un relay</string>
     <string name="nostr_relay_invalid">Usa un indirizzo come wss://relay.example.org (al massimo 8 relay)</string>
     <string name="nostr_relays_reset">Ripristina i relay predefiniti</string>

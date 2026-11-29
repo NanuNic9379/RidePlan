@@ -77,6 +77,11 @@ import io.github.nanunic9379.rideplan.resources.nostr_published_on
 import io.github.nanunic9379.rideplan.resources.nostr_publishing
 import io.github.nanunic9379.rideplan.resources.nostr_relay_invalid
 import io.github.nanunic9379.rideplan.resources.nostr_relay_remove
+import io.github.nanunic9379.rideplan.resources.nostr_relay_hint_title
+import io.github.nanunic9379.rideplan.resources.nostr_relay_hint_text
+import io.github.nanunic9379.rideplan.resources.nostr_relay_hint_allow
+import io.github.nanunic9379.rideplan.resources.nostr_relay_hint_deny
+import io.github.nanunic9379.rideplan.resources.nostr_trusted_hints
 import io.github.nanunic9379.rideplan.resources.nostr_relays
 import io.github.nanunic9379.rideplan.resources.nostr_relays_note
 import io.github.nanunic9379.rideplan.resources.nostr_relays_reset
@@ -178,6 +183,24 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
                 )
             }
         }
+        if (data.approvedRelayHints.isNotEmpty()) {
+            SectionLabel(stringResource(Res.string.nostr_trusted_hints))
+            RowGroup {
+                data.approvedRelayHints.forEachIndexed { i, origin ->
+                    if (i > 0) GroupDivider()
+                    NavRow(
+                        AppIcons.Storage,
+                        origin.removePrefix("wss://"),
+                        onClick = null,
+                        end = {
+                            IconButton(onClick = { nostr.removeApprovedRelayHint(origin) }, modifier = Modifier.size(Touch.Min)) {
+                                Icon(AppIcons.Close, contentDescription = stringResource(Res.string.nostr_relay_remove, origin))
+                            }
+                        },
+                    )
+                }
+            }
+        }
         var relayText by remember { mutableStateOf("") }
         var relayError by remember { mutableStateOf(false) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -233,7 +256,7 @@ private fun FollowBox(nostr: NostrService, rides: RideScreenState, enabled: Bool
         }
     }
     outcome?.let { o ->
-        Text(outcomeText(o), style = MaterialTheme.typography.bodyMedium)
+        if (o !is FollowOutcome.NeedsRelayApproval) Text(outcomeText(o), style = MaterialTheme.typography.bodyMedium)
         val id = (o as? FollowOutcome.Updated)?.savedId ?: (o as? FollowOutcome.UpToDate)?.savedId
         if (id != null) {
             OutlinedButton(onClick = { rides.open(Dest.RideDetail(id)) }, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {
@@ -241,6 +264,36 @@ private fun FollowBox(nostr: NostrService, rides: RideScreenState, enabled: Bool
             }
         }
     }
+    (outcome as? FollowOutcome.NeedsRelayApproval)?.let { pending ->
+        RelayHintApprovalDialog(
+            relay = pending.relay,
+            onApprove = {
+                nostr.approveRelayHint(pending.relay)
+                busy = true
+                scope.launch { outcome = nostr.follow(text); busy = false }
+            },
+            onDecline = { outcome = null },
+        )
+    }
+}
+
+@Composable
+private fun RelayHintApprovalDialog(relay: String, onApprove: () -> Unit, onDecline: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDecline,
+        title = { Text(stringResource(Res.string.nostr_relay_hint_title)) },
+        text = { Text(stringResource(Res.string.nostr_relay_hint_text, relay.removePrefix("wss://"))) },
+        confirmButton = {
+            Button(onClick = onApprove, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
+                Text(stringResource(Res.string.nostr_relay_hint_allow))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDecline, modifier = Modifier.heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.nostr_relay_hint_deny))
+            }
+        },
+    )
 }
 
 @Composable
@@ -250,6 +303,7 @@ private fun outcomeText(o: FollowOutcome): String = when (o) {
     FollowOutcome.NoAnswer -> stringResource(Res.string.nostr_no_answer)
     FollowOutcome.NotFound -> stringResource(Res.string.nostr_not_found)
     FollowOutcome.BadAddress -> stringResource(Res.string.nostr_bad_address)
+    is FollowOutcome.NeedsRelayApproval -> ""
 }
 
 /**
@@ -278,7 +332,20 @@ fun NostrRideSection(nostr: NostrService, store: ProfileStore, saved: SavedRide,
         }
         val checked = followed.checkedAt.takeIf { it > 0 }?.let { dateText(it) }
         Text(stringResource(Res.string.nostr_followed_from, shortKey(Nip19.npub(followed.pubkey)), followed.lastVersion, checked ?: "–"), style = MaterialTheme.typography.bodyMedium)
-        checkOutcome?.let { Text(outcomeText(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        checkOutcome?.takeUnless { it is FollowOutcome.NeedsRelayApproval }?.let {
+            Text(outcomeText(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        (checkOutcome as? FollowOutcome.NeedsRelayApproval)?.let { pending ->
+            RelayHintApprovalDialog(
+                relay = pending.relay,
+                onApprove = {
+                    nostr.approveRelayHint(pending.relay)
+                    busy = true
+                    scope.launch { checkOutcome = nostr.checkUpdate(saved.id); busy = false }
+                },
+                onDecline = { checkOutcome = FollowOutcome.NoAnswer },
+            )
+        }
         WideButton(
             if (busy) stringResource(Res.string.nostr_checking) else stringResource(Res.string.nostr_check),
             AppIcons.Refresh,
