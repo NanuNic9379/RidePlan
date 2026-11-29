@@ -7,6 +7,7 @@ import com.valhalla.valhalla.config.ValhallaConfigFactory
 import com.valhalla.valhalla.config.ValhallaConfigManager
 import com.valhalla.valhalla.files.ValhallaFile
 import io.github.nanunic9379.rideplan.personal.MapDataItem
+import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.RouteError
@@ -33,6 +34,7 @@ import io.github.nanunic9379.rideplan.route.RoutingPack
 import io.github.nanunic9379.rideplan.route.RoutingCells
 import io.github.nanunic9379.rideplan.route.RoutingData
 import io.github.nanunic9379.rideplan.route.RoutingRegion
+import io.github.nanunic9379.rideplan.route.RegionDownload
 import io.github.nanunic9379.rideplan.route.ValhallaDataVersion
 import io.github.nanunic9379.rideplan.route.ValhallaRoadAttributes
 import io.github.nanunic9379.rideplan.route.RoadAttributes
@@ -556,13 +558,64 @@ class RouteService(context: Context) {
      * (#14). With a single area the item has no area name, as before.
      */
     fun mapData(): List<MapDataItem> {
-        val regions = installed().map { MapDataItem(it.id, tar(it).length(), isCells = false) }
+        // This method is called only when Settings > Downloaded data opens, off the UI thread.
+        // Checking here avoids periodic/background traffic while still allowing riders to refresh
+        // before a trip.
+        val latestRegions = runCatching { published().associateBy { it.id } }.getOrDefault(emptyMap())
+        val regions = installed().map { local ->
+            val update = latestRegions[local.id]?.takeIf { it.osmDate > local.osmDate }?.let(::RegionDownload)
+            MapDataItem(
+                local.id,
+                tar(local).length(),
+                isCells = false,
+                osmDate = local.osmDate,
+                isStale = isOsmDataStale(local.osmDate),
+                updateBytes = update?.bytes,
+                updateData = update,
+            )
+        }
         val sizes = areaIds().map { id -> id to files(id).root.walkBottomUp().filter { it.isFile }.sumOf { it.length() } }
             .filter { it.second > 0 }
-        val names = areas().associate { it.id to it.name }
-        return regions + sizes.map { (id, bytes) ->
-            MapDataItem(cellsItemId(id), bytes, isCells = true, area = if (sizes.size > 1) (names[id] ?: id) else null)
+        val latestAreas = refreshAreas().associateBy { it.id }
+        val localCells = localAreas().associateBy { it.id }
+        val names = latestAreas.mapValues { it.value.name }
+        val cells = sizes.map { (id, bytes) ->
+            val local = localCells[id]
+            val current = local?.cells
+            val area = latestAreas[id]
+            val latest = if (area != null) runCatching {
+                RoutingCells.parse(get(releaseUrl(area.release) + "cells.json").use { it.readBytes().decodeToString() })
+            }.getOrNull() else null
+            val installed = local?.installed.orEmpty()
+            val changed = current != null && latest != null &&
+                (latest.build != current.build || latest.osmDate > current.osmDate)
+            val matchingPacks = latest?.packs?.filter { it.id in installed }.orEmpty()
+            // If the new build no longer contains one of the installed packs, avoid offering a
+            // partial replacement that would leave an area unusable.
+            val update = if (changed && installed.isNotEmpty() && matchingPacks.size == installed.size) {
+                CellsDownload(latest!!, matchingPacks, wipe = true, area = id, release = area!!.release)
+            } else null
+            MapDataItem(
+                cellsItemId(id),
+                bytes,
+                isCells = true,
+                area = if (sizes.size > 1) (names[id] ?: id) else null,
+                osmDate = current?.osmDate,
+                isStale = current?.osmDate?.let(::isOsmDataStale) == true,
+                updateBytes = update?.bytes,
+                updateData = update,
+            )
         }
+        return regions + cells
+    }
+
+    private fun isOsmDataStale(osmDate: String): Boolean {
+        val parts = osmDate.take(10).split('-').mapNotNull(String::toIntOrNull)
+        if (parts.size != 3) return false
+        val (year, month, day) = parts
+        if (month !in 1..12 || day !in 1..31) return false
+        val cutoff = civilDate(System.currentTimeMillis() - 90L * 24 * 60 * 60 * 1000)
+        return year * 10_000 + month * 100 + day < cutoff.first * 10_000 + cutoff.second * 100 + cutoff.third
     }
 
     /** Deletes one item of [mapData]; it is downloaded again when a ride there needs it. */

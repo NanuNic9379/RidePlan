@@ -113,6 +113,15 @@ fun dateText(millis: Long): String {
     return stringResource(Res.string.date_medium, d, monthShort(m), y)
 }
 
+/** OpenStreetMap's YYYY-MM-DD dates formatted using the app language. */
+@Composable
+fun osmDateText(value: String): String {
+    val parts = value.take(10).split('-').mapNotNull(String::toIntOrNull)
+    if (parts.size != 3 || parts[0] !in 1..9999 || parts[1] !in 1..12 || parts[2] !in 1..31) return value.take(10)
+    val (year, month, day) = parts
+    return stringResource(Res.string.date_medium, day, monthShort(month), year)
+}
+
 /** The colours you can give your avatar (#21): brand, orange, sky, ink, green. */
 val AvatarColors = listOf(Color(0xFF9C4400), Brand.Orange, Color(0xFF00677F), Brand.Ink, Color(0xFF4E6B2E))
 

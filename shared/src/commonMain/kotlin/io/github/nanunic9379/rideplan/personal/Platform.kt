@@ -6,11 +6,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import io.github.nanunic9379.rideplan.ride.LatLon
 import androidx.compose.runtime.setValue
+import io.github.nanunic9379.rideplan.route.DataDownload
 
 /** A piece of road data on the phone (#21): a region, or all the cells around your rides. */
 /** [rideMap]: a map saved for one ride (#1), with the ride name ("" if it has none). */
 /** [area]: name of the road-data area (#14), only when the phone has cells of more than one. */
-data class MapDataItem(val id: String, val bytes: Long, val isCells: Boolean, val rideMap: String? = null, val area: String? = null)
+data class MapDataItem(
+    val id: String,
+    val bytes: Long,
+    val isCells: Boolean,
+    val rideMap: String? = null,
+    val area: String? = null,
+    val osmDate: String? = null,
+    val isStale: Boolean = false,
+    val updateBytes: Long? = null,
+    val updateData: DataDownload? = null,
+)
 
 /** What only the platform can do for the personal area (#21). Every action is optional. */
 @Stable
@@ -102,9 +113,11 @@ class LanguageActions(
 )
 
 class MapDataActions(
-    val list: () -> List<MapDataItem>,
+    val list: suspend () -> List<MapDataItem>,
     val delete: (MapDataItem) -> Unit,
     val freeBytes: () -> Long,
+    val mustAskForMobile: () -> Boolean = { false },
+    val update: (MapDataItem, mobileConfirmed: Boolean, finished: (Boolean) -> Unit) -> Unit = { _, _, finished -> finished(false) },
 )
 
 object Links {

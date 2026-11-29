@@ -49,6 +49,7 @@ import io.github.nanunic9379.rideplan.resources.route_alternatives_two_stops
 import io.github.nanunic9379.rideplan.resources.route_checking
 import io.github.nanunic9379.rideplan.resources.route_computing
 import io.github.nanunic9379.rideplan.resources.route_done_note
+import io.github.nanunic9379.rideplan.resources.area_it
 import io.github.nanunic9379.rideplan.resources.route_detour
 import io.github.nanunic9379.rideplan.resources.route_detour_long
 import io.github.nanunic9379.rideplan.resources.route_download
@@ -72,6 +73,7 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.routeChoicesInStableOrder
 import io.github.nanunic9379.rideplan.personal.distanceText
 import org.jetbrains.compose.resources.stringResource
+import io.github.nanunic9379.rideplan.personal.osmDateText
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
@@ -271,7 +273,19 @@ private fun Waiting(text: String) {
 
 /** Note under a routed ride: which data was used. */
 @Composable
-fun routeDoneNote(info: RouteInfo): String = stringResource(Res.string.route_done_note, info.osmDate.take(10))
+fun routeDoneNote(info: RouteInfo): String {
+    val dates = info.osmDates.ifEmpty { listOf(OsmAreaDate(info.regionId, info.osmDate)) }
+    val labels = mutableListOf<String>()
+    dates.forEach { item ->
+        val area = when (item.area) {
+            RoutingAreas.ITALY -> stringResource(Res.string.area_it)
+            else -> item.area
+        }
+        labels += "$area: ${osmDateText(item.date)}"
+    }
+    val byArea = labels.joinToString(" · ")
+    return stringResource(Res.string.route_done_note, byArea)
+}
 
 @Composable
 fun durationText(seconds: Double): String {

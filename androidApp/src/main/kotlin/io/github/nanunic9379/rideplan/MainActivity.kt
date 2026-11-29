@@ -230,6 +230,27 @@ class MainActivity : ComponentActivity() {
                 list = { router.mapData() + session.rideMaps.items() },
                 delete = { item -> if (session.rideMaps.isRideMap(item)) session.rideMaps.delete(item) else { cancelRoute(); router.delete(item) } },
                 freeBytes = router::freeBytes,
+                mustAskForMobile = ::mustAskForMobile,
+                update = { item, mobileConfirmed, finished ->
+                    val download = item.updateData
+                    if (download == null || (!mobileConfirmed && mustAskForMobile())) {
+                        finished(false)
+                    } else lifecycleScope.launch {
+                        try {
+                            withContext(Dispatchers.IO) {
+                                val progress: (Long) -> Unit = {}
+                                when (download) {
+                                    is RegionDownload -> router.download(download.region, isActive = { isActive }, progress)
+                                    is CellsDownload -> router.download(download, isActive = { isActive }, progress)
+                                    is AreasDownload -> router.download(download, isActive = { isActive }, progress)
+                                }
+                            }
+                            finished(true)
+                        } catch (_: Exception) {
+                            finished(false)
+                        }
+                    }
+                },
             ),
             wipeDevice = ::wipeDevice,
             updates = updateActions(lifecycleScope),
