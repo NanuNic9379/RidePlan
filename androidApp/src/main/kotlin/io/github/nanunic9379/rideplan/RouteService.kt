@@ -12,6 +12,8 @@ import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
 import io.github.nanunic9379.rideplan.route.RouteOptions
+import io.github.nanunic9379.rideplan.route.SpeedLimits
+import io.github.nanunic9379.rideplan.route.RoadSurfaces
 import io.github.nanunic9379.rideplan.route.AreasDownload
 import io.github.nanunic9379.rideplan.route.CellsDownload
 import io.github.nanunic9379.rideplan.route.CrossArea
@@ -441,6 +443,7 @@ class RouteService(context: Context) {
         options: RouteOptions,
         instructions: Boolean = true,
         startHeading: Double? = null,
+        alternatives: Boolean = false,
     ): ValhallaRoute.Result {
         if (data is RoutingData.Across) {
             // Each leg with its own area's engine; the hidden junctions are stops only for the engine.
@@ -460,7 +463,12 @@ class RouteService(context: Context) {
                 startHeading = startHeading,
             ) { stops, heading ->
                 val response = try {
-                    valhalla.routeRaw(ValhallaRoute.request(stops, options, language, heading, ride.avoid.map { it.area }))
+                    valhalla.routeRaw(
+                        ValhallaRoute.request(
+                            stops, options, language, heading, ride.avoid.map { it.area },
+                            alternatives = if (alternatives && instructions && ride.stops.size == 2 && stops.size == 2) 2 else 0,
+                        ),
+                    )
                 } catch (e: ValhallaException) {
                     // 44x: no route; 17x: stop far from any road or in an unconnected area.
                     val message = e.message.orEmpty()
@@ -487,7 +495,16 @@ class RouteService(context: Context) {
         } catch (e: Exception) {
             RoadAttributes.NONE
         }
-        return result.copy(speedLimits = roads.speedLimits, surfaces = roads.surfaces)
+        val alternatives = result.alternatives.map { alternative ->
+            val altRoads = runCatching {
+                ValhallaRoadAttributes.compute(alternative.shape) { valhalla.traceAttributesRaw(it) }
+            }.getOrNull()
+            alternative.copy(
+                speedLimits = altRoads?.speedLimits ?: SpeedLimits.NONE,
+                surfaces = altRoads?.surfaces ?: RoadSurfaces.NONE,
+            )
+        }
+        return result.copy(speedLimits = roads.speedLimits, surfaces = roads.surfaces, alternatives = alternatives)
     }
 
     /** Roads closed to motorcycles, or motorways under 150 cc, on a track drawn as it is (#9). */

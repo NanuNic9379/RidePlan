@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan
 
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import io.github.nanunic9379.rideplan.ride.ImportError
 import io.github.nanunic9379.rideplan.ride.ImportException
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -55,14 +56,26 @@ object RideIntake {
     private fun resolve(shortUrl: String): String = ShortLink.resolve(shortUrl) { url ->
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = false
+            requestMethod = "GET"
             connectTimeout = 15_000
             readTimeout = 15_000
-            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) RidePlan")
+            useCaches = false
+            setRequestProperty(
+                "User-Agent",
+                "Mozilla/5.0 (Linux; Android ${Build.VERSION.RELEASE}; ${Build.MODEL}) RidePlan/${BuildConfig.VERSION_NAME}",
+            )
+            setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+            setRequestProperty("Accept-Language", appLocaleHeader())
         }
         try {
             conn.responseCode to conn.getHeaderField("Location")
         } finally {
             conn.disconnect()
         }
+    }
+
+    private fun appLocaleHeader(): String {
+        val language = java.util.Locale.getDefault().toLanguageTag().takeIf { it.isNotBlank() } ?: "en-US"
+        return "$language,$language;q=0.9,en;q=0.8"
     }
 }

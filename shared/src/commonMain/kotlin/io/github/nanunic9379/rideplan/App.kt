@@ -203,6 +203,7 @@ fun App(
                         onExit = { rides.navigating = false },
                         exitAsked = rides.endNavigationAsked,
                         onAskExit = { rides.endNavigationAsked = it },
+                        darkMap = dark,
                         roadNotes = routeActions?.roadNotes,
                         breakReminderMinutes = settings?.breakReminderMinutes ?: 120,
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
@@ -455,6 +456,11 @@ private fun MapScreen(
                             plan,
                             onBack = { if (!rides.askBeforeLeavingPlan()) { routeActions?.cancel?.invoke(); rides.goHome() } },
                             onUndo = { selected = null; replan { it.undone() } },
+                            searchPlaces = routeActions?.searchPlaces,
+                            onPlaceSelected = { place ->
+                                replan { it.withPlace(place.name, place.point) }
+                                scope.launch { state.flyTo(place.point) }
+                            },
                         )
                         RidingModeChips(
                             rides.options,
@@ -669,6 +675,7 @@ private val TopBarHeight: Dp = 80.dp
 object MapDefaults {
     /** OpenFreeMap: OpenStreetMap data, no key, no account. */
     const val STYLE = "https://tiles.openfreemap.org/styles/liberty"
+    const val DARK_STYLE = "https://tiles.openfreemap.org/styles/dark"
     const val START_LAT = 46.0
     const val START_LON = 10.0
     /** Overview: RidePlan is global, no privileged area. */

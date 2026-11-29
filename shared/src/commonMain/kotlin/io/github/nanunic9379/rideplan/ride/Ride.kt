@@ -16,6 +16,9 @@ data class LatLon(val lat: Double, val lon: Double) {
     }
 }
 
+/** A place found by the platform geocoder. */
+data class PlaceResult(val name: String, val point: LatLon)
+
 /**
  * A stop with its name, if the source provides one.
  * [kind]: how much the exact point matters (#29).
@@ -109,6 +112,8 @@ data class Ride(
      * ride sheet offers it again when the ride is reopened.
      */
     val avoid: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList(),
+    /** Alternative locally computed routes; transient and omitted from ride exports. */
+    val routeAlternatives: List<Ride> = emptyList(),
 ) {
     enum class Source {
         GPX, KML, GOOGLE_LINK, RIDEPLAN_LINK,

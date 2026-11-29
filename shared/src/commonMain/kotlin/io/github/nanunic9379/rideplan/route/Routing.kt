@@ -190,6 +190,7 @@ object ValhallaRoute {
         startHeading: Double? = null,
         /** Areas the route must not cross (#13): Valhalla `exclude_polygons`, closed rings. */
         avoid: List<List<LatLon>> = emptyList(),
+        alternatives: Int = 0,
     ): String = buildJsonObject {
         put("locations", buildJsonArray {
             stops.forEachIndexed { i, stop ->
@@ -211,6 +212,7 @@ object ValhallaRoute {
             }
         })
         put("costing", "motorcycle")
+        if (alternatives > 0 && stops.size == 2) put("alternates", alternatives.coerceIn(1, 3))
         put("costing_options", buildJsonObject {
             put("motorcycle", buildJsonObject {
                 // Unpaved roads (#9). Avoid (the default) keeps the safety settings of #4/#49:
@@ -275,6 +277,8 @@ object ValhallaRoute {
         val speedLimits: SpeedLimits = SpeedLimits.NONE,
         /** Unpaved stretches along [shape] (#9); empty if not computed or none. */
         val surfaces: RoadSurfaces = RoadSurfaces.NONE,
+        /** Routes returned by Valhalla when the request has exactly two locations. */
+        val alternatives: List<Result> = emptyList(),
     )
 
     /**
@@ -282,7 +286,24 @@ object ValhallaRoute {
      * that point appears only once. Maneuver indices are moved onto the joined line.
      */
     fun parse(json: String): Result {
-        val trip = Json.parseToJsonElement(json).jsonObject.getValue("trip").jsonObject
+        val root = Json.parseToJsonElement(json).jsonObject
+        val primary = parseTrip(root.getValue("trip").jsonObject)
+        val tripJson = root["trip"]?.jsonObject
+        val alternativesJson = (root["alternates"] as? JsonArray)
+            ?: (tripJson?.get("alternates") as? JsonArray)
+            ?: (tripJson?.get("alternate_paths") as? JsonArray)
+        val alternatives = alternativesJson.orEmpty().mapNotNull { item ->
+            val candidateObject = item.jsonObject
+            val candidate = (candidateObject["trip"] as? JsonObject)
+                ?: (candidateObject["route"] as? JsonObject)
+                ?: candidateObject.takeIf { "summary" in it && "legs" in it }
+                ?: return@mapNotNull null
+            runCatching { parseTrip(candidate) }.getOrNull()
+        }.distinctBy { it.shape }
+        return primary.copy(alternatives = alternatives)
+    }
+
+    private fun parseTrip(trip: JsonObject): Result {
         val summary = trip.getValue("summary").jsonObject
         val shape = ArrayList<LatLon>()
         val maneuvers = ArrayList<Maneuver>()
@@ -494,6 +515,7 @@ fun Ride.routed(
     maneuvers = result.maneuvers,
     speedLimits = result.speedLimits,
     surfaces = result.surfaces,
+    routeAlternatives = emptyList(),
     route = RouteInfo(
         result.km, result.seconds, data.dataId, data.osmDate, "valhalla ${data.valhalla}", options,
         baseline?.let { RouteInfo.Baseline(it.km, it.seconds) },
@@ -518,7 +540,10 @@ val Ride.ownOptions: RouteOptions?
     get() = sharedOptions ?: route?.let { r -> r.loweredFrom?.let { r.options.copy(curves = it) } ?: r.options }
 
 /** The ride as it was before routing, to route it again with other preferences. */
-fun Ride.unrouted(): Ride = if (route != null) copy(track = emptyList(), route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE, surfaces = RoadSurfaces.NONE) else this
+fun Ride.unrouted(): Ride = if (route != null || routeAlternatives.isNotEmpty()) copy(
+    track = emptyList(), route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE,
+    surfaces = RoadSurfaces.NONE, routeAlternatives = emptyList(),
+) else this
 
 /** Re-routable: a ride made only of stops, already routed or not yet (not a GPX track). */
 

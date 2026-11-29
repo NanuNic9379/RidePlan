@@ -9,6 +9,9 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.int
 
 class RoutingTest {
     private fun region(id: String, vararg bbox: Double) =
@@ -66,6 +69,17 @@ class RoutingTest {
         assertTrue(""""costing":"motorcycle"""" in req)
         assertEquals(3, Regex(""""type":"break"""").findAll(req).count())
         assertEquals(1, Regex(""""type":"through"""").findAll(req).count())
+    }
+
+    @Test
+    fun alternatesAreRequestedOnlyForAStartAndFinishPair() {
+        val pair = listOf(Stop("A", sanBasilio), Stop("B", padula))
+        val request = kotlinx.serialization.json.Json.parseToJsonElement(ValhallaRoute.request(pair, alternatives = 2)).jsonObject
+        assertEquals(2, request.getValue("alternates").jsonPrimitive.int)
+        val multi = kotlinx.serialization.json.Json.parseToJsonElement(
+            ValhallaRoute.request(pair + Stop("C", LatLon(40.5, 16.5)), alternatives = 2),
+        ).jsonObject
+        assertFalse("alternates" in multi)
     }
 
     @Test
@@ -222,6 +236,16 @@ class RoutingTest {
         assertEquals(13440.5, r.seconds)
         // The point shared by the two legs appears only once.
         assertEquals(listOf(LatLon(38.5, -120.2), LatLon(40.7, -120.95), LatLon(43.252, -126.453)), r.shape)
+    }
+
+    @Test
+    fun responseParsesAlternateTrips() {
+        val trip = """{"summary":{"length":231.4,"time":13440.5},"legs":[{"shape":"_izlhA~rlgdF_{geC~ywl@"}]}"""
+        val alternate = """{"summary":{"length":240.0,"time":14000.0},"legs":[{"shape":"_izlhA~rlgdF_{geC~ywl@"}]}"""
+        val result = ValhallaRoute.parse("""{"trip":$trip,"alternates":[{"trip":$alternate}]}""")
+        assertEquals(1, result.alternatives.size)
+        assertEquals(240.0, result.alternatives.single().km)
+        assertEquals(14000.0, result.alternatives.single().seconds)
     }
 
     @Test

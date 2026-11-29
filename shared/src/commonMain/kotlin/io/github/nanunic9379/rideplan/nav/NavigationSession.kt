@@ -189,6 +189,19 @@ class NavigationSession(
         if (muted) platform.stopSpeaking()
     }
 
+    /** Skip the next real stop: reroute without it when road data is available, otherwise pass it on the track. */
+    fun skipNextStop() {
+        val mark = navigator.nextStop ?: return
+        val fix = lastFix ?: return
+        val current = update ?: return
+        if (navigator.route.canReroute) {
+            reroute(fix, current, navigator.remainingStops(excludingStopIndex = mark.index))
+        } else {
+            navigator.skipNextStop()
+            update = current.copy()
+        }
+    }
+
     fun dismissArrival() {
         arrived = false
     }
@@ -249,9 +262,8 @@ class NavigationSession(
         scope.launch { say(a)?.let(platform::speak) }
     }
 
-    private fun reroute(fix: Fix, u: NavUpdate) {
+    private fun reroute(fix: Fix, u: NavUpdate, stops: List<Stop> = navigator.remainingStops()) {
         val options = original.route?.options ?: RouteOptions()
-        val stops = navigator.remainingStops()
         rerouting = true
         publishNotice()
         rerouteJob = scope.launch {

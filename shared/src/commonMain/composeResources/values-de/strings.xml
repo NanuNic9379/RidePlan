@@ -54,7 +54,7 @@
     <string name="err_file_too_big">Die Datei ist zu groß (über 30 MB).</string>
     <string name="err_file_unreadable">Die Datei kann nicht geöffnet werden.</string>
     <string name="err_zip_without_ride">Die komprimierte Datei enthält weder KML noch GPX.</string>
-    <string name="err_link_no_route">Der Google-Link führt zu keiner Route.</string>
+    <string name="err_link_no_route">Der Google-Link hat keine Route geöffnet. Exportiere sie in Google Maps als GPX-Datei und öffne diese in RidePlan.</string>
     <string name="err_link_too_many_redirects">Der Google-Link leitet zu oft weiter: Öffne ihn in Google Maps und teile ihn erneut.</string>
     <string name="err_network">Keine Verbindung: Zum Öffnen eines kurzen Google-Links wird Internet benötigt.</string>
     <string name="err_unexpected">Die Tour kann nicht geöffnet werden: %1$s</string>
@@ -89,6 +89,8 @@
     <string name="route_needs_space">Belegt etwa %1$s auf dem Telefon.</string>
     <string name="route_done_note">Route auf dem Telefon berechnet · OpenStreetMap-Daten vom %1$s</string>
     <string name="route_retry">Erneut versuchen</string>
+    <string name="route_alternative">Route %1$d · %2$s · %3$s</string>
+    <string name="route_alternatives_two_stops">Alternativrouten sind nur ohne Zwischenstopps verfügbar.</string>
     <string name="route_opt_curves">Kurven</string>
     <string name="route_curves_normal">Normal</string>
     <string name="route_curves_some">Mehr</string>
@@ -222,6 +224,8 @@
     <string name="nav_speed_limit">Tempolimit %1$s</string>
     <string name="nav_speed_over">über dem Limit</string>
     <string name="nav_stop_reached">Erreicht: %1$s</string>
+    <string name="nav_stop_number">Stopp %1$d</string>
+    <string name="nav_skip_stop">Überspringen</string>
     <string name="nav_arrived_title">Du bist angekommen</string>
     <string name="nav_arrived_text">Diese Tour als heute gefahren markieren?</string>
     <string name="nav_mark_done">Als gefahren markieren</string>
@@ -549,6 +553,10 @@
     <string name="plan_name">Name (optional)</string>
     <string name="plan_one_more">Tippe einen weiteren Punkt auf der Karte für eine Route</string>
     <string name="plan_here">Von meinem Standort starten</string>
+    <string name="plan_search_start">Start suchen oder Karte antippen</string>
+    <string name="plan_search_next">Stopp suchen oder Karte antippen</string>
+    <string name="plan_search">Suchen</string>
+    <string name="plan_search_empty">Keine Orte gefunden</string>
     <string name="plan_locating">Standort wird gesucht…</string>
     <string name="plan_here_failed">Standort nicht gefunden. Prüfe, ob die Standortermittlung an ist, oder tippe auf die Karte.</string>
     <string name="plan_round_trip">Rundtour</string>

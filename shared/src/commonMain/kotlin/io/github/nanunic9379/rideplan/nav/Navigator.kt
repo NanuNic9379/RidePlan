@@ -165,11 +165,23 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
     private var lastBearing: Double? = null
     private var started = false
     private var finished = false
-    private var nextStop = 0
+    private var nextStopIndex = 0
     private var lastArrival: StopMark? = null
     private var lastNextIndex: Int? = null
     /** Stages already said for each maneuver. */
     private val said = HashMap<Int, Stage>()
+
+    /** The next named/real stop ahead, excluding pass-throughs and the finish. */
+    val nextStop: StopMark? get() = route.stops.drop(nextStopIndex).firstOrNull { it.arrival && !it.finish }
+
+    /** Mark the next stop as passed, for tracks that cannot be recalculated on the phone. */
+    fun skipNextStop(): StopMark? {
+        val mark = nextStop ?: return null
+        val index = route.stops.indexOfFirst { it.index == mark.index }
+        if (index < 0) return null
+        nextStopIndex = index + 1
+        return mark
+    }
 
     fun update(fix: Fix): NavUpdate {
         val out = ArrayList<Announcement>()
@@ -256,9 +268,9 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
     }
 
     /** The stops still ahead (pass-throughs included), to compute a new route towards them. */
-    fun remainingStops(): List<Stop> {
+    fun remainingStops(excludingStopIndex: Int? = null): List<Stop> {
         val at = along ?: 0.0
-        val ahead = route.stops.filter { it.along > at + config.arriveM }.map { it.stop }
+        val ahead = route.stops.filter { it.along > at + config.arriveM && it.index != excludingStopIndex }.map { it.stop }
         return ahead.ifEmpty { listOfNotNull(route.ride.stops.lastOrNull()) }
     }
 
@@ -322,14 +334,14 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
     }
 
     private fun arrivals(fix: Fix, at: Double, out: MutableList<Announcement>) {
-        while (nextStop < route.stops.size) {
-            val mark = route.stops[nextStop]
+        while (nextStopIndex < route.stops.size) {
+            val mark = route.stops[nextStopIndex]
             // Close to the stop counts only near its place on the line: on a loop the finish is
             // also where the ride starts.
             val close = at >= mark.along - 1000 && distanceKm(fix.point, mark.stop.point) * 1000 <= config.arriveM
             val passed = at >= mark.along - config.arriveM
             if (!close && !passed) break
-            nextStop++
+            nextStopIndex++
             if (mark.arrival) {
                 lastArrival = mark
                 if (mark.finish) finished = true
