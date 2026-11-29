@@ -598,6 +598,8 @@
     <string name="fuel_unknown">Stations-service inconnues ici : les données routières du téléphone ne les contiennent pas.</string>
     <string name="fuel_hide">Masquer les stations</string>
     <string name="fuel_station">Station-service</string>
+    <string name="fuel_map_toggle">Afficher les stations-service sur la carte</string>
+    <string name="fuel_map_help">Afficher les stations-service pendant l’exploration ou la consultation d’un trajet. Elles ne sont ajoutées au trajet qu’avec « Faire le plein ici ».</string>
     <string name="fuel_refuel_here">Faire le plein ici</string>
     <plurals name="fuel_show">
         <item quantity="one">Afficher 1 station sur la balade</item>

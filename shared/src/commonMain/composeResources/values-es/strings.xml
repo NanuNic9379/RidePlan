@@ -598,6 +598,8 @@
     <string name="fuel_unknown">Gasolineras desconocidas aquí: los datos de carreteras del teléfono no las incluyen.</string>
     <string name="fuel_hide">Ocultar gasolineras</string>
     <string name="fuel_station">Gasolinera</string>
+    <string name="fuel_map_toggle">Mostrar gasolineras en el mapa</string>
+    <string name="fuel_map_help">Mostrar gasolineras al explorar o consultar una ruta. Solo se añaden a la ruta si eliges «Repostar aquí».</string>
     <string name="fuel_refuel_here">Repostar aquí</string>
     <plurals name="fuel_show">
         <item quantity="one">Mostrar 1 gasolinera en la ruta</item>

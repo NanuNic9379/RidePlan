@@ -597,6 +597,8 @@
     <string name="fuel_unknown">Tankstellen hier unbekannt: Die Straßendaten auf dem Telefon enthalten sie nicht.</string>
     <string name="fuel_hide">Tankstellen ausblenden</string>
     <string name="fuel_station">Tankstelle</string>
+    <string name="fuel_map_toggle">Tankstellen auf der Karte anzeigen</string>
+    <string name="fuel_map_help">Tankstellen beim Erkunden oder Anzeigen einer Tour als Markierungen zeigen. Zur Tour kommen sie nur über „Hier tanken“ hinzu.</string>
     <string name="fuel_refuel_here">Hier tanken</string>
     <plurals name="fuel_show">
         <item quantity="one">1 Tankstelle an der Tour anzeigen</item>

@@ -597,6 +597,8 @@
     <string name="fuel_unknown">Distributori non noti qui: i dati stradali sul telefono non li contengono.</string>
     <string name="fuel_hide">Nascondi distributori</string>
     <string name="fuel_station">Distributore</string>
+    <string name="fuel_map_toggle">Mostra i distributori sulla mappa</string>
+    <string name="fuel_map_help">Mostra i distributori sulla mappa mentre esplori o visualizzi un giro. Aggiungine uno al giro solo scegliendo “Fai benzina qui”.</string>
     <string name="fuel_refuel_here">Fai benzina qui</string>
     <plurals name="fuel_show">
         <item quantity="one">Mostra 1 distributore lungo il giro</item>

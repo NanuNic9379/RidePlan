@@ -16,14 +16,14 @@ import org.maplibre.compose.expressions.value.SymbolAnchor
 
 /** Replaces the basemap's tiny category glyphs with the same clear pin treatment as photo spots. */
 @Composable
-internal fun MapPoiMarkerLayers() {
+internal fun MapPoiMarkerLayers(showFuelStations: Boolean = true, showSpeedCameras: Boolean = true) {
     val source = getBaseSource<VectorSource>("openmaptiles") ?: return
     val fuel = rememberVectorPainter(AppIcons.FuelMarker)
     val viewpoint = rememberVectorPainter(AppIcons.ViewpointMarker)
     val camera = rememberVectorPainter(AppIcons.SpeedCameraMarker)
-    MarkerLayer("poi-fuel-markers", source, "fuel", fuel)
+    if (showFuelStations) MarkerLayer("poi-fuel-markers", source, "fuel", fuel)
     MarkerLayer("poi-viewpoint-markers", source, "viewpoint", viewpoint, subclass = true)
-    MarkerLayer("poi-speed-camera-markers", source, "speed_camera", camera, subclass = true)
+    if (showSpeedCameras) MarkerLayer("poi-speed-camera-markers", source, "speed_camera", camera, subclass = true)
 }
 
 @Composable

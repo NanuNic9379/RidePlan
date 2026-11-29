@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.nanunic9379.rideplan.personal.dateText
 import io.github.nanunic9379.rideplan.personal.distanceText
 import io.github.nanunic9379.rideplan.personal.monthLong
@@ -87,16 +86,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.maplibre.compose.expressions.dsl.asString
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.expressions.value.SymbolAnchor
-import org.maplibre.compose.expressions.dsl.feature
-import org.maplibre.compose.expressions.dsl.format
-import org.maplibre.compose.expressions.dsl.span
-import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
 import kotlin.time.Clock
@@ -105,25 +99,6 @@ import kotlin.time.Clock
 internal data class NotesOnRide(val closures: List<ClosureOnRide>, val cameras: List<CameraOnRide>) {
     val isEmpty: Boolean get() = closures.isEmpty() && cameras.isEmpty()
 }
-
-/** Nearby cameras along the route share one map marker; individual locations remain available in details. */
-internal data class CameraCluster(val cameras: List<CameraOnRide>) {
-    val point: LatLon get() = LatLon(
-        cameras.map { it.camera.point.lat }.average(),
-        cameras.map { it.camera.point.lon }.average(),
-    )
-}
-
-internal fun clusterCameras(cameras: List<CameraOnRide>, maxGapKm: Double = 0.15): List<CameraCluster> {
-    val groups = mutableListOf<MutableList<CameraOnRide>>()
-    cameras.sortedBy { it.km }.forEach { camera ->
-        val group = groups.lastOrNull()
-        if (group == null || camera.km - group.last().km > maxGapKm) groups += mutableListOf(camera)
-        else group += camera
-    }
-    return groups.map(::CameraCluster)
-}
-
 /**
  * The road notes along [line], computed off the main thread; null while loading and when the
  * phone has no road-notes file (then nothing is said, never "no closures").
@@ -335,13 +310,10 @@ internal fun RoadNotesLayers(ride: Ride, notes: NotesOnRide?) {
         notes?.closures.orEmpty().filter { it.stretch.size >= 2 }.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { lineJson(it.stretch) }
     }
     val cameras = notes?.cameras.orEmpty()
-    val clusters = remember(cameras) { clusterCameras(cameras) }
-    val individual = remember(clusters) { pointsJson(clusters.filter { it.cameras.size == 1 }.map { it.point }) }
-    val grouped = remember(clusters) { cameraClustersJson(clusters.filter { it.cameras.size > 1 }) }
+    val cameraPoints = remember(cameras) { pointsJson(cameras.map { it.camera.point }) }
     val scheme = MaterialTheme.colorScheme
     val closedSource = rememberGeoJsonSource(GeoJsonData.JsonString(closed))
-    val camSource = rememberGeoJsonSource(GeoJsonData.JsonString(individual))
-    val clusterSource = rememberGeoJsonSource(GeoJsonData.JsonString(grouped))
+    val camSource = rememberGeoJsonSource(GeoJsonData.JsonString(cameraPoints))
     LineLayer(id = "ride-closed", source = closedSource, color = const(scheme.error), width = const(5.dp))
     SymbolLayer(
         id = "ride-cameras",
@@ -350,20 +322,6 @@ internal fun RoadNotesLayers(ride: Ride, notes: NotesOnRide?) {
         iconAnchor = const(SymbolAnchor.Bottom),
         iconAllowOverlap = const(true),
         iconIgnorePlacement = const(true),
-    )
-    CircleLayer(
-        id = "ride-camera-clusters", source = clusterSource, color = const(scheme.error), radius = const(10.dp),
-        strokeColor = const(scheme.surface), strokeWidth = const(2.dp),
-    )
-    SymbolLayer(
-        id = "ride-camera-cluster-counts",
-        source = clusterSource,
-        textField = format(span(feature["count"].asString())),
-        textFont = const(listOf("Noto Sans Regular")),
-        textSize = const(10.sp),
-        textColor = const(scheme.onError),
-        textAllowOverlap = const(true),
-        textIgnorePlacement = const(true),
     )
 }
 
@@ -382,10 +340,4 @@ internal fun SpeedCameraInfoDialog(camera: SpeedCamera, onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.menu_done)) } },
     )
-}
-
-private fun cameraClustersJson(clusters: List<CameraCluster>): String =
-    clusters.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { cluster ->
-        val point = cluster.point
-        """{"type":"Feature","properties":{"count":"${cluster.cameras.size}"},"geometry":{"type":"Point","coordinates":[${point.lon},${point.lat}]}}"""
 }
