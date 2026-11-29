@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +63,8 @@ import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
@@ -101,7 +104,29 @@ fun PlanTopBar(
     var places by remember { mutableStateOf<List<PlaceResult>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }
+    var lastSearchedQuery by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    LaunchedEffect(placeQuery, searchPlaces) {
+        val query = placeQuery.trim()
+        val placeSearch = searchPlaces ?: return@LaunchedEffect
+        if (query.isBlank() || query == lastSearchedQuery) return@LaunchedEffect
+
+        delay(1_000)
+        if (query != placeQuery.trim() || query == lastSearchedQuery) return@LaunchedEffect
+
+        lastSearchedQuery = query
+        searching = true
+        searched = true
+        try {
+            places = placeSearch(query)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            places = emptyList()
+        } finally {
+            searching = false
+        }
+    }
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -124,7 +149,12 @@ fun PlanTopBar(
             if (searchPlaces != null) {
                 OutlinedTextField(
                     value = placeQuery,
-                    onValueChange = { placeQuery = it; places = emptyList(); searched = false },
+                    onValueChange = {
+                        placeQuery = it
+                        places = emptyList()
+                        searched = false
+                        lastSearchedQuery = null
+                    },
                     placeholder = {
                         Text(
                             stringResource(if (draft.points.isEmpty()) Res.string.plan_search_start else Res.string.plan_search_next),
@@ -142,10 +172,18 @@ fun PlanTopBar(
                             onClick = {
                                 val query = placeQuery.trim()
                                 if (query.isNotEmpty() && !searching) scope.launch {
+                                    lastSearchedQuery = query
                                     searching = true
                                     searched = true
-                                    places = runCatching { searchPlaces(query) }.getOrDefault(emptyList())
-                                    searching = false
+                                    try {
+                                        places = searchPlaces(query)
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: Exception) {
+                                        places = emptyList()
+                                    } finally {
+                                        searching = false
+                                    }
                                 }
                             },
                             enabled = placeQuery.isNotBlank() && !searching,
@@ -193,7 +231,13 @@ fun PlanTopBar(
                 Column {
                     places.take(5).forEach { place ->
                         TextButton(
-                            onClick = { onPlaceSelected(place); places = emptyList(); placeQuery = ""; searched = false },
+                            onClick = {
+                                onPlaceSelected(place)
+                                places = emptyList()
+                                placeQuery = ""
+                                searched = false
+                                lastSearchedQuery = null
+                            },
                             modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min),
                         ) { Text(place.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
