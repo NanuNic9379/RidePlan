@@ -61,7 +61,7 @@
     <string name="err_network">Keine Verbindung: Zum Öffnen eines kurzen Google-Links wird Internet benötigt.</string>
     <string name="err_unexpected">Die Tour kann nicht geöffnet werden: %1$s</string>
     <string name="update_available_title">Neue Version %1$s</string>
-    <string name="update_available_text">Sie wird von der Release-Seite des Projekts geladen und Android fragt nach Bestätigung.</string>
+    <string name="update_available_text">Tippe auf Aktualisieren, um die Datei herunterzuladen. Der Download lauft weiter, wenn du RidePlan schliesst. Android fragt vor der Installation um Bestaetigung.</string>
     <string name="update_action">Aktualisieren</string>
     <string name="update_later">Später</string>
     <string name="update_downloading">Update wird geladen…</string>

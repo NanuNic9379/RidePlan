@@ -62,7 +62,7 @@
     <string name="err_network">No connection: opening a short Google link needs the internet.</string>
     <string name="err_unexpected">The ride cannot be opened: %1$s</string>
     <string name="update_available_title">New version %1$s</string>
-    <string name="update_available_text">It is downloaded from the project’s Releases page and Android asks you to confirm.</string>
+    <string name="update_available_text">Tap Update to download the file. The download continues if you close RidePlan; Android asks you to confirm before installation.</string>
     <string name="update_action">Update</string>
     <string name="update_later">Later</string>
     <string name="update_downloading">Downloading the update…</string>

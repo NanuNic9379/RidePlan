@@ -66,11 +66,18 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : Worker(con
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        val download = PendingIntent.getBroadcast(
+            context,
+            NOTIFICATION_ID + 1,
+            UpdateDownloadWorker.intent(context, release),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_nav_notification)
             .setContentTitle(context.getString(R.string.update_notification_title))
             .setContentText(context.getString(R.string.update_notification_text, release.versionName))
             .setContentIntent(openApp)
+            .addAction(R.drawable.ic_nav_notification, context.getString(R.string.update_notification_download), download)
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
