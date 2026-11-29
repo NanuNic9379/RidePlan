@@ -58,10 +58,14 @@ object GithubUpdater {
         }
     }
 
-    /** Downloads the APK into the cache and checks its SHA-256. [onProgress] receives 0..100 or null. */
+    /** Downloads the APK into durable app-private storage and checks its SHA-256. */
     fun download(context: Context, release: ReleaseInfo, onProgress: (Int?) -> Unit): File {
-        val dir = File(context.cacheDir, "updates").apply { deleteRecursively(); mkdirs() }
+        // Keep the verified APK in durable app-private storage. Cache files may be removed while
+        // the app is closed, which would discard a completed background download.
+        val dir = File(context.filesDir, "updates").apply { mkdirs() }
         val file = File(dir, release.apkName)
+        val partial = File(dir, "${release.apkName}.part")
+        partial.delete()
         val digest = MessageDigest.getInstance("SHA-256")
         val conn = open(release.apkUrl)
         try {
@@ -69,7 +73,7 @@ object GithubUpdater {
             val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.size
             var done = 0L
             conn.inputStream.use { input ->
-                file.outputStream().use { output ->
+                partial.outputStream().use { output ->
                     val buf = ByteArray(64 * 1024)
                     while (true) {
                         val n = input.read(buf)
@@ -86,8 +90,16 @@ object GithubUpdater {
         }
         val actual = digest.digest().joinToString("") { "%02x".format(it) }
         if (actual != release.sha256) {
-            file.delete()
+            partial.delete()
             throw UpdateException(UpdateError.CHECKSUM)
+        }
+        if (file.exists() && !file.delete()) {
+            partial.delete()
+            throw IOException("Could not replace downloaded APK")
+        }
+        if (!partial.renameTo(file)) {
+            partial.delete()
+            throw IOException("Could not finalize downloaded APK")
         }
         return file
     }

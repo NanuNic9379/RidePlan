@@ -61,7 +61,7 @@
     <string name="err_network">Nessuna connessione: per aprire un link corto di Google serve internet.</string>
     <string name="err_unexpected">Non riesco ad aprire il giro: %1$s</string>
     <string name="update_available_title">Nuova versione %1$s</string>
-    <string name="update_available_text">Si scarica dalla pagina Release del progetto e Android ti chiede conferma.</string>
+    <string name="update_available_text">Tocca Aggiorna per scaricare il file. Il download continua anche se chiudi RidePlan; Android ti chiede conferma prima di installarlo.</string>
     <string name="update_action">Aggiorna</string>
     <string name="update_later">Dopo</string>
     <string name="update_downloading">Scarico l’aggiornamento…</string>

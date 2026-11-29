@@ -61,7 +61,7 @@
     <string name="err_network">Sin conexión: para abrir un enlace corto de Google se necesita internet.</string>
     <string name="err_unexpected">No se puede abrir la ruta: %1$s</string>
     <string name="update_available_title">Nueva versión %1$s</string>
-    <string name="update_available_text">Se descarga de la página Releases del proyecto y Android te pide confirmación.</string>
+    <string name="update_available_text">Toca Actualizar para descargar el archivo. La descarga continua si cierras RidePlan; Android pide confirmacion antes de instalarlo.</string>
     <string name="update_action">Actualizar</string>
     <string name="update_later">Más tarde</string>
     <string name="update_downloading">Descargando la actualización…</string>

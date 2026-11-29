@@ -1,5 +1,14 @@
 <resources>
+    <string name="update_notification_download">Descargar</string>
+    <string name="update_download_title">Descargando actualizacion de RidePlan</string>
+    <string name="update_download_text">Descargando la actualizacion en segundo plano.</string>
+    <string name="update_download_progress">Descargando actualizacion: %1$d%%</string>
+    <string name="update_ready_title">RidePlan %1$s esta listo</string>
+    <string name="update_ready_text">Abre RidePlan para instalar la actualizacion descargada.</string>
+    <string name="update_ready_action">Instalar</string>
+    <string name="update_download_failed">Error al descargar la actualizacion</string>
+    <string name="update_download_retry">Abre RidePlan para volver a intentarlo.</string>
     <string name="update_notification_channel">Actualizaciones</string>
     <string name="update_notification_title">Actualización de RidePlan disponible</string>
-    <string name="update_notification_text">Abre RidePlan para instalar la versión %1$s.</string>
+    <string name="update_notification_text">Toca Descargar para obtener la version %1$s.</string>
 </resources>

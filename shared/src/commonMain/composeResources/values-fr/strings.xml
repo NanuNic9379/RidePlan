@@ -61,7 +61,7 @@
     <string name="err_network">Pas de connexion : ouvrir un lien Google court nécessite Internet.</string>
     <string name="err_unexpected">Impossible d’ouvrir la balade : %1$s</string>
     <string name="update_available_title">Nouvelle version %1$s</string>
-    <string name="update_available_text">Elle est téléchargée depuis la page Releases du projet et Android te demande de confirmer.</string>
+    <string name="update_available_text">Touchez Mettre a jour pour telecharger le fichier. Le telechargement continue si vous fermez RidePlan; Android demande une confirmation avant installation.</string>
     <string name="update_action">Mettre à jour</string>
     <string name="update_later">Plus tard</string>
     <string name="update_downloading">Téléchargement de la mise à jour…</string>

@@ -16,15 +16,19 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import io.github.nanunic9379.rideplan.BuildConfig
 import io.github.nanunic9379.rideplan.personal.UpdateActions
 import io.github.nanunic9379.rideplan.personal.UpdateCheck
@@ -32,6 +36,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** State of the banner, shared with [InstallResultReceiver] and the card on Info & updates. */
 object UpdateStore {
@@ -51,6 +56,36 @@ object UpdateStore {
             .putString("pending_sha", release.sha256)
             .putLong("pending_size", release.size)
             .apply()
+    }
+
+    fun saveDownloaded(context: Context, release: ReleaseInfo, apk: File) {
+        val saved = preferences(context).edit()
+            .putString("downloaded_tag", release.tag)
+            .putString("downloaded_apk", apk.absolutePath)
+            .commit()
+        check(saved) { "Could not persist downloaded update" }
+    }
+
+    fun downloadedApk(context: Context): File? = preferences(context).getString("downloaded_apk", null)
+        ?.let(::File)
+        ?.takeIf { it.isFile }
+
+    fun downloadedTag(context: Context): String? = preferences(context).getString("downloaded_tag", null)
+
+    fun beginInstall(context: Context, workId: String): Boolean {
+        val prefs = preferences(context)
+        if (prefs.getString("install_work", null) == workId) return false
+        return prefs.edit().putString("install_work", workId).commit()
+    }
+
+    fun clearInstall(context: Context) {
+        preferences(context).edit().remove("install_work").apply()
+    }
+
+    fun clearDownloaded(context: Context) {
+        val prefs = preferences(context)
+        prefs.getString("downloaded_apk", null)?.let { runCatching { File(it).delete() } }
+        prefs.edit().remove("downloaded_tag").remove("downloaded_apk").remove("install_work").apply()
     }
 
     fun takePending(context: Context): ReleaseInfo? {
@@ -125,7 +160,9 @@ fun BoxScope.UpdateOverlay(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val release = UpdateStore.release
+    val lifecycleOwner = LocalLifecycleOwner.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
     val enabled by rememberUpdatedState(checkAtStart)
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) UpdateCheckWorker.schedule(context)
@@ -154,7 +191,9 @@ fun BoxScope.UpdateOverlay(
                     UpdateRules.mayOfferAutomatically(pending.versionName, UpdateStore.ui, UpdateStore.dismissed)
                 ) {
                     UpdateStore.release = pending
-                    UpdateStore.ui = UpdateUi.Available(pending.versionName)
+                    if (UpdateStore.ui !is UpdateUi.Downloading) {
+                        UpdateStore.ui = UpdateUi.Available(pending.versionName)
+                    }
                 }
                 return@LifecycleEventObserver
             }
@@ -177,6 +216,37 @@ fun BoxScope.UpdateOverlay(
         onDispose { lifecycle.removeObserver(observer) }
     }
 
+    DisposableEffect(lifecycle, workManager) {
+        val work = workManager.getWorkInfosForUniqueWorkLiveData(UpdateDownloadWorker.UNIQUE_WORK)
+        val observer = Observer<List<WorkInfo>> { infos ->
+            val info = infos.firstOrNull {
+                it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED || it.state == WorkInfo.State.RUNNING
+            } ?: infos.lastOrNull() ?: return@Observer
+            when (info.state) {
+                WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> UpdateStore.ui = UpdateUi.Downloading(null)
+                WorkInfo.State.RUNNING -> UpdateStore.ui = UpdateUi.Downloading(
+                    info.progress.getInt(UpdateDownloadWorker.KEY_PROGRESS, -1).takeIf { it >= 0 },
+                )
+                WorkInfo.State.SUCCEEDED -> if (UpdateStore.downloadedApk(context) != null) {
+                    UpdateStore.ui = startDownloadedInstall(
+                        context,
+                        "downloaded:${UpdateStore.downloadedTag(context) ?: info.id}",
+                    )
+                }
+                WorkInfo.State.FAILED -> {
+                    UpdateStore.clearInstall(context)
+                    val reason = runCatching {
+                        UpdateError.valueOf(info.outputData.getString(UpdateDownloadWorker.KEY_ERROR) ?: "OTHER")
+                    }.getOrDefault(UpdateError.OTHER)
+                    UpdateStore.ui = UpdateUi.Failed(reason, info.outputData.getString(UpdateDownloadWorker.KEY_ERROR_DETAIL))
+                }
+                WorkInfo.State.CANCELLED -> UpdateStore.ui = UpdateStore.release?.let { UpdateUi.Available(it.versionName) }
+            }
+        }
+        work.observe(lifecycleOwner, observer)
+        onDispose { work.removeObserver(observer) }
+    }
+
     val ui = UpdateStore.ui ?: return
     UpdateBanner(
         state = ui,
@@ -193,32 +263,44 @@ fun BoxScope.UpdateOverlay(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")),
             )
             UpdateStore.ui = release?.let { UpdateUi.Available(it.versionName) }
+                ?: UpdateStore.downloadedTag(context)?.let { UpdateUi.Available(it.removePrefix("v")) }
         },
         onUpdate = update@{
-            val r = release ?: return@update
-            if (!context.packageManager.canRequestPackageInstalls()) {
-                UpdateStore.ui = UpdateUi.NeedsPermission
+            val alreadyDownloaded = UpdateStore.downloadedApk(context)
+            val r = release
+            if (alreadyDownloaded != null && (r == null || UpdateStore.downloadedTag(context) == r.tag)) {
+                UpdateStore.ui = startDownloadedInstall(
+                    context,
+                    "downloaded:${UpdateStore.downloadedTag(context) ?: alreadyDownloaded.name}",
+                )
                 return@update
             }
-            scope.launch {
-                UpdateStore.ui = UpdateUi.Downloading(null)
-                try {
-                    withContext(Dispatchers.IO) {
-                        // The banner may be hours old: always install the newest Release (#34).
-                        val target = runCatching { GithubUpdater.latestNewer() }.getOrNull() ?: r
-                        UpdateStore.release = target
-                        val apk = GithubUpdater.download(context, target) { UpdateStore.ui = UpdateUi.Downloading(it) }
-                        UpdateStore.ui = UpdateUi.Installing
-                        GithubUpdater.install(context, apk)
-                    }
-                } catch (e: UpdateException) {
-                    UpdateStore.ui = UpdateUi.Failed(e.reason, e.detail)
-                } catch (e: java.io.IOException) {
-                    UpdateStore.ui = UpdateUi.Failed(UpdateError.NETWORK, e.javaClass.simpleName)
-                } catch (e: Exception) {
-                    UpdateStore.ui = UpdateUi.Failed(UpdateError.OTHER, e.message ?: e.javaClass.simpleName)
-                }
-            }
+            if (alreadyDownloaded != null) UpdateStore.clearDownloaded(context)
+            val target = r ?: return@update
+            UpdateStore.ui = UpdateUi.Downloading(null)
+            UpdateStore.savePending(context, target)
+            UpdateDownloadWorker.enqueue(context, target)
         },
     )
+}
+
+private fun startDownloadedInstall(context: Context, workId: String): UpdateUi {
+    val apk = UpdateStore.downloadedApk(context) ?: return UpdateUi.Failed(UpdateError.DOWNLOAD_HTTP, "downloaded APK missing")
+    val tag = UpdateStore.downloadedTag(context)
+    if (tag != null && !UpdateRules.isNewer(tag, BuildConfig.VERSION_CODE)) {
+        UpdateStore.clearDownloaded(context)
+        return UpdateUi.Installing
+    }
+    if (!context.packageManager.canRequestPackageInstalls()) return UpdateUi.NeedsPermission
+    if (!UpdateStore.beginInstall(context, workId)) return UpdateUi.Installing
+    return try {
+        GithubUpdater.install(context, apk)
+        UpdateUi.Installing
+    } catch (error: UpdateException) {
+        UpdateStore.clearInstall(context)
+        UpdateUi.Failed(error.reason, error.detail)
+    } catch (error: Exception) {
+        UpdateStore.clearInstall(context)
+        UpdateUi.Failed(UpdateError.OTHER, error.message ?: error.javaClass.simpleName)
+    }
 }

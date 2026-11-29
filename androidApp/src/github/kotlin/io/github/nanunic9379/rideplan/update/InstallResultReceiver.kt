@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import androidx.core.app.NotificationManagerCompat
 
 /** Android's response to the installation: asks the user to confirm or reports the outcome. */
 class InstallResultReceiver : BroadcastReceiver() {
@@ -20,13 +21,26 @@ class InstallResultReceiver : BroadcastReceiver() {
                 confirm?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let(context::startActivity)
             }
             // On success, Android closes and replaces the app: nothing else to do.
-            PackageInstaller.STATUS_SUCCESS -> UpdateStore.ui = null
-            PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateStore.ui = UpdateUi.Failed(UpdateError.ABORTED)
-            PackageInstaller.STATUS_FAILURE_CONFLICT -> UpdateStore.ui = UpdateUi.Failed(UpdateError.SIGNATURE_CONFLICT)
-            else -> UpdateStore.ui = UpdateUi.Failed(
-                UpdateError.OTHER,
-                intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE),
-            )
+            PackageInstaller.STATUS_SUCCESS -> {
+                UpdateStore.clearDownloaded(context)
+                NotificationManagerCompat.from(context).cancel(UpdateDownloadWorker.READY_NOTIFICATION_ID)
+                UpdateStore.ui = null
+            }
+            PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                UpdateStore.clearInstall(context)
+                UpdateStore.ui = UpdateUi.Failed(UpdateError.ABORTED)
+            }
+            PackageInstaller.STATUS_FAILURE_CONFLICT -> {
+                UpdateStore.clearInstall(context)
+                UpdateStore.ui = UpdateUi.Failed(UpdateError.SIGNATURE_CONFLICT)
+            }
+            else -> {
+                UpdateStore.clearInstall(context)
+                UpdateStore.ui = UpdateUi.Failed(
+                    UpdateError.OTHER,
+                    intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE),
+                )
+            }
         }
     }
 }
