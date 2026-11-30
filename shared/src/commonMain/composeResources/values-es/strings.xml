@@ -133,7 +133,7 @@
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Pegar un enlace</string>
     <string name="home_empty_title">Aún no hay rutas</string>
-    <string name="home_empty_text">Pega un enlace de Google Maps o abre un archivo GPX: lo encontrarás aquí, listo para volver a abrir.</string>
+    <string name="home_empty_text">Planifica una ruta en el mapa, pega un enlace de Google Maps o abre un archivo GPX: la encontrarás aquí, lista para volver a abrir.</string>
     <string name="home_back">Tus rutas</string>
     <string name="ride_todo">Pendiente</string>
     <string name="ride_done_once">✓ %1$s</string>

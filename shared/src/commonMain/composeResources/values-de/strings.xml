@@ -132,7 +132,7 @@
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Link einfügen</string>
     <string name="home_empty_title">Noch keine Tour</string>
-    <string name="home_empty_text">Füge einen Google-Maps-Link ein oder öffne eine GPX-Datei: Hier findest du sie wieder.</string>
+    <string name="home_empty_text">Plane eine Tour auf der Karte, füge einen Google-Maps-Link ein oder öffne eine GPX-Datei: Hier findest du sie wieder.</string>
     <string name="home_back">Deine Touren</string>
     <string name="ride_todo">Geplant</string>
     <string name="ride_done_once">✓ %1$s</string>
