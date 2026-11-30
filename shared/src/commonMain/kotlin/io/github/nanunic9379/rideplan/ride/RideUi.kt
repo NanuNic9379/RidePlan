@@ -211,6 +211,8 @@ class RideScreenState {
     var stopsEdited by mutableStateOf(false)
     /** Turn-by-turn navigation of the ride on screen (#5). */
     var navigating by mutableStateOf(false)
+    /** The guided tour (#295) is on screen: from the first-launch offer or from About and updates. */
+    var tourOpen by mutableStateOf(false)
     /** "End navigation?" is on screen (#66): Exit and Back ask before ending. */
     var endNavigationAsked by mutableStateOf(false)
     /**

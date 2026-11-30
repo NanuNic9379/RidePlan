@@ -195,7 +195,7 @@ fun WelcomeScreen(store: ProfileStore) {
     var bike by remember { mutableStateOf(store.data.profile.bike) }
     val finish = {
         store.update { d ->
-            val named = d.copy(profile = d.profile.copy(name = name.trim(), welcomed = true))
+            val named = d.copy(profile = d.profile.copy(name = name.trim(), welcomed = true), settings = d.settings.copy(tourPending = true))
             // The bike typed here is the first one of the garage (#21).
             if (bike.isNotBlank() && d.bikes.isEmpty()) named.saveBike(Bike(id = ProfileData.newId(), name = bike.trim()), default = true) else named
         }
