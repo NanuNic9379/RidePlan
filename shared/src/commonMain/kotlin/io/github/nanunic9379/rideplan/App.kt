@@ -452,7 +452,8 @@ private fun MapScreen(
                     interactions = interactions,
                     // Scale bar and attribution stay clear of the back button and of the sheet.
                     viewportInsets = PaddingValues(
-                        top = statusBar + TopBarHeight,
+                        // While planning the mode chips sit under the top bar: stops stay below both (#300).
+                        top = statusBar + if (plan != null) PlanTopHeight else TopBarHeight,
                         bottom = when {
                             plan != null -> planSheet
                             ride != null -> peek
@@ -579,7 +580,9 @@ private fun MapScreen(
                         )
                     }
                 }
-                if (showFab && store != null && routeActions != null) {
+                // While a photo spot is being picked, only the map and its hint answer touches (#300).
+                val picking = rides.choosingPhotoSpot
+                if (showFab && !picking && store != null && routeActions != null) {
                     // Explore (#33): the main action on the empty map is planning a ride.
                     ExtendedFloatingActionButton(
                         onClick = { rides.startPlan() },
@@ -589,22 +592,22 @@ private fun MapScreen(
                         text = { Text(stringResource(Res.string.plan_title), style = MaterialTheme.typography.labelLarge) },
                         modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = navBar).padding(16.dp).heightIn(min = Touch.Glove),
                     )
-                } else if (showFab && importActions != null) {
+                } else if (showFab && !picking && importActions != null) {
                     ImportFab(importActions, Modifier.align(Alignment.BottomEnd).padding(bottom = navBar).padding(16.dp))
                 }
                 if (rides.choosingPhotoSpot) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp)) {
+                        modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp).fillMaxWidth()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(Res.string.photo_spots_tap_map), Modifier.weight(1f, fill = false).padding(start = 16.dp, top = 12.dp, bottom = 12.dp), style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = { rides.choosingPhotoSpot = false }, Modifier.padding(horizontal = 4.dp).heightIn(min = Touch.Min)) {
+                            Text(stringResource(Res.string.photo_spots_tap_map), Modifier.weight(1f).padding(start = 16.dp, top = 12.dp, bottom = 12.dp), style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = { rides.choosingPhotoSpot = false }, Modifier.padding(horizontal = 4.dp).heightIn(min = Touch.Glove)) {
                                 Text(stringResource(Res.string.route_cancel))
                             }
                         }
                     }
                 }
-                if (ride == null) OffroadControls(offroad, { offroad = !offroad }, roadColors, { state.cameraPosition.zoom }, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp))
-                if (ride == null && navigation != null) {
+                if (ride == null && !picking) OffroadControls(offroad, { offroad = !offroad }, roadColors, { state.cameraPosition.zoom }, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp))
+                if (ride == null && !picking && navigation != null) {
                     // Explore (#40): back to where you are, above the main action.
                     SmallFloatingActionButton(
                         onClick = {
