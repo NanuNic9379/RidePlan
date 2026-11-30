@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.nav_end_confirm
+import io.github.nanunic9379.rideplan.resources.nav_end_done
 import io.github.nanunic9379.rideplan.resources.nav_end_title
 import io.github.nanunic9379.rideplan.resources.nav_keep_going
 import io.github.nanunic9379.rideplan.ui.Radius
@@ -23,10 +24,11 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * "End navigation?" (#66): a wet glove on Exit or an edge swipe must not end guidance in the
  * middle of a pass. Two full-width 56 dp buttons, "Keep navigating" on top, far from the finger
- * that just touched Exit at the bottom; tapping outside or Back keeps navigating.
+ * that just touched Exit at the bottom; tapping outside or Back keeps navigating. With
+ * [onEndDone] the ride can be ended and marked as done in the same step.
  */
 @Composable
-internal fun EndNavigationDialog(onEnd: () -> Unit, onKeep: () -> Unit) {
+internal fun EndNavigationDialog(onEnd: () -> Unit, onKeep: () -> Unit, onEndDone: (() -> Unit)? = null) {
     AlertDialog(
         onDismissRequest = onKeep,
         title = { Text(stringResource(Res.string.nav_end_title)) },
@@ -34,6 +36,13 @@ internal fun EndNavigationDialog(onEnd: () -> Unit, onKeep: () -> Unit) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = onKeep, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = Radius.Control) {
                     Text(stringResource(Res.string.nav_keep_going), style = MaterialTheme.typography.titleMedium)
+                }
+                if (onEndDone != null) OutlinedButton(
+                    onClick = onEndDone,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    shape = Radius.Control,
+                ) {
+                    Text(stringResource(Res.string.nav_end_done), style = MaterialTheme.typography.titleMedium)
                 }
                 OutlinedButton(
                     onClick = onEnd,

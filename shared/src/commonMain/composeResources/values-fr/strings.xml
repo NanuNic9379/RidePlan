@@ -135,7 +135,7 @@
     <string name="home_empty_title">Pas encore de balade</string>
     <string name="home_empty_text">Colle un lien Google Maps ou ouvre un fichier GPX : tu le retrouveras ici, prêt à rouvrir.</string>
     <string name="home_back">Tes balades</string>
-    <string name="ride_todo">à faire</string>
+    <string name="ride_todo">À faire</string>
     <string name="ride_done_once">✓ %1$s</string>
     <string name="ride_done_many">✓ %1$s · %2$d fois</string>
     <string name="date_format">%1$d/%2$d/%3$d</string>
@@ -831,10 +831,8 @@
     <string name="track_bans_partial">Seule une partie de la trace a pu être vérifiée avec les données routières.</string>
     <string name="track_bans_unchecked">Interdictions non vérifiées : aucune donnée routière pour cette trace sur le téléphone.</string>
     <string name="nav_end_title">Terminer la navigation ?</string>
-    <string name="nav_interrupted_title">Navigation interrompue</string>
-    <string name="nav_interrupted_text">Voulez-vous marquer cette balade comme effectuée ?</string>
-    <string name="nav_interrupted_skip">La laisser non effectuée</string>
     <string name="nav_end_confirm">Terminer</string>
+    <string name="nav_end_done">Terminer et marquer comme faite</string>
     <string name="nav_keep_going">Continuer la navigation</string>
     <string name="nav_paused_text">Navigation en pause : tu es à l’arrêt depuis longtemps.</string>
     <string name="nav_resume">Reprendre</string>

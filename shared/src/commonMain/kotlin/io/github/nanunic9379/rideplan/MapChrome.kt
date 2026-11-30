@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.map_attribution
@@ -58,19 +59,26 @@ import androidx.compose.animation.fadeIn
  * but with the credits folded behind an info button: they open on a tap and close when the map
  * is moved, instead of a wide band across the map.
  */
-val CompactMapOverlay = MapOverlay {
+val CompactMapOverlay = compactMapOverlay()
+
+/**
+ * [CompactMapOverlay] with the top controls (scale bar and compass) [topClearance] lower, below
+ * a panel drawn over the map that is not part of its viewport, like the navigation banner (#300).
+ */
+fun compactMapOverlay(topClearance: Dp = 0.dp) = MapOverlay {
     val map = LocalMapState.current ?: return@MapOverlay
     // As the library places its own controls: inside the viewport insets, one spacing in.
     Box(Modifier.fillMaxSize().padding(LocalViewportInsets.current).padding(MapOverlay.Spacing)) {
+        val top = Modifier.padding(top = topClearance)
         // One unit only, the one chosen in the settings (#219), instead of km and miles together.
         val measure = if (LocalUnits.current == Units.MILES) ScaleBarMeasure.FeetAndMiles else ScaleBarMeasure.Metric
         DisappearingScaleBar(
             { map.viewport?.metersPerDpAtCenter ?: 0.0 },
             { map.cameraPosition.zoom },
-            Modifier.align(Alignment.TopStart),
+            Modifier.align(Alignment.TopStart).then(top),
             measures = ScaleBarMeasures(primary = measure),
         )
-        DisappearingCompassButton(Modifier.align(Alignment.TopEnd))
+        DisappearingCompassButton(Modifier.align(Alignment.TopEnd).then(top))
         MaplibreLogo(Modifier.align(Alignment.BottomStart))
         CompactAttribution(Modifier.align(Alignment.BottomEnd))
     }

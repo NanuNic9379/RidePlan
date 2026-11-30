@@ -135,7 +135,7 @@
     <string name="home_empty_title">No rides yet</string>
     <string name="home_empty_text">Paste a Google Maps link or open a GPX file: you’ll find it here, ready to reopen.</string>
     <string name="home_back">Your rides</string>
-    <string name="ride_todo">to do</string>
+    <string name="ride_todo">To do</string>
     <string name="ride_done_once">✓ %1$s</string>
     <string name="ride_done_many">✓ %1$s · %2$d times</string>
     <string name="date_format">%2$d/%1$d/%3$d</string>
@@ -831,10 +831,8 @@
     <string name="track_bans_partial">Only part of the track could be checked against the road data.</string>
     <string name="track_bans_unchecked">Road rules not checked: there is no road data for this track on the phone.</string>
     <string name="nav_end_title">End navigation?</string>
-    <string name="nav_interrupted_title">Navigation ended early</string>
-    <string name="nav_interrupted_text">Do you want to mark this ride as completed?</string>
-    <string name="nav_interrupted_skip">Leave it uncompleted</string>
     <string name="nav_end_confirm">End</string>
+    <string name="nav_end_done">End and mark as done</string>
     <string name="nav_keep_going">Keep navigating</string>
     <string name="nav_paused_text">Navigation paused: you have not moved for a long time.</string>
     <string name="nav_resume">Resume</string>
