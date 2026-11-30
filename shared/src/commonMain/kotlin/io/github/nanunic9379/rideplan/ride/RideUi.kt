@@ -141,6 +141,12 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.maplibre.compose.camera.CameraFit
 import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.layers.SymbolLayer
+import org.maplibre.compose.expressions.dsl.span
+import org.maplibre.compose.expressions.dsl.format
+import org.maplibre.compose.expressions.dsl.feature
+import org.maplibre.compose.expressions.dsl.asString
+import androidx.compose.ui.unit.sp
 import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.map.MapState
@@ -349,7 +355,7 @@ private val StopStroke = Brand.Ink
 @Composable
 fun RideLayers(ride: Ride) {
     val line = rememberGeoJsonSource(GeoJsonData.JsonString(roadJson(ride)))
-    val stops = rememberGeoJsonSource(GeoJsonData.JsonString(pointsJson(ride.stops.map { it.point })))
+    val stops = rememberGeoJsonSource(GeoJsonData.JsonString(numberedPointsJson(ride.stops.map { it.point })))
     LineLayer(id = "ride-casing", source = line, color = const(RouteCasing), width = const(7.dp))
     LineLayer(id = "ride-line", source = line, color = const(RouteColor), width = const(4.dp))
     RoughLayers(ride)
@@ -357,9 +363,21 @@ fun RideLayers(ride: Ride) {
         id = "ride-stops",
         source = stops,
         color = const(StopFill),
-        radius = const(6.dp),
+        radius = const(10.dp),
         strokeColor = const(StopStroke),
         strokeWidth = const(2.5.dp),
+    )
+    // Each stop carries its number in the ride (#300), as in the stop list and the toolbar.
+    SymbolLayer(
+        id = "ride-stop-numbers",
+        source = stops,
+        textField = format(span(feature["n"].asString())),
+        // A font of the map style: it is in the saved offline map too.
+        textFont = const(listOf("Noto Sans Regular")),
+        textSize = const(11.sp),
+        textColor = const(StopStroke),
+        textAllowOverlap = const(true),
+        textIgnorePlacement = const(true),
     )
     DayEndLayers(ride)
 }
@@ -559,7 +577,8 @@ fun RideSheet(
             DaysSection(ride, enabled = !busy, fallbackName = title, onChange = { state.ride = it }, share = actions?.shareFiles, offlineDay = { if (route == RouteState.Idle) offlineMap(it) })
             HorizontalDivider()
             saved()
-            if (actions != null) {
+            // "Import another" belongs to imported rides, not to one planned on the map (#300).
+            if (actions != null && ride.source != Ride.Source.PLANNED) {
                 ImportMenu(actions, onLink = { linkDialog = true }) { open ->
                     OutlinedButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {
                         Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
@@ -581,7 +600,8 @@ private fun RideNotes(ride: Ride, route: RouteState) {
         if (names.isNotEmpty()) {
             Text(names.joinToString(" → "), style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
-        Text(sourceText(ride), style = MaterialTheme.typography.labelLarge, color = muted)
+        // Where an imported ride comes from; a ride planned here needs no such line (#300).
+        if (ride.source != Ride.Source.PLANNED) Text(sourceText(ride), style = MaterialTheme.typography.labelLarge, color = muted)
         val note = when {
             ride.route != null -> routeDoneNote(ride.route)
             ride.straightLines && route == RouteState.Idle -> stringResource(Res.string.ride_straight_lines_note)
@@ -794,6 +814,12 @@ internal const val EMPTY_FEATURES = """{"type":"FeatureCollection","features":[]
 internal fun lineJson(points: List<LatLon>): String =
     points.joinToString(",", """{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[""", "]}}") {
         "[${it.lon},${it.lat}]"
+    }
+
+/** Like [pointsJson], with the 1-based position of each point as the "n" property. */
+internal fun numberedPointsJson(points: List<LatLon>): String =
+    points.withIndex().joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { (i, p) ->
+        """{"type":"Feature","properties":{"n":"${i + 1}"},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
     }
 
 internal fun pointsJson(points: List<LatLon>): String =

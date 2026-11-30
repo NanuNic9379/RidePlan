@@ -23,4 +23,12 @@ class RideLayersTest {
         assertEquals(lineJson(road), roadJson(ride))
         assertTrue("[15.4,40.2]" in roadJson(ride))
     }
+
+    /** Stops carry their 1-based number, as in the stop list (#300). */
+    @Test
+    fun stopsAreNumberedFromOne() {
+        val json = numberedPointsJson(stops.map { it.point })
+        assertTrue(""""n":"1"},"geometry":{"type":"Point","coordinates":[15.0,40.0]""" in json)
+        assertTrue(""""n":"2"},"geometry":{"type":"Point","coordinates":[16.0,40.5]""" in json)
+    }
 }
