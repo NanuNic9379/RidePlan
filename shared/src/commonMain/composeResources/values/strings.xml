@@ -359,6 +359,9 @@
     <string name="maintenance_due">Due</string>
     <string name="maintenance_due_count">%1$d maintenance items due</string>
     <string name="maintenance_done">Done</string>
+    <string name="maintenance_last">Last done at %1$s</string>
+    <string name="maintenance_done_needs_bike">Save the bike to record services.</string>
+    <string name="maintenance_done_needs_odometer">Enter the current odometer to record services.</string>
     <string name="maintenance_log">Maintenance log</string>
     <string name="maintenance_chain_lube">Lubricate chain</string>
     <string name="maintenance_chain_tension">Check chain tension</string>

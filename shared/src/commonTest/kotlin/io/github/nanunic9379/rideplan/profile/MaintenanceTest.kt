@@ -37,6 +37,26 @@ class MaintenanceTest {
         assertFalse(MaintenanceRule(MaintenanceTask.CHAIN_LUBE).isDue(99_999, 99_999L))
     }
 
+    /** A new bike starts with nothing to do; a service never recorded counts from 0 km (#300). */
+    @Test
+    fun neverRecordedServicesCountFromZero() {
+        val rules = defaultMaintenanceRules(FinalDrive.CHAIN, Cooling.LIQUID)
+        assertEquals(0, rules.count { it.isDue(0, 1_000L) })
+        assertEquals(0, rules.count { it.isDue(799, 1_000L) })
+        assertEquals(listOf(MaintenanceTask.CHAIN_LUBE), rules.filter { it.isDue(800, 1_000L) }.map { it.task })
+        assertFalse(MaintenanceRule(MaintenanceTask.BRAKE_FLUID, everyMonths = 24).isDue(50_000, Long.MAX_VALUE / 2))
+    }
+
+    /** Intervals in miles read like a manual: 6000 km is 3700 mi, not 3728 (#300). */
+    @Test
+    fun milesIntervalsAreRounded() {
+        assertEquals(6000, intervalShown(6000, Units.KM))
+        assertEquals(3700, intervalShown(6000, Units.MILES))
+        assertEquals(500, intervalShown(800, Units.MILES))
+        assertEquals(12400, intervalShown(20000, Units.MILES))
+        assertEquals(50, intervalShown(10, Units.MILES))
+    }
+
     @Test
     fun maintenanceAndOdometerSurviveProfileBackupRoundTrip() {
         val bike = Bike(
