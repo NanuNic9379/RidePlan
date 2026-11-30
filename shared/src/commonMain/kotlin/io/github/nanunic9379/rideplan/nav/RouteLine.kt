@@ -65,6 +65,33 @@ class RouteLine(val points: List<LatLon>) {
         return bearing(points[i], points[i + 1])
     }
 
+    /** The point [at] metres from the start, clamped to the line; null if the line is empty. */
+    fun pointAt(at: Double): LatLon? {
+        if (points.isEmpty()) return null
+        if (points.size == 1 || at <= 0) return points.first()
+        if (at >= length) return points.last()
+        val i = firstSegment(at)
+        val span = along[i + 1] - along[i]
+        val t = if (span <= 0) 0.0 else ((at - along[i]) / span).coerceIn(0.0, 1.0)
+        val a = points[i]
+        val b = points[i + 1]
+        return LatLon(a.lat + (b.lat - a.lat) * t, a.lon + (b.lon - a.lon) * t)
+    }
+
+    /**
+     * Direction of travel at [at] metres, looking [ahead] metres down the road: unlike
+     * [bearingAt] it turns gradually through a bend instead of jumping at every vertex.
+     */
+    fun headingAt(at: Double, ahead: Double = 30.0): Double {
+        if (points.size < 2 || length <= 0) return 0.0
+        val from = at.coerceIn(0.0, length)
+        val to = (from + ahead).coerceAtMost(length)
+        val start = if (to - from < 1.0) (to - ahead).coerceAtLeast(0.0) else from
+        val a = pointAt(start)!!
+        val b = pointAt(to)!!
+        return if (a == b) bearingAt(from) else bearing(a, b)
+    }
+
     /** Index of the segment that contains [at] metres (binary search). */
     private fun firstSegment(at: Double): Int {
         if (at <= 0) return 0

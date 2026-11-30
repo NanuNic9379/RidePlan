@@ -101,7 +101,6 @@ import io.github.nanunic9379.rideplan.resources.photo_spots_no_details
 import io.github.nanunic9379.rideplan.resources.photo_spots_open_link
 import io.github.nanunic9379.rideplan.resources.stop_edit_done
 import io.github.nanunic9379.rideplan.ride.LatLon
-import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.personal.NewPhotoSpotDialog
 import io.github.nanunic9379.rideplan.ride.pointsJson
 import androidx.compose.material3.SmallFloatingActionButton
@@ -128,6 +127,9 @@ import io.github.nanunic9379.rideplan.route.RidingModeChips
 import io.github.nanunic9379.rideplan.route.RouteSettingsSheet
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.TextButton
+import io.github.nanunic9379.rideplan.resources.route_cancel
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import org.jetbrains.compose.resources.stringResource
@@ -305,16 +307,22 @@ private fun MapScreen(
     var selected by remember { mutableStateOf<Int?>(null) }
     var selectedPhotoSpot by remember { mutableStateOf<PhotoSpot?>(null) }
     val selectedStop = selected?.takeIf { editable && ride != null && it in ride.stops.indices }
-    fun cameraAtTap(point: LatLon?): SpeedCamera? {
+    // Pins stand on their point (bottom anchor): a tap counts on the drawn pin, at any zoom,
+    // not only on the ground point beneath it.
+    fun <T> pinAtTap(point: LatLon?, items: List<T>, at: (T) -> LatLon, pin: DpSize): T? {
         val tapped = point?.let { state.screenLocationFromPosition(Position(longitude = it.lon, latitude = it.lat)) } ?: return null
-        return roadNotes?.cameras.orEmpty().mapNotNull { camera ->
-            val screen = state.screenLocationFromPosition(Position(longitude = camera.camera.point.lon, latitude = camera.camera.point.lat)) ?: return@mapNotNull null
+        val slop = 8f
+        return items.mapNotNull { item ->
+            val p = at(item)
+            val screen = state.screenLocationFromPosition(Position(longitude = p.lon, latitude = p.lat)) ?: return@mapNotNull null
             val dx = tapped.x.value - screen.x.value
-            val dy = tapped.y.value - screen.y.value
-            val distanceSquared = dx * dx + dy * dy
-            if (distanceSquared <= 24f * 24f) distanceSquared to camera.camera else null
+            val dy = tapped.y.value - (screen.y.value - pin.height.value / 2)
+            val inside = kotlin.math.abs(dx) <= pin.width.value / 2 + slop && kotlin.math.abs(dy) <= pin.height.value / 2 + slop
+            if (inside) (dx * dx + dy * dy) to item else null
         }.minByOrNull { it.first }?.second
     }
+    fun cameraAtTap(point: LatLon?): SpeedCamera? =
+        pinAtTap(point, roadNotes?.cameras.orEmpty().map { it.camera }, { it.point }, DpSize(36.dp, 44.dp))
     fun edit(change: (Ride) -> Ride) {
         val current = rides.ride ?: return
         val fresh = change(current)
@@ -344,7 +352,7 @@ private fun MapScreen(
                 tappedCamera != null -> { selectedCamera = tappedCamera; selected = null; true }
                 selected != null -> { selected = null; true }
                 point != null && rides.plan == null && store?.data?.settings?.photoSpots == true -> {
-                    selectedPhotoSpot = store.data.photoSpots.filter { it.enabled }.firstOrNull { distanceKm(it.point, point) <= 0.05 }
+                    selectedPhotoSpot = pinAtTap(point, store.data.photoSpots.filter { it.enabled }, { it.point }, DpSize(48.dp, 56.dp))
                     selectedPhotoSpot != null
                 }
                 rides.plan != null && point != null && routeActions != null -> { replan { it.withTap(point) }; true }
@@ -587,7 +595,12 @@ private fun MapScreen(
                 if (rides.choosingPhotoSpot) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp)) {
-                        Text(stringResource(Res.string.photo_spots_tap_map), Modifier.padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.bodyMedium)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(Res.string.photo_spots_tap_map), Modifier.weight(1f, fill = false).padding(start = 16.dp, top = 12.dp, bottom = 12.dp), style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = { rides.choosingPhotoSpot = false }, Modifier.padding(horizontal = 4.dp).heightIn(min = Touch.Min)) {
+                                Text(stringResource(Res.string.route_cancel))
+                            }
+                        }
                     }
                 }
                 if (ride == null) OffroadControls(offroad, { offroad = !offroad }, roadColors, { state.cameraPosition.zoom }, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp))

@@ -1,9 +1,10 @@
 package io.github.nanunic9379.rideplan.nav
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -150,9 +151,7 @@ import io.github.nanunic9379.rideplan.route.FuelAlong
 import io.github.nanunic9379.rideplan.route.FuelStation
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import org.maplibre.compose.camera.CameraAnimation
 import org.maplibre.compose.camera.CameraPosition
-import org.maplibre.compose.camera.CameraUpdate
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.LineLayer
@@ -164,9 +163,12 @@ import org.maplibre.compose.style.BaseStyle
 import org.maplibre.compose.util.DpPadding
 import org.maplibre.spatialk.geojson.Position
 import kotlin.math.roundToInt
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 /** Navigation colours: kept here so the redesign can replace them in one place. */
 private object NavColors {
@@ -295,7 +297,10 @@ fun NavigationScreen(
     val update = session.update
     val navRide = session.ride
     var interruptedCompletionAsked by remember(ride) { mutableStateOf(false) }
-    val hairpinEvents = remember(navRide) { Hairpins.warnings(navRide.line) }
+    // Bends are found off the main thread: on a long ride it takes long enough to drop frames.
+    val hairpinEvents by produceState(emptyList<HairpinWarning>(), navRide) {
+        value = withContext(Dispatchers.Default) { Hairpins.warnings(navRide.line) }
+    }
     val announcedHairpins = remember(navRide, hairpinWarnings) { mutableSetOf<Int>() }
     var stations by remember(navRide) { mutableStateOf<List<FuelStation>?>(null) }
     LaunchedEffect(navRide, fuelStations) { stations = runCatching { fuelStations?.invoke(navRide.line) }.getOrNull() }
@@ -329,6 +334,10 @@ fun NavigationScreen(
     }
     val line = session.ride.line
     val cameras = rememberNavCameras(session, roadNotes)
+    val pose = rememberRiderPose(update, session.navigator.route.line)
+    // True once the camera sits on the rider: the dot is then drawn by Compose at the focal
+    // point, in the same frame as the camera, instead of by a map source that lags behind it.
+    var locked by remember { mutableStateOf(false) }
     val state = rememberMapState(
         baseStyle = BaseStyle.Uri(if (darkMap) MapDefaults.DARK_STYLE else MapDefaults.STYLE),
         initialCameraPosition = CameraPosition(
@@ -337,35 +346,48 @@ fun NavigationScreen(
             pitch = 45.0,
         ),
     ) {
-        NavLayers(session.ride, session.update)
+        NavLayers(session.ride, session.navigator.route.line, pose, showDot = !locked)
         SpeedCameraLayer(cameras)
     }
     // Follows the rider until the map is moved by hand or "Route" is tapped (#37).
     var follow by remember { mutableStateOf(true) }
+    // Set by "Route": the whole ride is framed once the follow loop below has stopped,
+    // otherwise its per-frame camera updates would cancel the animation straight away.
+    var overview by remember { mutableStateOf(false) }
     var maneuverExpanded by remember { mutableStateOf(false) }
     LaunchedEffect(state) {
-        snapshotFlow { state.cameraMoveReason }.collect { if (it == CameraMoveReason.Gesture) follow = false }
-    }
-    LaunchedEffect(update, follow) {
-        if (!follow) return@LaunchedEffect
-        val u = update ?: return@LaunchedEffect
-        val kmh = (u.speedMps ?: 0.0) * 3.6
-        val zoom = when {
-            kmh < 40 -> 17.0
-            kmh < 80 -> 16.0
-            else -> 15.0
+        snapshotFlow { state.cameraMoveReason }.collect {
+            if (it == CameraMoveReason.Gesture) {
+                follow = false
+                overview = false
+            }
         }
-        state.animateCamera(
-            CameraUpdate(
-                center = Position(latitude = u.position.lat, longitude = u.position.lon),
-                zoom = zoom,
-                bearing = u.bearing ?: state.cameraPosition.bearing,
-                pitch = 45.0,
-                // Position in the lower part of the screen: more road ahead is visible.
-                padding = DpPadding(top = 260.dp),
-            ),
-            CameraAnimation.Ease(CameraAnimation.Ease.Standard) { duration = 900.milliseconds },
-        )
+    }
+    // The camera rides with the pose every frame instead of easing to each GPS fix (#291):
+    // when following starts again it blends from where the map is to the rider first.
+    LaunchedEffect(state, follow, overview) {
+        locked = false
+        if (!follow) {
+            if (overview) {
+                val (sw, ne) = session.ride.bounds()
+                state.animateCameraToBounds(
+                    BoundingBox(sw.lon, sw.lat, ne.lon, ne.lat),
+                    CameraFit(bearing = 0.0, pitch = 0.0, fitPadding = DpPadding(top = 200.dp, bottom = 240.dp, left = 32.dp, right = 32.dp)),
+                )
+            }
+            return@LaunchedEffect
+        }
+        val from = state.cameraPosition
+        val start = withFrameNanos { it }
+        while (true) {
+            val frame = withFrameNanos { it }
+            val t = ((frame - start) / 1_000_000.0 / RECENTER_MS).coerceIn(0.0, 1.0)
+            val target = pose.camera() ?: continue
+            state.setCameraPosition(if (t >= 1.0) target else blendCamera(from, target, t))
+            if (t >= 1.0) break
+        }
+        locked = true
+        snapshotFlow { pose.camera() }.collect { target -> if (target != null) state.setCameraPosition(target) }
     }
 
     var hideNowPlaying by remember(ride) { mutableStateOf(false) }
@@ -373,6 +395,7 @@ fun NavigationScreen(
     var mediaOffset by remember(ride, density) { mutableStateOf(Offset(0f, with(density) { 168.dp.toPx() })) }
     Box(Modifier.fillMaxSize()) {
         MaplibreMap(modifier = Modifier.fillMaxSize(), state = state)
+        if (locked && pose.position != null) RiderChevron(Modifier.fillMaxSize())
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
             // Landscape: banner and bar on the left, the road stays visible on the right.
             val panel = if (maxWidth > maxHeight) Modifier.width(380.dp) else Modifier.fillMaxWidth()
@@ -427,19 +450,13 @@ fun NavigationScreen(
                     FilledTonalButton(
                         onClick = {
                             follow = false
-                            scope.launch {
-                                val (sw, ne) = session.ride.bounds()
-                                state.animateCameraToBounds(
-                                    BoundingBox(sw.lon, sw.lat, ne.lon, ne.lat),
-                                    CameraFit(bearing = 0.0, pitch = 0.0, fitPadding = DpPadding(top = 200.dp, bottom = 240.dp, left = 32.dp, right = 32.dp)),
-                                )
-                            }
+                            overview = true
                         },
                         modifier = Modifier.heightIn(min = ButtonHeight),
                         shape = Radius.Control,
                     ) { Text(stringResource(Res.string.nav_overview), style = MaterialTheme.typography.titleMedium) }
                 } else {
-                    Button(onClick = { follow = true }, modifier = Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
+                    Button(onClick = { overview = false; follow = true },modifier = Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
                         Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
                     }
                 }
@@ -559,39 +576,35 @@ fun NavigationScreen(
 
 /** Road, stops and your position. */
 @Composable
-private fun NavLayers(ride: Ride, update: NavUpdate?) {
-    val (riddenPoints, remainingPoints) = remember(ride.line, update?.alongM) {
-        splitRouteAt(ride.line, update?.alongM ?: 0.0)
-    }
-    val ridden = rememberGeoJsonSource(GeoJsonData.JsonString(riddenPoints.lineGeoJson()))
-    val remaining = rememberGeoJsonSource(GeoJsonData.JsonString(remainingPoints.lineGeoJson()))
-    val stops = rememberGeoJsonSource(GeoJsonData.JsonString(pointsJson(ride.stops.drop(1).map { it.point })))
-    val target = update?.position
-    val latitude = remember { Animatable(0f) }
-    val longitude = remember { Animatable(0f) }
-    var hasMarker by remember { mutableStateOf(false) }
-    LaunchedEffect(target) {
-        val point = target ?: return@LaunchedEffect
-        if (!hasMarker) {
-            latitude.snapTo(point.lat.toFloat())
-            longitude.snapTo(point.lon.toFloat())
-            hasMarker = true
-        } else {
-            coroutineScope {
-                launch { latitude.animateTo(point.lat.toFloat(), tween(850, easing = LinearEasing)) }
-                launch { longitude.animateTo(point.lon.toFloat(), tween(850, easing = LinearEasing)) }
-            }
+private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boolean) {
+    // The whole road is drawn once in the "ridden" colour; only the part still ahead is redrawn on
+    // top as the rider moves, in steps small enough to stay hidden under the position dot, and
+    // built off the main thread so long rides do not drop frames.
+    val all = remember(line) { GeoJsonData.JsonString(line.points.lineGeoJson()) }
+    val step by remember(line) { derivedStateOf { (pose.alongM / PROGRESS_STEP_M).toLong() } }
+    val ahead by produceState(all, line, step) {
+        value = withContext(Dispatchers.Default) {
+            GeoJsonData.JsonString(remainingRoute(line, step * PROGRESS_STEP_M).lineGeoJson())
         }
     }
-    val marker = if (hasMarker) LatLon(latitude.value.toDouble(), longitude.value.toDouble()) else null
-    val position = rememberGeoJsonSource(GeoJsonData.JsonString(pointsJson(listOfNotNull(marker))))
+    val ridden = rememberGeoJsonSource(all)
+    val remaining = rememberGeoJsonSource(ahead)
+    val stops = rememberGeoJsonSource(GeoJsonData.JsonString(pointsJson(ride.stops.drop(1).map { it.point })))
     LineLayer(id = "nav-ridden-casing", source = ridden, color = const(NavColors.RouteCasing), width = const(10.dp))
-    LineLayer(id = "nav-route-casing", source = remaining, color = const(NavColors.RouteCasing), width = const(10.dp))
     LineLayer(id = "nav-ridden", source = ridden, color = const(NavColors.Ridden), width = const(6.dp))
     LineLayer(id = "nav-route", source = remaining, color = const(NavColors.Route), width = const(6.dp))
     CircleLayer(
         id = "nav-stops", source = stops, color = const(NavColors.Stop), radius = const(7.dp),
         strokeColor = const(NavColors.StopStroke), strokeWidth = const(3.dp),
+    )
+    RiderDot(pose, showDot)
+}
+
+/** The position dot: its own composable, so only it is redrawn on every frame. */
+@Composable
+private fun RiderDot(pose: RiderPose, visible: Boolean) {
+    val position = rememberGeoJsonSource(
+        GeoJsonData.JsonString(pointsJson(if (visible) listOfNotNull(pose.position) else emptyList())),
     )
     CircleLayer(
         id = "nav-me", source = position, color = const(NavColors.Me), radius = const(10.dp),
@@ -599,23 +612,85 @@ private fun NavLayers(ride: Ride, update: NavUpdate?) {
     )
 }
 
+/**
+ * The rider while the camera follows: an arrow pointing the way, drawn at the camera's focal
+ * point (the middle of the map below [NavPadding]) so it never trails the map by a frame.
+ * The camera is turned to the rider's heading, so the arrow always points up.
+ */
+@Composable
+private fun RiderChevron(modifier: Modifier) {
+    BoxWithConstraints(modifier) {
+        val top = NAV_TOP
+        val y = top + (maxHeight - top) / 2
+        Canvas(
+            Modifier.size(RIDER_SIZE)
+                .offset(x = maxWidth / 2 - RIDER_SIZE / 2, y = y - RIDER_SIZE / 2),
+        ) {
+            val w = size.width
+            val h = size.height
+            val arrow = Path().apply {
+                moveTo(w / 2, h * 0.08f)
+                lineTo(w * 0.88f, h * 0.9f)
+                lineTo(w / 2, h * 0.68f)
+                lineTo(w * 0.12f, h * 0.9f)
+                close()
+            }
+            drawCircle(Color.White, radius = w / 2)
+            drawCircle(NavColors.Me, radius = w / 2 - 3.dp.toPx())
+            scale(0.62f) {
+                drawPath(arrow, Color.White, style = Fill)
+            }
+        }
+    }
+}
+
+private val RIDER_SIZE = 30.dp
+private const val PROGRESS_STEP_M = 8.0
+private const val RECENTER_MS = 700.0
+private const val NAV_PITCH = 45.0
+
+/** Rider in the lower part of the screen: more road ahead is visible. */
+private val NAV_TOP = 260.dp
+private val NavPadding = DpPadding(top = NAV_TOP)
+
+private fun RiderPose.camera(): CameraPosition? {
+    val p = position ?: return null
+    return CameraPosition(
+        center = Position(latitude = p.lat, longitude = p.lon),
+        zoom = zoom, bearing = bearing, pitch = NAV_PITCH, padding = NavPadding,
+    )
+}
+
+/** Eased mix of two camera positions, [t] from 0 to 1. */
+private fun blendCamera(from: CameraPosition, to: CameraPosition, t: Double): CameraPosition {
+    val e = t * t * (3 - 2 * t)
+    fun mix(a: Double, b: Double) = a + (b - a) * e
+    return CameraPosition(
+        center = Position(
+            latitude = mix(from.center.latitude, to.center.latitude),
+            longitude = mix(from.center.longitude, to.center.longitude),
+        ),
+        zoom = mix(from.zoom, to.zoom),
+        bearing = (from.bearing + RiderMotion.angleDelta(from.bearing, to.bearing) * e + 360) % 360,
+        pitch = mix(from.pitch, to.pitch),
+        padding = to.padding,
+    )
+}
+
+/** The part of the route still ahead of [distanceM] metres. */
+internal fun remainingRoute(line: RouteLine, distanceM: Double): List<LatLon> = splitRouteAt(line, distanceM).second
+
 /** Split the route at the rider's progress so the completed and remaining parts read differently. */
-private fun splitRouteAt(points: List<LatLon>, distanceM: Double): Pair<List<LatLon>, List<LatLon>> {
+internal fun splitRouteAt(line: RouteLine, distanceM: Double): Pair<List<LatLon>, List<LatLon>> {
+    val points = line.points
     if (points.size < 2) return emptyList<LatLon>() to points
-    val line = RouteLine(points)
     val at = distanceM.coerceIn(0.0, line.length)
     if (at <= 0.0) return emptyList<LatLon>() to points
     if (at >= line.length) return points to emptyList()
 
     val next = line.along.indexOfFirst { it >= at }.coerceIn(1, points.lastIndex)
-    val previous = next - 1
-    val span = line.along[next] - line.along[previous]
-    val fraction = if (span == 0.0) 0.0 else (at - line.along[previous]) / span
-    val split = LatLon(
-        points[previous].lat + (points[next].lat - points[previous].lat) * fraction,
-        points[previous].lon + (points[next].lon - points[previous].lon) * fraction,
-    )
-    return (points.take(next) + split) to (listOf(split) + points.drop(next + 1))
+    val split = line.pointAt(at)!!
+    return (points.take(next) + split) to (listOf(split) + points.drop(next))
 }
 
 private fun List<LatLon>.lineGeoJson(): String = if (size >= 2) lineJson(this) else EMPTY_FEATURES

@@ -28,8 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** A bundled release note list. Add a versioned resource here when publishing highlights for a release. */
 private fun highlights(releaseCode: Int): List<StringResource> = when (releaseCode) {
-    201 -> listOf(Res.string.whats_new_201_map_markers)
-    202 -> listOf(Res.string.whats_new_202_first_launch)
+    240 -> listOf(Res.string.whats_new_201_map_markers, Res.string.whats_new_202_first_launch)
     else -> emptyList()
 }
 

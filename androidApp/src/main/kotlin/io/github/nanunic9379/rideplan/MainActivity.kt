@@ -208,13 +208,22 @@ class MainActivity : ComponentActivity() {
             restore = { restoreBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
         )
         val whatsNewPreferences = getSharedPreferences("whats_new", MODE_PRIVATE)
+        val lastSeenVersionCode = whatsNewPreferences.getInt("last_seen_version_code", -1).takeIf { it >= 0 }
+        // Never updated since install: a new rider, who gets the welcome screen instead.
+        val freshInstall = runCatching {
+            packageManager.getPackageInfo(packageName, 0).let { it.firstInstallTime == it.lastUpdateTime }
+        }.getOrDefault(false)
+        if (freshInstall && lastSeenVersionCode == null) {
+            whatsNewPreferences.edit().putInt("last_seen_version_code", BuildConfig.VERSION_CODE).apply()
+        }
         val whatsNewActions = WhatsNewActions(
             versionCode = BuildConfig.VERSION_CODE,
             isDebugBuild = BuildConfig.DEBUG,
             showAtStartup = WhatsNewCatalog.shouldShow(
                 versionCode = BuildConfig.VERSION_CODE,
                 isDebugBuild = BuildConfig.DEBUG,
-                lastSeenVersionCode = whatsNewPreferences.getInt("last_seen_version_code", -1).takeIf { it >= 0 },
+                lastSeenVersionCode = lastSeenVersionCode,
+                freshInstall = freshInstall,
             ),
             markSeen = { versionCode ->
                 whatsNewPreferences.edit().putInt("last_seen_version_code", versionCode).apply()
