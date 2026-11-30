@@ -149,6 +149,7 @@ import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.EMPTY_FEATURES
 import io.github.nanunic9379.rideplan.ride.lineJson
+import io.github.nanunic9379.rideplan.ui.Brand
 import io.github.nanunic9379.rideplan.ride.pointsJson
 import io.github.nanunic9379.rideplan.route.TurnSign
 import io.github.nanunic9379.rideplan.route.durationText
@@ -180,9 +181,10 @@ import kotlinx.coroutines.launch
 
 /** Navigation colours: kept here so the redesign can replace them in one place. */
 private object NavColors {
-    val Route = Color(0xFFE91E63)
+    // Same orange as the planned route, so the line does not change colour when you start (#300).
+    val Route = Brand.Orange
     val Ridden = Color(0xFF00897B)
-    val RouteCasing = Color(0xFF263238)
+    val RouteCasing = Color(0xFF7A3300)
     val Me = Color(0xFF1A73E8)
     val MeStroke = Color.White
     val Stop = Color.White
