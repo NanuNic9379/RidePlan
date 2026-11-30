@@ -41,9 +41,16 @@ navigation: your position is used only on the phone.
 - `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: lets you ask Android to exempt RidePlan from battery
   restrictions that can stop turn-by-turn navigation with the screen off. RidePlan explains this
   the first time you navigate; opening the Android prompt is optional, and navigation works if you skip it.
+- Only if you turn on the **crash alert** (off by default): `CALL_PHONE`, `SEND_SMS` and
+  `READ_PHONE_STATE`, asked when you switch it on. After a crash and a countdown you can stop,
+  RidePlan texts your emergency contacts your position (an OpenStreetMap link) and calls them one at a
+  time, from this phone, with no server in between; `READ_PHONE_STATE` only tells it when a call has
+  ended, to move on to the next contact. `USE_FULL_SCREEN_INTENT`, `VIBRATE` and `WAKE_LOCK` let the
+  alarm sound and show over the lock screen and keep crash detection running with the screen off
+  during navigation. Contacts you pick are stored only on the phone.
 
-Voice instructions are spoken by the phone's text-to-speech engine. The app does not read contacts or
-photos. You open files (GPX, KML) yourself from the system picker and the app sees only those.
+Voice instructions are spoken by the phone's text-to-speech engine. The app does not read your contacts
+(the crash alert sees only the one you pick in the system picker) or photos. You open files (GPX, KML) yourself from the system picker and the app sees only those.
 
 ## Sharing
 
