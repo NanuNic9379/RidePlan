@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
@@ -271,6 +272,14 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
             finished = finished,
             lastArrival = lastArrival,
         )
+    }
+
+    /** [remainingStops] with [station] added where it falls along the road, [stationM] from the start (#109). */
+    fun remainingStopsWith(station: Stop, stationM: Double): List<Stop> {
+        val at = along ?: 0.0
+        val ahead = route.stops.filter { it.along > at + config.arriveM }
+        if (ahead.isEmpty()) return FuelRange.withStation(listOfNotNull(route.ride.stops.lastOrNull()), listOf(Double.MAX_VALUE), station, stationM)
+        return FuelRange.withStation(ahead.map { it.stop }, ahead.map { it.along }, station, stationM)
     }
 
     /** The stops still ahead (pass-throughs included), to compute a new route towards them. */

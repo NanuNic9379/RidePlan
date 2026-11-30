@@ -4,6 +4,11 @@
     <string name="nav_break_reminder_text">Denk an eine kurze Pause.</string>
     <string name="nav_break_reminder_dismiss">Schließen</string>
     <string name="nav_break_reminder_no_place">In den Offline-Daten sind keine Tankstellen voraus verzeichnet.</string>
+    <string name="nav_low_range_title">Geringe Reichweite</string>
+    <string name="nav_low_range_say">Geringe Reichweite. Letzte Tankstelle für %1$s in %2$s.</string>
+    <string name="nav_low_range_say_finish">Geringe Reichweite. Letzte Tankstelle vor dem Ziel in %1$s.</string>
+    <string name="nav_low_range_add">Als Stopp hinzufügen</string>
+    <string name="nav_low_range_refueled">Getankt</string>
     <string name="break_reminder_title">Pausenerinnerung</string>
     <string name="break_reminder_off">Aus</string>
     <string name="break_reminder_90">1,5 h</string>
