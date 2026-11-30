@@ -1038,4 +1038,24 @@
     <string name="emergency_cancel">Annuler</string>
     <string name="lean_no_sensors">Ce téléphone n’a pas de gyroscope : impossible d’estimer l’angle.</string>
     <string name="lean_no_data">Les capteurs n’ont envoyé aucune donnée pendant cette sortie. Gardez RidePlan ouverte avec l’écran allumé pendant la navigation : certains téléphones mettent les capteurs en pause écran éteint.</string>
+    <!-- Automatic cleanup of unused map data (#266) -->
+    <string name="mapdata_cleanup_title">Supprimer les données de carte inutilisées</string>
+    <string name="mapdata_cleanup_never">Jamais</string>
+    <string name="mapdata_cleanup_off_note">Les cartes et données routières téléchargées restent sur le téléphone jusqu’à ce que tu les supprimes.</string>
+    <string name="mapdata_cleanup_reclaim">%1$s seront supprimés au prochain démarrage de RidePlan.</string>
+    <string name="mapdata_cleanup_nothing">Rien n’est encore à supprimer.</string>
+    <string name="mapdata_cleanup_due">Sera supprimé au prochain démarrage</string>
+    <string name="mapdata_cleanup_in_use">En cours d’utilisation : conservé</string>
+    <plurals name="mapdata_cleanup_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="mapdata_cleanup_note">
+        <item quantity="one">Au démarrage, RidePlan supprime les cartes et données routières non utilisées depuis %1$d jour. Seules les données qui peuvent être retéléchargées sont supprimées : tes balades, réglages et autres données sont conservés, ainsi que tout ce dont a besoin la balade ouverte ou en navigation.</item>
+        <item quantity="other">Au démarrage, RidePlan supprime les cartes et données routières non utilisées depuis %1$d jours. Seules les données qui peuvent être retéléchargées sont supprimées : tes balades, réglages et autres données sont conservés, ainsi que tout ce dont a besoin la balade ouverte ou en navigation.</item>
+    </plurals>
+    <plurals name="mapdata_unused_days">
+        <item quantity="one">Inutilisé depuis %1$d jour</item>
+        <item quantity="other">Inutilisé depuis %1$d jours</item>
+    </plurals>
 </resources>

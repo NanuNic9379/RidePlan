@@ -1038,4 +1038,24 @@
     <string name="emergency_all_clear">RidePlan: false alarm, I'm OK.</string>
     <string name="emergency_say_cancelled">Alarm cancelled.</string>
     <string name="emergency_cancel">Cancel</string>
+    <!-- Automatic cleanup of unused map data (#266) -->
+    <string name="mapdata_cleanup_title">Remove unused map data</string>
+    <string name="mapdata_cleanup_never">Never</string>
+    <string name="mapdata_cleanup_off_note">Downloaded maps and road data stay on the phone until you delete them.</string>
+    <string name="mapdata_cleanup_reclaim">%1$s will be removed the next time RidePlan starts.</string>
+    <string name="mapdata_cleanup_nothing">Nothing is due for removal yet.</string>
+    <string name="mapdata_cleanup_due">Will be removed at next start</string>
+    <string name="mapdata_cleanup_in_use">In use: kept</string>
+    <plurals name="mapdata_cleanup_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="mapdata_cleanup_note">
+        <item quantity="one">When RidePlan starts, it removes map and road data not used for %1$d day. Only data that can be downloaded again is removed: your rides, settings and other data are kept, as is anything needed by the ride you have open or are navigating.</item>
+        <item quantity="other">When RidePlan starts, it removes map and road data not used for %1$d days. Only data that can be downloaded again is removed: your rides, settings and other data are kept, as is anything needed by the ride you have open or are navigating.</item>
+    </plurals>
+    <plurals name="mapdata_unused_days">
+        <item quantity="one">Unused for %1$d day</item>
+        <item quantity="other">Unused for %1$d days</item>
+    </plurals>
 </resources>

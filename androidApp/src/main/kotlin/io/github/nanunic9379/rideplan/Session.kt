@@ -26,6 +26,8 @@ class Session(app: Application) : AndroidViewModel(app) {
     var routeJob: Job? = null
     /** Created by the first activity, then shared by the next ones. */
     var store: ProfileStore? = null
+    /** The automatic cleanup of unused map data already ran in this run of the app (#266). */
+    var mapCleanupDone = false
     /** Maps saved for rides, for use without signal (#1). */
     val rideMaps by lazy { RideMapDownloads(app, viewModelScope).also { it.actions.ready = readyOffline(it) } }
 

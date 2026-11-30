@@ -15,6 +15,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -98,6 +99,8 @@ class RideMapActions(
     val clearTemporary: () -> Unit = {},
     /** A new navigation starts: temporary maps waiting to be removed are kept (#300). */
     val keepTemporary: () -> Unit = {},
+    /** The saved map of this ride was needed: it counts as used for automatic cleanup (#266). */
+    val used: (ride: String) -> Unit = {},
 ) {
     var saved by mutableStateOf<List<SavedRideMap>>(emptyList())
     /** Current session's temporary maps are tracked separately and never exposed as saved data. */
@@ -117,6 +120,7 @@ fun RideMapSection(ride: Ride, actions: RideMapActions) {
     if (ride.straightLines) return
     val key = remember(ride.track) { RideMap.rideKey(ride.track) }
     val saved = actions.saved.firstOrNull { it.info.ride == key }
+    LaunchedEffect(key, saved != null) { if (saved != null) actions.used(key) }
     val status = actions.status
     val mine = when (status) {
         RideMapStatus.Idle -> false

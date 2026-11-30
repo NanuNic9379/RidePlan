@@ -55,7 +55,7 @@ fun PersonalArea(
                 Dest.Settings -> SettingsPage(store, rides, platform)
                 Dest.Emergency -> EmergencyPage(store, rides, platform?.emergency)
                 Dest.Language -> LanguagePage(rides, platform)
-                Dest.MapData -> MapDataPage(rides, platform)
+                Dest.MapData -> MapDataPage(rides, platform, store)
                 Dest.Info -> InfoPage(store, rides, platform)
                 Dest.Licences -> LicencesPage(rides, platform)
                 Dest.Nostr -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrSettingsPage(it, rides, platform.openUrl) }

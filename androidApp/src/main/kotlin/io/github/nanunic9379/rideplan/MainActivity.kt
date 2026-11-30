@@ -50,6 +50,7 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.routeChoicesInStableOrder
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.route.RideMap
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
@@ -252,6 +253,7 @@ class MainActivity : ComponentActivity() {
                 rides.panelOpen = savedInstanceState.getBoolean(STATE_PANEL, true)
             }
         }
+        cleanUnusedMapData()
         val backupActions = BackupActions(
             save = { saveBackup.launch("rideplan-backup.json") },
             restore = { restoreBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
@@ -285,7 +287,7 @@ class MainActivity : ComponentActivity() {
             exportAll = { exportRides.launch("rideplan-rides.zip") },
             language = if (Build.VERSION.SDK_INT >= 33) languageActions() else null,
             mapData = MapDataActions(
-                list = { router.mapData() + session.rideMaps.items() },
+                list = { router.mapData() + session.rideMaps.items(openRideMapKeys()) },
                 delete = { item -> if (session.rideMaps.isRideMap(item)) session.rideMaps.delete(item) else { cancelRoute(); router.delete(item) } },
                 freeBytes = router::freeBytes,
                 mustAskForMobile = ::mustAskForMobile,
@@ -563,6 +565,27 @@ class MainActivity : ComponentActivity() {
             current = { locales.applicationLocales.takeIf { !it.isEmpty }?.get(0)?.toLanguageTag() },
             set = { tag -> locales.applicationLocales = if (tag == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag) },
         )
+    }
+
+    /** Keys of the saved maps needed by the ride on screen or being navigated (#266). */
+    private fun openRideMapKeys(): Set<String> =
+        rides.ride?.takeIf { !it.straightLines && it.track.isNotEmpty() }?.let { setOf(RideMap.rideKey(it.track)) }.orEmpty()
+
+    /**
+     * Automatic cleanup of unused map and road data (#266), once per run of the app, when the
+     * app starts: the rider chose the period in Downloaded map data. It waits (and tries again at
+     * the next start) while a ride is open, planned or navigated, so nothing it needs goes.
+     */
+    private fun cleanUnusedMapData() {
+        val days = store.data.settings.mapCleanupDays
+        if (days <= 0 || session.mapCleanupDone) return
+        if (rides.ride != null || rides.plan != null || rides.navigating) return
+        session.mapCleanupDone = true
+        lifecycleScope.launch {
+            val roads = withContext(Dispatchers.IO) { runCatching { router.removeUnused(days) }.getOrDefault(0L) }
+            val maps = runCatching { session.rideMaps.removeUnused(days, emptySet()) }.getOrDefault(0L)
+            if (BuildConfig.DEBUG) android.util.Log.i("MapCleanup", "removed ${roads + maps} bytes after $days days")
+        }
     }
 
     /** "Delete all data" (#21): what lives outside the profile file. */
