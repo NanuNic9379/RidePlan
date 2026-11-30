@@ -13,9 +13,9 @@ import org.jetbrains.compose.resources.stringResource
  * version keep the (English) name from the index.
  */
 @Composable
-internal fun areaName(name: String): String = when (name) {
-    "Italy" -> stringResource(Res.string.area_it)
-    "Alps" -> stringResource(Res.string.area_alps)
+internal fun areaName(name: String): String = when (name.lowercase()) {
+    "italy", "it" -> stringResource(Res.string.area_it)
+    "alps" -> stringResource(Res.string.area_alps)
     else -> name
 }
 

@@ -5,6 +5,11 @@
     <string name="nav_break_reminder_text">Consider taking a break.</string>
     <string name="nav_break_reminder_dismiss">Dismiss</string>
     <string name="nav_break_reminder_no_place">No fuel stop is listed ahead in the offline data.</string>
+    <string name="nav_low_range_title">Low fuel range</string>
+    <string name="nav_low_range_say">Low fuel range. Last station for %1$s in %2$s.</string>
+    <string name="nav_low_range_say_finish">Low fuel range. Last station before the finish in %1$s.</string>
+    <string name="nav_low_range_add">Add as stop</string>
+    <string name="nav_low_range_refueled">Refueled</string>
     <string name="break_reminder_title">Break reminder</string>
     <string name="break_reminder_off">Off</string>
     <string name="break_reminder_90">1.5 h</string>
@@ -133,7 +138,7 @@
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Paste a link</string>
     <string name="home_empty_title">No rides yet</string>
-    <string name="home_empty_text">Paste a Google Maps link or open a GPX file: you’ll find it here, ready to reopen.</string>
+    <string name="home_empty_text">Plan a ride on the map, paste a Google Maps link or open a GPX file: it will be here, ready to reopen.</string>
     <string name="home_back">Your rides</string>
     <string name="ride_todo">To do</string>
     <string name="ride_done_once">✓ %1$s</string>
@@ -604,9 +609,9 @@
     <string name="days_share_all">Share each day as GPX</string>
     <string name="fuel_title">Fuel</string>
     <string name="fuel_longest">Longest stretch without fuel: %1$s</string>
-    <string name="fuel_over_range">Longer than your bike's range (%1$s):</string>
+    <string name="fuel_over_range">Longer than your bike’s range (%1$s):</string>
     <string name="fuel_stretch">from %1$s to %2$s from the start</string>
-    <string name="fuel_within_range">Within your bike's range (%1$s).</string>
+    <string name="fuel_within_range">Within your bike’s range (%1$s).</string>
     <string name="fuel_no_range">Add tank size and consumption to your bike in the garage to be warned when a stretch is too long.</string>
     <string name="fuel_none">No fuel stations along the road.</string>
     <string name="fuel_unknown">Fuel stations unknown here: the road data on the phone does not list them.</string>
@@ -747,7 +752,7 @@
     <string name="nostr_relay_invalid">Use an address like wss://relay.example.org (at most 8 relays)</string>
     <string name="nostr_relays_reset">Restore the default relays</string>
     <string name="nostr_follow_title">Follow a ride</string>
-    <string name="nostr_follow_hint">Paste a RidePlan ride address starting with nostr:naddr, shared by the ride's author.</string>
+    <string name="nostr_follow_hint">Paste a RidePlan ride address starting with nostr:naddr, shared by the ride’s author.</string>
     <string name="nostr_follow">Get the ride</string>
     <string name="nostr_checking">Asking the relays…</string>
     <string name="nostr_open_ride">Open the ride</string>
@@ -942,13 +947,13 @@
     <string name="outing_reached_value">%1$d of %2$d</string>
     <string name="lean_settings_title">Curves and lean</string>
     <string name="lean_settings_toggle">Record curves and lean</string>
-    <string name="lean_settings_text">While navigating, reads the phone's motion sensors to estimate lean in every curve.</string>
+    <string name="lean_settings_text">While navigating, reads the phone’s motion sensors to estimate lean in every curve.</string>
     <string name="lean_settings_note">Only works with the phone held firmly on a handlebar mount. The sensors stay on only during navigation; the data stays on this phone.</string>
     <string name="lean_off_hint">Turn on Curves and lean in Settings to see lean and curves for your next outings.</string>
     <string name="lean_title">Curves and lean</string>
     <string name="lean_not_mounted">The phone moved too much for a lean estimate: in a pocket or on a loose mount. Fix it firmly to the handlebars.</string>
     <string name="lean_too_short">Too little was recorded for a lean estimate.</string>
-    <string name="lean_disclaimer">Estimates from the phone's sensors: a few degrees off is normal. Not a target: ride within your limits.</string>
+    <string name="lean_disclaimer">Estimates from the phone’s sensors: a few degrees off is normal. Not a target: ride within your limits.</string>
     <string name="lean_no_curves">No curves with real lean on this outing.</string>
     <string name="lean_left">Left</string>
     <string name="lean_right">Right</string>
@@ -979,7 +984,7 @@
         <item quantity="one">%1$d curve</item>
         <item quantity="other">%1$d curves</item>
     </plurals>
-    <string name="lean_no_sensors">This phone has no gyroscope: lean can't be estimated.</string>
+    <string name="lean_no_sensors">This phone has no gyroscope: lean can’t be estimated.</string>
     <string name="lean_no_data">The sensors sent no data during this outing. Keep RidePlan open with the screen on while navigating: some phones pause the sensors when the screen is off.</string>
     <string name="emergency_title">Crash alert</string>
     <string name="emergency_row_text">If you crash, warns the people you choose</string>

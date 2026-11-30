@@ -9,7 +9,9 @@ import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
+import io.github.nanunic9379.rideplan.route.RangeLeft
 import io.github.nanunic9379.rideplan.route.RouteOptions
+import io.github.nanunic9379.rideplan.route.StationOnRide
 import io.github.nanunic9379.rideplan.log.LeanAnalysis
 import io.github.nanunic9379.rideplan.log.LeanResult
 import io.github.nanunic9379.rideplan.log.LeanStatus
@@ -171,6 +173,8 @@ class NavigationSession(
     /** Crash detection and the contacts to warn (#229, #310). */
     private val emergency: EmergencySettings = EmergencySettings(),
     private val emergencyTexts: suspend () -> EmergencyTexts? = { null },
+    /** Range of the bike on a full tank (#109); null = unknown, no low-range warning. */
+    bikeRangeKm: Int? = null,
 ) {
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
@@ -218,6 +222,11 @@ class NavigationSession(
     private var lastNotice: NavNotice? = null
     private val breakReminder = BreakReminder(breakReminderMinutes.takeIf { it > 0 }?.times(60_000L) ?: Long.MAX_VALUE)
     var breakReminderDue by mutableStateOf(false)
+        private set
+    private val range = bikeRangeKm?.takeIf { it > 0 }?.let { RangeLeft(it.toDouble()) }
+
+    /** Km left in the tank (#109), counted from the start or "Refueled"; null when the bike's range is unknown. */
+    var rangeLeftKm by mutableStateOf(range?.leftKm)
         private set
 
     /** The road being followed: the ride's, or the one computed after leaving it. */
@@ -311,6 +320,21 @@ class NavigationSession(
         breakReminderDue = false
     }
 
+    /** The rider filled the tank (#109): the range counts from a full tank again. */
+    fun refueled() {
+        range?.refuel()
+        rangeLeftKm = range?.leftKm
+    }
+
+    /** Re-routes through [at] (#109), on the road data on the phone; no change if the ride cannot be re-routed. */
+    fun addFuelStop(at: StationOnRide) {
+        val fix = lastFix ?: return
+        val current = update ?: return
+        if (!navigator.route.canReroute || rerouting) return
+        val stop = Stop(at.station.label, at.station.point, Stop.Kind.STOP)
+        reroute(fix, current, navigator.remainingStopsWith(stop, at.km * 1000))
+    }
+
     fun speakBreakReminder(text: String) {
         if (!muted) platform.speak(text)
     }
@@ -321,6 +345,12 @@ class NavigationSession(
         crash?.onFix(fix)
         val previousFix = lastFix
         lastFix = fix
+        if (range != null && previousFix != null) {
+            // A jump (a GPS gap) is not ridden road: skip it rather than burn the tank.
+            val step = distanceKm(previousFix.point, fix.point)
+            if (step < MAX_STEP_KM) range.add(step)
+            rangeLeftKm = range.leftKm
+        }
         val derivedSpeed = previousFix?.let {
             val seconds = (fix.timeMs - it.timeMs) / 1000.0
             if (seconds > 0) distanceKm(it.point, fix.point) * 1000 / seconds else 0.0
@@ -450,5 +480,6 @@ class NavigationSession(
 
     private companion object {
         const val IDLE_CHECK_MS = 60_000L
+        const val MAX_STEP_KM = 1.0
     }
 }

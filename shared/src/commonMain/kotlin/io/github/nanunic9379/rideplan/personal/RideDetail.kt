@@ -325,8 +325,11 @@ private fun StopRow(index: Int, count: Int, name: String?, lat: Double, lon: Dou
             if (name != null) Text(name, style = MaterialTheme.typography.bodyMedium)
             // The start is where the distances count from: no "0 km" there.
             val distance = alongKm?.takeIf { index > 0 }?.let { stringResource(Res.string.detail_stop_from_start, distanceText(it)) }
-            Text(
-                listOfNotNull(distance, "${fmt(lat)}, ${fmt(lon)}").joinToString(" · "),
+            // Raw coordinates only for a stop with no name (#300).
+            val where = if (name == null) "${fmt(lat)}, ${fmt(lon)}" else null
+            val line = listOfNotNull(distance, where).joinToString(" · ")
+            if (line.isNotEmpty()) Text(
+                line,
                 style = MaterialTheme.typography.bodySmall.merge(TabularFigures),
                 color = muted,
             )

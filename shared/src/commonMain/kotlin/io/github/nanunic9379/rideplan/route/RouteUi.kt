@@ -50,7 +50,6 @@ import io.github.nanunic9379.rideplan.resources.route_alternatives_two_stops
 import io.github.nanunic9379.rideplan.resources.route_checking
 import io.github.nanunic9379.rideplan.resources.route_computing
 import io.github.nanunic9379.rideplan.resources.route_done_note
-import io.github.nanunic9379.rideplan.resources.area_it
 import io.github.nanunic9379.rideplan.resources.route_detour
 import io.github.nanunic9379.rideplan.resources.route_detour_long
 import io.github.nanunic9379.rideplan.resources.route_download
@@ -284,10 +283,7 @@ fun routeDoneNote(info: RouteInfo): String {
     val dates = info.osmDates.ifEmpty { listOf(OsmAreaDate(info.regionId, info.osmDate)) }
     val labels = mutableListOf<String>()
     dates.forEach { item ->
-        val area = when (item.area) {
-            RoutingAreas.ITALY -> stringResource(Res.string.area_it)
-            else -> item.area
-        }
+        val area = areaName(item.area)
         labels += "$area: ${osmDateText(item.date)}"
     }
     val byArea = labels.joinToString(" · ")

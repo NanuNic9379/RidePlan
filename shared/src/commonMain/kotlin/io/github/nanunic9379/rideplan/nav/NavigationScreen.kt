@@ -141,6 +141,11 @@ import io.github.nanunic9379.rideplan.resources.nav_say_continue
 import io.github.nanunic9379.rideplan.resources.nav_say_finish
 import io.github.nanunic9379.rideplan.resources.nav_say_follow_track
 import io.github.nanunic9379.rideplan.resources.nav_say_in
+import io.github.nanunic9379.rideplan.resources.nav_low_range_add
+import io.github.nanunic9379.rideplan.resources.nav_low_range_refueled
+import io.github.nanunic9379.rideplan.resources.nav_low_range_say
+import io.github.nanunic9379.rideplan.resources.nav_low_range_say_finish
+import io.github.nanunic9379.rideplan.resources.nav_low_range_title
 import io.github.nanunic9379.rideplan.resources.nav_say_off_route
 import io.github.nanunic9379.rideplan.resources.nav_say_off_track
 import io.github.nanunic9379.rideplan.resources.nav_say_stop
@@ -155,6 +160,7 @@ import io.github.nanunic9379.rideplan.resources.nav_stop_reached
 import io.github.nanunic9379.rideplan.resources.nav_then
 import io.github.nanunic9379.rideplan.resources.nav_to_finish
 import io.github.nanunic9379.rideplan.resources.nav_unmute
+import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.resources.nav_waiting_gps
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_hide
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_next
@@ -166,6 +172,8 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.lineJson
 import io.github.nanunic9379.rideplan.ride.pointsJson
 import io.github.nanunic9379.rideplan.route.FuelAlong
+import io.github.nanunic9379.rideplan.route.FuelRange
+import io.github.nanunic9379.rideplan.route.LowRangeWarning
 import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.route.TurnSign
 import io.github.nanunic9379.rideplan.route.durationText
@@ -326,6 +334,7 @@ fun NavigationScreen(
             recordLean = recordLean,
             emergency = emergency,
             emergencyTexts = { emergencyTexts() },
+            bikeRangeKm = (defaultBike ?: bikes.firstOrNull())?.rangeKm,
         )
     }
     val update = session.update
@@ -337,10 +346,22 @@ fun NavigationScreen(
     val announcedHairpins = remember(navRide, hairpinWarnings) { mutableSetOf<Int>() }
     var stations by remember(navRide) { mutableStateOf<List<FuelStation>?>(null) }
     LaunchedEffect(navRide, fuelStations) { stations = runCatching { fuelStations?.invoke(navRide.line) }.getOrNull() }
-    val fuelStops = remember(stations, navRide) {
-        stations?.let { FuelAlong.report(navRide.line, it, navRide.lengthKm).stations }
-    }
+    val fuelReport = remember(stations, navRide) { stations?.let { FuelAlong.report(navRide.line, it, navRide.lengthKm) } }
+    val fuelStops = fuelReport?.stations
     val nextFuel = fuelStops?.firstOrNull { it.km * 1000 > (session.update?.alongM ?: 0.0) + 100 }
+    // Low range (#109): the last station that can be reached before a long stretch without fuel.
+    val rangeWarning = remember(fuelReport, update?.alongM, session.rangeLeftKm) {
+        val left = session.rangeLeftKm
+        val along = update?.alongM
+        if (fuelReport == null || left == null || along == null) null
+        else FuelRange.warning(fuelReport.stations, fuelReport.totalKm, along / 1000, left)
+    }
+    val announcedRange = remember(session) { mutableSetOf<io.github.nanunic9379.rideplan.route.FuelStation>() }
+    LaunchedEffect(rangeWarning?.station?.station) {
+        val w = rangeWarning ?: return@LaunchedEffect
+        if (!announcedRange.add(w.station.station)) return@LaunchedEffect
+        session.speakBreakReminder(lowRangeSay(w, units))
+    }
     LaunchedEffect(session.breakReminderDue) {
         if (session.breakReminderDue) session.speakBreakReminder(getString(Res.string.nav_break_reminder_text))
     }
@@ -450,6 +471,37 @@ fun NavigationScreen(
                             Text(placeName ?: if (nextFuel != null) stringResource(Res.string.fuel_station) else stringResource(Res.string.nav_break_reminder_no_place), style = MaterialTheme.typography.bodyMedium)
                             TextButton(onClick = session::dismissBreakReminder, Modifier.align(Alignment.End).heightIn(min = ButtonHeight)) {
                                 Text(stringResource(Res.string.nav_break_reminder_dismiss))
+                            }
+                        }
+                    }
+                }
+                rangeWarning?.let { w ->
+                    val gap = Measures.shortDistance(w.gapKm * 1000, units, comma)
+                    val toStation = Measures.shortDistance(w.toStationKm * 1000, units, comma)
+                    val isStop = navRide.stops.any { distanceKm(it.point, w.station.station.point) < 0.03 }
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.padding(top = 6.dp),
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                            Text(stringResource(Res.string.nav_low_range_title), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                if (w.toFinish) stringResource(Res.string.nav_low_range_say_finish, toStation)
+                                else stringResource(Res.string.nav_low_range_say, gap, toStation),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            w.station.station.label?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                            Row(Modifier.align(Alignment.End)) {
+                                TextButton(onClick = { session.refueled(); announcedRange.clear() }, Modifier.heightIn(min = ButtonHeight)) {
+                                    Text(stringResource(Res.string.nav_low_range_refueled))
+                                }
+                                if (!isStop && session.navigator.route.canReroute) {
+                                    TextButton(onClick = { session.addFuelStop(w.station) }, Modifier.heightIn(min = ButtonHeight)) {
+                                        Text(stringResource(Res.string.nav_low_range_add))
+                                    }
+                                }
                             }
                         }
                     }
@@ -1013,6 +1065,13 @@ internal suspend fun noticeTexts() = NoticeTexts(
     stop = getString(Res.string.nav_notice_stop),
     channel = getString(Res.string.nav_notice_channel),
 )
+
+/** The low-range warning (#109) as the voice says it. */
+internal suspend fun lowRangeSay(w: LowRangeWarning, units: Units): String {
+    val toStation = spokenText(w.toStationKm * 1000, units)
+    return if (w.toFinish) getString(Res.string.nav_low_range_say_finish, toStation)
+    else getString(Res.string.nav_low_range_say, spokenText(w.gapKm * 1000, units), toStation)
+}
 
 /** What the voice says for [a], in the app language and [units]. */
 internal suspend fun speech(a: Announcement, units: Units = Units.KM): String? = when (a) {
