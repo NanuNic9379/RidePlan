@@ -339,7 +339,8 @@ object ValhallaRoute {
  * default highway preference it can take a motorway detour that its own estimate says is slower
  * (Bari to Modugno: 15.8 min through the motorway link, 15.1 min straight along the SS96). So on
  * short legs the route is also asked with less motorway preference, and the candidate with the
- * shortest estimated time wins; the others become alternatives.
+ * shortest estimated time wins, the shorter one when two are about as quick; the others become
+ * alternatives.
  */
 object FastestRoute {
     /** Extra `use_highways` values tried besides the engine default. */
@@ -354,15 +355,19 @@ object FastestRoute {
             stops.size >= 2 && stops.zipWithNext().all { (a, b) -> distanceKm(a.point, b.point) <= MAX_LEG_KM }
 
     /**
-     * The quickest of [candidates] (the first one is the engine's default route). With
-     * [withAlternatives] every other different route is kept as an alternative, quickest first,
-     * at most [maxAlternatives]; without, none are.
+     * The route to ride among [candidates] (the first one is the engine's default route): the
+     * quickest, except that among routes estimated about as quick (within [TIE_S] or [TIE_SHARE]
+     * of the quickest, whichever is larger) the shortest wins, so a detour is not taken to
+     * save a few seconds. With [withAlternatives] every other different route is kept as an
+     * alternative, quickest first, at most [maxAlternatives]; without, none are.
      */
     fun pick(candidates: List<ValhallaRoute.Result>, withAlternatives: Boolean, maxAlternatives: Int = 2): ValhallaRoute.Result {
         require(candidates.isNotEmpty())
-        // A route only counts as quicker when it saves a little: otherwise the default stays.
-        val default = candidates.first()
-        val best = candidates.minBy { it.seconds }.takeIf { it.seconds < default.seconds - MIN_GAIN_S } ?: default
+        val quickest = candidates.minOf { it.seconds }
+        val tie = maxOf(TIE_S, quickest * TIE_SHARE)
+        // minWith keeps the first of equals: the engine's default when nothing is shorter.
+        val best = candidates.filter { it.seconds <= quickest + tie }
+            .minWith(compareBy<ValhallaRoute.Result>({ it.km }, { it.seconds }))
         if (!withAlternatives) return best.copy(alternatives = emptyList())
         val others = (candidates + candidates.flatMap { it.alternatives })
             .map { it.copy(alternatives = emptyList()) }
@@ -372,7 +377,9 @@ object FastestRoute {
         return best.copy(alternatives = others.take(maxAlternatives))
     }
 
-    private const val MIN_GAIN_S = 20.0
+    /** Routes this close in estimated time count as equally quick: the shorter one wins. */
+    const val TIE_S = 60.0
+    const val TIE_SHARE = 0.05
 }
 
 object LongRoute {

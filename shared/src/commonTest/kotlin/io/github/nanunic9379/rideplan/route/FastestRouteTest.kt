@@ -8,8 +8,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FastestRouteTest {
-    private fun route(seconds: Double, vararg lons: Double, alternatives: List<ValhallaRoute.Result> = emptyList()) =
-        ValhallaRoute.Result(shape = lons.map { LatLon(41.0, it) }, km = 10.0, seconds = seconds, alternatives = alternatives)
+    private fun route(seconds: Double, vararg lons: Double, km: Double = 10.0, alternatives: List<ValhallaRoute.Result> = emptyList()) =
+        ValhallaRoute.Result(shape = lons.map { LatLon(41.0, it) }, km = km, seconds = seconds, alternatives = alternatives)
 
     private val bari = Stop("Bari", LatLon(41.1035, 16.8610))
     private val modugno = Stop("Modugno", LatLon(41.0872, 16.7716))
@@ -24,10 +24,30 @@ class FastestRouteTest {
     }
 
     @Test
-    fun aGainOfAFewSecondsKeepsTheDefault() {
+    fun amongRoutesAboutAsQuickTheShortestWins() {
+        // Bari to Modugno: the motorway is 42 s slower but 1.3 km longer than the SS96.
+        val motorway = route(948.0, 16.86, 16.80, 16.77, km = 15.3)
+        val ss96 = route(906.0, 16.86, 16.82, 16.77, km = 14.0)
+        // Via Buozzi is shorter still, but its 30 km/h stretch makes it 2 minutes slower.
+        val buozzi = route(1020.0, 16.86, 16.84, 16.77, km = 12.9)
+        assertEquals(ss96.shape, FastestRoute.pick(listOf(motorway, ss96, buozzi), withAlternatives = false).shape)
+
+        // A detour that saves 30 s over 1.5 km more is not worth it.
+        val direct = route(930.0, 1.0, 2.0, km = 12.0)
+        val detour = route(900.0, 1.0, 3.0, km = 13.5)
+        assertEquals(direct.shape, FastestRoute.pick(listOf(detour, direct), withAlternatives = false).shape)
+
+        // On a long leg the tie grows with the time: 5% of an hour.
+        val fast = route(3600.0, 1.0, 2.0, km = 110.0)
+        val short = route(3750.0, 1.0, 3.0, km = 95.0)
+        assertEquals(short.shape, FastestRoute.pick(listOf(fast, short), withAlternatives = false).shape)
+    }
+
+    @Test
+    fun equalRoutesKeepTheEngineDefault() {
         val default = route(948.0, 16.86, 16.80, 16.77)
-        val almost = route(940.0, 16.86, 16.82, 16.77)
-        assertEquals(default.shape, FastestRoute.pick(listOf(default, almost), withAlternatives = false).shape)
+        val same = route(948.0, 16.86, 16.82, 16.77)
+        assertEquals(default.shape, FastestRoute.pick(listOf(default, same), withAlternatives = false).shape)
     }
 
     @Test
