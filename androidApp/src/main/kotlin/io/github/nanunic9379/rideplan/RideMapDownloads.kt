@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan
 
 import android.content.Context
 import io.github.nanunic9379.rideplan.personal.MapDataItem
+import io.github.nanunic9379.rideplan.route.MapRetention
 import io.github.nanunic9379.rideplan.route.MapTiles
 import io.github.nanunic9379.rideplan.route.RideMap
 import io.github.nanunic9379.rideplan.route.RideMapActions
@@ -203,6 +204,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
     private val density = context.resources.displayMetrics.density
     private var job: Job? = null
     private var temporaryDownload = false
+    private val usage = MapUsage(context)
 
     /** Set by the activity: "Download only on Wi-Fi" is on and the network is metered (#44). */
     var mustAskForMobile: () -> Boolean = { false }
@@ -214,6 +216,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
         downloadTemporary = { request -> download(request, mobileConfirmed = true, temporary = true) },
         clearTemporary = ::clearTemporary,
         keepTemporary = { clearJob?.cancel(); clearJob = null },
+        used = { ride -> usage.touch(ride) },
     )
 
     init {
@@ -228,8 +231,40 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
     }
 
     /** The saved ride maps as rows of "Downloaded map data" (#21). */
-    fun items(): List<MapDataItem> = actions.saved.map {
-        MapDataItem(ID_PREFIX + it.info.ride, it.bytes, isCells = false, rideMap = it.info.name.orEmpty())
+    fun items(inUse: Set<String> = emptySet()): List<MapDataItem> = actions.saved.map {
+        MapDataItem(
+            ID_PREFIX + it.info.ride, it.bytes, isCells = false, rideMap = it.info.name.orEmpty(),
+            lastUsed = lastUsed(it.info), inUse = it.info.ride in inUse,
+        )
+    }
+
+    /** Last use of a saved map: the latest of its download and the ride using it (#266). */
+    private fun lastUsed(info: RideMapInfo): Long? =
+        maxOf(usage.lastUsed(info.ride) ?: 0L, info.savedAt).takeIf { it > 0 }
+
+    /**
+     * Automatic cleanup (#266): removes the saved maps of rides not used for [days] days, except
+     * those of [inUse] rides, one being downloaded and temporary ones (they have their own
+     * removal). Returns the bytes freed. Only MapLibre packs made by RidePlan are touched.
+     */
+    suspend fun removeUnused(days: Int, inUse: Set<String>, now: Long = System.currentTimeMillis()): Long {
+        if (days <= 0) return 0
+        val storage = storage() ?: return 0
+        val downloading = (actions.status as? RideMapStatus.Downloading)?.ride
+        var freed = 0L
+        for (pack in packs(storage)) {
+            val info = info(pack) ?: continue
+            if (info.temporary || info.ride in inUse || info.ride == downloading) continue
+            if (!MapRetention.isDue(lastUsed(info), now, days)) continue
+            val bytes = (pack.downloadProgress.value as? DownloadProgress.Healthy)?.completedResourceBytes
+                ?.takeIf { it > 0 } ?: if (info.complete) info.bytes else 0
+            if (runCatching { storage.delete(pack) }.isSuccess) {
+                freed += bytes
+                usage.forget(info.ride)
+            }
+        }
+        refresh(storage)
+        return freed
     }
 
     fun isRideMap(item: MapDataItem): Boolean = item.id.startsWith(ID_PREFIX)
@@ -240,6 +275,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
     fun wipe() {
         cancel()
         RideMapNetwork.forget()
+        usage.clear()
         scope.launch {
             val storage = storage() ?: return@launch
             for (pack in packs(storage)) if (info(pack) != null) runCatching { storage.delete(pack) }
@@ -322,6 +358,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
                             ).encode(),
                         )
                         for (old in older) runCatching { storage.delete(old) }
+                        if (!temporary) usage.touch(request.ride)
                         done = true
                         actions.status = RideMapStatus.Idle
                     }
@@ -370,6 +407,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
             job?.join()
             val storage = storage() ?: return@launch
             for (pack in packs(storage)) if (info(pack)?.ride == ride) runCatching { storage.delete(pack) }
+            usage.forget(ride)
             refresh(storage)
         }
     }

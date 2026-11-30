@@ -1040,4 +1040,24 @@
     <string name="emergency_all_clear">RidePlan: Fehlalarm, mir geht's gut.</string>
     <string name="emergency_say_cancelled">Alarm abgebrochen.</string>
     <string name="emergency_cancel">Abbrechen</string>
+    <!-- Automatic cleanup of unused map data (#266) -->
+    <string name="mapdata_cleanup_title">Ungenutzte Kartendaten entfernen</string>
+    <string name="mapdata_cleanup_never">Nie</string>
+    <string name="mapdata_cleanup_off_note">Heruntergeladene Karten und Straßendaten bleiben auf dem Telefon, bis du sie löschst.</string>
+    <string name="mapdata_cleanup_reclaim">%1$s werden beim nächsten Start von RidePlan entfernt.</string>
+    <string name="mapdata_cleanup_nothing">Es ist noch nichts zum Entfernen fällig.</string>
+    <string name="mapdata_cleanup_due">Wird beim nächsten Start entfernt</string>
+    <string name="mapdata_cleanup_in_use">In Benutzung: bleibt erhalten</string>
+    <plurals name="mapdata_cleanup_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="mapdata_cleanup_note">
+        <item quantity="one">Beim Start entfernt RidePlan Karten- und Straßendaten, die seit %1$d Tag nicht genutzt wurden. Entfernt werden nur Daten, die sich erneut herunterladen lassen: Touren, Einstellungen und andere Daten bleiben erhalten, ebenso alles, was die geöffnete oder navigierte Tour braucht.</item>
+        <item quantity="other">Beim Start entfernt RidePlan Karten- und Straßendaten, die seit %1$d Tagen nicht genutzt wurden. Entfernt werden nur Daten, die sich erneut herunterladen lassen: Touren, Einstellungen und andere Daten bleiben erhalten, ebenso alles, was die geöffnete oder navigierte Tour braucht.</item>
+    </plurals>
+    <plurals name="mapdata_unused_days">
+        <item quantity="one">Seit %1$d Tag ungenutzt</item>
+        <item quantity="other">Seit %1$d Tagen ungenutzt</item>
+    </plurals>
 </resources>

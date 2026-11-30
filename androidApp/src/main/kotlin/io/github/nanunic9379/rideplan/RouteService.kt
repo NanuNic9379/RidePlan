@@ -10,6 +10,7 @@ import io.github.nanunic9379.rideplan.personal.MapDataItem
 import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.route.MapRetention
 import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
 import io.github.nanunic9379.rideplan.route.RouteOptions
@@ -110,6 +111,26 @@ class RouteService(context: Context) {
 
     /** Areas whose road notes were already fetched in this run of the app. */
     private val notesTried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    private val usage = MapUsage(app)
+
+    /** Marks the road data behind [data] as used now (#266). */
+    private fun markUsed(data: RoutingData) {
+        when (data) {
+            is RoutingData.Region -> usage.touch(data.region.id)
+            is RoutingData.Cells -> usage.touch(cellsItemId(data.area))
+            is RoutingData.Across -> data.parts.forEach { markUsed(it.data) }
+        }
+    }
+
+    /** Last use of a region: the latest of its routing and the file's own date (download, update). */
+    private fun regionUsed(id: String): Long? =
+        maxOf(usage.lastUsed(id) ?: 0L, File(dir, "$id.tar").lastModified()).takeIf { it > 0 }
+
+    private fun cellsUsed(area: String): Long? {
+        val f = files(area)
+        return maxOf(usage.lastUsed(cellsItemId(area)) ?: 0L, f.manifest.lastModified(), f.installed.lastModified()).takeIf { it > 0 }
+    }
 
     private var engine: Valhalla? = null
     private var engineData: String? = null
@@ -530,6 +551,7 @@ class RouteService(context: Context) {
         require(ValhallaDataVersion.compatible(data.valhalla, BuildConfig.VALHALLA_VERSION)) {
             "incompatible Valhalla data version ${data.valhalla}"
         }
+        markUsed(data)
         engine?.let { if (engineData == data.dataId) return it }
         closeEngine()
         val base = when (data) {
@@ -582,6 +604,7 @@ class RouteService(context: Context) {
                 isStale = isOsmDataStale(local.osmDate),
                 updateBytes = update?.bytes,
                 updateData = update,
+                lastUsed = regionUsed(local.id),
             )
         }
         val sizes = areaIds().map { id -> id to files(id).root.walkBottomUp().filter { it.isFile }.sumOf { it.length() } }
@@ -614,6 +637,7 @@ class RouteService(context: Context) {
                 isStale = current?.osmDate?.let(::isOsmDataStale) == true,
                 updateBytes = update?.bytes,
                 updateData = update,
+                lastUsed = cellsUsed(id),
             )
         }
         return regions + cells
@@ -634,6 +658,34 @@ class RouteService(context: Context) {
         closeEngine()
         if (item.isCells) files(if (item.id == CELLS_ID) RoutingAreas.ITALY else item.id.removePrefix(CELLS_PREFIX)).root.deleteRecursively()
         else listOf(".tar", ".json").forEach { File(dir, item.id + it).delete() }
+        usage.forget(item.id)
+    }
+
+    /**
+     * Automatic cleanup (#266): deletes the regions and cell areas not used for [days] days.
+     * Offline, no network is needed; nothing but road data that can be downloaded again goes.
+     * Returns the bytes freed.
+     */
+    @Synchronized
+    fun removeUnused(days: Int, now: Long = System.currentTimeMillis()): Long {
+        if (days <= 0) return 0
+        var freed = 0L
+        for (region in installed()) {
+            if (!MapRetention.isDue(regionUsed(region.id), now, days)) continue
+            freed += tar(region).length()
+            closeEngine()
+            listOf(".tar", ".json").forEach { File(dir, region.id + it).delete() }
+            usage.forget(region.id)
+        }
+        for (id in areaIds()) {
+            val root = files(id).root
+            if (!root.exists() || !MapRetention.isDue(cellsUsed(id), now, days)) continue
+            freed += root.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+            closeEngine()
+            root.deleteRecursively()
+            usage.forget(cellsItemId(id))
+        }
+        return freed
     }
 
     /** Italy keeps the id it had before #14. */
@@ -646,6 +698,7 @@ class RouteService(context: Context) {
     /** "Delete all data" (#21): every piece of road data. */
     @Synchronized
     fun wipe() {
+        usage.clear()
         closeEngine()
         dir.listFiles().orEmpty().forEach { it.deleteRecursively() }
     }

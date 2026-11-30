@@ -21,6 +21,10 @@ data class MapDataItem(
     val isStale: Boolean = false,
     val updateBytes: Long? = null,
     val updateData: DataDownload? = null,
+    /** Milliseconds when the data was last used or downloaded; null if unknown (#266). */
+    val lastUsed: Long? = null,
+    /** Needed by the ride on screen: automatic cleanup never removes it (#266). */
+    val inUse: Boolean = false,
 )
 
 /** What only the platform can do for the personal area (#21). Every action is optional. */
