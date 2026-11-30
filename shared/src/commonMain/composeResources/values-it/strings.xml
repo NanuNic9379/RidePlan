@@ -4,6 +4,11 @@
     <string name="nav_break_reminder_text">Valuta una sosta per riposarti.</string>
     <string name="nav_break_reminder_dismiss">Chiudi</string>
     <string name="nav_break_reminder_no_place">I dati offline non indicano distributori più avanti.</string>
+    <string name="nav_low_range_title">Autonomia bassa</string>
+    <string name="nav_low_range_say">Autonomia bassa. Ultimo distributore per %1$s tra %2$s.</string>
+    <string name="nav_low_range_say_finish">Autonomia bassa. Ultimo distributore prima dell'arrivo tra %1$s.</string>
+    <string name="nav_low_range_add">Aggiungi come tappa</string>
+    <string name="nav_low_range_refueled">Fatto il pieno</string>
     <string name="break_reminder_title">Promemoria pausa</string>
     <string name="break_reminder_off">No</string>
     <string name="break_reminder_90">1,5 h</string>

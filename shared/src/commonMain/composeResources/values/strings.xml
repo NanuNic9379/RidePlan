@@ -5,6 +5,11 @@
     <string name="nav_break_reminder_text">Consider taking a break.</string>
     <string name="nav_break_reminder_dismiss">Dismiss</string>
     <string name="nav_break_reminder_no_place">No fuel stop is listed ahead in the offline data.</string>
+    <string name="nav_low_range_title">Low fuel range</string>
+    <string name="nav_low_range_say">Low fuel range. Last station for %1$s in %2$s.</string>
+    <string name="nav_low_range_say_finish">Low fuel range. Last station before the finish in %1$s.</string>
+    <string name="nav_low_range_add">Add as stop</string>
+    <string name="nav_low_range_refueled">Refueled</string>
     <string name="break_reminder_title">Break reminder</string>
     <string name="break_reminder_off">Off</string>
     <string name="break_reminder_90">1.5 h</string>
