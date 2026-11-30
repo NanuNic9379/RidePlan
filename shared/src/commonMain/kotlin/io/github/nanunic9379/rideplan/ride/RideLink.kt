@@ -232,19 +232,36 @@ object RideLink {
     }
 
     /** Douglas-Peucker with growing tolerance until the track fits in [MAX_TRACK_POINTS]. */
-    internal fun simplify(track: List<LatLon>): List<LatLon> = keptIndices(track).map { track[it] }
+    internal fun simplify(track: List<LatLon>): List<LatLon> = simplify(track, MAX_TRACK_POINTS, 20.0)
 
-    private fun keptIndices(track: List<LatLon>): List<Int> {
+    /** Simplifies a stored track with a caller-specific point cap and initial tolerance. */
+    internal fun simplify(
+        track: List<LatLon>,
+        maxPoints: Int,
+        initialToleranceM: Double,
+        balancedSplits: Boolean = false,
+    ): List<LatLon> {
+        require(maxPoints >= 2)
+        require(initialToleranceM > 0.0)
+        return keptIndices(track, maxPoints, initialToleranceM / 1000.0, balancedSplits).map { track[it] }
+    }
+
+    private fun keptIndices(
+        track: List<LatLon>,
+        maxPoints: Int = MAX_TRACK_POINTS,
+        initialToleranceKm: Double = 0.02,
+        balancedSplits: Boolean = false,
+    ): List<Int> {
         if (track.size <= 2) return track.indices.toList()
-        var tolerance = 0.02 // km
+        var tolerance = initialToleranceKm
         while (true) {
-            val keep = douglasPeucker(track, tolerance)
-            if (keep.size <= MAX_TRACK_POINTS) return keep
+            val keep = douglasPeucker(track, tolerance, balancedSplits)
+            if (keep.size <= maxPoints) return keep
             tolerance *= 1.5
         }
     }
 
-    private fun douglasPeucker(points: List<LatLon>, tolKm: Double): List<Int> {
+    private fun douglasPeucker(points: List<LatLon>, tolKm: Double, balancedSplits: Boolean = false): List<Int> {
         val keep = BooleanArray(points.size)
         keep[0] = true
         keep[points.lastIndex] = true
@@ -258,9 +275,32 @@ object RideLink {
                 if (d > worstD) { worst = i; worstD = d }
             }
             if (worst >= 0) {
-                keep[worst] = true
-                stack += a to worst
-                stack += worst to b
+                // Split nearly balanced when a zig-zag puts the farthest point at an endpoint.
+                // This keeps the scan bounded by O(n log n) instead of quadratic on noisy GPX.
+                val span = b - a
+                val quarter = span / 4
+                if (balancedSplits && (worst - a < quarter || b - worst < quarter)) {
+                    val midpoint = a + span / 2
+                    if (midpoint != worst) {
+                        // Preserve the actual over-tolerance point, then add a balanced
+                        // subdivision so pathological tracks do not create deep scans.
+                        keep[worst] = true
+                        keep[midpoint] = true
+                        val left = minOf(worst, midpoint)
+                        val right = maxOf(worst, midpoint)
+                        stack += a to left
+                        stack += left to right
+                        stack += right to b
+                    } else {
+                        keep[worst] = true
+                        stack += a to worst
+                        stack += worst to b
+                    }
+                } else {
+                    keep[worst] = true
+                    stack += a to worst
+                    stack += worst to b
+                }
             }
         }
         return points.indices.filter { keep[it] }
