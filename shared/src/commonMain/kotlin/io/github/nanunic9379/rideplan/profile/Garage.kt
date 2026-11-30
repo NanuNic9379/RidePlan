@@ -175,6 +175,8 @@ data class AppSettings(
     val nowPlayingBubble: Boolean = false,
     /** Record gyroscope and accelerometer while navigating, for curves and lean after the ride (#296). */
     val leanStats: Boolean = false,
+    /** Crash detection and emergency contacts (#229, #310): off until the rider sets it up. */
+    val emergency: EmergencySettings = EmergencySettings(),
 )
 
 @Serializable

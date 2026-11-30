@@ -1,5 +1,9 @@
 package io.github.nanunic9379.rideplan
 
+import kotlinx.coroutines.CompletableDeferred
+import io.github.nanunic9379.rideplan.profile.EmergencyContact
+import io.github.nanunic9379.rideplan.personal.EmergencyAccess
+import android.provider.ContactsContract
 import android.app.LocaleManager
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -93,6 +97,51 @@ class MainActivity : ComponentActivity() {
     private lateinit var store: ProfileStore
     /** Turn-by-turn navigation (#5): registered here because it asks for the location permission. */
     private val navigation = AndroidNavigation(this, ::rerouteFromHere, onStopRequested = { rides.navigating = false })
+    /** Crash alert (#229, #310): permissions asked when the rider turns it on, contacts picked one by one. */
+    private var emergencyAsked: CompletableDeferred<Boolean>? = null
+    private val emergencyPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        emergencyAsked?.complete(emergencyGranted())
+        emergencyAsked = null
+    }
+    private var contactPicked: CompletableDeferred<Uri?>? = null
+    private val contactPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        contactPicked?.complete(result.data?.data.takeIf { result.resultCode == RESULT_OK })
+        contactPicked = null
+    }
+
+    private fun emergencyGranted() = EmergencyActions.REQUIRED.all {
+        checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun emergencyAccess(): EmergencyAccess? {
+        if (!packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TELEPHONY)) return null
+        return EmergencyAccess(
+            request = {
+                if (emergencyGranted()) true
+                else CompletableDeferred<Boolean>().also { emergencyAsked = it; emergencyPermissions.launch(EmergencyActions.PERMISSIONS) }.await()
+            },
+            pickContact = {
+                val wait = CompletableDeferred<Uri?>().also { contactPicked = it }
+                val launched = runCatching {
+                    contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+                }.isSuccess
+                val uri = if (launched) wait.await() else null
+                uri?.let { readContact(it) }
+            },
+        )
+    }
+
+    /** Name and number of the picked entry: the picker grants access to that one only. */
+    private suspend fun readContact(uri: Uri): EmergencyContact? = withContext(Dispatchers.IO) {
+        runCatching {
+            val phone = ContactsContract.CommonDataKinds.Phone.NUMBER
+            val name = ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME
+            contentResolver.query(uri, arrayOf(name, phone), null, null, null)?.use { c ->
+                if (!c.moveToFirst()) null
+                else EmergencyContact(c.getString(0).orEmpty(), c.getString(1) ?: return@use null)
+            }
+        }.getOrNull()
+    }
     /** Public sharing on Nostr (#3): the key stays in the signer app. */
     private val nostrSigner = AndroidNostrSigner(this)
     private lateinit var nostr: io.github.nanunic9379.rideplan.social.NostrService
@@ -267,6 +316,7 @@ class MainActivity : ComponentActivity() {
             region = android.content.res.Resources.getSystem().configuration.locales[0].country.ifEmpty { null },
             rideMap = session.rideMaps.actions.also { session.rideMaps.mustAskForMobile = ::mustAskForMobile },
             nostr = nostr,
+            emergency = emergencyAccess(),
             mediaAccess = MediaAccessActions(
                 granted = MediaSessionBridge.accessGranted,
                 openSettings = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } },

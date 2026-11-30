@@ -1,0 +1,220 @@
+package io.github.nanunic9379.rideplan
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.telecom.TelecomManager
+import android.telephony.SmsManager
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import io.github.nanunic9379.rideplan.nav.EmergencyOutcome
+import io.github.nanunic9379.rideplan.nav.EmergencyRequest
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * The phone side of the crash alert (#229, #310): the alarm, the SMS and the calls, all from this
+ * phone, no server. Emergency numbers are only dialled for the rider to confirm: Android lets
+ * ordinary apps call them only that way.
+ */
+class EmergencyActions(private val activity: Activity) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var player: MediaPlayer? = null
+    private var calls: Job? = null
+
+    private fun has(permission: String) =
+        ContextCompat.checkSelfPermission(activity, permission) == PackageManager.PERMISSION_GRANTED
+
+    private val telephony get() = activity.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
+
+    /** Loud alarm, vibration and a notification that opens the app over the lock screen; null stops it. */
+    fun alarm(title: String?, text: String?) {
+        stopAlarm()
+        if (title == null) return
+        if (Build.VERSION.SDK_INT >= 27) {
+            activity.setShowWhenLocked(true)
+            activity.setTurnScreenOn(true)
+        }
+        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+        player = uri?.let { u ->
+            runCatching {
+                MediaPlayer().apply {
+                    setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                    setDataSource(activity, u)
+                    isLooping = true
+                    prepare()
+                    start()
+                }
+            }.getOrNull()
+        }
+        vibrator()?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 800, 400), 0))
+        notify(title, text)
+    }
+
+    private fun stopAlarm() {
+        player?.runCatching { stop(); release() }
+        player = null
+        vibrator()?.cancel()
+        activity.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+        if (Build.VERSION.SDK_INT >= 27) {
+            activity.setShowWhenLocked(false)
+            activity.setTurnScreenOn(false)
+        }
+    }
+
+    private fun vibrator(): Vibrator? =
+        if (Build.VERSION.SDK_INT >= 31) activity.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        else @Suppress("DEPRECATION") activity.getSystemService(Vibrator::class.java)
+
+    private fun notify(title: String, text: String?) {
+        val manager = activity.getSystemService(NotificationManager::class.java) ?: return
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, title, NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
+        val open = Intent(activity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val pending = PendingIntent.getActivity(activity, 7, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(activity, CHANNEL)
+            .setSmallIcon(R.drawable.ic_nav_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setOngoing(true)
+            .setContentIntent(pending)
+            .setFullScreenIntent(pending, true)
+            .build()
+        runCatching { manager.notify(NOTIFICATION_ID, n) }
+    }
+
+    /** Texts everyone, then calls them in order on speaker until one answers. */
+    suspend fun send(request: EmergencyRequest): EmergencyOutcome {
+        var sent = 0
+        var failed = 0
+        val text = request.sms
+        if (text != null) for (c in request.contacts) if (sms(c.phone, text)) sent++ else failed++
+        val calling = request.call && telephony && has(Manifest.permission.CALL_PHONE) && request.contacts.isNotEmpty()
+        if (calling) {
+            calls?.cancel()
+            calls = scope.launch { callInTurn(request.contacts.map { it.phone }) }
+        }
+        return EmergencyOutcome(sent, failed, calling)
+    }
+
+    fun stopCalls() {
+        calls?.cancel()
+        calls = null
+    }
+
+    fun dial(number: String) {
+        runCatching { activity.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    private suspend fun sms(phone: String, text: String): Boolean {
+        if (!telephony || !has(Manifest.permission.SEND_SMS)) return false
+        val manager = if (Build.VERSION.SDK_INT >= 31) activity.getSystemService(SmsManager::class.java)
+        else @Suppress("DEPRECATION") SmsManager.getDefault()
+        manager ?: return false
+        val parts = manager.divideMessage(text)
+        val action = "${activity.packageName}.EMERGENCY_SMS_SENT.${SystemClock.elapsedRealtimeNanos()}"
+        val results = CompletableDeferred<Boolean>()
+        var left = parts.size
+        var ok = true
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (resultCode != Activity.RESULT_OK) ok = false
+                if (--left == 0) results.complete(ok)
+            }
+        }
+        ContextCompat.registerReceiver(activity, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
+        return try {
+            val sentIntents = ArrayList(parts.indices.map { i ->
+                PendingIntent.getBroadcast(activity, i, Intent(action).setPackage(activity.packageName), PendingIntent.FLAG_IMMUTABLE)
+            })
+            runCatching { manager.sendMultipartTextMessage(phone, null, parts, sentIntents, null) }.getOrElse { return false }
+            // No answer from the radio: count it as sent, it may still go.
+            withTimeoutOrNull(30_000) { results.await() } ?: true
+        } finally {
+            runCatching { activity.unregisterReceiver(receiver) }
+        }
+    }
+
+    /**
+     * One call at a time: on the Bluetooth intercom when one is connected, otherwise on speaker
+     * (the phone is on the handlebar, out of reach of the ear). Android does not tell an app when the other side answers:
+     * a call that ends within [SHORT_CALL_MS] (refused, unreachable, nobody there) moves on to
+     * the next contact, a longer one is taken as answered.
+     */
+    @SuppressLint("MissingPermission")
+    private suspend fun callInTurn(numbers: List<String>) {
+        val telecom = activity.getSystemService(TelecomManager::class.java) ?: return
+        for (number in numbers) {
+            val extras = Bundle().apply { putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, !intercom()) }
+            if (runCatching { telecom.placeCall(Uri.fromParts("tel", number, null), extras) }.isFailure) continue
+            val started = withTimeoutOrNull(START_MS) { while (!inCall(telecom)) delay(250) } != null
+            if (!started) continue
+            val from = SystemClock.elapsedRealtime()
+            while (inCall(telecom)) delay(500)
+            if (SystemClock.elapsedRealtime() - from >= SHORT_CALL_MS) return
+            delay(2000)
+        }
+    }
+
+    /** A Bluetooth headset or intercom that can carry a call: Android sends the call there. */
+    private fun intercom(): Boolean {
+        val audio = activity.getSystemService(AudioManager::class.java) ?: return false
+        val types = buildSet {
+            add(AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
+            if (Build.VERSION.SDK_INT >= 31) add(AudioDeviceInfo.TYPE_BLE_HEADSET)
+        }
+        return audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in types }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun inCall(telecom: TelecomManager): Boolean =
+        if (has(Manifest.permission.READ_PHONE_STATE)) runCatching { telecom.isInCall }.getOrDefault(false) else false
+
+    fun close() {
+        stopCalls()
+        stopAlarm()
+    }
+
+    companion object {
+        private const val CHANNEL = "emergency"
+        private const val NOTIFICATION_ID = 7229
+        private const val START_MS = 10_000L
+        private const val SHORT_CALL_MS = 25_000L
+
+        /** What the alert needs: calls, SMS, knowing when a call ends; the notification on 13+. */
+        val PERMISSIONS: Array<String> = buildList {
+            add(Manifest.permission.CALL_PHONE)
+            add(Manifest.permission.SEND_SMS)
+            add(Manifest.permission.READ_PHONE_STATE)
+            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+        }.toTypedArray()
+        val REQUIRED = listOf(Manifest.permission.CALL_PHONE, Manifest.permission.SEND_SMS, Manifest.permission.READ_PHONE_STATE)
+    }
+}
