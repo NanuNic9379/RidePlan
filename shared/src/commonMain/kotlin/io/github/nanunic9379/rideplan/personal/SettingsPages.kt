@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -489,8 +490,11 @@ internal fun sizeText(bytes: Long): String {
 fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
     val md = platform?.mapData
     var version by remember { mutableIntStateOf(0) }
-    var items by remember(md) { mutableStateOf<List<MapDataItem>>(emptyList()) }
-    var free by remember(md) { mutableStateOf(0L) }
+    // Null while the first list loads: reading the files takes a moment, and showing "no road
+    // data" in the meantime made riders think their downloads were gone.
+    var loaded by remember(md) { mutableStateOf<List<MapDataItem>?>(null) }
+    val items = loaded.orEmpty()
+    var free by remember(md) { mutableStateOf<Long?>(null) }
     var confirm by remember { mutableStateOf<MapDataItem?>(null) }
     var confirmMobile by remember { mutableStateOf<MapDataItem?>(null) }
     var updating by remember { mutableStateOf<String?>(null) }
@@ -499,7 +503,7 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
         val snapshot = withContext(Dispatchers.Default) {
             (md?.list().orEmpty()) to (md?.freeBytes() ?: 0L)
         }
-        items = snapshot.first
+        loaded = snapshot.first
         free = snapshot.second
     }
     fun update(item: MapDataItem, mobileConfirmed: Boolean) {
@@ -512,10 +516,14 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
     }
     SubPage(stringResource(Res.string.mapdata_title), onBack = { rides.back() }) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatTile(sizeText(items.sumOf { it.bytes }), stringResource(Res.string.mapdata_used), Modifier.weight(1f))
-            StatTile(sizeText(free), stringResource(Res.string.mapdata_free), Modifier.weight(1f))
+            StatTile(if (loaded == null) "…" else sizeText(items.sumOf { it.bytes }), stringResource(Res.string.mapdata_used), Modifier.weight(1f))
+            StatTile(free?.let(::sizeText) ?: "…", stringResource(Res.string.mapdata_free), Modifier.weight(1f))
         }
-        if (items.isEmpty()) {
+        if (loaded == null) {
+            Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else if (items.isEmpty()) {
             EmptyState(stringResource(Res.string.mapdata_none), stringResource(Res.string.mapdata_none_text))
         } else {
             SectionLabel(stringResource(Res.string.mapdata_list))
