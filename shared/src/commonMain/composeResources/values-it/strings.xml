@@ -11,7 +11,7 @@
     <string name="break_reminder_180">3 h</string>
     <string name="break_reminder_note">Conta il tempo in movimento. Le soste oltre 15 minuti azzerano il conteggio.</string>
     <string name="update_background_title">Controlla aggiornamenti in background</string>
-    <string name="update_background_text">Facoltativo: da Android 13, se non è già stato concesso, viene chiesto il permesso per le notifiche. Controlla GitHub circa ogni 12 ore quando c'è rete e avvisa solo se trova una nuova versione. GitHub riceve il tuo IP; RidePlan non invia mai la posizione.</string>
+    <string name="update_background_text">Facoltativo: da Android 13, se non è già stato concesso, viene chiesto il permesso per le notifiche. Controlla GitHub circa ogni 12 ore quando c’è rete e avvisa solo se trova una nuova versione. GitHub riceve il tuo IP; RidePlan non invia mai la posizione.</string>
     <string name="import_button">Importa un giro</string>
     <string name="import_open_file">Apri file GPX o KML</string>
     <string name="import_paste_link">Incolla link di Google Maps</string>
@@ -20,7 +20,7 @@
     <string name="share_gpx">Condividi</string>
     <string name="share_title">Condividi il giro</string>
     <string name="share_privacy_note">Partenza e arrivo possono rivelare dove abiti o dove tieni la moto.</string>
-    <string name="share_trim_ends">Togli il primo e l'ultimo km</string>
+    <string name="share_trim_ends">Togli il primo e l’ultimo km</string>
     <string name="share_confirm">File GPX</string>
     <string name="share_gpx_for">Per navigatori e altre app: esporta il giro come file GPX.</string>
     <string name="share_qr">QR e link</string>
@@ -86,7 +86,7 @@
     <string name="route_downloading">Scarico %1$s: %2$s di %3$s</string>
     <string name="route_computing">Calcolo il percorso sul telefono…</string>
     <string name="route_not_covered">Per questa zona non ci sono ancora dati stradali: le tappe restano unite in linea retta.</string>
-    <string name="route_not_covered_stops">Tappe fuori dalla zona per cui RidePlan ha i dati stradali: %1$s. Quella parte del giro ha bisogno dei dati di un'altra zona, non ancora disponibili: il percorso resta in linea retta. Sposta quelle tappe, o aspetta che la zona sia coperta.</string>
+    <string name="route_not_covered_stops">Tappe fuori dalla zona per cui RidePlan ha i dati stradali: %1$s. Quella parte del giro ha bisogno dei dati di un’altra zona, non ancora disponibili: il percorso resta in linea retta. Sposta quelle tappe, o aspetta che la zona sia coperta.</string>
     <string name="route_outside_stop_n">tappa %1$d</string>
     <string name="route_needs_space">Occupa circa %1$s sul telefono.</string>
     <string name="route_done_note">Percorso calcolato sul telefono · dati OpenStreetMap del %1$s</string>
@@ -132,7 +132,7 @@
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Incolla un link</string>
     <string name="home_empty_title">Ancora nessun giro</string>
-    <string name="home_empty_text">Incolla un link di Google Maps o apri un file GPX: lo trovi qui, pronto da riaprire.</string>
+    <string name="home_empty_text">Pianifica un giro sulla mappa, incolla un link di Google Maps o apri un file GPX: lo trovi qui, pronto da riaprire.</string>
     <string name="home_back">I tuoi giri</string>
     <string name="ride_todo">Da fare</string>
     <string name="ride_done_once">✓ %1$s</string>
@@ -186,7 +186,7 @@
     <string name="share_preview_moved">Partenza spostata di %1$s, arrivo di %2$s</string>
     <string name="share_preview_hidden">%1$d tappe nascoste</string>
     <string name="share_preview_plan_hidden">Il taglio delle zone private nasconde il piano di una tappa.</string>
-    <string name="share_preview_empty">Tutto il giro è dentro le tue zone private: non c'è niente da condividere.</string>
+    <string name="share_preview_empty">Tutto il giro è dentro le tue zone private: non c’è niente da condividere.</string>
     <string name="zones_title">Zone private</string>
     <string name="zones_text">Posti come casa o il garage. Vengono tagliati da ogni giro che condividi (file GPX, QR e link): tappe e traccia al loro interno non escono mai dal telefono.</string>
     <string name="zones_empty">Ancora nessuna zona privata: i giri condivisi possono mostrare dove abiti.</string>
@@ -198,7 +198,7 @@
     <string name="zones_candidate_unnamed">Partenza o arrivo di un giro (%1$d giri)</string>
     <string name="zones_other_place">Un altro posto</string>
     <string name="zones_coords">Coordinate (lat, lon)</string>
-    <string name="zones_coords_help">Tieni premuto il posto in un'app di mappe e copia le coordinate.</string>
+    <string name="zones_coords_help">Tieni premuto il posto in un’app di mappe e copia le coordinate.</string>
     <string name="zones_coords_invalid">Queste non sono coordinate: scrivile come 40.6667, 16.6043.</string>
     <string name="zones_name">Nome</string>
     <string name="zones_name_default">Casa</string>
@@ -221,7 +221,7 @@
     <string name="nav_off_track">Fuori traccia: %1$s</string>
     <string name="nav_follow_track">Segui la traccia</string>
     <string name="nav_then">Poi</string>
-    <string name="nav_to_finish">all'arrivo</string>
+    <string name="nav_to_finish">all’arrivo</string>
     <string name="nav_speed_kmh">km/h</string>
     <string name="nav_speed_mph">mph</string>
     <string name="nav_speed_limit">Limite di velocità %1$s</string>
@@ -382,7 +382,7 @@
     <string name="privacy_never_text">Profilo, giri, note, diario, moto, zone private</string>
     <string name="privacy_asked">Solo quando lo chiedi tu</string>
     <string name="privacy_asked_text">Il giro che condividi (senza le zone private) e la copia che salvi</string>
-    <string name="privacy_needed">Per far funzionare l'app</string>
+    <string name="privacy_needed">Per far funzionare l’app</string>
     <string name="privacy_needed_text">La mappa scarica le immagini della zona che guardi; i dati stradali e gli aggiornamenti arrivano da GitHub</string>
     <string name="privacy_promise">Nessun account, nessuna pubblicità, nessun tracciamento.</string>
     <string name="backup_last">Ultima copia: %1$s</string>
@@ -413,7 +413,7 @@
     <string name="theme_dark">Scuro</string>
     <string name="theme_note">Lo scuro stanca meno gli occhi la sera; il chiaro si legge meglio al sole.</string>
     <string name="wifi_only">Scarica solo con il Wi-Fi</string>
-    <string name="wifi_only_text">I dati stradali possono pesare decine di MB: sulla rete mobile l'app chiede prima</string>
+    <string name="wifi_only_text">I dati stradali possono pesare decine di MB: sulla rete mobile l’app chiede prima</string>
     <string name="route_mobile_ask">Sei sulla rete mobile. Scarico lo stesso i dati stradali? Usano circa %1$s del tuo traffico dati.</string>
     <string name="route_mobile_confirm">Scarica con la rete mobile</string>
     <string name="route_mobile_wait">Aspetto il Wi-Fi</string>
@@ -437,7 +437,7 @@
     <string name="info_title">Info e aggiornamenti</string>
     <string name="info_version">Versione %1$s</string>
     <string name="update_check_start">Controlla in automatico</string>
-    <string name="update_check_text">Quando apri l'app o ci torni, chiede a GitHub se c'è una versione nuova</string>
+    <string name="update_check_text">Quando apri l’app o ci torni, chiede a GitHub se c’è una versione nuova</string>
     <string name="info_source">Codice sorgente</string>
     <string name="info_source_text">Aperto, su GitHub</string>
     <string name="info_licences">Licenze</string>
@@ -506,7 +506,7 @@
     </plurals>
     <string name="update_check_now">Controlla gli aggiornamenti</string>
     <string name="update_checking">Controllo in corso…</string>
-    <string name="update_latest">Hai l'ultima versione</string>
+    <string name="update_latest">Hai l’ultima versione</string>
     <!-- Route settings and riding modes (#30) -->
     <string name="route_mode_title">Come vuoi guidare?</string>
     <string name="route_mode_section">Modalità di guida</string>
@@ -561,7 +561,7 @@
     <string name="plan_title">Pianifica un giro</string>
     <string name="plan_on_map">Pianifica sulla mappa</string>
     <string name="plan_leave">Esci dalla pianificazione</string>
-    <string name="plan_undo">Annulla l'ultima</string>
+    <string name="plan_undo">Annulla l’ultima</string>
     <string name="plan_hint_start">Tocca la mappa per scegliere la partenza</string>
     <string name="plan_hint_next">Tocca la mappa per aggiungere la tappa successiva</string>
     <string name="plan_name">Nome (facoltativo)</string>
@@ -603,9 +603,9 @@
     <string name="days_share_all">Condividi ogni giorno in GPX</string>
     <string name="fuel_title">Carburante</string>
     <string name="fuel_longest">Tratto più lungo senza distributori: %1$s</string>
-    <string name="fuel_over_range">Più lungo dell'autonomia della moto (%1$s):</string>
+    <string name="fuel_over_range">Più lungo dell’autonomia della moto (%1$s):</string>
     <string name="fuel_stretch">da %1$s a %2$s dalla partenza</string>
-    <string name="fuel_within_range">Entro l'autonomia della moto (%1$s).</string>
+    <string name="fuel_within_range">Entro l’autonomia della moto (%1$s).</string>
     <string name="fuel_no_range">Inserisci serbatoio e consumo della moto nel garage per essere avvisato quando un tratto è troppo lungo.</string>
     <string name="fuel_none">Nessun distributore lungo la strada.</string>
     <string name="fuel_unknown">Distributori non noti qui: i dati stradali sul telefono non li contengono.</string>
@@ -619,7 +619,7 @@
         <item quantity="other">Mostra %1$d distributori lungo il giro</item>
     </plurals>
     <string name="sheet_title">Scheda del giro</string>
-    <string name="sheet_hint">Tocca una tappa per indicare ritrovo, benzina o pranzo, l'orario e quanto ci si ferma.</string>
+    <string name="sheet_hint">Tocca una tappa per indicare ritrovo, benzina o pranzo, l’orario e quanto ci si ferma.</string>
     <string name="sheet_share">Condividi la scheda</string>
     <string name="sheet_version">Versione %1$d · aggiornata il %2$s</string>
     <string name="version_note_add">Scrivi cosa è cambiato</string>
@@ -715,7 +715,7 @@
     <string name="ridemap_err_network">Non è stato possibile scaricare la mappa. Controlla la connessione e riprova.</string>
     <string name="ridemap_err_limit">La mappa è risultata più grande di quanto permette un download ed è stata fermata. Dividi il giro in tappe.</string>
     <string name="ridemap_err_other">Non è stato possibile scaricare la mappa: %1$s</string>
-    <string name="ridemap_busy">Un'altra mappa è in download. Aspetta che finisca.</string>
+    <string name="ridemap_busy">Un’altra mappa è in download. Aspetta che finisca.</string>
     <string name="ridemap_delete">Elimina la mappa</string>
     <string name="ridemap_attribution">Mappa © contributori di OpenStreetMap, OpenFreeMap</string>
     <string name="mapdata_ride_map">Mappa senza segnale: %1$s</string>
@@ -729,11 +729,11 @@
     <string name="nostr_public_title">Pubblicato vuol dire pubblico</string>
     <string name="nostr_public_warning">Un giro pubblicato è pubblico, copiato su più server che non controlli, e non si può cancellare davvero. Zone private e primi e ultimi km vengono tolti come in ogni altro modo di condividere.</string>
     <string name="nostr_signer">La tua chiave</string>
-    <string name="nostr_connect">Collega un'app di firma</string>
-    <string name="nostr_signer_text">La chiave resta nell'app di firma: RidePlan non la vede mai</string>
+    <string name="nostr_connect">Collega un’app di firma</string>
+    <string name="nostr_signer_text">La chiave resta nell’app di firma: RidePlan non la vede mai</string>
     <string name="nostr_disconnect">Scollega</string>
-    <string name="nostr_get_signer">Scarica un'app di firma</string>
-    <string name="nostr_signer_none">Per pubblicare serve un'app di firma come Amber, che custodisce la tua chiave</string>
+    <string name="nostr_get_signer">Scarica un’app di firma</string>
+    <string name="nostr_signer_none">Per pubblicare serve un’app di firma come Amber, che custodisce la tua chiave</string>
     <string name="nostr_relays">Relay</string>
     <string name="nostr_relays_note">Server pubblici che conservano e passano i giri. Vedono il tuo indirizzo IP e quello che pubblichi.</string>
     <string name="nostr_relay_remove">Togli %1$s</string>
@@ -746,28 +746,28 @@
     <string name="nostr_relay_invalid">Usa un indirizzo come wss://relay.example.org (al massimo 8 relay)</string>
     <string name="nostr_relays_reset">Ripristina i relay predefiniti</string>
     <string name="nostr_follow_title">Segui un giro</string>
-    <string name="nostr_follow_hint">Incolla l'indirizzo RidePlan che inizia con nostr:naddr, condiviso da chi ha pubblicato il giro.</string>
+    <string name="nostr_follow_hint">Incolla l’indirizzo RidePlan che inizia con nostr:naddr, condiviso da chi ha pubblicato il giro.</string>
     <string name="nostr_follow">Scarica il giro</string>
     <string name="nostr_checking">Chiedo ai relay…</string>
     <string name="nostr_open_ride">Apri il giro</string>
     <string name="nostr_updated">Ricevuta la versione %1$d</string>
-    <string name="nostr_up_to_date">Hai l'ultima versione (v%1$d)</string>
-    <string name="nostr_no_answer">Nessun relay ha risposto. Resta l'ultima versione ricevuta.</string>
+    <string name="nostr_up_to_date">Hai l’ultima versione (v%1$d)</string>
+    <string name="nostr_no_answer">Nessun relay ha risposto. Resta l’ultima versione ricevuta.</string>
     <string name="nostr_not_found">I relay non hanno questo giro, o la sua firma non è valida.</string>
-    <string name="nostr_bad_address">Questo non è l'indirizzo Nostr di un giro RidePlan.</string>
+    <string name="nostr_bad_address">Questo non è l’indirizzo Nostr di un giro RidePlan.</string>
     <string name="nostr_section">Nostr</string>
     <string name="nostr_followed_from">Da %1$s · v%2$d · controllato %3$s</string>
     <string name="nostr_check">Cerca una nuova versione</string>
     <string name="nostr_published_on">v%1$d pubblicata il %2$s su %3$d relay</string>
     <string name="nostr_publish">Pubblica</string>
     <string name="nostr_publish_again">Pubblica questa versione</string>
-    <string name="nostr_share_address">Invia l'indirizzo Nostr</string>
-    <string name="nostr_published">Pubblicato: l'hanno accettato %1$d relay su %2$d</string>
+    <string name="nostr_share_address">Invia l’indirizzo Nostr</string>
+    <string name="nostr_published">Pubblicato: l’hanno accettato %1$d relay su %2$d</string>
     <string name="nostr_summary">Una riga per gli altri motociclisti (facoltativa)</string>
     <string name="nostr_publishing">Pubblico…</string>
-    <string name="nostr_err_no_signer">Collega un'app di firma in Impostazioni, Pubblica su Nostr.</string>
+    <string name="nostr_err_no_signer">Collega un’app di firma in Impostazioni, Pubblica su Nostr.</string>
     <string name="nostr_err_cancelled">Non firmato: non è stato pubblicato nulla.</string>
-    <string name="nostr_err_bad_signature">L'app di firma ha dato una firma sbagliata: non è stato pubblicato nulla.</string>
+    <string name="nostr_err_bad_signature">L’app di firma ha dato una firma sbagliata: non è stato pubblicato nulla.</string>
     <string name="nostr_err_nothing">Niente da pubblicare: il giro è dentro le tue zone private.</string>
     <string name="nostr_err_too_big">Questo giro è troppo grande per un relay.</string>
     <string name="nostr_err_no_relays">Aggiungi almeno un relay.</string>
@@ -776,7 +776,7 @@
     <string name="closure_closed">Secondo OpenStreetMap, %1$s è chiuso %2$s: controlla prima di partire.</string>
     <string name="closure_partly_period">Secondo OpenStreetMap, %1$s è chiuso in certi orari %2$s: controlla prima di partire.</string>
     <string name="closure_partly">Secondo OpenStreetMap, %1$s è chiuso in certi orari: controlla prima di partire.</string>
-    <string name="closure_unknown">Secondo OpenStreetMap, %1$s è chiuso per una parte dell'anno: controlla prima di partire.</string>
+    <string name="closure_unknown">Secondo OpenStreetMap, %1$s è chiuso per una parte dell’anno: controlla prima di partire.</string>
     <string name="closure_period">da %1$s a %2$s</string>
     <string name="closure_day">%1$d %2$s</string>
     <string name="closure_on_closed">La data del giro (%1$s) cade nel periodo di chiusura.</string>
@@ -793,10 +793,10 @@
     <string name="speed_cameras">Autovelox</string>
     <string name="speed_cameras_text">Autovelox fissi da OpenStreetMap, sulla mappa del giro e durante la navigazione. Solo in Italia: in altri paesi questi avvisi possono essere vietati.</string>
     <string name="now_playing_title">In riproduzione durante la navigazione</string>
-    <string name="now_playing_text">Mostra il brano e i controlli multimediali sulla mappa. Richiede l'accesso facoltativo alle notifiche.</string>
-    <string name="now_playing_access_hint">Consenti a RidePlan l'accesso alle notifiche nelle impostazioni Android per usare questa funzione.</string>
-    <string name="now_playing_privacy_title">Consentire l'accesso ai media correnti?</string>
-    <string name="now_playing_privacy_text">Android richiede l'accesso alle notifiche. RidePlan legge solo titolo, artista e controlli del media corrente. Non legge altri contenuti delle notifiche e non salva informazioni multimediali. I dati non vengono letti finché non attivi questa opzione.</string>
+    <string name="now_playing_text">Mostra il brano e i controlli multimediali sulla mappa. Richiede l’accesso facoltativo alle notifiche.</string>
+    <string name="now_playing_access_hint">Consenti a RidePlan l’accesso alle notifiche nelle impostazioni Android per usare questa funzione.</string>
+    <string name="now_playing_privacy_title">Consentire l’accesso ai media correnti?</string>
+    <string name="now_playing_privacy_text">Android richiede l’accesso alle notifiche. RidePlan legge solo titolo, artista e controlli del media corrente. Non legge altri contenuti delle notifiche e non salva informazioni multimediali. I dati non vengono letti finché non attivi questa opzione.</string>
     <string name="now_playing_privacy_continue">Continua</string>
     <string name="now_playing_controls_play">Riproduci</string>
     <string name="now_playing_controls_pause">Pausa</string>
@@ -816,7 +816,7 @@
     <string name="route_unpaved_avoid">Evita</string>
     <string name="route_unpaved_allow">Consenti</string>
     <string name="route_unpaved_prefer">Preferisci</string>
-    <string name="route_unpaved_avoid_desc">Strade asfaltate ovunque possibile. Sterrato solo se non c'è altra strada.</string>
+    <string name="route_unpaved_avoid_desc">Strade asfaltate ovunque possibile. Sterrato solo se non c’è altra strada.</string>
     <string name="route_unpaved_allow_desc">Sterrati e strade bianche valgono come le altre strade: va bene per una enduro con il bel tempo.</string>
     <string name="route_unpaved_prefer_desc">Avventura: sterrati e strade bianche vengono cercati dove ci sono. Controlla che siano adatti alla tua moto e al meteo.</string>
     <string name="route_curves_lowered">Il percorso più curvoso passava ancora su sterrato, quindi questo usa un livello di curve in meno.</string>
@@ -848,7 +848,7 @@
     <string name="ready_part_map">mappa</string>
     <string name="ready_part_map_update">aggiornamento mappa</string>
     <string name="ready_get_all">Scarica ciò che manca</string>
-    <string name="ready_checking">Controllo cosa c'è sul telefono…</string>
+    <string name="ready_checking">Controllo cosa c’è sul telefono…</string>
     <string name="ready_looking_up">Cerco cosa scaricare…</string>
     <string name="ready_mobile_ask">Sei su rete mobile. Scaricare ciò che manca? Usa circa %1$s del tuo piano dati.</string>
     <string name="ready_downloading_road">Scarico i dati stradali: %1$s di %2$s</string>
@@ -856,15 +856,15 @@
     <string name="ready_err_network">Il download non è riuscito. Controlla la connessione e riprova.</string>
     <string name="ready_err_space">Spazio libero insufficiente sul telefono per i dati stradali.</string>
     <string name="ready_err_other">Il download non è riuscito: %1$s</string>
-    <string name="ready_not_covered">Per questa zona non ci sono ancora dati stradali: senza campo l'app non può trovare un nuovo percorso.</string>
+    <string name="ready_not_covered">Per questa zona non ci sono ancora dati stradali: senza campo l’app non può trovare un nuovo percorso.</string>
     <string name="ready_map_too_long">Il giro è troppo lungo per un solo download della mappa: dividilo in tappe.</string>
     <string name="nav_offline_title">Non pronto senza campo</string>
-    <string name="nav_offline_text">Manca: %1$s. Senza campo la mappa può restare vuota e l'app non trova un nuovo percorso se esci da questo.</string>
+    <string name="nav_offline_text">Manca: %1$s. Senza campo la mappa può restare vuota e l’app non trova un nuovo percorso se esci da questo.</string>
     <string name="nav_offline_download">Scarica ora</string>
     <string name="nav_offline_download_size">Scarica ora (%1$s)</string>
     <string name="nav_offline_anyway">Naviga comunque</string>
     <string name="offroad_legend_zoom">Avvicina la mappa per vederle.</string>
-    <string name="share_qr_deviation">Il QR semplifica questa traccia: può scostarsi fino a %1$s dall'originale.</string>
+    <string name="share_qr_deviation">Il QR semplifica questa traccia: può scostarsi fino a %1$s dall’originale.</string>
     <string name="share_qr_deviation_far">Per la traccia esatta invia il file GPX.</string>
     <string name="plan_time_set">Imposta un orario</string>
     <string name="plan_time_clear">Nessun orario</string>
@@ -920,7 +920,7 @@
     <string name="whats_new_open_sub">Scopri le novità dell’ultima versione</string>
     <string name="whats_new_done">Ho capito</string>
     <string name="log_recorded">Strada registrata</string>
-    <string name="outing_planned_only">Per questa uscita non c'è la strada registrata: qui c'è il giro pianificato. La navigazione registra la strada che fai davvero dalla prossima uscita.</string>
+    <string name="outing_planned_only">Per questa uscita non c’è la strada registrata: qui c’è il giro pianificato. La navigazione registra la strada che fai davvero dalla prossima uscita.</string>
     <string name="outing_legend_real">Strada fatta</string>
     <string name="outing_legend_lean">Strada fatta, per piega</string>
     <string name="outing_legend_planned">Pianificato</string>
