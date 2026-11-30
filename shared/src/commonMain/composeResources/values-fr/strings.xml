@@ -853,6 +853,8 @@
     <string name="ready_part_road">données routières</string>
     <string name="ready_part_map">carte</string>
     <string name="ready_part_map_update">mise à jour de la carte</string>
+    <string name="ready_why">Les données routières permettent à l’app de trouver un nouvel itinéraire si vous quittez celui-ci sans réseau. La carte garde les routes à l’écran.</string>
+    <string name="ready_map_size">La carte pèse environ %1$s.</string>
     <string name="ready_get_all">Télécharger ce qui manque</string>
     <string name="ready_checking">Vérification de ce qui est sur le téléphone…</string>
     <string name="ready_looking_up">Recherche de ce qu’il faut télécharger…</string>
@@ -865,7 +867,7 @@
     <string name="ready_not_covered">Aucune donnée routière n’est encore publiée pour cette zone : sans réseau, l’app ne peut pas trouver de nouvel itinéraire.</string>
     <string name="ready_map_too_long">La balade est trop longue pour un seul téléchargement de carte : découpez-la en étapes.</string>
     <string name="nav_offline_title">Pas prêt sans réseau</string>
-    <string name="nav_offline_text">Il manque : %1$s. Sans réseau, la carte peut rester vide et l’app ne trouve pas de nouvel itinéraire si vous quittez celui-ci.</string>
+    <string name="nav_offline_text">Manque : %1$s. Les données routières permettent à l’app de trouver un nouvel itinéraire si vous quittez celui-ci sans réseau. Téléchargez-les maintenant : elles restent sur le téléphone. Si vous naviguez quand même, la carte peut rester vide sans réseau.</string>
     <string name="nav_offline_download">Télécharger maintenant</string>
     <string name="nav_offline_download_size">Télécharger maintenant (%1$s)</string>
     <string name="nav_offline_anyway">Naviguer quand même</string>

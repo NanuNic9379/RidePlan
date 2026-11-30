@@ -213,6 +213,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
         delete = ::delete,
         downloadTemporary = { request -> download(request, mobileConfirmed = true, temporary = true) },
         clearTemporary = ::clearTemporary,
+        keepTemporary = { clearJob?.cancel(); clearJob = null },
     )
 
     init {
@@ -373,12 +374,20 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    /** Cancel an in-flight temporary download and remove only temporary packs. */
+    private var clearJob: Job? = null
+
+    /**
+     * Cancel an in-flight temporary download and remove only temporary packs. The finished packs go
+     * a while later: they hold the tiles the map shows right after navigation, and deleting them
+     * at once left it white for ~10 s while the tiles came back over the network (#300).
+     */
     private fun clearTemporary() {
         val running = job.takeIf { temporaryDownload }
         running?.cancel()
-        scope.launch {
+        clearJob?.cancel()
+        clearJob = scope.launch {
             running?.join()
+            kotlinx.coroutines.delay(TEMPORARY_GRACE_MS)
             val storage = storage() ?: return@launch
             for (pack in packs(storage)) {
                 if (info(pack)?.temporary == true) runCatching { storage.delete(pack) }
@@ -433,5 +442,6 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
 
     private companion object {
         const val ID_PREFIX = "ridemap:"
+        const val TEMPORARY_GRACE_MS = 120_000L
     }
 }

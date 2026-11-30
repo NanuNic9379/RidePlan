@@ -853,6 +853,8 @@
     <string name="ready_part_road">road data</string>
     <string name="ready_part_map">map</string>
     <string name="ready_part_map_update">map update</string>
+    <string name="ready_why">Road data lets the app find a new route when you leave this one with no signal. The map keeps the roads on screen.</string>
+    <string name="ready_map_size">The map is about %1$s.</string>
     <string name="ready_get_all">Download what is missing</string>
     <string name="ready_checking">Checking what is on the phone…</string>
     <string name="ready_looking_up">Looking up what to download…</string>
@@ -865,7 +867,7 @@
     <string name="ready_not_covered">No road data is published for this area yet: without signal the app cannot find a new route.</string>
     <string name="ready_map_too_long">The ride is too long for one map download: split it into stages.</string>
     <string name="nav_offline_title">Not ready without signal</string>
-    <string name="nav_offline_text">Missing: %1$s. Without signal the map may stay blank and the app cannot find a new route if you leave this one.</string>
+    <string name="nav_offline_text">Missing: %1$s. Road data is what lets the app find a new route if you leave this one with no signal. Download it now: it stays on the phone. If you navigate anyway, the map may stay blank without signal.</string>
     <string name="nav_offline_download">Download now</string>
     <string name="nav_offline_download_size">Download now (%1$s)</string>
     <string name="nav_offline_anyway">Navigate anyway</string>

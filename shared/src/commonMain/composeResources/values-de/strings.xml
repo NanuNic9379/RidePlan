@@ -852,6 +852,8 @@
     <string name="ready_part_road">Straßendaten</string>
     <string name="ready_part_map">Karte</string>
     <string name="ready_part_map_update">Kartenaktualisierung</string>
+    <string name="ready_why">Mit den Straßendaten findet die App eine neue Route, wenn du diese ohne Empfang verlässt. Die Karte hält die Straßen auf dem Bildschirm.</string>
+    <string name="ready_map_size">Die Karte ist etwa %1$s groß.</string>
     <string name="ready_get_all">Fehlendes herunterladen</string>
     <string name="ready_checking">Prüfe, was auf dem Handy ist…</string>
     <string name="ready_looking_up">Suche, was geladen werden muss…</string>
@@ -864,7 +866,7 @@
     <string name="ready_not_covered">Für dieses Gebiet gibt es noch keine Straßendaten: ohne Empfang findet die App keine neue Route.</string>
     <string name="ready_map_too_long">Die Tour ist zu lang für einen Kartendownload: teile sie in Etappen.</string>
     <string name="nav_offline_title">Nicht bereit ohne Empfang</string>
-    <string name="nav_offline_text">Es fehlt: %1$s. Ohne Empfang kann die Karte leer bleiben, und die App findet keine neue Route, wenn du diese verlässt.</string>
+    <string name="nav_offline_text">Fehlt: %1$s. Mit den Straßendaten findet die App eine neue Route, wenn du diese ohne Empfang verlässt. Lade sie jetzt herunter: sie bleiben auf dem Handy. Wenn du trotzdem navigierst, kann die Karte ohne Empfang leer bleiben.</string>
     <string name="nav_offline_download">Jetzt laden</string>
     <string name="nav_offline_download_size">Jetzt laden (%1$s)</string>
     <string name="nav_offline_anyway">Trotzdem navigieren</string>

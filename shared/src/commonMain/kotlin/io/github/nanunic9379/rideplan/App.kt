@@ -27,7 +27,9 @@ import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import org.maplibre.compose.util.DpPadding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -101,7 +103,7 @@ import io.github.nanunic9379.rideplan.resources.photo_spots_no_details
 import io.github.nanunic9379.rideplan.resources.photo_spots_open_link
 import io.github.nanunic9379.rideplan.resources.stop_edit_done
 import io.github.nanunic9379.rideplan.ride.LatLon
-import io.github.nanunic9379.rideplan.personal.NewPhotoSpotDialog
+import io.github.nanunic9379.rideplan.personal.NewPhotoSpotSheet
 import io.github.nanunic9379.rideplan.ride.pointsJson
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.CircularProgressIndicator
@@ -613,6 +615,24 @@ private fun MapScreen(
                         }
                     }
                 }
+                rides.photoSpotCoordinate?.let { point ->
+                    // The point stays visible above the card: the map is padded by the card's height (#300).
+                    LaunchedEffect(point) {
+                        val c = state.cameraPosition
+                        state.setCameraPosition(CameraPosition(
+                            center = Position(latitude = point.lat, longitude = point.lon),
+                            zoom = maxOf(c.zoom, 14.0), bearing = c.bearing, pitch = c.pitch,
+                            padding = DpPadding(bottom = 360.dp),
+                        ))
+                    }
+                    DisposableEffect(Unit) {
+                        onDispose { state.setCameraPosition(state.cameraPosition.let { CameraPosition(center = it.center, zoom = it.zoom, bearing = it.bearing, pitch = it.pitch) }) }
+                    }
+                    NewPhotoSpotSheet(point, onDismiss = { rides.photoSpotCoordinate = null }, modifier = Modifier.align(Alignment.BottomCenter), onSave = { spot ->
+                        store?.update { it.savePhotoSpot(spot) }
+                        rides.photoSpotCoordinate = null
+                    })
+                }
                 if (ride == null && !picking) OffroadControls(offroad, { offroad = !offroad }, roadColors, { state.cameraPosition.zoom }, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp))
                 if (ride == null && !picking && navigation != null) {
                     // Explore (#40): back to where you are, above the main action.
@@ -648,12 +668,6 @@ private fun MapScreen(
                     }
                 }
             }
-        }
-    }
-    rides.photoSpotCoordinate?.let { point ->
-        NewPhotoSpotDialog(point, onDismiss = { rides.photoSpotCoordinate = null }) { spot ->
-            store?.update { it.savePhotoSpot(spot) }
-            rides.photoSpotCoordinate = null
         }
     }
     selectedPhotoSpot?.let { spot ->

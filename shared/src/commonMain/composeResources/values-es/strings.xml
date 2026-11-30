@@ -853,6 +853,8 @@
     <string name="ready_part_road">datos de carreteras</string>
     <string name="ready_part_map">mapa</string>
     <string name="ready_part_map_update">actualización del mapa</string>
+    <string name="ready_why">Los datos de carreteras permiten a la app encontrar una ruta nueva si sales de esta sin cobertura. El mapa mantiene las carreteras en pantalla.</string>
+    <string name="ready_map_size">El mapa ocupa unos %1$s.</string>
     <string name="ready_get_all">Descargar lo que falta</string>
     <string name="ready_checking">Comprobando qué hay en el teléfono…</string>
     <string name="ready_looking_up">Buscando qué descargar…</string>
@@ -865,7 +867,7 @@
     <string name="ready_not_covered">Todavía no hay datos de carreteras publicados para esta zona: sin cobertura la app no puede encontrar una nueva ruta.</string>
     <string name="ready_map_too_long">La ruta es demasiado larga para una sola descarga del mapa: divídela en etapas.</string>
     <string name="nav_offline_title">No está listo sin cobertura</string>
-    <string name="nav_offline_text">Falta: %1$s. Sin cobertura el mapa puede quedarse en blanco y la app no encuentra una nueva ruta si te sales de esta.</string>
+    <string name="nav_offline_text">Falta: %1$s. Los datos de carreteras permiten a la app encontrar una ruta nueva si sales de esta sin cobertura. Descárgalos ahora: se quedan en el teléfono. Si navegas igualmente, el mapa puede quedarse en blanco sin cobertura.</string>
     <string name="nav_offline_download">Descargar ahora</string>
     <string name="nav_offline_download_size">Descargar ahora (%1$s)</string>
     <string name="nav_offline_anyway">Navegar igualmente</string>
