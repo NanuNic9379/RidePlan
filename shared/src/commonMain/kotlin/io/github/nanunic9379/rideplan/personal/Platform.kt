@@ -52,6 +52,10 @@ class PlatformActions(
     val whatsNew: WhatsNewActions? = null,
     /** Reverse-geocodes the start and end of a map-planned ride into a default ride name. */
     val resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
+    /** Opens the mail app with a prefilled problem report (#308); null = not offered. */
+    val reportProblem: ((subject: String, body: String) -> Unit)? = null,
+    /** Phone details for the problem report, e.g. "14 (API 34)" and "Google Pixel 8". */
+    val deviceInfo: ProblemReport.Device? = null,
     /** Crash alert (#310): calls and messages from the phone; null where the phone cannot. */
     val emergency: EmergencyAccess? = null,
 ) {
@@ -146,6 +150,7 @@ object Links {
     const val LICENCES = "https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE"
     const val PRIVACY = "https://github.com/NanuNic9379/RidePlan/blob/main/docs/PRIVACY.md"
     const val COFFEE = "https://buymeacoffee.com/nanunic9379"
+    const val SUPPORT_EMAIL = "rideplan.app.assistance@gmail.com"
 }
 
 /** Where the last update check got to (#30). */

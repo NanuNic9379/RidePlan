@@ -36,3 +36,8 @@ install it. The app updates itself only with APKs signed with the same certifica
 
 When Nostr arrives: your private key (`nsec...`) must **never** be pasted into an issue,
 a chat or a website. Nobody from the project will ever ask you for it.
+
+## Ordinary bugs
+
+The project email, rideplan.app.assistance@gmail.com, is for ordinary bugs and suggestions only, never for vulnerabilities:
+use the private vulnerability report above for those.
