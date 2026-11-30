@@ -721,6 +721,7 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boo
             sign = u.next.maneuver.sign,
             distance = distanceText(u.distanceToNextM),
             text = u.next.maneuver.instruction,
+            street = u.next.maneuver.streets.firstOrNull(),
             then = u.then,
             expanded = expanded,
             onToggle = onToggle,
@@ -750,14 +751,29 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boo
                     Text(nextStop.stop.name ?: stringResource(Res.string.nav_stop_number, nextStop.index + 1), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(distanceText((nextStop.along - u.alongM).coerceAtLeast(0.0)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                TextButton(onClick = session::skipNextStop, enabled = !session.rerouting) { Text(stringResource(Res.string.nav_skip_stop)) }
+                // Big enough to hit with gloves on.
+                FilledTonalButton(
+                    onClick = session::skipNextStop,
+                    enabled = !session.rerouting,
+                    modifier = Modifier.padding(vertical = 6.dp).heightIn(min = ButtonHeight),
+                    shape = Radius.Control,
+                ) { Text(stringResource(Res.string.nav_skip_stop)) }
             }
         }
     }
 }
 
 @Composable
-private fun TurnBanner(sign: TurnSign, distance: String, text: String, then: PlacedManeuver?, expanded: Boolean, onToggle: () -> Unit) {
+private fun TurnBanner(
+    sign: TurnSign,
+    distance: String,
+    text: String,
+    then: PlacedManeuver?,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    /** Road to take: collapsed, the arrow already says which way, so only the name is shown. */
+    street: String? = null,
+) {
     val scheme = MaterialTheme.colorScheme
     // Dark on light, light on dark: the most contrast in direct sunlight. Orange stays the route's.
     Surface(color = scheme.inverseSurface, contentColor = scheme.inverseOnSurface, shape = MaterialTheme.shapes.large, shadowElevation = 4.dp, modifier = Modifier.clickable(onClick = onToggle)) {
@@ -768,7 +784,12 @@ private fun TurnBanner(sign: TurnSign, distance: String, text: String, then: Pla
                     // The distance to the turn rolls down as it changes; the speed below does not,
                     // as a number that moves every second would be harder to read at a glance.
                     Figure(distance, TextStyle(fontSize = if (expanded) 36.sp else 26.sp, fontWeight = FontWeight.Medium, lineHeight = if (expanded) 40.sp else 30.sp).merge(TabularFigures))
-                    Text(text, style = if (expanded) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium, maxLines = if (expanded) 2 else 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        if (expanded || street.isNullOrBlank()) text else street,
+                        style = if (expanded) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                        maxLines = if (expanded) 3 else 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             if (expanded && then != null) {
