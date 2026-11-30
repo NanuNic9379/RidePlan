@@ -11,4 +11,5 @@
     <string name="update_notification_channel">Mises à jour</string>
     <string name="update_notification_title">Mise à jour RidePlan disponible</string>
     <string name="update_notification_text">Touchez Telecharger pour obtenir la version %1$s.</string>
+    <string name="report_no_mail_app">Aucune appli de messagerie. Adresse copiée : %1$s</string>
 </resources>

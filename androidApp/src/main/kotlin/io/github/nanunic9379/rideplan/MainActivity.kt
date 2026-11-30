@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan
 
 import android.app.LocaleManager
 import android.content.ClipData
+import android.widget.Toast
 import android.content.ClipboardManager
 import android.content.Intent
 import android.location.Geocoder
@@ -33,7 +34,9 @@ import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.forBike
 import io.github.nanunic9379.rideplan.personal.LanguageActions
 import io.github.nanunic9379.rideplan.personal.MapDataActions
+import io.github.nanunic9379.rideplan.personal.Links
 import io.github.nanunic9379.rideplan.personal.PlatformActions
+import io.github.nanunic9379.rideplan.personal.ProblemReport
 import io.github.nanunic9379.rideplan.personal.MediaAccessActions
 import io.github.nanunic9379.rideplan.personal.WhatsNewActions
 import io.github.nanunic9379.rideplan.personal.WhatsNewCatalog
@@ -233,6 +236,11 @@ class MainActivity : ComponentActivity() {
         platform = PlatformActions(
             versionName = BuildConfig.VERSION_NAME,
             openUrl = ::openUrl,
+            reportProblem = ::reportProblem,
+            deviceInfo = ProblemReport.Device(
+                androidVersion = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+                model = ProblemReport.model(Build.MANUFACTURER, Build.MODEL),
+            ),
             exportAll = { exportRides.launch("rideplan-rides.zip") },
             language = if (Build.VERSION.SDK_INT >= 33) languageActions() else null,
             mapData = MapDataActions(
@@ -499,6 +507,24 @@ class MainActivity : ComponentActivity() {
         val clip = cm.primaryClip ?: return null
         if (clip.itemCount == 0) return null
         return clip.getItemAt(0).coerceToText(this)?.toString()
+    }
+
+    /** "Report a problem" (#308): a prefilled draft in the mail app, or the address on the clipboard. */
+    private fun reportProblem(subject: String, body: String) {
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(Links.SUPPORT_EMAIL))
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, body)
+        }
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            runCatching {
+                getSystemService(ClipboardManager::class.java)
+                    ?.setPrimaryClip(ClipData.newPlainText("RidePlan", Links.SUPPORT_EMAIL))
+                Toast.makeText(this, getString(R.string.report_no_mail_app, Links.SUPPORT_EMAIL), Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun openUrl(url: String) {

@@ -451,6 +451,8 @@
     <string name="info_privacy">Política de privacidad</string>
     <string name="info_coffee">Invítame a un café</string>
     <string name="info_coffee_text">Si RidePlan te resulta útil: se abre en el navegador</string>
+    <string name="info_report">Informar de un problema</string>
+    <string name="info_report_text">Abre tu app de correo con un borrador. No se envía nada hasta que pulses enviar.</string>
     <string name="soon_title">Próximamente</string>
     <string name="soon_friends">Amigos y grupos</string>
     <string name="soon_friends_text">Dónde están los demás durante la ruta</string>

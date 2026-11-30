@@ -85,6 +85,12 @@ Without those secrets the release build is signed with the debug key.
 The iPhone app (`iosApp/`) builds only on macOS with Xcode; the pipeline builds it on every PR
 for the simulator, unsigned.
 
+## Report a problem
+Bugs and suggestions: write to [rideplan.app.assistance@gmail.com](mailto:rideplan.app.assistance@gmail.com) or open an
+[issue](https://github.com/NanuNic9379/RidePlan/issues). The app has a "Report a problem" row in Info
+that opens a draft in your mail app; nothing is sent until you press send. Security flaws go only
+through the private vulnerability report described in [SECURITY.md](SECURITY.md), never by email.
+
 ## Support
 RidePlan is free, open source and built in spare time. If it helped you find a better road,
 you can [buy me a coffee](https://buymeacoffee.com/nanunic9379). Thank you!

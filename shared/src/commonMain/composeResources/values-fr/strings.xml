@@ -451,6 +451,8 @@
     <string name="info_privacy">Politique de confidentialité</string>
     <string name="info_coffee">Offre-moi un café</string>
     <string name="info_coffee_text">Si RidePlan t’est utile : s’ouvre dans le navigateur</string>
+    <string name="info_report">Signaler un problème</string>
+    <string name="info_report_text">Ouvre ton appli de messagerie avec un brouillon. Rien n’est envoyé tant que tu n’appuies pas sur envoyer.</string>
     <string name="soon_title">Bientôt</string>
     <string name="soon_friends">Amis et groupes</string>
     <string name="soon_friends_text">Où sont les autres pendant la balade</string>
