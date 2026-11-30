@@ -801,6 +801,16 @@
     <string name="closure_allow">Ride over it again</string>
     <string name="closure_date">Ride date: %1$s</string>
     <string name="closure_date_change">Change date</string>
+    <string name="ztl_title">Possible restricted zones (ZTL)</string>
+    <string name="ztl_note">From OpenStreetMap, which is incomplete: hours, permits and exemptions change, and a zone may be restricted even where none is shown. Check the signs.</string>
+    <string name="ztl_unnamed">Limited traffic zone</string>
+    <string name="ztl_active">%1$s: mapped as restricted on %2$s at %3$s. May be restricted: check the signs.</string>
+    <string name="ztl_outside">%1$s: the mapped hours do not cover %2$s at %3$s. Hours may be incomplete: check the signs.</string>
+    <string name="ztl_allowed">%1$s: mapped as open to motorcycles. Check the signs.</string>
+    <string name="ztl_unknown">%1$s: mapped as a ZTL but the rules cannot be read. May be restricted: check the signs.</string>
+    <string name="ztl_time">Departure time: %1$s</string>
+    <string name="ztl_time_change">Change time</string>
+    <string name="ztl_avoid">Route avoiding this zone</string>
     <string name="speed_cameras">Speed cameras</string>
     <string name="speed_cameras_text">Fixed cameras from OpenStreetMap, on the ride map and while navigating. Only in Italy: in other countries these warnings may be illegal.</string>
     <string name="now_playing_title">Now playing during navigation</string>
@@ -816,6 +826,9 @@
     <string name="nav_camera">Speed camera in %1$s</string>
     <string name="nav_say_camera">Speed camera ahead</string>
     <string name="nav_say_camera_limit">Speed camera ahead, limit %1$d</string>
+    <string name="nav_ztl">Possible ZTL in %1$s: check the signs</string>
+    <string name="nav_ztl_inside">You may be inside a ZTL: check the signs</string>
+    <string name="nav_say_ztl">Possible limited traffic zone ahead. Check the signs.</string>
     <string name="speed_camera_marker_title">Fixed speed camera</string>
     <string name="speed_camera_marker_details">This fixed camera is mapped in OpenStreetMap. Map data may be incomplete or out of date.</string>
     <string name="speed_camera_limit">Tagged speed limit: %1$d km/h</string>

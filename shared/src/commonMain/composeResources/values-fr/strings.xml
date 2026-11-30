@@ -801,6 +801,16 @@
     <string name="closure_allow">Y passer à nouveau</string>
     <string name="closure_date">Date de la balade : %1$s</string>
     <string name="closure_date_change">Changer la date</string>
+    <string name="ztl_title">Zones restreintes possibles (ZTL)</string>
+    <string name="ztl_note">Données OpenStreetMap, incomplètes : horaires, autorisations et exemptions changent, et une zone peut être restreinte même là où aucune n'est indiquée. Vérifie les panneaux.</string>
+    <string name="ztl_unnamed">Zone à trafic limité</string>
+    <string name="ztl_active">%1$s : indiquée comme restreinte %2$s à %3$s. Peut être restreinte : vérifie les panneaux.</string>
+    <string name="ztl_outside">%1$s : les horaires indiqués ne couvrent pas %2$s à %3$s. Les horaires peuvent être incomplets : vérifie les panneaux.</string>
+    <string name="ztl_allowed">%1$s : indiquée comme ouverte aux motos. Vérifie les panneaux.</string>
+    <string name="ztl_unknown">%1$s : indiquée comme ZTL mais les règles sont illisibles. Peut être restreinte : vérifie les panneaux.</string>
+    <string name="ztl_time">Heure de départ : %1$s</string>
+    <string name="ztl_time_change">Changer l'heure</string>
+    <string name="ztl_avoid">Itinéraire évitant cette zone</string>
     <string name="speed_cameras">Radars</string>
     <string name="speed_cameras_text">Radars fixes d’OpenStreetMap, sur la carte de la balade et pendant la navigation. Seulement en Italie : dans d’autres pays ces alertes peuvent être interdites.</string>
     <string name="now_playing_title">Lecture pendant la navigation</string>
@@ -816,6 +826,9 @@
     <string name="nav_camera">Radar dans %1$s</string>
     <string name="nav_say_camera">Radar devant</string>
     <string name="nav_say_camera_limit">Radar devant, limite %1$d</string>
+    <string name="nav_ztl">ZTL possible dans %1$s : vérifie les panneaux</string>
+    <string name="nav_ztl_inside">Tu es peut-être dans une ZTL : vérifie les panneaux</string>
+    <string name="nav_say_ztl">Zone à trafic limité possible devant. Vérifie les panneaux.</string>
     <string name="speed_camera_marker_title">Radar fixe</string>
     <string name="speed_camera_marker_details">Radar fixe indiqué dans OpenStreetMap. Les données peuvent être incomplètes ou obsolètes.</string>
     <string name="speed_camera_limit">Limitation indiquée : %1$d km/h</string>

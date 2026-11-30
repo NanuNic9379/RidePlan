@@ -800,6 +800,16 @@
     <string name="closure_allow">Passaci di nuovo</string>
     <string name="closure_date">Data del giro: %1$s</string>
     <string name="closure_date_change">Cambia data</string>
+    <string name="ztl_title">Possibili zone a traffico limitato (ZTL)</string>
+    <string name="ztl_note">Da OpenStreetMap, che è incompleto: orari, permessi ed esenzioni cambiano e una zona può essere limitata anche dove non è indicata. Controlla i cartelli.</string>
+    <string name="ztl_unnamed">Zona a traffico limitato</string>
+    <string name="ztl_active">%1$s: segnata come limitata %2$s alle %3$s. Può essere limitata: controlla i cartelli.</string>
+    <string name="ztl_outside">%1$s: gli orari segnati non coprono %2$s alle %3$s. Gli orari possono essere incompleti: controlla i cartelli.</string>
+    <string name="ztl_allowed">%1$s: segnata come aperta alle moto. Controlla i cartelli.</string>
+    <string name="ztl_unknown">%1$s: segnata come ZTL ma le regole non sono leggibili. Può essere limitata: controlla i cartelli.</string>
+    <string name="ztl_time">Ora di partenza: %1$s</string>
+    <string name="ztl_time_change">Cambia ora</string>
+    <string name="ztl_avoid">Percorso che evita questa zona</string>
     <string name="speed_cameras">Autovelox</string>
     <string name="speed_cameras_text">Autovelox fissi da OpenStreetMap, sulla mappa del giro e durante la navigazione. Solo in Italia: in altri paesi questi avvisi possono essere vietati.</string>
     <string name="now_playing_title">In riproduzione durante la navigazione</string>
@@ -815,6 +825,9 @@
     <string name="nav_camera">Autovelox tra %1$s</string>
     <string name="nav_say_camera">Autovelox più avanti</string>
     <string name="nav_say_camera_limit">Autovelox più avanti, limite %1$d</string>
+    <string name="nav_ztl">Possibile ZTL tra %1$s: controlla i cartelli</string>
+    <string name="nav_ztl_inside">Potresti essere in una ZTL: controlla i cartelli</string>
+    <string name="nav_say_ztl">Possibile zona a traffico limitato più avanti. Controlla i cartelli.</string>
     <string name="speed_camera_marker_title">Autovelox fisso</string>
     <string name="speed_camera_marker_details">Autovelox fisso mappato in OpenStreetMap. I dati potrebbero essere incompleti o non aggiornati.</string>
     <string name="speed_camera_limit">Limite di velocità indicato: %1$d km/h</string>

@@ -166,6 +166,30 @@ class CamerasTest(unittest.TestCase):
         self.assertEqual(["n1"], [c["id"] for c in cameras])
         self.assertEqual(["w1"], [c["id"] for c in closures])
 
+    def test_ztl_lines_and_areas(self):
+        def feat(i, props, geometry):
+            return json.dumps({"type": "Feature", "id": i, "properties": props, "geometry": geometry})
+        line = {"type": "LineString", "coordinates": [[11.25, 43.77], [11.26, 43.78]]}
+        ring = {"type": "Polygon", "coordinates": [[[11.2, 43.7], [11.3, 43.7], [11.3, 43.8], [11.2, 43.7]]]}
+        lines = [
+            feat("w1", {"highway": "residential", "name": "ZTL Centro", "access": "no",
+                        "motorcycle:conditional": "yes @ (Mo-Fr 20:00-07:00)", "wheelchair": "yes"}, line),
+            feat("w2", {"highway": "service", "description": "Zona a Traffico Limitato", "access:conditional": "no @ (Mo-Fr 07:30-19:30)"}, line),
+            feat("w3", {"highway": "residential", "name": "Via Roma", "motor_vehicle:conditional": "no @ (Nov-May)"}, line),
+            feat("w4", {"highway": "footway", "name": "ZTL"}, line),
+            feat("w5", {"highway": "residential", "name": "Via Ztlx"}, line),
+            feat("r1", {"name": "ZTL Centro Storico", "boundary": "low_emission_zone"}, ring),
+            feat("r2", {"building": "yes", "name": "Palazzo"}, ring),
+        ]
+        closures, cameras, ztl = road_notes.notes_all(lines)
+        self.assertEqual(["r1", "w1", "w2"], [z["id"] for z in ztl])
+        self.assertEqual(["w3"], [c["id"] for c in closures])
+        first = next(z for z in ztl if z["id"] == "w1")
+        self.assertEqual("no", first["tags"]["access"])
+        self.assertNotIn("wheelchair", first["tags"])
+        self.assertIn("ring", next(z for z in ztl if z["id"] == "r1"))
+        self.assertEqual(2, len(road_notes.notes(lines)))
+
     def test_border_margin(self):
         borders = {"IT": [[(10.0, 45.0), (11.0, 45.0), (11.0, 46.0), (10.0, 46.0)]],
                    "CH": [[(11.0, 45.0), (12.0, 45.0), (12.0, 46.0), (11.0, 46.0)]]}

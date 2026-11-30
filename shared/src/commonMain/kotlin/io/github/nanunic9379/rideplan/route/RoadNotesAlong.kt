@@ -66,14 +66,14 @@ object RoadNotesAlong {
     const val AVOID_HALF_M = 25.0
 
     /** The closed roads the [line] goes over, in order along the ride. [totalKm]: as in [FuelAlong.report]. */
-    fun closures(line: List<LatLon>, closures: List<Closure>, totalKm: Double? = null): List<ClosureOnRide> {
+    fun closures(line: List<LatLon>, closures: List<Closure>, totalKm: Double? = null, skipNever: Boolean = true): List<ClosureOnRide> {
         if (line.size < 2 || closures.isEmpty()) return emptyList()
         val box = Box.of(line, marginM = 200.0)
         val geo = FuelAlong.Geometry(line, totalKm)
         val grid = FuelAlong.SegmentGrid(line)
         val found = ArrayList<ClosureOnRide>()
         for (c in closures) {
-            if (c.rule == ClosureRule.Never || !box.touches(c.line)) continue
+            if ((skipNever && c.rule == ClosureRule.Never) || !box.touches(c.line)) continue
             val matched = ArrayList<Match>()
             for ((p, along) in densify(c.line, STEP_M)) {
                 // One match per pass of the ride over this point (out and back: two), the closest.

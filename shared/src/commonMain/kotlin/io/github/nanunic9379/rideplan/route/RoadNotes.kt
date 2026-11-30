@@ -20,7 +20,13 @@ import kotlinx.serialization.json.long
  *
  * Without the file nothing is said: a missing file never means "no closures" or "no cameras".
  */
-data class RoadNotes(val osmDate: String, val closures: List<Closure>, val cameras: List<SpeedCamera>) {
+data class RoadNotes(
+    val osmDate: String,
+    val closures: List<Closure>,
+    val cameras: List<SpeedCamera>,
+    /** ZTL zones (#287); null when the file has none (built before #287): then nothing is said about ZTL. */
+    val ztl: List<Ztl>? = null,
+) {
     companion object {
         /** The only format this app reads; a new one is ignored instead of misread. */
         const val FORMAT = 1
@@ -40,7 +46,8 @@ data class RoadNotes(val osmDate: String, val closures: List<Closure>, val camer
             require(root["format"]?.jsonPrimitive?.int == FORMAT) { "Unknown road notes format" }
             val closures = (root["closures"] as? JsonArray).orEmpty().mapNotNull { runCatching { it.jsonObject.toClosure() }.getOrNull() }
             val cameras = (root["cameras"] as? JsonArray).orEmpty().mapNotNull { runCatching { it.jsonObject.toCamera() }.getOrNull() }
-            return RoadNotes((root["osmDate"] as? JsonPrimitive)?.content.orEmpty(), closures, cameras)
+            val ztl = (root["ztl"] as? JsonArray)?.mapNotNull { runCatching { it.jsonObject.toZtl() }.getOrNull() }
+            return RoadNotes((root["osmDate"] as? JsonPrimitive)?.content.orEmpty(), closures, cameras, ztl)
         }
 
         private fun JsonObject.toClosure(): Closure? {
@@ -55,6 +62,24 @@ data class RoadNotes(val osmDate: String, val closures: List<Closure>, val camer
                 line = line,
                 tags = (get("tags") as? JsonObject).strings(),
                 names = (get("names") as? JsonObject).strings(),
+            )
+        }
+
+        private fun JsonObject.toZtl(): Ztl? {
+            fun points(key: String) = (get(key) as? JsonArray).orEmpty().map { pt ->
+                val a = pt.jsonArray
+                LatLon(a[1].jsonPrimitive.double, a[0].jsonPrimitive.double)
+            }
+            val line = points("line")
+            val ring = points("ring")
+            if (line.size < 2 && ring.size < 4) return null
+            return Ztl(
+                id = getValue("id").jsonPrimitive.content,
+                line = if (ring.size >= 4) emptyList() else line,
+                ring = ring,
+                tags = (get("tags") as? JsonObject).strings(),
+                names = (get("names") as? JsonObject).strings(),
+                highway = (get("highway") as? JsonPrimitive)?.content,
             )
         }
 

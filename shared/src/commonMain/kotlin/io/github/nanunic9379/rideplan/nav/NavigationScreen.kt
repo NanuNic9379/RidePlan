@@ -160,6 +160,7 @@ import io.github.nanunic9379.rideplan.resources.nav_speed_over
 import io.github.nanunic9379.rideplan.resources.nav_stop_number
 import io.github.nanunic9379.rideplan.personal.is24HourClock
 import io.github.nanunic9379.rideplan.personal.localMinutesOfDay
+import io.github.nanunic9379.rideplan.ride.rememberNotesOnRide
 import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.resources.nav_eta_plan
 import io.github.nanunic9379.rideplan.resources.nav_to_finish_at
@@ -400,7 +401,10 @@ fun NavigationScreen(
         onDispose { session.stop() }
     }
     val line = session.ride.line
-    val cameras = rememberNavCameras(session, roadNotes)
+    // Positions measured without scaling, like [RouteLine]: they compare with the metres along the line.
+    val notes = rememberNotesOnRide(session.ride.line, totalKm = null, roadNotes)
+    val cameras = notes?.cameras.orEmpty()
+    val ztl = notes?.ztl.orEmpty()
     val pose = rememberRiderPose(update, session.navigator.route.line)
     // True once the camera sits on the rider: the dot is then drawn by Compose at the focal
     // point, in the same frame as the camera, instead of by a map source that lags behind it.
@@ -414,6 +418,7 @@ fun NavigationScreen(
         ),
     ) {
         NavLayers(session.ride, session.navigator.route.line, pose, showDot = !locked, guide = session.guide?.route?.line?.points.orEmpty())
+        ZtlLayer(ztl)
         SpeedCameraLayer(cameras)
     }
     // Follows the rider until the map is moved by hand or "Route" is tapped (#37).
@@ -520,6 +525,7 @@ fun NavigationScreen(
                     }
                 }
                 SpeedCameraBanner(session, cameras, platform)
+                ZtlBanner(session, ztl, platform)
             }
             if (nowPlayingEnabled && !hideNowPlaying && nowPlaying != null) {
                 NowPlayingBubble(

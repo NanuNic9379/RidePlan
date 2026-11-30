@@ -1,4 +1,4 @@
-"""Road notes for the app (#13): seasonal closures and fixed speed cameras. Standard library only.
+"""Road notes for the app (#13, #287): seasonal closures, fixed speed cameras and ZTL zones. Standard library only.
 
   python road_notes.py IN.geojsonseq OUT.json OSM_DATE [BORDERS]
 
@@ -14,6 +14,11 @@ IN is `osmium export -f geojsonseq --add-unique-id=type_id` of the ways and node
     is inside Italy's outline, or within COAST_KM of it and inside no other country's outline
     (shore roads that the coarse outline cuts off). Closures are kept for every country.
     See docs/pass-closures-and-speed-cameras.md.
+  - ztl (#287): Italian "Zona a Traffico Limitato" roads (lines) and zone boundaries (rings) as
+    mapped on OpenStreetMap: a name, description, note or designation that says ZTL / "zona a
+    traffico limitato". The access tags are kept as they are (access, motor_vehicle, motorcycle,
+    vehicle, moped and their `:conditional` forms): the app reads schedules and vehicles. A road
+    that is a ZTL is not also written as a closure. OSM coverage is partial: see docs/ztl.md.
 
 The optional BORDERS argument is the CountryBorders.kt to read (default: the app's own file).
 """
@@ -34,6 +39,14 @@ CLOSURE_KEYS = (
     "seasonal",
     "opening_hours",
 )
+
+# ZTL (#287): the words that mark a road or an area as a limited traffic zone.
+ZTL_RE = re.compile(r"(?<![a-z0-9])(ztl|zona\s+(?:a\s+)?traffico\s+limitato)(?![a-z0-9])", re.I)
+ZTL_TEXT_KEYS = ("name", "description", "note", "designation", "zone:traffic", "traffic_zone", "ztl")
+
+# Access tags kept for a ZTL. The values are kept as they are.
+ACCESS_BASES = ("access", "vehicle", "motor_vehicle", "motorcycle", "moped")
+ZTL_KEYS = tuple(k for b in ACCESS_BASES for k in (b, b + ":conditional")) + ("opening_hours", "description")
 
 # Roads a motorcycle can use: closures on footways or cycleways do not matter to the app.
 MOTOR_ROADS = {
@@ -159,6 +172,15 @@ def closes(tags):
     return "opening_hours" in tags
 
 
+def is_ztl(tags):
+    """True if the tags say the road or area is a ZTL. A bare `ztl=no` is not one."""
+    if tags.get("ztl") in ("no", "none"):
+        return False
+    if tags.get("ztl"):
+        return True
+    return any(ZTL_RE.search(tags.get(k, "")) for k in ZTL_TEXT_KEYS)
+
+
 def camera(tags):
     return tags.get("highway") == "speed_camera"
 
@@ -169,7 +191,12 @@ def rounded(coords):
 
 def notes(lines, keep_camera=lambda lon, lat: True):
     """Closures and cameras of the GeoJSON lines; cameras only where keep_camera(lon, lat)."""
-    closures, cameras = [], []
+    return notes_all(lines, keep_camera)[:2]
+
+
+def notes_all(lines, keep_camera=lambda lon, lat: True):
+    """Closures, cameras and ZTL zones of the GeoJSON lines."""
+    closures, cameras, ztl = [], [], []
     for line in lines:
         line = line.strip().lstrip("\x1e")  # geojsonseq may start each record with RS
         if not line:
@@ -187,6 +214,19 @@ def notes(lines, keep_camera=lambda lon, lat: True):
                 if key in tags:
                     item[key] = tags[key]
             cameras.append(item)
+        elif geometry.get("type") in ("LineString", "Polygon") and is_ztl(tags) and (
+                geometry["type"] == "Polygon" or tags.get("highway") in MOTOR_ROADS):
+            item = {"id": osm_id}
+            if geometry["type"] == "Polygon":
+                item["ring"] = rounded(geometry["coordinates"][0])
+            else:
+                item["highway"] = tags["highway"]
+                item["line"] = rounded(geometry["coordinates"])
+            item["tags"] = {k: tags[k] for k in ZTL_KEYS if k in tags}
+            for key in NAME_KEYS:
+                if key in tags:
+                    item.setdefault("names", {})[key] = tags[key]
+            ztl.append(item)
         elif geometry.get("type") == "LineString" and closes(tags):
             item = {"id": osm_id, "highway": tags["highway"], "line": rounded(geometry["coordinates"])}
             item["tags"] = {k: tags[k] for k in CLOSURE_KEYS if k in tags}
@@ -196,7 +236,8 @@ def notes(lines, keep_camera=lambda lon, lat: True):
             closures.append(item)
     closures.sort(key=lambda c: str(c["id"]))
     cameras.sort(key=lambda c: str(c["id"]))
-    return closures, cameras
+    ztl.sort(key=lambda z: str(z["id"]))
+    return closures, cameras, ztl
 
 
 def main(argv):
@@ -205,11 +246,11 @@ def main(argv):
     src, out, osm_date = argv[1:4]
     keep = camera_country_check(load_borders(*argv[4:]))
     with open(src, encoding="utf-8") as f:
-        closures, cameras = notes(f, keep)
+        closures, cameras, ztl = notes_all(f, keep)
     with open(out, "w", encoding="utf-8") as f:
-        json.dump({"format": FORMAT, "osmDate": osm_date, "closures": closures, "cameras": cameras},
+        json.dump({"format": FORMAT, "osmDate": osm_date, "closures": closures, "cameras": cameras, "ztl": ztl},
                   f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{len(closures)} seasonal closures, {len(cameras)} speed cameras")
+    print(f"{len(closures)} seasonal closures, {len(cameras)} speed cameras, {len(ztl)} ZTL")
 
 
 if __name__ == "__main__":
