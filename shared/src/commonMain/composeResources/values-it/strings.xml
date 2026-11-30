@@ -1061,4 +1061,24 @@
     <string name="voice_commands_title">Comandi vocali</string>
     <string name="voice_commands_text">Tocca il microfono nella schermata di navigazione e di': ripeti, prossima tappa, quanto manca, salta la tappa, silenzio, termina navigazione. Il riconoscimento avviene sul telefono e nessun audio ne esce. Il microfono si apre solo dopo il tuo tocco.</string>
     <string name="voice_commands_unavailable">Non disponibile su questo telefono: servono Android 12 o successivo e un pacchetto vocale offline per la tua lingua. RidePlan non usa mai un riconoscimento online.</string>
+    <!-- Automatic cleanup of unused map data (#266) -->
+    <string name="mapdata_cleanup_title">Rimuovi i dati mappa inutilizzati</string>
+    <string name="mapdata_cleanup_never">Mai</string>
+    <string name="mapdata_cleanup_off_note">Mappe e dati stradali scaricati restano sul telefono finché non li elimini.</string>
+    <string name="mapdata_cleanup_reclaim">%1$s verranno rimossi al prossimo avvio di RidePlan.</string>
+    <string name="mapdata_cleanup_nothing">Per ora non c’è nulla da rimuovere.</string>
+    <string name="mapdata_cleanup_due">Verrà rimosso al prossimo avvio</string>
+    <string name="mapdata_cleanup_in_use">In uso: viene mantenuto</string>
+    <plurals name="mapdata_cleanup_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
+    <plurals name="mapdata_cleanup_note">
+        <item quantity="one">All’avvio RidePlan rimuove mappe e dati stradali non usati da %1$d giorno. Vengono rimossi solo dati che si possono riscaricare: giri, impostazioni e altri dati restano, come tutto ciò che serve al giro aperto o in navigazione.</item>
+        <item quantity="other">All’avvio RidePlan rimuove mappe e dati stradali non usati da %1$d giorni. Vengono rimossi solo dati che si possono riscaricare: giri, impostazioni e altri dati restano, come tutto ciò che serve al giro aperto o in navigazione.</item>
+    </plurals>
+    <plurals name="mapdata_unused_days">
+        <item quantity="one">Inutilizzato da %1$d giorno</item>
+        <item quantity="other">Inutilizzato da %1$d giorni</item>
+    </plurals>
 </resources>

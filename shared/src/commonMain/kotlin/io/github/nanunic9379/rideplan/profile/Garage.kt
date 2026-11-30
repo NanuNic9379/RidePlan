@@ -177,6 +177,8 @@ data class AppSettings(
     val voiceCommands: Boolean = false,
     /** Record gyroscope and accelerometer while navigating, for curves and lean after the ride (#296). */
     val leanStats: Boolean = false,
+    /** Days after which unused downloaded map and road data are removed; 0 = never (#266). */
+    val mapCleanupDays: Int = 0,
     /** Crash detection and emergency contacts (#229, #310): off until the rider sets it up. */
     val emergency: EmergencySettings = EmergencySettings(),
 )

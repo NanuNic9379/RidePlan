@@ -48,6 +48,10 @@ Info, "Report a problem", which opens a draft in your mail app; nothing is sent 
 Security flaws never go by email: use the private report described in
 [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md).
 
+## Follow RidePlan
+
+News and releases on [Instagram](https://www.instagram.com/rideplan.app/) and [Facebook](https://www.facebook.com/profile.php?id=61597039382819).
+
 ## About this site
 
 It is plain Markdown in the `docs/` folder, built by GitHub Pages with Jekyll, with no theme, font,

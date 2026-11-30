@@ -94,6 +94,17 @@ import io.github.nanunic9379.rideplan.resources.lean_settings_text
 import io.github.nanunic9379.rideplan.resources.lean_settings_title
 import io.github.nanunic9379.rideplan.resources.lean_settings_toggle
 import io.github.nanunic9379.rideplan.resources.mapdata_cells
+import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_days
+import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_due
+import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_in_use
+import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_never
+import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_note
+import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_nothing
+import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_off_note
+import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_reclaim
+import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_title
+import io.github.nanunic9379.rideplan.resources.mapdata_unused_days
+import io.github.nanunic9379.rideplan.route.MapRetention
 import io.github.nanunic9379.rideplan.resources.mapdata_date
 import io.github.nanunic9379.rideplan.resources.mapdata_delete_title
 import io.github.nanunic9379.rideplan.resources.mapdata_free
@@ -520,13 +531,15 @@ internal fun sizeText(bytes: Long): String {
 
 /** Road data on the phone (#21): how much, and delete what you do not need. */
 @Composable
-fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
+fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: ProfileStore) {
     val md = platform?.mapData
     var version by remember { mutableIntStateOf(0) }
     // Null while the first list loads: reading the files takes a moment, and showing "no road
     // data" in the meantime made riders think their downloads were gone.
     var loaded by remember(md) { mutableStateOf<List<MapDataItem>?>(null) }
     val items = loaded.orEmpty()
+    val days = store.data.settings.mapCleanupDays
+    val now = remember(loaded) { MapRetention.now() }
     var free by remember(md) { mutableStateOf<Long?>(null) }
     var confirm by remember { mutableStateOf<MapDataItem?>(null) }
     var confirmMobile by remember { mutableStateOf<MapDataItem?>(null) }
@@ -567,6 +580,15 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
                         add(sizeText(item.bytes))
                         item.osmDate?.takeIf(String::isNotBlank)?.let { add(stringResource(Res.string.mapdata_date, osmDateText(it))) }
                         if (item.isStale) add(stringResource(Res.string.mapdata_stale))
+                        if (days > 0) item.lastUsed?.let { used ->
+                            add(
+                                when {
+                                    item.inUse -> stringResource(Res.string.mapdata_cleanup_in_use)
+                                    MapRetention.isDue(used, now, days) -> stringResource(Res.string.mapdata_cleanup_due)
+                                    else -> pluralStringResource(Res.plurals.mapdata_unused_days, MapRetention.idleDays(used, now), MapRetention.idleDays(used, now))
+                                },
+                            )
+                        }
                         item.updateBytes?.takeIf { it > 0 }?.let { add(stringResource(Res.string.mapdata_update, sizeText(it))) }
                     }.joinToString(" · ")
                     NavRow(
@@ -594,6 +616,7 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
             }
         }
         Text(stringResource(Res.string.mapdata_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (md != null) CleanupSection(rides, store, items, loaded != null)
         if (updateFailed) Text(stringResource(Res.string.mapdata_update_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
     }
     confirm?.let { item ->
@@ -621,6 +644,32 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?) {
                 }
             },
             dismissButton = { TextButton(onClick = { confirmMobile = null }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) } },
+        )
+    }
+}
+
+/** "Remove unused map data" (#266): the period, what goes and when, and what it would free. */
+@Composable
+private fun CleanupSection(rides: RideScreenState, store: ProfileStore, items: List<MapDataItem>, ready: Boolean) {
+    val days = store.data.settings.mapCleanupDays
+    val choices = MapRetention.CHOICES
+    val now = remember(items) { MapRetention.now() }
+    SectionLabel(stringResource(Res.string.mapdata_cleanup_title))
+    Segmented(
+        choices.map { if (it == 0) stringResource(Res.string.mapdata_cleanup_never) else pluralStringResource(Res.plurals.mapdata_cleanup_days, it, it) },
+        choices.indexOf(days).coerceAtLeast(0),
+    ) { i -> store.update { it.copy(settings = it.settings.copy(mapCleanupDays = choices[i])) } }
+    Text(
+        if (days == 0) stringResource(Res.string.mapdata_cleanup_off_note)
+        else pluralStringResource(Res.plurals.mapdata_cleanup_note, days, days),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (days > 0 && ready) {
+        val bytes = MapRetention.reclaimable(items, now, days)
+        Text(
+            if (bytes > 0) stringResource(Res.string.mapdata_cleanup_reclaim, sizeText(bytes)) else stringResource(Res.string.mapdata_cleanup_nothing),
+            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }

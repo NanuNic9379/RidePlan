@@ -8,8 +8,8 @@ project principles: no tracking, no personal data, the app stays free of social 
 
 | Platform | Handle (first choice → fallbacks) | Type |
 |---|---|---|
-| Instagram | `rideplan.app` → `rideplanapp` → `rideplan_moto` | Professional (Creator) |
-| Facebook | Page "RidePlan" (username `rideplan.app` or the same fallback as Instagram) | Page, linked to Instagram in Meta Business Suite |
+| Instagram | [`@rideplan.app`](https://www.instagram.com/rideplan.app/) | Professional (Creator) |
+| Facebook | [Page "RidePlan"](https://www.facebook.com/profile.php?id=61597039382819) (no username yet: setting `rideplan.app` gives a shorter link) | Page, linked to Instagram in Meta Business Suite |
 | Reserved, not used yet | Threads (comes with Instagram), Mastodon, Nostr | - |
 
 - One project email for all accounts, `rideplan.app.assistance@gmail.com` (see [bug-reports.md](bug-reports.md)), never a personal one.
@@ -25,18 +25,27 @@ project principles: no tracking, no personal data, the app stays free of social 
 
 ## Bio
 
-Instagram (max 150 characters):
+Short bio, the same on Instagram and on the Facebook intro:
 
-> Percorsi in moto, da motociclista a motociclista. Gratis, offline, senza account, open source. 🇮🇹 Android
-> Motorcycle routes, rider to rider.
+> 🏍️ Motorcycle routes, rider to rider
+> 🗺️ Free · Offline · Open source 🇮🇹
 
-Facebook "About":
+Facebook "About" (long description):
 
-> RidePlan è un'app gratuita e open source per pianificare giri in moto, navigarli offline e condividerli
-> con un QR o un link, senza account e senza nessuna azienda in mezzo. I tuoi giri restano sul tuo telefono.
-> Download: https://github.com/NanuNic9379/RidePlan/releases
+> 🏍️ RidePlan — motorcycle routes, rider to rider
+>
+> Plan your rides, navigate them offline 🗺️ and share them with a QR code or a link 🔗
+> ✅ 100% free & open source
+> 📵 No account, no ads, no tracking
+> 📲 Your rides stay on your phone — no company in the middle
+>
+> Made in Italy 🇮🇹 by riders, for riders. Ride safe and enjoy the curves! 🤘
+>
+> ⬇️ Download for Android: https://github.com/NanuNic9379/RidePlan/releases
+> 🇮🇹 Pianifica, naviga offline e condividi i tuoi giri in moto. Gratis, senza account.
 
-Link in bio: the GitHub Releases page until the documentation site (#289) is live.
+Link: the GitHub Releases page, never a URL shortener. On Instagram give it the title
+"⬇️ Download RidePlan"; on Facebook use the Page button "Download app" with the same link.
 
 ## First six posts
 

@@ -189,7 +189,10 @@ class ReadyOfflineActions(
         val generation = ++navigationGeneration
         scope.launch {
             val key = RideMap.rideKey(ride.track)
-            if (ReadyOffline.mapState(key, rideMap.saved) == MapState.SAVED) return@launch
+            if (ReadyOffline.mapState(key, rideMap.saved) == MapState.SAVED) {
+                rideMap.used(key)
+                return@launch
+            }
             if (rideMap.temporarySaved.any { it.info.ride == key && it.info.complete }) return@launch
             if (rideMap.status is RideMapStatus.Downloading) return@launch
             val plan = ReadyOffline.planOf(offer(key, ride.track)) ?: return@launch

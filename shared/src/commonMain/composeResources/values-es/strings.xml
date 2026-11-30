@@ -1062,4 +1062,24 @@
     <string name="voice_commands_title">Comandos de voz</string>
     <string name="voice_commands_text">Toca el micrófono en la pantalla de navegación y di: repite, siguiente parada, cuánto falta, salta la parada, silencio, termina la navegación. El reconocimiento se hace en el teléfono y ningún audio sale de él. El micrófono solo se abre después de tu toque.</string>
     <string name="voice_commands_unavailable">No disponible en este teléfono: necesita Android 12 o posterior y un paquete de voz sin conexión para tu idioma. RidePlan nunca usa reconocimiento en línea.</string>
+    <!-- Automatic cleanup of unused map data (#266) -->
+    <string name="mapdata_cleanup_title">Eliminar datos de mapa sin usar</string>
+    <string name="mapdata_cleanup_never">Nunca</string>
+    <string name="mapdata_cleanup_off_note">Los mapas y datos de carreteras descargados se quedan en el teléfono hasta que los elimines.</string>
+    <string name="mapdata_cleanup_reclaim">Se eliminarán %1$s en el próximo inicio de RidePlan.</string>
+    <string name="mapdata_cleanup_nothing">Todavía no hay nada que eliminar.</string>
+    <string name="mapdata_cleanup_due">Se eliminará en el próximo inicio</string>
+    <string name="mapdata_cleanup_in_use">En uso: se conserva</string>
+    <plurals name="mapdata_cleanup_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="mapdata_cleanup_note">
+        <item quantity="one">Al iniciar, RidePlan elimina los mapas y datos de carreteras sin usar desde hace %1$d día. Solo se eliminan datos que se pueden volver a descargar: tus rutas, ajustes y otros datos se conservan, igual que lo que necesite la ruta abierta o en navegación.</item>
+        <item quantity="other">Al iniciar, RidePlan elimina los mapas y datos de carreteras sin usar desde hace %1$d días. Solo se eliminan datos que se pueden volver a descargar: tus rutas, ajustes y otros datos se conservan, igual que lo que necesite la ruta abierta o en navegación.</item>
+    </plurals>
+    <plurals name="mapdata_unused_days">
+        <item quantity="one">Sin usar desde hace %1$d día</item>
+        <item quantity="other">Sin usar desde hace %1$d días</item>
+    </plurals>
 </resources>
