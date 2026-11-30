@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.nav.EmergencyOutcome
+import io.github.nanunic9379.rideplan.nav.EmergencyRequest
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -29,6 +31,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import io.github.nanunic9379.rideplan.log.MotionSamples
+import io.github.nanunic9379.rideplan.log.MotionSink
 import io.github.nanunic9379.rideplan.nav.Fix
 import io.github.nanunic9379.rideplan.nav.NavNotice
 import io.github.nanunic9379.rideplan.nav.NavigationPlatform
@@ -147,7 +150,7 @@ class AndroidNavigation(
     private val sensors by lazy { activity.getSystemService(SensorManager::class.java) }
     private var motion: MotionListener? = null
 
-    override fun startMotion(into: MotionSamples): Boolean {
+    override fun startMotion(into: MotionSink): Boolean {
         motion?.let { return it.into === into }
         val manager = sensors ?: return false
         val gyro = manager.getDefaultSensor(Sensor.TYPE_GYROSCOPE) ?: return false
@@ -156,20 +159,36 @@ class AndroidNavigation(
         manager.registerListener(l, gyro, SensorManager.SENSOR_DELAY_GAME)
         manager.registerListener(l, accel, SensorManager.SENSOR_DELAY_GAME)
         motion = l
+        // The sensors keep reporting with the screen off only while the CPU is awake (#229).
+        wake = power?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "RidePlan:motion")?.apply {
+            setReferenceCounted(false)
+            acquire(12 * 60 * 60 * 1000L)
+        }
         return true
     }
 
     override fun stopMotion() {
         motion?.let { sensors?.unregisterListener(it) }
         motion = null
+        wake?.takeIf { it.isHeld }?.release()
+        wake = null
     }
+
+    private var wake: PowerManager.WakeLock? = null
+
+    /** Crash alert (#229, #310): alarm, SMS and calls. */
+    val emergency = EmergencyActions(activity)
+    override fun emergencyAlarm(title: String?, text: String?) = emergency.alarm(title, text)
+    override suspend fun sendEmergency(request: EmergencyRequest): EmergencyOutcome = emergency.send(request)
+    override fun stopEmergencyCalls() = emergency.stopCalls()
+    override fun dial(number: String) = emergency.dial(number)
 
     /**
      * Turns the sensor events into one sample every 50 ms (#296): the mean turn rate (the
      * rotation summed over the window, divided by its length) and the mean specific force. Event
      * times are on the same clock as the fixes (elapsed realtime).
      */
-    private class MotionListener(val into: MotionSamples) : SensorEventListener {
+    private class MotionListener(val into: MotionSink) : SensorEventListener {
         private val rot = DoubleArray(3)
         private val acc = DoubleArray(3)
         private var accN = 0
@@ -301,6 +320,8 @@ class AndroidNavigation(
     /** Frees the voice engine; call it when the activity is destroyed. */
     fun close() {
         stopLocation()
+        stopMotion()
+        emergency.close()
         NavigationService.hide(activity)
         NavigationService.onStopRequested = null
         tts?.shutdown()

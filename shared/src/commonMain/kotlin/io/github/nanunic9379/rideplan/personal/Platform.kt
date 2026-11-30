@@ -56,6 +56,8 @@ class PlatformActions(
     val reportProblem: ((subject: String, body: String) -> Unit)? = null,
     /** Phone details for the problem report, e.g. "14 (API 34)" and "Google Pixel 8". */
     val deviceInfo: ProblemReport.Device? = null,
+    /** Crash alert (#310): calls and messages from the phone; null where the phone cannot. */
+    val emergency: EmergencyAccess? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)
@@ -119,6 +121,14 @@ object WhatsNewCatalog {
 }
 
 @Stable
+/** Calling and texting the emergency contacts (#310). */
+class EmergencyAccess(
+    /** Asks for the call and SMS permissions; true when granted. */
+    val request: suspend () -> Boolean,
+    /** Opens the phone's contacts; null when nothing was chosen. */
+    val pickContact: suspend () -> io.github.nanunic9379.rideplan.profile.EmergencyContact?,
+)
+
 class MediaAccessActions(val granted: State<Boolean>, val openSettings: () -> Unit)
 
 class LanguageActions(
