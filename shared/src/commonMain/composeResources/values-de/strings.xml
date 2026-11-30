@@ -1053,6 +1053,27 @@
     <string name="emergency_all_clear">RidePlan: Fehlalarm, mir geht's gut.</string>
     <string name="emergency_say_cancelled">Alarm abgebrochen.</string>
     <string name="emergency_cancel">Abbrechen</string>
+    <string name="voice_next_stop">Nächster Halt: %1$s, in %2$s, etwa %3$s.</string>
+    <string name="voice_next_stop_no_time">Nächster Halt: %1$s, in %2$s.</string>
+    <string name="voice_how_far">%1$s bis zum Ziel, etwa %2$s.</string>
+    <string name="voice_how_far_no_time">%1$s bis zum Ziel.</string>
+    <string name="voice_no_next_stop">Kein weiterer Halt vor dem Ziel.</string>
+    <string name="voice_skipped">%1$s wird übersprungen.</string>
+    <string name="voice_on">Sprachausgabe an.</string>
+    <string name="voice_confirm_end">Navigation beenden? Tippe auf das Mikrofon und sage Ja.</string>
+    <string name="voice_ending">Navigation wird beendet.</string>
+    <string name="voice_not_ending">Okay, die Navigation läuft weiter.</string>
+    <string name="voice_not_understood">Das habe ich nicht verstanden.</string>
+    <string name="voice_no_position">Ich warte noch auf GPS.</string>
+    <string name="voice_no_permission">Das Mikrofon ist nicht erlaubt, deshalb funktionieren Sprachbefehle nicht.</string>
+    <string name="voice_no_language">Das Offline-Sprachpaket für diese Sprache ist nicht installiert.</string>
+    <string name="voice_duration_min">%1$d Min.</string>
+    <string name="voice_duration_hours">%1$d Std. %2$d Min.</string>
+    <string name="voice_button">Sprachbefehl</string>
+    <string name="voice_listening">Ich höre zu…</string>
+    <string name="voice_commands_title">Sprachbefehle</string>
+    <string name="voice_commands_text">Tippe in der Navigation auf das Mikrofon und sage: wiederhole, nächster Halt, wie weit, Halt überspringen, stumm, Navigation beenden. Die Erkennung läuft auf dem Handy, es verlässt kein Ton das Gerät. Das Mikrofon ist nur nach deinem Tippen offen.</string>
+    <string name="voice_commands_unavailable">Auf diesem Handy nicht verfügbar: Es braucht Android 12 oder neuer und ein Offline-Sprachpaket für deine Sprache. RidePlan nutzt nie eine Online-Erkennung.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Ungenutzte Kartendaten entfernen</string>
     <string name="mapdata_cleanup_never">Nie</string>

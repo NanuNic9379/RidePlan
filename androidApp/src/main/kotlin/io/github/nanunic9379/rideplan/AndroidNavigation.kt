@@ -60,6 +60,17 @@ class AndroidNavigation(
     override fun observeNowPlaying(enabled: Boolean) = MediaSessionBridge.navigationActive(enabled)
     override fun toggleNowPlaying() = RidePlanMediaSessionListener.togglePlayback()
     override fun skipNowPlaying() = RidePlanMediaSessionListener.skipNext()
+    /** Voice commands (#227): recognition on the phone only; null when the phone has no on-device recognizer. */
+    private var micAnswer: ((Boolean) -> Unit)? = null
+    private val micRequest = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        micAnswer?.invoke(granted)
+        micAnswer = null
+    }
+    private val voice by lazy {
+        AndroidVoiceInput(activity) { answer -> micAnswer = answer; micRequest.launch(Manifest.permission.RECORD_AUDIO) }
+    }
+    override val voiceInput: io.github.nanunic9379.rideplan.nav.VoiceInput? get() = if (AndroidVoiceInput.available(activity)) voice else null
+    override fun listeningTone() = warningSound()
     private var pending: CompletableDeferred<Boolean>? = null
     private val permissionRequest = activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         pending?.complete(granted())

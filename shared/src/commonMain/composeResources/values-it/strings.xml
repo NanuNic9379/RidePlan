@@ -1053,6 +1053,27 @@
     <string name="emergency_all_clear">RidePlan: falso allarme, sto bene.</string>
     <string name="emergency_say_cancelled">Allarme annullato.</string>
     <string name="emergency_cancel">Annulla</string>
+    <string name="voice_next_stop">Prossima tappa: %1$s, tra %2$s, circa %3$s.</string>
+    <string name="voice_next_stop_no_time">Prossima tappa: %1$s, tra %2$s.</string>
+    <string name="voice_how_far">%1$s all'arrivo, circa %2$s.</string>
+    <string name="voice_how_far_no_time">%1$s all'arrivo.</string>
+    <string name="voice_no_next_stop">Nessuna altra tappa prima dell'arrivo.</string>
+    <string name="voice_skipped">Salto %1$s.</string>
+    <string name="voice_on">Voce attiva.</string>
+    <string name="voice_confirm_end">Terminare la navigazione? Tocca il microfono e di' sì.</string>
+    <string name="voice_ending">Termino la navigazione.</string>
+    <string name="voice_not_ending">Va bene, la navigazione continua.</string>
+    <string name="voice_not_understood">Scusa, non ho capito.</string>
+    <string name="voice_no_position">Aspetto ancora il GPS.</string>
+    <string name="voice_no_permission">Il microfono non è consentito, quindi i comandi vocali non funzionano.</string>
+    <string name="voice_no_language">Il pacchetto vocale offline per questa lingua non è installato.</string>
+    <string name="voice_duration_min">%1$d min</string>
+    <string name="voice_duration_hours">%1$d h %2$d min</string>
+    <string name="voice_button">Comando vocale</string>
+    <string name="voice_listening">In ascolto…</string>
+    <string name="voice_commands_title">Comandi vocali</string>
+    <string name="voice_commands_text">Tocca il microfono nella schermata di navigazione e di': ripeti, prossima tappa, quanto manca, salta la tappa, silenzio, termina navigazione. Il riconoscimento avviene sul telefono e nessun audio ne esce. Il microfono si apre solo dopo il tuo tocco.</string>
+    <string name="voice_commands_unavailable">Non disponibile su questo telefono: servono Android 12 o successivo e un pacchetto vocale offline per la tua lingua. RidePlan non usa mai un riconoscimento online.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Rimuovi i dati mappa inutilizzati</string>
     <string name="mapdata_cleanup_never">Mai</string>

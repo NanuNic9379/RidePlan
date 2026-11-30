@@ -1054,6 +1054,27 @@
     <string name="emergency_cancel">Annuler</string>
     <string name="lean_no_sensors">Ce téléphone n’a pas de gyroscope : impossible d’estimer l’angle.</string>
     <string name="lean_no_data">Les capteurs n’ont envoyé aucune donnée pendant cette sortie. Gardez RidePlan ouverte avec l’écran allumé pendant la navigation : certains téléphones mettent les capteurs en pause écran éteint.</string>
+    <string name="voice_next_stop">Prochain arrêt : %1$s, dans %2$s, environ %3$s.</string>
+    <string name="voice_next_stop_no_time">Prochain arrêt : %1$s, dans %2$s.</string>
+    <string name="voice_how_far">%1$s jusqu'à l'arrivée, environ %2$s.</string>
+    <string name="voice_how_far_no_time">%1$s jusqu'à l'arrivée.</string>
+    <string name="voice_no_next_stop">Plus d'arrêt avant l'arrivée.</string>
+    <string name="voice_skipped">J'ignore %1$s.</string>
+    <string name="voice_on">Voix activée.</string>
+    <string name="voice_confirm_end">Terminer la navigation ? Touchez le micro et dites oui.</string>
+    <string name="voice_ending">Fin de la navigation.</string>
+    <string name="voice_not_ending">D'accord, la navigation continue.</string>
+    <string name="voice_not_understood">Désolé, je n'ai pas compris.</string>
+    <string name="voice_no_position">J'attends encore le GPS.</string>
+    <string name="voice_no_permission">Le micro n'est pas autorisé : les commandes vocales ne peuvent pas fonctionner.</string>
+    <string name="voice_no_language">Le pack vocal hors ligne de cette langue n'est pas installé.</string>
+    <string name="voice_duration_min">%1$d min</string>
+    <string name="voice_duration_hours">%1$d h %2$d min</string>
+    <string name="voice_button">Commande vocale</string>
+    <string name="voice_listening">J'écoute…</string>
+    <string name="voice_commands_title">Commandes vocales</string>
+    <string name="voice_commands_text">Touchez le micro sur l'écran de navigation et dites : répète, prochain arrêt, c'est encore loin, saute l'arrêt, silence, termine la navigation. La reconnaissance se fait sur le téléphone et aucun son n'en sort. Le micro ne s'ouvre qu'après votre toucher.</string>
+    <string name="voice_commands_unavailable">Indisponible sur ce téléphone : il faut Android 12 ou plus et un pack vocal hors ligne pour votre langue. RidePlan n'utilise jamais de reconnaissance en ligne.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Supprimer les données de carte inutilisées</string>
     <string name="mapdata_cleanup_never">Jamais</string>

@@ -53,6 +53,15 @@ interface NavigationPlatform {
     /** Opens vendor-specific steps for allowing background navigation. */
     fun openBatteryHelp() {}
 
+    /**
+     * Speech recognition on the phone (#227); null when the phone cannot do it offline. Never a
+     * cloud recognizer: the audio must not leave the phone.
+     */
+    val voiceInput: VoiceInput? get() = null
+
+    /** A short tone: the microphone is open (#227). */
+    fun listeningTone() {}
+
     /** Asks for the foreground location permission if needed; true when granted. */
     suspend fun requestLocation(): Boolean
 
@@ -105,6 +114,41 @@ interface NavigationPlatform {
 
     /** Opens the dialer with [number]: an emergency number needs the rider's own tap. */
     fun dial(number: String) {}
+}
+
+/** One-shot speech recognition that runs on the phone (#227). The microphone is open only during [listen]. */
+interface VoiceInput {
+    /** Listens once, in [language] (an app language code), and reports the result on the main thread. */
+    fun listen(language: String, onResult: (VoiceResult) -> Unit)
+
+    /** Closes the microphone now. */
+    fun cancel()
+}
+
+sealed interface VoiceResult {
+    data class Heard(val text: String) : VoiceResult
+    /** Nothing was said, or nothing understood. */
+    data object NoSpeech : VoiceResult
+    /** The rider did not allow the microphone. */
+    data object PermissionDenied : VoiceResult
+    /** The offline speech pack for the language is not installed. */
+    data object LanguageMissing : VoiceResult
+}
+
+/** What the voice answers to a command (#227); the screen turns it into words in the app language. */
+sealed interface VoiceReply {
+    data class NextStop(val name: String?, val number: Int, val distanceM: Double, val seconds: Double?) : VoiceReply
+    data object NoNextStop : VoiceReply
+    data class HowFar(val remainingM: Double, val seconds: Double?) : VoiceReply
+    data class Skipped(val name: String?, val number: Int) : VoiceReply
+    data object VoiceOn : VoiceReply
+    data object ConfirmEnd : VoiceReply
+    data object Ending : VoiceReply
+    data object NotEnding : VoiceReply
+    data object NotUnderstood : VoiceReply
+    data object NoPosition : VoiceReply
+    data object PermissionDenied : VoiceReply
+    data object LanguageMissing : VoiceReply
 }
 
 /** What to send after a crash (#310): [sms] null = no message, [call] = call the contacts in order. */
@@ -175,6 +219,12 @@ class NavigationSession(
     private val emergencyTexts: suspend () -> EmergencyTexts? = { null },
     /** Range of the bike on a full tank (#109); null = unknown, no low-range warning. */
     bikeRangeKm: Int? = null,
+    /** Words of the answers to voice commands (#227), in the app language; null = say nothing. */
+    private val voiceSay: suspend (VoiceReply) -> String? = { null },
+    /** The app language, for the voice grammar (#227). */
+    private val voiceLanguage: String = "en",
+    /** The rider confirmed "end navigation" by voice (#227). */
+    private val onVoiceEnd: () -> Unit = {},
 ) {
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
@@ -235,6 +285,14 @@ class NavigationSession(
     /** Km left in the tank (#109), counted from the start or "Refueled"; null when the bike's range is unknown. */
     var rangeLeftKm by mutableStateOf(range?.leftKm)
         private set
+
+    /** The microphone is open (#227). */
+    var listening by mutableStateOf(false)
+        private set
+    /** What the voice said last, for "repeat" (#227). */
+    private var lastSpoken: String? = null
+    /** "End navigation?" was asked and waits for a yes until this time (clock ms). */
+    private var endAskedAt: Long? = null
 
     /** The road being followed: the ride's, or the one computed after leaving it. */
     val ride: Ride get() = navigator.route.ride
@@ -464,8 +522,82 @@ class NavigationSession(
     }
 
     private fun speak(a: Announcement) {
-        if (muted) return
-        scope.launch { say(a)?.let(platform::speak) }
+        scope.launch {
+            val text = say(a) ?: return@launch
+            lastSpoken = text
+            if (!muted) platform.speak(text)
+        }
+    }
+
+    /**
+     * Opens the microphone for one command (#227), only when the rider asks for it: the button on the
+     * screen. Pressing again closes it. Recognition runs on the phone ([NavigationPlatform.voiceInput]).
+     */
+    fun listen() {
+        val input = platform.voiceInput ?: return
+        if (listening) {
+            input.cancel()
+            listening = false
+            return
+        }
+        platform.stopSpeaking()
+        listening = true
+        platform.listeningTone()
+        input.listen(voiceLanguage) { result ->
+            listening = false
+            scope.launch { onVoice(result) }
+        }
+    }
+
+    internal suspend fun onVoice(result: VoiceResult) {
+        when (result) {
+            is VoiceResult.Heard -> {
+                val asked = endAskedAt?.let { clock() - it <= CONFIRM_MS } == true
+                endAskedAt = null
+                if (asked) {
+                    when (VoiceCommands.parseAnswer(result.text, voiceLanguage)) {
+                        VoiceAnswer.YES -> { reply(VoiceReply.Ending); onVoiceEnd(); return }
+                        VoiceAnswer.NO -> { reply(VoiceReply.NotEnding); return }
+                        null -> {}
+                    }
+                }
+                val command = VoiceCommands.parse(result.text, voiceLanguage)
+                if (command == null) reply(VoiceReply.NotUnderstood) else run(command)
+            }
+            VoiceResult.NoSpeech -> reply(VoiceReply.NotUnderstood)
+            VoiceResult.PermissionDenied -> reply(VoiceReply.PermissionDenied)
+            VoiceResult.LanguageMissing -> reply(VoiceReply.LanguageMissing)
+        }
+    }
+
+    /** Runs [command] on the existing navigation actions and says the answer (#227). */
+    internal suspend fun run(command: VoiceCommand) {
+        val u = update
+        when (command) {
+            VoiceCommand.REPEAT -> lastSpoken?.let(platform::speak) ?: reply(VoiceReply.NotUnderstood)
+            VoiceCommand.NEXT_STOP -> {
+                val mark = navigator.nextStop
+                if (u == null) reply(VoiceReply.NoPosition)
+                else if (mark == null) reply(VoiceReply.NoNextStop)
+                else reply(VoiceReply.NextStop(mark.stop.name, mark.index + 1, (mark.along - u.alongM).coerceAtLeast(0.0), navigator.secondsBetween(u.alongM, mark.along)))
+            }
+            VoiceCommand.HOW_FAR -> if (u == null) reply(VoiceReply.NoPosition) else reply(VoiceReply.HowFar(u.remainingM, u.remainingSeconds))
+            VoiceCommand.SKIP_STOP -> {
+                val mark = navigator.nextStop
+                if (mark == null) reply(VoiceReply.NoNextStop)
+                else { skipNextStop(); reply(VoiceReply.Skipped(mark.stop.name, mark.index + 1)) }
+            }
+            // The silence is the answer: a spoken "muted" would break the silence asked for.
+            VoiceCommand.MUTE -> if (!muted) toggleMute()
+            VoiceCommand.UNMUTE -> { muted = false; reply(VoiceReply.VoiceOn) }
+            VoiceCommand.END_NAVIGATION -> { endAskedAt = clock(); reply(VoiceReply.ConfirmEnd) }
+        }
+    }
+
+    /** An answer to the rider's command: spoken even when guidance is muted, since it was asked for. */
+    private suspend fun reply(r: VoiceReply) {
+        val text = voiceSay(r) ?: return
+        platform.speak(text)
     }
 
     /**
@@ -529,5 +661,7 @@ class NavigationSession(
         const val IDLE_CHECK_MS = 60_000L
         const val MAX_STEP_KM = 1.0
         const val GUIDE_RETRY_MS = 10_000L
+        /** How long a spoken "End navigation?" waits for the yes. */
+        const val CONFIRM_MS = 20_000L
     }
 }

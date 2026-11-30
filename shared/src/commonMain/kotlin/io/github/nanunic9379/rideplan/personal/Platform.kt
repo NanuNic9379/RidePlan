@@ -52,6 +52,8 @@ class PlatformActions(
     val nostr: io.github.nanunic9379.rideplan.social.NostrService? = null,
     /** Android notification-listener access used only by the opt-in now-playing bubble. */
     val mediaAccess: MediaAccessActions? = null,
+    /** The phone can recognize speech on the device for the voice commands (#227); never a cloud recognizer. */
+    val voiceCommandsAvailable: Boolean = false,
     /** Bundled, offline release highlights shown once for a version and available from Info. */
     val whatsNew: WhatsNewActions? = null,
     /** Reverse-geocodes the start and end of a map-planned ride into a default ride name. */

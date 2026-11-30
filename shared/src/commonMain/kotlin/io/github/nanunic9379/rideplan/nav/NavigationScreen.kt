@@ -32,6 +32,12 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.text.intl.Locale
+import io.github.nanunic9379.rideplan.resources.voice_button
+import io.github.nanunic9379.rideplan.resources.voice_listening
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -322,6 +328,8 @@ fun NavigationScreen(
     hairpinWarnings: HairpinWarningMode = HairpinWarningMode.SOUND,
     fuelStations: (suspend (List<LatLon>) -> List<FuelStation>?)? = null,
     nowPlayingEnabled: Boolean = false,
+    /** Voice commands (#227): the microphone button, when the rider turned them on and the phone can recognize speech offline. */
+    voiceEnabled: Boolean = false,
     /** Sensors for the lean statistics (#296), the rider's opt-in. */
     recordLean: Boolean = false,
     /** Crash alert (#229, #310): the rider's contacts and choices. */
@@ -338,6 +346,7 @@ fun NavigationScreen(
     val scope = rememberCoroutineScope()
     val units = LocalUnits.current
     val comma = decimalComma()
+    val latestExit by rememberUpdatedState(onExit)
     val session = remember(ride) {
         NavigationSession(
             ride, platform, scope,
@@ -349,6 +358,9 @@ fun NavigationScreen(
             emergency = emergency,
             emergencyTexts = { emergencyTexts() },
             bikeRangeKm = (defaultBike ?: bikes.firstOrNull())?.rangeKm,
+            voiceSay = { voiceText(it, units) },
+            voiceLanguage = Locale.current.language,
+            onVoiceEnd = { latestExit() },
         )
     }
     val update = session.update
@@ -567,7 +579,7 @@ fun NavigationScreen(
                         Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                BottomBar(session, { onAskExit(true) }, Modifier.fillMaxWidth())
+                BottomBar(session, { onAskExit(true) }, voiceEnabled && platform.voiceInput != null, Modifier.fillMaxWidth())
             }
         }
     }
@@ -1017,7 +1029,7 @@ private fun Message(text: String, color: Color, content: Color, actions: (@Compo
 
 /** Speed, what is left to the finish, mute and exit. */
 @Composable
-private fun BottomBar(session: NavigationSession, onExit: () -> Unit, modifier: Modifier) {
+private fun BottomBar(session: NavigationSession, onExit: () -> Unit, voice: Boolean, modifier: Modifier) {
     val u = session.update
     Surface(modifier, shape = MaterialTheme.shapes.large, shadowElevation = 4.dp) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1087,6 +1099,14 @@ private fun BottomBar(session: NavigationSession, onExit: () -> Unit, modifier: 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = session::toggleMute, Modifier.weight(1f).heightIn(min = ButtonHeight), shape = Radius.Control) {
                     Text(stringResource(if (session.muted) Res.string.nav_unmute else Res.string.nav_mute), style = MaterialTheme.typography.titleMedium)
+                }
+                if (voice) {
+                    val label = stringResource(if (session.listening) Res.string.voice_listening else Res.string.voice_button)
+                    FilledTonalIconButton(
+                        onClick = session::listen,
+                        modifier = Modifier.size(ButtonHeight).semantics { contentDescription = label },
+                        shape = Radius.Control,
+                    ) { Icon(AppIcons.Mic, null, tint = if (session.listening) MaterialTheme.colorScheme.error else LocalContentColor.current) }
                 }
                 Button(
                     onClick = onExit,
