@@ -38,6 +38,7 @@ import io.github.nanunic9379.rideplan.route.RegionDownload
 import io.github.nanunic9379.rideplan.route.ValhallaDataVersion
 import io.github.nanunic9379.rideplan.route.ValhallaRoadAttributes
 import io.github.nanunic9379.rideplan.route.RoadAttributes
+import io.github.nanunic9379.rideplan.route.FastestRoute
 import io.github.nanunic9379.rideplan.route.ValhallaRoute
 import io.github.nanunic9379.rideplan.route.TrackBans
 import io.github.nanunic9379.rideplan.route.ValhallaTrackCheck
@@ -464,26 +465,35 @@ class RouteService(context: Context) {
                 },
                 startHeading = startHeading,
             ) { stops, heading ->
-                val response = try {
-                    valhalla.routeRaw(
-                        ValhallaRoute.request(
-                            stops, options, language, heading, ride.avoid.map { it.area },
-                            alternatives = if (alternatives && instructions && ride.stops.size == 2 && stops.size == 2) 2 else 0,
-                        ),
-                    )
-                } catch (e: ValhallaException) {
-                    // 44x: no route; 17x: stop far from any road or in an unconnected area.
-                    val message = e.message.orEmpty()
-                    if (Regex("""code=(44\d|17\d)""").containsMatchIn(message)) {
-                        throw RouteException(RouteError.NO_ROUTE, message)
+                val withAlternatives = alternatives && instructions && ride.stops.size == 2 && stops.size == 2
+                fun leg(highwayBias: Double?): ValhallaRoute.Result {
+                    val response = try {
+                        valhalla.routeRaw(
+                            ValhallaRoute.request(
+                                stops, options, language, heading, ride.avoid.map { it.area },
+                                alternatives = if (withAlternatives) 2 else 0,
+                                highwayBias = highwayBias,
+                            ),
+                        )
+                    } catch (e: ValhallaException) {
+                        // 44x: no route; 17x: stop far from any road or in an unconnected area.
+                        val message = e.message.orEmpty()
+                        if (Regex("""code=(44\d|17\d)""").containsMatchIn(message)) {
+                            throw RouteException(RouteError.NO_ROUTE, message)
+                        }
+                        throw e
                     }
-                    throw e
+                    return try {
+                        ValhallaRoute.parse(response)
+                    } catch (e: Exception) {
+                        throw RouteException(RouteError.ENGINE, e.javaClass.simpleName)
+                    }
                 }
-                try {
-                    ValhallaRoute.parse(response)
-                } catch (e: Exception) {
-                    throw RouteException(RouteError.ENGINE, e.javaClass.simpleName)
-                }
+                val default = leg(null)
+                if (!FastestRoute.applies(stops, options)) return@compute default
+                // Fast mode (#30): the quickest by estimated time, not by the engine's cost.
+                val extra = FastestRoute.EXTRA_BIASES.mapNotNull { bias -> runCatching { leg(bias) }.getOrNull() }
+                FastestRoute.pick(listOf(default) + extra, withAlternatives)
             }
         } catch (e: ValhallaException) {
             throw RouteException(RouteError.ENGINE, e.message.orEmpty().take(120))
