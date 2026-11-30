@@ -57,6 +57,16 @@ import io.github.nanunic9379.rideplan.resources.closure_period
 import io.github.nanunic9379.rideplan.resources.closure_title
 import io.github.nanunic9379.rideplan.resources.closure_unknown
 import io.github.nanunic9379.rideplan.resources.closure_unnamed
+import io.github.nanunic9379.rideplan.resources.ztl_active
+import io.github.nanunic9379.rideplan.resources.ztl_allowed
+import io.github.nanunic9379.rideplan.resources.ztl_avoid
+import io.github.nanunic9379.rideplan.resources.ztl_note
+import io.github.nanunic9379.rideplan.resources.ztl_outside
+import io.github.nanunic9379.rideplan.resources.ztl_time
+import io.github.nanunic9379.rideplan.resources.ztl_time_change
+import io.github.nanunic9379.rideplan.resources.ztl_title
+import io.github.nanunic9379.rideplan.resources.ztl_unknown
+import io.github.nanunic9379.rideplan.resources.ztl_unnamed
 import io.github.nanunic9379.rideplan.resources.closure_where
 import io.github.nanunic9379.rideplan.resources.menu_done
 import io.github.nanunic9379.rideplan.resources.speed_camera_marker_title
@@ -77,6 +87,16 @@ import io.github.nanunic9379.rideplan.route.RoadNotesAlong
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.route.SpeedCamera
+import io.github.nanunic9379.rideplan.route.ZtlAlong
+import io.github.nanunic9379.rideplan.route.ZtlOnRide
+import io.github.nanunic9379.rideplan.route.ZtlTime
+import io.github.nanunic9379.rideplan.route.ZtlVehicle
+import io.github.nanunic9379.rideplan.route.ZtlVerdict
+import io.github.nanunic9379.rideplan.personal.is24HourClock
+import io.github.nanunic9379.rideplan.personal.localMinutesOfDay
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.foundation.layout.padding
 import io.github.nanunic9379.rideplan.route.routable
 import io.github.nanunic9379.rideplan.route.unrouted
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -95,8 +115,13 @@ import org.maplibre.compose.sources.rememberGeoJsonSource
 import kotlin.time.Clock
 
 /** Closures and cameras found along a line (#13). */
-internal data class NotesOnRide(val closures: List<ClosureOnRide>, val cameras: List<CameraOnRide>) {
-    val isEmpty: Boolean get() = closures.isEmpty() && cameras.isEmpty()
+internal data class NotesOnRide(
+    val closures: List<ClosureOnRide>,
+    val cameras: List<CameraOnRide>,
+    /** ZTL zones and roads on the ride (#287); empty also when the file has no ZTL data. */
+    val ztl: List<ZtlOnRide> = emptyList(),
+) {
+    val isEmpty: Boolean get() = closures.isEmpty() && cameras.isEmpty() && ztl.isEmpty()
 }
 /**
  * The road notes along [line], computed off the main thread; null while loading and when the
@@ -113,6 +138,7 @@ internal fun rememberNotesOnRide(line: List<LatLon>, totalKm: Double?, load: (su
                 NotesOnRide(
                     RoadNotesAlong.closures(line, file.closures, totalKm),
                     RoadNotesAlong.allowed(RoadNotesAlong.cameras(line, file.cameras, totalKm)),
+                    file.ztl?.let { ZtlAlong.onRide(line, it, totalKm) }.orEmpty(),
                 )
             }
         } catch (e: CancellationException) {
@@ -138,7 +164,8 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?) {
     val notes = if (ride.straightLines) null else rememberNotesOnRide(ride.line, ride.lengthKm, load)
     val closures = notes?.closures.orEmpty()
     val cameras = notes?.cameras.orEmpty()
-    if (closures.isEmpty() && cameras.isEmpty() && ride.avoid.isEmpty()) return
+    val ztl = notes?.ztl.orEmpty()
+    if (closures.isEmpty() && cameras.isEmpty() && ztl.isEmpty() && ride.avoid.isEmpty()) return
     val canRoute = ride.routable && state.route == RouteState.Idle
     val language = Locale.current.language
     val reroute = { fresh: Ride ->
@@ -153,22 +180,50 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?) {
                 Text(stringResource(Res.string.closure_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             }
         }
-        if (closures.isNotEmpty()) {
-            // Rides have no date: today, unless the rider says when they leave.
-            var dayMillis by remember(ride.stops) { mutableStateOf(today()) }
-            var picking by remember { mutableStateOf(false) }
-            if (picking) RideDayPicker(dayMillis, onDismiss = { picking = false }) { dayMillis = it; picking = false }
-            val (d, m, _) = civilDate(dayMillis)
-            val day = MonthDay(m, d)
-            val date = dateText(dayMillis)
+        // Rides have no date: today and now, unless the rider says when they leave.
+        var dayMillis by remember(ride.stops) { mutableStateOf(today()) }
+        var minute by remember(ride.stops) { mutableStateOf(localMinutesOfDay()) }
+        var pickingDay by remember { mutableStateOf(false) }
+        var pickingTime by remember { mutableStateOf(false) }
+        val h24 = is24HourClock()
+        val date = dateText(dayMillis)
+        if (pickingDay) RideDayPicker(dayMillis, onDismiss = { pickingDay = false }) { dayMillis = it; pickingDay = false }
+        if (pickingTime) RideTimePicker(minute, h24, onDismiss = { pickingTime = false }) { minute = it; pickingTime = false }
+        if (closures.isNotEmpty() || ztl.isNotEmpty()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.closure_date, date), style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.weight(1f))
-                TextButton(onClick = { picking = true }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                TextButton(onClick = { pickingDay = true }, modifier = Modifier.heightIn(min = Touch.Min)) {
                     Text(stringResource(Res.string.closure_date_change))
                 }
             }
+        }
+        if (closures.isNotEmpty()) {
+            val (d, m, _) = civilDate(dayMillis)
+            val day = MonthDay(m, d)
             closures.forEach { c ->
                 ClosureRow(c, language, day, date, onAvoid = if (canRoute) ({ reroute(ride.copy(avoid = ride.avoid + c.avoided(language))) }) else null)
+            }
+        }
+        if (ztl.isNotEmpty()) {
+            val clock = StopPlan.timeText(minute, h24)
+            val at = ZtlTime.of(dayMillis, minute)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(AppIcons.Warning, contentDescription = null, tint = ZtlColor, modifier = Modifier.size(20.dp))
+                Text(
+                    stringResource(Res.string.ztl_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(start = 8.dp).semantics { heading() },
+                )
+            }
+            Text(stringResource(Res.string.ztl_note), style = MaterialTheme.typography.bodySmall, color = muted)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.ztl_time, clock), style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.weight(1f))
+                TextButton(onClick = { pickingTime = true }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                    Text(stringResource(Res.string.ztl_time_change))
+                }
+            }
+            ztl.forEach { z ->
+                ZtlRow(z, language, at, date, clock, onAvoid = if (canRoute && z.avoidable) ({ reroute(ride.copy(avoid = ride.avoid + z.avoided(language))) }) else null)
             }
         }
         ride.avoid.forEach { a ->
@@ -251,6 +306,52 @@ private fun ClosureRow(c: ClosureOnRide, language: String, day: MonthDay, date: 
     }
 }
 
+/** The colour of ZTL zones on the map and in the sheet: apart from the red of closures. */
+internal val ZtlColor = androidx.compose.ui.graphics.Color(0xFFB45F06)
+
+/** One ZTL on the ride: what the map data says at the chosen time, always with "check the signs". */
+@Composable
+private fun ZtlRow(z: ZtlOnRide, language: String, at: ZtlTime, date: String, clock: String, onAvoid: (() -> Unit)?) {
+    val name = z.zone.name(language) ?: stringResource(Res.string.ztl_unnamed)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val verdict = z.check(ZtlVehicle.MOTORCYCLE, at)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val text = when (verdict) {
+            ZtlVerdict.ACTIVE -> stringResource(Res.string.ztl_active, name, date, clock)
+            ZtlVerdict.OUTSIDE_HOURS -> stringResource(Res.string.ztl_outside, name, date, clock)
+            ZtlVerdict.ALLOWED -> stringResource(Res.string.ztl_allowed, name)
+            ZtlVerdict.UNKNOWN -> stringResource(Res.string.ztl_unknown, name)
+        }
+        val warn = verdict == ZtlVerdict.ACTIVE || verdict == ZtlVerdict.UNKNOWN
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = if (warn) ZtlColor else MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(Res.string.closure_where, distanceText(z.fromKm), distanceText(z.toKm)), style = MaterialTheme.typography.bodyMedium, color = muted)
+        val raw = z.zone.raw
+        if (raw.isNotEmpty()) Text(stringResource(Res.string.closure_osm, raw), style = MaterialTheme.typography.bodySmall, color = muted)
+        if (onAvoid != null) {
+            OutlinedButton(onClick = onAvoid, modifier = Modifier.heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.ztl_avoid))
+            }
+        }
+    }
+}
+
+/** The clock of the ride's departure, 12 or 24 hours as the phone. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RideTimePicker(minutes: Int, h24: Boolean, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+    val state = rememberTimePickerState(initialHour = minutes / 60, initialMinute = minutes % 60, is24Hour = h24)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = { TimePicker(state = state) },
+        confirmButton = {
+            TextButton(onClick = { onPick(state.hour * 60 + state.minute) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.menu_done))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) } },
+    )
+}
+
 @Composable
 private fun AvoidedRow(a: AvoidedRoad, onAllow: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().heightIn(min = Touch.Min), verticalAlignment = Alignment.CenterVertically) {
@@ -308,11 +409,24 @@ internal fun RoadNotesLayers(ride: Ride, notes: NotesOnRide?) {
     val closed = remember(notes) {
         notes?.closures.orEmpty().filter { it.stretch.size >= 2 }.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { lineJson(it.stretch) }
     }
+    val ztl = notes?.ztl.orEmpty()
+    // Zone boundaries and restricted roads (#287), and the part of the ride inside them.
+    val zoneLines = remember(ztl) {
+        ztl.map { it.zone }.distinctBy { it.id }.mapNotNull { z -> (if (z.isArea) z.ring else z.line).takeIf { it.size >= 2 }?.let(::lineJson) }
+            .joinToString(",", """{"type":"FeatureCollection","features":[""", "]}")
+    }
+    val zoneRide = remember(ztl) {
+        ztl.filter { it.stretch.size >= 2 }.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { lineJson(it.stretch) }
+    }
     val cameras = notes?.cameras.orEmpty()
     val cameraPoints = remember(cameras) { pointsJson(cameras.map { it.camera.point }) }
     val scheme = MaterialTheme.colorScheme
     val closedSource = rememberGeoJsonSource(GeoJsonData.JsonString(closed))
     val camSource = rememberGeoJsonSource(GeoJsonData.JsonString(cameraPoints))
+    val zoneSource = rememberGeoJsonSource(GeoJsonData.JsonString(zoneLines))
+    val zoneRideSource = rememberGeoJsonSource(GeoJsonData.JsonString(zoneRide))
+    LineLayer(id = "ride-ztl-zone", source = zoneSource, color = const(ZtlColor), width = const(2.dp))
+    LineLayer(id = "ride-ztl", source = zoneRideSource, color = const(ZtlColor), width = const(5.dp))
     LineLayer(id = "ride-closed", source = closedSource, color = const(scheme.error), width = const(5.dp))
     SymbolLayer(
         id = "ride-cameras",

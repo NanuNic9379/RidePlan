@@ -85,13 +85,14 @@ jobs:
           wc -l data-build/fuel.geojsonseq
       # Seasonal closures and fixed speed cameras (#13), from the full data before it is cut
       # down to roads: a small JSON the app can read offline. See docs/pass-closures-and-speed-cameras.md.
-      - name: Road notes (seasonal closures, speed cameras)
+      - name: Road notes (seasonal closures, speed cameras, ZTL)
         run: |
           osmium tags-filter osm/all.osm.pbf \
             n/highway=speed_camera \
             w/motor_vehicle:conditional,motorcycle:conditional,vehicle:conditional,access:conditional,seasonal,opening_hours \
+            nwr/ztl,designation=ztl,designation=ZTL,name=ZTL,description=ZTL \
             -o osm/notes.osm.pbf
-          osmium export -f geojsonseq --add-unique-id=type_id --geometry-types=point,linestring \
+          osmium export -f geojsonseq --add-unique-id=type_id --geometry-types=point,linestring,polygon \
             -o osm/notes.geojsonseq osm/notes.osm.pbf
           mkdir -p notes
           python3 data/road_notes.py osm/notes.geojsonseq notes/road-notes.json "${{ steps.osm.outputs.date }}"

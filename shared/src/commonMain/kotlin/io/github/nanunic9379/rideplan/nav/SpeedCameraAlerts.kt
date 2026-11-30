@@ -25,10 +25,8 @@ import io.github.nanunic9379.rideplan.resources.nav_camera
 import io.github.nanunic9379.rideplan.resources.nav_say_camera
 import io.github.nanunic9379.rideplan.resources.nav_say_camera_limit
 import io.github.nanunic9379.rideplan.ride.pointsJson
-import io.github.nanunic9379.rideplan.ride.rememberNotesOnRide
 import io.github.nanunic9379.rideplan.route.CameraOnRide
 import io.github.nanunic9379.rideplan.route.CameraWatch
-import io.github.nanunic9379.rideplan.route.RoadNotes
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.stringResource
 import org.maplibre.compose.expressions.dsl.const
@@ -37,15 +35,6 @@ import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.expressions.value.SymbolAnchor
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
-
-/**
- * Fixed speed cameras on the navigated line (#13), only where warnings are allowed and when the
- * rider left them on (the loader already leaves them out otherwise). Positions measured without
- * scaling, like [RouteLine]: they compare with the navigation's metres along the line.
- */
-@Composable
-internal fun rememberNavCameras(session: NavigationSession, load: (suspend () -> RoadNotes?)?): List<CameraOnRide> =
-    rememberNotesOnRide(session.ride.line, totalKm = null, load)?.cameras.orEmpty()
 
 /** The cameras as dots on the navigation map. */
 @Composable

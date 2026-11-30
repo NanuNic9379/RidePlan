@@ -54,7 +54,7 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 - [How to contribute](CONTRIBUTING.md)
 - [Privacy](docs/PRIVACY.md): no data collected, what connects to the internet and why.
 - [Social design](docs/social.md): Nostr identity, published rides, friends on the map, community (#3, #16, #32).
-- [Routing and curves](docs/ROUTING.md), [unpaved and bans](docs/surface-and-bans.md), [pass closures and speed cameras](docs/pass-closures-and-speed-cameras.md)
+- [Routing and curves](docs/ROUTING.md), [unpaved and bans](docs/surface-and-bans.md), [pass closures and speed cameras](docs/pass-closures-and-speed-cameras.md), [ZTL zones](docs/ztl.md)
 - [Offline map of a ride](docs/OFFLINE-MAP.md), [worldwide coverage](docs/WORLDWIDE-COVERAGE.md), [country rules](docs/COUNTRY-RULES.md)
 - [Stops and ride sheet](docs/stops-ride-sheet.md), [ride versions](docs/ride-versions.md)
 - [Initial analysis](docs/ANALYSIS.md)

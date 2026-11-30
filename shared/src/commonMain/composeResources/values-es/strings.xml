@@ -801,6 +801,16 @@
     <string name="closure_allow">Volver a pasar por ahí</string>
     <string name="closure_date">Fecha de la ruta: %1$s</string>
     <string name="closure_date_change">Cambiar fecha</string>
+    <string name="ztl_title">Posibles zonas restringidas (ZTL)</string>
+    <string name="ztl_note">De OpenStreetMap, que está incompleto: horarios, permisos y exenciones cambian, y una zona puede estar restringida aunque no aparezca. Comprueba las señales.</string>
+    <string name="ztl_unnamed">Zona de tráfico limitado</string>
+    <string name="ztl_active">%1$s: marcada como restringida %2$s a las %3$s. Puede estar restringida: comprueba las señales.</string>
+    <string name="ztl_outside">%1$s: el horario marcado no cubre %2$s a las %3$s. El horario puede estar incompleto: comprueba las señales.</string>
+    <string name="ztl_allowed">%1$s: marcada como abierta a motos. Comprueba las señales.</string>
+    <string name="ztl_unknown">%1$s: marcada como ZTL pero las reglas no se pueden leer. Puede estar restringida: comprueba las señales.</string>
+    <string name="ztl_time">Hora de salida: %1$s</string>
+    <string name="ztl_time_change">Cambiar hora</string>
+    <string name="ztl_avoid">Ruta que evita esta zona</string>
     <string name="speed_cameras">Radares</string>
     <string name="speed_cameras_text">Radares fijos de OpenStreetMap, en el mapa de la ruta y durante la navegación. Solo en Italia: en otros países estos avisos pueden estar prohibidos.</string>
     <string name="now_playing_title">Reproducción durante la navegación</string>
@@ -816,6 +826,9 @@
     <string name="nav_camera">Radar a %1$s</string>
     <string name="nav_say_camera">Radar más adelante</string>
     <string name="nav_say_camera_limit">Radar más adelante, límite %1$d</string>
+    <string name="nav_ztl">Posible ZTL en %1$s: comprueba las señales</string>
+    <string name="nav_ztl_inside">Quizá estás en una ZTL: comprueba las señales</string>
+    <string name="nav_say_ztl">Posible zona de tráfico limitado más adelante. Comprueba las señales.</string>
     <string name="speed_camera_marker_title">Radar fijo</string>
     <string name="speed_camera_marker_details">Radar fijo registrado en OpenStreetMap. Los datos pueden estar incompletos o desactualizados.</string>
     <string name="speed_camera_limit">Límite indicado: %1$d km/h</string>
