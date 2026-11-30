@@ -359,6 +359,9 @@
     <string name="maintenance_due">Pendiente</string>
     <string name="maintenance_due_count">%1$d tareas de mantenimiento pendientes</string>
     <string name="maintenance_done">Hecho</string>
+    <string name="maintenance_last">Último a los %1$s</string>
+    <string name="maintenance_done_needs_bike">Guarda la moto para registrar los mantenimientos.</string>
+    <string name="maintenance_done_needs_odometer">Introduce el kilometraje actual para registrar los mantenimientos.</string>
     <string name="maintenance_log">Registro de mantenimiento</string>
     <string name="maintenance_chain_lube">Lubricar cadena</string>
     <string name="maintenance_chain_tension">Revisar tensión de la cadena</string>

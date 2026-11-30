@@ -359,6 +359,9 @@
     <string name="maintenance_due">À faire</string>
     <string name="maintenance_due_count">%1$d entretiens à faire</string>
     <string name="maintenance_done">Terminé</string>
+    <string name="maintenance_last">Dernier à %1$s</string>
+    <string name="maintenance_done_needs_bike">Enregistre la moto pour noter les entretiens.</string>
+    <string name="maintenance_done_needs_odometer">Saisis le kilométrage actuel pour noter les entretiens.</string>
     <string name="maintenance_log">Journal d’entretien</string>
     <string name="maintenance_chain_lube">Lubrifier la chaîne</string>
     <string name="maintenance_chain_tension">Vérifier la tension de chaîne</string>

@@ -78,12 +78,25 @@ fun defaultMaintenanceRules(drive: FinalDrive, cooling: Cooling): List<Maintenan
 /** A missing baseline is due immediately so the first service date can be recorded. */
 fun MaintenanceRule.isDue(odometerKm: Int, now: Long): Boolean {
     if (everyKm == null && everyMonths == null) return false
+    // Never recorded: counted from 0 km, so a new bike starts with nothing to do (#300); with no
+    // record a calendar interval has no start, so only the km can make it due.
     val dueByKm = everyKm?.let { interval -> (lastKm?.toLong() ?: 0L) + interval <= odometerKm.toLong() } ?: false
     val dueByTime = everyMonths?.let { months ->
         val baseline = lastAt ?: return@let false
         (now - baseline) >= (months * 30.4375 * 86_400_000.0).toLong()
     } ?: false
-    return dueByKm || dueByTime || (lastKm == null && lastAt == null)
+    return dueByKm || dueByTime
+}
+
+/**
+ * A service interval as shown in [units]: km as stored, miles rounded the way a manual would
+ * write them (#300), so 6000 km reads 3700 mi rather than 3728.
+ */
+fun intervalShown(km: Int, units: Units): Int {
+    val shown = units.of(km.toDouble())
+    if (units != Units.MILES) return shown.roundToInt()
+    val step = if (shown >= 1000) 100 else 50
+    return maxOf(step, (shown / step).roundToInt() * step)
 }
 
 /**

@@ -358,6 +358,9 @@
     <string name="maintenance_due">Fällig</string>
     <string name="maintenance_due_count">%1$d Wartungspunkte fällig</string>
     <string name="maintenance_done">Erledigt</string>
+    <string name="maintenance_last">Zuletzt bei %1$s</string>
+    <string name="maintenance_done_needs_bike">Speichere das Motorrad, um Wartungen einzutragen.</string>
+    <string name="maintenance_done_needs_odometer">Gib den aktuellen Kilometerstand ein, um Wartungen einzutragen.</string>
     <string name="maintenance_log">Wartungsprotokoll</string>
     <string name="maintenance_chain_lube">Kette schmieren</string>
     <string name="maintenance_chain_tension">Kettenspannung prüfen</string>

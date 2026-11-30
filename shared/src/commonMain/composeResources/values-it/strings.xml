@@ -358,6 +358,9 @@
     <string name="maintenance_due">Da fare</string>
     <string name="maintenance_due_count">%1$d interventi da fare</string>
     <string name="maintenance_done">Fatto</string>
+    <string name="maintenance_last">Ultimo a %1$s</string>
+    <string name="maintenance_done_needs_bike">Salva la moto per registrare gli interventi.</string>
+    <string name="maintenance_done_needs_odometer">Inserisci il chilometraggio attuale per registrare gli interventi.</string>
     <string name="maintenance_log">Registro manutenzione</string>
     <string name="maintenance_chain_lube">Lubrifica catena</string>
     <string name="maintenance_chain_tension">Controlla tensione catena</string>

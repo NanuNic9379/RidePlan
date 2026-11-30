@@ -113,6 +113,10 @@ import io.github.nanunic9379.rideplan.resources.maintenance_month_interval
 import io.github.nanunic9379.rideplan.resources.maintenance_due
 import io.github.nanunic9379.rideplan.resources.maintenance_due_count
 import io.github.nanunic9379.rideplan.resources.maintenance_done
+import io.github.nanunic9379.rideplan.profile.intervalShown
+import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_odometer
+import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_bike
+import io.github.nanunic9379.rideplan.resources.maintenance_last
 import io.github.nanunic9379.rideplan.resources.maintenance_log
 import io.github.nanunic9379.rideplan.resources.maintenance_chain_lube
 import io.github.nanunic9379.rideplan.resources.maintenance_chain_tension
@@ -503,20 +507,29 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
         )
         val now = store.time()
         val applicableRules = maintenanceRules.filter { it.task.appliesTo(finalDrive, cooling) }
+        // Why "Done" cannot be pressed yet (#300): it records the service at the current odometer.
+        when {
+            old == null -> Res.string.maintenance_done_needs_bike
+            draft.odometerKm <= 0 -> Res.string.maintenance_done_needs_odometer
+            else -> null
+        }?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         applicableRules.forEach { rule ->
             val due = rule.isDue(draft.odometerKm, now)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
-                    Text(maintenanceTaskName(rule.task), style = MaterialTheme.typography.titleSmall)
-                    if (due) Text(stringResource(Res.string.maintenance_due), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
-                }
-                OutlinedTextField(
-                    value = rule.everyKm?.let { units.of(it.toDouble()).roundToInt().toString() }.orEmpty(),
-                    onValueChange = { input -> maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(everyKm = input.toIntOrNull()?.takeIf { n -> n > 0 }?.let { units.toKm(it.toDouble()).roundToInt() }) else it } },
-                    label = { Text(stringResource(Res.string.maintenance_km_interval)) }, suffix = { Text(units.symbol) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
-                )
-                OutlinedButton(onClick = {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.weight(1f)) {
+                        Text(maintenanceTaskName(rule.task), style = MaterialTheme.typography.titleSmall)
+                        if (due) Text(stringResource(Res.string.maintenance_due), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+                        // The feedback of "Done": the last time it was recorded.
+                        rule.lastKm?.let { km ->
+                            Text(
+                                stringResource(Res.string.maintenance_last, "${units.of(km.toDouble()).roundToInt()} ${units.symbol}"),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
+                    }
+                    OutlinedButton(onClick = {
                     // Records only this service and the odometer: other edits in the form stay unsaved
                     // until "Save", as everywhere else.
                     if (draft.odometerKm > 0 && old != null) store.update { data ->
@@ -531,14 +544,29 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
                     }
                     maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(lastKm = draft.odometerKm, lastAt = now) else it }
                 }, enabled = old != null && draft.odometerKm > 0, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.maintenance_done)) }
-            }
-            if (rule.everyMonths != null || rule.task in setOf(MaintenanceTask.ENGINE_OIL, MaintenanceTask.BRAKE_FLUID, MaintenanceTask.COOLANT, MaintenanceTask.GENERAL_SERVICE)) {
-                OutlinedTextField(
-                    value = rule.everyMonths?.toString().orEmpty(),
-                    onValueChange = { input -> maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(everyMonths = input.toIntOrNull()?.takeIf { n -> n > 0 }) else it } },
-                    label = { Text(stringResource(Res.string.maintenance_month_interval)) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
-                )
+                }
+                // Interval in km (or rounded miles) and in months side by side, under their task.
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    var kmText by remember(id, rule.task, units) { mutableStateOf(rule.everyKm?.let { intervalShown(it, units).toString() }.orEmpty()) }
+                    OutlinedTextField(
+                        value = kmText,
+                        onValueChange = { input ->
+                            kmText = input.filter(Char::isDigit).take(6)
+                            val km = kmText.toIntOrNull()?.takeIf { n -> n > 0 }?.let { units.toKm(it.toDouble()).roundToInt() }
+                            maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(everyKm = km) else it }
+                        },
+                        label = { Text(stringResource(Res.string.maintenance_km_interval)) }, suffix = { Text(units.symbol) }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
+                    )
+                    if (rule.everyMonths != null || rule.task in setOf(MaintenanceTask.ENGINE_OIL, MaintenanceTask.BRAKE_FLUID, MaintenanceTask.COOLANT, MaintenanceTask.GENERAL_SERVICE)) {
+                        OutlinedTextField(
+                            value = rule.everyMonths?.toString().orEmpty(),
+                            onValueChange = { input -> maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(everyMonths = input.toIntOrNull()?.takeIf { n -> n > 0 }) else it } },
+                            label = { Text(stringResource(Res.string.maintenance_month_interval)) }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
             }
         }
         if (!old?.maintenanceLog.isNullOrEmpty()) {
