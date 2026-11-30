@@ -175,6 +175,7 @@ sealed interface Dest {
     data object Privacy : Dest
     data object DeleteAll : Dest
     data object Settings : Dest
+    data object Emergency : Dest
     data object Language : Dest
     data object MapData : Dest
     data object Info : Dest
