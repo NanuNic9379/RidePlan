@@ -52,7 +52,13 @@ class MotionSamples(private val capacity: Int = MAX_SAMPLES) {
 
 /** Why there are no lean figures, or that there are. */
 @Serializable
-enum class LeanStatus { OK, NOT_MOUNTED, TOO_SHORT }
+enum class LeanStatus {
+    OK, NOT_MOUNTED, TOO_SHORT,
+    /** The phone has no gyroscope or accelerometer. */
+    NO_SENSORS,
+    /** The setting was on but the sensors sent nothing, e.g. paused by the system with the screen off. */
+    NO_DATA,
+}
 
 /**
  * Curves and lean of one outing (#296), computed on the phone after the ride. Lean angles are

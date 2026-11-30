@@ -11,6 +11,9 @@ import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.log.LeanAnalysis
+import io.github.nanunic9379.rideplan.log.LeanResult
+import io.github.nanunic9379.rideplan.log.LeanStatus
+import io.github.nanunic9379.rideplan.log.LeanSummary
 import io.github.nanunic9379.rideplan.log.MotionSamples
 import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.log.TrackRecorder
@@ -84,6 +87,16 @@ interface NavigationPlatform {
 }
 
 /** What navigation recorded (#299, #296), turned into the outing's track when it is marked as done. */
+/**
+ * The lean of the outing: null when the setting was off. With it on the outing always says
+ * something about lean, also when the sensors were missing or silent.
+ */
+internal fun leanOf(samples: MotionSamples?, noSensors: Boolean, fixes: List<Fix>): LeanResult? = when {
+    samples == null -> null
+    samples.size > 0 -> LeanAnalysis.analyze(samples, fixes)
+    else -> LeanResult(LeanSummary(if (noSensors) LeanStatus.NO_SENSORS else LeanStatus.NO_DATA), null)
+}
+
 fun interface RecordedRide {
     /** [now]: wall clock. Runs the analysis off the main thread; null when too little was recorded. */
     suspend fun build(now: Long): OutingTrack?
@@ -119,6 +132,8 @@ class NavigationSession(
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
     private val motion: MotionSamples? = if (recordLean) MotionSamples() else null
+    /** The lean recording was asked for but the phone lacks the sensors. */
+    private var noSensors = false
     var navigator by mutableStateOf(Navigator(NavRoute(original)))
         private set
     var update by mutableStateOf<NavUpdate?>(null)
@@ -180,7 +195,7 @@ class NavigationSession(
         paused = false
         platform.keepScreenOn(true)
         platform.startLocation(::onFix)
-        motion?.let { if (!platform.startMotion(it)) it.clear() }
+        motion?.let { if (!platform.startMotion(it)) { it.clear(); noSensors = true } }
         idle.start(clock())
         if (texts == null) texts = noticeTexts()
         inBackground = update?.finished != true
@@ -273,9 +288,10 @@ class NavigationSession(
         platform.stopMotion()
         val fixes = recorder.all.toList()
         val samples = motion
+        val missing = noSensors
         return RecordedRide { now ->
             withContext(Dispatchers.Default) {
-                val lean = samples?.takeIf { it.size > 0 }?.let { LeanAnalysis.analyze(it, fixes) }
+                val lean = leanOf(samples, missing, fixes)
                 TrackRecorder.build(fixes, rideId = "", day = now, now = now, lean = lean)
             }
         }

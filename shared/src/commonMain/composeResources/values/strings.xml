@@ -979,4 +979,6 @@
         <item quantity="one">%1$d curve</item>
         <item quantity="other">%1$d curves</item>
     </plurals>
+    <string name="lean_no_sensors">This phone has no gyroscope: lean can't be estimated.</string>
+    <string name="lean_no_data">The sensors sent no data during this outing. Keep RidePlan open with the screen on while navigating: some phones pause the sensors when the screen is off.</string>
 </resources>

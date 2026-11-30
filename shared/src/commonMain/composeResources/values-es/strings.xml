@@ -979,4 +979,6 @@
         <item quantity="one">%1$d curva</item>
         <item quantity="other">%1$d curvas</item>
     </plurals>
+    <string name="lean_no_sensors">Este teléfono no tiene giroscopio: no se puede estimar la inclinación.</string>
+    <string name="lean_no_data">Los sensores no enviaron datos durante esta salida. Mantén RidePlan abierta con la pantalla encendida durante la navegación: algunos teléfonos pausan los sensores con la pantalla apagada.</string>
 </resources>
