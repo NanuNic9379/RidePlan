@@ -173,6 +173,8 @@ data class AppSettings(
     val photoSpots: Boolean = false,
     /** Show the current Android media session while navigating. Media text is never saved. */
     val nowPlayingBubble: Boolean = false,
+    /** Voice commands during navigation (#227): off until the rider turns them on. */
+    val voiceCommands: Boolean = false,
     /** Record gyroscope and accelerometer while navigating, for curves and lean after the ride (#296). */
     val leanStats: Boolean = false,
     /** Crash detection and emergency contacts (#229, #310): off until the rider sets it up. */

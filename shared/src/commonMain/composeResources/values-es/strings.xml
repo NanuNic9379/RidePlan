@@ -1041,4 +1041,25 @@
     <string name="emergency_all_clear">RidePlan: falsa alarma, estoy bien.</string>
     <string name="emergency_say_cancelled">Alarma cancelada.</string>
     <string name="emergency_cancel">Cancelar</string>
+    <string name="voice_next_stop">Siguiente parada: %1$s, en %2$s, unos %3$s.</string>
+    <string name="voice_next_stop_no_time">Siguiente parada: %1$s, en %2$s.</string>
+    <string name="voice_how_far">%1$s hasta la meta, unos %2$s.</string>
+    <string name="voice_how_far_no_time">%1$s hasta la meta.</string>
+    <string name="voice_no_next_stop">No hay más paradas antes de la meta.</string>
+    <string name="voice_skipped">Salto %1$s.</string>
+    <string name="voice_on">Voz activada.</string>
+    <string name="voice_confirm_end">¿Terminar la navegación? Toca el micrófono y di sí.</string>
+    <string name="voice_ending">Termino la navegación.</string>
+    <string name="voice_not_ending">Vale, la navegación sigue.</string>
+    <string name="voice_not_understood">Perdona, no lo he entendido.</string>
+    <string name="voice_no_position">Todavía espero el GPS.</string>
+    <string name="voice_no_permission">El micrófono no está permitido, así que los comandos de voz no pueden funcionar.</string>
+    <string name="voice_no_language">El paquete de voz sin conexión de este idioma no está instalado.</string>
+    <string name="voice_duration_min">%1$d min</string>
+    <string name="voice_duration_hours">%1$d h %2$d min</string>
+    <string name="voice_button">Comando de voz</string>
+    <string name="voice_listening">Escuchando…</string>
+    <string name="voice_commands_title">Comandos de voz</string>
+    <string name="voice_commands_text">Toca el micrófono en la pantalla de navegación y di: repite, siguiente parada, cuánto falta, salta la parada, silencio, termina la navegación. El reconocimiento se hace en el teléfono y ningún audio sale de él. El micrófono solo se abre después de tu toque.</string>
+    <string name="voice_commands_unavailable">No disponible en este teléfono: necesita Android 12 o posterior y un paquete de voz sin conexión para tu idioma. RidePlan nunca usa reconocimiento en línea.</string>
 </resources>

@@ -49,6 +49,14 @@ navigation: your position is used only on the phone.
   alarm sound and show over the lock screen and keep crash detection running with the screen off
   during navigation. Contacts you pick are stored only on the phone.
 
+- Only if you turn on **voice commands** (off by default): `RECORD_AUDIO`, asked the first time you tap
+  the microphone button on the navigation screen. The microphone is open only after that tap, for one
+  short command ("repeat", "next stop", "how far", "skip the stop", "mute", "end navigation"), and closes
+  at once. Speech is recognized **on the phone** by Android's on-device recognizer, which needs Android
+  12 or later and the offline speech pack of your language; RidePlan never uses the online recognizer,
+  so on a phone without it the option stays off. Nothing is recorded or stored, and no audio is sent
+  to us or to anyone chosen by the app.
+
 Voice instructions are spoken by the phone's text-to-speech engine. The app does not read your contacts
 (the crash alert sees only the one you pick in the system picker) or photos. You open files (GPX, KML) yourself from the system picker and the app sees only those.
 

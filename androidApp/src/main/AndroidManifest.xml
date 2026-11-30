@@ -26,6 +26,10 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- Voice commands (#227): off by default, asked at the first tap on the microphone button. The
+         microphone is open only while listening and speech is recognized on the phone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Optional media controls: Android only binds this service after the rider grants access. -->
 
     <!-- Public sharing on Nostr (#3): finds a signer app such as Amber (NIP-55). -->

@@ -1,0 +1,83 @@
+package io.github.nanunic9379.rideplan.nav
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class VoiceCommandsTest {
+    private fun parse(text: String, lang: String) = VoiceCommands.parse(text, lang)
+
+    @Test fun english() {
+        assertEquals(VoiceCommand.REPEAT, parse("Repeat that", "en"))
+        assertEquals(VoiceCommand.NEXT_STOP, parse("what is the next stop", "en"))
+        assertEquals(VoiceCommand.HOW_FAR, parse("How far is it?", "en"))
+        assertEquals(VoiceCommand.SKIP_STOP, parse("skip the stop please", "en"))
+        assertEquals(VoiceCommand.MUTE, parse("mute", "en"))
+        assertEquals(VoiceCommand.UNMUTE, parse("Unmute", "en"))
+        assertEquals(VoiceCommand.END_NAVIGATION, parse("end navigation", "en"))
+    }
+
+    @Test fun italian() {
+        assertEquals(VoiceCommand.REPEAT, parse("ripeti", "it"))
+        assertEquals(VoiceCommand.NEXT_STOP, parse("prossima tappa", "it"))
+        assertEquals(VoiceCommand.HOW_FAR, parse("quanto manca?", "it"))
+        assertEquals(VoiceCommand.SKIP_STOP, parse("salta la prossima tappa", "it"))
+        assertEquals(VoiceCommand.MUTE, parse("silenzio", "it"))
+        assertEquals(VoiceCommand.UNMUTE, parse("riattiva la voce", "it"))
+        assertEquals(VoiceCommand.MUTE, parse("disattiva la voce", "it"))
+        assertEquals(VoiceCommand.END_NAVIGATION, parse("termina la navigazione", "it"))
+    }
+
+    @Test fun german() {
+        assertEquals(VoiceCommand.REPEAT, parse("wiederhole", "de"))
+        assertEquals(VoiceCommand.NEXT_STOP, parse("Nächster Halt", "de"))
+        assertEquals(VoiceCommand.HOW_FAR, parse("wie weit noch", "de"))
+        assertEquals(VoiceCommand.SKIP_STOP, parse("Halt überspringen", "de"))
+        assertEquals(VoiceCommand.MUTE, parse("Ton aus", "de"))
+        assertEquals(VoiceCommand.UNMUTE, parse("Ton an", "de"))
+        assertEquals(VoiceCommand.END_NAVIGATION, parse("Navigation beenden", "de"))
+    }
+
+    @Test fun french() {
+        assertEquals(VoiceCommand.REPEAT, parse("répète", "fr"))
+        assertEquals(VoiceCommand.NEXT_STOP, parse("Prochain arrêt", "fr"))
+        assertEquals(VoiceCommand.HOW_FAR, parse("c'est encore loin ?", "fr"))
+        assertEquals(VoiceCommand.SKIP_STOP, parse("saute l'arrêt", "fr"))
+        assertEquals(VoiceCommand.MUTE, parse("coupe le son", "fr"))
+        assertEquals(VoiceCommand.UNMUTE, parse("remets le son", "fr"))
+        assertEquals(VoiceCommand.END_NAVIGATION, parse("termine la navigation", "fr"))
+    }
+
+    @Test fun spanish() {
+        assertEquals(VoiceCommand.REPEAT, parse("repite", "es"))
+        assertEquals(VoiceCommand.NEXT_STOP, parse("siguiente parada", "es"))
+        assertEquals(VoiceCommand.HOW_FAR, parse("¿cuánto falta?", "es"))
+        assertEquals(VoiceCommand.SKIP_STOP, parse("salta la siguiente parada", "es"))
+        assertEquals(VoiceCommand.MUTE, parse("silencio", "es"))
+        assertEquals(VoiceCommand.UNMUTE, parse("quita el silencio", "es"))
+        assertEquals(VoiceCommand.END_NAVIGATION, parse("termina la navegación", "es"))
+    }
+
+    @Test fun englishWorksInEveryLanguageAndRegionTagsAreAccepted() {
+        assertEquals(VoiceCommand.MUTE, parse("mute", "de"))
+        assertEquals(VoiceCommand.REPEAT, parse("ripeti", "it-IT"))
+        assertEquals(VoiceCommand.REPEAT, parse("repeat", "xx"))
+    }
+
+    @Test fun unknownOrBlankIsNothing() {
+        assertNull(parse("", "en"))
+        assertNull(parse("play some music", "en"))
+        assertNull(parse("muted", "en"))
+        assertNull(parse("tell me a joke", "it"))
+    }
+
+    @Test fun answers() {
+        assertEquals(VoiceAnswer.YES, VoiceCommands.parseAnswer("yes", "en"))
+        assertEquals(VoiceAnswer.NO, VoiceCommands.parseAnswer("no thanks", "en"))
+        assertEquals(VoiceAnswer.YES, VoiceCommands.parseAnswer("Sì", "it"))
+        assertEquals(VoiceAnswer.YES, VoiceCommands.parseAnswer("ja", "de"))
+        assertEquals(VoiceAnswer.NO, VoiceCommands.parseAnswer("non", "fr"))
+        assertEquals(VoiceAnswer.YES, VoiceCommands.parseAnswer("vale", "es"))
+        assertNull(VoiceCommands.parseAnswer("maybe", "en"))
+    }
+}

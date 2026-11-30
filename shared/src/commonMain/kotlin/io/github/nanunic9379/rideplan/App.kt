@@ -219,6 +219,7 @@ fun App(
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
                         fuelStations = routeActions?.fuelStations,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
+                        voiceEnabled = settings?.voiceCommands == true,
                         bikes = store?.data?.bikes.orEmpty(),
                         defaultBike = store?.data?.defaultBike,
                         recordLean = settings?.leanStats == true,

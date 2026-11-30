@@ -7,6 +7,7 @@ android.permission.FOREGROUND_SERVICE
 android.permission.FOREGROUND_SERVICE_LOCATION
 android.permission.INTERNET
 android.permission.POST_NOTIFICATIONS
+android.permission.RECORD_AUDIO  # voice commands, on-device recognition only (#227)
 android.permission.READ_PHONE_STATE  # crash alert: knows when a call ends (#310)
 android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
 android.permission.SEND_SMS  # crash alert SMS (#229)
