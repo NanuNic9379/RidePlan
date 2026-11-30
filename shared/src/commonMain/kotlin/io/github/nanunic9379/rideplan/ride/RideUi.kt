@@ -175,6 +175,7 @@ sealed interface Dest {
     data object Privacy : Dest
     data object DeleteAll : Dest
     data object Settings : Dest
+    data object Emergency : Dest
     data object Language : Dest
     data object MapData : Dest
     data object Info : Dest
@@ -356,6 +357,10 @@ private val StopStroke = Brand.Ink
  */
 @Composable
 fun RideLayers(ride: Ride) {
+    // The other route choices, drawn quietly under the chosen one (#300).
+    val others = rememberGeoJsonSource(GeoJsonData.JsonString(alternativesJson(ride)))
+    LineLayer(id = "ride-alt-casing", source = others, color = const(Color.White), width = const(6.dp))
+    LineLayer(id = "ride-alt", source = others, color = const(Color(0xFF6B7280)), width = const(3.dp))
     val line = rememberGeoJsonSource(GeoJsonData.JsonString(roadJson(ride)))
     val stops = rememberGeoJsonSource(GeoJsonData.JsonString(numberedPointsJson(ride.stops.map { it.point })))
     LineLayer(id = "ride-casing", source = line, color = const(RouteCasing), width = const(7.dp))
@@ -810,6 +815,13 @@ internal fun importErrorText(error: ImportError): StringResource = when (error) 
 /** The ride's road as GeoJSON; an empty collection while only straight lines between stops are known. */
 internal fun roadJson(ride: Ride): String =
     if (ride.straightLines) EMPTY_FEATURES else lineJson(ride.track)
+
+/** The unchosen route alternatives as one collection of lines; empty when there are none. */
+internal fun alternativesJson(ride: Ride): String {
+    val lines = ride.routeAlternatives.filter { !it.straightLines && it.track.size >= 2 }
+    if (lines.isEmpty()) return EMPTY_FEATURES
+    return lines.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { lineJson(it.track) }
+}
 
 internal const val EMPTY_FEATURES = """{"type":"FeatureCollection","features":[]}"""
 
