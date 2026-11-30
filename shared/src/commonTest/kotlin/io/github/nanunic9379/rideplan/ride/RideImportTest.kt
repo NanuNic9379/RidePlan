@@ -104,6 +104,27 @@ class RideImportTest {
     }
 
     @Test
+    fun largeGpxTrackIsSimplifiedToStoredPointLimit() {
+        val count = 60_000
+        val gpx = buildString {
+            append("<gpx><trk><trkseg>")
+            repeat(count) { index ->
+                val lat = 45.0 + if (index % 2 == 0) 0.0001 else -0.0001
+                val lon = 9.0 + index * 0.00001
+                append("<trkpt lat=\"").append(lat).append("\" lon=\"").append(lon).append("\"/>")
+            }
+            append("</trkseg></trk></gpx>")
+        }
+
+        val ride = RideImport.parse(gpx)
+
+        assertTrue(ride.track.size <= Gpx.MAX_STORED_TRACK_POINTS, "stored points: ${ride.track.size}")
+        assertTrue(ride.track.size < count)
+        assertEquals(9.0, ride.track.first().lon)
+        assertEquals(9.0 + (count - 1) * 0.00001, ride.track.last().lon)
+    }
+
+    @Test
     fun emptyGpx() {
         assertFailsWith<ImportException> { RideImport.parse("<gpx><trk><trkseg></trkseg></trk></gpx>") }
     }

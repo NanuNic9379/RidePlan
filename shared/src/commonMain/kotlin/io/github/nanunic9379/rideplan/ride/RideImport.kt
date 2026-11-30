@@ -67,77 +67,316 @@ internal object Xml {
 }
 
 internal object Gpx {
+    const val MAX_STORED_TRACK_POINTS = 20_000
+    private const val IMPORT_SIMPLIFY_METRES = 5.0
+
     fun parse(raw: String): Ride {
-        val xml = Xml.stripComments(raw)
-        val trackPoints = Xml.elements(xml, "trkpt").mapNotNull(::point)
-        val routePoints = Xml.elements(xml, "rtept").map { it to point(it) }
-        val waypoints = Xml.elements(xml, "wpt").mapNotNull { e -> point(e)?.let { stop(e, it) } }
+        val parsed = GpxScanner(raw).read()
+        val trackPoints = parsed.track
+        val routePoints = parsed.routePoints
+        val waypoints = parsed.waypoints
 
         // A route (rte) without a track: its points are the stops.
-        val stops = waypoints.ifEmpty {
-            if (trackPoints.isEmpty()) routePoints.mapNotNull { (e, p) -> p?.let { stop(e, it) } } else emptyList()
+        val stops = waypoints.mapNotNull { it.stop() }.ifEmpty {
+            if (trackPoints.isEmpty()) routePoints.mapNotNull { it.stop() } else emptyList()
         }
-        val track = trackPoints.ifEmpty { if (waypoints.isNotEmpty()) routePoints.mapNotNull { it.second } else emptyList() }
+        val track = if (trackPoints.isNotEmpty()) trackPoints
+            else if (waypoints.isNotEmpty()) routePoints.mapNotNull { it.point }
+            else emptyList()
         if (track.size < 2 && stops.size < 2) throw ImportException(ImportError.GPX_EMPTY)
 
-        val name = listOf("metadata", "trk", "rte").firstNotNullOfOrNull { tag ->
-            // Only the ride's <name>: strip the points first, they have their own <name>.
-            Xml.elements(xml, tag).firstOrNull()?.body?.let { body -> Xml.text(withoutPoints(body), "name") }
-        }
+        val name = parsed.metadataName ?: parsed.trackName ?: parsed.routeName
         // A planned stop (#10) or a night's stay (#12) is a real stop, even without a name.
         val guessed = Stop.guessKinds(stops, towns = false).mapIndexed { i, s ->
             val overnight = s.overnight && i != 0 && i != stops.lastIndex
             if (s.plan != null || overnight) s.copy(kind = Stop.Kind.STOP, overnight = overnight) else s.copy(overnight = false)
         }
-        return Ride(name, track, guessed, Ride.Source.GPX, dayCap = dayCap(xml), version = version(xml))
+        val storedTrack = if (track.size > MAX_STORED_TRACK_POINTS) {
+            RideLink.simplify(track, MAX_STORED_TRACK_POINTS, IMPORT_SIMPLIFY_METRES, balancedSplits = true)
+        } else track
+        return Ride(name, storedTrack, guessed, Ride.Source.GPX, dayCap = parsed.dayCap, version = parsed.version())
+    }
+}
+
+private data class GpxPoint(
+    val tag: String,
+    val point: LatLon?,
+    var name: String? = null,
+    var purpose: String? = null,
+    var time: String? = null,
+    var pause: String? = null,
+    var overnight: Boolean = false,
+    var note: String = "",
+) {
+    fun stop(): Stop? = point?.let {
+        Stop(
+            name,
+            it,
+            overnight = overnight,
+            plan = StopPlan(
+                purpose = StopPlan.Purpose.of(purpose),
+                time = time?.let(StopPlan::parseTime),
+                pauseMinutes = pause?.toIntOrNull() ?: 0,
+                note = note,
+            ).normalized(),
+        )
+    }
+}
+
+private data class GpxVersionData(val attributes: String, val description: String) {
+    fun version(): RideVersion? {
+        val id = xmlAttribute(attributes, "id")?.takeIf { it.isNotBlank() && it.length <= 64 } ?: return null
+        val number = xmlAttribute(attributes, "number")?.toIntOrNull()?.takeIf { it >= 1 } ?: return null
+        val note = description.removePrefix("v$number:").trim()
+        return RideVersion(id, number, note.take(RideVersion.MAX_NOTE), xmlAttribute(attributes, "updated")?.toLongOrNull() ?: 0)
+    }
+}
+
+private data class GpxScanResult(
+    val track: List<LatLon>,
+    val routePoints: List<GpxPoint>,
+    val waypoints: List<GpxPoint>,
+    val metadataName: String?,
+    val trackName: String?,
+    val routeName: String?,
+    val dayCap: DayCap?,
+    val versionData: GpxVersionData?,
+) {
+    fun version(): RideVersion? = versionData?.version()
+}
+
+/** Single-pass GPX scanner. It materializes only a small active XML value and parsed coordinates. */
+private class GpxScanner(private val xml: String) {
+    private val stack = mutableListOf<String>()
+    private val track = mutableListOf<LatLon>()
+    private val routePoints = mutableListOf<GpxPoint>()
+    private val waypoints = mutableListOf<GpxPoint>()
+    private var activePoint: GpxPoint? = null
+    private var pointDepth = -1
+    private var leafTag: String? = null
+    private var leafDepth = -1
+    private var leafValue = StringBuilder()
+    private var metadataName: String? = null
+    private var trackName: String? = null
+    private var routeName: String? = null
+    private var metadataDescription = ""
+    private var versionAttributes: String? = null
+    private var dayCap: DayCap? = null
+    private var index = 0
+
+    fun read(): GpxScanResult {
+        while (index < xml.length) {
+            val open = xml.indexOf('<', index)
+            if (open < 0) break
+            appendLeafText(index, open)
+            index = open
+            when {
+                xml.startsWith("<!--", index) -> skipThrough("-->")
+                xml.startsWith("<![CDATA[", index) -> readCdata()
+                xml.startsWith("<?", index) -> skipThrough("?>")
+                xml.startsWith("<!", index) -> skipTagDeclaration()
+                else -> readTag()
+            }
+        }
+        return GpxScanResult(track, routePoints, waypoints, metadataName, trackName, routeName, dayCap,
+            versionAttributes?.let { GpxVersionData(it, metadataDescription) })
     }
 
-    private fun stop(e: Xml.Element, p: LatLon) = Stop(
-        Xml.text(e.body, "name"),
-        p,
-        overnight = Xml.elements(e.body, "stop").firstOrNull()?.attr("overnight") == "1",
-        plan = plan(e.body),
-    )
-
-    /** The daily cap written by RidePlan (#12) in the metadata. */
-    private fun dayCap(xml: String): DayCap? {
-        val meta = Xml.elements(xml, "metadata").firstOrNull()?.body ?: return null
-        return Xml.elements(meta, "days").firstOrNull()?.attr("cap")?.let(RideLink::parseDayCap)
+    private fun appendLeafText(from: Int, to: Int) {
+        if (leafTag == null || to <= from) return
+        appendBounded(leafValue, Xml.decode(xml.substring(from, to)), leafLimit(leafTag!!))
     }
 
-    /**
-     * The plan of a stop written by RidePlan (#10): purpose in `type`, note in `cmt`, time and
-     * pause in the extension. Other apps' `type` and `cmt` are read too when they fit.
-     */
-    private fun plan(body: String): StopPlan? {
-        val ext = Xml.elements(body, "stop").firstOrNull()
-        return StopPlan(
-            purpose = StopPlan.Purpose.of(Xml.text(body, "type")),
-            time = ext?.attr("time")?.let(StopPlan::parseTime),
-            pauseMinutes = ext?.attr("pause")?.toIntOrNull() ?: 0,
-            note = Xml.text(body, "cmt").orEmpty(),
-        ).normalized()
+    private fun readCdata() {
+        val contentStart = index + 9
+        val close = xml.indexOf("]]>", contentStart)
+        val end = if (close < 0) xml.length else close
+        if (leafTag != null) appendBounded(leafValue, xml.substring(contentStart, end), leafLimit(leafTag!!))
+        index = if (close < 0) end else close + 3
     }
 
-    /** The ride version written by RidePlan (#11), with its note from the metadata description. */
-    private fun version(xml: String): RideVersion? {
-        val meta = Xml.elements(xml, "metadata").firstOrNull()?.body ?: return null
-        val e = Xml.elements(meta, "version").firstOrNull() ?: return null
-        val id = e.attr("id")?.takeIf { it.isNotBlank() && it.length <= 64 } ?: return null
-        val number = e.attr("number")?.toIntOrNull()?.takeIf { it >= 1 } ?: return null
-        val note = Xml.text(meta, "desc")?.removePrefix("v$number:")?.trim().orEmpty()
-        return RideVersion(id, number, note.take(RideVersion.MAX_NOTE), e.attr("updated")?.toLongOrNull() ?: 0)
+    private fun skipThrough(ending: String) {
+        val end = xml.indexOf(ending, index + 2)
+        index = if (end < 0) xml.length else end + ending.length
     }
 
-    private val points = Regex("""<(trkseg|trkpt|rtept|wpt)\b.*?</\1\s*>""", RegexOption.DOT_MATCHES_ALL)
-
-    private fun withoutPoints(body: String) = points.replace(body, "")
-
-    private fun point(e: Xml.Element): LatLon? {
-        val lat = e.attr("lat")?.toDoubleOrNull() ?: return null
-        val lon = e.attr("lon")?.toDoubleOrNull() ?: return null
-        return runCatching { LatLon(lat, lon) }.getOrNull()
+    private fun skipTagDeclaration() {
+        var cursor = index + 2
+        var quote: Char? = null
+        while (cursor < xml.length) {
+            val char = xml[cursor++]
+            if (quote != null) { if (char == quote) quote = null }
+            else when (char) {
+                '\'', '"' -> quote = char
+                '>' -> break
+            }
+        }
+        index = cursor
     }
+
+    private fun readTag() {
+        val end = tagEnd(index + 1)
+        if (end < 0) { index = xml.length; return }
+        val raw = xml.substring(index + 1, end)
+        index = end + 1
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return
+        if (trimmed.startsWith('/')) {
+            closeTag(localName(trimmed.drop(1).takeWhile { !it.isWhitespace() && it != '>' }))
+            return
+        }
+        val selfClosing = trimmed.endsWith('/')
+        val content = if (selfClosing) trimmed.dropLast(1).trimEnd() else trimmed
+        val nameEnd = content.indexOfFirst { it.isWhitespace() }.let { if (it < 0) content.length else it }
+        val name = localName(content.substring(0, nameEnd))
+        if (name.isEmpty()) return
+        val attrs = if (nameEnd < content.length) content.substring(nameEnd) else ""
+        openTag(name, attrs, selfClosing)
+    }
+
+    private fun tagEnd(from: Int): Int {
+        var quote: Char? = null
+        var cursor = from
+        while (cursor < xml.length) {
+            val char = xml[cursor]
+            if (quote != null) { if (char == quote) quote = null }
+            else when (char) {
+                '\'', '"' -> quote = char
+                '>' -> return cursor
+            }
+            cursor++
+        }
+        return -1
+    }
+
+    private fun openTag(name: String, attrs: String, selfClosing: Boolean) {
+        val pointTag = name in POINT_TAGS && activePoint == null
+        if (pointTag) {
+            activePoint = GpxPoint(name, coordinate(attrs))
+            pointDepth = stack.size + 1
+        }
+        if (activePoint != null && name == "stop") {
+            activePoint?.let {
+                it.overnight = xmlAttribute(attrs, "overnight") == "1"
+                it.time = xmlAttribute(attrs, "time")
+                it.pause = xmlAttribute(attrs, "pause")
+            }
+        }
+        if (name == "days" && activePoint == null && stack.contains("metadata")) {
+            if (dayCap == null) dayCap = xmlAttribute(attrs, "cap")?.let(RideLink::parseDayCap)
+        }
+        if (name == "version" && activePoint == null && stack.contains("metadata")) versionAttributes = attrs
+        if (name in LEAF_TAGS && leafTag == null && !selfClosing) {
+            leafTag = name
+            leafDepth = stack.size + 1
+            leafValue = StringBuilder()
+        } else if (name in LEAF_TAGS && leafTag == null && selfClosing) {
+            finishLeaf(name, "")
+        }
+        if (!selfClosing) stack += name
+        else if (pointTag) finishPoint()
+    }
+
+    private fun closeTag(name: String) {
+        if (stack.isEmpty()) return
+        val found = stack.indexOfLast { it == name }
+        if (found < 0) return
+        if (leafTag == name && leafDepth == found + 1) {
+            finishLeaf(name, leafValue.toString())
+            leafTag = null
+            leafDepth = -1
+            leafValue = StringBuilder()
+        }
+        if (activePoint != null && name == activePoint?.tag && pointDepth == found + 1) finishPoint()
+        while (stack.size > found) stack.removeAt(stack.lastIndex)
+    }
+
+    private fun finishLeaf(tag: String, value: String) {
+        val text = value.trim()
+        val point = activePoint
+        if (point != null) {
+            when (tag) {
+                "name" -> point.name = text.take(256).ifEmpty { null }
+                "type" -> point.purpose = text.take(64)
+                "cmt" -> point.note = text.take(StopPlan.MAX_NOTE)
+            }
+        } else {
+            when (tag) {
+                "name" -> when {
+                    stack.contains("metadata") && metadataName == null -> metadataName = text.take(256).ifEmpty { null }
+                    stack.contains("trk") && trackName == null -> trackName = text.take(256).ifEmpty { null }
+                    stack.contains("rte") && routeName == null -> routeName = text.take(256).ifEmpty { null }
+                }
+                "desc" -> if (stack.contains("metadata")) metadataDescription = text.take(512)
+            }
+        }
+    }
+
+    private fun finishPoint() {
+        val point = activePoint ?: return
+        when (point.tag) {
+            "trkpt" -> point.point?.let(track::add)
+            "rtept" -> routePoints += point
+            "wpt" -> if (point.point != null) waypoints += point
+        }
+        activePoint = null
+        pointDepth = -1
+    }
+
+    private fun coordinate(attrs: String): LatLon? {
+        val lat = xmlAttribute(attrs, "lat")?.toDoubleOrNull() ?: return null
+        val lon = xmlAttribute(attrs, "lon")?.toDoubleOrNull() ?: return null
+        if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+        return LatLon(lat, lon)
+    }
+
+    private fun localName(name: String): String = name.substringAfterLast(':').lowercase()
+
+    private fun leafLimit(tag: String): Int = when (tag) {
+        "name" -> 256
+        "type" -> 64
+        "desc" -> 512
+        else -> StopPlan.MAX_NOTE
+    }
+
+    private fun appendBounded(target: StringBuilder, value: String, max: Int) {
+        if (target.length < max) target.append(value, 0, minOf(value.length, max - target.length))
+    }
+
+    private companion object {
+        val POINT_TAGS = setOf("trkpt", "rtept", "wpt")
+        val LEAF_TAGS = setOf("name", "type", "cmt", "desc")
+    }
+}
+
+private fun xmlAttribute(attributes: String, wanted: String): String? {
+    var index = 0
+    while (index < attributes.length) {
+        while (index < attributes.length && attributes[index].isWhitespace()) index++
+        val nameStart = index
+        while (index < attributes.length && !attributes[index].isWhitespace() && attributes[index] != '=' && attributes[index] != '/') index++
+        if (nameStart == index) { index++; continue }
+        val name = attributes.substring(nameStart, index)
+        while (index < attributes.length && attributes[index].isWhitespace()) index++
+        if (index >= attributes.length || attributes[index] != '=') continue
+        index++
+        while (index < attributes.length && attributes[index].isWhitespace()) index++
+        if (index >= attributes.length) return null
+        val quote = attributes[index]
+        if (quote == '\'' || quote == '"') {
+            val valueStart = ++index
+            while (index < attributes.length && attributes[index] != quote) index++
+            val value = attributes.substring(valueStart, index)
+            if (index < attributes.length) index++
+            if (name.equals(wanted, ignoreCase = true)) return if (wanted == "lat" || wanted == "lon") value else Xml.decode(value)
+        } else {
+            val valueStart = index
+            while (index < attributes.length && !attributes[index].isWhitespace() && attributes[index] != '/') index++
+            val value = attributes.substring(valueStart, index)
+            if (name.equals(wanted, ignoreCase = true)) return if (wanted == "lat" || wanted == "lon") value else Xml.decode(value)
+        }
+    }
+    return null
 }
 
 internal object Kml {
