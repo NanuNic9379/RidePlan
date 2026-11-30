@@ -2,16 +2,11 @@ package io.github.nanunic9379.rideplan.nav
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,87 +15,129 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.ui.text.TextStyle
-import io.github.nanunic9379.rideplan.resources.nav_overview
-import io.github.nanunic9379.rideplan.resources.nav_notice_channel
-import io.github.nanunic9379.rideplan.resources.nav_notice_stop
-import io.github.nanunic9379.rideplan.resources.nav_paused_text
-import io.github.nanunic9379.rideplan.resources.nav_resume
-import io.github.nanunic9379.rideplan.resources.nav_recenter
-import io.github.nanunic9379.rideplan.StatusBarScrim
-import io.github.nanunic9379.rideplan.compactMapOverlay
-import io.github.nanunic9379.rideplan.ui.Figure
-import io.github.nanunic9379.rideplan.ui.Motion
-import io.github.nanunic9379.rideplan.ui.Radius
-import io.github.nanunic9379.rideplan.ui.TabularFigures
-import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.resources.now_playing_controls_hide
-import io.github.nanunic9379.rideplan.resources.now_playing_controls_play
-import io.github.nanunic9379.rideplan.resources.now_playing_controls_pause
-import io.github.nanunic9379.rideplan.resources.now_playing_controls_next
-import kotlinx.coroutines.launch
-import org.maplibre.compose.camera.CameraFit
-import org.maplibre.compose.camera.CameraMoveReason
-import org.maplibre.spatialk.geojson.BoundingBox
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import io.github.nanunic9379.rideplan.MapDefaults
+import io.github.nanunic9379.rideplan.StatusBarScrim
+import io.github.nanunic9379.rideplan.compactMapOverlay
+import io.github.nanunic9379.rideplan.personal.LocalUnits
+import io.github.nanunic9379.rideplan.personal.decimalComma
+import io.github.nanunic9379.rideplan.profile.Bike
+import io.github.nanunic9379.rideplan.profile.EmergencySettings
+import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
+import io.github.nanunic9379.rideplan.profile.MAX_OUTING_NOTE
+import io.github.nanunic9379.rideplan.profile.Measures
+import io.github.nanunic9379.rideplan.profile.Units
+import io.github.nanunic9379.rideplan.profile.of
 import io.github.nanunic9379.rideplan.resources.Res
-import io.github.nanunic9379.rideplan.resources.nav_arrived_text
-import io.github.nanunic9379.rideplan.resources.nav_arrived_title
+import io.github.nanunic9379.rideplan.resources.emergency_alert_countdown
+import io.github.nanunic9379.rideplan.resources.emergency_alert_title
+import io.github.nanunic9379.rideplan.resources.emergency_all_clear
+import io.github.nanunic9379.rideplan.resources.emergency_call_112
+import io.github.nanunic9379.rideplan.resources.emergency_calling
+import io.github.nanunic9379.rideplan.resources.emergency_notice
+import io.github.nanunic9379.rideplan.resources.emergency_ok
+import io.github.nanunic9379.rideplan.resources.emergency_ok_after
+import io.github.nanunic9379.rideplan.resources.emergency_say_cancelled
+import io.github.nanunic9379.rideplan.resources.emergency_say_countdown
+import io.github.nanunic9379.rideplan.resources.emergency_send_now
+import io.github.nanunic9379.rideplan.resources.emergency_sent_title
+import io.github.nanunic9379.rideplan.resources.emergency_sms
+import io.github.nanunic9379.rideplan.resources.emergency_sms_failed
+import io.github.nanunic9379.rideplan.resources.emergency_sms_no_place
+import io.github.nanunic9379.rideplan.resources.emergency_sms_note
+import io.github.nanunic9379.rideplan.resources.emergency_sms_sent
+import io.github.nanunic9379.rideplan.resources.fuel_station
 import io.github.nanunic9379.rideplan.resources.nav_arrival_bike
 import io.github.nanunic9379.rideplan.resources.nav_arrival_note
 import io.github.nanunic9379.rideplan.resources.nav_arrival_note_hint
+import io.github.nanunic9379.rideplan.resources.nav_arrived_text
+import io.github.nanunic9379.rideplan.resources.nav_arrived_title
+import io.github.nanunic9379.rideplan.resources.nav_battery_help
+import io.github.nanunic9379.rideplan.resources.nav_battery_settings
+import io.github.nanunic9379.rideplan.resources.nav_battery_text
+import io.github.nanunic9379.rideplan.resources.nav_battery_title
+import io.github.nanunic9379.rideplan.resources.nav_break_reminder_dismiss
+import io.github.nanunic9379.rideplan.resources.nav_break_reminder_no_place
+import io.github.nanunic9379.rideplan.resources.nav_break_reminder_text
+import io.github.nanunic9379.rideplan.resources.nav_break_reminder_title
 import io.github.nanunic9379.rideplan.resources.nav_exit
 import io.github.nanunic9379.rideplan.resources.nav_follow_track
+import io.github.nanunic9379.rideplan.resources.nav_hairpin_ahead
+import io.github.nanunic9379.rideplan.resources.nav_hairpins_series
 import io.github.nanunic9379.rideplan.resources.nav_mark_done
 import io.github.nanunic9379.rideplan.resources.nav_mute
 import io.github.nanunic9379.rideplan.resources.nav_not_now
+import io.github.nanunic9379.rideplan.resources.nav_notice_channel
+import io.github.nanunic9379.rideplan.resources.nav_notice_stop
 import io.github.nanunic9379.rideplan.resources.nav_off_track
+import io.github.nanunic9379.rideplan.resources.nav_overview
+import io.github.nanunic9379.rideplan.resources.nav_paused_text
 import io.github.nanunic9379.rideplan.resources.nav_permission_allow
 import io.github.nanunic9379.rideplan.resources.nav_permission_text
+import io.github.nanunic9379.rideplan.resources.nav_recenter
 import io.github.nanunic9379.rideplan.resources.nav_reroute_failed
 import io.github.nanunic9379.rideplan.resources.nav_rerouting
+import io.github.nanunic9379.rideplan.resources.nav_resume
 import io.github.nanunic9379.rideplan.resources.nav_say_back
+import io.github.nanunic9379.rideplan.resources.nav_say_continue
 import io.github.nanunic9379.rideplan.resources.nav_say_finish
 import io.github.nanunic9379.rideplan.resources.nav_say_follow_track
 import io.github.nanunic9379.rideplan.resources.nav_say_in
@@ -108,48 +145,43 @@ import io.github.nanunic9379.rideplan.resources.nav_say_off_route
 import io.github.nanunic9379.rideplan.resources.nav_say_off_track
 import io.github.nanunic9379.rideplan.resources.nav_say_stop
 import io.github.nanunic9379.rideplan.resources.nav_say_stop_unnamed
-import io.github.nanunic9379.rideplan.resources.nav_stop_reached
-import io.github.nanunic9379.rideplan.resources.nav_then
-import io.github.nanunic9379.rideplan.resources.nav_to_finish
-import io.github.nanunic9379.rideplan.resources.nav_unmute
-import io.github.nanunic9379.rideplan.resources.nav_say_continue
+import io.github.nanunic9379.rideplan.resources.nav_skip_stop
 import io.github.nanunic9379.rideplan.resources.nav_speed_kmh
 import io.github.nanunic9379.rideplan.resources.nav_speed_limit
 import io.github.nanunic9379.rideplan.resources.nav_speed_mph
 import io.github.nanunic9379.rideplan.resources.nav_speed_over
-import io.github.nanunic9379.rideplan.resources.nav_skip_stop
 import io.github.nanunic9379.rideplan.resources.nav_stop_number
-import io.github.nanunic9379.rideplan.personal.LocalUnits
-import io.github.nanunic9379.rideplan.personal.decimalComma
-import io.github.nanunic9379.rideplan.profile.Measures
-import io.github.nanunic9379.rideplan.profile.Bike
-import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
-import io.github.nanunic9379.rideplan.profile.MAX_OUTING_NOTE
-import io.github.nanunic9379.rideplan.profile.Units
-import io.github.nanunic9379.rideplan.profile.of
-import io.github.nanunic9379.rideplan.resources.nav_battery_help
-import io.github.nanunic9379.rideplan.resources.nav_battery_settings
-import io.github.nanunic9379.rideplan.resources.nav_battery_text
-import io.github.nanunic9379.rideplan.resources.nav_battery_title
+import io.github.nanunic9379.rideplan.resources.nav_stop_reached
+import io.github.nanunic9379.rideplan.resources.nav_then
+import io.github.nanunic9379.rideplan.resources.nav_to_finish
+import io.github.nanunic9379.rideplan.resources.nav_unmute
 import io.github.nanunic9379.rideplan.resources.nav_waiting_gps
-import io.github.nanunic9379.rideplan.resources.nav_break_reminder_title
-import io.github.nanunic9379.rideplan.resources.nav_break_reminder_text
-import io.github.nanunic9379.rideplan.resources.nav_break_reminder_dismiss
-import io.github.nanunic9379.rideplan.resources.fuel_station
-import io.github.nanunic9379.rideplan.resources.nav_break_reminder_no_place
-import io.github.nanunic9379.rideplan.resources.nav_hairpin_ahead
-import io.github.nanunic9379.rideplan.resources.nav_hairpins_series
+import io.github.nanunic9379.rideplan.resources.now_playing_controls_hide
+import io.github.nanunic9379.rideplan.resources.now_playing_controls_next
+import io.github.nanunic9379.rideplan.resources.now_playing_controls_pause
+import io.github.nanunic9379.rideplan.resources.now_playing_controls_play
+import io.github.nanunic9379.rideplan.ride.EMPTY_FEATURES
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
-import io.github.nanunic9379.rideplan.ride.EMPTY_FEATURES
 import io.github.nanunic9379.rideplan.ride.lineJson
 import io.github.nanunic9379.rideplan.ride.pointsJson
-import io.github.nanunic9379.rideplan.route.TurnSign
-import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.route.FuelAlong
 import io.github.nanunic9379.rideplan.route.FuelStation
+import io.github.nanunic9379.rideplan.route.TurnSign
+import io.github.nanunic9379.rideplan.route.durationText
+import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.Figure
+import io.github.nanunic9379.rideplan.ui.Motion
+import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.TabularFigures
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import org.maplibre.compose.camera.CameraFit
+import org.maplibre.compose.camera.CameraMoveReason
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.layers.CircleLayer
@@ -161,14 +193,8 @@ import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.compose.util.DpPadding
+import org.maplibre.spatialk.geojson.BoundingBox
 import org.maplibre.spatialk.geojson.Position
-import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.withFrameNanos
-import kotlinx.coroutines.launch
 
 /** Navigation colours: kept here so the redesign can replace them in one place. */
 private object NavColors {
@@ -276,6 +302,8 @@ fun NavigationScreen(
     nowPlayingEnabled: Boolean = false,
     /** Sensors for the lean statistics (#296), the rider's opt-in. */
     recordLean: Boolean = false,
+    /** Crash alert (#229, #310): the rider's contacts and choices. */
+    emergency: EmergencySettings = EmergencySettings(),
 ) {
     var selectedBikeId by remember(bikes, defaultBike) { mutableStateOf(defaultBike?.id ?: bikes.firstOrNull()?.id) }
     var arrivalNote by remember { mutableStateOf("") }
@@ -296,6 +324,8 @@ fun NavigationScreen(
             distance = { Measures.shortDistance(it, units, comma) },
             breakReminderMinutes = breakReminderMinutes,
             recordLean = recordLean,
+            emergency = emergency,
+            emergencyTexts = { emergencyTexts() },
         )
     }
     val update = session.update
@@ -562,7 +592,78 @@ fun NavigationScreen(
             },
         )
     }
+
+    session.alert?.let { a -> CrashAlert(a, emergency, session, platform) }
 }
+
+/** The crash alarm (#229): over everything, one huge button to stop it. */
+@Composable
+private fun CrashAlert(a: EmergencyAlert, emergency: EmergencySettings, session: NavigationSession, platform: NavigationPlatform) {
+    Dialog(
+        onDismissRequest = {},
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false, usePlatformDefaultWidth = false),
+    ) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer) {
+            Column(
+                Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(AppIcons.Warning, contentDescription = null, Modifier.size(56.dp))
+                Text(
+                    stringResource(if (a.sent) Res.string.emergency_sent_title else Res.string.emergency_alert_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Assertive },
+                )
+                val names = emergency.contacts.joinToString(", ") { it.name.ifBlank { it.phone } }
+                if (!a.sent) {
+                    Text("${a.secondsLeft}", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
+                    Text(stringResource(Res.string.emergency_alert_countdown, a.secondsLeft, names), textAlign = TextAlign.Center)
+                } else {
+                    val o = a.outcome
+                    if (o == null) CircularProgressIndicator()
+                    else {
+                        if (o.smsSent > 0) Text(stringResource(Res.string.emergency_sms_sent, o.smsSent, o.smsSent + o.smsFailed), textAlign = TextAlign.Center)
+                        else if (o.smsFailed > 0) Text(stringResource(Res.string.emergency_sms_failed), textAlign = TextAlign.Center)
+                        if (o.calling) Text(stringResource(Res.string.emergency_calling), textAlign = TextAlign.Center)
+                    }
+                }
+                Button(
+                    onClick = session::imOk,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp),
+                    shape = Radius.Control,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                ) {
+                    Text(
+                        stringResource(if (a.sent) Res.string.emergency_ok_after else Res.string.emergency_ok),
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                }
+                if (!a.sent) OutlinedButton(onClick = session::alertNow, Modifier.fillMaxWidth().heightIn(min = ButtonHeight), shape = Radius.Control) {
+                    Text(stringResource(Res.string.emergency_send_now))
+                }
+                OutlinedButton(onClick = { platform.dial("112") }, Modifier.fillMaxWidth().heightIn(min = ButtonHeight), shape = Radius.Control) {
+                    Icon(AppIcons.Phone, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(Res.string.emergency_call_112))
+                }
+            }
+        }
+    }
+}
+
+internal suspend fun emergencyTexts() = EmergencyTexts(
+    title = getString(Res.string.emergency_alert_title),
+    notice = getString(Res.string.emergency_notice),
+    countdown = { getString(Res.string.emergency_say_countdown, it) },
+    message = { place, note ->
+        val base = if (place != null) getString(Res.string.emergency_sms, place) else getString(Res.string.emergency_sms_no_place)
+        if (note.isBlank()) base else base + "\n" + getString(Res.string.emergency_sms_note, note)
+    },
+    allClear = getString(Res.string.emergency_all_clear),
+    cancelled = getString(Res.string.emergency_say_cancelled),
+)
 
 /** Road, stops and your position. */
 @Composable

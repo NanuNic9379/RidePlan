@@ -59,6 +59,10 @@ import io.github.nanunic9379.rideplan.resources.break_reminder_note
 import io.github.nanunic9379.rideplan.resources.break_reminder_off
 import io.github.nanunic9379.rideplan.resources.break_reminder_title
 import io.github.nanunic9379.rideplan.resources.danger_title
+import io.github.nanunic9379.rideplan.resources.emergency_row_text
+import io.github.nanunic9379.rideplan.resources.emergency_state_off
+import io.github.nanunic9379.rideplan.resources.emergency_state_on
+import io.github.nanunic9379.rideplan.resources.emergency_title
 import io.github.nanunic9379.rideplan.resources.export_all
 import io.github.nanunic9379.rideplan.resources.export_done
 import io.github.nanunic9379.rideplan.resources.export_failed
@@ -363,6 +367,16 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             }
         }
         Text(stringResource(Res.string.lean_settings_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SectionLabel(stringResource(Res.string.emergency_title))
+        RowGroup {
+            NavRow(
+                AppIcons.Phone,
+                stringResource(Res.string.emergency_title),
+                stringResource(Res.string.emergency_row_text),
+                trailing = stringResource(if (s.emergency.active) Res.string.emergency_state_on else Res.string.emergency_state_off),
+                onClick = { rides.open(Dest.Emergency) },
+            )
+        }
         SectionLabel(stringResource(Res.string.theme_title))
         Segmented(
             listOf(stringResource(Res.string.theme_system), stringResource(Res.string.theme_light), stringResource(Res.string.theme_dark)),

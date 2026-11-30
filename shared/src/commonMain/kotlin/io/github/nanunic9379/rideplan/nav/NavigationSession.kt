@@ -15,6 +15,10 @@ import io.github.nanunic9379.rideplan.log.LeanResult
 import io.github.nanunic9379.rideplan.log.LeanStatus
 import io.github.nanunic9379.rideplan.log.LeanSummary
 import io.github.nanunic9379.rideplan.log.MotionSamples
+import io.github.nanunic9379.rideplan.log.MotionSink
+import io.github.nanunic9379.rideplan.profile.EmergencyContact
+import io.github.nanunic9379.rideplan.profile.EmergencySettings
+import io.github.nanunic9379.rideplan.profile.emergencyPlace
 import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.log.TrackRecorder
 import kotlinx.coroutines.CoroutineScope
@@ -81,10 +85,46 @@ interface NavigationPlatform {
      * Gyroscope and accelerometer into [into] (#296), only while navigating and only when the
      * rider turned the lean statistics on. False when the phone lacks the sensors.
      */
-    fun startMotion(into: MotionSamples): Boolean = false
+    fun startMotion(into: MotionSink): Boolean = false
 
     fun stopMotion() {}
+
+    /**
+     * Crash alarm (#229): loud sound, vibration, the screen on over the lock screen and a
+     * notification with [title] and [text]; null [title] stops it.
+     */
+    fun emergencyAlarm(title: String?, text: String?) {}
+
+    /** Sends the messages and starts the calls (#310); null where the phone cannot do it. */
+    suspend fun sendEmergency(request: EmergencyRequest): EmergencyOutcome? = null
+
+    /** Stops calling the next contact. */
+    fun stopEmergencyCalls() {}
+
+    /** Opens the dialer with [number]: an emergency number needs the rider's own tap. */
+    fun dial(number: String) {}
 }
+
+/** What to send after a crash (#310): [sms] null = no message, [call] = call the contacts in order. */
+class EmergencyRequest(val contacts: List<EmergencyContact>, val sms: String?, val call: Boolean)
+
+/** What the phone did: messages sent and failed, whether it is calling. */
+data class EmergencyOutcome(val smsSent: Int, val smsFailed: Int, val calling: Boolean)
+
+/** A crash alert (#229): the countdown, then the contacts warned. */
+data class EmergencyAlert(val secondsLeft: Int, val sent: Boolean = false, val outcome: EmergencyOutcome? = null)
+
+/** The words of the alert, in the app language. */
+class EmergencyTexts(
+    val title: String,
+    val notice: String,
+    /** Said during the countdown, with the seconds left. */
+    val countdown: suspend (Int) -> String,
+    /** The message: place (link and coordinates) or null, and the medical note. */
+    val message: suspend (String?, String) -> String,
+    val allClear: String,
+    val cancelled: String,
+)
 
 /** What navigation recorded (#299, #296), turned into the outing's track when it is marked as done. */
 /**
@@ -128,12 +168,25 @@ class NavigationSession(
     breakReminderMinutes: Int = 0,
     /** Record the sensors for the lean statistics (#296): the rider's opt-in. */
     recordLean: Boolean = false,
+    /** Crash detection and the contacts to warn (#229, #310). */
+    private val emergency: EmergencySettings = EmergencySettings(),
+    private val emergencyTexts: suspend () -> EmergencyTexts? = { null },
 ) {
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
     private val motion: MotionSamples? = if (recordLean) MotionSamples() else null
     /** The lean recording was asked for but the phone lacks the sensors. */
     private var noSensors = false
+    private val crash: CrashDetector? = if (emergency.active) CrashDetector() else null
+    /** The sensors feed the lean recording and the crash detection, whichever is on. */
+    private val sink: MotionSink? = if (motion == null && crash == null) null else MotionSink { t, gx, gy, gz, ax, ay, az ->
+        motion?.add(t, gx, gy, gz, ax, ay, az)
+        if (crash?.onSample(t, gx, gy, gz, ax, ay, az) == true) onCrash()
+    }
+    /** A crash alert in progress; null otherwise. */
+    var alert by mutableStateOf<EmergencyAlert?>(null)
+        private set
+    private var alertJob: Job? = null
     var navigator by mutableStateOf(Navigator(NavRoute(original)))
         private set
     var update by mutableStateOf<NavUpdate?>(null)
@@ -195,7 +248,7 @@ class NavigationSession(
         paused = false
         platform.keepScreenOn(true)
         platform.startLocation(::onFix)
-        motion?.let { if (!platform.startMotion(it)) { it.clear(); noSensors = true } }
+        sink?.let { if (!platform.startMotion(it)) { motion?.clear(); noSensors = true } }
         idle.start(clock())
         if (texts == null) texts = noticeTexts()
         inBackground = update?.finished != true
@@ -217,11 +270,17 @@ class NavigationSession(
         platform.stopMotion()
         platform.stopSpeaking()
         platform.keepScreenOn(false)
+        // Leaving navigation during the countdown: the rider is fine.
+        if (alert?.sent == false) {
+            alertJob?.cancel()
+            platform.emergencyAlarm(null, null)
+            alert = null
+        }
     }
 
     /** Pauses when the bike has not moved for a long time: GPS, voice and notification stop. */
     fun checkIdle() {
-        if (paused || permission != true || !idle.idle(clock())) return
+        if (paused || alert != null || permission != true || !idle.idle(clock())) return
         paused = true
         stop()
     }
@@ -259,6 +318,7 @@ class NavigationSession(
     fun onFix(fix: Fix) {
         if (paused) return
         recorder.add(fix)
+        crash?.onFix(fix)
         val previousFix = lastFix
         lastFix = fix
         val derivedSpeed = previousFix?.let {
@@ -281,6 +341,58 @@ class NavigationSession(
         if (u.reroute && rerouteJob?.isActive != true) reroute(fix, u)
         // At the finish guidance is over: the screen stays, the background service goes.
         if (finished) stopBackground() else publishNotice()
+    }
+
+    /** A crash was detected (#229): countdown, then the contacts are warned unless the rider is OK. */
+    internal fun onCrash() {
+        if (alert != null || !emergency.active) return
+        val total = emergency.countdownS.coerceAtLeast(5)
+        alert = EmergencyAlert(total)
+        alertJob = scope.launch {
+            val t = emergencyTexts()
+            platform.emergencyAlarm(t?.title ?: "RidePlan", t?.notice)
+            var left = total
+            while (left > 0) {
+                // Also when muted: the voice may be the only thing the rider hears.
+                if (t != null && (left == total || left % 15 == 0 || left == 10 || left == 5)) platform.speak(t.countdown(left))
+                delay(1000)
+                left--
+                alert = alert?.copy(secondsLeft = left)
+            }
+            sendAlert(t)
+        }
+    }
+
+    /** "Warn them now": skips the rest of the countdown. */
+    fun alertNow() {
+        if (alert?.sent != false) return
+        alertJob?.cancel()
+        alertJob = scope.launch { sendAlert(emergencyTexts()) }
+    }
+
+    private suspend fun sendAlert(t: EmergencyTexts?) {
+        platform.emergencyAlarm(null, null)
+        alert = alert?.copy(secondsLeft = 0, sent = true)
+        val place = lastFix?.point?.let { emergencyPlace(it.lat, it.lon) }
+        val sms = if (emergency.sms) t?.message?.invoke(place, emergency.medicalNote.trim()) else null
+        val outcome = platform.sendEmergency(EmergencyRequest(emergency.contacts, sms, emergency.call))
+        alert = alert?.copy(outcome = outcome ?: EmergencyOutcome(0, if (sms != null) emergency.contacts.size else 0, false))
+    }
+
+    /** "I'm OK": stops the countdown, or after the alert stops the calls and says it was a false alarm. */
+    fun imOk() {
+        val a = alert ?: return
+        alertJob?.cancel()
+        alert = null
+        platform.emergencyAlarm(null, null)
+        scope.launch {
+            val t = emergencyTexts()
+            if (a.sent) {
+                platform.stopEmergencyCalls()
+                if (emergency.sms && t != null) platform.sendEmergency(EmergencyRequest(emergency.contacts, t.allClear, call = false))
+            }
+            t?.cancelled?.let(platform::speak)
+        }
     }
 
     /** Stops the sensors and hands over what was recorded, for "Mark as done". */

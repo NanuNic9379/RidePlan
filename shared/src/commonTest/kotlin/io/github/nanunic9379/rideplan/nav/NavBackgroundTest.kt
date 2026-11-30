@@ -1,5 +1,8 @@
 package io.github.nanunic9379.rideplan.nav
 
+import io.github.nanunic9379.rideplan.profile.EmergencyContact
+import io.github.nanunic9379.rideplan.profile.EmergencyMode
+import io.github.nanunic9379.rideplan.profile.EmergencySettings
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -122,6 +125,15 @@ class NavBackgroundTest {
         override fun keepScreenOn(on: Boolean) = Unit
         override fun background(notice: NavNotice?) { notices += notice }
         override suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? = null
+        val alarms = mutableListOf<String?>()
+        val sent = mutableListOf<EmergencyRequest>()
+        var callsStopped = false
+        override fun emergencyAlarm(title: String?, text: String?) { alarms += title }
+        override suspend fun sendEmergency(request: EmergencyRequest): EmergencyOutcome {
+            sent += request
+            return EmergencyOutcome(request.contacts.size, 0, request.call)
+        }
+        override fun stopEmergencyCalls() { callsStopped = true }
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -132,6 +144,86 @@ class NavBackgroundTest {
 
     private fun session(platform: FakePlatform, withTexts: Boolean = true) =
         NavigationSession(ride, platform, scope, say = { null }, noticeTexts = { texts.takeIf { withTexts } }, distance = metres, clock = { now })
+
+    // Crash alert (#229, #310)
+
+    private val contacts = listOf(EmergencyContact("Anna", "+391234567"), EmergencyContact("", "3337654321"))
+    private val emergencyTexts = EmergencyTexts(
+        title = "Crash detected",
+        notice = "Tap I'm OK",
+        countdown = { "In $it s" },
+        message = { place, note -> "Crash at ${place ?: "?"}" + if (note.isBlank()) "" else " / $note" },
+        allClear = "False alarm",
+        cancelled = "Cancelled",
+    )
+
+    private fun alertSession(platform: FakePlatform, settings: EmergencySettings) =
+        NavigationSession(
+            ride, platform, scope, say = { null }, noticeTexts = { texts }, distance = metres, clock = { now },
+            emergency = settings, emergencyTexts = { emergencyTexts },
+        )
+
+    @Test
+    fun crashCountsDownThenWarnsTheContacts() {
+        val p = FakePlatform()
+        val s = alertSession(p, EmergencySettings(enabled = true, contacts = contacts, countdownS = 30, medicalNote = "0+"))
+        s.start()
+        p.onFix!!(Fix(LatLon(45.0, 9.0), 1000, speedMps = 0.0, accuracyM = 5.0))
+        s.onCrash()
+        assertEquals(30, s.alert?.secondsLeft)
+        assertEquals(listOf<String?>("Crash detected"), p.alarms)
+        assertTrue(p.sent.isEmpty())
+        s.alertNow()
+        val r = p.sent.single()
+        assertEquals(contacts, r.contacts)
+        assertTrue(r.call)
+        val sms = assertNotNull(r.sms)
+        assertTrue(sms.startsWith("Crash at https://www.openstreetmap.org/?mlat=45.00000&mlon=9.00000"), sms)
+        assertTrue(sms.endsWith(" / 0+"), sms)
+        assertEquals(null, p.alarms.last())
+        val a = assertNotNull(s.alert)
+        assertTrue(a.sent)
+        assertEquals(EmergencyOutcome(2, 0, true), a.outcome)
+        // Fine after all: the calls stop and everyone hears it was a false alarm.
+        s.imOk()
+        assertNull(s.alert)
+        assertTrue(p.callsStopped)
+        assertEquals("False alarm", p.sent.last().sms)
+        assertFalse(p.sent.last().call)
+        s.stop()
+    }
+
+    @Test
+    fun imOkDuringTheCountdownWarnsNobody() {
+        val p = FakePlatform()
+        val s = alertSession(p, EmergencySettings(enabled = true, contacts = contacts, mode = EmergencyMode.CALL))
+        s.start()
+        s.onCrash()
+        assertNotNull(s.alert)
+        s.imOk()
+        assertNull(s.alert)
+        assertTrue(p.sent.isEmpty())
+        assertFalse(p.callsStopped)
+        assertEquals(null, p.alarms.last())
+        // Call only: no message, not even without a position.
+        s.onCrash()
+        s.alertNow()
+        assertNull(p.sent.single().sms)
+        s.stop()
+    }
+
+    @Test
+    fun noAlertWhenOffOrWithoutContacts() {
+        for (settings in listOf(EmergencySettings(enabled = false, contacts = contacts), EmergencySettings(enabled = true))) {
+            val p = FakePlatform()
+            val s = alertSession(p, settings)
+            s.start()
+            s.onCrash()
+            assertNull(s.alert)
+            assertTrue(p.alarms.isEmpty())
+            s.stop()
+        }
+    }
 
     @Test
     fun serviceRunsFromStartToExit() {

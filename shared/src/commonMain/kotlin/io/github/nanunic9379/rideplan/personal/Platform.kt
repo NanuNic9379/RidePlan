@@ -52,6 +52,8 @@ class PlatformActions(
     val whatsNew: WhatsNewActions? = null,
     /** Reverse-geocodes the start and end of a map-planned ride into a default ride name. */
     val resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
+    /** Crash alert (#310): calls and messages from the phone; null where the phone cannot. */
+    val emergency: EmergencyAccess? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)
@@ -115,6 +117,14 @@ object WhatsNewCatalog {
 }
 
 @Stable
+/** Calling and texting the emergency contacts (#310). */
+class EmergencyAccess(
+    /** Asks for the call and SMS permissions; true when granted. */
+    val request: suspend () -> Boolean,
+    /** Opens the phone's contacts; null when nothing was chosen. */
+    val pickContact: suspend () -> io.github.nanunic9379.rideplan.profile.EmergencyContact?,
+)
+
 class MediaAccessActions(val granted: State<Boolean>, val openSettings: () -> Unit)
 
 class LanguageActions(
