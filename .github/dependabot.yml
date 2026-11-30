@@ -1,0 +1,41 @@
+# Automated dependency updates (#123). Weekly, grouped; nothing is merged automatically
+# (Dependabot has no automerge, and the repo merges PRs by hand after CI is green).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # maplibre-compose is 0.x and breaks between minors: it gets its own PR, never grouped.
+      maplibre:
+        patterns: ["org.maplibre.*"]
+      # compose-material3 stays on the same alpha line (see ignore below).
+      compose:
+        patterns: ["org.jetbrains.compose*", "org.jetbrains.kotlin.plugin.compose"]
+      kotlin:
+        patterns: ["org.jetbrains.kotlin*", "org.jetbrains.kotlinx*", "com.google.devtools.ksp*"]
+        exclude-patterns: ["org.jetbrains.kotlin.plugin.compose"]
+      androidx:
+        patterns: ["androidx.*", "com.android.*"]
+      other:
+        patterns: ["*"]
+        exclude-patterns: ["org.maplibre.*", "io.github.rallista*"]
+    ignore:
+      # valhalla-mobile must match VALHALLA_VERSION of the routing data (data/, routing-data.yml):
+      # it is bumped by hand together with the data, never by a bot.
+      - dependency-name: "io.github.rallista:*"
+      # OkHttp 5.x is a major migration: stay on 4.x until it is done on purpose (#123).
+      - dependency-name: "com.squareup.okhttp3:*"
+        update-types: ["version-update:semver-major"]
+      # The Material 3 alpha line is pinned: only patch/alpha bumps of the current line.
+      - dependency-name: "org.jetbrains.compose.material3:*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
