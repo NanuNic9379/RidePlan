@@ -4,8 +4,6 @@ name: Refresh dependency verification
 # personal PC. Run it from the Actions tab after a dependency update and commit the artifact.
 on:
   workflow_dispatch:
-  pull_request:
-    paths: [".github/workflows/dependency-verification.yml"]
 
 permissions:
   contents: read

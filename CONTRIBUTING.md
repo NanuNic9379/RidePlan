@@ -18,3 +18,12 @@ The app is designed for several languages. The base language is English; today t
 - **Adding a language:** copy `values/strings.xml` to `values-xx/strings.xml`, translate the texts keeping the key names and placeholders (`%1$s`, `%1$d`) unchanged, and add `xx` to `androidApp/src/main/res/xml/locales_config.xml`. For plurals use the language's categories (`one`, `few`, `many`, `other`).
 - Typographic apostrophe (’) instead of `'`, the language's quotation marks (“ ”, « », „ “) instead of `"`.
 - `./gradlew :shared:testAndroidHostTest` checks that every language has all the keys and the same placeholders.
+
+## Updating dependencies
+
+Gradle checks every downloaded library against `gradle/verification-metadata.xml` (sha256), so a swapped or tampered artifact fails the build (#121). After adding or updating a dependency (including a Dependabot PR), the build fails with "Dependency verification failed" until the file is refreshed:
+
+1. Push the branch, then run the **Refresh dependency verification** workflow on it (Actions tab, Run workflow, pick the branch).
+2. Download the `verification-metadata` artifact and commit it as `gradle/verification-metadata.xml`.
+
+The file is generated on a clean Linux runner, not on a personal PC. Check the diff: only the artifacts of the dependency you changed should appear.
