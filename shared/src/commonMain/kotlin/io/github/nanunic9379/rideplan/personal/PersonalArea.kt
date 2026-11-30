@@ -47,6 +47,7 @@ fun PersonalArea(
                 Dest.Garage -> GaragePage(store, rides)
                 is Dest.BikePage -> BikePage(store, rides, top.id)
                 Dest.Log -> LogPage(store, rides)
+                is Dest.Outing -> OutingPage(store, rides, importActions, top.rideId, top.day, undoSnackbar)
                 Dest.Zones -> ZonesPage(store, rides)
                 Dest.PhotoSpots -> PhotoSpotsPage(store, rides, platform?.openUrl, platform?.nostr, importActions?.shareText)
                 Dest.Privacy -> PrivacyPage(store, rides, backup, platform)

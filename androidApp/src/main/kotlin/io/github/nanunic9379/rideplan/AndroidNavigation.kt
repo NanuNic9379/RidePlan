@@ -5,6 +5,10 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -24,6 +28,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import io.github.nanunic9379.rideplan.log.MotionSamples
 import io.github.nanunic9379.rideplan.nav.Fix
 import io.github.nanunic9379.rideplan.nav.NavNotice
 import io.github.nanunic9379.rideplan.nav.NavigationPlatform
@@ -139,6 +144,76 @@ class AndroidNavigation(
         locations.requestLocationUpdates(provider, 1000L, 0f, l, Looper.getMainLooper())
     }
 
+    private val sensors by lazy { activity.getSystemService(SensorManager::class.java) }
+    private var motion: MotionListener? = null
+
+    override fun startMotion(into: MotionSamples): Boolean {
+        motion?.let { return it.into === into }
+        val manager = sensors ?: return false
+        val gyro = manager.getDefaultSensor(Sensor.TYPE_GYROSCOPE) ?: return false
+        val accel = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return false
+        val l = MotionListener(into)
+        manager.registerListener(l, gyro, SensorManager.SENSOR_DELAY_GAME)
+        manager.registerListener(l, accel, SensorManager.SENSOR_DELAY_GAME)
+        motion = l
+        return true
+    }
+
+    override fun stopMotion() {
+        motion?.let { sensors?.unregisterListener(it) }
+        motion = null
+    }
+
+    /**
+     * Turns the sensor events into one sample every 50 ms (#296): the mean turn rate (the
+     * rotation summed over the window, divided by its length) and the mean specific force. Event
+     * times are on the same clock as the fixes (elapsed realtime).
+     */
+    private class MotionListener(val into: MotionSamples) : SensorEventListener {
+        private val rot = DoubleArray(3)
+        private val acc = DoubleArray(3)
+        private var accN = 0
+        private var lastGyroNs = 0L
+        private var windowStartNs = 0L
+
+        override fun onSensorChanged(event: SensorEvent) {
+            val t = event.timestamp
+            when (event.sensor.type) {
+                Sensor.TYPE_GYROSCOPE -> {
+                    if (lastGyroNs != 0L) {
+                        val dt = (t - lastGyroNs) / 1e9
+                        // A gap (sensor paused) is not a rotation.
+                        if (dt in 0.0..0.2) for (k in 0..2) rot[k] += event.values[k] * dt
+                    }
+                    lastGyroNs = t
+                    if (windowStartNs == 0L) windowStartNs = t
+                    val span = (t - windowStartNs) / 1e9
+                    if (span >= WINDOW_S) {
+                        if (accN > 0) {
+                            into.add(
+                                t / 1_000_000,
+                                (rot[0] / span).toFloat(), (rot[1] / span).toFloat(), (rot[2] / span).toFloat(),
+                                (acc[0] / accN).toFloat(), (acc[1] / accN).toFloat(), (acc[2] / accN).toFloat(),
+                            )
+                        }
+                        rot.fill(0.0); acc.fill(0.0); accN = 0
+                        windowStartNs = t
+                    }
+                }
+                Sensor.TYPE_ACCELEROMETER -> {
+                    for (k in 0..2) acc[k] += event.values[k].toDouble()
+                    accN++
+                }
+            }
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+
+        companion object {
+            const val WINDOW_S = 1.0 / MotionSamples.RATE_HZ
+        }
+    }
+
     override fun stopLocation() {
         listener?.let { locations?.removeUpdates(it) }
         listener = null
@@ -240,5 +315,6 @@ class AndroidNavigation(
         speedMps = if (hasSpeed()) speed.toDouble() else null,
         bearing = if (hasBearing()) bearing.toDouble() else null,
         accuracyM = if (hasAccuracy()) accuracy.toDouble() else null,
+        altitudeM = if (hasAltitude()) altitude else null,
     )
 }

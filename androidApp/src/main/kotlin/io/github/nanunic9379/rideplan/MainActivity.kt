@@ -486,7 +486,7 @@ class MainActivity : ComponentActivity() {
             val send = if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
             else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
             send.apply {
-                type = "application/gpx+xml"
+                type = if (files.all { it.first.endsWith(".csv") }) "text/csv" else "application/gpx+xml"
                 clipData = ClipData.newRawUri(null, uris[0]).also { clip -> uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) } }
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }

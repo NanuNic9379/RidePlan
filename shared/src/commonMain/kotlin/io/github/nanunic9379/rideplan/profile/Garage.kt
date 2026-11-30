@@ -173,6 +173,8 @@ data class AppSettings(
     val photoSpots: Boolean = false,
     /** Show the current Android media session while navigating. Media text is never saved. */
     val nowPlayingBubble: Boolean = false,
+    /** Record gyroscope and accelerometer while navigating, for curves and lean after the ride (#296). */
+    val leanStats: Boolean = false,
 )
 
 @Serializable

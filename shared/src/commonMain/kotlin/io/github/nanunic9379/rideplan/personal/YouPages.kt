@@ -48,34 +48,27 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.BikeType
-import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.Cooling
+import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.FinalDrive
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
-import io.github.nanunic9379.rideplan.profile.defaultMaintenanceRules
-import io.github.nanunic9379.rideplan.profile.appliesTo
-import io.github.nanunic9379.rideplan.profile.isDue
 import io.github.nanunic9379.rideplan.profile.Period
 import io.github.nanunic9379.rideplan.profile.PrivateZonesSection
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.RideStats
 import io.github.nanunic9379.rideplan.profile.Units
+import io.github.nanunic9379.rideplan.profile.appliesTo
 import io.github.nanunic9379.rideplan.profile.civilDate
+import io.github.nanunic9379.rideplan.profile.defaultMaintenanceRules
+import io.github.nanunic9379.rideplan.profile.intervalShown
+import io.github.nanunic9379.rideplan.profile.isDue
 import io.github.nanunic9379.rideplan.profile.of
-import io.github.nanunic9379.rideplan.profile.symbol
-import io.github.nanunic9379.rideplan.profile.toKm
 import io.github.nanunic9379.rideplan.profile.parseDecimal
+import io.github.nanunic9379.rideplan.profile.symbol
 import io.github.nanunic9379.rideplan.profile.title
+import io.github.nanunic9379.rideplan.profile.toKm
 import io.github.nanunic9379.rideplan.resources.Res
-import io.github.nanunic9379.rideplan.ride.Dest
-import io.github.nanunic9379.rideplan.ride.RideScreenState
-import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.Radius
-import io.github.nanunic9379.rideplan.ui.Touch
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 import io.github.nanunic9379.rideplan.resources.bike_adventure
 import io.github.nanunic9379.rideplan.resources.bike_custom
 import io.github.nanunic9379.rideplan.resources.bike_default
@@ -104,36 +97,6 @@ import io.github.nanunic9379.rideplan.resources.bike_use
 import io.github.nanunic9379.rideplan.resources.engine_big
 import io.github.nanunic9379.rideplan.resources.engine_electric
 import io.github.nanunic9379.rideplan.resources.engine_small
-import io.github.nanunic9379.rideplan.resources.maintenance_title
-import io.github.nanunic9379.rideplan.resources.maintenance_odometer
-import io.github.nanunic9379.rideplan.resources.maintenance_drive
-import io.github.nanunic9379.rideplan.resources.maintenance_cooling
-import io.github.nanunic9379.rideplan.resources.maintenance_km_interval
-import io.github.nanunic9379.rideplan.resources.maintenance_month_interval
-import io.github.nanunic9379.rideplan.resources.maintenance_due
-import io.github.nanunic9379.rideplan.resources.maintenance_due_count
-import io.github.nanunic9379.rideplan.resources.maintenance_done
-import io.github.nanunic9379.rideplan.profile.intervalShown
-import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_odometer
-import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_bike
-import io.github.nanunic9379.rideplan.resources.maintenance_last
-import io.github.nanunic9379.rideplan.resources.maintenance_log
-import io.github.nanunic9379.rideplan.resources.maintenance_chain_lube
-import io.github.nanunic9379.rideplan.resources.maintenance_chain_tension
-import io.github.nanunic9379.rideplan.resources.maintenance_shaft_oil
-import io.github.nanunic9379.rideplan.resources.maintenance_belt_check
-import io.github.nanunic9379.rideplan.resources.maintenance_engine_oil
-import io.github.nanunic9379.rideplan.resources.maintenance_tires
-import io.github.nanunic9379.rideplan.resources.maintenance_brake_pads
-import io.github.nanunic9379.rideplan.resources.maintenance_brake_fluid
-import io.github.nanunic9379.rideplan.resources.maintenance_coolant
-import io.github.nanunic9379.rideplan.resources.maintenance_general
-import io.github.nanunic9379.rideplan.resources.maintenance_chain
-import io.github.nanunic9379.rideplan.resources.maintenance_shaft
-import io.github.nanunic9379.rideplan.resources.maintenance_belt
-import io.github.nanunic9379.rideplan.resources.maintenance_unknown
-import io.github.nanunic9379.rideplan.resources.maintenance_air
-import io.github.nanunic9379.rideplan.resources.maintenance_liquid
 import io.github.nanunic9379.rideplan.resources.garage_add
 import io.github.nanunic9379.rideplan.resources.garage_empty
 import io.github.nanunic9379.rideplan.resources.garage_empty_title
@@ -141,8 +104,38 @@ import io.github.nanunic9379.rideplan.resources.garage_note
 import io.github.nanunic9379.rideplan.resources.garage_title
 import io.github.nanunic9379.rideplan.resources.log_empty
 import io.github.nanunic9379.rideplan.resources.log_empty_title
+import io.github.nanunic9379.rideplan.resources.log_recorded
 import io.github.nanunic9379.rideplan.resources.log_title
 import io.github.nanunic9379.rideplan.resources.log_total
+import io.github.nanunic9379.rideplan.resources.maintenance_air
+import io.github.nanunic9379.rideplan.resources.maintenance_belt
+import io.github.nanunic9379.rideplan.resources.maintenance_belt_check
+import io.github.nanunic9379.rideplan.resources.maintenance_brake_fluid
+import io.github.nanunic9379.rideplan.resources.maintenance_brake_pads
+import io.github.nanunic9379.rideplan.resources.maintenance_chain
+import io.github.nanunic9379.rideplan.resources.maintenance_chain_lube
+import io.github.nanunic9379.rideplan.resources.maintenance_chain_tension
+import io.github.nanunic9379.rideplan.resources.maintenance_coolant
+import io.github.nanunic9379.rideplan.resources.maintenance_cooling
+import io.github.nanunic9379.rideplan.resources.maintenance_done
+import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_bike
+import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_odometer
+import io.github.nanunic9379.rideplan.resources.maintenance_drive
+import io.github.nanunic9379.rideplan.resources.maintenance_due
+import io.github.nanunic9379.rideplan.resources.maintenance_due_count
+import io.github.nanunic9379.rideplan.resources.maintenance_engine_oil
+import io.github.nanunic9379.rideplan.resources.maintenance_general
+import io.github.nanunic9379.rideplan.resources.maintenance_km_interval
+import io.github.nanunic9379.rideplan.resources.maintenance_last
+import io.github.nanunic9379.rideplan.resources.maintenance_liquid
+import io.github.nanunic9379.rideplan.resources.maintenance_log
+import io.github.nanunic9379.rideplan.resources.maintenance_month_interval
+import io.github.nanunic9379.rideplan.resources.maintenance_odometer
+import io.github.nanunic9379.rideplan.resources.maintenance_shaft
+import io.github.nanunic9379.rideplan.resources.maintenance_shaft_oil
+import io.github.nanunic9379.rideplan.resources.maintenance_tires
+import io.github.nanunic9379.rideplan.resources.maintenance_title
+import io.github.nanunic9379.rideplan.resources.maintenance_unknown
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.save
 import io.github.nanunic9379.rideplan.resources.stat_average
@@ -162,6 +155,14 @@ import io.github.nanunic9379.rideplan.resources.stats_where
 import io.github.nanunic9379.rideplan.resources.stats_where_note
 import io.github.nanunic9379.rideplan.resources.zones_delete
 import io.github.nanunic9379.rideplan.resources.zones_title
+import io.github.nanunic9379.rideplan.ride.Dest
+import io.github.nanunic9379.rideplan.ride.RideScreenState
+import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
+import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Big choices already open, no drop-down menu: usable with gloves. */
 @Composable
@@ -283,7 +284,7 @@ fun LogPage(store: ProfileStore, rides: RideScreenState) {
                     if (i > 0) GroupDivider()
                     val (d, m, _) = civilDate(o.day)
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { rides.open(Dest.RideDetail(o.ride.id)) }
+                        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { rides.open(Dest.Outing(o.ride.id, o.day)) }
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -298,6 +299,14 @@ fun LogPage(store: ProfileStore, rides: RideScreenState) {
                                 listOfNotNull(distanceText(o.km), o.bike, o.note).joinToString(" · "),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (o.track != null) {
+                            Icon(
+                                if (o.track.lean?.status == io.github.nanunic9379.rideplan.log.LeanStatus.OK) AppIcons.Chart else AppIcons.Route,
+                                contentDescription = stringResource(Res.string.log_recorded),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                         Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
