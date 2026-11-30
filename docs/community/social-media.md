@@ -12,7 +12,7 @@ project principles: no tracking, no personal data, the app stays free of social 
 | Facebook | Page "RidePlan" (username `rideplan.app` or the same fallback as Instagram) | Page, linked to Instagram in Meta Business Suite |
 | Reserved, not used yet | Threads (comes with Instagram), Mastodon, Nostr | - |
 
-- One project email for all accounts (see [bug-reports.md](bug-reports.md)), never a personal one.
+- One project email for all accounts, `rideplan.app.assistance@gmail.com` (see [bug-reports.md](bug-reports.md)), never a personal one.
 - Two-step verification with an authenticator app on every account; recovery codes in a password manager.
 - Same handle everywhere if possible.
 
@@ -58,7 +58,7 @@ Rhythm: 1–2 posts a week, one story for every release (from the "What's new" t
 - Respect everyone, whatever the bike.
 - No road racing, no dangerous riding, no speed or lean-angle challenges: lean numbers in the app are for learning, not a goal.
 - No personal data: do not post other people's plates, faces or home locations.
-- Bugs and feature requests: write to the project email or open an issue on GitHub. Thanks!
+- Bugs and feature requests: write to rideplan.app.assistance@gmail.com or open an issue on GitHub. Thanks!
 - Spam and insults are removed.
 
 ## Privacy rules for whoever posts
@@ -73,4 +73,4 @@ Rhythm: 1–2 posts a week, one story for every release (from the "What's new" t
 - **iPhone?** "Per ora solo Android: la versione iPhone è in lavorazione, segui il progetto per sapere quando esce."
 - **Where do I download it?** "Dalla pagina Releases su GitHub (link in bio): scegli il file arm64-v8a. L'app si aggiorna da sola."
 - **Is it free? Do you sell data?** "Gratis e open source. Non raccogliamo dati: niente account, niente server nostri, i giri restano sul tuo telefono."
-- **I found a bug.** "Grazie! Scrivici all'email del progetto (in bio) con modello del telefono e cosa è successo, oppure apri una issue su GitHub."
+- **I found a bug.** "Grazie! Scrivici a rideplan.app.assistance@gmail.com (in bio) con modello del telefono e cosa è successo, oppure apri una issue su GitHub."

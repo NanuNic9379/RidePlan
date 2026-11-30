@@ -5,11 +5,11 @@ personal data into the public repository.
 
 ## The inbox
 
-- A dedicated Gmail account for the project, also used for the social accounts (#308).
+- A dedicated Gmail account for the project (`rideplan.app.assistance@gmail.com`), also used for the social accounts (#308).
   Two-step verification on, recovery codes in a password manager.
 - Gmail labels: `rideplan/new` (filter: everything in the inbox), `rideplan/triaged`, `rideplan/spam`.
 - The address is published in the README, SECURITY.md (non-security bugs only), the social bios and,
-  later, in the app ("Report a problem").
+  in the app (Info, "Report a problem").
 
 ## The daily triage
 

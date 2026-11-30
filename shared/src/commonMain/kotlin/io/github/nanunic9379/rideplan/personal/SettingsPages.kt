@@ -78,6 +78,8 @@ import io.github.nanunic9379.rideplan.resources.hairpin_warnings_voice
 import io.github.nanunic9379.rideplan.resources.info_coffee
 import io.github.nanunic9379.rideplan.resources.info_coffee_text
 import io.github.nanunic9379.rideplan.resources.info_licences
+import io.github.nanunic9379.rideplan.resources.info_report
+import io.github.nanunic9379.rideplan.resources.info_report_text
 import io.github.nanunic9379.rideplan.resources.info_licences_text
 import io.github.nanunic9379.rideplan.resources.info_privacy
 import io.github.nanunic9379.rideplan.resources.info_source
@@ -719,6 +721,16 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
             NavRow(AppIcons.Shield, stringResource(Res.string.info_privacy), onClick = open?.let { { it(Links.PRIVACY) } })
             GroupDivider()
             NavRow(AppIcons.Coffee, stringResource(Res.string.info_coffee), stringResource(Res.string.info_coffee_text), onClick = open?.let { { it(Links.COFFEE) } })
+        }
+        platform?.reportProblem?.let { report ->
+            RowGroup {
+                NavRow(
+                    AppIcons.Mail,
+                    stringResource(Res.string.info_report),
+                    stringResource(Res.string.info_report_text),
+                    onClick = { report(ProblemReport.subject(platform.versionName), ProblemReport.body(platform.versionName, platform.deviceInfo)) },
+                )
+            }
         }
     }
 }

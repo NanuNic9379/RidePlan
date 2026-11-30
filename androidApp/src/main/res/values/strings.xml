@@ -12,4 +12,5 @@
     <string name="update_notification_channel">Updates</string>
     <string name="update_notification_title">RidePlan update available</string>
     <string name="update_notification_text">Tap Download to get version %1$s.</string>
+    <string name="report_no_mail_app">No mail app found. Address copied: %1$s</string>
 </resources>
