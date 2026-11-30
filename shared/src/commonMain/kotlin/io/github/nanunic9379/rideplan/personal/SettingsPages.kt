@@ -314,7 +314,6 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
     val s = store.data.settings
     var showMediaDisclosure by remember { mutableStateOf(false) }
     SubPage(stringResource(Res.string.settings_title), onBack = { rides.back() }) {
-        platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrSettingsRow(it, rides) }
         platform?.language?.let { lang ->
             RowGroup {
                 NavRow(
@@ -393,7 +392,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             }
             platform?.mediaAccess?.let { media ->
                 GroupDivider()
-                SwitchRow(AppIcons.Notes, stringResource(Res.string.now_playing_title), stringResource(Res.string.now_playing_text), s.nowPlayingBubble) { enabled ->
+                SwitchRow(AppIcons.MusicNote, stringResource(Res.string.now_playing_title), stringResource(Res.string.now_playing_text), s.nowPlayingBubble) { enabled ->
                     if (enabled) showMediaDisclosure = true
                     else store.update { it.copy(settings = it.settings.copy(nowPlayingBubble = false)) }
                 }
@@ -406,33 +405,26 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
                     )
                 }
             }
-        }
-        SectionLabel(stringResource(Res.string.photo_spots_title))
-        RowGroup {
+            GroupDivider()
             SwitchRow(AppIcons.PhotoSpotMarker, stringResource(Res.string.photo_spots_map_toggle), stringResource(Res.string.photo_spots_map_help), s.photoSpots, preserveIconColors = true) { enabled ->
                 store.update { it.copy(settings = it.settings.copy(photoSpots = enabled)) }
             }
             GroupDivider()
             NavRow(AppIcons.Map, stringResource(Res.string.photo_spots_manage), stringResource(Res.string.photo_spots_count, store.data.photoSpots.size), onClick = { rides.open(Dest.PhotoSpots) })
         }
-        SectionLabel(stringResource(Res.string.settings_app))
-        RowGroup {
-            if (platform?.backgroundUpdateChecksAvailable == true) {
+        // Info lives on the You tab: not twice (#300).
+        if (platform?.backgroundUpdateChecksAvailable == true) {
+            SectionLabel(stringResource(Res.string.settings_app))
+            RowGroup {
                 SwitchRow(
                     AppIcons.Refresh,
                     stringResource(Res.string.update_background_title),
                     stringResource(Res.string.update_background_text),
                     s.backgroundUpdateChecks,
                 ) { enabled -> store.update { it.copy(settings = it.settings.copy(backgroundUpdateChecks = enabled)) } }
-                GroupDivider()
             }
-            NavRow(
-                AppIcons.Info,
-                stringResource(Res.string.info_title),
-                platform?.let { stringResource(Res.string.info_version, it.versionName) },
-                onClick = { rides.open(Dest.Info) },
-            )
         }
+        platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrSettingsRow(it, rides) }
     }
     if (showMediaDisclosure) {
         val media = platform?.mediaAccess
