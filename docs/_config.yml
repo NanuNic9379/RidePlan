@@ -1,0 +1,35 @@
+# RidePlan handbook on GitHub Pages (#289).
+# Built by GitHub's own Jekyll (Settings > Pages > Deploy from branch: main, /docs): no workflow,
+# no theme download, no external fonts, scripts or analytics. Layout and styles are in _layouts/ and assets/.
+title: RidePlan handbook
+description: How RidePlan works, from what the rider sees to how the data and the releases are built.
+url: https://nanunic9379.github.io
+baseurl: /RidePlan
+lang: en
+
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+
+relative_links:
+  enabled: true
+  collections: false
+
+titles_from_headings:
+  enabled: true
+  strip_title: true
+  collections: false
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+# Internal notes, design sources and the standalone share page (docs/r) are not part of the handbook.
+exclude:
+  - claude-handoff-pr-268.md
+  - diagrams
+  - community/cover.html
+  - community/profile.svg

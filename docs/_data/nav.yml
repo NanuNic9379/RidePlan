@@ -1,0 +1,16 @@
+- title: Product
+  url: /handbook/product.html
+- title: Architecture
+  url: /handbook/architecture.html
+- title: Data flows
+  url: /handbook/data-flows.html
+- title: Data model
+  url: /handbook/data-model.html
+- title: Maintainers
+  url: /handbook/maintainers.html
+- title: Security and privacy
+  url: /handbook/security-privacy.html
+- title: Reference
+  url: /handbook/reference.html
+- title: Search
+  url: /search.html

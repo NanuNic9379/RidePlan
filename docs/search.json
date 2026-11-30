@@ -1,0 +1,6 @@
+---
+layout: null
+---
+[{% assign first = true %}{% for p in site.pages %}{% if p.name contains '.md' and p.title %}{% unless first %},{% endunless %}{% assign first = false %}
+{"title": {{ p.title | strip_html | jsonify }}, "url": {{ p.url | relative_url | jsonify }}, "text": {{ p.content | strip_html | strip_newlines | truncate: 6000 | jsonify }}}{% endif %}{% endfor %}
+]

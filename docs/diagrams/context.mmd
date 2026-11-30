@@ -1,0 +1,24 @@
+%% C4 level 1: system context of RidePlan
+flowchart LR
+  rider([Rider])
+  friend([Other riders])
+  maintainer([Maintainer])
+  subgraph phone[Rider phone]
+    app[RidePlan app<br/>Android; iPhone builds for the simulator only]
+  end
+  ofm[(OpenFreeMap<br/>map tiles)]
+  gh[(GitHub Releases<br/>app APKs, update manifest,<br/>road data, areas index)]
+  nostr[(Nostr relays<br/>optional, off by default)]
+  gmaps[(Google Maps short links<br/>import only)]
+  ci[GitHub Actions<br/>release and data pipelines]
+  osm[(OpenStreetMap extracts<br/>openstreetmap.fr, Geofabrik)]
+  rider -->|plans, navigates| app
+  app -->|QR, link, GPX file| friend
+  friend -->|QR, link, GPX file| app
+  app -->|tiles along the ride| ofm
+  app -->|downloads, update check| gh
+  app -.->|publish, follow rides| nostr
+  app -->|resolves a pasted link| gmaps
+  maintainer -->|merges to main, runs workflows| ci
+  ci -->|publishes| gh
+  osm -->|monthly extract| ci

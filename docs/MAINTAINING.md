@@ -6,7 +6,7 @@ or policy changes.
 
 ## Changes and pull requests
 
-- Start from an issue, make a branch, and open a pull request (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
+- Start from an issue, make a branch, and open a pull request (see [CONTRIBUTING.md](https://github.com/NanuNic9379/RidePlan/blob/main/CONTRIBUTING.md)).
 - Check the required CI jobs on the pull request and wait for a human approval if GitHub requests
   one. Do not bypass required reviews or status checks. Use the merge method offered by the
   repository settings.
