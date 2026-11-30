@@ -181,6 +181,16 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
     /** The next named/real stop ahead, excluding pass-throughs and the finish. */
     val nextStop: StopMark? get() = route.stops.drop(nextStopIndex).firstOrNull { it.arrival && !it.finish }
 
+    /** The stops still to visit (pass-throughs and the finish excluded), the next one first (#107). */
+    val upcomingStops: List<StopMark> get() = route.stops.drop(nextStopIndex).filter { it.arrival && !it.finish }
+
+    /** Riding time from [fromM] to [toM] along the route, null when the route has no time (#107). */
+    fun secondsBetween(fromM: Double, toM: Double): Double? {
+        val a = remainingSeconds(fromM) ?: return null
+        val b = remainingSeconds(toM) ?: return null
+        return (a - b).coerceAtLeast(0.0)
+    }
+
     /** Mark the next stop as passed, for tracks that cannot be recalculated on the phone. */
     fun skipNextStop(): StopMark? {
         val mark = nextStop ?: return null

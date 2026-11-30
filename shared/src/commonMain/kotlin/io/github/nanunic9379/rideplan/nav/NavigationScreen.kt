@@ -156,6 +156,11 @@ import io.github.nanunic9379.rideplan.resources.nav_speed_limit
 import io.github.nanunic9379.rideplan.resources.nav_speed_mph
 import io.github.nanunic9379.rideplan.resources.nav_speed_over
 import io.github.nanunic9379.rideplan.resources.nav_stop_number
+import io.github.nanunic9379.rideplan.personal.is24HourClock
+import io.github.nanunic9379.rideplan.personal.localMinutesOfDay
+import io.github.nanunic9379.rideplan.ride.StopPlan
+import io.github.nanunic9379.rideplan.resources.nav_eta_plan
+import io.github.nanunic9379.rideplan.resources.nav_to_finish_at
 import io.github.nanunic9379.rideplan.resources.nav_stop_reached
 import io.github.nanunic9379.rideplan.resources.nav_then
 import io.github.nanunic9379.rideplan.resources.nav_to_finish
@@ -215,6 +220,8 @@ private object NavColors {
     val MeStroke = Color.White
     val Stop = Color.White
     val StopStroke = Color(0xFF1C1B26)
+    /** Ahead of the planned time (#107). */
+    val Early = Color(0xFF2E9E5B)
     /** The speed limit sign (#31): red ring on white, all red when riding faster. */
     val LimitRing = Color(0xFFD32F2F)
     val LimitFace = Color.White
@@ -969,6 +976,33 @@ private fun BottomBar(session: NavigationSession, onExit: () -> Unit, modifier: 
             if (u != null) {
                 val units = LocalUnits.current
                 val shown = speedShown(u.speedMps, u.speedLimitKmh, units)
+                val nowMin = localMinutesOfDay()
+                val h24 = is24HourClock()
+                val nextMark = session.navigator.nextStop
+                val nextSeconds = nextMark?.let { session.navigator.secondsBetween(u.alongM, it.along) }
+                if (nextMark != null) {
+                    val eta = nextSeconds?.let { NavEta.clockAfter(nowMin, it) }
+                    val planned = nextMark.stop.plan?.time
+                    val status = if (eta != null) NavEta.status(eta, planned) else NavEta.Status.NONE
+                    val statusColor = when (status) {
+                        NavEta.Status.LATE -> MaterialTheme.colorScheme.error
+                        NavEta.Status.EARLY -> NavColors.Early
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
+                    val name = nextMark.stop.name ?: stringResource(Res.string.nav_stop_number, nextMark.index + 1)
+                    val distance = distanceText((nextMark.along - u.alongM).coerceAtLeast(0.0))
+                    val clock = eta?.let { StopPlan.timeText(it, h24) }
+                    val plan = planned?.let { stringResource(Res.string.nav_eta_plan, StopPlan.timeText(it, h24)) }
+                    val delta = if (eta != null) NavEta.deltaText(eta, planned) else null
+                    val planPart = plan?.let { p -> "($p" + (delta?.let { " · $it min" } ?: "") + ")" }
+                    Text(
+                        listOfNotNull(name, distance, clock, planPart).joinToString(" · "),
+                        style = MaterialTheme.typography.titleMedium.merge(TabularFigures),
+                        color = statusColor,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 val unit = stringResource(if (units == Units.MILES) Res.string.nav_speed_mph else Res.string.nav_speed_kmh)
                 val speedColor by animateColorAsState(
                     if (shown.over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
@@ -992,7 +1026,13 @@ private fun BottomBar(session: NavigationSession, onExit: () -> Unit, modifier: 
                     Column(Modifier.weight(1f)) {
                         val parts = listOfNotNull(distanceText(u.remainingM), u.remainingSeconds?.let { durationText(it) })
                         Text(parts.joinToString(" · "), style = MaterialTheme.typography.titleLarge.merge(TabularFigures))
-                        Text(stringResource(Res.string.nav_to_finish), style = MaterialTheme.typography.labelMedium)
+                        val finishClock = u.remainingSeconds?.let {
+                            StopPlan.timeText(NavEta.finishClock(nowMin, it, NavEta.pauseMinutes(session.navigator.upcomingStops)), h24)
+                        }
+                        Text(
+                            if (finishClock != null) stringResource(Res.string.nav_to_finish_at, finishClock) else stringResource(Res.string.nav_to_finish),
+                            style = MaterialTheme.typography.labelLarge.merge(TabularFigures),
+                        )
                     }
                 }
             }

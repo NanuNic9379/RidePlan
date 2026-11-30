@@ -6,3 +6,6 @@ import androidx.compose.ui.platform.LocalContext
 
 @Composable
 actual fun is24HourClock(): Boolean = DateFormat.is24HourFormat(LocalContext.current)
+
+actual fun localMinutesOfDay(): Int =
+    java.util.Calendar.getInstance().let { it.get(java.util.Calendar.HOUR_OF_DAY) * 60 + it.get(java.util.Calendar.MINUTE) }

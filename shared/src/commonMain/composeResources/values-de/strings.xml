@@ -227,6 +227,8 @@
     <string name="nav_follow_track">Dem Track folgen</string>
     <string name="nav_then">Dann</string>
     <string name="nav_to_finish">bis zum Ziel</string>
+    <string name="nav_to_finish_at">bis zum Ziel · %1$s</string>
+    <string name="nav_eta_plan">Plan %1$s</string>
     <string name="nav_speed_kmh">km/h</string>
     <string name="nav_speed_mph">mph</string>
     <string name="nav_speed_limit">Tempolimit %1$s</string>
