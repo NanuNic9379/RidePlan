@@ -167,6 +167,8 @@ import io.github.nanunic9379.rideplan.resources.update_checking
 import io.github.nanunic9379.rideplan.resources.update_err_network
 import io.github.nanunic9379.rideplan.resources.update_latest
 import io.github.nanunic9379.rideplan.resources.update_retry
+import io.github.nanunic9379.rideplan.resources.tour_open
+import io.github.nanunic9379.rideplan.resources.tour_open_sub
 import io.github.nanunic9379.rideplan.resources.whats_new_open
 import io.github.nanunic9379.rideplan.resources.whats_new_open_sub
 import io.github.nanunic9379.rideplan.resources.wifi_only
@@ -701,6 +703,9 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
                     store.update { it.copy(settings = it.settings.copy(checkUpdates = v)) }
                 }
             }
+        }
+        RowGroup {
+            NavRow(AppIcons.Explore, stringResource(Res.string.tour_open), stringResource(Res.string.tour_open_sub), onClick = { rides.tourOpen = true })
         }
         platform?.whatsNew?.takeIf { it.canOpenLatest }?.let { whatsNew ->
             RowGroup {

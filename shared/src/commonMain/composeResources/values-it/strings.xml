@@ -1060,4 +1060,32 @@
         <item quantity="one">Inutilizzato da %1$d giorno</item>
         <item quantity="other">Inutilizzato da %1$d giorni</item>
     </plurals>
+    <!-- Guided tour (#295) -->
+    <string name="tour_open">Tour guidato</string>
+    <string name="tour_open_sub">Una carrellata di ciò che sa fare RidePlan</string>
+    <string name="tour_offer_title">Vuoi fare un giro di prova?</string>
+    <string name="tour_offer_text">Poche schede brevi mostrano dove sono le funzioni principali. Puoi saltarlo ora e ritrovarlo più tardi in Info e aggiornamenti.</string>
+    <string name="tour_offer_start">Avvia il tour</string>
+    <string name="tour_offer_later">Non ora</string>
+    <string name="tour_progress">Passo %1$d di %2$d</string>
+    <string name="tour_next">Avanti</string>
+    <string name="tour_back">Indietro</string>
+    <string name="tour_skip">Salta</string>
+    <string name="tour_done">Fine</string>
+    <string name="tour_plan_title">Pianifica un giro sulla mappa</string>
+    <string name="tour_plan_text">Cerca un luogo o tocca la mappa per aggiungere tappe: il percorso segue le strade. Scegli una modalità di guida e la tua moto imposta le regole, per esempio niente autostrade sotto i 150 cc.</string>
+    <string name="tour_stops_title">Tappe e giorni</string>
+    <string name="tour_stops_text">Aggiungi distributori, punti panoramici e soste lungo la strada. Segna una tappa come pernottamento per dividere un giro lungo in giorni.</string>
+    <string name="tour_offline_title">Pronto senza segnale</string>
+    <string name="tour_offline_text">Scarica la mappa e i dati stradali di un giro prima di partire, così il percorso e un eventuale nuovo percorso funzionano anche senza segnale. In Impostazioni, Dati mappa scaricati puoi eliminare ciò che non serve o rimuovere in automatico i dati inutilizzati.</string>
+    <string name="tour_navigate_title">Navigazione</string>
+    <string name="tour_navigate_text">Guida vocale con l'orario di arrivo alla prossima tappa e un avviso quando l'autonomia è bassa. Con una traccia GPX, RidePlan ti dice di seguirla o di rientrarci.</string>
+    <string name="tour_crash_title">Allarme caduta</string>
+    <string name="tour_crash_text">Mentre navighi, RidePlan può avvisare i contatti che scegli se rileva una caduta. Lo attivi in Impostazioni e, altrimenti, nulla esce dal telefono.</string>
+    <string name="tour_garage_title">Garage e manutenzione</string>
+    <string name="tour_garage_text">Aggiungi le tue moto in Tu, Garage. Indica il contachilometri e RidePlan ti ricorda quando sono in scadenza catena, olio, gomme o freni.</string>
+    <string name="tour_share_title">Condivisione e zone private</string>
+    <string name="tour_share_text">Condividi un giro come file GPX, codice QR o link. Aggiungi casa come zona privata e viene esclusa da tutto ciò che condividi, con un'anteprima di cosa esce dal telefono.</string>
+    <string name="tour_help_title">L'aiuto è sempre qui</string>
+    <string name="tour_help_text">Riapri questo tour da Tu, Info e aggiornamenti. Qualcosa non va? Usa Segnala un problema: si apre la tua app di posta con una bozza e non parte nulla finché non premi invia.</string>
 </resources>
