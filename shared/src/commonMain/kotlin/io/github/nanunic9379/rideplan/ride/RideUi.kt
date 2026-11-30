@@ -561,12 +561,13 @@ fun RideSheet(
             }
             Spacer(Modifier.height(16.dp))
         }
+        // The divider is pinned under the header: content scrolls beneath a visible edge, not a bare cut (#300).
+        HorizontalDivider(Modifier.padding(horizontal = 24.dp))
         Column(
             Modifier.heightIn(max = maxBodyHeight).verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+                .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            HorizontalDivider()
             RouteSection(route, routeActions, ride)
             RideNotes(ride, route)
             FuelSection(state, routeActions, bike)

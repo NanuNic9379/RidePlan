@@ -3,6 +3,8 @@ package io.github.nanunic9379.rideplan.personal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -10,6 +12,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -249,13 +252,34 @@ fun PhotoSpotEditorDialog(
     )
 }
 
-/** Shared map-point editor. New points get their coordinates from a deliberate map tap. */
+/**
+ * Editor for a point just chosen on the map (#300). It is a card at the bottom, not a dialog:
+ * the map stays visible above it and the caller keeps the chosen point in view.
+ */
 @Composable
-fun NewPhotoSpotDialog(point: LatLon, onDismiss: () -> Unit, onSave: (PhotoSpot) -> Unit) {
-    PhotoSpotEditorDialog(
-        initialName = "", initialDetails = "", initialUrl = "", onDismiss = onDismiss,
-        onSave = { name, details, url ->
-            onSave(PhotoSpot(ProfileData.newId(), name, details, point.lat, point.lon, url.trim().ifEmpty { null }))
-        },
-    )
+fun NewPhotoSpotSheet(point: LatLon, onDismiss: () -> Unit, onSave: (PhotoSpot) -> Unit, modifier: Modifier = Modifier) {
+    var name by remember { mutableStateOf("") }
+    var details by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+    val validUrl = url.isBlank() || (url.startsWith("https://") && url.length in 9..2048 && url.none { it <= ' ' || it == '' })
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.large,
+        shadowElevation = 8.dp,
+        modifier = modifier.fillMaxWidth().padding(12.dp).navigationBarsPadding().imePadding(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(Res.string.photo_spots_editor_title), style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(Res.string.photo_spots_name)) }, singleLine = true)
+            OutlinedTextField(details, { details = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(Res.string.photo_spots_details)) }, minLines = 2, maxLines = 2)
+            OutlinedTextField(url, { url = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(Res.string.photo_spots_url)) }, singleLine = true, isError = !validUrl)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.route_cancel)) }
+                Button(
+                    onClick = { onSave(PhotoSpot(ProfileData.newId(), name.trim(), details.trim(), point.lat, point.lon, url.trim().ifEmpty { null })) },
+                    enabled = name.isNotBlank() && validUrl,
+                ) { Text(stringResource(Res.string.stop_edit_done)) }
+            }
+        }
+    }
 }

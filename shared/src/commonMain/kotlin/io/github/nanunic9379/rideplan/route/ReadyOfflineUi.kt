@@ -42,6 +42,8 @@ import io.github.nanunic9379.rideplan.resources.ready_get_all
 import io.github.nanunic9379.rideplan.resources.ready_looking_up
 import io.github.nanunic9379.rideplan.resources.ready_map_too_long
 import io.github.nanunic9379.rideplan.resources.ready_missing
+import io.github.nanunic9379.rideplan.resources.ready_why
+import io.github.nanunic9379.rideplan.resources.ready_map_size
 import io.github.nanunic9379.rideplan.resources.ready_mobile_ask
 import io.github.nanunic9379.rideplan.resources.ready_not_covered
 import io.github.nanunic9379.rideplan.resources.ready_ok_text
@@ -183,6 +185,7 @@ class ReadyOfflineActions(
     /** Start a temporary visual map download without waiting for Wi-Fi or delaying navigation. */
     fun navigationStarted(ride: Ride) {
         if (ride.straightLines) return
+        rideMap.keepTemporary()
         val generation = ++navigationGeneration
         scope.launch {
             val key = RideMap.rideKey(ride.track)
@@ -322,6 +325,12 @@ fun ReadyOfflineSection(ride: Ride, ready: ReadyOfflineActions) {
             else -> {
                 Line(AppIcons.Warning, stringResource(Res.string.ready_title_missing), error = true, title = true)
                 Text(stringResource(Res.string.ready_missing, partsText(readiness.missing)), style = MaterialTheme.typography.bodyMedium)
+                // What the download is for and how big the map is, before the button (#300).
+                val mapBytes = readiness.mapPlan?.takeIf { readiness.mapMissing }?.estimate?.bytes
+                Text(
+                    stringResource(Res.string.ready_why) + if (mapBytes != null) " " + stringResource(Res.string.ready_map_size, formatBytes(mapBytes)) else "",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 if (readiness.mapMissing && readiness.mapPlan == null) {
                     Text(stringResource(Res.string.ready_map_too_long), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

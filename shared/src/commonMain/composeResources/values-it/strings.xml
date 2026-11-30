@@ -852,6 +852,8 @@
     <string name="ready_part_road">dati stradali</string>
     <string name="ready_part_map">mappa</string>
     <string name="ready_part_map_update">aggiornamento mappa</string>
+    <string name="ready_why">I dati stradali permettono all’app di trovare un nuovo percorso se esci da questo senza segnale. La mappa tiene le strade sullo schermo.</string>
+    <string name="ready_map_size">La mappa pesa circa %1$s.</string>
     <string name="ready_get_all">Scarica ciò che manca</string>
     <string name="ready_checking">Controllo cosa c’è sul telefono…</string>
     <string name="ready_looking_up">Cerco cosa scaricare…</string>
@@ -864,7 +866,7 @@
     <string name="ready_not_covered">Per questa zona non ci sono ancora dati stradali: senza campo l’app non può trovare un nuovo percorso.</string>
     <string name="ready_map_too_long">Il giro è troppo lungo per un solo download della mappa: dividilo in tappe.</string>
     <string name="nav_offline_title">Non pronto senza campo</string>
-    <string name="nav_offline_text">Manca: %1$s. Senza campo la mappa può restare vuota e l’app non trova un nuovo percorso se esci da questo.</string>
+    <string name="nav_offline_text">Manca: %1$s. I dati stradali permettono all’app di trovare un nuovo percorso se esci da questo senza segnale. Scaricali ora: restano sul telefono. Se navighi comunque, senza segnale la mappa può restare vuota.</string>
     <string name="nav_offline_download">Scarica ora</string>
     <string name="nav_offline_download_size">Scarica ora (%1$s)</string>
     <string name="nav_offline_anyway">Naviga comunque</string>

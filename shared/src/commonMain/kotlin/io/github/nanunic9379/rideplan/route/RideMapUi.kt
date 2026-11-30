@@ -96,6 +96,8 @@ class RideMapActions(
     val downloadTemporary: (request: RideMapRequest) -> Unit = {},
     /** Removes only the maps fetched temporarily for navigation. */
     val clearTemporary: () -> Unit = {},
+    /** A new navigation starts: temporary maps waiting to be removed are kept (#300). */
+    val keepTemporary: () -> Unit = {},
 ) {
     var saved by mutableStateOf<List<SavedRideMap>>(emptyList())
     /** Current session's temporary maps are tracked separately and never exposed as saved data. */
