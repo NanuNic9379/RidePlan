@@ -1,0 +1,119 @@
+# Maintainers and contributors
+
+Short, current instructions. When a command or policy changes, the workflow files and the repository
+settings win over this page. Existing authorities: [CONTRIBUTING.md](https://github.com/NanuNic9379/RidePlan/blob/main/CONTRIBUTING.md),
+[maintainer guide](../MAINTAINING.md), [RELEASES.md](../RELEASES.md), [field test](../field-test.md).
+
+## Rules of the road
+
+- Every change starts from an issue, then a branch and a pull request, from the point of view of the
+  person riding.
+- No library that collects data or needs an account. Dependencies must be compatible with GPL-3.0.
+- Code, comments and docs in English; app texts in all five languages.
+- Owner approval is required (CODEOWNERS). Do not bypass required checks.
+
+## Local setup
+
+You need JDK 21 and the Android SDK (platform 37). On macOS with Xcode you can also build the iPhone
+simulator app.
+
+```
+./gradlew :androidApp:assembleGithubDebug   # APK in androidApp/build/outputs/apk/github/debug
+./gradlew :androidApp:assembleFdroidDebug   # F-Droid flavor
+./gradlew :shared:compileAndroidMain -q     # fast compile of the shared code
+./gradlew :shared:testAndroidHostTest       # unit tests of the shared code
+python3 -m unittest discover -s data        # road data scripts
+python3 data/valhalla_version.py --check    # engine and data versions agree
+```
+
+Full check before a pull request: `./gradlew :shared:allTests :androidApp:assembleDebug`. CI runs the same
+build plus a release build and an emulator launch test.
+
+## Build variants
+
+| Variant | Use |
+|---|---|
+| `githubDebug` | Daily development. The updater is off in debug builds. |
+| `githubRelease` | What the Releases ship. Signed with the release key only when the key is supplied; otherwise with the debug key, which cannot update a Release install. |
+| `fdroidDebug`, `fdroidRelease` | No updater, no install permission. Permission lists in `androidApp/permissions/`. |
+| iOS simulator | `./gradlew :shared:iosSimulatorArm64Test`, then `xcodebuild` in `iosApp/` with `CODE_SIGNING_ALLOWED=NO`. macOS only. |
+
+## Tests
+
+- `:shared:testAndroidHostTest` covers the domain code. It also checks that every language has every
+  string key with the same placeholders. Add new strings to all five `strings.xml` files, without
+  escaping apostrophes.
+- `data/` has Python unit tests, including a check that every shipped library is listed in the app's
+  licences screen (`data/test_licences.py`).
+- Behavior in the real app is checked on an emulator or phone: record steps and results in the pull request.
+
+## Emulator and simulator
+
+- Use a separate emulator profile or a test phone, never the phone that holds your personal rides, or
+  back up its profile first. Installing a debug build over a Release build fails on signature, which is
+  expected.
+- CI starts an API 35 x86_64 emulator, installs the debug APK, pushes a minimal profile and opens a ride
+  link to check that the app launches without a crash. The same recipe works locally with `adb`.
+- Real-phone field tests follow [field-test.md](../field-test.md).
+
+## Releases
+
+1. Merge to `main`. If the change affects the app, `release.yml` builds signed APKs for each ABI and
+   publishes Release `v0.1.N` with `rideplan-update.json` (N = commits on `main` + 100).
+   Documentation, `data/` and `routing-*` workflow changes do not trigger it.
+2. Planned releases (v0.2 ... v1.4) are GitHub milestones: [RELEASES.md](../RELEASES.md).
+3. Before calling a build stable follow the checklist in [MAINTAINING.md](../MAINTAINING.md#before-calling-a-build-stable).
+4. If the signing secret is missing the workflow warns and publishes nothing.
+
+## Data jobs
+
+Italy: `gh workflow run routing-data.yml`. Other areas: `gh workflow run routing-areas.yml -f areas=alps`.
+Both also run monthly. How to add an area, read a failed run and re-enable a schedule disabled after 60
+days of inactivity: [MAINTAINING.md](../MAINTAINING.md#build-and-publish-road-data) and
+[WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md).
+
+## Secrets
+
+Only GitHub Actions secrets, never in the repository: `RIDEPLAN_KEYSTORE_B64`, `RIDEPLAN_KEYSTORE_PASSWORD`,
+`RIDEPLAN_KEY_ALIAS`, `RIDEPLAN_KEY_PASSWORD`. The decoded key is a temporary runner file removed after the
+build. Never paste a key, password or Nostr private key (`nsec...`) in an issue or chat. Social account
+tokens are handled outside the repository ([social-media.md](../community/social-media.md)).
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| Gradle: "Dependency verification failed" | A dependency changed. Run **Refresh dependency verification** on the branch, commit the artifact as `gradle/verification-metadata.xml` ([CONTRIBUTING.md](https://github.com/NanuNic9379/RidePlan/blob/main/CONTRIBUTING.md#updating-dependencies)). |
+| `StringsTest` fails | A language lacks a key, a placeholder differs, or an apostrophe was escaped. |
+| Permissions check fails | The manifest changed; update `androidApp/permissions/*.txt` on purpose, with a reason in the PR. |
+| APK size budget fails | `scripts/report_apk_size.py` prints sizes against budgets. |
+| App does not offer an update | Debug build, update checks off, or the Release APK is not signed with the same key. |
+| Data run failed | [Diagnose a failed data run](../MAINTAINING.md#diagnose-a-failed-data-run). |
+| Handbook check fails | Read the message: it names the file and the missing link or diagram. |
+
+## Updating the handbook
+
+The handbook is Markdown in `docs/`, published by GitHub Pages from the `docs/` folder of `main`
+(Settings, Pages, "Deploy from a branch", `main`, `/docs`). There is no build step in the repository;
+GitHub runs Jekyll with the layout in `docs/_layouts/` and the style in `docs/assets/handbook.css`.
+
+- **Edit a page:** change the Markdown, open a pull request. Link other pages with relative `.md` links
+  inside `docs/` (they work on GitHub and on the site) and with full `https://github.com/NanuNic9379/RidePlan/blob/main/...`
+  URLs for files outside `docs/`.
+- **Add a page:** create it under `docs/` with a single `# Title` first line, add it to `docs/_data/nav.yml`
+  if it is a main topic and to [the index](../index.md).
+- **Change a diagram:** edit the `.mmd` file in `docs/diagrams/`, then render:
+
+  ```
+  python3 scripts/render_diagrams.py            # needs Node.js and Chrome (set PUPPETEER_EXECUTABLE_PATH if needed)
+  ```
+
+  Commit the source and the SVG together. Each SVG starts with the hash of its source; the check fails if
+  they differ. Update a diagram whenever the code it describes changes (a flow, a module, a persisted field).
+- **Check before the pull request:** `python3 scripts/check_docs.py`. It verifies that relative links
+  and images exist, that every diagram source has a current SVG and that every SVG is used by a page. The
+  `docs.yml` workflow runs it on every change to `docs/`.
+- **Keep it honest:** check statements against the code and workflows, mark planned work as planned, and
+  link the authoritative document instead of copying it.
+- **Site search** is a small script reading `search.json`, generated from the pages at build time.
+- **First-time enablement** needs the repository owner: Settings, Pages, source `main`, folder `/docs`.

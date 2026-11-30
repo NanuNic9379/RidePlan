@@ -1,0 +1,27 @@
+%% Route planning with on-phone Valhalla
+sequenceDiagram
+  actor Rider
+  participant UI as Compose UI (shared)
+  participant S as Session / RouteService
+  participant A as RoutingAreas (index)
+  participant GH as GitHub Releases
+  participant V as Valhalla engine
+  Rider->>UI: add or drag stops
+  UI->>S: route(stops, options)
+  S->>S: localData(points): installed area cells covering all stops
+  alt cells installed
+    S->>V: route with motorcycle profile and curve settings
+    V-->>S: track, distance, time, maneuvers
+    S-->>UI: Ride with route
+  else no data on the phone
+    S->>A: published areas that may hold the ride
+    A->>GH: areas.json, cells.json of candidates
+    GH-->>S: manifests
+    S-->>UI: offer download with size
+    Rider->>UI: confirm download
+    S->>GH: cell packs, fuel lists, road-notes.json
+    S->>V: route
+    V-->>S: result
+    S-->>UI: Ride with route
+  end
+  UI-->>Rider: line on the map, distance, time, warnings

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ site.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title and page.url != '/' %}{{ page.title | strip_html }} - {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ site.description }}">
+  <link rel="stylesheet" href="{{ '/assets/handbook.css' | relative_url }}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{ '/' | relative_url }}">RidePlan <span>handbook</span></a>
+    <nav aria-label="Handbook">
+      {% for item in site.data.nav %}<a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}
+      <a href="https://github.com/NanuNic9379/RidePlan">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    {{ content }}
+  </main>
+  <footer>
+    <p>RidePlan is free software, GPL-3.0. This site sets no cookies and loads nothing from other servers.
+    Found a mistake? <a href="https://github.com/NanuNic9379/RidePlan/issues">Open an issue</a> or write to
+    <a href="mailto:rideplan.app.assistance@gmail.com">rideplan.app.assistance@gmail.com</a>.
+    Security problems go only through the private report in
+    <a href="https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+  </footer>
+</body>
+</html>

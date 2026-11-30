@@ -1,0 +1,19 @@
+%% CI, release, data and Pages workflows
+flowchart TB
+  pr[Pull request]
+  ci[ci.yml<br/>data tests, Valhalla version check,<br/>Gradle build and tests, APK size budget,<br/>emulator launch smoke]
+  perm[android-permissions.yml<br/>permission allowlists]
+  docs[docs.yml<br/>handbook link and diagram check]
+  main[Merge to main]
+  rel[release.yml<br/>version 0.1.N = commits + 100<br/>signed with repository secrets]
+  apk[(Release v0.1.N<br/>APKs per ABI + rideplan-update.json)]
+  data[routing-data.yml, routing-areas.yml<br/>manual, monthly, relevant pushes]
+  droad[(Releases routing-*, routing-index)]
+  pages[GitHub Pages<br/>docs/ folder of main]
+  pr --> ci
+  pr --> perm
+  pr --> docs
+  pr --> main
+  main --> rel --> apk
+  main --> data --> droad
+  main --> pages

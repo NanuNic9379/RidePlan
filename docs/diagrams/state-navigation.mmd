@@ -1,0 +1,15 @@
+%% Navigation session states (nav/NavigationSession.kt)
+stateDiagram-v2
+  [*] --> Planning
+  Planning --> AskPermission: tap Navigate
+  AskPermission --> Planning: location denied
+  AskPermission --> Guiding: location granted
+  Guiding --> Rerouting: left the route
+  Rerouting --> Guiding: new route
+  Rerouting --> Guiding: reroute failed, keep original track
+  Guiding --> Paused: long stop, battery saving
+  Paused --> Guiding: rider resumes
+  Guiding --> Arrived: reached the finish
+  Arrived --> Planning: mark as ridden and exit
+  Guiding --> Planning: Exit or Stop navigation
+  Paused --> Planning: Exit

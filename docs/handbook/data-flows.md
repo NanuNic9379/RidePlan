@@ -1,0 +1,119 @@
+# Data flows
+
+Each diagram has an editable Mermaid source in
+[`docs/diagrams/`](https://github.com/NanuNic9379/RidePlan/tree/main/docs/diagrams) and a rendered SVG in
+`docs/assets/diagrams/`. See [Updating the handbook](maintainers.md#updating-the-handbook).
+
+## Route planning
+
+![Sequence: route planning with local data or after a download](../assets/diagrams/seq-route-planning.svg)
+
+Source: [`seq-route-planning.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/seq-route-planning.mmd).
+
+- `RouteService.localData` looks for installed cells that cover every stop: first an area whose outline
+  holds all stops, then a ride across areas (each leg uses its own area's engine and the legs are
+  joined), then, if allowed, an area whose cells merely cover the stops, then whole regions from before
+  the area scheme.
+- Without local data, `publishedAreas` reads the area index and each candidate's `cells.json`, keeps
+  those whose Valhalla version is compatible with the app, and `plan` computes what to download. With
+  no network but usable local data, the local data is used.
+- The motorcycle profile, curve level and avoid options come from `RouteOptions` and the garage;
+  fixed safety settings are always sent ([ROUTING.md](../ROUTING.md)). Very long rides are split to
+  stay under Valhalla's distance limit.
+
+## Offline download: ready without signal
+
+![Sequence: road data then ride map download](../assets/diagrams/seq-offline-download.svg)
+
+Source: [`seq-offline-download.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/seq-offline-download.mmd).
+
+- `ReadyOffline` reports what a ride lacks: `ROAD_DATA`, `MAP` (not saved or half downloaded) or
+  `MAP_UPDATE` (OpenFreeMap has published newer tiles).
+- The map corridor is the set of zoom-14 tiles within 5 km of the track plus their parents down to
+  zoom 5, with the highest max zoom that stays within 3,000 tiles and 50 MB
+  ([OFFLINE-MAP.md](../OFFLINE-MAP.md)). Requests to OpenFreeMap are limited to four at a time and carry a
+  `RidePlan/<version>` user agent.
+- Road-data files come from the GitHub Release of the area; the manifest lists the packs and the app
+  skips what it already has.
+
+## Update download and install
+
+![Sequence: update check, download, verification and install](../assets/diagrams/seq-update.svg)
+
+Source: [`seq-update.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/seq-update.mmd).
+
+- Only the `github` flavor. The manifest is the static asset `rideplan-update.json` of the latest
+  Release, so the anonymous REST API rate limit is not involved.
+- `UpdateRules.isNewer` compares the Release tag with the installed version code; `pickApk` chooses the
+  APK for the phone's ABI. An asset with no SHA-256 digest is never installed.
+- The APK is downloaded into app-private storage and its SHA-256 is verified. Android itself checks
+  that the new APK is signed with the same certificate as the installed one, and asks the rider to
+  confirm. Certificate fingerprint: [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md).
+
+## Sharing and importing a ride
+
+![Sequence: sharing through a QR code, link or GPX file and importing on another phone](../assets/diagrams/seq-share-import.svg)
+
+Source: [`seq-share-import.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/seq-share-import.mmd).
+
+- **Private zones and cuts** are applied to every way of sharing; the preview shows what goes out and
+  nothing can be shared if the whole ride is inside the zones.
+- **Link and QR:** the ride is in the part after `#` of `https://nanunic9379.github.io/RidePlan/r/#...`,
+  which a browser never sends to a server. A calculated route travels as its stops (every phone
+  recalculates it); a GPX track travels simplified, up to 150 points so the QR stays scannable. The
+  page `docs/r/` is static and hands the data to the app (`rideplan://r?d=...`).
+- **GPX:** GPX 1.1 without timestamps, so it does not tell when the rider left home.
+- **Import:** `RideImport` reads GPX and KML; `RideLink` reads RidePlan links; pasted Google Maps links are
+  resolved (short links follow redirects only). Files are size-limited (`RideArchive.MAX_BYTES`) and
+  invalid input produces an `ImportError`, never a crash. An imported ride waits in "Received".
+- **Nostr publishing** is optional, off by default and in progress; see [social.md](../social.md) and
+  [Security and privacy](security-privacy.md).
+
+## Navigation states
+
+![State diagram of a navigation session](../assets/diagrams/state-navigation.svg)
+
+Source: [`state-navigation.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/state-navigation.mmd).
+
+`NavigationSession` holds the state shown on screen (`permission`, `rerouting`, `rerouteFailed`, `paused`,
+`arrived`). The position is used only between Navigate and Exit. Re-routing needs road data; without
+it the rider is guided along the original track. The background service stops at the finish, on Exit,
+when the app is swiped away, or after a long stop (paused to save battery).
+
+## Road data pipeline
+
+![Flowchart: OSM extract to Valhalla tiles, grid cells, Releases and the app](../assets/diagrams/pipeline-data.svg)
+
+Source: [`pipeline-data.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/pipeline-data.mmd).
+
+| Stage | Where |
+|---|---|
+| Choose areas | `data/routing-areas.json`; `routing_areas.py matrix`/`config` |
+| Download OSM extract, record its date | `routing-data.yml` (Italy, openstreetmap.fr) and `routing-areas.yml` (Geofabrik and others) |
+| Fuel stations, road notes (seasonal closures, speed cameras) | `data/routing_data.py`, `data/road_notes.py` |
+| Filter roads, ferries, turn restrictions, boundaries | `osmium` in the workflow |
+| Build Valhalla tiles | Engine version pinned by `valhalla-engine` in `gradle/libs.versions.toml`; `data/valhalla_version.py --check` keeps data and app in step |
+| Split into 1-degree grid cells and packs, write `cells.json` | `routing_data.py cells` |
+| Check Release size and file count, publish | `routing_data.py`, `gh release` |
+| Publish the area index (`routing-index`, `areas.json`) | `routing-areas.yml`, job `Index of the areas` |
+| Report a failed scheduled run | Opens or updates the "Data build failed" issue |
+
+Schedules: Italy on the 1st of each month at 02:00 UTC, other areas at 03:00 UTC. Procedures and
+failure diagnosis: [maintainer guide](../MAINTAINING.md).
+
+## CI and release pipeline
+
+![Flowchart: pull request checks, merge to main, release and data workflows, Pages](../assets/diagrams/release-ci.svg)
+
+Source: [`release-ci.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/release-ci.mmd).
+
+| Workflow | Purpose |
+|---|---|
+| `ci.yml` | Data script tests, Valhalla version check, Gradle build of debug and GitHub release APKs, host tests, APK size budget, Android emulator launch smoke. Text-only changes are skipped. The iPhone job runs only by hand. |
+| `android-permissions.yml` | Compares the merged manifest permissions with the allowlists. |
+| `release.yml` | On every app-affecting push to `main`: signed APKs per ABI, `rideplan-update.json`, GitHub Release `v0.1.N`. Needs the signing secrets. |
+| `routing-data.yml`, `routing-areas.yml` | Road data builds described above. |
+| `dependency-verification.yml` | Manual: regenerates `gradle/verification-metadata.xml` on a clean runner. |
+| `docs.yml` | Checks the handbook: links, diagram sources and rendered images. |
+
+All workflows use pinned action SHAs and `permissions: contents: read` by default (#122).

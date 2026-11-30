@@ -1,0 +1,22 @@
+%% In-app update, GitHub flavor only
+sequenceDiagram
+  participant App as App start or UpdateCheckWorker
+  participant U as GithubUpdater
+  participant GH as GitHub Releases
+  participant PI as Android PackageInstaller
+  actor Rider
+  App->>U: latestNewer()
+  U->>GH: GET releases/latest/download/rideplan-update.json
+  GH-->>U: tag, assets with sha256 digest
+  U->>U: newer than installed version code? pick APK for the phone ABI
+  U-->>App: ReleaseInfo, or null
+  App-->>Rider: banner or notification
+  Rider->>App: Update
+  App->>U: download(release)
+  U->>GH: APK
+  U->>U: verify SHA-256, keep in app-private storage
+  App->>U: install(apk)
+  U->>PI: session MODE_FULL_INSTALL
+  PI-->>Rider: system confirmation
+  Rider->>PI: confirm
+  PI-->>App: result to InstallResultReceiver

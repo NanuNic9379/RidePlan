@@ -1,0 +1,23 @@
+%% Ready without signal: road data, then the ride map
+sequenceDiagram
+  actor Rider
+  participant UI as Ready offline UI
+  participant R as ReadyOffline (route/)
+  participant S as RouteService
+  participant M as RideMapDownloads
+  participant GH as GitHub Releases
+  participant OFM as OpenFreeMap
+  Rider->>UI: open ride, see what is missing
+  UI->>R: readiness(ride)
+  R-->>UI: missing = ROAD_DATA, MAP, MAP_UPDATE
+  Rider->>UI: tap download (Wi-Fi only by default)
+  UI->>S: download road data cells
+  S->>GH: cells.json, packs, fuel, road notes
+  GH-->>S: files
+  S-->>UI: road data ready
+  UI->>M: download ride map
+  M->>M: corridor of zoom 14 tiles within 5 km, at most 3000 tiles and 50 MB
+  M->>OFM: tiles, at most 4 requests at a time
+  OFM-->>M: tiles into a MapLibre offline pack
+  M-->>UI: map saved
+  UI-->>Rider: Ready without signal

@@ -1,0 +1,21 @@
+%% Sharing a ride and importing it on another phone
+sequenceDiagram
+  actor A as Rider A
+  participant SA as RidePlan (A)
+  participant Ch as QR, link or GPX file
+  participant SB as RidePlan (B)
+  actor B as Rider B
+  A->>SA: Share
+  SA->>SA: apply private zones, optional first and last km cut
+  SA-->>A: preview of what goes out
+  A->>SA: confirm
+  alt link or QR
+    SA->>Ch: nanunic9379.github.io/RidePlan/r/#data (stops or simplified track)
+  else GPX file
+    SA->>Ch: GPX 1.1 without timestamps
+  end
+  Ch->>SB: scan, open link or open file
+  SB->>SB: RideImport or RideLink parse, size and format checks
+  SB->>SB: recalculate the route from the stops with the same options
+  SB-->>B: ride appears in Received
+  B->>SB: keep or discard

@@ -1,0 +1,21 @@
+%% Road data pipeline (routing-data.yml and routing-areas.yml)
+flowchart LR
+  src[(OSM extract<br/>openstreetmap.fr for Italy,<br/>Geofabrik for other areas)]
+  poly[area outline .poly]
+  fuel[fuel stations]
+  notes[road notes: closures,<br/>speed cameras]
+  filter[osmium: keep roads,<br/>ferries, restrictions, boundaries]
+  build[Valhalla tile build<br/>version pinned with the app]
+  cells[split into 1 degree grid cells<br/>and packs]
+  check[Release size and file count checks]
+  rel[(GitHub Release<br/>cells.json, packs, fuel, road-notes.json)]
+  idx[(Release routing-index<br/>areas.json)]
+  app[RidePlan app]
+  src --> filter
+  poly --> cells
+  filter --> build --> cells --> check --> rel
+  fuel --> check
+  notes --> check
+  rel --> idx
+  idx --> app
+  rel --> app

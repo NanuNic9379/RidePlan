@@ -1,0 +1,68 @@
+%% Persisted data in the profile file (profile/Profile.kt, profile/Garage.kt, log/OutingTrack.kt)
+erDiagram
+  PROFILE_DATA ||--|| PROFILE : has
+  PROFILE_DATA ||--o{ SAVED_RIDE : rides
+  PROFILE_DATA ||--o{ PRIVATE_ZONE : privateZones
+  PROFILE_DATA ||--o{ PHOTO_SPOT : photoSpots
+  PROFILE_DATA ||--o{ BIKE : bikes
+  PROFILE_DATA ||--|| APP_SETTINGS : settings
+  PROFILE_DATA ||--o{ OUTING_TRACK : tracks
+  SAVED_RIDE ||--o{ SAVED_STOP : stops
+  SAVED_RIDE ||--o{ OUTING_TRACK : "ridden day"
+  BIKE ||--o{ MAINTENANCE_RULE : maintenance
+  BIKE ||--o{ MAINTENANCE_RECORD : maintenanceLog
+  APP_SETTINGS ||--|| EMERGENCY_SETTINGS : emergency
+  PROFILE_DATA {
+    int version
+    string defaultBikeId
+  }
+  SAVED_RIDE {
+    string id
+    string name
+    long savedAt
+    double km
+    string source
+    list track
+    list ridden
+    bool favourite
+    string notes
+    string options
+  }
+  SAVED_STOP {
+    string name
+    double lat
+    double lon
+    string kind
+    bool overnight
+    int time
+    int pause
+  }
+  PRIVATE_ZONE {
+    string id
+    string name
+    double lat
+    double lon
+    int radiusM
+  }
+  PHOTO_SPOT {
+    string id
+    string name
+    double lat
+    double lon
+    bool enabled
+    string sourceAddress
+  }
+  BIKE {
+    string id
+    string name
+    string type
+    string engine
+    double tankLitres
+    int odometerKm
+  }
+  OUTING_TRACK {
+    string rideId
+    long day
+    long startedAt
+    string points
+  }

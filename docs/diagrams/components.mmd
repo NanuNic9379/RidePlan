@@ -1,0 +1,42 @@
+%% C4 level 2/3: modules and main packages
+flowchart TB
+  subgraph android[androidApp - Android shell]
+    main[MainActivity, Session<br/>ViewModel kept across recreation]
+    routesvc[RouteService<br/>Valhalla engine, area files, downloads]
+    mapdl[RideMapDownloads<br/>MapLibre offline packs]
+    navsvc[NavigationService<br/>foreground service, location, TTS]
+    intake[RideIntake<br/>files and links]
+    nostrand[Nostr signer bridge, OkHttp relay transport]
+    upd[update/ github flavor only<br/>GithubUpdater, workers, install receiver]
+  end
+  subgraph shared[shared - Kotlin Multiplatform, Compose]
+    ui[App.kt, personal/, ui/<br/>screens and theme]
+    ride[ride/<br/>Ride, GPX, links, private zones]
+    route[route/<br/>options, areas, cells, offline readiness, map]
+    nav[nav/<br/>Navigator, NavigationSession, alerts]
+    profile[profile/<br/>ProfileStore, garage, settings]
+    social[social/<br/>Nostr events and relay pool]
+    log[log/<br/>track recording, lean]
+  end
+  subgraph ios[iosApp - Xcode project]
+    ioshost[MainViewController hosts shared UI]
+  end
+  subgraph data[data/ and .github/workflows]
+    py[Python data scripts<br/>and Valhalla build]
+  end
+  main --> ui
+  ui --> ride
+  ui --> route
+  ui --> nav
+  ui --> profile
+  ui --> social
+  nav --> log
+  route --> ride
+  main --> routesvc
+  main --> mapdl
+  main --> navsvc
+  main --> intake
+  main --> nostrand
+  main --> upd
+  ioshost --> ui
+  py -. publishes road data .-> routesvc
