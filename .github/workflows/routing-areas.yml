@@ -34,8 +34,7 @@ on:
       - data/routing_areas.py
 
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
   group: routing-areas
@@ -44,11 +43,13 @@ concurrency:
 jobs:
   plan:
     name: Areas to build
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     outputs:
       areas: ${{ steps.areas.outputs.areas }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - id: areas
         name: Check the areas
         env:
@@ -72,6 +73,8 @@ jobs:
 
   build:
     name: Area ${{ matrix.area }}
+    permissions:
+      contents: write
     needs: plan
     if: needs.plan.outputs.areas != '[]'
     runs-on: ubuntu-latest
@@ -82,7 +85,7 @@ jobs:
       matrix:
         area: ${{ fromJSON(needs.plan.outputs.areas) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - name: Set Valhalla version from app catalog
         run: python3 data/valhalla_version.py --github-env >> "$GITHUB_ENV"
       - name: Tools
@@ -205,11 +208,13 @@ jobs:
   # an area failed, so the areas that did build are listed.
   index:
     name: Index of the areas
+    permissions:
+      contents: write
     needs: [plan, build]
     if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - name: Outlines and published areas
         env:
           GH_TOKEN: ${{ github.token }}
@@ -244,6 +249,8 @@ jobs:
   # A scheduled run that fails opens (or comments on) one "Data build failed" issue.
   report:
     name: Report a failed scheduled build
+    permissions:
+      issues: write
     needs: [plan, build, index]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
