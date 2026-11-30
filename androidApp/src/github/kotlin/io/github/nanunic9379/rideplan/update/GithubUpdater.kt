@@ -65,7 +65,8 @@ object GithubUpdater {
         val dir = File(context.filesDir, "updates").apply { mkdirs() }
         val file = File(dir, release.apkName)
         val partial = File(dir, "${release.apkName}.part")
-        partial.delete()
+        // One update at a time: older APKs and interrupted downloads are dropped.
+        dir.listFiles()?.forEach { if (it != file) it.delete() }
         val digest = MessageDigest.getInstance("SHA-256")
         val conn = open(release.apkUrl)
         try {

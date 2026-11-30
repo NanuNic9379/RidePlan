@@ -18,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -240,8 +241,14 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) 
             ride.routeChoicesInStableOrder().forEachIndexed { index, candidate ->
                 val route = candidate.route ?: return@forEachIndexed
                 val label = stringResource(Res.string.route_alternative, index + 1, distanceText(route.km), durationText(route.seconds))
-                if (index == ride.routeChoiceIndex) Button(onClick = {}, shape = Radius.Control) { Text(label) }
-                else OutlinedButton(onClick = { actions.selectAlternative(candidate) }, shape = Radius.Control) { Text(label) }
+                val chosen = index == ride.routeChoiceIndex
+                FilterChip(
+                    selected = chosen,
+                    onClick = { if (!chosen) actions.selectAlternative(candidate) },
+                    label = { Text(label) },
+                    leadingIcon = if (chosen) ({ Icon(AppIcons.Check, contentDescription = null) }) else null,
+                    modifier = Modifier.heightIn(min = Touch.Min),
+                )
             }
         }
     }

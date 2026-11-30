@@ -8,23 +8,35 @@ import kotlin.test.assertTrue
 
 class WhatsNewCatalogTest {
     @Test
-    fun onlyVersionsWithBundledHighlightsAreShownAutomatically() {
-        assertTrue(WhatsNewCatalog.shouldShow(201, isDebugBuild = false, lastSeenVersionCode = null))
-        assertTrue(WhatsNewCatalog.shouldShow(202, isDebugBuild = false, lastSeenVersionCode = 201))
-        assertFalse(WhatsNewCatalog.shouldShow(202, isDebugBuild = false, lastSeenVersionCode = 202))
-        assertFalse(WhatsNewCatalog.shouldShow(203, isDebugBuild = false, lastSeenVersionCode = null))
+    fun highlightsShowOnceFromTheirReleaseOnwards() {
+        assertTrue(WhatsNewCatalog.shouldShow(240, isDebugBuild = false, lastSeenVersionCode = null))
+        assertTrue(WhatsNewCatalog.shouldShow(240, isDebugBuild = false, lastSeenVersionCode = 239))
+        assertFalse(WhatsNewCatalog.shouldShow(240, isDebugBuild = false, lastSeenVersionCode = 240))
+        // Skipped versions: updating from 239 straight to 245 still shows them, once.
+        assertTrue(WhatsNewCatalog.shouldShow(245, isDebugBuild = false, lastSeenVersionCode = 239))
+        assertFalse(WhatsNewCatalog.shouldShow(246, isDebugBuild = false, lastSeenVersionCode = 245))
     }
 
     @Test
     fun debugBuildNumbersMapToTheirOfficialReleaseNumbers() {
-        assertEquals(202, WhatsNewCatalog.officialCode(102, isDebugBuild = true))
-        assertTrue(WhatsNewCatalog.shouldShow(102, isDebugBuild = true, lastSeenVersionCode = null))
-        assertEquals(202, WhatsNewCatalog.latestFor(102, isDebugBuild = true))
+        assertEquals(240, WhatsNewCatalog.officialCode(140, isDebugBuild = true))
+        assertTrue(WhatsNewCatalog.shouldShow(141, isDebugBuild = true, lastSeenVersionCode = 139))
+        assertFalse(WhatsNewCatalog.shouldShow(141, isDebugBuild = true, lastSeenVersionCode = 141))
+        assertEquals(240, WhatsNewCatalog.latestFor(141, isDebugBuild = true))
+    }
+
+    @Test
+    fun freshInstallsGoToWelcomeInsteadOfHighlights() {
+        assertFalse(WhatsNewCatalog.shouldShow(240, isDebugBuild = false, lastSeenVersionCode = null, freshInstall = true))
+        // An update from a version that never stored what it showed still gets them.
+        assertTrue(WhatsNewCatalog.shouldShow(240, isDebugBuild = false, lastSeenVersionCode = null, freshInstall = false))
+        // A later update after a fresh install shows the new highlights as usual.
+        assertTrue(WhatsNewCatalog.shouldShow(245, isDebugBuild = false, lastSeenVersionCode = 238, freshInstall = false))
     }
 
     @Test
     fun olderVersionsDoNotOfferFutureHighlights() {
-        assertNull(WhatsNewCatalog.latestFor(200, isDebugBuild = false))
-        assertFalse(WhatsNewCatalog.shouldShow(200, isDebugBuild = false, lastSeenVersionCode = null))
+        assertNull(WhatsNewCatalog.latestFor(239, isDebugBuild = false))
+        assertFalse(WhatsNewCatalog.shouldShow(239, isDebugBuild = false, lastSeenVersionCode = null))
     }
 }

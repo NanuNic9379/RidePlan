@@ -198,7 +198,6 @@ class NavigationSession(
             reroute(fix, current, navigator.remainingStops(excludingStopIndex = mark.index))
         } else {
             navigator.skipNextStop()
-            update = current.copy()
         }
     }
 
@@ -223,7 +222,7 @@ class NavigationSession(
             val seconds = (fix.timeMs - it.timeMs) / 1000.0
             if (seconds > 0) distanceKm(it.point, fix.point) * 1000 / seconds else 0.0
         } ?: 0.0
-        breakReminderDue = breakReminder.update(clock(), maxOf(fix.speedMps ?: 0.0, derivedSpeed) >= 2.0)
+        breakReminderDue = breakReminder.update(clock(), (fix.speedMps ?: derivedSpeed) >= 2.0)
         idle.onFix(fix, clock())
         val u = navigator.update(fix)
         update = u

@@ -1,5 +1,8 @@
 package io.github.nanunic9379.rideplan.nav
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -165,7 +168,8 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
     private var lastBearing: Double? = null
     private var started = false
     private var finished = false
-    private var nextStopIndex = 0
+    // Snapshot state: skipping a stop on a track changes no fix, and the screen must still update.
+    private var nextStopIndex by mutableIntStateOf(0)
     private var lastArrival: StopMark? = null
     private var lastNextIndex: Int? = null
     /** Stages already said for each maneuver. */

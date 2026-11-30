@@ -517,11 +517,15 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
                 )
                 OutlinedButton(onClick = {
+                    // Records only this service and the odometer: other edits in the form stay unsaved
+                    // until "Save", as everywhere else.
                     if (draft.odometerKm > 0 && old != null) store.update { data ->
-                        val saved = data.saveBike(draft.copy(id = old.id), isDefault)
-                        saved.copy(bikes = saved.bikes.map { b -> if (b.id != old.id) b else b.copy(
+                        val done = rule.copy(lastKm = draft.odometerKm, lastAt = now)
+                        data.copy(bikes = data.bikes.map { b -> if (b.id != old.id) b else b.copy(
                             odometerKm = draft.odometerKm,
-                            maintenance = b.maintenance.map { r -> if (r.task == rule.task) r.copy(lastKm = draft.odometerKm, lastAt = now) else r },
+                            maintenance = if (b.maintenance.any { it.task == rule.task }) {
+                                b.maintenance.map { r -> if (r.task == rule.task) r.copy(lastKm = done.lastKm, lastAt = done.lastAt) else r }
+                            } else b.maintenance + done,
                             maintenanceLog = b.maintenanceLog + io.github.nanunic9379.rideplan.profile.MaintenanceRecord(ProfileData.newId(), rule.task, draft.odometerKm, now),
                         ) })
                     }

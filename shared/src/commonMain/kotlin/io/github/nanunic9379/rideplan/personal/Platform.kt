@@ -84,23 +84,34 @@ class WhatsNewActions(
     val canOpenLatest: Boolean get() = releaseCode != null
 }
 
-/** Release codes are the official version codes. Debug builds use the same code without +100. */
+/**
+ * Release codes are the official version codes (v0.1.<code>). Debug builds use the same code without +100.
+ * A release's highlights show once, at the first start of that release or of any later one, so riders
+ * who skip versions still see them.
+ */
 object WhatsNewCatalog {
-    private val releasesWithHighlights = setOf(201, 202)
+    private val releasesWithHighlights = setOf(240)
 
     fun officialCode(versionCode: Int, isDebugBuild: Boolean): Int =
         if (isDebugBuild) versionCode + 100 else versionCode
 
     fun hasHighlights(versionCode: Int, isDebugBuild: Boolean): Boolean =
-        officialCode(versionCode, isDebugBuild) in releasesWithHighlights
+        latestFor(versionCode, isDebugBuild) != null
 
     fun latestFor(versionCode: Int, isDebugBuild: Boolean): Int? {
         val installed = officialCode(versionCode, isDebugBuild)
         return releasesWithHighlights.filter { it <= installed }.maxOrNull()
     }
 
-    fun shouldShow(versionCode: Int, isDebugBuild: Boolean, lastSeenVersionCode: Int?): Boolean =
-        hasHighlights(versionCode, isDebugBuild) && lastSeenVersionCode != versionCode
+    /**
+     * [freshInstall]: the app was installed with this very build. A new rider sees the welcome
+     * screen, not a list of changes to an app they have never used.
+     */
+    fun shouldShow(versionCode: Int, isDebugBuild: Boolean, lastSeenVersionCode: Int?, freshInstall: Boolean = false): Boolean {
+        val latest = latestFor(versionCode, isDebugBuild) ?: return false
+        if (lastSeenVersionCode == null) return !freshInstall
+        return officialCode(lastSeenVersionCode, isDebugBuild) < latest
+    }
 }
 
 @Stable

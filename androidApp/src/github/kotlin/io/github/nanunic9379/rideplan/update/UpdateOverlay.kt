@@ -82,6 +82,20 @@ object UpdateStore {
         preferences(context).edit().remove("install_work").apply()
     }
 
+    /**
+     * Deletes update files that can no longer be installed: an APK already installed (the app was
+     * replaced before [InstallResultReceiver] could clean up), and leftovers of older downloads.
+     */
+    fun pruneStale(context: Context) {
+        val tag = downloadedTag(context)
+        if (tag != null && !UpdateRules.isNewer(tag, BuildConfig.VERSION_CODE)) clearDownloaded(context)
+        val keep = downloadedApk(context)?.absoluteFile
+        File(context.filesDir, "updates").listFiles()?.forEach { file ->
+            // A ".part" may belong to a download running right now: download() drops stale ones.
+            if (file.name.endsWith(".apk") && file.absoluteFile != keep) runCatching { file.delete() }
+        }
+    }
+
     fun clearDownloaded(context: Context) {
         val prefs = preferences(context)
         prefs.getString("downloaded_apk", null)?.let { runCatching { File(it).delete() } }
@@ -163,6 +177,7 @@ fun BoxScope.UpdateOverlay(
     val lifecycleOwner = LocalLifecycleOwner.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { UpdateStore.pruneStale(context) } }
     val enabled by rememberUpdatedState(checkAtStart)
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) UpdateCheckWorker.schedule(context)
