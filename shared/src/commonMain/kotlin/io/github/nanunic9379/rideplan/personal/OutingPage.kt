@@ -72,6 +72,8 @@ import io.github.nanunic9379.rideplan.resources.lean_mean
 import io.github.nanunic9379.rideplan.resources.lean_most
 import io.github.nanunic9379.rideplan.resources.lean_no
 import io.github.nanunic9379.rideplan.resources.lean_no_curves
+import io.github.nanunic9379.rideplan.resources.lean_no_data
+import io.github.nanunic9379.rideplan.resources.lean_no_sensors
 import io.github.nanunic9379.rideplan.resources.lean_not_mounted
 import io.github.nanunic9379.rideplan.resources.lean_off_hint
 import io.github.nanunic9379.rideplan.resources.lean_physics
@@ -299,6 +301,8 @@ private fun LeanSection(lean: LeanSummary, others: List<OutingTrack>, csv: (() -
     when (lean.status) {
         LeanStatus.NOT_MOUNTED -> { Muted(stringResource(Res.string.lean_not_mounted)); return }
         LeanStatus.TOO_SHORT -> { Muted(stringResource(Res.string.lean_too_short)); return }
+        LeanStatus.NO_SENSORS -> { Muted(stringResource(Res.string.lean_no_sensors)); return }
+        LeanStatus.NO_DATA -> { Muted(stringResource(Res.string.lean_no_data)); return }
         LeanStatus.OK -> Unit
     }
     NoteCard(

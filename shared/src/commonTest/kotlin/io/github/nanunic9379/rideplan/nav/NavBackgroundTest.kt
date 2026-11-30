@@ -249,4 +249,14 @@ class NavBackgroundTest {
         assertTrue(p.notices.isEmpty())
         s.stop()
     }
+
+    // Curves and lean with nothing recorded (#296)
+
+    @Test
+    fun leanSaysWhyThereIsNothing() {
+        val fixes = listOf(fixAt(0.0, 0))
+        assertNull(leanOf(null, noSensors = false, fixes))
+        assertEquals(io.github.nanunic9379.rideplan.log.LeanStatus.NO_SENSORS, leanOf(io.github.nanunic9379.rideplan.log.MotionSamples(), noSensors = true, fixes)?.summary?.status)
+        assertEquals(io.github.nanunic9379.rideplan.log.LeanStatus.NO_DATA, leanOf(io.github.nanunic9379.rideplan.log.MotionSamples(), noSensors = false, fixes)?.summary?.status)
+    }
 }

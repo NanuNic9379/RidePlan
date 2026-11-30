@@ -979,4 +979,6 @@
         <item quantity="one">%1$d virage</item>
         <item quantity="other">%1$d virages</item>
     </plurals>
+    <string name="lean_no_sensors">Ce téléphone n'a pas de gyroscope : impossible d'estimer l'angle.</string>
+    <string name="lean_no_data">Les capteurs n'ont envoyé aucune donnée pendant cette sortie. Gardez RidePlan ouverte avec l'écran allumé pendant la navigation : certains téléphones mettent les capteurs en pause écran éteint.</string>
 </resources>

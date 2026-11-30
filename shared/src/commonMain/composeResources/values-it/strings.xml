@@ -978,4 +978,6 @@
         <item quantity="one">%1$d curva</item>
         <item quantity="other">%1$d curve</item>
     </plurals>
+    <string name="lean_no_sensors">Questo telefono non ha il giroscopio: non si può stimare la piega.</string>
+    <string name="lean_no_data">I sensori non hanno inviato dati durante questa uscita. Tieni RidePlan aperta con lo schermo acceso durante la navigazione: alcuni telefoni mettono in pausa i sensori a schermo spento.</string>
 </resources>

@@ -978,4 +978,6 @@
         <item quantity="one">%1$d Kurve</item>
         <item quantity="other">%1$d Kurven</item>
     </plurals>
+    <string name="lean_no_sensors">Dieses Telefon hat kein Gyroskop: Die Schräglage lässt sich nicht schätzen.</string>
+    <string name="lean_no_data">Die Sensoren haben bei dieser Ausfahrt keine Daten geliefert. Lass RidePlan während der Navigation mit eingeschaltetem Bildschirm offen: Manche Telefone pausieren die Sensoren bei ausgeschaltetem Bildschirm.</string>
 </resources>
