@@ -156,6 +156,8 @@ data class NavUpdate(
     val finished: Boolean,
     /** The last stop reached, if any. */
     val lastArrival: StopMark?,
+    /** Off a track that cannot be re-routed (#108): where to rejoin it; null otherwise. */
+    val rejoin: Rejoin? = null,
 )
 
 /**
@@ -281,8 +283,12 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
             reroute = reroute,
             finished = finished,
             lastArrival = lastArrival,
+            rejoin = if (offRoute && !route.canReroute) rejoinFrom(fix.point) else null,
         )
     }
+
+    /** Where to rejoin the track from [point] (#108): the nearest point ahead of where it was left. */
+    fun rejoinFrom(point: LatLon): Rejoin? = TrackGuide.rejoin(route.line, point, along)
 
     /** [remainingStops] with [station] added where it falls along the road, [stationM] from the start (#109). */
     fun remainingStopsWith(station: Stop, stationM: Double): List<Stop> {

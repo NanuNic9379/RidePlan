@@ -54,6 +54,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Fill
@@ -120,6 +121,7 @@ import io.github.nanunic9379.rideplan.resources.nav_break_reminder_text
 import io.github.nanunic9379.rideplan.resources.nav_break_reminder_title
 import io.github.nanunic9379.rideplan.resources.nav_exit
 import io.github.nanunic9379.rideplan.resources.nav_follow_track
+import io.github.nanunic9379.rideplan.resources.nav_rejoin_track
 import io.github.nanunic9379.rideplan.resources.nav_hairpin_ahead
 import io.github.nanunic9379.rideplan.resources.nav_hairpins_series
 import io.github.nanunic9379.rideplan.resources.nav_mark_done
@@ -215,6 +217,8 @@ private object NavColors {
     // Same orange as the planned route, so the line does not change colour when you start (#300).
     val Route = Brand.Orange
     val Ridden = Color(0xFF00897B)
+    /** The road back to a GPX track (#108). */
+    val Guide = Color(0xFF1A73E8)
     val RouteCasing = Color(0xFF7A3300)
     val Me = Color(0xFF1A73E8)
     val MeStroke = Color.White
@@ -409,7 +413,7 @@ fun NavigationScreen(
             pitch = 45.0,
         ),
     ) {
-        NavLayers(session.ride, session.navigator.route.line, pose, showDot = !locked)
+        NavLayers(session.ride, session.navigator.route.line, pose, showDot = !locked, guide = session.guide?.route?.line?.points.orEmpty())
         SpeedCameraLayer(cameras)
     }
     // Follows the rider until the map is moved by hand or "Route" is tapped (#37).
@@ -728,7 +732,7 @@ internal suspend fun emergencyTexts() = EmergencyTexts(
 
 /** Road, stops and your position. */
 @Composable
-private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boolean) {
+private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boolean, guide: List<LatLon>) {
     // The whole road is drawn once in the "ridden" colour; only the part still ahead is redrawn on
     // top as the rider moves, in steps small enough to stay hidden under the position dot, and
     // built off the main thread so long rides do not drop frames.
@@ -745,6 +749,9 @@ private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boo
     LineLayer(id = "nav-ridden-casing", source = ridden, color = const(NavColors.RouteCasing), width = const(10.dp))
     LineLayer(id = "nav-ridden", source = ridden, color = const(NavColors.Ridden), width = const(6.dp))
     LineLayer(id = "nav-route", source = remaining, color = const(NavColors.Route), width = const(6.dp))
+    // The road back to a GPX track (#108), under the stops and the rider.
+    val back = rememberGeoJsonSource(GeoJsonData.JsonString(guide.lineGeoJson()))
+    LineLayer(id = "nav-guide", source = back, color = const(NavColors.Guide), width = const(5.dp))
     CircleLayer(
         id = "nav-stops", source = stops, color = const(NavColors.Stop), radius = const(7.dp),
         strokeColor = const(NavColors.StopStroke), strokeWidth = const(3.dp),
@@ -848,6 +855,42 @@ internal fun splitRouteAt(line: RouteLine, distanceM: Double): Pair<List<LatLon>
 
 private fun List<LatLon>.lineGeoJson(): String = if (size >= 2) lineJson(this) else EMPTY_FEATURES
 
+/**
+ * Off a GPX track (#108): turn by turn along the road back to it when the phone has road data there,
+ * otherwise an arrow and the distance to the nearest point ahead on the track.
+ */
+@Composable
+private fun OffTrack(session: NavigationSession, u: NavUpdate, onToggle: () -> Unit, expanded: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    val g = session.guideUpdate
+    val next = g?.next
+    val toNext = g?.distanceToNextM
+    if (g != null && g.onRoute && next != null && toNext != null) {
+        val last = next.maneuver.isArrival
+        TurnBanner(
+            sign = if (last) TurnSign.STRAIGHT else next.maneuver.sign,
+            distance = distanceText(toNext),
+            text = if (last) stringResource(Res.string.nav_rejoin_track) else next.maneuver.instruction,
+            street = if (last) null else next.maneuver.streets.firstOrNull(),
+            then = g.then,
+            expanded = expanded,
+            onToggle = onToggle,
+        )
+        return
+    }
+    val rejoin = u.rejoin
+    val text = stringResource(Res.string.nav_off_track, distanceText(rejoin?.distanceM ?: u.offsetM))
+    Surface(color = scheme.errorContainer, contentColor = scheme.onErrorContainer, shape = MaterialTheme.shapes.large, shadowElevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (rejoin != null) {
+                // The camera is turned to the heading, so the arrow is relative to where the bike points.
+                Text("2191", Modifier.rotate(TrackGuide.relativeBearing(rejoin, u.bearing).toFloat()), style = MaterialTheme.typography.displaySmall)
+            }
+            Text(text, style = MaterialTheme.typography.titleLarge)
+        }
+    }
+}
+
 /** Next maneuver, or what the navigation is doing (waiting for GPS, recalculating, off track). */
 @Composable
 private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boolean, onToggle: () -> Unit) {
@@ -867,8 +910,7 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boo
         u == null -> Message(stringResource(Res.string.nav_waiting_gps), scheme.surface, scheme.onSurface)
         session.rerouting -> Message(stringResource(Res.string.nav_rerouting), scheme.tertiaryContainer, scheme.onTertiaryContainer)
         u.offRoute && session.rerouteFailed -> Message(stringResource(Res.string.nav_reroute_failed), scheme.errorContainer, scheme.onErrorContainer)
-        u.offRoute && !route.canReroute ->
-            Message(stringResource(Res.string.nav_off_track, distanceText(u.offsetM)), scheme.errorContainer, scheme.onErrorContainer)
+        u.offRoute && !route.canReroute -> OffTrack(session, u, onToggle, expanded)
         u.finished -> TurnBanner(TurnSign.ARRIVE, distanceText(u.remainingM), stringResource(Res.string.nav_arrived_title), null, expanded, onToggle)
         u.next != null && u.distanceToNextM != null -> TurnBanner(
             sign = u.next.maneuver.sign,

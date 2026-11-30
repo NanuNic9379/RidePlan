@@ -214,6 +214,13 @@ class NavigationSession(
     /** The background service is wanted: from the start until Exit, the finish or the idle pause. */
     var inBackground = false
         private set
+    /** Off a GPX track (#108): the road back to it, from where the rider is. Null when none is known. */
+    var guide by mutableStateOf<Navigator?>(null)
+        private set
+    var guideUpdate by mutableStateOf<NavUpdate?>(null)
+        private set
+    private var guideJob: Job? = null
+    private var lastGuideMs: Long? = null
     private var rerouteJob: Job? = null
     private var idleJob: Job? = null
     private var lastFix: Fix? = null
@@ -369,6 +376,7 @@ class NavigationSession(
             speak(a)
         }
         if (u.reroute && rerouteJob?.isActive != true) reroute(fix, u)
+        followGuide(fix, u)
         // At the finish guidance is over: the screen stays, the background service goes.
         if (finished) stopBackground() else publishNotice()
     }
@@ -460,6 +468,45 @@ class NavigationSession(
         scope.launch { say(a)?.let(platform::speak) }
     }
 
+    /**
+     * Off a GPX track that cannot be re-routed (#108): a road route to the nearest point ahead on the
+     * track, from the road data on the phone, followed turn by turn until the track is reached.
+     * Without data only [NavUpdate.rejoin] (arrow and distance) is available. The track is never changed.
+     */
+    private fun followGuide(fix: Fix, u: NavUpdate) {
+        val target = u.rejoin
+        if (navigator.route.canReroute || !u.offRoute || target == null) {
+            guideJob?.cancel()
+            guide = null
+            guideUpdate = null
+            return
+        }
+        guide?.let { g ->
+            val gu = g.update(fix)
+            guideUpdate = gu
+            for (a in gu.announcements) if (a is Announcement.Turn || a is Announcement.Continue) speak(a)
+            // Arrived or off the guide road: compute it again, from here.
+            if (gu.finished || gu.reroute) {
+                guide = null
+                guideUpdate = null
+            }
+        }
+        val last = lastGuideMs
+        if (guide == null && guideJob?.isActive != true && (last == null || fix.timeMs - last >= GUIDE_RETRY_MS)) {
+            lastGuideMs = fix.timeMs
+            guideJob = scope.launch {
+                val options = original.route?.options ?: RouteOptions()
+                val fresh = runCatching {
+                    platform.reroute(original, fix.point, u.bearing ?: fix.bearing, listOf(Stop(null, target.point)), options)
+                }.getOrNull()
+                if (fresh == null || fresh.straightLines || fresh.line.size < 2) return@launch
+                val g = Navigator(NavRoute(fresh))
+                guide = g
+                guideUpdate = g.update(lastFix ?: fix)
+            }
+        }
+    }
+
     private fun reroute(fix: Fix, u: NavUpdate, stops: List<Stop> = navigator.remainingStops()) {
         val options = original.route?.options ?: RouteOptions()
         rerouting = true
@@ -481,5 +528,6 @@ class NavigationSession(
     private companion object {
         const val IDLE_CHECK_MS = 60_000L
         const val MAX_STEP_KM = 1.0
+        const val GUIDE_RETRY_MS = 10_000L
     }
 }

@@ -226,6 +226,7 @@
     <string name="nav_reroute_failed">Aquí faltan datos de carreteras para recalcular: vuelve a la ruta.</string>
     <string name="nav_off_track">Fuera del track: %1$s</string>
     <string name="nav_follow_track">Sigue el track</string>
+    <string name="nav_rejoin_track">Vuelve al track</string>
     <string name="nav_then">Luego</string>
     <string name="nav_to_finish">hasta la llegada</string>
     <string name="nav_to_finish_at">hasta la llegada · %1$s</string>

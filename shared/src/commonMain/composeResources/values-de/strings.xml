@@ -225,6 +225,7 @@
     <string name="nav_reroute_failed">Hier fehlen Straßendaten zur Neuberechnung: zurück zur Route fahren.</string>
     <string name="nav_off_track">Abseits des Tracks: %1$s</string>
     <string name="nav_follow_track">Dem Track folgen</string>
+    <string name="nav_rejoin_track">Zurück zum Track</string>
     <string name="nav_then">Dann</string>
     <string name="nav_to_finish">bis zum Ziel</string>
     <string name="nav_to_finish_at">bis zum Ziel · %1$s</string>
