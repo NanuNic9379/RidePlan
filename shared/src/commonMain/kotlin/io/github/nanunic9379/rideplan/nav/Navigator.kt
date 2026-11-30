@@ -12,7 +12,8 @@ import io.github.nanunic9379.rideplan.route.TurnSign
 
 /**
  * One position from the phone's GPS. [speedMps] and [bearing] when the receiver provides them;
- * [accuracyM]: radius of the error, metres.
+ * [accuracyM]: radius of the error, metres. [altitudeM] above the ellipsoid, for the climb of the
+ * recorded track (#299).
  */
 data class Fix(
     val point: LatLon,
@@ -20,6 +21,7 @@ data class Fix(
     val speedMps: Double? = null,
     val bearing: Double? = null,
     val accuracyM: Double? = null,
+    val altitudeM: Double? = null,
 )
 
 /** A stop on the line: [along] metres from the start. [arrival]: a real stop, not a pass-through. */

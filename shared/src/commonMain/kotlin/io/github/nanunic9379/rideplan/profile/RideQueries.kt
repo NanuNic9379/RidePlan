@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.profile
 
+import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.ride.GpxExport
 
 /** The quick filters above the ride list (#21). */
@@ -69,8 +70,16 @@ object RideFilter {
 enum class Period { THIS_YEAR, LAST_YEAR, ALL }
 
 /** One outing: a ride done on a day, maybe with a bike and a short note. */
-data class Outing(val day: Long, val ride: SavedRide, val bike: String?, val note: String? = null) {
-    val km: Double get() = ride.km
+data class Outing(
+    val day: Long,
+    val ride: SavedRide,
+    val bike: String?,
+    val note: String? = null,
+    /** The road really ridden (#299), when navigation recorded it. */
+    val track: OutingTrack? = null,
+) {
+    /** The recorded distance when there is one, otherwise the planned one. */
+    val km: Double get() = track?.summary?.km ?: ride.km
 }
 
 /** A bar of the chart: a month (1–12) of the period, or a year for "all time". */
@@ -97,7 +106,8 @@ data class PeriodStats(
 
 object RideStats {
     fun outings(data: ProfileData): List<Outing> =
-        data.rides.flatMap { r -> r.ridden.map { Outing(it, r, r.riddenWith[it], r.riddenNotes[it]) } }.sortedByDescending { it.day }
+        data.rides.flatMap { r -> r.ridden.map { Outing(it, r, r.riddenWith[it], r.riddenNotes[it], data.track(r.id, it)) } }
+            .sortedByDescending { it.day }
 
     fun of(data: ProfileData, period: Period, now: Long): PeriodStats {
         val year = yearOf(now)

@@ -10,7 +10,13 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.route.RouteOptions
+import io.github.nanunic9379.rideplan.log.LeanAnalysis
+import io.github.nanunic9379.rideplan.log.MotionSamples
+import io.github.nanunic9379.rideplan.log.OutingTrack
+import io.github.nanunic9379.rideplan.log.TrackRecorder
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -67,6 +73,20 @@ interface NavigationPlatform {
      * the phone; null if it cannot be computed (no data there, no road).
      */
     suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride?
+
+    /**
+     * Gyroscope and accelerometer into [into] (#296), only while navigating and only when the
+     * rider turned the lean statistics on. False when the phone lacks the sensors.
+     */
+    fun startMotion(into: MotionSamples): Boolean = false
+
+    fun stopMotion() {}
+}
+
+/** What navigation recorded (#299, #296), turned into the outing's track when it is marked as done. */
+fun interface RecordedRide {
+    /** [now]: wall clock. Runs the analysis off the main thread; null when too little was recorded. */
+    suspend fun build(now: Long): OutingTrack?
 }
 
 /** Small, transient subset of a media session shown on the navigation map. */
@@ -93,7 +113,12 @@ class NavigationSession(
     /** Monotonic milliseconds, for the idle pause. */
     private val clock: () -> Long = TimeSource.Monotonic.markNow().let { start -> { start.elapsedNow().inWholeMilliseconds } },
     breakReminderMinutes: Int = 0,
+    /** Record the sensors for the lean statistics (#296): the rider's opt-in. */
+    recordLean: Boolean = false,
 ) {
+    /** The road really ridden (#299): in memory until the ride is marked as done. */
+    private val recorder = TrackRecorder()
+    private val motion: MotionSamples? = if (recordLean) MotionSamples() else null
     var navigator by mutableStateOf(Navigator(NavRoute(original)))
         private set
     var update by mutableStateOf<NavUpdate?>(null)
@@ -155,6 +180,7 @@ class NavigationSession(
         paused = false
         platform.keepScreenOn(true)
         platform.startLocation(::onFix)
+        motion?.let { if (!platform.startMotion(it)) it.clear() }
         idle.start(clock())
         if (texts == null) texts = noticeTexts()
         inBackground = update?.finished != true
@@ -173,6 +199,7 @@ class NavigationSession(
         idleJob?.cancel()
         stopBackground()
         platform.stopLocation()
+        platform.stopMotion()
         platform.stopSpeaking()
         platform.keepScreenOn(false)
     }
@@ -216,6 +243,7 @@ class NavigationSession(
 
     fun onFix(fix: Fix) {
         if (paused) return
+        recorder.add(fix)
         val previousFix = lastFix
         lastFix = fix
         val derivedSpeed = previousFix?.let {
@@ -238,6 +266,19 @@ class NavigationSession(
         if (u.reroute && rerouteJob?.isActive != true) reroute(fix, u)
         // At the finish guidance is over: the screen stays, the background service goes.
         if (finished) stopBackground() else publishNotice()
+    }
+
+    /** Stops the sensors and hands over what was recorded, for "Mark as done". */
+    fun recorded(): RecordedRide {
+        platform.stopMotion()
+        val fixes = recorder.all.toList()
+        val samples = motion
+        return RecordedRide { now ->
+            withContext(Dispatchers.Default) {
+                val lean = samples?.takeIf { it.size > 0 }?.let { LeanAnalysis.analyze(it, fixes) }
+                TrackRecorder.build(fixes, rideId = "", day = now, now = now, lean = lean)
+            }
+        }
     }
 
     private fun publishNotice() {

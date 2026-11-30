@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.profile
 
+import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.ride.DayCap
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PrivateZone
@@ -171,11 +172,13 @@ data class ProfileData(
     val bikes: List<Bike> = emptyList(),
     val defaultBikeId: String? = null,
     val settings: AppSettings = AppSettings(),
+    /** The roads really ridden (#299), one per outing that navigation recorded. Phone and backup only. */
+    val tracks: List<OutingTrack> = emptyList(),
 ) {
     val stats: Stats get() = Stats(
         saved = rides.size,
         ridden = rides.sumOf { it.ridden.size },
-        kmRidden = rides.sumOf { it.km * it.ridden.size },
+        kmRidden = rides.sumOf { r -> r.ridden.sumOf { d -> track(r.id, d)?.summary?.km ?: r.km } },
         longestKm = rides.filter { it.ridden.isNotEmpty() }.maxOfOrNull { it.km },
         lastRidden = rides.flatMap { it.ridden }.maxOrNull(),
     )
@@ -289,7 +292,15 @@ data class ProfileData(
     fun keep(id: String): ProfileData = change(id) { it.copy(received = null) }
 
     /** An outing on [day], with its bike and short note. Riding a received ride keeps it. */
-    fun markRidden(id: String, day: Long, bike: String? = defaultBike?.name, note: String? = null): ProfileData = change(id) {
+    fun markRidden(
+        id: String,
+        day: Long,
+        bike: String? = defaultBike?.name,
+        note: String? = null,
+        track: OutingTrack? = null,
+    ): ProfileData = markRiddenOnly(id, day, bike, note).attachTrack(id, day, track)
+
+    private fun markRiddenOnly(id: String, day: Long, bike: String?, note: String?): ProfileData = change(id) {
         val shortNote = note?.replace('\n', ' ')?.trim()?.take(MAX_OUTING_NOTE).orEmpty()
         it.copy(
             ridden = it.ridden + day,
@@ -300,7 +311,12 @@ data class ProfileData(
     }
 
     /** Removes the last marked outing, for those who tapped by mistake. */
-    fun undoRidden(id: String): ProfileData = change(id) { r ->
+    fun undoRidden(id: String): ProfileData {
+        val last = rides.firstOrNull { it.id == id }?.ridden?.lastOrNull() ?: return this
+        return undoRiddenOnly(id).let { d -> if (last in d.rides.first { it.id == id }.ridden) d else d.deleteTrack(id, last) }
+    }
+
+    private fun undoRiddenOnly(id: String): ProfileData = change(id) { r ->
         val last = r.ridden.lastOrNull() ?: return@change r
         val left = r.ridden.dropLast(1)
         r.copy(
@@ -311,7 +327,10 @@ data class ProfileData(
     }
 
     /** Restores an outing removed with "Remove last ride" when the rider taps Undo. */
-    fun restoreRidden(id: String, day: Long, bike: String?, note: String?): ProfileData = change(id) { r ->
+    fun restoreRidden(id: String, day: Long, bike: String?, note: String?, track: OutingTrack? = null): ProfileData =
+        restoreRiddenOnly(id, day, bike, note).attachTrack(id, day, track)
+
+    private fun restoreRiddenOnly(id: String, day: Long, bike: String?, note: String?): ProfileData = change(id) { r ->
         if (day in r.ridden) return@change r
         val shortNote = note?.replace('\n', ' ')?.trim()?.take(MAX_OUTING_NOTE).orEmpty()
         r.copy(
@@ -329,12 +348,28 @@ data class ProfileData(
 
     fun opened(id: String, now: Long): ProfileData = change(id) { it.copy(openedAt = now) }
 
-    fun delete(id: String): ProfileData = copy(rides = rides.filter { it.id != id })
+    fun delete(id: String): ProfileData = copy(rides = rides.filter { it.id != id }, tracks = tracks.filter { it.rideId != id })
 
     /** Restores a ride removed from the list while its Undo snackbar was visible. */
-    fun restoreDeletedRide(ride: SavedRide, index: Int): ProfileData {
+    fun restoreDeletedRide(ride: SavedRide, index: Int, rideTracks: List<OutingTrack> = emptyList()): ProfileData {
         if (rides.any { it.id == ride.id }) return this
-        return copy(rides = rides.toMutableList().apply { add(index.coerceIn(0, size), ride) })
+        return copy(
+            rides = rides.toMutableList().apply { add(index.coerceIn(0, size), ride) },
+            tracks = tracks + rideTracks.filter { t -> tracks.none { it.rideId == t.rideId && it.day == t.day } },
+        )
+    }
+
+    /** The recorded road of an outing (#299), if navigation recorded one. */
+    fun track(rideId: String, day: Long): OutingTrack? = tracks.firstOrNull { it.rideId == rideId && it.day == day }
+
+    /** Forgets the recorded road and keeps the outing. */
+    fun deleteTrack(rideId: String, day: Long): ProfileData =
+        copy(tracks = tracks.filterNot { it.rideId == rideId && it.day == day })
+
+    /** Puts the recorded road on an outing already marked; replaces an older one of the same outing. */
+    fun attachTrack(rideId: String, day: Long, track: OutingTrack?): ProfileData {
+        if (track == null || rides.none { it.id == rideId && day in it.ridden }) return this
+        return deleteTrack(rideId, day).let { it.copy(tracks = it.tracks + track.copy(rideId = rideId, day = day)) }
     }
 
     fun addZone(zone: PrivateZone): ProfileData = copy(privateZones = privateZones + zone)
@@ -411,6 +446,7 @@ data class ProfileData(
             rides = merged.values.sortedByDescending { it.savedAt },
             privateZones = (privateZones + other.privateZones).distinctBy { it.id },
             photoSpots = (photoSpots + other.photoSpots).distinctBy { it.id },
+            tracks = (tracks + other.tracks).distinctBy { it.rideId to it.day },
             bikes = all,
             defaultBikeId = defaultBikeId?.takeIf { id -> all.any { it.id == id } }
                 ?: other.defaultBikeId?.takeIf { id -> newBikes.any { it.id == id } },

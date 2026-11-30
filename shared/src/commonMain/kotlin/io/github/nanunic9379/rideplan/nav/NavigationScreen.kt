@@ -253,7 +253,8 @@ private fun NowPlayingBubble(
  * banner shows the next maneuver, the voice announces it. Location is used only while
  * navigating, also with the screen off or another app open (#65), with an ongoing notification.
  * Exit and Back ask first (#66): [exitAsked] shows the question, [onAskExit] changes it.
- * [onMarkDone]: marks the ride as done (null if it is not saved), with the selected bike and note.
+ * [onMarkDone]: marks the ride as done (null if it is not saved), with the selected bike, note
+ * and the road recorded on the way (#299).
  */
 @Composable
 fun NavigationScreen(
@@ -262,7 +263,7 @@ fun NavigationScreen(
     onExit: () -> Unit,
     exitAsked: Boolean,
     onAskExit: (Boolean) -> Unit,
-    onMarkDone: ((Bike?, String?) -> Unit)? = null,
+    onMarkDone: ((Bike?, String?, RecordedRide) -> Unit)? = null,
     bikes: List<Bike> = emptyList(),
     defaultBike: Bike? = null,
     /** Match the map style to the app's current light/dark theme. */
@@ -273,6 +274,8 @@ fun NavigationScreen(
     hairpinWarnings: HairpinWarningMode = HairpinWarningMode.SOUND,
     fuelStations: (suspend (List<LatLon>) -> List<FuelStation>?)? = null,
     nowPlayingEnabled: Boolean = false,
+    /** Sensors for the lean statistics (#296), the rider's opt-in. */
+    recordLean: Boolean = false,
 ) {
     var selectedBikeId by remember(bikes, defaultBike) { mutableStateOf(defaultBike?.id ?: bikes.firstOrNull()?.id) }
     var arrivalNote by remember { mutableStateOf("") }
@@ -292,6 +295,7 @@ fun NavigationScreen(
             noticeTexts = { noticeTexts() },
             distance = { Measures.shortDistance(it, units, comma) },
             breakReminderMinutes = breakReminderMinutes,
+            recordLean = recordLean,
         )
     }
     val update = session.update
@@ -474,7 +478,7 @@ fun NavigationScreen(
         onKeep = { onAskExit(false) },
         onEndDone = if (shouldAskCompletionAfterEarlyExit(session.arrived, onMarkDone != null)) ({
             onAskExit(false)
-            onMarkDone?.invoke(null, null)
+            onMarkDone?.invoke(null, null, session.recorded())
             onExit()
         }) else null,
     )
@@ -539,7 +543,7 @@ fun NavigationScreen(
             confirmButton = {
                 if (onMarkDone != null) {
                     Button(onClick = {
-                        onMarkDone(bikes.firstOrNull { it.id == selectedBikeId }, arrivalNote.trim().takeIf { it.isNotEmpty() })
+                        onMarkDone(bikes.firstOrNull { it.id == selectedBikeId }, arrivalNote.trim().takeIf { it.isNotEmpty() }, session.recorded())
                         session.dismissArrival()
                         onExit()
                     }, Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {

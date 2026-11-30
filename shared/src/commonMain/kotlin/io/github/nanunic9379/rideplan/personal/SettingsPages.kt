@@ -1,6 +1,5 @@
 package io.github.nanunic9379.rideplan.personal
 
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +13,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,23 +35,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.BackupActions
 import io.github.nanunic9379.rideplan.profile.BackupNotice
-import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
+import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
-import io.github.nanunic9379.rideplan.profile.symbol
 import io.github.nanunic9379.rideplan.profile.WipeSummary
 import io.github.nanunic9379.rideplan.profile.civilDate
+import io.github.nanunic9379.rideplan.profile.symbol
 import io.github.nanunic9379.rideplan.resources.Res
-import io.github.nanunic9379.rideplan.ride.Dest
-import io.github.nanunic9379.rideplan.ride.RideScreenState
-import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.Radius
-import io.github.nanunic9379.rideplan.ui.Touch
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 import io.github.nanunic9379.rideplan.resources.backup_failed
 import io.github.nanunic9379.rideplan.resources.backup_last
 import io.github.nanunic9379.rideplan.resources.backup_restore
@@ -60,23 +52,25 @@ import io.github.nanunic9379.rideplan.resources.backup_save
 import io.github.nanunic9379.rideplan.resources.backup_saved
 import io.github.nanunic9379.rideplan.resources.backup_text
 import io.github.nanunic9379.rideplan.resources.backup_title
-import io.github.nanunic9379.rideplan.resources.break_reminder_title
-import io.github.nanunic9379.rideplan.resources.break_reminder_off
-import io.github.nanunic9379.rideplan.resources.break_reminder_90
 import io.github.nanunic9379.rideplan.resources.break_reminder_120
 import io.github.nanunic9379.rideplan.resources.break_reminder_180
+import io.github.nanunic9379.rideplan.resources.break_reminder_90
 import io.github.nanunic9379.rideplan.resources.break_reminder_note
-import io.github.nanunic9379.rideplan.resources.hairpin_warnings_title
-import io.github.nanunic9379.rideplan.resources.hairpin_warnings_note
-import io.github.nanunic9379.rideplan.resources.hairpin_warnings_off
-import io.github.nanunic9379.rideplan.resources.hairpin_warnings_sound
-import io.github.nanunic9379.rideplan.resources.hairpin_warnings_voice
+import io.github.nanunic9379.rideplan.resources.break_reminder_off
+import io.github.nanunic9379.rideplan.resources.break_reminder_title
 import io.github.nanunic9379.rideplan.resources.danger_title
 import io.github.nanunic9379.rideplan.resources.export_all
 import io.github.nanunic9379.rideplan.resources.export_done
 import io.github.nanunic9379.rideplan.resources.export_failed
 import io.github.nanunic9379.rideplan.resources.export_sub
 import io.github.nanunic9379.rideplan.resources.export_title
+import io.github.nanunic9379.rideplan.resources.fuel_map_help
+import io.github.nanunic9379.rideplan.resources.fuel_map_toggle
+import io.github.nanunic9379.rideplan.resources.hairpin_warnings_note
+import io.github.nanunic9379.rideplan.resources.hairpin_warnings_off
+import io.github.nanunic9379.rideplan.resources.hairpin_warnings_sound
+import io.github.nanunic9379.rideplan.resources.hairpin_warnings_title
+import io.github.nanunic9379.rideplan.resources.hairpin_warnings_voice
 import io.github.nanunic9379.rideplan.resources.info_coffee
 import io.github.nanunic9379.rideplan.resources.info_coffee_text
 import io.github.nanunic9379.rideplan.resources.info_licences
@@ -86,31 +80,39 @@ import io.github.nanunic9379.rideplan.resources.info_source
 import io.github.nanunic9379.rideplan.resources.info_source_text
 import io.github.nanunic9379.rideplan.resources.info_title
 import io.github.nanunic9379.rideplan.resources.info_version
-import io.github.nanunic9379.rideplan.resources.whats_new_open
-import io.github.nanunic9379.rideplan.resources.whats_new_open_sub
 import io.github.nanunic9379.rideplan.resources.language_help
 import io.github.nanunic9379.rideplan.resources.language_phone
 import io.github.nanunic9379.rideplan.resources.language_title
+import io.github.nanunic9379.rideplan.resources.lean_settings_note
+import io.github.nanunic9379.rideplan.resources.lean_settings_text
+import io.github.nanunic9379.rideplan.resources.lean_settings_title
+import io.github.nanunic9379.rideplan.resources.lean_settings_toggle
 import io.github.nanunic9379.rideplan.resources.mapdata_cells
-import io.github.nanunic9379.rideplan.resources.mapdata_ride_map
-import io.github.nanunic9379.rideplan.resources.ride_default_name
+import io.github.nanunic9379.rideplan.resources.mapdata_date
 import io.github.nanunic9379.rideplan.resources.mapdata_delete_title
 import io.github.nanunic9379.rideplan.resources.mapdata_free
 import io.github.nanunic9379.rideplan.resources.mapdata_list
 import io.github.nanunic9379.rideplan.resources.mapdata_none
 import io.github.nanunic9379.rideplan.resources.mapdata_none_text
 import io.github.nanunic9379.rideplan.resources.mapdata_note
+import io.github.nanunic9379.rideplan.resources.mapdata_ride_map
+import io.github.nanunic9379.rideplan.resources.mapdata_stale
 import io.github.nanunic9379.rideplan.resources.mapdata_sub
 import io.github.nanunic9379.rideplan.resources.mapdata_title
-import io.github.nanunic9379.rideplan.resources.mapdata_used
-import io.github.nanunic9379.rideplan.resources.mapdata_date
-import io.github.nanunic9379.rideplan.resources.mapdata_stale
 import io.github.nanunic9379.rideplan.resources.mapdata_update
 import io.github.nanunic9379.rideplan.resources.mapdata_update_failed
-import io.github.nanunic9379.rideplan.resources.route_mobile_ask
-import io.github.nanunic9379.rideplan.resources.route_mobile_confirm
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import io.github.nanunic9379.rideplan.resources.mapdata_used
+import io.github.nanunic9379.rideplan.resources.now_playing_access_hint
+import io.github.nanunic9379.rideplan.resources.now_playing_privacy_continue
+import io.github.nanunic9379.rideplan.resources.now_playing_privacy_text
+import io.github.nanunic9379.rideplan.resources.now_playing_privacy_title
+import io.github.nanunic9379.rideplan.resources.now_playing_text
+import io.github.nanunic9379.rideplan.resources.now_playing_title
+import io.github.nanunic9379.rideplan.resources.photo_spots_count
+import io.github.nanunic9379.rideplan.resources.photo_spots_manage
+import io.github.nanunic9379.rideplan.resources.photo_spots_map_help
+import io.github.nanunic9379.rideplan.resources.photo_spots_map_toggle
+import io.github.nanunic9379.rideplan.resources.photo_spots_title
 import io.github.nanunic9379.rideplan.resources.privacy_asked
 import io.github.nanunic9379.rideplan.resources.privacy_asked_text
 import io.github.nanunic9379.rideplan.resources.privacy_leaves
@@ -120,10 +122,15 @@ import io.github.nanunic9379.rideplan.resources.privacy_never
 import io.github.nanunic9379.rideplan.resources.privacy_never_text
 import io.github.nanunic9379.rideplan.resources.privacy_promise
 import io.github.nanunic9379.rideplan.resources.privacy_title
+import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.resources.route_mobile_ask
+import io.github.nanunic9379.rideplan.resources.route_mobile_confirm
 import io.github.nanunic9379.rideplan.resources.settings_app
 import io.github.nanunic9379.rideplan.resources.settings_maps
 import io.github.nanunic9379.rideplan.resources.settings_title
+import io.github.nanunic9379.rideplan.resources.speed_cameras
+import io.github.nanunic9379.rideplan.resources.speed_cameras_text
 import io.github.nanunic9379.rideplan.resources.theme_dark
 import io.github.nanunic9379.rideplan.resources.theme_light
 import io.github.nanunic9379.rideplan.resources.theme_note
@@ -132,14 +139,19 @@ import io.github.nanunic9379.rideplan.resources.theme_title
 import io.github.nanunic9379.rideplan.resources.units_auto
 import io.github.nanunic9379.rideplan.resources.units_note
 import io.github.nanunic9379.rideplan.resources.units_title
+import io.github.nanunic9379.rideplan.resources.update_available_text
+import io.github.nanunic9379.rideplan.resources.update_available_title
+import io.github.nanunic9379.rideplan.resources.update_background_text
+import io.github.nanunic9379.rideplan.resources.update_background_title
+import io.github.nanunic9379.rideplan.resources.update_check_now
 import io.github.nanunic9379.rideplan.resources.update_check_start
 import io.github.nanunic9379.rideplan.resources.update_check_text
-import io.github.nanunic9379.rideplan.resources.update_background_title
-import io.github.nanunic9379.rideplan.resources.update_background_text
-import io.github.nanunic9379.rideplan.resources.speed_cameras
-import io.github.nanunic9379.rideplan.resources.speed_cameras_text
-import io.github.nanunic9379.rideplan.resources.fuel_map_toggle
-import io.github.nanunic9379.rideplan.resources.fuel_map_help
+import io.github.nanunic9379.rideplan.resources.update_checking
+import io.github.nanunic9379.rideplan.resources.update_err_network
+import io.github.nanunic9379.rideplan.resources.update_latest
+import io.github.nanunic9379.rideplan.resources.update_retry
+import io.github.nanunic9379.rideplan.resources.whats_new_open
+import io.github.nanunic9379.rideplan.resources.whats_new_open_sub
 import io.github.nanunic9379.rideplan.resources.wifi_only
 import io.github.nanunic9379.rideplan.resources.wifi_only_text
 import io.github.nanunic9379.rideplan.resources.wipe_backup_first
@@ -152,25 +164,17 @@ import io.github.nanunic9379.rideplan.resources.wipe_rides
 import io.github.nanunic9379.rideplan.resources.wipe_title
 import io.github.nanunic9379.rideplan.resources.wipe_understood
 import io.github.nanunic9379.rideplan.resources.wipe_zones
-import io.github.nanunic9379.rideplan.resources.now_playing_title
-import io.github.nanunic9379.rideplan.resources.now_playing_text
-import io.github.nanunic9379.rideplan.resources.now_playing_access_hint
-import io.github.nanunic9379.rideplan.resources.now_playing_privacy_title
-import io.github.nanunic9379.rideplan.resources.now_playing_privacy_text
-import io.github.nanunic9379.rideplan.resources.now_playing_privacy_continue
 import io.github.nanunic9379.rideplan.resources.zones_delete
-import io.github.nanunic9379.rideplan.resources.update_available_text
-import io.github.nanunic9379.rideplan.resources.update_available_title
-import io.github.nanunic9379.rideplan.resources.update_check_now
-import io.github.nanunic9379.rideplan.resources.update_checking
-import io.github.nanunic9379.rideplan.resources.update_err_network
-import io.github.nanunic9379.rideplan.resources.update_latest
-import io.github.nanunic9379.rideplan.resources.update_retry
-import io.github.nanunic9379.rideplan.resources.photo_spots_title
-import io.github.nanunic9379.rideplan.resources.photo_spots_map_toggle
-import io.github.nanunic9379.rideplan.resources.photo_spots_map_help
-import io.github.nanunic9379.rideplan.resources.photo_spots_manage
-import io.github.nanunic9379.rideplan.resources.photo_spots_count
+import io.github.nanunic9379.rideplan.ride.Dest
+import io.github.nanunic9379.rideplan.ride.RideScreenState
+import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Data & privacy (#21): what leaves the phone, the backup, export, and deleting everything. */
 @Composable
@@ -352,6 +356,13 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             hairpinChoices.indexOf(s.hairpinWarnings).coerceAtLeast(0),
         ) { i -> store.update { it.copy(settings = it.settings.copy(hairpinWarnings = hairpinChoices[i])) } }
         Text(stringResource(Res.string.hairpin_warnings_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SectionLabel(stringResource(Res.string.lean_settings_title))
+        RowGroup {
+            SwitchRow(AppIcons.Chart, stringResource(Res.string.lean_settings_toggle), stringResource(Res.string.lean_settings_text), s.leanStats) { v ->
+                store.update { it.copy(settings = it.settings.copy(leanStats = v)) }
+            }
+        }
+        Text(stringResource(Res.string.lean_settings_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionLabel(stringResource(Res.string.theme_title))
         Segmented(
             listOf(stringResource(Res.string.theme_system), stringResource(Res.string.theme_light), stringResource(Res.string.theme_dark)),

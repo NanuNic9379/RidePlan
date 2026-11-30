@@ -219,8 +219,15 @@ fun App(
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
                         bikes = store?.data?.bikes.orEmpty(),
                         defaultBike = store?.data?.defaultBike,
-                        onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note ->
-                            store.update { data -> data.markRidden(id, store.time(), bike?.name ?: data.defaultBike?.name, note) }
+                        recordLean = settings?.leanStats == true,
+                        onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note, recorded ->
+                            val day = store.time()
+                            store.update { data -> data.markRidden(id, day, bike?.name ?: data.defaultBike?.name, note) }
+                            // The road and the curves follow a moment later: the analysis runs off the main thread.
+                            notices.launch {
+                                val track = runCatching { recorded.build(day) }.getOrNull() ?: return@launch
+                                store.update { data -> data.attachTrack(id, day, track) }
+                            }
                         } } else null,
                     )
                     store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName)

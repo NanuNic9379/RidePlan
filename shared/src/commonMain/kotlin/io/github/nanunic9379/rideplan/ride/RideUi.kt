@@ -168,6 +168,8 @@ sealed interface Dest {
     /** A bike of the garage; null id = a new one. */
     data class BikePage(val id: String?) : Dest
     data object Log : Dest
+    /** One outing of the log (#299): the recorded road, figures and curves. */
+    data class Outing(val rideId: String, val day: Long) : Dest
     data object Zones : Dest
     data object PhotoSpots : Dest
     data object Privacy : Dest
