@@ -134,7 +134,7 @@
     <string name="home_empty_title">Noch keine Tour</string>
     <string name="home_empty_text">Füge einen Google-Maps-Link ein oder öffne eine GPX-Datei: Hier findest du sie wieder.</string>
     <string name="home_back">Deine Touren</string>
-    <string name="ride_todo">geplant</string>
+    <string name="ride_todo">Geplant</string>
     <string name="ride_done_once">✓ %1$s</string>
     <string name="ride_done_many">✓ %1$s · %2$d-mal</string>
     <string name="date_format">%1$d.%2$d.%3$d</string>
@@ -830,10 +830,8 @@
     <string name="track_bans_partial">Nur ein Teil des Tracks konnte mit den Straßendaten geprüft werden.</string>
     <string name="track_bans_unchecked">Verbote nicht geprüft: Auf dem Handy gibt es keine Straßendaten für diesen Track.</string>
     <string name="nav_end_title">Navigation beenden?</string>
-    <string name="nav_interrupted_title">Navigation vorzeitig beendet</string>
-    <string name="nav_interrupted_text">Möchtest du diese Tour als gefahren markieren?</string>
-    <string name="nav_interrupted_skip">Nicht als gefahren markieren</string>
     <string name="nav_end_confirm">Beenden</string>
+    <string name="nav_end_done">Beenden und als gefahren markieren</string>
     <string name="nav_keep_going">Weiter navigieren</string>
     <string name="nav_paused_text">Navigation pausiert: du stehst schon lange still.</string>
     <string name="nav_resume">Fortsetzen</string>

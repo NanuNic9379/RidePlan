@@ -198,6 +198,12 @@ class SpeedLimitsTest {
         assertEquals(30, mph.limit)
         assertFalse(mph.over)
 
+        // Roads mapped in km/h read like a sign in mph: 70 km/h = 43.5 mph, shown as 45.
+        assertEquals(45, speedShown(null, 70, Units.MILES).limit)
+        assertEquals(30, speedShown(null, 50, Units.MILES).limit)
+        assertEquals(55, speedShown(null, 90, Units.MILES).limit)
+        assertEquals(5, speedShown(null, 5, Units.MILES).limit)
+
         val unknown = speedShown(40.0, null, Units.KM)
         assertNull(unknown.limit)
         assertFalse(unknown.over)

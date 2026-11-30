@@ -135,7 +135,7 @@
     <string name="home_empty_title">Aún no hay rutas</string>
     <string name="home_empty_text">Pega un enlace de Google Maps o abre un archivo GPX: lo encontrarás aquí, listo para volver a abrir.</string>
     <string name="home_back">Tus rutas</string>
-    <string name="ride_todo">pendiente</string>
+    <string name="ride_todo">Pendiente</string>
     <string name="ride_done_once">✓ %1$s</string>
     <string name="ride_done_many">✓ %1$s · %2$d veces</string>
     <string name="date_format">%1$d/%2$d/%3$d</string>
@@ -831,10 +831,8 @@
     <string name="track_bans_partial">Solo se ha podido comprobar una parte del track con los datos de carreteras.</string>
     <string name="track_bans_unchecked">Prohibiciones sin comprobar: no hay datos de carreteras para este track en el teléfono.</string>
     <string name="nav_end_title">¿Terminar la navegación?</string>
-    <string name="nav_interrupted_title">Navegación interrumpida</string>
-    <string name="nav_interrupted_text">¿Quieres marcar esta ruta como realizada?</string>
-    <string name="nav_interrupted_skip">Dejarla sin marcar</string>
     <string name="nav_end_confirm">Terminar</string>
+    <string name="nav_end_done">Terminar y marcar como hecha</string>
     <string name="nav_keep_going">Seguir navegando</string>
     <string name="nav_paused_text">Navegación en pausa: llevas mucho tiempo parado.</string>
     <string name="nav_resume">Reanudar</string>

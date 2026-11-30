@@ -61,6 +61,8 @@ import io.github.nanunic9379.rideplan.resources.nav_notice_stop
 import io.github.nanunic9379.rideplan.resources.nav_paused_text
 import io.github.nanunic9379.rideplan.resources.nav_resume
 import io.github.nanunic9379.rideplan.resources.nav_recenter
+import io.github.nanunic9379.rideplan.StatusBarScrim
+import io.github.nanunic9379.rideplan.compactMapOverlay
 import io.github.nanunic9379.rideplan.ui.Figure
 import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.Radius
@@ -89,9 +91,6 @@ import io.github.nanunic9379.rideplan.resources.nav_arrival_bike
 import io.github.nanunic9379.rideplan.resources.nav_arrival_note
 import io.github.nanunic9379.rideplan.resources.nav_arrival_note_hint
 import io.github.nanunic9379.rideplan.resources.nav_exit
-import io.github.nanunic9379.rideplan.resources.nav_interrupted_skip
-import io.github.nanunic9379.rideplan.resources.nav_interrupted_text
-import io.github.nanunic9379.rideplan.resources.nav_interrupted_title
 import io.github.nanunic9379.rideplan.resources.nav_follow_track
 import io.github.nanunic9379.rideplan.resources.nav_mark_done
 import io.github.nanunic9379.rideplan.resources.nav_mute
@@ -157,6 +156,7 @@ import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
+import org.maplibre.compose.overlay.include
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
 import org.maplibre.compose.style.BaseStyle
@@ -296,7 +296,6 @@ fun NavigationScreen(
     }
     val update = session.update
     val navRide = session.ride
-    var interruptedCompletionAsked by remember(ride) { mutableStateOf(false) }
     // Bends are found off the main thread: on a long ride it takes long enough to drop frames.
     val hairpinEvents by produceState(emptyList<HairpinWarning>(), navRide) {
         value = withContext(Dispatchers.Default) { Hairpins.warnings(navRide.line) }
@@ -394,8 +393,11 @@ fun NavigationScreen(
     val density = LocalDensity.current
     var mediaOffset by remember(ride, density) { mutableStateOf(Offset(0f, with(density) { 168.dp.toPx() })) }
     Box(Modifier.fillMaxSize()) {
-        MaplibreMap(modifier = Modifier.fillMaxSize(), state = state)
+        // Scale bar and compass below the manoeuvre banner instead of over it (#300).
+        MaplibreMap(modifier = Modifier.fillMaxSize(), state = state) { include(NavMapOverlay) }
         if (locked && pose.position != null) RiderChevron(Modifier.fillMaxSize())
+        // Clock and battery stay readable over a light map (#300).
+        StatusBarScrim()
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
             // Landscape: banner and bar on the left, the road stays visible on the right.
             val panel = if (maxWidth > maxHeight) Modifier.width(380.dp) else Modifier.fillMaxWidth()
@@ -465,32 +467,16 @@ fun NavigationScreen(
         }
     }
 
+    // One dialog only (#300): when the ride can still be marked as done, it is offered here
+    // next to "End" instead of in a second dialog right after.
     if (exitAsked) EndNavigationDialog(
-        onEnd = {
-            onAskExit(false)
-            if (shouldAskCompletionAfterEarlyExit(session.arrived, onMarkDone != null)) interruptedCompletionAsked = true
-            else onExit()
-        },
+        onEnd = { onAskExit(false); onExit() },
         onKeep = { onAskExit(false) },
-    )
-
-    if (interruptedCompletionAsked) AlertDialog(
-        onDismissRequest = { interruptedCompletionAsked = false; onExit() },
-        title = { Text(stringResource(Res.string.nav_interrupted_title)) },
-        text = { Text(stringResource(Res.string.nav_interrupted_text)) },
-        confirmButton = {
-            Button(
-                onClick = { interruptedCompletionAsked = false; onMarkDone?.invoke(null, null); onExit() },
-                Modifier.heightIn(min = ButtonHeight),
-                shape = Radius.Control,
-            ) { Text(stringResource(Res.string.nav_mark_done)) }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = { interruptedCompletionAsked = false; onExit() },
-                Modifier.heightIn(min = ButtonHeight),
-            ) { Text(stringResource(Res.string.nav_interrupted_skip)) }
-        },
+        onEndDone = if (shouldAskCompletionAfterEarlyExit(session.arrived, onMarkDone != null)) ({
+            onAskExit(false)
+            onMarkDone?.invoke(null, null)
+            onExit()
+        }) else null,
     )
 
     if (session.batteryPrompt) {
@@ -652,6 +638,7 @@ private const val NAV_PITCH = 45.0
 /** Rider in the lower part of the screen: more road ahead is visible. */
 private val NAV_TOP = 260.dp
 private val NavPadding = DpPadding(top = NAV_TOP)
+private val NavMapOverlay = compactMapOverlay(topClearance = NAV_TOP)
 
 private fun RiderPose.camera(): CameraPosition? {
     val p = position ?: return null
@@ -877,7 +864,9 @@ internal data class SpeedShown(val speed: Int?, val limit: Int?, val over: Boole
  */
 internal fun speedShown(speedMps: Double?, limitKmh: Int?, units: Units): SpeedShown {
     val speed = speedMps?.takeIf { it >= 0 }?.let { Measures.speed(it * 3.6, units) }
+    // Signs in mph are multiples of 5: a 70 km/h road reads 45, not 43 (#300).
     val limit = limitKmh?.takeIf { it > 0 }?.let { Measures.speed(it.toDouble(), units) }
+        ?.let { if (units == Units.MILES) maxOf(5, (it + 2) / 5 * 5) else it }
     return SpeedShown(speed, limit, over = speed != null && limit != null && speed > limit)
 }
 

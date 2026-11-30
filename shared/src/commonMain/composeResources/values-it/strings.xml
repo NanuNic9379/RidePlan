@@ -134,7 +134,7 @@
     <string name="home_empty_title">Ancora nessun giro</string>
     <string name="home_empty_text">Incolla un link di Google Maps o apri un file GPX: lo trovi qui, pronto da riaprire.</string>
     <string name="home_back">I tuoi giri</string>
-    <string name="ride_todo">da fare</string>
+    <string name="ride_todo">Da fare</string>
     <string name="ride_done_once">✓ %1$s</string>
     <string name="ride_done_many">✓ %1$s · %2$d volte</string>
     <string name="date_format">%1$d/%2$d/%3$d</string>
@@ -830,10 +830,8 @@
     <string name="track_bans_partial">Solo una parte della traccia è stata controllata sui dati stradali.</string>
     <string name="track_bans_unchecked">Divieti non controllati: sul telefono non ci sono dati stradali per questa traccia.</string>
     <string name="nav_end_title">Terminare la navigazione?</string>
-    <string name="nav_interrupted_title">Navigazione interrotta</string>
-    <string name="nav_interrupted_text">Vuoi segnare questo percorso come eseguito?</string>
-    <string name="nav_interrupted_skip">Lasciare come non eseguito</string>
     <string name="nav_end_confirm">Termina</string>
+    <string name="nav_end_done">Termina e segna come fatto</string>
     <string name="nav_keep_going">Continua a navigare</string>
     <string name="nav_paused_text">Navigazione in pausa: sei fermo da molto tempo.</string>
     <string name="nav_resume">Riprendi</string>
