@@ -195,6 +195,8 @@ object ValhallaRoute {
         /** Areas the route must not cross (#13): Valhalla `exclude_polygons`, closed rings. */
         avoid: List<List<LatLon>> = emptyList(),
         alternatives: Int = 0,
+        /** Overrides the mode's `use_highways`, see [FastestRoute]. */
+        highwayBias: Double? = null,
     ): String = buildJsonObject {
         put("locations", buildJsonArray {
             stops.forEachIndexed { i, stop ->
@@ -231,7 +233,7 @@ object ValhallaRoute {
                 put("destination_only_penalty", DESTINATION_ONLY_PENALTY)
                 options.curves.curvature?.let { put("use_curvature", it) }
                 if (options.avoidHighways || options.noMotorways) put("use_highways", 0.0)
-                else options.mode?.highwayBias?.let { put("use_highways", it) }
+                else (highwayBias ?: options.mode?.highwayBias)?.let { put("use_highways", it) }
                 // The legal ban (#8): a hard exclusion, not a cost. It needs
                 // service_limits.allow_hard_exclusions in the engine config (RouteService).
                 if (options.noMotorways) put("exclude_highways", true)
@@ -332,6 +334,47 @@ object ValhallaRoute {
 }
 
 /** Split an overlong Valhalla request at a hidden pass-through point. */
+/**
+ * The Fast mode really picks the quickest road. Valhalla's cost is not the riding time: with its
+ * default highway preference it can take a motorway detour that its own estimate says is slower
+ * (Bari to Modugno: 15.8 min through the motorway link, 15.1 min straight along the SS96). So on
+ * short legs the route is also asked with less motorway preference, and the candidate with the
+ * shortest estimated time wins; the others become alternatives.
+ */
+object FastestRoute {
+    /** Extra `use_highways` values tried besides the engine default. */
+    val EXTRA_BIASES = listOf(0.3, 0.1)
+
+    /** Above this straight-line length per leg the extra candidates were never quicker. */
+    const val MAX_LEG_KM = 60.0
+
+    /** True when the extra candidates are worth computing for these stops and options. */
+    fun applies(stops: List<Stop>, options: RouteOptions): Boolean =
+        options.mode == RidingMode.FAST && !options.avoidHighways && !options.noMotorways &&
+            stops.size >= 2 && stops.zipWithNext().all { (a, b) -> distanceKm(a.point, b.point) <= MAX_LEG_KM }
+
+    /**
+     * The quickest of [candidates] (the first one is the engine's default route). With
+     * [withAlternatives] every other different route is kept as an alternative, quickest first,
+     * at most [maxAlternatives]; without, none are.
+     */
+    fun pick(candidates: List<ValhallaRoute.Result>, withAlternatives: Boolean, maxAlternatives: Int = 2): ValhallaRoute.Result {
+        require(candidates.isNotEmpty())
+        // A route only counts as quicker when it saves a little: otherwise the default stays.
+        val default = candidates.first()
+        val best = candidates.minBy { it.seconds }.takeIf { it.seconds < default.seconds - MIN_GAIN_S } ?: default
+        if (!withAlternatives) return best.copy(alternatives = emptyList())
+        val others = (candidates + candidates.flatMap { it.alternatives })
+            .map { it.copy(alternatives = emptyList()) }
+            .filter { it.shape != best.shape }
+            .distinctBy { it.shape }
+            .sortedBy { it.seconds }
+        return best.copy(alternatives = others.take(maxAlternatives))
+    }
+
+    private const val MIN_GAIN_S = 20.0
+}
+
 object LongRoute {
     data class Split(val left: List<Stop>, val right: List<Stop>, val junction: LatLon)
 
