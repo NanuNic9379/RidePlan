@@ -25,6 +25,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the version code is the commit count, and WhatsNewCoverageTest checks it (#295).
+          fetch-depth: 0
       # Routing data scripts (#60, #61, #62): a few seconds, standard library only.
       - name: Data scripts
         run: python3 -m unittest discover -s data

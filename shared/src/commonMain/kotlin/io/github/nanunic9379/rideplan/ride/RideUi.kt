@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.ride
 
+import io.github.nanunic9379.rideplan.personal.TourTarget
+import io.github.nanunic9379.rideplan.personal.tourTarget
 import io.github.nanunic9379.rideplan.social.RideGroups
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -560,7 +562,7 @@ fun RideSheet(
                 actions?.shareGpx?.let { share ->
                     var asking by remember { mutableStateOf(false) }
                     var qr by remember { mutableStateOf<String?>(null) }
-                    FilledTonalIconButton(onClick = { asking = true }, modifier = Modifier.size(Touch.Glove)) {
+                    FilledTonalIconButton(onClick = { asking = true }, modifier = Modifier.tourTarget(TourTarget.SHARE).size(Touch.Glove)) {
                         Icon(AppIcons.Share, contentDescription = stringResource(Res.string.share_gpx))
                     }
                     val savedId = state.savedId
@@ -582,7 +584,7 @@ fun RideSheet(
             // Navigate (#5) is the main action of a ride with a road: in the header, so it is there
             // even with the sheet collapsed.
             if (onNavigate != null && !ride.straightLines && route == RouteState.Idle) {
-                NavigateButton(onNavigate, Modifier.padding(horizontal = 24.dp).padding(top = 12.dp))
+                NavigateButton(onNavigate, Modifier.padding(horizontal = 24.dp).padding(top = 12.dp).tourTarget(TourTarget.NAVIGATE))
             }
             Spacer(Modifier.height(16.dp))
         }

@@ -451,7 +451,10 @@ class MainActivity : ComponentActivity() {
      */
     private val backToHome = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            if (rides.navigating) {
+            if (rides.tourOpen && !rides.navigating) {
+                // Back closes the guided tour (#295), which puts the screen back as it was.
+                rides.tourOpen = false
+            } else if (rides.navigating) {
                 // Asks first (#66): an edge swipe with a glove must not end guidance.
                 rides.endNavigationAsked = true
             } else if (rides.askBeforeLeavingPlan()) {

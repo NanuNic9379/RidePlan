@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -55,7 +56,11 @@ import io.github.nanunic9379.rideplan.personal.MainNavBar
 import io.github.nanunic9379.rideplan.personal.PersonalArea
 import io.github.nanunic9379.rideplan.personal.PlatformActions
 import io.github.nanunic9379.rideplan.personal.TourCatalog
-import io.github.nanunic9379.rideplan.personal.TourDialog
+import io.github.nanunic9379.rideplan.personal.LocalTourTargets
+import io.github.nanunic9379.rideplan.personal.TourOverlay
+import io.github.nanunic9379.rideplan.personal.TourTarget
+import io.github.nanunic9379.rideplan.personal.TourTargets
+import io.github.nanunic9379.rideplan.personal.tourTarget
 import io.github.nanunic9379.rideplan.personal.TourOfferDialog
 import io.github.nanunic9379.rideplan.personal.WhatsNewDialog
 import io.github.nanunic9379.rideplan.ride.ImportActions
@@ -244,8 +249,14 @@ fun App(
             LaunchedEffect(savedIds) { groups.keepOnly(savedIds) }
         }
         // The map draws edge to edge: each screen handles the system bars itself.
+        // The guided tour (#295) lights up real elements: they report where they are to this registry.
+        val tourTargets = remember { TourTargets() }
+        val touring = rides.tourOpen && !rides.navigating
         Scaffold(snackbarHost = { SnackbarHost(snackbar) }, contentWindowInsets = WindowInsets(0)) { _ ->
+          CompositionLocalProvider(LocalTourTargets provides tourTargets) {
             Box(Modifier.fillMaxSize()) {
+              // Under the tour the app is only a picture: TalkBack must not land on what the dim hides.
+              Box(if (touring) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
                 when {
                     rides.navigating && navigation != null && ride != null && !ride.straightLines -> NavigationScreen(
                         ride,
@@ -295,6 +306,7 @@ fun App(
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar)
                 }
                 overlay()
+              }
                 val reportActions = platform?.rideReport
                 val waiting = pendingReport
                 if (store != null && reportActions != null && waiting != null && !rides.navigating) {
@@ -303,7 +315,19 @@ fun App(
                 platform?.whatsNew?.let { actions ->
                     val releaseCode = actions.releaseCode
                     if (actions.isOpen && releaseCode != null) {
-                        WhatsNewDialog(releaseCode, actions::dismiss)
+                        WhatsNewDialog(
+                            releaseCode,
+                            onDismiss = actions::dismiss,
+                            onOpenReleases = platform?.openUrl?.let { open -> { open(io.github.nanunic9379.rideplan.personal.Links.RELEASES) } },
+                            onTour = if (store != null && store.data.profile.welcomed && !rides.navigating) {
+                                {
+                                    actions.dismiss()
+                                    // Taking the tour from here answers the first-launch offer too.
+                                    if (store.data.settings.tourPending) store.update { it.copy(settings = it.settings.copy(tourPending = false)) }
+                                    rides.tourOpen = true
+                                }
+                            } else null,
+                        )
                     }
                 }
                 if (store != null && store.data.profile.welcomed) {
@@ -316,8 +340,9 @@ fun App(
                         TourOfferDialog(onStart = { answerTour(true) }, onLater = { answerTour(false) })
                     }
                 }
-                if (rides.tourOpen && !rides.navigating) TourDialog(onClose = { rides.tourOpen = false })
+                if (touring) TourOverlay(rides, tourTargets, onClose = { rides.tourOpen = false })
             }
+          }
         }
       }
     }
@@ -545,7 +570,7 @@ private fun MapScreen(
                         groups = if (store != null) rideGroups else null,
                         nickname = store?.data?.profile?.name.orEmpty(),
                         offlineMap = { r ->
-                            rideMap?.ready?.let { io.github.nanunic9379.rideplan.route.ReadyOfflineSection(r, it) }
+                            rideMap?.ready?.let { Box(Modifier.tourTarget(TourTarget.READY_OFFLINE)) { io.github.nanunic9379.rideplan.route.ReadyOfflineSection(r, it) } }
                             rideMap?.let { io.github.nanunic9379.rideplan.route.RideMapSection(r, it) }
                         },
                         saved = {
@@ -713,7 +738,7 @@ private fun MapScreen(
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         icon = { Icon(AppIcons.Add, contentDescription = null) },
                         text = { Text(stringResource(Res.string.plan_title), style = MaterialTheme.typography.labelLarge) },
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = navBar).padding(16.dp).heightIn(min = Touch.Glove),
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = navBar).padding(16.dp).tourTarget(TourTarget.PLAN).heightIn(min = Touch.Glove),
                     )
                 } else if (showFab && !picking && importActions != null) {
                     ImportFab(importActions, Modifier.align(Alignment.BottomEnd).padding(bottom = navBar).padding(16.dp))
