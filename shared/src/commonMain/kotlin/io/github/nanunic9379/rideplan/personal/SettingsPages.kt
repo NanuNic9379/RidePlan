@@ -444,14 +444,14 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(Res.string.voice_button_title), style = MaterialTheme.typography.titleSmall)
                         val buttonChoices = VoiceButton.entries
-                        Segmented(
+                        ChoiceGrid(
                             listOf(
                                 stringResource(Res.string.voice_button_off),
                                 stringResource(Res.string.voice_button_double),
                                 stringResource(Res.string.voice_button_single),
                             ),
                             buttonChoices.indexOf(s.voiceButton).coerceAtLeast(0),
-                        ) { i -> store.update { it.copy(settings = it.settings.copy(voiceButton = buttonChoices[i])) } }
+                        ) { i: Int -> store.update { it.copy(settings = it.settings.copy(voiceButton = buttonChoices[i])) } }
                         Text(stringResource(Res.string.voice_button_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
