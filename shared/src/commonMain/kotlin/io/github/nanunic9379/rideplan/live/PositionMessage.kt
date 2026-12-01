@@ -6,7 +6,7 @@ import io.github.nanunic9379.rideplan.social.NostrDraft
 import io.github.nanunic9379.rideplan.social.NostrEvent
 import io.github.nanunic9379.rideplan.social.SchnorrVerifier
 import io.github.nanunic9379.rideplan.social.hex
-import io.github.nanunic9379.rideplan.social.secureRandomBytes
+import io.github.nanunic9379.rideplan.ride.secureRandomBytes
 import io.github.nanunic9379.rideplan.social.unhex
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
