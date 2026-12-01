@@ -71,6 +71,21 @@ class VoiceCommandsTest {
         assertNull(parse("tell me a joke", "it"))
     }
 
+    @Test fun nearestFuelInEveryLanguage() {
+        assertEquals(VoiceCommand.NEAREST_FUEL, parse("Where is the nearest fuel?", "en"))
+        assertEquals(VoiceCommand.NEAREST_FUEL, parse("nearest gas station", "en"))
+        assertEquals(VoiceCommand.NEAREST_FUEL, parse("distributore più vicino", "it"))
+        assertEquals(VoiceCommand.NEAREST_FUEL, parse("dove faccio benzina", "it"))
+        assertEquals(VoiceCommand.NEAREST_FUEL, parse("Nächste Tankstelle", "de"))
+        assertEquals(VoiceCommand.NEAREST_FUEL, parse("station-service la plus proche", "fr"))
+        assertEquals(VoiceCommand.NEAREST_FUEL, parse("où faire le plein", "fr"))
+        assertEquals(VoiceCommand.NEAREST_FUEL, parse("gasolinera más cercana", "es"))
+        assertEquals(VoiceCommand.NEAREST_FUEL, parse("dónde repostar", "es"))
+        // It does not steal the neighbours.
+        assertEquals(VoiceCommand.NEXT_STOP, parse("next stop", "en"))
+        assertEquals(VoiceCommand.NEXT_STOP, parse("prochain arrêt", "fr"))
+    }
+
     @Test fun answers() {
         assertEquals(VoiceAnswer.YES, VoiceCommands.parseAnswer("yes", "en"))
         assertEquals(VoiceAnswer.NO, VoiceCommands.parseAnswer("no thanks", "en"))

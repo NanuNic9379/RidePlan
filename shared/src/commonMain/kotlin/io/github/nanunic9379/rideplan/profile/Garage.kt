@@ -177,6 +177,8 @@ data class AppSettings(
     val nowPlayingBubble: Boolean = false,
     /** Voice commands during navigation (#227): off until the rider turns them on. */
     val voiceCommands: Boolean = false,
+    /** The headset or intercom media button opens the microphone during navigation (#227). */
+    val voiceButton: VoiceButton = VoiceButton.DOUBLE,
     /** Record gyroscope and accelerometer while navigating, for curves and lean after the ride (#296). */
     val leanStats: Boolean = false,
     /** Days after which unused downloaded map and road data are removed; 0 = never (#266). */
@@ -193,6 +195,10 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 @Serializable
 enum class HairpinWarningMode { OFF, SOUND, VOICE }
+
+/** Which press of the headset media button starts listening (#227). A single press takes the button away from the music. */
+@Serializable
+enum class VoiceButton { OFF, DOUBLE, SINGLE }
 
 /** Distance in the chosen unit. */
 fun Units.of(km: Double): Double = if (this == Units.MILES) km * KM_TO_MILES else km

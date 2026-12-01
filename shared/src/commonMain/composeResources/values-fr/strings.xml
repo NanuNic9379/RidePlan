@@ -1062,9 +1062,17 @@
     <string name="voice_how_far">%1$s jusqu'à l'arrivée, environ %2$s.</string>
     <string name="voice_how_far_no_time">%1$s jusqu'à l'arrivée.</string>
     <string name="voice_no_next_stop">Plus d'arrêt avant l'arrivée.</string>
+    <string name="voice_nearest_fuel">Station-service la plus proche : %1$s, dans %2$s.</string>
+    <string name="voice_nearest_fuel_unnamed">Station-service la plus proche dans %1$s.</string>
+    <string name="voice_no_fuel">Aucune station-service connue plus loin sur cet itinéraire.</string>
+    <string name="voice_button_title">Touche du casque</string>
+    <string name="voice_button_off">Désactivé</string>
+    <string name="voice_button_double">Double appui</string>
+    <string name="voice_button_single">Appui simple</string>
+    <string name="voice_button_note">La touche multimédia d'un casque ou d'un interphone ouvre le micro pendant la navigation, écran éteint aussi. Un appui simple retire la touche à votre musique pendant la navigation ; avec le double appui, l'appui simple reste à la musique.</string>
     <string name="voice_skipped">J'ignore %1$s.</string>
     <string name="voice_on">Voix activée.</string>
-    <string name="voice_confirm_end">Terminer la navigation ? Touchez le micro et dites oui.</string>
+    <string name="voice_confirm_end">Terminer la navigation ? Dites oui ou non.</string>
     <string name="voice_ending">Fin de la navigation.</string>
     <string name="voice_not_ending">D'accord, la navigation continue.</string>
     <string name="voice_not_understood">Désolé, je n'ai pas compris.</string>
@@ -1076,7 +1084,7 @@
     <string name="voice_button">Commande vocale</string>
     <string name="voice_listening">J'écoute…</string>
     <string name="voice_commands_title">Commandes vocales</string>
-    <string name="voice_commands_text">Touchez le micro sur l'écran de navigation et dites : répète, prochain arrêt, c'est encore loin, saute l'arrêt, silence, termine la navigation. La reconnaissance se fait sur le téléphone et aucun son n'en sort. Le micro ne s'ouvre qu'après votre toucher.</string>
+    <string name="voice_commands_text">Touchez le micro sur l'écran de navigation, ou appuyez sur la touche multimédia de votre casque, et dites : répète, prochain arrêt, c'est encore loin, station-service la plus proche, saute l'arrêt, silence, termine la navigation. La reconnaissance se fait sur le téléphone et aucun son n'en sort. Le micro ne s'ouvre qu'après votre toucher ou appui, et une fois après la question pour terminer la navigation.</string>
     <string name="voice_commands_unavailable">Indisponible sur ce téléphone : il faut Android 12 ou plus et un pack vocal hors ligne pour votre langue. RidePlan n'utilise jamais de reconnaissance en ligne.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Supprimer les données de carte inutilisées</string>

@@ -223,6 +223,7 @@ fun App(
                         fuelStations = routeActions?.fuelStations,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
                         voiceEnabled = settings?.voiceCommands == true,
+                        voiceButton = settings?.voiceButton ?: io.github.nanunic9379.rideplan.profile.VoiceButton.DOUBLE,
                         bikes = store?.data?.bikes.orEmpty(),
                         defaultBike = store?.data?.defaultBike,
                         recordLean = settings?.leanStats == true,
