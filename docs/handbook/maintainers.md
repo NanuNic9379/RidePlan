@@ -43,6 +43,8 @@ build plus a release build and an emulator launch test.
 - `:shared:testAndroidHostTest` covers the domain code. It also checks that every language has every
   string key with the same placeholders. Add new strings to all five `strings.xml` files, without
   escaping apostrophes.
+- The lean analysis is also checked on recorded rides kept as fixtures: see the
+  [lean validation bench](lean-validation.md).
 - `data/` has Python unit tests, including a check that every shipped library is listed in the app's
   licences screen (`data/test_licences.py`).
 - Behavior in the real app is checked on an emulator or phone: record steps and results in the pull request.

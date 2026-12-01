@@ -1,0 +1,23 @@
+{
+    "status": "OK",
+    "leanToleranceDeg": 2,
+    "timeToleranceS": 3,
+    "referenceMinWithin": 1.0,
+    "curves": [
+        {
+            "t": 50,
+            "side": "L",
+            "maxLean": -30
+        },
+        {
+            "t": 92,
+            "side": "R",
+            "maxLean": 40
+        },
+        {
+            "t": 145,
+            "side": "L",
+            "maxLean": -20
+        }
+    ]
+}

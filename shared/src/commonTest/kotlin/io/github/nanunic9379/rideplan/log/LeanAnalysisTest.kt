@@ -1,14 +1,7 @@
 package io.github.nanunic9379.rideplan.log
 
-import io.github.nanunic9379.rideplan.nav.Fix
-import io.github.nanunic9379.rideplan.ride.LatLon
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.tan
-import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -16,124 +9,17 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * A simulated ride (#296): a bike leaning as physics asks in each curve, with a phone mounted at
+ * A simulated ride (#296, [RideSimulation]): a bike leaning as physics asks in each curve, with a phone mounted at
  * an odd angle, noisy sensors, a gyroscope bias and a 1 Hz GPS. The analysis must find the curves,
  * their side and their lean within a few degrees, without knowing how the phone was mounted.
  */
 class LeanAnalysisTest {
-    private val g = 9.81
-    private val deg = PI / 180
+    private val g = RideSimulation.g
+    private val deg = RideSimulation.deg
+    private val total = RideSimulation.total
 
-    /** One piece of the ride: speed from [v0] to [v1] linearly; lean ramps in and out over 1.5 s. */
-    private data class Piece(val s: Double, val v0: Double, val v1: Double, val leanDeg: Double = 0.0)
-
-    private val ride = listOf(
-        Piece(10.0, 0.0, 0.0),
-        Piece(10.0, 0.0, 20.0),
-        Piece(30.0, 20.0, 20.0),
-        Piece(9.0, 20.0, 20.0, -30.0), // left
-        Piece(20.0, 20.0, 20.0),
-        Piece(3.0, 20.0, 12.0),
-        Piece(10.0, 12.0, 12.0),
-        Piece(8.0, 12.0, 12.0, 40.0), // right
-        Piece(20.0, 12.0, 12.0),
-        Piece(5.0, 12.0, 25.0),
-        Piece(20.0, 25.0, 25.0),
-        Piece(9.0, 25.0, 25.0, -20.0), // left
-        Piece(20.0, 25.0, 25.0),
-        Piece(10.0, 25.0, 0.0),
-        Piece(10.0, 0.0, 0.0),
-    )
-
-    private fun state(t: Double): Triple<Double, Double, Double> {
-        var start = 0.0
-        for (p in ride) {
-            if (t < start + p.s) {
-                val f = (t - start) / p.s
-                val v = p.v0 + (p.v1 - p.v0) * f
-                val dv = (p.v1 - p.v0) / p.s
-                val inS = t - start
-                val ramp = 1.5
-                val k = when {
-                    p.leanDeg == 0.0 -> 0.0
-                    inS < ramp -> smooth(inS / ramp)
-                    inS > p.s - ramp -> smooth((p.s - inS) / ramp)
-                    else -> 1.0
-                }
-                return Triple(v, dv, p.leanDeg * k * deg)
-            }
-            start += p.s
-        }
-        return Triple(0.0, 0.0, 0.0)
-    }
-
-    private fun smooth(x: Double) = x * x * (3 - 2 * x)
-
-    private val total = ride.sumOf { it.s }
-
-    /** Columns: the phone's axes in the bike's frame (x forward, y left, z up). */
-    private fun mount(extraTiltDeg: Double = 0.0): Array<DoubleArray> {
-        // Portrait, screen towards the rider: phone x = bike right, y = up, z = backwards.
-        val m0 = arrayOf(doubleArrayOf(0.0, -1.0, 0.0), doubleArrayOf(0.0, 0.0, 1.0), doubleArrayOf(-1.0, 0.0, 0.0))
-        // Tilted back 23° + extra, turned 7° on the bars.
-        val tilt = rotY(-(23.0 + extraTiltDeg) * deg)
-        val turn = rotZ(7 * deg)
-        return Array(3) { c -> mul(turn, mul(tilt, m0[c])) }
-    }
-
-    private class Sim(val samples: MotionSamples, val fixes: List<Fix>)
-
-    private fun simulate(seed: Int, mountDrift: Double = 0.0, sensorStart: Double = 0.0): Sim {
-        val rnd = Random(seed)
-        fun noise(sd: Double) = (rnd.nextDouble() + rnd.nextDouble() + rnd.nextDouble() - 1.5) * 2 * sd
-        val samples = MotionSamples()
-        val fixes = ArrayList<Fix>()
-        val bias = doubleArrayOf(0.012, -0.006, 0.009)
-        var x = 0.0
-        var y = 0.0
-        var psi = 0.3
-        val dt = 0.05
-        val t0 = 1_000_000L
-        var step = 0
-        while (step * dt <= total) {
-            val t = step * dt
-            val (v, dv, phi) = state(t)
-            val phiRate = (state(t + 0.01).third - state(t - 0.01).third) / 0.02
-            val yawRate = if (v > 1) -g * tan(phi) / v else 0.0
-            if (step % 20 == 0) {
-                fixes += Fix(
-                    LatLon(45.0 + y / 111_195.0, 9.0 + x / (111_195.0 * cos(45 * deg))),
-                    t0 + step * 50L,
-                    speedMps = v,
-                    accuracyM = 5.0,
-                    altitudeM = 300.0,
-                )
-            }
-            if (t >= sensorStart) {
-                val tangent = doubleArrayOf(cos(psi), sin(psi), 0.0)
-                val normal = doubleArrayOf(-sin(psi), cos(psi), 0.0)
-                val fWorld = DoubleArray(3) { dv * tangent[it] + v * yawRate * normal[it] } .also { it[2] += g }
-                val wWorld = DoubleArray(3) { phiRate * tangent[it] }.also { it[2] += yawRate }
-                // World to bike: undo the heading, then the lean.
-                val toBike = { w: DoubleArray -> mulT(rotX(phi), mulT(rotZ(psi), w)) }
-                val m = mount(mountDrift * t / total)
-                val f = mulT(m, toBike(fWorld))
-                val w = mulT(m, toBike(wWorld))
-                // Engine vibration on the accelerometer while moving.
-                val vib = if (v > 0.5) 0.6 else 0.05
-                samples.add(
-                    t0 + step * 50L,
-                    (w[0] + bias[0] + noise(0.01)).toFloat(), (w[1] + bias[1] + noise(0.01)).toFloat(), (w[2] + bias[2] + noise(0.01)).toFloat(),
-                    (f[0] + noise(vib)).toFloat(), (f[1] + noise(vib)).toFloat(), (f[2] + noise(vib)).toFloat(),
-                )
-            }
-            x += v * cos(psi) * dt
-            y += v * sin(psi) * dt
-            psi += yawRate * dt
-            step++
-        }
-        return Sim(samples, fixes)
-    }
+    private fun simulate(seed: Int, mountDrift: Double = 0.0, sensorStart: Double = 0.0) =
+        RideSimulation.simulate(seed, mountDrift, sensorStart)
 
     @Test
     fun findsEveryCurveItsSideAndItsLean() {
@@ -290,12 +176,4 @@ class LeanAnalysisTest {
         val expected = atan(20.0 * 20.0 / 100.0 / g) / deg
         assertTrue(abs(expected - 22.2) < 0.5)
     }
-
-    private fun rotX(a: Double) = arrayOf(doubleArrayOf(1.0, 0.0, 0.0), doubleArrayOf(0.0, cos(a), sin(a)), doubleArrayOf(0.0, -sin(a), cos(a)))
-    private fun rotY(a: Double) = arrayOf(doubleArrayOf(cos(a), 0.0, -sin(a)), doubleArrayOf(0.0, 1.0, 0.0), doubleArrayOf(sin(a), 0.0, cos(a)))
-    private fun rotZ(a: Double) = arrayOf(doubleArrayOf(cos(a), sin(a), 0.0), doubleArrayOf(-sin(a), cos(a), 0.0), doubleArrayOf(0.0, 0.0, 1.0))
-
-    /** Matrices are stored by columns: m[c] is column c. */
-    private fun mul(m: Array<DoubleArray>, v: DoubleArray) = DoubleArray(3) { r -> (0..2).sumOf { c -> m[c][r] * v[c] } }
-    private fun mulT(m: Array<DoubleArray>, v: DoubleArray) = DoubleArray(3) { c -> (0..2).sumOf { r -> m[c][r] * v[r] } }
 }

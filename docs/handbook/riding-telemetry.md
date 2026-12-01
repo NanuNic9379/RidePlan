@@ -141,5 +141,6 @@ Format (little-endian): header `RPRC` and a version byte (1), then records:
 | 1 | fix: time ms (i64), lat, lon (f64), speed m/s, bearing °, accuracy m, altitude m (f32, NaN = unknown) | 41 |
 | 2 | motion: time ms (i64), gyroscope x, y, z (rad/s), accelerometer x, y, z (m/s²) (f32), phone axes | 33 |
 
-`RecordingCodec.decode` reads a file back, including one cut in the middle of a record. The analysis does
+`RecordingCodec.decode` reads a file back, including one cut in the middle of a record. To check the analysis on
+real rides, see the [lean validation bench](lean-validation.md). The analysis does
 not read the file yet; the ride report (#344) will.
