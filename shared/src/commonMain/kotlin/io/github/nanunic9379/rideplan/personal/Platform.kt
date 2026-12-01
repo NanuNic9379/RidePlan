@@ -106,7 +106,7 @@ class WhatsNewActions(
  * who skip versions still see them.
  */
 object WhatsNewCatalog {
-    private val releasesWithHighlights = setOf(240)
+    private val releasesWithHighlights get() = WhatsNewHighlights.codes
 
     fun officialCode(versionCode: Int, isDebugBuild: Boolean): Int =
         if (isDebugBuild) versionCode + 100 else versionCode
@@ -157,6 +157,8 @@ class MapDataActions(
 
 object Links {
     const val SOURCE = "https://github.com/NanuNic9379/RidePlan"
+    /** Every release with its full list of changes, linked from What's New. */
+    const val RELEASES = "https://github.com/NanuNic9379/RidePlan/releases"
     const val LICENCES = "https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE"
     const val PRIVACY = "https://github.com/NanuNic9379/RidePlan/blob/main/docs/PRIVACY.md"
     const val COFFEE = "https://buymeacoffee.com/nanunic9379"

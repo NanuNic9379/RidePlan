@@ -63,9 +63,14 @@ build plus a release build and an emulator launch test.
 1. Merge to `main`. If the change affects the app, `release.yml` builds signed APKs for each ABI and
    publishes Release `v0.1.N` with `rideplan-update.json` (N = commits on `main` + 100).
    Documentation, `data/` and `routing-*` workflow changes do not trigger it.
-2. Planned releases (v0.2 ... v1.4) are GitHub milestones: [RELEASES.md](../RELEASES.md).
-3. Before calling a build stable follow the checklist in [MAINTAINING.md](../MAINTAINING.md#before-calling-a-build-stable).
-4. If the signing secret is missing the workflow warns and publishes nothing.
+2. If the release brings something riders should notice, add its highlights to What's New: one entry
+   in `WhatsNewHighlights` (`shared/.../personal/WhatsNewHighlights.kt`) keyed by the release code
+   `N`, with its `whats_new_<N>_*` strings in all five languages. `WhatsNewCoverageTest` fails when
+   the newest entry is more than 120 releases behind the version being built. The dialog links to all
+   changes on GitHub Releases and can offer the guided tour.
+3. Planned releases (v0.2 ... v1.4) are GitHub milestones: [RELEASES.md](../RELEASES.md).
+4. Before calling a build stable follow the checklist in [MAINTAINING.md](../MAINTAINING.md#before-calling-a-build-stable).
+5. If the signing secret is missing the workflow warns and publishes nothing.
 
 ## Data jobs
 

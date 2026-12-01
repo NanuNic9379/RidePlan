@@ -47,6 +47,30 @@ class StringsTest {
                     assertTrue(!tr[key].isNullOrBlank(), "Missing $key in ${folder.name}")
                 }
             }
+            for (key in listOf("tour_reopen_hint", "tour_progress", "tour_next", "tour_back", "tour_skip", "tour_done", "tour_open")) {
+                assertTrue(!tr[key].isNullOrBlank(), "Missing $key in ${folder.name}")
+            }
+            // Only the steps of the tour: no strings left from removed steps.
+            val steps = io.github.nanunic9379.rideplan.personal.TourStep.entries.map { it.key }.toSet()
+            val stale = tr.keys.filter { it.matches(Regex("tour_.+_(title|text)")) && it.removePrefix("tour_").substringBeforeLast('_') !in steps + "offer" }
+            assertTrue(stale.isEmpty(), "Unused tour strings in ${folder.name}: $stale")
+        }
+    }
+
+    /** Every highlight of What's New is written in every language. */
+    @Test
+    fun whatsNewHighlightsTranslated() {
+        val folders = dir.listFiles { f -> f.isDirectory && f.name.startsWith("values") }!!
+        for (folder in folders) {
+            val tr = load(folder)
+            for (release in io.github.nanunic9379.rideplan.personal.WhatsNewHighlights.releases) {
+                for (item in release.items) {
+                    assertTrue(!tr[item.text.key].isNullOrBlank(), "Missing ${item.text.key} in ${folder.name}")
+                }
+            }
+            for (key in listOf("whats_new_all_changes", "whats_new_take_tour")) {
+                assertTrue(!tr[key].isNullOrBlank(), "Missing $key in ${folder.name}")
+            }
         }
     }
 

@@ -35,6 +35,21 @@ class WhatsNewCatalogTest {
     }
 
     @Test
+    fun tableKeysTheCatalog() {
+        val codes = WhatsNewHighlights.releases.map { it.code }
+        assertEquals(codes.sorted(), codes, "Keep the table oldest first")
+        assertEquals(codes.size, codes.toSet().size)
+        for (release in WhatsNewHighlights.releases) {
+            assertTrue(release.items.isNotEmpty(), "Release ${release.code} has no highlights")
+            assertEquals(release.code, WhatsNewCatalog.latestFor(release.code, isDebugBuild = false))
+        }
+        // Riding telemetry (#296) and the new tour (#295): shown once to riders coming from older versions.
+        assertTrue(WhatsNewCatalog.shouldShow(418, isDebugBuild = false, lastSeenVersionCode = 409))
+        assertEquals(418, WhatsNewCatalog.latestFor(430, isDebugBuild = false))
+        assertTrue(WhatsNewHighlights.release(418)!!.offersTour)
+    }
+
+    @Test
     fun olderVersionsDoNotOfferFutureHighlights() {
         assertNull(WhatsNewCatalog.latestFor(239, isDebugBuild = false))
         assertFalse(WhatsNewCatalog.shouldShow(239, isDebugBuild = false, lastSeenVersionCode = null))

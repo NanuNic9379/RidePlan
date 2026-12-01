@@ -129,12 +129,14 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
         RowGroup {
             NavRow(AppIcons.Chart, stringResource(Res.string.stats_title), stringResource(Res.string.stats_sub), onClick = { rides.open(Dest.Stats) })
             GroupDivider()
-            NavRow(
-                AppIcons.Moto,
-                stringResource(Res.string.garage_title),
-                if (data.bikes.isEmpty()) stringResource(Res.string.garage_add) else pluralStringResource(Res.plurals.garage_count, data.bikes.size, data.bikes.size),
-                onClick = { rides.open(Dest.Garage) },
-            )
+            Box(Modifier.tourTarget(TourTarget.GARAGE)) {
+                NavRow(
+                    AppIcons.Moto,
+                    stringResource(Res.string.garage_title),
+                    if (data.bikes.isEmpty()) stringResource(Res.string.garage_add) else pluralStringResource(Res.plurals.garage_count, data.bikes.size, data.bikes.size),
+                    onClick = { rides.open(Dest.Garage) },
+                )
+            }
             GroupDivider()
             NavRow(AppIcons.History, stringResource(Res.string.log_title), pluralStringResource(Res.plurals.outings_count, all.outings, all.outings), onClick = { rides.open(Dest.Log) })
         }

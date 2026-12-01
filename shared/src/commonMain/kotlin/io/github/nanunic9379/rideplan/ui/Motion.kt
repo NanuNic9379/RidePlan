@@ -124,3 +124,11 @@ fun Modifier.staggerIn(index: Int, enabled: Boolean): Modifier =
             translationY = (1f - shown.value) * rise
         }
     }
+
+/**
+ * The rider asked the phone for less motion (Android: animations removed; iPhone: Reduce Motion).
+ * Tweens already end at once then; anything that loops (only the guided tour's mock-ups, #295)
+ * must check this and stand still on a single frame.
+ */
+@Composable
+expect fun reducedMotion(): Boolean
