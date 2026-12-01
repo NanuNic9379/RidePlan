@@ -36,7 +36,7 @@ La parte tecnica del manuale, per chi contribuisce o mantiene il progetto, è in
 - [Riferimenti](../handbook/reference.md): decisioni di architettura e lacune note.
 
 Anche le note di progetto, ognuna su un tema e autorevoli per quel tema, sono in inglese: si trovano
-nell'[indice in inglese](../index.md#existing-design-notes).
+nell'[indice in inglese](../handbook/index.md#existing-design-notes).
 
 ## Segnalare un problema
 

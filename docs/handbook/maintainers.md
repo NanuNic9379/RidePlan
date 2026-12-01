@@ -101,7 +101,11 @@ GitHub runs Jekyll with the layout in `docs/_layouts/` and the style in `docs/as
   inside `docs/` (they work on GitHub and on the site) and with full `https://github.com/NanuNic9379/RidePlan/blob/main/...`
   URLs for files outside `docs/`.
 - **Add a page:** create it under `docs/` with a single `# Title` first line, add it to `docs/_data/nav.yml`
-  if it is a main topic and to [the index](../index.md).
+  if it is a main topic and to [the index](index.md).
+- **Change the landing page:** the site root (`/` and `/it/`) is the landing page, not the handbook.
+  Its texts are in `docs/_data/landing.yml` (both languages, every claim must be true on `main`), the
+  page in `docs/_layouts/landing.html` and the style in `docs/assets/landing.css`. Quote any text
+  that contains `: ` in that file, or Jekyll fails to build.
 - **Change a diagram:** edit the `.mmd` file in `docs/diagrams/`, then render:
 
   ```

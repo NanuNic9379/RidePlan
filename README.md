@@ -5,7 +5,9 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-nanunic9379-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/nanunic9379)
 
-> Status: beta, Android. Offline routing data covers Italy today; more areas are coming (#14).
+**[Website](https://nanunic9379.github.io/RidePlan/)** · **[Download the beta](https://github.com/NanuNic9379/RidePlan/releases/latest)** · **[Handbook](https://nanunic9379.github.io/RidePlan/handbook/)**
+
+> Status: beta, Android 8.0+. Offline road data covers Italy and the Alps; more areas are coming (#14).
 > Android APK in the [Releases](https://github.com/NanuNic9379/RidePlan/releases): pick `arm64-v8a`.
 > The app updates itself from the Releases (GitHub version).
 
@@ -16,31 +18,34 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 </p>
 
 ## What it does today
-- **Plan the ride** on the map: tap to add stops, drag them, or import a GPX, KML or Google Maps link.
+- **Plan the ride** on the map: search a place or tap to add stops, drag them, or import a GPX, KML,
+  Google Maps link or RidePlan link.
 - **Route computed on the phone** (Valhalla, motorcycle profile), offline once the area is downloaded:
-  curves level, avoid motorways, tolls and ferries, riding modes, vehicle profile with engine size
-  (under 150 cc no motorways).
-- **Turn-by-turn navigation**, offline, with voice, speed limit, re-route when you leave the ride
-  and an overview of the whole route without losing guidance.
+  riding modes (Fast, Balanced, Curvy), curve level, avoid motorways, tolls and ferries, unpaved roads
+  avoided, allowed or preferred; the bike in your garage adds its rules (under 150 cc no motorways).
+- **Ready without signal**: one button downloads the road data and a map corridor along the ride.
+- **Turn-by-turn navigation**, offline, with voice, speed limit, re-route, arrival time at the next stop,
+  low fuel warning, hairpin warnings, break reminders, guidance along a GPX track, an overview of the
+  whole route, optional voice commands and crash alert.
 - **Range and fuel stations** along the ride, from your tank size and consumption.
-- **Unpaved stretches** and roads banned to motorcycles flagged on the ride.
-- **Stops with duration and meeting times**, a ride sheet to decide whether to come,
-  versioned ride updates ("v3: landslide on the SP12").
-- **Multi-day trips** split into balanced days with overnight stops.
-- **Per-country warnings** (vignettes, tolls, rules) for the countries the ride crosses;
-  fixed speed camera data only where the law allows it (Italy).
-- **Offline map for a single ride**, downloaded along the route.
-- **Share from rider to rider**: QR code at the bar, link, or GPX file, with private zones that
-  hide where you live.
+- **Unpaved stretches**, roads banned to motorcycles and **ZTL zones** flagged on the ride, with an
+  alternative route that avoids the zone.
+- **Per-country warnings** (vignettes, tolls, rules); fixed speed camera data only where the law
+  allows it (Italy).
+- **Stops with duration and meeting times**, a ride sheet for the group, versioned ride updates
+  ("v3: landslide on the SP12"), **multi-day trips** split into balanced days.
+- **Share from rider to rider**: QR code at the bar, link, or GPX file, with private zones that hide
+  where you live. Optional publishing on Nostr with an external signer, no servers of ours.
+- **Look back**: rides ridden, recorded outings, statistics in plain words and, with the sensors on,
+  curves and lean angle after the ride. Garage with maintenance reminders.
 - **GPX in and out**: routes come and go from Garmin, TomTom, Calimoto, Kurviger.
-- **Languages and units**: English, Italian, German, French, Spanish; km or miles.
+- **Languages and units**: English, Italian, German, French, Spanish; km or miles. Light and dark theme;
+  the map follows daylight.
 
 ## Coming next
-- More offline areas: Alps first, then France, Spain-Portugal, Germany-Austria-Switzerland, Balkans (#1, #14).
-- Seasonal pass closures with an alternative route, and speed cameras in navigation (#13).
-- Unpaved roads: avoid, allow or prefer, and a map layer (#9).
-- Publishing rides on Nostr with an external signer, no servers of ours (#3, #11).
+- More offline areas: France, Spain-Portugal, Germany-Austria-Switzerland, Balkans (#1, #14).
 - Friends on the map during the ride and community rides (#16, #32).
+- F-Droid submission (#126).
 - iPhone: the shared code builds for the simulator; a signed app needs the Apple Developer Program.
 
 ## What it will never do
@@ -49,7 +54,7 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 - Ads.
 
 ## Documentation
-- **[Handbook on GitHub Pages](https://nanunic9379.github.io/RidePlan/)**: product, architecture, data flows with diagrams, maintainer guide, security and privacy. The rider-facing pages are also [in Italian](https://nanunic9379.github.io/RidePlan/it/).
+- **[Handbook on GitHub Pages](https://nanunic9379.github.io/RidePlan/handbook/)**: product, architecture, data flows with diagrams, maintainer guide, security and privacy. The rider-facing pages are also [in Italian](https://nanunic9379.github.io/RidePlan/it/manuale.html).
 - [Project and architecture](docs/PROJECT.md)
 - [How to contribute](CONTRIBUTING.md)
 - [Privacy](docs/PRIVACY.md): no data collected, what connects to the internet and why.
