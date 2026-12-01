@@ -77,7 +77,7 @@ enum class LeanStatus {
 data class LeanSummary(
     val status: LeanStatus,
     val curves: List<CurveStat> = emptyList(),
-    /** Seconds riding with a lean of 0–10°, 10–20°, 20–30°, 30–40° and over 40°. */
+    /** Seconds riding in each band of [LeanScale]: 0–10°, 10–20°, 20–30°, 30–40° and over 40°. */
     val bucketsS: List<Int> = emptyList(),
     /**
      * The lean at each track point, for the coloured line. A point with no lean value is written as
@@ -232,14 +232,13 @@ object LeanAnalysis {
         val series = filter(m, gps, b, right, calm)
         val t0 = fixes.first().timeMs
         val curves = curves(series, gps, fixes, t0)
-        val buckets = IntArray(5)
-        val tenths = DoubleArray(5)
+        val buckets = IntArray(LeanScale.bands)
+        val tenths = DoubleArray(LeanScale.bands)
         for (i in series.lean.indices) {
             if (series.speed[i] < CURVE_SPEED) continue
-            val k = (abs(series.lean[i]) / 10).toInt().coerceAtMost(4)
-            tenths[k] += 1.0 / SERIES_HZ
+            tenths[LeanScale.band(series.lean[i].toDouble())] += 1.0 / SERIES_HZ
         }
-        for (k in 0 until 5) buckets[k] = tenths[k].roundToInt()
+        for (k in buckets.indices) buckets[k] = tenths[k].roundToInt()
         val until = if (m.truncated) ((m.timeMs(m.size - 1) - t0) / 1000).toInt().coerceAtLeast(0) else null
         return LeanResult(LeanSummary(LeanStatus.OK, curves, buckets.toList(), leanUntilS = until), series, sensor)
     }

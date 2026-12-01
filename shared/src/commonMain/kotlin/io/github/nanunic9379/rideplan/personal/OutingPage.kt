@@ -24,7 +24,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,23 +37,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.log.CurveStat
+import io.github.nanunic9379.rideplan.log.LeanScale
 import io.github.nanunic9379.rideplan.log.LeanStatus
 import io.github.nanunic9379.rideplan.log.LeanSummary
 import io.github.nanunic9379.rideplan.log.OutingFacts
 import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.log.TrackCodec
+import io.github.nanunic9379.rideplan.log.TrackLayout
 import io.github.nanunic9379.rideplan.log.TrackPoint
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.SavedRide
-import io.github.nanunic9379.rideplan.profile.Sketch
 import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.title
@@ -96,13 +98,11 @@ import io.github.nanunic9379.rideplan.resources.outing_climb
 import io.github.nanunic9379.rideplan.resources.outing_delete_track
 import io.github.nanunic9379.rideplan.resources.outing_distance
 import io.github.nanunic9379.rideplan.resources.outing_export_gpx
-import io.github.nanunic9379.rideplan.resources.outing_legend_lean
-import io.github.nanunic9379.rideplan.resources.outing_legend_no_lean
-import io.github.nanunic9379.rideplan.resources.outing_legend_planned
-import io.github.nanunic9379.rideplan.resources.outing_legend_real
 import io.github.nanunic9379.rideplan.resources.outing_max
 import io.github.nanunic9379.rideplan.resources.outing_moving
+import io.github.nanunic9379.rideplan.resources.outing_curve_number
 import io.github.nanunic9379.rideplan.resources.outing_open_ride
+import io.github.nanunic9379.rideplan.resources.outing_show_on_track
 import io.github.nanunic9379.rideplan.resources.outing_planned_only
 import io.github.nanunic9379.rideplan.resources.outing_reached
 import io.github.nanunic9379.rideplan.resources.outing_reached_value
@@ -153,7 +153,38 @@ fun OutingPage(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         val leanAt = remember(track) { track?.lean?.leanPoints() }
-        OutingSketch(saved.shape, points.map { it.point }, leanAt, Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+        val lean = track?.lean
+        // In the order they were ridden: "Curve 12" is the twelfth.
+        val curves = remember(lean) { TrackLayout.numbered(lean?.curves.orEmpty()) }
+        val number: (CurveStat) -> Int = { c -> curves.indexOf(c) + 1 }
+        val sketch = remember { SketchState() }
+        var showPlanned by remember { mutableStateOf(true) }
+        var selected by remember(track) { mutableStateOf<Int?>(null) }
+        var focus by remember(track) { mutableStateOf<CurveStat?>(null) }
+        val focusRange = remember(focus, points) { focus?.let { TrackLayout.curveRange(points, it) } }
+        var explain by remember { mutableStateOf<Explain?>(null) }
+        explain?.let { ExplainDialog(it) { explain = null } }
+        val sketchView = remember { BringIntoViewRequester() }
+        val scope = rememberCoroutineScope()
+        val showOnTrack: ((CurveStat) -> Unit)? = if (points.size >= 2) { c ->
+            focus = c
+            sketch.frameAgain()
+            scope.launch { sketchView.bringIntoView() }
+        } else null
+        val others = remember(store.data.tracks, rideId, day) { store.data.tracks.filter { it.rideId == rideId && it.day != day } }
+        TrackSketch(
+            planned = saved.shape,
+            real = points.map { it.point },
+            lean = leanAt,
+            showPlanned = showPlanned || points.size < 2,
+            state = sketch,
+            selected = selected,
+            focus = focusRange,
+            marker = focus?.let { number(it) to LatLon(it.lat, it.lon) },
+            onSelect = { selected = it },
+            onWhole = { focus = null },
+            modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).bringIntoViewRequester(sketchView),
+        )
         if (track == null) {
             NoteCard(
                 AppIcons.Info,
@@ -162,7 +193,29 @@ fun OutingPage(
                 content = MaterialTheme.colorScheme.onSurface,
             )
         } else {
-            Legend(byLean = leanAt != null, gaps = leanAt?.any { it == null } == true)
+            SketchLegend(
+                byLean = leanAt != null,
+                gaps = leanAt?.any { it == null } == true,
+                hasPlanned = saved.shape.size >= 2 && points.size >= 2,
+                showPlanned = showPlanned,
+                onPlanned = { showPlanned = !showPlanned },
+            )
+            selected?.let { i -> points.getOrNull(i)?.let { i to it } }?.let { (i, p) ->
+                val inCurve = TrackLayout.curveAt(p.t, curves)
+                PointCard(
+                    point = p,
+                    lean = leanAt?.getOrNull(i),
+                    curve = inCurve?.plus(1),
+                    onOpenCurve = { inCurve?.let { showOnTrack?.invoke(curves[it]) } },
+                    onClose = { selected = null },
+                )
+            }
+            focus?.let { c ->
+                RowGroup {
+                    CurveRow(c, number(c), open = true) { focus = null }
+                    CurveDetail(c, others, explain = { explain = it }, showOnTrack = null)
+                }
+            }
             Figures(saved, track, points)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val share = actions?.shareFiles
@@ -185,9 +238,8 @@ fun OutingPage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        val lean = track?.lean
         if (lean != null) {
-            LeanSection(lean, others = store.data.tracks.filter { it.rideId == rideId && it.day != day }, csv = actions?.shareFiles?.let { share ->
+            LeanSection(lean, number, showOnTrack, { explain = it }, others = others, csv = actions?.shareFiles?.let { share ->
                 { share(listOf("$rideTitle ${isoDate(day)} curves.csv".replace(Regex("""[\\/:*?"<>|]"""), " ") to OutingFacts.curvesCsv(lean))) }
             })
         } else if (track != null && !store.data.settings.leanStats) {
@@ -204,81 +256,6 @@ fun OutingPage(
 private fun isoDate(millis: Long): String {
     val (d, m, y) = io.github.nanunic9379.rideplan.profile.civilDate(millis)
     return "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
-}
-
-/** Lean colour: calm blue when upright, orange, then deep red past 35°. */
-internal fun leanColor(deg: Int): Color {
-    val a = abs(deg)
-    return when {
-        a < 10 -> Brand.Sky
-        a < 25 -> lerp(Brand.Sky, Brand.Orange, (a - 10) / 15f)
-        else -> lerp(Brand.Orange, DeepRed, ((a - 25) / 15f).coerceAtMost(1f))
-    }
-}
-
-private val DeepRed = Color(0xFFB3261E)
-private val PlannedGrey = Color(0xFF9E9AA7)
-
-/**
- * The planned ride in grey, dashed, with the road really ridden on top (coloured by lean, if known).
- * Where lean was recorded but a point has none, that stretch is dotted: no data, not 0°.
- */
-@Composable
-private fun OutingSketch(planned: List<LatLon>, real: List<LatLon>, lean: List<Int?>?, modifier: Modifier) {
-    val dark = MaterialTheme.colorScheme.onSurface
-    val noLean = MaterialTheme.colorScheme.outline
-    Canvas(modifier.background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.medium)) {
-        val (p, r) = Sketch.project(listOf(planned, real), size.width, size.height, 16.dp.toPx())
-        val w = 4.dp.toPx()
-        for (i in 1 until p.size) {
-            drawLine(PlannedGrey, Offset(p[i - 1].x, p[i - 1].y), Offset(p[i].x, p[i].y), w * 0.75f, StrokeCap.Round,
-                pathEffect = if (real.size >= 2) PathEffect.dashPathEffect(floatArrayOf(w * 2, w * 1.5f)) else null)
-        }
-        for (i in 1 until r.size) {
-            val deg = lean?.getOrNull(i)
-            if (lean != null && deg == null) {
-                drawLine(noLean, Offset(r[i - 1].x, r[i - 1].y), Offset(r[i].x, r[i].y), w * 0.75f, StrokeCap.Round,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, w * 1.5f)))
-            } else {
-                drawLine(deg?.let(::leanColor) ?: Brand.Orange, Offset(r[i - 1].x, r[i - 1].y), Offset(r[i].x, r[i].y), w, StrokeCap.Round)
-            }
-        }
-        val ends = r.ifEmpty { p }
-        if (ends.size >= 2) {
-            val radius = w * 1.25f
-            drawCircle(Color.White, radius, Offset(ends.first().x, ends.first().y))
-            drawCircle(dark, radius, Offset(ends.first().x, ends.first().y), style = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.5f))
-            drawCircle(dark, radius, Offset(ends.last().x, ends.last().y))
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Legend(byLean: Boolean, gaps: Boolean) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        LegendItem(Brand.Orange, stringResource(if (byLean) Res.string.outing_legend_lean else Res.string.outing_legend_real))
-        if (gaps) LegendItem(MaterialTheme.colorScheme.outline, stringResource(Res.string.outing_legend_no_lean), dotted = true)
-        LegendItem(PlannedGrey, stringResource(Res.string.outing_legend_planned))
-    }
-}
-
-@Composable
-private fun LegendItem(color: Color, text: String, dotted: Boolean = false) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (dotted) {
-            Row(Modifier.width(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                repeat(3) { Box(Modifier.size(3.dp).background(color, RoundedCornerShape(1.5.dp))) }
-            }
-        } else {
-            Box(Modifier.size(width = 16.dp, height = 4.dp).background(color, RoundedCornerShape(2.dp)))
-        }
-        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -322,7 +299,14 @@ private fun Fact(label: String, value: String, modifier: Modifier) {
 /** Curves and lean (#296): only after the ride, plainly, with what the numbers are worth. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LeanSection(lean: LeanSummary, others: List<OutingTrack>, csv: (() -> Unit)?) {
+private fun LeanSection(
+    lean: LeanSummary,
+    number: (CurveStat) -> Int,
+    showOnTrack: ((CurveStat) -> Unit)?,
+    explain: (Explain) -> Unit,
+    others: List<OutingTrack>,
+    csv: (() -> Unit)?,
+) {
     SectionLabel(stringResource(Res.string.lean_title))
     when (lean.status) {
         LeanStatus.NOT_MOUNTED -> { Muted(stringResource(Res.string.lean_not_mounted)); return }
@@ -337,9 +321,7 @@ private fun LeanSection(lean: LeanSummary, others: List<OutingTrack>, csv: (() -
         container = MaterialTheme.colorScheme.surfaceContainerHigh,
         content = MaterialTheme.colorScheme.onSurface,
     )
-    var explain by remember { mutableStateOf<Explain?>(null) }
-    explain?.let { ExplainDialog(it) { explain = null } }
-    TextButton(onClick = { explain = Explain.HOW }, modifier = Modifier.heightIn(min = Touch.Min)) {
+    TextButton(onClick = { explain(Explain.HOW) }, modifier = Modifier.heightIn(min = Touch.Min)) {
         Icon(AppIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.lean_how_button))
@@ -363,8 +345,8 @@ private fun LeanSection(lean: LeanSummary, others: List<OutingTrack>, csv: (() -
     RowGroup {
         lean.curves.sortedByDescending { it.absLean }.take(5).forEachIndexed { i, c ->
             if (i > 0) GroupDivider()
-            CurveRow(c, open == c) { open = if (open == c) null else c }
-            if (open == c) CurveDetail(c, others) { explain = it }
+            CurveRow(c, number(c), open == c) { open = if (open == c) null else c }
+            if (open == c) CurveDetail(c, others, explain, showOnTrack)
         }
     }
     // A count, not a judgement: curves where the lean came off and went in again at least twice.
@@ -374,8 +356,8 @@ private fun LeanSection(lean: LeanSummary, others: List<OutingTrack>, csv: (() -
         RowGroup {
             changing.forEachIndexed { i, c ->
                 if (i > 0) GroupDivider()
-                CurveRow(c, open == c) { open = if (open == c) null else c }
-                if (open == c) CurveDetail(c, others) { explain = it }
+                CurveRow(c, number(c), open == c) { open = if (open == c) null else c }
+                if (open == c) CurveDetail(c, others, explain, showOnTrack)
             }
         }
     }
@@ -413,14 +395,14 @@ private fun SideCard(label: String, curves: List<CurveStat>, modifier: Modifier)
 @Composable
 private fun Distribution(buckets: List<Int>) {
     val total = buckets.sum().coerceAtLeast(1)
-    val labels = listOf("0–10°", "10–20°", "20–30°", "30–40°", "40°+")
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // The same bands, labels and colours as the track and its legend (#296 B1).
         buckets.forEachIndexed { i, s ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(labels[i], style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(56.dp))
+                Text(LeanScale.label(i), style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(56.dp))
                 Box(Modifier.weight(1f).height(12.dp)) {
                     val f = s.toFloat() / total
-                    if (f > 0) Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(leanColor(i * 10 + 5), RoundedCornerShape(3.dp)))
+                    if (f > 0) Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(bandColor(i), RoundedCornerShape(3.dp)))
                 }
                 Text("${(s * 100f / total).roundToInt()}%", style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(40.dp))
             }
@@ -429,21 +411,21 @@ private fun Distribution(buckets: List<Int>) {
 }
 
 @Composable
-private fun CurveRow(c: CurveStat, open: Boolean, onClick: () -> Unit) {
+private fun CurveRow(c: CurveStat, number: Int, open: Boolean, onClick: () -> Unit) {
     val units = LocalUnits.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(Modifier.size(24.dp).background(leanColor(c.absLean), RoundedCornerShape(12.dp)))
+        Box(Modifier.size(24.dp).background(bandColor(LeanScale.band(c.absLean)), RoundedCornerShape(12.dp)))
         Column(Modifier.weight(1f)) {
             Text(
                 "${stringResource(if (c.right) Res.string.lean_right else Res.string.lean_left)} · ${c.absLean}°",
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
-                listOf(c.entryKmh, c.apexKmh, c.exitKmh).joinToString(" → ") { Measures.speed(it.toDouble(), units).toString() } +
+                stringResource(Res.string.outing_curve_number, number) + " · " + listOf(c.entryKmh, c.apexKmh, c.exitKmh).joinToString(" → ") { Measures.speed(it.toDouble(), units).toString() } +
                     " " + (if (units == Units.MILES) "mph" else "km/h") + " · " + stringResource(Res.string.lean_after, durationText(c.t.toDouble())),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -454,11 +436,14 @@ private fun CurveRow(c: CurveStat, open: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CurveDetail(c: CurveStat, others: List<OutingTrack>, explain: (Explain) -> Unit) {
+private fun CurveDetail(c: CurveStat, others: List<OutingTrack>, explain: (Explain) -> Unit, showOnTrack: ((CurveStat) -> Unit)?) {
     val units = LocalUnits.current
     val lean = remember(c) { TrackCodec.decodeSeries(c.leanSeries) }
     val kmh = remember(c) { TrackCodec.decodeSeries(c.kmhSeries) }
     Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (showOnTrack != null) {
+            TonalAction(AppIcons.Map, stringResource(Res.string.outing_show_on_track), { showOnTrack(c) }, Modifier.fillMaxWidth())
+        }
         CurveChart(lean, kmh, Modifier.fillMaxWidth().height(120.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             LegendItem(Brand.Orange, stringResource(Res.string.lean_chart_lean))

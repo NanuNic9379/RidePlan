@@ -52,6 +52,7 @@ object AppIcons {
             " 1.71,0 3.1,1.39 3.1,3.1v2z",
     )
     val Add = icon("Add", "M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")
+    val Remove = icon("Remove", "M19,13H5v-2h14v2z")
     val Download = icon("Download", "M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z")
     val Upload = icon("Upload", "M9,16h6v-6h4l-7,-7 -7,7h4zM5,18h14v2H5z")
     val Route = icon(
