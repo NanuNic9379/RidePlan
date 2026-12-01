@@ -440,6 +440,11 @@
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
     <string name="theme_note">Lo scuro stanca meno gli occhi la sera; il chiaro si legge meglio al sole.</string>
+    <string name="map_colors_title">Colori della mappa</string>
+    <string name="map_colors_daylight">Segui la luce</string>
+    <string name="map_colors_light">Sempre chiara</string>
+    <string name="map_colors_dark">Sempre scura</string>
+    <string name="map_colors_note">Segui la luce: mappa chiara di giorno, scura dal tramonto, ovunque tu sia. Il resto dell'app mantiene il suo tema.</string>
     <string name="wifi_only">Scarica solo con il Wi-Fi</string>
     <string name="wifi_only_text">I dati stradali possono pesare decine di MB: sulla rete mobile l’app chiede prima</string>
     <string name="route_mobile_ask">Sei sulla rete mobile. Scarico lo stesso i dati stradali? Usano circa %1$s del tuo traffico dati.</string>

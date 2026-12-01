@@ -440,6 +440,11 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="theme_note">Dunkel schont abends die Augen; Hell ist in der Sonne besser lesbar.</string>
+    <string name="map_colors_title">Kartenfarben</string>
+    <string name="map_colors_daylight">Tageslicht folgen</string>
+    <string name="map_colors_light">Immer hell</string>
+    <string name="map_colors_dark">Immer dunkel</string>
+    <string name="map_colors_note">Tageslicht folgen: helle Karte am Tag, dunkle ab der Dämmerung, wo immer du bist. Der Rest der App behält sein Design.</string>
     <string name="wifi_only">Nur über WLAN laden</string>
     <string name="wifi_only_text">Straßendaten können Dutzende MB groß sein: im Mobilfunknetz fragt die App vorher</string>
     <string name="route_mobile_ask">Du bist im Mobilfunknetz. Straßendaten trotzdem herunterladen? Das verbraucht etwa %1$s deines Datenvolumens.</string>

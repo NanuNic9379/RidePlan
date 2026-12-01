@@ -215,6 +215,9 @@ import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.map.MaplibreMap
+import io.github.nanunic9379.rideplan.profile.MapColors
+import io.github.nanunic9379.rideplan.ui.MapDaylight
+import io.github.nanunic9379.rideplan.ui.rememberDarkMap
 import org.maplibre.compose.map.rememberMapState
 import org.maplibre.compose.overlay.include
 import org.maplibre.compose.sources.GeoJsonData
@@ -325,8 +328,10 @@ fun NavigationScreen(
     onMarkDone: ((Bike?, String?, RecordedRide) -> Unit)? = null,
     bikes: List<Bike> = emptyList(),
     defaultBike: Bike? = null,
-    /** Match the map style to the app's current light/dark theme. */
-    darkMap: Boolean = false,
+    /** The app theme: the map uses it only when it cannot tell day from night. */
+    appDark: Boolean = false,
+    /** Map colours: by default light by day and dark from dusk, where the rider is. */
+    mapColors: MapColors = MapColors.DAYLIGHT,
     /** Speed cameras (#13); null = none known. */
     roadNotes: (suspend () -> io.github.nanunic9379.rideplan.route.RoadNotes?)? = null,
     breakReminderMinutes: Int = 120,
@@ -440,8 +445,12 @@ fun NavigationScreen(
     // True once the camera sits on the rider: the dot is then drawn by Compose at the focal
     // point, in the same frame as the camera, instead of by a map source that lags behind it.
     var locked by remember { mutableStateOf(false) }
+    // Light by day, dark from dusk (checked every minute): the rider, else the ride start.
+    val darkMap = rememberDarkMap(mapColors, appDark) {
+        MapDaylight.position(update?.position ?: platform.lastKnownPosition(), null, 0.0, line.firstOrNull())
+    }
     val state = rememberMapState(
-        baseStyle = BaseStyle.Uri(if (darkMap) MapDefaults.DARK_STYLE else MapDefaults.STYLE),
+        baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(
             center = Position(latitude = line.first().lat, longitude = line.first().lon),
             zoom = 15.0,
