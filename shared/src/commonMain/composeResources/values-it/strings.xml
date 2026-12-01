@@ -1348,4 +1348,56 @@
         <item quantity="one">%1$d passaggio</item>
         <item quantity="other">%1$d passaggi</item>
     </plurals>
+    <!-- Personal history and technique trend (#296 E5) -->
+    <string name="history_title">Mese per mese</string>
+    <string name="history_scope">I filtri valgono per i mesi qui sotto e per l'andamento della tecnica.</string>
+    <string name="history_none">Nessuna uscita con questi filtri.</string>
+    <string name="history_time_missing">Tempo in moto non registrato</string>
+    <string name="history_partial">da %1$d uscite su %2$d</string>
+    <string name="history_curves_missing">Curve: nessun dato di piega</string>
+    <string name="history_lean_title">Piega massima di ogni curva</string>
+    <string name="trend_title">Andamento della tecnica</string>
+    <string name="trend_intro">Come cambia la tua guida da un'uscita all'altra, secondo i sensori del telefono. È una stima, non un giudizio su quanto guidi in sicurezza.</string>
+    <string name="trend_scope">Usa tutte le tue uscite, qualunque anno sia scelto sopra, ma solo quelle con i dati di piega e una registrazione abbastanza buona.</string>
+    <string name="trend_rule">Una tendenza viene indicata solo quando si distingue dagli alti e bassi naturali (test di Mann-Kendall, p &lt; 0,1); altrimenti: nessuna tendenza chiara.</string>
+    <string name="trend_bike_unknown">moto non indicata</string>
+    <string name="trend_smooth_title">Fluidità</string>
+    <string name="trend_smooth_text">Quante volte per curva la piega è calata e poi è ripresa: meno volte vuol dire una guida più fluida.</string>
+    <string name="trend_consistency_title">Costanza</string>
+    <string name="trend_consistency_text">Sulle curve percorse più volte: quanto la tua piega si è allontanata da quella abituale su quella curva. Meno vuol dire più costanza.</string>
+    <string name="trend_speed_title">Velocità impostata prima della curva</string>
+    <string name="trend_speed_text">La velocità più bassa in curva rispetto a quella d'ingresso: più è alta, più hai rallentato prima della curva invece che dentro.</string>
+    <string name="trend_braking_title">Frenata prima di piegare</string>
+    <string name="trend_braking_text">La quota di curve senza rallentare mentre eri in piega: più è alta, più la frenata era finita prima della curva.</string>
+    <string name="trend_improving">in miglioramento</string>
+    <string name="trend_stable">stabile</string>
+    <string name="trend_worsening">in peggioramento</string>
+    <string name="trend_unclear">nessuna tendenza chiara</string>
+    <string name="trend_verdict">Tendenza: %1$s</string>
+    <string name="trend_chart_ends">Ogni punto è un'uscita, la più vecchia a sinistra. La linea tratteggiata è la tendenza.</string>
+    <string name="trend_chart_description">%1$s, da %2$s a %3$s. %4$s</string>
+    <plurals name="history_outings">
+        <item quantity="one">%1$d uscita</item>
+        <item quantity="other">%1$d uscite</item>
+    </plurals>
+    <plurals name="history_curves">
+        <item quantity="one">%1$d curva</item>
+        <item quantity="other">%1$d curve</item>
+    </plurals>
+    <plurals name="trend_based_on">
+        <item quantity="one">Basato su %1$d uscita · %2$s · %3$s</item>
+        <item quantity="other">Basato su %1$d uscite · %2$s · %3$s</item>
+    </plurals>
+    <plurals name="trend_needed">
+        <item quantity="one">Serve ancora %1$d uscita con i dati di piega e una buona registrazione per mostrare una tendenza (finora %2$d su %3$d).</item>
+        <item quantity="other">Servono ancora %1$d uscite con i dati di piega e una buona registrazione per mostrare una tendenza (finora %2$d su %3$d).</item>
+    </plurals>
+    <plurals name="trend_left_out">
+        <item quantity="one">%1$d uscita con un'altra moto o un altro fondo stradale è esclusa, per confrontare solo uscite simili.</item>
+        <item quantity="other">%1$d uscite con un'altra moto o un altro fondo stradale sono escluse, per confrontare solo uscite simili.</item>
+    </plurals>
+    <plurals name="trend_metric_missing">
+        <item quantity="one">Serve ancora %1$d uscita con questo dato.</item>
+        <item quantity="other">Servono ancora %1$d uscite con questo dato.</item>
+    </plurals>
 </resources>

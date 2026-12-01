@@ -1349,4 +1349,56 @@
         <item quantity="one">%1$d passage</item>
         <item quantity="other">%1$d passages</item>
     </plurals>
+    <!-- Personal history and technique trend (#296 E5) -->
+    <string name="history_title">Month by month</string>
+    <string name="history_scope">The filters apply to the months below and to the technique trend.</string>
+    <string name="history_none">No outings match these filters.</string>
+    <string name="history_time_missing">Riding time not recorded</string>
+    <string name="history_partial">from %1$d of %2$d outings</string>
+    <string name="history_curves_missing">Curves: no lean data</string>
+    <string name="history_lean_title">Greatest lean of each curve</string>
+    <string name="trend_title">Riding technique trend</string>
+    <string name="trend_intro">How your riding changes from one outing to the next, according to the phone sensors. It is an estimate, not a judgement of how safely you ride.</string>
+    <string name="trend_scope">It uses all your outings, whatever year is chosen above, but only those with lean data and a good enough recording.</string>
+    <string name="trend_rule">A trend is named only when it stands out from the natural ups and downs (Mann-Kendall test, p &lt; 0.1); otherwise: no clear trend.</string>
+    <string name="trend_bike_unknown">bike not set</string>
+    <string name="trend_smooth_title">Smoothness</string>
+    <string name="trend_smooth_text">How many times per curve the lean eased off and then went in again: fewer means smoother riding.</string>
+    <string name="trend_consistency_title">Consistency</string>
+    <string name="trend_consistency_text">On curves you rode more than once: how far your lean was from your usual lean on that curve. Less means more consistent.</string>
+    <string name="trend_speed_title">Speed set before the curve</string>
+    <string name="trend_speed_text">The slowest speed in the curve compared with the entry speed: higher means you slowed down before the curve rather than in it.</string>
+    <string name="trend_braking_title">Braking before leaning in</string>
+    <string name="trend_braking_text">Share of curves with no slowing down while leaned over: higher means braking was done before the curve.</string>
+    <string name="trend_improving">improving</string>
+    <string name="trend_stable">stable</string>
+    <string name="trend_worsening">worsening</string>
+    <string name="trend_unclear">no clear trend</string>
+    <string name="trend_verdict">Trend: %1$s</string>
+    <string name="trend_chart_ends">Each dot is an outing, oldest on the left. The dashed line is the trend.</string>
+    <string name="trend_chart_description">%1$s, from %2$s to %3$s. %4$s</string>
+    <plurals name="history_outings">
+        <item quantity="one">%1$d outing</item>
+        <item quantity="other">%1$d outings</item>
+    </plurals>
+    <plurals name="history_curves">
+        <item quantity="one">%1$d curve</item>
+        <item quantity="other">%1$d curves</item>
+    </plurals>
+    <plurals name="trend_based_on">
+        <item quantity="one">Based on %1$d outing · %2$s · %3$s</item>
+        <item quantity="other">Based on %1$d outings · %2$s · %3$s</item>
+    </plurals>
+    <plurals name="trend_needed">
+        <item quantity="one">%1$d more outing with lean data and a good recording is needed before a trend is shown (%2$d of %3$d so far).</item>
+        <item quantity="other">%1$d more outings with lean data and a good recording are needed before a trend is shown (%2$d of %3$d so far).</item>
+    </plurals>
+    <plurals name="trend_left_out">
+        <item quantity="one">%1$d outing on another bike or road surface is left out, so only similar rides are compared.</item>
+        <item quantity="other">%1$d outings on another bike or road surface are left out, so only similar rides are compared.</item>
+    </plurals>
+    <plurals name="trend_metric_missing">
+        <item quantity="one">%1$d more outing with this figure is needed.</item>
+        <item quantity="other">%1$d more outings with this figure are needed.</item>
+    </plurals>
 </resources>
