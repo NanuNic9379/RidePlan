@@ -26,15 +26,20 @@ object RideLink {
     /**
      * [options]: the sharer's curves, motorway and toll choices (#50), to rebuild the same
      * route; null for links that do not carry them.
+     * [group]: the ride group the sharer invites to (#197); null for links without one.
      */
-    data class Shared(val ride: Ride, val options: RouteOptions?)
+    data class Shared(val ride: Ride, val options: RouteOptions?, val group: RideGroupKey? = null)
 
     /** The web link (after "#") or the one the web page passes to the app (rideplan://r?d=...). */
     private val pattern = Regex("""(?:nanunic9379\.github\.io/RidePlan/r/?#|rideplan://r/?\?d=)([A-Za-z0-9_-]*)""")
 
     fun isLink(text: String): Boolean = pattern.containsMatchIn(text)
 
-    fun encode(ride: Ride, options: RouteOptions? = null): String {
+    /**
+     * [group]: the ride group's key (#197), only when the rider chose "Ride together". It is never
+     * taken from [ride]: a published ride (#3) or a GPX file must not carry it by accident.
+     */
+    fun encode(ride: Ride, options: RouteOptions? = null, group: RideGroupKey? = null): String {
         // A calculated route is recalculated from the stops: the link stays short.
         val stopsOnly = ride.straightLines || ride.route != null
         val track = if (stopsOnly) emptyList() else simplify(ride.track)
@@ -53,6 +58,8 @@ object RideLink {
             // #12: the stops where the rider sleeps and the daily cap.
             overnightsCode(ride.stops),
             ride.dayCap?.let(::dayCapCode).orEmpty(),
+            // #197: the ride group's secret, only after the "#" like the rest; older apps ignore it.
+            group?.code.orEmpty(),
         ).map { it.replace('\n', ' ') }.trimOptional()
         return PREFIX + Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(fields.joinToString("\n").encodeToByteArray())
     }
@@ -76,11 +83,13 @@ object RideLink {
         if (stops.size < 2 && track.size < 2) throw ImportException(ImportError.NO_STOPS)
         val options = parseOptions(f[2])
         val version = parseVersion(f.getOrNull(8).orEmpty())
+        val group = RideGroupKey.parse(f.getOrNull(GROUP_FIELD).orEmpty())
         val ride = Ride(
             f[1].ifEmpty { null }, track, stops, Ride.Source.RIDEPLAN_LINK,
             sharedOptions = options, dayCap = parseDayCap(f.getOrNull(10).orEmpty()), version = version,
+            invite = group,
         )
-        return Shared(ride, options)
+        return Shared(ride, options, group)
     }
 
     /** The first six fields are always there (older apps and the web page need them); empty later ones are left out. */
@@ -88,6 +97,9 @@ object RideLink {
         take(REQUIRED_FIELDS) + drop(REQUIRED_FIELDS).dropLastWhile { it.isEmpty() }
 
     private const val REQUIRED_FIELDS = 6
+
+    /** Position of the ride group's key (#197). */
+    internal const val GROUP_FIELD = 11
 
     private const val SEP = "\u001f"
     private const val SUB = "\u001e"

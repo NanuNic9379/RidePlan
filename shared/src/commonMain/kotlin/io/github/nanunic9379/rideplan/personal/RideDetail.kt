@@ -78,7 +78,9 @@ import io.github.nanunic9379.rideplan.resources.snack_ride_removed
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.QrDialog
+import io.github.nanunic9379.rideplan.ride.RideGroupCard
 import io.github.nanunic9379.rideplan.ride.RideLink
+import io.github.nanunic9379.rideplan.ride.groupKeyToShare
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.ShareDialog
 import io.github.nanunic9379.rideplan.ride.sourceText
@@ -139,11 +141,17 @@ fun RideDetailPage(
         scope.launch { snackbar.showSnackbar(getString(Res.string.snack_done)) }
     })
     val share = actions?.shareGpx
+    val groups = platform?.nostr?.groups
     if (sharing && share != null) {
         val ride = saved.toRide()
-        ShareDialog(ride, store.data.privateZones, onDismiss = { sharing = false }) { out, asLink ->
+        ShareDialog(
+            ride, store.data.privateZones, onDismiss = { sharing = false },
+            canRideTogether = groups != null,
+            inGroup = groups?.groupFor(id) != null,
+        ) { out, asLink, together ->
             sharing = false
-            if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: rides.options) else share(out, name)
+            if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: rides.options, groupKeyToShare(groups, id, together, store.data.profile.name))
+            else share(out, name)
         }
     }
     qr?.let { QrDialog(it, actions?.shareText, onDismiss = { qr = null }) }
@@ -199,6 +207,7 @@ fun RideDetailPage(
             )
         }
         RideUpdateCard(store, saved)
+        groups?.groupFor(id)?.let { group -> RideGroupCard(group, onLeave = { groups.leave(id) }) }
         // The route draws itself once when the page opens (the system "remove animations" setting skips it).
         val drawn = remember(saved.id) { Animatable(0f) }
         LaunchedEffect(saved.id) { drawn.animateTo(1f, tween(Motion.Draw, easing = Motion.Emphasized)) }

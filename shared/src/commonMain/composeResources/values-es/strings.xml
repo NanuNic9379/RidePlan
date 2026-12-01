@@ -1410,6 +1410,19 @@
         <item quantity="one">Falta %1$d salida con este dato.</item>
         <item quantity="other">Faltan %1$d salidas con este dato.</item>
     </plurals>
+    <!-- Ride groups (#197) -->
+    <string name="group_ride_together">Rodar juntos: compartir posiciones en directo</string>
+    <string name="group_ride_together_hint">Añade al código QR y al enlace una clave privada del grupo: quien lo abra puede unirse a tu grupo. La clave viaja solo dentro del enlace, nunca por un servidor.</string>
+    <string name="group_join_title">¿Rodar juntos?</string>
+    <string name="group_join_text">Este enlace te invita al grupo %1$s. Unirte no envía nada: las posiciones van solo al grupo, y solo cuando activas compartir durante la ruta.</string>
+    <string name="group_nickname">Tu nombre en el grupo</string>
+    <string name="group_join">Unirme</string>
+    <string name="group_not_now">Ahora no</string>
+    <string name="group_member">Estás en el grupo %1$s como %2$s.</string>
+    <string name="group_member_unnamed">Estás en el grupo %1$s.</string>
+    <string name="group_leave">Salir del grupo</string>
+    <string name="group_leave_title">¿Salir del grupo?</string>
+    <string name="group_leave_text">La clave del grupo se borra de este teléfono. Para volver a unirte, abre de nuevo el código QR o el enlace de la ruta.</string>
     <!-- Friends on the map (#200) -->
     <string name="friends_button_desc">Amigos en el mapa: %1$d</string>
     <string name="friends_title">Amigos</string>

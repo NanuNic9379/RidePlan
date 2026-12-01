@@ -1409,6 +1409,19 @@
         <item quantity="one">Es fehlt noch %1$d Ausfahrt mit diesem Wert.</item>
         <item quantity="other">Es fehlen noch %1$d Ausfahrten mit diesem Wert.</item>
     </plurals>
+    <!-- Ride groups (#197) -->
+    <string name="group_ride_together">Gemeinsam fahren: Live-Standorte teilen</string>
+    <string name="group_ride_together_hint">Fügt dem QR-Code und dem Link einen privaten Gruppenschlüssel hinzu: Wer ihn öffnet, kann deiner Gruppe beitreten. Der Schlüssel reist nur im Link, nie über einen Server.</string>
+    <string name="group_join_title">Gemeinsam fahren?</string>
+    <string name="group_join_text">Dieser Link lädt dich in die Gruppe %1$s ein. Beim Beitreten wird nichts gesendet: Standorte gehen nur an die Gruppe und nur, wenn du das Teilen während der Tour einschaltest.</string>
+    <string name="group_nickname">Dein Name in der Gruppe</string>
+    <string name="group_join">Beitreten</string>
+    <string name="group_not_now">Nicht jetzt</string>
+    <string name="group_member">Du bist in der Gruppe %1$s als %2$s.</string>
+    <string name="group_member_unnamed">Du bist in der Gruppe %1$s.</string>
+    <string name="group_leave">Gruppe verlassen</string>
+    <string name="group_leave_title">Gruppe verlassen?</string>
+    <string name="group_leave_text">Der Gruppenschlüssel wird von diesem Handy gelöscht. Um wieder beizutreten, öffne den QR-Code oder Link der Tour erneut.</string>
     <!-- Friends on the map (#200) -->
     <string name="friends_button_desc">Freunde auf der Karte: %1$d</string>
     <string name="friends_title">Freunde</string>

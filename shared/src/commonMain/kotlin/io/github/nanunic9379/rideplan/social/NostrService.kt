@@ -73,6 +73,9 @@ class NostrService(
 ) {
     val data: SocialData get() = store.data
 
+    /** Ride groups (#197): local join/leave state, in the same never-backed-up file. */
+    val groups: RideGroups = RideGroups(store, profile::time)
+
     suspend fun connectSigner(): Boolean {
         val info = signer?.connect() ?: return false
         store.update { it.copy(signer = info) }

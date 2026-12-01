@@ -1409,6 +1409,19 @@
         <item quantity="one">Serve ancora %1$d uscita con questo dato.</item>
         <item quantity="other">Servono ancora %1$d uscite con questo dato.</item>
     </plurals>
+    <!-- Ride groups (#197) -->
+    <string name="group_ride_together">Giro insieme: condividi le posizioni dal vivo</string>
+    <string name="group_ride_together_hint">Aggiunge al QR e al link una chiave privata del gruppo: chi lo apre può unirsi al tuo gruppo. La chiave viaggia solo dentro il link, mai su un server.</string>
+    <string name="group_join_title">Giro insieme?</string>
+    <string name="group_join_text">Questo link ti invita nel gruppo %1$s. Unirti non invia niente: le posizioni vanno solo al gruppo, e solo quando attivi la condivisione durante il giro.</string>
+    <string name="group_nickname">Il tuo nome nel gruppo</string>
+    <string name="group_join">Unisciti</string>
+    <string name="group_not_now">Non ora</string>
+    <string name="group_member">Sei nel gruppo %1$s come %2$s.</string>
+    <string name="group_member_unnamed">Sei nel gruppo %1$s.</string>
+    <string name="group_leave">Esci dal gruppo</string>
+    <string name="group_leave_title">Uscire dal gruppo?</string>
+    <string name="group_leave_text">La chiave del gruppo viene cancellata da questo telefono. Per rientrare, apri di nuovo il QR o il link del giro.</string>
     <!-- Friends on the map (#200) -->
     <string name="friends_button_desc">Amici sulla mappa: %1$d</string>
     <string name="friends_title">Amici</string>

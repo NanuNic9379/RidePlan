@@ -116,6 +116,11 @@ data class Ride(
     val routeAlternatives: List<Ride> = emptyList(),
     /** The selected route's position in the original alternatives row; transient UI state. */
     val routeChoiceIndex: Int = 0,
+    /**
+     * The ride group a link invites to (#197). Transient: never saved with the ride, never
+     * exported or published; the app asks whether to join and then drops it.
+     */
+    val invite: RideGroupKey? = null,
 ) {
     enum class Source {
         GPX, KML, GOOGLE_LINK, RIDEPLAN_LINK,

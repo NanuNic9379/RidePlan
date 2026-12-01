@@ -153,6 +153,15 @@ are often your home or garage, so before anything leaves the phone the app can b
 Private zones are stored only in the profile file on the phone (and in the backup file, if you
 make one); they are never shared.
 
+**Ride together (ride groups).** When you turn on "Ride together" while sharing a ride as QR and
+link, the app makes a random group key (32 bytes) and adds it to the link. Like the rest of the
+ride, the key travels only inside the link, after the `#` sign: the browser does not send it to
+any server, and it is never published on Nostr or put in a GPX file. Whoever opens the link is
+asked whether to join, with a name of their choice (your profile name to start with). The key and
+that name are kept only on the phone, in the same file as the Nostr settings, and are not in the
+backup. Leaving the group, or deleting the ride, deletes the key. Joining a group sends nothing
+by itself.
+
 **Nostr (off by default).** In Settings, Publish on Nostr you can turn on public sharing. What you
 publish is **public**, copied to several servers (relays) run by others, and cannot be really
 deleted; the app says so before publishing. Your Nostr key stays in a separate signer app (such as

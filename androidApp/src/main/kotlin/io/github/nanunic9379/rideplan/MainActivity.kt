@@ -696,7 +696,8 @@ class MainActivity : ComponentActivity() {
             // your saved preferences do not change and come back with the next ride.
             result.getOrNull()?.let { rides.options = it.sharedOptions ?: loadOptions() }
             rides.show(result)
-            result.getOrNull()?.takeIf { it.needsRoute }?.let(::planRoute)
+            // The ride group invite (#197) stays with the screen state, not with the routed ride.
+            result.getOrNull()?.copy(invite = null)?.takeIf { it.needsRoute }?.let(::planRoute)
         }
     }
 
