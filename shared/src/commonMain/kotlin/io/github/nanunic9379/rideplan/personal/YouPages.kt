@@ -232,6 +232,11 @@ fun StatsPage(store: ProfileStore, rides: RideScreenState) {
         ) {
             if (s.outings == 0) {
                 EmptyState(stringResource(Res.string.stats_none_title), stringResource(Res.string.stats_empty))
+                // The trend spans every outing, not the chosen year: keep it when other years have rides.
+                if (all.isNotEmpty()) {
+                    HistoryFilters(bikes, filter) { filter = it }
+                    TechniqueTrendSection(all, filter)
+                }
                 return@Column
             }
             StatsHeadline(s, period, year)
