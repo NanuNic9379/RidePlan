@@ -441,6 +441,11 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_note">Dark is easier on the eyes in the evening; light reads better in the sun.</string>
+    <string name="map_colors_title">Map colours</string>
+    <string name="map_colors_daylight">Follow daylight</string>
+    <string name="map_colors_light">Always light</string>
+    <string name="map_colors_dark">Always dark</string>
+    <string name="map_colors_note">Follow daylight: light map by day, dark from dusk, wherever you are. The rest of the app keeps its theme.</string>
     <string name="wifi_only">Download only on Wi-Fi</string>
     <string name="wifi_only_text">Road data can weigh tens of MB: on mobile data the app asks first</string>
     <string name="route_mobile_ask">You are on mobile data. Download the road data anyway? It uses about %1$s of your data plan.</string>

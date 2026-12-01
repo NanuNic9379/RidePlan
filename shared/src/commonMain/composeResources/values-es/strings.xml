@@ -441,6 +441,11 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="theme_note">El oscuro cansa menos la vista por la noche; el claro se lee mejor al sol.</string>
+    <string name="map_colors_title">Colores del mapa</string>
+    <string name="map_colors_daylight">Seguir la luz del día</string>
+    <string name="map_colors_light">Siempre claro</string>
+    <string name="map_colors_dark">Siempre oscuro</string>
+    <string name="map_colors_note">Seguir la luz del día: mapa claro de día y oscuro desde el anochecer, estés donde estés. El resto de la app mantiene su tema.</string>
     <string name="wifi_only">Descargar solo con Wi-Fi</string>
     <string name="wifi_only_text">Los datos de carreteras pueden pesar decenas de MB: con datos móviles la app pregunta antes</string>
     <string name="route_mobile_ask">Estás con datos móviles. ¿Descargar igualmente los datos de carreteras? Usan unos %1$s de tu tarifa de datos.</string>
