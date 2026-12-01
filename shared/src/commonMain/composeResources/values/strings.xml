@@ -401,7 +401,7 @@
     <string name="maintenance_shaft_oil">Change shaft oil</string>
     <string name="maintenance_belt_check">Inspect belt</string>
     <string name="maintenance_engine_oil">Engine oil</string>
-    <string name="maintenance_tires">Inspect tires</string>
+    <string name="maintenance_tires">Change tires</string>
     <string name="maintenance_brake_pads">Inspect brake pads</string>
     <string name="maintenance_brake_fluid">Brake fluid</string>
     <string name="maintenance_coolant">Coolant</string>

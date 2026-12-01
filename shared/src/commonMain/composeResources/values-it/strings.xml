@@ -400,7 +400,7 @@
     <string name="maintenance_shaft_oil">Cambia olio cardano</string>
     <string name="maintenance_belt_check">Controlla cinghia</string>
     <string name="maintenance_engine_oil">Olio motore</string>
-    <string name="maintenance_tires">Controlla pneumatici</string>
+    <string name="maintenance_tires">Cambio pneumatici</string>
     <string name="maintenance_brake_pads">Controlla pastiglie freno</string>
     <string name="maintenance_brake_fluid">Liquido freni</string>
     <string name="maintenance_coolant">Liquido refrigerante</string>
