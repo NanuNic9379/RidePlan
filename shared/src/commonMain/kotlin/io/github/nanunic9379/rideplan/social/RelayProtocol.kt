@@ -6,19 +6,21 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 
 /**
- * A subscription filter (NIP-01). Only what RidePlan asks for: one ride by its address.
- * [limit] keeps relays that store several versions from sending them all.
+ * A subscription filter (NIP-01). Only what RidePlan asks for: one ride by its address, or live
+ * positions by topic tag ([t]). [limit] keeps relays that store several versions from sending them all.
  */
 data class NostrFilter(
     val kinds: List<Int> = emptyList(),
     val authors: List<String> = emptyList(),
     val d: List<String> = emptyList(),
     val limit: Int? = null,
+    val t: List<String> = emptyList(),
 ) {
     fun toJson(): String = buildList {
         if (kinds.isNotEmpty()) add("\"kinds\":" + kinds.joinToString(",", "[", "]"))
         if (authors.isNotEmpty()) add("\"authors\":" + authors.joinToString(",", "[", "]", transform = NostrDraft::quote))
         if (d.isNotEmpty()) add("\"#d\":" + d.joinToString(",", "[", "]", transform = NostrDraft::quote))
+        if (t.isNotEmpty()) add("\"#t\":" + t.joinToString(",", "[", "]", transform = NostrDraft::quote))
         limit?.let { add("\"limit\":$it") }
     }.joinToString(",", "{", "}")
 
