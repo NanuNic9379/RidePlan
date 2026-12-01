@@ -184,8 +184,17 @@ fun App(
     platform: PlatformActions? = null,
     /** Friends riding with you (#200): their positions on the navigation and ride maps; null = none. */
     friendsFeed: io.github.nanunic9379.rideplan.live.FriendsFeed? = null,
+    /** Sharing the position with the ride group while navigating (#199); null = not on this platform. */
+    liveShare: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
+    // Sharing never outlives the navigation (#199).
+    LaunchedEffect(liveShare, rides.navigating) {
+        if (!rides.navigating && liveShare != null) {
+            liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
+            liveShare.lastStop = null
+        }
+    }
     val settings = store?.data?.settings
     val dark = when (settings?.theme) {
         ThemeMode.LIGHT -> false
@@ -279,6 +288,8 @@ fun App(
                         keepRawRide = settings?.leanStats == true && settings.keepRawRide,
                         emergency = settings?.emergency ?: io.github.nanunic9379.rideplan.profile.EmergencySettings(),
                         friendsFeed = friendsFeed,
+                        savedId = rides.savedId,
+                        liveShare = liveShare,
                         onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note, surface, recorded ->
                             val day = store.time()
                             store.update { data ->
@@ -396,7 +407,7 @@ private fun MapScreen(
     val roadColors = offroadColors()
     val start = remember { MapStart.of(mapViews?.load(), store?.data?.rides.orEmpty()) }
     // Friends on the ride (#200): only where they are and how old the news is, no warnings here.
-    val friends = io.github.nanunic9379.rideplan.live.rememberLiveFriends(friendsFeed, ride?.takeIf { rides.plan == null }, me = null, myAlongM = null, route = null)
+    val friends = io.github.nanunic9379.rideplan.live.rememberLiveFriends(friendsFeed, ride?.takeIf { rides.plan == null }, rides.savedId, me = null, myAlongM = null, route = null)
     // The map follows daylight where you are, read from the phone, the map centre or the ride.
     var centre by remember { mutableStateOf(MapView(start.lat, start.lon, start.zoom)) }
     val darkMap = rememberDarkMap(mapColors, appDark) {

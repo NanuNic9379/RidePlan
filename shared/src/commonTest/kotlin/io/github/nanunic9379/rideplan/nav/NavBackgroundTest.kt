@@ -64,6 +64,15 @@ class NavBackgroundTest {
         assertEquals("4200 m to the finish", n.text)
         assertEquals("Stop navigation", n.stop)
         assertEquals("Navigation", n.channel)
+        assertEquals(null, n.stopSharing)
+    }
+
+    @Test
+    fun noticeOffersStopSharingOnlyWhileSharing() {
+        val u = update(PlacedManeuver(1, right, 3000.0), 300.0, 4200.0)
+        val sharing = navNotice(u, false, texts.copy(stopSharing = "Stop sharing"), metres, sharing = true)
+        assertEquals("Stop sharing", sharing.stopSharing)
+        assertEquals(null, navNotice(u, false, texts.copy(stopSharing = "Stop sharing"), metres, sharing = false).stopSharing)
     }
 
     @Test

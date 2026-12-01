@@ -103,7 +103,11 @@ class MainActivity : ComponentActivity() {
         set(value) { session.routeJob = value }
     private lateinit var store: ProfileStore
     /** Turn-by-turn navigation (#5): registered here because it asks for the location permission. */
-    private val navigation = AndroidNavigation(this, ::rerouteFromHere, onStopRequested = { rides.navigating = false })
+    private val navigation = AndroidNavigation(this, ::rerouteFromHere, onStopRequested = {
+        // Compose may not run while the app is in the background: sharing stops here too (#199).
+        session.liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
+        rides.navigating = false
+    })
     /** Crash alert (#229, #310): permissions asked when the rider turns it on, contacts picked one by one. */
     private var emergencyAsked: CompletableDeferred<Boolean>? = null
     private val emergencyPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -295,6 +299,14 @@ class MainActivity : ComponentActivity() {
             },
         )
         nostr = nostrService()
+        // Groups, relays and private zones as they are now, read again at each use (#199).
+        val nostrNow = nostr
+        val storeNow = store
+        session.liveShare.source = io.github.nanunic9379.rideplan.live.LiveShareSource(
+            groupFor = { id -> nostrNow.groups.groupFor(id) },
+            relays = { nostrNow.data.relays },
+            zones = { storeNow.data.privateZones },
+        )
         platform = PlatformActions(
             versionName = BuildConfig.VERSION_NAME,
             openUrl = ::openUrl,
@@ -375,8 +387,9 @@ class MainActivity : ComponentActivity() {
                 mapViews = MapViewPrefs(this),
                 platform = platform,
                 navigation = navigation,
-                // Fake friends in debug builds only, when asked for (#200); the group transport comes later.
-                friendsFeed = remember { DebugFriends.feed(intent) },
+                // The ride group's live positions (#200); fake friends instead in debug builds when asked for.
+                friendsFeed = remember { DebugFriends.feed(intent) ?: session.liveShare.feed },
+                liveShare = session.liveShare,
                 overlay = {
                     UpdateOverlay(
                         checkAtStart = store.data.settings.checkUpdates,

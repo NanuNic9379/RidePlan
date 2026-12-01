@@ -7,8 +7,10 @@ import io.github.nanunic9379.rideplan.ride.distanceKm
  * The ongoing notification while navigating (#65): it keeps guidance and the position going
  * with the screen off or another app open. [title] is the next turn, [text] what is left.
  * [stop] and [channel] are the labels of its Stop action and of its notification channel.
+ * [stopSharing]: the label of its "Stop sharing" action while the position is shared with the
+ * ride group (#199), null when it is not.
  */
-data class NavNotice(val title: String, val text: String, val stop: String, val channel: String)
+data class NavNotice(val title: String, val text: String, val stop: String, val channel: String, val stopSharing: String? = null)
 
 /** Fixed words of the notification, in the app language. */
 data class NoticeTexts(
@@ -19,13 +21,15 @@ data class NoticeTexts(
     val toFinish: String,
     val stop: String,
     val channel: String,
+    /** "Stop sharing" (#199). */
+    val stopSharing: String = "",
 )
 
 /**
  * What the notification says for [u]: "300 m · Turn right onto Via Roma" and "42 km to the
  * finish". [distance] formats metres in the unit of the settings.
  */
-fun navNotice(u: NavUpdate?, rerouting: Boolean, texts: NoticeTexts, distance: (Double) -> String): NavNotice {
+fun navNotice(u: NavUpdate?, rerouting: Boolean, texts: NoticeTexts, distance: (Double) -> String, sharing: Boolean = false): NavNotice {
     val left = u?.let { "${distance(it.remainingM)} ${texts.toFinish}" } ?: ""
     val title = when {
         u == null -> texts.waiting
@@ -34,7 +38,8 @@ fun navNotice(u: NavUpdate?, rerouting: Boolean, texts: NoticeTexts, distance: (
         u.next != null && u.distanceToNextM != null -> "${distance(u.distanceToNextM)} · ${u.next.maneuver.instruction}"
         else -> texts.followTrack
     }
-    return NavNotice(title, if (u?.finished == true) "" else left, texts.stop, texts.channel)
+    val stopSharing = if (sharing) texts.stopSharing.ifEmpty { "Stop sharing" } else null
+    return NavNotice(title, if (u?.finished == true) "" else left, texts.stop, texts.channel, stopSharing)
 }
 
 /**

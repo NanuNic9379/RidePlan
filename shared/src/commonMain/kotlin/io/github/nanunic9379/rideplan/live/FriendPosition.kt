@@ -30,7 +30,8 @@ data class FriendPosition(
 fun interface FriendsFeed {
     /**
      * Positions as they arrive. An emission can hold one position or several: they are merged by
-     * [FriendPosition.id], the most recent one per friend wins.
+     * [FriendPosition.id], the most recent one per friend wins. [savedId]: the saved ride being
+     * shown, which tells the ride group (#197); null for a ride that is not saved.
      */
-    fun positions(ride: Ride): Flow<List<FriendPosition>>
+    fun positions(ride: Ride, savedId: String?): Flow<List<FriendPosition>>
 }

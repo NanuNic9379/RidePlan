@@ -72,6 +72,12 @@ interface NavigationPlatform {
      */
     fun setVoiceButton(onPress: (() -> Unit)?, doublePress: Boolean = true) {}
 
+    /**
+     * What the "Stop sharing" action of the background notification does (#199); null while the
+     * position is not shared.
+     */
+    fun setStopSharing(onStop: (() -> Unit)?) {}
+
     /** Says [text], then calls [onDone] once the voice has finished it. */
     fun speakThen(text: String, onDone: () -> Unit) {
         speak(text)
@@ -261,6 +267,11 @@ class NavigationSession(
     private val voiceLanguage: String = "en",
     /** The rider confirmed "end navigation" by voice (#227). */
     private val onVoiceEnd: () -> Unit = {},
+    /**
+     * Position sharing with the ride group (#199); null when the ride has no group. The fixes go
+     * there; the hub decides whether the rider shares and what is sent.
+     */
+    private val sharing: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
 ) {
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
@@ -363,6 +374,7 @@ class NavigationSession(
 
     private suspend fun startGuidance() {
         paused = false
+        sharing?.onChange = onSharingChange
         platform.keepScreenOn(true)
         recording?.begin()
         platform.startLocation(::onFix)
@@ -371,6 +383,7 @@ class NavigationSession(
         if (texts == null) texts = noticeTexts()
         inBackground = update?.finished != true
         publishNotice()
+        sharingChanged()
         idleJob?.cancel()
         idleJob = scope.launch {
             while (isActive) {
@@ -476,6 +489,8 @@ class NavigationSession(
         }
         if (u.reroute && rerouteJob?.isActive != true) reroute(fix, u)
         followGuide(fix, u)
+        // Sharing stops at the finish (#199); the fix that reached it is not sent.
+        if (finished) sharing?.arrived() else sharing?.onFix(fix)
         // At the finish guidance is over: the screen stays, the background service goes.
         if (finished) stopBackground() else publishNotice()
     }
@@ -567,6 +582,10 @@ class NavigationSession(
      * unless [recorded] already decided about it.
      */
     fun close() {
+        // Sharing itself goes on: the screen is also rebuilt when the activity is recreated. The
+        // app stops it when navigation really ends.
+        if (sharing?.onChange === onSharingChange) sharing.onChange = null
+        platform.setStopSharing(null)
         stop()
         recording?.discard()
     }
@@ -574,10 +593,23 @@ class NavigationSession(
     private fun publishNotice() {
         if (!inBackground) return
         val t = texts ?: return
-        val n = navNotice(update, rerouting, t, distance)
+        val n = navNotice(update, rerouting, t, distance, sharing = sharing?.status != null)
         if (n == lastNotice) return
         lastNotice = n
         platform.background(n)
+    }
+
+    private val onSharingChange: () -> Unit = { sharingChanged() }
+
+    /** Sharing started or stopped: the notification shows "Stop sharing" only while it runs. */
+    private fun sharingChanged() {
+        publishNotice()
+        platform.setStopSharing(if (sharing?.status != null) ::stopSharing else null)
+    }
+
+    /** "Stop sharing", on the screen or in the notification (#199). */
+    fun stopSharing() {
+        sharing?.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.BY_RIDER)
     }
 
     private fun stopBackground() {

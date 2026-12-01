@@ -115,6 +115,11 @@ class NavigationService : Service() {
             hide(this)
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_STOP_SHARING) {
+            // Only sharing stops (#199): navigation and the notification go on.
+            onStopSharingRequested?.invoke()
+            return START_NOT_STICKY
+        }
         val notice = current
         val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
         try {
@@ -145,6 +150,7 @@ class NavigationService : Service() {
         private const val CHANNEL = "navigation"
         private const val NOTIFICATION_ID = 65
         private const val ACTION_STOP = "io.github.nanunic9379.rideplan.STOP_NAVIGATION"
+        private const val ACTION_STOP_SHARING = "io.github.nanunic9379.rideplan.STOP_SHARING"
 
         /** What the notification shows; null when navigation is not running in the background. */
         @Volatile
@@ -164,6 +170,10 @@ class NavigationService : Service() {
         /** The Stop action of the notification, or the app swiped away. */
         @Volatile
         var onStopRequested: (() -> Unit)? = null
+
+        /** The "Stop sharing" action of the notification (#199); null while the position is not shared. */
+        @Volatile
+        var onStopSharingRequested: (() -> Unit)? = null
 
         /** Starts the service, or updates its notification when it already runs. */
         fun show(context: Context, notice: NavNotice) {
@@ -211,6 +221,15 @@ class NavigationService : Service() {
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
                 .apply { if (open != null) setContentIntent(PendingIntent.getActivity(context, 0, open, flags)) }
                 .addAction(0, notice.stop.ifEmpty { "Stop" }, stop)
+                .apply {
+                    // While the position is shared with the ride group (#199): always one tap away.
+                    notice.stopSharing?.let { label ->
+                        val stopSharing = PendingIntent.getService(
+                            context, 2, Intent(context, NavigationService::class.java).setAction(ACTION_STOP_SHARING), flags,
+                        )
+                        addAction(0, label, stopSharing)
+                    }
+                }
                 .build()
         }
     }

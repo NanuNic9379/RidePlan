@@ -146,6 +146,7 @@ import io.github.nanunic9379.rideplan.resources.nav_mute
 import io.github.nanunic9379.rideplan.resources.nav_not_now
 import io.github.nanunic9379.rideplan.resources.nav_notice_channel
 import io.github.nanunic9379.rideplan.resources.nav_notice_stop
+import io.github.nanunic9379.rideplan.resources.live_share_stop
 import io.github.nanunic9379.rideplan.resources.nav_off_track
 import io.github.nanunic9379.rideplan.resources.nav_overview
 import io.github.nanunic9379.rideplan.resources.nav_paused_text
@@ -359,7 +360,13 @@ fun NavigationScreen(
     emergency: EmergencySettings = EmergencySettings(),
     /** Friends riding with you (#200); null = not sharing, no friends on the map. */
     friendsFeed: FriendsFeed? = null,
+    /** The saved ride being navigated, null when it is not saved: it tells the ride group (#197). */
+    savedId: String? = null,
+    /** Sharing the position with the ride group (#199); null = not available on this platform. */
+    liveShare: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
 ) {
+    // Only a ride with a group (#197) and relays to reach it can share.
+    val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
     var selectedBikeId by remember(bikes, defaultBike) { mutableStateOf(defaultBike?.id ?: bikes.firstOrNull()?.id) }
     var arrivalNote by remember { mutableStateOf("") }
     var arrivalSurface by remember { mutableStateOf<RoadSurface?>(null) }
@@ -388,6 +395,7 @@ fun NavigationScreen(
             voiceSay = { voiceText(it, units) },
             voiceLanguage = Locale.current.language,
             onVoiceEnd = { latestExit() },
+            sharing = shareHub,
         )
     }
     val update = session.update
@@ -456,7 +464,7 @@ fun NavigationScreen(
     val pose = rememberRiderPose(update, session.navigator.route.line)
     // Friends on the map (#200): their warnings are said like the break reminder, unless muted.
     val friends = rememberLiveFriends(
-        friendsFeed, ride,
+        friendsFeed, ride, savedId,
         me = update?.position,
         myAlongM = update?.takeIf { !it.offRoute }?.alongM,
         route = session.navigator.route.line,
@@ -600,6 +608,7 @@ fun NavigationScreen(
                 SpeedCameraBanner(session, cameras, platform)
                 ZtlBanner(session, ztl, platform)
                 friends?.let { FriendWarningBanners(it) }
+                shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }
             }
             if (nowPlayingEnabled && !hideNowPlaying && nowPlaying != null) {
                 NowPlayingBubble(
@@ -627,6 +636,9 @@ fun NavigationScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.End,
             ) {
+                if (shareHub != null && savedId != null) {
+                    io.github.nanunic9379.rideplan.live.ShareControl(shareHub, savedId, Modifier.fillMaxWidth())
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     friends?.let { FriendsButton(it.friends.size, onClick = { friendsOpen = true }) }
                     if (follow) {
@@ -1253,6 +1265,7 @@ internal suspend fun noticeTexts() = NoticeTexts(
     toFinish = getString(Res.string.nav_to_finish),
     stop = getString(Res.string.nav_notice_stop),
     channel = getString(Res.string.nav_notice_channel),
+    stopSharing = getString(Res.string.live_share_stop),
 )
 
 /** The low-range warning (#109) as the voice says it. */

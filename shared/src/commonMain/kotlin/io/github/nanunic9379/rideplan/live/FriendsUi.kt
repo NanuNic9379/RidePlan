@@ -120,7 +120,7 @@ class LiveFriends internal constructor(config: FriendsConfig) {
 }
 
 /**
- * Collects [feed] for [ride] and refreshes the friends every few seconds (their age changes even
+ * Collects [feed] for [ride] (saved as [savedId]) and refreshes the friends every few seconds (their age changes even
  * when nothing arrives). [me], [myAlongM] and [route]: read at each refresh. [onWarning]: called
  * once for each new warning, e.g. to say it. Null [feed]: no friends, nothing collected.
  */
@@ -128,6 +128,7 @@ class LiveFriends internal constructor(config: FriendsConfig) {
 fun rememberLiveFriends(
     feed: FriendsFeed?,
     ride: Ride?,
+    savedId: String?,
     me: LatLon?,
     myAlongM: Double?,
     route: RouteLine?,
@@ -135,12 +136,12 @@ fun rememberLiveFriends(
     onWarning: suspend (FriendWarning) -> Unit = {},
 ): LiveFriends? {
     if (feed == null || ride == null) return null
-    val live = remember(feed, ride) { LiveFriends(config) }
+    val live = remember(feed, ride, savedId) { LiveFriends(config) }
     val current by rememberUpdatedState(Triple(me, myAlongM, route))
     val warn by rememberUpdatedState(onWarning)
     val arrived = remember(live) { Channel<Unit>(Channel.CONFLATED) }
     LaunchedEffect(live) {
-        feed.positions(ride).collect {
+        feed.positions(ride, savedId).collect {
             live.state.receive(it)
             arrived.trySend(Unit)
         }
