@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -230,8 +231,11 @@ internal fun TrackSketch(
                                 val spread = abs(1 - zoomAll) * event.calculateCentroidSize(useCurrent = false)
                                 if (spread > viewConfiguration.touchSlop || panAll.getDistance() > viewConfiguration.touchSlop) moving = true
                             }
-                            if (moving && (fingers >= 2 || !state.view.whole)) {
-                                state.transform(zoom, pan, event.calculateCentroid(useCurrent = false))
+                            // The last event, all fingers up, has no centroid (Offset.Unspecified,
+                            // NaN): applied, it turned the view into NaN and the drawing vanished.
+                            val centroid = event.calculateCentroid(useCurrent = false)
+                            if (moving && fingers > 0 && centroid.isSpecified && (fingers >= 2 || !state.view.whole)) {
+                                state.transform(zoom, pan, centroid)
                                 event.changes.forEach { if (it.positionChanged()) it.consume() }
                             }
                         } while (event.changes.any { it.pressed })
@@ -249,6 +253,8 @@ internal fun TrackSketch(
                 highlight = focus,
                 markers = listOfNotNull(base.third?.let { p -> marker?.first?.let { it to p } }),
                 arrowGap = 72.dp.toPx(),
+                // Room for the widest stroke (the halo) and a curve number above its point.
+                margin = 32.dp.toPx(),
             )
             drawTrack(d, colors, 4.dp.toPx(), text)
             selected?.let { d.real.getOrNull(it) }?.let { p ->
@@ -290,21 +296,22 @@ internal fun DrawScope.drawTrack(d: TrackDrawing, colors: SketchColors, w: Float
     fun path(points: List<Sketch.Pt>) = Path().apply {
         points.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) }
     }
-    if (d.planned.size >= 2) {
+    // Lines come cut to the view; the phase keeps the dashes where they were on the whole line.
+    for (piece in d.planned) {
         drawPath(
-            path(d.planned), colors.planned,
+            path(piece.points), colors.planned,
             style = Stroke(w * 0.75f, cap = StrokeCap.Round, join = StrokeJoin.Round,
-                pathEffect = if (d.real.size >= 2) PathEffect.dashPathEffect(floatArrayOf(w * 2, w * 1.5f)) else null),
+                pathEffect = if (d.real.size >= 2) PathEffect.dashPathEffect(floatArrayOf(w * 2, w * 1.5f), piece.from) else null),
         )
     }
-    if (d.highlight.size >= 2) {
-        drawPath(path(d.highlight), colors.ink.copy(alpha = 0.28f), style = Stroke(w * 3.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    for (piece in d.highlight) {
+        drawPath(path(piece.points), colors.ink.copy(alpha = 0.28f), style = Stroke(w * 3.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
     for (run in d.runs) {
         when (run.kind) {
             StrokeKind.NO_LEAN -> drawPath(
                 path(run.points), colors.noLean,
-                style = Stroke(w * 0.75f, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, w * 1.5f))),
+                style = Stroke(w * 0.75f, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, w * 1.5f), run.from)),
             )
             StrokeKind.LEAN -> drawPath(
                 path(run.points), Color(LeanScale.argb(run.band, colors.dark)),

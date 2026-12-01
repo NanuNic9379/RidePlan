@@ -18,20 +18,29 @@ data class TrackView(val scale: Float = 1f, val dx: Float = 0f, val dy: Float = 
 
     /**
      * Zoomed by [factor] around ([fx], [fy]), which stays where it is, then [panned]. The scale
-     * stays between 1 and [MAX_SCALE].
+     * stays between 1 and [MAX_SCALE]. A factor or a focus that is not a number (a gesture that
+     * ended reports no centroid) leaves the view as it is: one NaN would wipe the whole drawing.
      */
     fun zoomed(factor: Float, fx: Float, fy: Float, width: Float, height: Float): TrackView {
+        if (!factor.isFinite() || !fx.isFinite() || !fy.isFinite() || factor <= 0f) return panned(0f, 0f, width, height)
         val s = (scale * factor).coerceIn(1f, MAX_SCALE)
         val k = s / scale
         return TrackView(s, fx - (fx - dx) * k, fy - (fy - dy) * k).panned(0f, 0f, width, height)
     }
 
-    /** Moved by ([x], [y]) pixels, never past the edges of the whole-track drawing. */
-    fun panned(x: Float, y: Float, width: Float, height: Float): TrackView =
-        copy(
-            dx = (dx + x).coerceIn(min(0f, width - width * scale), 0f),
-            dy = (dy + y).coerceIn(min(0f, height - height * scale), 0f),
+    /**
+     * Moved by ([x], [y]) pixels, never past the edges of the whole-track drawing. A move that is
+     * not a number is ignored, and a view that is broken already goes back to the whole track.
+     */
+    fun panned(x: Float, y: Float, width: Float, height: Float): TrackView {
+        if (!scale.isFinite() || !dx.isFinite() || !dy.isFinite()) return TrackView()
+        return copy(
+            dx = (dx + x.takeIf { it.isFinite() }.orZero()).coerceIn(min(0f, width - width * scale), 0f),
+            dy = (dy + y.takeIf { it.isFinite() }.orZero()).coerceIn(min(0f, height - height * scale), 0f),
         )
+    }
+
+    private fun Float?.orZero(): Float = this ?: 0f
 
     companion object {
         const val MAX_SCALE = 40f
@@ -65,8 +74,15 @@ enum class StrokeKind {
     PLAIN,
 }
 
-/** Consecutive points drawn the same way; neighbouring runs share their end point. */
-data class TrackRun(val kind: StrokeKind, val band: Int, val points: List<Pt>)
+/**
+ * Consecutive points drawn the same way; neighbouring runs share their end point. [from] is how
+ * many pixels of the run come before [points] when the run was cut at the edge of the view: the
+ * dash phase, so dashes do not slide along the line while it is moved.
+ */
+data class TrackRun(val kind: StrokeKind, val band: Int, val points: List<Pt>, val from: Float = 0f)
+
+/** A piece of a line inside the view; [from] as in [TrackRun]. */
+data class TrackLine(val points: List<Pt>, val from: Float = 0f)
 
 /** An arrow along the ridden line pointing the way it was ridden; [angle] in radians, 0 = to the right. */
 data class TrackArrow(val at: Pt, val angle: Float)
@@ -80,13 +96,15 @@ data class TrackMarker(val number: Int, val at: Pt)
  * takes [LeanScale] for the runs and its own theme for the rest.
  */
 class TrackDrawing(
-    val planned: List<Pt>,
+    /** The planned line, in pieces: only what falls in the view. */
+    val planned: List<TrackLine>,
+    /** The ridden line, cut to the view like [planned]. */
     val runs: List<TrackRun>,
     val arrows: List<TrackArrow>,
     val start: Pt?,
     val end: Pt?,
-    /** The stretch of a selected curve, drawn under the line as a halo. */
-    val highlight: List<Pt>,
+    /** The stretch of a selected curve, drawn under the line as a halo; cut to the view. */
+    val highlight: List<TrackLine>,
     val markers: List<TrackMarker>,
     /** The ridden points in this view, for [TrackLayout.nearest]. */
     val real: List<Pt>,
@@ -103,6 +121,11 @@ object TrackLayout {
      * each ridden point (null where there is none), or null when the outing has no lean at all.
      * [highlight] is a range of ridden points; [markers] pairs a curve number with the projected
      * point where it goes. Arrows closer than [arrowGap] pixels are not added when zooming.
+     *
+     * Lines, start, end and markers are cut to the [width] × [height] view grown by [margin]
+     * pixels on every side (at least half the widest stroke, so nothing is cut short at the edge).
+     * Zoomed in, the whole line would reach tens of thousands of pixels: the canvas then spends
+     * most of each frame on what is not shown, and a PDF page would hold all of it.
      */
     fun draw(
         planned: List<Pt>,
@@ -115,19 +138,102 @@ object TrackLayout {
         highlight: IntRange? = null,
         markers: List<Pair<Int, Pt>> = emptyList(),
         arrowGap: Float = 0f,
+        margin: Float = 0f,
     ): TrackDrawing {
         val r = real.map(view::apply)
-        val ends = r.ifEmpty { if (showPlanned) planned.map(view::apply) else emptyList() }
+        val p = if (showPlanned) planned.map(view::apply) else emptyList()
+        val ends = r.ifEmpty { p }
+        val box = Box(-margin, -margin, width + margin, height + margin)
         return TrackDrawing(
-            planned = if (showPlanned) planned.map(view::apply) else emptyList(),
-            runs = runs(r, lean),
+            planned = clip(p, box),
+            runs = runs(r, lean).flatMap { run ->
+                clip(run.points, box).map { TrackRun(run.kind, run.band, it.points, run.from + it.from) }
+            },
             arrows = arrows(real, view, width, height, arrowGap),
-            start = ends.firstOrNull()?.takeIf { ends.size >= 2 },
-            end = ends.lastOrNull()?.takeIf { ends.size >= 2 },
-            highlight = highlight?.let { h -> r.subList(h.first.coerceIn(0, r.size), (h.last + 1).coerceIn(0, r.size)) }.orEmpty(),
-            markers = markers.map { (n, p) -> TrackMarker(n, view.apply(p)) },
+            start = ends.firstOrNull()?.takeIf { ends.size >= 2 && box.contains(it) },
+            end = ends.lastOrNull()?.takeIf { ends.size >= 2 && box.contains(it) },
+            highlight = highlight?.let { h -> clip(r.subList(h.first.coerceIn(0, r.size), (h.last + 1).coerceIn(0, r.size)), box) }.orEmpty(),
+            markers = markers.map { (n, at) -> TrackMarker(n, view.apply(at)) }.filter { box.contains(it.at) },
             real = r,
         )
+    }
+
+    /** A rectangle in pixels, edges included. */
+    data class Box(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+        fun contains(p: Pt): Boolean = p.x >= left && p.x <= right && p.y >= top && p.y <= bottom
+    }
+
+    /**
+     * The pieces of the line [points] inside [box]. A stretch that crosses an edge is cut there
+     * (Liang–Barsky), so the line leaves the view and comes back in as separate pieces, and a long
+     * stretch that only passes through keeps just the part inside. Each piece says how far along
+     * the line it starts ([TrackLine.from]). Points that are not numbers break the line.
+     */
+    fun clip(points: List<Pt>, box: Box): List<TrackLine> {
+        if (points.size < 2) return emptyList()
+        val out = ArrayList<TrackLine>()
+        var piece: ArrayList<Pt>? = null
+        var pieceFrom = 0f
+        var along = 0f
+        fun flush() {
+            piece?.let { if (it.size >= 2) out += TrackLine(it, pieceFrom) }
+            piece = null
+        }
+        for (i in 1 until points.size) {
+            val a = points[i - 1]
+            val b = points[i]
+            if (!a.x.isFinite() || !a.y.isFinite() || !b.x.isFinite() || !b.y.isFinite()) {
+                flush()
+                continue
+            }
+            val len = hypot(b.x - a.x, b.y - a.y)
+            val cut = segment(a, b, box)
+            if (cut == null) {
+                flush()
+            } else {
+                val (t0, t1) = cut
+                val p0 = if (t0 > 0f) Pt(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0) else a
+                val p1 = if (t1 < 1f) Pt(a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1) else b
+                if (piece == null || t0 > 0f) {
+                    flush()
+                    piece = arrayListOf(p0)
+                    pieceFrom = along + len * t0
+                }
+                piece!!.add(p1)
+                if (t1 < 1f) flush()
+            }
+            along += len
+        }
+        flush()
+        return out
+    }
+
+    /** The part of the stretch [a]-[b] inside [box] as (from, to) fractions of it, or null. */
+    private fun segment(a: Pt, b: Pt, box: Box): Pair<Float, Float>? {
+        val vx = b.x - a.x
+        val vy = b.y - a.y
+        var t0 = 0f
+        var t1 = 1f
+        // For each edge: p · t <= q keeps the point inside.
+        val ps = floatArrayOf(-vx, vx, -vy, vy)
+        val qs = floatArrayOf(a.x - box.left, box.right - a.x, a.y - box.top, box.bottom - a.y)
+        for (k in 0 until 4) {
+            val p = ps[k]
+            val q = qs[k]
+            if (p == 0f) {
+                if (q < 0f) return null
+            } else {
+                val t = q / p
+                if (p < 0f) {
+                    if (t > t1) return null
+                    if (t > t0) t0 = t
+                } else {
+                    if (t < t0) return null
+                    if (t < t1) t1 = t
+                }
+            }
+        }
+        return t0 to t1
     }
 
     /**
