@@ -1061,9 +1061,17 @@
     <string name="voice_how_far">%1$s all'arrivo, circa %2$s.</string>
     <string name="voice_how_far_no_time">%1$s all'arrivo.</string>
     <string name="voice_no_next_stop">Nessuna altra tappa prima dell'arrivo.</string>
+    <string name="voice_nearest_fuel">Distributore più vicino: %1$s, tra %2$s.</string>
+    <string name="voice_nearest_fuel_unnamed">Distributore più vicino tra %1$s.</string>
+    <string name="voice_no_fuel">Nessun distributore noto più avanti su questo percorso.</string>
+    <string name="voice_button_title">Tasto dell'auricolare</string>
+    <string name="voice_button_off">No</string>
+    <string name="voice_button_double">Doppia pressione</string>
+    <string name="voice_button_single">Pressione singola</string>
+    <string name="voice_button_note">Il tasto multimediale di auricolare o interfono apre il microfono durante la navigazione, anche a schermo spento. La pressione singola toglie il tasto alla musica mentre navighi; con la doppia pressione la singola resta alla musica.</string>
     <string name="voice_skipped">Salto %1$s.</string>
     <string name="voice_on">Voce attiva.</string>
-    <string name="voice_confirm_end">Terminare la navigazione? Tocca il microfono e di' sì.</string>
+    <string name="voice_confirm_end">Terminare la navigazione? Rispondi sì o no.</string>
     <string name="voice_ending">Termino la navigazione.</string>
     <string name="voice_not_ending">Va bene, la navigazione continua.</string>
     <string name="voice_not_understood">Scusa, non ho capito.</string>
@@ -1075,7 +1083,7 @@
     <string name="voice_button">Comando vocale</string>
     <string name="voice_listening">In ascolto…</string>
     <string name="voice_commands_title">Comandi vocali</string>
-    <string name="voice_commands_text">Tocca il microfono nella schermata di navigazione e di': ripeti, prossima tappa, quanto manca, salta la tappa, silenzio, termina navigazione. Il riconoscimento avviene sul telefono e nessun audio ne esce. Il microfono si apre solo dopo il tuo tocco.</string>
+    <string name="voice_commands_text">Tocca il microfono nella schermata di navigazione, o premi il tasto multimediale dell'auricolare, e di': ripeti, prossima tappa, quanto manca, distributore più vicino, salta la tappa, silenzio, termina navigazione. Il riconoscimento avviene sul telefono e nessun audio ne esce. Il microfono si apre solo dopo il tuo tocco o la tua pressione, e una volta dopo la domanda per terminare la navigazione.</string>
     <string name="voice_commands_unavailable">Non disponibile su questo telefono: servono Android 12 o successivo e un pacchetto vocale offline per la tua lingua. RidePlan non usa mai un riconoscimento online.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Rimuovi i dati mappa inutilizzati</string>

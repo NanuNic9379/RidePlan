@@ -62,6 +62,19 @@ interface NavigationPlatform {
     /** A short tone: the microphone is open (#227). */
     fun listeningTone() {}
 
+    /**
+     * The headset or intercom media button (#227): [onPress] is called on a press ([doublePress]: on
+     * a double press) while navigating; null releases the button. Only while navigating, never
+     * when the rider turned it off.
+     */
+    fun setVoiceButton(onPress: (() -> Unit)?, doublePress: Boolean = true) {}
+
+    /** Says [text], then calls [onDone] once the voice has finished it. */
+    fun speakThen(text: String, onDone: () -> Unit) {
+        speak(text)
+        onDone()
+    }
+
     /** Asks for the foreground location permission if needed; true when granted. */
     suspend fun requestLocation(): Boolean
 
@@ -139,6 +152,8 @@ sealed interface VoiceResult {
 sealed interface VoiceReply {
     data class NextStop(val name: String?, val number: Int, val distanceM: Double, val seconds: Double?) : VoiceReply
     data object NoNextStop : VoiceReply
+    data class NearestFuel(val label: String?, val distanceM: Double) : VoiceReply
+    data object NoFuel : VoiceReply
     data class HowFar(val remainingM: Double, val seconds: Double?) : VoiceReply
     data class Skipped(val name: String?, val number: Int) : VoiceReply
     data object VoiceOn : VoiceReply
@@ -285,6 +300,9 @@ class NavigationSession(
     /** Km left in the tank (#109), counted from the start or "Refueled"; null when the bike's range is unknown. */
     var rangeLeftKm by mutableStateOf(range?.leftKm)
         private set
+
+    /** The fuel stations along the road (#109), for "nearest fuel" (#227); empty when none are known. */
+    var fuelStations: List<StationOnRide> = emptyList()
 
     /** The microphone is open (#227). */
     var listening by mutableStateOf(false)
@@ -582,6 +600,13 @@ class NavigationSession(
                 else reply(VoiceReply.NextStop(mark.stop.name, mark.index + 1, (mark.along - u.alongM).coerceAtLeast(0.0), navigator.secondsBetween(u.alongM, mark.along)))
             }
             VoiceCommand.HOW_FAR -> if (u == null) reply(VoiceReply.NoPosition) else reply(VoiceReply.HowFar(u.remainingM, u.remainingSeconds))
+            VoiceCommand.NEAREST_FUEL -> {
+                // Ahead on the road: a station just passed is not worth turning back for.
+                val next = fuelStations.filter { it.km * 1000 > (u?.alongM ?: 0.0) - 50 }.minByOrNull { it.km }
+                if (u == null) reply(VoiceReply.NoPosition)
+                else if (next == null) reply(VoiceReply.NoFuel)
+                else reply(VoiceReply.NearestFuel(next.station.label, (next.km * 1000 - u.alongM).coerceAtLeast(0.0)))
+            }
             VoiceCommand.SKIP_STOP -> {
                 val mark = navigator.nextStop
                 if (mark == null) reply(VoiceReply.NoNextStop)
@@ -590,8 +615,19 @@ class NavigationSession(
             // The silence is the answer: a spoken "muted" would break the silence asked for.
             VoiceCommand.MUTE -> if (!muted) toggleMute()
             VoiceCommand.UNMUTE -> { muted = false; reply(VoiceReply.VoiceOn) }
-            VoiceCommand.END_NAVIGATION -> { endAskedAt = clock(); reply(VoiceReply.ConfirmEnd) }
+            VoiceCommand.END_NAVIGATION -> {
+                endAskedAt = clock()
+                // The answer is one tap away: the microphone reopens by itself once the question is spoken.
+                val text = voiceSay(VoiceReply.ConfirmEnd)
+                if (text == null) reopenForAnswer() else platform.speakThen(text) { reopenForAnswer() }
+            }
         }
+    }
+
+    /** Listens for the answer to "End navigation?", only once and only while the question is open (#227). */
+    private fun reopenForAnswer() {
+        val asked = endAskedAt?.let { clock() - it <= CONFIRM_MS } == true
+        if (asked && !listening) listen()
     }
 
     /** An answer to the rider's command: spoken even when guidance is muted, since it was asked for. */

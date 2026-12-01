@@ -71,6 +71,20 @@ class AndroidNavigation(
     }
     override val voiceInput: io.github.nanunic9379.rideplan.nav.VoiceInput? get() = if (AndroidVoiceInput.available(activity)) voice else null
     override fun listeningTone() = warningSound()
+
+    override fun setVoiceButton(onPress: (() -> Unit)?, doublePress: Boolean) =
+        NavigationService.setVoiceButton(onPress?.let { NavigationService.VoiceButtonConfig(it, doublePress) })
+
+    /** What to do when the voice finishes an utterance, by utterance id (#227). */
+    private val whenDone = java.util.concurrent.ConcurrentHashMap<String, () -> Unit>()
+
+    override fun speakThen(text: String, onDone: () -> Unit) {
+        if (stoppedOutside) return
+        if (tts == null) tts = createVoice()
+        val id = "nav-${System.nanoTime()}"
+        whenDone[id] = onDone
+        if (ttsReady) say(text, id) else { queued = text; queuedId = id }
+    }
     private var pending: CompletableDeferred<Boolean>? = null
     private val permissionRequest = activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         pending?.complete(granted())
@@ -84,6 +98,7 @@ class AndroidNavigation(
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var queued: String? = null
+    private var queuedId: String? = null
     private var tone: ToneGenerator? = null
 
     override fun shouldExplainBatteryOptimization(): Boolean {
@@ -254,7 +269,7 @@ class AndroidNavigation(
     override fun speak(text: String) {
         if (stoppedOutside) return
         if (tts == null) tts = createVoice()
-        if (ttsReady) say(text) else queued = text
+        if (ttsReady) say(text) else { queued = text; queuedId = null }
     }
 
     override fun warningSound() {
@@ -269,21 +284,29 @@ class AndroidNavigation(
         if (ttsReady) {
             tts?.setAudioAttributes(attributes)
             tts?.language = activity.resources.configuration.locales[0]
-            queued?.let(::say)
-        }
+            queued?.let { say(it, queuedId ?: "nav-${System.nanoTime()}") }
+        } else queuedId?.let { id -> whenDone.remove(id) }
         queued = null
+        queuedId = null
     }.apply {
         setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) = Unit
-            override fun onDone(utteranceId: String?) = releaseFocus()
+            override fun onDone(utteranceId: String?) = finished(utteranceId)
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) = releaseFocus()
+            override fun onError(utteranceId: String?) = finished(utteranceId)
         })
     }
 
-    private fun say(text: String) {
+    private fun say(text: String, id: String = "nav-${System.nanoTime()}") {
         if (Build.VERSION.SDK_INT >= 26 && focus != null) audio?.requestAudioFocus(focus)
-        tts?.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), "nav-${System.nanoTime()}")
+        tts?.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), id)
+    }
+
+    /** The voice is done with an utterance (the engine calls this off the main thread). */
+    private fun finished(utteranceId: String?) {
+        releaseFocus()
+        val next = utteranceId?.let { id -> whenDone.remove(id) } ?: return
+        activity.runOnUiThread(next)
     }
 
     private fun releaseFocus() {
@@ -291,8 +314,11 @@ class AndroidNavigation(
     }
 
     override fun stopSpeaking() {
+        // What was waiting for the end of the speech is dropped with it: nobody listens after a stop.
+        whenDone.clear()
         tts?.stop()
         queued = null
+        queuedId = null
         releaseFocus()
     }
 
@@ -335,6 +361,7 @@ class AndroidNavigation(
         emergency.close()
         NavigationService.hide(activity)
         NavigationService.onStopRequested = null
+        NavigationService.setVoiceButton(null)
         tts?.shutdown()
         tts = null
         ttsReady = false
