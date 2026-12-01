@@ -33,10 +33,8 @@ class CrashDetector {
 
     fun onFix(fix: Fix) {
         val prev = lastFix
-        val speed = fix.speedMps ?: prev?.let {
-            val s = (fix.timeMs - it.timeMs) / 1000.0
-            if (s > 0) io.github.nanunic9379.rideplan.ride.distanceKm(it.point, fix.point) * 1000 / s else null
-        } ?: 0.0
+        // A receiver stuck at 0 while riding must not switch crash detection off (#300).
+        val speed = GroundSpeed.of(fix, prev) ?: 0.0
         lastFix = fix
         lastSpeed = speed
         lastFixMs = fix.timeMs
