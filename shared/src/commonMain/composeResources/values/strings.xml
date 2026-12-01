@@ -1410,4 +1410,20 @@
         <item quantity="one">%1$d more outing with this figure is needed.</item>
         <item quantity="other">%1$d more outings with this figure are needed.</item>
     </plurals>
+    <!-- Friends on the map (#200) -->
+    <string name="friends_button_desc">Friends on the map: %1$d</string>
+    <string name="friends_title">Friends</string>
+    <string name="friends_empty">No positions from your friends yet.</string>
+    <string name="friend_age_now">just now</string>
+    <string name="friend_age_min">%1$d min ago</string>
+    <string name="friend_age_hours">%1$d h ago</string>
+    <string name="friend_ahead">%1$s ahead</string>
+    <string name="friend_behind">%1$s behind</string>
+    <string name="friend_away">%1$s away</string>
+    <string name="friend_stopped">Stopped</string>
+    <string name="friend_no_signal">No recent update</string>
+    <string name="friend_show">Show on the map</string>
+    <string name="friend_warning_stopped">%1$s has not moved for a few minutes</string>
+    <string name="friend_warning_you_behind">You fell behind: the group is %1$s ahead</string>
+    <string name="friend_warning_behind">%1$s is %2$s behind the group</string>
 </resources>
