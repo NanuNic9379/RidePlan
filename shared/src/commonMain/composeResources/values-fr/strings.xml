@@ -335,6 +335,11 @@
     <string name="garage_note">La moto par défaut fixe les règles des nouvelles balades.</string>
     <string name="bike_new">Nouvelle moto</string>
     <string name="bike_name">Nom</string>
+    <string name="bike_tyres">Pneus</string>
+    <string name="bike_tyres_hint">Marque et modèle, p. ex. Michelin Road 6</string>
+    <string name="bike_tyres_fitted">Montés le %1$s</string>
+    <string name="bike_tyres_fitted_km">Montés le %1$s (il y a %2$s)</string>
+    <string name="bike_tyres_source">La date vient de la dernière fois que tu as appuyé sur Terminé pour les pneus dans Entretien.</string>
     <string name="bike_type">Type</string>
     <string name="bike_naked">Roadster</string>
     <string name="bike_touring">Routière</string>

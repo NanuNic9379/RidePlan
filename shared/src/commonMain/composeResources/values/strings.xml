@@ -335,6 +335,11 @@
     <string name="garage_note">The default bike sets the rules of new rides.</string>
     <string name="bike_new">New bike</string>
     <string name="bike_name">Name</string>
+    <string name="bike_tyres">Tires</string>
+    <string name="bike_tyres_hint">Brand and model, e.g. Michelin Road 6</string>
+    <string name="bike_tyres_fitted">Fitted on %1$s</string>
+    <string name="bike_tyres_fitted_km">Fitted on %1$s (%2$s ago)</string>
+    <string name="bike_tyres_source">The date comes from the last time you pressed Done on the tires in Maintenance.</string>
     <string name="bike_type">Type</string>
     <string name="bike_naked">Naked</string>
     <string name="bike_touring">Touring</string>

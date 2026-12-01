@@ -335,6 +335,11 @@
     <string name="garage_note">La moto predeterminada decide las reglas de las rutas nuevas.</string>
     <string name="bike_new">Moto nueva</string>
     <string name="bike_name">Nombre</string>
+    <string name="bike_tyres">Neumáticos</string>
+    <string name="bike_tyres_hint">Marca y modelo, p. ej. Michelin Road 6</string>
+    <string name="bike_tyres_fitted">Montados el %1$s</string>
+    <string name="bike_tyres_fitted_km">Montados el %1$s (hace %2$s)</string>
+    <string name="bike_tyres_source">La fecha viene de la última vez que pulsaste Hecho en los neumáticos en Mantenimiento.</string>
     <string name="bike_type">Tipo</string>
     <string name="bike_naked">Naked</string>
     <string name="bike_touring">Turismo</string>

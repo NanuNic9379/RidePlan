@@ -135,6 +135,7 @@ fun OutingPage(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        OutingTyres(store.data.bikes, saved.riddenWith[day], day)
         val leanAt = remember(track) { track?.lean?.leanPoints() }
         val lean = track?.lean
         // In the order they were ridden: "Curve 12" is the twelfth.
