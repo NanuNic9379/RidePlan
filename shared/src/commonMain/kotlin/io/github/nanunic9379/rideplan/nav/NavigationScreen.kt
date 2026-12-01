@@ -87,10 +87,12 @@ import io.github.nanunic9379.rideplan.StatusBarScrim
 import io.github.nanunic9379.rideplan.compactMapOverlay
 import io.github.nanunic9379.rideplan.personal.LocalUnits
 import io.github.nanunic9379.rideplan.personal.decimalComma
+import io.github.nanunic9379.rideplan.personal.RoadSurfacePicker
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.EmergencySettings
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
 import io.github.nanunic9379.rideplan.profile.MAX_OUTING_NOTE
+import io.github.nanunic9379.rideplan.profile.RoadSurface
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.VoiceButton
@@ -315,8 +317,8 @@ private fun NowPlayingBubble(
  * banner shows the next maneuver, the voice announces it. Location is used only while
  * navigating, also with the screen off or another app open (#65), with an ongoing notification.
  * Exit and Back ask first (#66): [exitAsked] shows the question, [onAskExit] changes it.
- * [onMarkDone]: marks the ride as done (null if it is not saved), with the selected bike, note
- * and the road recorded on the way (#299).
+ * [onMarkDone]: marks the ride as done (null if it is not saved), with the selected bike, note,
+ * road surface (#296 D1, null when not specified) and the road recorded on the way (#299).
  */
 @Composable
 fun NavigationScreen(
@@ -325,7 +327,7 @@ fun NavigationScreen(
     onExit: () -> Unit,
     exitAsked: Boolean,
     onAskExit: (Boolean) -> Unit,
-    onMarkDone: ((Bike?, String?, RecordedRide) -> Unit)? = null,
+    onMarkDone: ((Bike?, String?, RoadSurface?, RecordedRide) -> Unit)? = null,
     bikes: List<Bike> = emptyList(),
     defaultBike: Bike? = null,
     /** The app theme: the map uses it only when it cannot tell day from night. */
@@ -351,6 +353,7 @@ fun NavigationScreen(
 ) {
     var selectedBikeId by remember(bikes, defaultBike) { mutableStateOf(defaultBike?.id ?: bikes.firstOrNull()?.id) }
     var arrivalNote by remember { mutableStateOf("") }
+    var arrivalSurface by remember { mutableStateOf<RoadSurface?>(null) }
     var bikeMenuExpanded by remember { mutableStateOf(false) }
     DisposableEffect(platform, nowPlayingEnabled) {
         platform.observeNowPlaying(nowPlayingEnabled)
@@ -618,9 +621,9 @@ fun NavigationScreen(
     if (exitAsked) EndNavigationDialog(
         onEnd = { onAskExit(false); onExit() },
         onKeep = { onAskExit(false) },
-        onEndDone = if (shouldAskCompletionAfterEarlyExit(session.arrived, onMarkDone != null)) ({
+        onEndDone = if (shouldAskCompletionAfterEarlyExit(session.arrived, onMarkDone != null)) ({ surface ->
             onAskExit(false)
-            onMarkDone?.invoke(null, null, session.recorded())
+            onMarkDone?.invoke(null, null, surface, session.recorded())
             onExit()
         }) else null,
     )
@@ -655,7 +658,7 @@ fun NavigationScreen(
             onDismissRequest = session::dismissArrival,
             title = { Text(stringResource(Res.string.nav_arrived_title)) },
             text = if (onMarkDone != null) ({
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(Res.string.nav_arrived_text))
                     if (bikes.size > 1) {
                         Box {
@@ -680,12 +683,13 @@ fun NavigationScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    RoadSurfacePicker(arrivalSurface, minCellHeight = Touch.Glove) { arrivalSurface = it }
                 }
             }) else null,
             confirmButton = {
                 if (onMarkDone != null) {
                     Button(onClick = {
-                        onMarkDone(bikes.firstOrNull { it.id == selectedBikeId }, arrivalNote.trim().takeIf { it.isNotEmpty() }, session.recorded())
+                        onMarkDone(bikes.firstOrNull { it.id == selectedBikeId }, arrivalNote.trim().takeIf { it.isNotEmpty() }, arrivalSurface, session.recorded())
                         session.dismissArrival()
                         onExit()
                     }, Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {

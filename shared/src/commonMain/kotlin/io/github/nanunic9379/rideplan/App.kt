@@ -240,9 +240,12 @@ fun App(
                         recordLean = settings?.leanStats == true,
                         keepRawRide = settings?.leanStats == true && settings.keepRawRide,
                         emergency = settings?.emergency ?: io.github.nanunic9379.rideplan.profile.EmergencySettings(),
-                        onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note, recorded ->
+                        onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note, surface, recorded ->
                             val day = store.time()
-                            store.update { data -> data.markRidden(id, day, bike?.name ?: data.defaultBike?.name, note) }
+                            store.update { data ->
+                                val used = bike ?: data.defaultBike
+                                data.markRidden(id, day, used?.name, note, bikeId = used?.id, surface = surface)
+                            }
                             // The road and the curves follow a moment later: the analysis runs off the main thread.
                             notices.launch {
                                 val track = runCatching { recorded.build(day) }.getOrNull() ?: return@launch

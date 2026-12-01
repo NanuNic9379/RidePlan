@@ -970,6 +970,13 @@
     <string name="whats_new_done">Got it</string>
     <string name="log_recorded">Road recorded</string>
     <string name="outing_planned_only">No road was recorded for this outing: here is the planned ride. Navigation records the road you really ride from the next outing.</string>
+    <string name="surface_title">Road surface</string>
+    <string name="surface_dry">Dry</string>
+    <string name="surface_damp">Damp</string>
+    <string name="surface_wet">Wet</string>
+    <string name="surface_mixed">Mixed</string>
+    <string name="surface_unknown">Not specified</string>
+    <string name="surface_value">Surface: %1$s</string>
     <string name="outing_legend_real">Road ridden</string>
     <string name="outing_legend_planned">Planned</string>
     <string name="outing_legend_no_lean">No lean data</string>

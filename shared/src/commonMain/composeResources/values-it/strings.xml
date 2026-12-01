@@ -969,6 +969,13 @@
     <string name="whats_new_done">Ho capito</string>
     <string name="log_recorded">Strada registrata</string>
     <string name="outing_planned_only">Per questa uscita non c’è la strada registrata: qui c’è il giro pianificato. La navigazione registra la strada che fai davvero dalla prossima uscita.</string>
+    <string name="surface_title">Fondo</string>
+    <string name="surface_dry">Asciutto</string>
+    <string name="surface_damp">Umido</string>
+    <string name="surface_wet">Bagnato</string>
+    <string name="surface_mixed">Misto</string>
+    <string name="surface_unknown">Non specificato</string>
+    <string name="surface_value">Fondo: %1$s</string>
     <string name="outing_legend_real">Strada fatta</string>
     <string name="outing_legend_planned">Pianificato</string>
     <string name="outing_legend_no_lean">Piega non disponibile</string>

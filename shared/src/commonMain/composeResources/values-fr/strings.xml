@@ -970,6 +970,13 @@
     <string name="whats_new_done">Compris</string>
     <string name="log_recorded">Trajet enregistré</string>
     <string name="outing_planned_only">Aucun trajet enregistré pour cette sortie : voici la balade prévue. La navigation enregistre la route réellement suivie dès la prochaine sortie.</string>
+    <string name="surface_title">Chaussée</string>
+    <string name="surface_dry">Sèche</string>
+    <string name="surface_damp">Humide</string>
+    <string name="surface_wet">Mouillée</string>
+    <string name="surface_mixed">Mixte</string>
+    <string name="surface_unknown">Non précisée</string>
+    <string name="surface_value">Chaussée : %1$s</string>
     <string name="outing_legend_real">Route suivie</string>
     <string name="outing_legend_planned">Prévu</string>
     <string name="outing_legend_no_lean">Angle non disponible</string>

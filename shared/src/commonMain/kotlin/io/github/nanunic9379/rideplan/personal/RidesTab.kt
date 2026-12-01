@@ -181,10 +181,10 @@ fun RidesTab(store: ProfileStore, rides: RideScreenState, padding: PaddingValues
     var sortSheet by remember { mutableStateOf(false) }
     val titles = data.rides.associate { it.id to title(it) }
     val counts = RideFilter.counts(data.rides)
-    val shown = RideFilter.apply(data.rides, q) { titles[it.id].orEmpty() }
+    val shown = RideFilter.apply(data.rides, q, data.bikes) { titles[it.id].orEmpty() }
 
     if (sortSheet) SortSheet(store, q, onChange = { rides.query = it }, onDismiss = { sortSheet = false }) { candidate ->
-        RideFilter.apply(data.rides, candidate) { titles[it.id].orEmpty() }.size
+        RideFilter.apply(data.rides, candidate, data.bikes) { titles[it.id].orEmpty() }.size
     }
 
     // The rows rise in one after the other only the first time the list appears.

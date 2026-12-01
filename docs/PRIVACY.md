@@ -83,6 +83,12 @@ done**, it saves on the phone:
   **Curves and lean**, how much of the outing the sensors covered and whether the phone stayed steady
   on its mount. A few dozen bytes, about the recording and never about your riding.
 
+With every outing (also one marked as done without navigating) the app keeps the bike you rode,
+linked to the bike in your garage so a renamed bike keeps its outings, your short note, and the
+**road surface** if you pick one (Dry, Damp, Wet or Mixed; **Not specified** unless you choose, and
+never guessed). You can change the surface later on the outing page. The surface is printed in the
+ride report PDF when you set one.
+
 If you end navigation without **Mark as done**, nothing of this is saved. Crash detection reads the
 same sensors but stores nothing.
 

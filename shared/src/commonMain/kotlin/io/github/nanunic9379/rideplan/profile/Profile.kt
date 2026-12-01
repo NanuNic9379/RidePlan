@@ -75,8 +75,13 @@ data class Received(val at: Long, val via: String = "link")
  * [track]: the track of a GPX, alternating lat and lon. Empty if RidePlan calculates
  * the route: it is recalculated from the stops when reopened.
  * [ridden]: when you rode it (milliseconds), once per outing.
- * [riddenWith]: the bike used for an outing (by its time in [ridden]), by name.
+ * [riddenWith]: the bike used for an outing (by its time in [ridden]), by name: the name it had
+ * then, shown only when [riddenBikeIds] does not lead to a bike of the garage (see [bikeName]).
+ * [riddenBikeIds]: the garage bike of an outing by its [Bike.id] (#296 D2), so a renamed bike
+ * keeps its outings. Missing for outings saved before it existed.
  * [riddenNotes]: a short private note for each outing.
+ * [riddenSurface]: the road surface the rider chose for an outing (#296 D1), a [RoadSurface]
+ * name; missing means "not specified" and is never guessed. Phone and backup only.
  * [notes]: private notes; they never end up in a GPX file or a link.
  * [openedAt]: last time you opened it, for the "last opened" order.
  * [received]: not null while it is a received ride not kept yet.
@@ -116,9 +121,23 @@ data class SavedRide(
      * rebuilt from the stops; null for rides saved before it existed or never routed.
      */
     val routeShape: String? = null,
+    val riddenBikeIds: Map<Long, String> = emptyMap(),
+    val riddenSurface: Map<Long, String> = emptyMap(),
 ) {
     val lastOpened: Long get() = openedAt ?: savedAt
     val lastRidden: Long? get() = ridden.maxOrNull()
+
+    /**
+     * The bike of the outing on [day] (#296 D2): the current name of the garage bike it was
+     * ridden with, so a rename shows everywhere; the name saved with the outing for older
+     * outings or a bike no longer in the garage.
+     */
+    fun bikeName(day: Long, bikes: List<Bike>): String? =
+        riddenBikeIds[day]?.let { id -> bikes.firstOrNull { it.id == id }?.name?.takeIf(String::isNotBlank) }
+            ?: riddenWith[day]?.takeIf(String::isNotBlank)
+
+    /** The road surface of the outing on [day] (#296 D1); null when the rider did not say. */
+    fun surface(day: Long): RoadSurface? = RoadSurface.of(riddenSurface[day])
 
     /**
      * Every point of the ride, for drawing its shape: the track, else the calculated road, and
@@ -228,6 +247,8 @@ data class ProfileData(
             received = old.received,
             riddenWith = old.riddenWith,
             riddenNotes = old.riddenNotes,
+            riddenBikeIds = old.riddenBikeIds,
+            riddenSurface = old.riddenSurface,
             version = nextVersion(old, fresh, ride.version, now),
             update = old.update,
         ).keepingShapeOf(old)
@@ -261,6 +282,8 @@ data class ProfileData(
             received = old.received,
             riddenWith = old.riddenWith,
             riddenNotes = old.riddenNotes,
+            riddenBikeIds = old.riddenBikeIds,
+            riddenSurface = old.riddenSurface,
             version = incoming,
             update = RideUpdate.between(old.toRide(), ride, now),
         )
@@ -314,23 +337,34 @@ data class ProfileData(
     /** Keeps a received ride among your own. */
     fun keep(id: String): ProfileData = change(id) { it.copy(received = null) }
 
-    /** An outing on [day], with its bike and short note. Riding a received ride keeps it. */
+    /**
+     * An outing on [day], with its bike, short note and road surface. Riding a received ride keeps it.
+     * [bike] is the name, kept as a fallback; [bikeId] links the garage bike (#296 D2) and, when not
+     * given, is found from the only garage bike with that name.
+     */
     fun markRidden(
         id: String,
         day: Long,
         bike: String? = defaultBike?.name,
         note: String? = null,
         track: OutingTrack? = null,
-    ): ProfileData = markRiddenOnly(id, day, bike, note).attachTrack(id, day, track)
+        bikeId: String? = null,
+        surface: RoadSurface? = null,
+    ): ProfileData = change(id) {
+        OutingInfo(bike, bikeIdFor(bike, bikeId), note, surface).applyTo(it.copy(ridden = it.ridden + day, received = null), day)
+    }.attachTrack(id, day, track)
 
-    private fun markRiddenOnly(id: String, day: Long, bike: String?, note: String?): ProfileData = change(id) {
-        val shortNote = note?.replace('\n', ' ')?.trim()?.take(MAX_OUTING_NOTE).orEmpty()
-        it.copy(
-            ridden = it.ridden + day,
-            riddenWith = if (bike.isNullOrBlank()) it.riddenWith - day else it.riddenWith + (day to bike),
-            riddenNotes = if (shortNote.isEmpty()) it.riddenNotes - day else it.riddenNotes + (day to shortNote),
-            received = null,
-        )
+    /** The garage bike of an outing: [bikeId] when it is in the garage, else the only bike called [name]. */
+    private fun bikeIdFor(name: String?, bikeId: String?): String? {
+        bikeId?.let { id -> if (bikes.any { it.id == id }) return id }
+        val n = name?.trim()?.takeIf(String::isNotEmpty) ?: return null
+        return bikes.filter { it.name.trim().equals(n, ignoreCase = true) }.singleOrNull()?.id
+    }
+
+    /** The road surface of an outing already marked (#296 D1); null makes it "not specified" again. */
+    fun setOutingSurface(id: String, day: Long, surface: RoadSurface?): ProfileData = change(id) { r ->
+        if (day !in r.ridden) r
+        else r.copy(riddenSurface = if (surface == null) r.riddenSurface - day else r.riddenSurface + (day to surface.name))
     }
 
     /** Removes the last marked outing, for those who tapped by mistake. */
@@ -342,26 +376,28 @@ data class ProfileData(
     private fun undoRiddenOnly(id: String): ProfileData = change(id) { r ->
         val last = r.ridden.lastOrNull() ?: return@change r
         val left = r.ridden.dropLast(1)
-        r.copy(
+        if (last in left) r.copy(ridden = left)
+        else r.copy(
             ridden = left,
-            riddenWith = if (last in left) r.riddenWith else r.riddenWith - last,
-            riddenNotes = if (last in left) r.riddenNotes else r.riddenNotes - last,
+            riddenWith = r.riddenWith - last,
+            riddenNotes = r.riddenNotes - last,
+            riddenBikeIds = r.riddenBikeIds - last,
+            riddenSurface = r.riddenSurface - last,
         )
     }
 
     /** Restores an outing removed with "Remove last ride" when the rider taps Undo. */
-    fun restoreRidden(id: String, day: Long, bike: String?, note: String?, track: OutingTrack? = null): ProfileData =
-        restoreRiddenOnly(id, day, bike, note).attachTrack(id, day, track)
-
-    private fun restoreRiddenOnly(id: String, day: Long, bike: String?, note: String?): ProfileData = change(id) { r ->
-        if (day in r.ridden) return@change r
-        val shortNote = note?.replace('\n', ' ')?.trim()?.take(MAX_OUTING_NOTE).orEmpty()
-        r.copy(
-            ridden = r.ridden + day,
-            riddenWith = if (bike.isNullOrBlank()) r.riddenWith - day else r.riddenWith + (day to bike),
-            riddenNotes = if (shortNote.isEmpty()) r.riddenNotes - day else r.riddenNotes + (day to shortNote),
-        )
-    }
+    fun restoreRidden(
+        id: String,
+        day: Long,
+        bike: String?,
+        note: String?,
+        track: OutingTrack? = null,
+        bikeId: String? = null,
+        surface: RoadSurface? = null,
+    ): ProfileData = change(id) { r ->
+        if (day in r.ridden) r else OutingInfo(bike, bikeId, note, surface).applyTo(r.copy(ridden = r.ridden + day), day)
+    }.attachTrack(id, day, track)
 
     fun rename(id: String, name: String): ProfileData = change(id) { it.copy(name = name.trim().ifEmpty { null }) }
 
@@ -449,6 +485,8 @@ data class ProfileData(
                 ridden = (old?.ridden.orEmpty() + r.ridden).distinct().sorted(),
                 riddenWith = r.riddenWith + old?.riddenWith.orEmpty(),
                 riddenNotes = r.riddenNotes + old?.riddenNotes.orEmpty(),
+                riddenBikeIds = r.riddenBikeIds + old?.riddenBikeIds.orEmpty(),
+                riddenSurface = r.riddenSurface + old?.riddenSurface.orEmpty(),
                 favourite = r.favourite || old?.favourite == true,
                 notes = newest.notes.ifBlank { older?.notes.orEmpty() },
                 // Kept on either side means kept.
@@ -507,6 +545,19 @@ data class ProfileData(
 
         @OptIn(ExperimentalStdlibApi::class)
         fun newId(): String = Random.nextBytes(16).toHexString()
+    }
+}
+
+/** What is said about one outing when it is marked: bike (name and garage id), note and road surface. */
+private data class OutingInfo(val bike: String?, val bikeId: String?, val note: String?, val surface: RoadSurface?) {
+    fun applyTo(r: SavedRide, day: Long): SavedRide {
+        val shortNote = note?.replace('\n', ' ')?.trim()?.take(MAX_OUTING_NOTE).orEmpty()
+        return r.copy(
+            riddenWith = if (bike.isNullOrBlank()) r.riddenWith - day else r.riddenWith + (day to bike),
+            riddenBikeIds = if (bikeId.isNullOrBlank()) r.riddenBikeIds - day else r.riddenBikeIds + (day to bikeId),
+            riddenNotes = if (shortNote.isEmpty()) r.riddenNotes - day else r.riddenNotes + (day to shortNote),
+            riddenSurface = if (surface == null) r.riddenSurface - day else r.riddenSurface + (day to surface.name),
+        )
     }
 }
 

@@ -20,7 +20,7 @@ data class RideQuery(
     val text: String = "",
     val chip: RideChip = RideChip.ALL,
     val sort: RideSort = RideSort.LAST_OPENED,
-    /** Only rides done with this bike (by name); null = any. */
+    /** Only rides done with this bike (by its current name, see [SavedRide.bikeName]); null = any. */
     val bike: String? = null,
     val length: LengthFilter = LengthFilter.ANY,
 )
@@ -40,14 +40,20 @@ object RideFilter {
 
     /**
      * The rides to show, in order. [title] gives the name shown for a ride (also for unnamed
-     * ones), used by search and by the alphabetical order.
+     * ones), used by search and by the alphabetical order. [bikes]: the garage, so an outing
+     * linked to a renamed bike matches its new name (#296 D2).
      */
-    fun apply(rides: List<SavedRide>, q: RideQuery, title: (SavedRide) -> String = { it.name.orEmpty() }): List<SavedRide> {
+    fun apply(
+        rides: List<SavedRide>,
+        q: RideQuery,
+        bikes: List<Bike> = emptyList(),
+        title: (SavedRide) -> String = { it.name.orEmpty() },
+    ): List<SavedRide> {
         val words = q.text.trim().lowercase().split(Regex("""\s+""")).filter { it.isNotEmpty() }
         val shown = rides.filter { r ->
             matchesChip(r, q.chip) &&
                 r.km >= q.length.minKm && r.km < q.length.maxKm &&
-                (q.bike == null || r.riddenWith.values.any { it.equals(q.bike, ignoreCase = true) }) &&
+                (q.bike == null || r.ridden.any { r.bikeName(it, bikes)?.trim().equals(q.bike.trim(), ignoreCase = true) }) &&
                 (words.isEmpty() || searchText(r, title(r)).let { t -> words.all { it in t } })
         }
         return when (q.sort) {
@@ -60,7 +66,7 @@ object RideFilter {
 
     /** The bikes you can filter by: the garage, then any other bike found in the history. */
     fun bikes(data: ProfileData): List<String> =
-        (data.bikes.map { it.name } + data.rides.flatMap { it.riddenWith.values }).map { it.trim() }.filter { it.isNotEmpty() }
+        (data.bikes.map { it.name } + data.rides.flatMap { r -> r.ridden.mapNotNull { r.bikeName(it, data.bikes) } }).map { it.trim() }.filter { it.isNotEmpty() }
             .distinctBy { it.lowercase() }
 
     private fun searchText(r: SavedRide, title: String): String =
@@ -69,7 +75,7 @@ object RideFilter {
 
 enum class Period { THIS_YEAR, LAST_YEAR, ALL }
 
-/** One outing: a ride done on a day, maybe with a bike and a short note. */
+/** One outing: a ride done on a day, maybe with a bike (its current name), a short note and the road surface. */
 data class Outing(
     val day: Long,
     val ride: SavedRide,
@@ -77,6 +83,8 @@ data class Outing(
     val note: String? = null,
     /** The road really ridden (#299), when navigation recorded it. */
     val track: OutingTrack? = null,
+    /** As the rider set it (#296 D1); null = not specified. */
+    val surface: RoadSurface? = null,
 ) {
     /** The recorded distance when there is one, otherwise the planned one. */
     val km: Double get() = track?.summary?.km ?: ride.km
@@ -130,7 +138,7 @@ data class PeriodStats(
 
 object RideStats {
     fun outings(data: ProfileData): List<Outing> =
-        data.rides.flatMap { r -> r.ridden.map { Outing(it, r, r.riddenWith[it], r.riddenNotes[it], data.track(r.id, it)) } }
+        data.rides.flatMap { r -> r.ridden.map { Outing(it, r, r.bikeName(it, data.bikes), r.riddenNotes[it], data.track(r.id, it), r.surface(it)) } }
             .sortedByDescending { it.day }
 
     fun of(data: ProfileData, period: Period, now: Long): PeriodStats {

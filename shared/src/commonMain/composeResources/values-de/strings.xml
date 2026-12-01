@@ -969,6 +969,13 @@
     <string name="whats_new_done">Verstanden</string>
     <string name="log_recorded">Strecke aufgezeichnet</string>
     <string name="outing_planned_only">Für diese Ausfahrt wurde keine Strecke aufgezeichnet: hier die geplante Tour. Die Navigation zeichnet ab der nächsten Ausfahrt die wirklich gefahrene Strecke auf.</string>
+    <string name="surface_title">Fahrbahn</string>
+    <string name="surface_dry">Trocken</string>
+    <string name="surface_damp">Feucht</string>
+    <string name="surface_wet">Nass</string>
+    <string name="surface_mixed">Gemischt</string>
+    <string name="surface_unknown">Nicht angegeben</string>
+    <string name="surface_value">Fahrbahn: %1$s</string>
     <string name="outing_legend_real">Gefahrene Strecke</string>
     <string name="outing_legend_planned">Geplant</string>
     <string name="outing_legend_no_lean">Keine Schräglagendaten</string>
