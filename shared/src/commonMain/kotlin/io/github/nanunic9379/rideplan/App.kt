@@ -237,10 +237,10 @@ fun App(
                             }
                         } } else null,
                     )
-                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName)
+                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, darkMap = dark)
                     !store.data.profile.welcomed -> Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     rides.onMap -> Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, darkMap = dark) }
                         MainNavBar(rides)
                     }
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar)
@@ -288,6 +288,8 @@ private fun MapScreen(
     rideMap: io.github.nanunic9379.rideplan.route.RideMapActions? = null,
     openPhotoUrl: ((String) -> Unit)? = null,
     resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
+    /** Dark map style when the app theme is dark (#100). */
+    darkMap: Boolean = false,
 ) {
     val ride = rides.ride
     val plan = rides.plan
@@ -304,7 +306,7 @@ private fun MapScreen(
     val roadColors = offroadColors()
     val start = remember { MapStart.of(mapViews?.load(), store?.data?.rides.orEmpty()) }
     val state = rememberMapState(
-        baseStyle = BaseStyle.Uri(MapDefaults.STYLE),
+        baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(
             center = Position(latitude = start.lat, longitude = start.lon),
             zoom = start.zoom,
@@ -760,6 +762,10 @@ object MapDefaults {
     /** OpenFreeMap: OpenStreetMap data, no key, no account. */
     const val STYLE = "https://tiles.openfreemap.org/styles/liberty"
     const val DARK_STYLE = "https://tiles.openfreemap.org/styles/dark"
+
+    /** The map follows the app theme (#100). */
+    fun styleFor(dark: Boolean): String = if (dark) DARK_STYLE else STYLE
+
     const val START_LAT = 46.0
     const val START_LON = 10.0
     /** Overview: RidePlan is global, no privileged area. */

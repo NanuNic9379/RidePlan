@@ -237,6 +237,11 @@ data class RideMapInfo(
     val complete: Boolean = false,
     /** Temporary map fetched for one navigation session; removed when that session ends. */
     val temporary: Boolean = false,
+    /**
+     * Small second pack of the same ride that holds the other map style (#100): the tiles are the
+     * same ones, so the dark and the light map both work offline. Never listed on its own.
+     */
+    val companion: Boolean = false,
 ) {
     fun encode(): ByteArray = json.encodeToString(serializer(), this).encodeToByteArray()
 
