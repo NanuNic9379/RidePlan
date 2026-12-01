@@ -66,6 +66,8 @@ class PlatformActions(
     val emergency: EmergencyAccess? = null,
     /** The kept raw data of the last ride (#296 A6); null where the platform records nothing. */
     val rawRide: RawRideActions? = null,
+    /** The PDF report of a ride (#344); null where the platform cannot make one. */
+    val rideReport: RideReportActions? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)
@@ -183,4 +185,28 @@ class RawRideActions(
     val share: () -> Unit,
     /** Deletes the kept file and any leftover recording. */
     val delete: () -> Unit,
+)
+
+/** A ride report made on the phone (#344): a private temporary file until the rider saves or shares it. */
+data class ReportFile(val path: String, val name: String)
+
+/**
+ * The ride report PDF (#344). It is made on the phone and nothing leaves it unless the rider saves
+ * or shares the file; the app keeps no copy beyond the temporary one.
+ */
+class RideReportActions(
+    /** Writes the PDF of [doc] to a temporary private file named [name]; null when it failed. */
+    val create: suspend (doc: io.github.nanunic9379.rideplan.log.RideReportDoc, name: String) -> ReportFile?,
+    /** The system file picker: the rider chooses where to save it. */
+    val save: (ReportFile) -> Unit,
+    /** Android's share menu: the app the rider chooses can read only this file. */
+    val share: (ReportFile) -> Unit,
+    /** Name of the folder for "Always create the PDF", while the app may still write there; null otherwise. */
+    val folder: () -> String?,
+    /** Asks the rider for that folder (system picker); [done] says whether one was chosen. */
+    val pickFolder: (done: (Boolean) -> Unit) -> Unit,
+    /** Saves into the folder and posts a notification to open or share it; false when the folder cannot be used. */
+    val saveToFolder: suspend (ReportFile) -> Boolean,
+    /** Forgets the folder and gives back the permission. */
+    val forgetFolder: () -> Unit,
 )

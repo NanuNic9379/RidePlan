@@ -152,6 +152,9 @@ class MainActivity : ComponentActivity() {
     private val nostrSigner = AndroidNostrSigner(this)
     private lateinit var nostr: io.github.nanunic9379.rideplan.social.NostrService
 
+    /** The ride report PDF (#344): save, share and the folder for "Always". */
+    private val rideReports = AndroidRideReports(this)
+
     /** Backup (#43): the user chooses where to save it (Downloads, Drive, ...). */
     private val saveBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) backupIo {
@@ -251,7 +254,10 @@ class MainActivity : ComponentActivity() {
         store = session.store ?: profileStore().also { session.store = it }
         if (fresh) {
             // A recording left by a navigation that never ended (the app was killed) goes now (#296 A6).
-            lifecycleScope.launch(Dispatchers.IO) { RideRecording.discardStale(recordingFiles(this@MainActivity)) }
+            lifecycleScope.launch(Dispatchers.IO) {
+                RideRecording.discardStale(recordingFiles(this@MainActivity))
+                AndroidRideReports.reportsDir(this@MainActivity).deleteRecursively()
+            }
             routeSettings().let { rides.options = it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
             // After the system closed the app in the background, the saved ride on screen comes back.
             savedInstanceState?.getString(STATE_RIDE)?.let { id -> store.data.rides.firstOrNull { it.id == id } }?.let { saved ->
@@ -343,6 +349,7 @@ class MainActivity : ComponentActivity() {
                 share = ::shareRawRide,
                 delete = { RideRecording.deleteAll(recordingFiles(this)) },
             ),
+            rideReport = rideReports.actions,
         )
         onBackPressedDispatcher.addCallback(this, backToHome)
         setContent {
@@ -659,6 +666,8 @@ class MainActivity : ComponentActivity() {
         routeSettings().let { rides.options = it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
         File(cacheDir, "shared").deleteRecursively()
         File(filesDir, "recording").deleteRecursively()
+        AndroidRideReports.reportsDir(this).deleteRecursively()
+        rideReports.forget()
         lifecycleScope.launch(Dispatchers.IO) { router.wipe() }
         session.rideMaps.wipe()
         nostr.store.wipe()

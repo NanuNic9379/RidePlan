@@ -61,7 +61,7 @@ fun PersonalArea(
                 Dest.Log -> LogPage(store, rides)
                 // Its zoom, selection and scroll stay while a curve sheet is open on top of it.
                 is Dest.Outing -> outings.SaveableStateProvider(outingKey(top)) {
-                    OutingPage(store, rides, importActions, top.rideId, top.day, top.focus, undoSnackbar)
+                    OutingPage(store, rides, importActions, top.rideId, top.day, top.focus, undoSnackbar, platform?.rideReport)
                 }
                 is Dest.Curve -> CurveSheetPage(store, rides, top.rideId, top.day, top.number)
                 Dest.Zones -> ZonesPage(store, rides)

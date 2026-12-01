@@ -12,4 +12,9 @@
     <string name="update_notification_title">Actualización de RidePlan disponible</string>
     <string name="update_notification_text">Toca Descargar para obtener la version %1$s.</string>
     <string name="report_no_mail_app">No hay app de correo. Dirección copiada: %1$s</string>
+    <string name="ride_report_channel">Informes de rutas</string>
+    <string name="ride_report_saved">Informe de la ruta guardado</string>
+    <string name="ride_report_saved_text">%1$s, en %2$s</string>
+    <string name="ride_report_open">Abrir</string>
+    <string name="ride_report_share">Compartir</string>
 </resources>

@@ -276,4 +276,76 @@ class RecordingTest {
         assertTrue(files.size(RideRecording.LAST)!! <= 2_000)
         assertTrue(RecordingCodec.decode(files.read(RideRecording.LAST)!!)!!.complete)
     }
+
+    // --- Analysis from the file, no 6 hour limit (#344) ---
+
+    @Test
+    fun aSealedRideWaitsForItsAnalysisThenGoes() {
+        val files = MemoryFiles()
+        val rec = RideRecording(files).apply { begin(); ride(this, 6) }
+        assertTrue(rec.seal())
+        assertEquals(setOf(RideRecording.DONE), files.files.keys)
+        // The navigation closing right after, or a new one starting, leaves it for the analysis.
+        rec.discard()
+        RideRecording(files).apply { begin(); discard() }
+        assertEquals(setOf(RideRecording.DONE), files.files.keys)
+        val data = assertNotNull(RideRecording.load(files))
+        assertEquals(6, data.fixes.size)
+        assertEquals(120, data.motion.size)
+        // The end-of-ride choice: not kept, so it is deleted.
+        assertFalse(RideRecording.settle(files, keep = false))
+        assertTrue(files.files.isEmpty())
+        assertNull(RideRecording.load(files))
+    }
+
+    @Test
+    fun aSealedRideKeptReplacesTheLastOne() {
+        val files = MemoryFiles()
+        files.files[RideRecording.LAST] = byteArrayOf(1, 2, 3)
+        RideRecording(files).apply { begin(); ride(this, 3); assertTrue(seal()) }
+        assertTrue(RideRecording.settle(files, keep = true))
+        assertEquals(setOf(RideRecording.LAST), files.files.keys)
+        assertEquals(3, RecordingCodec.decode(files.read(RideRecording.LAST)!!)!!.fixes.size)
+        // Sealing twice, or an empty ride, hands nothing over.
+        val empty = RideRecording(files).apply { begin() }
+        assertFalse(empty.seal())
+        assertFalse(empty.seal())
+        assertNull(files.read(RideRecording.DONE))
+    }
+
+    @Test
+    fun aSealedRideLeftByAKilledAppGoesAtTheNextStart() {
+        val files = MemoryFiles()
+        RideRecording(files).apply { begin(); ride(this, 4); seal() }
+        assertNotNull(files.read(RideRecording.DONE))
+        RideRecording.discardStale(files)
+        assertTrue(files.files.isEmpty())
+    }
+
+    @Test
+    fun moreThanSixHoursOfSamplesComeBackFromTheFile() {
+        // Seven hours at 20 Hz, past the old in-memory limit.
+        val n = 20 * 3600 * 7
+        assertTrue(n > MotionSamples.MAX_SAMPLES)
+        val header = RecordingCodec.header()
+        val record = ByteArray(RecordingCodec.MAX_RECORD_BYTES)
+        val one = RecordingCodec.encodeMotion(0, 0f, 0f, 0f, 0f, 0f, 0f, record)
+        val bytes = header.copyOf(header.size + n * one)
+        var o = header.size
+        for (i in 0 until n) {
+            RecordingCodec.encodeMotion(i * 50L, 0.01f, 0f, 0f, 0f, 0f, 9.81f, record)
+            record.copyInto(bytes, o, 0, one)
+            o += one
+        }
+        val data = assertNotNull(RecordingCodec.decode(bytes))
+        assertTrue(data.complete)
+        assertEquals(n, data.motion.size)
+        assertFalse(data.motion.truncated)
+        assertEquals((n - 1) * 50L, data.motion.timeMs(n - 1))
+        // The in-memory fallback still stops at six hours and says so.
+        val memory = MotionSamples()
+        for (i in 0..MotionSamples.MAX_SAMPLES) memory.add(i * 50L, 0f, 0f, 0f, 0f, 0f, 9.81f)
+        assertEquals(MotionSamples.MAX_SAMPLES, memory.size)
+        assertTrue(memory.truncated)
+    }
 }

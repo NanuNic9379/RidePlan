@@ -198,6 +198,13 @@ data class AppSettings(
      * lean estimate or a bug report: one file, replaced every ride, outside the profile and every backup.
      */
     val keepRawRide: Boolean = false,
+    /** The PDF report at the end of a ride with the lean statistics on (#344): ask, always or never. */
+    val rideReport: RideReportMode = RideReportMode.ASK,
+    /**
+     * Keep the curve summary of a ride in the app, to compare rides (#344): the default of the
+     * checkbox in the end-of-ride question. Off: curves and lean are not saved in the profile.
+     */
+    val keepRideSummary: Boolean = false,
     /** Days after which unused downloaded map and road data are removed; 0 = never (#266). */
     val mapCleanupDays: Int = 0,
     /** Crash detection and emergency contacts (#229, #310): off until the rider sets it up. */
@@ -213,6 +220,10 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 /** Map style: light by day and dark from civil dusk to dawn, or always one of the two. */
 @Serializable
 enum class MapColors { DAYLIGHT, LIGHT, DARK }
+
+/** What happens at the end of a ride with the lean statistics on (#344). */
+@Serializable
+enum class RideReportMode { ASK, ALWAYS, NEVER }
 
 @Serializable
 enum class HairpinWarningMode { OFF, SOUND, VOICE }
