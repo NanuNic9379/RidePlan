@@ -28,6 +28,7 @@ import io.github.nanunic9379.rideplan.resources.route_unpaved_prefer
 import io.github.nanunic9379.rideplan.resources.route_unpaved_prefer_desc
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
+import io.github.nanunic9379.rideplan.ui.segmentShape
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -60,7 +61,7 @@ fun UnpavedChoice(selected: Unpaved, onPick: (Unpaved) -> Unit) {
                 SegmentedButton(
                     selected = selected == choice,
                     onClick = { onPick(choice) },
-                    shape = SegmentedButtonDefaults.itemShape(i, Unpaved.entries.size),
+                    shape = segmentShape(i, Unpaved.entries.size),
                     icon = {},
                     modifier = Modifier.heightIn(min = Touch.Min),
                 ) { Text(stringResource(choice.label), maxLines = 1) }

@@ -53,6 +53,8 @@ import io.github.nanunic9379.rideplan.resources.days_title
 import io.github.nanunic9379.rideplan.resources.detail_stop_n
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceChip
+import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -145,13 +147,13 @@ fun DaysSection(
 @Composable
 private fun CapPicker(cap: DayCap, enabled: Boolean, onChange: (DayCap) -> Unit) {
     val units = LocalUnits.current
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ChoiceChipRow {
         listOf(DayCap.Unit.KM to Res.string.days_cap_km, DayCap.Unit.HOURS to Res.string.days_cap_hours).forEach { (unit, label) ->
-            FilterChip(
+            ChoiceChip(
                 selected = cap.unit == unit,
                 onClick = { if (cap.unit != unit) onChange(if (unit == DayCap.Unit.KM) DayCap.DEFAULT_KM else DayCap.DEFAULT_HOURS) },
                 enabled = enabled,
-                label = { Text(stringResource(label)) },
+                label = stringResource(label),
                 modifier = Modifier.heightIn(min = Touch.Glove),
             )
         }
@@ -202,16 +204,13 @@ private fun OvernightChips(ride: Ride, enabled: Boolean, onChange: (Ride) -> Uni
     if (items.isEmpty()) return
     Text(stringResource(Res.string.days_overnights), style = MaterialTheme.typography.labelLarge)
     Text(stringResource(Res.string.days_overnights_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ChoiceChipRow {
         items.forEach { (i, s) ->
-            FilterChip(
+            ChoiceChip(
                 selected = s.overnight,
                 onClick = { onChange(ride.withOvernight(i, !s.overnight)) },
                 enabled = enabled,
-                label = { Text(s.name?.substringBefore(',')?.take(28) ?: stringResource(Res.string.detail_stop_n, i + 1), maxLines = 1) },
-                leadingIcon = if (s.overnight) {
-                    { Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-                } else null,
+                label = s.name?.substringBefore(',')?.take(28) ?: stringResource(Res.string.detail_stop_n, i + 1),
                 modifier = Modifier.heightIn(min = Touch.Glove),
             )
         }

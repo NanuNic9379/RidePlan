@@ -115,9 +115,11 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.horizontalScroll
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
 import io.github.nanunic9379.rideplan.ui.Touch
+import io.github.nanunic9379.rideplan.ui.segmentShape
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -190,6 +192,7 @@ fun RidingModeChips(options: RouteOptions, onPick: (RidingMode) -> Unit, onMore:
                 onClick = { onPick(mode) },
                 label = { Text(stringResource(look.name), style = MaterialTheme.typography.labelLarge) },
                 leadingIcon = { Icon(look.icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                shape = Radius.Control,
                 colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 modifier = Modifier.heightIn(min = Touch.Glove),
             )
@@ -199,6 +202,7 @@ fun RidingModeChips(options: RouteOptions, onPick: (RidingMode) -> Unit, onMore:
             onClick = onMore,
             label = { Text(stringResource(if (options.custom) Res.string.route_custom else Res.string.route_mode_more), style = MaterialTheme.typography.labelLarge) },
             leadingIcon = { Icon(AppIcons.Settings, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            shape = Radius.Control,
             colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
             modifier = Modifier.heightIn(min = Touch.Glove),
         )
@@ -262,7 +266,7 @@ fun RouteSettingsSheet(
                 draft.mode?.let { ModeDescription(it) }
 
                 Section(stringResource(Res.string.route_presets))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChipRow {
                     presets.forEach { p ->
                         PresetChip(p.name, selected = p.options == draft, onClick = { draft = p.options.withInferredMode() }, onLongClick = { deleting = p })
                     }
@@ -283,7 +287,7 @@ fun RouteSettingsSheet(
                         SegmentedButton(
                             selected = draft.curves == level,
                             onClick = { draft = draft.copy(curves = level) },
-                            shape = SegmentedButtonDefaults.itemShape(i, Curves.entries.size),
+                            shape = segmentShape(i, Curves.entries.size),
                             icon = {},
                             modifier = Modifier.heightIn(min = Touch.Min),
                         ) { Text(curvesLabel(level), maxLines = 1) }
@@ -490,7 +494,7 @@ private fun ModeDescription(mode: RidingMode) {
 private fun PresetChip(label: String, selected: Boolean, onClick: () -> Unit, onLongClick: (() -> Unit)?, icon: ImageVector = AppIcons.Bookmark) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = Radius.Control,
         color = if (selected) colors.secondaryContainer else colors.surface,
         border = BorderStroke(1.dp, if (selected) colors.secondary else colors.outline),
         modifier = Modifier.heightIn(min = Touch.Min).combinedClickable(onClick = onClick, onLongClick = onLongClick, role = Role.Button),

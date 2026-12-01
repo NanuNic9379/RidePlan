@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.profile
 
+import io.github.nanunic9379.rideplan.log.TrackCodec
 import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.ride.DayCap
 import io.github.nanunic9379.rideplan.ride.LatLon
@@ -109,14 +110,26 @@ data class SavedRide(
      * Null for rides saved before #64 or never routed with options.
      */
     val options: String? = null,
+    /**
+     * The road RidePlan calculated, simplified and encoded ([TrackCodec.encodeLatLon]), only to
+     * draw the ride where it is not routed again (list, detail, outings). The ride itself is still
+     * rebuilt from the stops; null for rides saved before it existed or never routed.
+     */
+    val routeShape: String? = null,
 ) {
     val lastOpened: Long get() = openedAt ?: savedAt
     val lastRidden: Long? get() = ridden.maxOrNull()
 
-    /** Every point of the ride, for drawing its shape: the track or, without one, the stops. */
+    /**
+     * Every point of the ride, for drawing its shape: the track, else the calculated road, and
+     * only without both the stops joined by straight lines.
+     */
     val shape: List<LatLon>
-        get() = if (track.size >= 4) track.chunked(2).filter { it.size == 2 }.map { LatLon(it[0], it[1]) }
-        else stops.map { LatLon(it.lat, it.lon) }
+        get() = when {
+            track.size >= 4 -> track.chunked(2).filter { it.size == 2 }.map { LatLon(it[0], it[1]) }
+            routeShape != null -> TrackCodec.decodeLatLon(routeShape).takeIf { it.size >= 2 } ?: stops.map { LatLon(it.lat, it.lon) }
+            else -> stops.map { LatLon(it.lat, it.lon) }
+        }
 
     fun toRide(): Ride = Ride(
         name = name,
@@ -137,8 +150,11 @@ data class SavedRide(
             seconds = ride.route?.seconds?.toLong(),
             source = ride.source.name,
             stops = ride.stops.map(SavedStop::of),
-            // The route calculated by RidePlan is rebuilt from the stops: the file stays small.
+            // The route calculated by RidePlan is rebuilt from the stops: only a simplified shape
+            // is kept, to draw it.
             track = if (ride.route != null) emptyList() else ride.track.flatMap { listOf(it.lat, it.lon) },
+            routeShape = ride.track.takeIf { ride.route != null && it.size >= 2 }
+                ?.let { TrackCodec.encodeLatLon(RideLink.simplify(it, MAX_SHAPE_POINTS, 5.0)) },
             ridden = ridden,
             dayCap = ride.dayCap?.let(SavedDayCap::from),
             version = ride.version,
@@ -152,7 +168,14 @@ data class SavedRide(
      */
     internal fun sameRouteAs(other: SavedRide): Boolean =
         stops == other.stops && track == other.track && dayCap == other.dayCap
+
+    /** The calculated shape of [old] when this one has none yet (reopened, not routed again). */
+    internal fun keepingShapeOf(old: SavedRide): SavedRide =
+        if (routeShape == null && track.isEmpty() && sameRouteAs(old)) copy(routeShape = old.routeShape) else this
 }
+
+/** Points kept of a calculated road: enough for a full-screen map, a few KB per ride. */
+private const val MAX_SHAPE_POINTS = 800
 
 /**
  * Everything the app remembers about you. [version]: the format; [ProfileData.migrated] brings an
@@ -207,7 +230,7 @@ data class ProfileData(
             riddenNotes = old.riddenNotes,
             version = nextVersion(old, fresh, ride.version, now),
             update = old.update,
-        )
+        ).keepingShapeOf(old)
         return copy(rides = listOf(saved) + rides.filter { it.id != newId }) to newId
     }
 

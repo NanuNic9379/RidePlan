@@ -23,13 +23,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -121,6 +120,7 @@ import io.github.nanunic9379.rideplan.resources.maintenance_done
 import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_bike
 import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_odometer
 import io.github.nanunic9379.rideplan.resources.maintenance_drive
+import io.github.nanunic9379.rideplan.resources.maintenance_hint
 import io.github.nanunic9379.rideplan.resources.maintenance_due
 import io.github.nanunic9379.rideplan.resources.maintenance_due_count
 import io.github.nanunic9379.rideplan.resources.maintenance_engine_oil
@@ -158,8 +158,11 @@ import io.github.nanunic9379.rideplan.resources.zones_title
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceChip
+import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
+import io.github.nanunic9379.rideplan.ui.segmentShape
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -172,7 +175,7 @@ internal fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> 
             SegmentedButton(
                 selected = i == selected,
                 onClick = { onSelect(i) },
-                shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                shape = segmentShape(i, options.size),
                 modifier = Modifier.heightIn(min = Touch.Min),
             ) { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
@@ -459,15 +462,9 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             modifier = Modifier.fillMaxWidth(),
         )
         SectionLabel(stringResource(Res.string.bike_type))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChoiceChipRow {
             BikeType.entries.forEach { t ->
-                FilterChip(
-                    selected = type == t,
-                    onClick = { type = t },
-                    label = { Text(bikeTypeText(t)) },
-                    leadingIcon = if (type == t) ({ Icon(AppIcons.Check, contentDescription = null, Modifier.size(18.dp)) }) else null,
-                    modifier = Modifier.heightIn(min = Touch.Min),
-                )
+                ChoiceChip(selected = type == t, onClick = { type = t }, label = bikeTypeText(t))
             }
         }
         SectionLabel(stringResource(Res.string.bike_engine))
@@ -491,18 +488,19 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             )
         }
         SectionLabel(stringResource(Res.string.maintenance_title))
-        SectionLabel(stringResource(Res.string.maintenance_drive))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.maintenance_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FieldLabel(stringResource(Res.string.maintenance_drive))
+        ChoiceChipRow {
             (if (engine == Engine.ELECTRIC) listOf(FinalDrive.ELECTRIC) else listOf(FinalDrive.CHAIN, FinalDrive.SHAFT, FinalDrive.BELT, FinalDrive.UNKNOWN)).forEach { drive ->
                 val label = stringResource(when (drive) { FinalDrive.CHAIN -> Res.string.maintenance_chain; FinalDrive.SHAFT -> Res.string.maintenance_shaft; FinalDrive.BELT -> Res.string.maintenance_belt; else -> Res.string.maintenance_unknown })
-                FilterChip(finalDrive == drive, { finalDrive = drive; maintenanceRules = defaultMaintenanceRules(drive, cooling).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n } }, label = { Text(label) }, modifier = Modifier.heightIn(min = Touch.Min))
+                ChoiceChip(finalDrive == drive, { finalDrive = drive; maintenanceRules = defaultMaintenanceRules(drive, cooling).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n } }, label)
             }
         }
-        SectionLabel(stringResource(Res.string.maintenance_cooling))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FieldLabel(stringResource(Res.string.maintenance_cooling))
+        ChoiceChipRow {
             (if (engine == Engine.ELECTRIC) listOf(Cooling.ELECTRIC) else listOf(Cooling.AIR, Cooling.LIQUID, Cooling.UNKNOWN)).forEach { system ->
                 val label = stringResource(when (system) { Cooling.AIR -> Res.string.maintenance_air; Cooling.LIQUID -> Res.string.maintenance_liquid; else -> Res.string.maintenance_unknown })
-                FilterChip(cooling == system, { cooling = system; maintenanceRules = defaultMaintenanceRules(finalDrive, system).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n } }, label = { Text(label) }, modifier = Modifier.heightIn(min = Touch.Min))
+                ChoiceChip(cooling == system, { cooling = system; maintenanceRules = defaultMaintenanceRules(finalDrive, system).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n } }, label)
             }
         }
         OutlinedTextField(
@@ -538,21 +536,28 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
                             )
                         }
                     }
-                    OutlinedButton(onClick = {
-                    // Records only this service and the odometer: other edits in the form stay unsaved
-                    // until "Save", as everywhere else.
-                    if (draft.odometerKm > 0 && old != null) store.update { data ->
-                        val done = rule.copy(lastKm = draft.odometerKm, lastAt = now)
-                        data.copy(bikes = data.bikes.map { b -> if (b.id != old.id) b else b.copy(
-                            odometerKm = draft.odometerKm,
-                            maintenance = if (b.maintenance.any { it.task == rule.task }) {
-                                b.maintenance.map { r -> if (r.task == rule.task) r.copy(lastKm = done.lastKm, lastAt = done.lastAt) else r }
-                            } else b.maintenance + done,
-                            maintenanceLog = b.maintenanceLog + io.github.nanunic9379.rideplan.profile.MaintenanceRecord(ProfileData.newId(), rule.task, draft.odometerKm, now),
-                        ) })
-                    }
-                    maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(lastKm = draft.odometerKm, lastAt = now) else it }
-                }, enabled = old != null && draft.odometerKm > 0, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.maintenance_done)) }
+                    // Tonal, not outlined: still readable while disabled (no odometer yet), and
+                    // with the corners of the other buttons.
+                    FilledTonalButton(
+                        onClick = {
+                            // Records only this service and the odometer: other edits in the form stay unsaved
+                            // until "Save", as everywhere else.
+                            if (draft.odometerKm > 0 && old != null) store.update { data ->
+                                val done = rule.copy(lastKm = draft.odometerKm, lastAt = now)
+                                data.copy(bikes = data.bikes.map { b -> if (b.id != old.id) b else b.copy(
+                                    odometerKm = draft.odometerKm,
+                                    maintenance = if (b.maintenance.any { it.task == rule.task }) {
+                                        b.maintenance.map { r -> if (r.task == rule.task) r.copy(lastKm = done.lastKm, lastAt = done.lastAt) else r }
+                                    } else b.maintenance + done,
+                                    maintenanceLog = b.maintenanceLog + io.github.nanunic9379.rideplan.profile.MaintenanceRecord(ProfileData.newId(), rule.task, draft.odometerKm, now),
+                                ) })
+                            }
+                            maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(lastKm = draft.odometerKm, lastAt = now) else it }
+                        },
+                        enabled = old != null && draft.odometerKm > 0,
+                        shape = Radius.Control,
+                        modifier = Modifier.heightIn(min = Touch.Min),
+                    ) { Text(stringResource(Res.string.maintenance_done)) }
                 }
                 // Interval in km (or rounded miles) and in months side by side, under their task.
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
