@@ -994,6 +994,13 @@
     <string name="outing_point_lean_left">%1$d° nach links</string>
     <string name="outing_point_altitude">Höhe</string>
     <string name="outing_point_none">Nicht verfügbar</string>
+    <string name="outing_replay_title">Wiedergabe</string>
+    <string name="outing_replay_play">Wiedergabe starten</string>
+    <string name="outing_replay_pause">Wiedergabe anhalten</string>
+    <string name="outing_replay_speed">Wiedergabetempo</string>
+    <string name="outing_replay_scrubber">Zeitpunkt der Ausfahrt</string>
+    <string name="outing_replay_gap">Hier liegen die gespeicherten Punkte weit auseinander: Geschwindigkeit und Schräglage dazwischen sind nicht bekannt.</string>
+    <string name="outing_replay_resolution">Die Wiedergabe folgt den gespeicherten Punkten der Spur, nicht jeder GPS-Position: Zwischen zwei Punkten ist die Linie gerade und die Werte sind gemittelt.</string>
     <string name="outing_curve_number">Kurve %1$d</string>
     <string name="outing_open_curve">Kurve öffnen</string>
     <string name="outing_show_on_track">Auf der Strecke zeigen</string>

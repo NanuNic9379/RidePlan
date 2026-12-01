@@ -995,6 +995,13 @@
     <string name="outing_point_lean_left">%1$d° à gauche</string>
     <string name="outing_point_altitude">Altitude</string>
     <string name="outing_point_none">Non disponible</string>
+    <string name="outing_replay_title">Revoir la sortie</string>
+    <string name="outing_replay_play">Lancer la lecture</string>
+    <string name="outing_replay_pause">Mettre la lecture en pause</string>
+    <string name="outing_replay_speed">Vitesse de lecture</string>
+    <string name="outing_replay_scrubber">Moment de la sortie</string>
+    <string name="outing_replay_gap">Ici les points enregistrés sont éloignés : la vitesse et l'angle entre eux ne sont pas connus.</string>
+    <string name="outing_replay_resolution">La lecture suit les points enregistrés de la trace, pas chaque position GPS : entre deux points la ligne est droite et les valeurs sont intermédiaires.</string>
     <string name="outing_curve_number">Virage %1$d</string>
     <string name="outing_open_curve">Ouvrir le virage</string>
     <string name="outing_show_on_track">Montrer sur la route</string>
