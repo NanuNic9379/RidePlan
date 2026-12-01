@@ -163,6 +163,8 @@ data class AppSettings(
     /** Km or miles; null = "Automatic", from the country of the phone (#15), see [unitsFor]. */
     val units: Units? = null,
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    /** Map colours: by default they follow daylight where you are, not the app theme. */
+    val mapColors: MapColors = MapColors.DAYLIGHT,
     /** Road data only on Wi-Fi: it can weigh tens of MB. */
     val wifiOnly: Boolean = true,
     /** Ask GitHub for a new version at start (GitHub build only). */
@@ -207,6 +209,10 @@ enum class Units { KM, MILES }
 
 @Serializable
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+/** Map style: light by day and dark from civil dusk to dawn, or always one of the two. */
+@Serializable
+enum class MapColors { DAYLIGHT, LIGHT, DARK }
 
 @Serializable
 enum class HairpinWarningMode { OFF, SOUND, VOICE }

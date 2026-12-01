@@ -158,6 +158,17 @@ class AndroidNavigation(
     }
 
     @SuppressLint("MissingPermission")
+    override fun lastKnownPosition(): LatLon? {
+        if (!granted() || locations == null) return null
+        return runCatching {
+            locations.getProviders(true)
+                .mapNotNull { locations.getLastKnownLocation(it) }
+                .maxByOrNull { it.time }
+                ?.let { LatLon(it.latitude, it.longitude) }
+        }.getOrNull()
+    }
+
+    @SuppressLint("MissingPermission")
     override fun startLocation(onFix: (Fix) -> Unit) {
         stopLocation()
         stoppedOutside = false

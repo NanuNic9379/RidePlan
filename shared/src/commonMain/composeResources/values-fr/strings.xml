@@ -441,6 +441,11 @@
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_note">Le sombre fatigue moins les yeux le soir ; le clair se lit mieux au soleil.</string>
+    <string name="map_colors_title">Couleurs de la carte</string>
+    <string name="map_colors_daylight">Suivre la lumière du jour</string>
+    <string name="map_colors_light">Toujours claire</string>
+    <string name="map_colors_dark">Toujours sombre</string>
+    <string name="map_colors_note">Suivre la lumière du jour : carte claire le jour, sombre dès le crépuscule, où que tu sois. Le reste de l'appli garde son thème.</string>
     <string name="wifi_only">Télécharger uniquement en Wi-Fi</string>
     <string name="wifi_only_text">Les données routières peuvent peser des dizaines de Mo : en données mobiles, l’app demande d’abord</string>
     <string name="route_mobile_ask">Vous êtes en données mobiles. Télécharger quand même les données routières ? Cela consomme environ %1$s de votre forfait.</string>
