@@ -100,6 +100,10 @@ jobs:
           restore-keys: konan-${{ runner.os }}-${{ runner.arch }}-
       - name: Xcode version
         run: xcodebuild -version
+      # The Kotlin/Native toolchain setup cannot be stored in the configuration cache; off for
+      # both Gradle runs here (the Xcode build phase calls Gradle too).
+      - name: No configuration cache
+        run: sed -i '' 's/^org.gradle.configuration-cache=true/org.gradle.configuration-cache=false/' gradle.properties
       - name: Common code tests on the simulator
         run: ./gradlew --console=plain :shared:iosSimulatorArm64Test
       - name: App for the simulator
