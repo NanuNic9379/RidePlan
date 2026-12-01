@@ -115,5 +115,11 @@ GitHub runs Jekyll with the layout in `docs/_layouts/` and the style in `docs/as
   `docs.yml` workflow runs it on every change to `docs/`.
 - **Keep it honest:** check statements against the code and workflows, mark planned work as planned, and
   link the authoritative document instead of copying it.
-- **Site search** is a small script reading `search.json`, generated from the pages at build time.
+- **Italian pages** live in `docs/it/` and get `lang: it` from `_config.yml`, which switches the
+  header, navigation and footer (texts in `docs/_data/ui.yml`, menus in `docs/_data/nav.yml`). Each page
+  that exists in both languages is listed in `docs/_data/translations.yml`, so the language switch in the
+  header leads to its counterpart; other pages lead to the home page of the other language. When you
+  change an English page that has an Italian counterpart, update both in the same pull request. Use the
+  words of the app's Italian strings (`shared/src/commonMain/composeResources/values-it/strings.xml`).
+- **Site search** is a small script reading `search.json`, generated from the pages at build time; each search page shows only the pages in its own language.
 - **First-time enablement** needs the repository owner: Settings, Pages, source `main`, folder `/docs`.

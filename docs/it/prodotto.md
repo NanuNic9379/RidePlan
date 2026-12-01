@@ -1,0 +1,133 @@
+---
+title: Prodotto
+lang: it
+---
+
+# Prodotto
+
+## Cos'è RidePlan
+
+Un'app Android libera e open source (in beta) per pianificare un giro in moto, percorrerlo con la guida
+svolta per svolta e condividerlo con altri motociclisti. I principi (da [PROJECT.md](../PROJECT.md), in
+inglese): da motociclista a motociclista senza server nostri, prima di tutto offline, formati aperti
+(GPX), nessun dato raccolto, licenza GPL-3.0, pensata per tutto il mondo.
+
+## Piattaforme
+
+| Piattaforma | Stato |
+|---|---|
+| Android 8.0 o successivo | È l'app distribuita. Gli APK firmati, uno per tipo di processore (`arm64-v8a`, `armeabi-v7a`, `x86_64`), sono pubblicati nelle [Release di GitHub](https://github.com/NanuNic9379/RidePlan/releases) a ogni modifica dell'app unita in `main`. |
+| Android, versione F-Droid | Stesso codice, senza aggiornamento dall'app e senza il permesso di installare app. La pubblicazione su F-Droid è in programma (#126). |
+| iPhone | Il codice condiviso e un progetto Xcode si compilano solo per il simulatore, senza firma. Non esiste un'app per iPhone firmata o distribuita: serve l'Apple Developer Program. È prevista per la versione v1.4 ([RELEASES.md](../RELEASES.md), in inglese). |
+
+## Cosa si fa con l'app
+
+1. **Pianificare.** Cerca un luogo o tocca la mappa per aggiungere tappe, trascinale, oppure importa un
+   file GPX o KML, un link di Google Maps o un link di RidePlan. Il percorso viene calcolato sul telefono
+   con Valhalla e il profilo per moto.
+2. **Regolare.** Una modalità di guida (Veloce, Equilibrato, Curve) imposta tutte le opzioni in un tocco;
+   poi si possono cambiare a mano: livello di curve, autostrade, pedaggi, traghetti e strade sterrate
+   (evita, consenti o preferisci). La moto scelta nel garage aggiunge le sue regole: sotto i 150 cc le
+   autostrade sono sempre evitate.
+3. **Preparare.** Il giro mostra distanza e tempo, distributori e autonomia (da serbatoio e consumo della
+   moto), tratti sterrati e strade vietate alle moto, avvisi per i paesi attraversati (vignette, pedaggi,
+   limiti), possibili zone a traffico limitato (ZTL), tappe con durata e orari di ritrovo e una scheda
+   del giro per il gruppo. Un giro lungo si divide in giorni con tappe di pernottamento e un limite
+   giornaliero.
+4. **Essere pronti senza campo.** Un pulsante scarica i dati stradali intorno al giro e la mappa lungo il
+   percorso, e dice cosa manca ancora.
+5. **Guidare.** Navigazione svolta per svolta con la voce, limite di velocità, ricalcolo quando esci dal
+   percorso, orario di arrivo alla prossima tappa, avviso di autonomia bassa, panoramica del percorso,
+   promemoria pausa, avvisi prima dei tornanti stretti e, se attivati, comandi vocali e allarme caduta.
+   Con una traccia GPX l'app dice di seguirla e, se la lasci, come rientrarci.
+6. **Condividere.** Codice QR, link o file GPX, con le zone private che nascondono dove abiti e
+   un'anteprima di cosa esce dal telefono. Un giro ricevuto aspetta in "Ricevuti" finché non lo tieni o
+   lo scarti. Una nuova versione di un giro ("v3: frana sulla SP12") può sostituire la precedente.
+   Facoltativo: pubblicare un giro su Nostr.
+7. **Ripensare al giro.** Giri fatti, diario delle uscite registrate e, se i sensori sono attivi, curve e
+   piega dopo il giro. Garage con promemoria di manutenzione. Copia di sicurezza e ripristino del
+   profilo.
+
+Al primo avvio l'app propone un breve tour guidato, che si riapre da Tu, Info e aggiornamenti.
+
+## Funzioni disponibili oggi
+
+Le pagine di dettaglio sono in inglese.
+
+| Area | Disponibile oggi | Dettagli |
+|---|---|---|
+| Percorso | Valhalla sul telefono, livello di curve, modalità di guida, autostrade, pedaggi, traghetti e sterrato evitabili, divieti di accesso sempre rispettati | [ROUTING.md](../ROUTING.md) |
+| Dati stradali | Italia e Alpi, ricostruiti ogni mese, scaricati a celle mostrando prima la dimensione | [WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md) |
+| Offline | Celle di dati stradali, distributori, note sulle strade e una mappa MapLibre offline per ogni giro; rimozione automatica facoltativa dei dati non usati | [OFFLINE-MAP.md](../OFFLINE-MAP.md), [ready-without-signal.md](../ready-without-signal.md) |
+| Navigazione | Guida offline, voce (sintesi vocale del telefono), limite di velocità, ricalcolo, guida su traccia GPX, servizio in primo piano che continua a schermo spento | [Architecture](../handbook/architecture.md) |
+| Comandi vocali | "Ripeti", "prossima tappa", "quanto manca", "salta la tappa", "silenzio", "riattiva la voce", "termina navigazione"; riconoscimento solo sul telefono, il microfono si apre solo dopo un tocco | [PRIVACY.md](../PRIVACY.md) |
+| Sterrato e divieti | Tratti sterrati e strade vietate alle moto segnalati sul giro; livello della mappa con strade sterrate e chiuse | [surface-and-bans.md](../surface-and-bans.md) |
+| Zone ZTL | Zone e strade a traffico limitato segnate su OpenStreetMap: avviso sul giro in base all'ora di partenza, percorso alternativo che evita la zona, avviso in navigazione | [ztl.md](../ztl.md) |
+| Regole per paese | Avvisi (vignette, pedaggi, divieti) per i paesi che il giro attraversa | [COUNTRY-RULES.md](../COUNTRY-RULES.md) |
+| Chiusure stagionali, autovelox | Chiusure dei passi dalle note sulle strade; autovelox fissi solo dove la legge lo consente (Italia) | [pass-closures-and-speed-cameras.md](../pass-closures-and-speed-cameras.md) |
+| Tappe e versioni | Tipi di tappa, piano (scopo, orario, sosta, nota), scheda del giro, aggiornamenti numerati | [stops-ride-sheet.md](../stops-ride-sheet.md), [ride-versions.md](../ride-versions.md) |
+| Più giorni | Giorni bilanciati con tappe di pernottamento, limite giornaliero | [multi-day-trips.md](../multi-day-trips.md) |
+| Importare ed esportare | GPX in entrata e in uscita, KML e link di Google Maps in entrata, QR e link in uscita. Il GPX non contiene orari | [Data flows](../handbook/data-flows.md#sharing-and-importing-a-ride) |
+| Nostr | Pubblicazione facoltativa e pubblica di giri e punti fotografici, nuove versioni dei giri seguiti; la chiave resta in un'app di firma esterna | [social.md](../social.md) |
+| Aggiornamenti | La versione GitHub controlla l'ultima Release, scarica l'APK, verifica lo SHA-256 e lo passa all'installatore di Android | [Data flows](../handbook/data-flows.md#update-download-and-install) |
+| Lingue e unità | Italiano, inglese, tedesco, francese, spagnolo; km o miglia | [CONTRIBUTING.md](https://github.com/NanuNic9379/RidePlan/blob/main/CONTRIBUTING.md#translations) |
+
+## Impostazioni
+
+Sono salvate nel file del profilo ([Data model](../handbook/data-model.md), in inglese); i valori
+predefiniti sono quelli del codice.
+
+| Impostazione | Predefinito | Significato |
+|---|---|---|
+| Unità | Auto | Km o miglia; in automatico segue il paese del telefono (miglia negli USA e nel Regno Unito) |
+| Tema | Sistema | Sistema, chiaro o scuro |
+| Scarica solo con il Wi-Fi | Acceso | I dati stradali possono pesare decine di MB |
+| Controlla gli aggiornamenti in automatico | Acceso | Solo versione GitHub |
+| Controlla aggiornamenti in background | Spento | Circa ogni 12 ore; da Android 13 serve il permesso per le notifiche |
+| Rimuovi i dati mappa inutilizzati | Mai | Dopo 30, 60 o 90 giorni senza uso; si rimuove solo ciò che si può riscaricare |
+| Autovelox | Acceso | Solo dove consentito (Italia) |
+| Distributori sulla mappa | Acceso | Aggiungerne uno al giro resta un'azione separata |
+| Promemoria pausa | 2 h | No, 1,5 h, 2 h o 3 h di guida |
+| Avvisi tornanti stretti | Suono | Disattivati, suono o voce; curve con raggio sotto i 25 m |
+| Punti fotografici sulla mappa | Spento | Luoghi per le foto salvati sul telefono |
+| In riproduzione durante la navigazione | Spento | Mostra il brano e i controlli; il testo dei media non viene mai salvato |
+| Comandi vocali | Spento | Servono Android 12 o successivo e il pacchetto vocale offline della lingua |
+| Curve e piega | Spento | Registra giroscopio e accelerometro durante la navigazione |
+| Allarme caduta e contatti | Spento | Si configura a parte; vedi [Sicurezza e privacy](sicurezza-privacy.md) |
+| Pubblica su Nostr | Spento | Condivisione pubblica con app di firma esterna; vedi [social.md](../social.md) |
+
+## Senza campo
+
+- Senza segnale l'app ha bisogno di due cose sul telefono: i **dati stradali** dell'area del giro
+  (percorso, ricalcolo, distributori, note sulle strade) e la **mappa** del giro. La schermata del giro
+  dice quale delle due manca e se la mappa salvata è più vecchia di quella pubblicata.
+- Per esplorare la mappa normale serve la rete (OpenFreeMap). La mappa salvata di un giro si usa senza
+  rete.
+- La navigazione usa la posizione solo sul telefono; una volta scaricati i dati non serve la rete.
+- L'importazione di un link breve di Google Maps e le funzioni Nostr richiedono la rete; tutto il resto
+  funziona in locale.
+
+## Limiti noti
+
+- È software in beta. I criteri per la versione v1.0 sono in [RELEASES.md](../RELEASES.md).
+- Solo Android. Nessuna app per iPhone firmata.
+- I dati stradali offline esistono solo per le aree configurate e costruite finora (Italia e Alpi): fuori
+  da queste un giro non si può calcolare offline. Le [Release](https://github.com/NanuNic9379/RidePlan/releases)
+  mostrano cosa è pubblicato.
+- La mappa è fatta di tile vettoriali di OpenFreeMap, salvate lungo ogni giro; non vengono distribuite
+  mappe di intere regioni.
+- I dati degli autovelox fissi si usano solo dove la legge lo consente.
+- Le ZTL vengono da OpenStreetMap, che è incompleto: orari, permessi ed esenzioni cambiano. L'app dice
+  sempre "può essere limitata, controlla i cartelli", mai che l'accesso è consentito.
+- La scelta delle strade con curve si basa su un punteggio approssimativo per strada in Valhalla; il
+  confronto sul campo con Kurviger è ancora aperto (#75).
+
+## In programma, non disponibile
+
+Nessuna di queste funzioni va considerata disponibile:
+
+- Altre aree offline oltre a Italia e Alpi.
+- Posizione degli amici sulla mappa durante il giro (#16) e giri della comunità con voti, commenti e
+  foto (#32).
+- Pubblicazione su F-Droid (#126).
+- App per iPhone (versione v1.4).

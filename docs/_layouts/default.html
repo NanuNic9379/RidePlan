@@ -1,29 +1,32 @@
 <!doctype html>
-<html lang="{{ site.lang }}">
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign ui = site.data.ui[lang] -%}
+{%- assign other = ui.switch_lang -%}
+{%- assign other_url = site.data.ui[other].home -%}
+{%- for pair in site.data.translations -%}{%- if pair[lang] == page.url -%}{%- assign other_url = pair[other] -%}{%- endif -%}{%- endfor %}
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title and page.url != '/' %}{{ page.title | strip_html }} - {% endif %}{{ site.title }}</title>
-  <meta name="description" content="{{ site.description }}">
+  <title>{% if page.title and page.url != ui.home %}{{ page.title | strip_html }} - {% endif %}{{ ui.title }}</title>
+  <meta name="description" content="{{ ui.description }}">
   <link rel="stylesheet" href="{{ '/assets/handbook.css' | relative_url }}">
+  <link rel="alternate" hreflang="{{ other }}" href="{{ other_url | absolute_url }}">
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="{{ '/' | relative_url }}">RidePlan <span>handbook</span></a>
-    <nav aria-label="Handbook">
-      {% for item in site.data.nav %}<a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}
+    <a class="brand" href="{{ ui.home | relative_url }}">RidePlan <span>{{ ui.brand }}</span></a>
+    <nav aria-label="{{ ui.nav_label }}">
+      {% for item in site.data.nav[lang] %}<a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}
       <a href="https://github.com/NanuNic9379/RidePlan">GitHub</a>
+      <a class="lang" href="{{ other_url | relative_url }}" hreflang="{{ other }}" lang="{{ other }}" title="{{ ui.switch_title }}">{{ ui.switch_label }}</a>
     </nav>
   </header>
   <main>
     {{ content }}
   </main>
   <footer>
-    <p>RidePlan is free software, GPL-3.0. This site sets no cookies and loads nothing from other servers.
-    Found a mistake? <a href="https://github.com/NanuNic9379/RidePlan/issues">Open an issue</a> or write to
-    <a href="mailto:rideplan.app.assistance@gmail.com">rideplan.app.assistance@gmail.com</a>.
-    Security problems go only through the private report in
-    <a href="https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+    <p>{{ ui.footer }}</p>
   </footer>
 </body>
 </html>

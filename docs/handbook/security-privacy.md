@@ -7,7 +7,10 @@ The authoritative records are [PRIVACY.md](../PRIVACY.md) and
 
 RidePlan collects no data: no accounts, ads, usage statistics or automatic crash reporting. Rides, stops
 and settings stay on the phone. The route is computed on the phone and the position is used only while
-navigating. The network is used only for the cases in the table of [PRIVACY.md](../PRIVACY.md): map tiles,
+navigating. When the rider taps Mark as done, the road actually ridden and, if Curves and lean is on,
+the lean and curve figures derived from the motion sensors are saved in the profile on the phone (and in
+the rider's own backup); raw sensor readings are never saved, and none of this is ever sent (see
+"Your recorded outings" in [PRIVACY.md](../PRIVACY.md)). The network is used only for the cases in the table of [PRIVACY.md](../PRIVACY.md): map tiles,
 Google Maps link import, road data and update checks from GitHub, and, only if the rider turns it on,
 Nostr relays. Each contacted server sees the phone IP address and request time, as for any web page.
 
@@ -22,6 +25,8 @@ Nostr relays. Each contacted server sees the phone IP address and request time, 
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Optional battery exemption so guidance is not killed | Explained at first navigation; optional |
 | `CALL_PHONE`, `SEND_SMS`, `READ_PHONE_STATE`, `USE_FULL_SCREEN_INTENT` | Crash alert texting and calling the rider's own emergency contacts | Only if the rider turns the crash alert on |
 | `VIBRATE`, `WAKE_LOCK` | Alarm and keeping crash detection alive during navigation | During navigation |
+| `RECORD_AUDIO` | Voice commands, recognized on the phone only | Only if the rider turns voice commands on; the microphone opens only after a tap |
+| `REQUEST_INSTALL_PACKAGES`, `FOREGROUND_SERVICE_DATA_SYNC`, `RECEIVE_BOOT_COMPLETED` | Downloading and installing an update from GitHub Releases, optional periodic checks | GitHub flavor only; Android always asks before installing |
 
 There is no background location outside navigation. CI checks the merged permissions against the
 allowlists in `androidApp/permissions/`.

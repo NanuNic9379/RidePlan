@@ -254,12 +254,14 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
         var freed = 0L
         for (pack in packs(storage)) {
             val info = info(pack) ?: continue
-            if (info.temporary || info.ride in inUse || info.ride == downloading) continue
+            if (info.companion || info.temporary || info.ride in inUse || info.ride == downloading) continue
             if (!MapRetention.isDue(lastUsed(info), now, days)) continue
             val bytes = (pack.downloadProgress.value as? DownloadProgress.Healthy)?.completedResourceBytes
                 ?.takeIf { it > 0 } ?: if (info.complete) info.bytes else 0
             if (runCatching { storage.delete(pack) }.isSuccess) {
                 freed += bytes
+                packs(storage).filter { info(it)?.let { i -> i.companion && i.ride == info.ride } == true }
+                    .forEach { runCatching { storage.delete(it) } }
                 usage.forget(info.ride)
             }
         }
@@ -300,9 +302,10 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
                 return@launch
             }
             val mine = packs(storage).filter { info(it)?.ride == request.ride }
+            val mineMain = mine.filter { info(it)?.companion != true }
             // The same unfinished map resumes; anything else of this ride (older tiles, other
             // detail) goes once the new one is complete, so the old map works until then.
-            var pack = mine.firstOrNull { p ->
+            var pack = mineMain.firstOrNull { p ->
                 info(p)?.let { !it.complete && it.temporary == temporary && it.maxZoom == estimate.maxZoom } == true
             }
             val older = if (temporary) emptySet() else mine - setOfNotNull(pack)
@@ -358,6 +361,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
                             ).encode(),
                         )
                         for (old in older) runCatching { storage.delete(old) }
+                        saveCompanion(storage, request, estimate.maxZoom, temporary)
                         if (!temporary) usage.touch(request.ride)
                         done = true
                         actions.status = RideMapStatus.Idle
@@ -394,6 +398,26 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
                 }
             }
         }
+    }
+
+    /**
+     * The other map style of a ride (#100): a pack with only the lowest zoom, so just its style
+     * file is fetched, the tiles being already saved. Without it the dark map would not load
+     * offline. Failures are ignored: the main map is already complete.
+     */
+    private suspend fun saveCompanion(storage: OfflineStorage, request: RideMapRequest, maxZoom: Int, temporary: Boolean) {
+        runCatching {
+            kotlinx.coroutines.withTimeoutOrNull(COMPANION_TIMEOUT_MS) {
+                val info = RideMapInfo(
+                    ride = request.ride, name = request.name, maxZoom = RideMap.MIN_ZOOM, tiles = 0, bytes = 0,
+                    savedAt = System.currentTimeMillis(), temporary = temporary, companion = true,
+                )
+                val extra = storage.create(definition(request.plan, MapDefaults.DARK_STYLE, RideMap.MIN_ZOOM), info.encode())
+                storage.resume(extra)
+                extra.downloadProgress.first { it is DownloadProgress.Error || (it is DownloadProgress.Healthy && it.status == DownloadStatus.Complete) }
+                extra.setMetadata(info.copy(complete = true).encode())
+            } ?: Unit
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
     }
 
     private fun cancel() {
@@ -446,7 +470,7 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
     private fun show(packs: Set<OfflinePack>) {
         val latest = RideMapNetwork.latest.value
         val mapped = packs.mapNotNull { pack ->
-            val info = info(pack) ?: return@mapNotNull null
+            val info = info(pack)?.takeIf { !it.companion } ?: return@mapNotNull null
             val bytes = (pack.downloadProgress.value as? DownloadProgress.Healthy)?.completedResourceBytes
                 ?.takeIf { it > 0 } ?: if (info.complete) info.bytes else 0
             SavedRideMap(info, bytes, stale = info.complete && info.version != null && latest != null && info.version != latest)
@@ -458,8 +482,8 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
     private fun info(pack: OfflinePack): RideMapInfo? = RideMapInfo.decode(pack.metadata.value)
 
     /** The rows of tiles as one shape: MapLibre takes exactly those tiles and the ones above. */
-    private fun definition(plan: RideMap.Plan): OfflinePackDefinition = OfflinePackDefinition.Shape(
-        styleUrl = MapDefaults.STYLE,
+    private fun definition(plan: RideMap.Plan, style: String = MapDefaults.STYLE, maxZoom: Int = plan.estimate.maxZoom): OfflinePackDefinition = OfflinePackDefinition.Shape(
+        styleUrl = style,
         shape = MultiPolygon(
             plan.areas.map { a ->
                 listOf(
@@ -475,11 +499,12 @@ class RideMapDownloads(context: Context, private val scope: CoroutineScope) {
         ),
         pixelRatio = density,
         minZoom = RideMap.MIN_ZOOM.toDouble(),
-        maxZoom = plan.estimate.maxZoom.toDouble(),
+        maxZoom = maxZoom.toDouble(),
     )
 
     private companion object {
         const val ID_PREFIX = "ridemap:"
         const val TEMPORARY_GRACE_MS = 120_000L
+        const val COMPANION_TIMEOUT_MS = 60_000L
     }
 }

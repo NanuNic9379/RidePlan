@@ -13,6 +13,8 @@ who want details, for contributors and for the maintainer. It describes the repo
 > [`data/routing-areas.json`](https://github.com/NanuNic9379/RidePlan/blob/main/data/routing-areas.json).
 > The iPhone code builds for the simulator only.
 
+[Leggi in italiano](it/index.md): the rider-facing pages are also available in Italian.
+
 ## Start here
 
 | I want to... | Read |
