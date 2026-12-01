@@ -983,6 +983,13 @@
     <string name="outing_point_lean_left">%1$d° a la izquierda</string>
     <string name="outing_point_altitude">Altitud</string>
     <string name="outing_point_none">No disponible</string>
+    <string name="outing_replay_title">Reproducción</string>
+    <string name="outing_replay_play">Iniciar la reproducción</string>
+    <string name="outing_replay_pause">Pausar la reproducción</string>
+    <string name="outing_replay_speed">Velocidad de reproducción</string>
+    <string name="outing_replay_scrubber">Momento de la salida</string>
+    <string name="outing_replay_gap">Aquí los puntos guardados están lejos: entre ellos no se conocen la velocidad ni la inclinación.</string>
+    <string name="outing_replay_resolution">La reproducción sigue los puntos guardados del recorrido, no cada posición GPS: entre dos puntos la línea es recta y los valores son intermedios.</string>
     <string name="outing_curve_number">Curva %1$d</string>
     <string name="outing_open_curve">Abrir curva</string>
     <string name="outing_show_on_track">Mostrar en la carretera</string>

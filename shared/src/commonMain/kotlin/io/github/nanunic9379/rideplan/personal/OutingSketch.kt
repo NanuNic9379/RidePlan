@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -166,6 +167,7 @@ internal fun TrackSketch(
     onSelect: (Int) -> Unit,
     onWhole: () -> Unit,
     modifier: Modifier = Modifier,
+    replay: ReplayState? = null,
 ) {
     var size by remember { mutableStateOf(0 to 0) }
     val pad = with(LocalDensity.current) { 16.dp.toPx() }
@@ -197,6 +199,8 @@ internal fun TrackSketch(
         Canvas(
             Modifier
                 .fillMaxSize()
+                // Its own layer: redrawing the replay marker on top does not draw the track again.
+                .graphicsLayer()
                 .onSizeChanged {
                     if (it.width.toFloat() != state.width || it.height.toFloat() != state.height) {
                         state.width = it.width.toFloat()
@@ -261,6 +265,15 @@ internal fun TrackSketch(
                 val c = Offset(p.x, p.y)
                 drawCircle(colors.paper, 9.dp.toPx(), c)
                 drawCircle(colors.ink, 9.dp.toPx(), c, style = Stroke(3.dp.toPx()))
+            }
+        }
+        // The replay marker (#296 E1) on a layer of its own: it reads the cursor while drawing, so
+        // each frame of the replay redraws this layer only. The track keeps its recorded drawing
+        // in its own layer, and nothing is recomposed.
+        if (replay != null) {
+            Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+                if (!replay.shown) return@Canvas
+                replay.fix?.let { drawReplayMarker(it, base.second, state.view, colors) }
             }
         }
         Column(Modifier.align(Alignment.BottomEnd).padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

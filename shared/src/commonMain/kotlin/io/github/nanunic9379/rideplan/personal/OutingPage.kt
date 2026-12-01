@@ -141,6 +141,7 @@ fun OutingPage(
         val curves = remember(lean) { TrackLayout.numbered(lean?.curves.orEmpty()) }
         val number: (CurveStat) -> Int = { c -> curves.indexOf(c) + 1 }
         val sketch = remember { SketchState() }
+        val replay = rememberReplayState(points, leanAt)
         // Saved, so they are still there when a curve sheet (#296 C1) closes.
         var showPlanned by rememberSaveable { mutableStateOf(true) }
         var selected by rememberSaveable(track?.startedAt) { mutableStateOf<Int?>(null) }
@@ -173,6 +174,7 @@ fun OutingPage(
             onSelect = { selected = it },
             onWhole = { focusNumber = null },
             modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).bringIntoViewRequester(sketchView),
+            replay = replay.takeIf { it.available },
         )
         if (track == null) {
             NoteCard(
@@ -189,6 +191,7 @@ fun OutingPage(
                 showPlanned = showPlanned,
                 onPlanned = { showPlanned = !showPlanned },
             )
+            if (replay.available) ReplayPanel(replay)
             selected?.let { i -> points.getOrNull(i)?.let { i to it } }?.let { (i, p) ->
                 val inCurve = TrackLayout.curveAt(p.t, curves)
                 PointCard(

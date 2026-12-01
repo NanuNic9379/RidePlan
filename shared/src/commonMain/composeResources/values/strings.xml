@@ -983,6 +983,13 @@
     <string name="outing_point_lean_left">%1$d° to the left</string>
     <string name="outing_point_altitude">Altitude</string>
     <string name="outing_point_none">Not available</string>
+    <string name="outing_replay_title">Replay</string>
+    <string name="outing_replay_play">Play the replay</string>
+    <string name="outing_replay_pause">Pause the replay</string>
+    <string name="outing_replay_speed">Replay speed</string>
+    <string name="outing_replay_scrubber">Time in the outing</string>
+    <string name="outing_replay_gap">The saved points are far apart here: speed and lean between them are not known.</string>
+    <string name="outing_replay_resolution">The replay follows the saved points of the track, not every GPS fix: between two points the line is straight and the figures are blended.</string>
     <string name="outing_curve_number">Curve %1$d</string>
     <string name="outing_open_curve">Open curve</string>
     <string name="outing_show_on_track">Show on the road</string>
