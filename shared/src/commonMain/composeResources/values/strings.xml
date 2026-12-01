@@ -1321,6 +1321,15 @@
     <string name="report_pdf_planned">Planned road</string>
     <string name="report_pdf_no_lean">No lean data</string>
     <string name="report_pdf_side_value">up to %1$d°, average %2$d°, %3$d curves</string>
+    <string name="report_pdf_chart_decel">Deceleration, GPS (m/s²)</string>
+    <string name="report_pdf_decel_value">%1$s m/s²</string>
+    <string name="report_pdf_legend_title">How to read this report</string>
+    <string name="report_pdf_legend_lean">Lean (°), estimated from the phone’s motion sensors: above the zero line the bike leans right, below it leans left. Accurate to a few degrees.</string>
+    <string name="report_pdf_legend_speed">Speed (%1$s), measured by the GPS about once a second.</string>
+    <string name="report_pdf_legend_decel">Deceleration (m/s²), worked out from the change of GPS speed, which arrives about once a second (1 Hz): above 0 = slowing down, below 0 = speeding up. It is not the brake lever: engine braking and uphill stretches count too. 9.8 m/s² = 1 g.</string>
+    <string name="report_pdf_legend_time">The three charts of a curve share one time axis, in seconds from its entry (0 s); they start up to 2 s before and end up to 2 s after. Dashed lines: entry and exit. Dot: slowest point. Square: strongest slowing down. Under the charts, the figures of the curve grouped by where they come from.</string>
+    <string name="report_pdf_legend_estimates">All figures are estimates for looking back at a ride, not exact measurements and not a score. The colours of the road and of the curve numbers show bands of lean only, never good or bad.</string>
+    <string name="report_pdf_legend_missing">Missing data stays missing: the line stops or a dash (–) is shown. It is never drawn as 0.</string>
     <string name="compare_title">Compare with another outing of this ride</string>
     <string name="compare_pick">Pick an outing to draw next to this one.</string>
     <string name="compare_legend_this">This outing, %1$s</string>

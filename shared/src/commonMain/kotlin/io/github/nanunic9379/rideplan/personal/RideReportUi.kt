@@ -49,7 +49,6 @@ import io.github.nanunic9379.rideplan.resources.report_folder_none
 import io.github.nanunic9379.rideplan.resources.report_keep_toggle
 import io.github.nanunic9379.rideplan.resources.report_keep_text
 import io.github.nanunic9379.rideplan.resources.report_settings_note
-import io.github.nanunic9379.rideplan.resources.curve_chart_note
 import io.github.nanunic9379.rideplan.resources.curve_decel_none
 import io.github.nanunic9379.rideplan.resources.curve_duration
 import io.github.nanunic9379.rideplan.resources.curve_entry
@@ -90,7 +89,16 @@ import io.github.nanunic9379.rideplan.resources.report_failed
 import io.github.nanunic9379.rideplan.resources.report_keep_summary
 import io.github.nanunic9379.rideplan.resources.report_making
 import io.github.nanunic9379.rideplan.resources.report_no
+import io.github.nanunic9379.rideplan.resources.report_pdf_chart_decel
 import io.github.nanunic9379.rideplan.resources.report_pdf_curves
+import io.github.nanunic9379.rideplan.resources.report_pdf_decel_value
+import io.github.nanunic9379.rideplan.resources.report_pdf_legend_decel
+import io.github.nanunic9379.rideplan.resources.report_pdf_legend_estimates
+import io.github.nanunic9379.rideplan.resources.report_pdf_legend_lean
+import io.github.nanunic9379.rideplan.resources.report_pdf_legend_missing
+import io.github.nanunic9379.rideplan.resources.report_pdf_legend_speed
+import io.github.nanunic9379.rideplan.resources.report_pdf_legend_time
+import io.github.nanunic9379.rideplan.resources.report_pdf_legend_title
 import io.github.nanunic9379.rideplan.resources.report_pdf_end
 import io.github.nanunic9379.rideplan.resources.report_pdf_footer
 import io.github.nanunic9379.rideplan.resources.report_pdf_no_lean
@@ -133,6 +141,8 @@ fun reportWords(): ReportWords {
     val hours = stringResource(Res.string.ride_duration, "\u0001", "\u0002")
     val minutes = stringResource(Res.string.ride_duration_min, "\u0001")
     val page = stringResource(Res.string.report_pdf_page, 9001, 9002)
+    val decel = stringResource(Res.string.report_pdf_decel_value, "\u0001")
+    val legendSpeed = stringResource(Res.string.report_pdf_legend_speed, "\u0001")
     // Templates filled later: the report is built off the main thread, outside composition.
     fun String.fill(vararg v: String) = v.foldIndexed(this) { i, s, x -> s.replace("${'\u0001' + i}", x) }
     return ReportWords(
@@ -151,7 +161,6 @@ fun reportWords(): ReportWords {
         distribution = stringResource(Res.string.lean_distribution),
         disclaimer = stringResource(Res.string.lean_disclaimer),
         origins = stringResource(Res.string.curve_origins),
-        chartNote = stringResource(Res.string.curve_chart_note),
         track = stringResource(Res.string.report_pdf_track),
         start = stringResource(Res.string.report_pdf_start),
         end = stringResource(Res.string.report_pdf_end),
@@ -184,6 +193,15 @@ fun reportWords(): ReportWords {
         minutes = { minutes.fill(it) },
         chartLean = stringResource(Res.string.lean_chart_lean),
         chartSpeed = stringResource(Res.string.lean_chart_speed),
+        chartDecel = stringResource(Res.string.report_pdf_chart_decel),
+        decel = { decel.fill(it) },
+        legendTitle = stringResource(Res.string.report_pdf_legend_title),
+        legendLean = stringResource(Res.string.report_pdf_legend_lean),
+        legendSpeed = { legendSpeed.fill(it) },
+        legendDecel = stringResource(Res.string.report_pdf_legend_decel),
+        legendTime = stringResource(Res.string.report_pdf_legend_time),
+        legendEstimates = stringResource(Res.string.report_pdf_legend_estimates),
+        legendMissing = stringResource(Res.string.report_pdf_legend_missing),
         page = { n, of -> page.replace("9001", "$n").replace("9002", "$of") },
         footer = stringResource(Res.string.report_pdf_footer),
     )

@@ -1320,6 +1320,15 @@
     <string name="report_pdf_planned">Geplante Strecke</string>
     <string name="report_pdf_no_lean">Ohne Schräglage</string>
     <string name="report_pdf_side_value">bis %1$d°, Mittel %2$d°, %3$d Kurven</string>
+    <string name="report_pdf_chart_decel">Verzögerung, GPS (m/s²)</string>
+    <string name="report_pdf_decel_value">%1$s m/s²</string>
+    <string name="report_pdf_legend_title">So liest du diesen Bericht</string>
+    <string name="report_pdf_legend_lean">Schräglage (°), geschätzt aus den Bewegungssensoren des Telefons: über der Nulllinie neigt sich das Motorrad nach rechts, darunter nach links. Genauigkeit: ein paar Grad.</string>
+    <string name="report_pdf_legend_speed">Tempo (%1$s), vom GPS etwa einmal pro Sekunde gemessen.</string>
+    <string name="report_pdf_legend_decel">Verzögerung (m/s²), berechnet aus der Änderung des GPS-Tempos, das etwa einmal pro Sekunde kommt (1 Hz): über 0 = langsamer werden, unter 0 = schneller werden. Das ist nicht der Bremshebel: Motorbremse und Steigungen zählen mit. 9,8 m/s² = 1 g.</string>
+    <string name="report_pdf_legend_time">Die drei Diagramme einer Kurve teilen eine Zeitachse, in Sekunden ab dem Kurveneingang (0 s); sie beginnen bis zu 2 s davor und enden bis zu 2 s danach. Gestrichelte Linien: Eingang und Ausgang. Punkt: langsamste Stelle. Quadrat: stärkstes Langsamerwerden. Unter den Diagrammen die Werte der Kurve, nach Herkunft gruppiert.</string>
+    <string name="report_pdf_legend_estimates">Alle Werte sind Schätzungen zum Zurückblicken auf eine Fahrt, keine genauen Messungen und keine Wertung. Die Farben der Strecke und der Kurvennummern zeigen nur Schräglagenbereiche, nie gut oder schlecht.</string>
+    <string name="report_pdf_legend_missing">Fehlende Daten bleiben fehlend: Die Linie bricht ab oder es steht ein Strich (–). Sie werden nie als 0 gezeichnet.</string>
     <string name="compare_title">Mit einer anderen Ausfahrt dieser Tour vergleichen</string>
     <string name="compare_pick">Wähle eine Ausfahrt, die neben dieser gezeichnet wird.</string>
     <string name="compare_legend_this">Diese Ausfahrt, %1$s</string>

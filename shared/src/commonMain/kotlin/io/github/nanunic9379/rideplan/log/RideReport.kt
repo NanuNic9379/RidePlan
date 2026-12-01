@@ -7,6 +7,8 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** A label and its value, both ready to print. */
@@ -17,6 +19,58 @@ data class ReportGroup(val title: String, val facts: List<ReportFact>)
 
 /** One band of the lean distribution: its label, the share of the riding time and the band. */
 data class ReportBar(val label: String, val percent: Int, val band: Int)
+
+/** The three traces of a curve's charts (#344). */
+enum class ChartLine { LEAN, SPEED, DECEL }
+
+/** One entry of the legend: its text and, when it explains a chart, the line it draws. */
+data class ReportLegend(val text: String, val line: ChartLine? = null)
+
+/**
+ * Colours and line styles of the curve charts (#344), for paper and for the light theme of the
+ * curve sheet: lean in the brand's burnt orange (the light primary), speed in blue, deceleration
+ * in violet. No red: a line says what it shows, never "good" or "bad". Each reaches 4.5:1 on
+ * white, and each has its own dash pattern, so the three stay apart printed in grey too.
+ */
+object ChartPalette {
+    const val LEAN = 0xFF9C4400
+    const val SPEED = 0xFF1F6FA8
+    const val DECEL = 0xFF6A4FB0
+
+    fun argb(line: ChartLine): Long = when (line) {
+        ChartLine.LEAN -> LEAN
+        ChartLine.SPEED -> SPEED
+        ChartLine.DECEL -> DECEL
+    }
+
+    /** On / off lengths of the dashes, points; empty for a solid line. */
+    fun dash(line: ChartLine): List<Float> = when (line) {
+        ChartLine.LEAN -> emptyList()
+        ChartLine.SPEED -> listOf(5f, 2.5f)
+        ChartLine.DECEL -> listOf(1.6f, 2f)
+    }
+
+    /** Line width, points: lean is the main figure of a curve. */
+    fun width(line: ChartLine): Float = when (line) {
+        ChartLine.LEAN -> 1.6f
+        ChartLine.SPEED -> 1.4f
+        ChartLine.DECEL -> 1.5f
+    }
+
+    /** WCAG contrast ratio of [argb] on [background]. */
+    fun contrast(argb: Long, background: Long = 0xFFFFFFFF): Double {
+        fun lum(c: Long): Double {
+            fun ch(shift: Int): Double {
+                val v = ((c shr shift) and 0xFF) / 255.0
+                return if (v <= 0.03928) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
+            }
+            return 0.2126 * ch(16) + 0.7152 * ch(8) + 0.0722 * ch(0)
+        }
+        val a = lum(argb)
+        val b = lum(background)
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+}
 
 /** One numbered curve of the report: the same values as its curve sheet in the app. */
 data class ReportCurve(
@@ -31,6 +85,9 @@ data class ReportCurve(
     /** Lean, degrees (right positive), and speed in the rider's unit, at [LeanAnalysis.CHART_HZ]. */
     val lean: List<Int>,
     val speed: List<Int>,
+    /** Deceleration from the GPS speed, m/s², slowing down positive; null where it cannot be worked out. */
+    val decel: List<Double?>,
+    /** Entry, slowest point, exit and, when there was a clear one, the strongest slowing down. */
     val marks: ChartMarks?,
 )
 
@@ -50,6 +107,9 @@ data class RideReportDoc(
     val distribution: List<ReportBar>,
     /** Plain notes under the summary: what the figures are worth. */
     val notes: List<String>,
+    /** How to read the report: what each chart shows, units, signs, estimates, missing data. */
+    val legendTitle: String,
+    val legend: List<ReportLegend>,
     val trackTitle: String,
     val planned: List<LatLon>,
     val real: List<LatLon>,
@@ -67,12 +127,33 @@ data class RideReportDoc(
     val noCurves: String?,
     val chartLean: String,
     val chartSpeed: String,
+    val chartDecel: String,
     /** "%1$s s" for the time axis of the charts. */
     val seconds: (String) -> String,
     /** "Page 2 of 7". */
     val page: (Int, Int) -> String,
     val footer: String,
-)
+) {
+    /**
+     * Every text the PDF prints, its templates filled with sample numbers: the renderer adds only
+     * numbers and symbols, so this is the whole report as words (used to check its language).
+     */
+    fun texts(): List<String> = buildList {
+        addAll(listOf(title, subtitle, summaryTitle, distributionTitle, trackTitle, legendTitle))
+        summary.forEach { add(it.label); add(it.value) }
+        sides.forEach { add(it.label); add(it.value) }
+        distribution.forEach { add(it.label) }
+        addAll(notes)
+        legend.forEach { add(it.text) }
+        addAll(listOf(legendStart, legendEnd, legendPlanned, legendNoLean, curvesTitle))
+        curves.forEach { c ->
+            add(c.title); add(c.subtitle)
+            c.groups.forEach { g -> add(g.title); g.facts.forEach { add(it.label); add(it.value) } }
+        }
+        noCurves?.let { add(it) }
+        addAll(listOf(chartLean, chartSpeed, chartDecel, seconds("2"), page(1, 2), footer))
+    }
+}
 
 /**
  * The words of the report in the rider's language (#344). The UI fills it from the string
@@ -94,7 +175,6 @@ data class ReportWords(
     val distribution: String,
     val disclaimer: String,
     val origins: String,
-    val chartNote: String,
     val track: String,
     val start: String,
     val end: String,
@@ -128,6 +208,17 @@ data class ReportWords(
     val minutes: (String) -> String,
     val chartLean: String,
     val chartSpeed: String,
+    val chartDecel: String,
+    /** "%1$s m/s²": a deceleration without its moment. */
+    val decel: (String) -> String,
+    val legendTitle: String,
+    val legendLean: String,
+    /** "%1$s" is the speed unit. */
+    val legendSpeed: (String) -> String,
+    val legendDecel: String,
+    val legendTime: String,
+    val legendEstimates: String,
+    val legendMissing: String,
     val page: (Int, Int) -> String,
     val footer: String,
 )
@@ -141,8 +232,8 @@ object RideReport {
     /** Title of a page, and the page number at the bottom. */
     const val HEADER_H = 44f
     const val FOOTER_H = 28f
-    /** One curve: its title, the figures by origin and the chart. */
-    const val CURVE_H = 170f
+    /** One curve: its title, its three charts side by side and the figures by origin below them. */
+    const val CURVE_H = 220f
 
     /** Curves on one page of [height] points. */
     fun curvesPerPage(height: Float = PAGE_H.toFloat(), block: Float = CURVE_H): Int =
@@ -153,8 +244,12 @@ object RideReport {
         (0 until count step perPage.coerceAtLeast(1)).map { it until minOf(count, it + perPage) }
 
     /** Summary, track (when there is a road to draw) and the curve pages; at least one curve page says there are none. */
-    fun pageCount(doc: RideReportDoc, perPage: Int = curvesPerPage()): Int =
-        1 + (if (doc.real.size >= 2) 1 else 0) + max(1, curvePages(doc.curves.size, perPage).size)
+    fun pageCount(doc: RideReportDoc, perPage: Int = curvesPerPage(), legendPage: Boolean = false): Int =
+        1 + (if (legendPage) 1 else 0) + (if (doc.real.size >= 2) 1 else 0) + max(1, curvePages(doc.curves.size, perPage).size)
+
+    /** Top of the symmetric deceleration axis, whole m/s², at least 1: it holds every value of [values]. */
+    fun decelAxis(values: List<Double?>): Int =
+        max(1, ceil(values.filterNotNull().maxOfOrNull { abs(it) } ?: 0.0).toInt())
 
     /**
      * Radius of a numbered marker on the track, points: smaller when there are many, so the
@@ -232,6 +327,7 @@ object RideReport {
         val curves = TrackLayout.numbered(lean?.curves.orEmpty())
         fun speed(kmh: Double) = Measures.speedText(kmh, units)
         fun number(x: Double) = Measures.number(x, 1, comma)
+        val speedUnit = if (units == Units.MILES) "mph" else "km/h"
         val summary = listOf(
             ReportFact(w.distance, Measures.distance(s.km, units, comma)),
             ReportFact(w.moving, duration(s.movingS, w)),
@@ -251,11 +347,18 @@ object RideReport {
         val points = track.decoded()
         val reportCurves = curves.mapIndexed { i, c ->
             val n = i + 1
-            val brake = if (c.brake >= CurveSheet.MIN_BRAKE) {
-                val at = c.brakeAt ?: 0.0
-                w.brakeValue(number(c.brake), if (at < 0) w.brakeBefore(number(-at)) else w.brakeInside(number(at)))
+            val showBrake = c.brake >= CurveSheet.MIN_BRAKE
+            // A moment that was not saved stays unsaid rather than printed as "0 s".
+            val brake = if (showBrake) {
+                when (val at = c.brakeAt) {
+                    null -> w.decel(number(c.brake))
+                    else -> w.brakeValue(number(c.brake), if (at < 0) w.brakeBefore(number(-at)) else w.brakeInside(number(at)))
+                }
             } else w.brakeNone(number(CurveSheet.MIN_BRAKE))
             val kmh = TrackCodec.decodeSeries(c.kmhSeries)
+            val leanSeries = TrackCodec.decodeSeries(c.leanSeries)
+            val size = minOf(leanSeries.size, kmh.size)
+            val marks = CurveSheet.marks(c, kmh, size)?.let { if (showBrake) it else it.copy(brake = null) }
             ReportCurve(
                 number = n,
                 title = listOf(w.curve(n), if (c.right) w.right else w.left, "${c.absLean}°").joinToString(" · "),
@@ -278,9 +381,10 @@ object RideReport {
                         ReportFact(w.trail, if (c.trailBraking) w.yes else w.no),
                     )),
                 ),
-                lean = TrackCodec.decodeSeries(c.leanSeries),
-                speed = kmh.map { Measures.speed(it.toDouble(), units) },
-                marks = CurveSheet.marks(c, kmh),
+                lean = leanSeries.take(size),
+                speed = kmh.take(size).map { Measures.speed(it.toDouble(), units) },
+                decel = CurveSheet.deceleration(kmh.take(size)),
+                marks = marks,
             )
         }
         return RideReportDoc(
@@ -291,7 +395,16 @@ object RideReport {
             sides = sides,
             distributionTitle = w.distribution,
             distribution = if (buckets.sum() > 0) bars else emptyList(),
-            notes = if (lean == null) emptyList() else listOf(w.disclaimer, w.origins, w.chartNote),
+            notes = if (lean == null) emptyList() else listOf(w.disclaimer, w.origins),
+            legendTitle = w.legendTitle,
+            legend = listOf(
+                ReportLegend(w.legendLean, ChartLine.LEAN),
+                ReportLegend(w.legendSpeed(speedUnit), ChartLine.SPEED),
+                ReportLegend(w.legendDecel, ChartLine.DECEL),
+                ReportLegend(w.legendTime),
+                ReportLegend(w.legendEstimates),
+                ReportLegend(w.legendMissing),
+            ),
             trackTitle = w.track,
             planned = planned,
             real = points.map { it.point },
@@ -304,8 +417,9 @@ object RideReport {
             curvesTitle = w.curvesTitle,
             curves = reportCurves,
             noCurves = if (reportCurves.isEmpty()) w.noCurves else null,
-            chartLean = w.chartLean,
-            chartSpeed = "${w.chartSpeed} (${if (units == Units.MILES) "mph" else "km/h"})",
+            chartLean = "${w.chartLean} (°)",
+            chartSpeed = "${w.chartSpeed} ($speedUnit)",
+            chartDecel = w.chartDecel,
             seconds = w.seconds,
             page = w.page,
             footer = w.footer,

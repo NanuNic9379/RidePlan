@@ -37,6 +37,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.log.ChartPalette
 import io.github.nanunic9379.rideplan.log.ChartMarks
 import io.github.nanunic9379.rideplan.log.CurveNote
 import io.github.nanunic9379.rideplan.log.CurveSheet
@@ -250,14 +251,14 @@ private fun Origin.label(): String = stringResource(
     },
 )
 
-/** Colours of the three traces: readable on both themes, none of them a warning red. */
+/** Colours of the three traces: readable on both themes, none of them a warning red; the light ones are the PDF report's ([ChartPalette]). */
 @Composable
 private fun traceColors(): Triple<Color, Color, Color> {
     val dark = darkSurface()
     return Triple(
         MaterialTheme.colorScheme.primary,
-        if (dark) Brand.Sky else Color(0xFF1F6FA8),
-        if (dark) Color(0xFFB9A6F2) else Color(0xFF6A4FB0),
+        if (dark) Brand.Sky else Color(ChartPalette.SPEED),
+        if (dark) Color(0xFFB9A6F2) else Color(ChartPalette.DECEL),
     )
 }
 
