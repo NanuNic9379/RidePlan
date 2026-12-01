@@ -163,10 +163,81 @@ class TrackDrawingTest {
         assertTrue(d.planned.isEmpty())
         assertEquals(1, d.runs.size)
         assertEquals(1, d.runs.single().band)
-        assertEquals(3, d.highlight.size)
+        assertEquals(3, d.highlight.single().points.size)
         assertEquals(TrackMarker(7, Pt(300f, 100f)), d.markers.single())
         assertNotNull(d.start)
         assertEquals(Pt(1000f, 100f), d.end)
         assertEquals(TrackLayout.ARROWS - 1, d.arrows.size)
+    }
+
+    private val box = TrackLayout.Box(0f, 0f, 100f, 100f)
+
+    @Test
+    fun aLineCrossingTheViewIsCutAtItsEdges() {
+        val pieces = TrackLayout.clip(listOf(Pt(-100f, 50f), Pt(50f, 50f), Pt(200f, 50f)), box)
+        val piece = pieces.single()
+        assertEquals(listOf(Pt(0f, 50f), Pt(50f, 50f), Pt(100f, 50f)), piece.points)
+        // 100 px of the line come before the edge: the dashes keep their place.
+        assertEquals(100f, piece.from, 0.01f)
+    }
+
+    @Test
+    fun aLineFullyOutsideTheViewDrawsNothing() {
+        assertTrue(TrackLayout.clip(listOf(Pt(-50f, -50f), Pt(-10f, 300f), Pt(500f, 300f)), box).isEmpty())
+        assertTrue(TrackLayout.clip(listOf(Pt(10f, 10f)), box).isEmpty())
+    }
+
+    @Test
+    fun aLineLeavingAndComingBackIsTwoPieces() {
+        val pieces = TrackLayout.clip(listOf(Pt(10f, 50f), Pt(300f, 50f), Pt(300f, 80f), Pt(10f, 80f)), box)
+        assertEquals(2, pieces.size)
+        assertEquals(listOf(Pt(10f, 50f), Pt(100f, 50f)), pieces[0].points)
+        assertEquals(0f, pieces[0].from)
+        assertEquals(listOf(Pt(100f, 80f), Pt(10f, 80f)), pieces[1].points)
+        assertEquals(290f + 30f + 200f, pieces[1].from, 0.01f)
+    }
+
+    @Test
+    fun aLongStretchPassingThroughKeepsOnlyThePartInside() {
+        val pieces = TrackLayout.clip(listOf(Pt(-1e5f, -1e5f), Pt(1e5f, 1e5f)), box)
+        assertEquals(listOf(Pt(0f, 0f), Pt(100f, 100f)), pieces.single().points.map { Pt(kotlin.math.round(it.x), kotlin.math.round(it.y)) })
+        // Points that are not numbers break the line instead of reaching the canvas.
+        val broken = TrackLayout.clip(listOf(Pt(10f, 10f), Pt(20f, 20f), Pt(Float.NaN, 5f), Pt(30f, 30f), Pt(40f, 40f)), box)
+        assertEquals(listOf(listOf(Pt(10f, 10f), Pt(20f, 20f)), listOf(Pt(30f, 30f), Pt(40f, 40f))), broken.map { it.points })
+    }
+
+    @Test
+    fun atTheHighestZoomEverythingDrawnStaysNearTheView() {
+        // A wiggly road over the whole 400 × 300 drawing, with lean and a plan beside it.
+        val real = (0..400).map { Pt(it.toFloat(), 150f + 120f * kotlin.math.sin(it / 15f)) }
+        val planned = real.map { Pt(it.x, it.y + 5f) }
+        val lean = real.indices.map { if (it % 50 == 0) null else (it / 7) % 50 }
+        val margin = 20f
+        val view = TrackView().zoomed(1000f, real[200].x, real[200].y, 400f, 300f)
+        assertEquals(TrackView.MAX_SCALE, view.scale)
+        val d = TrackLayout.draw(
+            planned, real, lean, view, 400f, 300f,
+            highlight = 0..400, markers = listOf(1 to real[200], 2 to real[0]), margin = margin,
+        )
+        val drawn = d.planned.flatMap { it.points } + d.runs.flatMap { it.points } + d.highlight.flatMap { it.points } +
+            d.markers.map { it.at } + listOfNotNull(d.start, d.end)
+        assertTrue(d.runs.isNotEmpty())
+        assertTrue(drawn.all { it.x in -margin..400f + margin && it.y in -margin..300f + margin }, "${drawn.filter { it.x !in -margin..400f + margin || it.y !in -margin..300f + margin }}")
+        // The start, far off screen at this zoom, is left out; the ridden points stay for taps.
+        assertNull(d.start)
+        assertEquals(real.size, d.real.size)
+        assertEquals(listOf(1), d.markers.map { it.number })
+    }
+
+    @Test
+    fun aGestureWithNoCentroidLeavesTheViewAsItIs() {
+        val v = TrackView(scale = 2f, dx = -100f, dy = -50f)
+        // Compose reports Offset.Unspecified (NaN, NaN) once all fingers are up.
+        assertEquals(v, v.zoomed(1f, Float.NaN, Float.NaN, 400f, 300f))
+        assertEquals(v, v.zoomed(Float.NaN, 10f, 10f, 400f, 300f))
+        assertEquals(v, v.zoomed(Float.POSITIVE_INFINITY, 10f, 10f, 400f, 300f))
+        assertEquals(v, v.panned(Float.NaN, Float.NaN, 400f, 300f))
+        // A view broken already goes back to the whole track instead of staying blank.
+        assertEquals(TrackView(), TrackView(2f, Float.NaN, Float.NaN).panned(0f, 0f, 400f, 300f))
     }
 }
