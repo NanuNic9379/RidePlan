@@ -54,6 +54,42 @@ class TrackTest {
         assertEquals(1_000_000 - 600_000L, t.startedAt)
     }
 
+    /**
+     * The average can never be above the top speed (#296): the distance it divides must be ridden
+     * in the moving time. A stop where the GPS position wanders by a few metres and a tunnel with no
+     * fixes for a minute (then a first fix with no Doppler speed) must not push it up.
+     */
+    @Test
+    fun averageStaysBelowTheTopSpeedWithStopsAndGaps() {
+        val random = kotlin.random.Random(7)
+        val f = ArrayList<Fix>()
+        var lat = 45.0
+        var s = 0
+        fun ride(seconds: Int, mps: Double) = repeat(seconds) {
+            s++; lat += mps / 111_195.0
+            f += Fix(LatLon(lat, 9.0), s * 1000L, speedMps = mps, accuracyM = 5.0)
+        }
+        f += Fix(LatLon(lat, 9.0), 0L, speedMps = 0.0, accuracyM = 5.0)
+        ride(300, 20.0)
+        // A 4-minute stop: the position wanders up to 8 m around the bike, the speed stays 0.
+        repeat(240) {
+            s++
+            val dLat = (random.nextDouble() - 0.5) * 16 / 111_195.0
+            val dLon = (random.nextDouble() - 0.5) * 16 / 78_600.0
+            f += Fix(LatLon(lat + dLat, 9.0 + dLon), s * 1000L, speedMps = random.nextDouble() * 0.6, accuracyM = 12.0)
+        }
+        ride(200, 15.0)
+        // A tunnel: 60 s with no fix, ridden at 20 m/s; the first fix out of it has no speed.
+        s += 60; lat += 60 * 20.0 / 111_195.0
+        f += Fix(LatLon(lat, 9.0), s * 1000L, accuracyM = 8.0)
+        ride(200, 18.0)
+        val sum = TrackRecorder.build(f, "r", 5, 0)!!.summary
+        assertTrue(sum.averageKmh <= sum.maxKmh, "average ${sum.averageKmh} over top ${sum.maxKmh}")
+        // Ridden: 6 + 3 + 1.2 + 3.6 km in 760 s of riding; the stop is not distance.
+        assertTrue(abs(sum.km - 13.8) < 0.15, "km ${sum.km}")
+        assertTrue(abs(sum.movingS - 760) <= 2, "moving ${sum.movingS}")
+    }
+
     @Test
     fun waitingBeforeTheStartIsNotAStop() {
         val f = fixes(400, 15.0, stillFrom = 0, stillFor = 200)
@@ -143,7 +179,9 @@ class TrackTest {
 
         val csv = OutingFacts.curvesCsv(LeanSummary(LeanStatus.OK, listOf(curve)))
         assertEquals(2, csv.trim().lines().size)
-        assertTrue(csv.lines()[1].startsWith("1,10,6.0,right,31,20,30,70,50,65,3.0,-1.0,false,1.5,0"))
+        assertEquals("1,10,6.0,right,31,20,30,70,50,65,3.0,-1.0,false,1.5,0,", csv.lines()[1], "no sideways acceleration on an older curve")
+        assertTrue(csv.lines()[0].endsWith(",corrections,lateral_mps2"))
+        assertTrue(OutingFacts.curvesCsv(LeanSummary(LeanStatus.OK, listOf(curve.copy(lateral = 6.4)))).lines()[1].endsWith(",0,6.4"))
         assertFalse("45.01" in csv, "no positions in the file")
     }
 }

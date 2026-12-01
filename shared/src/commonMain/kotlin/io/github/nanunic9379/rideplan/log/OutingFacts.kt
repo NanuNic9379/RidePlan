@@ -72,14 +72,15 @@ object OutingFacts {
     /** One line per curve, for a spreadsheet. Positions are left out: the file may be shared. */
     fun curvesCsv(lean: LeanSummary): String = buildString {
         append("n,start_s,duration_s,side,max_lean_deg,mean_lean_deg,physics_lean_deg,entry_kmh,apex_kmh,exit_kmh,")
-        append("max_brake_mps2,brake_at_s,trail_braking,reopen_s,corrections\n")
+        append("max_brake_mps2,brake_at_s,trail_braking,reopen_s,corrections,lateral_mps2\n")
         lean.curves.forEachIndexed { i, c ->
             append(i + 1).append(',').append(c.t).append(',').append(c.durS).append(',')
             append(if (c.right) "right" else "left").append(',')
             append(c.absLean).append(',').append(c.meanLean).append(',').append(kotlin.math.abs(c.physicsLean)).append(',')
             append(c.entryKmh).append(',').append(c.apexKmh).append(',').append(c.exitKmh).append(',')
             append(c.brake).append(',').append(c.brakeAt ?: "").append(',').append(c.trailBraking).append(',')
-            append(c.reopenS ?: "").append(',').append(c.corrections).append('\n')
+            append(c.reopenS ?: "").append(',').append(c.corrections).append(',')
+            append(c.lateral ?: "").append('\n')
         }
     }
 }

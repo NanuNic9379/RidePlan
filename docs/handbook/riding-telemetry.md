@@ -33,7 +33,7 @@ than 90 m/s, are left out (`TrackRecorder.MAX_ACCURACY_M`, `MAX_SPEED_MPS`).
   inside the curve, which can be a different moment from the maximum lean. It ignores tyre width and the
   rider's body position, so it differs from the measured lean.
 - **Entry → slowest → exit**: GPS speed at the start, minimum and end of the curve.
-- **Hardest braking**: the largest deceleration of the GPS speed from 4 s before the curve to its slowest
+- **Strongest slowing down (from GPS)** (`brake`, `brakeAt`): the largest deceleration of the GPS speed from 4 s before the curve to its slowest
   point, in m/s², and when (seconds from the entry; negative = before). From the GPS speed, so engine
   braking and climbs count too.
 - **Deceleration in lean (from GPS)** (`trailBraking`): yes when at least 5 samples at 10 Hz
@@ -48,6 +48,59 @@ than 90 m/s, are left out (`TrackRecorder.MAX_ACCURACY_M`, `MAX_SPEED_MPS`).
 Limits: GPS speed arrives about once a second and is interpolated; accuracy gets worse under trees, in
 tunnels and between buildings. Very short lean changes are smoothed by the filter. Where there is no
 sensor data the lean is absent, never 0° (`leanGaps`, `leanUntilS`).
+
+## Curve sheet
+
+Opened from a curve row of the outing page or from "Open curve" on a point of the map
+(`Dest.Curve`, `CurveSheetPage`); the pure part is `CurveSheet` in `log/CurveSheet.kt`. Curves are
+numbered in the order they were ridden, as on the map. Every figure shows its unit and its origin:
+
+| Figure | Unit | Origin |
+|---|---|---|
+| Side, duration, most and average lean, lean changes | –, s, ° | Estimated (motion sensors) |
+| Entry, slowest, exit speed | km/h or mph | Measured (GPS) |
+| Lean the speed asks for, strongest slowing down, deceleration in lean, back on the throttle | °, m/s², s | Calculated |
+| Most sideways acceleration (`lateral`) | m/s² and g | Calculated: v·ω at the moment of `physicsLean`, so g·tan of it |
+
+A figure that cannot be computed shows "–" and why, never 0. `lateral`, `marks` and `gpsGapS` were added
+to `CurveStat` as optional fields: on older outings they are null and the sheet says they were not saved.
+The curves CSV has a `lateral_mps2` column at the end (empty on older curves).
+
+**Chart.** Lean (°, right above zero), speed and deceleration on a shared time axis, seconds from the
+entry, at 5 Hz (`CHART_HZ`) from up to 2 s before the entry (`CHART_MARGIN_S`) to 2 s after the exit.
+The samples are aligned to the entry time, so `ChartMarks.entry` is exactly the sample of `entryKmh`;
+`apex`, `exit` and `brake` are the samples nearest to the moments of `apexKmh`, `exitKmh` and `brake`
+(within 100 ms). Curves saved before `marks` get them back only when the chart has its full margins
+(then the slowest point is the lowest km/h inside the curve); otherwise the chart has no markers and
+says so. The deceleration trace is the change of the chart's GPS speed over ±1 s (`DECEL_HALF`),
+positive when slowing down; it is missing (the line stops) where that window runs past the chart.
+Below the chart the key values at each marker are listed as text.
+
+**Recording of this curve** (`CurveSheet.quality`): about the recording, never the riding.
+**Limited** when the longest wait between GPS positions from 4 s before the curve to its end
+(`gpsGapS`) is over 5 s (`RecordingQuality.GAP_S`); **Fair** when it is 2.5 s or more (`GAP_FAIR_S`) or
+the curve lasted under 3 s (`SHORT_S`); the GPS and sensor levels of the whole outing count too.
+
+**Left / right.** Each side shows how many curves are behind its average. With fewer than 5 curves on
+a side (`MIN_SIDE_CURVES`) the page says there are not enough curves to compare.
+
+### Threshold calibration
+
+Checked on the simulated ride of `LeanAnalysisTest` (three curves at 30°, 40° and 20°, 1 Hz GPS, seeds
+1-3) and on a synthetic slowing down in `theDecelerationTraceShowsARealSlowingDown`:
+
+| Threshold | Value | Why |
+|---|---|---|
+| `MIN_BRAKE` | 0.5 m/s² | Whole km/h over 2 s move the trace by about 0.14 m/s² per km/h; on the steady curves of the simulation it stays below 0.5, while 20 → 12 m/s in 3 s peaks at 2.7 m/s². Under it the sheet says "no clear slowing down". |
+| `DECEL_HALF` | ±1 s | Two GPS positions apart: smooths the steps of the 1 Hz speed without hiding a 3 s slowing down. |
+| `GAP_FAIR_S` | 2.5 s | The simulation (and a normal phone) gives 1.0 s; 2.5 s means at least one position missing on each side. |
+| `SHORT_S` | 3 s | Three GPS positions or fewer inside the curve. |
+| `MIN_SIDE_CURVES` | 5 | A product choice: under it an average says more about chance than about the rider. |
+
+Also checked there: the markers fall within one sample (0.2 s) of the times of entry, exit and
+strongest slowing down, the speeds at the markers are within 1 km/h of `entryKmh`, `apexKmh` and
+`exitKmh`, and atan(`lateral`/g) is within 4° of the simulated lean. These values come from simulation
+only; they are to be revisited with real recordings (A6).
 
 ## Recording quality
 

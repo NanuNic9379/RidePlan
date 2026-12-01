@@ -1019,8 +1019,7 @@
     <string name="lean_chart_speed">Speed</string>
     <string name="lean_physics">Lean the speed asks for</string>
     <string name="lean_mean">Average lean</string>
-    <string name="lean_speeds">Entry → slowest → exit</string>
-    <string name="lean_brake">Hardest braking</string>
+    <string name="lean_brake">Strongest slowing down (from GPS)</string>
     <string name="lean_brake_value">%1$s m/s², %2$s</string>
     <string name="lean_before">%1$s s before the curve</string>
     <string name="lean_inside">%1$s s into the curve</string>
@@ -1225,4 +1224,44 @@
         <item quantity="one">%1$d of your %2$d outing</item>
         <item quantity="other">%1$d of your %2$d outings</item>
     </plurals>
+    <string name="curve_origins">Each figure says where it comes from. Measured: read from the GPS as it is. Calculated: worked out from measured values with a formula. Estimated: inferred from the phone’s motion sensors; a few degrees off is normal.</string>
+    <string name="curve_origin_measured">Measured, GPS</string>
+    <string name="curve_origin_calculated">Calculated</string>
+    <string name="curve_origin_estimated">Estimated, motion sensors</string>
+    <string name="curve_section_curve">The curve</string>
+    <string name="curve_section_speed">Speed</string>
+    <string name="curve_section_chart">Through the curve</string>
+    <string name="curve_section_recording">Recording of this curve</string>
+    <string name="curve_side">Side</string>
+    <string name="curve_duration">Duration</string>
+    <string name="curve_seconds">%1$s s</string>
+    <string name="curve_max_lean">Most lean</string>
+    <string name="curve_entry">Entry speed</string>
+    <string name="curve_slowest">Slowest speed</string>
+    <string name="curve_exit">Exit speed</string>
+    <string name="curve_decel_none">No clear slowing down (under %1$s m/s²)</string>
+    <string name="curve_lateral">Most sideways acceleration</string>
+    <string name="curve_lateral_value">%1$s m/s² (%2$s g)</string>
+    <string name="curve_not_saved">Not saved for outings recorded before this version of the app.</string>
+    <string name="curve_info_lateral">How hard the curve pushed the bike sideways, at the moment it was greatest: the GPS speed multiplied by how fast the bike was turning (gyroscope), v·ω, in m/s² (9.8 m/s² = 1 g). It is the same moment as “Lean the speed asks for”. Calculated, not read from a sensor of its own; it says nothing about the grip of the tyres.</string>
+    <string name="curve_chart_note">Lean: right is above the zero line, left below. Time in seconds from the entry of the curve; the chart starts up to 2 s before and ends up to 2 s after.</string>
+    <string name="curve_axis_decel">Deceleration from GPS speed (m/s²), above 0 = slowing down</string>
+    <string name="curve_mark_entry">Entry</string>
+    <string name="curve_mark_slowest">Slowest</string>
+    <string name="curve_mark_exit">Exit</string>
+    <string name="curve_mark_decel">Strongest slowing down</string>
+    <string name="curve_marks_missing">No markers on this chart: it was saved by an older version of the app.</string>
+    <string name="curve_chart_description">Chart of lean, speed and deceleration through the curve. The key values are listed below it.</string>
+    <string name="curve_key_values">Key values</string>
+    <string name="curve_key_line">%1$s, %2$s s: lean %3$s, %4$s</string>
+    <string name="curve_key_decel">%1$s, %2$s s: %3$s m/s²</string>
+    <string name="curve_quality_good">Nothing to point out: a GPS position about every second and the sensors recording throughout.</string>
+    <string name="curve_note_gps_gap">Up to %1$s s without a GPS position around this curve: its speeds are filled in across the gap.</string>
+    <string name="curve_note_short">A short curve: its speeds come from only a few GPS positions.</string>
+    <string name="curve_note_gps">The GPS of the whole outing was not at its best: see Recording quality on the outing page.</string>
+    <string name="curve_note_sensors">The motion sensors of the whole outing were not at their best: see Recording quality on the outing page.</string>
+    <string name="curve_info_quality">How well this curve was recorded, not how it was ridden. Fair when there was no GPS position for 2.5 s or more around the curve, when the curve lasted under 3 s, or when the GPS or the sensors of the whole outing were Fair. Limited when there was no GPS position for more than 5 s, or the outing was Limited.</string>
+    <string name="curve_previous">Previous curve</string>
+    <string name="curve_next">Next curve</string>
+    <string name="curve_compare_few">Not enough curves to compare left and right: fewer than %1$d on a side.</string>
 </resources>
