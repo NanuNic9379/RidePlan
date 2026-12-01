@@ -1018,6 +1018,7 @@
     <string name="lean_most">Meiste Schräglage</string>
     <string name="lean_more_changes">Kurven mit mehr Schräglagenänderungen</string>
     <string name="lean_export_csv">Kurven exportieren (CSV)</string>
+    <string name="outing_export_points_csv">Punkte-CSV (ohne Positionen)</string>
     <string name="lean_after">nach %1$s</string>
     <string name="lean_chart_lean">Schräglage</string>
     <string name="lean_chart_speed">Tempo</string>
