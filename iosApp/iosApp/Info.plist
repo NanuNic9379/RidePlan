@@ -18,6 +18,8 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSMotionUsageDescription</key>
+	<string>While you navigate, RidePlan reads the phone's motion sensors to work out your lean angles for the ride statistics and, if you turn it on, to detect a crash. The readings stay on your phone.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

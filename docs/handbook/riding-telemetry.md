@@ -18,6 +18,12 @@ Code: `shared/.../log/Lean.kt` (`LeanAnalysis`, `CurveStat`), `log/RecordingQual
 Both are on the same monotonic clock (elapsed realtime). Fixes less accurate than 30 m, or implying more
 than 90 m/s, are left out (`TrackRecorder.MAX_ACCURACY_M`, `MAX_SPEED_MPS`).
 
+iPhone (not wired yet: the iPhone app has no navigation): `iosMain/.../nav/IosMotion.kt` reads
+CoreMotion device motion at 20 Hz, one reading per sample rather than a 50 ms mean. `log/CoreMotionSample.kt`
+converts it to the Android meaning: same axes and rotation rate; specific force
+= −(gravity + userAcceleration) × 9.80665, since CoreMotion gives g with the opposite sign; time =
+CoreMotion's uptime in ms, so the iPhone fixes must be stamped on that clock (`IosMotion.uptimeMs`).
+
 ## Lean and curves
 
 - **Lean**: angle between the true vertical and the bike's axis, around the forward axis, in degrees,
