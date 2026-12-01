@@ -48,6 +48,17 @@ kotlin {
     }
 }
 
+// Validation bench of the lean analysis (#296 A6), see docs/handbook/lean-validation.md: the fixtures
+// folder is an input of the host tests, and the -PleanFixtures.* properties reach the test JVM.
+tasks.withType<Test>().configureEach {
+    val fixtures = layout.projectDirectory.dir("src/androidHostTest/fixtures/lean")
+    inputs.files(fileTree(fixtures)).withPropertyName("leanFixtures")
+    systemProperty("rideplan.leanFixtures", fixtures.asFile.absolutePath)
+    for (key in listOf("regenerate", "import", "name", "synthetic")) {
+        providers.gradleProperty("leanFixtures.$key").orNull?.let { systemProperty("rideplan.leanFixtures.$key", it) }
+    }
+}
+
 compose.resources {
     packageOfResClass = "io.github.nanunic9379.rideplan.resources"
 }

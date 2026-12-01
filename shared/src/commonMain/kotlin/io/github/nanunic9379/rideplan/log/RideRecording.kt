@@ -226,6 +226,36 @@ object RecordingCodec {
     }
 
     /**
+     * Writes [data] as a recording file, fixes and motion samples merged in time order (a fix
+     * before a sample with the same time), as [RideRecording] writes them. For test fixtures.
+     */
+    fun encode(data: RecordedData): ByteArray {
+        val m = data.motion
+        val out = ByteArray(HEADER_BYTES + data.fixes.size * FIX_BYTES + m.size * MOTION_BYTES)
+        header().copyInto(out)
+        var o = HEADER_BYTES
+        val scratch = ByteArray(MAX_RECORD_BYTES)
+        var f = 0
+        var s = 0
+        while (f < data.fixes.size || s < m.size) {
+            val n = if (f < data.fixes.size && (s >= m.size || data.fixes[f].timeMs <= m.timeMs(s))) {
+                encodeFix(data.fixes[f++], scratch)
+            } else {
+                val k = s++
+                encodeMotion(
+                    m.timeMs(k),
+                    m.gyro(k, 0).toFloat(), m.gyro(k, 1).toFloat(), m.gyro(k, 2).toFloat(),
+                    m.accel(k, 0).toFloat(), m.accel(k, 1).toFloat(), m.accel(k, 2).toFloat(),
+                    scratch,
+                )
+            }
+            scratch.copyInto(out, o, 0, n)
+            o += n
+        }
+        return out
+    }
+
+    /**
      * Reads a recording; null when it is not one. A file cut in the middle of a record (the app
      * was killed) gives everything before the cut, with [RecordedData.complete] false.
      */
