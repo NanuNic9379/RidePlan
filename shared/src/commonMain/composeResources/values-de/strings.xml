@@ -352,6 +352,7 @@
     <string name="bike_delete_title">%1$s löschen?</string>
     <string name="bike_delete_text">Deine Touren und das Fahrtenbuch bleiben, wie sie sind.</string>
     <string name="maintenance_title">Wartung</string>
+    <string name="maintenance_hint">Die Erinnerungen richten sich nach Endantrieb und Kühlung dieses Motorrads.</string>
     <string name="maintenance_chain">Kette</string>
     <string name="maintenance_shaft">Kardan</string>
     <string name="maintenance_belt">Riemen</string>

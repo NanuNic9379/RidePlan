@@ -19,6 +19,8 @@ import io.github.nanunic9379.rideplan.resources.route_stops_title
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import org.jetbrains.compose.resources.stringResource
+import io.github.nanunic9379.rideplan.ui.ChoiceChip
+import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
 
 /**
  * The named intermediate stops: stop there (you reach it) or pass nearby without entering the town (#29).
@@ -36,18 +38,15 @@ fun StopKindsRow(stops: List<Stop>, enabled: Boolean, onToggle: (Int) -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChoiceChipRow {
             items.forEach { (i, s) ->
                 val pass = s.kind == Stop.Kind.PASS
                 val name = s.name.orEmpty().substringBefore(',').take(28)
-                FilterChip(
+                ChoiceChip(
                     selected = pass,
                     onClick = { onToggle(i) },
                     enabled = enabled,
-                    label = {
-                        Text(stringResource(if (pass) Res.string.route_stop_pass else Res.string.route_stop_stop, name), maxLines = 1)
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    label = stringResource(if (pass) Res.string.route_stop_pass else Res.string.route_stop_stop, name),
                 )
             }
         }

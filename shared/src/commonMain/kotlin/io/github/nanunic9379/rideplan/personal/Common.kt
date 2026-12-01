@@ -180,6 +180,17 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** The name of one field inside a section: smaller than [SectionLabel], not a heading. */
+@Composable
+fun FieldLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
+}
+
 /** Rows grouped on a card, with thin dividers between them. */
 @Composable
 fun RowGroup(content: @Composable ColumnScope.() -> Unit) {
