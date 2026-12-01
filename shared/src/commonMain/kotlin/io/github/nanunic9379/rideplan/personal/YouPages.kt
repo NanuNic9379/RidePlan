@@ -58,6 +58,8 @@ import io.github.nanunic9379.rideplan.profile.PeriodStats
 import io.github.nanunic9379.rideplan.profile.PrivateZonesSection
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
+import io.github.nanunic9379.rideplan.profile.TYRES_MAX_LENGTH
+import io.github.nanunic9379.rideplan.profile.TyreFitting
 import io.github.nanunic9379.rideplan.profile.RideStats
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.appliesTo
@@ -70,6 +72,8 @@ import io.github.nanunic9379.rideplan.profile.parseDecimal
 import io.github.nanunic9379.rideplan.profile.symbol
 import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.profile.toKm
+import io.github.nanunic9379.rideplan.profile.tyreFitting
+import io.github.nanunic9379.rideplan.profile.tyresValidOn
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.bike_adventure
 import io.github.nanunic9379.rideplan.resources.bike_boxer_short
@@ -100,6 +104,11 @@ import io.github.nanunic9379.rideplan.resources.bike_range_text
 import io.github.nanunic9379.rideplan.resources.bike_scooter
 import io.github.nanunic9379.rideplan.resources.bike_small_rule
 import io.github.nanunic9379.rideplan.resources.bike_sport
+import io.github.nanunic9379.rideplan.resources.bike_tyres
+import io.github.nanunic9379.rideplan.resources.bike_tyres_fitted
+import io.github.nanunic9379.rideplan.resources.bike_tyres_fitted_km
+import io.github.nanunic9379.rideplan.resources.bike_tyres_hint
+import io.github.nanunic9379.rideplan.resources.bike_tyres_source
 import io.github.nanunic9379.rideplan.resources.bike_tank
 import io.github.nanunic9379.rideplan.resources.bike_touring
 import io.github.nanunic9379.rideplan.resources.bike_type
@@ -527,6 +536,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
     var cooling by remember(id) { mutableStateOf(old?.cooling ?: Cooling.UNKNOWN) }
     var cylinders by remember(id) { mutableStateOf(old?.cylinders) }
     var layout by remember(id) { mutableStateOf(old?.layout ?: EngineLayout.UNKNOWN) }
+    var tyres by remember(id) { mutableStateOf(old?.tyres.orEmpty()) }
     var odometer by remember(id) { mutableStateOf(old?.odometerKm?.takeIf { it > 0 }?.let { units.of(it.toDouble()).roundToInt().toString() }.orEmpty()) }
     val initialRules = remember(id) {
         val defaults = defaultMaintenanceRules(old?.finalDrive ?: FinalDrive.UNKNOWN, old?.cooling ?: Cooling.UNKNOWN)
@@ -556,6 +566,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
         odometerKm = odometer.toIntOrNull()?.takeIf { it > 0 }?.let { units.toKm(it.toDouble()).roundToInt() } ?: 0,
         maintenance = maintenanceRules.filter { it.task.appliesTo(finalDrive, cooling) },
         maintenanceLog = old?.maintenanceLog.orEmpty(),
+        tyres = tyres.trim(),
         tankLitres = if (tank == tank0) old?.tankLitres else parseDecimal(tank)?.let(fuel::tankToLitres),
         kmPerLitre = if (use == use0) old?.kmPerLitre else parseDecimal(use)?.let(fuel::economyToKmPerLitre),
         electricRangeKm = if (electric == electric0) old?.electricRangeKm else parseDecimal(electric)?.let(units::toKm),
@@ -602,6 +613,21 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
                 title = stringResource(Res.string.bike_no_motorways),
             )
         }
+        // Tyres (#296): what the rider writes, and when they went on from the maintenance log.
+        SectionLabel(stringResource(Res.string.bike_tyres))
+        OutlinedTextField(
+            value = tyres,
+            onValueChange = { tyres = it.take(TYRES_MAX_LENGTH) },
+            label = { Text(stringResource(Res.string.bike_tyres_hint)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        val fitting = draft.tyreFitting()
+        Text(
+            if (fitting != null) tyreFittingText(fitting, withKm = true) else stringResource(Res.string.bike_tyres_source),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         SectionLabel(stringResource(Res.string.maintenance_title))
         Text(stringResource(Res.string.maintenance_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FieldLabel(stringResource(Res.string.maintenance_drive))
@@ -795,6 +821,31 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             },
         )
     }
+}
+
+/** "Fitted on 12 Mar 2026 (1,200 km ago)"; the km only when asked and known. */
+@Composable
+internal fun tyreFittingText(fitting: TyreFitting, withKm: Boolean): String {
+    val km = fitting.kmSince?.takeIf { withKm && it > 0 }
+    return if (km != null) stringResource(Res.string.bike_tyres_fitted_km, dateText(fitting.at), distanceText(km.toDouble()))
+    else stringResource(Res.string.bike_tyres_fitted, dateText(fitting.at))
+}
+
+/**
+ * The tyres of the bike ridden on [day] (#296), on the outing page: by name, as outings keep
+ * it. Nothing when the bike is gone, has no tyres written, or changed them after that day.
+ */
+@Composable
+internal fun OutingTyres(bikes: List<Bike>, bikeName: String?, day: Long) {
+    val name = bikeName?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return
+    val bike = bikes.firstOrNull { it.name.trim().lowercase() == name }?.takeIf { it.tyresValidOn(day) } ?: return
+    // The km since fitting are counted to today's odometer, not to the day of the outing.
+    val fitted = bike.tyreFitting(day)?.let { tyreFittingText(it, withKm = false) }
+    Text(
+        listOfNotNull("${stringResource(Res.string.bike_tyres)}: ${bike.tyres}", fitted).joinToString(" · "),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** 7.5 → "7.5", 35.0 → "35": what was typed, read back. */
