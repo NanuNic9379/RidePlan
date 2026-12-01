@@ -131,10 +131,12 @@ fun OutingPage(
     val rideTitle = title(saved)
     SubPage(rideTitle, onBack = { rides.back() }) {
         Text(
-            listOfNotNull(dateText(day), saved.riddenWith[day], saved.riddenNotes[day]).joinToString(" · "),
+            listOfNotNull(dateText(day), saved.bikeName(day, store.data.bikes), saved.riddenNotes[day]).joinToString(" · "),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // Editable later (#296 D1): the rider may not have answered at the end of the ride.
+        RoadSurfacePicker(saved.surface(day)) { s -> store.update { it.setOutingSurface(rideId, day, s) } }
         val leanAt = remember(track) { track?.lean?.leanPoints() }
         val lean = track?.lean
         // In the order they were ridden: "Curve 12" is the twelfth.

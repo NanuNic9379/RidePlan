@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.MenuItem
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.RenameDialog
@@ -160,9 +161,11 @@ fun RideDetailPage(
         val day = saved.ridden.lastOrNull() ?: return
         val bike = saved.riddenWith[day]
         val note = saved.riddenNotes[day]
+        val bikeId = saved.riddenBikeIds[day]
+        val surface = saved.surface(day)
         store.update { it.undoRidden(id) }
         undoSnackbar(removedOutingMessage) {
-            store.update { it.restoreRidden(id, day, bike, note) }
+            store.update { it.restoreRidden(id, day, bike, note, bikeId = bikeId, surface = surface) }
         }
     }
 
@@ -270,7 +273,7 @@ fun RideDetailPage(
         platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrRideSection(it, store, saved, saved.toRide().ownOptions ?: rides.options, actions?.shareText) }
         if (received == null) {
             Notes(store, saved)
-            History(saved, onUndo = ::removeLastOuting)
+            History(saved, store.data.bikes, onUndo = ::removeLastOuting)
         }
         Text(
             stringResource(Res.string.detail_footer, sourceText(saved.toRide()), dateText(saved.savedAt)),
@@ -364,14 +367,14 @@ private fun Notes(store: ProfileStore, saved: SavedRide) {
 }
 
 @Composable
-private fun History(saved: SavedRide, onUndo: () -> Unit) {
+private fun History(saved: SavedRide, bikes: List<Bike>, onUndo: () -> Unit) {
     val n = saved.ridden.size
     SectionLabel(if (n == 0) stringResource(Res.string.detail_not_done) else pluralStringResource(Res.plurals.detail_done_times, n, n))
     for (day in saved.ridden.sortedDescending()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.heightIn(min = 40.dp)) {
             Icon(AppIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Text(
-                listOfNotNull(dateText(day), saved.riddenWith[day], saved.riddenNotes[day]).joinToString(" · "),
+                listOfNotNull(dateText(day), saved.bikeName(day, bikes), saved.riddenNotes[day]).joinToString(" · "),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }

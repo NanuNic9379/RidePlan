@@ -39,6 +39,7 @@ import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
+import io.github.nanunic9379.rideplan.resources.surface_value
 import io.github.nanunic9379.rideplan.resources.report_settings_title
 import io.github.nanunic9379.rideplan.resources.report_mode_ask
 import io.github.nanunic9379.rideplan.resources.report_mode_always
@@ -196,7 +197,9 @@ private fun rememberReport(store: ProfileStore, rideId: String, day: Long, track
     val units = LocalUnits.current
     val comma = decimalComma()
     val name = title(saved)
-    val subtitle = listOfNotNull(dateText(day), saved.riddenWith[day], saved.riddenNotes[day]).joinToString(" · ")
+    // The surface only when the rider set it (#296 D1): the report says nothing it was not told.
+    val surface = saved.surface(day)?.let { stringResource(Res.string.surface_value, stringResource(surfaceText(it))) }
+    val subtitle = listOfNotNull(dateText(day), saved.bikeName(day, store.data.bikes), surface, saved.riddenNotes[day]).joinToString(" · ")
     val planned = saved.shape
     return {
         withContext(Dispatchers.Default) { RideReport.build(track, name, subtitle, planned, units, comma, words) }
