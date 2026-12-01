@@ -3,7 +3,9 @@ package io.github.nanunic9379.rideplan.nav
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.route.Maneuver
+import io.github.nanunic9379.rideplan.route.StationOnRide
 import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.route.RoutingRegion
 import io.github.nanunic9379.rideplan.route.ValhallaRoute
@@ -49,6 +51,9 @@ class VoiceSessionTest {
         override fun startLocation(onFix: (Fix) -> Unit) = Unit
         override fun stopLocation() = Unit
         override fun speak(text: String) { said += text }
+        /** The voice finishes only when the test says so. */
+        var afterSpeech: (() -> Unit)? = null
+        override fun speakThen(text: String, onDone: () -> Unit) { said += text; afterSpeech = onDone }
         override fun stopSpeaking() = Unit
         override fun keepScreenOn(on: Boolean) = Unit
         override suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? = null
@@ -67,6 +72,8 @@ class VoiceSessionTest {
             when (r) {
                 is VoiceReply.HowFar -> "${r.remainingM.toInt()} m left"
                 VoiceReply.ConfirmEnd -> "End navigation?"
+                is VoiceReply.NearestFuel -> "Fuel ${r.label} in ${r.distanceM.toInt()} m"
+                VoiceReply.NoFuel -> "No fuel"
                 VoiceReply.Ending -> "Ending"
                 VoiceReply.NotEnding -> "Continuing"
                 VoiceReply.VoiceOn -> "Voice on"
@@ -160,6 +167,58 @@ class VoiceSessionTest {
         now += 60_000
         say(s, phone, "yes")
         assertEquals(0, ended)
+    }
+
+    @Test
+    fun theMicrophoneReopensOnceAfterTheEndQuestion() {
+        var ended = 0
+        val phone = Phone(Mic())
+        val s = session(phone) { ended++ }
+        say(s, phone, "end navigation")
+        assertEquals(1, phone.mic!!.opened)
+        // The question is still being spoken: the microphone stays closed until it is done.
+        phone.mic.next = VoiceResult.Heard("yes")
+        phone.afterSpeech!!.invoke()
+        assertEquals(2, phone.mic.opened)
+        assertEquals(1, ended)
+        // One answer only: a wrong answer does not open it again.
+        phone.afterSpeech = null
+        assertEquals(2, phone.mic.opened)
+    }
+
+    @Test
+    fun theMicrophoneDoesNotReopenAfterTheQuestionExpired() {
+        val phone = Phone(Mic())
+        val s = session(phone)
+        say(s, phone, "end navigation")
+        now += 60_000
+        phone.afterSpeech!!.invoke()
+        assertEquals(1, phone.mic!!.opened)
+    }
+
+    @Test
+    fun nearestFuelIsTheNextStationAhead() {
+        val phone = Phone(Mic())
+        val s = session(phone)
+        s.fuelStations = listOf(
+            StationOnRide(FuelStation(shape[5], name = "Behind"), 0.5, 0.1),
+            StationOnRide(FuelStation(shape[20], name = "Far"), 2.0, 0.1),
+            StationOnRide(FuelStation(shape[12], name = "Near"), 1.2, 0.1),
+        )
+        s.start()
+        s.onFix(Fix(shape[10], 1000, speedMps = 10.0, accuracyM = 5.0))
+        say(s, phone, "nearest fuel")
+        assertTrue(phone.said.last().startsWith("Fuel Near in "), phone.said.toString())
+    }
+
+    @Test
+    fun nearestFuelWithoutStationsSaysSo() {
+        val phone = Phone(Mic())
+        val s = session(phone)
+        s.start()
+        s.onFix(Fix(shape.first(), 1000, speedMps = 10.0, accuracyM = 5.0))
+        say(s, phone, "nearest fuel")
+        assertEquals("No fuel", phone.said.last())
     }
 
     @Test

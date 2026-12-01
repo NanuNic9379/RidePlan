@@ -8,8 +8,13 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -21,9 +26,88 @@ import io.github.nanunic9379.rideplan.nav.NavNotice
  * Android keeps delivering GPS fixes to the navigation and lets the voice speak. It does not read
  * the position itself, and it runs only from Navigate to Exit, the finish or the idle pause.
  * No Google services: the F-Droid build is the same.
+ *
+ * It also holds the media button of a headset or intercom while navigating, when the rider turned
+ * voice commands on (#227): a press opens the microphone, also with the screen off. The button is
+ * held only while this service runs and released as soon as it stops.
  */
 class NavigationService : Service() {
+    private var buttons: MediaSession? = null
+    private val main = Handler(Looper.getMainLooper())
+    private var waitingSecondPress: Runnable? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+    }
+
+    override fun onDestroy() {
+        releaseButton()
+        if (instance === this) instance = null
+        super.onDestroy()
+    }
+
+    /** Holds the media button when a press is wanted, lets it go otherwise. */
+    private fun applyButton() {
+        if (voiceButton == null) {
+            releaseButton()
+            return
+        }
+        if (buttons != null) return
+        val session = MediaSession(this, "RidePlan voice")
+        session.setCallback(object : MediaSession.Callback() {
+            override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean = onKey(mediaButtonIntent)
+        })
+        // Playing, so that the system sends the button here and not to a stopped player.
+        session.setPlaybackState(
+            PlaybackState.Builder()
+                .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT)
+                .setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .build(),
+        )
+        session.isActive = true
+        buttons = session
+    }
+
+    private fun releaseButton() {
+        waitingSecondPress?.let(main::removeCallbacks)
+        waitingSecondPress = null
+        buttons?.let { runCatching { it.isActive = false }; runCatching { it.release() } }
+        buttons = null
+    }
+
+    private fun onKey(intent: Intent): Boolean {
+        val config = voiceButton ?: return false
+        val key = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+        else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
+        if (key == null) return false
+        val toggle = key.keyCode == KeyEvent.KEYCODE_HEADSETHOOK || key.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
+            key.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY || key.keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE
+        if (!toggle && key.keyCode != KeyEvent.KEYCODE_MEDIA_NEXT) return false
+        // Both the press and the release arrive: act on the press only, once.
+        if (key.action != KeyEvent.ACTION_DOWN || key.repeatCount > 0) return true
+        when {
+            key.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT -> RidePlanMediaSessionListener.skipNext()
+            !config.doublePress -> config.onPress()
+            waitingSecondPress != null -> {
+                main.removeCallbacks(waitingSecondPress!!)
+                waitingSecondPress = null
+                config.onPress()
+            }
+            else -> {
+                // A single press stays with the music; the second one within the window is ours.
+                val single = Runnable {
+                    waitingSecondPress = null
+                    RidePlanMediaSessionListener.togglePlayback()
+                }
+                waitingSecondPress = single
+                main.postDelayed(single, DOUBLE_PRESS_MS)
+            }
+        }
+        return true
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -42,7 +126,7 @@ class NavigationService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (notice == null) stopSelf()
+        if (notice == null) stopSelf() else applyButton()
         return START_NOT_STICKY
     }
 
@@ -53,7 +137,11 @@ class NavigationService : Service() {
         super.onTaskRemoved(rootIntent)
     }
 
+    /** What a press of the headset media button does (#227). */
+    class VoiceButtonConfig(val onPress: () -> Unit, val doublePress: Boolean)
+
     companion object {
+        private const val DOUBLE_PRESS_MS = 450L
         private const val CHANNEL = "navigation"
         private const val NOTIFICATION_ID = 65
         private const val ACTION_STOP = "io.github.nanunic9379.rideplan.STOP_NAVIGATION"
@@ -61,6 +149,17 @@ class NavigationService : Service() {
         /** What the notification shows; null when navigation is not running in the background. */
         @Volatile
         private var current: NavNotice? = null
+
+        /** The headset media button while navigating; null when it is off or navigation is not running (#227). */
+        @Volatile
+        private var voiceButton: VoiceButtonConfig? = null
+        private var instance: NavigationService? = null
+
+        /** Holds (or lets go of) the headset media button, now if the service already runs. */
+        fun setVoiceButton(config: VoiceButtonConfig?) {
+            voiceButton = config
+            instance?.applyButton()
+        }
 
         /** The Stop action of the notification, or the app swiped away. */
         @Volatile

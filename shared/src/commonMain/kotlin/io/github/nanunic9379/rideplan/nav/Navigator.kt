@@ -204,7 +204,8 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
 
     fun update(fix: Fix): NavUpdate {
         val out = ArrayList<Announcement>()
-        val speed = fix.speedMps?.takeIf { it >= 0 } ?: derivedSpeed(fix)
+        // The receiver's speed unless it says 0 while the position is clearly moving (#300).
+        val speed = GroundSpeed.of(fix, lastFix)
         val accuracy = (fix.accuracyM ?: 10.0).coerceIn(0.0, 40.0)
         val snap = locate(fix, speed, accuracy)
         val limit = (if (offRoute) config.backOnRouteM else config.offRouteM) + accuracy
@@ -260,7 +261,8 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
         // the new route start with a short back-and-forth.
         val bearing = when {
             onRoute && route.line.points.size >= 2 -> route.line.bearingAt(at)
-            fix.bearing != null && (speed ?: 0.0) > 1.5 -> fix.bearing
+            // The receiver's course only when it also says it is moving: with a reported 0 it is stale.
+            fix.bearing != null && (fix.speedMps ?: speed ?: 0.0) > 1.5 -> fix.bearing
             else -> movedBearing(fix) ?: lastBearing
         }
         lastBearing = bearing
@@ -330,13 +332,6 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
         val prev = lastFix ?: return null
         if (distanceKm(prev.point, fix.point) * 1000 < MOVED_M) return null
         return RouteLine.bearing(prev.point, fix.point)
-    }
-
-    private fun derivedSpeed(fix: Fix): Double? {
-        val prev = lastFix ?: return null
-        val dt = (fix.timeMs - prev.timeMs) / 1000.0
-        if (dt <= 0 || dt > 10) return null
-        return distanceKm(prev.point, fix.point) * 1000 / dt
     }
 
     private fun announceTurns(next: PlacedManeuver?, distance: Double?, speed: Double, out: MutableList<Announcement>) {

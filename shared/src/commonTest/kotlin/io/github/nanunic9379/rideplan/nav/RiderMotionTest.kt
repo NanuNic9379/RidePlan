@@ -44,6 +44,17 @@ class RiderMotionTest {
     }
 
     @Test
+    fun aCutShortGlideHandsOverItsFrameClock() {
+        val frame = 5_000_000_000L
+        // The previous glide drew the frame before this one: count from it, so this frame moves.
+        assertEquals(frame - 16_666_667L, RiderMotion.glideStart(frame - 16_666_667L, frame))
+        // Settled, long ago or the same frame: start afresh on this frame.
+        assertEquals(frame, RiderMotion.glideStart(null, frame))
+        assertEquals(frame, RiderMotion.glideStart(frame - 2_000_000_000L, frame))
+        assertEquals(frame, RiderMotion.glideStart(frame, frame))
+    }
+
+    @Test
     fun pointAtFollowsTheRoad() {
         val corner = bend.pointAt(bend.along[1])!!
         assertEquals(45.001, corner.lat, 1e-9)

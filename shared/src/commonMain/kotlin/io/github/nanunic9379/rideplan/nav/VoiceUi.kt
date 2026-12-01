@@ -9,8 +9,11 @@ import io.github.nanunic9379.rideplan.resources.voice_duration_min
 import io.github.nanunic9379.rideplan.resources.voice_ending
 import io.github.nanunic9379.rideplan.resources.voice_how_far
 import io.github.nanunic9379.rideplan.resources.voice_how_far_no_time
+import io.github.nanunic9379.rideplan.resources.voice_nearest_fuel
+import io.github.nanunic9379.rideplan.resources.voice_nearest_fuel_unnamed
 import io.github.nanunic9379.rideplan.resources.voice_next_stop
 import io.github.nanunic9379.rideplan.resources.voice_next_stop_no_time
+import io.github.nanunic9379.rideplan.resources.voice_no_fuel
 import io.github.nanunic9379.rideplan.resources.voice_no_language
 import io.github.nanunic9379.rideplan.resources.voice_no_next_stop
 import io.github.nanunic9379.rideplan.resources.voice_no_permission
@@ -31,6 +34,11 @@ internal suspend fun voiceText(reply: VoiceReply, units: Units): String = when (
             ?: getString(Res.string.voice_next_stop_no_time, name, distance)
     }
     VoiceReply.NoNextStop -> getString(Res.string.voice_no_next_stop)
+    is VoiceReply.NearestFuel -> {
+        val distance = spokenText(reply.distanceM, units)
+        reply.label?.let { getString(Res.string.voice_nearest_fuel, it, distance) } ?: getString(Res.string.voice_nearest_fuel_unnamed, distance)
+    }
+    VoiceReply.NoFuel -> getString(Res.string.voice_no_fuel)
     is VoiceReply.HowFar -> {
         val distance = spokenText(reply.remainingM, units)
         reply.seconds?.let { getString(Res.string.voice_how_far, distance, spokenDuration(it)) }

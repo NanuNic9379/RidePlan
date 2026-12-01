@@ -325,6 +325,23 @@ class NavigatorTest {
     }
 
     @Test
+    fun aReportedZeroLosesToClearMovement() {
+        // #300: a receiver that says 0 while riding 20 m/s held the map at the slowest zoom.
+        val nav = Navigator(NavRoute(routedRide()))
+        nav.update(Fix(at(0.0), 0, speedMps = 0.0, accuracyM = 5.0))
+        val u = nav.update(Fix(at(20.0), 1000, speedMps = 0.0, accuracyM = 5.0))
+        near(20.0, assertNotNull(u.speedMps), 0.2)
+    }
+
+    @Test
+    fun aReportedZeroHoldsWhileStandingStill() {
+        val nav = Navigator(NavRoute(routedRide()))
+        nav.update(Fix(at(0.0), 0, speedMps = 0.0, accuracyM = 10.0))
+        val u = nav.update(Fix(at(6.0), 1000, speedMps = 0.0, accuracyM = 10.0))
+        assertEquals(0.0, u.speedMps)
+    }
+
+    @Test
     fun turnSigns() {
         assertEquals(TurnSign.RIGHT, right.sign)
         assertEquals(TurnSign.ARRIVE, arrive.sign)

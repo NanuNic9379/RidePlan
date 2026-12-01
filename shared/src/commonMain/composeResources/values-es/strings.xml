@@ -1072,9 +1072,17 @@
     <string name="voice_how_far">%1$s hasta la meta, unos %2$s.</string>
     <string name="voice_how_far_no_time">%1$s hasta la meta.</string>
     <string name="voice_no_next_stop">No hay más paradas antes de la meta.</string>
+    <string name="voice_nearest_fuel">Gasolinera más cercana: %1$s, a %2$s.</string>
+    <string name="voice_nearest_fuel_unnamed">Gasolinera más cercana a %1$s.</string>
+    <string name="voice_no_fuel">No se conoce ninguna gasolinera más adelante en esta ruta.</string>
+    <string name="voice_button_title">Botón del casco</string>
+    <string name="voice_button_off">No</string>
+    <string name="voice_button_double">Doble pulsación</string>
+    <string name="voice_button_single">Pulsación simple</string>
+    <string name="voice_button_note">El botón multimedia de un casco o intercomunicador abre el micrófono durante la navegación, también con la pantalla apagada. Una pulsación simple quita el botón a tu música mientras navegas; con la doble pulsación, la simple se queda para la música.</string>
     <string name="voice_skipped">Salto %1$s.</string>
     <string name="voice_on">Voz activada.</string>
-    <string name="voice_confirm_end">¿Terminar la navegación? Toca el micrófono y di sí.</string>
+    <string name="voice_confirm_end">¿Terminar la navegación? Di sí o no.</string>
     <string name="voice_ending">Termino la navegación.</string>
     <string name="voice_not_ending">Vale, la navegación sigue.</string>
     <string name="voice_not_understood">Perdona, no lo he entendido.</string>
@@ -1086,7 +1094,7 @@
     <string name="voice_button">Comando de voz</string>
     <string name="voice_listening">Escuchando…</string>
     <string name="voice_commands_title">Comandos de voz</string>
-    <string name="voice_commands_text">Toca el micrófono en la pantalla de navegación y di: repite, siguiente parada, cuánto falta, salta la parada, silencio, termina la navegación. El reconocimiento se hace en el teléfono y ningún audio sale de él. El micrófono solo se abre después de tu toque.</string>
+    <string name="voice_commands_text">Toca el micrófono en la pantalla de navegación, o pulsa el botón multimedia de tu casco, y di: repite, siguiente parada, cuánto falta, gasolinera más cercana, salta la parada, silencio, termina la navegación. El reconocimiento se hace en el teléfono y ningún audio sale de él. El micrófono solo se abre después de tu toque o pulsación, y una vez tras la pregunta para terminar la navegación.</string>
     <string name="voice_commands_unavailable">No disponible en este teléfono: necesita Android 12 o posterior y un paquete de voz sin conexión para tu idioma. RidePlan nunca usa reconocimiento en línea.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Eliminar datos de mapa sin usar</string>

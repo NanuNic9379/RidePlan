@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -92,6 +93,7 @@ import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
 import io.github.nanunic9379.rideplan.profile.MAX_OUTING_NOTE
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.Units
+import io.github.nanunic9379.rideplan.profile.VoiceButton
 import io.github.nanunic9379.rideplan.profile.of
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.emergency_alert_countdown
@@ -331,6 +333,8 @@ fun NavigationScreen(
     nowPlayingEnabled: Boolean = false,
     /** Voice commands (#227): the microphone button, when the rider turned them on and the phone can recognize speech offline. */
     voiceEnabled: Boolean = false,
+    /** Which press of the headset media button opens the microphone (#227). */
+    voiceButton: VoiceButton = VoiceButton.DOUBLE,
     /** Sensors for the lean statistics (#296), the rider's opt-in. */
     recordLean: Boolean = false,
     /** Crash alert (#229, #310): the rider's contacts and choices. */
@@ -375,6 +379,13 @@ fun NavigationScreen(
     LaunchedEffect(navRide, fuelStations) { stations = runCatching { fuelStations?.invoke(navRide.line) }.getOrNull() }
     val fuelReport = remember(stations, navRide) { stations?.let { FuelAlong.report(navRide.line, it, navRide.lengthKm) } }
     val fuelStops = fuelReport?.stations
+    SideEffect { session.fuelStations = fuelStops.orEmpty() }
+    // The headset or intercom button (#227): only while this screen is navigating and voice commands are on.
+    val buttonOn = voiceEnabled && voiceButton != VoiceButton.OFF && platform.voiceInput != null
+    DisposableEffect(session, buttonOn, voiceButton) {
+        platform.setVoiceButton(if (buttonOn) ({ session.listen() }) else null, voiceButton != VoiceButton.SINGLE)
+        onDispose { platform.setVoiceButton(null) }
+    }
     val nextFuel = fuelStops?.firstOrNull { it.km * 1000 > (session.update?.alongM ?: 0.0) + 100 }
     // Low range (#109): the last station that can be reached before a long stretch without fuel.
     val rangeWarning = remember(fuelReport, update?.alongM, session.rangeLeftKm) {

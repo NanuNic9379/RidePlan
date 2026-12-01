@@ -36,8 +36,19 @@ class RiderPose {
     internal var line: RouteLine? = null
     internal var onRoute = false
     internal var lastFix: TimeSource.Monotonic.ValueTimeMark? = null
+    /** The frame the glide last drew, while it is running; null once it has settled. */
+    internal var lastFrameNanos: Long? = null
 }
 
+/*
+ * The glide restarts at every fix (keyed on [update]) instead of running in one long-lived loop
+ * (#300). Restarting is cheap and seamless: each glide starts from the pose on screen, bearing and
+ * zoom ease exponentially from wherever they are, and the frame clock carries over through
+ * [RiderPose.lastFrameNanos], so no frame is skipped when a glide is cut short. A single loop would
+ * have to rebuild that same hand-over itself, idle when settled and read [update] through
+ * rememberUpdatedState, for no visible gain. The camera loop in NavigationScreen is already
+ * long-lived: it is keyed on the follow mode only and reads the pose through snapshotFlow.
+ */
 @Composable
 fun rememberRiderPose(update: NavUpdate?, line: RouteLine): RiderPose {
     val pose = remember { RiderPose() }
@@ -61,13 +72,21 @@ fun rememberRiderPose(update: NavUpdate?, line: RouteLine): RiderPose {
             pose.alongM = u.alongM
             pose.bearing = if (u.onRoute) line.headingAt(u.alongM) else u.bearing ?: pose.bearing
             pose.zoom = zoomTarget
+            pose.lastFrameNanos = null
             return@LaunchedEffect
         }
 
-        val start = withFrameNanos { it }
-        var previous = start
+        var start = -1L
+        var previous = 0L
         while (true) {
             val frame = withFrameNanos { it }
+            if (start < 0) {
+                // A glide cut short by this fix drew the last frame: carry on from it, so the
+                // first frame of this glide already moves instead of standing still.
+                start = RiderMotion.glideStart(pose.lastFrameNanos, frame)
+                previous = start
+            }
+            pose.lastFrameNanos = frame
             val t = ((frame - start) / 1_000_000.0 / durationMs).coerceIn(0.0, 1.0)
             val dt = (frame - previous) / 1_000_000_000.0
             previous = frame
@@ -90,6 +109,7 @@ fun rememberRiderPose(update: NavUpdate?, line: RouteLine): RiderPose {
             if (settled) {
                 pose.bearing = heading
                 pose.zoom = zoomTarget
+                pose.lastFrameNanos = null
                 break
             }
         }
@@ -112,6 +132,15 @@ object RiderMotion {
 
     /** How long to glide to a fix: the time since the previous one, within sane bounds. */
     fun glideMs(sincePreviousMs: Long?): Long = (sincePreviousMs ?: DEFAULT_GLIDE_MS).coerceIn(400L, 1500L)
+
+    /**
+     * Frame time a new glide counts from: the last frame drawn by the glide it replaces when that
+     * was moments ago, otherwise the [frame] it starts on.
+     */
+    fun glideStart(lastFrameNanos: Long?, frame: Long): Long =
+        if (lastFrameNanos != null && frame - lastFrameNanos in 1..MAX_CARRY_NANOS) lastFrameNanos else frame
+
+    private const val MAX_CARRY_NANOS = 100_000_000L
 
     private fun bandZoom(kmh: Double): Double = when {
         kmh < 40 -> ZOOM_SLOW
