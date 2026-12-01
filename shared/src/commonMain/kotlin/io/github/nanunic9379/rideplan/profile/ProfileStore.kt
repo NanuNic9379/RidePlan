@@ -5,11 +5,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 
 /**
  * The profile on the phone (#41): a JSON file read and written by the platform.
  * If the file is corrupted the app is not lost: it starts again from a new profile and
  * [backup] sets the old file aside.
+ *
+ * Fields this version does not know (written by a newer version, for example a setting added
+ * later) are kept when the file is written again: a rider who goes back to an older build and
+ * then updates does not lose them.
  */
 @Stable
 class ProfileStore(
@@ -18,6 +24,9 @@ class ProfileStore(
     private val backup: (String) -> Unit = {},
     private val now: () -> Long,
 ) {
+    /** The file as last read or written, to carry over the fields this version does not know. */
+    private var raw: JsonObject? = null
+
     var data by mutableStateOf(load())
         private set
 
@@ -25,7 +34,7 @@ class ProfileStore(
         val fresh = change(data)
         if (fresh == data) return
         data = fresh
-        write(encode(fresh))
+        write(encodeKeeping(fresh))
     }
 
     fun time(): Long = now()
@@ -33,6 +42,8 @@ class ProfileStore(
     /** Delete everything (#21): a fresh profile, written over the old file. */
     fun wipe() {
         backupNotice = null
+        // Everything goes, also what a newer version wrote.
+        raw = null
         update { it.wiped(now()) }
     }
 
@@ -59,13 +70,33 @@ class ProfileStore(
             backup(text)
             return ProfileData.fresh(now()).also { write(encode(it)) }
         }
+        raw = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
         // A file from an older version is brought up to date and written back at once, so the
-        // migration (e.g. the new bike id) happens only once.
-        encode(data).let { if (it != text) write(it) }
+        // migration (e.g. the new bike id) happens only once. A file from a newer version is left
+        // as it is: writing it back would add nothing.
+        if (data.version > (raw?.get("version")?.toString()?.toIntOrNull() ?: 0)) write(encodeKeeping(data))
         return data
     }
 
+    private fun encodeKeeping(data: ProfileData): String {
+        val known = json.encodeToJsonElement(ProfileData.serializer(), data).jsonObject
+        val merged = raw?.let { keepUnknown(it, known) } ?: known
+        raw = merged
+        return json.encodeToString(JsonObject.serializer(), merged)
+    }
+
     companion object {
+        /**
+         * [known] with the fields of [old] it does not have. Objects are merged field by field;
+         * lists and values always come from [known], so nothing deleted comes back.
+         */
+        internal fun keepUnknown(old: JsonObject, known: JsonObject): JsonObject = JsonObject(
+            known.mapValues { (key, value) ->
+                val before = old[key]
+                if (value is JsonObject && before is JsonObject) keepUnknown(before, value) else value
+            } + old.filterKeys { it !in known },
+        )
+
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
         fun encode(data: ProfileData): String = json.encodeToString(ProfileData.serializer(), data)
         fun decode(text: String): ProfileData = json.decodeFromString(ProfileData.serializer(), text).migrated()
