@@ -168,8 +168,13 @@ sealed interface Dest {
     /** A bike of the garage; null id = a new one. */
     data class BikePage(val id: String?) : Dest
     data object Log : Dest
-    /** One outing of the log (#299): the recorded road, figures and curves. */
-    data class Outing(val rideId: String, val day: Long) : Dest
+    /**
+     * One outing of the log (#299): the recorded road, figures and curves. [focus] asks once to
+     * show that curve (its number) on the road, from its sheet (#296 B4).
+     */
+    data class Outing(val rideId: String, val day: Long, val focus: Int? = null) : Dest
+    /** The sheet of one curve of an outing (#296 C1-C2), by its number in time order. */
+    data class Curve(val rideId: String, val day: Long, val number: Int) : Dest
     data object Zones : Dest
     data object PhotoSpots : Dest
     data object Privacy : Dest

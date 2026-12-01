@@ -81,6 +81,12 @@ interface NavigationPlatform {
     /** Asks for the foreground location permission if needed; true when granted. */
     suspend fun requestLocation(): Boolean
 
+    /**
+     * The last position the phone already knows, without asking for permission or starting the
+     * GPS; null when there is none or the permission was not given. Used for the map colours.
+     */
+    fun lastKnownPosition(): LatLon? = null
+
     /** GPS fixes, about one per second, until [stopLocation]. */
     fun startLocation(onFix: (Fix) -> Unit)
 

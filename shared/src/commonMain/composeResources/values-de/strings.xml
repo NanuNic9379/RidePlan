@@ -440,6 +440,11 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="theme_note">Dunkel schont abends die Augen; Hell ist in der Sonne besser lesbar.</string>
+    <string name="map_colors_title">Kartenfarben</string>
+    <string name="map_colors_daylight">Tageslicht folgen</string>
+    <string name="map_colors_light">Immer hell</string>
+    <string name="map_colors_dark">Immer dunkel</string>
+    <string name="map_colors_note">Tageslicht folgen: helle Karte am Tag, dunkle ab der Dämmerung, wo immer du bist. Der Rest der App behält sein Design.</string>
     <string name="wifi_only">Nur über WLAN laden</string>
     <string name="wifi_only_text">Straßendaten können Dutzende MB groß sein: im Mobilfunknetz fragt die App vorher</string>
     <string name="route_mobile_ask">Du bist im Mobilfunknetz. Straßendaten trotzdem herunterladen? Das verbraucht etwa %1$s deines Datenvolumens.</string>
@@ -1018,8 +1023,7 @@
     <string name="lean_chart_speed">Tempo</string>
     <string name="lean_physics">Schräglage, die das Tempo verlangt</string>
     <string name="lean_mean">Mittlere Schräglage</string>
-    <string name="lean_speeds">Einfahrt → langsamster Punkt → Ausfahrt</string>
-    <string name="lean_brake">Stärkste Bremsung</string>
+    <string name="lean_brake">Stärkstes Verlangsamen (aus GPS)</string>
     <string name="lean_brake_value">%1$s m/s², %2$s</string>
     <string name="lean_before">%1$s s vor der Kurve</string>
     <string name="lean_inside">%1$s s in der Kurve</string>
@@ -1224,4 +1228,44 @@
         <item quantity="one">%1$d von %2$d Ausfahrt</item>
         <item quantity="other">%1$d von %2$d Ausfahrten</item>
     </plurals>
+    <string name="curve_origins">Bei jedem Wert steht, woher er kommt. Gemessen: so vom GPS gelesen. Berechnet: mit einer Formel aus gemessenen Werten ermittelt. Geschätzt: aus den Bewegungssensoren des Telefons abgeleitet; ein paar Grad Abweichung sind normal.</string>
+    <string name="curve_origin_measured">Gemessen, GPS</string>
+    <string name="curve_origin_calculated">Berechnet</string>
+    <string name="curve_origin_estimated">Geschätzt, Bewegungssensoren</string>
+    <string name="curve_section_curve">Die Kurve</string>
+    <string name="curve_section_speed">Tempo</string>
+    <string name="curve_section_chart">Durch die Kurve</string>
+    <string name="curve_section_recording">Aufzeichnung dieser Kurve</string>
+    <string name="curve_side">Seite</string>
+    <string name="curve_duration">Dauer</string>
+    <string name="curve_seconds">%1$s s</string>
+    <string name="curve_max_lean">Größte Schräglage</string>
+    <string name="curve_entry">Tempo am Eingang</string>
+    <string name="curve_slowest">Geringstes Tempo</string>
+    <string name="curve_exit">Tempo am Ausgang</string>
+    <string name="curve_decel_none">Kein deutliches Verlangsamen (unter %1$s m/s²)</string>
+    <string name="curve_lateral">Größte Querbeschleunigung</string>
+    <string name="curve_lateral_value">%1$s m/s² (%2$s g)</string>
+    <string name="curve_not_saved">Für Ausfahrten, die vor dieser App-Version aufgezeichnet wurden, nicht gespeichert.</string>
+    <string name="curve_info_lateral">Wie stark die Kurve das Motorrad seitlich drückte, im Moment, in dem es am stärksten war: das GPS-Tempo mal wie schnell sich das Motorrad drehte (Gyroskop), v·ω, in m/s² (9,8 m/s² = 1 g). Es ist derselbe Moment wie bei „Schräglage, die das Tempo verlangt“. Berechnet, nicht von einem eigenen Sensor gelesen; sie sagt nichts über die Haftung der Reifen.</string>
+    <string name="curve_chart_note">Schräglage: rechts über der Nulllinie, links darunter. Zeit in Sekunden ab dem Kurveneingang; das Diagramm beginnt bis zu 2 s vorher und endet bis zu 2 s danach.</string>
+    <string name="curve_axis_decel">Verzögerung aus dem GPS-Tempo (m/s²), über 0 = langsamer werden</string>
+    <string name="curve_mark_entry">Eingang</string>
+    <string name="curve_mark_slowest">Langsamster Punkt</string>
+    <string name="curve_mark_exit">Ausgang</string>
+    <string name="curve_mark_decel">Stärkstes Verlangsamen</string>
+    <string name="curve_marks_missing">Keine Markierungen in diesem Diagramm: Es wurde von einer älteren App-Version gespeichert.</string>
+    <string name="curve_chart_description">Diagramm von Schräglage, Tempo und Verzögerung durch die Kurve. Die wichtigsten Werte stehen darunter.</string>
+    <string name="curve_key_values">Wichtigste Werte</string>
+    <string name="curve_key_line">%1$s, %2$s s: Schräglage %3$s, %4$s</string>
+    <string name="curve_key_decel">%1$s, %2$s s: %3$s m/s²</string>
+    <string name="curve_quality_good">Nichts Auffälliges: etwa jede Sekunde eine GPS-Position und die Sensoren zeichneten durchgehend auf.</string>
+    <string name="curve_note_gps_gap">Bis zu %1$s s ohne GPS-Position rund um diese Kurve: Das Tempo wird über die Lücke hinweg ergänzt.</string>
+    <string name="curve_note_short">Eine kurze Kurve: Ihr Tempo stammt aus nur wenigen GPS-Positionen.</string>
+    <string name="curve_note_gps">Das GPS der ganzen Ausfahrt war nicht optimal: siehe Aufzeichnungsqualität auf der Seite der Ausfahrt.</string>
+    <string name="curve_note_sensors">Die Bewegungssensoren der ganzen Ausfahrt waren nicht optimal: siehe Aufzeichnungsqualität auf der Seite der Ausfahrt.</string>
+    <string name="curve_info_quality">Wie gut diese Kurve aufgezeichnet wurde, nicht wie sie gefahren wurde. Mittel, wenn rund um die Kurve 2,5 s oder länger keine GPS-Position kam, wenn die Kurve kürzer als 3 s war oder wenn GPS oder Sensoren der ganzen Ausfahrt Mittel waren. Eingeschränkt, wenn mehr als 5 s keine GPS-Position kam oder die Ausfahrt Eingeschränkt war.</string>
+    <string name="curve_previous">Vorherige Kurve</string>
+    <string name="curve_next">Nächste Kurve</string>
+    <string name="curve_compare_few">Zu wenige Kurven, um links und rechts zu vergleichen: weniger als %1$d auf einer Seite.</string>
 </resources>

@@ -161,6 +161,61 @@ class LeanAnalysisTest {
         }
     }
 
+    /**
+     * The curve sheet on the simulated ride (#296 C1-C2), and the calibration of its thresholds:
+     * the markers sit on the samples whose speeds are the entry, slowest and exit speeds; the
+     * sideways acceleration is g·tan(lean); the deceleration trace stays under [CurveSheet.MIN_BRAKE]
+     * where the speed is steady; a GPS fix every second is a Good recording.
+     */
+    @Test
+    fun theCurveSheetMatchesTheRide() {
+        for (seed in 1..3) {
+            val sim = simulate(seed)
+            val result = LeanAnalysis.analyze(sim.samples, sim.fixes)
+            val track = TrackRecorder.build(sim.fixes, "r", 1, 1_000_000, result, GpsCounters())!!
+            listOf(30, 40, 20).zip(result.summary.curves).forEach { (want, c) ->
+                val kmh = TrackCodec.decodeSeries(c.kmhSeries)
+                val lean = TrackCodec.decodeSeries(c.leanSeries)
+                assertEquals(kmh.size, lean.size)
+                val m = assertNotNull(c.marks, "seed $seed")
+                assertEquals(m, CurveSheet.marks(c, kmh))
+                // Two seconds before the entry, on the 5 Hz grid of the chart; times within one sample (0.2 s).
+                assertEquals(LeanAnalysis.CHART_HZ * LeanAnalysis.CHART_MARGIN_S, m.entry)
+                assertEquals(c.entryKmh, kmh[m.entry], "seed $seed: entry")
+                assertTrue(abs(c.apexKmh - kmh[m.apex]) <= 1, "seed $seed: slowest ${kmh[m.apex]} vs ${c.apexKmh}")
+                assertTrue(abs(c.exitKmh - kmh[m.exit]) <= 1, "seed $seed: exit ${kmh[m.exit]} vs ${c.exitKmh}")
+                assertTrue(abs(CurveSheet.secondsFromEntry(m.exit, m.entry) - c.durS) <= 0.2, "seed $seed: exit at ${m.exit}, ${c.durS} s")
+                assertTrue(kmh[m.apex] == kmh.subList(m.entry, m.exit + 1).min(), "seed $seed: slowest is the lowest")
+                m.brake?.let { b -> assertTrue(abs(CurveSheet.secondsFromEntry(b, m.entry) - c.brakeAt!!) <= 0.2, "seed $seed: brake at $b") }
+                // Sideways acceleration: v·ω = g·tan(lean), within the 4° of the lean.
+                val lateral = assertNotNull(c.lateral)
+                val asLean = atan(lateral / g) / deg
+                assertTrue(abs(asLean - want) <= 4, "seed $seed: lateral $lateral m/s² is $asLean°, expected $want°")
+                // The bike keeps its speed through these curves: no slowing down shown.
+                val decel = CurveSheet.deceleration(kmh).filterNotNull()
+                assertTrue(decel.all { abs(it) < CurveSheet.MIN_BRAKE }, "seed $seed: steady trace $decel")
+                assertTrue(c.brake < CurveSheet.MIN_BRAKE || c.brakeAt!! < 0, "seed $seed: brake ${c.brake}")
+                // One fix a second: nothing to point out about this curve's own GPS or length.
+                assertEquals(1.0, c.gpsGapS)
+                assertEquals(CurveQuality(QualityLevel.GOOD, emptyList()), CurveSheet.quality(c, null, 0, null))
+                val q = assertNotNull(CurveSheet.quality(c, track.quality, track.summary.totalS, result.summary.status))
+                assertTrue(q.notes.none { it == CurveNote.GPS_GAP || it == CurveNote.SHORT || it == CurveNote.GPS }, "seed $seed: $q")
+            }
+        }
+    }
+
+    /** The trace shows a real slowing down: 20 to 12 m/s in 3 s is 2.7 m/s² (#296 C2 calibration). */
+    @Test
+    fun theDecelerationTraceShowsARealSlowingDown() {
+        val ms = (0..60).map { i -> (20.0 - (i - 15).coerceIn(0, 15) * 8.0 / 15) * 3.6 }
+        val trace = CurveSheet.deceleration(ms.map { kotlin.math.round(it).toInt() })
+        val peak = trace.filterNotNull().max()
+        assertTrue(abs(peak - 2.7) <= 0.2, "peak $peak")
+        // Steady before and after: well under the threshold.
+        assertTrue(trace.subList(5, 10).all { it != null && abs(it) < CurveSheet.MIN_BRAKE })
+        assertTrue(trace.subList(36, 55).all { it != null && abs(it) < CurveSheet.MIN_BRAKE })
+    }
+
     @Test
     fun theOutingSaysHowWellTheSensorsRecorded() {
         val sim = simulate(7)

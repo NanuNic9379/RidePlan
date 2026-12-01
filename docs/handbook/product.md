@@ -69,7 +69,8 @@ Stored in the profile file ([Data model](data-model.md)); defaults are those in 
 | Setting | Default | Meaning |
 |---|---|---|
 | Units | Automatic | Km or miles, from the phone country when automatic |
-| Theme | System | System, light or dark |
+| Theme | System | System, light or dark; app screens only |
+| Map colours | Follow daylight | Light map by day, dark from civil dusk to civil dawn (sun 6° below the horizon) at the phone's position, else the map centre or the ride start, checked every minute; or always light, always dark. Without any position the map follows the theme |
 | Download only on Wi-Fi | On | Road data can weigh tens of MB |
 | Check for updates at start | On | GitHub flavor only |
 | Background update checks | Off | About every 12 hours, needs notification permission on Android 13+ |

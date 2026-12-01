@@ -1,6 +1,5 @@
 package io.github.nanunic9379.rideplan.personal
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,35 +17,33 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.log.CurveSheet
 import io.github.nanunic9379.rideplan.log.CurveStat
 import io.github.nanunic9379.rideplan.log.LeanScale
 import io.github.nanunic9379.rideplan.log.LeanStatus
 import io.github.nanunic9379.rideplan.log.LeanSummary
 import io.github.nanunic9379.rideplan.log.OutingFacts
 import io.github.nanunic9379.rideplan.log.OutingTrack
-import io.github.nanunic9379.rideplan.log.TrackCodec
+import io.github.nanunic9379.rideplan.log.SideStats
 import io.github.nanunic9379.rideplan.log.TrackLayout
 import io.github.nanunic9379.rideplan.log.TrackPoint
 import io.github.nanunic9379.rideplan.profile.Measures
@@ -56,53 +53,36 @@ import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.curve_compare_few
 import io.github.nanunic9379.rideplan.resources.lean_after
-import io.github.nanunic9379.rideplan.resources.lean_before
-import io.github.nanunic9379.rideplan.resources.lean_brake
-import io.github.nanunic9379.rideplan.resources.lean_brake_value
-import io.github.nanunic9379.rideplan.resources.lean_chart_lean
-import io.github.nanunic9379.rideplan.resources.lean_how_button
-import io.github.nanunic9379.rideplan.resources.lean_chart_speed
-import io.github.nanunic9379.rideplan.resources.lean_corrections
 import io.github.nanunic9379.rideplan.resources.lean_curves
 import io.github.nanunic9379.rideplan.resources.lean_disclaimer
-import io.github.nanunic9379.rideplan.resources.lean_truncated
 import io.github.nanunic9379.rideplan.resources.lean_distribution
 import io.github.nanunic9379.rideplan.resources.lean_export_csv
-import io.github.nanunic9379.rideplan.resources.lean_inside
-import io.github.nanunic9379.rideplan.resources.lean_more_changes
+import io.github.nanunic9379.rideplan.resources.lean_how_button
 import io.github.nanunic9379.rideplan.resources.lean_left
-import io.github.nanunic9379.rideplan.resources.lean_mean
+import io.github.nanunic9379.rideplan.resources.lean_more_changes
 import io.github.nanunic9379.rideplan.resources.lean_most
-import io.github.nanunic9379.rideplan.resources.lean_no
 import io.github.nanunic9379.rideplan.resources.lean_no_curves
 import io.github.nanunic9379.rideplan.resources.lean_no_data
 import io.github.nanunic9379.rideplan.resources.lean_no_sensors
 import io.github.nanunic9379.rideplan.resources.lean_not_mounted
 import io.github.nanunic9379.rideplan.resources.lean_off_hint
-import io.github.nanunic9379.rideplan.resources.lean_physics
-import io.github.nanunic9379.rideplan.resources.lean_reopen
-import io.github.nanunic9379.rideplan.resources.lean_reopen_never
-import io.github.nanunic9379.rideplan.resources.lean_reopen_value
 import io.github.nanunic9379.rideplan.resources.lean_right
-import io.github.nanunic9379.rideplan.resources.lean_same_curve
 import io.github.nanunic9379.rideplan.resources.lean_side_mean
-import io.github.nanunic9379.rideplan.resources.lean_speeds
 import io.github.nanunic9379.rideplan.resources.lean_title
 import io.github.nanunic9379.rideplan.resources.lean_too_short
-import io.github.nanunic9379.rideplan.resources.lean_trail
-import io.github.nanunic9379.rideplan.resources.lean_yes
+import io.github.nanunic9379.rideplan.resources.lean_truncated
 import io.github.nanunic9379.rideplan.resources.outing_about
 import io.github.nanunic9379.rideplan.resources.outing_average
 import io.github.nanunic9379.rideplan.resources.outing_climb
+import io.github.nanunic9379.rideplan.resources.outing_curve_number
 import io.github.nanunic9379.rideplan.resources.outing_delete_track
 import io.github.nanunic9379.rideplan.resources.outing_distance
 import io.github.nanunic9379.rideplan.resources.outing_export_gpx
 import io.github.nanunic9379.rideplan.resources.outing_max
 import io.github.nanunic9379.rideplan.resources.outing_moving
-import io.github.nanunic9379.rideplan.resources.outing_curve_number
 import io.github.nanunic9379.rideplan.resources.outing_open_ride
-import io.github.nanunic9379.rideplan.resources.outing_show_on_track
 import io.github.nanunic9379.rideplan.resources.outing_planned_only
 import io.github.nanunic9379.rideplan.resources.outing_reached
 import io.github.nanunic9379.rideplan.resources.outing_reached_value
@@ -110,16 +90,16 @@ import io.github.nanunic9379.rideplan.resources.outing_stops
 import io.github.nanunic9379.rideplan.resources.outing_total
 import io.github.nanunic9379.rideplan.resources.outing_track_deleted
 import io.github.nanunic9379.rideplan.resources.outing_track_size
+import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.GpxExport
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.Brand
 import io.github.nanunic9379.rideplan.ui.Touch
-import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -135,6 +115,7 @@ fun OutingPage(
     actions: ImportActions?,
     rideId: String,
     day: Long,
+    focusRequest: Int?,
     undoSnackbar: (String, () -> Unit) -> Unit,
 ) {
     val saved = store.data.rides.firstOrNull { it.id == rideId && day in it.ridden }
@@ -158,20 +139,26 @@ fun OutingPage(
         val curves = remember(lean) { TrackLayout.numbered(lean?.curves.orEmpty()) }
         val number: (CurveStat) -> Int = { c -> curves.indexOf(c) + 1 }
         val sketch = remember { SketchState() }
-        var showPlanned by remember { mutableStateOf(true) }
-        var selected by remember(track) { mutableStateOf<Int?>(null) }
-        var focus by remember(track) { mutableStateOf<CurveStat?>(null) }
+        // Saved, so they are still there when a curve sheet (#296 C1) closes.
+        var showPlanned by rememberSaveable { mutableStateOf(true) }
+        var selected by rememberSaveable(track?.startedAt) { mutableStateOf<Int?>(null) }
+        var focusNumber by rememberSaveable(track?.startedAt) { mutableStateOf<Int?>(null) }
+        val focus = focusNumber?.let { curves.getOrNull(it - 1) }
         val focusRange = remember(focus, points) { focus?.let { TrackLayout.curveRange(points, it) } }
-        var explain by remember { mutableStateOf<Explain?>(null) }
-        explain?.let { ExplainDialog(it) { explain = null } }
         val sketchView = remember { BringIntoViewRequester() }
         val scope = rememberCoroutineScope()
         val showOnTrack: ((CurveStat) -> Unit)? = if (points.size >= 2) { c ->
-            focus = c
+            focusNumber = number(c)
             sketch.frameAgain()
             scope.launch { sketchView.bringIntoView() }
         } else null
-        val others = remember(store.data.tracks, rideId, day) { store.data.tracks.filter { it.rideId == rideId && it.day != day } }
+        val openCurve: (CurveStat) -> Unit = { c -> rides.open(Dest.Curve(rideId, day, number(c))) }
+        // "Show on the road" from a curve sheet: once, then the request is cleared.
+        LaunchedEffect(focusRequest) {
+            val n = focusRequest ?: return@LaunchedEffect
+            curves.getOrNull(n - 1)?.let { showOnTrack?.invoke(it) }
+            rides.stack = rides.stack.map { if (it is Dest.Outing && it.rideId == rideId && it.day == day) it.copy(focus = null) else it }
+        }
         TrackSketch(
             planned = saved.shape,
             real = points.map { it.point },
@@ -182,7 +169,7 @@ fun OutingPage(
             focus = focusRange,
             marker = focus?.let { number(it) to LatLon(it.lat, it.lon) },
             onSelect = { selected = it },
-            onWhole = { focus = null },
+            onWhole = { focusNumber = null },
             modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).bringIntoViewRequester(sketchView),
         )
         if (track == null) {
@@ -206,16 +193,11 @@ fun OutingPage(
                     point = p,
                     lean = leanAt?.getOrNull(i),
                     curve = inCurve?.plus(1),
-                    onOpenCurve = { inCurve?.let { showOnTrack?.invoke(curves[it]) } },
+                    onOpenCurve = { inCurve?.let { openCurve(curves[it]) } },
                     onClose = { selected = null },
                 )
             }
-            focus?.let { c ->
-                RowGroup {
-                    CurveRow(c, number(c), open = true) { focus = null }
-                    CurveDetail(c, others, explain = { explain = it }, showOnTrack = null)
-                }
-            }
+            focus?.let { c -> RowGroup { CurveRow(c, number(c)) { openCurve(c) } } }
             Figures(saved, track, points)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val share = actions?.shareFiles
@@ -239,7 +221,7 @@ fun OutingPage(
             )
         }
         if (lean != null) {
-            LeanSection(lean, number, showOnTrack, { explain = it }, others = others, csv = actions?.shareFiles?.let { share ->
+            LeanSection(lean, number, openCurve, csv = actions?.shareFiles?.let { share ->
                 { share(listOf("$rideTitle ${isoDate(day)} curves.csv".replace(Regex("""[\\/:*?"<>|]"""), " ") to OutingFacts.curvesCsv(lean))) }
             })
         } else if (track != null && !store.data.settings.leanStats) {
@@ -247,7 +229,7 @@ fun OutingPage(
         }
         // How far the figures can be trusted (#296 A4): outings recorded before it have none.
         track?.quality?.let { QualitySection(it, track.summary.totalS, lean?.status) }
-        TextButton(onClick = { rides.open(io.github.nanunic9379.rideplan.ride.Dest.RideDetail(rideId)) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+        TextButton(onClick = { rides.open(Dest.RideDetail(rideId)) }, modifier = Modifier.heightIn(min = Touch.Min)) {
             Text(stringResource(Res.string.outing_open_ride))
         }
     }
@@ -302,11 +284,11 @@ private fun Fact(label: String, value: String, modifier: Modifier) {
 private fun LeanSection(
     lean: LeanSummary,
     number: (CurveStat) -> Int,
-    showOnTrack: ((CurveStat) -> Unit)?,
-    explain: (Explain) -> Unit,
-    others: List<OutingTrack>,
+    openCurve: (CurveStat) -> Unit,
     csv: (() -> Unit)?,
 ) {
+    var explain by remember { mutableStateOf<Explain?>(null) }
+    explain?.let { ExplainDialog(it) { explain = null } }
     SectionLabel(stringResource(Res.string.lean_title))
     when (lean.status) {
         LeanStatus.NOT_MOUNTED -> { Muted(stringResource(Res.string.lean_not_mounted)); return }
@@ -321,7 +303,7 @@ private fun LeanSection(
         container = MaterialTheme.colorScheme.surfaceContainerHigh,
         content = MaterialTheme.colorScheme.onSurface,
     )
-    TextButton(onClick = { explain(Explain.HOW) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+    TextButton(onClick = { explain = Explain.HOW }, modifier = Modifier.heightIn(min = Touch.Min)) {
         Icon(AppIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.lean_how_button))
@@ -332,21 +314,23 @@ private fun LeanSection(
         Muted(stringResource(Res.string.lean_no_curves))
         return
     }
+    val left = remember(lean) { CurveSheet.side(lean.left) }
+    val right = remember(lean) { CurveSheet.side(lean.right) }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        SideCard(stringResource(Res.string.lean_left), lean.left, Modifier.weight(1f))
-        SideCard(stringResource(Res.string.lean_right), lean.right, Modifier.weight(1f))
+        SideCard(stringResource(Res.string.lean_left), left, Modifier.weight(1f))
+        SideCard(stringResource(Res.string.lean_right), right, Modifier.weight(1f))
     }
+    // With a handful of curves on a side, a difference between the sides means little (#296 C3).
+    if (!left.enough || !right.enough) Muted(stringResource(Res.string.curve_compare_few, CurveSheet.MIN_SIDE_CURVES))
     if (lean.bucketsS.sum() > 0) {
         SectionLabel(stringResource(Res.string.lean_distribution))
         Distribution(lean.bucketsS)
     }
-    var open by remember(lean) { mutableStateOf<CurveStat?>(null) }
     SectionLabel(stringResource(Res.string.lean_most))
     RowGroup {
         lean.curves.sortedByDescending { it.absLean }.take(5).forEachIndexed { i, c ->
             if (i > 0) GroupDivider()
-            CurveRow(c, number(c), open == c) { open = if (open == c) null else c }
-            if (open == c) CurveDetail(c, others, explain, showOnTrack)
+            CurveRow(c, number(c)) { openCurve(c) }
         }
     }
     // A count, not a judgement: curves where the lean came off and went in again at least twice.
@@ -356,8 +340,7 @@ private fun LeanSection(
         RowGroup {
             changing.forEachIndexed { i, c ->
                 if (i > 0) GroupDivider()
-                CurveRow(c, number(c), open == c) { open = if (open == c) null else c }
-                if (open == c) CurveDetail(c, others, explain, showOnTrack)
+                CurveRow(c, number(c)) { openCurve(c) }
             }
         }
     }
@@ -369,23 +352,17 @@ private fun Muted(text: String) =
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
-private fun SideCard(label: String, curves: List<CurveStat>, modifier: Modifier) {
+private fun SideCard(label: String, side: SideStats, modifier: Modifier) {
     Column(
         modifier.background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.medium).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val max = curves.maxOfOrNull { it.absLean }
-        Text(max?.let { "$it°" } ?: "–", style = MaterialTheme.typography.headlineSmall)
-        if (curves.isNotEmpty()) {
-            Text(
-                stringResource(Res.string.lean_side_mean, curves.sumOf { it.absLean } / curves.size),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(side.maxLean?.let { "$it°" } ?: "–", style = MaterialTheme.typography.headlineSmall)
+        // The count always next to the average (#296 C3): an average of two curves is not one of twenty.
+        val count = pluralStringResource(Res.plurals.lean_curves, side.count, side.count)
         Text(
-            pluralStringResource(Res.plurals.lean_curves, curves.size, curves.size),
+            side.meanLean?.let { stringResource(Res.string.lean_side_mean, it) + " · " + count } ?: count,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -411,7 +388,7 @@ private fun Distribution(buckets: List<Int>) {
 }
 
 @Composable
-private fun CurveRow(c: CurveStat, number: Int, open: Boolean, onClick: () -> Unit) {
+private fun CurveRow(c: CurveStat, number: Int, onClick: () -> Unit) {
     val units = LocalUnits.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -431,42 +408,7 @@ private fun CurveRow(c: CurveStat, number: Int, open: Boolean, onClick: () -> Un
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp).rotate(if (open) 90f else 0f))
-    }
-}
-
-@Composable
-private fun CurveDetail(c: CurveStat, others: List<OutingTrack>, explain: (Explain) -> Unit, showOnTrack: ((CurveStat) -> Unit)?) {
-    val units = LocalUnits.current
-    val lean = remember(c) { TrackCodec.decodeSeries(c.leanSeries) }
-    val kmh = remember(c) { TrackCodec.decodeSeries(c.kmhSeries) }
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (showOnTrack != null) {
-            TonalAction(AppIcons.Map, stringResource(Res.string.outing_show_on_track), { showOnTrack(c) }, Modifier.fillMaxWidth())
-        }
-        CurveChart(lean, kmh, Modifier.fillMaxWidth().height(120.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            LegendItem(Brand.Orange, stringResource(Res.string.lean_chart_lean))
-            LegendItem(Brand.Sky, stringResource(Res.string.lean_chart_speed))
-        }
-        Detail(stringResource(Res.string.lean_physics), "${abs(c.physicsLean)}°") { explain(Explain.PHYSICS) }
-        Detail(stringResource(Res.string.lean_mean), "${c.meanLean}°")
-        Detail(stringResource(Res.string.lean_speeds), listOf(c.entryKmh, c.apexKmh, c.exitKmh).joinToString(" → ") { Measures.speedText(it.toDouble(), units) })
-        if (c.brake >= 0.5) {
-            val at = c.brakeAt ?: 0.0
-            Detail(
-                stringResource(Res.string.lean_brake),
-                stringResource(Res.string.lean_brake_value, "${c.brake}", if (at < 0) stringResource(Res.string.lean_before, "${-at}") else stringResource(Res.string.lean_inside, "$at")),
-            ) { explain(Explain.BRAKE) }
-        }
-        Detail(stringResource(Res.string.lean_trail), stringResource(if (c.trailBraking) Res.string.lean_yes else Res.string.lean_no)) { explain(Explain.TRAIL) }
-        Detail(stringResource(Res.string.lean_reopen), c.reopenS?.let { stringResource(Res.string.lean_reopen_value, "$it") } ?: stringResource(Res.string.lean_reopen_never)) { explain(Explain.REOPEN) }
-        Detail(stringResource(Res.string.lean_corrections), "${c.corrections}") { explain(Explain.CORRECTIONS) }
-        val before = remember(c, others) { OutingFacts.sameCurve(c, others) }
-        if (before.isNotEmpty()) {
-            Text(stringResource(Res.string.lean_same_curve), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-            before.forEach { (day, other) -> Detail(dateText(day), "${other.absLean}° · ${Measures.speedText(other.apexKmh.toDouble(), units)}") }
-        }
+        Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -477,36 +419,5 @@ internal fun Detail(label: String, value: String, info: (() -> Unit)? = null) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.bodyMedium)
         if (info != null) InfoButton(label, info)
-    }
-}
-
-/** Lean (orange, around a zero line) and speed (scaled to its own range) through the curve. */
-@Composable
-private fun CurveChart(lean: List<Int>, kmh: List<Int>, modifier: Modifier) {
-    val speedColor = Brand.Sky
-    val axis = MaterialTheme.colorScheme.outlineVariant
-    Canvas(modifier.background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.small)) {
-        val n = maxOf(lean.size, kmh.size)
-        if (n < 2) return@Canvas
-        val pad = 8.dp.toPx()
-        val w = size.width - 2 * pad
-        val h = size.height - 2 * pad
-        fun x(i: Int) = pad + w * i / (n - 1)
-        val mid = pad + h / 2
-        drawLine(axis, Offset(pad, mid), Offset(pad + w, mid), 1.dp.toPx())
-        val maxLean = maxOf(30, lean.maxOfOrNull { abs(it) } ?: 0).toFloat()
-        for (i in 1 until lean.size) {
-            drawLine(Brand.Orange, Offset(x(i - 1), mid - lean[i - 1] / maxLean * h / 2), Offset(x(i), mid - lean[i] / maxLean * h / 2), 2.5.dp.toPx(), StrokeCap.Round)
-        }
-        // A steady speed sits in the middle, not on the floor.
-        val min = (kmh.minOrNull() ?: 0).toFloat()
-        val max = (kmh.maxOrNull() ?: 0).toFloat()
-        val spread = maxOf(10f, max - min)
-        val lo = (min + max) / 2 - spread / 2
-        val hi = lo + spread
-        fun y(v: Int) = pad + h - (v - lo) / (hi - lo) * h
-        for (i in 1 until kmh.size) {
-            drawLine(speedColor, Offset(x(i - 1), y(kmh[i - 1])), Offset(x(i), y(kmh[i])), 2.dp.toPx(), StrokeCap.Round)
-        }
     }
 }

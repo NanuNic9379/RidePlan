@@ -5,6 +5,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import io.github.nanunic9379.rideplan.resources.Res
@@ -20,7 +23,8 @@ import io.github.nanunic9379.rideplan.ride.RideScreenState
 
 /**
  * The personal area (#21): the Rides and You tabs with the bottom bar, and the pages opened
- * on top of them (two levels at most below a tab). Back always goes one level up.
+ * on top of them (two levels below a tab; three for the sheet of a curve of an outing). Back
+ * always goes one level up.
  */
 @Composable
 fun PersonalArea(
@@ -37,6 +41,14 @@ fun PersonalArea(
             if (snackbar.showSnackbar(message, getString(Res.string.snack_undo)) == androidx.compose.material3.SnackbarResult.ActionPerformed) onUndo()
         }
     }
+    val outings = rememberSaveableStateHolder()
+    val kept = remember { mutableSetOf<String>() }
+    LaunchedEffect(rides.stack) {
+        val open = rides.stack.filterIsInstance<Dest.Outing>().map(::outingKey).toSet()
+        (kept - open).forEach(outings::removeState)
+        kept.retainAll(open)
+        kept += open
+    }
     val top = rides.stack.lastOrNull()
     if (top != null) {
         Surface(Modifier.fillMaxSize()) {
@@ -47,7 +59,11 @@ fun PersonalArea(
                 Dest.Garage -> GaragePage(store, rides)
                 is Dest.BikePage -> BikePage(store, rides, top.id)
                 Dest.Log -> LogPage(store, rides)
-                is Dest.Outing -> OutingPage(store, rides, importActions, top.rideId, top.day, undoSnackbar)
+                // Its zoom, selection and scroll stay while a curve sheet is open on top of it.
+                is Dest.Outing -> outings.SaveableStateProvider(outingKey(top)) {
+                    OutingPage(store, rides, importActions, top.rideId, top.day, top.focus, undoSnackbar)
+                }
+                is Dest.Curve -> CurveSheetPage(store, rides, top.rideId, top.day, top.number)
                 Dest.Zones -> ZonesPage(store, rides)
                 Dest.PhotoSpots -> PhotoSpotsPage(store, rides, platform?.openUrl, platform?.nostr, importActions?.shareText)
                 Dest.Privacy -> PrivacyPage(store, rides, backup, platform)
@@ -75,3 +91,5 @@ fun PersonalArea(
         }
     }
 }
+
+private fun outingKey(d: Dest.Outing) = "outing-${d.rideId}-${d.day}"

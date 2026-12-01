@@ -38,6 +38,7 @@ import io.github.nanunic9379.rideplan.profile.BackupNotice
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.ThemeMode
+import io.github.nanunic9379.rideplan.profile.MapColors
 import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.VoiceButton
@@ -164,6 +165,11 @@ import io.github.nanunic9379.rideplan.resources.speed_cameras_text
 import io.github.nanunic9379.rideplan.resources.theme_dark
 import io.github.nanunic9379.rideplan.resources.theme_light
 import io.github.nanunic9379.rideplan.resources.theme_note
+import io.github.nanunic9379.rideplan.resources.map_colors_note
+import io.github.nanunic9379.rideplan.resources.map_colors_dark
+import io.github.nanunic9379.rideplan.resources.map_colors_light
+import io.github.nanunic9379.rideplan.resources.map_colors_daylight
+import io.github.nanunic9379.rideplan.resources.map_colors_title
 import io.github.nanunic9379.rideplan.resources.theme_system
 import io.github.nanunic9379.rideplan.resources.theme_title
 import io.github.nanunic9379.rideplan.resources.units_auto
@@ -412,6 +418,19 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             ThemeMode.entries.indexOf(s.theme),
         ) { i -> store.update { it.copy(settings = it.settings.copy(theme = ThemeMode.entries[i])) } }
         Text(stringResource(Res.string.theme_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SectionLabel(stringResource(Res.string.map_colors_title))
+        val mapColorChoices = MapColors.entries
+        ChoiceGrid(
+            listOf(
+                stringResource(Res.string.map_colors_daylight),
+                stringResource(Res.string.map_colors_light),
+                stringResource(Res.string.map_colors_dark),
+            ),
+            mapColorChoices.indexOf(s.mapColors).coerceAtLeast(0),
+            // One per row: "Follow daylight" is too long for a third of the width in every language.
+            columns = 1,
+        ) { i -> store.update { it.copy(settings = it.settings.copy(mapColors = mapColorChoices[i])) } }
+        Text(stringResource(Res.string.map_colors_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionLabel(stringResource(Res.string.settings_maps))
         RowGroup {
             platform?.mapData?.let { md ->

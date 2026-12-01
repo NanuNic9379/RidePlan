@@ -147,6 +147,9 @@ import org.maplibre.compose.camera.CameraAnimation
 import org.maplibre.compose.camera.CameraUpdate
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.map.MaplibreMap
+import io.github.nanunic9379.rideplan.profile.MapColors
+import io.github.nanunic9379.rideplan.ui.MapDaylight
+import io.github.nanunic9379.rideplan.ui.rememberDarkMap
 import org.maplibre.compose.map.rememberMapState
 import org.maplibre.compose.overlay.include
 import org.maplibre.compose.style.BaseStyle
@@ -221,7 +224,8 @@ fun App(
                         onExit = { rides.navigating = false },
                         exitAsked = rides.endNavigationAsked,
                         onAskExit = { rides.endNavigationAsked = it },
-                        darkMap = dark,
+                        appDark = dark,
+                        mapColors = settings?.mapColors ?: MapColors.DAYLIGHT,
                         roadNotes = routeActions?.roadNotes,
                         breakReminderMinutes = settings?.breakReminderMinutes ?: 120,
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
@@ -244,10 +248,10 @@ fun App(
                             }
                         } } else null,
                     )
-                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, darkMap = dark)
+                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() })
                     !store.data.profile.welcomed -> Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     rides.onMap -> Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, darkMap = dark) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }) }
                         MainNavBar(rides)
                     }
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar)
@@ -295,8 +299,12 @@ private fun MapScreen(
     rideMap: io.github.nanunic9379.rideplan.route.RideMapActions? = null,
     openPhotoUrl: ((String) -> Unit)? = null,
     resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
-    /** Dark map style when the app theme is dark (#100). */
-    darkMap: Boolean = false,
+    /** The app theme: the map uses it only when it cannot tell day from night. */
+    appDark: Boolean = false,
+    /** Map colours: by default they follow daylight where the rider is, not the app theme. */
+    mapColors: MapColors = MapColors.DAYLIGHT,
+    /** The phone's last known position, without asking for it. */
+    lastKnownPosition: () -> LatLon? = { null },
 ) {
     val ride = rides.ride
     val plan = rides.plan
@@ -315,6 +323,16 @@ private fun MapScreen(
     var offroad by remember { mutableStateOf(false) }
     val roadColors = offroadColors()
     val start = remember { MapStart.of(mapViews?.load(), store?.data?.rides.orEmpty()) }
+    // The map follows daylight where you are, read from the phone, the map centre or the ride.
+    var centre by remember { mutableStateOf(MapView(start.lat, start.lon, start.zoom)) }
+    val darkMap = rememberDarkMap(mapColors, appDark) {
+        MapDaylight.position(
+            device = me ?: lastKnownPosition(),
+            centre = LatLon(centre.lat, centre.lon),
+            centreZoom = centre.zoom,
+            rideStart = ride?.line?.firstOrNull(),
+        )
+    }
     val state = rememberMapState(
         baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(
@@ -330,6 +348,11 @@ private fun MapScreen(
         ZtlZonesLayer(allZtl)
         if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes) } else me?.let { MyPositionLayer(it) }
         store?.takeIf { it.data.settings.photoSpots }?.data?.photoSpots?.filter { it.enabled }?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it) }
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { if (state.isCameraMoving) null else state.cameraPosition }
+            .filter { it != null }
+            .collect { p -> p?.let { centre = MapView(it.center.latitude, it.center.longitude, it.zoom) } }
     }
     // The area on screen is remembered each time the map stops moving (not the world overview).
     LaunchedEffect(state, mapViews) {
@@ -784,7 +807,7 @@ object MapDefaults {
     const val STYLE = "https://tiles.openfreemap.org/styles/liberty"
     const val DARK_STYLE = "https://tiles.openfreemap.org/styles/dark"
 
-    /** The map follows the app theme (#100). */
+    /** Light or dark map: see [io.github.nanunic9379.rideplan.ui.MapDaylight] for which one. */
     fun styleFor(dark: Boolean): String = if (dark) DARK_STYLE else STYLE
 
     const val START_LAT = 46.0

@@ -441,6 +441,11 @@
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_note">Le sombre fatigue moins les yeux le soir ; le clair se lit mieux au soleil.</string>
+    <string name="map_colors_title">Couleurs de la carte</string>
+    <string name="map_colors_daylight">Suivre la lumière du jour</string>
+    <string name="map_colors_light">Toujours claire</string>
+    <string name="map_colors_dark">Toujours sombre</string>
+    <string name="map_colors_note">Suivre la lumière du jour : carte claire le jour, sombre dès le crépuscule, où que tu sois. Le reste de l'appli garde son thème.</string>
     <string name="wifi_only">Télécharger uniquement en Wi-Fi</string>
     <string name="wifi_only_text">Les données routières peuvent peser des dizaines de Mo : en données mobiles, l’app demande d’abord</string>
     <string name="route_mobile_ask">Vous êtes en données mobiles. Télécharger quand même les données routières ? Cela consomme environ %1$s de votre forfait.</string>
@@ -1019,8 +1024,7 @@
     <string name="lean_chart_speed">Vitesse</string>
     <string name="lean_physics">Angle que demande la vitesse</string>
     <string name="lean_mean">Angle moyen</string>
-    <string name="lean_speeds">Entrée → plus lent → sortie</string>
-    <string name="lean_brake">Freinage le plus fort</string>
+    <string name="lean_brake">Ralentissement le plus fort (d’après le GPS)</string>
     <string name="lean_brake_value">%1$s m/s², %2$s</string>
     <string name="lean_before">%1$s s avant le virage</string>
     <string name="lean_inside">%1$s s dans le virage</string>
@@ -1225,4 +1229,44 @@
         <item quantity="one">%1$d sortie sur %2$d</item>
         <item quantity="other">%1$d sorties sur %2$d</item>
     </plurals>
+    <string name="curve_origins">Chaque valeur indique d’où elle vient. Mesurée : lue telle quelle sur le GPS. Calculée : obtenue à partir de valeurs mesurées avec une formule. Estimée : déduite des capteurs de mouvement du téléphone ; quelques degrés d’écart sont normaux.</string>
+    <string name="curve_origin_measured">Mesurée, GPS</string>
+    <string name="curve_origin_calculated">Calculée</string>
+    <string name="curve_origin_estimated">Estimée, capteurs de mouvement</string>
+    <string name="curve_section_curve">Le virage</string>
+    <string name="curve_section_speed">Vitesse</string>
+    <string name="curve_section_chart">Tout au long du virage</string>
+    <string name="curve_section_recording">Enregistrement de ce virage</string>
+    <string name="curve_side">Côté</string>
+    <string name="curve_duration">Durée</string>
+    <string name="curve_seconds">%1$s s</string>
+    <string name="curve_max_lean">Angle maximal</string>
+    <string name="curve_entry">Vitesse d’entrée</string>
+    <string name="curve_slowest">Vitesse la plus basse</string>
+    <string name="curve_exit">Vitesse de sortie</string>
+    <string name="curve_decel_none">Pas de ralentissement net (moins de %1$s m/s²)</string>
+    <string name="curve_lateral">Accélération latérale maximale</string>
+    <string name="curve_lateral_value">%1$s m/s² (%2$s g)</string>
+    <string name="curve_not_saved">Non enregistré pour les sorties enregistrées avant cette version de l’app.</string>
+    <string name="curve_info_lateral">À quel point le virage poussait la moto sur le côté, au moment où c’était le plus fort : la vitesse GPS multipliée par la vitesse de rotation de la moto (gyroscope), v·ω, en m/s² (9,8 m/s² = 1 g). C’est le même moment que « Angle que demande la vitesse ». Calculée, pas lue par un capteur dédié ; elle ne dit rien de l’adhérence des pneus.</string>
+    <string name="curve_chart_note">Angle : à droite au-dessus de la ligne du zéro, à gauche en dessous. Temps en secondes depuis l’entrée du virage ; le graphique commence jusqu’à 2 s avant et finit jusqu’à 2 s après.</string>
+    <string name="curve_axis_decel">Décélération d’après la vitesse GPS (m/s²), au-dessus de 0 = ralentit</string>
+    <string name="curve_mark_entry">Entrée</string>
+    <string name="curve_mark_slowest">Plus lent</string>
+    <string name="curve_mark_exit">Sortie</string>
+    <string name="curve_mark_decel">Ralentissement le plus fort</string>
+    <string name="curve_marks_missing">Pas de repères sur ce graphique : il a été enregistré par une version précédente de l’app.</string>
+    <string name="curve_chart_description">Graphique de l’angle, de la vitesse et de la décélération dans le virage. Les valeurs clés sont listées dessous.</string>
+    <string name="curve_key_values">Valeurs clés</string>
+    <string name="curve_key_line">%1$s, %2$s s : angle %3$s, %4$s</string>
+    <string name="curve_key_decel">%1$s, %2$s s : %3$s m/s²</string>
+    <string name="curve_quality_good">Rien à signaler : une position GPS environ chaque seconde et les capteurs ont enregistré tout du long.</string>
+    <string name="curve_note_gps_gap">Jusqu’à %1$s s sans position GPS autour de ce virage : les vitesses sont complétées dans le trou.</string>
+    <string name="curve_note_short">Un virage court : ses vitesses viennent de quelques positions GPS seulement.</string>
+    <string name="curve_note_gps">Le GPS de toute la sortie n’était pas au mieux : voir Qualité de l’enregistrement sur la page de la sortie.</string>
+    <string name="curve_note_sensors">Les capteurs de mouvement de toute la sortie n’étaient pas au mieux : voir Qualité de l’enregistrement sur la page de la sortie.</string>
+    <string name="curve_info_quality">La qualité d’enregistrement de ce virage, pas la façon dont il a été pris. Moyenne quand la position GPS a manqué 2,5 s ou plus autour du virage, quand le virage a duré moins de 3 s, ou quand le GPS ou les capteurs de toute la sortie étaient Moyens. Limitée quand la position GPS a manqué plus de 5 s, ou que la sortie était Limitée.</string>
+    <string name="curve_previous">Virage précédent</string>
+    <string name="curve_next">Virage suivant</string>
+    <string name="curve_compare_few">Pas assez de virages pour comparer gauche et droite : moins de %1$d d’un côté.</string>
 </resources>

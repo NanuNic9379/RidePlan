@@ -27,6 +27,10 @@ import io.github.nanunic9379.rideplan.log.QualityLevel
 import io.github.nanunic9379.rideplan.log.RecordingQuality
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.close
+import io.github.nanunic9379.rideplan.resources.curve_info_lateral
+import io.github.nanunic9379.rideplan.resources.curve_info_quality
+import io.github.nanunic9379.rideplan.resources.curve_lateral
+import io.github.nanunic9379.rideplan.resources.curve_section_recording
 import io.github.nanunic9379.rideplan.resources.lean_brake
 import io.github.nanunic9379.rideplan.resources.lean_corrections
 import io.github.nanunic9379.rideplan.resources.lean_how_curves
@@ -84,6 +88,8 @@ internal enum class Explain(val title: StringResource, val texts: List<StringRes
     REOPEN(Res.string.lean_reopen, listOf(Res.string.lean_info_reopen)),
     CORRECTIONS(Res.string.lean_corrections, listOf(Res.string.lean_info_corrections)),
     QUALITY(Res.string.quality_title, listOf(Res.string.quality_info)),
+    LATERAL(Res.string.curve_lateral, listOf(Res.string.curve_info_lateral)),
+    CURVE_QUALITY(Res.string.curve_section_recording, listOf(Res.string.curve_info_quality)),
 }
 
 @Composable
@@ -159,7 +165,7 @@ private fun Heading(title: String, level: QualityLevel?) {
     }
 }
 
-private fun QualityLevel.label() = when (this) {
+internal fun QualityLevel.label() = when (this) {
     QualityLevel.GOOD -> Res.string.quality_good
     QualityLevel.FAIR -> Res.string.quality_fair
     QualityLevel.LIMITED -> Res.string.quality_limited

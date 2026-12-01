@@ -80,12 +80,18 @@ class TrackRecorder {
             )
         }
 
-        /** One fix every [SAMPLE_M] metres, plus the last one. */
+        /**
+         * One fix every [SAMPLE_M] metres, plus the first and the last one. Fixes the GPS gives as
+         * standing still are left out: while the bike is stopped the position wanders by a few
+         * metres, and counting that as distance pushed the average speed (distance over moving
+         * time, which leaves the stop out) above the top speed (#296).
+         */
         internal fun sample(fixes: List<Fix>): List<Fix> {
             val out = ArrayList<Fix>()
             for (f in fixes) {
                 val last = out.lastOrNull()
-                if (last == null || distanceKm(last.point, f.point) * 1000 >= SAMPLE_M) out += f
+                val still = f.speedMps?.let { it < MOVING_MPS } == true
+                if (last == null || (!still && distanceKm(last.point, f.point) * 1000 >= SAMPLE_M)) out += f
             }
             if (out.last() !== fixes.last()) out += fixes.last()
             return out
