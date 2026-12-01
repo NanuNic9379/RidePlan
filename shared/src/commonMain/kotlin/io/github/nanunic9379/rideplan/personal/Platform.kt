@@ -64,6 +64,8 @@ class PlatformActions(
     val deviceInfo: ProblemReport.Device? = null,
     /** Crash alert (#310): calls and messages from the phone; null where the phone cannot. */
     val emergency: EmergencyAccess? = null,
+    /** The kept raw data of the last ride (#296 A6); null where the platform records nothing. */
+    val rawRide: RawRideActions? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)
@@ -169,3 +171,16 @@ class UpdateActions(val check: () -> Unit) {
     /** The newer version found, when [status] is AVAILABLE. */
     var available by mutableStateOf<String?>(null)
 }
+
+/**
+ * The raw data of the last ride (#296 A6), kept only when the rider turned it on: one file in the
+ * app's private storage, outside every backup, replaced by the next ride.
+ */
+class RawRideActions(
+    /** Size in bytes of the kept file; null when there is none. */
+    val size: () -> Long?,
+    /** Hands the file to an app chosen by the rider (an email to the developer, a drive). */
+    val share: () -> Unit,
+    /** Deletes the kept file and any leftover recording. */
+    val delete: () -> Unit,
+)

@@ -226,6 +226,7 @@ fun App(
                         bikes = store?.data?.bikes.orEmpty(),
                         defaultBike = store?.data?.defaultBike,
                         recordLean = settings?.leanStats == true,
+                        keepRawRide = settings?.leanStats == true && settings.keepRawRide,
                         emergency = settings?.emergency ?: io.github.nanunic9379.rideplan.profile.EmergencySettings(),
                         onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note, recorded ->
                             val day = store.time()

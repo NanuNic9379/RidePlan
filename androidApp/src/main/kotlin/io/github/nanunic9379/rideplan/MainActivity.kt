@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.log.RideRecording
+import io.github.nanunic9379.rideplan.personal.RawRideActions
 import kotlinx.coroutines.CompletableDeferred
 import io.github.nanunic9379.rideplan.profile.EmergencyContact
 import io.github.nanunic9379.rideplan.personal.EmergencyAccess
@@ -248,6 +250,8 @@ class MainActivity : ComponentActivity() {
         val fresh = session.store == null
         store = session.store ?: profileStore().also { session.store = it }
         if (fresh) {
+            // A recording left by a navigation that never ended (the app was killed) goes now (#296 A6).
+            lifecycleScope.launch(Dispatchers.IO) { RideRecording.discardStale(recordingFiles(this@MainActivity)) }
             routeSettings().let { rides.options = it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
             // After the system closed the app in the background, the saved ride on screen comes back.
             savedInstanceState?.getString(STATE_RIDE)?.let { id -> store.data.rides.firstOrNull { it.id == id } }?.let { saved ->
@@ -334,6 +338,11 @@ class MainActivity : ComponentActivity() {
             ),
             whatsNew = whatsNewActions,
             resolveRideName = ::resolveRideName,
+            rawRide = RawRideActions(
+                size = { recordingFiles(this).size(RideRecording.LAST) },
+                share = ::shareRawRide,
+                delete = { RideRecording.deleteAll(recordingFiles(this)) },
+            ),
         )
         onBackPressedDispatcher.addCallback(this, backToHome)
         setContent {
@@ -531,6 +540,32 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * The raw data of the last ride (#296 A6), for checking the lean estimate or a bug report: a
+     * copy in the app cache, readable only by the app the rider chooses.
+     */
+    private fun shareRawRide() {
+        lifecycleScope.launch {
+            val uri = withContext(Dispatchers.IO) {
+                runCatching {
+                    val kept = File(File(filesDir, "recording"), RideRecording.LAST)
+                    if (!kept.isFile) return@runCatching null
+                    val dir = File(cacheDir, "shared").apply { deleteRecursively(); mkdirs() }
+                    val file = File(dir, "rideplan-last-ride.rec")
+                    kept.copyTo(file, overwrite = true)
+                    FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
+                }.getOrNull()
+            } ?: return@launch
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "application/octet-stream"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                clipData = ClipData.newRawUri(null, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(send, null))
+        }
+    }
+
     /** The days of a trip (#12): several GPX files in one share, each readable only by the chosen app. */
     private fun shareGpxFiles(files: List<Pair<String, String>>) {
         if (files.isEmpty()) return
@@ -623,6 +658,7 @@ class MainActivity : ComponentActivity() {
         getSharedPreferences("route", MODE_PRIVATE).edit().clear().apply()
         routeSettings().let { rides.options = it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
         File(cacheDir, "shared").deleteRecursively()
+        File(filesDir, "recording").deleteRecursively()
         lifecycleScope.launch(Dispatchers.IO) { router.wipe() }
         session.rideMaps.wipe()
         nostr.store.wipe()

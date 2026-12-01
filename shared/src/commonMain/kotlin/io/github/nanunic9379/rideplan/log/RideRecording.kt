@@ -1,0 +1,266 @@
+package io.github.nanunic9379.rideplan.log
+
+import io.github.nanunic9379.rideplan.nav.Fix
+import io.github.nanunic9379.rideplan.ride.LatLon
+
+/**
+ * Files of the ride recording (#296, #344), in a folder of the app's private storage that is never
+ * part of a backup. The platform gives plain file operations; [RideRecording] decides what is kept.
+ */
+interface RecordingFiles {
+    /** A new empty file [name] (replacing one with that name); null when it cannot be created. */
+    fun create(name: String): RecordingOutput?
+
+    fun read(name: String): ByteArray?
+
+    /** Size in bytes; null when there is no such file. */
+    fun size(name: String): Long?
+
+    fun delete(name: String)
+
+    /** Renames [from] to [to], replacing [to]; false when it failed. */
+    fun replace(from: String, to: String): Boolean
+}
+
+/** Bytes appended to a recording file. */
+interface RecordingOutput {
+    fun write(bytes: ByteArray, length: Int)
+    fun close()
+}
+
+/**
+ * The full recording of one navigation (#296 A6, #344): every GPS fix and every motion sample
+ * (20 Hz), written to a temporary file in app-private storage while riding.
+ *
+ * - The file exists only during navigation. At the end-of-ride choice it is deleted, unless the
+ *   rider turned on "Keep the raw data of the last ride": then it replaces the copy of the previous
+ *   ride ([LAST]). Nothing else is ever kept.
+ * - If the app is killed, the temporary file is left behind: [discardStale] removes it at the next
+ *   start, and [begin] does it again before every navigation.
+ * - Writing never breaks navigation: a failing disk just ends the recording.
+ *
+ * The in-memory analysis does not read this file yet; the ride report (#344) will.
+ */
+class RideRecording(
+    private val files: RecordingFiles,
+    private val maxBytes: Long = MAX_BYTES,
+) : MotionSink {
+    private var out: RecordingOutput? = null
+    private val buffer = ByteArray(BUFFER_BYTES)
+    private var used = 0
+    private var written = 0L
+    private var finished = false
+    private var begun = false
+
+    /** True once something was not written: the file reached [maxBytes] or the disk failed. */
+    var truncated = false
+        private set
+
+    /** While this is true, fixes and samples go to the file. */
+    val active: Boolean get() = out != null
+
+    /** Deletes what an earlier navigation left and starts a new temporary file. */
+    fun begin() {
+        if (out != null || finished) return
+        discardStale(files)
+        begun = true
+        out = runCatching { files.create(TEMP) }.getOrNull() ?: return
+        put(RecordingCodec.header())
+    }
+
+    fun addFix(fix: Fix) {
+        if (out == null) return
+        val b = scratch
+        val n = RecordingCodec.encodeFix(fix, b)
+        put(b, n)
+    }
+
+    override fun add(timeMs: Long, gx: Float, gy: Float, gz: Float, ax: Float, ay: Float, az: Float) {
+        if (out == null) return
+        val b = scratch
+        val n = RecordingCodec.encodeMotion(timeMs, gx, gy, gz, ax, ay, az, b)
+        put(b, n)
+    }
+
+    /**
+     * The end-of-ride choice: [keep] = the rider wants the raw data of this ride kept (it replaces
+     * the previous one); otherwise the file is deleted. True when it was kept.
+     */
+    fun finish(keep: Boolean): Boolean {
+        if (finished) return false
+        finished = true
+        if (!begun) return false
+        out?.let { o ->
+            flush()
+            out = null
+            runCatching { o.close() }
+        }
+        // After a failed write the file is incomplete but still valid: it can be kept as it is.
+        if (keep && written > RecordingCodec.HEADER_BYTES && runCatching { files.replace(TEMP, LAST) }.getOrDefault(false)) return true
+        runCatching { files.delete(TEMP) }
+        return false
+    }
+
+    /** Navigation ended without a choice (or left): nothing is kept. */
+    fun discard() {
+        finish(keep = false)
+    }
+
+    private val scratch = ByteArray(RecordingCodec.MAX_RECORD_BYTES)
+
+    private fun put(bytes: ByteArray, length: Int = bytes.size) {
+        if (written + used + length > maxBytes) { truncated = true; return }
+        if (used + length > buffer.size) flush()
+        if (out == null) return
+        bytes.copyInto(buffer, used, 0, length)
+        used += length
+    }
+
+    private fun flush() {
+        val o = out ?: return
+        if (used == 0) return
+        val ok = runCatching { o.write(buffer, used) }.isSuccess
+        if (ok) written += used
+        else {
+            // The disk is full or gone: stop here, keep what was written.
+            truncated = true
+            runCatching { o.close() }
+            out = null
+        }
+        used = 0
+    }
+
+    companion object {
+        /** The recording of the navigation in progress. */
+        const val TEMP = "ride.tmp"
+        /** The raw data of the last ride, only when the rider asked to keep it. */
+        const val LAST = "last-ride.rec"
+        /** About 30 MB for 12 hours; past this nothing more is written. */
+        const val MAX_BYTES = 48L * 1024 * 1024
+        private const val BUFFER_BYTES = 32 * 1024
+
+        /** A temporary file left by a navigation that never ended (the app was killed). */
+        fun discardStale(files: RecordingFiles) {
+            runCatching { files.delete(TEMP) }
+        }
+
+        /** "Delete" on the kept raw data, turning the setting off, or "Delete all data". */
+        fun deleteAll(files: RecordingFiles) {
+            runCatching { files.delete(TEMP) }
+            runCatching { files.delete(LAST) }
+        }
+    }
+}
+
+/** What a recording file holds, read back for validation and tests. */
+class RecordedData(val fixes: List<Fix>, val motion: MotionSamples, val complete: Boolean)
+
+/**
+ * The recording file format, little-endian. Header: "RPRC", format version (1 byte). Then records:
+ * - fix (tag 1): time ms (i64, monotonic), lat, lon (f64), speed m/s, bearing °, accuracy m,
+ *   altitude m (f32 each, NaN = unknown);
+ * - motion (tag 2): time ms (i64), gyroscope x, y, z (rad/s), accelerometer x, y, z (m/s²), f32 each,
+ *   in the phone's own axes.
+ * Times are on the same monotonic clock and are not wall-clock times.
+ */
+object RecordingCodec {
+    const val VERSION: Byte = 1
+    const val HEADER_BYTES = 5
+    private const val FIX: Byte = 1
+    private const val MOTION: Byte = 2
+    private const val FIX_BYTES = 1 + 8 + 16 + 16
+    private const val MOTION_BYTES = 1 + 8 + 24
+    const val MAX_RECORD_BYTES = FIX_BYTES
+    private val MAGIC = byteArrayOf('R'.code.toByte(), 'P'.code.toByte(), 'R'.code.toByte(), 'C'.code.toByte())
+
+    fun header(): ByteArray = MAGIC + VERSION
+
+    fun encodeFix(fix: Fix, into: ByteArray): Int {
+        var o = 0
+        into[o++] = FIX
+        o = putLong(into, o, fix.timeMs)
+        o = putLong(into, o, fix.point.lat.toRawBits())
+        o = putLong(into, o, fix.point.lon.toRawBits())
+        o = putFloat(into, o, fix.speedMps)
+        o = putFloat(into, o, fix.bearing)
+        o = putFloat(into, o, fix.accuracyM)
+        o = putFloat(into, o, fix.altitudeM)
+        return o
+    }
+
+    fun encodeMotion(timeMs: Long, gx: Float, gy: Float, gz: Float, ax: Float, ay: Float, az: Float, into: ByteArray): Int {
+        var o = 0
+        into[o++] = MOTION
+        o = putLong(into, o, timeMs)
+        for (v in floatArrayOf(gx, gy, gz, ax, ay, az)) o = putInt(into, o, v.toRawBits())
+        return o
+    }
+
+    /**
+     * Reads a recording; null when it is not one. A file cut in the middle of a record (the app
+     * was killed) gives everything before the cut, with [RecordedData.complete] false.
+     */
+    fun decode(bytes: ByteArray): RecordedData? {
+        if (bytes.size < HEADER_BYTES || !bytes.copyOfRange(0, 4).contentEquals(MAGIC) || bytes[4] != VERSION) return null
+        val fixes = ArrayList<Fix>()
+        val motion = MotionSamples(capacity = Int.MAX_VALUE)
+        var o = HEADER_BYTES
+        var complete = true
+        while (o < bytes.size) {
+            when (bytes[o]) {
+                FIX -> {
+                    if (o + FIX_BYTES > bytes.size) { complete = false; break }
+                    var p = o + 1
+                    val t = getLong(bytes, p); p += 8
+                    val lat = Double.fromBits(getLong(bytes, p)); p += 8
+                    val lon = Double.fromBits(getLong(bytes, p)); p += 8
+                    val f = FloatArray(4) { k -> Float.fromBits(getInt(bytes, p + 4 * k)) }
+                    fixes += Fix(
+                        point = LatLon(lat, lon),
+                        timeMs = t,
+                        speedMps = f[0].orNull(),
+                        bearing = f[1].orNull(),
+                        accuracyM = f[2].orNull(),
+                        altitudeM = f[3].orNull(),
+                    )
+                    o += FIX_BYTES
+                }
+                MOTION -> {
+                    if (o + MOTION_BYTES > bytes.size) { complete = false; break }
+                    val t = getLong(bytes, o + 1)
+                    val v = FloatArray(6) { k -> Float.fromBits(getInt(bytes, o + 9 + 4 * k)) }
+                    motion.add(t, v[0], v[1], v[2], v[3], v[4], v[5])
+                    o += MOTION_BYTES
+                }
+                else -> { complete = false; break }
+            }
+        }
+        return RecordedData(fixes, motion, complete)
+    }
+
+    private fun Float.orNull(): Double? = if (isNaN()) null else toDouble()
+
+    private fun putFloat(b: ByteArray, o: Int, v: Double?): Int = putInt(b, o, (v?.toFloat() ?: Float.NaN).toRawBits())
+
+    private fun putInt(b: ByteArray, o: Int, v: Int): Int {
+        for (k in 0 until 4) b[o + k] = (v ushr (8 * k)).toByte()
+        return o + 4
+    }
+
+    private fun putLong(b: ByteArray, o: Int, v: Long): Int {
+        for (k in 0 until 8) b[o + k] = (v ushr (8 * k)).toByte()
+        return o + 8
+    }
+
+    private fun getInt(b: ByteArray, o: Int): Int {
+        var v = 0
+        for (k in 0 until 4) v = v or ((b[o + k].toInt() and 0xff) shl (8 * k))
+        return v
+    }
+
+    private fun getLong(b: ByteArray, o: Int): Long {
+        var v = 0L
+        for (k in 0 until 8) v = v or ((b[o + k].toLong() and 0xff) shl (8 * k))
+        return v
+    }
+}

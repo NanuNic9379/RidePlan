@@ -9,10 +9,14 @@ import kotlin.math.sqrt
 
 /**
  * Records where navigation really went (#299), only while it runs and only in memory: nothing
- * is written until the rider marks the ride as done.
+ * is written to the profile until the rider marks the ride as done. (The temporary recording
+ * file of [RideRecording] is separate and deleted at the end.)
  */
 class TrackRecorder {
     private val fixes = ArrayList<Fix>()
+    private var inaccurate = 0
+    private var jumps = 0
+    private var cut = false
 
     /** The accepted fixes so far, in order: also the time base of the sensors (#296). */
     val all: List<Fix> get() = fixes
@@ -20,20 +24,23 @@ class TrackRecorder {
     val isEmpty: Boolean get() = fixes.size < 2
 
     fun add(fix: Fix) {
-        if ((fix.accuracyM ?: 0.0) > MAX_ACCURACY_M) return
+        if ((fix.accuracyM ?: 0.0) > MAX_ACCURACY_M) { inaccurate++; return }
         val last = fixes.lastOrNull()
         if (last != null) {
             val dt = (fix.timeMs - last.timeMs) / 1000.0
             if (dt <= 0) return
             // A jump no motorcycle makes: a bad fix, not the road.
-            if (distanceKm(last.point, fix.point) * 1000 / dt > MAX_SPEED_MPS) return
+            if (distanceKm(last.point, fix.point) * 1000 / dt > MAX_SPEED_MPS) { jumps++; return }
         }
-        if (fixes.size < MAX_FIXES) fixes += fix
+        if (fixes.size < MAX_FIXES) fixes += fix else cut = true
     }
+
+    /** What was left out so far, for the outing's [RecordingQuality] (#296 A4). */
+    internal fun counters() = GpsCounters(inaccurate, jumps, cut)
 
     /** The outing to save, or null when too little was recorded. [now] is the wall clock. */
     fun build(rideId: String, day: Long, now: Long, lean: LeanResult? = null): OutingTrack? =
-        build(fixes, rideId, day, now, lean)
+        build(fixes, rideId, day, now, lean, counters())
 
     companion object {
         /** Coarser fixes are noise for a track. */
@@ -48,7 +55,13 @@ class TrackRecorder {
         const val STOP_S = 120
         const val CLIMB_STEP_M = 4.0
 
-        fun build(fixes: List<Fix>, rideId: String, day: Long, now: Long, lean: LeanResult? = null): OutingTrack? {
+        /**
+         * [counters]: what the recorder left out; with them the outing gets its [RecordingQuality].
+         * Null leaves it without one (as outings saved before it existed).
+         */
+        internal fun build(
+            fixes: List<Fix>, rideId: String, day: Long, now: Long, lean: LeanResult? = null, counters: GpsCounters? = null,
+        ): OutingTrack? {
             if (fixes.size < 2) return null
             val t0 = fixes.first().timeMs
             val sampled = sample(fixes)
@@ -63,6 +76,7 @@ class TrackRecorder {
                 points = TrackCodec.encodePoints(points),
                 summary = summary(fixes, km, totalS),
                 lean = lean?.withLeanAt(points, t0),
+                quality = counters?.let { RecordingQuality.of(fixes, it, lean?.sensor) },
             )
         }
 

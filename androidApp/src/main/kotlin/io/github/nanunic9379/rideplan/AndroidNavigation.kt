@@ -30,6 +30,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import io.github.nanunic9379.rideplan.log.DirRecordingFiles
 import io.github.nanunic9379.rideplan.log.MotionSamples
 import io.github.nanunic9379.rideplan.log.MotionSink
 import io.github.nanunic9379.rideplan.nav.Fix
@@ -177,6 +178,9 @@ class AndroidNavigation(
         }
         return true
     }
+
+    /** The ride recording (#296 A6): filesDir/recording, private and outside every backup. */
+    override val recordings by lazy { recordingFiles(activity) }
 
     override fun stopMotion() {
         motion?.let { sensors?.unregisterListener(it) }
@@ -350,3 +354,6 @@ class AndroidNavigation(
         altitudeM = if (hasAltitude()) altitude else null,
     )
 }
+
+/** The folder of the ride recording files (#296 A6, #344) in the app's private storage. */
+fun recordingFiles(context: Context) = DirRecordingFiles(java.io.File(context.filesDir, "recording"))

@@ -75,11 +75,30 @@ done**, it saves on the phone:
 - figures of the outing: distance, riding time, top speed, climb, stops;
 - only if **Curves and lean** is on: the estimated lean along the road, the time spent at each lean,
   and for each curve its position (the point of greatest lean), lean, speeds and GPS decelerations,
-  with a few seconds of lean and speed around it. The raw sensor readings are used to compute these figures and then thrown
-  away: they are never saved.
+  with a few seconds of lean and speed around it;
+- how well the outing was recorded, so you can tell how far the figures can be trusted: the typical GPS
+  accuracy, how many positions were left out and how long the signal was missing, and, with
+  **Curves and lean**, how much of the outing the sensors covered and whether the phone stayed steady
+  on its mount. A few dozen bytes, about the recording and never about your riding.
 
 If you end navigation without **Mark as done**, nothing of this is saved. Crash detection reads the
 same sensors but stores nothing.
+
+### The temporary recording file
+
+Only if **Curves and lean** is on, RidePlan also writes every GPS position and every motion-sensor
+reading (gyroscope and accelerometer, 20 per second) of the navigation to a temporary file in the
+app's private storage, so a long ride does not depend on memory alone. Like everything in the app's
+storage, it is excluded from Android backups and device transfers, and it is not part of the backup file
+you make. It is deleted when navigation ends: at **Mark as done**, or when you leave navigation without
+it. If the app is killed during a ride, the file left behind is deleted the next time RidePlan starts.
+
+**Keep raw data of the last ride** (Settings, under **Curves and lean**; off by default) keeps that file
+after **Mark as done**, for checking the lean estimate or attaching to a bug report. There is only one
+kept file, replaced by the next ride you mark as done. It stays in the app's private storage, outside
+every backup, and leaves the phone only if you tap **Share raw data of the last ride** and choose where
+to send it. **Delete raw data**, turning the setting off, or **Delete all data** removes it. The raw
+readings are never used for anything else and never sent by the app on its own.
 
 This data is stored only in the profile file on the phone, and in the backup file if you make one.
 It is never sent anywhere: it is not part of a shared ride, a QR code, a link or Nostr. It leaves the
@@ -88,7 +107,8 @@ and the first and last km removed) or **Export curves (CSV)** (figures per curve
 
 To delete it: on the outing page, **Delete road** removes the recorded road and its lean data;
 undoing **Mark as done** or deleting the ride removes its outings too; **Delete all data** in Settings
-removes everything. Turning off **Curves and lean** stops the recording of lean from the next outing.
+removes everything, the kept raw data included. Turning off **Curves and lean** stops the recording of
+lean and of the temporary file from the next outing.
 
 ## Sharing
 

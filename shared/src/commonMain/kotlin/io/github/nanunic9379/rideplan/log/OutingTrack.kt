@@ -21,6 +21,8 @@ data class OutingTrack(
     val summary: TrackSummary,
     /** Curves and lean (#296), when the rider turned the sensors on. */
     val lean: LeanSummary? = null,
+    /** How good the GPS and sensor recording was (#296 A4); null on outings saved before it existed. */
+    val quality: RecordingQuality? = null,
 ) {
     fun decoded(): List<TrackPoint> = TrackCodec.decodePoints(points)
 }
