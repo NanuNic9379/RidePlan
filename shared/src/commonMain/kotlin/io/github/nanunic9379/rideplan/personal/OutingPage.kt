@@ -63,10 +63,11 @@ import io.github.nanunic9379.rideplan.resources.lean_chart_speed
 import io.github.nanunic9379.rideplan.resources.lean_corrections
 import io.github.nanunic9379.rideplan.resources.lean_curves
 import io.github.nanunic9379.rideplan.resources.lean_disclaimer
+import io.github.nanunic9379.rideplan.resources.lean_truncated
 import io.github.nanunic9379.rideplan.resources.lean_distribution
 import io.github.nanunic9379.rideplan.resources.lean_export_csv
 import io.github.nanunic9379.rideplan.resources.lean_inside
-import io.github.nanunic9379.rideplan.resources.lean_least_smooth
+import io.github.nanunic9379.rideplan.resources.lean_more_changes
 import io.github.nanunic9379.rideplan.resources.lean_left
 import io.github.nanunic9379.rideplan.resources.lean_mean
 import io.github.nanunic9379.rideplan.resources.lean_most
@@ -95,6 +96,7 @@ import io.github.nanunic9379.rideplan.resources.outing_delete_track
 import io.github.nanunic9379.rideplan.resources.outing_distance
 import io.github.nanunic9379.rideplan.resources.outing_export_gpx
 import io.github.nanunic9379.rideplan.resources.outing_legend_lean
+import io.github.nanunic9379.rideplan.resources.outing_legend_no_lean
 import io.github.nanunic9379.rideplan.resources.outing_legend_planned
 import io.github.nanunic9379.rideplan.resources.outing_legend_real
 import io.github.nanunic9379.rideplan.resources.outing_max
@@ -149,7 +151,7 @@ fun OutingPage(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        val leanAt = remember(track) { track?.lean?.leanAt?.takeIf { it.isNotEmpty() }?.let(TrackCodec::decodeSeries) }
+        val leanAt = remember(track) { track?.lean?.leanPoints() }
         OutingSketch(saved.shape, points.map { it.point }, leanAt, Modifier.fillMaxWidth().aspectRatio(4f / 3f))
         if (track == null) {
             NoteCard(
@@ -159,7 +161,7 @@ fun OutingPage(
                 content = MaterialTheme.colorScheme.onSurface,
             )
         } else {
-            Legend(leanAt != null)
+            Legend(byLean = leanAt != null, gaps = leanAt?.any { it == null } == true)
             Figures(saved, track, points)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val share = actions?.shareFiles
@@ -214,10 +216,14 @@ internal fun leanColor(deg: Int): Color {
 private val DeepRed = Color(0xFFB3261E)
 private val PlannedGrey = Color(0xFF9E9AA7)
 
-/** The planned ride in grey, dashed, with the road really ridden on top (coloured by lean, if known). */
+/**
+ * The planned ride in grey, dashed, with the road really ridden on top (coloured by lean, if known).
+ * Where lean was recorded but a point has none, that stretch is dotted: no data, not 0°.
+ */
 @Composable
-private fun OutingSketch(planned: List<LatLon>, real: List<LatLon>, lean: List<Int>?, modifier: Modifier) {
+private fun OutingSketch(planned: List<LatLon>, real: List<LatLon>, lean: List<Int?>?, modifier: Modifier) {
     val dark = MaterialTheme.colorScheme.onSurface
+    val noLean = MaterialTheme.colorScheme.outline
     Canvas(modifier.background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.medium)) {
         val (p, r) = Sketch.project(listOf(planned, real), size.width, size.height, 16.dp.toPx())
         val w = 4.dp.toPx()
@@ -226,8 +232,13 @@ private fun OutingSketch(planned: List<LatLon>, real: List<LatLon>, lean: List<I
                 pathEffect = if (real.size >= 2) PathEffect.dashPathEffect(floatArrayOf(w * 2, w * 1.5f)) else null)
         }
         for (i in 1 until r.size) {
-            val c = lean?.getOrNull(i)?.let(::leanColor) ?: Brand.Orange
-            drawLine(c, Offset(r[i - 1].x, r[i - 1].y), Offset(r[i].x, r[i].y), w, StrokeCap.Round)
+            val deg = lean?.getOrNull(i)
+            if (lean != null && deg == null) {
+                drawLine(noLean, Offset(r[i - 1].x, r[i - 1].y), Offset(r[i].x, r[i].y), w * 0.75f, StrokeCap.Round,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, w * 1.5f)))
+            } else {
+                drawLine(deg?.let(::leanColor) ?: Brand.Orange, Offset(r[i - 1].x, r[i - 1].y), Offset(r[i].x, r[i].y), w, StrokeCap.Round)
+            }
         }
         val ends = r.ifEmpty { p }
         if (ends.size >= 2) {
@@ -239,18 +250,30 @@ private fun OutingSketch(planned: List<LatLon>, real: List<LatLon>, lean: List<I
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Legend(byLean: Boolean) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun Legend(byLean: Boolean, gaps: Boolean) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         LegendItem(Brand.Orange, stringResource(if (byLean) Res.string.outing_legend_lean else Res.string.outing_legend_real))
+        if (gaps) LegendItem(MaterialTheme.colorScheme.outline, stringResource(Res.string.outing_legend_no_lean), dotted = true)
         LegendItem(PlannedGrey, stringResource(Res.string.outing_legend_planned))
     }
 }
 
 @Composable
-private fun LegendItem(color: Color, text: String) {
+private fun LegendItem(color: Color, text: String, dotted: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(width = 16.dp, height = 4.dp).background(color, RoundedCornerShape(2.dp)))
+        if (dotted) {
+            Row(Modifier.width(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                repeat(3) { Box(Modifier.size(3.dp).background(color, RoundedCornerShape(1.5.dp))) }
+            }
+        } else {
+            Box(Modifier.size(width = 16.dp, height = 4.dp).background(color, RoundedCornerShape(2.dp)))
+        }
         Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -311,6 +334,8 @@ private fun LeanSection(lean: LeanSummary, others: List<OutingTrack>, csv: (() -
         container = MaterialTheme.colorScheme.surfaceContainerHigh,
         content = MaterialTheme.colorScheme.onSurface,
     )
+    // The sensors keep at most 6 hours: say so rather than let the rest look like a straight road.
+    lean.leanUntilS?.let { Muted(stringResource(Res.string.lean_truncated, durationText(it.toDouble()))) }
     if (lean.curves.isEmpty()) {
         Muted(stringResource(Res.string.lean_no_curves))
         return
@@ -332,11 +357,12 @@ private fun LeanSection(lean: LeanSummary, others: List<OutingTrack>, csv: (() -
             if (open == c) CurveDetail(c, others)
         }
     }
-    val rough = lean.curves.filter { it.corrections >= 2 }.sortedByDescending { it.corrections }.take(3)
-    if (rough.isNotEmpty()) {
-        SectionLabel(stringResource(Res.string.lean_least_smooth))
+    // A count, not a judgement: curves where the lean came off and went in again at least twice.
+    val changing = lean.curves.filter { it.corrections >= 2 }.sortedByDescending { it.corrections }.take(3)
+    if (changing.isNotEmpty()) {
+        SectionLabel(stringResource(Res.string.lean_more_changes))
         RowGroup {
-            rough.forEachIndexed { i, c ->
+            changing.forEachIndexed { i, c ->
                 if (i > 0) GroupDivider()
                 CurveRow(c, open == c) { open = if (open == c) null else c }
                 if (open == c) CurveDetail(c, others)
