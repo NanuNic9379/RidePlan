@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.social
 
+import io.github.nanunic9379.rideplan.ride.secureRandomBytes
 import kotlin.io.encoding.Base64
 
 /**
