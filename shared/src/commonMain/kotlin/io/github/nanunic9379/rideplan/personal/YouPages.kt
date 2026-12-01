@@ -168,6 +168,7 @@ import io.github.nanunic9379.rideplan.resources.zones_title
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceBar
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -484,9 +485,9 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             modifier = Modifier.fillMaxWidth(),
         )
         SectionLabel(stringResource(Res.string.bike_type))
-        ChoiceGrid(BikeType.entries.map { bikeTypeText(it) }, BikeType.entries.indexOf(type)) { type = BikeType.entries[it] }
+        ChoiceBar(BikeType.entries.map { bikeTypeText(it) }, BikeType.entries.indexOf(type)) { type = BikeType.entries[it] }
         SectionLabel(stringResource(Res.string.bike_engine))
-        ChoiceGrid(Engine.entries.map { engineText(it) }, Engine.entries.indexOf(engine)) { index ->
+        ChoiceBar(Engine.entries.map { engineText(it) }, Engine.entries.indexOf(engine)) { index ->
             engine = Engine.entries[index]
             if (engine == Engine.ELECTRIC) {
                 finalDrive = FinalDrive.ELECTRIC
@@ -499,13 +500,13 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
         if (engine != Engine.ELECTRIC) {
             SectionLabel(stringResource(Res.string.bike_cylinders))
             val unknown = stringResource(Res.string.bike_unknown)
-            ChoiceGrid(CylinderChoices.map { it?.toString() ?: unknown }, CylinderChoices.indexOf(cylinders)) { i ->
+            ChoiceBar(CylinderChoices.map { it?.toString() ?: unknown }, CylinderChoices.indexOf(cylinders)) { i ->
                 cylinders = CylinderChoices[i]
                 if ((cylinders ?: 0) < 2) layout = EngineLayout.UNKNOWN
             }
             if ((cylinders ?: 0) >= 2) {
                 SectionLabel(stringResource(Res.string.bike_layout))
-                ChoiceGrid(EngineLayout.entries.map { engineLayoutText(it) }, EngineLayout.entries.indexOf(layout)) { layout = EngineLayout.entries[it] }
+                ChoiceBar(EngineLayout.entries.map { engineLayoutText(it) }, EngineLayout.entries.indexOf(layout)) { layout = EngineLayout.entries[it] }
             }
         }
         if (engine == Engine.UP_TO_150) {
@@ -521,7 +522,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
         Text(stringResource(Res.string.maintenance_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FieldLabel(stringResource(Res.string.maintenance_drive))
         val drives = if (engine == Engine.ELECTRIC) listOf(FinalDrive.ELECTRIC) else listOf(FinalDrive.CHAIN, FinalDrive.SHAFT, FinalDrive.BELT, FinalDrive.UNKNOWN)
-        ChoiceGrid(
+        ChoiceBar(
             drives.map { stringResource(when (it) { FinalDrive.CHAIN -> Res.string.maintenance_chain; FinalDrive.SHAFT -> Res.string.maintenance_shaft; FinalDrive.BELT -> Res.string.maintenance_belt; else -> Res.string.maintenance_unknown }) },
             drives.indexOf(finalDrive),
         ) { i ->
@@ -531,7 +532,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
         }
         FieldLabel(stringResource(Res.string.maintenance_cooling))
         val systems = if (engine == Engine.ELECTRIC) listOf(Cooling.ELECTRIC) else listOf(Cooling.AIR, Cooling.LIQUID, Cooling.UNKNOWN)
-        ChoiceGrid(
+        ChoiceBar(
             systems.map { stringResource(when (it) { Cooling.AIR -> Res.string.maintenance_air; Cooling.LIQUID -> Res.string.maintenance_liquid; else -> Res.string.maintenance_unknown }) },
             systems.indexOf(cooling),
         ) { i ->
