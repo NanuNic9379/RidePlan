@@ -8,7 +8,8 @@ And for the diagrams:
   - every docs/diagrams/*.mmd has docs/assets/diagrams/<name>.svg whose first line holds the current
     source hash (render with scripts/render_diagrams.py);
   - every rendered SVG has a source, and is used by at least one page.
-Also checks that the navigation in docs/_data/nav.yml points at existing pages.
+Also checks that the navigation in docs/_data/nav.yml and the language pairs in
+docs/_data/translations.yml point at existing pages.
 
     python3 scripts/check_docs.py
 """
@@ -64,11 +65,32 @@ def check_diagrams(errors: list[str], used: set[pathlib.Path]) -> None:
         errors.append(f"docs/assets/diagrams/{name}.svg has no source docs/diagrams/{name}.mmd")
 
 
+def page_for(url: str) -> pathlib.Path:
+    """The Markdown source of a site URL: /a/b.html -> docs/a/b.md, /a/ -> docs/a/index.md."""
+    path = url.lstrip("/")
+    if not path or path.endswith("/"):
+        return DOCS / path / "index.md"
+    return (DOCS / path).with_suffix(".md")
+
+
 def check_nav(errors: list[str]) -> None:
     for url in re.findall(r"url:\s*(\S+)", (DOCS / "_data" / "nav.yml").read_text(encoding="utf-8")):
-        page = DOCS / url.lstrip("/")
-        if not (page.with_suffix(".md")).exists():
+        if not page_for(url).exists():
             errors.append(f"docs/_data/nav.yml: no page for {url}")
+
+
+def check_translations(errors: list[str]) -> None:
+    """Every pair in _data/translations.yml names an English and an Italian page that exist."""
+    text = (DOCS / "_data" / "translations.yml").read_text(encoding="utf-8")
+    pairs = re.findall(r"^- en:\s*(\S+)\s+it:\s*(\S+)", text, re.M)
+    if len(pairs) != len(re.findall(r"^- ", text, re.M)):
+        errors.append("docs/_data/translations.yml: every entry must be '- en: <url>' then 'it: <url>'")
+    for en, it in pairs:
+        for url in (en, it):
+            if not page_for(url).exists():
+                errors.append(f"docs/_data/translations.yml: no page for {url}")
+        if not it.startswith("/it/"):
+            errors.append(f"docs/_data/translations.yml: Italian page outside /it/: {it}")
 
 
 def main() -> int:
@@ -77,6 +99,7 @@ def main() -> int:
     check_links(errors, used)
     check_diagrams(errors, used)
     check_nav(errors)
+    check_translations(errors)
     for e in errors:
         print(f"ERROR: {e}", file=sys.stderr)
     print(f"docs check: {len(errors)} problem(s)")
