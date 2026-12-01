@@ -7,10 +7,13 @@ import kotlin.math.abs
  * track, the dot of a curve and the legend all come from here, so changing a limit changes all of
  * them together.
  *
- * The colours are a sequential scale from light blue to violet, with no red: a band is "more
- * lean", never "danger". Each band reaches 3:1 against the surfaces it is drawn on, in both themes
- * (light theme: darker as the lean grows; dark theme: brighter). They are plain ARGB values so a
- * drawing outside Compose (the ride report PDF, #344) uses the same ones.
+ * Each band has its own hue, light blue → green → yellow → orange → violet, so neighbouring
+ * bands are easy to tell apart on the line. There is no red: a band is "more lean", never
+ * "danger". Each band reaches 3:1 against the surfaces it is drawn on, in both themes, and the
+ * pairs that look alike to a red-green colour-blind rider (green, yellow, orange) differ in
+ * lightness too. The line also gets wider as the band grows ([widthFactor]), so the scale does
+ * not rest on colour alone. They are plain values so a drawing outside Compose (the ride report
+ * PDF, #344) uses the same ones.
  */
 object LeanScale {
     /** Where each band ends, in degrees (left or right alike); past the last one is the top band. */
@@ -34,11 +37,17 @@ object LeanScale {
     fun label(band: Int): String =
         if (band < limits.size) "${from(band)}–${limits[band]}°" else "${limits.last()}°+"
 
-    /** Light theme, one per band. */
-    val light: List<Long> = listOf(0xFF2F7FB8, 0xFF3567C2, 0xFF4F4FC4, 0xFF6A3DB8, 0xFF53208F)
+    /** Light theme, one per band: deep enough for 3:1 on the light surfaces. */
+    val light: List<Long> = listOf(0xFF2A86C4, 0xFF1E7A36, 0xFF9C8700, 0xFFAA4400, 0xFF6B30B0)
 
-    /** Dark theme, one per band. */
-    val dark: List<Long> = listOf(0xFF3F8AC8, 0xFF5F86E6, 0xFF8A7CF0, 0xFFAE84F5, 0xFFD6A8FF)
+    /** Dark theme, one per band: brighter tones of the same hues. */
+    val dark: List<Long> = listOf(0xFF5CB8F2, 0xFF3DAA55, 0xFFF0D040, 0xFFE8772A, 0xFFB98AFF)
+
+    /**
+     * Width of the line in [band], relative to the plain ridden line: from 0.75 (3 dp next to a
+     * 4 dp line) at 0–10° to 1.5 (6 dp) at 40°+.
+     */
+    fun widthFactor(band: Int): Float = 0.75f + 0.1875f * band.coerceIn(0, bands - 1)
 
     /** ARGB of [band]; bands past the palette take its last colour. */
     fun argb(band: Int, darkTheme: Boolean): Long {
