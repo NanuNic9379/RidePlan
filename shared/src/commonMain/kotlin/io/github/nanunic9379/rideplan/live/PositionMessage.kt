@@ -25,7 +25,7 @@ data class LiveFix(
 )
 
 /** A friend's position as received: already coarse (about 10 m, speed and heading in buckets). */
-data class FriendPosition(
+data class ReceivedPosition(
     /** The friend's throwaway key for this ride (hex): stable while they share, never their identity. */
     val rider: String,
     val nickname: String,
@@ -39,7 +39,14 @@ data class FriendPosition(
     val sequence: Long,
     /** When the friend sent it, unix seconds (their clock). */
     val sentAt: Long,
-)
+) {
+    /**
+     * The form the map and the group state use ([FriendsFeed]): [id] is the throwaway key,
+     * [receivedAtMs] this phone's wall clock when the position arrived (not the sender's clock).
+     */
+    fun toFriendPosition(receivedAtMs: Long): FriendPosition =
+        FriendPosition(id = rider, nickname = nickname, lat = lat, lon = lon, speedKmh = speedKmh, stopped = stopped, receivedAtMs = receivedAtMs)
+}
 
 /**
  * The decrypted message, version 1. Short names: a position every 15-60 s for hours.
@@ -122,7 +129,7 @@ internal class PositionCodec(
      * The position in [event], or null when it is not for this group (wrong key, wrong topic),
      * tampered with, badly signed, stale, or a replay according to [guard].
      */
-    fun open(event: NostrEvent, now: Long, guard: ReplayGuard, verifier: SchnorrVerifier): FriendPosition? {
+    fun open(event: NostrEvent, now: Long, guard: ReplayGuard, verifier: SchnorrVerifier): ReceivedPosition? {
         if (event.kind != KIND) return null
         val w = LiveGroupKeys.windowOf(now)
         val topic = event.tag("t") ?: return null
@@ -137,7 +144,7 @@ internal class PositionCodec(
         if (p.headingSector != null && p.headingSector !in 0 until HEADING_SECTORS) return null
         if (p.sequence < 0) return null
         if (!guard.accept(event.pubkey, p.sequence)) return null
-        return FriendPosition(
+        return ReceivedPosition(
             rider = event.pubkey,
             nickname = cleanNickname(p.nickname),
             lat = p.lat / COORD_SCALE.toDouble(),

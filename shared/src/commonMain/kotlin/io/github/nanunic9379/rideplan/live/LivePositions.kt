@@ -11,6 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -57,12 +58,16 @@ class LivePositions(
      * sequence number is dropped). Own positions echoed by relays are skipped. Each collector
      * keeps its own replay state; positions arriving while nobody collects are not kept.
      */
-    val received: Flow<FriendPosition> = flow {
+    val received: Flow<ReceivedPosition> = flow {
         val guard = ReplayGuard()
         relay.events.collect { e ->
             if (e.pubkey != key.pubkey) codec.open(e, clock(), guard, verifier)?.let { emit(it) }
         }
     }
+
+    /** [received] in the map's form ([FriendPosition]), stamped with this phone's clock ([nowMs]) on arrival. */
+    fun friendPositions(nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() }): Flow<FriendPosition> =
+        received.map { it.toFriendPosition(nowMs()) }
 
     init {
         scope.launch(relay.job) {

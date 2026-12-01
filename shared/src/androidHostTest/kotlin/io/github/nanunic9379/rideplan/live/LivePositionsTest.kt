@@ -140,14 +140,14 @@ class LivePositionsTest {
     private suspend fun LivePositions.awaitConnected() = withTimeout(5_000) { connected.first { it.size == relays.size } }
 
     /** Starts collecting [received] before returning, so nothing sent afterwards is missed. */
-    private fun LivePositions.inbox(): Channel<FriendPosition> {
-        val ch = Channel<FriendPosition>(Channel.UNLIMITED)
+    private fun LivePositions.inbox(): Channel<ReceivedPosition> {
+        val ch = Channel<ReceivedPosition>(Channel.UNLIMITED)
         scope.launch(start = CoroutineStart.UNDISPATCHED) { received.collect { ch.send(it) } }
         return ch
     }
 
-    private suspend fun Channel<FriendPosition>.next(): FriendPosition = withTimeout(5_000) { receive() }
-    private suspend fun Channel<FriendPosition>.nothingWithin(ms: Long) = assertNull(withTimeoutOrNull(ms) { receive() })
+    private suspend fun Channel<ReceivedPosition>.next(): ReceivedPosition = withTimeout(5_000) { receive() }
+    private suspend fun Channel<ReceivedPosition>.nothingWithin(ms: Long) = assertNull(withTimeoutOrNull(ms) { receive() })
 
     private val milan = LiveFix(lat = 45.464211, lon = 9.190123, speedKmh = 63.4, headingDeg = 92.0)
 
@@ -356,6 +356,11 @@ class LivePositionsTest {
         assertEquals(0.0, p.headingDeg)
         assertTrue(p.stopped)
         assertEquals("Alice with a very very long nick", p.nickname)
+        // The form the map uses: id = throwaway key, time = this phone's clock at receipt.
+        assertEquals(
+            FriendPosition(p.rider, p.nickname, -33.8679, 151.2073, 250, true, 42_000L),
+            p.toFriendPosition(42_000L),
+        )
         val q = bob.open(alice.seal(LiveFix(0.0, 0.0), 2, now), now, ReplayGuard(), Secp256k1Verifier)!!
         assertNull(q.speedKmh)
         assertNull(q.headingDeg)
