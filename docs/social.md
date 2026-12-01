@@ -292,6 +292,33 @@ Left out: `nostr.mom` (same operator as `nos.lol`, so no extra safety if one clo
 - **Battery**: one websocket to 2 relays, foreground service with location while sharing, GPS already
   on for navigation. Estimated extra cost is small next to the screen and GPS; to be measured.
 
+### Wire format as built (#198)
+
+Code: `shared/.../live/` (`LivePositions`, `PositionCodec`, `LiveGroupKeys`) and
+`shared/.../social/` (`Nip44`, `ChaCha20`, `Hkdf`, `HmacSha256`, `LiveRelay`). No UI, no location
+code yet (#199, #200).
+
+- **Keys from the group secret** (32 random bytes, #197), HKDF-SHA256:
+  `prk = Extract(salt "rideplan-live-v1", secret)`, `conversationKey = Expand(prk, "nip44-v2 conversation key", 32)`,
+  `topicKey = Expand(prk, "topic key", 32)`. NIP-44 normally takes the conversation key from ECDH
+  between two keys; a group has no pair, so it comes from the secret. Everything after the
+  conversation key is plain NIP-44 v2 (random nonce, ChaCha20, HMAC-SHA256, padding) and passes the
+  official test vectors.
+- **Event**: kind **24711** (ephemeral, not in the NIPs registry; away from 22242, 23194-23196,
+  24133, 27235), `created_at`, one tag `["t", topic]`, content = NIP-44 v2 payload. Signed with a
+  key generated for the sharing session and then forgotten: never the rider's identity.
+- **Topic**: first 16 bytes (hex) of `HMAC(topicKey, "topic" || window)`, window = unix time / 600 s.
+  Relays route on it; without the secret two windows cannot be linked. Subscribers ask for the
+  current and the previous window and resubscribe at each boundary.
+- **Payload** (JSON inside the ciphertext): version, sender pubkey (must equal the event's: stops
+  re-signing someone else's ciphertext), nickname (max 32 chars), sequence, sent-at seconds,
+  lat/lon in 1e-4 degrees (about 11 m), speed bucket of 10 km/h, heading in 16 sectors, stopped flag.
+- **Receiving**: event signature, topic of the window before/now/after, NIP-44 MAC, sender match,
+  sent-at no older than 5 min and no more than 2 min ahead, sequence strictly increasing per sender.
+- **Relays**: `LiveRelay` keeps one websocket per relay, dedupes by event id, reconnects with
+  exponential backoff (1 s to 60 s, jittered) and resubscribes; publishing goes to the relays
+  connected at that moment, nothing is queued. NIP-59 gift wrap is not used.
+
 ### Privacy defaults (from the issue, all mandatory)
 
 - **Off by default.** Opt-in per ride, with a clear "Share my position with this group" switch.
@@ -378,6 +405,9 @@ code reviewable; NIP-44 has official test vectors. Re-evaluate Quartz if the com
 - `okhttp` 4.12.0 (Apache-2.0, pure Java/Kotlin, about 0.8 MB before R8) for websockets on Android;
   Okio was already in the app. No Google services: the F-Droid build is the same.
 - SHA-256 and bech32 are our own small code, checked against the standard test vectors.
+- Live positions (#198) add ChaCha20, HMAC-SHA256, HKDF and NIP-44 v2, also our own code, checked
+  against RFC 8439, RFC 4231, RFC 5869 and the official NIP-44 vectors; `secp256k1-kmp` also signs
+  there, with the throwaway session key only.
 
 ## 8. Phased plan
 
