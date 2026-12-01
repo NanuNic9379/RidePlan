@@ -94,8 +94,8 @@ class ZtlTest {
     fun unknownWhenNothingCanBeRead() {
         assertEquals(ZtlVerdict.UNKNOWN, check(at = tue(9)))
         assertEquals(ZtlVerdict.UNKNOWN, check("description" to "ZTL", at = tue(9)))
-        // Public holidays, sunrise, vehicle weights: not guessed.
-        assertEquals(ZtlVerdict.UNKNOWN, check("access:conditional" to "no @ (Mo-Fr 08:00-18:00; PH off)", at = tue(20)))
+        // School holidays, sunrise, vehicle weights: not guessed.
+        assertEquals(ZtlVerdict.UNKNOWN, check("access:conditional" to "no @ (Mo-Fr 08:00-18:00; SH off)", at = tue(20)))
         assertEquals(ZtlVerdict.UNKNOWN, check("access:conditional" to "no @ (sunrise-sunset)", at = tue(20)))
         assertEquals(ZtlVerdict.UNKNOWN, check("access" to "yes", "access:conditional" to "no @ (Mo-Fr 08:00-18:00 AND wet)", at = tue(20)))
         assertEquals(ZtlVerdict.UNKNOWN, check("access:conditional" to "no @ (May 1-May 20)", at = tue(20)))
@@ -272,5 +272,108 @@ class ZtlTest {
         val watch = ZtlWatch(listOf(a, b))
         assertTrue(watch.update(1_700.0, tue(9))!!.announce)
         assertTrue(!watch.update(2_150.0, tue(9))!!.announce)
+    }
+
+    // --- public holidays (PH) and "off" ---
+
+    private fun day(y: Int, m: Int, d: Int) = ZtlTime.epochDay(y, m, d)
+
+    @Test
+    fun easterAndNationalHolidays() {
+        assertEquals(day(2024, 3, 31), ItalianHolidays.easter(2024))
+        assertEquals(day(2025, 4, 20), ItalianHolidays.easter(2025))
+        assertEquals(day(2026, 4, 5), ItalianHolidays.easter(2026))
+        assertEquals(day(2027, 3, 28), ItalianHolidays.easter(2027))
+        assertTrue(ItalianHolidays.isHoliday(day(2026, 4, 6)))
+        assertTrue(ItalianHolidays.isHoliday(day(2026, 6, 2)))
+        assertTrue(ItalianHolidays.isHoliday(day(2026, 12, 8)))
+        assertTrue(!ItalianHolidays.isHoliday(day(2026, 5, 12)))
+        assertTrue(!ItalianHolidays.isHoliday(day(2026, 4, 7)))
+        assertEquals(20_585L, day(2026, 5, 12))
+        assertEquals(Triple(2026, 5, 12), ZtlTime.civil(20_585L))
+    }
+
+    @Test
+    fun timeKnowsHolidays() {
+        val ferragosto = ZtlTime.of(day(2026, 8, 15) * 86_400_000L, 600)
+        assertTrue(ferragosto.holiday)
+        assertTrue(!ferragosto.previousHoliday)
+        val after = ZtlTime.of(day(2026, 8, 16) * 86_400_000L, 60)
+        assertTrue(!after.holiday)
+        assertTrue(after.previousHoliday)
+    }
+
+    @Test
+    fun holidayOffLiftsTheRestriction() {
+        val s = ZtlSchedule.parse("Mo-Sa 08:00-20:00; PH off")!!
+        assertTrue(s.matches(tue(10)))
+        assertTrue(!s.matches(tue(10).copy(holiday = true)))
+        assertTrue(!s.matches(sun(10)))
+        val tags = arrayOf("motor_vehicle:conditional" to "no @ (Mo-Sa 07:30-19:30; PH off)")
+        assertEquals(ZtlVerdict.ACTIVE, check(*tags, at = tue(9)))
+        assertEquals(ZtlVerdict.OUTSIDE_HOURS, check(*tags, at = tue(9).copy(holiday = true)))
+    }
+
+    @Test
+    fun holidayRulesReplaceTheWeekdayOnes() {
+        val sundays = ZtlSchedule.parse("Su,PH 10:00-18:00")!!
+        assertTrue(sundays.matches(sun(11)))
+        assertTrue(sundays.matches(tue(11).copy(holiday = true)))
+        assertTrue(!sundays.matches(tue(11)))
+        val s = ZtlSchedule.parse("Mo-Sa 08:00-20:00; PH 10:00-12:00")!!
+        assertTrue(s.matches(tue(9)))
+        assertTrue(!s.matches(tue(9).copy(holiday = true)))
+        assertTrue(s.matches(tue(11).copy(holiday = true)))
+    }
+
+    @Test
+    fun offForDaysAndMonths() {
+        val s = ZtlSchedule.parse("Mo-Sa 08:00-20:00; Sa off; Aug off")!!
+        assertTrue(s.matches(tue(10)))
+        assertTrue(!s.matches(sat(10)))
+        assertTrue(!s.matches(ZtlTime(8, 2, 600)))
+    }
+
+    @Test
+    fun nightSpanEndsOnAHolidayEve() {
+        val s = ZtlSchedule.parse("Mo-Sa 22:00-06:00; PH off")!!
+        assertTrue(s.matches(tue(2)))
+        // Monday was a holiday: no night restriction from Monday into Tuesday.
+        assertTrue(!s.matches(tue(2).copy(previousHoliday = true)))
+    }
+
+    @Test
+    fun holidayFormsNotUnderstood() {
+        assertNull(ZtlSchedule.parse("PH +1 day 08:00-20:00"))
+        assertNull(ZtlSchedule.parse("Mo-Fr 08:00-18:00; SH off"))
+        assertNull(ZtlSchedule.parse("Mo-Fr off 08:00-10:00"))
+        assertNull(ZtlSchedule.parse("off"))
+        assertNull(ZtlSchedule.parse("PHX 08:00-10:00"))
+    }
+
+    // --- whole map ---
+
+    private val square = Ztl("way/1", ring = listOf(LatLon(45.0, 9.0), LatLon(45.0, 9.01), LatLon(45.01, 9.01), LatLon(45.01, 9.0), LatLon(45.0, 9.0)))
+    private val inner = Ztl("way/2", ring = listOf(LatLon(45.004, 9.004), LatLon(45.004, 9.006), LatLon(45.006, 9.006), LatLon(45.006, 9.004), LatLon(45.004, 9.004)))
+    private val road = Ztl("way/3", line = listOf(LatLon(45.02, 9.0), LatLon(45.02, 9.01)), highway = "residential")
+
+    @Test
+    fun tapPicksTheSmallestZoneOrANearbyRoad() {
+        val zones = listOf(square, inner, road)
+        assertEquals("way/2", ZtlMap.at(zones, LatLon(45.005, 9.005), 20.0)?.id)
+        assertEquals("way/1", ZtlMap.at(zones, LatLon(45.001, 9.001), 20.0)?.id)
+        // About 11 m north of the road.
+        assertEquals("way/3", ZtlMap.at(zones, LatLon(45.0201, 9.005), 20.0)?.id)
+        assertNull(ZtlMap.at(zones, LatLon(45.0201, 9.005), 5.0))
+        assertNull(ZtlMap.at(zones, LatLon(45.03, 9.005), 20.0))
+    }
+
+    @Test
+    fun mapLinesForEveryZone() {
+        val json = ZtlMap.geoJson(listOf(square, road, Ztl("node/9")))
+        assertEquals(2, Regex("LineString").findAll(json).count())
+        assertTrue(json.startsWith("""{"type":"FeatureCollection""""))
+        assertTrue(abs(ZtlMap.metresPerPoint(0.0, 0.0) - 78_271.5) < 1.0)
+        assertTrue(abs(ZtlMap.metresPerPoint(1.0, 60.0) - 78_271.5 / 4) < 1.0)
     }
 }

@@ -63,6 +63,11 @@ import io.github.nanunic9379.rideplan.ride.ImportFab
 import io.github.nanunic9379.rideplan.ride.ImportStatus
 import io.github.nanunic9379.rideplan.ride.RideLayers
 import io.github.nanunic9379.rideplan.ride.RoadNotesLayers
+import io.github.nanunic9379.rideplan.ride.ZtlInfoDialog
+import io.github.nanunic9379.rideplan.ride.ZtlZonesLayer
+import io.github.nanunic9379.rideplan.ride.rememberAllZtl
+import io.github.nanunic9379.rideplan.route.Ztl
+import io.github.nanunic9379.rideplan.route.ZtlMap
 import io.github.nanunic9379.rideplan.ride.rememberNotesOnRide
 import io.github.nanunic9379.rideplan.ride.SpeedCameraInfoDialog
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -299,6 +304,9 @@ private fun MapScreen(
         rememberNotesOnRide(ride.line, ride.lengthKm, routeActions?.roadNotes)
     } else null
     var selectedCamera by remember { mutableStateOf<SpeedCamera?>(null) }
+    // Every mapped ZTL, ride or not (#287), and the one tapped.
+    val allZtl = rememberAllZtl(routeActions?.roadNotes)
+    var selectedZtl by remember { mutableStateOf<Ztl?>(null) }
     // Explore opens where you looked last, or around your rides: not on a whole continent.
     // Explore (#40): your position, shown as a dot once you ask for it.
     var me by remember { mutableStateOf<LatLon?>(null) }
@@ -318,6 +326,7 @@ private fun MapScreen(
             showSpeedCameras = store?.data?.settings?.speedCameras != false,
         )
         if (ride == null && offroad) OffroadLayers(roadColors)
+        ZtlZonesLayer(allZtl)
         if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes) } else me?.let { MyPositionLayer(it) }
         store?.takeIf { it.data.settings.photoSpots }?.data?.photoSpots?.filter { it.enabled }?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it) }
     }
@@ -351,6 +360,11 @@ private fun MapScreen(
     }
     fun cameraAtTap(point: LatLon?): SpeedCamera? =
         pinAtTap(point, roadNotes?.cameras.orEmpty().map { it.camera }, { it.point }, DpSize(36.dp, 44.dp))
+    fun ztlAtTap(point: LatLon): Ztl? {
+        val zoom = state.cameraPosition.zoom
+        if (allZtl.isEmpty() || zoom < ZtlMap.MIN_ZOOM) return null
+        return ZtlMap.at(allZtl, point, ZtlMap.TAP_SLOP_DP * ZtlMap.metresPerPoint(zoom, point.lat))
+    }
     fun edit(change: (Ride) -> Ride) {
         val current = rides.ride ?: return
         val fresh = change(current)
@@ -379,9 +393,13 @@ private fun MapScreen(
                 rides.choosingPhotoSpot && point != null -> { rides.photoSpotCoordinate = point; rides.choosingPhotoSpot = false; true }
                 tappedCamera != null -> { selectedCamera = tappedCamera; selected = null; true }
                 selected != null -> { selected = null; true }
-                point != null && rides.plan == null && store?.data?.settings?.photoSpots == true -> {
-                    selectedPhotoSpot = pinAtTap(point, store.data.photoSpots.filter { it.enabled }, { it.point }, DpSize(48.dp, 56.dp))
-                    selectedPhotoSpot != null
+                point != null && rides.plan == null && store?.data?.settings?.photoSpots == true &&
+                    pinAtTap(point, store.data.photoSpots.filter { it.enabled }, { it.point }, DpSize(48.dp, 56.dp))
+                        .also { selectedPhotoSpot = it } != null -> true
+                // A tap inside a ZTL explains the amber line (long press still adds a stop there).
+                point != null && rides.plan == null -> {
+                    selectedZtl = ztlAtTap(point)
+                    selectedZtl != null
                 }
                 rides.plan != null && point != null && routeActions != null -> { replan { it.withTap(point) }; true }
                 else -> false
@@ -547,6 +565,7 @@ private fun MapScreen(
                     )
                 }
                 selectedCamera?.let { camera -> SpeedCameraInfoDialog(camera) { selectedCamera = null } }
+                selectedZtl?.let { zone -> ZtlInfoDialog(zone) { selectedZtl = null } }
                 if (plan != null && ride != null) {
                     PlanSheet(
                         plan,

@@ -804,6 +804,7 @@
     <string name="ztl_title">Mögliche Sperrzonen (ZTL)</string>
     <string name="ztl_note">Aus OpenStreetMap, das unvollständig ist: Zeiten, Genehmigungen und Ausnahmen ändern sich, und eine Zone kann auch dort gesperrt sein, wo keine angezeigt wird. Beachte die Schilder.</string>
     <string name="ztl_unnamed">Zone mit eingeschränktem Verkehr</string>
+    <string name="ztl_map_title">Mögliche Sperrzone (ZTL)</string>
     <string name="ztl_active">%1$s: als gesperrt eingetragen, %2$s um %3$s. Kann gesperrt sein: Beachte die Schilder.</string>
     <string name="ztl_outside">%1$s: die eingetragenen Zeiten decken %2$s um %3$s nicht ab. Zeiten können unvollständig sein: Beachte die Schilder.</string>
     <string name="ztl_allowed">%1$s: als für Motorräder offen eingetragen. Beachte die Schilder.</string>

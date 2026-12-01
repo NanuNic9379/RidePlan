@@ -805,6 +805,7 @@
     <string name="ztl_title">Posibles zonas restringidas (ZTL)</string>
     <string name="ztl_note">De OpenStreetMap, que está incompleto: horarios, permisos y exenciones cambian, y una zona puede estar restringida aunque no aparezca. Comprueba las señales.</string>
     <string name="ztl_unnamed">Zona de tráfico limitado</string>
+    <string name="ztl_map_title">Posible zona restringida (ZTL)</string>
     <string name="ztl_active">%1$s: marcada como restringida %2$s a las %3$s. Puede estar restringida: comprueba las señales.</string>
     <string name="ztl_outside">%1$s: el horario marcado no cubre %2$s a las %3$s. El horario puede estar incompleto: comprueba las señales.</string>
     <string name="ztl_allowed">%1$s: marcada como abierta a motos. Comprueba las señales.</string>

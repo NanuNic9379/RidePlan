@@ -60,6 +60,7 @@ import io.github.nanunic9379.rideplan.resources.closure_unnamed
 import io.github.nanunic9379.rideplan.resources.ztl_active
 import io.github.nanunic9379.rideplan.resources.ztl_allowed
 import io.github.nanunic9379.rideplan.resources.ztl_avoid
+import io.github.nanunic9379.rideplan.resources.ztl_map_title
 import io.github.nanunic9379.rideplan.resources.ztl_note
 import io.github.nanunic9379.rideplan.resources.ztl_outside
 import io.github.nanunic9379.rideplan.resources.ztl_time
@@ -87,7 +88,9 @@ import io.github.nanunic9379.rideplan.route.RoadNotesAlong
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.route.SpeedCamera
+import io.github.nanunic9379.rideplan.route.Ztl
 import io.github.nanunic9379.rideplan.route.ZtlAlong
+import io.github.nanunic9379.rideplan.route.ZtlMap
 import io.github.nanunic9379.rideplan.route.ZtlOnRide
 import io.github.nanunic9379.rideplan.route.ZtlTime
 import io.github.nanunic9379.rideplan.route.ZtlVehicle
@@ -452,5 +455,70 @@ internal fun SpeedCameraInfoDialog(camera: SpeedCamera, onDismiss: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.menu_done)) } },
+    )
+}
+
+/**
+ * Every ZTL in the road-notes file (#287), loaded once from the phone (the same file as the ride
+ * notes, never asked for with the rider's position); empty while loading or without the file.
+ */
+@Composable
+internal fun rememberAllZtl(load: (suspend () -> RoadNotes?)?): List<Ztl> {
+    val zones by produceState(emptyList<Ztl>(), load) {
+        value = try {
+            load?.invoke()?.ztl.orEmpty()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+    return zones
+}
+
+/** Every mapped ZTL as a thin amber line once a town fills the screen, ride or not (#287). */
+@Composable
+internal fun ZtlZonesLayer(zones: List<Ztl>) {
+    if (zones.isEmpty()) return
+    val json by produceState(EMPTY_FEATURES, zones) { value = withContext(Dispatchers.Default) { ZtlMap.geoJson(zones) } }
+    val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
+    LineLayer(id = "map-ztl", source = source, minZoom = ZtlMap.MIN_ZOOM, color = const(ZtlColor), width = const(2.dp))
+}
+
+/**
+ * A ZTL tapped on the map (#287): its name, what the mapped rules say now, the tags as written,
+ * and always "check the signs".
+ */
+@Composable
+internal fun ZtlInfoDialog(zone: Ztl, onDismiss: () -> Unit) {
+    val language = Locale.current.language
+    val name = zone.name(language) ?: stringResource(Res.string.ztl_unnamed)
+    val day = remember { today() }
+    val minute = remember { localMinutesOfDay() }
+    val date = dateText(day)
+    val clock = StopPlan.timeText(minute, is24HourClock())
+    val verdict = zone.check(ZtlVehicle.MOTORCYCLE, ZtlTime.of(day, minute))
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(AppIcons.Warning, contentDescription = null, tint = ZtlColor) },
+        title = { Text(stringResource(Res.string.ztl_map_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val text = when (verdict) {
+                    ZtlVerdict.ACTIVE -> stringResource(Res.string.ztl_active, name, date, clock)
+                    ZtlVerdict.OUTSIDE_HOURS -> stringResource(Res.string.ztl_outside, name, date, clock)
+                    ZtlVerdict.ALLOWED -> stringResource(Res.string.ztl_allowed, name)
+                    ZtlVerdict.UNKNOWN -> stringResource(Res.string.ztl_unknown, name)
+                }
+                Text(text, style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(Res.string.ztl_note), style = MaterialTheme.typography.bodyMedium, color = muted)
+                val raw = zone.raw
+                if (raw.isNotEmpty()) Text(stringResource(Res.string.closure_osm, raw), style = MaterialTheme.typography.bodySmall, color = muted)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.menu_done)) }
+        },
     )
 }

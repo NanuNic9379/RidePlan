@@ -804,6 +804,7 @@
     <string name="ztl_title">Possibili zone a traffico limitato (ZTL)</string>
     <string name="ztl_note">Da OpenStreetMap, che è incompleto: orari, permessi ed esenzioni cambiano e una zona può essere limitata anche dove non è indicata. Controlla i cartelli.</string>
     <string name="ztl_unnamed">Zona a traffico limitato</string>
+    <string name="ztl_map_title">Possibile zona a traffico limitato (ZTL)</string>
     <string name="ztl_active">%1$s: segnata come limitata %2$s alle %3$s. Può essere limitata: controlla i cartelli.</string>
     <string name="ztl_outside">%1$s: gli orari segnati non coprono %2$s alle %3$s. Gli orari possono essere incompleti: controlla i cartelli.</string>
     <string name="ztl_allowed">%1$s: segnata come aperta alle moto. Controlla i cartelli.</string>
