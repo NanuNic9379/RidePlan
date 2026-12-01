@@ -55,6 +55,7 @@ import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.ChoiceChip
 import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -147,17 +148,17 @@ fun DaysSection(
 @Composable
 private fun CapPicker(cap: DayCap, enabled: Boolean, onChange: (DayCap) -> Unit) {
     val units = LocalUnits.current
-    ChoiceChipRow {
-        listOf(DayCap.Unit.KM to Res.string.days_cap_km, DayCap.Unit.HOURS to Res.string.days_cap_hours).forEach { (unit, label) ->
-            ChoiceChip(
-                selected = cap.unit == unit,
-                onClick = { if (cap.unit != unit) onChange(if (unit == DayCap.Unit.KM) DayCap.DEFAULT_KM else DayCap.DEFAULT_HOURS) },
-                enabled = enabled,
-                label = stringResource(label),
-                modifier = Modifier.heightIn(min = Touch.Glove),
-            )
-        }
-    }
+    val capUnits = listOf(DayCap.Unit.KM, DayCap.Unit.HOURS)
+    ChoiceGrid(
+        listOf(stringResource(Res.string.days_cap_km), stringResource(Res.string.days_cap_hours)),
+        capUnits.indexOf(cap.unit),
+        onSelect = { i ->
+            val unit = capUnits[i]
+            if (cap.unit != unit) onChange(if (unit == DayCap.Unit.KM) DayCap.DEFAULT_KM else DayCap.DEFAULT_HOURS)
+        },
+        enabled = enabled,
+        minCellHeight = Touch.Glove,
+    )
     val shown = when (cap.unit) {
         DayCap.Unit.KM -> distanceText(cap.value)
         DayCap.Unit.HOURS -> durationText(cap.value * 3600)

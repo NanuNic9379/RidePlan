@@ -31,9 +31,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -116,10 +113,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.horizontalScroll
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
 import io.github.nanunic9379.rideplan.ui.Touch
-import io.github.nanunic9379.rideplan.ui.segmentShape
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -282,17 +279,7 @@ fun RouteSettingsSheet(
                 }
                 BikeRow(bike)
                 Label(stringResource(Res.string.route_opt_curves))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    Curves.entries.forEachIndexed { i, level ->
-                        SegmentedButton(
-                            selected = draft.curves == level,
-                            onClick = { draft = draft.copy(curves = level) },
-                            shape = segmentShape(i, Curves.entries.size),
-                            icon = {},
-                            modifier = Modifier.heightIn(min = Touch.Min),
-                        ) { Text(curvesLabel(level), maxLines = 1) }
-                    }
-                }
+                ChoiceGrid(Curves.entries.map { curvesLabel(it) }, Curves.entries.indexOf(draft.curves), onSelect = { draft = draft.copy(curves = Curves.entries[it]) })
                 Label(stringResource(Res.string.route_avoid))
                 Column {
                     SwitchRow(

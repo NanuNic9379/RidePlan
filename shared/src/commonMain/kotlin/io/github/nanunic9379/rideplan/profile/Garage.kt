@@ -17,6 +17,13 @@ enum class Engine {
     ELECTRIC,
 }
 
+/** How the cylinders sit; only meaningful with two or more of them. */
+@Serializable
+enum class EngineLayout { INLINE, V, BOXER, UNKNOWN }
+
+/** Cylinder counts offered in the bike editor; null means "don't know". */
+val CylinderChoices: List<Int?> = listOf(1, 2, 3, 4, 6, null)
+
 /** Final drive, used to keep irrelevant service reminders out of a bike's maintenance list. */
 @Serializable
 enum class FinalDrive { CHAIN, SHAFT, BELT, ELECTRIC, UNKNOWN }
@@ -117,6 +124,9 @@ data class Bike(
     val odometerKm: Int = 0,
     val maintenance: List<MaintenanceRule> = emptyList(),
     val maintenanceLog: List<MaintenanceRecord> = emptyList(),
+    /** Number of cylinders; null when not known (and always for an electric bike). */
+    val cylinders: Int? = null,
+    val layout: EngineLayout = EngineLayout.UNKNOWN,
 ) {
     /** Kilometres on a full tank (or charge); null when it is not known. */
     val rangeKm: Int?
