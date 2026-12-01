@@ -1,0 +1,56 @@
+{%- comment -%}
+Search box for the search page of each language (search.md, it/cerca.md). It reads search.json and
+shows only the pages in the language of the current page.
+{%- endcomment -%}
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign ui = site.data.ui[lang] -%}
+<p><label for="q">{{ ui.search_hint }}</label></p>
+<input id="q" type="search" autocomplete="off" placeholder="{{ ui.search_placeholder }}" disabled>
+<ul id="results"></ul>
+<p id="status">{{ ui.search_nojs }} <a href="{{ ui.home | relative_url }}">{{ ui.search_index }}</a>.</p>
+
+<script>
+(function () {
+  var lang = {{ lang | jsonify }};
+  var text = { indexed: {{ ui.search_indexed | jsonify }}, results: {{ ui.search_results | jsonify }},
+    none: {{ ui.search_none | jsonify }}, failed: {{ ui.search_failed | jsonify }} };
+  var box = document.getElementById('q');
+  var list = document.getElementById('results');
+  var status = document.getElementById('status');
+  var pages = [];
+  function show() {
+    var words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+    list.textContent = '';
+    if (!words.length) { status.textContent = pages.length + ' ' + text.indexed; return; }
+    var hits = pages.map(function (p) {
+      var hay = (p.title + ' ' + p.text).toLowerCase();
+      var score = 0;
+      for (var i = 0; i < words.length; i++) {
+        if (hay.indexOf(words[i]) < 0) return null;
+        if (p.title.toLowerCase().indexOf(words[i]) >= 0) score += 10;
+        score += hay.split(words[i]).length - 1;
+      }
+      return { p: p, score: score };
+    }).filter(Boolean).sort(function (a, b) { return b.score - a.score; }).slice(0, 25);
+    status.textContent = hits.length ? hits.length + ' ' + text.results : text.none;
+    hits.forEach(function (h) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = h.p.url;
+      a.textContent = h.p.title;
+      var small = document.createElement('small');
+      var at = h.p.text.toLowerCase().indexOf(words[0]);
+      small.textContent = h.p.text.substr(Math.max(0, at - 40), 140);
+      li.appendChild(a);
+      li.appendChild(small);
+      list.appendChild(li);
+    });
+  }
+  fetch({{ "/search.json" | relative_url | jsonify }}).then(function (r) { return r.json(); }).then(function (data) {
+    pages = data.filter(function (p) { return p.lang === lang; });
+    box.disabled = false;
+    box.addEventListener('input', show);
+    show();
+  }).catch(function () { status.textContent = text.failed; });
+})();
+</script>

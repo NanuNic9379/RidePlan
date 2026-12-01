@@ -88,6 +88,8 @@ import io.github.nanunic9379.rideplan.ride.Timetable
 import io.github.nanunic9379.rideplan.ride.formatKm
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceChip
+import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.getString
@@ -301,18 +303,18 @@ private fun StopPlanDialog(title: String, initial: StopPlan?, onDismiss: () -> U
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
+                ChoiceChipRow {
+                    ChoiceChip(
                         selected = purpose == null,
                         onClick = { purpose = null },
-                        label = { Text(stringResource(Res.string.plan_none)) },
+                        label = stringResource(Res.string.plan_none),
                         modifier = Modifier.heightIn(min = Touch.Glove),
                     )
                     StopPlan.Purpose.entries.forEach { p ->
-                        FilterChip(
+                        ChoiceChip(
                             selected = purpose == p,
                             onClick = { purpose = p },
-                            label = { Text(purposeText(p)) },
+                            label = purposeText(p),
                             modifier = Modifier.heightIn(min = Touch.Glove),
                         )
                     }
@@ -330,12 +332,12 @@ private fun StopPlanDialog(title: String, initial: StopPlan?, onDismiss: () -> U
                     }
                 }
                 Text(stringResource(Res.string.plan_pause), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChipRow {
                     StopPlan.PAUSES.forEach { m ->
-                        FilterChip(
+                        ChoiceChip(
                             selected = pause == m,
                             onClick = { pause = m },
-                            label = { Text(if (m == 0) "0" else "$m min") },
+                            label = if (m == 0) "0" else "$m min",
                             modifier = Modifier.heightIn(min = Touch.Glove),
                         )
                     }

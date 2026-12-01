@@ -1,0 +1,13 @@
+# Pages that exist in both languages: the language switch in the header links each one to the
+# other. A page without a pair links to the home page of the other language.
+# Both urls must be pages in docs/ (checked by scripts/check_docs.py).
+- en: /
+  it: /it/
+- en: /handbook/product.html
+  it: /it/prodotto.html
+- en: /handbook/security-privacy.html
+  it: /it/sicurezza-privacy.html
+- en: /handbook/reference.html
+  it: /it/glossario.html
+- en: /search.html
+  it: /it/cerca.html

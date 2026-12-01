@@ -1,0 +1,47 @@
+# Texts of the layout and of the search page, per language.
+en:
+  home: /
+  title: RidePlan handbook
+  brand: handbook
+  description: How RidePlan works, from what the rider sees to how the data and the releases are built.
+  nav_label: Handbook
+  switch_label: Italiano
+  switch_lang: it
+  switch_title: Leggi in italiano
+  footer: >-
+    RidePlan is free software, GPL-3.0. This site sets no cookies and loads nothing from other servers.
+    Found a mistake? <a href="https://github.com/NanuNic9379/RidePlan/issues">Open an issue</a> or write to
+    <a href="mailto:rideplan.app.assistance@gmail.com">rideplan.app.assistance@gmail.com</a>.
+    Security problems go only through the private report in
+    <a href="https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md">SECURITY.md</a>.
+  search_hint: Type a word or two (for example <em>offline</em>, <em>release</em>, <em>private zone</em>).
+  search_placeholder: Search
+  search_nojs: Search needs JavaScript. Without it, use the
+  search_index: handbook index
+  search_indexed: pages indexed.
+  search_results: result(s).
+  search_none: Nothing found.
+  search_failed: The search index could not be loaded.
+it:
+  home: /it/
+  title: Manuale di RidePlan
+  brand: manuale
+  description: Come funziona RidePlan, da ciò che vede il motociclista a come vengono costruiti i dati e le versioni.
+  nav_label: Manuale
+  switch_label: English
+  switch_lang: en
+  switch_title: Read in English
+  footer: >-
+    RidePlan è software libero, GPL-3.0. Questo sito non usa cookie e non carica nulla da altri server.
+    Hai trovato un errore? <a href="https://github.com/NanuNic9379/RidePlan/issues">Apri una segnalazione</a> o scrivi a
+    <a href="mailto:rideplan.app.assistance@gmail.com">rideplan.app.assistance@gmail.com</a>.
+    I problemi di sicurezza si segnalano solo con il report privato descritto in
+    <a href="https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md">SECURITY.md</a>.
+  search_hint: Scrivi una o due parole (per esempio <em>offline</em>, <em>caduta</em>, <em>zona privata</em>).
+  search_placeholder: Cerca
+  search_nojs: Senza JavaScript la ricerca non funziona; usa la
+  search_index: pagina iniziale del manuale
+  search_indexed: pagine indicizzate.
+  search_results: risultati.
+  search_none: Nessun risultato.
+  search_failed: Non è stato possibile caricare l'indice di ricerca.

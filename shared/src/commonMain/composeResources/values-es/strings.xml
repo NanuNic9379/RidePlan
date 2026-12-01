@@ -353,6 +353,7 @@
     <string name="bike_delete_title">¿Eliminar %1$s?</string>
     <string name="bike_delete_text">Tus rutas y el diario se quedan como están.</string>
     <string name="maintenance_title">Mantenimiento</string>
+    <string name="maintenance_hint">Los recordatorios siguen la transmisión final y la refrigeración de esta moto.</string>
     <string name="maintenance_chain">Cadena</string>
     <string name="maintenance_shaft">Cardán</string>
     <string name="maintenance_belt">Correa</string>
@@ -950,6 +951,7 @@
     <string name="outing_legend_real">Carretera recorrida</string>
     <string name="outing_legend_lean">Carretera recorrida, por inclinación</string>
     <string name="outing_legend_planned">Planificada</string>
+    <string name="outing_legend_no_lean">Inclinación no disponible</string>
     <string name="outing_export_gpx">Exportar GPX</string>
     <string name="outing_delete_track">Eliminar ruta</string>
     <string name="outing_track_deleted">Ruta grabada eliminada</string>
@@ -974,13 +976,14 @@
     <string name="lean_not_mounted">El teléfono se movió demasiado para estimar la inclinación: en un bolsillo o en un soporte flojo. Sujétalo bien al manillar.</string>
     <string name="lean_too_short">Se grabó demasiado poco para estimar la inclinación.</string>
     <string name="lean_disclaimer">Estimaciones de los sensores del teléfono: unos grados de error son normales. No es un objetivo: conduce dentro de tus límites.</string>
+    <string name="lean_truncated">Los datos de inclinación cubren solo las primeras %1$s de esta salida: los sensores graban como máximo 6 horas por navegación.</string>
     <string name="lean_no_curves">Ninguna curva con inclinación real en esta salida.</string>
     <string name="lean_left">Izquierda</string>
     <string name="lean_right">Derecha</string>
     <string name="lean_side_mean">Curvas de media %1$d°</string>
     <string name="lean_distribution">Tiempo en cada inclinación</string>
     <string name="lean_most">Más inclinación</string>
-    <string name="lean_least_smooth">Menos fluidas</string>
+    <string name="lean_more_changes">Curvas con más variaciones de inclinación</string>
     <string name="lean_export_csv">Exportar curvas (CSV)</string>
     <string name="lean_after">tras %1$s</string>
     <string name="lean_chart_lean">Inclinación</string>
@@ -992,13 +995,13 @@
     <string name="lean_brake_value">%1$s m/s², %2$s</string>
     <string name="lean_before">%1$s s antes de la curva</string>
     <string name="lean_inside">%1$s s dentro de la curva</string>
-    <string name="lean_trail">Freno en inclinación</string>
+    <string name="lean_trail">Deceleración en inclinación (según el GPS)</string>
     <string name="lean_yes">Sí</string>
     <string name="lean_no">No</string>
     <string name="lean_reopen">De nuevo con gas</string>
     <string name="lean_reopen_value">%1$s s después del punto más lento</string>
     <string name="lean_reopen_never">No antes del final</string>
-    <string name="lean_corrections">Correcciones</string>
+    <string name="lean_corrections">Variaciones de inclinación</string>
     <string name="lean_same_curve">La misma curva en salidas anteriores</string>
     <plurals name="lean_curves">
         <item quantity="one">%1$d curva</item>
