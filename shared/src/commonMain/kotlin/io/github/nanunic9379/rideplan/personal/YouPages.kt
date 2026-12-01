@@ -53,6 +53,7 @@ import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.EngineLayout
 import io.github.nanunic9379.rideplan.profile.FinalDrive
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
+import io.github.nanunic9379.rideplan.profile.HistoryFilter
 import io.github.nanunic9379.rideplan.profile.Period
 import io.github.nanunic9379.rideplan.profile.PeriodStats
 import io.github.nanunic9379.rideplan.profile.PrivateZonesSection
@@ -60,6 +61,8 @@ import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.TYRES_MAX_LENGTH
 import io.github.nanunic9379.rideplan.profile.TyreFitting
+import io.github.nanunic9379.rideplan.profile.RideFilter
+import io.github.nanunic9379.rideplan.profile.RideHistory
 import io.github.nanunic9379.rideplan.profile.RideStats
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.appliesTo
@@ -213,6 +216,10 @@ fun StatsPage(store: ProfileStore, rides: RideScreenState) {
     val now = store.time()
     val year = RideStats.yearOf(now)
     val s = remember(store.data, period) { RideStats.of(store.data, period, now) }
+    var filter by remember { mutableStateOf(HistoryFilter()) }
+    val all = remember(store.data) { RideStats.outings(store.data) }
+    val bikes = remember(store.data) { RideFilter.bikes(store.data) }
+    val months = remember(all, period, filter) { RideHistory.months(RideStats.inPeriod(all, period, now), filter) }
     SubPage(stringResource(Res.string.stats_title), onBack = { rides.back() }, scroll = false) {
         // The period stays in view while the page scrolls under it.
         ChoiceGrid(
@@ -225,6 +232,11 @@ fun StatsPage(store: ProfileStore, rides: RideScreenState) {
         ) {
             if (s.outings == 0) {
                 EmptyState(stringResource(Res.string.stats_none_title), stringResource(Res.string.stats_empty))
+                // The trend spans every outing, not the chosen year: keep it when other years have rides.
+                if (all.isNotEmpty()) {
+                    HistoryFilters(bikes, filter) { filter = it }
+                    TechniqueTrendSection(all, filter)
+                }
                 return@Column
             }
             StatsHeadline(s, period, year)
@@ -255,6 +267,10 @@ fun StatsPage(store: ProfileStore, rides: RideScreenState) {
                     }
                 }
             }
+            // Month by month and the technique trend (#296 E5), with their own filters.
+            HistoryFilters(bikes, filter) { filter = it }
+            HistorySection(months)
+            TechniqueTrendSection(all, filter)
             Spacer(Modifier.height(8.dp))
         }
     }

@@ -144,11 +144,7 @@ object RideStats {
     fun of(data: ProfileData, period: Period, now: Long): PeriodStats {
         val year = yearOf(now)
         val all = outings(data)
-        val inPeriod = when (period) {
-            Period.THIS_YEAR -> all.filter { yearOf(it.day) == year }
-            Period.LAST_YEAR -> all.filter { yearOf(it.day) == year - 1 }
-            Period.ALL -> all
-        }
+        val inPeriod = inPeriod(all, period, now)
         val km = inPeriod.sumOf { it.km }
         val bars = if (period == Period.ALL) {
             val years = inPeriod.map { yearOf(it.day) }
@@ -177,6 +173,16 @@ object RideStats {
             topBike = topBike(inPeriod),
             comparison = comparison(all, period, now),
         )
+    }
+
+    /** The outings of [all] that fall in [period], seen from [now]. */
+    fun inPeriod(all: List<Outing>, period: Period, now: Long): List<Outing> {
+        val year = yearOf(now)
+        return when (period) {
+            Period.THIS_YEAR -> all.filter { yearOf(it.day) == year }
+            Period.LAST_YEAR -> all.filter { yearOf(it.day) == year - 1 }
+            Period.ALL -> all
+        }
     }
 
     /** The middle value (the mean of the two middle ones for an even count); null when empty. */

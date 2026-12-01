@@ -131,6 +131,35 @@ Levels shown on the outing page:
 - Sensors: **Limited** if coverage < 80 % or the status is not mounted; **Fair** if coverage < 97 %,
   under 15 Hz, no forward direction, or mount scatter over 4°; otherwise **Good**.
 
+## Personal history and technique trend
+
+Code: `profile/RideHistory.kt` (E5), `profile/TechniqueTrend.kt`; UI in the Statistics page
+(`personal/HistoryTrendUi.kt`). Tests: `commonTest/.../profile/RideHistoryTest.kt`, `TechniqueTrendTest.kt`.
+
+**Month by month** (E5): per month, outings, km (recorded where there is a track, planned otherwise),
+riding time (recorded outings only), curves and the greatest lean of each curve in the `LeanScale` bands
+(outings with lean `OK` only). Filterable by bike and road surface. A figure no outing of the month can give
+is shown as missing, never 0; a partial one says how many outings it comes from.
+
+**Technique trend**: how the riding changes over outings, never "more lean" or "more speed".
+
+- An outing counts when lean is `OK` with at least 5 curves and both quality levels are known and not
+  **Limited** (no quality = not counted). Like with like: one bike and one road surface; without a filter
+  the (bike, surface) group with the most counted outings is used, and the others are said to be left out.
+  Nothing is shown before 5 counted outings; the page says how many more are needed.
+- Metrics, one value per outing (median over its curves, at least 3 curves):
+  - **Smoothness**: lean corrections per curve (`corrections`). Lower is better.
+  - **Consistency**: on curves passed on at least 2 other counted outings (`OutingFacts.sameCurve`), the
+    distance in degrees between the curve's max lean and the median of all its passages. Lower is better.
+  - **Speed set before the curve**: `apexKmh / entryKmh`, curves entered at 20 km/h or more. Higher is better.
+  - **Braking before leaning in**: share of curves without `trailBraking`. Higher is better.
+- Statistics, over outing index (oldest = 0): Theil–Sen slope with Sen's 90 % confidence interval, and the
+  Mann–Kendall test (tie-corrected variance, continuity correction). Verdict: **stable** when the whole
+  interval of the change over the series is within the metric's tolerance (0.3 corrections, 1.5°, 0.03,
+  0.10); **improving / worsening** when Mann–Kendall p < 0.1; otherwise **no clear trend**.
+- The chart: one dot per outing (brand colour) and the dashed trend line (text colour), with the verdict
+  in words. The page says it is an estimate from phone sensors and not a judgement of safety.
+
 ## Recording file
 
 With Curves and lean on, `RideRecording` writes every fix and motion sample of the navigation to

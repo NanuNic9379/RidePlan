@@ -1357,4 +1357,56 @@
         <item quantity="one">%1$d Durchfahrt</item>
         <item quantity="other">%1$d Durchfahrten</item>
     </plurals>
+    <!-- Personal history and technique trend (#296 E5) -->
+    <string name="history_title">Monat für Monat</string>
+    <string name="history_scope">Die Filter gelten für die Monate unten und für die Entwicklung der Fahrtechnik.</string>
+    <string name="history_none">Keine Ausfahrten mit diesen Filtern.</string>
+    <string name="history_time_missing">Fahrzeit nicht aufgezeichnet</string>
+    <string name="history_partial">aus %1$d von %2$d Ausfahrten</string>
+    <string name="history_curves_missing">Kurven: keine Schräglagedaten</string>
+    <string name="history_lean_title">Größte Schräglage jeder Kurve</string>
+    <string name="trend_title">Entwicklung der Fahrtechnik</string>
+    <string name="trend_intro">Wie sich dein Fahren von Ausfahrt zu Ausfahrt verändert, laut den Sensoren des Handys. Es ist eine Schätzung, kein Urteil darüber, wie sicher du fährst.</string>
+    <string name="trend_scope">Sie nutzt alle deine Ausfahrten, egal welches Jahr oben gewählt ist, aber nur die mit Schräglagedaten und einer ausreichend guten Aufzeichnung.</string>
+    <string name="trend_rule">Ein Trend wird nur genannt, wenn er sich vom natürlichen Auf und Ab abhebt (Mann-Kendall-Test, p &lt; 0,1); sonst: kein klarer Trend.</string>
+    <string name="trend_bike_unknown">Motorrad nicht angegeben</string>
+    <string name="trend_smooth_title">Gleichmäßigkeit</string>
+    <string name="trend_smooth_text">Wie oft pro Kurve die Schräglage nachließ und dann wieder zunahm: seltener heißt runder gefahren.</string>
+    <string name="trend_consistency_title">Beständigkeit</string>
+    <string name="trend_consistency_text">Auf Kurven, die du mehrmals gefahren bist: wie weit deine Schräglage von deiner üblichen in dieser Kurve abwich. Weniger heißt beständiger.</string>
+    <string name="trend_speed_title">Tempo vor der Kurve angepasst</string>
+    <string name="trend_speed_text">Das niedrigste Tempo in der Kurve im Vergleich zum Tempo am Kurveneingang: höher heißt, du hast vor der Kurve verzögert statt in ihr.</string>
+    <string name="trend_braking_title">Bremsen vor dem Einlenken</string>
+    <string name="trend_braking_text">Anteil der Kurven ohne Verzögerung in Schräglage: höher heißt, das Bremsen war vor der Kurve erledigt.</string>
+    <string name="trend_improving">verbessert sich</string>
+    <string name="trend_stable">stabil</string>
+    <string name="trend_worsening">verschlechtert sich</string>
+    <string name="trend_unclear">kein klarer Trend</string>
+    <string name="trend_verdict">Trend: %1$s</string>
+    <string name="trend_chart_ends">Jeder Punkt ist eine Ausfahrt, die älteste links. Die gestrichelte Linie ist der Trend.</string>
+    <string name="trend_chart_description">%1$s, von %2$s bis %3$s. %4$s</string>
+    <plurals name="history_outings">
+        <item quantity="one">%1$d Ausfahrt</item>
+        <item quantity="other">%1$d Ausfahrten</item>
+    </plurals>
+    <plurals name="history_curves">
+        <item quantity="one">%1$d Kurve</item>
+        <item quantity="other">%1$d Kurven</item>
+    </plurals>
+    <plurals name="trend_based_on">
+        <item quantity="one">Basierend auf %1$d Ausfahrt · %2$s · %3$s</item>
+        <item quantity="other">Basierend auf %1$d Ausfahrten · %2$s · %3$s</item>
+    </plurals>
+    <plurals name="trend_needed">
+        <item quantity="one">Es fehlt noch %1$d Ausfahrt mit Schräglagedaten und guter Aufzeichnung, bevor ein Trend angezeigt wird (bisher %2$d von %3$d).</item>
+        <item quantity="other">Es fehlen noch %1$d Ausfahrten mit Schräglagedaten und guter Aufzeichnung, bevor ein Trend angezeigt wird (bisher %2$d von %3$d).</item>
+    </plurals>
+    <plurals name="trend_left_out">
+        <item quantity="one">%1$d Ausfahrt mit einem anderen Motorrad oder Straßenbelag bleibt außen vor, damit nur Ähnliches verglichen wird.</item>
+        <item quantity="other">%1$d Ausfahrten mit einem anderen Motorrad oder Straßenbelag bleiben außen vor, damit nur Ähnliches verglichen wird.</item>
+    </plurals>
+    <plurals name="trend_metric_missing">
+        <item quantity="one">Es fehlt noch %1$d Ausfahrt mit diesem Wert.</item>
+        <item quantity="other">Es fehlen noch %1$d Ausfahrten mit diesem Wert.</item>
+    </plurals>
 </resources>

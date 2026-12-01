@@ -393,7 +393,7 @@ private fun SideCard(label: String, side: SideStats, modifier: Modifier) {
 }
 
 @Composable
-private fun Distribution(buckets: List<Int>) {
+internal fun Distribution(buckets: List<Int>) {
     val total = buckets.sum().coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // The same bands, labels and colours as the track and its legend (#296 B1).

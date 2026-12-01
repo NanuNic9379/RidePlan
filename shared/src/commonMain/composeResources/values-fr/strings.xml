@@ -1358,4 +1358,56 @@
         <item quantity="one">%1$d passage</item>
         <item quantity="other">%1$d passages</item>
     </plurals>
+    <!-- Personal history and technique trend (#296 E5) -->
+    <string name="history_title">Mois par mois</string>
+    <string name="history_scope">Les filtres s'appliquent aux mois ci-dessous et à l'évolution de la technique.</string>
+    <string name="history_none">Aucune sortie avec ces filtres.</string>
+    <string name="history_time_missing">Temps de conduite non enregistré</string>
+    <string name="history_partial">d'après %1$d sorties sur %2$d</string>
+    <string name="history_curves_missing">Virages : pas de données d'inclinaison</string>
+    <string name="history_lean_title">Inclinaison maximale de chaque virage</string>
+    <string name="trend_title">Évolution de la technique</string>
+    <string name="trend_intro">Comment ta conduite change d'une sortie à l'autre, d'après les capteurs du téléphone. C'est une estimation, pas un jugement sur la sécurité de ta conduite.</string>
+    <string name="trend_scope">Elle utilise toutes tes sorties, quelle que soit l'année choisie plus haut, mais seulement celles avec des données d'inclinaison et un enregistrement assez bon.</string>
+    <string name="trend_rule">Une tendance n'est indiquée que si elle se distingue des hauts et des bas naturels (test de Mann-Kendall, p &lt; 0,1) ; sinon : pas de tendance claire.</string>
+    <string name="trend_bike_unknown">moto non indiquée</string>
+    <string name="trend_smooth_title">Fluidité</string>
+    <string name="trend_smooth_text">Combien de fois par virage l'inclinaison a diminué puis repris : moins souvent signifie une conduite plus fluide.</string>
+    <string name="trend_consistency_title">Régularité</string>
+    <string name="trend_consistency_text">Sur les virages pris plusieurs fois : l'écart entre ton inclinaison et ton inclinaison habituelle dans ce virage. Moins signifie plus de régularité.</string>
+    <string name="trend_speed_title">Vitesse réglée avant le virage</string>
+    <string name="trend_speed_text">La vitesse la plus basse dans le virage par rapport à celle d'entrée : plus elle est haute, plus tu as ralenti avant le virage plutôt que dedans.</string>
+    <string name="trend_braking_title">Freiner avant d'incliner</string>
+    <string name="trend_braking_text">Part des virages sans ralentir en étant incliné : plus elle est haute, plus le freinage était fini avant le virage.</string>
+    <string name="trend_improving">en amélioration</string>
+    <string name="trend_stable">stable</string>
+    <string name="trend_worsening">en dégradation</string>
+    <string name="trend_unclear">pas de tendance claire</string>
+    <string name="trend_verdict">Tendance : %1$s</string>
+    <string name="trend_chart_ends">Chaque point est une sortie, la plus ancienne à gauche. La ligne en pointillés est la tendance.</string>
+    <string name="trend_chart_description">%1$s, de %2$s à %3$s. %4$s</string>
+    <plurals name="history_outings">
+        <item quantity="one">%1$d sortie</item>
+        <item quantity="other">%1$d sorties</item>
+    </plurals>
+    <plurals name="history_curves">
+        <item quantity="one">%1$d virage</item>
+        <item quantity="other">%1$d virages</item>
+    </plurals>
+    <plurals name="trend_based_on">
+        <item quantity="one">D'après %1$d sortie · %2$s · %3$s</item>
+        <item quantity="other">D'après %1$d sorties · %2$s · %3$s</item>
+    </plurals>
+    <plurals name="trend_needed">
+        <item quantity="one">Il manque encore %1$d sortie avec des données d'inclinaison et un bon enregistrement pour afficher une tendance (%2$d sur %3$d pour l'instant).</item>
+        <item quantity="other">Il manque encore %1$d sorties avec des données d'inclinaison et un bon enregistrement pour afficher une tendance (%2$d sur %3$d pour l'instant).</item>
+    </plurals>
+    <plurals name="trend_left_out">
+        <item quantity="one">%1$d sortie avec une autre moto ou un autre revêtement est laissée de côté, pour ne comparer que des sorties semblables.</item>
+        <item quantity="other">%1$d sorties avec une autre moto ou un autre revêtement sont laissées de côté, pour ne comparer que des sorties semblables.</item>
+    </plurals>
+    <plurals name="trend_metric_missing">
+        <item quantity="one">Il manque encore %1$d sortie avec cette valeur.</item>
+        <item quantity="other">Il manque encore %1$d sorties avec cette valeur.</item>
+    </plurals>
 </resources>

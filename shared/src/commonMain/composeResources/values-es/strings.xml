@@ -1358,4 +1358,56 @@
         <item quantity="one">%1$d pasada</item>
         <item quantity="other">%1$d pasadas</item>
     </plurals>
+    <!-- Personal history and technique trend (#296 E5) -->
+    <string name="history_title">Mes a mes</string>
+    <string name="history_scope">Los filtros se aplican a los meses de abajo y a la evolución de la técnica.</string>
+    <string name="history_none">Ninguna salida con estos filtros.</string>
+    <string name="history_time_missing">Tiempo en moto no registrado</string>
+    <string name="history_partial">de %1$d de %2$d salidas</string>
+    <string name="history_curves_missing">Curvas: sin datos de inclinación</string>
+    <string name="history_lean_title">Inclinación máxima de cada curva</string>
+    <string name="trend_title">Evolución de la técnica</string>
+    <string name="trend_intro">Cómo cambia tu conducción de una salida a otra, según los sensores del teléfono. Es una estimación, no un juicio sobre lo seguro que conduces.</string>
+    <string name="trend_scope">Usa todas tus salidas, sea cual sea el año elegido arriba, pero solo las que tienen datos de inclinación y una grabación suficientemente buena.</string>
+    <string name="trend_rule">Solo se indica una tendencia cuando destaca sobre los altibajos naturales (prueba de Mann-Kendall, p &lt; 0,1); si no: sin tendencia clara.</string>
+    <string name="trend_bike_unknown">moto no indicada</string>
+    <string name="trend_smooth_title">Suavidad</string>
+    <string name="trend_smooth_text">Cuántas veces por curva la inclinación bajó y luego volvió a aumentar: menos veces significa una conducción más suave.</string>
+    <string name="trend_consistency_title">Regularidad</string>
+    <string name="trend_consistency_text">En las curvas que has hecho varias veces: cuánto se alejó tu inclinación de la habitual en esa curva. Menos significa más regularidad.</string>
+    <string name="trend_speed_title">Velocidad ajustada antes de la curva</string>
+    <string name="trend_speed_text">La velocidad más baja en la curva respecto a la de entrada: más alta significa que frenaste antes de la curva y no dentro.</string>
+    <string name="trend_braking_title">Frenar antes de inclinar</string>
+    <string name="trend_braking_text">Proporción de curvas sin decelerar mientras ibas inclinado: más alta significa que la frenada terminó antes de la curva.</string>
+    <string name="trend_improving">mejorando</string>
+    <string name="trend_stable">estable</string>
+    <string name="trend_worsening">empeorando</string>
+    <string name="trend_unclear">sin tendencia clara</string>
+    <string name="trend_verdict">Tendencia: %1$s</string>
+    <string name="trend_chart_ends">Cada punto es una salida, la más antigua a la izquierda. La línea discontinua es la tendencia.</string>
+    <string name="trend_chart_description">%1$s, de %2$s a %3$s. %4$s</string>
+    <plurals name="history_outings">
+        <item quantity="one">%1$d salida</item>
+        <item quantity="other">%1$d salidas</item>
+    </plurals>
+    <plurals name="history_curves">
+        <item quantity="one">%1$d curva</item>
+        <item quantity="other">%1$d curvas</item>
+    </plurals>
+    <plurals name="trend_based_on">
+        <item quantity="one">Basado en %1$d salida · %2$s · %3$s</item>
+        <item quantity="other">Basado en %1$d salidas · %2$s · %3$s</item>
+    </plurals>
+    <plurals name="trend_needed">
+        <item quantity="one">Falta %1$d salida con datos de inclinación y buena grabación para mostrar una tendencia (por ahora %2$d de %3$d).</item>
+        <item quantity="other">Faltan %1$d salidas con datos de inclinación y buena grabación para mostrar una tendencia (por ahora %2$d de %3$d).</item>
+    </plurals>
+    <plurals name="trend_left_out">
+        <item quantity="one">%1$d salida con otra moto u otro firme queda fuera, para comparar solo salidas parecidas.</item>
+        <item quantity="other">%1$d salidas con otra moto u otro firme quedan fuera, para comparar solo salidas parecidas.</item>
+    </plurals>
+    <plurals name="trend_metric_missing">
+        <item quantity="one">Falta %1$d salida con este dato.</item>
+        <item quantity="other">Faltan %1$d salidas con este dato.</item>
+    </plurals>
 </resources>
