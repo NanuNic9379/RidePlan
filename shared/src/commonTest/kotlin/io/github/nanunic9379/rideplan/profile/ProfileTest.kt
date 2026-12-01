@@ -24,6 +24,45 @@ class ProfileTest {
         ProfileStore(read = { disk.text }, write = { disk.text = it }, backup = { disk.backups++ }, now = { t })
 
     @Test
+    fun fieldsFromANewerVersionSurviveAnOlderOne() {
+        // A newer build wrote a setting and a list this build does not know.
+        val disk = Disk()
+        store(disk).update { it.copy(settings = it.settings.copy(leanStats = true)) }
+        disk.text = disk.text!!
+            .replaceFirst("\"settings\":{", "\"settings\":{\"futureSetting\":true,")
+            .replaceFirst("{", "{\"futureList\":[1,2],")
+        val older = store(disk)
+        // Opening it writes nothing back, and a change keeps what this build does not know.
+        assertTrue("futureSetting" in disk.text!!)
+        older.update { it.copy(settings = it.settings.copy(wifiOnly = false)) }
+        assertTrue("\"futureSetting\":true" in disk.text!!)
+        assertTrue("\"futureList\":[1,2]" in disk.text!!)
+        val again = store(disk).data.settings
+        assertEquals(true, again.leanStats)
+        assertEquals(false, again.wifiOnly)
+    }
+
+    @Test
+    fun wipeDropsUnknownFieldsToo() {
+        val disk = Disk()
+        store(disk)
+        disk.text = disk.text!!.replaceFirst("{", "{\"futureList\":[1],")
+        store(disk).wipe()
+        assertTrue("futureList" !in disk.text!!)
+    }
+
+    @Test
+    fun keepUnknownMergesObjectsOnly() {
+        val json = kotlinx.serialization.json.Json
+        val old = json.parseToJsonElement("""{"a":{"x":1,"y":2},"l":[1,2],"z":3}""").let { it as kotlinx.serialization.json.JsonObject }
+        val known = json.parseToJsonElement("""{"a":{"x":5},"l":[9]}""").let { it as kotlinx.serialization.json.JsonObject }
+        assertEquals(
+            json.parseToJsonElement("""{"a":{"x":5,"y":2},"l":[9],"z":3}"""),
+            ProfileStore.keepUnknown(old, known),
+        )
+    }
+
+    @Test
     fun firstLaunch() {
         val disk = Disk()
         val a = store(disk)
