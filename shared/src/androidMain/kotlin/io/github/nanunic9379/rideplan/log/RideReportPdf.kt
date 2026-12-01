@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Picture
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
@@ -28,7 +29,8 @@ import kotlin.math.sin
  * The ride report (#344) as a PDF, with Android's own [PdfDocument]: no library, nothing online.
  * It only places what [RideReport.build] prepared: a summary page, the road with numbered curves
  * (drawn from [TrackLayout], coloured with [LeanScale]'s light palette for paper) and one block
- * per curve with its figures by origin and a small lean / speed chart.
+ * per curve: lean, speed and deceleration charts side by side ([ChartPalette]), its figures by
+ * origin right below them. The reading guide follows the summary, on its page when it fits.
  */
 object RideReportPdf {
     private const val INK = 0xFF1F1F1F.toInt()
@@ -37,15 +39,21 @@ object RideReportPdf {
     private const val TILE = 0xFFF1F3F4.toInt()
     private const val PLANNED = 0xFF9AA0A6.toInt()
     private const val PLAIN = 0xFF2A5DB0.toInt()
-    private const val SPEED = 0xFF3C4043.toInt()
 
     private val width = PAGE_W - 2 * MARGIN
+    /** Lowest point the content of a page may reach, above the footer. */
+    private val bottom = PAGE_H - MARGIN - FOOTER_H
 
     fun write(doc: RideReportDoc, out: OutputStream) {
         val pdf = PdfDocument()
         try {
             val pages = RideReport.curvePages(doc.curves.size)
-            val total = RideReport.pageCount(doc)
+            // The reading guide goes under the summary when there is room, else on its own page.
+            val measure = Picture()
+            val summaryEnd = summary(measure.beginRecording(PAGE_W, PAGE_H), doc)
+            measure.endRecording()
+            val guideOwnPage = summaryEnd + 18f + guideHeight(doc) > bottom
+            val total = RideReport.pageCount(doc, legendPage = guideOwnPage)
             var n = 0
             fun page(draw: (Canvas) -> Unit) {
                 n++
@@ -55,7 +63,11 @@ object RideReportPdf {
                 footer(p.canvas, doc, n, total)
                 pdf.finishPage(p)
             }
-            page { summary(it, doc) }
+            page { c ->
+                val end = summary(c, doc)
+                if (!guideOwnPage) guide(c, doc, end + 18f)
+            }
+            if (guideOwnPage) page { c -> guide(c, doc, MARGIN + 16f) }
             if (doc.real.size >= 2) page { track(it, doc) }
             if (pages.isEmpty()) page { c ->
                 header(c, doc.curvesTitle)
@@ -79,7 +91,8 @@ object RideReportPdf {
 
     // --- Pages ---
 
-    private fun summary(c: Canvas, doc: RideReportDoc) {
+    /** Draws the summary and returns where it ends. */
+    private fun summary(c: Canvas, doc: RideReportDoc): Float {
         var y = MARGIN + 22f
         c.drawText(fit(doc.title, text(22f, INK, bold = true), width), MARGIN, y, text(22f, INK, bold = true))
         y += 20f
@@ -104,6 +117,33 @@ object RideReportPdf {
         }
         y += 14f
         for (note in doc.notes) y = paragraph(c, note, MARGIN, y, width, text(9.5f, MUTED)) + 8f
+        return y
+    }
+
+    // --- Reading guide ---
+
+    private const val GUIDE_INDENT = 30f
+    private const val GUIDE_GAP = 5f
+    private fun guideText() = text(8.5f, INK)
+
+    /** Height of the reading guide: its title and every entry. */
+    private fun guideHeight(doc: RideReportDoc): Float =
+        14f + doc.legend.sumOf { layout(it.text, width - GUIDE_INDENT, guideText()).height.toDouble() + GUIDE_GAP }.toFloat()
+
+    /** How to read the report (#344): each chart with its line style, units, signs, estimates, missing data. */
+    private fun guide(c: Canvas, doc: RideReportDoc, top: Float) {
+        var y = section(c, doc.legendTitle, top) + 2f
+        val p = guideText()
+        for (item in doc.legend) {
+            val line = item.line
+            if (line != null) {
+                val ly = y + p.textSize * 0.6f
+                c.drawLine(MARGIN, ly, MARGIN + 22f, ly, chartStroke(line))
+            } else {
+                c.drawCircle(MARGIN + 11f, y + p.textSize * 0.6f, 1.6f, fill(MUTED))
+            }
+            y = paragraph(c, item.text, MARGIN + GUIDE_INDENT, y, width - GUIDE_INDENT, p) + GUIDE_GAP
+        }
     }
 
     private fun track(c: Canvas, doc: RideReportDoc) {
@@ -166,6 +206,15 @@ object RideReportPdf {
         if (doc.leanAt?.any { it == null } == true) item(doc.legendNoLean) { lx, ly -> c.drawLine(lx, ly, lx + 22f, ly, stroke(PLANNED, 2.1f, dash = floatArrayOf(1.5f, 3f))) }
     }
 
+    private const val COL_GAP = 12f
+    private const val PLOT_H = 90f
+    private const val ROW_H = 10.5f
+
+    /**
+     * One curve: title, then lean, speed and deceleration side by side on one time axis, then its
+     * figures in three columns right under the charts (estimated under lean, measured under speed,
+     * calculated under deceleration).
+     */
     private fun curve(c: Canvas, doc: RideReportDoc, k: ReportCurve, x: Float, y: Float) {
         val color = LeanScale.argb(k.band, false).toInt()
         c.drawCircle(x + 6f, y + 9f, 6f, fill(color))
@@ -173,77 +222,111 @@ object RideReportPdf {
         val sub = text(9f, MUTED)
         c.drawText(fit(k.title, title, width - 150f), x + 18f, y + 13f, title)
         c.drawText(k.subtitle, x + width - sub.measureText(k.subtitle), y + 13f, sub)
-        val head = text(8.5f, MUTED, bold = true)
-        val label = text(8.5f, MUTED)
-        val value = text(8.5f, INK)
-        var ty = y + 32f
-        val labelW = 150f
-        val valueW = 165f
-        for (g in k.groups) {
-            c.drawText(fit(g.title, head, labelW + valueW), x, ty, head)
-            ty += 11f
+        val colW = (width - 2 * COL_GAP) / 3
+        val charts = listOf(ChartLine.LEAN to doc.chartLean, ChartLine.SPEED to doc.chartSpeed, ChartLine.DECEL to doc.chartDecel)
+        val plotTop = y + 36f
+        charts.forEachIndexed { j, (line, label) ->
+            chart(c, doc, k, line, label, x + j * (colW + COL_GAP), plotTop, colW, PLOT_H)
+        }
+        val head = text(8f, MUTED, bold = true)
+        val labelP = text(8f, MUTED)
+        val valueP = text(8.5f, INK, bold = true)
+        k.groups.take(3).forEachIndexed { j, g ->
+            val cx = x + j * (colW + COL_GAP)
+            var ty = plotTop + PLOT_H + 24f
+            c.drawText(fit(g.title, head, colW), cx, ty, head)
+            ty += ROW_H + 1f
             for (f in g.facts) {
-                c.drawText(fit(f.label, label, labelW - 12f), x + 8f, ty, label)
-                c.drawText(fit(f.value, value, valueW), x + labelW, ty, value)
-                ty += 11f
+                val vw = valueP.measureText(f.value)
+                if (vw <= colW * 0.6f) {
+                    // Label and value on one row, the value right-aligned.
+                    c.drawText(fit(f.label, labelP, colW - vw - 6f), cx, ty, labelP)
+                    c.drawText(f.value, cx + colW - vw, ty, valueP)
+                } else {
+                    // A long value (deceleration and when) goes under its label.
+                    c.drawText(fit(f.label, labelP, colW), cx, ty, labelP)
+                    ty += ROW_H
+                    c.drawText(fit(f.value, valueP, colW), cx, ty, valueP)
+                }
+                ty += ROW_H
             }
         }
-        chart(c, doc, k, x + 330f, y + 24f, width - 330f, CURVE_H - 36f)
         c.drawLine(x, y + CURVE_H - 6f, x + width, y + CURVE_H - 6f, stroke(LINE, 0.6f))
     }
 
-    /** Lean above, speed below, on one time axis in seconds from the entry. */
-    private fun chart(c: Canvas, doc: RideReportDoc, k: ReportCurve, x: Float, y: Float, w: Float, h: Float) {
-        val n = maxOf(k.lean.size, k.speed.size)
-        if (n < 2) return
+    /**
+     * One chart of a curve: its title with the line style, the plot with its top and bottom values,
+     * the entry / exit lines and its time axis in seconds from the entry. Missing values (the ends
+     * of the deceleration) leave the line out; a chart with no data shows a dash, never a 0 line.
+     */
+    private fun chart(c: Canvas, doc: RideReportDoc, k: ReportCurve, line: ChartLine, label: String, x: Float, y: Float, w: Float, h: Float) {
         val small = text(7.5f, MUTED)
-        val leanH = h * 0.46f
-        val speedTop = y + leanH + 10f
-        val speedH = h - leanH - 10f - 12f
+        val titleP = text(8f, INK, bold = true)
+        c.drawLine(x, y - 9f, x + 14f, y - 9f, chartStroke(line))
+        c.drawText(fit(label, titleP, w - 18f), x + 18f, y - 6f, titleP)
+        c.drawRect(x, y, x + w, y + h, stroke(LINE, 0.6f))
+        val values: List<Double?> = when (line) {
+            ChartLine.LEAN -> k.lean.map { it.toDouble() }
+            ChartLine.SPEED -> k.speed.map { it.toDouble() }
+            ChartLine.DECEL -> k.decel
+        }
+        val n = values.size
+        if (n < 2 || values.all { it == null }) {
+            val dash = "–"
+            c.drawText(dash, x + (w - small.measureText(dash)) / 2, y + h / 2 + 3f, small)
+            return
+        }
+        val (lo, hi) = when (line) {
+            ChartLine.LEAN -> RideReport.axis(k.lean, 10, 20, symmetric = true).let { it.first to it.last }
+            ChartLine.SPEED -> RideReport.axis(k.speed, 10, 20, symmetric = false).let { it.first to it.last }
+            ChartLine.DECEL -> RideReport.decelAxis(k.decel).let { -it to it }
+        }
+        val unit = if (line == ChartLine.LEAN) "°" else ""
         fun xi(i: Int) = x + w * i / (n - 1)
-        // Lean: right above the zero line.
-        val la = RideReport.axis(k.lean, 10, 20, symmetric = true)
-        fun ly(v: Int) = y + leanH * (la.last - v) / (la.last - la.first).toFloat()
-        c.drawRect(x, y, x + w, y + leanH, stroke(LINE, 0.6f))
-        c.drawLine(x, ly(0), x + w, ly(0), stroke(LINE, 0.8f))
-        c.drawText(doc.chartLean, x + 2f, y + 8f, small)
-        val top = "${la.last}°"
+        fun vy(v: Double) = y + h * ((hi - v) / (hi - lo).toFloat()).toFloat()
+        // Zero line where the sign matters: lean right / left, slowing down / speeding up.
+        if (line != ChartLine.SPEED) c.drawLine(x, vy(0.0), x + w, vy(0.0), stroke(MUTED, 0.5f))
+        val top = "$hi$unit"
         c.drawText(top, x + w - small.measureText(top) - 2f, y + 8f, small)
-        val bottom = "${la.first}°"
-        c.drawText(bottom, x + w - small.measureText(bottom) - 2f, y + leanH - 2f, small)
-        for (i in 1 until k.lean.size) {
-            val band = LeanScale.band(k.lean[i])
-            c.drawLine(xi(i - 1), ly(k.lean[i - 1]), xi(i), ly(k.lean[i]), stroke(LeanScale.argb(band, false).toInt(), 1.4f))
-        }
-        // Speed.
-        val sa = RideReport.axis(k.speed, 10, 20, symmetric = false)
-        fun sy(v: Int) = speedTop + speedH * (sa.last - v) / (sa.last - sa.first).toFloat()
-        c.drawRect(x, speedTop, x + w, speedTop + speedH, stroke(LINE, 0.6f))
-        c.drawText(doc.chartSpeed, x + 2f, speedTop + 8f, small)
-        val sTop = "${sa.last}"
-        c.drawText(sTop, x + w - small.measureText(sTop) - 2f, speedTop + 8f, small)
-        val sBottom = "${sa.first}"
-        c.drawText(sBottom, x + w - small.measureText(sBottom) - 2f, speedTop + speedH - 2f, small)
-        if (k.speed.size >= 2) {
-            val p = Path()
-            k.speed.forEachIndexed { i, v -> if (i == 0) p.moveTo(xi(i), sy(v)) else p.lineTo(xi(i), sy(v)) }
-            c.drawPath(p, stroke(SPEED, 1.3f))
-        }
-        // Entry and exit as dashed lines through both panels, the slowest point as a dot.
+        val low = "$lo$unit"
+        c.drawText(low, x + w - small.measureText(low) - 2f, y + h - 2f, small)
         val m = k.marks
         if (m != null) {
             val dash = stroke(MUTED, 0.6f, dash = floatArrayOf(2f, 2f))
-            for (i in listOf(m.entry, m.exit)) c.drawLine(xi(i), y, xi(i), speedTop + speedH, dash)
-            k.speed.getOrNull(m.apex)?.let { c.drawCircle(xi(m.apex), sy(it), 2.2f, fill(SPEED)) }
-            val entry = m.entry
-            val axisY = speedTop + speedH + 9f
-            val first = CurveSheet.secondsFromEntry(0, entry).roundToInt()
-            val last = CurveSheet.secondsFromEntry(n - 1, entry).roundToInt()
-            c.drawText(doc.seconds("$first"), x, axisY, small)
+            for (i in listOf(m.entry, m.exit)) if (i < n) c.drawLine(xi(i), y, xi(i), y + h, dash)
+        }
+        val paint = chartStroke(line)
+        for (run in CurveSheet.runs(values)) {
+            if (run.count() < 2) continue
+            val p = Path()
+            for (i in run) {
+                val v = values[i] ?: continue
+                if (i == run.first) p.moveTo(xi(i), vy(v)) else p.lineTo(xi(i), vy(v))
+            }
+            c.drawPath(p, paint)
+        }
+        val mark = fill(ChartPalette.argb(line).toInt())
+        if (m != null) {
+            if (line == ChartLine.SPEED) values.getOrNull(m.apex)?.let { c.drawCircle(xi(m.apex), vy(it), 2.4f, mark) }
+            if (line == ChartLine.DECEL) m.brake?.let { b -> values.getOrNull(b)?.let { v -> c.drawRect(xi(b) - 2.4f, vy(v) - 2.4f, xi(b) + 2.4f, vy(v) + 2.4f, mark) } }
+            // Time axis: the first sample, the entry (0 s) and the last, in seconds from the entry.
+            val axisY = y + h + 9f
+            val first = doc.seconds("${CurveSheet.secondsFromEntry(0, m.entry).roundToInt()}")
             val zero = doc.seconds("0")
-            c.drawText(zero, xi(entry) - small.measureText(zero) / 2, axisY, small)
-            val end = doc.seconds("$last")
-            c.drawText(end, x + w - small.measureText(end), axisY, small)
+            val last = doc.seconds("${CurveSheet.secondsFromEntry(n - 1, m.entry).roundToInt()}")
+            c.drawText(first, x, axisY, small)
+            val zx = xi(m.entry) - small.measureText(zero) / 2
+            val lastX = x + w - small.measureText(last)
+            if (zx > x + small.measureText(first) + 3f && zx + small.measureText(zero) < lastX - 3f) c.drawText(zero, zx, axisY, small)
+            c.drawText(last, lastX, axisY, small)
+        }
+    }
+
+    private fun chartStroke(line: ChartLine): Paint {
+        val dash = ChartPalette.dash(line)
+        return stroke(ChartPalette.argb(line).toInt(), ChartPalette.width(line), dash = if (dash.isEmpty()) null else dash.toFloatArray()).apply {
+            // Round caps would close short dashes into a solid line.
+            if (dash.isNotEmpty()) strokeCap = Paint.Cap.BUTT
         }
     }
 
@@ -288,11 +371,14 @@ object RideReportPdf {
         return top + rows * (h + gap)
     }
 
-    private fun paragraph(c: Canvas, s: String, x: Float, y: Float, w: Float, paint: TextPaint): Float {
-        val layout = StaticLayout.Builder.obtain(s, 0, s.length, paint, w.toInt())
+    private fun layout(s: String, w: Float, paint: TextPaint): StaticLayout =
+        StaticLayout.Builder.obtain(s, 0, s.length, paint, w.toInt())
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setLineSpacing(1.5f, 1f)
             .build()
+
+    private fun paragraph(c: Canvas, s: String, x: Float, y: Float, w: Float, paint: TextPaint): Float {
+        val layout = layout(s, w, paint)
         c.save()
         c.translate(x, y)
         layout.draw(c)
