@@ -352,6 +352,7 @@
     <string name="bike_delete_title">Eliminare %1$s?</string>
     <string name="bike_delete_text">I giri e il diario restano come sono.</string>
     <string name="maintenance_title">Manutenzione</string>
+    <string name="maintenance_hint">I promemoria seguono la trasmissione finale e il raffreddamento di questa moto.</string>
     <string name="maintenance_chain">Catena</string>
     <string name="maintenance_shaft">Cardano</string>
     <string name="maintenance_belt">Cinghia</string>

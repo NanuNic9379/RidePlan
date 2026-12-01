@@ -24,6 +24,71 @@ class ProfileTest {
         ProfileStore(read = { disk.text }, write = { disk.text = it }, backup = { disk.backups++ }, now = { t })
 
     @Test
+    fun aRoutedRideKeepsTheShapeOfItsRoad() {
+        // The road bends between the stops: the saved ride draws it, not straight lines.
+        val road = (0..400).map { i -> LatLon(40.66 + i * 0.0001, 16.6 - i * 0.002 + kotlin.math.sin(i / 10.0) * 0.003) }
+        val routed = ride.copy(track = road, route = io.github.nanunic9379.rideplan.route.RouteInfo(70.0, 4000.0, "it", "2026-11-01", "test"))
+        val (d, id) = ProfileData.fresh(1).save(routed, null, 1)
+        val saved = d.rides.single { it.id == id }
+        assertTrue(saved.track.isEmpty())
+        assertTrue(saved.shape.size > ride.stops.size)
+        assertEquals(road.first().lat, saved.shape.first().lat, 1e-5)
+        assertEquals(road.last().lon, saved.shape.last().lon, 1e-5)
+        // Reopened and not routed again yet: the shape stays.
+        val (again, _) = d.save(ride, id, 2)
+        assertEquals(saved.routeShape, again.rides.single { it.id == id }.routeShape)
+        // Different stops: the old shape would be wrong, it goes.
+        val (moved, _) = d.save(ride.copy(stops = ride.stops.dropLast(1)), id, 3)
+        assertNull(moved.rides.single { it.id == id }.routeShape)
+    }
+
+    @Test
+    fun latLonCodecRoundTrip() {
+        val pts = listOf(LatLon(45.12345, 9.54321), LatLon(-33.9, 151.2), LatLon(0.0, -0.00001))
+        val back = io.github.nanunic9379.rideplan.log.TrackCodec.decodeLatLon(io.github.nanunic9379.rideplan.log.TrackCodec.encodeLatLon(pts))
+        assertEquals(pts, back)
+    }
+
+    @Test
+    fun fieldsFromANewerVersionSurviveAnOlderOne() {
+        // A newer build wrote a setting and a list this build does not know.
+        val disk = Disk()
+        store(disk).update { it.copy(settings = it.settings.copy(leanStats = true)) }
+        disk.text = disk.text!!
+            .replaceFirst("\"settings\":{", "\"settings\":{\"futureSetting\":true,")
+            .replaceFirst("{", "{\"futureList\":[1,2],")
+        val older = store(disk)
+        // Opening it writes nothing back, and a change keeps what this build does not know.
+        assertTrue("futureSetting" in disk.text!!)
+        older.update { it.copy(settings = it.settings.copy(wifiOnly = false)) }
+        assertTrue("\"futureSetting\":true" in disk.text!!)
+        assertTrue("\"futureList\":[1,2]" in disk.text!!)
+        val again = store(disk).data.settings
+        assertEquals(true, again.leanStats)
+        assertEquals(false, again.wifiOnly)
+    }
+
+    @Test
+    fun wipeDropsUnknownFieldsToo() {
+        val disk = Disk()
+        store(disk)
+        disk.text = disk.text!!.replaceFirst("{", "{\"futureList\":[1],")
+        store(disk).wipe()
+        assertTrue("futureList" !in disk.text!!)
+    }
+
+    @Test
+    fun keepUnknownMergesObjectsOnly() {
+        val json = kotlinx.serialization.json.Json
+        val old = json.parseToJsonElement("""{"a":{"x":1,"y":2},"l":[1,2],"z":3}""").let { it as kotlinx.serialization.json.JsonObject }
+        val known = json.parseToJsonElement("""{"a":{"x":5},"l":[9]}""").let { it as kotlinx.serialization.json.JsonObject }
+        assertEquals(
+            json.parseToJsonElement("""{"a":{"x":5,"y":2},"l":[9],"z":3}"""),
+            ProfileStore.keepUnknown(old, known),
+        )
+    }
+
+    @Test
     fun firstLaunch() {
         val disk = Disk()
         val a = store(disk)

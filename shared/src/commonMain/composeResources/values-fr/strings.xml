@@ -353,6 +353,7 @@
     <string name="bike_delete_title">Supprimer %1$s ?</string>
     <string name="bike_delete_text">Tes balades et le journal restent tels quels.</string>
     <string name="maintenance_title">Entretien</string>
+    <string name="maintenance_hint">Les rappels suivent la transmission finale et le refroidissement de cette moto.</string>
     <string name="maintenance_chain">Chaîne</string>
     <string name="maintenance_shaft">Cardan</string>
     <string name="maintenance_belt">Courroie</string>
