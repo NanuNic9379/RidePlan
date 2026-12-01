@@ -1,7 +1,7 @@
-# RidePlan handbook on GitHub Pages (#289).
+# RidePlan site on GitHub Pages (#289): landing page at the root, handbook under /handbook/.
 # Built by GitHub's own Jekyll (Settings > Pages > Deploy from branch: main, /docs): no workflow,
 # no theme download, no external fonts, scripts or analytics. Layout and styles are in _layouts/ and assets/.
-title: RidePlan handbook
+title: RidePlan
 description: How RidePlan works, from what the rider sees to how the data and the releases are built.
 url: https://nanunic9379.github.io
 baseurl: /RidePlan

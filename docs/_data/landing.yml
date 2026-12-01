@@ -1,0 +1,140 @@
+# Texts of the landing page (docs/index.html and docs/it/index.html), per language.
+# Keep every claim true for main: features in the handbook's Product page, limits stated plainly.
+en:
+  title: RidePlan - motorcycle rides, from rider to rider
+  description: Free Android app to plan a motorcycle ride, ride it offline with turn-by-turn guidance and share it with a QR code. No account, no ads, no tracking.
+  switch_label: Italiano
+  switch_url: /it/
+  nav_handbook: Handbook
+  nav_handbook_url: /handbook/
+  headline: Motorcycle rides, from rider to rider.
+  lede: Plan the ride on your phone, ride it without signal, hand it to your friends with a QR code at the bar. No account, no ads, nobody in between.
+  cta: Download for Android
+  cta_note: Free beta, Android 8 or later. Pick the arm64-v8a file.
+  cta_secondary: How it works
+  promises:
+    - title: No account
+      text: No email, no phone number, no sign-up. Your rides stay on your phone.
+    - title: Works without signal
+      text: The route is computed on the phone. One button saves the roads and the map along your ride.
+    - title: Share at the bar
+      text: A QR code, a link or a GPX file. Private zones hide where you live.
+  journey_title: From the first idea to the last bend
+  journey:
+    - step: Plan
+      text: Search a place or tap the map to add stops. Import a GPX, a KML or a Google Maps link.
+    - step: Tune
+      text: Fast, Balanced or Curvy in one tap. Avoid motorways, tolls, ferries or dirt. Your bike's rules apply, like no motorways under 150 cc.
+    - step: Prepare
+      text: Fuel stations and range from your tank, unpaved stretches, roads closed to motorcycles, ZTL zones, country rules and vignettes, stops with meeting times.
+    - step: Ride
+      text: Turn-by-turn voice guidance with speed limit, re-routing, hairpin warnings, break reminders and the time you reach the next stop.
+    - step: Share
+      text: Send the ride to the group. When the plan changes, send version 3 with a note and it replaces the old one.
+    - step: Look back
+      text: Your outings, the curves you rode and, if you want, the lean angle. A garage with service reminders.
+  shots:
+    - src: /screenshots/ride-map.png
+      alt: A ride on the map with distance, time, the navigate button and country warnings
+      caption: The ride, ready to go
+    - src: /screenshots/ride-detail.png
+      alt: Ride detail with stops and the ride sheet
+      caption: Stops and meeting times
+    - src: /screenshots/rides.png
+      alt: List of saved rides with search and filters
+      caption: All your rides
+  never_title: What it will never do
+  never:
+    - Ask for an email, a phone number or a registration.
+    - Sell or collect where you ride.
+    - Show ads.
+  never_note: RidePlan is free software under GPL-3.0. The code is public; anyone can check these promises.
+  honest_title: Where it is today
+  honest:
+    - Beta. It works on real rides, and it still changes every week.
+    - Android only. An iPhone version needs the Apple Developer Program and is planned.
+    - Offline roads for Italy and the Alps. More areas are being added.
+    - Five languages, English, Italian, German, French and Spanish. Kilometres or miles.
+  help_title: Ride it, then tell us
+  help_text: Found a bug or a bad route? Write to us or open an issue. In the app, Report a problem opens an email draft; nothing is sent until you press send.
+  footer_links:
+    - label: Handbook
+      url: /handbook/
+    - label: Privacy
+      url: /handbook/security-privacy.html
+    - label: Source code
+      url: https://github.com/NanuNic9379/RidePlan
+    - label: Instagram
+      url: https://www.instagram.com/rideplan.app/
+    - label: Facebook
+      url: https://www.facebook.com/profile.php?id=61597039382819
+  footer: This site sets no cookies and loads nothing from other servers.
+it:
+  title: RidePlan - giri in moto, da motociclista a motociclista
+  description: App Android gratuita per pianificare un giro in moto, guidarlo offline con le indicazioni svolta per svolta e condividerlo con un QR. Senza account, senza pubblicità, senza tracciamento.
+  switch_label: English
+  switch_url: /
+  nav_handbook: Manuale
+  nav_handbook_url: /it/manuale.html
+  headline: Giri in moto, da motociclista a motociclista.
+  lede: Prepari il giro sul telefono, lo guidi anche senza campo, lo passi agli amici con un QR al bar. Niente account, niente pubblicità, nessuno in mezzo.
+  cta: Scarica per Android
+  cta_note: Beta gratuita, Android 8 o successivo. Scegli il file arm64-v8a.
+  cta_secondary: Come funziona
+  promises:
+    - title: Niente account
+      text: Né email, né numero di telefono, né registrazione. I tuoi giri restano sul tuo telefono.
+    - title: Funziona senza campo
+      text: Il percorso si calcola sul telefono. Un solo pulsante salva strade e mappa lungo il giro.
+    - title: Si condivide al bar
+      text: Un QR, un link o un file GPX. Le zone private nascondono dove abiti.
+  journey_title: Dalla prima idea all'ultima curva
+  journey:
+    - step: Prepara
+      text: Cerca un luogo o tocca la mappa per aggiungere le tappe. Importa un GPX, un KML o un link di Google Maps.
+    - step: Regola
+      text: Veloce, Equilibrato o Curve con un tocco. Evita autostrade, pedaggi, traghetti o sterrato. Valgono le regole della tua moto, come niente autostrada sotto i 150 cc.
+    - step: Controlla
+      text: Distributori e autonomia dal tuo serbatoio, tratti sterrati, strade vietate alle moto, ZTL, regole e vignette dei paesi, tappe con orari di ritrovo.
+    - step: Guida
+      text: Indicazioni vocali svolta per svolta con limite di velocità, ricalcolo, avvisi di tornanti, promemoria per le pause e l'ora di arrivo alla prossima tappa.
+    - step: Condividi
+      text: Manda il giro al gruppo. Se il piano cambia, mandi la versione 3 con una nota e sostituisce la vecchia.
+    - step: Ripensaci
+      text: Le tue uscite, le curve fatte e, se vuoi, l'angolo di piega. Un garage con i promemoria dei tagliandi.
+  shots:
+    - src: /screenshots/ride-map.png
+      alt: Un giro sulla mappa con distanza, tempo, pulsante per partire e avvisi sui paesi
+      caption: Il giro, pronto per partire
+    - src: /screenshots/ride-detail.png
+      alt: Dettaglio del giro con tappe e scheda del giro
+      caption: Tappe e orari di ritrovo
+    - src: /screenshots/rides.png
+      alt: Elenco dei giri salvati con ricerca e filtri
+      caption: Tutti i tuoi giri
+  never_title: Cosa non farà mai
+  never:
+    - Chiederti email, numero di telefono o registrazione.
+    - Vendere o raccogliere dove vai in moto.
+    - Mostrare pubblicità.
+  never_note: RidePlan è software libero con licenza GPL-3.0. Il codice è pubblico, chiunque può verificare queste promesse.
+  honest_title: A che punto è
+  honest:
+    - Beta. Funziona sui giri veri e cambia ancora ogni settimana.
+    - Solo Android. La versione per iPhone richiede l'Apple Developer Program ed è prevista.
+    - Strade offline per Italia e Alpi. Altre zone sono in arrivo.
+    - Cinque lingue, italiano, inglese, tedesco, francese e spagnolo. Chilometri o miglia.
+  help_title: Provalo in sella, poi raccontacelo
+  help_text: Hai trovato un errore o un percorso sbagliato? Scrivici o apri una segnalazione. Nell'app, Segnala un problema prepara una email; non parte nulla finché non premi invia.
+  footer_links:
+    - label: Manuale
+      url: /it/manuale.html
+    - label: Privacy
+      url: /it/sicurezza-privacy.html
+    - label: Codice sorgente
+      url: https://github.com/NanuNic9379/RidePlan
+    - label: Instagram
+      url: https://www.instagram.com/rideplan.app/
+    - label: Facebook
+      url: https://www.facebook.com/profile.php?id=61597039382819
+  footer: Questo sito non usa cookie e non carica nulla da altri server.

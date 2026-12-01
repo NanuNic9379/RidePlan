@@ -3,6 +3,8 @@
 # Both urls must be pages in docs/ (checked by scripts/check_docs.py).
 - en: /
   it: /it/
+- en: /handbook/
+  it: /it/manuale.html
 - en: /handbook/product.html
   it: /it/prodotto.html
 - en: /handbook/security-privacy.html

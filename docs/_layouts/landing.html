@@ -1,0 +1,109 @@
+<!doctype html>
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign t = site.data.landing[lang] -%}
+{%- assign other = site.data.ui[lang].switch_lang -%}
+{%- assign apk = "https://github.com/NanuNic9379/RidePlan/releases/latest" -%}
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t.title }}</title>
+  <meta name="description" content="{{ t.description }}">
+  <meta name="theme-color" content="#1c1b26">
+  <meta property="og:title" content="{{ t.title }}">
+  <meta property="og:description" content="{{ t.description }}">
+  <meta property="og:image" content="{{ '/community/cover-1640x856.png' | absolute_url }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <link rel="icon" href="{{ '/icon/icon-full.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="alternate" hreflang="{{ other }}" href="{{ t.switch_url | absolute_url }}">
+  <link rel="stylesheet" href="{{ '/assets/landing.css' | relative_url }}">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="{{ page.url | relative_url }}">
+      <img src="{{ '/icon/icon-full.svg' | relative_url }}" alt="" width="32" height="32">RidePlan
+    </a>
+    <nav>
+      <a href="{{ t.nav_handbook_url | relative_url }}">{{ t.nav_handbook }}</a>
+      <a href="https://github.com/NanuNic9379/RidePlan">GitHub</a>
+      <a href="{{ t.switch_url | relative_url }}" hreflang="{{ other }}" lang="{{ other }}">{{ t.switch_label }}</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <svg class="road" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-40 640 C 180 600, 220 420, 420 430 S 640 610, 780 470 S 900 120, 1240 90"/>
+      </svg>
+      <div class="hero-text">
+        <h1>{{ t.headline }}</h1>
+        <p class="lede">{{ t.lede }}</p>
+        <div class="actions">
+          <a class="btn primary" href="{{ apk }}">{{ t.cta }}</a>
+          <a class="btn" href="#journey">{{ t.cta_secondary }}</a>
+        </div>
+        <p class="note">{{ t.cta_note }}</p>
+      </div>
+      <figure class="phone">
+        <img src="{{ t.shots[0].src | relative_url }}" alt="{{ t.shots[0].alt }}" width="1080" height="2400">
+      </figure>
+    </section>
+
+    <section class="promises">
+      {% for p in t.promises %}
+      <div>
+        <h2>{{ p.title }}</h2>
+        <p>{{ p.text }}</p>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="journey" id="journey">
+      <h2>{{ t.journey_title }}</h2>
+      <ol>
+        {% for j in t.journey %}
+        <li>
+          <h3>{{ j.step }}</h3>
+          <p>{{ j.text }}</p>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section class="shots">
+      {% for s in t.shots %}
+      <figure>
+        <img src="{{ s.src | relative_url }}" alt="{{ s.alt }}" width="1080" height="2400" loading="lazy">
+        <figcaption>{{ s.caption }}</figcaption>
+      </figure>
+      {% endfor %}
+    </section>
+
+    <section class="split">
+      <div class="never">
+        <h2>{{ t.never_title }}</h2>
+        <ul>{% for n in t.never %}<li>{{ n }}</li>{% endfor %}</ul>
+        <p>{{ t.never_note }}</p>
+      </div>
+      <div class="honest">
+        <h2>{{ t.honest_title }}</h2>
+        <ul>{% for h in t.honest %}<li>{{ h }}</li>{% endfor %}</ul>
+      </div>
+    </section>
+
+    <section class="help">
+      <h2>{{ t.help_title }}</h2>
+      <p>{{ t.help_text }}</p>
+      <div class="actions">
+        <a class="btn primary" href="{{ apk }}">{{ t.cta }}</a>
+        <a class="btn" href="mailto:rideplan.app.assistance@gmail.com">rideplan.app.assistance@gmail.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <nav>{% for l in t.footer_links %}<a href="{% if l.url contains '://' %}{{ l.url }}{% else %}{{ l.url | relative_url }}{% endif %}">{{ l.label }}</a>{% endfor %}</nav>
+    <p>GPL-3.0. {{ t.footer }}</p>
+  </footer>
+</body>
+</html>

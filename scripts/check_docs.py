@@ -66,10 +66,12 @@ def check_diagrams(errors: list[str], used: set[pathlib.Path]) -> None:
 
 
 def page_for(url: str) -> pathlib.Path:
-    """The Markdown source of a site URL: /a/b.html -> docs/a/b.md, /a/ -> docs/a/index.md."""
+    """The source of a site URL: /a/b.html -> docs/a/b.md, /a/ -> docs/a/index.md (or index.html,
+    the landing pages)."""
     path = url.lstrip("/")
     if not path or path.endswith("/"):
-        return DOCS / path / "index.md"
+        md = DOCS / path / "index.md"
+        return md if md.exists() else DOCS / path / "index.html"
     return (DOCS / path).with_suffix(".md")
 
 

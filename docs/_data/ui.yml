@@ -1,6 +1,6 @@
 # Texts of the layout and of the search page, per language.
 en:
-  home: /
+  home: /handbook/
   title: RidePlan handbook
   brand: handbook
   description: How RidePlan works, from what the rider sees to how the data and the releases are built.
@@ -23,7 +23,7 @@ en:
   search_none: Nothing found.
   search_failed: The search index could not be loaded.
 it:
-  home: /it/
+  home: /it/manuale.html
   title: Manuale di RidePlan
   brand: manuale
   description: Come funziona RidePlan, da ciò che vede il motociclista a come vengono costruiti i dati e le versioni.
