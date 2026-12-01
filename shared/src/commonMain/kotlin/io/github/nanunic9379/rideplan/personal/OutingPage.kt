@@ -240,6 +240,8 @@ fun OutingPage(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // Another outing of the same ride next to this one (#296 E3).
+            OutingCompareSection(store, rideId, day, track, points)
         }
         if (lean != null) {
             LeanSection(lean, number, openCurve, csv = actions?.shareFiles?.let { share ->

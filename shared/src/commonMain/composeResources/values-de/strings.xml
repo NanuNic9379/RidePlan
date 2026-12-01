@@ -1054,7 +1054,6 @@
     <string name="lean_reopen_value">%1$s s nach dem langsamsten Punkt</string>
     <string name="lean_reopen_never">Nicht vor dem Ende</string>
     <string name="lean_corrections">Schräglagenänderungen</string>
-    <string name="lean_same_curve">Gleiche Kurve bei früheren Ausfahrten</string>
     <plurals name="lean_curves">
         <item quantity="one">%1$d Kurve</item>
         <item quantity="other">%1$d Kurven</item>
@@ -1321,4 +1320,32 @@
     <string name="report_pdf_planned">Geplante Strecke</string>
     <string name="report_pdf_no_lean">Ohne Schräglage</string>
     <string name="report_pdf_side_value">bis %1$d°, Mittel %2$d°, %3$d Kurven</string>
+    <string name="compare_title">Mit einer anderen Ausfahrt dieser Tour vergleichen</string>
+    <string name="compare_pick">Wähle eine Ausfahrt, die neben dieser gezeichnet wird.</string>
+    <string name="compare_legend_this">Diese Ausfahrt, %1$s</string>
+    <string name="compare_legend_other">Andere Ausfahrt, %1$s</string>
+    <string name="compare_sketch_description">Zwei aufgezeichnete Strecken derselben Tour: diese Ausfahrt als dicke durchgezogene Linie, die andere als dünne gestrichelte Linie.</string>
+    <string name="compare_duration">Dauer</string>
+    <string name="compare_average">Schnitt in Bewegung</string>
+    <string name="compare_max_lean">Größte Schräglage</string>
+    <string name="compare_curves">Kurven</string>
+    <string name="compare_this">Diese Ausfahrt</string>
+    <string name="compare_other">Andere</string>
+    <string name="compare_note">Nebeneinander, wie aufgezeichnet. Wetter, Verkehr und Pausen ändern diese Werte: Sie sagen nicht, welche Ausfahrt besser war.</string>
+    <string name="compare_hide">Andere Ausfahrt ausblenden</string>
+    <string name="curve_history_title">Diese Kurve bei jeder Ausfahrt</string>
+    <string name="curve_history_this">Diese Ausfahrt</string>
+    <string name="curve_history_columns">Größte Schräglage · langsamste Geschwindigkeit · Verzögerung vor der Kurve</string>
+    <string name="curve_history_decel_low">unter %1$s m/s²</string>
+    <string name="curve_history_found">Dieselbe Kurve, im Umkreis von %1$d m in derselben Richtung wiedergefunden, auf den aufgezeichneten Ausfahrten dieser Tour. Älteste zuerst.</string>
+    <string name="curve_history_chart_from">Ein Verlaufsdiagramm erscheint ab %1$d Durchfahrten.</string>
+    <string name="curve_history_chart_lean">Größte Schräglage (°)</string>
+    <string name="curve_history_chart_speed">Langsamste Geschwindigkeit (%1$s)</string>
+    <string name="curve_history_chart_decel">Verzögerung vor der Kurve (m/s²)</string>
+    <string name="curve_history_chart_description">Größte Schräglage, langsamste Geschwindigkeit und Verzögerung dieser Kurve bei jeder Ausfahrt, die älteste links.</string>
+    <string name="curve_history_chart_ends">Älteste links, neueste rechts. Der Ring markiert diese Ausfahrt.</string>
+    <plurals name="curve_history_passages">
+        <item quantity="one">%1$d Durchfahrt</item>
+        <item quantity="other">%1$d Durchfahrten</item>
+    </plurals>
 </resources>
