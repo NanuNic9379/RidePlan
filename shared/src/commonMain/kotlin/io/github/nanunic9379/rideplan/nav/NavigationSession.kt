@@ -434,11 +434,7 @@ class NavigationSession(
             if (step < MAX_STEP_KM) range.add(step)
             rangeLeftKm = range.leftKm
         }
-        val derivedSpeed = previousFix?.let {
-            val seconds = (fix.timeMs - it.timeMs) / 1000.0
-            if (seconds > 0) distanceKm(it.point, fix.point) * 1000 / seconds else 0.0
-        } ?: 0.0
-        breakReminderDue = breakReminder.update(clock(), (fix.speedMps ?: derivedSpeed) >= 2.0)
+        breakReminderDue = breakReminder.update(clock(), (GroundSpeed.of(fix, previousFix) ?: 0.0) >= 2.0)
         idle.onFix(fix, clock())
         val u = navigator.update(fix)
         update = u
