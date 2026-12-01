@@ -401,7 +401,7 @@
     <string name="maintenance_shaft_oil">Remplacer l’huile du cardan</string>
     <string name="maintenance_belt_check">Vérifier la courroie</string>
     <string name="maintenance_engine_oil">Huile moteur</string>
-    <string name="maintenance_tires">Vérifier les pneus</string>
+    <string name="maintenance_tires">Changement des pneus</string>
     <string name="maintenance_brake_pads">Vérifier les plaquettes de frein</string>
     <string name="maintenance_brake_fluid">Liquide de frein</string>
     <string name="maintenance_coolant">Liquide de refroidissement</string>

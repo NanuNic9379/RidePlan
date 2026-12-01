@@ -401,7 +401,7 @@
     <string name="maintenance_shaft_oil">Cambiar aceite del cardán</string>
     <string name="maintenance_belt_check">Revisar correa</string>
     <string name="maintenance_engine_oil">Aceite del motor</string>
-    <string name="maintenance_tires">Revisar neumáticos</string>
+    <string name="maintenance_tires">Cambio de neumáticos</string>
     <string name="maintenance_brake_pads">Revisar pastillas de freno</string>
     <string name="maintenance_brake_fluid">Líquido de frenos</string>
     <string name="maintenance_coolant">Refrigerante</string>
