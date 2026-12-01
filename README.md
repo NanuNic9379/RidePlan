@@ -49,7 +49,7 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 - Ads.
 
 ## Documentation
-- **[Handbook on GitHub Pages](https://nanunic9379.github.io/RidePlan/)**: product, architecture, data flows with diagrams, maintainer guide, security and privacy.
+- **[Handbook on GitHub Pages](https://nanunic9379.github.io/RidePlan/)**: product, architecture, data flows with diagrams, maintainer guide, security and privacy. The rider-facing pages are also [in Italian](https://nanunic9379.github.io/RidePlan/it/).
 - [Project and architecture](docs/PROJECT.md)
 - [How to contribute](CONTRIBUTING.md)
 - [Privacy](docs/PRIVACY.md): no data collected, what connects to the internet and why.

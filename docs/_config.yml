@@ -26,6 +26,11 @@ defaults:
       path: ""
     values:
       layout: default
+  # Italian pages (#289): the layout switches navigation, header and footer by page.lang.
+  - scope:
+      path: "it"
+    values:
+      lang: it
 
 # Internal notes, design sources and the standalone share page (docs/r) are not part of the handbook.
 exclude:
