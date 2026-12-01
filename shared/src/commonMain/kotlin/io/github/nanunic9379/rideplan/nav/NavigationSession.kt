@@ -18,6 +18,9 @@ import io.github.nanunic9379.rideplan.log.LeanStatus
 import io.github.nanunic9379.rideplan.log.LeanSummary
 import io.github.nanunic9379.rideplan.log.MotionSamples
 import io.github.nanunic9379.rideplan.log.MotionSink
+import io.github.nanunic9379.rideplan.log.RecordingFiles
+import io.github.nanunic9379.rideplan.log.RideRecording
+import io.github.nanunic9379.rideplan.log.SensorQuality
 import io.github.nanunic9379.rideplan.profile.EmergencyContact
 import io.github.nanunic9379.rideplan.profile.EmergencySettings
 import io.github.nanunic9379.rideplan.profile.emergencyPlace
@@ -114,6 +117,12 @@ interface NavigationPlatform {
     fun stopMotion() {}
 
     /**
+     * Where the full recording of a navigation goes (#296, #344): a folder of app-private storage,
+     * outside every backup. Null where the platform has none: nothing is written.
+     */
+    val recordings: RecordingFiles? get() = null
+
+    /**
      * Crash alarm (#229): loud sound, vibration, the screen on over the lock screen and a
      * notification with [title] and [text]; null [title] stops it.
      */
@@ -195,7 +204,8 @@ class EmergencyTexts(
 internal fun leanOf(samples: MotionSamples?, noSensors: Boolean, fixes: List<Fix>): LeanResult? = when {
     samples == null -> null
     samples.size > 0 -> LeanAnalysis.analyze(samples, fixes)
-    else -> LeanResult(LeanSummary(if (noSensors) LeanStatus.NO_SENSORS else LeanStatus.NO_DATA), null)
+    noSensors -> LeanResult(LeanSummary(LeanStatus.NO_SENSORS), null)
+    else -> LeanResult(LeanSummary(LeanStatus.NO_DATA), null, SensorQuality(pct = 0, hz = null))
 }
 
 fun interface RecordedRide {
@@ -229,6 +239,11 @@ class NavigationSession(
     breakReminderMinutes: Int = 0,
     /** Record the sensors for the lean statistics (#296): the rider's opt-in. */
     recordLean: Boolean = false,
+    /**
+     * Keep the raw data of this ride when it is marked as done (#296 A6), replacing the previous
+     * one: the rider's second opt-in. Without it the recording file is deleted at the end.
+     */
+    private val keepRawRide: Boolean = false,
     /** Crash detection and the contacts to warn (#229, #310). */
     private val emergency: EmergencySettings = EmergencySettings(),
     private val emergencyTexts: suspend () -> EmergencyTexts? = { null },
@@ -244,12 +259,15 @@ class NavigationSession(
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
     private val motion: MotionSamples? = if (recordLean) MotionSamples() else null
+    /** The temporary recording file (#296 A6, #344): only with the lean statistics on. */
+    private val recording: RideRecording? = if (recordLean) platform.recordings?.let(::RideRecording) else null
     /** The lean recording was asked for but the phone lacks the sensors. */
     private var noSensors = false
     private val crash: CrashDetector? = if (emergency.active) CrashDetector() else null
     /** The sensors feed the lean recording and the crash detection, whichever is on. */
     private val sink: MotionSink? = if (motion == null && crash == null) null else MotionSink { t, gx, gy, gz, ax, ay, az ->
         motion?.add(t, gx, gy, gz, ax, ay, az)
+        recording?.add(t, gx, gy, gz, ax, ay, az)
         if (crash?.onSample(t, gx, gy, gz, ax, ay, az) == true) onCrash()
     }
     /** A crash alert in progress; null otherwise. */
@@ -339,6 +357,7 @@ class NavigationSession(
     private suspend fun startGuidance() {
         paused = false
         platform.keepScreenOn(true)
+        recording?.begin()
         platform.startLocation(::onFix)
         sink?.let { if (!platform.startMotion(it)) { motion?.clear(); noSensors = true } }
         idle.start(clock())
@@ -425,6 +444,7 @@ class NavigationSession(
     fun onFix(fix: Fix) {
         if (paused) return
         recorder.add(fix)
+        recording?.addFix(fix)
         crash?.onFix(fix)
         val previousFix = lastFix
         lastFix = fix
@@ -505,18 +525,32 @@ class NavigationSession(
         }
     }
 
-    /** Stops the sensors and hands over what was recorded, for "Mark as done". */
+    /**
+     * Stops the sensors and hands over what was recorded, for "Mark as done". The recording file
+     * is closed here: kept as the raw data of the last ride if the rider asked for it, else deleted.
+     */
     fun recorded(): RecordedRide {
         platform.stopMotion()
+        recording?.finish(keep = keepRawRide)
         val fixes = recorder.all.toList()
+        val counters = recorder.counters()
         val samples = motion
         val missing = noSensors
         return RecordedRide { now ->
             withContext(Dispatchers.Default) {
                 val lean = leanOf(samples, missing, fixes)
-                TrackRecorder.build(fixes, rideId = "", day = now, now = now, lean = lean)
+                TrackRecorder.build(fixes, rideId = "", day = now, now = now, lean = lean, counters = counters)
             }
         }
+    }
+
+    /**
+     * Navigation is over (the screen is gone): stops everything and deletes the recording file
+     * unless [recorded] already decided about it.
+     */
+    fun close() {
+        stop()
+        recording?.discard()
     }
 
     private fun publishNotice() {

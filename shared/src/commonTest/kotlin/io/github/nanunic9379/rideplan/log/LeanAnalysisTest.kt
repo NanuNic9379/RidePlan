@@ -162,6 +162,22 @@ class LeanAnalysisTest {
     }
 
     @Test
+    fun theOutingSaysHowWellTheSensorsRecorded() {
+        val sim = simulate(7)
+        val result = LeanAnalysis.analyze(sim.samples, sim.fixes)
+        val q = TrackRecorder.build(sim.fixes, "r", 1, 1_000_000, result, GpsCounters())!!.quality!!
+        assertTrue(q.sensorPct!! >= 97, "coverage ${q.sensorPct}")
+        assertEquals(MotionSamples.RATE_HZ, q.sensorHz)
+        assertTrue(q.mountDeg!! <= 4, "mount ${q.mountDeg}")
+        assertEquals(true, q.forward)
+        assertEquals(QualityLevel.GOOD, q.sensorLevel(result.summary.status))
+        // Sensors that started late cover only part of the outing.
+        val late = simulate(7, sensorStart = total / 2)
+        val lq = TrackRecorder.build(late.fixes, "r", 1, 1_000_000, LeanAnalysis.analyze(late.samples, late.fixes), GpsCounters())!!.quality!!
+        assertTrue(lq.sensorPct!! in 40..60, "coverage ${lq.sensorPct}")
+    }
+
+    @Test
     fun leanAlongTheTrackFollowsTheCurves() {
         val sim = simulate(7)
         val result = LeanAnalysis.analyze(sim.samples, sim.fixes)

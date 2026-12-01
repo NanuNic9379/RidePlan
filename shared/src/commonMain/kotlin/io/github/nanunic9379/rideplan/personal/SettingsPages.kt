@@ -91,6 +91,10 @@ import io.github.nanunic9379.rideplan.resources.language_help
 import io.github.nanunic9379.rideplan.resources.language_phone
 import io.github.nanunic9379.rideplan.resources.language_title
 import io.github.nanunic9379.rideplan.resources.lean_settings_note
+import io.github.nanunic9379.rideplan.resources.raw_ride_delete
+import io.github.nanunic9379.rideplan.resources.raw_ride_share
+import io.github.nanunic9379.rideplan.resources.raw_ride_text
+import io.github.nanunic9379.rideplan.resources.raw_ride_toggle
 import io.github.nanunic9379.rideplan.resources.lean_settings_text
 import io.github.nanunic9379.rideplan.resources.lean_settings_title
 import io.github.nanunic9379.rideplan.resources.lean_settings_toggle
@@ -388,6 +392,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             SwitchRow(AppIcons.Chart, stringResource(Res.string.lean_settings_toggle), stringResource(Res.string.lean_settings_text), s.leanStats) { v ->
                 store.update { it.copy(settings = it.settings.copy(leanStats = v)) }
             }
+            platform?.rawRide?.let { raw -> RawRideRows(raw, s.leanStats, s.keepRawRide) { v -> store.update { it.copy(settings = it.settings.copy(keepRawRide = v)) } } }
         }
         Text(stringResource(Res.string.lean_settings_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionLabel(stringResource(Res.string.emergency_title))
@@ -540,6 +545,28 @@ fun LanguagePage(rides: RideScreenState, platform: PlatformActions?) {
             }
         }
         Text(stringResource(Res.string.language_help), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * "Keep the raw data of the last ride" (#296 A6): a second opt-in under the lean statistics, off
+ * by default. When a kept file exists it can be shared (validation, bug report) or deleted.
+ * Turning the setting off deletes it.
+ */
+@Composable
+private fun RawRideRows(raw: RawRideActions, leanOn: Boolean, keep: Boolean, onKeep: (Boolean) -> Unit) {
+    var refresh by remember { mutableIntStateOf(0) }
+    val size = remember(refresh, keep) { raw.size() }
+    GroupDivider()
+    SwitchRow(AppIcons.Storage, stringResource(Res.string.raw_ride_toggle), stringResource(Res.string.raw_ride_text), keep && leanOn, enabled = leanOn) { v ->
+        if (!v) { raw.delete(); refresh++ }
+        onKeep(v)
+    }
+    if (size != null) {
+        GroupDivider()
+        NavRow(AppIcons.Share, stringResource(Res.string.raw_ride_share), sizeText(size), onClick = raw.share)
+        GroupDivider()
+        NavRow(AppIcons.Delete, stringResource(Res.string.raw_ride_delete), null, onClick = { raw.delete(); refresh++ })
     }
 }
 

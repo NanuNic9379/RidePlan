@@ -15,7 +15,8 @@ import kotlin.math.sqrt
 /**
  * Motion samples in the phone's own axes (#296): mean rotation rate (rad/s, gyroscope) and
  * specific force (m/s², accelerometer) over a short window, on the same monotonic clock as the
- * GPS fixes. Kept in memory only while navigating, in flat arrays (about 12 MB for 6 hours).
+ * GPS fixes. Kept in memory only while navigating, in flat arrays (about 12 MB for 6 hours); the
+ * same samples also go to the temporary recording file ([RideRecording]), deleted at the end.
  */
 /** Where the platform puts the motion samples, 20 per second, on the main thread. */
 fun interface MotionSink {
@@ -149,8 +150,15 @@ data class CurveStat(
     val absLean: Int get() = abs(maxLean)
 }
 
-/** The analysis plus the 10 Hz lean series, which is not stored. */
-class LeanResult internal constructor(val summary: LeanSummary, internal val series: LeanSeries?)
+/**
+ * The analysis plus the 10 Hz lean series, which is not stored, and how well the sensors recorded
+ * ([sensor], for the outing's [RecordingQuality]).
+ */
+class LeanResult internal constructor(
+    val summary: LeanSummary,
+    internal val series: LeanSeries?,
+    internal val sensor: SensorQuality? = null,
+)
 
 /** Lean (degrees) and speed (m/s) every 100 ms; [yaw] is the turn rate, rad/s, positive to the right. */
 internal class LeanSeries(val timeMs: LongArray, val lean: FloatArray, val speed: FloatArray, val yaw: FloatArray) {
@@ -209,13 +217,17 @@ object LeanAnalysis {
     private const val CHART_HZ = 5
 
     fun analyze(m: MotionSamples, fixes: List<Fix>): LeanResult {
-        if (m.size < MotionSamples.RATE_HZ * 60 || fixes.size < 30) return LeanResult(LeanSummary(LeanStatus.TOO_SHORT), null)
+        val (pct, hz) = RecordingQuality.coverage(m, fixes)
+        var sensor = SensorQuality(pct, hz)
+        if (m.size < MotionSamples.RATE_HZ * 60 || fixes.size < 30) return LeanResult(LeanSummary(LeanStatus.TOO_SHORT), null, sensor)
         val gps = GpsSpeed(fixes)
         val calm = calmness(m)
-        val up = mountUp(m, gps, calm) ?: return LeanResult(LeanSummary(LeanStatus.TOO_SHORT), null)
-        if (!up.fixed) return LeanResult(LeanSummary(LeanStatus.NOT_MOUNTED), null)
+        val up = mountUp(m, gps, calm) ?: return LeanResult(LeanSummary(LeanStatus.TOO_SHORT), null, sensor)
+        sensor = sensor.copy(mountDeg = up.scatterDeg.roundToInt(), movedDeg = up.movedDeg.roundToInt())
+        if (!up.fixed) return LeanResult(LeanSummary(LeanStatus.NOT_MOUNTED), null, sensor)
         val b = up.axis
         val forward = forwardAxis(m, gps, b, calm)
+        sensor = sensor.copy(forward = forward != null)
         val right = forward?.let { normalize(cross(it, b)) }
         val series = filter(m, gps, b, right, calm)
         val t0 = fixes.first().timeMs
@@ -229,10 +241,13 @@ object LeanAnalysis {
         }
         for (k in 0 until 5) buckets[k] = tenths[k].roundToInt()
         val until = if (m.truncated) ((m.timeMs(m.size - 1) - t0) / 1000).toInt().coerceAtLeast(0) else null
-        return LeanResult(LeanSummary(LeanStatus.OK, curves, buckets.toList(), leanUntilS = until), series)
+        return LeanResult(LeanSummary(LeanStatus.OK, curves, buckets.toList(), leanUntilS = until), series, sensor)
     }
 
-    internal class Mount(val axis: DoubleArray, val fixed: Boolean)
+    /** The bike's "up" in the phone's axes; [scatterDeg] and [movedDeg] decide whether the phone was [fixed]. */
+    internal class Mount(val axis: DoubleArray, val scatterDeg: Double, val movedDeg: Double) {
+        val fixed: Boolean get() = scatterDeg < MAX_SCATTER_DEG && movedDeg < MAX_MOVED_DEG
+    }
 
     /** The bike's vertical in the phone's axes, from straight steady riding. */
     internal fun mountUp(m: MotionSamples, gps: GpsSpeed, calm: Smoothed): Mount? {
@@ -250,7 +265,7 @@ object LeanAnalysis {
         // The phone must point the same way at the start, middle and end of the ride.
         val thirds = chosen.chunked((chosen.size + 2) / 3).map { normalize(mean(it)) }
         val moved = thirds.maxOf { a -> thirds.maxOf { angle(a, it) } }
-        return Mount(axis, scatter < MAX_SCATTER_DEG && moved < MAX_MOVED_DEG)
+        return Mount(axis, scatter, moved)
     }
 
     /** The bike's forward axis, from speeding up and braking in a straight line; null if unclear. */

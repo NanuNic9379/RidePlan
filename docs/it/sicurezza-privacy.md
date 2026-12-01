@@ -13,7 +13,16 @@ li riassume e rimanda a loro. In caso di differenze valgono quelli.
 
 RidePlan non raccoglie dati: niente account, pubblicità, statistiche d'uso o invio automatico degli
 errori. Giri, tappe e impostazioni restano sul telefono. Il percorso viene calcolato sul telefono e la
-posizione si usa solo durante la navigazione. La rete si usa solo nei casi elencati in
+posizione si legge solo durante la navigazione. Quando tocchi Segna come fatto, la strada percorsa
+davvero (posizioni con tempo, velocità e quota) e le cifre dell'uscita vengono salvate nel profilo sul
+telefono e nel backup che fai tu; se Curve e piega è attivo, anche la piega e le curve stimate dai
+sensori e qualche byte su quanto bene è stata registrata l'uscita. Con Curve e piega attivo, posizioni e
+letture grezze dei sensori finiscono anche in un file temporaneo nella memoria privata dell'app, escluso
+da ogni backup, che si cancella a fine navigazione (o al riavvio successivo se l'app è stata chiusa a
+forza); solo l'opzione "Conserva i dati grezzi dell'ultimo giro", spenta di base, ne tiene una copia,
+sostituita a ogni giro, finché non la condividi o la elimini. L'app non invia mai niente di tutto
+questo: esce dal telefono solo se lo esporti o condividi tu (vedi "Your recorded outings" in
+[PRIVACY.md](../PRIVACY.md)). La rete si usa solo nei casi elencati in
 [PRIVACY.md](../PRIVACY.md): tile della mappa, importazione dei link di Google Maps, dati stradali e
 controllo degli aggiornamenti da GitHub e, solo se lo attivi tu, i relay Nostr. Ogni server contattato
 vede l'indirizzo IP del telefono e l'ora della richiesta, come per qualsiasi pagina web.

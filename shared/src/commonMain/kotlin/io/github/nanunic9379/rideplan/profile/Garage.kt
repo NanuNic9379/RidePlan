@@ -181,6 +181,11 @@ data class AppSettings(
     val voiceButton: VoiceButton = VoiceButton.DOUBLE,
     /** Record gyroscope and accelerometer while navigating, for curves and lean after the ride (#296). */
     val leanStats: Boolean = false,
+    /**
+     * Keep the raw sensor and GPS data of the last ride marked as done (#296 A6), for checking the
+     * lean estimate or a bug report: one file, replaced every ride, outside the profile and every backup.
+     */
+    val keepRawRide: Boolean = false,
     /** Days after which unused downloaded map and road data are removed; 0 = never (#266). */
     val mapCleanupDays: Int = 0,
     /** Crash detection and emergency contacts (#229, #310): off until the rider sets it up. */

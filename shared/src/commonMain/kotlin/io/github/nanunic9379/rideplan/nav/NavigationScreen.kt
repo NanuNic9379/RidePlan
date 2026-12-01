@@ -336,6 +336,8 @@ fun NavigationScreen(
     voiceButton: VoiceButton = VoiceButton.DOUBLE,
     /** Sensors for the lean statistics (#296), the rider's opt-in. */
     recordLean: Boolean = false,
+    /** Keep the raw data of the ride when it is marked as done (#296 A6), the rider's second opt-in. */
+    keepRawRide: Boolean = false,
     /** Crash alert (#229, #310): the rider's contacts and choices. */
     emergency: EmergencySettings = EmergencySettings(),
 ) {
@@ -359,6 +361,7 @@ fun NavigationScreen(
             distance = { Measures.shortDistance(it, units, comma) },
             breakReminderMinutes = breakReminderMinutes,
             recordLean = recordLean,
+            keepRawRide = keepRawRide,
             emergency = emergency,
             emergencyTexts = { emergencyTexts() },
             bikeRangeKm = (defaultBike ?: bikes.firstOrNull())?.rangeKm,
@@ -421,7 +424,7 @@ fun NavigationScreen(
     DisposableEffect(session) {
         onAskExit(false)
         session.start()
-        onDispose { session.stop() }
+        onDispose { session.close() }
     }
     val line = session.ride.line
     // Positions measured without scaling, like [RouteLine]: they compare with the metres along the line.
