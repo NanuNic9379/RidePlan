@@ -157,6 +157,8 @@ data class AppSettings(
     val wifiOnly: Boolean = true,
     /** Ask GitHub for a new version at start (GitHub build only). */
     val checkUpdates: Boolean = true,
+    /** The guided tour (#295) is offered once, after the welcome; cleared when the rider answers. */
+    val tourPending: Boolean = false,
     /** When the last backup was saved, to show it. */
     val lastBackupAt: Long? = null,
     /** Fixed speed cameras on the ride map and in navigation (#13), only where allowed (Italy). */
@@ -173,6 +175,8 @@ data class AppSettings(
     val photoSpots: Boolean = false,
     /** Show the current Android media session while navigating. Media text is never saved. */
     val nowPlayingBubble: Boolean = false,
+    /** Voice commands during navigation (#227): off until the rider turns them on. */
+    val voiceCommands: Boolean = false,
     /** Record gyroscope and accelerometer while navigating, for curves and lean after the ride (#296). */
     val leanStats: Boolean = false,
     /** Days after which unused downloaded map and road data are removed; 0 = never (#266). */

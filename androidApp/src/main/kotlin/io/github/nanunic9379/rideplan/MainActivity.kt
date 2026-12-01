@@ -327,6 +327,7 @@ class MainActivity : ComponentActivity() {
             rideMap = session.rideMaps.actions.also { session.rideMaps.mustAskForMobile = ::mustAskForMobile },
             nostr = nostr,
             emergency = emergencyAccess(),
+            voiceCommandsAvailable = AndroidVoiceInput.available(this),
             mediaAccess = MediaAccessActions(
                 granted = MediaSessionBridge.accessGranted,
                 openSettings = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } },

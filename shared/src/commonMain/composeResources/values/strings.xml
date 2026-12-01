@@ -1054,6 +1054,27 @@
     <string name="emergency_all_clear">RidePlan: false alarm, I'm OK.</string>
     <string name="emergency_say_cancelled">Alarm cancelled.</string>
     <string name="emergency_cancel">Cancel</string>
+    <string name="voice_next_stop">Next stop: %1$s, in %2$s, about %3$s.</string>
+    <string name="voice_next_stop_no_time">Next stop: %1$s, in %2$s.</string>
+    <string name="voice_how_far">%1$s to the finish, about %2$s.</string>
+    <string name="voice_how_far_no_time">%1$s to the finish.</string>
+    <string name="voice_no_next_stop">No more stops before the finish.</string>
+    <string name="voice_skipped">Skipping %1$s.</string>
+    <string name="voice_on">Voice on.</string>
+    <string name="voice_confirm_end">End navigation? Tap the microphone and say yes.</string>
+    <string name="voice_ending">Ending navigation.</string>
+    <string name="voice_not_ending">OK, navigation goes on.</string>
+    <string name="voice_not_understood">Sorry, I did not get that.</string>
+    <string name="voice_no_position">Still waiting for GPS.</string>
+    <string name="voice_no_permission">The microphone is not allowed, so voice commands cannot work.</string>
+    <string name="voice_no_language">The offline speech pack for this language is not installed.</string>
+    <string name="voice_duration_min">%1$d min</string>
+    <string name="voice_duration_hours">%1$d h %2$d min</string>
+    <string name="voice_button">Voice command</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_commands_title">Voice commands</string>
+    <string name="voice_commands_text">Tap the microphone on the navigation screen and say: repeat, next stop, how far, skip the stop, mute, end navigation. Recognition runs on the phone and no audio leaves it. The microphone is open only after you tap it.</string>
+    <string name="voice_commands_unavailable">Not available on this phone: it needs Android 12 or later and an offline speech pack for your language. RidePlan never uses an online recognizer.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Remove unused map data</string>
     <string name="mapdata_cleanup_never">Never</string>
@@ -1074,4 +1095,32 @@
         <item quantity="one">Unused for %1$d day</item>
         <item quantity="other">Unused for %1$d days</item>
     </plurals>
+    <!-- Guided tour (#295) -->
+    <string name="tour_open">Guided tour</string>
+    <string name="tour_open_sub">A quick look at what RidePlan can do</string>
+    <string name="tour_offer_title">Take a quick tour?</string>
+    <string name="tour_offer_text">A few short cards show where the main features are. You can skip it now and find it later in About and updates.</string>
+    <string name="tour_offer_start">Start the tour</string>
+    <string name="tour_offer_later">Not now</string>
+    <string name="tour_progress">Step %1$d of %2$d</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_back">Back</string>
+    <string name="tour_skip">Skip</string>
+    <string name="tour_done">Done</string>
+    <string name="tour_plan_title">Plan a ride on the map</string>
+    <string name="tour_plan_text">Search a place or tap the map to add stops: the route follows the roads. Pick a riding mode and your bike sets the rules, for example no motorways under 150 cc.</string>
+    <string name="tour_stops_title">Stops and days</string>
+    <string name="tour_stops_text">Add fuel stations, viewpoints and rest stops along the way. Mark a stop as overnight to split a long ride into days.</string>
+    <string name="tour_offline_title">Ready without signal</string>
+    <string name="tour_offline_text">Download the map and road data for a ride before you leave, so the route and any new route work with no signal. In Settings, Downloaded map data lets you delete what you no longer need, or remove unused data automatically.</string>
+    <string name="tour_navigate_title">Navigate</string>
+    <string name="tour_navigate_text">Voice guidance with the time you will reach the next stop and a warning when fuel range is low. With a GPX track, RidePlan tells you to follow it or rejoin it.</string>
+    <string name="tour_crash_title">Crash alert</string>
+    <string name="tour_crash_text">While you navigate, RidePlan can warn the contacts you choose if it detects a crash. You turn it on in Settings, and nothing leaves the phone otherwise.</string>
+    <string name="tour_garage_title">Garage and maintenance</string>
+    <string name="tour_garage_text">Add your bikes in You, Garage. Set the odometer and RidePlan reminds you when chain, oil, tyres or brakes are due.</string>
+    <string name="tour_share_title">Share and private zones</string>
+    <string name="tour_share_text">Share a ride as a GPX file, a QR code or a link. Add home as a private zone and it is cut out of everything you share, with a preview of what leaves the phone.</string>
+    <string name="tour_help_title">Help is always here</string>
+    <string name="tour_help_text">Open this tour again from You, About and updates. Something wrong? Use Report a problem there: it opens your mail app with a draft, and nothing is sent until you press send.</string>
 </resources>

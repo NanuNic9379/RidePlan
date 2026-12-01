@@ -1054,6 +1054,27 @@
     <string name="emergency_all_clear">RidePlan: falsa alarma, estoy bien.</string>
     <string name="emergency_say_cancelled">Alarma cancelada.</string>
     <string name="emergency_cancel">Cancelar</string>
+    <string name="voice_next_stop">Siguiente parada: %1$s, en %2$s, unos %3$s.</string>
+    <string name="voice_next_stop_no_time">Siguiente parada: %1$s, en %2$s.</string>
+    <string name="voice_how_far">%1$s hasta la meta, unos %2$s.</string>
+    <string name="voice_how_far_no_time">%1$s hasta la meta.</string>
+    <string name="voice_no_next_stop">No hay más paradas antes de la meta.</string>
+    <string name="voice_skipped">Salto %1$s.</string>
+    <string name="voice_on">Voz activada.</string>
+    <string name="voice_confirm_end">¿Terminar la navegación? Toca el micrófono y di sí.</string>
+    <string name="voice_ending">Termino la navegación.</string>
+    <string name="voice_not_ending">Vale, la navegación sigue.</string>
+    <string name="voice_not_understood">Perdona, no lo he entendido.</string>
+    <string name="voice_no_position">Todavía espero el GPS.</string>
+    <string name="voice_no_permission">El micrófono no está permitido, así que los comandos de voz no pueden funcionar.</string>
+    <string name="voice_no_language">El paquete de voz sin conexión de este idioma no está instalado.</string>
+    <string name="voice_duration_min">%1$d min</string>
+    <string name="voice_duration_hours">%1$d h %2$d min</string>
+    <string name="voice_button">Comando de voz</string>
+    <string name="voice_listening">Escuchando…</string>
+    <string name="voice_commands_title">Comandos de voz</string>
+    <string name="voice_commands_text">Toca el micrófono en la pantalla de navegación y di: repite, siguiente parada, cuánto falta, salta la parada, silencio, termina la navegación. El reconocimiento se hace en el teléfono y ningún audio sale de él. El micrófono solo se abre después de tu toque.</string>
+    <string name="voice_commands_unavailable">No disponible en este teléfono: necesita Android 12 o posterior y un paquete de voz sin conexión para tu idioma. RidePlan nunca usa reconocimiento en línea.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Eliminar datos de mapa sin usar</string>
     <string name="mapdata_cleanup_never">Nunca</string>
@@ -1074,4 +1095,32 @@
         <item quantity="one">Sin usar desde hace %1$d día</item>
         <item quantity="other">Sin usar desde hace %1$d días</item>
     </plurals>
+    <!-- Guided tour (#295) -->
+    <string name="tour_open">Tour guiado</string>
+    <string name="tour_open_sub">Un vistazo rápido a lo que hace RidePlan</string>
+    <string name="tour_offer_title">¿Hacemos un tour rápido?</string>
+    <string name="tour_offer_text">Unas tarjetas breves muestran dónde están las funciones principales. Puedes saltarlo ahora y encontrarlo más tarde en Información y actualizaciones.</string>
+    <string name="tour_offer_start">Empezar el tour</string>
+    <string name="tour_offer_later">Ahora no</string>
+    <string name="tour_progress">Paso %1$d de %2$d</string>
+    <string name="tour_next">Siguiente</string>
+    <string name="tour_back">Atrás</string>
+    <string name="tour_skip">Saltar</string>
+    <string name="tour_done">Listo</string>
+    <string name="tour_plan_title">Planifica una ruta en el mapa</string>
+    <string name="tour_plan_text">Busca un lugar o toca el mapa para añadir paradas: la ruta sigue las carreteras. Elige un modo de conducción y tu moto fija las reglas, por ejemplo sin autopistas por debajo de 150 cc.</string>
+    <string name="tour_stops_title">Paradas y días</string>
+    <string name="tour_stops_text">Añade gasolineras, miradores y descansos por el camino. Marca una parada como pernocta para dividir una ruta larga en días.</string>
+    <string name="tour_offline_title">Listo sin cobertura</string>
+    <string name="tour_offline_text">Descarga el mapa y los datos de carreteras de una ruta antes de salir, para que la ruta y una ruta nueva funcionen sin cobertura. En Ajustes, Datos de mapa descargados, puedes borrar lo que ya no necesitas o quitar automáticamente los datos sin usar.</string>
+    <string name="tour_navigate_title">Navegación</string>
+    <string name="tour_navigate_text">Guiado por voz con la hora de llegada a la próxima parada y un aviso cuando la autonomía es baja. Con un track GPX, RidePlan te indica que lo sigas o que vuelvas a él.</string>
+    <string name="tour_crash_title">Alerta de caída</string>
+    <string name="tour_crash_text">Mientras navegas, RidePlan puede avisar a los contactos que elijas si detecta una caída. Lo activas en Ajustes y, si no, nada sale del teléfono.</string>
+    <string name="tour_garage_title">Garaje y mantenimiento</string>
+    <string name="tour_garage_text">Añade tus motos en Tú, Garaje. Indica el cuentakilómetros y RidePlan te recuerda cuándo toca cadena, aceite, neumáticos o frenos.</string>
+    <string name="tour_share_title">Compartir y zonas privadas</string>
+    <string name="tour_share_text">Comparte una ruta como archivo GPX, código QR o enlace. Añade tu casa como zona privada y se recorta de todo lo que compartes, con una vista previa de lo que sale del teléfono.</string>
+    <string name="tour_help_title">La ayuda siempre está aquí</string>
+    <string name="tour_help_text">Vuelve a abrir este tour desde Tú, Información y actualizaciones. ¿Algo falla? Usa Informar de un problema: abre tu app de correo con un borrador y no se envía nada hasta que pulses enviar.</string>
 </resources>

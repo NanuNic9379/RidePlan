@@ -124,6 +124,9 @@ import io.github.nanunic9379.rideplan.resources.now_playing_privacy_continue
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_text
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_title
 import io.github.nanunic9379.rideplan.resources.now_playing_text
+import io.github.nanunic9379.rideplan.resources.voice_commands_text
+import io.github.nanunic9379.rideplan.resources.voice_commands_title
+import io.github.nanunic9379.rideplan.resources.voice_commands_unavailable
 import io.github.nanunic9379.rideplan.resources.now_playing_title
 import io.github.nanunic9379.rideplan.resources.photo_spots_count
 import io.github.nanunic9379.rideplan.resources.photo_spots_manage
@@ -167,6 +170,8 @@ import io.github.nanunic9379.rideplan.resources.update_checking
 import io.github.nanunic9379.rideplan.resources.update_err_network
 import io.github.nanunic9379.rideplan.resources.update_latest
 import io.github.nanunic9379.rideplan.resources.update_retry
+import io.github.nanunic9379.rideplan.resources.tour_open
+import io.github.nanunic9379.rideplan.resources.tour_open_sub
 import io.github.nanunic9379.rideplan.resources.whats_new_open
 import io.github.nanunic9379.rideplan.resources.whats_new_open_sub
 import io.github.nanunic9379.rideplan.resources.wifi_only
@@ -416,6 +421,17 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             GroupDivider()
             SwitchRow(AppIcons.SpeedCameraMarker, stringResource(Res.string.speed_cameras), stringResource(Res.string.speed_cameras_text), s.speedCameras, preserveIconColors = true) { v ->
                 store.update { it.copy(settings = it.settings.copy(speedCameras = v)) }
+            }
+            if (platform != null) {
+                GroupDivider()
+                val voiceOk = platform.voiceCommandsAvailable
+                SwitchRow(
+                    AppIcons.Mic,
+                    stringResource(Res.string.voice_commands_title),
+                    stringResource(if (voiceOk) Res.string.voice_commands_text else Res.string.voice_commands_unavailable),
+                    s.voiceCommands && voiceOk,
+                    enabled = voiceOk,
+                ) { enabled -> store.update { it.copy(settings = it.settings.copy(voiceCommands = enabled)) } }
             }
             platform?.mediaAccess?.let { media ->
                 GroupDivider()
@@ -701,6 +717,9 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
                     store.update { it.copy(settings = it.settings.copy(checkUpdates = v)) }
                 }
             }
+        }
+        RowGroup {
+            NavRow(AppIcons.Explore, stringResource(Res.string.tour_open), stringResource(Res.string.tour_open_sub), onClick = { rides.tourOpen = true })
         }
         platform?.whatsNew?.takeIf { it.canOpenLatest }?.let { whatsNew ->
             RowGroup {

@@ -34,6 +34,22 @@ class StringsTest {
         return out
     }
 
+    /** Every card of the guided tour (#295) has a title and a text in every language. */
+    @Test
+    fun tourStepsTranslated() {
+        val folders = dir.listFiles { f -> f.isDirectory && f.name.startsWith("values") }!!
+        assertEquals(5, folders.size)
+        for (folder in folders) {
+            val tr = load(folder)
+            for (step in io.github.nanunic9379.rideplan.personal.TourStep.entries) {
+                for (part in listOf("title", "text")) {
+                    val key = "tour_${step.key}_$part"
+                    assertTrue(!tr[key].isNullOrBlank(), "Missing $key in ${folder.name}")
+                }
+            }
+        }
+    }
+
     @Test
     fun everyLanguageComplete() {
         val base = load(File(dir, "values"))

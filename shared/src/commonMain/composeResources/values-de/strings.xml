@@ -1053,6 +1053,27 @@
     <string name="emergency_all_clear">RidePlan: Fehlalarm, mir geht's gut.</string>
     <string name="emergency_say_cancelled">Alarm abgebrochen.</string>
     <string name="emergency_cancel">Abbrechen</string>
+    <string name="voice_next_stop">Nächster Halt: %1$s, in %2$s, etwa %3$s.</string>
+    <string name="voice_next_stop_no_time">Nächster Halt: %1$s, in %2$s.</string>
+    <string name="voice_how_far">%1$s bis zum Ziel, etwa %2$s.</string>
+    <string name="voice_how_far_no_time">%1$s bis zum Ziel.</string>
+    <string name="voice_no_next_stop">Kein weiterer Halt vor dem Ziel.</string>
+    <string name="voice_skipped">%1$s wird übersprungen.</string>
+    <string name="voice_on">Sprachausgabe an.</string>
+    <string name="voice_confirm_end">Navigation beenden? Tippe auf das Mikrofon und sage Ja.</string>
+    <string name="voice_ending">Navigation wird beendet.</string>
+    <string name="voice_not_ending">Okay, die Navigation läuft weiter.</string>
+    <string name="voice_not_understood">Das habe ich nicht verstanden.</string>
+    <string name="voice_no_position">Ich warte noch auf GPS.</string>
+    <string name="voice_no_permission">Das Mikrofon ist nicht erlaubt, deshalb funktionieren Sprachbefehle nicht.</string>
+    <string name="voice_no_language">Das Offline-Sprachpaket für diese Sprache ist nicht installiert.</string>
+    <string name="voice_duration_min">%1$d Min.</string>
+    <string name="voice_duration_hours">%1$d Std. %2$d Min.</string>
+    <string name="voice_button">Sprachbefehl</string>
+    <string name="voice_listening">Ich höre zu…</string>
+    <string name="voice_commands_title">Sprachbefehle</string>
+    <string name="voice_commands_text">Tippe in der Navigation auf das Mikrofon und sage: wiederhole, nächster Halt, wie weit, Halt überspringen, stumm, Navigation beenden. Die Erkennung läuft auf dem Handy, es verlässt kein Ton das Gerät. Das Mikrofon ist nur nach deinem Tippen offen.</string>
+    <string name="voice_commands_unavailable">Auf diesem Handy nicht verfügbar: Es braucht Android 12 oder neuer und ein Offline-Sprachpaket für deine Sprache. RidePlan nutzt nie eine Online-Erkennung.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Ungenutzte Kartendaten entfernen</string>
     <string name="mapdata_cleanup_never">Nie</string>
@@ -1073,4 +1094,32 @@
         <item quantity="one">Seit %1$d Tag ungenutzt</item>
         <item quantity="other">Seit %1$d Tagen ungenutzt</item>
     </plurals>
+    <!-- Guided tour (#295) -->
+    <string name="tour_open">Geführte Tour</string>
+    <string name="tour_open_sub">Ein kurzer Überblick, was RidePlan kann</string>
+    <string name="tour_offer_title">Kurze Tour machen?</string>
+    <string name="tour_offer_text">Ein paar kurze Karten zeigen, wo die wichtigsten Funktionen sind. Du kannst sie jetzt überspringen und später unter Info und Updates wiederfinden.</string>
+    <string name="tour_offer_start">Tour starten</string>
+    <string name="tour_offer_later">Nicht jetzt</string>
+    <string name="tour_progress">Schritt %1$d von %2$d</string>
+    <string name="tour_next">Weiter</string>
+    <string name="tour_back">Zurück</string>
+    <string name="tour_skip">Überspringen</string>
+    <string name="tour_done">Fertig</string>
+    <string name="tour_plan_title">Eine Fahrt auf der Karte planen</string>
+    <string name="tour_plan_text">Suche einen Ort oder tippe auf die Karte, um Stopps hinzuzufügen: Die Route folgt den Straßen. Wähle einen Fahrmodus, dein Motorrad bestimmt die Regeln, zum Beispiel keine Autobahnen unter 150 ccm.</string>
+    <string name="tour_stops_title">Stopps und Tage</string>
+    <string name="tour_stops_text">Füge Tankstellen, Aussichtspunkte und Pausen entlang der Strecke hinzu. Markiere einen Stopp als Übernachtung, um eine lange Fahrt in Tage zu teilen.</string>
+    <string name="tour_offline_title">Bereit ohne Empfang</string>
+    <string name="tour_offline_text">Lade Karte und Straßendaten einer Fahrt vor dem Start herunter, damit die Route und eine neue Route auch ohne Empfang funktionieren. Unter Einstellungen, Geladene Kartendaten kannst du Überflüssiges löschen oder ungenutzte Daten automatisch entfernen lassen.</string>
+    <string name="tour_navigate_title">Navigation</string>
+    <string name="tour_navigate_text">Sprachführung mit der Ankunftszeit am nächsten Stopp und einer Warnung bei geringer Reichweite. Bei einer GPX-Spur sagt RidePlan dir, wann du ihr folgen oder wieder auf sie zurückkehren sollst.</string>
+    <string name="tour_crash_title">Sturzalarm</string>
+    <string name="tour_crash_text">Während der Navigation kann RidePlan die von dir gewählten Kontakte warnen, wenn es einen Sturz erkennt. Du schaltest es in den Einstellungen ein, sonst verlässt nichts das Telefon.</string>
+    <string name="tour_garage_title">Garage und Wartung</string>
+    <string name="tour_garage_text">Füge deine Motorräder unter Du, Garage hinzu. Gib den Kilometerstand an, und RidePlan erinnert dich, wenn Kette, Öl, Reifen oder Bremsen fällig sind.</string>
+    <string name="tour_share_title">Teilen und private Zonen</string>
+    <string name="tour_share_text">Teile eine Fahrt als GPX-Datei, QR-Code oder Link. Lege dein Zuhause als private Zone an, dann wird es aus allem Geteilten herausgeschnitten, mit einer Vorschau, was das Telefon verlässt.</string>
+    <string name="tour_help_title">Hilfe ist immer da</string>
+    <string name="tour_help_text">Öffne diese Tour erneut unter Du, Info und Updates. Etwas stimmt nicht? Nutze dort Problem melden: Es öffnet deine Mail-App mit einem Entwurf, und nichts wird gesendet, bevor du auf Senden drückst.</string>
 </resources>

@@ -54,6 +54,9 @@ import io.github.nanunic9379.rideplan.profile.unitsFor
 import io.github.nanunic9379.rideplan.personal.MainNavBar
 import io.github.nanunic9379.rideplan.personal.PersonalArea
 import io.github.nanunic9379.rideplan.personal.PlatformActions
+import io.github.nanunic9379.rideplan.personal.TourCatalog
+import io.github.nanunic9379.rideplan.personal.TourDialog
+import io.github.nanunic9379.rideplan.personal.TourOfferDialog
 import io.github.nanunic9379.rideplan.personal.WhatsNewDialog
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.ImportFab
@@ -219,6 +222,7 @@ fun App(
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
                         fuelStations = routeActions?.fuelStations,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
+                        voiceEnabled = settings?.voiceCommands == true,
                         bikes = store?.data?.bikes.orEmpty(),
                         defaultBike = store?.data?.defaultBike,
                         recordLean = settings?.leanStats == true,
@@ -248,6 +252,17 @@ fun App(
                         WhatsNewDialog(releaseCode, actions::dismiss)
                     }
                 }
+                if (store != null && store.data.profile.welcomed) {
+                    val whatsNewOpen = platform?.whatsNew?.isOpen == true
+                    val answerTour = { open: Boolean ->
+                        store.update { it.copy(settings = it.settings.copy(tourPending = false)) }
+                        rides.tourOpen = open
+                    }
+                    if (TourCatalog.shouldOffer(store.data.settings.tourPending, whatsNewOpen, rides.navigating, rides.tourOpen)) {
+                        TourOfferDialog(onStart = { answerTour(true) }, onLater = { answerTour(false) })
+                    }
+                }
+                if (rides.tourOpen && !rides.navigating) TourDialog(onClose = { rides.tourOpen = false })
             }
         }
       }
