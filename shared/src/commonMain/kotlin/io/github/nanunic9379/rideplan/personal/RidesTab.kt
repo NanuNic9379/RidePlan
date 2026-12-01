@@ -111,6 +111,8 @@ import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceChip
+import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
 import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -241,13 +243,11 @@ fun RidesTab(store: ProfileStore, rides: RideScreenState, padding: PaddingValues
                         Motion.feedback(),
                         label = "chip",
                     )
-                    FilterChip(
+                    ChoiceChip(
                         selected = on,
-                        colors = FilterChipDefaults.filterChipColors(containerColor = container, selectedContainerColor = container),
                         onClick = { rides.query = q.copy(chip = chip) },
-                        label = { Text("${chipLabel(chip)}  ${counts[chip] ?: 0}") },
-                        leadingIcon = if (q.chip == chip) ({ Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }) else null,
-                        modifier = Modifier.heightIn(min = Touch.Min),
+                        label = "${chipLabel(chip)}  ${counts[chip] ?: 0}",
+                        colors = FilterChipDefaults.filterChipColors(containerColor = container, selectedContainerColor = container),
                     )
                 }
             }
@@ -395,30 +395,25 @@ private fun SortSheet(store: ProfileStore, current: RideQuery, onChange: (RideQu
             val bikes = RideFilter.bikes(store.data)
             if (bikes.isNotEmpty()) {
                 SectionLabel(stringResource(Res.string.filter_bike))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(q.bike == null, onClick = { q = q.copy(bike = null) }, label = { Text(stringResource(Res.string.filter_any)) }, modifier = Modifier.heightIn(min = Touch.Min))
+                ChoiceChipRow {
+                    ChoiceChip(q.bike == null, onClick = { q = q.copy(bike = null) }, label = stringResource(Res.string.filter_any))
                     for (b in bikes) {
-                        FilterChip(q.bike.equals(b, ignoreCase = true), onClick = { q = q.copy(bike = b) }, label = { Text(b) }, modifier = Modifier.heightIn(min = Touch.Min))
+                        ChoiceChip(q.bike.equals(b, ignoreCase = true), onClick = { q = q.copy(bike = b) }, label = b)
                     }
                 }
             }
             SectionLabel(stringResource(Res.string.filter_length))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChoiceChipRow {
                 for (len in LengthFilter.entries) {
-                    FilterChip(
+                    ChoiceChip(
                         q.length == len,
                         onClick = { q = q.copy(length = len) },
-                        label = {
-                            Text(
-                                when (len) {
-                                    LengthFilter.ANY -> stringResource(Res.string.filter_any)
-                                    LengthFilter.UP_TO_100 -> stringResource(Res.string.len_up_100, distanceText(len.maxKm))
-                                    LengthFilter.FROM_100_TO_200 -> stringResource(Res.string.len_100_200, distanceText(len.minKm), distanceText(len.maxKm))
-                                    LengthFilter.OVER_200 -> stringResource(Res.string.len_over_200, distanceText(len.minKm))
-                                },
-                            )
+                        label = when (len) {
+                            LengthFilter.ANY -> stringResource(Res.string.filter_any)
+                            LengthFilter.UP_TO_100 -> stringResource(Res.string.len_up_100, distanceText(len.maxKm))
+                            LengthFilter.FROM_100_TO_200 -> stringResource(Res.string.len_100_200, distanceText(len.minKm), distanceText(len.maxKm))
+                            LengthFilter.OVER_200 -> stringResource(Res.string.len_over_200, distanceText(len.minKm))
                         },
-                        modifier = Modifier.heightIn(min = Touch.Min),
                     )
                 }
             }

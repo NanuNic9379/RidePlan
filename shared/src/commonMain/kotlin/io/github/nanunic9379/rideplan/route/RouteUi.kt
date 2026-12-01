@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceChip
 import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -241,12 +242,10 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) 
                 val route = candidate.route ?: return@forEachIndexed
                 val label = stringResource(Res.string.route_alternative, index + 1, distanceText(route.km), durationText(route.seconds))
                 val chosen = index == ride.routeChoiceIndex
-                FilterChip(
+                ChoiceChip(
                     selected = chosen,
                     onClick = { if (!chosen) actions.selectAlternative(candidate) },
-                    label = { Text(label) },
-                    leadingIcon = if (chosen) ({ Icon(AppIcons.Check, contentDescription = null) }) else null,
-                    modifier = Modifier.heightIn(min = Touch.Min),
+                    label = label,
                 )
             }
         }
