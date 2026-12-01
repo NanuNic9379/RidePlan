@@ -24,6 +24,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
@@ -374,6 +375,8 @@ class MainActivity : ComponentActivity() {
                 mapViews = MapViewPrefs(this),
                 platform = platform,
                 navigation = navigation,
+                // Fake friends in debug builds only, when asked for (#200); the group transport comes later.
+                friendsFeed = remember { DebugFriends.feed(intent) },
                 overlay = {
                     UpdateOverlay(
                         checkAtStart = store.data.settings.checkUpdates,

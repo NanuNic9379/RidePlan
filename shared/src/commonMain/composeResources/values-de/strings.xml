@@ -1422,4 +1422,20 @@
     <string name="group_leave">Gruppe verlassen</string>
     <string name="group_leave_title">Gruppe verlassen?</string>
     <string name="group_leave_text">Der Gruppenschlüssel wird von diesem Handy gelöscht. Um wieder beizutreten, öffne den QR-Code oder Link der Tour erneut.</string>
+    <!-- Friends on the map (#200) -->
+    <string name="friends_button_desc">Freunde auf der Karte: %1$d</string>
+    <string name="friends_title">Freunde</string>
+    <string name="friends_empty">Noch keine Positionen deiner Freunde.</string>
+    <string name="friend_age_now">gerade eben</string>
+    <string name="friend_age_min">vor %1$d Min.</string>
+    <string name="friend_age_hours">vor %1$d Std.</string>
+    <string name="friend_ahead">%1$s voraus</string>
+    <string name="friend_behind">%1$s zurück</string>
+    <string name="friend_away">%1$s entfernt</string>
+    <string name="friend_stopped">Steht</string>
+    <string name="friend_no_signal">Keine aktuelle Meldung</string>
+    <string name="friend_show">Auf der Karte zeigen</string>
+    <string name="friend_warning_stopped">%1$s steht seit einigen Minuten</string>
+    <string name="friend_warning_you_behind">Du bist zurückgefallen: Die Gruppe ist %1$s voraus</string>
+    <string name="friend_warning_behind">%1$s ist %2$s hinter der Gruppe</string>
 </resources>

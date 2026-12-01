@@ -1423,4 +1423,20 @@
     <string name="group_leave">Salir del grupo</string>
     <string name="group_leave_title">¿Salir del grupo?</string>
     <string name="group_leave_text">La clave del grupo se borra de este teléfono. Para volver a unirte, abre de nuevo el código QR o el enlace de la ruta.</string>
+    <!-- Friends on the map (#200) -->
+    <string name="friends_button_desc">Amigos en el mapa: %1$d</string>
+    <string name="friends_title">Amigos</string>
+    <string name="friends_empty">Aún no hay posiciones de tus amigos.</string>
+    <string name="friend_age_now">ahora mismo</string>
+    <string name="friend_age_min">hace %1$d min</string>
+    <string name="friend_age_hours">hace %1$d h</string>
+    <string name="friend_ahead">%1$s por delante</string>
+    <string name="friend_behind">%1$s por detrás</string>
+    <string name="friend_away">a %1$s</string>
+    <string name="friend_stopped">Sin moverse</string>
+    <string name="friend_no_signal">Sin actualizaciones recientes</string>
+    <string name="friend_show">Mostrar en el mapa</string>
+    <string name="friend_warning_stopped">%1$s lleva unos minutos sin moverse</string>
+    <string name="friend_warning_you_behind">Te has quedado atrás: el grupo va %1$s por delante</string>
+    <string name="friend_warning_behind">%1$s va %2$s por detrás del grupo</string>
 </resources>
