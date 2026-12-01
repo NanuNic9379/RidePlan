@@ -257,9 +257,9 @@ fun RideDetailPage(
         }
         if (saved.stops.isNotEmpty()) {
             SectionLabel(stringResource(Res.string.route_stops_title))
-            // Distance from the start only along a real track: a routed ride keeps no track.
-            val alongKm = remember(saved.id, saved.track, saved.stops) {
-                if (saved.track.size >= 4) StopDistances.along(saved.shape, saved.stops.map { LatLon(it.lat, it.lon) })
+            // Distance from the start only along a real road: the track or the calculated shape.
+            val alongKm = remember(saved.id, saved.track, saved.routeShape, saved.stops) {
+                if (saved.track.size >= 4 || saved.routeShape != null) StopDistances.along(saved.shape, saved.stops.map { LatLon(it.lat, it.lon) })
                 else saved.stops.map { null }
             }
             Column {

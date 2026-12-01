@@ -95,6 +95,33 @@ object TrackCodec {
         return out
     }
 
+    /** Just the positions, 1e-5 degrees each: the shape of a calculated road. */
+    fun encodeLatLon(points: List<LatLon>): String {
+        val sb = StringBuilder()
+        var lat = 0
+        var lon = 0
+        for (p in points) {
+            val la = (p.lat * 1e5).roundInt()
+            val lo = (p.lon * 1e5).roundInt()
+            put(sb, la - lat)
+            put(sb, lo - lon)
+            lat = la
+            lon = lo
+        }
+        return sb.toString()
+    }
+
+    fun decodeLatLon(text: String): List<LatLon> {
+        val values = decodeInts(text)
+        var lat = 0
+        var lon = 0
+        return (0 until values.size / 2).map { i ->
+            lat += values[2 * i]
+            lon += values[2 * i + 1]
+            LatLon(lat / 1e5, lon / 1e5)
+        }
+    }
+
     /** A series of whole numbers (lean degrees, km/h) as differences. */
     fun encodeInts(values: List<Int>): String {
         val sb = StringBuilder()
