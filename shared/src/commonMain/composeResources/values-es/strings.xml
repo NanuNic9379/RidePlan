@@ -1024,8 +1024,7 @@
     <string name="lean_chart_speed">Velocidad</string>
     <string name="lean_physics">Inclinación que pide la velocidad</string>
     <string name="lean_mean">Inclinación media</string>
-    <string name="lean_speeds">Entrada → más lento → salida</string>
-    <string name="lean_brake">Frenada más fuerte</string>
+    <string name="lean_brake">Mayor reducción de velocidad (según el GPS)</string>
     <string name="lean_brake_value">%1$s m/s², %2$s</string>
     <string name="lean_before">%1$s s antes de la curva</string>
     <string name="lean_inside">%1$s s dentro de la curva</string>
@@ -1230,4 +1229,44 @@
         <item quantity="one">%1$d de tus %2$d salida</item>
         <item quantity="other">%1$d de tus %2$d salidas</item>
     </plurals>
+    <string name="curve_origins">Cada valor dice de dónde viene. Medido: leído del GPS tal cual. Calculado: obtenido de valores medidos con una fórmula. Estimado: deducido de los sensores de movimiento del teléfono; unos grados de diferencia son normales.</string>
+    <string name="curve_origin_measured">Medido, GPS</string>
+    <string name="curve_origin_calculated">Calculado</string>
+    <string name="curve_origin_estimated">Estimado, sensores de movimiento</string>
+    <string name="curve_section_curve">La curva</string>
+    <string name="curve_section_speed">Velocidad</string>
+    <string name="curve_section_chart">A lo largo de la curva</string>
+    <string name="curve_section_recording">Grabación de esta curva</string>
+    <string name="curve_side">Lado</string>
+    <string name="curve_duration">Duración</string>
+    <string name="curve_seconds">%1$s s</string>
+    <string name="curve_max_lean">Inclinación máxima</string>
+    <string name="curve_entry">Velocidad de entrada</string>
+    <string name="curve_slowest">Velocidad mínima</string>
+    <string name="curve_exit">Velocidad de salida</string>
+    <string name="curve_decel_none">Sin una reducción clara (menos de %1$s m/s²)</string>
+    <string name="curve_lateral">Aceleración lateral máxima</string>
+    <string name="curve_lateral_value">%1$s m/s² (%2$s g)</string>
+    <string name="curve_not_saved">No se guarda en las salidas grabadas antes de esta versión de la app.</string>
+    <string name="curve_info_lateral">Cuánto empujaba la curva la moto hacia un lado, en el momento en que más: la velocidad del GPS multiplicada por lo rápido que giraba la moto (giroscopio), v·ω, en m/s² (9,8 m/s² = 1 g). Es el mismo momento que “Inclinación que pide la velocidad”. Calculada, no leída de un sensor propio; no dice nada del agarre de los neumáticos.</string>
+    <string name="curve_chart_note">Inclinación: a la derecha por encima de la línea del cero, a la izquierda por debajo. Tiempo en segundos desde la entrada de la curva; el gráfico empieza hasta 2 s antes y acaba hasta 2 s después.</string>
+    <string name="curve_axis_decel">Deceleración según la velocidad del GPS (m/s²), por encima de 0 = frenando</string>
+    <string name="curve_mark_entry">Entrada</string>
+    <string name="curve_mark_slowest">Más lento</string>
+    <string name="curve_mark_exit">Salida</string>
+    <string name="curve_mark_decel">Mayor reducción</string>
+    <string name="curve_marks_missing">Sin marcadores en este gráfico: lo guardó una versión anterior de la app.</string>
+    <string name="curve_chart_description">Gráfico de inclinación, velocidad y deceleración a lo largo de la curva. Los valores clave están debajo.</string>
+    <string name="curve_key_values">Valores clave</string>
+    <string name="curve_key_line">%1$s, %2$s s: inclinación %3$s, %4$s</string>
+    <string name="curve_key_decel">%1$s, %2$s s: %3$s m/s²</string>
+    <string name="curve_quality_good">Nada que señalar: una posición GPS cada segundo más o menos y los sensores grabando todo el rato.</string>
+    <string name="curve_note_gps_gap">Hasta %1$s s sin posición GPS alrededor de esta curva: las velocidades se completan en el hueco.</string>
+    <string name="curve_note_short">Una curva corta: sus velocidades salen de pocas posiciones GPS.</string>
+    <string name="curve_note_gps">El GPS de toda la salida no estaba en su mejor momento: mira Calidad de la grabación en la página de la salida.</string>
+    <string name="curve_note_sensors">Los sensores de movimiento de toda la salida no estaban en su mejor momento: mira Calidad de la grabación en la página de la salida.</string>
+    <string name="curve_info_quality">Lo bien que se grabó esta curva, no cómo se condujo. Regular cuando faltó la posición GPS 2,5 s o más alrededor de la curva, cuando la curva duró menos de 3 s, o cuando el GPS o los sensores de toda la salida fueron Regulares. Limitada cuando faltó la posición GPS más de 5 s, o la salida fue Limitada.</string>
+    <string name="curve_previous">Curva anterior</string>
+    <string name="curve_next">Curva siguiente</string>
+    <string name="curve_compare_few">No hay suficientes curvas para comparar izquierda y derecha: menos de %1$d en un lado.</string>
 </resources>

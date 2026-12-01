@@ -143,12 +143,39 @@ data class CurveStat(
      * again. See [LeanAnalysis.countCorrections] for the exact rule. A count, not a judgement.
      */
     val corrections: Int,
-    /** Lean and km/h at 5 Hz, from 2 s before to 2 s after the curve, for its chart. */
+    /**
+     * Lean and km/h at 5 Hz, from 2 s before to 2 s after the curve, for its chart. The samples
+     * fall on the entry time plus or minus whole steps of 200 ms; near the ends of the recording
+     * the margins are shorter.
+     */
     val leanSeries: String,
     val kmhSeries: String,
+    /**
+     * The largest sideways (lateral) acceleration in the curve, m/s² (#296 C1): v·ω with v the GPS
+     * speed and ω the gyroscope turn rate around the true vertical, at the same moment as
+     * [physicsLean] (it is g·tan of it). Null on outings saved before it existed.
+     */
+    val lateral: Double? = null,
+    /** Where the markers of the chart go (#296 C2); null on outings saved before it existed. */
+    val marks: ChartMarks? = null,
+    /**
+     * The longest wait between two GPS positions from 4 s before the curve to its end, seconds:
+     * the speeds of the curve are interpolated across it. Null on outings saved before it existed.
+     */
+    val gpsGapS: Double? = null,
 ) {
     val absLean: Int get() = abs(maxLean)
 }
+
+/**
+ * Indices into [CurveStat.leanSeries] and [CurveStat.kmhSeries] (#296 C2): the chart samples
+ * closest to the moments used for [CurveStat.entryKmh] (the entry, exactly on a sample),
+ * [CurveStat.apexKmh] (the slowest point), [CurveStat.exitKmh] (the exit) and [CurveStat.brake]
+ * (the strongest deceleration; null when it falls outside the chart). Each is within half a
+ * sample (100 ms) of its moment.
+ */
+@Serializable
+data class ChartMarks(val entry: Int, val apex: Int, val exit: Int, val brake: Int? = null)
 
 /**
  * The analysis plus the 10 Hz lean series, which is not stored, and how well the sensors recorded
@@ -214,7 +241,10 @@ object LeanAnalysis {
     const val TRAIL_DECEL = 1.0
     const val TRAIL_SAMPLES = 5
     private const val SERIES_HZ = 10
-    private const val CHART_HZ = 5
+    /** Samples per second of the chart of a curve, and the seconds it shows before and after it. */
+    const val CHART_HZ = 5
+    const val CHART_MARGIN_S = 2
+    private const val CHART_STEP_MS = 1000L / CHART_HZ
 
     fun analyze(m: MotionSamples, fixes: List<Fix>): LeanResult {
         val (pct, hz) = RecordingQuality.coverage(m, fixes)
@@ -427,27 +457,38 @@ object LeanAnalysis {
             t += 100
         }
         val corrections = countCorrections(s.lean, from, to)
-        // The physical lean at the tightest moment.
+        // The physical lean at the tightest moment, and the sideways acceleration there.
         var physics = 0.0
+        var lateral = 0.0
         for (k in from..to) {
             val v = s.speed[k].toDouble()
             val yaw = s.yaw[k].toDouble()
             val p = atan(v * yaw / G) * DEG
-            if (abs(p) > abs(physics)) physics = p
+            if (abs(p) > abs(physics)) { physics = p; lateral = abs(v * yaw) }
         }
         val where = gps.pointAt(s.timeMs[maxAt])
         val chart = ArrayList<Int>()
         val chartKmh = ArrayList<Int>()
         // Only where there is lean data: near the ends of the recording the 2 s margins are cut,
-        // never filled with 0°.
-        var c = maxOf(start - 2000, s.timeMs.first())
-        val chartEnd = minOf(end + 2000, s.timeMs.last())
+        // never filled with 0°. The samples fall on the entry time plus whole steps, so the entry
+        // marker is exactly on one.
+        val lead = minOf(CHART_HZ * CHART_MARGIN_S.toLong(), (start - s.timeMs.first()) / CHART_STEP_MS)
+        val chartStart = start - lead * CHART_STEP_MS
+        var c = chartStart
+        val chartEnd = minOf(end + CHART_MARGIN_S * 1000L, s.timeMs.last())
         while (c <= chartEnd) {
             val l = s.leanAt(c) ?: break
             chart += l.roundToInt()
             chartKmh += (gps.speed(c) * 3.6).roundToInt()
-            c += 1000L / CHART_HZ
+            c += CHART_STEP_MS
         }
+        fun index(time: Long) = ((time - chartStart).toDouble() / CHART_STEP_MS).roundToInt()
+        val marks = if (chart.isEmpty()) null else ChartMarks(
+            entry = lead.toInt(),
+            apex = index(apexT).coerceIn(0, chart.lastIndex),
+            exit = index(end).coerceIn(0, chart.lastIndex),
+            brake = brakeT?.let(::index)?.takeIf { it in chart.indices },
+        )
         return CurveStat(
             t = ((start - t0) / 1000).toInt(),
             durS = ((end - start) / 100) / 10.0,
@@ -468,6 +509,9 @@ object LeanAnalysis {
             corrections = corrections,
             leanSeries = TrackCodec.encodeInts(chart),
             kmhSeries = TrackCodec.encodeInts(chartKmh),
+            lateral = (lateral * 10).roundToInt() / 10.0,
+            marks = marks,
+            gpsGapS = gpsGap(fixes, start - 4000, end),
         )
     }
 
@@ -490,6 +534,20 @@ object LeanAnalysis {
             lastRate = rate
         }
         return count
+    }
+
+    /** The longest interval between consecutive [fixes] that overlaps [from]..[to] (ms), in seconds. */
+    internal fun gpsGap(fixes: List<Fix>, from: Long, to: Long): Double? {
+        var gap = 0L
+        var any = false
+        for (i in 1 until fixes.size) {
+            val a = fixes[i - 1].timeMs
+            val b = fixes[i].timeMs
+            if (b < from || a > to) continue
+            any = true
+            gap = maxOf(gap, b - a)
+        }
+        return if (any) (gap / 100) / 10.0 else null
     }
 
     private fun accel(m: MotionSamples, i: Int) = DoubleArray(3) { m.accel(i, it) }
