@@ -63,6 +63,7 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 ## License
 GPL-3.0 (see [LICENSE](LICENSE)), with an additional permission for distribution on app stores
 (see [LICENSE-STORE.md](LICENSE-STORE.md)).
+The name and logo are not covered by the license: see [TRADEMARKS.md](TRADEMARKS.md).
 Map data © OpenStreetMap contributors, ODbL license.
 
 ## Building
