@@ -15,17 +15,18 @@ import kotlin.math.sqrt
 /**
  * Motion samples in the phone's own axes (#296): mean rotation rate (rad/s, gyroscope) and
  * specific force (m/s², accelerometer) over a short window, on the same monotonic clock as the
- * GPS fixes. Kept in memory only while navigating, in flat arrays (about 12 MB for 6 hours); the
- * same samples also go to the temporary recording file ([RideRecording]), deleted at the end.
+ * GPS fixes, in flat arrays. While navigating they go to the temporary recording file
+ * ([RideRecording]) and are read back from it at the end; they are kept in memory during the ride
+ * (at most [MAX_SAMPLES], 6 hours) only where there is no such file.
  */
 /** Where the platform puts the motion samples, 20 per second, on the main thread. */
 fun interface MotionSink {
     fun add(timeMs: Long, gx: Float, gy: Float, gz: Float, ax: Float, ay: Float, az: Float)
 }
 
-class MotionSamples(private val capacity: Int = MAX_SAMPLES) : MotionSink {
-    private var time = LongArray(1024)
-    private var values = FloatArray(1024 * 6)
+class MotionSamples(private val capacity: Int = MAX_SAMPLES, initial: Int = 1024) : MotionSink {
+    private var time = LongArray(initial.coerceAtLeast(16))
+    private var values = FloatArray(initial.coerceAtLeast(16) * 6)
     var size = 0
         private set
     /** True once a sample was dropped because the buffer was full: the lean covers only the start. */
@@ -52,8 +53,11 @@ class MotionSamples(private val capacity: Int = MAX_SAMPLES) : MotionSink {
 
     fun clear() { size = 0; truncated = false }
 
+    /** The recording these samples come from stopped early (a full or failing disk). */
+    fun markTruncated() { truncated = true }
+
     companion object {
-        /** Six hours at 20 Hz. */
+        /** Six hours at 20 Hz: only for the in-memory fallback, without a recording file. */
         const val MAX_SAMPLES = 20 * 3600 * 6
         const val RATE_HZ = 20
     }

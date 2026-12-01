@@ -90,6 +90,7 @@ import io.github.nanunic9379.rideplan.resources.outing_stops
 import io.github.nanunic9379.rideplan.resources.outing_total
 import io.github.nanunic9379.rideplan.resources.outing_track_deleted
 import io.github.nanunic9379.rideplan.resources.outing_track_size
+import io.github.nanunic9379.rideplan.resources.report_outing_button
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.GpxExport
 import io.github.nanunic9379.rideplan.ride.ImportActions
@@ -117,6 +118,7 @@ fun OutingPage(
     day: Long,
     focusRequest: Int?,
     undoSnackbar: (String, () -> Unit) -> Unit,
+    report: RideReportActions? = null,
 ) {
     val saved = store.data.rides.firstOrNull { it.id == rideId && day in it.ridden }
     if (saved == null) {
@@ -214,6 +216,12 @@ fun OutingPage(
                     undoSnackbar(deletedMessage) { store.update { it.attachTrack(rideId, day, track) } }
                 }, Modifier.weight(1f))
             }
+            // The PDF report (#344): only with the curves kept, made on the phone.
+            var reporting by remember { mutableStateOf(false) }
+            if (report != null && track.hasReport()) {
+                TonalAction(AppIcons.Document, stringResource(Res.string.report_outing_button), { reporting = true }, Modifier.fillMaxWidth())
+            }
+            if (reporting && report != null) OutingReportDialog(store, report, rideId, day, track) { reporting = false }
             Text(
                 stringResource(Res.string.outing_track_size, points.size, maxOf(1, (track.points.length + 999) / 1000)),
                 style = MaterialTheme.typography.bodySmall,

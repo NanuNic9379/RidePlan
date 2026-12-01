@@ -13,4 +13,9 @@
     <string name="update_notification_title">RidePlan update available</string>
     <string name="update_notification_text">Tap Download to get version %1$s.</string>
     <string name="report_no_mail_app">No mail app found. Address copied: %1$s</string>
+    <string name="ride_report_channel">Ride reports</string>
+    <string name="ride_report_saved">Ride report saved</string>
+    <string name="ride_report_saved_text">%1$s, in %2$s</string>
+    <string name="ride_report_open">Open</string>
+    <string name="ride_report_share">Share</string>
 </resources>

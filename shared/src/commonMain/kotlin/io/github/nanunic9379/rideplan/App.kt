@@ -197,6 +197,8 @@ fun App(
         // A ride received by link waits in "Received" until you keep or discard it (#48, #21).
         // A ride being planned (#33) is saved only on "Done", when the plan ends.
         val notices = rememberCoroutineScope()
+        // The ride report waiting for the end-of-ride question (#344).
+        var pendingReport by remember { mutableStateOf<io.github.nanunic9379.rideplan.personal.PendingReport?>(null) }
         LaunchedEffect(rides.navigating, ride, platform?.rideMap?.ready) {
             val offline = platform?.rideMap?.ready
             if (rides.navigating && ride != null) offline?.navigationStarted(ride)
@@ -244,7 +246,12 @@ fun App(
                             // The road and the curves follow a moment later: the analysis runs off the main thread.
                             notices.launch {
                                 val track = runCatching { recorded.build(day) }.getOrNull() ?: return@launch
-                                store.update { data -> data.attachTrack(id, day, track) }
+                                // Curves and lean stay in the profile only when the rider keeps the summary (#344).
+                                val chosen = store.data.settings
+                                store.update { data -> data.attachTrack(id, day, io.github.nanunic9379.rideplan.log.RideReport.stored(track, chosen.keepRideSummary)) }
+                                if (platform?.rideReport != null && track.lean?.status == io.github.nanunic9379.rideplan.log.LeanStatus.OK &&
+                                    chosen.rideReport != io.github.nanunic9379.rideplan.profile.RideReportMode.NEVER
+                                ) pendingReport = io.github.nanunic9379.rideplan.personal.PendingReport(id, day, track)
                             }
                         } } else null,
                     )
@@ -257,6 +264,11 @@ fun App(
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar)
                 }
                 overlay()
+                val reportActions = platform?.rideReport
+                val waiting = pendingReport
+                if (store != null && reportActions != null && waiting != null && !rides.navigating) {
+                    io.github.nanunic9379.rideplan.personal.RideReportHost(store, reportActions, waiting) { pendingReport = null }
+                }
                 platform?.whatsNew?.let { actions ->
                     val releaseCode = actions.releaseCode
                     if (actions.isOpen && releaseCode != null) {

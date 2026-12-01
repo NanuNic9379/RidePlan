@@ -272,8 +272,9 @@ class NavigationSession(
     private val crash: CrashDetector? = if (emergency.active) CrashDetector() else null
     /** The sensors feed the lean recording and the crash detection, whichever is on. */
     private val sink: MotionSink? = if (motion == null && crash == null) null else MotionSink { t, gx, gy, gz, ax, ay, az ->
-        motion?.add(t, gx, gy, gz, ax, ay, az)
-        recording?.add(t, gx, gy, gz, ax, ay, az)
+        // The samples go to the file (no time limit, read back at the end); to memory only without it.
+        if (recording?.active == true) recording.add(t, gx, gy, gz, ax, ay, az)
+        else motion?.add(t, gx, gy, gz, ax, ay, az)
         if (crash?.onSample(t, gx, gy, gz, ax, ay, az) == true) onCrash()
     }
     /** A crash alert in progress; null otherwise. */
@@ -533,17 +534,28 @@ class NavigationSession(
 
     /**
      * Stops the sensors and hands over what was recorded, for "Mark as done". The recording file
-     * is closed here: kept as the raw data of the last ride if the rider asked for it, else deleted.
+     * is closed here and read back by [RecordedRide.build], which then keeps it as the raw data of
+     * the last ride if the rider asked for it, else deletes it.
      */
     fun recorded(): RecordedRide {
         platform.stopMotion()
-        recording?.finish(keep = keepRawRide)
+        val files = platform.recordings
+        val sealed = recording?.seal() == true && files != null
+        val cut = recording?.truncated == true
         val fixes = recorder.all.toList()
         val counters = recorder.counters()
-        val samples = motion
+        val memory = motion
         val missing = noSensors
+        val keep = keepRawRide
         return RecordedRide { now ->
             withContext(Dispatchers.Default) {
+                // The samples of the whole ride, read back from the file (#344); the memory ones
+                // only where there was no file.
+                val samples = if (sealed && files != null) {
+                    val fromFile = RideRecording.load(files)?.motion?.also { if (cut) it.markTruncated() }
+                    RideRecording.settle(files, keep)
+                    fromFile?.takeIf { it.size > 0 } ?: memory
+                } else memory
                 val lean = leanOf(samples, missing, fixes)
                 TrackRecorder.build(fixes, rideId = "", day = now, now = now, lean = lean, counters = counters)
             }

@@ -102,6 +102,14 @@ every backup, and leaves the phone only if you tap **Share raw data of the last 
 to send it. **Delete raw data**, turning the setting off, or **Delete all data** removes it. The raw
 readings are never used for anything else and never sent by the app on its own.
 
+**Ride report (PDF).** With curves and lean on, at the end of a ride the app can make a PDF with the
+summary, the track and the numbered curves (Settings, **Ride report**: Ask, Always or Never). The PDF is made on the phone. It is a temporary private file until you save it with the system
+file picker or share it with the app you choose; the temporary copy is deleted the next time RidePlan
+starts. With **Always** you pick a folder once and the reports are saved there; they are
+your files, and RidePlan never sends them anywhere.
+Curves and lean are kept in the app, for comparing rides, only if you tick **Also keep the summary in
+the app** (off by default); otherwise only the road ridden and its distance and times stay.
+
 This data is stored only in the profile file on the phone, and in the backup file if you make one.
 It is never sent anywhere: it is not part of a shared ride, a QR code, a link or Nostr. It leaves the
 phone only if you export it yourself: **Export GPX** (the road without times, with your private zones

@@ -402,6 +402,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             platform?.rawRide?.let { raw -> RawRideRows(raw, s.leanStats, s.keepRawRide) { v -> store.update { it.copy(settings = it.settings.copy(keepRawRide = v)) } } }
         }
         Text(stringResource(Res.string.lean_settings_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        platform?.rideReport?.let { report -> RideReportSettings(store, report, s.leanStats) }
         SectionLabel(stringResource(Res.string.emergency_title))
         RowGroup {
             NavRow(

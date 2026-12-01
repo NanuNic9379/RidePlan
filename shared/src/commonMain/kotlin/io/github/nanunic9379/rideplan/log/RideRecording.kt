@@ -32,14 +32,15 @@ interface RecordingOutput {
  * The full recording of one navigation (#296 A6, #344): every GPS fix and every motion sample
  * (20 Hz), written to a temporary file in app-private storage while riding.
  *
- * - The file exists only during navigation. At the end-of-ride choice it is deleted, unless the
- *   rider turned on "Keep the raw data of the last ride": then it replaces the copy of the previous
- *   ride ([LAST]). Nothing else is ever kept.
+ * - The file exists only during navigation. When the ride is marked as done it is [seal]ed
+ *   ([DONE]), read once for the analysis of curves and lean ([load]), then [settle]d: deleted,
+ *   unless the rider turned on "Keep the raw data of the last ride": then it replaces the copy of
+ *   the previous ride ([LAST]). Nothing else is ever kept.
+ * - The samples are not kept in memory while riding: the analysis reads them back from here, so
+ *   a ride has no 6 hour limit any more (about 2.5 MB per hour, up to [MAX_BYTES]).
  * - If the app is killed, the temporary file is left behind: [discardStale] removes it at the next
  *   start, and [begin] does it again before every navigation.
  * - Writing never breaks navigation: a failing disk just ends the recording.
- *
- * The in-memory analysis does not read this file yet; the ride report (#344) will.
  */
 class RideRecording(
     private val files: RecordingFiles,
@@ -62,7 +63,7 @@ class RideRecording(
     /** Deletes what an earlier navigation left and starts a new temporary file. */
     fun begin() {
         if (out != null || finished) return
-        discardStale(files)
+        runCatching { files.delete(TEMP) }
         begun = true
         out = runCatching { files.create(TEMP) }.getOrNull() ?: return
         put(RecordingCodec.header())
@@ -87,6 +88,16 @@ class RideRecording(
      * the previous one); otherwise the file is deleted. True when it was kept.
      */
     fun finish(keep: Boolean): Boolean {
+        if (!seal()) return false
+        return settle(files, keep)
+    }
+
+    /**
+     * Ends the recording and hands it over for the analysis: the file becomes [DONE], which
+     * [discard] and a new navigation's [begin] leave alone until [settle] (or the next start of the
+     * app) removes it. False when nothing was recorded.
+     */
+    fun seal(): Boolean {
         if (finished) return false
         finished = true
         if (!begun) return false
@@ -95,8 +106,8 @@ class RideRecording(
             out = null
             runCatching { o.close() }
         }
-        // After a failed write the file is incomplete but still valid: it can be kept as it is.
-        if (keep && written > RecordingCodec.HEADER_BYTES && runCatching { files.replace(TEMP, LAST) }.getOrDefault(false)) return true
+        // After a failed write the file is incomplete but still valid: it is used as it is.
+        if (written > RecordingCodec.HEADER_BYTES && runCatching { files.replace(TEMP, DONE) }.getOrDefault(false)) return true
         runCatching { files.delete(TEMP) }
         return false
     }
@@ -133,20 +144,38 @@ class RideRecording(
     companion object {
         /** The recording of the navigation in progress. */
         const val TEMP = "ride.tmp"
+        /** A finished recording waiting for its analysis: seconds, then it is settled. */
+        const val DONE = "ride.done"
         /** The raw data of the last ride, only when the rider asked to keep it. */
         const val LAST = "last-ride.rec"
-        /** About 30 MB for 12 hours; past this nothing more is written. */
+        /** About 30 MB for 12 hours, 19 hours in all; past this nothing more is written. */
         const val MAX_BYTES = 48L * 1024 * 1024
         private const val BUFFER_BYTES = 32 * 1024
 
         /** A temporary file left by a navigation that never ended (the app was killed). */
         fun discardStale(files: RecordingFiles) {
             runCatching { files.delete(TEMP) }
+            runCatching { files.delete(DONE) }
+        }
+
+        /** The sealed recording, read back for the analysis; null when there is none. */
+        fun load(files: RecordingFiles): RecordedData? =
+            runCatching { files.read(DONE)?.let(RecordingCodec::decode) }.getOrNull()
+
+        /**
+         * The end-of-ride choice about the raw data: [keep] = it replaces the previous ride's
+         * ([LAST]), otherwise it is deleted. True when it was kept.
+         */
+        fun settle(files: RecordingFiles, keep: Boolean): Boolean {
+            if (keep && runCatching { files.replace(DONE, LAST) }.getOrDefault(false)) return true
+            runCatching { files.delete(DONE) }
+            return false
         }
 
         /** "Delete" on the kept raw data, turning the setting off, or "Delete all data". */
         fun deleteAll(files: RecordingFiles) {
             runCatching { files.delete(TEMP) }
+            runCatching { files.delete(DONE) }
             runCatching { files.delete(LAST) }
         }
     }
@@ -203,7 +232,7 @@ object RecordingCodec {
     fun decode(bytes: ByteArray): RecordedData? {
         if (bytes.size < HEADER_BYTES || !bytes.copyOfRange(0, 4).contentEquals(MAGIC) || bytes[4] != VERSION) return null
         val fixes = ArrayList<Fix>()
-        val motion = MotionSamples(capacity = Int.MAX_VALUE)
+        val motion = MotionSamples(capacity = Int.MAX_VALUE, initial = (bytes.size / MOTION_BYTES).coerceIn(1024, 1 shl 23))
         var o = HEADER_BYTES
         var complete = true
         while (o < bytes.size) {
