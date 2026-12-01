@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,6 +54,7 @@ import io.github.nanunic9379.rideplan.profile.EngineLayout
 import io.github.nanunic9379.rideplan.profile.FinalDrive
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
 import io.github.nanunic9379.rideplan.profile.Period
+import io.github.nanunic9379.rideplan.profile.PeriodStats
 import io.github.nanunic9379.rideplan.profile.PrivateZonesSection
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
@@ -130,11 +133,11 @@ import io.github.nanunic9379.rideplan.resources.maintenance_done
 import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_bike
 import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_odometer
 import io.github.nanunic9379.rideplan.resources.maintenance_drive
-import io.github.nanunic9379.rideplan.resources.maintenance_hint
 import io.github.nanunic9379.rideplan.resources.maintenance_due
 import io.github.nanunic9379.rideplan.resources.maintenance_due_count
 import io.github.nanunic9379.rideplan.resources.maintenance_engine_oil
 import io.github.nanunic9379.rideplan.resources.maintenance_general
+import io.github.nanunic9379.rideplan.resources.maintenance_hint
 import io.github.nanunic9379.rideplan.resources.maintenance_km_interval
 import io.github.nanunic9379.rideplan.resources.maintenance_last
 import io.github.nanunic9379.rideplan.resources.maintenance_liquid
@@ -148,90 +151,171 @@ import io.github.nanunic9379.rideplan.resources.maintenance_title
 import io.github.nanunic9379.rideplan.resources.maintenance_unknown
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.save
-import io.github.nanunic9379.rideplan.resources.stat_average
-import io.github.nanunic9379.rideplan.resources.stat_done
-import io.github.nanunic9379.rideplan.resources.stat_longest
-import io.github.nanunic9379.rideplan.resources.stat_outings_label
 import io.github.nanunic9379.rideplan.resources.stats_always
-import io.github.nanunic9379.rideplan.resources.stats_best
+import io.github.nanunic9379.rideplan.resources.stats_best_month
+import io.github.nanunic9379.rideplan.resources.stats_best_year
+import io.github.nanunic9379.rideplan.resources.stats_bike
+import io.github.nanunic9379.rideplan.resources.stats_bike_sub
+import io.github.nanunic9379.rideplan.resources.stats_compare_less_to_date
+import io.github.nanunic9379.rideplan.resources.stats_compare_less_year
+import io.github.nanunic9379.rideplan.resources.stats_compare_more_to_date
+import io.github.nanunic9379.rideplan.resources.stats_compare_more_year
+import io.github.nanunic9379.rideplan.resources.stats_compare_same_to_date
+import io.github.nanunic9379.rideplan.resources.stats_compare_same_year
 import io.github.nanunic9379.rideplan.resources.stats_empty
+import io.github.nanunic9379.rideplan.resources.stats_favourite_times
+import io.github.nanunic9379.rideplan.resources.stats_favourites
+import io.github.nanunic9379.rideplan.resources.stats_headline_always
+import io.github.nanunic9379.rideplan.resources.stats_headline_this_year
+import io.github.nanunic9379.rideplan.resources.stats_headline_year
+import io.github.nanunic9379.rideplan.resources.stats_longest_sub
 import io.github.nanunic9379.rideplan.resources.stats_none_title
 import io.github.nanunic9379.rideplan.resources.stats_per_month
 import io.github.nanunic9379.rideplan.resources.stats_per_year
-import io.github.nanunic9379.rideplan.resources.stats_repeated
-import io.github.nanunic9379.rideplan.resources.stats_repeated_times
+import io.github.nanunic9379.rideplan.resources.stats_time
+import io.github.nanunic9379.rideplan.resources.stats_time_sub_all
+import io.github.nanunic9379.rideplan.resources.stats_time_sub_some
 import io.github.nanunic9379.rideplan.resources.stats_title
-import io.github.nanunic9379.rideplan.resources.stats_where
-import io.github.nanunic9379.rideplan.resources.stats_where_note
+import io.github.nanunic9379.rideplan.resources.stats_typical
+import io.github.nanunic9379.rideplan.resources.stats_typical_sub
 import io.github.nanunic9379.rideplan.resources.zones_delete
 import io.github.nanunic9379.rideplan.resources.zones_title
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
+import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.ChoiceBar
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Statistics (#21): per year, per month and where you rode. Computed on the phone. */
+/**
+ * Statistics (#21), in plain words for any rider: a sentence with the period's outings and km,
+ * a few facts that say what they mean, the months (or years) when there is more than one, and the
+ * rides done again. No scores: only what you rode. Computed on the phone.
+ */
 @Composable
 fun StatsPage(store: ProfileStore, rides: RideScreenState) {
     var period by remember { mutableStateOf(Period.THIS_YEAR) }
     val now = store.time()
     val year = RideStats.yearOf(now)
     val s = remember(store.data, period) { RideStats.of(store.data, period, now) }
-    SubPage(stringResource(Res.string.stats_title), onBack = { rides.back() }) {
+    SubPage(stringResource(Res.string.stats_title), onBack = { rides.back() }, scroll = false) {
+        // The period stays in view while the page scrolls under it.
         ChoiceGrid(
             listOf("$year", "${year - 1}", stringResource(Res.string.stats_always)),
             Period.entries.indexOf(period),
         ) { period = Period.entries[it] }
-        if (s.outings == 0) {
-            EmptyState(stringResource(Res.string.stats_none_title), stringResource(Res.string.stats_empty))
-            return@SubPage
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatTile("${s.outings}", pluralStringResource(Res.plurals.stat_outings_label, s.outings), Modifier.weight(1f))
-            StatTile(distanceNumber(s.km), stringResource(Res.string.stat_done), Modifier.weight(1f), unit = distanceUnit())
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatTile(s.longestKm?.let { distanceNumber(it) } ?: "–", stringResource(Res.string.stat_longest), Modifier.weight(1f), unit = s.longestKm?.let { distanceUnit() })
-            StatTile(s.averageKm?.let { distanceNumber(it) } ?: "–", stringResource(Res.string.stat_average), Modifier.weight(1f), unit = s.averageKm?.let { distanceUnit() })
-        }
-        SectionLabel(stringResource(if (s.barsAreYears) Res.string.stats_per_year else Res.string.stats_per_month))
-        Bars(s.bars.map { (if (s.barsAreYears) "${it.label}".takeLast(2) else monthShort(it.label).take(1)) to it.km })
-        s.best?.let { b ->
-            val label = if (s.barsAreYears) "${b.label}" else monthLong(b.label)
-            Text(
-                stringResource(Res.string.stats_best, label, distanceText(b.km)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        SectionLabel(stringResource(Res.string.stats_where))
-        RideSketch(
-            s.ridden.map { it.shape },
-            Modifier.fillMaxWidth().aspectRatio(16f / 10f),
-            strokeWidth = 3.dp,
-            background = MaterialTheme.colorScheme.surfaceContainer,
-            grid = 24.dp,
-        )
-        Text(stringResource(Res.string.stats_where_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (s.repeated.isNotEmpty()) {
-            SectionLabel(stringResource(Res.string.stats_repeated))
-            RowGroup {
-                s.repeated.take(5).forEachIndexed { i, r ->
-                    if (i > 0) GroupDivider()
-                    NavRow(
-                        AppIcons.Route,
-                        title(r.ride),
-                        pluralStringResource(Res.plurals.stats_repeated_times, r.times, r.times, distanceText(r.km)),
-                        onClick = { rides.open(Dest.RideDetail(r.ride.id)) },
+        Column(
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (s.outings == 0) {
+                EmptyState(stringResource(Res.string.stats_none_title), stringResource(Res.string.stats_empty))
+                return@Column
+            }
+            StatsHeadline(s, period, year)
+            StatsFacts(s, rides)
+            if (s.showChart) {
+                SectionLabel(stringResource(if (s.barsAreYears) Res.string.stats_per_year else Res.string.stats_per_month))
+                Bars(s.bars.map { (if (s.barsAreYears) "${it.label}".takeLast(2) else monthShort(it.label).take(1)) to it.km })
+                s.best?.let { b ->
+                    Text(
+                        if (s.barsAreYears) stringResource(Res.string.stats_best_year, "${b.label}", distanceText(b.km))
+                        else stringResource(Res.string.stats_best_month, monthLong(b.label), distanceText(b.km)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
+            if (s.repeated.isNotEmpty()) {
+                SectionLabel(stringResource(Res.string.stats_favourites))
+                RowGroup {
+                    s.repeated.take(5).forEachIndexed { i, r ->
+                        if (i > 0) GroupDivider()
+                        NavRow(
+                            AppIcons.Loop,
+                            title(r.ride),
+                            pluralStringResource(Res.plurals.stats_favourite_times, r.times, r.times, distanceText(r.ride.km)),
+                            onClick = { rides.open(Dest.RideDetail(r.ride.id)) },
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** "This year you went out 5 times and rode 320 km." and, when last year had outings, how it compares. */
+@Composable
+private fun StatsHeadline(s: PeriodStats, period: Period, year: Int) {
+    val km = distanceText(s.km)
+    val headline = when (period) {
+        Period.THIS_YEAR -> pluralStringResource(Res.plurals.stats_headline_this_year, s.outings, s.outings, km)
+        Period.LAST_YEAR -> pluralStringResource(Res.plurals.stats_headline_year, s.outings, s.outings, km, "${year - 1}")
+        Period.ALL -> pluralStringResource(Res.plurals.stats_headline_always, s.outings, s.outings, km)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(headline, style = MaterialTheme.typography.titleLarge)
+        s.comparison?.let { c ->
+            val delta = c.deltaKm(s.km)
+            val diff = distanceText(abs(delta))
+            val line = when {
+                // Under a kilometre either way is "about the same": no decimals to chase.
+                abs(delta) < 1.0 -> if (c.toDate) stringResource(Res.string.stats_compare_same_to_date)
+                else stringResource(Res.string.stats_compare_same_year, "${c.year}")
+                delta > 0 -> if (c.toDate) stringResource(Res.string.stats_compare_more_to_date, diff)
+                else stringResource(Res.string.stats_compare_more_year, diff, "${c.year}")
+                else -> if (c.toDate) stringResource(Res.string.stats_compare_less_to_date, diff)
+                else stringResource(Res.string.stats_compare_less_year, diff, "${c.year}")
+            }
+            Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A few facts, each with a line that says what it means. */
+@Composable
+private fun StatsFacts(s: PeriodStats, rides: RideScreenState) {
+    RowGroup {
+        s.longest?.let { o ->
+            NavRow(
+                AppIcons.Route,
+                title(o.ride),
+                stringResource(Res.string.stats_longest_sub, distanceText(o.km), dateText(o.day)),
+                onClick = { rides.open(Dest.Outing(o.ride.id, o.day)) },
+            )
+        }
+        // With a single outing the usual length is the same ride again.
+        if (s.outings >= 2) {
+            s.typicalKm?.let { km ->
+                GroupDivider()
+                NavRow(AppIcons.Chart, stringResource(Res.string.stats_typical, distanceText(km)), stringResource(Res.string.stats_typical_sub), onClick = null)
+            }
+        }
+        s.ridingSeconds?.takeIf { it > 0 }?.let { seconds ->
+            GroupDivider()
+            NavRow(
+                AppIcons.History,
+                stringResource(Res.string.stats_time, durationText(seconds.toDouble())),
+                if (s.recordedOutings == s.outings) stringResource(Res.string.stats_time_sub_all)
+                else pluralStringResource(Res.plurals.stats_time_sub_some, s.recordedOutings, s.recordedOutings),
+                onClick = null,
+            )
+        }
+        s.topBike?.let { b ->
+            GroupDivider()
+            NavRow(
+                AppIcons.Moto,
+                stringResource(Res.string.stats_bike, b.name),
+                pluralStringResource(Res.plurals.stats_bike_sub, s.outings, b.outings, s.outings),
+                onClick = null,
+            )
         }
     }
 }

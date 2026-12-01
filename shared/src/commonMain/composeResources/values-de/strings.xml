@@ -306,18 +306,27 @@
     <string name="profile_color">Farbe</string>
     <string name="profile_your_bike">Dein Motorrad</string>
     <string name="stat_outings">Ausfahrten</string>
-    <string name="stat_done">Gefahren</string>
-    <string name="stat_average">Schnitt pro Ausfahrt</string>
     <string name="stats_title">Statistik</string>
-    <string name="stats_sub">Nach Jahr, Monat und Gegend</string>
+    <string name="stats_sub">Deine Kilometer, deine längste Tour und die Touren, die du wiederholst</string>
     <string name="stats_always">Immer</string>
     <string name="stats_none_title">Keine Ausfahrten in diesem Zeitraum</string>
     <string name="stats_per_month">Strecke pro Monat</string>
     <string name="stats_per_year">Strecke pro Jahr</string>
-    <string name="stats_best">Am besten: %1$s, %2$s.</string>
-    <string name="stats_where">Wo du gefahren bist</string>
-    <string name="stats_where_note">Auf dem Handy aus deinen Touren gezeichnet: nichts wird geladen.</string>
-    <string name="stats_repeated">Deine häufigsten Touren</string>
+    <string name="stats_best_month">Am meisten gefahren bist du im %1$s, mit %2$s.</string>
+    <string name="stats_best_year">Am meisten gefahren bist du %1$s, mit %2$s.</string>
+    <string name="stats_favourites">Deine Lieblingstouren</string>
+    <string name="stats_compare_same_to_date">Etwa so viel wie letztes Jahr um diese Zeit.</string>
+    <string name="stats_compare_same_year">Etwa so viel wie %1$s.</string>
+    <string name="stats_compare_more_to_date">%1$s mehr als letztes Jahr um diese Zeit.</string>
+    <string name="stats_compare_more_year">%1$s mehr als %2$s.</string>
+    <string name="stats_compare_less_to_date">%1$s weniger als letztes Jahr um diese Zeit.</string>
+    <string name="stats_compare_less_year">%1$s weniger als %2$s.</string>
+    <string name="stats_longest_sub">Deine längste Tour · %1$s · %2$s</string>
+    <string name="stats_typical">Deine Touren sind meist etwa %1$s lang</string>
+    <string name="stats_typical_sub">Die Hälfte deiner Touren ist kürzer, die Hälfte länger.</string>
+    <string name="stats_time">%1$s im Sattel</string>
+    <string name="stats_time_sub_all">Zeit in Bewegung, Pausen nicht mitgezählt.</string>
+    <string name="stats_bike">Meistens mit deiner %1$s</string>
     <string name="garage_title">Garage</string>
     <string name="garage_add">Motorrad hinzufügen</string>
     <string name="garage_empty_title">Noch kein Motorrad</string>
@@ -488,14 +497,6 @@
     <plurals name="zones_count">
         <item quantity="one">%1$d Zone</item>
         <item quantity="other">%1$d Zonen</item>
-    </plurals>
-    <plurals name="stat_outings_label">
-        <item quantity="one">Ausfahrt</item>
-        <item quantity="other">Ausfahrten</item>
-    </plurals>
-    <plurals name="stats_repeated_times">
-        <item quantity="one">%1$d-mal · %2$s insgesamt</item>
-        <item quantity="other">%1$d-mal · %2$s insgesamt</item>
     </plurals>
     <plurals name="log_total">
         <item quantity="one">%1$d Ausfahrt · %2$s insgesamt</item>
@@ -1182,4 +1183,28 @@
     <string name="raw_ride_text">Zum Prüfen der Schräglagen-Schätzung oder für einen Fehlerbericht: jede GPS-Position und jede Sensormessung der letzten als gefahren markierten Fahrt. Eine Datei, bei jeder Fahrt ersetzt, nur auf diesem Handy und nie im Backup.</string>
     <string name="raw_ride_share">Rohdaten der letzten Fahrt teilen</string>
     <string name="raw_ride_delete">Rohdaten löschen</string>
+    <plurals name="stats_favourite_times">
+        <item quantity="one">%1$d-mal gefahren · %2$s</item>
+        <item quantity="other">%1$d-mal gefahren · %2$s</item>
+    </plurals>
+    <plurals name="stats_headline_this_year">
+        <item quantity="one">Dieses Jahr warst du einmal unterwegs und bist %2$s gefahren.</item>
+        <item quantity="other">Dieses Jahr warst du %1$d-mal unterwegs und bist %2$s gefahren.</item>
+    </plurals>
+    <plurals name="stats_headline_year">
+        <item quantity="one">%3$s warst du einmal unterwegs und bist %2$s gefahren.</item>
+        <item quantity="other">%3$s warst du %1$d-mal unterwegs und bist %2$s gefahren.</item>
+    </plurals>
+    <plurals name="stats_headline_always">
+        <item quantity="one">Seit du angefangen hast, warst du einmal unterwegs und bist %2$s gefahren.</item>
+        <item quantity="other">Seit du angefangen hast, warst du %1$d-mal unterwegs und bist %2$s gefahren.</item>
+    </plurals>
+    <plurals name="stats_time_sub_some">
+        <item quantity="one">Zeit in Bewegung, aus der %1$d Tour, die bei der Navigation aufgezeichnet wurde.</item>
+        <item quantity="other">Zeit in Bewegung, aus den %1$d Touren, die bei der Navigation aufgezeichnet wurden.</item>
+    </plurals>
+    <plurals name="stats_bike_sub">
+        <item quantity="one">%1$d von %2$d Ausfahrt</item>
+        <item quantity="other">%1$d von %2$d Ausfahrten</item>
+    </plurals>
 </resources>
