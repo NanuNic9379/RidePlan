@@ -27,9 +27,12 @@ class MotionSamples(private val capacity: Int = MAX_SAMPLES) : MotionSink {
     private var values = FloatArray(1024 * 6)
     var size = 0
         private set
+    /** True once a sample was dropped because the buffer was full: the lean covers only the start. */
+    var truncated = false
+        private set
 
     override fun add(timeMs: Long, gx: Float, gy: Float, gz: Float, ax: Float, ay: Float, az: Float) {
-        if (size >= capacity) return
+        if (size >= capacity) { truncated = true; return }
         if (size > 0 && timeMs <= time[size - 1]) return
         if (size == time.size) {
             time = time.copyOf(size * 2)
@@ -46,7 +49,7 @@ class MotionSamples(private val capacity: Int = MAX_SAMPLES) : MotionSink {
     fun gyro(i: Int, axis: Int): Double = values[i * 6 + axis].toDouble()
     fun accel(i: Int, axis: Int): Double = values[i * 6 + 3 + axis].toDouble()
 
-    fun clear() { size = 0 }
+    fun clear() { size = 0; truncated = false }
 
     companion object {
         /** Six hours at 20 Hz. */
@@ -75,11 +78,30 @@ data class LeanSummary(
     val curves: List<CurveStat> = emptyList(),
     /** Seconds riding with a lean of 0–10°, 10–20°, 20–30°, 30–40° and over 40°. */
     val bucketsS: List<Int> = emptyList(),
-    /** The lean at each point of the recorded track, for the coloured line. */
+    /**
+     * The lean at each track point, for the coloured line. A point with no lean value is written as
+     * 0 here (so older app versions still read the field) and listed in [leanGaps].
+     */
     val leanAt: String = "",
+    /** Indices of the track points with no lean value (outside the sensor data): absent, not 0°. */
+    val leanGaps: String = "",
+    /**
+     * Seconds from the start of the track where the lean data ends, when the sensor recording was
+     * cut short (it keeps at most [MotionSamples.MAX_SAMPLES]); null when it covers the whole outing.
+     */
+    val leanUntilS: Int? = null,
 ) {
     val left: List<CurveStat> get() = curves.filter { !it.right }
     val right: List<CurveStat> get() = curves.filter { it.right }
+
+    /** The lean at each track point, null where there is none; null when nothing was stored. */
+    fun leanPoints(): List<Int?>? {
+        if (leanAt.isEmpty()) return null
+        val values = TrackCodec.decodeSeries(leanAt)
+        if (leanGaps.isEmpty()) return values
+        val gaps = TrackCodec.decodeSeries(leanGaps).toSet()
+        return values.mapIndexed { i, v -> if (i in gaps) null else v }
+    }
 }
 
 /** One curve of the outing. Times in seconds from the start of the track. */
@@ -93,7 +115,12 @@ data class CurveStat(
     val right: Boolean,
     val maxLean: Int,
     val meanLean: Int,
-    /** The lean that speed and turn rate alone call for: atan(v²/(g·r)). */
+    /**
+     * The lean that speed and turn rate alone call for, at the moment in the curve where it is
+     * greatest: atan(v·ω/g), with v the GPS speed and ω the gyroscope turn rate around the true
+     * vertical (the same as atan(v²/(g·r)) with r = v/ω). Positive to the right. That moment can
+     * differ from the one of [maxLean].
+     */
     val physicsLean: Int,
     val entryKmh: Int,
     val apexKmh: Int,
@@ -102,11 +129,18 @@ data class CurveStat(
     val brake: Double,
     /** When it happened, seconds from the curve entry (negative = before). */
     val brakeAt: Double?,
-    /** Still braking while leaned over. */
+    /**
+     * Slowing down while leaned over, from the GPS speed (not the brake lever: engine braking and
+     * climbs count too): at least [LeanAnalysis.TRAIL_SAMPLES] samples at 10 Hz in the curve with
+     * lean over [LeanAnalysis.TRAIL_LEAN]° and a deceleration over [LeanAnalysis.TRAIL_DECEL] m/s².
+     */
     val trailBraking: Boolean,
     /** Seconds from the slowest point to speed picking up again; null if it never did. */
     val reopenS: Double?,
-    /** Changes of lean direction mid-curve: fewer is smoother. */
+    /**
+     * Lean changes: how many times, inside the curve, the lean was coming off and then went in
+     * again. See [LeanAnalysis.countCorrections] for the exact rule. A count, not a judgement.
+     */
     val corrections: Int,
     /** Lean and km/h at 5 Hz, from 2 s before to 2 s after the curve, for its chart. */
     val leanSeries: String,
@@ -135,8 +169,12 @@ internal class LeanSeries(val timeMs: LongArray, val lean: FloatArray, val speed
 /** Adds the lean at each track point (seconds from [startMs]). */
 internal fun LeanResult.withLeanAt(points: List<TrackPoint>, startMs: Long): LeanSummary {
     val s = series ?: return summary
-    val values = points.map { p -> s.leanAt(startMs + p.t * 1000L)?.roundToInt() ?: 0 }
-    return summary.copy(leanAt = TrackCodec.encodeInts(values))
+    val values = points.map { p -> s.leanAt(startMs + p.t * 1000L)?.roundToInt() }
+    val gaps = values.indices.filter { values[it] == null }
+    return summary.copy(
+        leanAt = TrackCodec.encodeInts(values.map { it ?: 0 }),
+        leanGaps = TrackCodec.encodeInts(gaps),
+    )
 }
 
 /**
@@ -161,6 +199,12 @@ object LeanAnalysis {
     const val MIN_CURVE_S = 1.5
     const val MIN_CURVE_MAX = 10.0
     const val CURVE_SPEED = 5.0
+    /** A change of |lean| slower than this, °/s, is not a lean change: see [countCorrections]. */
+    const val CORRECTION_RATE = 3.0
+    /** Deceleration in lean: lean over [TRAIL_LEAN]° with GPS deceleration over [TRAIL_DECEL] m/s², for [TRAIL_SAMPLES] samples at 10 Hz. */
+    const val TRAIL_LEAN = 10.0
+    const val TRAIL_DECEL = 1.0
+    const val TRAIL_SAMPLES = 5
     private const val SERIES_HZ = 10
     private const val CHART_HZ = 5
 
@@ -184,7 +228,8 @@ object LeanAnalysis {
             tenths[k] += 1.0 / SERIES_HZ
         }
         for (k in 0 until 5) buckets[k] = tenths[k].roundToInt()
-        return LeanResult(LeanSummary(LeanStatus.OK, curves, buckets.toList()), series)
+        val until = if (m.truncated) ((m.timeMs(m.size - 1) - t0) / 1000).toInt().coerceAtLeast(0) else null
+        return LeanResult(LeanSummary(LeanStatus.OK, curves, buckets.toList(), leanUntilS = until), series)
     }
 
     internal class Mount(val axis: DoubleArray, val fixed: Boolean)
@@ -360,22 +405,14 @@ object LeanAnalysis {
             t += 100
         }
         var trail = 0
-        for (k in from..to) if (abs(s.lean[k]) > 10 && -gps.accel(s.timeMs[k]) > 1.0) trail++
+        for (k in from..to) if (abs(s.lean[k]) > TRAIL_LEAN && -gps.accel(s.timeMs[k]) > TRAIL_DECEL) trail++
         var reopen: Double? = null
         t = apexT
         while (t <= end + 3000) {
             if (gps.accel(t) > 0.3) { reopen = (t - apexT) / 1000.0; break }
             t += 100
         }
-        // A correction: the lean was coming off and goes in again (in, then out, is just a curve).
-        var corrections = 0
-        var lastRate = 0.0
-        for (k in from + 1..to) {
-            val rate = (abs(s.lean[k]) - abs(s.lean[k - 1])).toDouble() * SERIES_HZ
-            if (abs(rate) < 3) continue
-            if (lastRate < 0 && rate > 0) corrections++
-            lastRate = rate
-        }
+        val corrections = countCorrections(s.lean, from, to)
         // The physical lean at the tightest moment.
         var physics = 0.0
         for (k in from..to) {
@@ -387,9 +424,13 @@ object LeanAnalysis {
         val where = gps.pointAt(s.timeMs[maxAt])
         val chart = ArrayList<Int>()
         val chartKmh = ArrayList<Int>()
-        var c = start - 2000
-        while (c <= end + 2000) {
-            chart += (s.leanAt(c) ?: 0f).roundToInt()
+        // Only where there is lean data: near the ends of the recording the 2 s margins are cut,
+        // never filled with 0°.
+        var c = maxOf(start - 2000, s.timeMs.first())
+        val chartEnd = minOf(end + 2000, s.timeMs.last())
+        while (c <= chartEnd) {
+            val l = s.leanAt(c) ?: break
+            chart += l.roundToInt()
             chartKmh += (gps.speed(c) * 3.6).roundToInt()
             c += 1000L / CHART_HZ
         }
@@ -401,19 +442,40 @@ object LeanAnalysis {
             right = right,
             maxLean = s.lean[maxAt].roundToInt(),
             meanLean = mean.roundToInt(),
-            // Turning right the GPS heading grows: lean to the right, positive.
+            // From the gyroscope turn rate (not the GPS heading): turning right, positive.
             physicsLean = physics.roundToInt(),
             entryKmh = (gps.speed(start) * 3.6).roundToInt(),
             apexKmh = (gps.speed(apexT) * 3.6).roundToInt(),
             exitKmh = (gps.speed(end) * 3.6).roundToInt(),
             brake = (brake * 10).roundToInt() / 10.0,
             brakeAt = brakeT?.let { ((it - start) / 100) / 10.0 },
-            trailBraking = trail >= 5,
+            trailBraking = trail >= TRAIL_SAMPLES,
             reopenS = reopen,
             corrections = corrections,
             leanSeries = TrackCodec.encodeInts(chart),
             kmhSeries = TrackCodec.encodeInts(chartKmh),
         )
+    }
+
+    /**
+     * Lean changes in a curve, on the 10 Hz series between [from] and [to] (indices, inclusive).
+     *
+     * Each step's change of |lean| is a rate in °/s; steps slower than [CORRECTION_RATE] °/s are
+     * ignored (steady lean, sensor noise). A lean change is counted every time a rising step comes
+     * after a falling one, i.e. the lean was coming off and goes in again. Going in once and coming
+     * out once is just the curve: 0. The side never flips inside a curve, which keeps to one side.
+     * There is no minimum size besides the rate: at 10 Hz a step of 0.3° is already 3 °/s.
+     */
+    internal fun countCorrections(lean: FloatArray, from: Int, to: Int): Int {
+        var count = 0
+        var lastRate = 0.0
+        for (k in from + 1..to) {
+            val rate = (abs(lean[k]) - abs(lean[k - 1])).toDouble() * SERIES_HZ
+            if (abs(rate) < CORRECTION_RATE) continue
+            if (lastRate < 0 && rate > 0) count++
+            lastRate = rate
+        }
+        return count
     }
 
     private fun accel(m: MotionSamples, i: Int) = DoubleArray(3) { m.accel(i, it) }

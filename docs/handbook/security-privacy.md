@@ -7,7 +7,10 @@ The authoritative records are [PRIVACY.md](../PRIVACY.md) and
 
 RidePlan collects no data: no accounts, ads, usage statistics or automatic crash reporting. Rides, stops
 and settings stay on the phone. The route is computed on the phone and the position is used only while
-navigating. The network is used only for the cases in the table of [PRIVACY.md](../PRIVACY.md): map tiles,
+navigating. When the rider taps Mark as done, the road actually ridden and, if Curves and lean is on,
+the lean and curve figures derived from the motion sensors are saved in the profile on the phone (and in
+the rider's own backup); raw sensor readings are never saved, and none of this is ever sent (see
+"Your recorded outings" in [PRIVACY.md](../PRIVACY.md)). The network is used only for the cases in the table of [PRIVACY.md](../PRIVACY.md): map tiles,
 Google Maps link import, road data and update checks from GitHub, and, only if the rider turns it on,
 Nostr relays. Each contacted server sees the phone IP address and request time, as for any web page.
 

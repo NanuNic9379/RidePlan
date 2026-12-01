@@ -32,7 +32,8 @@ navigation: your position is used only on the phone.
   visible notification ("Stop navigation" ends it); it also stops at the finish, when the app is swiped
   away, or after 45 minutes without moving. There is no background location outside navigation (no
   `ACCESS_BACKGROUND_LOCATION`). The position is used on the phone to follow the route and to recompute
-  it when you leave it: it is not stored and never leaves the phone.
+  it when you leave it, and to record the road you ride (see **Your recorded outings** below). It leaves
+  the phone only when you export an outing yourself or a crash alert texts it to your contacts.
 - `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`: only for the navigation service.
 - On Android 13+, `POST_NOTIFICATIONS`: required for optional background update alerts and requested
   when you enable them if it has not already been granted. It is also used for the navigation service notification; refusing it does
@@ -57,8 +58,37 @@ navigation: your position is used only on the phone.
   so on a phone without it the option stays off. Nothing is recorded or stored, and no audio is sent
   to us or to anyone chosen by the app.
 
+No permission is needed for the motion sensors (gyroscope and accelerometer). RidePlan reads them
+only while navigating, and only if you turn on **Curves and lean** or the **crash alert** (both off
+by default).
+
 Voice instructions are spoken by the phone's text-to-speech engine. The app does not read your contacts
 (the crash alert sees only the one you pick in the system picker) or photos. You open files (GPX, KML) yourself from the system picker and the app sees only those.
+
+## Your recorded outings
+
+While you navigate, RidePlan keeps the GPS positions it receives in memory. When you tap **Mark as
+done**, it saves on the phone:
+
+- the road you really rode: positions with the time from the start of the outing, speed and
+  altitude, simplified to at most 2500 points, plus the clock time of the start;
+- figures of the outing: distance, riding time, top speed, climb, stops;
+- only if **Curves and lean** is on: the estimated lean along the road, the time spent at each lean,
+  and for each curve its position (the point of greatest lean), lean, speeds and GPS decelerations,
+  with a few seconds of lean and speed around it. The raw sensor readings are used to compute these figures and then thrown
+  away: they are never saved.
+
+If you end navigation without **Mark as done**, nothing of this is saved. Crash detection reads the
+same sensors but stores nothing.
+
+This data is stored only in the profile file on the phone, and in the backup file if you make one.
+It is never sent anywhere: it is not part of a shared ride, a QR code, a link or Nostr. It leaves the
+phone only if you export it yourself: **Export GPX** (the road without times, with your private zones
+and the first and last km removed) or **Export curves (CSV)** (figures per curve, with no positions).
+
+To delete it: on the outing page, **Delete road** removes the recorded road and its lean data;
+undoing **Mark as done** or deleting the ride removes its outings too; **Delete all data** in Settings
+removes everything. Turning off **Curves and lean** stops the recording of lean from the next outing.
 
 ## Sharing
 
