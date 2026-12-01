@@ -26,4 +26,4 @@ Gradle checks every downloaded library against `gradle/verification-metadata.xml
 1. Push the branch, then run the **Refresh dependency verification** workflow on it (Actions tab, Run workflow, pick the branch).
 2. Download the `verification-metadata` artifact and commit it as `gradle/verification-metadata.xml`.
 
-The file is generated on a clean Linux runner, not on a personal PC. Check the diff: only the artifacts of the dependency you changed should appear.
+The file is generated on clean Linux and macOS runners, not on a personal PC, and checksums only another platform needs (Windows, macOS, iosArm64) are kept ([maintainers handbook](docs/handbook/maintainers.md#dependency-verification)). Check the diff: only the artifacts of the dependency you changed should appear.
