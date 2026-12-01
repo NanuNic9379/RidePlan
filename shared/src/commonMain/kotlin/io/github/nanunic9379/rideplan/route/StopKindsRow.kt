@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,9 +16,8 @@ import io.github.nanunic9379.rideplan.resources.route_stops_hint
 import io.github.nanunic9379.rideplan.resources.route_stops_title
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ui.MultiChoiceGrid
 import org.jetbrains.compose.resources.stringResource
-import io.github.nanunic9379.rideplan.ui.ChoiceChip
-import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
 
 /**
  * The named intermediate stops: stop there (you reach it) or pass nearby without entering the town (#29).
@@ -38,18 +35,15 @@ fun StopKindsRow(stops: List<Stop>, enabled: Boolean, onToggle: (Int) -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        ChoiceChipRow {
-            items.forEach { (i, s) ->
-                val pass = s.kind == Stop.Kind.PASS
+        MultiChoiceGrid(
+            items.map { (_, s) ->
                 val name = s.name.orEmpty().substringBefore(',').take(28)
-                ChoiceChip(
-                    selected = pass,
-                    onClick = { onToggle(i) },
-                    enabled = enabled,
-                    label = stringResource(if (pass) Res.string.route_stop_pass else Res.string.route_stop_stop, name),
-                )
-            }
-        }
+                stringResource(if (s.kind == Stop.Kind.PASS) Res.string.route_stop_pass else Res.string.route_stop_stop, name)
+            },
+            selected = { items[it].value.kind == Stop.Kind.PASS },
+            columns = 1,
+            enabled = enabled,
+        ) { onToggle(items[it].index) }
     }
 }
 

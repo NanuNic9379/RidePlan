@@ -12,13 +12,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -30,7 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.ChoiceChip
+import io.github.nanunic9379.rideplan.ui.Choice
+import io.github.nanunic9379.rideplan.ui.ChoiceBar
 import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -237,18 +235,17 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) 
         }
     }
     if (state == RouteState.Idle && ride != null && ride.routeAlternatives.isNotEmpty() && actions != null) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ride.routeChoicesInStableOrder().forEachIndexed { index, candidate ->
-                val route = candidate.route ?: return@forEachIndexed
-                val label = stringResource(Res.string.route_alternative, index + 1, distanceText(route.km), durationText(route.seconds))
+        ChoiceBar(
+            ride.routeChoicesInStableOrder().mapIndexedNotNull { index, candidate ->
+                val route = candidate.route ?: return@mapIndexedNotNull null
                 val chosen = index == ride.routeChoiceIndex
-                ChoiceChip(
-                    selected = chosen,
-                    onClick = { if (!chosen) actions.selectAlternative(candidate) },
-                    label = label,
+                Choice(
+                    stringResource(Res.string.route_alternative, index + 1, distanceText(route.km), durationText(route.seconds)),
+                    chosen,
+                    { if (!chosen) actions.selectAlternative(candidate) },
                 )
-            }
-        }
+            },
+        )
     }
     if (state == RouteState.Idle && ride != null && ride.stops.size > 2) {
         Text(stringResource(Res.string.route_alternatives_two_stops), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

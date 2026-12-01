@@ -28,8 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,7 +46,9 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.BikeType
 import io.github.nanunic9379.rideplan.profile.Cooling
+import io.github.nanunic9379.rideplan.profile.CylinderChoices
 import io.github.nanunic9379.rideplan.profile.Engine
+import io.github.nanunic9379.rideplan.profile.EngineLayout
 import io.github.nanunic9379.rideplan.profile.FinalDrive
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
 import io.github.nanunic9379.rideplan.profile.Period
@@ -69,7 +69,10 @@ import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.profile.toKm
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.bike_adventure
+import io.github.nanunic9379.rideplan.resources.bike_boxer_short
 import io.github.nanunic9379.rideplan.resources.bike_custom
+import io.github.nanunic9379.rideplan.resources.bike_cylinders
+import io.github.nanunic9379.rideplan.resources.bike_cylinders_short
 import io.github.nanunic9379.rideplan.resources.bike_default
 import io.github.nanunic9379.rideplan.resources.bike_default_tag
 import io.github.nanunic9379.rideplan.resources.bike_default_text
@@ -78,6 +81,11 @@ import io.github.nanunic9379.rideplan.resources.bike_delete_text
 import io.github.nanunic9379.rideplan.resources.bike_delete_title
 import io.github.nanunic9379.rideplan.resources.bike_electric_range
 import io.github.nanunic9379.rideplan.resources.bike_engine
+import io.github.nanunic9379.rideplan.resources.bike_inline_short
+import io.github.nanunic9379.rideplan.resources.bike_layout
+import io.github.nanunic9379.rideplan.resources.bike_layout_boxer
+import io.github.nanunic9379.rideplan.resources.bike_layout_inline
+import io.github.nanunic9379.rideplan.resources.bike_layout_v
 import io.github.nanunic9379.rideplan.resources.bike_naked
 import io.github.nanunic9379.rideplan.resources.bike_name
 import io.github.nanunic9379.rideplan.resources.bike_new
@@ -92,7 +100,9 @@ import io.github.nanunic9379.rideplan.resources.bike_sport
 import io.github.nanunic9379.rideplan.resources.bike_tank
 import io.github.nanunic9379.rideplan.resources.bike_touring
 import io.github.nanunic9379.rideplan.resources.bike_type
+import io.github.nanunic9379.rideplan.resources.bike_unknown
 import io.github.nanunic9379.rideplan.resources.bike_use
+import io.github.nanunic9379.rideplan.resources.bike_v_short
 import io.github.nanunic9379.rideplan.resources.engine_big
 import io.github.nanunic9379.rideplan.resources.engine_electric
 import io.github.nanunic9379.rideplan.resources.engine_small
@@ -158,29 +168,12 @@ import io.github.nanunic9379.rideplan.resources.zones_title
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.ChoiceChip
-import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
-import io.github.nanunic9379.rideplan.ui.segmentShape
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-
-/** Big choices already open, no drop-down menu: usable with gloves. */
-@Composable
-internal fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { i, label ->
-            SegmentedButton(
-                selected = i == selected,
-                onClick = { onSelect(i) },
-                shape = segmentShape(i, options.size),
-                modifier = Modifier.heightIn(min = Touch.Min),
-            ) { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-        }
-    }
-}
 
 /** Statistics (#21): per year, per month and where you rode. Computed on the phone. */
 @Composable
@@ -190,7 +183,7 @@ fun StatsPage(store: ProfileStore, rides: RideScreenState) {
     val year = RideStats.yearOf(now)
     val s = remember(store.data, period) { RideStats.of(store.data, period, now) }
     SubPage(stringResource(Res.string.stats_title), onBack = { rides.back() }) {
-        Segmented(
+        ChoiceGrid(
             listOf("$year", "${year - 1}", stringResource(Res.string.stats_always)),
             Period.entries.indexOf(period),
         ) { period = Period.entries[it] }
@@ -349,6 +342,31 @@ internal fun engineText(e: Engine): String = stringResource(
     },
 )
 
+@Composable
+internal fun engineLayoutText(l: EngineLayout): String = stringResource(
+    when (l) {
+        EngineLayout.INLINE -> Res.string.bike_layout_inline
+        EngineLayout.V -> Res.string.bike_layout_v
+        EngineLayout.BOXER -> Res.string.bike_layout_boxer
+        EngineLayout.UNKNOWN -> Res.string.bike_unknown
+    },
+)
+
+/** "V2", "Boxer 2", "4 in line", "1 cyl": short, for the garage line; null when not known. */
+@Composable
+internal fun cylindersText(bike: Bike): String? {
+    val n = bike.cylinders?.takeIf { it > 0 && bike.engine != Engine.ELECTRIC } ?: return null
+    return stringResource(
+        when (bike.layout.takeIf { n >= 2 } ?: EngineLayout.UNKNOWN) {
+            EngineLayout.INLINE -> Res.string.bike_inline_short
+            EngineLayout.V -> Res.string.bike_v_short
+            EngineLayout.BOXER -> Res.string.bike_boxer_short
+            EngineLayout.UNKNOWN -> Res.string.bike_cylinders_short
+        },
+        n,
+    )
+}
+
 /** The garage (#21): each bike with its type and what a full tank gives. */
 @Composable
 fun GaragePage(store: ProfileStore, rides: RideScreenState) {
@@ -382,7 +400,7 @@ private fun BikeCard(bike: Bike, isDefault: Boolean, now: Long, onClick: () -> U
                 RowIcon(AppIcons.Moto)
                 Column(Modifier.weight(1f)) {
                     Text(bike.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${bikeTypeText(bike.type)} · ${engineText(bike.engine)}", style = MaterialTheme.typography.bodyMedium)
+                    Text(listOfNotNull(bikeTypeText(bike.type), engineText(bike.engine), cylindersText(bike)).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
                 }
                 if (isDefault) Text(stringResource(Res.string.bike_default_tag), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 else Icon(AppIcons.Chevron, contentDescription = null)
@@ -422,6 +440,8 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
     val units = LocalUnits.current
     var finalDrive by remember(id) { mutableStateOf(old?.finalDrive ?: FinalDrive.UNKNOWN) }
     var cooling by remember(id) { mutableStateOf(old?.cooling ?: Cooling.UNKNOWN) }
+    var cylinders by remember(id) { mutableStateOf(old?.cylinders) }
+    var layout by remember(id) { mutableStateOf(old?.layout ?: EngineLayout.UNKNOWN) }
     var odometer by remember(id) { mutableStateOf(old?.odometerKm?.takeIf { it > 0 }?.let { units.of(it.toDouble()).roundToInt().toString() }.orEmpty()) }
     val initialRules = remember(id) {
         val defaults = defaultMaintenanceRules(old?.finalDrive ?: FinalDrive.UNKNOWN, old?.cooling ?: Cooling.UNKNOWN)
@@ -446,6 +466,8 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
         engine = engine,
         finalDrive = finalDrive,
         cooling = cooling,
+        cylinders = cylinders.takeIf { engine != Engine.ELECTRIC },
+        layout = if (engine != Engine.ELECTRIC && (cylinders ?: 0) >= 2) layout else EngineLayout.UNKNOWN,
         odometerKm = odometer.toIntOrNull()?.takeIf { it > 0 }?.let { units.toKm(it.toDouble()).roundToInt() } ?: 0,
         maintenance = maintenanceRules.filter { it.task.appliesTo(finalDrive, cooling) },
         maintenanceLog = old?.maintenanceLog.orEmpty(),
@@ -462,13 +484,9 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             modifier = Modifier.fillMaxWidth(),
         )
         SectionLabel(stringResource(Res.string.bike_type))
-        ChoiceChipRow {
-            BikeType.entries.forEach { t ->
-                ChoiceChip(selected = type == t, onClick = { type = t }, label = bikeTypeText(t))
-            }
-        }
+        ChoiceGrid(BikeType.entries.map { bikeTypeText(it) }, BikeType.entries.indexOf(type)) { type = BikeType.entries[it] }
         SectionLabel(stringResource(Res.string.bike_engine))
-        Segmented(Engine.entries.map { engineText(it) }, Engine.entries.indexOf(engine)) { index ->
+        ChoiceGrid(Engine.entries.map { engineText(it) }, Engine.entries.indexOf(engine)) { index ->
             engine = Engine.entries[index]
             if (engine == Engine.ELECTRIC) {
                 finalDrive = FinalDrive.ELECTRIC
@@ -476,6 +494,18 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             } else if (finalDrive == FinalDrive.ELECTRIC) {
                 finalDrive = FinalDrive.UNKNOWN
                 cooling = Cooling.UNKNOWN
+            }
+        }
+        if (engine != Engine.ELECTRIC) {
+            SectionLabel(stringResource(Res.string.bike_cylinders))
+            val unknown = stringResource(Res.string.bike_unknown)
+            ChoiceGrid(CylinderChoices.map { it?.toString() ?: unknown }, CylinderChoices.indexOf(cylinders)) { i ->
+                cylinders = CylinderChoices[i]
+                if ((cylinders ?: 0) < 2) layout = EngineLayout.UNKNOWN
+            }
+            if ((cylinders ?: 0) >= 2) {
+                SectionLabel(stringResource(Res.string.bike_layout))
+                ChoiceGrid(EngineLayout.entries.map { engineLayoutText(it) }, EngineLayout.entries.indexOf(layout)) { layout = EngineLayout.entries[it] }
             }
         }
         if (engine == Engine.UP_TO_150) {
@@ -490,18 +520,24 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
         SectionLabel(stringResource(Res.string.maintenance_title))
         Text(stringResource(Res.string.maintenance_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FieldLabel(stringResource(Res.string.maintenance_drive))
-        ChoiceChipRow {
-            (if (engine == Engine.ELECTRIC) listOf(FinalDrive.ELECTRIC) else listOf(FinalDrive.CHAIN, FinalDrive.SHAFT, FinalDrive.BELT, FinalDrive.UNKNOWN)).forEach { drive ->
-                val label = stringResource(when (drive) { FinalDrive.CHAIN -> Res.string.maintenance_chain; FinalDrive.SHAFT -> Res.string.maintenance_shaft; FinalDrive.BELT -> Res.string.maintenance_belt; else -> Res.string.maintenance_unknown })
-                ChoiceChip(finalDrive == drive, { finalDrive = drive; maintenanceRules = defaultMaintenanceRules(drive, cooling).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n } }, label)
-            }
+        val drives = if (engine == Engine.ELECTRIC) listOf(FinalDrive.ELECTRIC) else listOf(FinalDrive.CHAIN, FinalDrive.SHAFT, FinalDrive.BELT, FinalDrive.UNKNOWN)
+        ChoiceGrid(
+            drives.map { stringResource(when (it) { FinalDrive.CHAIN -> Res.string.maintenance_chain; FinalDrive.SHAFT -> Res.string.maintenance_shaft; FinalDrive.BELT -> Res.string.maintenance_belt; else -> Res.string.maintenance_unknown }) },
+            drives.indexOf(finalDrive),
+        ) { i ->
+            val drive = drives[i]
+            finalDrive = drive
+            maintenanceRules = defaultMaintenanceRules(drive, cooling).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n }
         }
         FieldLabel(stringResource(Res.string.maintenance_cooling))
-        ChoiceChipRow {
-            (if (engine == Engine.ELECTRIC) listOf(Cooling.ELECTRIC) else listOf(Cooling.AIR, Cooling.LIQUID, Cooling.UNKNOWN)).forEach { system ->
-                val label = stringResource(when (system) { Cooling.AIR -> Res.string.maintenance_air; Cooling.LIQUID -> Res.string.maintenance_liquid; else -> Res.string.maintenance_unknown })
-                ChoiceChip(cooling == system, { cooling = system; maintenanceRules = defaultMaintenanceRules(finalDrive, system).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n } }, label)
-            }
+        val systems = if (engine == Engine.ELECTRIC) listOf(Cooling.ELECTRIC) else listOf(Cooling.AIR, Cooling.LIQUID, Cooling.UNKNOWN)
+        ChoiceGrid(
+            systems.map { stringResource(when (it) { Cooling.AIR -> Res.string.maintenance_air; Cooling.LIQUID -> Res.string.maintenance_liquid; else -> Res.string.maintenance_unknown }) },
+            systems.indexOf(cooling),
+        ) { i ->
+            val system = systems[i]
+            cooling = system
+            maintenanceRules = defaultMaintenanceRules(finalDrive, system).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n }
         }
         OutlinedTextField(
             value = odometer,

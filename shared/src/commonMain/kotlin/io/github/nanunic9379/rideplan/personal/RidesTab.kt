@@ -1,6 +1,5 @@
 package io.github.nanunic9379.rideplan.personal
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -30,8 +28,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -111,9 +107,9 @@ import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.ChoiceChip
-import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
-import io.github.nanunic9379.rideplan.ui.Motion
+import io.github.nanunic9379.rideplan.ui.Choice
+import io.github.nanunic9379.rideplan.ui.ChoiceBar
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.nanunic9379.rideplan.ui.pressable
@@ -235,22 +231,12 @@ fun RidesTab(store: ProfileStore, rides: RideScreenState, padding: PaddingValues
             )
         }
         item {
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(RideChip.entries) { chip ->
-                    val on = q.chip == chip
-                    val container by animateColorAsState(
-                        if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-                        Motion.feedback(),
-                        label = "chip",
-                    )
-                    ChoiceChip(
-                        selected = on,
-                        onClick = { rides.query = q.copy(chip = chip) },
-                        label = "${chipLabel(chip)}  ${counts[chip] ?: 0}",
-                        colors = FilterChipDefaults.filterChipColors(containerColor = container, selectedContainerColor = container),
-                    )
-                }
-            }
+            ChoiceBar(
+                RideChip.entries.map { chip ->
+                    Choice("${chipLabel(chip)}  ${counts[chip] ?: 0}", q.chip == chip, { rides.query = q.copy(chip = chip) })
+                },
+                contentPadding = PaddingValues(horizontal = 16.dp),
+            )
         }
         item { Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { ImportStatus(rides) } }
         if (data.rides.isEmpty()) {
@@ -395,28 +381,24 @@ private fun SortSheet(store: ProfileStore, current: RideQuery, onChange: (RideQu
             val bikes = RideFilter.bikes(store.data)
             if (bikes.isNotEmpty()) {
                 SectionLabel(stringResource(Res.string.filter_bike))
-                ChoiceChipRow {
-                    ChoiceChip(q.bike == null, onClick = { q = q.copy(bike = null) }, label = stringResource(Res.string.filter_any))
-                    for (b in bikes) {
-                        ChoiceChip(q.bike.equals(b, ignoreCase = true), onClick = { q = q.copy(bike = b) }, label = b)
-                    }
-                }
+                val choices = listOf(null) + bikes
+                ChoiceGrid(
+                    choices.map { it ?: stringResource(Res.string.filter_any) },
+                    choices.indexOfFirst { if (it == null) q.bike == null else q.bike.equals(it, ignoreCase = true) },
+                ) { q = q.copy(bike = choices[it]) }
             }
             SectionLabel(stringResource(Res.string.filter_length))
-            ChoiceChipRow {
-                for (len in LengthFilter.entries) {
-                    ChoiceChip(
-                        q.length == len,
-                        onClick = { q = q.copy(length = len) },
-                        label = when (len) {
-                            LengthFilter.ANY -> stringResource(Res.string.filter_any)
-                            LengthFilter.UP_TO_100 -> stringResource(Res.string.len_up_100, distanceText(len.maxKm))
-                            LengthFilter.FROM_100_TO_200 -> stringResource(Res.string.len_100_200, distanceText(len.minKm), distanceText(len.maxKm))
-                            LengthFilter.OVER_200 -> stringResource(Res.string.len_over_200, distanceText(len.minKm))
-                        },
-                    )
-                }
-            }
+            ChoiceGrid(
+                LengthFilter.entries.map { len ->
+                    when (len) {
+                        LengthFilter.ANY -> stringResource(Res.string.filter_any)
+                        LengthFilter.UP_TO_100 -> stringResource(Res.string.len_up_100, distanceText(len.maxKm))
+                        LengthFilter.FROM_100_TO_200 -> stringResource(Res.string.len_100_200, distanceText(len.minKm), distanceText(len.maxKm))
+                        LengthFilter.OVER_200 -> stringResource(Res.string.len_over_200, distanceText(len.minKm))
+                    }
+                },
+                LengthFilter.entries.indexOf(q.length),
+            ) { q = q.copy(length = LengthFilter.entries[it]) }
             Spacer(Modifier.size(8.dp))
             val n = count(q)
             Button(onClick = { onChange(q); onDismiss() }, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {

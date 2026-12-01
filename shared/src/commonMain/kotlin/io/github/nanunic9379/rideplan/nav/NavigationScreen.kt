@@ -199,6 +199,7 @@ import io.github.nanunic9379.rideplan.ui.Figure
 import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
+import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -644,7 +645,7 @@ fun NavigationScreen(
                     Text(stringResource(Res.string.nav_arrived_text))
                     if (bikes.size > 1) {
                         Box {
-                            OutlinedButton(onClick = { bikeMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = { bikeMenuExpanded = true }, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
                                 Text(bikes.firstOrNull { it.id == selectedBikeId }?.name ?: stringResource(Res.string.nav_arrival_bike))
                             }
                             DropdownMenu(expanded = bikeMenuExpanded, onDismissRequest = { bikeMenuExpanded = false }) {

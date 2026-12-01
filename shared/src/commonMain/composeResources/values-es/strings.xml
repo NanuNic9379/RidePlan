@@ -334,6 +334,16 @@
     <string name="bike_custom">Custom</string>
     <string name="bike_scooter">Scooter</string>
     <string name="bike_engine">Cilindrada</string>
+    <string name="bike_cylinders">Cilindros</string>
+    <string name="bike_layout">Disposición</string>
+    <string name="bike_layout_inline">En línea</string>
+    <string name="bike_layout_v">En V</string>
+    <string name="bike_layout_boxer">Bóxer</string>
+    <string name="bike_unknown">No lo sé</string>
+    <string name="bike_cylinders_short">%1$d cil.</string>
+    <string name="bike_inline_short">%1$d en línea</string>
+    <string name="bike_v_short">V%1$d</string>
+    <string name="bike_boxer_short">Bóxer %1$d</string>
     <string name="engine_small">Hasta 150 cc</string>
     <string name="engine_big">Más de 150 cc</string>
     <string name="engine_electric">Eléctrica</string>

@@ -63,6 +63,7 @@ import io.github.nanunic9379.rideplan.resources.emergency_toggle_text
 import io.github.nanunic9379.rideplan.resources.emergency_unavailable
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.launch
@@ -143,13 +144,13 @@ fun EmergencyPage(store: ProfileStore, rides: RideScreenState, access: Emergency
 
         SectionLabel(stringResource(Res.string.emergency_action))
         val modes = listOf(EmergencyMode.SMS_AND_CALL, EmergencyMode.SMS, EmergencyMode.CALL)
-        Segmented(
+        ChoiceGrid(
             listOf(stringResource(Res.string.emergency_mode_both), stringResource(Res.string.emergency_mode_sms), stringResource(Res.string.emergency_mode_call)),
             modes.indexOf(e.mode),
         ) { i -> update { it.copy(mode = modes[i]) } }
 
         SectionLabel(stringResource(Res.string.emergency_countdown))
-        Segmented(
+        ChoiceGrid(
             EmergencySettings.COUNTDOWNS.map { stringResource(Res.string.emergency_seconds, it) },
             EmergencySettings.COUNTDOWNS.indexOf(e.countdownS).takeIf { it >= 0 } ?: 1,
         ) { i -> update { it.copy(countdownS = EmergencySettings.COUNTDOWNS[i]) } }

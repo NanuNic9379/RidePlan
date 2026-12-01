@@ -13,8 +13,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,8 +51,8 @@ import io.github.nanunic9379.rideplan.resources.days_title
 import io.github.nanunic9379.rideplan.resources.detail_stop_n
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.ChoiceChip
-import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
+import io.github.nanunic9379.rideplan.ui.MultiChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -147,17 +145,17 @@ fun DaysSection(
 @Composable
 private fun CapPicker(cap: DayCap, enabled: Boolean, onChange: (DayCap) -> Unit) {
     val units = LocalUnits.current
-    ChoiceChipRow {
-        listOf(DayCap.Unit.KM to Res.string.days_cap_km, DayCap.Unit.HOURS to Res.string.days_cap_hours).forEach { (unit, label) ->
-            ChoiceChip(
-                selected = cap.unit == unit,
-                onClick = { if (cap.unit != unit) onChange(if (unit == DayCap.Unit.KM) DayCap.DEFAULT_KM else DayCap.DEFAULT_HOURS) },
-                enabled = enabled,
-                label = stringResource(label),
-                modifier = Modifier.heightIn(min = Touch.Glove),
-            )
-        }
-    }
+    val capUnits = listOf(DayCap.Unit.KM, DayCap.Unit.HOURS)
+    ChoiceGrid(
+        listOf(stringResource(Res.string.days_cap_km), stringResource(Res.string.days_cap_hours)),
+        capUnits.indexOf(cap.unit),
+        onSelect = { i ->
+            val unit = capUnits[i]
+            if (cap.unit != unit) onChange(if (unit == DayCap.Unit.KM) DayCap.DEFAULT_KM else DayCap.DEFAULT_HOURS)
+        },
+        enabled = enabled,
+        minCellHeight = Touch.Glove,
+    )
     val shown = when (cap.unit) {
         DayCap.Unit.KM -> distanceText(cap.value)
         DayCap.Unit.HOURS -> durationText(cap.value * 3600)
@@ -204,16 +202,15 @@ private fun OvernightChips(ride: Ride, enabled: Boolean, onChange: (Ride) -> Uni
     if (items.isEmpty()) return
     Text(stringResource(Res.string.days_overnights), style = MaterialTheme.typography.labelLarge)
     Text(stringResource(Res.string.days_overnights_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    ChoiceChipRow {
-        items.forEach { (i, s) ->
-            ChoiceChip(
-                selected = s.overnight,
-                onClick = { onChange(ride.withOvernight(i, !s.overnight)) },
-                enabled = enabled,
-                label = s.name?.substringBefore(',')?.take(28) ?: stringResource(Res.string.detail_stop_n, i + 1),
-                modifier = Modifier.heightIn(min = Touch.Glove),
-            )
-        }
+    MultiChoiceGrid(
+        items.map { (i, s) -> s.name?.substringBefore(',')?.take(28) ?: stringResource(Res.string.detail_stop_n, i + 1) },
+        selected = { items[it].value.overnight },
+        columns = 2,
+        enabled = enabled,
+        minCellHeight = Touch.Glove,
+    ) { k ->
+        val (i, s) = items[k]
+        onChange(ride.withOvernight(i, !s.overnight))
     }
 }
 
