@@ -202,9 +202,10 @@ data class AppSettings(
     val rideReport: RideReportMode = RideReportMode.ASK,
     /**
      * Keep the curve summary of a ride in the app, to compare rides (#344): the default of the
-     * checkbox in the end-of-ride question. Off: curves and lean are not saved in the profile.
+     * checkbox in the end-of-ride question. On by default, so the curve sheet and the lean
+     * statistics keep filling; off: curves and lean are not saved in the profile.
      */
-    val keepRideSummary: Boolean = false,
+    val keepRideSummary: Boolean = true,
     /** Days after which unused downloaded map and road data are removed; 0 = never (#266). */
     val mapCleanupDays: Int = 0,
     /** Crash detection and emergency contacts (#229, #310): off until the rider sets it up. */
