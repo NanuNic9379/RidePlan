@@ -98,6 +98,13 @@ import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.VoiceButton
 import io.github.nanunic9379.rideplan.profile.of
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.live.FriendMarkerLayers
+import io.github.nanunic9379.rideplan.live.FriendWarningBanners
+import io.github.nanunic9379.rideplan.live.FriendsButton
+import io.github.nanunic9379.rideplan.live.FriendsFeed
+import io.github.nanunic9379.rideplan.live.FriendsSheet
+import io.github.nanunic9379.rideplan.live.friendWarningSpeech
+import io.github.nanunic9379.rideplan.live.rememberLiveFriends
 import io.github.nanunic9379.rideplan.resources.emergency_alert_countdown
 import io.github.nanunic9379.rideplan.resources.emergency_alert_title
 import io.github.nanunic9379.rideplan.resources.emergency_all_clear
@@ -350,6 +357,8 @@ fun NavigationScreen(
     keepRawRide: Boolean = false,
     /** Crash alert (#229, #310): the rider's contacts and choices. */
     emergency: EmergencySettings = EmergencySettings(),
+    /** Friends riding with you (#200); null = not sharing, no friends on the map. */
+    friendsFeed: FriendsFeed? = null,
 ) {
     var selectedBikeId by remember(bikes, defaultBike) { mutableStateOf(defaultBike?.id ?: bikes.firstOrNull()?.id) }
     var arrivalNote by remember { mutableStateOf("") }
@@ -445,6 +454,15 @@ fun NavigationScreen(
     // Zones off the route too (#287): a detour or a wrong turn can lead into one.
     val allZtl = rememberAllZtl(roadNotes)
     val pose = rememberRiderPose(update, session.navigator.route.line)
+    // Friends on the map (#200): their warnings are said like the break reminder, unless muted.
+    val friends = rememberLiveFriends(
+        friendsFeed, ride,
+        me = update?.position,
+        myAlongM = update?.takeIf { !it.offRoute }?.alongM,
+        route = session.navigator.route.line,
+        onWarning = { session.speakBreakReminder(friendWarningSpeech(it, units)) },
+    )
+    var friendsOpen by remember { mutableStateOf(false) }
     // True once the camera sits on the rider: the dot is then drawn by Compose at the focal
     // point, in the same frame as the camera, instead of by a map source that lags behind it.
     var locked by remember { mutableStateOf(false) }
@@ -464,6 +482,7 @@ fun NavigationScreen(
         NavLayers(session.ride, session.navigator.route.line, pose, showDot = !locked, guide = session.guide?.route?.line?.points.orEmpty())
         ZtlLayer(ztl)
         SpeedCameraLayer(cameras)
+        friends?.let { FriendMarkerLayers(it.friends) }
     }
     // Follows the rider until the map is moved by hand or "Route" is tapped (#37).
     var follow by remember { mutableStateOf(true) }
@@ -471,20 +490,30 @@ fun NavigationScreen(
     // otherwise its per-frame camera updates would cancel the animation straight away.
     var overview by remember { mutableStateOf(false) }
     var maneuverExpanded by remember { mutableStateOf(false) }
+    // Set by a tap on a friend in the list (#200): that friend and you are framed once.
+    var focus by remember { mutableStateOf<List<LatLon>?>(null) }
     LaunchedEffect(state) {
         snapshotFlow { state.cameraMoveReason }.collect {
             if (it == CameraMoveReason.Gesture) {
                 follow = false
                 overview = false
+                focus = null
             }
         }
     }
     // The camera rides with the pose every frame instead of easing to each GPS fix (#291):
     // when following starts again it blends from where the map is to the rider first.
-    LaunchedEffect(state, follow, overview) {
+    LaunchedEffect(state, follow, overview, focus) {
         locked = false
         if (!follow) {
-            if (overview) {
+            val points = focus
+            if (points != null && points.isNotEmpty()) {
+                val pad = FOCUS_PAD_DEG
+                state.animateCameraToBounds(
+                    BoundingBox(points.minOf { it.lon } - pad, points.minOf { it.lat } - pad, points.maxOf { it.lon } + pad, points.maxOf { it.lat } + pad),
+                    CameraFit(bearing = 0.0, pitch = 0.0, fitPadding = DpPadding(top = 200.dp, bottom = 240.dp, left = 32.dp, right = 32.dp)),
+                )
+            } else if (overview) {
                 val (sw, ne) = session.ride.bounds()
                 state.animateCameraToBounds(
                     BoundingBox(sw.lon, sw.lat, ne.lon, ne.lat),
@@ -570,6 +599,7 @@ fun NavigationScreen(
                 }
                 SpeedCameraBanner(session, cameras, platform)
                 ZtlBanner(session, ztl, platform)
+                friends?.let { FriendWarningBanners(it) }
             }
             if (nowPlayingEnabled && !hideNowPlaying && nowPlaying != null) {
                 NowPlayingBubble(
@@ -597,22 +627,36 @@ fun NavigationScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.End,
             ) {
-                if (follow) {
-                    FilledTonalButton(
-                        onClick = {
-                            follow = false
-                            overview = true
-                        },
-                        modifier = Modifier.heightIn(min = ButtonHeight),
-                        shape = Radius.Control,
-                    ) { Text(stringResource(Res.string.nav_overview), style = MaterialTheme.typography.titleMedium) }
-                } else {
-                    Button(onClick = { overview = false; follow = true },modifier = Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
-                        Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    friends?.let { FriendsButton(it.friends.size, onClick = { friendsOpen = true }) }
+                    if (follow) {
+                        FilledTonalButton(
+                            onClick = {
+                                follow = false
+                                focus = null
+                                overview = true
+                            },
+                            modifier = Modifier.heightIn(min = ButtonHeight),
+                            shape = Radius.Control,
+                        ) { Text(stringResource(Res.string.nav_overview), style = MaterialTheme.typography.titleMedium) }
+                    } else {
+                        Button(onClick = { overview = false; focus = null; follow = true },modifier = Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
+                            Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
+                        }
                     }
                 }
                 BottomBar(session, { onAskExit(true) }, voiceEnabled && platform.voiceInput != null, Modifier.fillMaxWidth())
             }
+        }
+    }
+
+    if (friendsOpen && friends != null) {
+        FriendsSheet(friends.friends, onDismiss = { friendsOpen = false }) { f ->
+            friendsOpen = false
+            follow = false
+            overview = false
+            // The friend and you in one view; the friend alone when your position is unknown.
+            focus = listOfNotNull(f.point, update?.position)
         }
     }
 
@@ -857,6 +901,8 @@ private fun RiderChevron(modifier: Modifier) {
 private val RIDER_SIZE = 30.dp
 private const val PROGRESS_STEP_M = 8.0
 private const val RECENTER_MS = 700.0
+/** Margin around a friend framed from the list (#200), degrees: a few hundred metres. */
+private const val FOCUS_PAD_DEG = 0.003
 private const val NAV_PITCH = 45.0
 
 /** Rider in the lower part of the screen: more road ahead is visible. */
