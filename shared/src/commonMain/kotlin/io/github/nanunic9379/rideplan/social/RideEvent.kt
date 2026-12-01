@@ -130,7 +130,8 @@ object RideEvent {
         if (kind != KIND) throw ImportException(ImportError.LINK_BROKEN)
         val content = (obj["content"] as? JsonPrimitive)?.takeIf { it.isString }?.content
             ?: throw ImportException(ImportError.LINK_BROKEN)
-        val shared = RideLink.decode(content)
+        // A ride group (#197) travels only in links handed over in person, never through relays.
+        val shared = RideLink.decode(content).let { it.copy(ride = it.ride.copy(invite = null), group = null) }
         val title = runCatching {
             (obj["tags"] as JsonArray).map { it.jsonArray }.firstOrNull { it.size >= 2 && it[0].jsonPrimitive.content == "title" }
                 ?.get(1)?.jsonPrimitive?.content

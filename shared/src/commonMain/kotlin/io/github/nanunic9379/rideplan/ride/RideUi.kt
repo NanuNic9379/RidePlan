@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.ride
 
+import io.github.nanunic9379.rideplan.social.RideGroups
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -221,6 +222,11 @@ class RideScreenState {
     /** "End navigation?" is on screen (#66): Exit and Back ask before ending. */
     var endNavigationAsked by mutableStateOf(false)
     /**
+     * The ride group the opened link invites to (#197): [App] asks whether to join once the ride
+     * has its [savedId], then clears it. It is taken off [ride], so it is never saved with it.
+     */
+    var groupInvite by mutableStateOf<RideGroupKey?>(null)
+    /**
      * A new ride being planned on the map (#33). [ride] is then the draft's ride, routed after
      * every change, and is not saved until "Done".
      */
@@ -263,7 +269,8 @@ class RideScreenState {
     /** Shows the ride or the error. A new ride is not among the saved ones yet. */
     fun show(result: Result<Ride>) {
         busy = false
-        result.onSuccess { ride = it; error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false }.onFailure { error = it }
+        groupInvite = result.getOrNull()?.invite
+        result.onSuccess { ride = it.copy(invite = null); error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false }.onFailure { error = it }
     }
 
     /**
@@ -321,6 +328,7 @@ class RideScreenState {
     fun goHome() {
         // A plan started from the map goes back to the map, any other ride back to the rides.
         val fromPlan = plan != null
+        groupInvite = null
         plan = null
         planLeaving = false
         choosingPhotoSpot = false
@@ -504,6 +512,10 @@ fun RideSheet(
     bike: Bike? = null,
     /** The map of this ride for use without signal (#1). */
     offlineMap: @Composable (Ride) -> Unit = {},
+    /** Ride groups (#197); null = "Ride together" is not offered. */
+    groups: RideGroups? = null,
+    /** The rider's name in a group they create: the profile name. */
+    nickname: String = "",
 ) {
     val ride = state.ride ?: return
     val route = state.route
@@ -551,9 +563,15 @@ fun RideSheet(
                     FilledTonalIconButton(onClick = { asking = true }, modifier = Modifier.size(Touch.Glove)) {
                         Icon(AppIcons.Share, contentDescription = stringResource(Res.string.share_gpx))
                     }
-                    if (asking) ShareDialog(ride, zones, onDismiss = { asking = false }) { out, asLink ->
+                    val savedId = state.savedId
+                    if (asking) ShareDialog(
+                        ride, zones, onDismiss = { asking = false },
+                        canRideTogether = groups != null && savedId != null,
+                        inGroup = savedId != null && groups?.groupFor(savedId) != null,
+                    ) { out, asLink, together ->
                         asking = false
-                        if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: state.options) else share(out, title)
+                        if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: state.options, groupKeyToShare(groups, savedId, together, nickname))
+                        else share(out, title)
                     }
                     qr?.let { QrDialog(it, actions.shareText, onDismiss = { qr = null }) }
                 }
@@ -633,9 +651,19 @@ private fun RideNotes(ride: Ride, route: RouteState) {
  * (#6) are cut out. [onShare] receives only what may leave the phone ([SharePreview]).
  */
 @Composable
-internal fun ShareDialog(ride: Ride, zones: List<PrivateZone>, onDismiss: () -> Unit, onShare: (out: Ride, asLink: Boolean) -> Unit) {
+internal fun ShareDialog(
+    ride: Ride,
+    zones: List<PrivateZone>,
+    onDismiss: () -> Unit,
+    /** "Ride together" (#197) is offered: a saved ride on a phone that keeps ride groups. */
+    canRideTogether: Boolean = false,
+    /** The rider is already in this ride's group: the switch starts on. */
+    inGroup: Boolean = false,
+    onShare: (out: Ride, asLink: Boolean, together: Boolean) -> Unit,
+) {
     var trim by remember { mutableStateOf(true) }
     var hideZones by remember { mutableStateOf(true) }
+    var together by remember { mutableStateOf(inGroup) }
     val preview = remember(ride, zones, trim, hideZones) { SharePreview.of(ride, zones, trim, hideZones) }
     // A long GPX track is squeezed into the QR (#92): say how far it can stray, and when it is
     // far, the GPX file becomes the main action.
@@ -650,6 +678,7 @@ internal fun ShareDialog(ride: Ride, zones: List<PrivateZone>, onDismiss: () -> 
                 Text(stringResource(Res.string.share_privacy_note), style = MaterialTheme.typography.bodyMedium)
                 HideZonesOption(zones, hideZones) { hideZones = it }
                 ShareOption(stringResource(Res.string.share_trim_ends), trim) { trim = it }
+                if (canRideTogether) RideTogetherOption(together) { together = it }
                 SharePreviewText(preview)
                 if (deviation >= SHOWN_DEVIATION_M && !preview.empty) {
                     Text(
@@ -661,14 +690,14 @@ internal fun ShareDialog(ride: Ride, zones: List<PrivateZone>, onDismiss: () -> 
                 }
                 // The QR and link for those who have RidePlan (#6); the GPX file for navigators and other apps.
                 val qr: @Composable () -> Unit = {
-                    ShareButton(primary = !gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, true) }) {
+                    ShareButton(primary = !gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, true, canRideTogether && together) }) {
                         Icon(AppIcons.Qr, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                         Text(stringResource(Res.string.share_qr))
                     }
                 }
                 val gpx: @Composable () -> Unit = {
-                    ShareButton(primary = gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, false) }) {
+                    ShareButton(primary = gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, false, false) }) {
                         Icon(AppIcons.File, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                         Text(stringResource(Res.string.share_confirm))

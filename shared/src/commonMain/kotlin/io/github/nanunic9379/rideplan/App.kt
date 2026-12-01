@@ -61,6 +61,7 @@ import io.github.nanunic9379.rideplan.personal.WhatsNewDialog
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.ImportFab
 import io.github.nanunic9379.rideplan.ride.ImportStatus
+import io.github.nanunic9379.rideplan.ride.JoinGroupDialog
 import io.github.nanunic9379.rideplan.ride.RideLayers
 import io.github.nanunic9379.rideplan.ride.RoadNotesLayers
 import io.github.nanunic9379.rideplan.ride.ZtlInfoDialog
@@ -216,6 +217,30 @@ fun App(
                 updateNotice(store.data.rides.firstOrNull { it.id == rides.savedId }, now)?.let { notices.launch { snackbar.showSnackbar(it) } }
             }
         }
+        // A link with a ride group (#197): once the ride is saved (in "Received" or "Your rides"),
+        // ask whether to join. Without somewhere to keep groups the invitation is just dropped.
+        val groups = platform?.nostr?.groups
+        val invite = rides.groupInvite
+        val inviteFor = rides.savedId
+        if (invite != null && (groups == null || store == null)) {
+            LaunchedEffect(invite) { rides.groupInvite = null }
+        } else if (invite != null && groups != null && store != null && inviteFor != null) {
+            if (groups.isMember(inviteFor, invite)) {
+                LaunchedEffect(invite) { rides.groupInvite = null }
+            } else {
+                JoinGroupDialog(
+                    invite,
+                    defaultNickname = store.data.profile.name,
+                    onJoin = { nickname -> groups.join(inviteFor, invite, nickname); rides.groupInvite = null },
+                    onDismiss = { rides.groupInvite = null },
+                )
+            }
+        }
+        // Leaving "Your rides" also leaves the ride's group: its key goes with it.
+        if (groups != null && store != null) {
+            val savedIds = store.data.rides.map { it.id }.toSet()
+            LaunchedEffect(savedIds) { groups.keepOnly(savedIds) }
+        }
         // The map draws edge to edge: each screen handles the system bars itself.
         Scaffold(snackbarHost = { SnackbarHost(snackbar) }, contentWindowInsets = WindowInsets(0)) { _ ->
             Box(Modifier.fillMaxSize()) {
@@ -258,10 +283,10 @@ fun App(
                             }
                         } } else null,
                     )
-                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() })
+                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups)
                     !store.data.profile.welcomed -> Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     rides.onMap -> Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups) }
                         MainNavBar(rides)
                     }
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar)
@@ -320,6 +345,8 @@ private fun MapScreen(
     mapColors: MapColors = MapColors.DAYLIGHT,
     /** The phone's last known position, without asking for it. */
     lastKnownPosition: () -> LatLon? = { null },
+    /** Ride groups (#197) for "Ride together" in the share dialog. */
+    rideGroups: io.github.nanunic9379.rideplan.social.RideGroups? = null,
 ) {
     val ride = rides.ride
     val plan = rides.plan
@@ -507,6 +534,8 @@ private fun MapScreen(
                         bike = store?.data?.defaultBike,
                         maxBodyHeight = screen * 0.5f,
                         onHeaderHeight = { header = it },
+                        groups = if (store != null) rideGroups else null,
+                        nickname = store?.data?.profile?.name.orEmpty(),
                         offlineMap = { r ->
                             rideMap?.ready?.let { io.github.nanunic9379.rideplan.route.ReadyOfflineSection(r, it) }
                             rideMap?.let { io.github.nanunic9379.rideplan.route.RideMapSection(r, it) }

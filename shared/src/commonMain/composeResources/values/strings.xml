@@ -1410,4 +1410,17 @@
         <item quantity="one">%1$d more outing with this figure is needed.</item>
         <item quantity="other">%1$d more outings with this figure are needed.</item>
     </plurals>
+    <!-- Ride groups (#197) -->
+    <string name="group_ride_together">Ride together: share live positions</string>
+    <string name="group_ride_together_hint">Adds a private group key to the QR and link: whoever opens it can join your ride group. The key travels only inside the link, never through a server.</string>
+    <string name="group_join_title">Ride together?</string>
+    <string name="group_join_text">This link invites you to ride group %1$s. Joining sends nothing: positions go only to the group, and only when you turn sharing on during the ride.</string>
+    <string name="group_nickname">Your name in the group</string>
+    <string name="group_join">Join</string>
+    <string name="group_not_now">Not now</string>
+    <string name="group_member">You are in ride group %1$s as %2$s.</string>
+    <string name="group_member_unnamed">You are in ride group %1$s.</string>
+    <string name="group_leave">Leave group</string>
+    <string name="group_leave_title">Leave the ride group?</string>
+    <string name="group_leave_text">The group key is deleted from this phone. To join again, open the ride’s QR or link once more.</string>
 </resources>

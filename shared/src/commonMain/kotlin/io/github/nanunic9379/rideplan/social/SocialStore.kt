@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.nanunic9379.rideplan.ride.RideGroup
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -73,7 +74,16 @@ data class SocialData(
     val followed: List<FollowedRide> = emptyList(),
     /** Relay origins explicitly approved from addresses shared by other riders. */
     val approvedRelayHints: List<String> = emptyList(),
+    /**
+     * Ride groups joined (#197), one per saved ride: key and nickname. Only in this file, which
+     * stays off the backup; never part of a published ride.
+     */
+    val groups: List<RideGroup> = emptyList(),
 ) {
+    fun groupFor(savedId: String): RideGroup? = groups.firstOrNull { it.savedId == savedId }
+    fun withGroup(g: RideGroup) = copy(groups = listOf(g) + groups.filter { it.savedId != g.savedId })
+    fun withoutGroup(savedId: String) = copy(groups = groups.filter { it.savedId != savedId })
+
     fun publishedFor(savedId: String): PublishedRide? = published.firstOrNull { it.savedId == savedId }
     fun publishedPhotoSpotFor(savedId: String): PublishedPhotoSpot? = publishedPhotoSpots.firstOrNull { it.savedId == savedId }
     fun followedFor(savedId: String): FollowedRide? = followed.firstOrNull { it.savedId == savedId }
@@ -86,6 +96,7 @@ data class SocialData(
     fun keepOnly(savedIds: Set<String>) = copy(
         published = published.filter { it.savedId in savedIds },
         followed = followed.filter { it.savedId in savedIds },
+        groups = groups.filter { it.savedId in savedIds },
     )
 }
 
