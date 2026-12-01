@@ -1410,4 +1410,20 @@
         <item quantity="one">Il manque encore %1$d sortie avec cette valeur.</item>
         <item quantity="other">Il manque encore %1$d sorties avec cette valeur.</item>
     </plurals>
+    <!-- Friends on the map (#200) -->
+    <string name="friends_button_desc">Amis sur la carte : %1$d</string>
+    <string name="friends_title">Amis</string>
+    <string name="friends_empty">Pas encore de position de tes amis.</string>
+    <string name="friend_age_now">à l’instant</string>
+    <string name="friend_age_min">il y a %1$d min</string>
+    <string name="friend_age_hours">il y a %1$d h</string>
+    <string name="friend_ahead">%1$s devant</string>
+    <string name="friend_behind">%1$s derrière</string>
+    <string name="friend_away">à %1$s</string>
+    <string name="friend_stopped">À l’arrêt</string>
+    <string name="friend_no_signal">Pas de mise à jour récente</string>
+    <string name="friend_show">Afficher sur la carte</string>
+    <string name="friend_warning_stopped">%1$s ne bouge plus depuis quelques minutes</string>
+    <string name="friend_warning_you_behind">Tu es à la traîne : le groupe est %1$s devant</string>
+    <string name="friend_warning_behind">%1$s est %2$s derrière le groupe</string>
 </resources>
