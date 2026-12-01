@@ -970,13 +970,13 @@
     <string name="whats_new_done">Compris</string>
     <string name="whats_new_all_changes">Voir toutes les modifications</string>
     <string name="whats_new_take_tour">Faire la visite</string>
-    <string name="whats_new_410_report">Rapport PDF de la balade : distance, temps et chaque virage avec son angle et sa vitesse, créé sur votre téléphone.</string>
-    <string name="whats_new_410_replay">Rejouez une sortie sur sa page et touchez la route pour voir la vitesse et l’angle à cet endroit.</string>
-    <string name="whats_new_410_compare">Comparez deux sorties de la même balade et suivez un virage sur toutes.</string>
-    <string name="whats_new_410_stats">Statistiques mois par mois et tendance de la technique de conduite, filtrées par moto ou chaussée.</string>
-    <string name="whats_new_410_surface">Notez la chaussée de chaque sortie et le jour où vous avez monté vos pneus.</string>
-    <string name="whats_new_410_csv">Exportez les points d’une sortie en CSV, sans positions.</string>
-    <string name="whats_new_410_tour">Une nouvelle visite guidée montre les vrais boutons : lancez-la ici ou depuis Infos et mises à jour.</string>
+    <string name="whats_new_418_report">Rapport PDF de la balade : distance, temps et chaque virage avec son angle et sa vitesse, créé sur votre téléphone.</string>
+    <string name="whats_new_418_replay">Rejouez une sortie sur sa page et touchez la route pour voir la vitesse et l’angle à cet endroit.</string>
+    <string name="whats_new_418_compare">Comparez deux sorties de la même balade et suivez un virage sur toutes.</string>
+    <string name="whats_new_418_stats">Statistiques mois par mois et tendance de la technique de conduite, filtrées par moto ou chaussée.</string>
+    <string name="whats_new_418_surface">Notez la chaussée de chaque sortie et le jour où vous avez monté vos pneus.</string>
+    <string name="whats_new_418_csv">Exportez les points d’une sortie en CSV, sans positions.</string>
+    <string name="whats_new_418_tour">Une nouvelle visite guidée montre les vrais boutons : lancez-la ici ou depuis Infos et mises à jour.</string>
     <string name="log_recorded">Trajet enregistré</string>
     <string name="outing_planned_only">Aucun trajet enregistré pour cette sortie : voici la balade prévue. La navigation enregistre la route réellement suivie dès la prochaine sortie.</string>
     <string name="surface_title">Chaussée</string>
@@ -1428,4 +1428,33 @@
         <item quantity="one">Il manque encore %1$d sortie avec cette valeur.</item>
         <item quantity="other">Il manque encore %1$d sorties avec cette valeur.</item>
     </plurals>
+    <!-- Ride groups (#197) -->
+    <string name="group_ride_together">Rouler ensemble : partager les positions en direct</string>
+    <string name="group_ride_together_hint">Ajoute au QR code et au lien une clé privée de groupe : qui l’ouvre peut rejoindre ton groupe. La clé voyage seulement dans le lien, jamais par un serveur.</string>
+    <string name="group_join_title">Rouler ensemble ?</string>
+    <string name="group_join_text">Ce lien t’invite dans le groupe %1$s. Rejoindre n’envoie rien : les positions vont seulement au groupe, et seulement quand tu actives le partage pendant la balade.</string>
+    <string name="group_nickname">Ton nom dans le groupe</string>
+    <string name="group_join">Rejoindre</string>
+    <string name="group_not_now">Pas maintenant</string>
+    <string name="group_member">Tu es dans le groupe %1$s en tant que %2$s.</string>
+    <string name="group_member_unnamed">Tu es dans le groupe %1$s.</string>
+    <string name="group_leave">Quitter le groupe</string>
+    <string name="group_leave_title">Quitter le groupe ?</string>
+    <string name="group_leave_text">La clé du groupe est supprimée de ce téléphone. Pour revenir, ouvre à nouveau le QR code ou le lien de la balade.</string>
+    <!-- Friends on the map (#200) -->
+    <string name="friends_button_desc">Amis sur la carte : %1$d</string>
+    <string name="friends_title">Amis</string>
+    <string name="friends_empty">Pas encore de position de tes amis.</string>
+    <string name="friend_age_now">à l’instant</string>
+    <string name="friend_age_min">il y a %1$d min</string>
+    <string name="friend_age_hours">il y a %1$d h</string>
+    <string name="friend_ahead">%1$s devant</string>
+    <string name="friend_behind">%1$s derrière</string>
+    <string name="friend_away">à %1$s</string>
+    <string name="friend_stopped">À l’arrêt</string>
+    <string name="friend_no_signal">Pas de mise à jour récente</string>
+    <string name="friend_show">Afficher sur la carte</string>
+    <string name="friend_warning_stopped">%1$s ne bouge plus depuis quelques minutes</string>
+    <string name="friend_warning_you_behind">Tu es à la traîne : le groupe est %1$s devant</string>
+    <string name="friend_warning_behind">%1$s est %2$s derrière le groupe</string>
 </resources>

@@ -970,13 +970,13 @@
     <string name="whats_new_done">Got it</string>
     <string name="whats_new_all_changes">See all changes</string>
     <string name="whats_new_take_tour">Take the tour</string>
-    <string name="whats_new_410_report">PDF ride report: distance, times and every curve with its lean and speed, made on your phone.</string>
-    <string name="whats_new_410_replay">Replay an outing on its page and tap the road to see speed and lean at that point.</string>
-    <string name="whats_new_410_compare">Compare two outings of the same ride, and follow one curve across all of them.</string>
-    <string name="whats_new_410_stats">Statistics month by month and a riding technique trend, filtered by bike or road surface.</string>
-    <string name="whats_new_410_surface">Note the road surface of each outing and the day you fitted your tires.</string>
-    <string name="whats_new_410_csv">Export the points of an outing as CSV, without positions.</string>
-    <string name="whats_new_410_tour">A new guided tour points at the real buttons: start it here or from About and updates.</string>
+    <string name="whats_new_418_report">PDF ride report: distance, times and every curve with its lean and speed, made on your phone.</string>
+    <string name="whats_new_418_replay">Replay an outing on its page and tap the road to see speed and lean at that point.</string>
+    <string name="whats_new_418_compare">Compare two outings of the same ride, and follow one curve across all of them.</string>
+    <string name="whats_new_418_stats">Statistics month by month and a riding technique trend, filtered by bike or road surface.</string>
+    <string name="whats_new_418_surface">Note the road surface of each outing and the day you fitted your tires.</string>
+    <string name="whats_new_418_csv">Export the points of an outing as CSV, without positions.</string>
+    <string name="whats_new_418_tour">A new guided tour points at the real buttons: start it here or from About and updates.</string>
     <string name="log_recorded">Road recorded</string>
     <string name="outing_planned_only">No road was recorded for this outing: here is the planned ride. Navigation records the road you really ride from the next outing.</string>
     <string name="surface_title">Road surface</string>
@@ -1428,4 +1428,33 @@
         <item quantity="one">%1$d more outing with this figure is needed.</item>
         <item quantity="other">%1$d more outings with this figure are needed.</item>
     </plurals>
+    <!-- Ride groups (#197) -->
+    <string name="group_ride_together">Ride together: share live positions</string>
+    <string name="group_ride_together_hint">Adds a private group key to the QR and link: whoever opens it can join your ride group. The key travels only inside the link, never through a server.</string>
+    <string name="group_join_title">Ride together?</string>
+    <string name="group_join_text">This link invites you to ride group %1$s. Joining sends nothing: positions go only to the group, and only when you turn sharing on during the ride.</string>
+    <string name="group_nickname">Your name in the group</string>
+    <string name="group_join">Join</string>
+    <string name="group_not_now">Not now</string>
+    <string name="group_member">You are in ride group %1$s as %2$s.</string>
+    <string name="group_member_unnamed">You are in ride group %1$s.</string>
+    <string name="group_leave">Leave group</string>
+    <string name="group_leave_title">Leave the ride group?</string>
+    <string name="group_leave_text">The group key is deleted from this phone. To join again, open the ride’s QR or link once more.</string>
+    <!-- Friends on the map (#200) -->
+    <string name="friends_button_desc">Friends on the map: %1$d</string>
+    <string name="friends_title">Friends</string>
+    <string name="friends_empty">No positions from your friends yet.</string>
+    <string name="friend_age_now">just now</string>
+    <string name="friend_age_min">%1$d min ago</string>
+    <string name="friend_age_hours">%1$d h ago</string>
+    <string name="friend_ahead">%1$s ahead</string>
+    <string name="friend_behind">%1$s behind</string>
+    <string name="friend_away">%1$s away</string>
+    <string name="friend_stopped">Stopped</string>
+    <string name="friend_no_signal">No recent update</string>
+    <string name="friend_show">Show on the map</string>
+    <string name="friend_warning_stopped">%1$s has not moved for a few minutes</string>
+    <string name="friend_warning_you_behind">You fell behind: the group is %1$s ahead</string>
+    <string name="friend_warning_behind">%1$s is %2$s behind the group</string>
 </resources>

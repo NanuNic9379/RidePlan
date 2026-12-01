@@ -969,13 +969,13 @@
     <string name="whats_new_done">Ho capito</string>
     <string name="whats_new_all_changes">Vedi tutte le modifiche</string>
     <string name="whats_new_take_tour">Fai il tour</string>
-    <string name="whats_new_410_report">Resoconto PDF del giro: distanza, tempi e ogni curva con piega e velocità, creato sul telefono.</string>
-    <string name="whats_new_410_replay">Rivedi un'uscita con il replay e tocca la strada per vedere velocità e piega in quel punto.</string>
-    <string name="whats_new_410_compare">Confronta due uscite dello stesso giro e segui una curva in tutte le uscite.</string>
-    <string name="whats_new_410_stats">Statistiche mese per mese e andamento della tecnica di guida, filtrabili per moto o fondo.</string>
-    <string name="whats_new_410_surface">Annota il fondo di ogni uscita e il giorno in cui hai montato le gomme.</string>
-    <string name="whats_new_410_csv">Esporta i punti di un'uscita in CSV, senza posizioni.</string>
-    <string name="whats_new_410_tour">Un nuovo tour guidato indica i pulsanti veri: avvialo da qui o da Info e aggiornamenti.</string>
+    <string name="whats_new_418_report">Resoconto PDF del giro: distanza, tempi e ogni curva con piega e velocità, creato sul telefono.</string>
+    <string name="whats_new_418_replay">Rivedi un'uscita con il replay e tocca la strada per vedere velocità e piega in quel punto.</string>
+    <string name="whats_new_418_compare">Confronta due uscite dello stesso giro e segui una curva in tutte le uscite.</string>
+    <string name="whats_new_418_stats">Statistiche mese per mese e andamento della tecnica di guida, filtrabili per moto o fondo.</string>
+    <string name="whats_new_418_surface">Annota il fondo di ogni uscita e il giorno in cui hai montato le gomme.</string>
+    <string name="whats_new_418_csv">Esporta i punti di un'uscita in CSV, senza posizioni.</string>
+    <string name="whats_new_418_tour">Un nuovo tour guidato indica i pulsanti veri: avvialo da qui o da Info e aggiornamenti.</string>
     <string name="log_recorded">Strada registrata</string>
     <string name="outing_planned_only">Per questa uscita non c’è la strada registrata: qui c’è il giro pianificato. La navigazione registra la strada che fai davvero dalla prossima uscita.</string>
     <string name="surface_title">Fondo</string>
@@ -1427,4 +1427,33 @@
         <item quantity="one">Serve ancora %1$d uscita con questo dato.</item>
         <item quantity="other">Servono ancora %1$d uscite con questo dato.</item>
     </plurals>
+    <!-- Ride groups (#197) -->
+    <string name="group_ride_together">Giro insieme: condividi le posizioni dal vivo</string>
+    <string name="group_ride_together_hint">Aggiunge al QR e al link una chiave privata del gruppo: chi lo apre può unirsi al tuo gruppo. La chiave viaggia solo dentro il link, mai su un server.</string>
+    <string name="group_join_title">Giro insieme?</string>
+    <string name="group_join_text">Questo link ti invita nel gruppo %1$s. Unirti non invia niente: le posizioni vanno solo al gruppo, e solo quando attivi la condivisione durante il giro.</string>
+    <string name="group_nickname">Il tuo nome nel gruppo</string>
+    <string name="group_join">Unisciti</string>
+    <string name="group_not_now">Non ora</string>
+    <string name="group_member">Sei nel gruppo %1$s come %2$s.</string>
+    <string name="group_member_unnamed">Sei nel gruppo %1$s.</string>
+    <string name="group_leave">Esci dal gruppo</string>
+    <string name="group_leave_title">Uscire dal gruppo?</string>
+    <string name="group_leave_text">La chiave del gruppo viene cancellata da questo telefono. Per rientrare, apri di nuovo il QR o il link del giro.</string>
+    <!-- Friends on the map (#200) -->
+    <string name="friends_button_desc">Amici sulla mappa: %1$d</string>
+    <string name="friends_title">Amici</string>
+    <string name="friends_empty">Ancora nessuna posizione dai tuoi amici.</string>
+    <string name="friend_age_now">adesso</string>
+    <string name="friend_age_min">%1$d min fa</string>
+    <string name="friend_age_hours">%1$d h fa</string>
+    <string name="friend_ahead">%1$s avanti</string>
+    <string name="friend_behind">%1$s indietro</string>
+    <string name="friend_away">a %1$s</string>
+    <string name="friend_stopped">In sosta</string>
+    <string name="friend_no_signal">Nessun aggiornamento recente</string>
+    <string name="friend_show">Mostra sulla mappa</string>
+    <string name="friend_warning_stopped">%1$s non si muove da qualche minuto</string>
+    <string name="friend_warning_you_behind">Sei indietro: il gruppo è %1$s più avanti</string>
+    <string name="friend_warning_behind">%1$s è %2$s dietro al gruppo</string>
 </resources>

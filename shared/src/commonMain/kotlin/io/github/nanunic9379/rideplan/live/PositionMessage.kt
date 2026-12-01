@@ -1,0 +1,198 @@
+package io.github.nanunic9379.rideplan.live
+
+import fr.acinq.secp256k1.Secp256k1
+import io.github.nanunic9379.rideplan.social.Nip44
+import io.github.nanunic9379.rideplan.social.NostrDraft
+import io.github.nanunic9379.rideplan.social.NostrEvent
+import io.github.nanunic9379.rideplan.social.SchnorrVerifier
+import io.github.nanunic9379.rideplan.social.hex
+import io.github.nanunic9379.rideplan.social.secureRandomBytes
+import io.github.nanunic9379.rideplan.social.unhex
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlin.math.roundToInt
+
+/** A position to share, as the location code (#199) hands it over. Nothing is sent as given: see [PositionCodec]. */
+data class LiveFix(
+    val lat: Double,
+    val lon: Double,
+    /** Ground speed, null when unknown. */
+    val speedKmh: Double? = null,
+    /** Course over ground in degrees (0 = north), null when unknown. */
+    val headingDeg: Double? = null,
+    val stopped: Boolean = false,
+)
+
+/** A friend's position as received: already coarse (about 10 m, speed and heading in buckets). */
+data class ReceivedPosition(
+    /** The friend's throwaway key for this ride (hex): stable while they share, never their identity. */
+    val rider: String,
+    val nickname: String,
+    val lat: Double,
+    val lon: Double,
+    /** Lower bound of the speed bucket ([PositionCodec.SPEED_BUCKET_KMH] wide), null when unknown. */
+    val speedKmh: Int?,
+    /** Centre of the heading sector ([PositionCodec.HEADING_SECTORS] sectors), null when unknown. */
+    val headingDeg: Double?,
+    val stopped: Boolean,
+    val sequence: Long,
+    /** When the friend sent it, unix seconds (their clock). */
+    val sentAt: Long,
+) {
+    /**
+     * The form the map and the group state use ([FriendsFeed]): [id] is the throwaway key,
+     * [receivedAtMs] this phone's wall clock when the position arrived (not the sender's clock).
+     */
+    fun toFriendPosition(receivedAtMs: Long): FriendPosition =
+        FriendPosition(id = rider, nickname = nickname, lat = lat, lon = lon, speedKmh = speedKmh, stopped = stopped, receivedAtMs = receivedAtMs)
+}
+
+/**
+ * The decrypted message, version 1. Short names: a position every 15-60 s for hours.
+ * Coordinates in units of 1e-4 degrees (about 11 m of latitude), so the precision cannot leak.
+ */
+@Serializable
+internal data class PositionPayload(
+    @SerialName("v") val version: Int,
+    @SerialName("pk") val pubkey: String,
+    @SerialName("n") val nickname: String,
+    @SerialName("q") val sequence: Long,
+    @SerialName("t") val sentAt: Long,
+    @SerialName("la") val lat: Int,
+    @SerialName("lo") val lon: Int,
+    @SerialName("s") val speedBucket: Int? = null,
+    @SerialName("h") val headingSector: Int? = null,
+    @SerialName("st") val stopped: Boolean = false,
+)
+
+/** Signing key generated for one group session and thrown away after: never the rider's Nostr identity. */
+internal class ThrowawayKey(private val random: (Int) -> ByteArray = ::secureRandomBytes) {
+    private val secret: ByteArray = generateSequence { random(32) }.first { Secp256k1.secKeyVerify(it) }
+    val pubkey: String = Secp256k1.pubKeyCompress(Secp256k1.pubkeyCreate(secret)).copyOfRange(1, 33).hex()
+
+    fun sign(draft: NostrDraft, createdAt: Long): NostrEvent {
+        val id = NostrEvent.idOf(draft, pubkey, createdAt)
+        val sig = Secp256k1.signSchnorr(id.unhex(32)!!, secret, random(32)).hex()
+        return NostrEvent(id, pubkey, createdAt, draft.kind, draft.tags, draft.content, sig)
+    }
+}
+
+/** Last sequence number seen per sender: replays and out-of-order (older) positions are dropped. */
+internal class ReplayGuard(private val maxSenders: Int = 256) {
+    private val last = LinkedHashMap<String, Long>()
+
+    fun accept(sender: String, sequence: Long): Boolean {
+        val previous = last[sender]
+        if (previous != null && sequence <= previous) return false
+        last.remove(sender)
+        last[sender] = sequence
+        if (last.size > maxSenders) last.remove(last.keys.first())
+        return true
+    }
+}
+
+/**
+ * Turns a [LiveFix] into a signed ephemeral event and back.
+ *
+ * The event (kind [KIND]) carries only: the throwaway [key]'s pubkey and signature, created_at,
+ * the topic tag of the current window, and the NIP-44 v2 payload. Nickname, coordinates, speed,
+ * heading, stop flag and sequence are all inside the ciphertext.
+ */
+internal class PositionCodec(
+    private val keys: LiveGroupKeys,
+    private val key: ThrowawayKey,
+    nickname: String,
+) {
+    private val nickname = cleanNickname(nickname)
+
+    fun seal(fix: LiveFix, sequence: Long, now: Long): NostrEvent {
+        require(fix.lat.isFinite() && fix.lon.isFinite()) { "position must be finite" }
+        val payload = PositionPayload(
+            version = 1,
+            pubkey = key.pubkey,
+            nickname = nickname,
+            sequence = sequence,
+            sentAt = now,
+            lat = (fix.lat.coerceIn(-90.0, 90.0) * COORD_SCALE).roundToInt(),
+            lon = (normalizeLon(fix.lon) * COORD_SCALE).roundToInt(),
+            speedBucket = fix.speedKmh?.takeIf { it.isFinite() }?.let { (it.coerceAtLeast(0.0) / SPEED_BUCKET_KMH).toInt().coerceAtMost(MAX_SPEED_BUCKET) },
+            headingSector = fix.headingDeg?.takeIf { it.isFinite() }?.let(::headingSector),
+            stopped = fix.stopped,
+        )
+        val content = Nip44.encrypt(json.encodeToString(PositionPayload.serializer(), payload), keys.conversationKey)
+        val topic = keys.topic(LiveGroupKeys.windowOf(now))
+        return key.sign(NostrDraft(KIND, listOf(listOf("t", topic)), content), now)
+    }
+
+    /**
+     * The position in [event], or null when it is not for this group (wrong key, wrong topic),
+     * tampered with, badly signed, stale, or a replay according to [guard].
+     */
+    fun open(event: NostrEvent, now: Long, guard: ReplayGuard, verifier: SchnorrVerifier): ReceivedPosition? {
+        if (event.kind != KIND) return null
+        val w = LiveGroupKeys.windowOf(now)
+        val topic = event.tag("t") ?: return null
+        if (topic != keys.topic(w) && topic != keys.topic(w - 1) && topic != keys.topic(w + 1)) return null
+        if (!event.verify(verifier)) return null
+        val text = Nip44.decrypt(event.content, keys.conversationKey) ?: return null
+        val p = runCatching { json.decodeFromString(PositionPayload.serializer(), text) }.getOrNull() ?: return null
+        if (p.version != 1 || p.pubkey != event.pubkey) return null
+        if (p.sentAt < now - MAX_AGE_SECONDS || p.sentAt > now + MAX_FUTURE_SECONDS) return null
+        if (p.lat !in -90 * COORD_SCALE..90 * COORD_SCALE || p.lon !in -180 * COORD_SCALE..180 * COORD_SCALE) return null
+        if (p.speedBucket != null && p.speedBucket !in 0..MAX_SPEED_BUCKET) return null
+        if (p.headingSector != null && p.headingSector !in 0 until HEADING_SECTORS) return null
+        if (p.sequence < 0) return null
+        if (!guard.accept(event.pubkey, p.sequence)) return null
+        return ReceivedPosition(
+            rider = event.pubkey,
+            nickname = cleanNickname(p.nickname),
+            lat = p.lat / COORD_SCALE.toDouble(),
+            lon = p.lon / COORD_SCALE.toDouble(),
+            speedKmh = p.speedBucket?.let { it * SPEED_BUCKET_KMH },
+            headingDeg = p.headingSector?.let { it * 360.0 / HEADING_SECTORS },
+            stopped = p.stopped,
+            sequence = p.sequence,
+            sentAt = p.sentAt,
+        )
+    }
+
+    companion object {
+        /**
+         * Ephemeral kind (NIP-01: 20000-29999, relays forward and do not store). Not registered in
+         * the NIPs kind list; chosen away from the ephemeral kinds in use (22242 auth, 23194-23196
+         * wallet connect, 24133 remote signing, 27235 HTTP auth).
+         */
+        const val KIND = 24711
+
+        const val COORD_SCALE = 10_000
+        const val SPEED_BUCKET_KMH = 10
+        const val MAX_SPEED_BUCKET = 25
+        const val HEADING_SECTORS = 16
+        const val MAX_NICKNAME = 32
+
+        /** Positions older than this are dropped (stale or replayed). */
+        const val MAX_AGE_SECONDS = 300L
+        /** Tolerance for a sender's clock running ahead. */
+        const val MAX_FUTURE_SECONDS = 120L
+
+        private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+
+        fun cleanNickname(text: String): String {
+            val t = text.filter { !it.isISOControl() }.trim()
+            if (t.length <= MAX_NICKNAME) return t
+            val cut = t.take(MAX_NICKNAME)
+            return if (cut.last().isHighSurrogate()) cut.dropLast(1) else cut
+        }
+
+        private fun normalizeLon(lon: Double): Double {
+            val l = ((lon + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
+            return if (l.isFinite()) l else 0.0
+        }
+
+        private fun headingSector(deg: Double): Int {
+            val d = ((deg % 360.0) + 360.0) % 360.0
+            return ((d + 180.0 / HEADING_SECTORS) / (360.0 / HEADING_SECTORS)).toInt() % HEADING_SECTORS
+        }
+    }
+}

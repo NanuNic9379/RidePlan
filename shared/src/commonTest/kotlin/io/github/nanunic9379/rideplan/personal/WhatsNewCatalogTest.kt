@@ -44,9 +44,9 @@ class WhatsNewCatalogTest {
             assertEquals(release.code, WhatsNewCatalog.latestFor(release.code, isDebugBuild = false))
         }
         // Riding telemetry (#296) and the new tour (#295): shown once to riders coming from older versions.
-        assertTrue(WhatsNewCatalog.shouldShow(410, isDebugBuild = false, lastSeenVersionCode = 405))
-        assertEquals(410, WhatsNewCatalog.latestFor(420, isDebugBuild = false))
-        assertTrue(WhatsNewHighlights.release(410)!!.offersTour)
+        assertTrue(WhatsNewCatalog.shouldShow(418, isDebugBuild = false, lastSeenVersionCode = 409))
+        assertEquals(418, WhatsNewCatalog.latestFor(430, isDebugBuild = false))
+        assertTrue(WhatsNewHighlights.release(418)!!.offersTour)
     }
 
     @Test

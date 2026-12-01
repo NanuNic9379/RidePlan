@@ -1,0 +1,7 @@
+package io.github.nanunic9379.rideplan.ride
+
+import java.security.SecureRandom
+
+private val secureRandom by lazy { SecureRandom() }
+
+internal actual fun secureRandomBytes(size: Int): ByteArray = ByteArray(size).also(secureRandom::nextBytes)

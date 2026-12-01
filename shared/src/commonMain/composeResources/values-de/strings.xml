@@ -969,13 +969,13 @@
     <string name="whats_new_done">Verstanden</string>
     <string name="whats_new_all_changes">Alle Änderungen ansehen</string>
     <string name="whats_new_take_tour">Tour starten</string>
-    <string name="whats_new_410_report">PDF-Fahrtbericht: Strecke, Zeiten und jede Kurve mit Schräglage und Tempo, erstellt auf deinem Handy.</string>
-    <string name="whats_new_410_replay">Spiele eine Ausfahrt auf ihrer Seite ab und tippe auf die Straße, um Tempo und Schräglage an dieser Stelle zu sehen.</string>
-    <string name="whats_new_410_compare">Vergleiche zwei Ausfahrten derselben Tour und verfolge eine Kurve über alle hinweg.</string>
-    <string name="whats_new_410_stats">Statistik Monat für Monat und ein Verlauf der Fahrtechnik, gefiltert nach Motorrad oder Fahrbahn.</string>
-    <string name="whats_new_410_surface">Notiere die Fahrbahn jeder Ausfahrt und den Tag, an dem du deine Reifen montiert hast.</string>
-    <string name="whats_new_410_csv">Exportiere die Punkte einer Ausfahrt als CSV, ohne Positionen.</string>
-    <string name="whats_new_410_tour">Eine neue geführte Tour zeigt auf die echten Schaltflächen: Starte sie hier oder unter Info und Updates.</string>
+    <string name="whats_new_418_report">PDF-Fahrtbericht: Strecke, Zeiten und jede Kurve mit Schräglage und Tempo, erstellt auf deinem Handy.</string>
+    <string name="whats_new_418_replay">Spiele eine Ausfahrt auf ihrer Seite ab und tippe auf die Straße, um Tempo und Schräglage an dieser Stelle zu sehen.</string>
+    <string name="whats_new_418_compare">Vergleiche zwei Ausfahrten derselben Tour und verfolge eine Kurve über alle hinweg.</string>
+    <string name="whats_new_418_stats">Statistik Monat für Monat und ein Verlauf der Fahrtechnik, gefiltert nach Motorrad oder Fahrbahn.</string>
+    <string name="whats_new_418_surface">Notiere die Fahrbahn jeder Ausfahrt und den Tag, an dem du deine Reifen montiert hast.</string>
+    <string name="whats_new_418_csv">Exportiere die Punkte einer Ausfahrt als CSV, ohne Positionen.</string>
+    <string name="whats_new_418_tour">Eine neue geführte Tour zeigt auf die echten Schaltflächen: Starte sie hier oder unter Info und Updates.</string>
     <string name="log_recorded">Strecke aufgezeichnet</string>
     <string name="outing_planned_only">Für diese Ausfahrt wurde keine Strecke aufgezeichnet: hier die geplante Tour. Die Navigation zeichnet ab der nächsten Ausfahrt die wirklich gefahrene Strecke auf.</string>
     <string name="surface_title">Fahrbahn</string>
@@ -1427,4 +1427,33 @@
         <item quantity="one">Es fehlt noch %1$d Ausfahrt mit diesem Wert.</item>
         <item quantity="other">Es fehlen noch %1$d Ausfahrten mit diesem Wert.</item>
     </plurals>
+    <!-- Ride groups (#197) -->
+    <string name="group_ride_together">Gemeinsam fahren: Live-Standorte teilen</string>
+    <string name="group_ride_together_hint">Fügt dem QR-Code und dem Link einen privaten Gruppenschlüssel hinzu: Wer ihn öffnet, kann deiner Gruppe beitreten. Der Schlüssel reist nur im Link, nie über einen Server.</string>
+    <string name="group_join_title">Gemeinsam fahren?</string>
+    <string name="group_join_text">Dieser Link lädt dich in die Gruppe %1$s ein. Beim Beitreten wird nichts gesendet: Standorte gehen nur an die Gruppe und nur, wenn du das Teilen während der Tour einschaltest.</string>
+    <string name="group_nickname">Dein Name in der Gruppe</string>
+    <string name="group_join">Beitreten</string>
+    <string name="group_not_now">Nicht jetzt</string>
+    <string name="group_member">Du bist in der Gruppe %1$s als %2$s.</string>
+    <string name="group_member_unnamed">Du bist in der Gruppe %1$s.</string>
+    <string name="group_leave">Gruppe verlassen</string>
+    <string name="group_leave_title">Gruppe verlassen?</string>
+    <string name="group_leave_text">Der Gruppenschlüssel wird von diesem Handy gelöscht. Um wieder beizutreten, öffne den QR-Code oder Link der Tour erneut.</string>
+    <!-- Friends on the map (#200) -->
+    <string name="friends_button_desc">Freunde auf der Karte: %1$d</string>
+    <string name="friends_title">Freunde</string>
+    <string name="friends_empty">Noch keine Positionen deiner Freunde.</string>
+    <string name="friend_age_now">gerade eben</string>
+    <string name="friend_age_min">vor %1$d Min.</string>
+    <string name="friend_age_hours">vor %1$d Std.</string>
+    <string name="friend_ahead">%1$s voraus</string>
+    <string name="friend_behind">%1$s zurück</string>
+    <string name="friend_away">%1$s entfernt</string>
+    <string name="friend_stopped">Steht</string>
+    <string name="friend_no_signal">Keine aktuelle Meldung</string>
+    <string name="friend_show">Auf der Karte zeigen</string>
+    <string name="friend_warning_stopped">%1$s steht seit einigen Minuten</string>
+    <string name="friend_warning_you_behind">Du bist zurückgefallen: Die Gruppe ist %1$s voraus</string>
+    <string name="friend_warning_behind">%1$s ist %2$s hinter der Gruppe</string>
 </resources>
