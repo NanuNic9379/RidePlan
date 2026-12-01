@@ -60,6 +60,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nanunic9379.rideplan.log.LeanScale
@@ -305,7 +306,10 @@ internal fun DrawScope.drawTrack(d: TrackDrawing, colors: SketchColors, w: Float
                 path(run.points), colors.noLean,
                 style = Stroke(w * 0.75f, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, w * 1.5f))),
             )
-            StrokeKind.LEAN -> drawPath(path(run.points), Color(LeanScale.argb(run.band, colors.dark)), style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            StrokeKind.LEAN -> drawPath(
+                path(run.points), Color(LeanScale.argb(run.band, colors.dark)),
+                style = Stroke(w * LeanScale.widthFactor(run.band), cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
             StrokeKind.PLAIN -> drawPath(path(run.points), colors.plain, style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
@@ -358,7 +362,7 @@ internal fun SketchLegend(byLean: Boolean, gaps: Boolean, hasPlanned: Boolean, s
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             if (byLean) {
-                for (band in 0 until LeanScale.bands) LegendItem(bandColor(band), LeanScale.label(band))
+                for (band in 0 until LeanScale.bands) LegendItem(bandColor(band), LeanScale.label(band), thickness = (4 * LeanScale.widthFactor(band)).dp)
             } else {
                 LegendItem(Brand.Orange, stringResource(Res.string.outing_legend_real))
             }
@@ -376,14 +380,15 @@ internal fun SketchLegend(byLean: Boolean, gaps: Boolean, hasPlanned: Boolean, s
 }
 
 @Composable
-internal fun LegendItem(color: Color, text: String, dotted: Boolean = false) {
+internal fun LegendItem(color: Color, text: String, dotted: Boolean = false, thickness: Dp = 6.dp) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (dotted) {
             Row(Modifier.width(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 repeat(3) { Box(Modifier.size(3.dp).background(color, RoundedCornerShape(1.5.dp))) }
             }
         } else {
-            Box(Modifier.size(width = 16.dp, height = 6.dp).background(color, RoundedCornerShape(3.dp)))
+            // As thick as the line it stands for: the lean bands grow wider with the lean.
+            Box(Modifier.size(width = 16.dp, height = thickness).background(color, RoundedCornerShape(thickness / 2)))
         }
         Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
