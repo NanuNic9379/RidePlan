@@ -91,6 +91,10 @@ import io.github.nanunic9379.rideplan.resources.language_help
 import io.github.nanunic9379.rideplan.resources.language_phone
 import io.github.nanunic9379.rideplan.resources.language_title
 import io.github.nanunic9379.rideplan.resources.lean_settings_note
+import io.github.nanunic9379.rideplan.resources.raw_ride_delete
+import io.github.nanunic9379.rideplan.resources.raw_ride_share
+import io.github.nanunic9379.rideplan.resources.raw_ride_text
+import io.github.nanunic9379.rideplan.resources.raw_ride_toggle
 import io.github.nanunic9379.rideplan.resources.lean_settings_text
 import io.github.nanunic9379.rideplan.resources.lean_settings_title
 import io.github.nanunic9379.rideplan.resources.lean_settings_toggle
@@ -196,6 +200,7 @@ import io.github.nanunic9379.rideplan.resources.zones_delete
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
@@ -355,14 +360,14 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
         SectionLabel(stringResource(Res.string.units_title))
         // "Automatic" (null) follows the country of the phone (#15).
         val unitChoices = listOf(null) + Units.entries
-        Segmented(
+        ChoiceGrid(
             listOf(stringResource(Res.string.units_auto), Units.KM.symbol, Units.MILES.symbol),
             unitChoices.indexOf(s.units),
         ) { i -> store.update { it.copy(settings = it.settings.copy(units = unitChoices[i])) } }
         Text(stringResource(Res.string.units_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionLabel(stringResource(Res.string.break_reminder_title))
         val breakChoices = listOf(0, 90, 120, 180)
-        Segmented(
+        ChoiceGrid(
             listOf(
                 stringResource(Res.string.break_reminder_off),
                 stringResource(Res.string.break_reminder_90),
@@ -374,7 +379,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
         Text(stringResource(Res.string.break_reminder_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionLabel(stringResource(Res.string.hairpin_warnings_title))
         val hairpinChoices = HairpinWarningMode.entries
-        Segmented(
+        ChoiceGrid(
             listOf(
                 stringResource(Res.string.hairpin_warnings_off),
                 stringResource(Res.string.hairpin_warnings_sound),
@@ -388,6 +393,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             SwitchRow(AppIcons.Chart, stringResource(Res.string.lean_settings_toggle), stringResource(Res.string.lean_settings_text), s.leanStats) { v ->
                 store.update { it.copy(settings = it.settings.copy(leanStats = v)) }
             }
+            platform?.rawRide?.let { raw -> RawRideRows(raw, s.leanStats, s.keepRawRide) { v -> store.update { it.copy(settings = it.settings.copy(keepRawRide = v)) } } }
         }
         Text(stringResource(Res.string.lean_settings_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionLabel(stringResource(Res.string.emergency_title))
@@ -401,7 +407,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             )
         }
         SectionLabel(stringResource(Res.string.theme_title))
-        Segmented(
+        ChoiceGrid(
             listOf(stringResource(Res.string.theme_system), stringResource(Res.string.theme_light), stringResource(Res.string.theme_dark)),
             ThemeMode.entries.indexOf(s.theme),
         ) { i -> store.update { it.copy(settings = it.settings.copy(theme = ThemeMode.entries[i])) } }
@@ -443,14 +449,14 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(Res.string.voice_button_title), style = MaterialTheme.typography.titleSmall)
                         val buttonChoices = VoiceButton.entries
-                        Segmented(
+                        ChoiceGrid(
                             listOf(
                                 stringResource(Res.string.voice_button_off),
                                 stringResource(Res.string.voice_button_double),
                                 stringResource(Res.string.voice_button_single),
                             ),
                             buttonChoices.indexOf(s.voiceButton).coerceAtLeast(0),
-                        ) { i -> store.update { it.copy(settings = it.settings.copy(voiceButton = buttonChoices[i])) } }
+                        ) { i: Int -> store.update { it.copy(settings = it.settings.copy(voiceButton = buttonChoices[i])) } }
                         Text(stringResource(Res.string.voice_button_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -540,6 +546,28 @@ fun LanguagePage(rides: RideScreenState, platform: PlatformActions?) {
             }
         }
         Text(stringResource(Res.string.language_help), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * "Keep the raw data of the last ride" (#296 A6): a second opt-in under the lean statistics, off
+ * by default. When a kept file exists it can be shared (validation, bug report) or deleted.
+ * Turning the setting off deletes it.
+ */
+@Composable
+private fun RawRideRows(raw: RawRideActions, leanOn: Boolean, keep: Boolean, onKeep: (Boolean) -> Unit) {
+    var refresh by remember { mutableIntStateOf(0) }
+    val size = remember(refresh, keep) { raw.size() }
+    GroupDivider()
+    SwitchRow(AppIcons.Storage, stringResource(Res.string.raw_ride_toggle), stringResource(Res.string.raw_ride_text), keep && leanOn, enabled = leanOn) { v ->
+        if (!v) { raw.delete(); refresh++ }
+        onKeep(v)
+    }
+    if (size != null) {
+        GroupDivider()
+        NavRow(AppIcons.Share, stringResource(Res.string.raw_ride_share), sizeText(size), onClick = raw.share)
+        GroupDivider()
+        NavRow(AppIcons.Delete, stringResource(Res.string.raw_ride_delete), null, onClick = { raw.delete(); refresh++ })
     }
 }
 
@@ -679,7 +707,7 @@ private fun CleanupSection(rides: RideScreenState, store: ProfileStore, items: L
     val choices = MapRetention.CHOICES
     val now = remember(items) { MapRetention.now() }
     SectionLabel(stringResource(Res.string.mapdata_cleanup_title))
-    Segmented(
+    ChoiceGrid(
         choices.map { if (it == 0) stringResource(Res.string.mapdata_cleanup_never) else pluralStringResource(Res.plurals.mapdata_cleanup_days, it, it) },
         choices.indexOf(days).coerceAtLeast(0),
     ) { i -> store.update { it.copy(settings = it.settings.copy(mapCleanupDays = choices[i])) } }

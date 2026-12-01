@@ -1,8 +1,6 @@
 package io.github.nanunic9379.rideplan.route
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,9 +29,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -111,15 +106,13 @@ import io.github.nanunic9379.rideplan.resources.route_reset
 import io.github.nanunic9379.rideplan.resources.save
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.resources.route_mode_more
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.foundation.horizontalScroll
 import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
+import io.github.nanunic9379.rideplan.ui.Choice
+import io.github.nanunic9379.rideplan.ui.ChoiceBar
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
 import io.github.nanunic9379.rideplan.ui.Touch
-import io.github.nanunic9379.rideplan.ui.segmentShape
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -179,34 +172,22 @@ fun RidingModeRow(options: RouteOptions, enabled: Boolean, onOpen: () -> Unit) {
  */
 @Composable
 fun RidingModeChips(options: RouteOptions, onPick: (RidingMode) -> Unit, onMore: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RidingMode.entries.forEach { mode ->
+    // Over the map: the bar keeps a surface of its own so it stays readable.
+    ChoiceBar(
+        RidingMode.entries.map { mode ->
             val look = mode.look()
-            val on = options.mode == mode && !options.custom
-            FilterChip(
-                selected = on,
-                onClick = { onPick(mode) },
-                label = { Text(stringResource(look.name), style = MaterialTheme.typography.labelLarge) },
-                leadingIcon = { Icon(look.icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                shape = Radius.Control,
-                colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                modifier = Modifier.heightIn(min = Touch.Glove),
-            )
-        }
-        FilterChip(
-            selected = options.custom,
-            onClick = onMore,
-            label = { Text(stringResource(if (options.custom) Res.string.route_custom else Res.string.route_mode_more), style = MaterialTheme.typography.labelLarge) },
-            leadingIcon = { Icon(AppIcons.Settings, contentDescription = null, modifier = Modifier.size(18.dp)) },
-            shape = Radius.Control,
-            colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-            modifier = Modifier.heightIn(min = Touch.Glove),
-        )
-    }
+            Choice(stringResource(look.name), options.mode == mode && !options.custom, { onPick(mode) }, icon = look.icon)
+        } + Choice(
+            stringResource(if (options.custom) Res.string.route_custom else Res.string.route_mode_more),
+            options.custom,
+            onMore,
+            icon = AppIcons.Settings,
+            role = Role.Button,
+        ),
+        modifier = modifier,
+        container = MaterialTheme.colorScheme.surfaceContainerHigh,
+        minCellHeight = Touch.Glove,
+    )
 }
 
 @Composable
@@ -266,12 +247,12 @@ fun RouteSettingsSheet(
                 draft.mode?.let { ModeDescription(it) }
 
                 Section(stringResource(Res.string.route_presets))
-                ChoiceChipRow {
-                    presets.forEach { p ->
-                        PresetChip(p.name, selected = p.options == draft, onClick = { draft = p.options.withInferredMode() }, onLongClick = { deleting = p })
-                    }
-                    PresetChip(stringResource(Res.string.route_preset_save), selected = false, icon = AppIcons.Add, onClick = { saving = true }, onLongClick = null)
-                }
+                ChoiceGrid(
+                    presets.map { p ->
+                        Choice(p.name, p.options == draft, { draft = p.options.withInferredMode() }, icon = AppIcons.Bookmark, onLongClick = { deleting = p })
+                    } + Choice(stringResource(Res.string.route_preset_save), false, { saving = true }, icon = AppIcons.Add, role = Role.Button),
+                    columns = 2,
+                )
                 if (presets.isNotEmpty()) {
                     Text(stringResource(Res.string.route_preset_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -282,17 +263,7 @@ fun RouteSettingsSheet(
                 }
                 BikeRow(bike)
                 Label(stringResource(Res.string.route_opt_curves))
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    Curves.entries.forEachIndexed { i, level ->
-                        SegmentedButton(
-                            selected = draft.curves == level,
-                            onClick = { draft = draft.copy(curves = level) },
-                            shape = segmentShape(i, Curves.entries.size),
-                            icon = {},
-                            modifier = Modifier.heightIn(min = Touch.Min),
-                        ) { Text(curvesLabel(level), maxLines = 1) }
-                    }
-                }
+                ChoiceGrid(Curves.entries.map { curvesLabel(it) }, Curves.entries.indexOf(draft.curves), onSelect = { draft = draft.copy(curves = Curves.entries[it]) })
                 Label(stringResource(Res.string.route_avoid))
                 Column {
                     SwitchRow(
@@ -485,23 +456,6 @@ private fun ModeDescription(mode: RidingMode) {
             stringResource(does).split(" · ").forEach { line ->
                 Text("• $line", style = MaterialTheme.typography.bodySmall)
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun PresetChip(label: String, selected: Boolean, onClick: () -> Unit, onLongClick: (() -> Unit)?, icon: ImageVector = AppIcons.Bookmark) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = Radius.Control,
-        color = if (selected) colors.secondaryContainer else colors.surface,
-        border = BorderStroke(1.dp, if (selected) colors.secondary else colors.outline),
-        modifier = Modifier.heightIn(min = Touch.Min).combinedClickable(onClick = onClick, onLongClick = onLongClick, role = Role.Button),
-    ) {
-        Row(Modifier.padding(horizontal = 12.dp).heightIn(min = Touch.Min), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

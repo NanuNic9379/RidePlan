@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -88,8 +87,7 @@ import io.github.nanunic9379.rideplan.ride.Timetable
 import io.github.nanunic9379.rideplan.ride.formatKm
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.ChoiceChip
-import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.getString
@@ -303,26 +301,17 @@ private fun StopPlanDialog(title: String, initial: StopPlan?, onDismiss: () -> U
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ChoiceChipRow {
-                    ChoiceChip(
-                        selected = purpose == null,
-                        onClick = { purpose = null },
-                        label = stringResource(Res.string.plan_none),
-                        modifier = Modifier.heightIn(min = Touch.Glove),
-                    )
-                    StopPlan.Purpose.entries.forEach { p ->
-                        ChoiceChip(
-                            selected = purpose == p,
-                            onClick = { purpose = p },
-                            label = purposeText(p),
-                            modifier = Modifier.heightIn(min = Touch.Glove),
-                        )
-                    }
-                }
+                val purposes = listOf(null) + StopPlan.Purpose.entries
+                ChoiceGrid(
+                    purposes.map { p -> p?.let { purposeText(it) } ?: stringResource(Res.string.plan_none) },
+                    purposes.indexOf(purpose),
+                    onSelect = { purpose = purposes[it] },
+                    minCellHeight = Touch.Glove,
+                )
                 // A tap on a clock, not typing with gloves (#82).
                 Text(stringResource(Res.string.plan_time), style = MaterialTheme.typography.labelLarge)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { picking = true }, modifier = Modifier.weight(1f).heightIn(min = Touch.Glove)) {
+                    OutlinedButton(onClick = { picking = true }, modifier = Modifier.weight(1f).heightIn(min = Touch.Glove), shape = Radius.Control) {
                         Text(time?.let { StopPlan.timeText(it, h24) } ?: stringResource(Res.string.plan_time_set))
                     }
                     if (time != null) {
@@ -332,16 +321,12 @@ private fun StopPlanDialog(title: String, initial: StopPlan?, onDismiss: () -> U
                     }
                 }
                 Text(stringResource(Res.string.plan_pause), style = MaterialTheme.typography.labelLarge)
-                ChoiceChipRow {
-                    StopPlan.PAUSES.forEach { m ->
-                        ChoiceChip(
-                            selected = pause == m,
-                            onClick = { pause = m },
-                            label = if (m == 0) "0" else "$m min",
-                            modifier = Modifier.heightIn(min = Touch.Glove),
-                        )
-                    }
-                }
+                ChoiceGrid(
+                    StopPlan.PAUSES.map { m -> if (m == 0) "0" else "$m min" },
+                    StopPlan.PAUSES.indexOf(pause),
+                    onSelect = { pause = StopPlan.PAUSES[it] },
+                    minCellHeight = Touch.Glove,
+                )
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it.take(StopPlan.MAX_NOTE) },

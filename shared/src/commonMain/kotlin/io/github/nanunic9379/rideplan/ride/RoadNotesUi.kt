@@ -102,6 +102,7 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.foundation.layout.padding
 import io.github.nanunic9379.rideplan.route.routable
 import io.github.nanunic9379.rideplan.route.unrouted
+import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -302,7 +303,7 @@ private fun ClosureRow(c: ClosureOnRide, language: String, day: MonthDay, date: 
         }
         if (raw.isNotEmpty()) Text(stringResource(Res.string.closure_osm, raw), style = MaterialTheme.typography.bodySmall, color = muted)
         if (onAvoid != null) {
-            OutlinedButton(onClick = onAvoid, modifier = Modifier.heightIn(min = Touch.Min)) {
+            OutlinedButton(onClick = onAvoid, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
                 Text(stringResource(Res.string.closure_avoid))
             }
         }
@@ -331,7 +332,7 @@ private fun ZtlRow(z: ZtlOnRide, language: String, at: ZtlTime, date: String, cl
         val raw = z.zone.raw
         if (raw.isNotEmpty()) Text(stringResource(Res.string.closure_osm, raw), style = MaterialTheme.typography.bodySmall, color = muted)
         if (onAvoid != null) {
-            OutlinedButton(onClick = onAvoid, modifier = Modifier.heightIn(min = Touch.Min)) {
+            OutlinedButton(onClick = onAvoid, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
                 Text(stringResource(Res.string.ztl_avoid))
             }
         }
@@ -396,7 +397,7 @@ private fun RideDayPicker(selected: Long, onDismiss: () -> Unit, onPick: (Long) 
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            Button(enabled = picker.selectedDateMillis != null, onClick = { picker.selectedDateMillis?.let(onPick) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+            Button(enabled = picker.selectedDateMillis != null, onClick = { picker.selectedDateMillis?.let(onPick) }, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
                 Text(stringResource(Res.string.menu_done))
             }
         },

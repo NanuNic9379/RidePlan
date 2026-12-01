@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
 
 class MaintenanceTest {
     @Test
@@ -73,5 +74,21 @@ class MaintenanceTest {
         assertEquals(FinalDrive.SHAFT, restored.finalDrive)
         assertEquals(20_000, restored.maintenance.single { it.task == MaintenanceTask.SHAFT_OIL }.everyKm)
         assertEquals(1, restored.maintenanceLog.size)
+    }
+
+    @Test
+    fun cylindersAndLayoutRoundTripAndOldProfilesLoad() {
+        val bike = Bike(id = "bike-1", name = "Moto", cylinders = 2, layout = EngineLayout.V)
+        val restored = ProfileStore.decode(ProfileStore.encode(ProfileData.fresh(0).saveBike(bike, default = true))).defaultBike!!
+        assertEquals(2, restored.cylinders)
+        assertEquals(EngineLayout.V, restored.layout)
+
+        val old = Json { ignoreUnknownKeys = true }.decodeFromString(
+            Bike.serializer(),
+            """{"id":"b","name":"Old","type":"NAKED","engine":"OVER_150","finalDrive":"CHAIN","cooling":"AIR"}""",
+        )
+        assertEquals(null, old.cylinders)
+        assertEquals(EngineLayout.UNKNOWN, old.layout)
+        assertEquals(FinalDrive.CHAIN, old.finalDrive)
     }
 }

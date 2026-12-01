@@ -68,6 +68,8 @@ import io.github.nanunic9379.rideplan.social.NostrService
 import io.github.nanunic9379.rideplan.social.PublishOutcome
 import io.github.nanunic9379.rideplan.social.FollowPhotoSpotOutcome
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.launch
 
@@ -83,7 +85,8 @@ fun PhotoSpotsPage(store: ProfileStore, rides: RideScreenState, openUrl: ((Strin
         Text(stringResource(Res.string.photo_spots_help), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Button(
             onClick = { rides.stack = emptyList(); rides.page = io.github.nanunic9379.rideplan.ride.Page.MAP; rides.choosingPhotoSpot = true },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min),
+            shape = Radius.Control,
         ) { Text(stringResource(Res.string.photo_spots_add)) }
         if (store.data.photoSpots.isEmpty()) {
             Text(stringResource(Res.string.photo_spots_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -141,7 +144,7 @@ fun PhotoSpotsPage(store: ProfileStore, rides: RideScreenState, openUrl: ((Strin
             onDismissRequest = { confirmDelete = null },
             title = { Text(stringResource(Res.string.photo_spots_delete)) },
             text = { Text(stringResource(Res.string.photo_spots_delete_confirm, spot.name)) },
-            confirmButton = { Button(onClick = { store.update { it.deletePhotoSpot(spot.id) }; confirmDelete = null }) { Text(stringResource(Res.string.photo_spots_delete)) } },
+            confirmButton = { Button(onClick = { store.update { it.deletePhotoSpot(spot.id) }; confirmDelete = null }, shape = Radius.Control) { Text(stringResource(Res.string.photo_spots_delete)) } },
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(Res.string.route_cancel)) } },
         )
     }
@@ -182,7 +185,7 @@ private fun PhotoSpotPublishDialog(spot: PhotoSpot, busy: Boolean, onDismiss: ()
                 PhotoShareChoice(stringResource(Res.string.photo_spots_url), link, spot.photoUrl != null) { link = it }
             }
         },
-        confirmButton = { Button(onClick = { onPublish(spot.copy(shareName = name, shareDetails = details, sharePhotoUrl = link)) }, enabled = !busy && (name || details || (link && spot.photoUrl != null))) { Text(stringResource(if (busy) Res.string.photo_spots_publishing else Res.string.photo_spots_publish)) } },
+        confirmButton = { Button(onClick = { onPublish(spot.copy(shareName = name, shareDetails = details, sharePhotoUrl = link)) }, enabled = !busy && (name || details || (link && spot.photoUrl != null)), shape = Radius.Control) { Text(stringResource(if (busy) Res.string.photo_spots_publishing else Res.string.photo_spots_publish)) } },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(Res.string.route_cancel)) } },
     )
 }
@@ -211,7 +214,7 @@ private fun FollowPhotoSpotBox(nostr: NostrService) {
             if (result is FollowPhotoSpotOutcome.Imported) address = ""
             busy = false
         }
-    }, enabled = !busy && address.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.photo_spots_import)) }
+    }, enabled = !busy && address.isNotBlank(), modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) { Text(stringResource(Res.string.photo_spots_import)) }
     outcome?.let { result ->
         val message = when (result) {
             is FollowPhotoSpotOutcome.Imported -> stringResource(Res.string.photo_spots_imported, result.spot.name)
@@ -247,7 +250,7 @@ fun PhotoSpotEditorDialog(
                 Text(stringResource(Res.string.photo_spots_url_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        confirmButton = { Button(onClick = { onSave(name.trim(), details.trim(), url.trim()) }, enabled = name.isNotBlank() && validUrl) { Text(stringResource(Res.string.stop_edit_done)) } },
+        confirmButton = { Button(onClick = { onSave(name.trim(), details.trim(), url.trim()) }, enabled = name.isNotBlank() && validUrl, shape = Radius.Control) { Text(stringResource(Res.string.stop_edit_done)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.route_cancel)) } },
     )
 }
@@ -278,6 +281,7 @@ fun NewPhotoSpotSheet(point: LatLon, onDismiss: () -> Unit, onSave: (PhotoSpot) 
                 Button(
                     onClick = { onSave(PhotoSpot(ProfileData.newId(), name.trim(), details.trim(), point.lat, point.lon, url.trim().ifEmpty { null })) },
                     enabled = name.isNotBlank() && validUrl,
+                    shape = Radius.Control,
                 ) { Text(stringResource(Res.string.stop_edit_done)) }
             }
         }

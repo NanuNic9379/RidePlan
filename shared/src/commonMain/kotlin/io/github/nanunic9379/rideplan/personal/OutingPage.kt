@@ -59,6 +59,7 @@ import io.github.nanunic9379.rideplan.resources.lean_before
 import io.github.nanunic9379.rideplan.resources.lean_brake
 import io.github.nanunic9379.rideplan.resources.lean_brake_value
 import io.github.nanunic9379.rideplan.resources.lean_chart_lean
+import io.github.nanunic9379.rideplan.resources.lean_how_button
 import io.github.nanunic9379.rideplan.resources.lean_chart_speed
 import io.github.nanunic9379.rideplan.resources.lean_corrections
 import io.github.nanunic9379.rideplan.resources.lean_curves
@@ -192,6 +193,8 @@ fun OutingPage(
         } else if (track != null && !store.data.settings.leanStats) {
             Text(stringResource(Res.string.lean_off_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        // How far the figures can be trusted (#296 A4): outings recorded before it have none.
+        track?.quality?.let { QualitySection(it, track.summary.totalS, lean?.status) }
         TextButton(onClick = { rides.open(io.github.nanunic9379.rideplan.ride.Dest.RideDetail(rideId)) }, modifier = Modifier.heightIn(min = Touch.Min)) {
             Text(stringResource(Res.string.outing_open_ride))
         }
@@ -334,6 +337,13 @@ private fun LeanSection(lean: LeanSummary, others: List<OutingTrack>, csv: (() -
         container = MaterialTheme.colorScheme.surfaceContainerHigh,
         content = MaterialTheme.colorScheme.onSurface,
     )
+    var explain by remember { mutableStateOf<Explain?>(null) }
+    explain?.let { ExplainDialog(it) { explain = null } }
+    TextButton(onClick = { explain = Explain.HOW }, modifier = Modifier.heightIn(min = Touch.Min)) {
+        Icon(AppIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(Res.string.lean_how_button))
+    }
     // The sensors keep at most 6 hours: say so rather than let the rest look like a straight road.
     lean.leanUntilS?.let { Muted(stringResource(Res.string.lean_truncated, durationText(it.toDouble()))) }
     if (lean.curves.isEmpty()) {
@@ -354,7 +364,7 @@ private fun LeanSection(lean: LeanSummary, others: List<OutingTrack>, csv: (() -
         lean.curves.sortedByDescending { it.absLean }.take(5).forEachIndexed { i, c ->
             if (i > 0) GroupDivider()
             CurveRow(c, open == c) { open = if (open == c) null else c }
-            if (open == c) CurveDetail(c, others)
+            if (open == c) CurveDetail(c, others) { explain = it }
         }
     }
     // A count, not a judgement: curves where the lean came off and went in again at least twice.
@@ -365,7 +375,7 @@ private fun LeanSection(lean: LeanSummary, others: List<OutingTrack>, csv: (() -
             changing.forEachIndexed { i, c ->
                 if (i > 0) GroupDivider()
                 CurveRow(c, open == c) { open = if (open == c) null else c }
-                if (open == c) CurveDetail(c, others)
+                if (open == c) CurveDetail(c, others) { explain = it }
             }
         }
     }
@@ -444,7 +454,7 @@ private fun CurveRow(c: CurveStat, open: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CurveDetail(c: CurveStat, others: List<OutingTrack>) {
+private fun CurveDetail(c: CurveStat, others: List<OutingTrack>, explain: (Explain) -> Unit) {
     val units = LocalUnits.current
     val lean = remember(c) { TrackCodec.decodeSeries(c.leanSeries) }
     val kmh = remember(c) { TrackCodec.decodeSeries(c.kmhSeries) }
@@ -454,7 +464,7 @@ private fun CurveDetail(c: CurveStat, others: List<OutingTrack>) {
             LegendItem(Brand.Orange, stringResource(Res.string.lean_chart_lean))
             LegendItem(Brand.Sky, stringResource(Res.string.lean_chart_speed))
         }
-        Detail(stringResource(Res.string.lean_physics), "${abs(c.physicsLean)}°")
+        Detail(stringResource(Res.string.lean_physics), "${abs(c.physicsLean)}°") { explain(Explain.PHYSICS) }
         Detail(stringResource(Res.string.lean_mean), "${c.meanLean}°")
         Detail(stringResource(Res.string.lean_speeds), listOf(c.entryKmh, c.apexKmh, c.exitKmh).joinToString(" → ") { Measures.speedText(it.toDouble(), units) })
         if (c.brake >= 0.5) {
@@ -462,11 +472,11 @@ private fun CurveDetail(c: CurveStat, others: List<OutingTrack>) {
             Detail(
                 stringResource(Res.string.lean_brake),
                 stringResource(Res.string.lean_brake_value, "${c.brake}", if (at < 0) stringResource(Res.string.lean_before, "${-at}") else stringResource(Res.string.lean_inside, "$at")),
-            )
+            ) { explain(Explain.BRAKE) }
         }
-        Detail(stringResource(Res.string.lean_trail), stringResource(if (c.trailBraking) Res.string.lean_yes else Res.string.lean_no))
-        Detail(stringResource(Res.string.lean_reopen), c.reopenS?.let { stringResource(Res.string.lean_reopen_value, "$it") } ?: stringResource(Res.string.lean_reopen_never))
-        Detail(stringResource(Res.string.lean_corrections), "${c.corrections}")
+        Detail(stringResource(Res.string.lean_trail), stringResource(if (c.trailBraking) Res.string.lean_yes else Res.string.lean_no)) { explain(Explain.TRAIL) }
+        Detail(stringResource(Res.string.lean_reopen), c.reopenS?.let { stringResource(Res.string.lean_reopen_value, "$it") } ?: stringResource(Res.string.lean_reopen_never)) { explain(Explain.REOPEN) }
+        Detail(stringResource(Res.string.lean_corrections), "${c.corrections}") { explain(Explain.CORRECTIONS) }
         val before = remember(c, others) { OutingFacts.sameCurve(c, others) }
         if (before.isNotEmpty()) {
             Text(stringResource(Res.string.lean_same_curve), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
@@ -475,11 +485,13 @@ private fun CurveDetail(c: CurveStat, others: List<OutingTrack>) {
     }
 }
 
+/** A label and its value; [info] adds the (i) that explains how it is calculated (#296 A3). */
 @Composable
-private fun Detail(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+internal fun Detail(label: String, value: String, info: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.bodyMedium)
+        if (info != null) InfoButton(label, info)
     }
 }
 

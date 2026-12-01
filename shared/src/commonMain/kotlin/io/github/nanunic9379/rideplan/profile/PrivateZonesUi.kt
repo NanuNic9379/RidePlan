@@ -10,7 +10,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -47,8 +46,7 @@ import io.github.nanunic9379.rideplan.resources.zones_title
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PrivateZone
 import io.github.nanunic9379.rideplan.ride.PrivateZones
-import io.github.nanunic9379.rideplan.ui.ChoiceChip
-import io.github.nanunic9379.rideplan.ui.ChoiceChipRow
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import org.jetbrains.compose.resources.stringResource
 
@@ -141,11 +139,11 @@ private fun AddZoneDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                ChoiceChipRow {
-                    PrivateZone.RADII_M.forEach { r ->
-                        ChoiceChip(selected = radius == r, onClick = { radius = r }, label = stringResource(Res.string.zones_radius, r))
-                    }
-                }
+                ChoiceGrid(
+                    PrivateZone.RADII_M.map { stringResource(Res.string.zones_radius, it) },
+                    PrivateZone.RADII_M.indexOf(radius),
+                    onSelect = { radius = PrivateZone.RADII_M[it] },
+                )
             }
         },
         confirmButton = {

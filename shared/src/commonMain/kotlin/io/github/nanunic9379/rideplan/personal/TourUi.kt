@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -68,6 +69,8 @@ import io.github.nanunic9379.rideplan.resources.tour_skip
 import io.github.nanunic9379.rideplan.resources.tour_stops_text
 import io.github.nanunic9379.rideplan.resources.tour_stops_title
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -141,10 +144,10 @@ fun TourOfferDialog(onStart: () -> Unit, onLater: () -> Unit) {
         title = { Text(stringResource(Res.string.tour_offer_title)) },
         text = { Text(stringResource(Res.string.tour_offer_text)) },
         confirmButton = {
-            TextButton(onClick = onStart, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text(stringResource(Res.string.tour_offer_start)) }
+            TextButton(onClick = onStart, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.tour_offer_start)) }
         },
         dismissButton = {
-            TextButton(onClick = onLater, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text(stringResource(Res.string.tour_offer_later)) }
+            TextButton(onClick = onLater, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.tour_offer_later)) }
         },
     )
 }
@@ -169,7 +172,7 @@ fun TourDialog(onClose: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = onClose, modifier = Modifier.defaultMinSize(minHeight = 48.dp, minWidth = 48.dp)) {
+                    TextButton(onClick = onClose, modifier = Modifier.defaultMinSize(minHeight = Touch.Min, minWidth = Touch.Min)) {
                         Text(stringResource(Res.string.tour_skip))
                     }
                 }
@@ -201,11 +204,13 @@ fun TourDialog(onClose: () -> Unit) {
                     OutlinedButton(
                         onClick = { index-- },
                         enabled = index > 0,
-                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 52.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = Touch.Glove),
+                        shape = Radius.Control,
                     ) { Text(stringResource(Res.string.tour_back)) }
                     Button(
                         onClick = { if (last) onClose() else index++ },
-                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 52.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = Touch.Glove),
+                        shape = Radius.Control,
                     ) { Text(stringResource(if (last) Res.string.tour_done else Res.string.tour_next)) }
                 }
             }

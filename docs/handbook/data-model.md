@@ -23,7 +23,7 @@ The diagram lists the main fields only; the code is the authority
 | `PhotoSpot` | Local photographer spot: name, details, coordinates, optional photo URL, enabled, per-field "share" flags and the Nostr address if it was imported. |
 | `Bike` | Garage entry: name, type, engine class, tank and consumption or electric range, drive and cooling, odometer, maintenance rules and log. Drives engine-size rules and range. |
 | `AppSettings` | The settings of [Product](product.md#settings), plus `EmergencySettings` (crash alert and contacts). |
-| `OutingTrack` | A ride actually ridden: ride id, day, start time, compact encoded points with time, speed and altitude, summary, optional lean summary. Phone and backup only. |
+| `OutingTrack` | A ride actually ridden: ride id, day, start time, compact encoded points with time, speed and altitude, summary, optional lean summary and recording quality (see [Riding telemetry](riding-telemetry.md)). Phone and backup only. |
 
 ## Other persisted data
 
