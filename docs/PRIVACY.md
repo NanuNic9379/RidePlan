@@ -50,9 +50,11 @@ navigation: your position is used only on the phone.
   during navigation. Contacts you pick are stored only on the phone.
 
 - Only if you turn on **voice commands** (off by default): `RECORD_AUDIO`, asked the first time you tap
-  the microphone button on the navigation screen. The microphone is open only after that tap, for one
-  short command ("repeat", "next stop", "how far", "skip the stop", "mute", "end navigation"), and closes
-  at once. Speech is recognized **on the phone** by Android's on-device recognizer, which needs Android
+  the microphone button on the navigation screen. The microphone is open only after that tap, or after a
+  press of your headset or intercom media button while navigating (you can turn that off or choose a
+  single or double press; the button is held only during navigation), or once right after the app asks
+  "End navigation?" by voice, for one short command ("repeat", "next stop", "how far", "nearest fuel",
+  "skip the stop", "mute", "end navigation"), and closes at once. Speech is recognized **on the phone** by Android's on-device recognizer, which needs Android
   12 or later and the offline speech pack of your language; RidePlan never uses the online recognizer,
   so on a phone without it the option stays off. Nothing is recorded or stored, and no audio is sent
   to us or to anyone chosen by the app.

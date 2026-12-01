@@ -40,6 +40,7 @@ import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
+import io.github.nanunic9379.rideplan.profile.VoiceButton
 import io.github.nanunic9379.rideplan.profile.WipeSummary
 import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.profile.symbol
@@ -124,6 +125,11 @@ import io.github.nanunic9379.rideplan.resources.now_playing_privacy_continue
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_text
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_title
 import io.github.nanunic9379.rideplan.resources.now_playing_text
+import io.github.nanunic9379.rideplan.resources.voice_button_double
+import io.github.nanunic9379.rideplan.resources.voice_button_note
+import io.github.nanunic9379.rideplan.resources.voice_button_off
+import io.github.nanunic9379.rideplan.resources.voice_button_single
+import io.github.nanunic9379.rideplan.resources.voice_button_title
 import io.github.nanunic9379.rideplan.resources.voice_commands_text
 import io.github.nanunic9379.rideplan.resources.voice_commands_title
 import io.github.nanunic9379.rideplan.resources.voice_commands_unavailable
@@ -430,6 +436,22 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
                     s.voiceCommands && voiceOk,
                     enabled = voiceOk,
                 ) { enabled -> store.update { it.copy(settings = it.settings.copy(voiceCommands = enabled)) } }
+                if (s.voiceCommands && voiceOk) {
+                    // Which press of the headset media button opens the microphone (#227).
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(Res.string.voice_button_title), style = MaterialTheme.typography.titleSmall)
+                        val buttonChoices = VoiceButton.entries
+                        Segmented(
+                            listOf(
+                                stringResource(Res.string.voice_button_off),
+                                stringResource(Res.string.voice_button_double),
+                                stringResource(Res.string.voice_button_single),
+                            ),
+                            buttonChoices.indexOf(s.voiceButton).coerceAtLeast(0),
+                        ) { i -> store.update { it.copy(settings = it.settings.copy(voiceButton = buttonChoices[i])) } }
+                        Text(stringResource(Res.string.voice_button_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
             platform?.mediaAccess?.let { media ->
                 GroupDivider()

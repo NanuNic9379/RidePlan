@@ -1058,9 +1058,17 @@
     <string name="voice_how_far">%1$s bis zum Ziel, etwa %2$s.</string>
     <string name="voice_how_far_no_time">%1$s bis zum Ziel.</string>
     <string name="voice_no_next_stop">Kein weiterer Halt vor dem Ziel.</string>
+    <string name="voice_nearest_fuel">Nächste Tankstelle: %1$s, in %2$s.</string>
+    <string name="voice_nearest_fuel_unnamed">Nächste Tankstelle in %1$s.</string>
+    <string name="voice_no_fuel">Auf dieser Route ist keine Tankstelle voraus bekannt.</string>
+    <string name="voice_button_title">Headset-Taste</string>
+    <string name="voice_button_off">Aus</string>
+    <string name="voice_button_double">Doppelt drücken</string>
+    <string name="voice_button_single">Einmal drücken</string>
+    <string name="voice_button_note">Die Medientaste von Headset oder Intercom öffnet während der Navigation das Mikrofon, auch bei ausgeschaltetem Bildschirm. Einmal drücken nimmt die Taste während der Navigation der Musik weg; beim Doppeldruck bleibt der einfache Druck bei der Musik.</string>
     <string name="voice_skipped">%1$s wird übersprungen.</string>
     <string name="voice_on">Sprachausgabe an.</string>
-    <string name="voice_confirm_end">Navigation beenden? Tippe auf das Mikrofon und sage Ja.</string>
+    <string name="voice_confirm_end">Navigation beenden? Sage Ja oder Nein.</string>
     <string name="voice_ending">Navigation wird beendet.</string>
     <string name="voice_not_ending">Okay, die Navigation läuft weiter.</string>
     <string name="voice_not_understood">Das habe ich nicht verstanden.</string>
@@ -1072,7 +1080,7 @@
     <string name="voice_button">Sprachbefehl</string>
     <string name="voice_listening">Ich höre zu…</string>
     <string name="voice_commands_title">Sprachbefehle</string>
-    <string name="voice_commands_text">Tippe in der Navigation auf das Mikrofon und sage: wiederhole, nächster Halt, wie weit, Halt überspringen, stumm, Navigation beenden. Die Erkennung läuft auf dem Handy, es verlässt kein Ton das Gerät. Das Mikrofon ist nur nach deinem Tippen offen.</string>
+    <string name="voice_commands_text">Tippe in der Navigation auf das Mikrofon oder drücke die Medientaste deines Headsets und sage: wiederhole, nächster Halt, wie weit, nächste Tankstelle, Halt überspringen, stumm, Navigation beenden. Die Erkennung läuft auf dem Handy, es verlässt kein Ton das Gerät. Das Mikrofon ist nur nach deinem Tippen oder Drücken offen und einmal nach der Frage, die Navigation zu beenden.</string>
     <string name="voice_commands_unavailable">Auf diesem Handy nicht verfügbar: Es braucht Android 12 oder neuer und ein Offline-Sprachpaket für deine Sprache. RidePlan nutzt nie eine Online-Erkennung.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Ungenutzte Kartendaten entfernen</string>

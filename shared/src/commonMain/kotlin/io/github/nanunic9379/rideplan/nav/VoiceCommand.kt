@@ -1,7 +1,7 @@
 package io.github.nanunic9379.rideplan.nav
 
 /** What the rider can ask by voice during navigation (#227): a small fixed grammar, no free dictation. */
-enum class VoiceCommand { REPEAT, NEXT_STOP, HOW_FAR, SKIP_STOP, MUTE, UNMUTE, END_NAVIGATION }
+enum class VoiceCommand { REPEAT, NEXT_STOP, HOW_FAR, NEAREST_FUEL, SKIP_STOP, MUTE, UNMUTE, END_NAVIGATION }
 
 /** The answer to "End navigation?" (#227). */
 enum class VoiceAnswer { YES, NO }
@@ -47,7 +47,7 @@ object VoiceCommands {
 
     private val PRIORITY = listOf(
         VoiceCommand.UNMUTE, VoiceCommand.MUTE, VoiceCommand.END_NAVIGATION, VoiceCommand.SKIP_STOP,
-        VoiceCommand.NEXT_STOP, VoiceCommand.HOW_FAR, VoiceCommand.REPEAT,
+        VoiceCommand.NEXT_STOP, VoiceCommand.HOW_FAR, VoiceCommand.NEAREST_FUEL, VoiceCommand.REPEAT,
     )
 
     private val ACCENTS = mapOf(
@@ -80,6 +80,7 @@ object VoiceCommands {
             VoiceCommand.REPEAT to listOf("repeat", "say again", "say that again", "repeat that"),
             VoiceCommand.NEXT_STOP to listOf("next stop", "where is the next stop"),
             VoiceCommand.HOW_FAR to listOf("how far", "how long", "how much longer", "time left", "arrival time", "eta", "when do i arrive"),
+            VoiceCommand.NEAREST_FUEL to listOf("nearest fuel", "nearest gas", "nearest gas station", "nearest petrol", "nearest petrol station", "next fuel", "next gas station", "where can i refuel", "where can i get fuel"),
             VoiceCommand.SKIP_STOP to listOf("skip stop", "skip the stop", "skip next stop", "skip the next stop"),
             VoiceCommand.MUTE to listOf("mute", "be quiet", "silence", "voice off"),
             VoiceCommand.UNMUTE to listOf("unmute", "voice on", "sound on", "turn the voice on"),
@@ -89,6 +90,7 @@ object VoiceCommands {
             VoiceCommand.REPEAT to listOf("ripeti", "ripetere", "di nuovo", "ripeti istruzione"),
             VoiceCommand.NEXT_STOP to listOf("prossima tappa", "prossima fermata", "dov è la prossima tappa"),
             VoiceCommand.HOW_FAR to listOf("quanto manca", "quanto dista", "quanto tempo", "a che ora arrivo", "orario di arrivo"),
+            VoiceCommand.NEAREST_FUEL to listOf("distributore più vicino", "benzinaio più vicino", "prossimo distributore", "prossimo benzinaio", "distributore vicino", "dove faccio benzina", "dove posso fare benzina"),
             VoiceCommand.SKIP_STOP to listOf("salta tappa", "salta la tappa", "salta la prossima tappa", "salta prossima tappa", "salta fermata", "salta la fermata"),
             VoiceCommand.MUTE to listOf("silenzio", "muto", "muta", "zitto", "disattiva voce", "disattiva la voce"),
             VoiceCommand.UNMUTE to listOf("riattiva", "riattiva voce", "riattiva la voce", "attiva voce", "attiva la voce", "voce attiva"),
@@ -98,6 +100,7 @@ object VoiceCommands {
             VoiceCommand.REPEAT to listOf("wiederhole", "wiederholen", "noch einmal", "nochmal"),
             VoiceCommand.NEXT_STOP to listOf("nächster halt", "nächster stopp", "nächste station", "wo ist der nächste halt"),
             VoiceCommand.HOW_FAR to listOf("wie weit", "wie lange", "restzeit", "ankunftszeit", "wann komme ich an"),
+            VoiceCommand.NEAREST_FUEL to listOf("nächste tankstelle", "nächste tanke", "tankstelle in der nähe", "wo kann ich tanken", "wo tanken"),
             VoiceCommand.SKIP_STOP to listOf("halt überspringen", "stopp überspringen", "überspringe den halt", "überspringe den stopp", "nächsten halt überspringen"),
             VoiceCommand.MUTE to listOf("stumm", "ton aus", "sprachausgabe aus", "sei still", "ruhe"),
             VoiceCommand.UNMUTE to listOf("stumm aus", "ton an", "sprachausgabe an", "stummschaltung aus"),
@@ -107,6 +110,7 @@ object VoiceCommands {
             VoiceCommand.REPEAT to listOf("répète", "répéter", "encore une fois", "répète l instruction"),
             VoiceCommand.NEXT_STOP to listOf("prochain arrêt", "prochaine étape", "où est le prochain arrêt"),
             VoiceCommand.HOW_FAR to listOf("combien reste", "combien de temps", "encore loin", "c est encore loin", "heure d arrivée", "à quelle heure j arrive"),
+            VoiceCommand.NEAREST_FUEL to listOf("station service la plus proche", "prochaine station service", "station service", "station essence", "où faire le plein", "où puis je faire le plein"),
             VoiceCommand.SKIP_STOP to listOf("sauter l arrêt", "saute l arrêt", "passer l arrêt", "ignorer l arrêt", "sauter l étape", "saute l étape", "sauter la prochaine étape"),
             VoiceCommand.MUTE to listOf("silence", "muet", "coupe le son", "coupe la voix", "couper la voix", "tais toi"),
             VoiceCommand.UNMUTE to listOf("réactive", "réactive la voix", "active la voix", "remets le son", "rétablis le son"),
@@ -116,6 +120,7 @@ object VoiceCommands {
             VoiceCommand.REPEAT to listOf("repite", "repetir", "otra vez", "repite la instrucción"),
             VoiceCommand.NEXT_STOP to listOf("siguiente parada", "próxima parada", "dónde está la siguiente parada"),
             VoiceCommand.HOW_FAR to listOf("cuánto falta", "a qué distancia", "cuánto tiempo", "a qué hora llego", "hora de llegada"),
+            VoiceCommand.NEAREST_FUEL to listOf("gasolinera más cercana", "gasolinera cercana", "próxima gasolinera", "siguiente gasolinera", "dónde repostar", "dónde puedo repostar"),
             VoiceCommand.SKIP_STOP to listOf("saltar parada", "salta la parada", "saltar la parada", "salta parada", "omitir parada", "omite la parada", "salta la siguiente parada", "saltar la siguiente parada"),
             VoiceCommand.MUTE to listOf("silencio", "silenciar", "silencia", "mute", "cállate", "sin voz"),
             VoiceCommand.UNMUTE to listOf("quitar silencio", "quita el silencio", "activa la voz", "activar voz", "reactivar", "con voz"),
