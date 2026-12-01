@@ -119,7 +119,9 @@ the app** (off by default); otherwise only the road ridden and its distance and 
 This data is stored only in the profile file on the phone, and in the backup file if you make one.
 It is never sent anywhere: it is not part of a shared ride, a QR code, a link or Nostr. It leaves the
 phone only if you export it yourself: **Export GPX** (the road without times, with your private zones
-and the first and last km removed) or **Export curves (CSV)** (figures per curve, with no positions).
+and the first and last km removed), **Export curves (CSV)** (figures per curve, with no positions) or
+**Points CSV (no positions)** (one line per recorded point: seconds from the start, speed, lean and
+distance so far, with no latitude, longitude or clock time).
 
 To delete it: on the outing page, **Delete road** removes the recorded road and its lean data;
 undoing **Mark as done** or deleting the ride removes its outings too; **Delete all data** in Settings

@@ -83,4 +83,47 @@ object OutingFacts {
             append(c.lateral ?: "").append('\n')
         }
     }
+
+    /** The first line of [pointsCsv]: what each column holds and its unit. */
+    const val POINTS_CSV_UNITS =
+        "# t_s: seconds from the start; speed_kmh: GPS speed in km/h; " +
+            "lean_deg: lean in degrees (positive to the right; empty where there is no lean data); " +
+            "distance_km: distance ridden from the start in km. No positions and no clock times."
+
+    /**
+     * One line per recorded point (#296 E7), for a spreadsheet: time from the start, speed, lean and
+     * the distance so far. Like [curvesCsv] it may be shared, so it holds no latitude, longitude or
+     * wall-clock time: only seconds relative to the start. A point with no lean value gets an empty
+     * cell, never 0 (missing is not upright), and so does one with no speed. Decimals always use '.'.
+     *
+     * [leanAt] is [LeanSummary.leanPoints]; it is used only when it matches the track point for point.
+     */
+    fun pointsCsv(points: List<TrackPoint>, leanAt: List<Int?>?): String = buildString {
+        val lean = leanAt?.takeIf { it.size == points.size }
+        append(csvCell(POINTS_CSV_UNITS)).append('\n')
+        append("t_s,speed_kmh,lean_deg,distance_km\n")
+        var km = 0.0
+        points.forEachIndexed { i, p ->
+            if (i > 0) km += distanceKm(points[i - 1].point, p.point)
+            append(p.t).append(',')
+            append(p.kmh?.toString().orEmpty()).append(',')
+            append(lean?.get(i)?.toString().orEmpty()).append(',')
+            append(decimal(km, 3)).append('\n')
+        }
+    }
+
+    /** A CSV cell, quoted when it holds a comma, a quote or a line break. */
+    internal fun csvCell(text: String): String =
+        if (text.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + text.replace("\"", "\"\"") + "\""
+        else text
+
+    /** [value] with [places] decimals and always a '.', whatever the phone's language. */
+    internal fun decimal(value: Double, places: Int): String {
+        var scale = 1L
+        repeat(places) { scale *= 10 }
+        val scaled = kotlin.math.round(kotlin.math.abs(value) * scale).toLong()
+        val sign = if (value < 0 && scaled != 0L) "-" else ""
+        if (places == 0) return "$sign$scaled"
+        return "$sign${scaled / scale}.${(scaled % scale).toString().padStart(places, '0')}"
+    }
 }

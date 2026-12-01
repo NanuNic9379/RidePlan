@@ -127,6 +127,11 @@ data class Bike(
     /** Number of cylinders; null when not known (and always for an electric bike). */
     val cylinders: Int? = null,
     val layout: EngineLayout = EngineLayout.UNKNOWN,
+    /**
+     * The tyres fitted, as the rider writes them ("Michelin Road 6"): free text, only shown back
+     * (#296). Kept in the profile and its backup, never in a shared ride.
+     */
+    val tyres: String = "",
 ) {
     /** Kilometres on a full tank (or charge); null when it is not known. */
     val rangeKm: Int?
@@ -142,6 +147,30 @@ data class Bike(
     /** Under 150 cc motorways are always avoided (#8), whatever the route preferences say. */
     val avoidsMotorways: Boolean get() = engine == Engine.UP_TO_150
 }
+
+/** Longest tyre description kept: a brand and a model, not a note. */
+const val TYRES_MAX_LENGTH = 60
+
+/** When the current tyres went on (#296): the last tyre change in the maintenance log. */
+data class TyreFitting(val at: Long, val odometerKm: Int, val kmSince: Int?)
+
+/**
+ * The tyres of the bike on a day: the last [MaintenanceTask.TIRES] record at or before [at]
+ * (now by default), with the km ridden since when the odometer allows it. Null with no record.
+ */
+fun Bike.tyreFitting(at: Long = Long.MAX_VALUE): TyreFitting? {
+    val record = maintenanceLog.filter { it.task == MaintenanceTask.TIRES && it.completedAt <= at }
+        .maxWithOrNull(compareBy<MaintenanceRecord>({ it.completedAt }, { it.odometerKm })) ?: return null
+    val since = (odometerKm - record.odometerKm).takeIf { record.odometerKm > 0 && it >= 0 }
+    return TyreFitting(record.completedAt, record.odometerKm, since)
+}
+
+/**
+ * Whether [Bike.tyres] describes the tyres used on [day]: true unless the tyres were changed
+ * after that day, when the text may name the new ones.
+ */
+fun Bike.tyresValidOn(day: Long): Boolean =
+    tyres.isNotBlank() && maintenanceLog.none { it.task == MaintenanceTask.TIRES && it.completedAt > day }
 
 /**
  * The route options a ride really uses with [bike]: the bike's rules win over preferences.

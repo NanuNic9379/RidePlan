@@ -334,6 +334,11 @@
     <string name="garage_note">Das Standard-Motorrad bestimmt die Regeln neuer Touren.</string>
     <string name="bike_new">Neues Motorrad</string>
     <string name="bike_name">Name</string>
+    <string name="bike_tyres">Reifen</string>
+    <string name="bike_tyres_hint">Marke und Modell, z. B. Michelin Road 6</string>
+    <string name="bike_tyres_fitted">Montiert am %1$s</string>
+    <string name="bike_tyres_fitted_km">Montiert am %1$s (vor %2$s)</string>
+    <string name="bike_tyres_source">Das Datum stammt vom letzten Mal, als du bei den Reifen in der Wartung auf Erledigt getippt hast.</string>
     <string name="bike_type">Typ</string>
     <string name="bike_naked">Naked</string>
     <string name="bike_touring">Tourer</string>
@@ -1025,6 +1030,7 @@
     <string name="lean_most">Meiste Schräglage</string>
     <string name="lean_more_changes">Kurven mit mehr Schräglagenänderungen</string>
     <string name="lean_export_csv">Kurven exportieren (CSV)</string>
+    <string name="outing_export_points_csv">Punkte-CSV (ohne Positionen)</string>
     <string name="lean_after">nach %1$s</string>
     <string name="lean_chart_lean">Schräglage</string>
     <string name="lean_chart_speed">Tempo</string>

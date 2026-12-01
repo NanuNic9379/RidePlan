@@ -334,6 +334,11 @@
     <string name="garage_note">La moto predefinita decide le regole dei giri nuovi.</string>
     <string name="bike_new">Nuova moto</string>
     <string name="bike_name">Nome</string>
+    <string name="bike_tyres">Pneumatici</string>
+    <string name="bike_tyres_hint">Marca e modello, es. Michelin Road 6</string>
+    <string name="bike_tyres_fitted">Montati il %1$s</string>
+    <string name="bike_tyres_fitted_km">Montati il %1$s (%2$s fa)</string>
+    <string name="bike_tyres_source">La data viene dall'ultima volta che hai premuto Fatto sui pneumatici in Manutenzione.</string>
     <string name="bike_type">Tipo</string>
     <string name="bike_naked">Naked</string>
     <string name="bike_touring">Turismo</string>
@@ -1025,6 +1030,7 @@
     <string name="lean_most">Più piega</string>
     <string name="lean_more_changes">Curve con più variazioni di piega</string>
     <string name="lean_export_csv">Esporta curve (CSV)</string>
+    <string name="outing_export_points_csv">CSV dei punti (senza posizioni)</string>
     <string name="lean_after">dopo %1$s</string>
     <string name="lean_chart_lean">Piega</string>
     <string name="lean_chart_speed">Velocità</string>

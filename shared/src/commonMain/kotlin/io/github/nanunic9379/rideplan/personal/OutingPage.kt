@@ -59,6 +59,7 @@ import io.github.nanunic9379.rideplan.resources.lean_curves
 import io.github.nanunic9379.rideplan.resources.lean_disclaimer
 import io.github.nanunic9379.rideplan.resources.lean_distribution
 import io.github.nanunic9379.rideplan.resources.lean_export_csv
+import io.github.nanunic9379.rideplan.resources.outing_export_points_csv
 import io.github.nanunic9379.rideplan.resources.lean_how_button
 import io.github.nanunic9379.rideplan.resources.lean_left
 import io.github.nanunic9379.rideplan.resources.lean_more_changes
@@ -137,6 +138,7 @@ fun OutingPage(
         )
         // Editable later (#296 D1): the rider may not have answered at the end of the ride.
         RoadSurfacePicker(saved.surface(day)) { s -> store.update { it.setOutingSurface(rideId, day, s) } }
+        OutingTyres(store.data.bikes, saved.bikeName(day, store.data.bikes), day)
         val leanAt = remember(track) { track?.lean?.leanPoints() }
         val lean = track?.lean
         // In the order they were ridden: "Curve 12" is the twelfth.
@@ -217,6 +219,12 @@ fun OutingPage(
                     store.update { it.deleteTrack(rideId, day) }
                     undoSnackbar(deletedMessage) { store.update { it.attachTrack(rideId, day, track) } }
                 }, Modifier.weight(1f))
+            }
+            // Per point (#296 E7): seconds from the start, speed, lean, distance; no positions or clock times.
+            actions?.shareFiles?.takeIf { points.isNotEmpty() }?.let { share ->
+                TonalAction(AppIcons.Document, stringResource(Res.string.outing_export_points_csv), {
+                    share(listOf("$rideTitle ${isoDate(day)} points.csv".replace(Regex("""[\\/:*?"<>|]"""), " ") to OutingFacts.pointsCsv(points, leanAt)))
+                }, Modifier.fillMaxWidth())
             }
             // The PDF report (#344): only with the curves kept, made on the phone.
             var reporting by remember { mutableStateOf(false) }

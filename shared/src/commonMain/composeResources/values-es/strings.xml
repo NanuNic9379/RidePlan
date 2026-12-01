@@ -335,6 +335,11 @@
     <string name="garage_note">La moto predeterminada decide las reglas de las rutas nuevas.</string>
     <string name="bike_new">Moto nueva</string>
     <string name="bike_name">Nombre</string>
+    <string name="bike_tyres">Neumáticos</string>
+    <string name="bike_tyres_hint">Marca y modelo, p. ej. Michelin Road 6</string>
+    <string name="bike_tyres_fitted">Montados el %1$s</string>
+    <string name="bike_tyres_fitted_km">Montados el %1$s (hace %2$s)</string>
+    <string name="bike_tyres_source">La fecha viene de la última vez que pulsaste Hecho en los neumáticos en Mantenimiento.</string>
     <string name="bike_type">Tipo</string>
     <string name="bike_naked">Naked</string>
     <string name="bike_touring">Turismo</string>
@@ -1026,6 +1031,7 @@
     <string name="lean_most">Más inclinación</string>
     <string name="lean_more_changes">Curvas con más variaciones de inclinación</string>
     <string name="lean_export_csv">Exportar curvas (CSV)</string>
+    <string name="outing_export_points_csv">CSV de puntos (sin posiciones)</string>
     <string name="lean_after">tras %1$s</string>
     <string name="lean_chart_lean">Inclinación</string>
     <string name="lean_chart_speed">Velocidad</string>
