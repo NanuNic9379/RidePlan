@@ -1019,6 +1019,7 @@
     <string name="lean_most">Plus d’angle</string>
     <string name="lean_more_changes">Virages avec plus de variations d’angle</string>
     <string name="lean_export_csv">Exporter les virages (CSV)</string>
+    <string name="outing_export_points_csv">CSV des points (sans positions)</string>
     <string name="lean_after">après %1$s</string>
     <string name="lean_chart_lean">Angle</string>
     <string name="lean_chart_speed">Vitesse</string>

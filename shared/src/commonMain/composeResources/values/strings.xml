@@ -1019,6 +1019,7 @@
     <string name="lean_most">Most lean</string>
     <string name="lean_more_changes">Curves with more lean changes</string>
     <string name="lean_export_csv">Export curves (CSV)</string>
+    <string name="outing_export_points_csv">Points CSV (no positions)</string>
     <string name="lean_after">after %1$s</string>
     <string name="lean_chart_lean">Lean</string>
     <string name="lean_chart_speed">Speed</string>

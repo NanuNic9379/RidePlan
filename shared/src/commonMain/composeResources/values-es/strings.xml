@@ -1019,6 +1019,7 @@
     <string name="lean_most">Más inclinación</string>
     <string name="lean_more_changes">Curvas con más variaciones de inclinación</string>
     <string name="lean_export_csv">Exportar curvas (CSV)</string>
+    <string name="outing_export_points_csv">CSV de puntos (sin posiciones)</string>
     <string name="lean_after">tras %1$s</string>
     <string name="lean_chart_lean">Inclinación</string>
     <string name="lean_chart_speed">Velocidad</string>

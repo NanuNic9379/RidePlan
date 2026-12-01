@@ -1018,6 +1018,7 @@
     <string name="lean_most">Più piega</string>
     <string name="lean_more_changes">Curve con più variazioni di piega</string>
     <string name="lean_export_csv">Esporta curve (CSV)</string>
+    <string name="outing_export_points_csv">CSV dei punti (senza posizioni)</string>
     <string name="lean_after">dopo %1$s</string>
     <string name="lean_chart_lean">Piega</string>
     <string name="lean_chart_speed">Velocità</string>
