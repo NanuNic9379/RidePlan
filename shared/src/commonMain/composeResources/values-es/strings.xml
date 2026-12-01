@@ -401,7 +401,7 @@
     <string name="maintenance_shaft_oil">Cambiar aceite del cardán</string>
     <string name="maintenance_belt_check">Revisar correa</string>
     <string name="maintenance_engine_oil">Aceite del motor</string>
-    <string name="maintenance_tires">Revisar neumáticos</string>
+    <string name="maintenance_tires">Cambio de neumáticos</string>
     <string name="maintenance_brake_pads">Revisar pastillas de freno</string>
     <string name="maintenance_brake_fluid">Líquido de frenos</string>
     <string name="maintenance_coolant">Refrigerante</string>
@@ -1321,6 +1321,15 @@
     <string name="report_pdf_planned">Carretera planificada</string>
     <string name="report_pdf_no_lean">Sin datos de inclinación</string>
     <string name="report_pdf_side_value">hasta %1$d°, media %2$d°, %3$d curvas</string>
+    <string name="report_pdf_chart_decel">Deceleración, GPS (m/s²)</string>
+    <string name="report_pdf_decel_value">%1$s m/s²</string>
+    <string name="report_pdf_legend_title">Cómo leer este informe</string>
+    <string name="report_pdf_legend_lean">Inclinación (°), estimada con los sensores de movimiento del teléfono: por encima de la línea del cero la moto se inclina a la derecha, por debajo a la izquierda. Precisión de unos pocos grados.</string>
+    <string name="report_pdf_legend_speed">Velocidad (%1$s), medida por el GPS aproximadamente una vez por segundo.</string>
+    <string name="report_pdf_legend_decel">Deceleración (m/s²), calculada a partir del cambio de la velocidad GPS, que llega aproximadamente una vez por segundo (1 Hz): por encima de 0 = frenando, por debajo de 0 = acelerando. No es la maneta del freno: el freno motor y las subidas también cuentan. 9,8 m/s² = 1 g.</string>
+    <string name="report_pdf_legend_time">Los tres gráficos de una curva comparten un eje de tiempo, en segundos desde la entrada (0 s); empiezan hasta 2 s antes y terminan hasta 2 s después. Líneas discontinuas: entrada y salida. Punto: punto más lento. Cuadrado: frenada más fuerte. Bajo los gráficos, los valores de la curva agrupados según su origen.</string>
+    <string name="report_pdf_legend_estimates">Todos los valores son estimaciones para repasar una salida, no medidas exactas ni una puntuación. Los colores de la carretera y de los números de las curvas solo indican tramos de inclinación, nunca bien o mal.</string>
+    <string name="report_pdf_legend_missing">Los datos que faltan siguen faltando: la línea se corta o aparece un guion (–). Nunca se dibujan como 0.</string>
     <string name="compare_title">Comparar con otra salida de esta ruta</string>
     <string name="compare_pick">Elige una salida para dibujarla junto a esta.</string>
     <string name="compare_legend_this">Esta salida, %1$s</string>

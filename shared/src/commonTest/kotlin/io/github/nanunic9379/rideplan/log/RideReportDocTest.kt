@@ -1,0 +1,138 @@
+package io.github.nanunic9379.rideplan.log
+
+import io.github.nanunic9379.rideplan.nav.Fix
+import io.github.nanunic9379.rideplan.profile.Units
+import io.github.nanunic9379.rideplan.ride.LatLon
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** The content of the ride report PDF (#344): language, charts, legend and palette. */
+class RideReportDocTest {
+    private val fixes = (0..300).map { s ->
+        Fix(LatLon(45.0 + s * 20.0 / 111_195.0, 9.0), 10_000L + s * 1000L, speedMps = 20.0, accuracyM = 5.0)
+    }
+    private val plain = TrackRecorder.build(fixes, "", 0, 0)!!
+
+    /** 2 s before, 4 s inside and 2 s after at 5 Hz: 41 samples, slowing from 80 to 55 km/h. */
+    private fun curve(brakeAt: Double? = -1.0, brake: Double = 3.2): CurveStat {
+        val kmh = (0..40).map { i -> if (i <= 25) 80 - i else 55 + (i - 25) }
+        val lean = (0..40).map { i -> if (i in 10..30) 38 - kotlin.math.abs(i - 20) else 2 }
+        return CurveStat(
+            t = 60, durS = 4.0, lat = 45.001, lon = 9.0, right = true, maxLean = 38, meanLean = 25,
+            physicsLean = 36, entryKmh = 70, apexKmh = 55, exitKmh = 60, brake = brake, brakeAt = brakeAt,
+            trailBraking = true, reopenS = 1.2, corrections = 1,
+            leanSeries = TrackCodec.encodeInts(lean), kmhSeries = TrackCodec.encodeInts(kmh),
+            marks = ChartMarks(entry = 10, apex = 25, exit = 30, brake = 5),
+        )
+    }
+
+    private fun track(vararg curves: CurveStat) =
+        plain.copy(lean = LeanSummary(LeanStatus.OK, curves = curves.toList(), bucketsS = listOf(100, 50, 10, 5, 0)))
+
+    /**
+     * Words standing for a non-English string set: every word is a «tag», every template keeps its
+     * arguments inside the tag. Whatever is left once the tags are taken out was put there by the
+     * code, not by the string resources.
+     */
+    private val tagged = ReportWords(
+        title = "«title»", summary = "«summary»", distance = "«distance»", moving = "«moving»", total = "«total»",
+        average = "«average»", top = "«top»", curves = "«curves»", left = "«left»", right = "«right»",
+        sideValue = { a, b, c -> "«side $a $b $c»" }, sideNone = "–", distribution = "«distribution»",
+        disclaimer = "«disclaimer»", origins = "«origins»", track = "«track»", start = "«start»", end = "«end»",
+        planned = "«planned»", noLean = "«noLean»", curvesTitle = "«curvesTitle»", noCurves = "«noCurves»",
+        curve = { "«curve $it»" }, after = { "«after $it»" }, estimated = "«estimated»", measured = "«measured»",
+        calculated = "«calculated»", maxLean = "«maxLean»", meanLean = "«meanLean»", corrections = "«corrections»",
+        duration = "«duration»", entry = "«entry»", slowest = "«slowest»", exit = "«exit»", brake = "«brake»",
+        brakeValue = { v, w -> "«brakeValue $v $w»" }, brakeBefore = { "«before $it»" }, brakeInside = { "«inside $it»" },
+        brakeNone = { "«brakeNone $it»" }, trail = "«trail»", yes = "«yes»", no = "«no»", seconds = { "«s $it»" },
+        hours = { h, m -> "«h $h $m»" }, minutes = { "«min $it»" }, chartLean = "«chartLean»", chartSpeed = "«chartSpeed»",
+        chartDecel = "«chartDecel»", decel = { "«decel $it»" }, legendTitle = "«legendTitle»", legendLean = "«legendLean»",
+        legendSpeed = { "«legendSpeed $it»" }, legendDecel = "«legendDecel»", legendTime = "«legendTime»",
+        legendEstimates = "«legendEstimates»", legendMissing = "«legendMissing»", page = { n, of -> "«page $n $of»" },
+        footer = "«footer»",
+    )
+
+    private fun doc(units: Units = Units.KM, vararg curves: CurveStat = arrayOf(curve())) =
+        RideReport.build(track(*curves), "«ride»", "«date»", emptyList(), units, comma = true, w = tagged)
+
+    @Test
+    fun noWordOfTheReportIsHardCoded() {
+        for (units in Units.entries) {
+            val texts = doc(units, curve(), curve(brakeAt = null), curve(brake = 0.1)).texts()
+            assertTrue(texts.size > 40)
+            for (t in texts) {
+                val left = t.replace(Regex("«[^»]*»"), "")
+                    .replace(Regex("""km/h|mph|m/s²|\b(km|mi)\b"""), "")
+                assertTrue(left.none { it.isLetter() }, "hard-coded words in \"$t\": \"$left\"")
+            }
+        }
+    }
+
+    @Test
+    fun numbersFollowTheLanguage() {
+        val facts = doc().curves.single().groups.flatMap { it.facts }.map { it.value }
+        // Comma as decimal separator: 3,2 m/s² 1,0 s before; 4,0 s long.
+        assertTrue("«brakeValue 3,2 «before 1,0»»" in facts, "$facts")
+        assertTrue("«s 4,0»" in facts, "$facts")
+    }
+
+    @Test
+    fun eachCurveHasADecelerationChartFromTheGpsSpeed() {
+        val d = doc()
+        val c = d.curves.single()
+        assertEquals("«chartDecel»", d.chartDecel)
+        assertEquals(c.lean.size, c.decel.size)
+        assertEquals(c.speed.size, c.decel.size)
+        assertEquals(CurveSheet.deceleration((0..40).map { i -> if (i <= 25) 80 - i else 55 + (i - 25) }), c.decel)
+        // The ends of the trace are missing, not 0: the ±1 s window runs past the chart.
+        assertNull(c.decel.first())
+        assertNull(c.decel.last())
+        // Slowing down 1 km/h every 0.2 s is about 1.4 m/s², positive.
+        assertEquals(1.4, c.decel[15]!!, 0.05)
+        assertEquals(2, RideReport.decelAxis(c.decel))
+        assertEquals(5, c.marks?.brake)
+    }
+
+    @Test
+    fun noClearSlowingDownHasNoMarkerAndAMissingMomentIsNotZero() {
+        val d = doc(Units.KM, curve(brake = 0.1), curve(brakeAt = null))
+        assertNull(d.curves[0].marks?.brake)
+        assertNotNull(d.curves[0].marks)
+        val brake = d.curves[1].groups.flatMap { it.facts }.first { it.label == "«brake»" }.value
+        assertEquals("«decel 3,2»", brake)
+    }
+
+    @Test
+    fun theLegendExplainsEveryChartInTheAppLanguage() {
+        val d = doc(Units.MILES)
+        assertEquals("«legendTitle»", d.legendTitle)
+        assertEquals(listOf(ChartLine.LEAN, ChartLine.SPEED, ChartLine.DECEL), d.legend.mapNotNull { it.line })
+        assertTrue(d.legend.any { it.text == "«legendSpeed mph»" })
+        assertTrue(d.legend.any { it.text == "«legendMissing»" })
+        assertEquals("«chartSpeed» (mph)", d.chartSpeed)
+        // The chart note of the app is replaced by the legend, not printed twice.
+        assertEquals(listOf("«disclaimer»", "«origins»"), d.notes)
+    }
+
+    @Test
+    fun chartLinesReadOnPaperAndInGrey() {
+        for (line in ChartLine.entries) {
+            assertTrue(ChartPalette.contrast(ChartPalette.argb(line)) >= 4.5, "$line contrast")
+        }
+        // Each line its own dash pattern, so print in grey still tells them apart.
+        assertEquals(ChartLine.entries.size, ChartLine.entries.map { ChartPalette.dash(it) }.toSet().size)
+        assertEquals(21.0, ChartPalette.contrast(0xFF000000), 0.01)
+    }
+
+    @Test
+    fun threeCurvesFitOnAPage() {
+        assertEquals(3, RideReport.curvesPerPage())
+        val d = doc(Units.KM, curve(), curve(), curve(), curve())
+        // Summary, road, two curve pages; one more when the reading guide needs its own page.
+        assertEquals(4, RideReport.pageCount(d))
+        assertEquals(5, RideReport.pageCount(d, legendPage = true))
+    }
+}

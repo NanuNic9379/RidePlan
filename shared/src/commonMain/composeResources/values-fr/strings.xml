@@ -401,7 +401,7 @@
     <string name="maintenance_shaft_oil">Remplacer l’huile du cardan</string>
     <string name="maintenance_belt_check">Vérifier la courroie</string>
     <string name="maintenance_engine_oil">Huile moteur</string>
-    <string name="maintenance_tires">Vérifier les pneus</string>
+    <string name="maintenance_tires">Changement des pneus</string>
     <string name="maintenance_brake_pads">Vérifier les plaquettes de frein</string>
     <string name="maintenance_brake_fluid">Liquide de frein</string>
     <string name="maintenance_coolant">Liquide de refroidissement</string>
@@ -1321,6 +1321,15 @@
     <string name="report_pdf_planned">Route prévue</string>
     <string name="report_pdf_no_lean">Sans données d'angle</string>
     <string name="report_pdf_side_value">jusqu'à %1$d°, moyenne %2$d°, %3$d virages</string>
+    <string name="report_pdf_chart_decel">Décélération, GPS (m/s²)</string>
+    <string name="report_pdf_decel_value">%1$s m/s²</string>
+    <string name="report_pdf_legend_title">Comment lire ce rapport</string>
+    <string name="report_pdf_legend_lean">Angle (°), estimé par les capteurs de mouvement du téléphone : au-dessus de la ligne du zéro la moto penche à droite, en dessous à gauche. Précision de quelques degrés.</string>
+    <string name="report_pdf_legend_speed">Vitesse (%1$s), mesurée par le GPS environ une fois par seconde.</string>
+    <string name="report_pdf_legend_decel">Décélération (m/s²), calculée à partir de la variation de la vitesse GPS, qui arrive environ une fois par seconde (1 Hz) : au-dessus de 0 = ralentissement, en dessous de 0 = accélération. Ce n’est pas le levier de frein : le frein moteur et les montées comptent aussi. 9,8 m/s² = 1 g.</string>
+    <string name="report_pdf_legend_time">Les trois graphiques d’un virage partagent un axe du temps, en secondes depuis l’entrée (0 s) ; ils commencent jusqu’à 2 s avant et finissent jusqu’à 2 s après. Lignes pointillées : entrée et sortie. Point : point le plus lent. Carré : ralentissement le plus fort. Sous les graphiques, les valeurs du virage groupées selon leur origine.</string>
+    <string name="report_pdf_legend_estimates">Toutes les valeurs sont des estimations pour revoir une sortie, pas des mesures exactes ni une note. Les couleurs de la route et des numéros de virage indiquent seulement des plages d’angle, jamais bien ou mal.</string>
+    <string name="report_pdf_legend_missing">Les données manquantes restent manquantes : la ligne s’interrompt ou un tiret (–) s’affiche. Elles ne sont jamais dessinées comme 0.</string>
     <string name="compare_title">Comparer avec une autre sortie de ce parcours</string>
     <string name="compare_pick">Choisis une sortie à dessiner à côté de celle-ci.</string>
     <string name="compare_legend_this">Cette sortie, %1$s</string>

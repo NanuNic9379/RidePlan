@@ -400,7 +400,7 @@
     <string name="maintenance_shaft_oil">Cambia olio cardano</string>
     <string name="maintenance_belt_check">Controlla cinghia</string>
     <string name="maintenance_engine_oil">Olio motore</string>
-    <string name="maintenance_tires">Controlla pneumatici</string>
+    <string name="maintenance_tires">Cambio pneumatici</string>
     <string name="maintenance_brake_pads">Controlla pastiglie freno</string>
     <string name="maintenance_brake_fluid">Liquido freni</string>
     <string name="maintenance_coolant">Liquido refrigerante</string>
@@ -1320,6 +1320,15 @@
     <string name="report_pdf_planned">Strada pianificata</string>
     <string name="report_pdf_no_lean">Senza dati di piega</string>
     <string name="report_pdf_side_value">fino a %1$d°, media %2$d°, %3$d curve</string>
+    <string name="report_pdf_chart_decel">Decelerazione, GPS (m/s²)</string>
+    <string name="report_pdf_decel_value">%1$s m/s²</string>
+    <string name="report_pdf_legend_title">Come leggere questo report</string>
+    <string name="report_pdf_legend_lean">Piega (°), stimata dai sensori di movimento del telefono: sopra la linea dello zero la moto piega a destra, sotto piega a sinistra. Precisione di qualche grado.</string>
+    <string name="report_pdf_legend_speed">Velocità (%1$s), misurata dal GPS circa una volta al secondo.</string>
+    <string name="report_pdf_legend_decel">Decelerazione (m/s²), calcolata dalla variazione della velocità GPS, che arriva circa una volta al secondo (1 Hz): sopra lo 0 = rallenta, sotto lo 0 = accelera. Non è la leva del freno: contano anche freno motore e salite. 9,8 m/s² = 1 g.</string>
+    <string name="report_pdf_legend_time">I tre grafici di una curva hanno lo stesso asse del tempo, in secondi dall’ingresso (0 s); partono fino a 2 s prima e finiscono fino a 2 s dopo. Linee tratteggiate: ingresso e uscita. Punto: velocità minima. Quadrato: rallentamento più forte. Sotto i grafici, i valori della curva raggruppati per provenienza.</string>
+    <string name="report_pdf_legend_estimates">Tutti i valori sono stime per riguardare un’uscita, non misure esatte e non un punteggio. I colori della strada e dei numeri delle curve indicano solo fasce di piega, mai bene o male.</string>
+    <string name="report_pdf_legend_missing">I dati mancanti restano mancanti: la linea si interrompe o compare un trattino (–). Non vengono mai disegnati come 0.</string>
     <string name="compare_title">Confronta con un'altra uscita di questo giro</string>
     <string name="compare_pick">Scegli un'uscita da disegnare accanto a questa.</string>
     <string name="compare_legend_this">Questa uscita, %1$s</string>
