@@ -11,6 +11,8 @@ import kotlin.math.tan
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -169,6 +171,32 @@ class LeanAnalysisTest {
         assertEquals(track.decoded().size, leanAt.size)
         assertTrue(leanAt.maxOrNull()!! >= 35)
         assertTrue(leanAt.minOrNull()!! <= -26)
+    }
+
+    @Test
+    fun aRecordingCutShortSaysWhereTheLeanEndsAndLeavesTheRestBlank() {
+        val sim = simulate(7)
+        assertNull(LeanAnalysis.analyze(sim.samples, sim.fixes).summary.leanUntilS)
+        // The same ride with room for only the first 150 s of sensor data.
+        val cut = MotionSamples(capacity = MotionSamples.RATE_HZ * 150)
+        for (i in 0 until sim.samples.size) {
+            cut.add(
+                sim.samples.timeMs(i),
+                sim.samples.gyro(i, 0).toFloat(), sim.samples.gyro(i, 1).toFloat(), sim.samples.gyro(i, 2).toFloat(),
+                sim.samples.accel(i, 0).toFloat(), sim.samples.accel(i, 1).toFloat(), sim.samples.accel(i, 2).toFloat(),
+            )
+        }
+        assertTrue(cut.truncated)
+        val result = LeanAnalysis.analyze(cut, sim.fixes)
+        val until = result.summary.leanUntilS
+        assertNotNull(until)
+        assertTrue(abs(until - 150) <= 1, "until $until")
+        val track = TrackRecorder.build(sim.fixes, "r", 1, 1_000_000, result)!!
+        val points = track.decoded()
+        val lean = track.lean!!.leanPoints()!!
+        points.forEachIndexed { i, p ->
+            if (p.t > until + 1) assertNull(lean[i], "t=${p.t}") else assertNotNull(lean[i], "t=${p.t}")
+        }
     }
 
     @Test
