@@ -99,6 +99,17 @@ class NavBackgroundTest {
     }
 
     @Test
+    fun ridingWithAReportedZeroIsNotIdle() {
+        // #300: a receiver stuck at 0 while riding 15 m/s. The distance from where it stopped,
+        // not the reported speed, keeps the pause away.
+        val w = IdleWatch(limitMs = 20_000)
+        w.start(0)
+        for (s in 0..60L) w.onFix(fixAt(s * 15.0, s * 1000), s * 1000)
+        assertFalse(w.idle(60_000))
+        assertFalse(w.idle(70_000))
+    }
+
+    @Test
     fun noFixAtAllAlsoCountsAsIdle() {
         val w = IdleWatch(limitMs = 1000)
         assertFalse(w.idle(5000))

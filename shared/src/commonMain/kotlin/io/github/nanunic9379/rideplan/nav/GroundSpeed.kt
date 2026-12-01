@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.nav
 
+import io.github.nanunic9379.rideplan.ride.distanceKm
+
 /**
  * The speed navigation rides with (#300): the receiver's own value when it is believable, the
  * distance between the last two fixes over their time otherwise.
@@ -36,6 +38,14 @@ object GroundSpeed {
         val clearlyMoving = derived >= MOVING_MPS && movedM!! > noiseM
         return if (clearlyMoving) derived else reported
     }
+
+    /** [choose] for [fix], with [previous] the fix before it (null for the first one). */
+    fun of(fix: Fix, previous: Fix?): Double? = choose(
+        reportedMps = fix.speedMps,
+        movedM = previous?.let { distanceKm(it.point, fix.point) * 1000 },
+        dtS = previous?.let { (fix.timeMs - it.timeMs) / 1000.0 },
+        accuracyM = fix.accuracyM,
+    )
 
     /** [movedM] over [dtS], or null when the gap is unusable or the result impossible. */
     fun derived(movedM: Double?, dtS: Double?): Double? {

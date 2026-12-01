@@ -204,14 +204,8 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
 
     fun update(fix: Fix): NavUpdate {
         val out = ArrayList<Announcement>()
-        val prev = lastFix
         // The receiver's speed unless it says 0 while the position is clearly moving (#300).
-        val speed = GroundSpeed.choose(
-            reportedMps = fix.speedMps,
-            movedM = prev?.let { distanceKm(it.point, fix.point) * 1000 },
-            dtS = prev?.let { (fix.timeMs - it.timeMs) / 1000.0 },
-            accuracyM = fix.accuracyM,
-        )
+        val speed = GroundSpeed.of(fix, lastFix)
         val accuracy = (fix.accuracyM ?: 10.0).coerceIn(0.0, 40.0)
         val snap = locate(fix, speed, accuracy)
         val limit = (if (offRoute) config.backOnRouteM else config.offRouteM) + accuracy

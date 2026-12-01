@@ -42,6 +42,17 @@ class GroundSpeedTest {
     }
 
     @Test
+    fun ofComparesAFixWithThePreviousOne() {
+        val a = io.github.nanunic9379.rideplan.ride.LatLon(45.0, 9.0)
+        // 0.0002° of latitude is about 22 m.
+        val b = io.github.nanunic9379.rideplan.ride.LatLon(45.0002, 9.0)
+        assertNull(GroundSpeed.of(Fix(a, 0), null))
+        assertEquals(0.0, GroundSpeed.of(Fix(a, 0, speedMps = 0.0), null))
+        val moving = GroundSpeed.of(Fix(b, 1000, speedMps = 0.0, accuracyM = 5.0), Fix(a, 0, speedMps = 0.0))
+        assertEquals(22.2, moving!!, 0.1)
+    }
+
+    @Test
     fun unusableGapsGiveNoComputedSpeed() {
         assertNull(GroundSpeed.choose(null, movedM = null, dtS = null, accuracyM = 5.0))
         assertNull(GroundSpeed.choose(null, movedM = 100.0, dtS = 0.0, accuracyM = 5.0))
