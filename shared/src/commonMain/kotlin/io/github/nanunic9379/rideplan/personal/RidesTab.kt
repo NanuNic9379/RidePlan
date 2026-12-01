@@ -148,7 +148,7 @@ fun NewRideFab(actions: ImportActions, rides: RideScreenState, modifier: Modifie
         onClick = { sheet = true },
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
-        modifier = modifier.heightIn(min = Touch.Glove),
+        modifier = modifier.tourTarget(TourTarget.NEW_RIDE).heightIn(min = Touch.Glove),
         icon = { Icon(AppIcons.Add, contentDescription = null) },
         text = { Text(stringResource(Res.string.home_new_ride), style = MaterialTheme.typography.labelLarge) },
     )
@@ -227,7 +227,7 @@ fun RidesTab(store: ProfileStore, rides: RideScreenState, padding: PaddingValues
                 }) else null,
                 singleLine = true,
                 shape = Radius.Control,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).tourTarget(TourTarget.RIDES_SEARCH),
             )
         }
         item {

@@ -5,8 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,52 +21,70 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
-import io.github.nanunic9379.rideplan.resources.whats_new_201_map_markers
-import io.github.nanunic9379.rideplan.resources.whats_new_202_first_launch
+import io.github.nanunic9379.rideplan.resources.whats_new_all_changes
 import io.github.nanunic9379.rideplan.resources.whats_new_done
 import io.github.nanunic9379.rideplan.resources.whats_new_intro
+import io.github.nanunic9379.rideplan.resources.whats_new_take_tour
 import io.github.nanunic9379.rideplan.resources.whats_new_title
-import io.github.nanunic9379.rideplan.ui.AppIcons
-import org.jetbrains.compose.resources.StringResource
+import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.stringResource
 
-/** A bundled release note list. Add a versioned resource here when publishing highlights for a release. */
-private fun highlights(releaseCode: Int): List<StringResource> = when (releaseCode) {
-    240 -> listOf(Res.string.whats_new_201_map_markers, Res.string.whats_new_202_first_launch)
-    else -> emptyList()
-}
-
+/**
+ * The highlights of [releaseCode] from [WhatsNewHighlights]. [onOpenReleases] opens the full list
+ * of changes on GitHub; [onTour] (when the release offers it) closes the dialog and starts the
+ * guided tour.
+ */
 @Composable
-fun WhatsNewDialog(releaseCode: Int, onDismiss: () -> Unit) {
-    val releaseHighlights = highlights(releaseCode)
-    if (releaseHighlights.isEmpty()) return
+fun WhatsNewDialog(
+    releaseCode: Int,
+    onDismiss: () -> Unit,
+    onOpenReleases: (() -> Unit)? = null,
+    onTour: (() -> Unit)? = null,
+) {
+    val release = WhatsNewHighlights.release(releaseCode) ?: return
+    if (release.items.isEmpty()) return
+    val tour = onTour?.takeIf { release.offersTour }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.whats_new_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.whats_new_intro))
-                releaseHighlights.forEach { highlight ->
+                release.items.forEach { highlight ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.Top,
                     ) {
                         Icon(
-                            AppIcons.Check,
+                            highlight.icon,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.padding(top = 2.dp).size(20.dp),
                         )
                         Spacer(Modifier.width(12.dp))
-                        Text(stringResource(highlight), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(highlight.text), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                if (onOpenReleases != null) {
+                    TextButton(onClick = onOpenReleases, modifier = Modifier.heightIn(min = Touch.Min)) {
+                        Text(stringResource(Res.string.whats_new_all_changes))
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.whats_new_done)) }
+            if (tour != null) {
+                TextButton(onClick = tour, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.whats_new_take_tour)) }
+            } else {
+                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.whats_new_done)) }
+            }
+        },
+        dismissButton = if (tour != null) {
+            { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.whats_new_done)) } }
+        } else {
+            null
         },
     )
 }
