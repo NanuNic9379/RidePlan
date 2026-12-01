@@ -157,6 +157,8 @@ data class AppSettings(
     val wifiOnly: Boolean = true,
     /** Ask GitHub for a new version at start (GitHub build only). */
     val checkUpdates: Boolean = true,
+    /** The guided tour (#295) is offered once, after the welcome; cleared when the rider answers. */
+    val tourPending: Boolean = false,
     /** When the last backup was saved, to show it. */
     val lastBackupAt: Long? = null,
     /** Fixed speed cameras on the ride map and in navigation (#13), only where allowed (Italy). */

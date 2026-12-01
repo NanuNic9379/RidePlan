@@ -353,6 +353,7 @@
     <string name="bike_delete_title">Supprimer %1$s ?</string>
     <string name="bike_delete_text">Tes balades et le journal restent tels quels.</string>
     <string name="maintenance_title">Entretien</string>
+    <string name="maintenance_hint">Les rappels suivent la transmission finale et le refroidissement de cette moto.</string>
     <string name="maintenance_chain">Chaîne</string>
     <string name="maintenance_shaft">Cardan</string>
     <string name="maintenance_belt">Courroie</string>
@@ -1103,4 +1104,32 @@
         <item quantity="one">Inutilisé depuis %1$d jour</item>
         <item quantity="other">Inutilisé depuis %1$d jours</item>
     </plurals>
+    <!-- Guided tour (#295) -->
+    <string name="tour_open">Visite guidée</string>
+    <string name="tour_open_sub">Un aperçu rapide de ce que fait RidePlan</string>
+    <string name="tour_offer_title">Faire une visite rapide ?</string>
+    <string name="tour_offer_text">Quelques cartes courtes montrent où se trouvent les fonctions principales. Tu peux la passer maintenant et la retrouver plus tard dans Infos et mises à jour.</string>
+    <string name="tour_offer_start">Commencer la visite</string>
+    <string name="tour_offer_later">Pas maintenant</string>
+    <string name="tour_progress">Étape %1$d sur %2$d</string>
+    <string name="tour_next">Suivant</string>
+    <string name="tour_back">Retour</string>
+    <string name="tour_skip">Passer</string>
+    <string name="tour_done">Terminé</string>
+    <string name="tour_plan_title">Planifier une sortie sur la carte</string>
+    <string name="tour_plan_text">Cherche un lieu ou touche la carte pour ajouter des étapes : l'itinéraire suit les routes. Choisis un mode de conduite, ta moto fixe les règles, par exemple pas d'autoroute sous 150 cm³.</string>
+    <string name="tour_stops_title">Étapes et jours</string>
+    <string name="tour_stops_text">Ajoute des stations-service, des points de vue et des pauses sur le trajet. Marque une étape comme nuitée pour découper une longue sortie en jours.</string>
+    <string name="tour_offline_title">Prêt sans réseau</string>
+    <string name="tour_offline_text">Télécharge la carte et les données routières d'une sortie avant de partir, pour que l'itinéraire et un nouvel itinéraire fonctionnent sans réseau. Dans Réglages, Données de carte téléchargées, tu peux supprimer ce dont tu n'as plus besoin ou retirer automatiquement les données inutilisées.</string>
+    <string name="tour_navigate_title">Navigation</string>
+    <string name="tour_navigate_text">Guidage vocal avec l'heure d'arrivée à la prochaine étape et une alerte quand l'autonomie est faible. Avec une trace GPX, RidePlan te dit de la suivre ou de la rejoindre.</string>
+    <string name="tour_crash_title">Alerte de chute</string>
+    <string name="tour_crash_text">Pendant la navigation, RidePlan peut prévenir les contacts que tu choisis s'il détecte une chute. Tu l'actives dans Réglages, et sinon rien ne quitte le téléphone.</string>
+    <string name="tour_garage_title">Garage et entretien</string>
+    <string name="tour_garage_text">Ajoute tes motos dans Moi, Garage. Indique le kilométrage et RidePlan te rappelle quand la chaîne, l'huile, les pneus ou les freins sont à faire.</string>
+    <string name="tour_share_title">Partage et zones privées</string>
+    <string name="tour_share_text">Partage une sortie en fichier GPX, code QR ou lien. Ajoute ton domicile comme zone privée et il est retiré de tout ce que tu partages, avec un aperçu de ce qui quitte le téléphone.</string>
+    <string name="tour_help_title">L'aide est toujours là</string>
+    <string name="tour_help_text">Rouvre cette visite depuis Moi, Infos et mises à jour. Un souci ? Utilise Signaler un problème : cela ouvre ton application de messagerie avec un brouillon, et rien n'est envoyé avant que tu appuies sur envoyer.</string>
 </resources>

@@ -353,6 +353,7 @@
     <string name="bike_delete_title">¿Eliminar %1$s?</string>
     <string name="bike_delete_text">Tus rutas y el diario se quedan como están.</string>
     <string name="maintenance_title">Mantenimiento</string>
+    <string name="maintenance_hint">Los recordatorios siguen la transmisión final y la refrigeración de esta moto.</string>
     <string name="maintenance_chain">Cadena</string>
     <string name="maintenance_shaft">Cardán</string>
     <string name="maintenance_belt">Correa</string>
@@ -1103,4 +1104,32 @@
         <item quantity="one">Sin usar desde hace %1$d día</item>
         <item quantity="other">Sin usar desde hace %1$d días</item>
     </plurals>
+    <!-- Guided tour (#295) -->
+    <string name="tour_open">Tour guiado</string>
+    <string name="tour_open_sub">Un vistazo rápido a lo que hace RidePlan</string>
+    <string name="tour_offer_title">¿Hacemos un tour rápido?</string>
+    <string name="tour_offer_text">Unas tarjetas breves muestran dónde están las funciones principales. Puedes saltarlo ahora y encontrarlo más tarde en Información y actualizaciones.</string>
+    <string name="tour_offer_start">Empezar el tour</string>
+    <string name="tour_offer_later">Ahora no</string>
+    <string name="tour_progress">Paso %1$d de %2$d</string>
+    <string name="tour_next">Siguiente</string>
+    <string name="tour_back">Atrás</string>
+    <string name="tour_skip">Saltar</string>
+    <string name="tour_done">Listo</string>
+    <string name="tour_plan_title">Planifica una ruta en el mapa</string>
+    <string name="tour_plan_text">Busca un lugar o toca el mapa para añadir paradas: la ruta sigue las carreteras. Elige un modo de conducción y tu moto fija las reglas, por ejemplo sin autopistas por debajo de 150 cc.</string>
+    <string name="tour_stops_title">Paradas y días</string>
+    <string name="tour_stops_text">Añade gasolineras, miradores y descansos por el camino. Marca una parada como pernocta para dividir una ruta larga en días.</string>
+    <string name="tour_offline_title">Listo sin cobertura</string>
+    <string name="tour_offline_text">Descarga el mapa y los datos de carreteras de una ruta antes de salir, para que la ruta y una ruta nueva funcionen sin cobertura. En Ajustes, Datos de mapa descargados, puedes borrar lo que ya no necesitas o quitar automáticamente los datos sin usar.</string>
+    <string name="tour_navigate_title">Navegación</string>
+    <string name="tour_navigate_text">Guiado por voz con la hora de llegada a la próxima parada y un aviso cuando la autonomía es baja. Con un track GPX, RidePlan te indica que lo sigas o que vuelvas a él.</string>
+    <string name="tour_crash_title">Alerta de caída</string>
+    <string name="tour_crash_text">Mientras navegas, RidePlan puede avisar a los contactos que elijas si detecta una caída. Lo activas en Ajustes y, si no, nada sale del teléfono.</string>
+    <string name="tour_garage_title">Garaje y mantenimiento</string>
+    <string name="tour_garage_text">Añade tus motos en Tú, Garaje. Indica el cuentakilómetros y RidePlan te recuerda cuándo toca cadena, aceite, neumáticos o frenos.</string>
+    <string name="tour_share_title">Compartir y zonas privadas</string>
+    <string name="tour_share_text">Comparte una ruta como archivo GPX, código QR o enlace. Añade tu casa como zona privada y se recorta de todo lo que compartes, con una vista previa de lo que sale del teléfono.</string>
+    <string name="tour_help_title">La ayuda siempre está aquí</string>
+    <string name="tour_help_text">Vuelve a abrir este tour desde Tú, Información y actualizaciones. ¿Algo falla? Usa Informar de un problema: abre tu app de correo con un borrador y no se envía nada hasta que pulses enviar.</string>
 </resources>

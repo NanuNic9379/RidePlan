@@ -14,11 +14,13 @@
 | OpenFreeMap | Free hosted vector tiles used for the map. |
 | Ride map | The offline map corridor saved along one ride. |
 | Ready without signal | The ride screen state when road data and map are both on the phone. |
+| Riding mode | Fast, Balanced or Curvy: one tap sets every route switch. |
 | Private zone | A circle around a place (home, garage) cut out of everything the rider shares. |
 | Stop kind | How much the exact point of a stop matters (stop, via point, pass-around...). |
 | Ride version | A numbered update of a ride ("v3: landslide on the SP12"). |
 | Received | The list where a ride from someone else waits until kept or discarded. |
 | Outing | One time a ride was ridden, with its recorded track. |
+| ZTL | Zona a Traffico Limitato, a restricted traffic zone as mapped on OpenStreetMap. The app only says it may be restricted. |
 | Flavor | Android build variant: `github` (self-update) or `fdroid`. |
 | Nostr | Open protocol of signed events on public relays, used for optional ride publishing. |
 | Signer | Separate app (such as Amber) that holds the Nostr private key. |
@@ -43,11 +45,12 @@
 - Offline road data covers the configured areas only; most of the world is not routable offline.
 - No signed iPhone app; the iPhone CI job is paused and the iPhone routing engine is not wired.
 - Nostr publishing and community features are in progress or planned.
-- Field check of curves against Kurviger is open (#4); a v1.0 field-test on a real phone is open (#63).
+- Field comparison of curves with Kurviger is open (#75); a v1.0 field-test on a real phone is open (#63).
 - Data-source licence and terms review (#180), a full release and maintenance guide (#181) and a refresh of
   older design notes (#119) are tracked separately. Some older notes (for example the README line saying the
   iPhone app is built on every pull request) predate the pause of the iPhone job; prefer the workflow files.
-- No Italian version of this handbook yet; the app itself is available in five languages.
+- The Italian version covers the rider-facing pages only (home, product, security and privacy, glossary,
+  search); the technical pages and the design notes are in English.
 - Diagrams are drawn by hand from the code; they are checked for freshness against their source files
   but not against the code, so reviewers must update them with the code they describe.
 
