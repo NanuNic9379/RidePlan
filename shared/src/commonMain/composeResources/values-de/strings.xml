@@ -1456,4 +1456,12 @@
     <string name="friend_warning_stopped">%1$s steht seit einigen Minuten</string>
     <string name="friend_warning_you_behind">Du bist zurückgefallen: Die Gruppe ist %1$s voraus</string>
     <string name="friend_warning_behind">%1$s ist %2$s hinter der Gruppe</string>
+    <string name="live_share_start">Meinen Standort mit der Gruppe teilen</string>
+    <string name="live_share_stop">Teilen beenden</string>
+    <string name="live_share_on">Dein Standort wird mit der Gruppe geteilt</string>
+    <string name="live_share_offline">Teilen: warte auf Verbindung</string>
+    <string name="live_share_zone">Private Zone: dein Standort wird nicht gesendet</string>
+    <string name="live_share_stopped_arrived">Du bist angekommen: Standort wird nicht mehr geteilt.</string>
+    <string name="live_share_stopped_time">Standortfreigabe nach 8 Stunden beendet.</string>
+    <string name="live_share_dismiss">OK</string>
 </resources>

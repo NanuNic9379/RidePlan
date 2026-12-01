@@ -24,7 +24,8 @@ sostituita a ogni giro, finché non la condividi o la elimini. L'app non invia m
 questo: esce dal telefono solo se lo esporti o condividi tu (vedi "Your recorded outings" in
 [PRIVACY.md](../PRIVACY.md)). La rete si usa solo nei casi elencati in
 [PRIVACY.md](../PRIVACY.md): tile della mappa, importazione dei link di Google Maps, dati stradali e
-controllo degli aggiornamenti da GitHub e, solo se lo attivi tu, i relay Nostr. Ogni server contattato
+controllo degli aggiornamenti da GitHub e, solo se lo attivi tu, i relay Nostr (anche per la
+posizione condivisa con il gruppo, cifrata, vedi sotto). Ogni server contattato
 vede l'indirizzo IP del telefono e l'ora della richiesta, come per qualsiasi pagina web.
 
 ## Permessi
@@ -41,7 +42,8 @@ vede l'indirizzo IP del telefono e l'ora della richiesta, come per qualsiasi pag
 | `RECORD_AUDIO` | Comandi vocali, riconosciuti solo sul telefono | Solo se attivi i comandi vocali; il microfono si apre solo dopo un tocco |
 | `REQUEST_INSTALL_PACKAGES`, `FOREGROUND_SERVICE_DATA_SYNC`, `RECEIVE_BOOT_COMPLETED` | Scaricare e installare un aggiornamento dalle Release di GitHub, controlli periodici facoltativi | Solo versione GitHub; Android chiede sempre conferma prima di installare |
 
-Non c'è posizione in background fuori dalla navigazione. La CI confronta i permessi dell'APK con gli
+Non c'è posizione in background fuori dalla navigazione. La condivisione della posizione con il
+gruppo non chiede permessi in più: gira nel servizio della navigazione. La CI confronta i permessi dell'APK con gli
 elenchi consentiti in
 [`androidApp/permissions/`](https://github.com/NanuNic9379/RidePlan/tree/main/androidApp/permissions).
 
@@ -68,6 +70,42 @@ GPX, QR, link e Nostr). La pubblicazione su Nostr è spenta in partenza ed è pu
 copiato su relay gestiti da altri e non si può cancellare davvero; l'app lo dice prima di pubblicare. La
 chiave privata Nostr resta in un'app di firma esterna (come Amber); RidePlan salva solo la chiave
 pubblica.
+
+### Gruppo del giro ("Giro insieme")
+
+Se attivi "Giro insieme" quando condividi un giro come QR e link, l'app crea una chiave di gruppo
+casuale (32 byte) e la aggiunge al link, dopo il segno `#`: il browser non la manda a nessun server, e
+non viene mai pubblicata su Nostr né messa in un file GPX. Chi apre il link sceglie se entrare nel
+gruppo e con quale nome (all'inizio quello del profilo). Chiave e nome restano solo sul telefono, nello
+stesso file delle impostazioni Nostr, fuori dal backup. Uscire dal gruppo o cancellare il giro cancella
+la chiave. Entrare in un gruppo, da solo, non invia niente.
+
+### Condividere la posizione con il gruppo
+
+Navigando un giro che ha un gruppo, la schermata di navigazione offre **Condividi la mia posizione con
+il gruppo**. È **spenta** a ogni partenza: la accendi tu, per quel giro, e solo allora la posizione
+esce dal telefono.
+
+- **Cosa parte.** Circa ogni 15-60 secondi (più spesso andando veloce o in curva, una volta al minuto
+  da fermo o piano): la posizione arrotondata a circa 11 m, la velocità a fasce di 10 km/h, la
+  direzione in 16 settori, se sei fermo, il nome scelto per il gruppo, un contatore e l'ora. Niente
+  storico, niente nome del giro, niente percorso.
+- **Cifrata da un capo all'altro** sul telefono con NIP-44 v2, con una chiave ricavata dalla chiave del
+  gruppo: solo i telefoni che hanno il link del giro possono leggerla.
+- **Dove va.** Ai relay Nostr della tua lista, come eventi *effimeri* che i relay inoltrano al gruppo e
+  non conservano. RidePlan non ha server.
+- **Cosa vedono i relay.** Il tuo indirizzo IP, quando parte ogni messaggio e quanto è grande, un tag
+  di argomento che cambia ogni 10 minuti e una chiave di firma creata per questa condivisione e poi
+  buttata (mai la tua identità Nostr). Non possono leggere posizione, nome o velocità.
+- **Zone private.** Dentro una tua zona privata non parte nessuna posizione: lo schermo lo dice, e
+  l'invio riprende quando ne esci.
+- **Si ferma da sola** all'arrivo, quando la navigazione finisce e al massimo dopo 8 ore. **Smetti di
+  condividere** è sempre sullo schermo di navigazione e nella sua notifica finché condividi.
+- **Ricevere.** Con un giro di gruppo aperto o in navigazione l'app ascolta l'argomento del gruppo sui
+  tuoi relay per mostrare gli amici sulla mappa; così non invia nessuna tua posizione. Le posizioni
+  degli amici restano solo in memoria.
+
+I dettagli sono nella sezione "Sharing your position with the group" di [PRIVACY.md](../PRIVACY.md).
 
 ## Segnalazioni di sicurezza e verifica
 

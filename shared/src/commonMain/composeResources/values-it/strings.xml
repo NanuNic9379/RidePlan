@@ -1456,4 +1456,12 @@
     <string name="friend_warning_stopped">%1$s non si muove da qualche minuto</string>
     <string name="friend_warning_you_behind">Sei indietro: il gruppo è %1$s più avanti</string>
     <string name="friend_warning_behind">%1$s è %2$s dietro al gruppo</string>
+    <string name="live_share_start">Condividi la mia posizione con il gruppo</string>
+    <string name="live_share_stop">Smetti di condividere</string>
+    <string name="live_share_on">La tua posizione è condivisa con il gruppo</string>
+    <string name="live_share_offline">Condivisione: in attesa di connessione</string>
+    <string name="live_share_zone">Zona privata: la tua posizione non viene inviata</string>
+    <string name="live_share_stopped_arrived">Sei arrivato: condivisione della posizione fermata.</string>
+    <string name="live_share_stopped_time">Condivisione della posizione fermata dopo 8 ore.</string>
+    <string name="live_share_dismiss">OK</string>
 </resources>

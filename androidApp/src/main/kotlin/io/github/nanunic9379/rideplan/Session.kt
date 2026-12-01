@@ -28,6 +28,11 @@ class Session(app: Application) : AndroidViewModel(app) {
     var store: ProfileStore? = null
     /** The automatic cleanup of unused map data already ran in this run of the app (#266). */
     var mapCleanupDone = false
+    /**
+     * Live positions of ride groups (#199, #200): here so that sharing goes on when the activity
+     * is recreated in the middle of a navigation. Closed with the app.
+     */
+    val liveShare by lazy { io.github.nanunic9379.rideplan.live.LiveShareHub(OkHttpRelayTransport(), viewModelScope) }
     /** Maps saved for rides, for use without signal (#1). */
     val rideMaps by lazy { RideMapDownloads(app, viewModelScope).also { it.actions.ready = readyOffline(it) } }
 

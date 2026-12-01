@@ -19,9 +19,12 @@ as with any web page, the phone's IP address and the time of the request.
 | You follow a ride on Nostr and open or check it | Your relays and the relays named in its address | The address of the ride (author key and ride id) |
 | You publish a photo spot on Nostr | The Nostr relays in your list | Its exact coordinates, only the name, description and photo link you selected, and your Nostr public key: **public** |
 | You import a photo spot from Nostr | Your relays and the relays named in its address | The spot address (author key and spot id) |
+| You open or navigate a ride that has a ride group | The Nostr relays in your list | A subscription to the group's rotating topic tag, to receive your friends' positions: no position of yours |
+| You turn on "Share my position with the group" during navigation (off by default) | The Nostr relays in your list | Your position about every 15-60 s, **end-to-end encrypted** with the group key: relays see only an unreadable message, its time and size, a throwaway key and the topic tag |
 
 The route is computed **on the phone**: stops are not sent to any server. The same holds during
-navigation: your position is used only on the phone.
+navigation: your position is used only on the phone, unless you turn on position sharing with
+your ride group (see **Sharing your position with the group** below).
 
 ## Permissions
 
@@ -33,7 +36,8 @@ navigation: your position is used only on the phone.
   away, or after 45 minutes without moving. There is no background location outside navigation (no
   `ACCESS_BACKGROUND_LOCATION`). The position is used on the phone to follow the route and to recompute
   it when you leave it, and to record the road you ride (see **Your recorded outings** below). It leaves
-  the phone only when you export an outing yourself or a crash alert texts it to your contacts.
+  the phone only when you export an outing yourself, a crash alert texts it to your contacts, or you
+  share it with your ride group during navigation (encrypted, see below).
 - `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`: only for the navigation service.
 - On Android 13+, `POST_NOTIFICATIONS`: required for optional background update alerts and requested
   when you enable them if it has not already been granted. It is also used for the navigation service notification; refusing it does
@@ -161,6 +165,37 @@ asked whether to join, with a name of their choice (your profile name to start w
 that name are kept only on the phone, in the same file as the Nostr settings, and are not in the
 backup. Leaving the group, or deleting the ride, deletes the key. Joining a group sends nothing
 by itself.
+
+### Sharing your position with the group
+
+During navigation of a ride that has a ride group, the navigation screen offers **Share my
+position with the group**. It is **off** every time navigation starts: you turn it on for that
+ride, and only then does your position leave the phone.
+
+- **What is sent.** About every 15-60 s (more often when riding fast or turning, once a minute when
+  slow or stopped): your position rounded to about 11 m, a speed band of 10 km/h, the direction in
+  16 sectors, whether you are standing still, the name you chose for the group, a counter and the
+  time. No history, no ride name, no route.
+- **Encrypted end to end.** The message is encrypted on the phone with NIP-44 v2, using a key derived
+  from the group key. Only phones holding the group key (from the ride's link) can read it.
+- **Where it goes.** To the Nostr relays in your list, as *ephemeral* events that relays forward to
+  the group and do not store. RidePlan runs no server.
+- **What relays can see.** Your IP address, when each message is sent and its size, a topic tag
+  that changes every 10 minutes, and a signing key made for this sharing session and then thrown
+  away (never your Nostr identity). They cannot read the position, the name or the speed, and they
+  cannot link two topic windows without the group key.
+- **Private zones.** No position is sent while you are inside one of your private zones: the screen
+  says so, and sending resumes when you leave the zone.
+- **It stops by itself** at the finish, when navigation ends (Exit, Stop in the notification, the app
+  swiped away), and after 8 hours at most. **Stop sharing** is always on the navigation screen and in
+  the navigation notification while sharing is on.
+- **Screen off.** Sharing runs inside the navigation's foreground service, with its visible
+  notification, so it goes on with the screen off. It needs no extra permission: there is no
+  background location outside navigation.
+- **Receiving.** While a ride with a group is open or being navigated, the app listens to the group's
+  topic on your relays to show your friends on the map. This sends none of your positions; relays see
+  your IP address and the topic tag. Friends' positions are kept only in memory and forgotten when
+  you close the ride.
 
 **Nostr (off by default).** In Settings, Publish on Nostr you can turn on public sharing. What you
 publish is **public**, copied to several servers (relays) run by others, and cannot be really

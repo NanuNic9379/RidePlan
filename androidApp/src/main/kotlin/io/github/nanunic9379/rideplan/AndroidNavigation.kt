@@ -76,6 +76,10 @@ class AndroidNavigation(
     override fun setVoiceButton(onPress: (() -> Unit)?, doublePress: Boolean) =
         NavigationService.setVoiceButton(onPress?.let { NavigationService.VoiceButtonConfig(it, doublePress) })
 
+    override fun setStopSharing(onStop: (() -> Unit)?) {
+        NavigationService.onStopSharingRequested = onStop
+    }
+
     /** What to do when the voice finishes an utterance, by utterance id (#227). */
     private val whenDone = java.util.concurrent.ConcurrentHashMap<String, () -> Unit>()
 
@@ -377,6 +381,7 @@ class AndroidNavigation(
         NavigationService.hide(activity)
         NavigationService.onStopRequested = null
         NavigationService.setVoiceButton(null)
+        NavigationService.onStopSharingRequested = null
         tts?.shutdown()
         tts = null
         ttsReady = false

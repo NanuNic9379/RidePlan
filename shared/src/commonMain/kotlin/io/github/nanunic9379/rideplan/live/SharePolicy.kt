@@ -1,0 +1,124 @@
+package io.github.nanunic9379.rideplan.live
+
+import io.github.nanunic9379.rideplan.nav.Fix
+import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.PrivateZone
+import kotlin.math.abs
+
+/** Why position sharing ended (#199). */
+enum class ShareStop {
+    /** "Stop sharing", on the screen or in the notification. */
+    BY_RIDER,
+    /** The finish of the ride was reached. */
+    ARRIVED,
+    /** [SharePolicy.MAX_DURATION_MS] passed since sharing started. */
+    MAX_TIME,
+    /** Navigation ended (Exit, Stop in the notification, the app swiped away). */
+    NAVIGATION_ENDED,
+}
+
+/**
+ * The rules of live position sharing (#16, #199), without any I/O: how often a position goes out,
+ * when sharing stops by itself, and where nothing may be sent.
+ */
+object SharePolicy {
+    const val MIN_INTERVAL_MS = 15_000L
+    const val MAX_INTERVAL_MS = 60_000L
+    /** Sharing stops by itself after this long, also when the rider forgot about it. */
+    const val MAX_DURATION_MS = 8 * 60 * 60_000L
+
+    /** At or under this speed the bike counts as standing still: one position a minute. */
+    const val SLOW_KMH = 10.0
+    /** At or over this speed one position every [MIN_INTERVAL_MS]. */
+    const val FAST_KMH = 90.0
+    /** A change of course this large since the last position sent counts as a turn. */
+    const val TURN_DEG = 45.0
+    /** Under this speed the "stopped" flag is set. */
+    const val STOPPED_KMH = 3.0
+
+    /**
+     * Time to wait after the last position sent: [MAX_INTERVAL_MS] when slow or stopped,
+     * [MIN_INTERVAL_MS] when fast, in between linearly. A turn of [TURN_DEG] or more since the
+     * last position ([turnDeg]) also brings it to the minimum, so friends see the bike take the
+     * junction. With no relay [connected], always the maximum: nothing would arrive anyway.
+     */
+    fun intervalMs(speedKmh: Double?, turnDeg: Double?, connected: Boolean): Long {
+        if (!connected) return MAX_INTERVAL_MS
+        if (turnDeg != null && turnDeg >= TURN_DEG && (speedKmh ?: 0.0) > SLOW_KMH) return MIN_INTERVAL_MS
+        val v = speedKmh?.takeIf { it.isFinite() } ?: 0.0
+        if (v <= SLOW_KMH) return MAX_INTERVAL_MS
+        if (v >= FAST_KMH) return MIN_INTERVAL_MS
+        val t = (v - SLOW_KMH) / (FAST_KMH - SLOW_KMH)
+        return (MAX_INTERVAL_MS - t * (MAX_INTERVAL_MS - MIN_INTERVAL_MS)).toLong()
+    }
+
+    /** Sharing must stop now: at the finish, or [MAX_DURATION_MS] after it started. Null = go on. */
+    fun stopReason(startedAtMs: Long, nowMs: Long, arrived: Boolean): ShareStop? = when {
+        arrived -> ShareStop.ARRIVED
+        nowMs - startedAtMs >= MAX_DURATION_MS -> ShareStop.MAX_TIME
+        else -> null
+    }
+
+    /** False when [p] is inside one of the rider's private zones (#6): such a position never leaves the phone. */
+    fun allowed(p: LatLon, zones: List<PrivateZone>): Boolean = zones.none { it.contains(p) }
+
+    /** Smallest angle between two courses, 0-180 degrees. */
+    fun turn(fromDeg: Double, toDeg: Double): Double {
+        val d = abs(((toDeg - fromDeg) % 360 + 360) % 360)
+        return if (d > 180) 360 - d else d
+    }
+}
+
+/**
+ * Decides, fix after fix, which position goes out (#199). The GPS gives a fix every second; this
+ * lets one through every 15-60 s ([SharePolicy.intervalMs]) and never one inside a private zone.
+ */
+class ShareSchedule {
+    private var lastSentMs: Long? = null
+    private var lastHeading: Double? = null
+
+    /** The last fix was inside a private zone and was held back. */
+    var inPrivateZone = false
+        private set
+
+    /** The position to send for [fix] at [nowMs] (monotonic), or null to send nothing now. */
+    fun next(fix: Fix, nowMs: Long, zones: List<PrivateZone>, connected: Boolean): LiveFix? {
+        if (!SharePolicy.allowed(fix.point, zones)) {
+            inPrivateZone = true
+            return null
+        }
+        inPrivateZone = false
+        val speedKmh = fix.speedMps?.takeIf { it.isFinite() && it >= 0 }?.times(3.6)
+        val heading = fix.bearing?.takeIf { it.isFinite() }
+        val turn = if (heading != null && lastHeading != null) SharePolicy.turn(lastHeading!!, heading) else null
+        val last = lastSentMs
+        if (last != null && nowMs - last < SharePolicy.intervalMs(speedKmh, turn, connected)) return null
+        lastSentMs = nowMs
+        if (heading != null) lastHeading = heading
+        return LiveFix(
+            lat = fix.point.lat,
+            lon = fix.point.lon,
+            speedKmh = speedKmh,
+            headingDeg = heading,
+            stopped = (speedKmh ?: 0.0) < SharePolicy.STOPPED_KMH,
+        )
+    }
+}
+
+/**
+ * The newest position of each friend (#200), kept in arrival order: what [FriendsFeed] hands to the
+ * map. An older position (by [FriendPosition.receivedAtMs]) never replaces a newer one.
+ */
+class LatestPositions(private val maxFriends: Int = 64) {
+    private val latest = LinkedHashMap<String, FriendPosition>()
+
+    fun add(p: FriendPosition): List<FriendPosition> {
+        val old = latest[p.id]
+        if (old == null || old.receivedAtMs <= p.receivedAtMs) {
+            latest.remove(p.id)
+            latest[p.id] = p
+            while (latest.size > maxFriends) latest.remove(latest.keys.first())
+        }
+        return latest.values.toList()
+    }
+}

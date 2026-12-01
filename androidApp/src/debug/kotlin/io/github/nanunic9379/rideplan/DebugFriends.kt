@@ -19,7 +19,7 @@ internal object DebugFriends {
 
     fun feed(intent: Intent?): FriendsFeed? {
         if (intent?.getBooleanExtra(EXTRA, false) != true) return null
-        return FriendsFeed { ride ->
+        return FriendsFeed { ride, _ ->
             flow {
                 val line = RouteLine(ride.line)
                 val start = System.currentTimeMillis()
