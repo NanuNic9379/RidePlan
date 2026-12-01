@@ -1035,7 +1035,6 @@
     <string name="lean_reopen_value">%1$s s después del punto más lento</string>
     <string name="lean_reopen_never">No antes del final</string>
     <string name="lean_corrections">Variaciones de inclinación</string>
-    <string name="lean_same_curve">La misma curva en salidas anteriores</string>
     <plurals name="lean_curves">
         <item quantity="one">%1$d curva</item>
         <item quantity="other">%1$d curvas</item>
@@ -1302,4 +1301,32 @@
     <string name="report_pdf_planned">Carretera planificada</string>
     <string name="report_pdf_no_lean">Sin datos de inclinación</string>
     <string name="report_pdf_side_value">hasta %1$d°, media %2$d°, %3$d curvas</string>
+    <string name="compare_title">Comparar con otra salida de esta ruta</string>
+    <string name="compare_pick">Elige una salida para dibujarla junto a esta.</string>
+    <string name="compare_legend_this">Esta salida, %1$s</string>
+    <string name="compare_legend_other">Otra salida, %1$s</string>
+    <string name="compare_sketch_description">Dos recorridos grabados de la misma ruta: esta salida con una línea continua gruesa, la otra con una línea discontinua fina.</string>
+    <string name="compare_duration">Duración</string>
+    <string name="compare_average">Media en movimiento</string>
+    <string name="compare_max_lean">Inclinación máxima</string>
+    <string name="compare_curves">Curvas</string>
+    <string name="compare_this">Esta salida</string>
+    <string name="compare_other">Otra</string>
+    <string name="compare_note">Lado a lado, tal como se grabaron. El tiempo, el tráfico y las paradas cambian estas cifras: no dicen qué salida fue mejor.</string>
+    <string name="compare_hide">Ocultar la otra salida</string>
+    <string name="curve_history_title">Esta curva en cada salida</string>
+    <string name="curve_history_this">Esta salida</string>
+    <string name="curve_history_columns">Inclinación máxima · velocidad mínima · deceleración al entrar</string>
+    <string name="curve_history_decel_low">menos de %1$s m/s²</string>
+    <string name="curve_history_found">La misma curva encontrada de nuevo a menos de %1$d m, en el mismo sentido, en las salidas grabadas de esta ruta. De la más antigua a la más reciente.</string>
+    <string name="curve_history_chart_from">Un gráfico en el tiempo aparece a partir de %1$d pasadas.</string>
+    <string name="curve_history_chart_lean">Inclinación máxima (°)</string>
+    <string name="curve_history_chart_speed">Velocidad mínima (%1$s)</string>
+    <string name="curve_history_chart_decel">Deceleración al entrar (m/s²)</string>
+    <string name="curve_history_chart_description">Inclinación máxima, velocidad mínima y deceleración de esta curva en cada salida, la más antigua a la izquierda.</string>
+    <string name="curve_history_chart_ends">La más antigua a la izquierda, la más reciente a la derecha. El anillo marca esta salida.</string>
+    <plurals name="curve_history_passages">
+        <item quantity="one">%1$d pasada</item>
+        <item quantity="other">%1$d pasadas</item>
+    </plurals>
 </resources>

@@ -1034,7 +1034,6 @@
     <string name="lean_reopen_value">%1$s s dopo il punto più lento</string>
     <string name="lean_reopen_never">Non prima della fine</string>
     <string name="lean_corrections">Variazioni di piega</string>
-    <string name="lean_same_curve">Stessa curva nelle uscite precedenti</string>
     <plurals name="lean_curves">
         <item quantity="one">%1$d curva</item>
         <item quantity="other">%1$d curve</item>
@@ -1301,4 +1300,32 @@
     <string name="report_pdf_planned">Strada pianificata</string>
     <string name="report_pdf_no_lean">Senza dati di piega</string>
     <string name="report_pdf_side_value">fino a %1$d°, media %2$d°, %3$d curve</string>
+    <string name="compare_title">Confronta con un'altra uscita di questo giro</string>
+    <string name="compare_pick">Scegli un'uscita da disegnare accanto a questa.</string>
+    <string name="compare_legend_this">Questa uscita, %1$s</string>
+    <string name="compare_legend_other">Altra uscita, %1$s</string>
+    <string name="compare_sketch_description">Due strade registrate dello stesso giro: questa uscita con una linea continua spessa, l'altra con una linea tratteggiata sottile.</string>
+    <string name="compare_duration">Durata</string>
+    <string name="compare_average">Media in movimento</string>
+    <string name="compare_max_lean">Piega massima</string>
+    <string name="compare_curves">Curve</string>
+    <string name="compare_this">Questa uscita</string>
+    <string name="compare_other">Altra</string>
+    <string name="compare_note">Affiancate così come registrate. Meteo, traffico e soste cambiano questi valori: non dicono quale uscita sia andata meglio.</string>
+    <string name="compare_hide">Nascondi l'altra uscita</string>
+    <string name="curve_history_title">Questa curva in ogni uscita</string>
+    <string name="curve_history_this">Questa uscita</string>
+    <string name="curve_history_columns">Piega massima · velocità minima · decelerazione in ingresso</string>
+    <string name="curve_history_decel_low">sotto %1$s m/s²</string>
+    <string name="curve_history_found">La stessa curva ritrovata entro %1$d m, nello stesso verso, nelle uscite registrate di questo giro. Dalla più vecchia.</string>
+    <string name="curve_history_chart_from">Un grafico nel tempo compare da %1$d passaggi.</string>
+    <string name="curve_history_chart_lean">Piega massima (°)</string>
+    <string name="curve_history_chart_speed">Velocità minima (%1$s)</string>
+    <string name="curve_history_chart_decel">Decelerazione in ingresso (m/s²)</string>
+    <string name="curve_history_chart_description">Piega massima, velocità minima e decelerazione di questa curva in ogni uscita, la più vecchia a sinistra.</string>
+    <string name="curve_history_chart_ends">La più vecchia a sinistra, la più recente a destra. L'anello indica questa uscita.</string>
+    <plurals name="curve_history_passages">
+        <item quantity="one">%1$d passaggio</item>
+        <item quantity="other">%1$d passaggi</item>
+    </plurals>
 </resources>

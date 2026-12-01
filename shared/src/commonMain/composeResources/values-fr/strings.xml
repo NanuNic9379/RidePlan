@@ -1035,7 +1035,6 @@
     <string name="lean_reopen_value">%1$s s après le point le plus lent</string>
     <string name="lean_reopen_never">Pas avant la fin</string>
     <string name="lean_corrections">Variations d’angle</string>
-    <string name="lean_same_curve">Même virage lors de sorties précédentes</string>
     <plurals name="lean_curves">
         <item quantity="one">%1$d virage</item>
         <item quantity="other">%1$d virages</item>
@@ -1302,4 +1301,32 @@
     <string name="report_pdf_planned">Route prévue</string>
     <string name="report_pdf_no_lean">Sans données d'angle</string>
     <string name="report_pdf_side_value">jusqu'à %1$d°, moyenne %2$d°, %3$d virages</string>
+    <string name="compare_title">Comparer avec une autre sortie de ce parcours</string>
+    <string name="compare_pick">Choisis une sortie à dessiner à côté de celle-ci.</string>
+    <string name="compare_legend_this">Cette sortie, %1$s</string>
+    <string name="compare_legend_other">Autre sortie, %1$s</string>
+    <string name="compare_sketch_description">Deux routes enregistrées du même parcours : cette sortie en trait plein épais, l'autre en pointillés fins.</string>
+    <string name="compare_duration">Durée</string>
+    <string name="compare_average">Moyenne en mouvement</string>
+    <string name="compare_max_lean">Angle maximal</string>
+    <string name="compare_curves">Virages</string>
+    <string name="compare_this">Cette sortie</string>
+    <string name="compare_other">Autre</string>
+    <string name="compare_note">Côte à côte, tels qu'enregistrés. La météo, la circulation et les arrêts changent ces chiffres : ils ne disent pas quelle sortie s'est mieux passée.</string>
+    <string name="compare_hide">Masquer l'autre sortie</string>
+    <string name="curve_history_title">Ce virage à chaque sortie</string>
+    <string name="curve_history_this">Cette sortie</string>
+    <string name="curve_history_columns">Angle maximal · vitesse la plus basse · décélération à l'entrée</string>
+    <string name="curve_history_decel_low">moins de %1$s m/s²</string>
+    <string name="curve_history_found">Le même virage retrouvé à moins de %1$d m, dans le même sens, sur les sorties enregistrées de ce parcours. Du plus ancien au plus récent.</string>
+    <string name="curve_history_chart_from">Un graphique dans le temps apparaît à partir de %1$d passages.</string>
+    <string name="curve_history_chart_lean">Angle maximal (°)</string>
+    <string name="curve_history_chart_speed">Vitesse la plus basse (%1$s)</string>
+    <string name="curve_history_chart_decel">Décélération à l'entrée (m/s²)</string>
+    <string name="curve_history_chart_description">Angle maximal, vitesse la plus basse et décélération de ce virage à chaque sortie, la plus ancienne à gauche.</string>
+    <string name="curve_history_chart_ends">La plus ancienne à gauche, la plus récente à droite. L'anneau indique cette sortie.</string>
+    <plurals name="curve_history_passages">
+        <item quantity="one">%1$d passage</item>
+        <item quantity="other">%1$d passages</item>
+    </plurals>
 </resources>

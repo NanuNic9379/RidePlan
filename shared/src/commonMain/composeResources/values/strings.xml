@@ -1035,7 +1035,6 @@
     <string name="lean_reopen_value">%1$s s after the slowest point</string>
     <string name="lean_reopen_never">Not before the end</string>
     <string name="lean_corrections">Lean changes</string>
-    <string name="lean_same_curve">Same curve on earlier outings</string>
     <plurals name="lean_curves">
         <item quantity="one">%1$d curve</item>
         <item quantity="other">%1$d curves</item>
@@ -1302,4 +1301,32 @@
     <string name="report_pdf_planned">Planned road</string>
     <string name="report_pdf_no_lean">No lean data</string>
     <string name="report_pdf_side_value">up to %1$d°, average %2$d°, %3$d curves</string>
+    <string name="compare_title">Compare with another outing of this ride</string>
+    <string name="compare_pick">Pick an outing to draw next to this one.</string>
+    <string name="compare_legend_this">This outing, %1$s</string>
+    <string name="compare_legend_other">Other outing, %1$s</string>
+    <string name="compare_sketch_description">Two recorded roads of the same ride: this outing as a thick solid line, the other as a thin dashed line.</string>
+    <string name="compare_duration">Duration</string>
+    <string name="compare_average">Average while moving</string>
+    <string name="compare_max_lean">Max lean</string>
+    <string name="compare_curves">Curves</string>
+    <string name="compare_this">This outing</string>
+    <string name="compare_other">Other</string>
+    <string name="compare_note">Side by side as recorded. Weather, traffic and stops change these figures: they do not say which outing went better.</string>
+    <string name="compare_hide">Hide the other outing</string>
+    <string name="curve_history_title">This curve on every outing</string>
+    <string name="curve_history_this">This outing</string>
+    <string name="curve_history_columns">Max lean · slowest speed · deceleration into the curve</string>
+    <string name="curve_history_decel_low">under %1$s m/s²</string>
+    <string name="curve_history_found">The same curve found again within %1$d m, the same way, on the recorded outings of this ride. Oldest first.</string>
+    <string name="curve_history_chart_from">A chart over time appears from %1$d passages.</string>
+    <string name="curve_history_chart_lean">Max lean (°)</string>
+    <string name="curve_history_chart_speed">Slowest speed (%1$s)</string>
+    <string name="curve_history_chart_decel">Deceleration into the curve (m/s²)</string>
+    <string name="curve_history_chart_description">Max lean, slowest speed and deceleration of this curve on each outing, oldest on the left.</string>
+    <string name="curve_history_chart_ends">Oldest on the left, newest on the right. The ring marks this outing.</string>
+    <plurals name="curve_history_passages">
+        <item quantity="one">%1$d passage</item>
+        <item quantity="other">%1$d passages</item>
+    </plurals>
 </resources>

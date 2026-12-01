@@ -41,7 +41,6 @@ import io.github.nanunic9379.rideplan.log.ChartMarks
 import io.github.nanunic9379.rideplan.log.CurveNote
 import io.github.nanunic9379.rideplan.log.CurveSheet
 import io.github.nanunic9379.rideplan.log.CurveStat
-import io.github.nanunic9379.rideplan.log.OutingFacts
 import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.log.Origin
 import io.github.nanunic9379.rideplan.log.TrackCodec
@@ -103,7 +102,6 @@ import io.github.nanunic9379.rideplan.resources.lean_reopen
 import io.github.nanunic9379.rideplan.resources.lean_reopen_never
 import io.github.nanunic9379.rideplan.resources.lean_reopen_value
 import io.github.nanunic9379.rideplan.resources.lean_right
-import io.github.nanunic9379.rideplan.resources.lean_same_curve
 import io.github.nanunic9379.rideplan.resources.lean_trail
 import io.github.nanunic9379.rideplan.resources.lean_yes
 import io.github.nanunic9379.rideplan.resources.outing_curve_number
@@ -137,7 +135,6 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
     val units = LocalUnits.current
     var explain by remember { mutableStateOf<Explain?>(null) }
     explain?.let { ExplainDialog(it) { explain = null } }
-    val others = remember(store.data.tracks, rideId, day) { store.data.tracks.filter { it.rideId == rideId && it.day != day } }
     val hasRoad = remember(track) { track.decoded().size >= 2 }
     // Previous and next replace this sheet, so back still goes to the outing.
     fun go(n: Int) { rides.stack = rides.stack.dropLast(1) + Dest.Curve(rideId, day, n) }
@@ -221,16 +218,8 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
 
         RecordingOfCurve(c, track) { explain = Explain.CURVE_QUALITY }
 
-        val before = remember(c, others) { OutingFacts.sameCurve(c, others) }
-        if (before.isNotEmpty()) {
-            SectionLabel(stringResource(Res.string.lean_same_curve))
-            RowGroup {
-                before.forEachIndexed { i, (d, other) ->
-                    if (i > 0) GroupDivider()
-                    Figure(dateText(d), "${other.absLean}° · ${Measures.speedText(other.apexKmh.toDouble(), units)}", null)
-                }
-            }
-        }
+        // Every passage through this curve on the ride's recorded outings (#296 E4).
+        CurveHistorySection(c, track, store.data.tracks)
     }
 }
 
