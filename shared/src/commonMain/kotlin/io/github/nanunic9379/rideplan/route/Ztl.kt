@@ -48,12 +48,22 @@ enum class ZtlVerdict {
     /** The mapped tags let this vehicle in (a motorcycle exemption, an "open" schedule). */
     ALLOWED,
 
-    /** No readable rule (no access tags, holidays, sunrise, free text): may be restricted. */
+    /** No readable rule (no access tags, school holidays, sunrise, free text): may be restricted. */
     UNKNOWN,
 }
 
-/** Month (1..12), weekday (1 = Monday .. 7 = Sunday) and minute of the day, on the clock of the place. */
-data class ZtlTime(val month: Int, val dayOfWeek: Int, val minute: Int) {
+/**
+ * Month (1..12), weekday (1 = Monday .. 7 = Sunday) and minute of the day, on the clock of the place.
+ * [holiday] / [previousHoliday]: the day (or the day before) is an Italian national public
+ * holiday ([ItalianHolidays]); local feasts such as a town's patron saint are not known.
+ */
+data class ZtlTime(
+    val month: Int,
+    val dayOfWeek: Int,
+    val minute: Int,
+    val holiday: Boolean = false,
+    val previousHoliday: Boolean = false,
+) {
     val previousDay: Int get() = if (dayOfWeek == 1) 7 else dayOfWeek - 1
 
     companion object {
@@ -65,7 +75,13 @@ data class ZtlTime(val month: Int, val dayOfWeek: Int, val minute: Int) {
             val days = dayMillis.floorDiv(86_400_000L)
             // 1970-01-01 was a Thursday (4).
             val dow = (((days + 3) % 7 + 7) % 7).toInt() + 1
-            return ZtlTime(monthOf(days), dow, minute.coerceIn(0, 1439))
+            return ZtlTime(
+                civil(days).second,
+                dow,
+                minute.coerceIn(0, 1439),
+                holiday = ItalianHolidays.isHoliday(days),
+                previousHoliday = ItalianHolidays.isHoliday(days - 1),
+            )
         }
 
         /**
@@ -80,35 +96,113 @@ data class ZtlTime(val month: Int, val dayOfWeek: Int, val minute: Int) {
             return of(local.floorDiv(86_400_000L) * 86_400_000L, localMinute)
         }
 
-        private fun monthOf(epochDay: Long): Int {
+        /** Year, month (1..12) and day of the month of a day counted from 1970-01-01. */
+        internal fun civil(epochDay: Long): Triple<Int, Int, Int> {
             val z = epochDay + 719_468
             val era = z.floorDiv(146_097L)
             val doe = z - era * 146_097
             val yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365
             val doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
             val mp = (5 * doy + 2) / 153
-            return (if (mp < 10) mp + 3 else mp - 9).toInt()
+            val d = doy - (153 * mp + 2) / 5 + 1
+            val m = if (mp < 10) mp + 3 else mp - 9
+            val y = yoe + era * 400 + if (m <= 2) 1 else 0
+            return Triple(y.toInt(), m.toInt(), d.toInt())
+        }
+
+        /** Days from 1970-01-01 to [year]-[month]-[day]. */
+        internal fun epochDay(year: Int, month: Int, day: Int): Long {
+            val y = (if (month <= 2) year - 1 else year).toLong()
+            val era = y.floorDiv(400L)
+            val yoe = y - era * 400
+            val mp = (month + 9) % 12
+            val doy = (153 * mp + 2) / 5 + day - 1
+            val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+            return era * 146_097 + doe - 719_468
         }
     }
 }
 
 /**
- * Mapped opening-hours-like schedule of a restriction: month ranges, weekdays and hour spans.
- * Anything else (public holidays, sunrise, weeks, years, days of the month) is not understood and
+ * Italian national public holidays ("PH" in OpenStreetMap hours), counted on the phone: the fixed
+ * dates and Easter Sunday and Monday. A town's own feast (its patron saint) is not known: on that
+ * day a "PH off" rule still reads as restricted (a warning too many, never one too few).
+ */
+object ItalianHolidays {
+    /** Month and day of the fixed holidays. */
+    private val FIXED = setOf(
+        1 to 1, 1 to 6, 4 to 25, 5 to 1, 6 to 2, 8 to 15, 11 to 1, 12 to 8, 12 to 25, 12 to 26,
+    )
+
+    fun isHoliday(epochDay: Long): Boolean {
+        val (y, m, d) = ZtlTime.civil(epochDay)
+        if ((m to d) in FIXED) return true
+        val easter = easter(y)
+        return epochDay == easter || epochDay == easter + 1
+    }
+
+    /** Easter Sunday of [year] (Gregorian calendar, anonymous algorithm), as an epoch day. */
+    internal fun easter(year: Int): Long {
+        val a = year % 19
+        val b = year / 100
+        val c = year % 100
+        val d = b / 4
+        val e = b % 4
+        val f = (b + 8) / 25
+        val g = (b - f + 1) / 3
+        val h = (19 * a + b - d - g + 15) % 30
+        val i = c / 4
+        val k = c % 4
+        val l = (32 + 2 * e + 2 * i - h - k) % 7
+        val m = (a + 11 * h + 22 * l) / 451
+        val month = (h + l - 7 * m + 114) / 31
+        val day = (h + l - 7 * m + 114) % 31 + 1
+        return ZtlTime.epochDay(year, month, day)
+    }
+}
+
+/**
+ * Mapped opening-hours-like schedule of a restriction: month ranges, weekdays, national public
+ * holidays ("PH") and hour spans, and "off" for days without the restriction. Anything else
+ * (school holidays, sunrise, weeks, years, days of the month, "PH +1 day") is not understood and
  * [parse] returns null: the app then says "unknown" instead of guessing.
+ *
+ * Rules for ordinary days add up (two rules for Monday both count: the safer reading of a common
+ * mapping mistake); an "off" rule, or a "PH" rule on a holiday, replaces what earlier rules said
+ * about that day, as in OpenStreetMap's opening_hours.
  */
 class ZtlSchedule private constructor(private val rules: List<Rule>) {
-    private class Rule(val months: Set<Int>, val days: Set<Int>, val spans: List<IntRange>)
-
-    fun matches(at: ZtlTime): Boolean = rules.any { r ->
-        if (r.months.isNotEmpty() && at.month !in r.months) return@any false
-        val today = r.days.isEmpty() || at.dayOfWeek in r.days
-        if (r.spans.isEmpty()) return@any today
-        r.spans.any { s ->
-            // A span that crosses midnight (22:00-06:00) also covers the early hours of the next day.
-            if (s.first <= s.last) today && at.minute in s.first until s.last
-            else (today && at.minute >= s.first) || ((r.days.isEmpty() || at.previousDay in r.days) && at.minute < s.last)
+    private class Rule(
+        val months: Set<Int>,
+        val days: Set<Int>,
+        val spans: List<IntRange>,
+        val ph: Boolean = false,
+        val off: Boolean = false,
+    ) {
+        fun selects(month: Int, dow: Int, holiday: Boolean): Boolean {
+            if (months.isNotEmpty() && month !in months) return false
+            if (days.isEmpty() && !ph) return true
+            return dow in days || (ph && holiday)
         }
+    }
+
+    /** The restricted spans of one day; a span whose end is before its start goes past midnight. */
+    private fun daySpans(month: Int, dow: Int, holiday: Boolean): List<IntRange> {
+        val out = ArrayList<IntRange>()
+        for (r in rules) {
+            if (!r.selects(month, dow, holiday)) continue
+            if (r.off || (r.ph && holiday)) out.clear()
+            if (!r.off) out += r.spans.ifEmpty { listOf(0..1440) }
+        }
+        return out
+    }
+
+    fun matches(at: ZtlTime): Boolean {
+        val today = daySpans(at.month, at.dayOfWeek, at.holiday).any { s ->
+            if (s.first <= s.last) at.minute in s.first until s.last else at.minute >= s.first
+        }
+        // A span that crosses midnight (22:00-06:00) also covers the early hours of the next day.
+        return today || daySpans(at.month, at.previousDay, at.previousHoliday).any { s -> s.first > s.last && at.minute < s.last }
     }
 
     companion object {
@@ -120,9 +214,11 @@ class ZtlSchedule private constructor(private val rules: List<Rule>) {
         private val MONTH_RANGE = Regex("^$MONTH(?:\\s*-\\s*$MONTH)?")
         private val DAY_OF_MONTH = Regex("^$MONTH\\s+\\d{1,2}(?![\\d:])")
         private val WEEKDAYS = Regex("^(Mo|Tu|We|Th|Fr|Sa|Su)(?:\\s*-\\s*(Mo|Tu|We|Th|Fr|Sa|Su))?")
+        private val PH = Regex("^PH(?![A-Za-z0-9])")
+        private val OFF = Regex("^(off|closed)(?![A-Za-z0-9])", RegexOption.IGNORE_CASE)
         private val SPAN = Regex("^(\\d{1,2}):(\\d{2})\\s*-\\s*(\\d{1,2}):(\\d{2})")
 
-        /** "Mo-Fr 07:30-19:30; Sa 07:30-13:00" → schedule; null when any part is not understood. */
+        /** "Mo-Fr 07:30-19:30; Sa 07:30-13:00; PH off" → schedule; null when any part is not understood. */
         fun parse(text: String): ZtlSchedule? {
             val t = text.trim()
             if (t == "24/7") return ALWAYS
@@ -151,31 +247,50 @@ class ZtlSchedule private constructor(private val rules: List<Rule>) {
             val out = ArrayList<Rule>()
             var days = HashSet<Int>()
             var spans = ArrayList<IntRange>()
-            fun flush() {
-                if (days.isNotEmpty() || spans.isNotEmpty()) out += Rule(months, days, spans)
+            var ph = false
+            var off = false
+            // False when the rule cannot be read: "off" with hours, or "off" for no day at all.
+            fun flush(): Boolean {
+                if (off && (spans.isNotEmpty() || (days.isEmpty() && !ph && months.isEmpty()))) return false
+                if (days.isNotEmpty() || spans.isNotEmpty() || ph || off) out += Rule(months, days, spans, ph, off)
                 days = HashSet()
                 spans = ArrayList()
+                ph = false
+                off = false
+                return true
             }
             while (rest.isNotEmpty()) {
                 rest = rest.trimStart(' ', ',')
                 if (rest.isEmpty()) break
                 val w = WEEKDAYS.find(rest)
+                val p = PH.find(rest)
+                val o = OFF.find(rest)
                 val s = SPAN.find(rest)
                 when {
-                    w != null -> {
+                    w != null || p != null -> {
                         // "Mo-Fr 07:00-10:00, Sa 08:00-12:00": a weekday after hours starts a new rule.
-                        if (spans.isNotEmpty()) flush()
-                        val from = DAYS.indexOf(w.groupValues[1]) + 1
-                        val to = w.groupValues[2].takeIf { it.isNotEmpty() }?.let { DAYS.indexOf(it) + 1 } ?: from
-                        var i = from
-                        while (true) {
-                            days += i
-                            if (i == to) break
-                            i = i % 7 + 1
+                        if ((spans.isNotEmpty() || off) && !flush()) return null
+                        if (w != null) {
+                            val from = DAYS.indexOf(w.groupValues[1]) + 1
+                            val to = w.groupValues[2].takeIf { it.isNotEmpty() }?.let { DAYS.indexOf(it) + 1 } ?: from
+                            var i = from
+                            while (true) {
+                                days += i
+                                if (i == to) break
+                                i = i % 7 + 1
+                            }
+                            rest = rest.substring(w.value.length)
+                        } else if (p != null) {
+                            ph = true
+                            rest = rest.substring(p.value.length)
                         }
-                        rest = rest.substring(w.value.length)
+                    }
+                    o != null -> {
+                        off = true
+                        rest = rest.substring(o.value.length)
                     }
                     s != null -> {
+                        if (off) return null
                         val (h1, m1, h2, m2) = s.destructured
                         val a = h1.toInt() * 60 + m1.toInt()
                         val b = h2.toInt() * 60 + m2.toInt()
@@ -187,8 +302,8 @@ class ZtlSchedule private constructor(private val rules: List<Rule>) {
                     else -> return null
                 }
             }
-            if (months.isNotEmpty() && days.isEmpty() && spans.isEmpty()) return listOf(Rule(months, emptySet(), emptyList()))
-            flush()
+            if (months.isNotEmpty() && days.isEmpty() && spans.isEmpty() && !ph) return listOf(Rule(months, emptySet(), emptyList(), off = off))
+            if (!flush()) return null
             return out.takeIf { it.isNotEmpty() }
         }
     }
