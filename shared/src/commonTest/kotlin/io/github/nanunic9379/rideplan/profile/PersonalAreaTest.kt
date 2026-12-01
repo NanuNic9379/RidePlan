@@ -278,7 +278,10 @@ class PersonalAreaTest {
         assertEquals(3, thisYear.outings)
         assertEquals(54.0 * 2 + 186.0, thisYear.km, 1e-9)
         assertEquals(186.0, thisYear.longestKm)
-        assertEquals((54.0 * 2 + 186.0) / 3, thisYear.averageKm!!, 1e-9)
+        assertEquals("stelvio", thisYear.longest?.ride?.id)
+        assertEquals(54.0, thisYear.typicalKm)
+        assertTrue(thisYear.showChart)
+        assertNull(thisYear.ridingSeconds)
         assertEquals(12, thisYear.bars.size)
         assertEquals(Bar(8, 186.0), thisYear.best)
         assertEquals(54.0, thisYear.bars[1].km) // February
@@ -288,6 +291,7 @@ class PersonalAreaTest {
         val lastYear = RideStats.of(d, Period.LAST_YEAR, now)
         assertEquals(1, lastYear.outings)
         assertTrue(lastYear.repeated.isEmpty())
+        assertFalse(lastYear.showChart) // a single month says nothing
 
         val all = RideStats.of(d, Period.ALL, now)
         assertEquals(4, all.outings)
@@ -297,8 +301,68 @@ class PersonalAreaTest {
 
         val empty = RideStats.of(data(), Period.THIS_YEAR, now)
         assertEquals(0, empty.outings)
-        assertNull(empty.averageKm)
+        assertNull(empty.typicalKm)
+        assertNull(empty.longest)
         assertNull(empty.best)
+        assertFalse(empty.showChart)
+    }
+
+    @Test
+    fun typicalLengthIsTheMedian() {
+        assertNull(RideStats.median(emptyList()))
+        assertEquals(60.0, RideStats.median(listOf(300.0, 40.0, 60.0)))
+        assertEquals(50.0, RideStats.median(listOf(40.0, 300.0, 60.0, 20.0)))
+    }
+
+    @Test
+    fun chartOnlyWithTwoMonthsOrTwoYears() {
+        val now = y2026 + 300 * day
+        val oneMonth = data(ride("a", 10.0, ridden = listOf(y2026 + 40 * day, y2026 + 45 * day)))
+        assertFalse(RideStats.of(oneMonth, Period.THIS_YEAR, now).showChart)
+        assertFalse(RideStats.of(oneMonth, Period.ALL, now).showChart)
+        val twoYears = data(ride("a", 10.0, ridden = listOf(y2026 + 40 * day, y2025 + 40 * day)))
+        assertTrue(RideStats.of(twoYears, Period.ALL, now).showChart)
+        assertFalse(RideStats.of(twoYears, Period.THIS_YEAR, now).showChart)
+    }
+
+    @Test
+    fun comparesWithTheSameDateLastYear() {
+        // 1 March 2026; last year one outing in February (counted) and one in June (not yet).
+        val now = y2026 + 59 * day + 3_600_000
+        val d = data(
+            ride("a", 100.0, ridden = listOf(y2025 + 40 * day, y2025 + 160 * day)),
+            ride("b", 30.0, ridden = listOf(y2026 + 10 * day)),
+        )
+        val c = RideStats.of(d, Period.THIS_YEAR, now).comparison!!
+        assertEquals(2025, c.year)
+        assertTrue(c.toDate)
+        assertEquals(1, c.outings)
+        assertEquals(100.0, c.km)
+        assertEquals(-70.0, c.deltaKm(30.0))
+
+        // Last year is compared with the whole year before it: none here.
+        assertNull(RideStats.of(d, Period.LAST_YEAR, now).comparison)
+        assertNull(RideStats.of(d, Period.ALL, now).comparison)
+        // No outings at all last year: nothing to compare with.
+        assertNull(RideStats.of(data(ride("b", 30.0, ridden = listOf(y2026 + 10 * day))), Period.THIS_YEAR, now).comparison)
+    }
+
+    @Test
+    fun sameDateLastYearHandlesLeapDays() {
+        val leap = epochDay(2028, 2, 29) * day + 1000
+        assertEquals(epochDay(2027, 2, 28) * day + 1000, RideStats.sameDateYearBefore(leap))
+        assertEquals(y2025, RideStats.sameDateYearBefore(y2026))
+        assertEquals(Triple(1, 1, 2026), civilDate(epochDay(2026, 1, 1) * day))
+        assertEquals(y2026, epochDay(2026, 1, 1) * day)
+    }
+
+    @Test
+    fun mostUsedBikeOnlyWithMoreThanOne() {
+        val one = data(ride("a", 10.0, ridden = listOf(1, 2))).let { it.copy(rides = it.rides.map { r -> r.copy(riddenWith = r.ridden.associateWith { "Tracer" }) }) }
+        assertNull(RideStats.topBike(RideStats.outings(one)))
+        val two = data(ride("a", 10.0, ridden = listOf(1, 2, 3)))
+            .let { it.copy(rides = it.rides.map { r -> r.copy(riddenWith = mapOf(1L to "Tracer", 2L to "SH 125", 3L to "Tracer")) }) }
+        assertEquals(BikeUse("Tracer", 2), RideStats.topBike(RideStats.outings(two)))
     }
 
     @Test

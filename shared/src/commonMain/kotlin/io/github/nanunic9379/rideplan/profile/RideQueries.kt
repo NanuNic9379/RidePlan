@@ -85,24 +85,48 @@ data class Outing(
 /** A bar of the chart: a month (1–12) of the period, or a year for "all time". */
 data class Bar(val label: Int, val km: Double)
 
-data class Repeated(val ride: SavedRide, val times: Int, val km: Double)
+/** A ride done at least twice in the period: how many times, and its own length. */
+data class Repeated(val ride: SavedRide, val times: Int)
+
+/** The bike ridden most often, shown only when the period has more than one. */
+data class BikeUse(val name: String, val outings: Int)
+
+/**
+ * The same period one year earlier, to set the numbers against: up to the same date for the
+ * current year, the whole year for last year. [year] is the earlier year.
+ */
+data class Comparison(val year: Int, val km: Double, val outings: Int, val toDate: Boolean) {
+    fun deltaKm(current: Double): Double = current - km
+}
 
 /** Statistics computed on the phone from your outings (#21). */
 data class PeriodStats(
     val outings: Int,
     val km: Double,
-    val longestKm: Double?,
-    val averageKm: Double?,
+    /** The longest outing of the period, to open it. */
+    val longest: Outing?,
+    /** The usual length of an outing: the median, so one long trip does not pull it up. */
+    val typicalKm: Double?,
+    /** Time with the bike moving, from the outings navigation recorded; null when none was. */
+    val ridingSeconds: Long?,
+    /** How many outings [ridingSeconds] comes from. */
+    val recordedOutings: Int,
     /** Months of the year, or years for [Period.ALL]. */
     val bars: List<Bar>,
     val barsAreYears: Boolean,
+    /** Whether the chart says something: outings in at least two months (or years). */
+    val showChart: Boolean,
     /** The month (or year) with the most km. */
     val best: Bar?,
     /** Rides done at least twice, most repeated first. */
     val repeated: List<Repeated>,
-    /** The rides done in the period, to draw where you rode. */
-    val ridden: List<SavedRide>,
-)
+    /** The bike used most, when outings were done on more than one. */
+    val topBike: BikeUse?,
+    /** The year before, when it has outings to compare with; never for [Period.ALL]. */
+    val comparison: Comparison?,
+) {
+    val longestKm: Double? get() = longest?.km
+}
 
 object RideStats {
     fun outings(data: ProfileData): List<Outing> =
@@ -127,19 +151,70 @@ object RideStats {
         }
         val repeated = inPeriod.groupBy { it.ride.id }.values
             .filter { it.size >= 2 }
-            .map { Repeated(it.first().ride, it.size, it.sumOf { o -> o.km }) }
-            .sortedWith(compareByDescending<Repeated> { it.times }.thenByDescending { it.km })
+            .map { Repeated(it.first().ride, it.size) }
+            .sortedWith(compareByDescending<Repeated> { it.times }.thenByDescending { it.ride.km })
+        val recorded = inPeriod.mapNotNull { it.track?.summary }
         return PeriodStats(
             outings = inPeriod.size,
             km = km,
-            longestKm = inPeriod.maxOfOrNull { it.km },
-            averageKm = if (inPeriod.isEmpty()) null else km / inPeriod.size,
+            longest = inPeriod.maxByOrNull { it.km },
+            typicalKm = median(inPeriod.map { it.km }),
+            ridingSeconds = if (recorded.isEmpty()) null else recorded.sumOf { it.movingS.toLong() },
+            recordedOutings = recorded.size,
             bars = bars,
             barsAreYears = period == Period.ALL,
+            showChart = bars.count { it.km > 0 } >= 2,
             best = bars.filter { it.km > 0 }.maxByOrNull { it.km },
             repeated = repeated,
-            ridden = inPeriod.map { it.ride }.distinctBy { it.id },
+            topBike = topBike(inPeriod),
+            comparison = comparison(all, period, now),
         )
+    }
+
+    /** The middle value (the mean of the two middle ones for an even count); null when empty. */
+    fun median(values: List<Double>): Double? {
+        if (values.isEmpty()) return null
+        val sorted = values.sorted()
+        val mid = sorted.size / 2
+        return if (sorted.size % 2 == 1) sorted[mid] else (sorted[mid - 1] + sorted[mid]) / 2
+    }
+
+    /** The bike used most often, only when the outings name at least two different bikes. */
+    fun topBike(outings: List<Outing>): BikeUse? {
+        val byBike = outings.mapNotNull { it.bike?.trim()?.takeIf(String::isNotEmpty) }.groupingBy { it }.eachCount()
+        if (byBike.size < 2) return null
+        val (name, count) = byBike.entries.maxWith(compareBy<Map.Entry<String, Int>> { it.value }.thenByDescending { it.key })
+        return BikeUse(name, count)
+    }
+
+    /**
+     * The year before [period]: for this year, the outings of last year up to the same date (29
+     * February becomes the 28th); for last year, the whole year before it. Null for all time, or
+     * when the earlier year has no outings at all, so there is nothing fair to compare with.
+     */
+    fun comparison(all: List<Outing>, period: Period, now: Long): Comparison? {
+        val year = yearOf(now)
+        val earlier = when (period) {
+            Period.THIS_YEAR -> year - 1
+            Period.LAST_YEAR -> year - 2
+            Period.ALL -> return null
+        }
+        val wholeYear = all.filter { yearOf(it.day) == earlier }
+        if (wholeYear.isEmpty()) return null
+        val counted = if (period == Period.THIS_YEAR) {
+            val cutoff = sameDateYearBefore(now)
+            wholeYear.filter { it.day <= cutoff }
+        } else wholeYear
+        return Comparison(earlier, counted.sumOf { it.km }, counted.size, toDate = period == Period.THIS_YEAR)
+    }
+
+    /** The same moment one year earlier (UTC), 29 February falling back to the 28th. */
+    fun sameDateYearBefore(now: Long): Long {
+        val (d, m, y) = civilDate(now)
+        val dayMs = 86_400_000L
+        val timeOfDay = now.mod(dayMs)
+        val day = if (m == 2 && d == 29) 28 else d
+        return epochDay(y - 1, m, day) * dayMs + timeOfDay
     }
 
     /** The ride log (#21): outings grouped by month, newest first. Key: year * 100 + month. */
@@ -180,6 +255,17 @@ object RideExport {
             name to GpxExport.write(ride, fallback)
         }
     }
+}
+
+/** Days since 1 Jan 1970 of a date (proleptic Gregorian): the inverse of [civilDate]. */
+fun epochDay(year: Int, month: Int, day: Int): Long {
+    val y = (if (month <= 2) year - 1 else year).toLong()
+    val era = y.floorDiv(400L)
+    val yoe = y - era * 400
+    val mp = (month + 9) % 12
+    val doy = (153 * mp + 2) / 5 + day - 1
+    val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    return era * 146_097 + doe - 719_468
 }
 
 /** Day, month and year (UTC) of an instant: no libraries for three numbers. */

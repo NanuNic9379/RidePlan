@@ -7,12 +7,15 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,19 +38,35 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.first
 
 /** Where one option of a [ChoiceGrid] sits, and which corners of the whole block it carries. */
 data class GridCell(
@@ -192,8 +211,75 @@ fun ChoiceGrid(
 }
 
 /**
- * The same control as one row that scrolls sideways when it does not fit: cells as wide as their
- * label, the whole bar one shape. For rows of filters and choices over a list or the map; over the
+ * How wide each cell of a [ChoiceBar] is, from the widths the cells need ([natural], in px), the
+ * width of a divider and the room there is ([available]). When every cell fits at the width of the
+ * widest, the cells are equal and fill the row; when they only fit at their own widths, the spare
+ * room is shared out evenly; otherwise the bar scrolls and [peek] decides the widths.
+ * [viewport]: what shows before scrolling (the room plus the end padding, which scrolls in last).
+ */
+fun choiceBarWidths(natural: List<Int>, divider: Int, available: Int, viewport: Int = available): List<Int> {
+    if (natural.isEmpty()) return emptyList()
+    val n = natural.size
+    val room = available - divider * (n - 1)
+    if (room <= 0) return natural
+    val widest = natural.max()
+    if (widest * n <= room) {
+        val base = room / n
+        val extra = room % n
+        return List(n) { base + if (it < extra) 1 else 0 }
+    }
+    val spare = room - natural.sum()
+    if (spare < 0) return peek(natural, divider, viewport)
+    return natural.mapIndexed { i, w -> w + spare / n + if (i < spare % n) 1 else 0 }
+}
+
+/**
+ * Widths for a bar that scrolls, so that it never ends neatly on the edge of a cell: a beginner
+ * would not guess there is more. The cells before the edge grow until the cell under the edge
+ * shows about half of itself; when less than a third of it would show, the cell before it is
+ * the one cut in half instead.
+ */
+fun peek(natural: List<Int>, divider: Int, viewport: Int): List<Int> {
+    val widths = natural.toMutableList()
+    val starts = IntArray(widths.size)
+    var x = 0
+    widths.forEachIndexed { i, w ->
+        starts[i] = x
+        x += w + divider
+    }
+    val cut = widths.indices.firstOrNull { starts[it] + widths[it] > viewport } ?: return widths
+    val shown = (viewport - starts[cut]).coerceAtLeast(0)
+    val (target, grow) = when {
+        shown * 3 > widths[cut] * 2 && cut >= 1 -> cut to shown - widths[cut] / 2
+        shown * 3 < widths[cut] && cut >= 2 -> (cut - 1) to viewport - starts[cut - 1] - widths[cut - 1] / 2
+        else -> return widths
+    }
+    if (grow <= 0) return widths
+    for (i in 0 until target) widths[i] += grow / target + if (i < grow % target) 1 else 0
+    return widths
+}
+
+/** [ChoiceBar] for a plain list of options, one of them chosen ([selected], or -1). */
+@Composable
+fun ChoiceBar(
+    options: List<String>,
+    selected: Int,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    minCellHeight: Dp = Touch.Min,
+    onSelect: (Int) -> Unit,
+) = ChoiceBar(
+    options.mapIndexed { i, label -> Choice(label, i == selected, { onSelect(i) }, enabled = enabled) },
+    modifier,
+    minCellHeight = minCellHeight,
+)
+
+/**
+ * The same control as one row: it fills the width with equal cells when they fit
+ * ([choiceBarWidths]) and scrolls sideways when they do not. A row that scrolls shows that there
+ * is more: a cell cut in half at the edge ([peek]), a soft fade on each side with more to see, and
+ * the chosen cell scrolled into view when the bar first shows. The whole bar is one shape. For
+ * rows of filters and choices over a list or the map, and forms whose options would wrap; over the
  * map pass a [container] (the surface) so it stays readable.
  */
 @Composable
@@ -210,18 +296,93 @@ fun ChoiceBar(
     val line = colors.inactiveBorderColor
     val width = SegmentedButtonDefaults.BorderWidth
     val cells = choiceGridLayout(items.size, columns = items.size).single()
-    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(contentPadding)) {
+    val layoutDirection = LocalLayoutDirection.current
+    val scroll = rememberScrollState()
+    // Where each cell starts and how wide it is, from the last measure: to bring the chosen one in.
+    val placed = remember(items.size) { IntArray(items.size * 2) }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val density = LocalDensity.current
+        val viewportPx = with(density) { maxWidth.roundToPx() }
+        val padStartPx = with(density) { contentPadding.calculateStartPadding(layoutDirection).roundToPx() }
+        val padEndPx = with(density) { contentPadding.calculateEndPadding(layoutDirection).roundToPx() }
+        val available = viewportPx - padStartPx - padEndPx
+        val fadePx = with(density) { 24.dp.toPx() }
+        val chosen = items.indexOfFirst { it.selected }
+        LaunchedEffect(Unit) {
+            if (chosen < 0) return@LaunchedEffect
+            // Wait for the first measure: a bar that fits never scrolls and this simply stays put.
+            val max = snapshotFlow { scroll.maxValue }.first { it in 1 until Int.MAX_VALUE }
+            val start = padStartPx + placed[chosen * 2]
+            val end = start + placed[chosen * 2 + 1]
+            if (end > viewportPx) scroll.scrollTo((start + (end - start) / 2 - viewportPx / 2).coerceIn(0, max))
+        }
         Row(
             Modifier
-                .height(IntrinsicSize.Min)
-                .clip(Radius.Control)
-                .background(container)
-                .border(width, line, Radius.Control)
-                .selectableGroup(),
+                .fillMaxWidth()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    val before = scroll.value > 0
+                    val after = scroll.value < scroll.maxValue
+                    val rtl = layoutDirection == LayoutDirection.Rtl
+                    val fade = fadePx.coerceAtMost(size.width / 4)
+                    if (if (rtl) after else before) {
+                        drawRect(
+                            Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade),
+                            size = Size(fade, size.height),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+                    if (if (rtl) before else after) {
+                        drawRect(
+                            Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - fade, endX = size.width),
+                            topLeft = Offset(size.width - fade, 0f),
+                            size = Size(fade, size.height),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+                }
+                .horizontalScroll(scroll)
+                .padding(contentPadding),
         ) {
-            cells.forEach { cell ->
-                if (cell.column > 0) Box(Modifier.width(width).fillMaxHeight().background(line))
-                ChoiceCell(items[cell.index], cell.shape(), colors, multiple, minCellHeight, Modifier.widthIn(min = Touch.Min * 1.5f), fits = false)
+            Layout(
+                content = {
+                    cells.forEach { cell ->
+                        ChoiceCell(items[cell.index], cell.shape(), colors, multiple, minCellHeight, Modifier.widthIn(min = Touch.Min * 1.5f), fits = false)
+                    }
+                    repeat(cells.size - 1) { Box(Modifier.background(line)) }
+                },
+                modifier = Modifier
+                    .clip(Radius.Control)
+                    .background(container)
+                    .border(width, line, Radius.Control)
+                    .selectableGroup(),
+            ) { measurables, _ ->
+                val count = cells.size
+                val cellMeasurables = measurables.take(count)
+                val dividers = measurables.drop(count)
+                val dividerPx = width.roundToPx()
+                val natural = cellMeasurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+                val widths = choiceBarWidths(natural, dividerPx, available, viewport = viewportPx - padStartPx)
+                val height = cellMeasurables.mapIndexed { i, m -> m.maxIntrinsicHeight(widths[i]) }.max()
+                val placeables = cellMeasurables.mapIndexed { i, m -> m.measure(Constraints.fixed(widths[i], height)) }
+                val lines = dividers.map { it.measure(Constraints.fixed(dividerPx, height)) }
+                val total = widths.sum() + dividerPx * lines.size
+                layout(total, height) {
+                    var x = 0
+                    placeables.forEachIndexed { i, p ->
+                        if (i > 0) {
+                            lines[i - 1].placeRelative(x, 0)
+                            x += dividerPx
+                        }
+                        if (i * 2 + 1 < placed.size) {
+                            placed[i * 2] = x
+                            placed[i * 2 + 1] = p.width
+                        }
+                        p.placeRelative(x, 0)
+                        x += p.width
+                    }
+                }
             }
         }
     }

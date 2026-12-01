@@ -307,18 +307,27 @@
     <string name="profile_color">Colour</string>
     <string name="profile_your_bike">Your bike</string>
     <string name="stat_outings">Outings</string>
-    <string name="stat_done">Ridden</string>
-    <string name="stat_average">Average per outing</string>
     <string name="stats_title">Statistics</string>
-    <string name="stats_sub">By year, by month, where you rode</string>
+    <string name="stats_sub">Your km, your longest ride and the rides you repeat</string>
     <string name="stats_always">All time</string>
     <string name="stats_none_title">No outings in this period</string>
     <string name="stats_per_month">Distance per month</string>
     <string name="stats_per_year">Distance per year</string>
-    <string name="stats_best">Best: %1$s, %2$s.</string>
-    <string name="stats_where">Where you rode</string>
-    <string name="stats_where_note">Drawn on the phone from your rides: nothing is downloaded.</string>
-    <string name="stats_repeated">The rides you do most</string>
+    <string name="stats_best_month">Your busiest month was %1$s, with %2$s.</string>
+    <string name="stats_best_year">Your busiest year was %1$s, with %2$s.</string>
+    <string name="stats_favourites">Your favourite rides</string>
+    <string name="stats_compare_same_to_date">About as much as at this point last year.</string>
+    <string name="stats_compare_same_year">About as much as in %1$s.</string>
+    <string name="stats_compare_more_to_date">%1$s more than at this point last year.</string>
+    <string name="stats_compare_more_year">%1$s more than in %2$s.</string>
+    <string name="stats_compare_less_to_date">%1$s less than at this point last year.</string>
+    <string name="stats_compare_less_year">%1$s less than in %2$s.</string>
+    <string name="stats_longest_sub">Your longest ride · %1$s · %2$s</string>
+    <string name="stats_typical">Your rides are usually about %1$s</string>
+    <string name="stats_typical_sub">Half of your rides are shorter than this, half longer.</string>
+    <string name="stats_time">%1$s on the bike</string>
+    <string name="stats_time_sub_all">Time with the bike moving, stops not counted.</string>
+    <string name="stats_bike">Mostly on your %1$s</string>
     <string name="garage_title">Garage</string>
     <string name="garage_add">Add a bike</string>
     <string name="garage_empty_title">No bikes yet</string>
@@ -489,14 +498,6 @@
     <plurals name="zones_count">
         <item quantity="one">%1$d zone</item>
         <item quantity="other">%1$d zones</item>
-    </plurals>
-    <plurals name="stat_outings_label">
-        <item quantity="one">Outing</item>
-        <item quantity="other">Outings</item>
-    </plurals>
-    <plurals name="stats_repeated_times">
-        <item quantity="one">%1$d time · %2$s in all</item>
-        <item quantity="other">%1$d times · %2$s in all</item>
     </plurals>
     <plurals name="log_total">
         <item quantity="one">%1$d outing · %2$s in all</item>
@@ -1183,4 +1184,28 @@
     <string name="raw_ride_text">For checking the lean estimate or a bug report: every GPS position and sensor reading of the last ride marked as done. One file, replaced every ride, only on this phone and never in a backup.</string>
     <string name="raw_ride_share">Share raw data of the last ride</string>
     <string name="raw_ride_delete">Delete raw data</string>
+    <plurals name="stats_favourite_times">
+        <item quantity="one">Ridden %1$d time · %2$s</item>
+        <item quantity="other">Ridden %1$d times · %2$s</item>
+    </plurals>
+    <plurals name="stats_headline_this_year">
+        <item quantity="one">This year you went out once and rode %2$s.</item>
+        <item quantity="other">This year you went out %1$d times and rode %2$s.</item>
+    </plurals>
+    <plurals name="stats_headline_year">
+        <item quantity="one">In %3$s you went out once and rode %2$s.</item>
+        <item quantity="other">In %3$s you went out %1$d times and rode %2$s.</item>
+    </plurals>
+    <plurals name="stats_headline_always">
+        <item quantity="one">Since you started you went out once and rode %2$s.</item>
+        <item quantity="other">Since you started you went out %1$d times and rode %2$s.</item>
+    </plurals>
+    <plurals name="stats_time_sub_some">
+        <item quantity="one">Time with the bike moving, from the %1$d ride recorded during navigation.</item>
+        <item quantity="other">Time with the bike moving, from the %1$d rides recorded during navigation.</item>
+    </plurals>
+    <plurals name="stats_bike_sub">
+        <item quantity="one">%1$d of your %2$d outing</item>
+        <item quantity="other">%1$d of your %2$d outings</item>
+    </plurals>
 </resources>
