@@ -7,6 +7,7 @@ import io.github.nanunic9379.rideplan.profile.EmergencyContact
 import io.github.nanunic9379.rideplan.personal.EmergencyAccess
 import android.provider.ContactsContract
 import android.app.LocaleManager
+import android.app.UiModeManager
 import android.content.ClipData
 import android.widget.Toast
 import android.content.ClipboardManager
@@ -24,6 +25,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -215,6 +217,21 @@ class MainActivity : ComponentActivity() {
         if (uri != null) load { RideIntake.fromUri(this, uri) }
     }
 
+    /**
+     * Tells Android 12+ the theme chosen in Settings (#100), so the system splash at the next
+     * start is already light or dark like the app, not like the phone. Same uiMode the app gets
+     * anyway; uiMode changes are handled by the activity, so nothing is recreated.
+     */
+    private fun saveNightMode(theme: ThemeMode) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val mode = when (theme) {
+            ThemeMode.LIGHT -> UiModeManager.MODE_NIGHT_NO
+            ThemeMode.DARK -> UiModeManager.MODE_NIGHT_YES
+            ThemeMode.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
+        }
+        runCatching { getSystemService(UiModeManager::class.java)?.setApplicationNightMode(mode) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         RideMapNetwork.configure(this) // before the first map
@@ -372,6 +389,8 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
+            val theme = store.data.settings.theme
+            LaunchedEffect(theme) { saveNightMode(theme) }
             DisposableEffect(dark) {
                 val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)

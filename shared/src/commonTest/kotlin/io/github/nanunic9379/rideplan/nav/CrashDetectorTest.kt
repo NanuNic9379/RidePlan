@@ -22,7 +22,8 @@ class CrashDetectorTest {
         return doubleArrayOf(x / n, y / n, z / n)
     }
 
-    private class Ride(seed: Int) {
+    /** [reportsZero]: a receiver that always reports a speed of 0, even while riding. */
+    private class Ride(seed: Int, val reportsZero: Boolean = false) {
         val d = CrashDetector()
         val rnd = Random(seed)
         var t = 0L
@@ -36,7 +37,7 @@ class CrashDetectorTest {
                 t += 50
                 if (t % 1000 == 0L) {
                     lat += speed / 111_000.0
-                    d.onFix(Fix(LatLon(lat, 9.0), t, speedMps = speed, accuracyM = 5.0))
+                    d.onFix(Fix(LatLon(lat, 9.0), t, speedMps = if (reportsZero) 0.0 else speed, accuracyM = 5.0))
                 }
                 fun nz() = (rnd.nextDouble() * 2 - 1) * noise
                 val hit = d.onSample(
@@ -62,6 +63,25 @@ class CrashDetectorTest {
             val at = assertNotNull(r.detectedAt, "seed $seed")
             assertTrue(at in 70_000L..75_000L, "seed $seed: $at")
         }
+    }
+
+    @Test
+    fun aCrashIsFoundWhenTheGpsReportsZeroWhileRiding() {
+        val r = Ride(7, reportsZero = true)
+        r.run(60.0, mounted, 20.0, noise = 1.5)
+        r.run(0.3, unit(1.0, 0.2, 0.1), 15.0, noise = 3.0, spin = 6.0, force = 40.0)
+        r.run(1.0, unit(0.5, 0.5, 0.2), 5.0, noise = 3.0, spin = 3.0)
+        r.run(30.0, unit(0.95, 0.25, 0.1), 0.0, noise = 0.1)
+        assertNotNull(r.detectedAt)
+    }
+
+    @Test
+    fun droppingThePhoneWhileParkedIsNotACrashWithAZeroReportingGps() {
+        val r = Ride(8, reportsZero = true)
+        r.run(60.0, mounted, 0.0, noise = 0.5)
+        r.run(0.3, unit(1.0, 0.0, 0.0), 0.0, noise = 3.0, spin = 6.0, force = 40.0)
+        r.run(60.0, unit(0.0, 0.0, 1.0), 0.0, noise = 0.1)
+        assertNull(r.detectedAt)
     }
 
     @Test
