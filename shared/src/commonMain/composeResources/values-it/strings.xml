@@ -1128,6 +1128,9 @@
     <string name="voice_nearest_fuel">Distributore più vicino: %1$s, tra %2$s.</string>
     <string name="voice_nearest_fuel_unnamed">Distributore più vicino tra %1$s.</string>
     <string name="voice_no_fuel">Nessun distributore noto più avanti su questo percorso.</string>
+    <string name="voice_sharing_on">Condivido la tua posizione con il gruppo.</string>
+    <string name="voice_sharing_off">Condivisione della posizione disattivata.</string>
+    <string name="voice_no_sharing">Questo giro non ha un gruppo con cui condividere la posizione.</string>
     <string name="voice_button_title">Tasto dell'auricolare</string>
     <string name="voice_button_off">No</string>
     <string name="voice_button_double">Doppia pressione</string>
@@ -1147,7 +1150,7 @@
     <string name="voice_button">Comando vocale</string>
     <string name="voice_listening">In ascolto…</string>
     <string name="voice_commands_title">Comandi vocali</string>
-    <string name="voice_commands_text">Tocca il microfono nella schermata di navigazione, o premi il tasto multimediale dell'auricolare, e di': ripeti, prossima tappa, quanto manca, distributore più vicino, salta la tappa, silenzio, termina navigazione. Il riconoscimento avviene sul telefono e nessun audio ne esce. Il microfono si apre solo dopo il tuo tocco o la tua pressione, e una volta dopo la domanda per terminare la navigazione.</string>
+    <string name="voice_commands_text">Tocca il microfono nella schermata di navigazione, o premi il tasto multimediale dell'auricolare, e di': ripeti, prossima tappa, quanto manca, distributore più vicino, salta la tappa, silenzio, termina navigazione, e in un giro di gruppo condividi la posizione o smetti di condividere. Il riconoscimento avviene sul telefono e nessun audio ne esce. Con un interfono Bluetooth collegato si usa il suo microfono e la musica si ferma mentre parli. Il microfono si apre solo dopo il tuo tocco o la tua pressione, e una volta dopo la domanda per terminare la navigazione.</string>
     <string name="voice_commands_unavailable">Non disponibile su questo telefono: servono Android 12 o successivo e un pacchetto vocale offline per la tua lingua. RidePlan non usa mai un riconoscimento online.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Rimuovi i dati mappa inutilizzati</string>

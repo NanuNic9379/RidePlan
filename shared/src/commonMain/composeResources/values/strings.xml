@@ -1129,6 +1129,9 @@
     <string name="voice_nearest_fuel">Nearest fuel: %1$s, in %2$s.</string>
     <string name="voice_nearest_fuel_unnamed">Nearest fuel station in %1$s.</string>
     <string name="voice_no_fuel">No fuel station known ahead on this route.</string>
+    <string name="voice_sharing_on">Sharing your position with the group.</string>
+    <string name="voice_sharing_off">Position sharing is off.</string>
+    <string name="voice_no_sharing">This ride has no group to share your position with.</string>
     <string name="voice_button_title">Headset button</string>
     <string name="voice_button_off">Off</string>
     <string name="voice_button_double">Double press</string>
@@ -1148,7 +1151,7 @@
     <string name="voice_button">Voice command</string>
     <string name="voice_listening">Listening…</string>
     <string name="voice_commands_title">Voice commands</string>
-    <string name="voice_commands_text">Tap the microphone on the navigation screen, or press the media button of your headset, and say: repeat, next stop, how far, nearest fuel, skip the stop, mute, end navigation. Recognition runs on the phone and no audio leaves it. The microphone is open only after you tap or press, and once after the question to end navigation.</string>
+    <string name="voice_commands_text">Tap the microphone on the navigation screen, or press the media button of your headset, and say: repeat, next stop, how far, nearest fuel, skip the stop, mute, end navigation, and on a group ride share my position or stop sharing. Recognition runs on the phone and no audio leaves it. With a Bluetooth intercom connected, its microphone is used and the music pauses while you speak. The microphone is open only after you tap or press, and once after the question to end navigation.</string>
     <string name="voice_commands_unavailable">Not available on this phone: it needs Android 12 or later and an offline speech pack for your language. RidePlan never uses an online recognizer.</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Remove unused map data</string>

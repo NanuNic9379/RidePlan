@@ -61,7 +61,10 @@ your ride group (see **Sharing your position with the group** below).
   press of your headset or intercom media button while navigating (you can turn that off or choose a
   single or double press; the button is held only during navigation), or once right after the app asks
   "End navigation?" by voice, for one short command ("repeat", "next stop", "how far", "nearest fuel",
-  "skip the stop", "mute", "end navigation"), and closes at once. Speech is recognized **on the phone** by Android's on-device recognizer, which needs Android
+  "skip the stop", "mute", "end navigation", and on a ride with a group "share my position" or "stop
+  sharing", which do exactly what the switch on the screen does), and closes at once. With a Bluetooth
+  intercom or headset connected, its microphone is used for that one command (the phone asks Android
+  to route the voice link to the headset, then gives it back) and the music pauses meanwhile. Speech is recognized **on the phone** by Android's on-device recognizer, which needs Android
   12 or later and the offline speech pack of your language; RidePlan never uses the online recognizer,
   so on a phone without it the option stays off. Nothing is recorded or stored, and no audio is sent
   to us or to anyone chosen by the app.

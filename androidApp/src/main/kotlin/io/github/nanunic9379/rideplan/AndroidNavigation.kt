@@ -67,9 +67,10 @@ class AndroidNavigation(
         micAnswer?.invoke(granted)
         micAnswer = null
     }
-    private val voice by lazy {
+    private val voiceLazy = lazy {
         AndroidVoiceInput(activity) { answer -> micAnswer = answer; micRequest.launch(Manifest.permission.RECORD_AUDIO) }
     }
+    private val voice by voiceLazy
     override val voiceInput: io.github.nanunic9379.rideplan.nav.VoiceInput? get() = if (AndroidVoiceInput.available(activity)) voice else null
     override fun listeningTone() = warningSound()
 
@@ -433,6 +434,8 @@ class AndroidNavigation(
         NavigationService.onStopRequested = null
         NavigationService.setVoiceButton(null)
         NavigationService.onStopSharingRequested = null
+        // The microphone and the intercom route never outlive the screen (#227).
+        if (voiceLazy.isInitialized()) voice.cancel()
         tts?.shutdown()
         tts = null
         ttsReady = false

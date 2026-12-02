@@ -58,6 +58,25 @@ class VoiceCommandsTest {
         assertEquals(VoiceCommand.END_NAVIGATION, parse("termina la navegación", "es"))
     }
 
+    @Test fun sharingInEveryLanguageAndStopWinsOverStart() {
+        val cases = mapOf(
+            "en" to listOf("Share my position", "stop sharing my position", "Stop sharing"),
+            "it" to listOf("condividi la mia posizione", "smetti di condividere la posizione", "Smetti di condividere"),
+            "de" to listOf("Teile meinen Standort", "Standort teilen aus", "Teilen beenden"),
+            "fr" to listOf("Partage ma position", "arrête de partager ma position", "Arrêter le partage"),
+            "es" to listOf("Comparte mi posición", "deja de compartir mi posición", "Dejar de compartir"),
+        )
+        for ((lang, phrases) in cases) {
+            assertEquals(VoiceCommand.SHARE_START, parse(phrases[0], lang), "$lang: ${phrases[0]}")
+            assertEquals(VoiceCommand.SHARE_STOP, parse(phrases[1], lang), "$lang: ${phrases[1]}")
+            assertEquals(VoiceCommand.SHARE_STOP, parse(phrases[2], lang), "$lang: the label of the button on the screen")
+        }
+        // The other commands are untouched by the new phrases.
+        assertEquals(VoiceCommand.END_NAVIGATION, parse("stop navigation", "en"))
+        assertEquals(VoiceCommand.UNMUTE, parse("riattiva la voce", "it"))
+        assertEquals(VoiceCommand.END_NAVIGATION, parse("arrête la navigation", "fr"))
+    }
+
     @Test fun englishWorksInEveryLanguageAndRegionTagsAreAccepted() {
         assertEquals(VoiceCommand.MUTE, parse("mute", "de"))
         assertEquals(VoiceCommand.REPEAT, parse("ripeti", "it-IT"))

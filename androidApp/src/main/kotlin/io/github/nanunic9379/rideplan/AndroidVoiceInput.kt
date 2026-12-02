@@ -4,11 +4,18 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import io.github.nanunic9379.rideplan.nav.VoiceInput
 import io.github.nanunic9379.rideplan.nav.VoiceResult
@@ -19,6 +26,13 @@ import io.github.nanunic9379.rideplan.nav.VoiceResult
  * the online recognizer, so no audio is ever sent to a server. The microphone opens when the rider
  * taps the button and closes at the first result, error or [cancel].
  *
+ * With a Bluetooth intercom or headset connected, its microphone is used: the phone sits in a
+ * pocket or a tank bag and cannot hear the rider inside the helmet. The headset becomes the
+ * communication device ([AudioManager.setCommunicationDevice], no permission needed), which opens
+ * the Bluetooth voice link (SCO, or LE Audio); Android then takes voice-recognition input from the
+ * headset microphone. The choice is cleared at once after the command, so music goes back to
+ * normal quality. While listening RidePlan holds exclusive audio focus: music pauses and resumes.
+ *
  * @param askPermission asks for RECORD_AUDIO and reports whether it was granted.
  */
 internal class AndroidVoiceInput(
@@ -26,6 +40,15 @@ internal class AndroidVoiceInput(
     private val askPermission: ((Boolean) -> Unit) -> Unit,
 ) : VoiceInput {
     private var recognizer: SpeechRecognizer? = null
+    private val audio by lazy { activity.getSystemService(AudioManager::class.java) }
+    private val main = Handler(Looper.getMainLooper())
+    /** Each [listen] gets a number: a late callback of an older one does nothing. */
+    private var attempt = 0
+    /** RidePlan chose the headset as communication device, and must clear it. */
+    private var routed = false
+    private var routeListener: Any? = null
+    private var routeTimeout: Runnable? = null
+    private var focus: AudioFocusRequest? = null
 
     override fun listen(language: String, onResult: (VoiceResult) -> Unit) {
         cancel()
@@ -33,20 +56,109 @@ internal class AndroidVoiceInput(
             onResult(VoiceResult.LanguageMissing)
             return
         }
-        val start = { start(language, onResult) }
+        val id = attempt
+        val start = { if (id == attempt) prepare(language, onResult) }
         if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) start()
         else askPermission { granted -> if (granted) start() else onResult(VoiceResult.PermissionDenied) }
     }
 
+    /** Pauses the music and, with an intercom connected, waits for its microphone before listening. */
+    private fun prepare(language: String, onResult: (VoiceResult) -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        holdFocus()
+        val id = attempt
+        var started = false
+        // Called by the route change or by the timeout, whichever comes first.
+        val go = {
+            if (!started && id == attempt) {
+                started = true
+                stopWaitingForRoute()
+                start(language, onResult)
+            }
+        }
+        if (!routeToHeadset(go)) go()
+    }
+
+    /**
+     * Makes the headset the communication device; [ready] runs once its microphone is in use, or
+     * after [ROUTE_WAIT_MS] (then the phone's own microphone is used). False when there is no
+     * headset, or it is already in use: nothing to wait for.
+     */
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun routeToHeadset(ready: () -> Unit): Boolean {
+        val manager = audio ?: return false
+        val headset = runCatching { manager.availableCommunicationDevices }.getOrNull()
+            ?.firstOrNull { it.type in HEADSETS } ?: return false
+        if (manager.communicationDevice?.id == headset.id) return false
+        val listener = AudioManager.OnCommunicationDeviceChangedListener { device ->
+            if (device?.id == headset.id) ready()
+        }
+        runCatching { manager.addOnCommunicationDeviceChangedListener(activity.mainExecutor, listener) }
+        routeListener = listener
+        if (!runCatching { manager.setCommunicationDevice(headset) }.getOrDefault(false)) {
+            stopWaitingForRoute()
+            return false
+        }
+        routed = true
+        val timeout = Runnable { ready() }
+        routeTimeout = timeout
+        main.postDelayed(timeout, ROUTE_WAIT_MS)
+        return true
+    }
+
+    private fun stopWaitingForRoute() {
+        routeTimeout?.let(main::removeCallbacks)
+        routeTimeout = null
+        val listener = routeListener ?: return
+        routeListener = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching { audio?.removeOnCommunicationDeviceChangedListener(listener as AudioManager.OnCommunicationDeviceChangedListener) }
+        }
+    }
+
+    private fun holdFocus() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || focus != null) return
+        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build(),
+            )
+            .build()
+        if (runCatching { audio?.requestAudioFocus(request) }.getOrNull() == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) focus = request
+    }
+
+    /** Gives the headset back to the music and the music its focus. */
+    private fun releaseAudio() {
+        stopWaitingForRoute()
+        if (routed) {
+            routed = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) runCatching { audio?.clearCommunicationDevice() }
+        }
+        val request = focus ?: return
+        focus = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) runCatching { audio?.abandonAudioFocusRequest(request) }
+    }
+
     private fun start(language: String, onResult: (VoiceResult) -> Unit) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        val speech = SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
+        val speech = runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(activity) }.getOrNull()
+        if (speech == null) {
+            releaseAudio()
+            onResult(VoiceResult.LanguageMissing)
+            return
+        }
         recognizer = speech
         var done = false
         fun finish(result: VoiceResult) {
             if (done) return
             done = true
-            if (recognizer === speech) recognizer = null
+            if (recognizer === speech) {
+                recognizer = null
+                // The answer is spoken right after: the music and the headset are free again first.
+                releaseAudio()
+            }
             runCatching { speech.destroy() }
             onResult(result)
         }
@@ -82,6 +194,8 @@ internal class AndroidVoiceInput(
     }
 
     override fun cancel() {
+        attempt++
+        releaseAudio()
         val speech = recognizer ?: return
         recognizer = null
         runCatching { speech.cancel() }
@@ -89,6 +203,12 @@ internal class AndroidVoiceInput(
     }
 
     companion object {
+        /** How long to wait for the intercom microphone; Bluetooth usually needs well under a second. */
+        private const val ROUTE_WAIT_MS = 2_500L
+
+        /** Bluetooth headsets and intercoms with a microphone: classic hands-free (SCO) and LE Audio. */
+        private val HEADSETS = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_BLE_HEADSET)
+
         /** Android 12+ with an on-device recognizer; an online-only recognizer does not count. */
         fun available(context: android.content.Context): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SpeechRecognizer.isOnDeviceRecognitionAvailable(context)

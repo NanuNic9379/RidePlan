@@ -29,7 +29,7 @@ Nostr relays. Each contacted server sees the phone IP address and request time, 
 | `CALL_PHONE`, `SEND_SMS`, `READ_PHONE_STATE`, `USE_FULL_SCREEN_INTENT` | Crash alert texting and calling the rider's own emergency contacts | Only if the rider turns the crash alert on |
 | `VIBRATE`, `WAKE_LOCK` | Alarm and keeping crash detection alive during navigation | During navigation |
 | `TURN_SCREEN_ON` | Battery saver: wakes the screen before the next turn | During navigation, only with the battery saver on |
-| `RECORD_AUDIO` | Voice commands, recognized on the phone only | Only if the rider turns voice commands on; the microphone opens only after a tap |
+| `RECORD_AUDIO` | Voice commands, recognized on the phone only | Only if the rider turns voice commands on; the microphone opens only after a tap or a headset button press (the intercom's microphone when one is connected) |
 | `REQUEST_INSTALL_PACKAGES`, `FOREGROUND_SERVICE_DATA_SYNC`, `RECEIVE_BOOT_COMPLETED` | Downloading and installing an update from GitHub Releases, optional periodic checks | GitHub flavor only; Android always asks before installing |
 
 There is no background location outside navigation. CI checks the merged permissions against the
