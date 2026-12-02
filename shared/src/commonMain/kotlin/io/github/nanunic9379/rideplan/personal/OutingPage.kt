@@ -100,6 +100,8 @@ import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
+import io.github.nanunic9379.rideplan.ui.scaledByText
+import io.github.nanunic9379.rideplan.ui.largeText
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
@@ -273,7 +275,8 @@ private fun Figures(saved: SavedRide, track: OutingTrack, points: List<TrackPoin
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        maxItemsInEachRow = 2,
+        // One figure a row with large text (#118): two side by side would cut "1 h 23 min" short.
+        maxItemsInEachRow = if (largeText()) 1 else 2,
     ) {
         val cell = Modifier.weight(1f)
         Fact(stringResource(Res.string.outing_distance), distanceText(s.km), cell)
@@ -399,12 +402,13 @@ internal fun Distribution(buckets: List<Int>) {
         // The same bands, labels and colours as the track and its legend (#296 B1).
         buckets.forEachIndexed { i, s ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(LeanScale.label(i), style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(56.dp))
+                // The label and percentage columns grow with large text (#118), so they never wrap.
+                Text(LeanScale.label(i), style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(56.dp.scaledByText()))
                 Box(Modifier.weight(1f).height(12.dp)) {
                     val f = s.toFloat() / total
                     if (f > 0) Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(bandColor(i), RoundedCornerShape(3.dp)))
                 }
-                Text("${(s * 100f / total).roundToInt()}%", style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(40.dp))
+                Text("${(s * 100f / total).roundToInt()}%", style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.width(40.dp.scaledByText()))
             }
         }
     }

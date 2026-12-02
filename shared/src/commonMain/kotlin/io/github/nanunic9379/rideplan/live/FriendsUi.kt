@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -68,6 +69,7 @@ import io.github.nanunic9379.rideplan.ride.EMPTY_FEATURES
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.CapFontScale
 import io.github.nanunic9379.rideplan.ui.Radius
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -316,11 +318,12 @@ private fun FriendRow(f: FriendView, onClick: () -> Unit) {
     ) {
         Surface(shape = CircleShape, color = FriendColor, contentColor = Color.White, modifier = Modifier.size(48.dp).alpha(if (f.stale) 0.45f else 1f)) {
             Box(contentAlignment = Alignment.Center) {
-                Text(f.initial, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                // The initial is part of the round badge: it does not follow large text (#118).
+                CapFontScale(1f) { Text(f.initial, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(f.nickname, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(f.nickname, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(distance, age).joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
             status?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = if (f.stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.tertiary)

@@ -31,6 +31,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
 
 /**
  * Motion tokens, one curve and three durations for the whole app. Motion only explains a change
@@ -105,7 +107,11 @@ fun Figure(text: String, style: TextStyle, color: Color = Color.Unspecified, mod
         },
         label = "figure",
     ) { value ->
-        Text(value, style = style, color = color, maxLines = 1)
+        // With large system text (#118) a figure shrinks to fit its room rather than being cut:
+        // never bigger than its style, never under half of it.
+        val size = style.fontSize
+        val fit = if (size.isSp) TextAutoSize.StepBased(minFontSize = (size.value / 2).sp, maxFontSize = size) else null
+        Text(value, style = style, color = color, maxLines = 1, autoSize = fit)
     }
 }
 

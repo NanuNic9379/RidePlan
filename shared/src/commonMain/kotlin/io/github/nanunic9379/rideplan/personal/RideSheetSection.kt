@@ -90,6 +90,7 @@ import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
+import io.github.nanunic9379.rideplan.ui.largeText
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
@@ -203,18 +204,25 @@ private fun SheetRow(index: Int, count: Int, stop: Stop, row: Timetable.Row, onC
     val plan = stop.plan
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val h24 = is24HourClock()
+    // With large text (#118) the time goes above the stop: a column wide enough for "~10:30 AM"
+    // would leave the name a few letters a line.
+    val large = largeText()
     Row(
         Modifier.fillMaxWidth().heightIn(min = Touch.Min).clickable(role = Role.Button, onClick = onClick).padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Text(
-            row.arrival?.let { (if (row.estimated) "~" else "") + StopPlan.timeText(it, h24) } ?: "--:--",
-            style = MaterialTheme.typography.titleMedium,
-            color = if (row.estimated) muted else MaterialTheme.colorScheme.primary,
-            modifier = Modifier.width(if (h24) 64.dp else 96.dp),
-        )
+        val time = @Composable { modifier: Modifier ->
+            Text(
+                row.arrival?.let { (if (row.estimated) "~" else "") + StopPlan.timeText(it, h24) } ?: "--:--",
+                style = MaterialTheme.typography.titleMedium,
+                color = if (row.estimated) muted else MaterialTheme.colorScheme.primary,
+                modifier = modifier,
+            )
+        }
+        if (!large) time(Modifier.width(if (h24) 64.dp else 96.dp))
         Column(Modifier.weight(1f)) {
+            if (large) time(Modifier)
             val head = listOfNotNull(plan?.purpose?.let { purposeText(it) }, stopRole(index, count)).joinToString(" · ")
             Text(head, style = MaterialTheme.typography.titleMedium)
             stop.name?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }

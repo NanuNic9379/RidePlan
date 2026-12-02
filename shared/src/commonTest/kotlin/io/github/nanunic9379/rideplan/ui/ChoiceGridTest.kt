@@ -26,6 +26,16 @@ class ChoiceGridTest {
     }
 
     @Test
+    fun largeTextKeepsAtMostTwoColumns() {
+        fun large(count: Int, columns: Int? = null) = choiceGridLayout(count, columns, largeText = true).map { it.size }
+        assertEquals(listOf(2), large(2))
+        assertEquals(listOf(2, 1), large(3))
+        assertEquals(listOf(2, 2, 2), large(6))
+        assertEquals(listOf(2, 2), large(4, columns = 4))
+        assertEquals(listOf(1, 1, 1), large(3, columns = 1))
+    }
+
+    @Test
     fun aShortLastRowStretchesAcrossTheBlock() {
         val last = choiceGridLayout(5).last()
         assertTrue(last.all { it.rowSize == 2 })

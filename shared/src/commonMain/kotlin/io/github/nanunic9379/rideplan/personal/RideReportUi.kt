@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.personal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -350,7 +351,7 @@ private fun ReportDialog(
             title = { Text(stringResource(Res.string.report_ready_title)) },
             text = { Text(stringResource(Res.string.report_ready_text)) },
             confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { actions.share(s.file); onDone() }, Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
                         Text(stringResource(Res.string.report_share))
                     }
