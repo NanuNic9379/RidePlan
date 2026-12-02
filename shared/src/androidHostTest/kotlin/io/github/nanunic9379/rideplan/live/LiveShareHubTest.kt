@@ -10,13 +10,12 @@ import io.github.nanunic9379.rideplan.social.RelayListener
 import io.github.nanunic9379.rideplan.social.RelaySocket
 import io.github.nanunic9379.rideplan.social.RelayTransport
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,7 +24,13 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Sharing during navigation (#199) through a relay in memory that accepts everything. */
+/**
+ * Sharing during navigation (#199) through a relay in memory that accepts everything.
+ *
+ * Every coroutine of the hub, the relays and the sending runs on one test dispatcher with virtual
+ * time, on the test thread: [settle] runs whatever is ready, so nothing depends on real delays or
+ * on another thread's timing.
+ */
 class LiveShareHubTest {
     /** Opens at once, records what the app sends; nothing comes back. */
     private class Recorder : RelayTransport {
@@ -48,12 +53,14 @@ class LiveShareHubTest {
         fun reqs() = sent.count { it.startsWith("[\"REQ\"") }
     }
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scheduler = TestCoroutineScheduler()
+    private val dispatcher = StandardTestDispatcher(scheduler)
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val relays = Recorder()
     private var now = 0L
     private val group = RideGroup("ride-1", RideGroupKey.random().code, nickname = "Nico")
     private val home = PrivateZone("h", "Home", 45.0, 9.0, 500)
-    private val hub = LiveShareHub(relays, scope, clock = { now }).apply {
+    private val hub = LiveShareHub(relays, scope, clock = { now }, sendContext = dispatcher).apply {
         source = LiveShareSource(
             groupFor = { id -> group.takeIf { id == it.savedId } },
             relays = { listOf("wss://relay.test") },
@@ -64,17 +71,14 @@ class LiveShareHubTest {
     @AfterTest
     fun tearDown() = scope.cancel()
 
-    private fun waitFor(what: String, check: () -> Boolean) = runBlocking {
-        withTimeout(5_000) { while (!check()) delay(10) }
-        assertTrue(check(), what)
-    }
+    /** Runs every coroutine that is ready now, without moving the virtual clock. */
+    private fun settle() = scheduler.runCurrent()
 
     private fun fix(lat: Double, kmh: Double = 50.0) = Fix(LatLon(lat, 9.0), now, speedMps = kmh / 3.6, bearing = 0.0)
 
     private fun connected() {
-        waitFor("subscribed") { relays.reqs() > 0 }
-        // The socket counts as open right after the subscription is sent.
-        runBlocking { delay(100) }
+        settle()
+        assertTrue(relays.reqs() > 0, "subscribed")
     }
 
     @Test
@@ -96,16 +100,18 @@ class LiveShareHubTest {
         assertTrue(hub.startSharing("ride-1"))
         connected()
         hub.onFix(fix(45.1))
-        waitFor("first position sent") { relays.events() == 1 }
+        settle()
+        assertEquals(1, relays.events(), "first position sent")
         now += 1_000
         hub.onFix(fix(45.1001))
         now += SharePolicy.MIN_INTERVAL_MS
         hub.onFix(fix(45.1002))
-        runBlocking { delay(200) }
+        settle()
         assertEquals(1, relays.events(), "50 km/h: not yet")
         now += SharePolicy.MAX_INTERVAL_MS
         hub.onFix(fix(45.1003))
-        waitFor("second position sent") { relays.events() == 2 }
+        settle()
+        assertEquals(2, relays.events(), "second position sent")
         assertFalse(hub.status!!.offline)
     }
 
@@ -117,11 +123,12 @@ class LiveShareHubTest {
             hub.onFix(fix(45.0))
             now += SharePolicy.MAX_INTERVAL_MS
         }
-        runBlocking { delay(200) }
+        settle()
         assertEquals(0, relays.events())
         assertTrue(hub.status!!.inPrivateZone)
         hub.onFix(fix(45.05))
-        waitFor("sent once out of the zone") { relays.events() == 1 }
+        settle()
+        assertEquals(1, relays.events(), "sent once out of the zone")
         assertFalse(hub.status!!.inPrivateZone)
     }
 
@@ -135,9 +142,10 @@ class LiveShareHubTest {
         assertNull(hub.status)
         assertEquals(ShareStop.ARRIVED, hub.lastStop)
         assertEquals(2, changes)
-        waitFor("connection closed") { relays.openSockets == 0 }
+        settle()
+        assertEquals(0, relays.openSockets, "connection closed")
         hub.onFix(fix(45.1))
-        runBlocking { delay(100) }
+        settle()
         assertEquals(0, relays.events())
     }
 
@@ -149,7 +157,7 @@ class LiveShareHubTest {
         hub.onFix(fix(45.1))
         assertNull(hub.status)
         assertEquals(ShareStop.MAX_TIME, hub.lastStop)
-        runBlocking { delay(100) }
+        settle()
         assertEquals(0, relays.events())
     }
 
@@ -168,14 +176,16 @@ class LiveShareHubTest {
     fun friendsAndSharingUseOneConnection() {
         val ride = Ride(null, listOf(LatLon(45.1, 9.0), LatLon(45.2, 9.0)), emptyList(), Ride.Source.GPX)
         val collecting = scope.launch { hub.feed.positions(ride, "ride-1").collect {} }
-        waitFor("feed subscribed") { relays.reqs() > 0 }
+        settle()
+        assertTrue(relays.reqs() > 0, "feed subscribed")
         assertTrue(hub.startSharing("ride-1"))
         hub.stopSharing(ShareStop.BY_RIDER)
-        runBlocking { delay(100) }
+        settle()
         assertEquals(1, relays.connections)
         assertEquals(1, relays.openSockets, "the friends stay on the map")
         collecting.cancel()
-        waitFor("closed with the last user") { relays.openSockets == 0 }
+        settle()
+        assertEquals(0, relays.openSockets, "closed with the last user")
     }
 
     @Test

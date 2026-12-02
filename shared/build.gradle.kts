@@ -44,6 +44,7 @@ kotlin {
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.secp256k1.jni.jvm)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }
