@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.TimeSource
 
 /** Where the hub reads the rider's groups, relays and private zones; read again at each use. */
@@ -58,6 +59,8 @@ class LiveShareHub(
     private val open: (RideGroup, List<String>, RelayTransport, CoroutineScope) -> LivePositions = { group, relays, t, s ->
         LivePositions(group.secret, group.nickname, relays, t, s)
     },
+    /** Where positions are encrypted and sent, off the main thread; tests pass their own dispatcher. */
+    private val sendContext: CoroutineContext = Dispatchers.Default,
 ) {
     /** Set by the app as soon as the stores are open; null = nothing to share. */
     var source: LiveShareSource? = null
@@ -152,7 +155,7 @@ class LiveShareHub(
         val out = schedule.next(fix, now, zones, connected)
         val next = current.copy(inPrivateZone = schedule.inPrivateZone, offline = !connected)
         if (next != current) status = next
-        if (out != null) scope.launch(Dispatchers.Default) { runCatching { positions.send(out) } }
+        if (out != null) scope.launch(sendContext) { runCatching { positions.send(out) } }
     }
 
     private fun acquire(group: RideGroup): LivePositions? {
