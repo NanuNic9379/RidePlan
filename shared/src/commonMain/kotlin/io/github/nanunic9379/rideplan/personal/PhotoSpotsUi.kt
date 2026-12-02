@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.personal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -276,7 +277,7 @@ fun NewPhotoSpotSheet(point: LatLon, onDismiss: () -> Unit, onSave: (PhotoSpot) 
             OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(Res.string.photo_spots_name)) }, singleLine = true)
             OutlinedTextField(details, { details = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(Res.string.photo_spots_details)) }, minLines = 2, maxLines = 2)
             OutlinedTextField(url, { url = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(Res.string.photo_spots_url)) }, singleLine = true, isError = !validUrl)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onDismiss) { Text(stringResource(Res.string.route_cancel)) }
                 Button(
                     onClick = { onSave(PhotoSpot(ProfileData.newId(), name.trim(), details.trim(), point.lat, point.lon, url.trim().ifEmpty { null })) },

@@ -36,6 +36,7 @@ import io.github.nanunic9379.rideplan.resources.offroad_on
 import io.github.nanunic9379.rideplan.resources.offroad_toggle
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.scaledByText
 import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.stringResource
 import org.maplibre.compose.expressions.dsl.all
@@ -126,7 +127,8 @@ fun OffroadToggle(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifi
 fun OffroadLegend(colors: OffroadColors, zoom: () -> Double, modifier: Modifier = Modifier) {
     val hidden by remember { derivedStateOf { OffroadRules.hiddenAt(zoom()) } }
     Surface(
-        modifier = modifier.width(220.dp),
+        // Wider with large text (#118), up to 1.4 times, so the legend does not become a column of single words.
+        modifier = modifier.width(220.dp.scaledByText(max = 1.4f)),
         shape = Radius.Card,
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
     ) {

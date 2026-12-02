@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,6 +57,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -212,10 +214,12 @@ import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.route.TurnSign
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.CapFontScale
 import io.github.nanunic9379.rideplan.ui.Figure
 import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
+import io.github.nanunic9379.rideplan.ui.TextScale
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -573,10 +577,19 @@ fun NavigationScreen(
         if (locked && pose.position != null) RiderChevron(Modifier.fillMaxSize())
         // Clock and battery stay readable over a light map (#300).
         StatusBarScrim()
-        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
+        // Large system text (#118): the overlay stops growing at TextScale.NAVIGATION_MAX (see
+        // there why), and the banners on top and the bar below share the height instead of
+        // overlapping. The bar keeps up to 60 % (it holds Exit and the speed) and scrolls beyond
+        // that with its bottom in view; the banners scroll in the room left above it. At the
+        // default text size the layout is left as it always was.
+        val shareHeight = density.fontScale > 1f
+        CapFontScale(TextScale.NAVIGATION_MAX) { BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
             // Landscape: banner and bar on the left, the road stays visible on the right.
             val panel = if (maxWidth > maxHeight) Modifier.width(380.dp) else Modifier.fillMaxWidth()
-            Column(Modifier.align(Alignment.TopStart).then(panel)) {
+            var barHeight by remember { mutableStateOf(0.dp) }
+            val bannerRoom = (maxHeight - barHeight - 8.dp).coerceAtLeast(maxHeight * 0.4f)
+            val bannerFit = if (shareHeight) Modifier.heightIn(max = bannerRoom).verticalScroll(rememberScrollState()) else Modifier
+            Column(Modifier.align(Alignment.TopStart).then(panel).then(bannerFit)) {
                 Banner(session, onExit, maneuverExpanded, { maneuverExpanded = !maneuverExpanded })
                 if (session.breakReminderDue) {
                     Surface(
@@ -613,7 +626,7 @@ fun NavigationScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             w.station.station.label?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                            Row(Modifier.align(Alignment.End)) {
+                            FlowRow(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.End) {
                                 TextButton(onClick = { session.refueled(); announcedRange.clear() }, Modifier.heightIn(min = ButtonHeight)) {
                                     Text(stringResource(Res.string.nav_low_range_refueled))
                                 }
@@ -654,7 +667,13 @@ fun NavigationScreen(
                 )
             }
             Column(
-                Modifier.align(Alignment.BottomStart).then(panel),
+                Modifier.align(Alignment.BottomStart).then(panel).then(
+                    if (shareHeight) Modifier
+                        .heightIn(max = maxHeight * 0.6f)
+                        .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
+                        .verticalScroll(rememberScrollState(), reverseScrolling = true)
+                    else Modifier,
+                ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.End,
             ) {
@@ -681,7 +700,7 @@ fun NavigationScreen(
                 }
                 BottomBar(session, { onAskExit(true) }, voiceEnabled && platform.voiceInput != null, Modifier.fillMaxWidth())
             }
-        }
+        } }
     }
 
     if (friendsOpen && friends != null) {
@@ -1069,7 +1088,7 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boo
     val scheme = MaterialTheme.colorScheme
     when {
         session.permission == false -> Message(stringResource(Res.string.nav_permission_text), scheme.errorContainer, scheme.onErrorContainer) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = session::start, Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) { Text(stringResource(Res.string.nav_permission_allow)) }
                 OutlinedButton(onClick = onExit, Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) { Text(stringResource(Res.string.nav_exit)) }
             }
@@ -1278,8 +1297,11 @@ private fun BottomBar(session: NavigationSession, onExit: () -> Unit, voice: Boo
 private fun LimitSign(limit: Int, over: Boolean, unit: String) {
     val description = stringResource(Res.string.nav_speed_limit, "$limit $unit") +
         if (over) ", " + stringResource(Res.string.nav_speed_over) else ""
+    // A road sign has a fixed shape: with large text (#118) the whole sign grows with the text,
+    // as far as the navigation overlay lets it (TextScale.NAVIGATION_MAX), so the digits stay inside.
+    val grow = LocalDensity.current.fontScale.coerceIn(1f, TextScale.NAVIGATION_MAX)
     Box(
-        Modifier.size(54.dp)
+        Modifier.size(54.dp * grow)
             .background(if (over) NavColors.LimitRing else NavColors.LimitFace, CircleShape)
             .border(6.dp, NavColors.LimitRing, CircleShape)
             .semantics { contentDescription = description },

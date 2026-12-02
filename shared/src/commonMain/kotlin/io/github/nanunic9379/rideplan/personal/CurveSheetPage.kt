@@ -141,13 +141,12 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
     fun go(n: Int) { rides.stack = rides.stack.dropLast(1) + Dest.Curve(rideId, day, n) }
 
     SubPage(stringResource(Res.string.outing_curve_number, number), onBack = { rides.back() }) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = { go(number - 1) }, enabled = number > 1, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(AppIcons.Back, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
                 Text(stringResource(Res.string.curve_previous))
             }
-            Spacer(Modifier.weight(1f))
             TextButton(onClick = { go(number + 1) }, enabled = number < curves.size, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(Res.string.curve_next))
                 Spacer(Modifier.size(6.dp))

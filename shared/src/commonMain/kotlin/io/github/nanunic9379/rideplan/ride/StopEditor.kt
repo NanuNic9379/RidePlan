@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -203,21 +204,22 @@ fun StopToolbar(
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(Res.string.stop_edit_title, index + 1, ride.stops.size), style = MaterialTheme.typography.titleSmall)
             stop.name?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Wrap rather than clip with large text (#118).
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 OutlinedButton(
                     onClick = { onReorder(index, index - 1) },
                     enabled = index > 0,
                     modifier = Modifier.heightIn(min = Touch.Glove),
                     shape = Radius.Control,
-                ) { Text("◀ " + stringResource(Res.string.stop_edit_earlier), maxLines = 1) }
+                ) { Text("◀ " + stringResource(Res.string.stop_edit_earlier)) }
                 OutlinedButton(
                     onClick = { onReorder(index, index + 1) },
                     enabled = index < ride.stops.lastIndex,
                     modifier = Modifier.heightIn(min = Touch.Glove),
                     shape = Radius.Control,
-                ) { Text(stringResource(Res.string.stop_edit_later) + " ▶", maxLines = 1) }
+                ) { Text(stringResource(Res.string.stop_edit_later) + " ▶") }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(
                     onClick = { onRemove(index) },
                     enabled = canRemove,

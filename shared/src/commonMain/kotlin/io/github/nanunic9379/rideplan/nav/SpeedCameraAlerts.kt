@@ -74,7 +74,7 @@ internal fun SpeedCameraBanner(session: NavigationSession, cameras: List<CameraO
     Surface(color = scheme.errorContainer, contentColor = scheme.onErrorContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(top = 6.dp)) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(AppIcons.Warning, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(stringResource(Res.string.nav_camera, distanceText(a.distanceM / 1000)), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(Res.string.nav_camera, distanceText(a.distanceM / 1000)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f, fill = false))
             if (limit != null) Text("$limit", style = MaterialTheme.typography.titleMedium)
         }
     }

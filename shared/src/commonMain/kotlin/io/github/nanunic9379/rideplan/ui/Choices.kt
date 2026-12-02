@@ -83,16 +83,18 @@ data class GridCell(
 
 /**
  * The layout of a [ChoiceGrid] as a pure function: up to 3 options on one row, 4 as 2 × 2,
- * more on 3 columns, unless [columns] says otherwise. Returns the rows of cells; only the four
- * outer corners of the block are rounded.
+ * more on 3 columns, unless [columns] says otherwise. With [largeText] (#118) never more than 2
+ * columns, so each label keeps room to be read. Returns the rows of cells; only the four outer
+ * corners of the block are rounded.
  */
-fun choiceGridLayout(count: Int, columns: Int? = null): List<List<GridCell>> {
+fun choiceGridLayout(count: Int, columns: Int? = null, largeText: Boolean = false): List<List<GridCell>> {
     if (count <= 0) return emptyList()
-    val cols = (columns ?: when {
+    val wanted = columns ?: when {
         count <= 3 -> count
         count == 4 -> 2
         else -> 3
-    }).coerceIn(1, count)
+    }
+    val cols = (if (largeText) minOf(wanted, 2) else wanted).coerceIn(1, count)
     val rowCount = (count + cols - 1) / cols
     return List(rowCount) { row ->
         val first = row * cols
@@ -198,7 +200,7 @@ fun ChoiceGrid(
             .border(width, line, Radius.Control)
             .selectableGroup(),
     ) {
-        choiceGridLayout(items.size, columns).forEachIndexed { r, cells ->
+        choiceGridLayout(items.size, columns, largeText()).forEachIndexed { r, cells ->
             if (r > 0) Box(Modifier.fillMaxWidth().height(width).background(line))
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 cells.forEach { cell ->
@@ -439,10 +441,11 @@ private fun RowScope.ChoiceContent(item: Choice, on: Boolean, fits: Boolean) {
     Text(
         item.label,
         style = MaterialTheme.typography.labelLarge,
-        maxLines = 1,
+        // A cell of fixed width takes a second line (large text, long words, #118) before the ellipsis.
+        maxLines = if (fits) 2 else 1,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Center,
-        // In a cell of fixed width the label shrinks to an ellipsis; in a scrolling bar the cell grows.
+        // In a cell of fixed width the label wraps, then ends with an ellipsis; in a scrolling bar the cell grows.
         modifier = if (fits) Modifier.weight(1f, fill = false) else Modifier,
     )
 }

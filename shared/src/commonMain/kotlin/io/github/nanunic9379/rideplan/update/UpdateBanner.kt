@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.update
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -84,7 +85,7 @@ fun UpdateBanner(
 
 @Composable
 private fun Actions(primary: String, onPrimary: () -> Unit, onDismiss: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         TextButton(onClick = onDismiss) { Text(stringResource(Res.string.update_later)) }
         Button(onClick = onPrimary, shape = Radius.Control) { Text(primary) }
     }

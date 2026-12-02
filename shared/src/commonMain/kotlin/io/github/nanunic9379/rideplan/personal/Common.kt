@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -69,6 +71,7 @@ import io.github.nanunic9379.rideplan.resources.unit_mi
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Brand
+import io.github.nanunic9379.rideplan.ui.CapFontScale
 import io.github.nanunic9379.rideplan.ui.Figure
 import io.github.nanunic9379.rideplan.ui.TabularFigures
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -131,7 +134,8 @@ fun Avatar(name: String, color: Int, size: Dp, modifier: Modifier = Modifier) {
     Box(modifier.size(size).background(bg, CircleShape), contentAlignment = Alignment.Center) {
         val initial = name.trim().firstOrNull()?.uppercase()
         val style = if (size >= 80.dp) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineSmall
-        if (initial != null) Text(initial, style = style, color = Color.White)
+        // The initial is part of a picture of fixed size: it does not follow large text (#118).
+        if (initial != null) CapFontScale(1f) { Text(initial, style = style, color = Color.White) }
         else Icon(AppIcons.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(size / 2))
     }
 }
@@ -235,7 +239,17 @@ fun NavRow(
             }
         }
         if (trailing != null) {
-            Text(trailing, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            // Never more than a share of the row, so a long value with large text (#118) cannot
+            // squeeze the title to nothing: it wraps on a second line, then ends with "…".
+            Text(
+                trailing,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(0.6f, fill = false),
+            )
         }
         when {
             end != null -> end()
@@ -287,7 +301,8 @@ fun StatTile(value: String, label: String, modifier: Modifier = Modifier, unit: 
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            // With large text (#118) the figure shrinks to fit the tile and the unit goes below it.
+            FlowRow(itemVerticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Figure(
                     value,
                     style = MaterialTheme.typography.headlineSmall.merge(TabularFigures),
@@ -299,11 +314,12 @@ fun StatTile(value: String, label: String, modifier: Modifier = Modifier, unit: 
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(bottom = 3.dp),
                     )
                 }
             }
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }
 }
