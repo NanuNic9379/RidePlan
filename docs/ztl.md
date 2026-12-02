@@ -15,24 +15,47 @@ and exemptions change: every text says "may be restricted, check the signs".
   Italy extract, and published as the `"ztl"` list of `road-notes.json` (format stays 1; an
   older file simply has no `ztl` key). The app downloads it with the road data, never with the
   rider's position. The date of the data is the `osmDate` of the file (the road data's date).
-- What is a ZTL for the pipeline: a road (`highway=*` for motor vehicles, as for closures) or an
-  area whose `name`, `description`, `note`, `designation` or `zone:traffic` says "ZTL" or "zona
-  a traffico limitato", or with a `ztl=*` tag. Also kept: `access`, `vehicle`, `motor_vehicle`,
-  `motorcycle`, `moped` and their `:conditional` forms. A road that is a ZTL is not also written
-  as a closure.
+- What is a ZTL for the pipeline:
+  - an area or boundary relation tagged `boundary=limited_traffic_zone`, the tag documented on the
+    OSM wiki (Tag:boundary=limited_traffic_zone) for the zone itself, with the vehicle rules on it
+    (`vehicle=private` + `vehicle:conditional=yes @ (20:00-08:00)` and similar);
+  - a road (`highway=*` for motor vehicles, as for closures) or an area whose `name`,
+    `description`, `note`, `designation` or `zone:traffic` says "ZTL" or "zona a traffico
+    limitato" (`zone:traffic=IT:ZTL` on Italian roads), or with a `ztl=*` tag. A building, shop,
+    office or other place named after the zone ("Ufficio permessi ZTL") is not one.
+
+  Also kept: `access`, `vehicle`, `motor_vehicle`, `motorcycle`, `moped` and their `:conditional`
+  forms. A road that is a ZTL is not also written as a closure.
 - Items: `{"id", "highway", "line": [[lon,lat],...]}` for a road, `{"id", "ring": [...]}` for an
-  area boundary, each with `tags` and `names`.
+  area boundary, each with `tags` and `names`. A zone made of several areas (a relation with more
+  than one outer ring) gives one item per ring, `"r123#1"`, `"r123#2"`.
 - Files built before this change have no `ztl` key: then the app says nothing about ZTL (it does
   not say "no ZTL"). Rebuilding the data (`routing-data.yml`, about 3-4 hours) publishes it.
 
 ### Coverage limits
 
-- Only what mappers tagged. Many ZTL are not in OSM, or only as a sign point, or are tagged
-  without the words above, or only by their `access:conditional` (those are found only if they
-  have a name or description with the words).
-- The osmium filter matches `name=ZTL` / `description=ZTL` exactly (plus the `ztl` key and
-  `designation=ztl`/`ZTL`), so names such as "ZTL Centro Storico" without another tag may be
-  missed. Coverage should be measured on the first run and the filter widened if needed.
+What OpenStreetMap had in Italy at the start of December 2026 (taginfo for the Geofabrik Italy
+extract, and an Overpass query of the relations):
+
+| Tagging | Objects in Italy | Found before #287 part 2 | Found now |
+| --- | --- | --- | --- |
+| `boundary=limited_traffic_zone` | 277 (163 ways, 111 relations, 3 nodes) | 0 of the 109 relations checked (no name exactly "ZTL") | all areas and boundary relations |
+| `zone:traffic=IT:ZTL` | 635 ways | only those named exactly "ZTL" | roads for motor vehicles |
+| `name` containing "ZTL" | 267 distinct names ("ZTL Centro Storico", "ZTL Siena"...) | only `name=ZTL` (31) | all roads and areas (not buildings or offices) |
+| `note` containing "ZTL" | `note=ZTL` alone on 450 ways | none | roads and areas |
+| `boundary=low_emission_zone` | 17 | no | no: an emission zone (Area B in Milan) is a different rule, not a ZTL |
+
+Of the 109 `boundary=limited_traffic_zone` relations, 93 are `type=boundary` (built into areas by
+osmium like multipolygons), 14 are `type=enforcement` (cameras, no area: ignored), one is a
+multipolygon and one a `type=site` (no area: ignored). About 40 carry `vehicle` and 30
+`vehicle:conditional`, read by the app; the others are "may be restricted".
+
+- Only what mappers tagged. Many ZTL are not in OSM, or only as a sign point or a camera.
+- The osmium filter keeps `boundary=limited_traffic_zone`, `zone:traffic=IT:ZTL`, the `ztl` key,
+  `designation=ztl`/`ZTL`, and `name`, `description` or `note` containing "ZTL", "Ztl", "ztl" or
+  "traffico limitato" (`*` substring match); `road_notes.py` then keeps only the real zones.
+- The numbers above are from taginfo; the real count of the published file is printed by the
+  "Road notes" step of `routing-data.yml` and should be compared after the next data build.
 - Hours are as mapped, often out of date. School holidays, sunrise, week numbers, days of the
   month, "PH +1 day" and vehicle weights are not understood: the answer is "unknown / may be
   restricted".
@@ -68,23 +91,33 @@ and exemptions change: every text says "may be restricted, check the signs".
   restricted road) opens what the mapped rules say now, the tags as written and "check the
   signs"; a long press still adds a stop there. The zones come from the file already on the
   phone: showing them asks nothing of any server.
-- Navigation (`nav/ZtlAlerts.kt`): within 500 m of a zone whose mapped rules are active or not
-  readable (the current phone time is used) a banner "Possible ZTL in 300 m: check the signs" and
-  the voice once; "You may be inside a ZTL" while inside. Zones mapped as open to motorcycles or
-  outside their hours do not interrupt the ride.
+- Navigation (`nav/ZtlAlerts.kt`): within the distance set in Settings, "ZTL warnings" (off,
+  300 m, 500 m by default, 1 km), of a zone whose mapped rules are active or not readable (the
+  current phone time is used) a banner "Possible ZTL in 300 m: check the signs" and the voice
+  once; "You may be inside a ZTL" while inside. Zones mapped as open to motorcycles or outside
+  their hours do not interrupt the ride.
+- Off the route (`route/ZtlNearby.kt`): after a wrong turn, during a detour or while a new route
+  is computed, the zones of the whole file are checked around the rider instead of along the
+  line: inside a zone, or a zone straight ahead along the GPS course within the set distance
+  (points every 20 m). A zone already named on the route is not said again. All on the phone,
+  from the file already downloaded: the position is not sent anywhere.
 
 ## Tests
 
 `ZtlTest` (schedules, weekdays, midnight, months, unconditional, scheduled, vehicle-specific and
 unknown rules, file parsing with and without `ztl`, matching along a ride, avoid polygons,
-`ZtlWatch`, public holidays and Easter, `off` rules, tapping a zone on the map) and `data/test_pipeline.py` (`test_ztl_lines_and_areas`).
+`ZtlWatch`, public holidays and Easter, `off` rules, tapping a zone on the map, `ZtlNearbyWatch`
+off the route: ahead only, the set distance, once per zone, inside, open zones, restricted roads)
+and `data/test_pipeline.py` (`test_ztl_lines_and_areas`, `test_ztl_boundary_relations_and_traffic_zone`).
 
 ## What is left
 
 - Bike profile: motorcycles are assumed; a 50 cc moped class (`moped=*`) is supported by the rule
   but the garage does not tell mopeds from a 125 yet.
 - Local feasts (patron saints) and ZTL hours given as free text.
-- Warn while navigating also for zones off the planned route (after a detour), not only for
-  those the route goes through.
-- Measure OSM coverage on the real Italy extract and widen the filter; add `roadNotes` to the
-  manifest checksum list (see the closures document).
+- Avoiding ZTLs in the routing engine itself: Valhalla evaluates conditional restrictions only
+  with a departure time and a slower algorithm (see [ROUTING.md](ROUTING.md)); today a zone is
+  avoided only on request, from the ride sheet.
+- Count the zones in the published file after the next data build (`routing-data.yml`, about
+  3-4 hours) and compare with the table above; add `roadNotes` to the manifest checksum list
+  (see the closures document).

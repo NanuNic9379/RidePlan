@@ -52,7 +52,7 @@ Flows in detail: [Data flows](data-flows.md).
 | Navigation | Offline guidance, voice (phone text-to-speech), speed limit, re-route, guidance along a GPX track, foreground service so it continues with the screen off | [Architecture](architecture.md) |
 | Voice commands | Repeat, next stop, how far, skip the stop, mute, unmute, end navigation; recognized on the phone only, microphone opened only after a tap | [PRIVACY.md](../PRIVACY.md) |
 | Surface and bans | Unpaved stretches and roads banned to motorcycles flagged on the ride; map layer of unpaved and closed roads | [surface-and-bans.md](../surface-and-bans.md) |
-| ZTL zones | Restricted traffic zones mapped on OpenStreetMap: warning on the ride for the departure time, alternative route that avoids the zone, warning while navigating | [ztl.md](../ztl.md) |
+| ZTL zones | Restricted traffic zones mapped on OpenStreetMap: warning on the ride for the departure time, alternative route that avoids the zone, warning while navigating (distance set in Settings, also off the route) | [ztl.md](../ztl.md) |
 | Country rules | Warnings (vignettes, tolls, rules) for the countries a ride crosses | [COUNTRY-RULES.md](../COUNTRY-RULES.md) |
 | Seasonal closures, speed cameras | Closures from road notes; fixed speed cameras only where the law allows it (Italy) | [pass-closures-and-speed-cameras.md](../pass-closures-and-speed-cameras.md) |
 | Stops and versions | Stop kinds, plans (purpose, time, pause, note), ride sheet, versioned updates | [stops-ride-sheet.md](../stops-ride-sheet.md), [ride-versions.md](../ride-versions.md) |
@@ -79,6 +79,7 @@ Stored in the profile file ([Data model](data-model.md)); defaults are those in 
 | Fuel stations on the map | On | Adding one to the ride is a separate action |
 | Break reminder | 2 h | Off, 1.5 h, 2 h or 3 h of riding |
 | Hairpin warnings | Sound | Off, sound or voice; bends with a radius under 25 m |
+| ZTL warnings | 500 m | Off, 300 m, 500 m or 1 km before a possible ZTL, on the route and after a detour |
 | Photo spots on the map | Off | Locally saved photographer spots |
 | Now-playing bubble | Off | Shows the Android media session while navigating; media text is never saved |
 | Voice commands | Off | Needs Android 12 or later and the offline speech pack of the language |

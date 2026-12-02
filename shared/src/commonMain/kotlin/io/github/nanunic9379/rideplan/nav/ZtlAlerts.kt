@@ -25,6 +25,8 @@ import io.github.nanunic9379.rideplan.resources.nav_ztl
 import io.github.nanunic9379.rideplan.resources.nav_ztl_inside
 import io.github.nanunic9379.rideplan.ride.ZtlColor
 import io.github.nanunic9379.rideplan.ride.lineJson
+import io.github.nanunic9379.rideplan.route.Ztl
+import io.github.nanunic9379.rideplan.route.ZtlNearbyWatch
 import io.github.nanunic9379.rideplan.route.ZtlOnRide
 import io.github.nanunic9379.rideplan.route.ZtlTime
 import io.github.nanunic9379.rideplan.route.ZtlVehicle
@@ -35,6 +37,8 @@ import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.rememberGeoJsonSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
 /** The ZTL zone boundaries and restricted roads met on the navigated line (#287), drawn under the route. */
@@ -48,27 +52,40 @@ internal fun ZtlLayer(zones: List<ZtlOnRide>) {
     LineLayer(id = "nav-ztl", source = source, color = const(ZtlColor), width = const(3.dp))
 }
 
+/** What the ZTL banner shows: the zone, how far, inside or not, and whether the voice says it now. */
+private data class ZtlAlert(val id: String, val distanceM: Double, val inside: Boolean, val announce: Boolean)
+
 /**
  * "Possible ZTL in 300 m: check the signs" under the turn banner while a zone the map data says
- * is restricted (or whose rules cannot be read) is within 500 m ahead; the voice says it once,
- * unless the rider muted it. The wording never promises that access is allowed or forbidden.
+ * is restricted (or whose rules cannot be read) is within [warnM] ahead ([ZtlWatch] on the route,
+ * [ZtlNearbyWatch] on every zone of the file while off the route or rerouting); the voice says
+ * each zone once, unless the rider muted it. [warnM] zero turns the warnings off. The wording
+ * never promises that access is allowed or forbidden.
  */
 @Composable
-internal fun ZtlBanner(session: NavigationSession, zones: List<ZtlOnRide>, platform: NavigationPlatform) {
-    if (zones.isEmpty()) return
-    val watch = remember(zones) { ZtlWatch(zones, ZtlVehicle.MOTORCYCLE) }
-    var ahead by remember(watch) { mutableStateOf<ZtlWatch.Ahead?>(null) }
+internal fun ZtlBanner(session: NavigationSession, zones: List<ZtlOnRide>, allZones: List<Ztl>, platform: NavigationPlatform, warnM: Int = ZtlWatch.WARN_M.toInt()) {
+    if (warnM <= 0 || (zones.isEmpty() && allZones.isEmpty())) return
+    // Zones already named by the voice, on or off the route.
+    val announced = remember(allZones, zones) { HashSet<String>() }
+    val watch = remember(zones, warnM) { ZtlWatch(zones, ZtlVehicle.MOTORCYCLE, warnM.toDouble()) }
+    val nearby = remember(allZones, warnM) { ZtlNearbyWatch(allZones, ZtlVehicle.MOTORCYCLE, warnM.toDouble(), announced) }
+    var ahead by remember(watch, nearby) { mutableStateOf<ZtlAlert?>(null) }
     val u = session.update
-    LaunchedEffect(watch, u) {
-        ahead = if (u == null || u.offRoute || session.rerouting) {
-            null
-        } else {
-            watch.update(u.alongM, ZtlTime.now(Clock.System.now().toEpochMilliseconds(), localMinutesOfDay()))
+    LaunchedEffect(watch, nearby, u) {
+        val now = ZtlTime.now(Clock.System.now().toEpochMilliseconds(), localMinutesOfDay())
+        ahead = when {
+            u == null -> null
+            // Off the planned line (a detour, a wrong turn, a new route being computed): look around the rider.
+            u.offRoute || session.rerouting -> withContext(Dispatchers.Default) { nearby.update(u.position, u.bearing, now) }
+                ?.let { ZtlAlert(it.zone.id, it.distanceM, it.inside, it.announce) }
+            else -> watch.update(u.alongM, now)?.let {
+                ZtlAlert(it.zone.zone.id, it.distanceM, it.inside, it.announce && announced.add(it.zone.zone.id))
+            }
         }
     }
     val a = ahead ?: return
     val say = stringResource(Res.string.nav_say_ztl)
-    LaunchedEffect(a.zone, a.announce) {
+    LaunchedEffect(a.id, a.announce) {
         if (a.announce && !session.muted) platform.speak(say)
     }
     val scheme = MaterialTheme.colorScheme

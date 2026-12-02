@@ -15,8 +15,9 @@ IN is `osmium export -f geojsonseq --add-unique-id=type_id` of the ways and node
     (shore roads that the coarse outline cuts off). Closures are kept for every country.
     See docs/pass-closures-and-speed-cameras.md.
   - ztl (#287): Italian "Zona a Traffico Limitato" roads (lines) and zone boundaries (rings) as
-    mapped on OpenStreetMap: a name, description, note or designation that says ZTL / "zona a
-    traffico limitato". The access tags are kept as they are (access, motor_vehicle, motorcycle,
+    mapped on OpenStreetMap: `boundary=limited_traffic_zone` (areas and boundary relations, one
+    item per outer ring), or a name, description, note, designation or `zone:traffic` that says
+    ZTL / "zona a traffico limitato". The access tags are kept as they are (access, motor_vehicle, motorcycle,
     vehicle, moped and their `:conditional` forms): the app reads schedules and vehicles. A road
     that is a ZTL is not also written as a closure. OSM coverage is partial: see docs/ztl.md.
 
@@ -43,6 +44,9 @@ CLOSURE_KEYS = (
 # ZTL (#287): the words that mark a road or an area as a limited traffic zone.
 ZTL_RE = re.compile(r"(?<![a-z0-9])(ztl|zona\s+(?:a\s+)?traffico\s+limitato)(?![a-z0-9])", re.I)
 ZTL_TEXT_KEYS = ("name", "description", "note", "designation", "zone:traffic", "traffic_zone", "ztl")
+
+# A building, shop or office whose name says ZTL is not the zone (real names seen in Italy).
+NOT_A_ZONE = ("building", "amenity", "shop", "office", "craft", "tourism", "leisure", "man_made", "healthcare")
 
 # Access tags kept for a ZTL. The values are kept as they are.
 ACCESS_BASES = ("access", "vehicle", "motor_vehicle", "motorcycle", "moped")
@@ -173,11 +177,18 @@ def closes(tags):
 
 
 def is_ztl(tags):
-    """True if the tags say the road or area is a ZTL. A bare `ztl=no` is not one."""
+    """True if the tags say the road or area is a ZTL. A bare `ztl=no` is not one.
+
+    `boundary=limited_traffic_zone` is the documented OSM tag for the zone itself (wiki
+    Tag:boundary=limited_traffic_zone); `zone:traffic=IT:ZTL` is used on Italian roads.
+    """
     if tags.get("ztl") in ("no", "none"):
         return False
-    if tags.get("ztl"):
+    if tags.get("ztl") or tags.get("boundary") == "limited_traffic_zone":
         return True
+    # "Ufficio permessi ZTL", "ZTL - Biciclette e Accessori": a place named after the zone.
+    if any(k in tags for k in NOT_A_ZONE):
+        return False
     return any(ZTL_RE.search(tags.get(k, "")) for k in ZTL_TEXT_KEYS)
 
 
@@ -214,19 +225,22 @@ def notes_all(lines, keep_camera=lambda lon, lat: True):
                 if key in tags:
                     item[key] = tags[key]
             cameras.append(item)
-        elif geometry.get("type") in ("LineString", "Polygon") and is_ztl(tags) and (
-                geometry["type"] == "Polygon" or tags.get("highway") in MOTOR_ROADS):
-            item = {"id": osm_id}
-            if geometry["type"] == "Polygon":
-                item["ring"] = rounded(geometry["coordinates"][0])
+        elif geometry.get("type") in ("LineString", "Polygon", "MultiPolygon") and is_ztl(tags) and (
+                geometry["type"] != "LineString" or tags.get("highway") in MOTOR_ROADS):
+            kept = {k: tags[k] for k in ZTL_KEYS if k in tags}
+            names = {k: tags[k] for k in NAME_KEYS if k in tags}
+            if geometry["type"] == "LineString":
+                parts = [{"id": osm_id, "highway": tags["highway"], "line": rounded(geometry["coordinates"])}]
             else:
-                item["highway"] = tags["highway"]
-                item["line"] = rounded(geometry["coordinates"])
-            item["tags"] = {k: tags[k] for k in ZTL_KEYS if k in tags}
-            for key in NAME_KEYS:
-                if key in tags:
-                    item.setdefault("names", {})[key] = tags[key]
-            ztl.append(item)
+                # A zone mapped as a relation can have several outer rings: one item each.
+                outers = [geometry["coordinates"][0]] if geometry["type"] == "Polygon"                     else [polygon[0] for polygon in geometry["coordinates"]]
+                parts = [{"id": osm_id if len(outers) == 1 else f"{osm_id}#{i + 1}", "ring": rounded(ring)}
+                         for i, ring in enumerate(outers) if len(ring) >= 4]
+            for item in parts:
+                item["tags"] = dict(kept)
+                if names:
+                    item["names"] = dict(names)
+                ztl.append(item)
         elif geometry.get("type") == "LineString" and closes(tags):
             item = {"id": osm_id, "highway": tags["highway"], "line": rounded(geometry["coordinates"])}
             item["tags"] = {k: tags[k] for k in CLOSURE_KEYS if k in tags}
