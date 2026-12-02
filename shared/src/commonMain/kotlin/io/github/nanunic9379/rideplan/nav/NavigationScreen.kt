@@ -346,6 +346,8 @@ fun NavigationScreen(
     roadNotes: (suspend () -> io.github.nanunic9379.rideplan.route.RoadNotes?)? = null,
     breakReminderMinutes: Int = 120,
     hairpinWarnings: HairpinWarningMode = HairpinWarningMode.SOUND,
+    /** Warn this many metres before a possible ZTL (#287); zero = off. */
+    ztlWarningM: Int = 500,
     fuelStations: (suspend (List<LatLon>) -> List<FuelStation>?)? = null,
     nowPlayingEnabled: Boolean = false,
     /** Voice commands (#227): the microphone button, when the rider turned them on and the phone can recognize speech offline. */
@@ -606,7 +608,7 @@ fun NavigationScreen(
                     }
                 }
                 SpeedCameraBanner(session, cameras, platform)
-                ZtlBanner(session, ztl, platform)
+                ZtlBanner(session, ztl, allZtl, platform, ztlWarningM)
                 friends?.let { FriendWarningBanners(it) }
                 shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }
             }

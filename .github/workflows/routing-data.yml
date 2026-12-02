@@ -85,12 +85,14 @@ jobs:
           wc -l data-build/fuel.geojsonseq
       # Seasonal closures and fixed speed cameras (#13), from the full data before it is cut
       # down to roads: a small JSON the app can read offline. See docs/pass-closures-and-speed-cameras.md.
+      # ZTL (#287, docs/ztl.md): the zone tag boundary=limited_traffic_zone, zone:traffic=IT:ZTL on
+      # roads, and names or notes that contain "ZTL" ("*X" = contains X); road_notes.py decides.
       - name: Road notes (seasonal closures, speed cameras, ZTL)
         run: |
           osmium tags-filter osm/all.osm.pbf \
             n/highway=speed_camera \
             w/motor_vehicle:conditional,motorcycle:conditional,vehicle:conditional,access:conditional,seasonal,opening_hours \
-            nwr/ztl,designation=ztl,designation=ZTL,name=ZTL,description=ZTL \
+            nwr/ztl,designation=ztl,designation=ZTL,name=ZTL,description=ZTL,note=ZTL             nwr/boundary=limited_traffic_zone w/zone:traffic=IT:ZTL             'nwr/name=*ZTL' 'nwr/name=*Ztl' 'nwr/name=*ztl' 'nwr/name=*raffico limitato' 'nwr/name=*raffico Limitato'             'nwr/description=*ZTL' 'nwr/note=*ZTL' \
             -o osm/notes.osm.pbf
           osmium export -f geojsonseq --add-unique-id=type_id --geometry-types=point,linestring,polygon \
             -o osm/notes.geojsonseq osm/notes.osm.pbf
