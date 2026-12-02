@@ -1468,4 +1468,14 @@
     <string name="live_share_stopped_arrived">Tu es arrivé : le partage de position est arrêté.</string>
     <string name="live_share_stopped_time">Partage de position arrêté après 8 heures.</string>
     <string name="live_share_dismiss">OK</string>
+    <string name="battery_saver_title">Économie de batterie en navigation</string>
+    <string name="battery_saver_off">Non</string>
+    <string name="battery_saver_auto">Automatique</string>
+    <string name="battery_saver_on">Toujours</string>
+    <string name="battery_saver_note">L’écran s’éteint sur les longs tronçons et se rallume environ 1 km avant chaque changement de direction, la carte bouge une fois par position GPS, le GPS ralentit sur les longues lignes droites et votre position est partagée moins souvent. La voix annonce toujours chaque changement de direction et la détection de chute reste active. Automatique : activée à 20 % de batterie ou moins, quand le téléphone n’est pas en charge.</string>
+    <string name="nav_saver_title">Économie de batterie activée</string>
+    <string name="nav_saver_text">L’écran se rallume avant chaque changement de direction</string>
+    <string name="nav_saver_turn_off">Désactiver</string>
+    <string name="nav_battery_used">Batterie utilisée : %1$s en %2$s</string>
+    <string name="nav_battery_used_rate">Batterie utilisée : %1$s en %2$s, %3$s par heure</string>
 </resources>

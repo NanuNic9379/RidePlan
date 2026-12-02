@@ -1467,4 +1467,14 @@
     <string name="live_share_stopped_arrived">Du bist angekommen: Standort wird nicht mehr geteilt.</string>
     <string name="live_share_stopped_time">Standortfreigabe nach 8 Stunden beendet.</string>
     <string name="live_share_dismiss">OK</string>
+    <string name="battery_saver_title">Energiesparen beim Navigieren</string>
+    <string name="battery_saver_off">Aus</string>
+    <string name="battery_saver_auto">Automatisch</string>
+    <string name="battery_saver_on">Immer</string>
+    <string name="battery_saver_note">Der Bildschirm geht auf langen Abschnitten aus und etwa 1 km vor jeder Abbiegung wieder an, die Karte bewegt sich einmal pro GPS-Position, das GPS wird auf langen geraden Strecken langsamer und deine Position wird seltener geteilt. Jede Abbiegung wird weiterhin angesagt und die Sturzerkennung bleibt aktiv. Automatisch: an bei 20 % Akku oder weniger, wenn das Handy nicht lädt.</string>
+    <string name="nav_saver_title">Energiesparen an</string>
+    <string name="nav_saver_text">Der Bildschirm geht vor jeder Abbiegung an</string>
+    <string name="nav_saver_turn_off">Ausschalten</string>
+    <string name="nav_battery_used">Akku verbraucht: %1$s in %2$s</string>
+    <string name="nav_battery_used_rate">Akku verbraucht: %1$s in %2$s, %3$s pro Stunde</string>
 </resources>

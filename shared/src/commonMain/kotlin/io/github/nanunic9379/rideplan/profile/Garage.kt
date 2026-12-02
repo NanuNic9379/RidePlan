@@ -240,6 +240,8 @@ data class AppSettings(
     val mapCleanupDays: Int = 0,
     /** Crash detection and emergency contacts (#229, #310): off until the rider sets it up. */
     val emergency: EmergencySettings = EmergencySettings(),
+    /** Battery saver during navigation (#172): by default on by itself when the battery is low. */
+    val batterySaver: BatterySaverMode = BatterySaverMode.AUTO,
 )
 
 @Serializable
@@ -258,6 +260,10 @@ enum class RideReportMode { ASK, ALWAYS, NEVER }
 
 @Serializable
 enum class HairpinWarningMode { OFF, SOUND, VOICE }
+
+/** Battery saver during navigation (#172): never, by itself at 20% and not charging, or always. */
+@Serializable
+enum class BatterySaverMode { OFF, AUTO, ON }
 
 /** Which press of the headset media button starts listening (#227). A single press takes the button away from the music. */
 @Serializable

@@ -179,6 +179,7 @@ class AndroidNavigation(
         if (!granted() || locations == null) return
         val l = LocationListener { loc -> onFix(loc.toFix()) }
         listener = l
+        fixMs = 1000L
         val providers = locations.getProviders(true)
         // GPS for riding; the network position only helps while the GPS is still searching.
         val provider = when {
@@ -186,7 +187,53 @@ class AndroidNavigation(
             LocationManager.NETWORK_PROVIDER in providers -> LocationManager.NETWORK_PROVIDER
             else -> return
         }
-        locations.requestLocationUpdates(provider, 1000L, 0f, l, Looper.getMainLooper())
+        this.provider = provider
+        locations.requestLocationUpdates(provider, fixMs, 0f, l, Looper.getMainLooper())
+    }
+
+    private var provider: String? = null
+    private var fixMs = 1000L
+
+    /** Battery saver (#172): the same listener asked again replaces its request with the new interval. */
+    @SuppressLint("MissingPermission")
+    override fun setFixInterval(ms: Long) {
+        if (ms == fixMs) return
+        fixMs = ms
+        val l = listener ?: return
+        val p = provider ?: return
+        if (!granted() || locations == null) return
+        runCatching { locations.requestLocationUpdates(p, ms, 0f, l, Looper.getMainLooper()) }
+    }
+
+    override fun batteryLevel(): io.github.nanunic9379.rideplan.nav.BatteryLevel? {
+        // A sticky broadcast: read without registering a receiver.
+        val status = activity.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
+        val level = status.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+        val scale = status.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
+        if (level < 0 || scale <= 0) return null
+        val plugged = status.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0
+        return io.github.nanunic9379.rideplan.nav.BatteryLevel(level * 100 / scale, plugged)
+    }
+
+    /** The battery saver lets the screen sleep: the navigation shows over the lock screen when it wakes (#172). */
+    private var overLock = false
+
+    override fun showOverLockScreen(on: Boolean) {
+        overLock = on
+        if (Build.VERSION.SDK_INT >= 27) activity.setShowWhenLocked(on)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun wakeScreen() {
+        val pm = power ?: return
+        if (pm.isInteractive) return
+        // FLAG_KEEP_SCREEN_ON, set again by the session, keeps it on once the screen is lit.
+        runCatching {
+            pm.newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE,
+                "RidePlan:turn",
+            ).apply { setReferenceCounted(false) }.acquire(WAKE_HOLD_MS)
+        }
     }
 
     private val sensors by lazy { activity.getSystemService(SensorManager::class.java) }
@@ -223,7 +270,11 @@ class AndroidNavigation(
 
     /** Crash alert (#229, #310): alarm, SMS and calls. */
     val emergency = EmergencyActions(activity)
-    override fun emergencyAlarm(title: String?, text: String?) = emergency.alarm(title, text)
+    override fun emergencyAlarm(title: String?, text: String?) {
+        emergency.alarm(title, text)
+        // Stopping the alarm takes the lock-screen permission away: the battery saver still needs it (#172).
+        if (title == null && overLock && Build.VERSION.SDK_INT >= 27) activity.setShowWhenLocked(true)
+    }
     override suspend fun sendEmergency(request: EmergencyRequest): EmergencyOutcome = emergency.send(request)
     override fun stopEmergencyCalls() = emergency.stopCalls()
     override fun dial(number: String) = emergency.dial(number)
@@ -385,6 +436,11 @@ class AndroidNavigation(
         tts?.shutdown()
         tts = null
         ttsReady = false
+    }
+
+    private companion object {
+        /** The wake lock only lights the screen; the window flag then keeps it on. */
+        const val WAKE_HOLD_MS = 5_000L
     }
 
     private fun Location.toFix() = Fix(

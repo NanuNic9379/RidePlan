@@ -129,6 +129,11 @@ import io.github.nanunic9379.rideplan.resources.nav_arrival_note_hint
 import io.github.nanunic9379.rideplan.resources.nav_arrived_text
 import io.github.nanunic9379.rideplan.resources.nav_arrived_title
 import io.github.nanunic9379.rideplan.resources.nav_battery_help
+import io.github.nanunic9379.rideplan.resources.nav_battery_used
+import io.github.nanunic9379.rideplan.resources.nav_battery_used_rate
+import io.github.nanunic9379.rideplan.resources.nav_saver_text
+import io.github.nanunic9379.rideplan.resources.nav_saver_title
+import io.github.nanunic9379.rideplan.resources.nav_saver_turn_off
 import io.github.nanunic9379.rideplan.resources.nav_battery_settings
 import io.github.nanunic9379.rideplan.resources.nav_battery_text
 import io.github.nanunic9379.rideplan.resources.nav_battery_title
@@ -225,6 +230,7 @@ import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.map.MaplibreMap
+import org.maplibre.compose.map.RenderOptions
 import io.github.nanunic9379.rideplan.profile.MapColors
 import io.github.nanunic9379.rideplan.ui.MapDaylight
 import io.github.nanunic9379.rideplan.ui.rememberDarkMap
@@ -366,6 +372,8 @@ fun NavigationScreen(
     savedId: String? = null,
     /** Sharing the position with the ride group (#199); null = not available on this platform. */
     liveShare: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
+    /** Battery saver (#172): off, automatic at low battery, or always. */
+    batterySaver: io.github.nanunic9379.rideplan.profile.BatterySaverMode = io.github.nanunic9379.rideplan.profile.BatterySaverMode.OFF,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
     val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
@@ -398,6 +406,7 @@ fun NavigationScreen(
             voiceLanguage = Locale.current.language,
             onVoiceEnd = { latestExit() },
             sharing = shareHub,
+            batterySaver = batterySaver,
         )
     }
     val update = session.update
@@ -463,7 +472,12 @@ fun NavigationScreen(
     val ztl = notes?.ztl.orEmpty()
     // Zones off the route too (#287): a detour or a wrong turn can lead into one.
     val allZtl = rememberAllZtl(roadNotes)
-    val pose = rememberRiderPose(update, session.navigator.route.line)
+    // Battery saver (#172): the screen also wakes before the hairpins and cameras it warns about.
+    val alertPoints = remember(hairpinEvents, hairpinWarnings, cameras) {
+        (if (hairpinWarnings == HairpinWarningMode.OFF) emptyList() else hairpinEvents.map { it.fromM }) + cameras.map { it.km * 1000 }
+    }
+    SideEffect { session.alertPointsM = alertPoints }
+    val pose = rememberRiderPose(update, session.navigator.route.line, glide = !session.saving)
     // Friends on the map (#200): their warnings are said like the break reminder, unless muted.
     val friends = rememberLiveFriends(
         friendsFeed, ride, savedId,
@@ -550,7 +564,11 @@ fun NavigationScreen(
     var mediaOffset by remember(ride, density) { mutableStateOf(Offset(0f, with(density) { 168.dp.toPx() })) }
     Box(Modifier.fillMaxSize()) {
         // Scale bar and compass below the manoeuvre banner instead of over it (#300).
-        MaplibreMap(modifier = Modifier.fillMaxSize(), state = state) { include(NavMapOverlay) }
+        MaplibreMap(
+            modifier = Modifier.fillMaxSize(),
+            state = state,
+            renderOptions = if (session.saving) SaverRender else RenderOptions.Standard,
+        ) { include(NavMapOverlay) }
         if (locked && pose.position != null) RiderChevron(Modifier.fillMaxSize())
         // Clock and battery stay readable over a light map (#300).
         StatusBarScrim()
@@ -611,6 +629,7 @@ fun NavigationScreen(
                 ZtlBanner(session, ztl, allZtl, platform, ztlWarningM)
                 friends?.let { FriendWarningBanners(it) }
                 shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }
+                if (session.saving) BatterySaverChip(session::declineSaver, Modifier.padding(top = 6.dp))
             }
             if (nowPlayingEnabled && !hideNowPlaying && nowPlaying != null) {
                 NowPlayingBubble(
@@ -718,6 +737,7 @@ fun NavigationScreen(
             text = if (onMarkDone != null) ({
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(Res.string.nav_arrived_text))
+                    session.batteryUse?.let { BatteryUsedText(it) }
                     if (bikes.size > 1) {
                         Box {
                             OutlinedButton(onClick = { bikeMenuExpanded = true }, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
@@ -768,6 +788,44 @@ fun NavigationScreen(
     }
 
     session.alert?.let { a -> CrashAlert(a, emergency, session, platform) }
+}
+
+/** The map capped at [BatterySaver.MAP_FPS] while the battery saver is on (#172). */
+private val SaverRender = RenderOptions(RenderOptions.Standard) { maximumFps = BatterySaver.MAP_FPS }
+
+/** "Battery saver on" under the banner (#172), with a button that turns it off for this ride. */
+@Composable
+private fun BatterySaverChip(onTurnOff: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = MaterialTheme.shapes.large,
+        modifier = modifier,
+    ) {
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                Text(stringResource(Res.string.nav_saver_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(Res.string.nav_saver_text), style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = onTurnOff, Modifier.heightIn(min = ButtonHeight)) {
+                Text(stringResource(Res.string.nav_saver_turn_off))
+            }
+        }
+    }
+}
+
+/** What the ride used of the battery (#172), in the arrival dialog. */
+@Composable
+private fun BatteryUsedText(use: BatteryUse) {
+    val used = "${use.used}%"
+    val time = durationText(use.minutes * 60.0)
+    val rate = use.perHour
+    Text(
+        if (rate == null) stringResource(Res.string.nav_battery_used, used, time)
+        else stringResource(Res.string.nav_battery_used_rate, used, time, "$rate%"),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** The crash alarm (#229): over everything, one huge button to stop it. */

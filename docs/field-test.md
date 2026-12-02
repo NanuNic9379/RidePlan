@@ -50,6 +50,9 @@ the Alps. Write the results as a comment on #63 and open one issue per blocker f
 - [ ] Navigate at least 1 hour. Turn the screen off and on, switch to another app and back:
       voice and position keep going.
 - [ ] Note battery % per hour, phone heat, any crash or freeze (logcat).
+- [ ] Battery saver (#172): set it to Always and ride an hour with turns far apart. The screen goes
+      off between turns and comes on about 1 km before each one, over the lock screen; every turn is
+      still announced. Compare the battery % per hour shown at the finish with a ride with it off.
 
 ## 7. Sharing
 

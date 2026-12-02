@@ -25,6 +25,8 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Battery saver (#172): the screen wakes before the next turn. -->
+    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <!-- Voice commands (#227): off by default, asked at the first tap on the microphone button. The
          microphone is open only while listening and speech is recognized on the phone. -->

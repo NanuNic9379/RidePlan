@@ -75,7 +75,7 @@ The authority is [PRIVACY.md](../PRIVACY.md); the code list is `androidApp/src/m
 and `androidApp/permissions/*.txt`. In short: `INTERNET` and `ACCESS_NETWORK_STATE`; fine and coarse
 location only for navigation; `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`;
 `POST_NOTIFICATIONS`; `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (optional prompt); `VIBRATE`, `WAKE_LOCK`
-and `USE_FULL_SCREEN_INTENT`; and, for the crash alert only, `CALL_PHONE`, `SEND_SMS` and
+and `USE_FULL_SCREEN_INTENT`; `TURN_SCREEN_ON` for the navigation battery saver; and, for the crash alert only, `CALL_PHONE`, `SEND_SMS` and
 `READ_PHONE_STATE`. There is no `ACCESS_BACKGROUND_LOCATION`.
 
 ## External integrations

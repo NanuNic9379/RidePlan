@@ -39,6 +39,7 @@ vede l'indirizzo IP del telefono e l'ora della richiesta, come per qualsiasi pag
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Esenzione facoltativa dal risparmio batteria, così la guida non viene chiusa | Spiegato alla prima navigazione; facoltativo |
 | `CALL_PHONE`, `SEND_SMS`, `READ_PHONE_STATE`, `USE_FULL_SCREEN_INTENT` | SMS e chiamate ai tuoi contatti di emergenza dopo una caduta | Solo se attivi l'allarme caduta |
 | `VIBRATE`, `WAKE_LOCK` | Allarme e rilevamento della caduta attivo a schermo spento | Durante la navigazione |
+| `TURN_SCREEN_ON` | Risparmio batteria: riaccende lo schermo prima della svolta successiva | Durante la navigazione, solo con il risparmio batteria attivo |
 | `RECORD_AUDIO` | Comandi vocali, riconosciuti solo sul telefono | Solo se attivi i comandi vocali; il microfono si apre solo dopo un tocco |
 | `REQUEST_INSTALL_PACKAGES`, `FOREGROUND_SERVICE_DATA_SYNC`, `RECEIVE_BOOT_COMPLETED` | Scaricare e installare un aggiornamento dalle Release di GitHub, controlli periodici facoltativi | Solo versione GitHub; Android chiede sempre conferma prima di installare |
 

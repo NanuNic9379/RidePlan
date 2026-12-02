@@ -39,7 +39,9 @@ inglese): da motociclista a motociclista senza server nostri, prima di tutto off
 5. **Guidare.** Navigazione svolta per svolta con la voce, limite di velocità, ricalcolo quando esci dal
    percorso, orario di arrivo alla prossima tappa, avviso di autonomia bassa, panoramica del percorso,
    promemoria pausa, avvisi prima dei tornanti stretti e, se attivati, comandi vocali e allarme caduta.
-   Con una traccia GPX l'app dice di seguirla e, se la lasci, come rientrarci.
+   Con una traccia GPX l'app dice di seguirla e, se la lasci, come rientrarci. Il risparmio batteria
+   spegne lo schermo sui tratti lunghi e lo riaccende circa 1 km prima di ogni svolta; all'arrivo l'app
+   dice quanta batteria ha usato il giro.
 6. **Condividere.** Codice QR, link o file GPX, con le zone private che nascondono dove abiti e
    un'anteprima di cosa esce dal telefono. Un giro ricevuto aspetta in "Ricevuti" finché non lo tieni o
    lo scarti. Una nuova versione di un giro ("v3: frana sulla SP12") può sostituire la precedente.
@@ -89,6 +91,7 @@ predefiniti sono quelli del codice.
 | Distributori sulla mappa | Acceso | Aggiungerne uno al giro resta un'azione separata |
 | Promemoria pausa | 2 h | No, 1,5 h, 2 h o 3 h di guida |
 | Avvisi tornanti stretti | Suono | Disattivati, suono o voce; curve con raggio sotto i 25 m |
+| Risparmio batteria in navigazione | Automatico | No, automatico (batteria al 20% o meno, non in carica) o sempre. Vedi [Risparmio batteria](#risparmio-batteria) |
 | Avvisi ZTL | 500 m | Disattivati, 300 m, 500 m o 1 km prima di una possibile ZTL, sul percorso e dopo una deviazione |
 | Punti fotografici sulla mappa | Spento | Luoghi per le foto salvati sul telefono |
 | In riproduzione durante la navigazione | Spento | Mostra il brano e i controlli; il testo dei media non viene mai salvato |
@@ -96,6 +99,28 @@ predefiniti sono quelli del codice.
 | Curve e piega | Spento | Registra giroscopio e accelerometro durante la navigazione |
 | Allarme caduta e contatti | Spento | Si configura a parte; vedi [Sicurezza e privacy](sicurezza-privacy.md) |
 | Pubblica su Nostr | Spento | Condivisione pubblica con app di firma esterna; vedi [social.md](../social.md) |
+
+## Risparmio batteria
+
+In navigazione la batteria va soprattutto allo schermo, poi al disegno della mappa, poi al GPS. Con il
+risparmio batteria attivo (sempre, oppure da solo al 20% o meno quando il telefono non è in carica; si
+spegne di nuovo sopra il 25%):
+
+- **Schermo.** Non resta più sempre acceso: Android lo spegne dopo il solito tempo. Circa 1 km prima di
+  ogni svolta (40 secondi prima sulle strade veloci), prima di una tappa, di un tornante stretto o di un
+  autovelox l'app lo riaccende, sopra la schermata di blocco, e lo tiene acceso finché la svolta è
+  passata. Fuori percorso, durante il ricalcolo e all'arrivo resta acceso.
+- **Mappa.** La freccia si sposta a ogni posizione GPS invece di scorrere in modo fluido, e la mappa si
+  disegna al massimo 20 volte al secondo.
+- **GPS.** Su un tratto lungo sopra i 30 km/h, con almeno 30 secondi liberi prima del primo annuncio, una
+  posizione ogni 3 secondi invece che ogni secondo. Torna a una al secondo molto prima della svolta.
+- **Condivisione con il gruppo.** Una posizione al minuto.
+
+Cosa non cambia mai: ogni svolta viene annunciata a voce, anche a schermo spento. Con l'allarme caduta o
+le statistiche di piega attivi il GPS resta a una posizione al secondo, perché servono a entrambi. Un
+avviso sulla schermata di navigazione dice quando il risparmio è attivo; **Disattiva** tiene lo schermo
+acceso per il resto del giro. All'arrivo la finestra di arrivo mostra la batteria usata e, dopo almeno 15
+minuti, il consumo all'ora.
 
 ## Senza campo
 

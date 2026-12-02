@@ -1468,4 +1468,14 @@
     <string name="live_share_stopped_arrived">You arrived: position sharing stopped.</string>
     <string name="live_share_stopped_time">Position sharing stopped after 8 hours.</string>
     <string name="live_share_dismiss">OK</string>
+    <string name="battery_saver_title">Battery saver while navigating</string>
+    <string name="battery_saver_off">Off</string>
+    <string name="battery_saver_auto">Automatic</string>
+    <string name="battery_saver_on">Always</string>
+    <string name="battery_saver_note">The screen sleeps on long stretches and wakes about 1 km before each turn, the map moves once per GPS fix, the GPS slows down on long straight stretches and your position is shared less often. Every turn is still announced by voice and crash detection keeps working. Automatic: on at 20% battery or less, when the phone is not charging.</string>
+    <string name="nav_saver_title">Battery saver on</string>
+    <string name="nav_saver_text">The screen wakes before each turn</string>
+    <string name="nav_saver_turn_off">Turn off</string>
+    <string name="nav_battery_used">Battery used: %1$s in %2$s</string>
+    <string name="nav_battery_used_rate">Battery used: %1$s in %2$s, %3$s per hour</string>
 </resources>

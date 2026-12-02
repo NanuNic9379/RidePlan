@@ -41,9 +41,10 @@ object SharePolicy {
      * [MIN_INTERVAL_MS] when fast, in between linearly. A turn of [TURN_DEG] or more since the
      * last position ([turnDeg]) also brings it to the minimum, so friends see the bike take the
      * junction. With no relay [connected], always the maximum: nothing would arrive anyway.
+     * With the battery saver on ([saver], #172) also always the maximum.
      */
-    fun intervalMs(speedKmh: Double?, turnDeg: Double?, connected: Boolean): Long {
-        if (!connected) return MAX_INTERVAL_MS
+    fun intervalMs(speedKmh: Double?, turnDeg: Double?, connected: Boolean, saver: Boolean = false): Long {
+        if (!connected || saver) return MAX_INTERVAL_MS
         if (turnDeg != null && turnDeg >= TURN_DEG && (speedKmh ?: 0.0) > SLOW_KMH) return MIN_INTERVAL_MS
         val v = speedKmh?.takeIf { it.isFinite() } ?: 0.0
         if (v <= SLOW_KMH) return MAX_INTERVAL_MS
@@ -82,7 +83,7 @@ class ShareSchedule {
         private set
 
     /** The position to send for [fix] at [nowMs] (monotonic), or null to send nothing now. */
-    fun next(fix: Fix, nowMs: Long, zones: List<PrivateZone>, connected: Boolean): LiveFix? {
+    fun next(fix: Fix, nowMs: Long, zones: List<PrivateZone>, connected: Boolean, saver: Boolean = false): LiveFix? {
         if (!SharePolicy.allowed(fix.point, zones)) {
             inPrivateZone = true
             return null
@@ -92,7 +93,7 @@ class ShareSchedule {
         val heading = fix.bearing?.takeIf { it.isFinite() }
         val turn = if (heading != null && lastHeading != null) SharePolicy.turn(lastHeading!!, heading) else null
         val last = lastSentMs
-        if (last != null && nowMs - last < SharePolicy.intervalMs(speedKmh, turn, connected)) return null
+        if (last != null && nowMs - last < SharePolicy.intervalMs(speedKmh, turn, connected, saver)) return null
         lastSentMs = nowMs
         if (heading != null) lastHeading = heading
         return LiveFix(
