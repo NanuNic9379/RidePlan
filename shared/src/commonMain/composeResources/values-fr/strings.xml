@@ -959,6 +959,9 @@
     <string name="hairpin_warnings_off">Désactivée</string>
     <string name="hairpin_warnings_sound">Son</string>
     <string name="hairpin_warnings_voice">Voix</string>
+    <string name="ztl_warning_title">Alertes ZTL</string>
+    <string name="ztl_warning_note">Avant une zone à trafic limité (ZTL) indiquée sur OpenStreetMap, même après un détour. Les données peuvent manquer ou être anciennes : vérifie toujours les panneaux.</string>
+    <string name="ztl_warning_off">Désactivées</string>
     <string name="nav_hairpin_ahead">Virage très serré à venir</string>
     <string name="nav_hairpins_series">Plusieurs virages serrés sur les prochains %1$s km</string>
     <string name="whats_new_title">Nouveautés</string>

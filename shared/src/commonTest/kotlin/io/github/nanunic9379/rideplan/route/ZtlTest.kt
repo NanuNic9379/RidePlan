@@ -376,4 +376,66 @@ class ZtlTest {
         assertTrue(abs(ZtlMap.metresPerPoint(0.0, 0.0) - 78_271.5) < 1.0)
         assertTrue(abs(ZtlMap.metresPerPoint(1.0, 60.0) - 78_271.5 / 4) < 1.0)
     }
+
+    // --- off the route: every zone of the file around the rider ---
+
+    /** A zone of about 440 m a side, centred 1 km north of [rider]. */
+    private val rider = LatLon(43.77, 11.25)
+    private fun zoneNorth(id: String, vararg tags: Pair<String, String>) =
+        Ztl(id, ring = square(rider.lat + 1_000.0 / 111_320, rider.lon, 0.002), tags = mapOf(*tags))
+
+    @Test
+    fun destinationMovesAlongTheBearing() {
+        val p = ZtlNearbyWatch.destination(rider, 90.0, 1_000.0)
+        assertEquals(rider.lat, p.lat, 1e-9)
+        assertEquals(1.0, io.github.nanunic9379.rideplan.ride.distanceKm(rider, p), 0.01)
+        assertEquals(rider.lat + 1_000.0 / 111_320, ZtlNearbyWatch.destination(rider, 0.0, 1_000.0).lat, 1e-9)
+    }
+
+    @Test
+    fun nearbyWarnsOnlyForAZoneStraightAhead() {
+        val zone = zoneNorth("r1", "access" to "no")
+        // The zone's edge is about 780 m north: out of 500 m, inside 1000 m.
+        assertNull(ZtlNearbyWatch(listOf(zone)).update(rider, 0.0, tue(9)))
+        val near = ZtlNearbyWatch(listOf(zone), warnM = 1_000.0).update(rider, 0.0, tue(9))!!
+        assertEquals("r1", near.zone.id)
+        assertTrue(near.distanceM in 760.0..800.0, "${near.distanceM}")
+        assertTrue(near.announce)
+        assertTrue(!near.inside)
+        // Riding away from it, or standing still: nothing.
+        assertNull(ZtlNearbyWatch(listOf(zone), warnM = 1_000.0).update(rider, 180.0, tue(9)))
+        assertNull(ZtlNearbyWatch(listOf(zone), warnM = 1_000.0).update(rider, null, tue(9)))
+        // Zero turns the warning off.
+        assertNull(ZtlNearbyWatch(listOf(zone), warnM = 0.0).update(LatLon(zone.ring[0].lat + 0.001, rider.lon), 0.0, tue(9)))
+    }
+
+    @Test
+    fun nearbyAnnouncesOnceAndShowsInside() {
+        val shared = HashSet<String>()
+        val watch = ZtlNearbyWatch(listOf(zoneNorth("r1")), warnM = 1_000.0, announced = shared)
+        assertTrue(watch.update(rider, 0.0, tue(9))!!.announce)
+        assertTrue(!watch.update(rider, 0.0, tue(9))!!.announce)
+        assertEquals(setOf("r1"), shared)
+        val centre = LatLon(rider.lat + 1_000.0 / 111_320, rider.lon)
+        val inside = watch.update(centre, null, tue(9))!!
+        assertTrue(inside.inside)
+        assertEquals(0.0, inside.distanceM)
+        assertEquals(ZtlVerdict.UNKNOWN, inside.verdict)
+        // Already named on the route: the detour does not say it again.
+        assertTrue(!ZtlNearbyWatch(listOf(zoneNorth("r1")), warnM = 1_000.0, announced = hashSetOf("r1")).update(rider, 0.0, tue(9))!!.announce)
+    }
+
+    @Test
+    fun nearbyIgnoresZonesOpenNowAndPicksTheRestrictedRoad() {
+        val scheduled = zoneNorth("r1", "access:conditional" to "no @ (Mo-Fr 08:00-18:00)")
+        assertNull(ZtlNearbyWatch(listOf(scheduled), warnM = 1_000.0).update(rider, 0.0, tue(22)))
+        assertNotNull(ZtlNearbyWatch(listOf(scheduled), warnM = 1_000.0).update(rider, 0.0, tue(9)))
+        val open = zoneNorth("r2", "access" to "no", "motorcycle" to "yes")
+        assertNull(ZtlNearbyWatch(listOf(open), warnM = 1_000.0).update(rider, 0.0, tue(9)))
+        // A restricted road the rider is on counts as inside.
+        val road = Ztl("w1", line = listOf(LatLon(rider.lat, rider.lon - 0.01), LatLon(rider.lat, rider.lon + 0.01)), tags = mapOf("access" to "no"))
+        val on = ZtlNearbyWatch(listOf(road)).update(LatLon(rider.lat + 5.0 / 111_320, rider.lon), 90.0, tue(9))!!
+        assertTrue(on.inside)
+        assertEquals("w1", on.zone.id)
+    }
 }

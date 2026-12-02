@@ -210,6 +210,8 @@ data class AppSettings(
     val breakReminderMinutes: Int = 120,
     /** Warnings before tight hairpins during navigation. */
     val hairpinWarnings: HairpinWarningMode = HairpinWarningMode.SOUND,
+    /** How far before a possible ZTL (#287) the navigation warns, in metres; zero turns it off. */
+    val ztlWarningM: Int = 500,
     /** Periodic GitHub update notifications; requires explicit opt-in and Android notification permission. */
     val backgroundUpdateChecks: Boolean = false,
     /** Show locally saved photographer spots on the map (#254). */

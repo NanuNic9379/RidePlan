@@ -83,6 +83,9 @@ import io.github.nanunic9379.rideplan.resources.hairpin_warnings_off
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_sound
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_title
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_voice
+import io.github.nanunic9379.rideplan.resources.ztl_warning_note
+import io.github.nanunic9379.rideplan.resources.ztl_warning_off
+import io.github.nanunic9379.rideplan.resources.ztl_warning_title
 import io.github.nanunic9379.rideplan.resources.info_coffee
 import io.github.nanunic9379.rideplan.resources.info_coffee_text
 import io.github.nanunic9379.rideplan.resources.info_licences
@@ -411,6 +414,13 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             saverChoices.indexOf(s.batterySaver).coerceAtLeast(0),
         ) { i -> store.update { it.copy(settings = it.settings.copy(batterySaver = saverChoices[i])) } }
         Text(stringResource(Res.string.battery_saver_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SectionLabel(stringResource(Res.string.ztl_warning_title))
+        val ztlChoices = listOf(0, 300, 500, 1000)
+        ChoiceGrid(
+            listOf(stringResource(Res.string.ztl_warning_off)) + ztlChoices.drop(1).map { distanceText(it / 1000.0) },
+            ztlChoices.indexOf(s.ztlWarningM).takeIf { it >= 0 } ?: 2,
+        ) { i -> store.update { it.copy(settings = it.settings.copy(ztlWarningM = ztlChoices[i])) } }
+        Text(stringResource(Res.string.ztl_warning_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionLabel(stringResource(Res.string.lean_settings_title))
         RowGroup {
             SwitchRow(AppIcons.Chart, stringResource(Res.string.lean_settings_toggle), stringResource(Res.string.lean_settings_text), s.leanStats) { v ->

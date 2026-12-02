@@ -64,7 +64,7 @@ Le pagine di dettaglio sono in inglese.
 | Navigazione | Guida offline, voce (sintesi vocale del telefono), limite di velocità, ricalcolo, guida su traccia GPX, servizio in primo piano che continua a schermo spento | [Architecture](../handbook/architecture.md) |
 | Comandi vocali | "Ripeti", "prossima tappa", "quanto manca", "salta la tappa", "silenzio", "riattiva la voce", "termina navigazione"; riconoscimento solo sul telefono, il microfono si apre solo dopo un tocco | [PRIVACY.md](../PRIVACY.md) |
 | Sterrato e divieti | Tratti sterrati e strade vietate alle moto segnalati sul giro; livello della mappa con strade sterrate e chiuse | [surface-and-bans.md](../surface-and-bans.md) |
-| Zone ZTL | Zone e strade a traffico limitato segnate su OpenStreetMap: avviso sul giro in base all'ora di partenza, percorso alternativo che evita la zona, avviso in navigazione | [ztl.md](../ztl.md) |
+| Zone ZTL | Zone e strade a traffico limitato segnate su OpenStreetMap: avviso sul giro in base all'ora di partenza, percorso alternativo che evita la zona, avviso in navigazione (distanza nelle Impostazioni, anche fuori percorso) | [ztl.md](../ztl.md) |
 | Regole per paese | Avvisi (vignette, pedaggi, divieti) per i paesi che il giro attraversa | [COUNTRY-RULES.md](../COUNTRY-RULES.md) |
 | Chiusure stagionali, autovelox | Chiusure dei passi dalle note sulle strade; autovelox fissi solo dove la legge lo consente (Italia) | [pass-closures-and-speed-cameras.md](../pass-closures-and-speed-cameras.md) |
 | Tappe e versioni | Tipi di tappa, piano (scopo, orario, sosta, nota), scheda del giro, aggiornamenti numerati | [stops-ride-sheet.md](../stops-ride-sheet.md), [ride-versions.md](../ride-versions.md) |
@@ -92,6 +92,7 @@ predefiniti sono quelli del codice.
 | Promemoria pausa | 2 h | No, 1,5 h, 2 h o 3 h di guida |
 | Avvisi tornanti stretti | Suono | Disattivati, suono o voce; curve con raggio sotto i 25 m |
 | Risparmio batteria in navigazione | Automatico | No, automatico (batteria al 20% o meno, non in carica) o sempre. Vedi [Risparmio batteria](#risparmio-batteria) |
+| Avvisi ZTL | 500 m | Disattivati, 300 m, 500 m o 1 km prima di una possibile ZTL, sul percorso e dopo una deviazione |
 | Punti fotografici sulla mappa | Spento | Luoghi per le foto salvati sul telefono |
 | In riproduzione durante la navigazione | Spento | Mostra il brano e i controlli; il testo dei media non viene mai salvato |
 | Comandi vocali | Spento | Servono Android 12 o successivo e il pacchetto vocale offline della lingua |

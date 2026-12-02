@@ -190,6 +190,34 @@ class CamerasTest(unittest.TestCase):
         self.assertIn("ring", next(z for z in ztl if z["id"] == "r1"))
         self.assertEqual(2, len(road_notes.notes(lines)))
 
+    def test_ztl_boundary_relations_and_traffic_zone(self):
+        def feat(i, props, geometry):
+            return json.dumps({"type": "Feature", "id": i, "properties": props, "geometry": geometry})
+        line = {"type": "LineString", "coordinates": [[11.25, 43.77], [11.26, 43.78]]}
+        a = [[11.2, 43.7], [11.3, 43.7], [11.3, 43.8], [11.2, 43.7]]
+        b = [[11.4, 43.7], [11.5, 43.7], [11.5, 43.8], [11.4, 43.7]]
+        lines = [
+            # The documented zone tag, without "ZTL" in the name: a boundary relation of two parts.
+            feat("r7", {"type": "boundary", "boundary": "limited_traffic_zone", "name": "Centro storico",
+                        "vehicle": "private", "vehicle:conditional": "yes @ (20:00-08:00)"},
+                 {"type": "MultiPolygon", "coordinates": [[a], [b]]}),
+            feat("w8", {"boundary": "limited_traffic_zone", "name": "Borgo"}, {"type": "Polygon", "coordinates": [a]}),
+            # Italian roads marked with zone:traffic=IT:ZTL.
+            feat("w9", {"highway": "residential", "zone:traffic": "IT:ZTL", "motor_vehicle": "destination"}, line),
+            feat("w10", {"highway": "residential", "zone:traffic": "IT:urban"}, line),
+            # The boundary tag on an open way (a member drawn on its own) is no ring and no road.
+            feat("w11", {"boundary": "limited_traffic_zone"}, line),
+            feat("w12", {"office": "government", "name": "Ufficio permessi ZTL"}, {"type": "Polygon", "coordinates": [a]}),
+        ]
+        _, _, ztl = road_notes.notes_all(lines)
+        self.assertEqual(["r7#1", "r7#2", "w8", "w9"], [z["id"] for z in ztl])
+        first = ztl[0]
+        self.assertEqual({"vehicle": "private", "vehicle:conditional": "yes @ (20:00-08:00)"}, first["tags"])
+        self.assertEqual("Centro storico", first["names"]["name"])
+        self.assertEqual(a, first["ring"])
+        self.assertEqual(b, ztl[1]["ring"])
+        self.assertEqual("residential", ztl[3]["highway"])
+
     def test_border_margin(self):
         borders = {"IT": [[(10.0, 45.0), (11.0, 45.0), (11.0, 46.0), (10.0, 46.0)]],
                    "CH": [[(11.0, 45.0), (12.0, 45.0), (12.0, 46.0), (11.0, 46.0)]]}
