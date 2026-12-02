@@ -65,8 +65,8 @@ private data class ZtlAlert(val id: String, val distanceM: Double, val inside: B
 @Composable
 internal fun ZtlBanner(session: NavigationSession, zones: List<ZtlOnRide>, allZones: List<Ztl>, platform: NavigationPlatform, warnM: Int = ZtlWatch.WARN_M.toInt()) {
     if (warnM <= 0 || (zones.isEmpty() && allZones.isEmpty())) return
-    // Zones already named by the voice, on or off the route.
-    val announced = remember(allZones, zones) { HashSet<String>() }
+    // Zones already named by the voice, on or off the route, also across a new route.
+    val announced = remember(allZones) { HashSet<String>() }
     val watch = remember(zones, warnM) { ZtlWatch(zones, ZtlVehicle.MOTORCYCLE, warnM.toDouble()) }
     val nearby = remember(allZones, warnM) { ZtlNearbyWatch(allZones, ZtlVehicle.MOTORCYCLE, warnM.toDouble(), announced) }
     var ahead by remember(watch, nearby) { mutableStateOf<ZtlAlert?>(null) }
