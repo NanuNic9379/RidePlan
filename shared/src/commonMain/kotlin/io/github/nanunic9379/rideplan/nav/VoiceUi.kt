@@ -20,7 +20,10 @@ import io.github.nanunic9379.rideplan.resources.voice_no_permission
 import io.github.nanunic9379.rideplan.resources.voice_no_position
 import io.github.nanunic9379.rideplan.resources.voice_not_ending
 import io.github.nanunic9379.rideplan.resources.voice_not_understood
+import io.github.nanunic9379.rideplan.resources.voice_no_sharing
 import io.github.nanunic9379.rideplan.resources.voice_on
+import io.github.nanunic9379.rideplan.resources.voice_sharing_off
+import io.github.nanunic9379.rideplan.resources.voice_sharing_on
 import io.github.nanunic9379.rideplan.resources.voice_skipped
 import org.jetbrains.compose.resources.getString
 import kotlin.math.roundToInt
@@ -46,6 +49,9 @@ internal suspend fun voiceText(reply: VoiceReply, units: Units): String = when (
     }
     is VoiceReply.Skipped -> getString(Res.string.voice_skipped, reply.name ?: getString(Res.string.nav_stop_number, reply.number))
     VoiceReply.VoiceOn -> getString(Res.string.voice_on)
+    VoiceReply.SharingOn -> getString(Res.string.voice_sharing_on)
+    VoiceReply.SharingOff -> getString(Res.string.voice_sharing_off)
+    VoiceReply.NoSharing -> getString(Res.string.voice_no_sharing)
     VoiceReply.ConfirmEnd -> getString(Res.string.voice_confirm_end)
     VoiceReply.Ending -> getString(Res.string.voice_ending)
     VoiceReply.NotEnding -> getString(Res.string.voice_not_ending)

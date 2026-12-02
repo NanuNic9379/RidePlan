@@ -1,7 +1,13 @@
 package io.github.nanunic9379.rideplan.nav
 
 /** What the rider can ask by voice during navigation (#227): a small fixed grammar, no free dictation. */
-enum class VoiceCommand { REPEAT, NEXT_STOP, HOW_FAR, NEAREST_FUEL, SKIP_STOP, MUTE, UNMUTE, END_NAVIGATION }
+enum class VoiceCommand {
+    REPEAT, NEXT_STOP, HOW_FAR, NEAREST_FUEL, SKIP_STOP, MUTE, UNMUTE, END_NAVIGATION,
+    /** Start sending the position to the ride group (#199); only on a ride with a group. */
+    SHARE_START,
+    /** Stop sending the position to the ride group. */
+    SHARE_STOP,
+}
 
 /** The answer to "End navigation?" (#227). */
 enum class VoiceAnswer { YES, NO }
@@ -20,7 +26,8 @@ object VoiceCommands {
         if (text.isBlank()) return null
         for (lang in order(language)) {
             val grammar = commands[lang] ?: continue
-            // Order is the priority: "unmute" and "skip the stop" come before "mute" and "stop".
+            // Order is the priority: "unmute" and "skip the stop" come before "mute" and "stop",
+            // "stop sharing my position" before "share my position".
             for (command in PRIORITY) {
                 if (grammar[command].orEmpty().any { text.contains(" $it ") }) return command
             }
@@ -47,6 +54,7 @@ object VoiceCommands {
 
     private val PRIORITY = listOf(
         VoiceCommand.UNMUTE, VoiceCommand.MUTE, VoiceCommand.END_NAVIGATION, VoiceCommand.SKIP_STOP,
+        VoiceCommand.SHARE_STOP, VoiceCommand.SHARE_START,
         VoiceCommand.NEXT_STOP, VoiceCommand.HOW_FAR, VoiceCommand.NEAREST_FUEL, VoiceCommand.REPEAT,
     )
 
@@ -85,6 +93,8 @@ object VoiceCommands {
             VoiceCommand.MUTE to listOf("mute", "be quiet", "silence", "voice off"),
             VoiceCommand.UNMUTE to listOf("unmute", "voice on", "sound on", "turn the voice on"),
             VoiceCommand.END_NAVIGATION to listOf("end navigation", "stop navigation", "exit navigation", "finish navigation", "end the navigation"),
+            VoiceCommand.SHARE_START to listOf("share my position", "share position", "share my location", "share location", "start sharing", "share my position with the group"),
+            VoiceCommand.SHARE_STOP to listOf("stop sharing", "stop sharing my position", "stop sharing position", "stop sharing my location", "don't share my position"),
         ),
         "it" to grammar(
             VoiceCommand.REPEAT to listOf("ripeti", "ripetere", "di nuovo", "ripeti istruzione"),
@@ -95,6 +105,8 @@ object VoiceCommands {
             VoiceCommand.MUTE to listOf("silenzio", "muto", "muta", "zitto", "disattiva voce", "disattiva la voce"),
             VoiceCommand.UNMUTE to listOf("riattiva", "riattiva voce", "riattiva la voce", "attiva voce", "attiva la voce", "voce attiva"),
             VoiceCommand.END_NAVIGATION to listOf("termina navigazione", "termina la navigazione", "ferma navigazione", "ferma la navigazione", "fine navigazione", "chiudi navigazione"),
+            VoiceCommand.SHARE_START to listOf("condividi posizione", "condividi la posizione", "condividi la mia posizione", "inizia condivisione", "avvia condivisione", "avvia la condivisione", "attiva condivisione", "attiva la condivisione"),
+            VoiceCommand.SHARE_STOP to listOf("smetti di condividere", "ferma condivisione", "ferma la condivisione", "interrompi condivisione", "interrompi la condivisione", "disattiva condivisione", "disattiva la condivisione", "stop condivisione", "non condividere"),
         ),
         "de" to grammar(
             VoiceCommand.REPEAT to listOf("wiederhole", "wiederholen", "noch einmal", "nochmal"),
@@ -105,6 +117,8 @@ object VoiceCommands {
             VoiceCommand.MUTE to listOf("stumm", "ton aus", "sprachausgabe aus", "sei still", "ruhe"),
             VoiceCommand.UNMUTE to listOf("stumm aus", "ton an", "sprachausgabe an", "stummschaltung aus"),
             VoiceCommand.END_NAVIGATION to listOf("navigation beenden", "navigation stoppen", "beende die navigation", "navigation abbrechen"),
+            VoiceCommand.SHARE_START to listOf("position teilen", "standort teilen", "meine position teilen", "meinen standort teilen", "teile meine position", "teile meinen standort", "teilen starten"),
+            VoiceCommand.SHARE_STOP to listOf("teilen beenden", "teilen stoppen", "nicht mehr teilen", "hör auf zu teilen", "freigabe beenden", "standort teilen aus"),
         ),
         "fr" to grammar(
             VoiceCommand.REPEAT to listOf("répète", "répéter", "encore une fois", "répète l instruction"),
@@ -115,6 +129,8 @@ object VoiceCommands {
             VoiceCommand.MUTE to listOf("silence", "muet", "coupe le son", "coupe la voix", "couper la voix", "tais toi"),
             VoiceCommand.UNMUTE to listOf("réactive", "réactive la voix", "active la voix", "remets le son", "rétablis le son"),
             VoiceCommand.END_NAVIGATION to listOf("terminer la navigation", "termine la navigation", "arrêter la navigation", "arrête la navigation", "fin de la navigation", "quitter la navigation"),
+            VoiceCommand.SHARE_START to listOf("partage ma position", "partager ma position", "partage la position", "partager la position", "commence le partage", "active le partage"),
+            VoiceCommand.SHARE_STOP to listOf("arrête le partage", "arrêter le partage", "arrête de partager", "arrêter de partager", "désactive le partage", "stop partage", "ne partage plus"),
         ),
         "es" to grammar(
             VoiceCommand.REPEAT to listOf("repite", "repetir", "otra vez", "repite la instrucción"),
@@ -125,6 +141,8 @@ object VoiceCommands {
             VoiceCommand.MUTE to listOf("silencio", "silenciar", "silencia", "mute", "cállate", "sin voz"),
             VoiceCommand.UNMUTE to listOf("quitar silencio", "quita el silencio", "activa la voz", "activar voz", "reactivar", "con voz"),
             VoiceCommand.END_NAVIGATION to listOf("terminar navegación", "termina la navegación", "detener navegación", "para la navegación", "finalizar navegación", "finaliza la navegación"),
+            VoiceCommand.SHARE_START to listOf("comparte mi posición", "compartir mi posición", "compartir posición", "comparte mi ubicación", "compartir mi ubicación", "compartir ubicación", "empieza a compartir", "activa compartir"),
+            VoiceCommand.SHARE_STOP to listOf("deja de compartir", "dejar de compartir", "para de compartir", "no compartas", "desactiva compartir"),
         ),
     )
 

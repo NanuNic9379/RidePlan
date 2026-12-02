@@ -40,7 +40,7 @@ vede l'indirizzo IP del telefono e l'ora della richiesta, come per qualsiasi pag
 | `CALL_PHONE`, `SEND_SMS`, `READ_PHONE_STATE`, `USE_FULL_SCREEN_INTENT` | SMS e chiamate ai tuoi contatti di emergenza dopo una caduta | Solo se attivi l'allarme caduta |
 | `VIBRATE`, `WAKE_LOCK` | Allarme e rilevamento della caduta attivo a schermo spento | Durante la navigazione |
 | `TURN_SCREEN_ON` | Risparmio batteria: riaccende lo schermo prima della svolta successiva | Durante la navigazione, solo con il risparmio batteria attivo |
-| `RECORD_AUDIO` | Comandi vocali, riconosciuti solo sul telefono | Solo se attivi i comandi vocali; il microfono si apre solo dopo un tocco |
+| `RECORD_AUDIO` | Comandi vocali, riconosciuti solo sul telefono | Solo se attivi i comandi vocali; il microfono si apre solo dopo un tocco o una pressione del tasto dell'auricolare (quello dell'interfono se collegato) |
 | `REQUEST_INSTALL_PACKAGES`, `FOREGROUND_SERVICE_DATA_SYNC`, `RECEIVE_BOOT_COMPLETED` | Scaricare e installare un aggiornamento dalle Release di GitHub, controlli periodici facoltativi | Solo versione GitHub; Android chiede sempre conferma prima di installare |
 
 Non c'è posizione in background fuori dalla navigazione. La condivisione della posizione con il
@@ -60,7 +60,10 @@ contatti scelti restano solo sul telefono.
 ## Comandi vocali
 
 Sono spenti finché non li attivi. Il microfono si apre solo quando tocchi il pulsante nella schermata di
-navigazione, per un solo comando breve, e si chiude subito. Il riconoscimento lo fa Android sul
+navigazione o premi il tasto multimediale dell'interfono, per un solo comando breve, e si chiude subito.
+Con un interfono o auricolare Bluetooth collegato si usa il suo microfono per quel comando, e intanto la
+musica si ferma. "Condividi la posizione" e "smetti di condividere" valgono solo nei giri con un gruppo
+e fanno esattamente quello che fa l'interruttore sullo schermo. Il riconoscimento lo fa Android sul
 telefono: servono Android 12 o successivo e il pacchetto vocale offline della lingua. RidePlan non usa
 mai il riconoscimento online; nessun audio viene registrato, salvato o inviato.
 

@@ -406,6 +406,7 @@ fun NavigationScreen(
             voiceLanguage = Locale.current.language,
             onVoiceEnd = { latestExit() },
             sharing = shareHub,
+            shareId = savedId,
             batterySaver = batterySaver,
         )
     }

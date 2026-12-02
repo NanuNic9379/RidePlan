@@ -197,6 +197,12 @@ sealed interface VoiceReply {
     data class HowFar(val remainingM: Double, val seconds: Double?) : VoiceReply
     data class Skipped(val name: String?, val number: Int) : VoiceReply
     data object VoiceOn : VoiceReply
+    /** The position is now sent to the ride group (#199). */
+    data object SharingOn : VoiceReply
+    /** The position is not sent (any more). */
+    data object SharingOff : VoiceReply
+    /** This ride has no group, or no relay to reach it: nothing can be shared. */
+    data object NoSharing : VoiceReply
     data object ConfirmEnd : VoiceReply
     data object Ending : VoiceReply
     data object NotEnding : VoiceReply
@@ -291,6 +297,8 @@ class NavigationSession(
      * there; the hub decides whether the rider shares and what is sent.
      */
     private val sharing: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
+    /** The saved ride being navigated, for "share my position" by voice (#227); null when not saved. */
+    private val shareId: String? = null,
     /** Battery saver (#172): off, automatic at low battery, or always. */
     private val batterySaver: BatterySaverMode = BatterySaverMode.OFF,
 ) {
@@ -795,6 +803,16 @@ class NavigationSession(
             // The silence is the answer: a spoken "muted" would break the silence asked for.
             VoiceCommand.MUTE -> if (!muted) toggleMute()
             VoiceCommand.UNMUTE -> { muted = false; reply(VoiceReply.VoiceOn) }
+            // Asked for out loud, like the switch on the screen: the group sees only what the switch would send.
+            VoiceCommand.SHARE_START -> {
+                val id = shareId
+                if (sharing == null || id == null) reply(VoiceReply.NoSharing)
+                else reply(if (sharing.startSharing(id)) VoiceReply.SharingOn else VoiceReply.NoSharing)
+            }
+            VoiceCommand.SHARE_STOP -> {
+                stopSharing()
+                reply(VoiceReply.SharingOff)
+            }
             VoiceCommand.END_NAVIGATION -> {
                 endAskedAt = clock()
                 // The answer is one tap away: the microphone reopens by itself once the question is spoken.

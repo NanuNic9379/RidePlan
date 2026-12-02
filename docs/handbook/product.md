@@ -52,7 +52,7 @@ Flows in detail: [Data flows](data-flows.md).
 | Road data | Italy and the Alps, built monthly, downloaded per grid cell with the size shown first | [WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md) |
 | Offline | Road data cells, fuel stations, road notes, and a MapLibre offline map per ride; optional automatic removal of unused data | [OFFLINE-MAP.md](../OFFLINE-MAP.md), [ready-without-signal.md](../ready-without-signal.md) |
 | Navigation | Offline guidance, voice (phone text-to-speech), speed limit, re-route, guidance along a GPX track, foreground service so it continues with the screen off | [Architecture](architecture.md) |
-| Voice commands | Repeat, next stop, how far, skip the stop, mute, unmute, end navigation; recognized on the phone only, microphone opened only after a tap | [PRIVACY.md](../PRIVACY.md) |
+| Voice commands | Repeat, next stop, how far, nearest fuel, skip the stop, mute, unmute, end navigation, share my position / stop sharing (group rides); recognized on the phone only, microphone (the intercom's when connected) opened only after a tap or a headset button press | [PRIVACY.md](../PRIVACY.md) |
 | Surface and bans | Unpaved stretches and roads banned to motorcycles flagged on the ride; map layer of unpaved and closed roads | [surface-and-bans.md](../surface-and-bans.md) |
 | ZTL zones | Restricted traffic zones mapped on OpenStreetMap: warning on the ride for the departure time, alternative route that avoids the zone, warning while navigating (distance set in Settings, also off the route) | [ztl.md](../ztl.md) |
 | Country rules | Warnings (vignettes, tolls, rules) for the countries a ride crosses | [COUNTRY-RULES.md](../COUNTRY-RULES.md) |
