@@ -79,6 +79,23 @@ Both also run monthly. How to add an area, read a failed run and re-enable a sch
 days of inactivity: [MAINTAINING.md](../MAINTAINING.md#build-and-publish-road-data) and
 [WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md).
 
+## Dependency verification
+
+Gradle checks every downloaded file against `gradle/verification-metadata.xml` (sha256). After a
+dependency change, run **Refresh dependency verification** (`gh workflow run dependency-verification.yml --ref <branch>`)
+and commit its `verification-metadata` artifact as `gradle/verification-metadata.xml`.
+
+- The Linux job writes the Android and common checksums; the macOS job then adds the ones only the
+  iPhone build downloads: the macOS Kotlin/Native bundle and the iosArm64 resource archives resolved
+  by the Xcode build phase. If macOS runners are queued for long, the Linux job's
+  `verification-metadata-linux` artifact is enough for Android-only changes.
+- A refresh only records what its host downloads, so every job runs
+  `scripts/merge_verification_metadata.py` against the committed file: entries the host could not
+  compute (Windows, macOS, iosArm64) are put back, never dropped. Run it the same way after a local
+  refresh: `python3 scripts/merge_verification_metadata.py <committed copy> gradle/verification-metadata.xml`.
+- Check the diff: only the artifacts of the dependency you changed should appear. Stale entries from
+  old versions stay until removed by hand.
+
 ## Secrets
 
 Only GitHub Actions secrets, never in the repository: `RIDEPLAN_KEYSTORE_B64`, `RIDEPLAN_KEYSTORE_PASSWORD`,

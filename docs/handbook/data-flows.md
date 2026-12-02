@@ -113,7 +113,7 @@ Source: [`release-ci.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 | `android-permissions.yml` | Compares the merged manifest permissions with the allowlists. |
 | `release.yml` | On every app-affecting push to `main`: signed APKs per ABI, `rideplan-update.json`, GitHub Release `v0.1.N`. Needs the signing secrets. |
 | `routing-data.yml`, `routing-areas.yml` | Road data builds described above. |
-| `dependency-verification.yml` | Manual: regenerates `gradle/verification-metadata.xml` on a clean runner. |
+| `dependency-verification.yml` | Manual: regenerates `gradle/verification-metadata.xml` on clean Linux and macOS runners, keeping entries other hosts added. |
 | `docs.yml` | Checks the handbook: links, diagram sources and rendered images. |
 
 All workflows use pinned action SHAs and `permissions: contents: read` by default (#122).

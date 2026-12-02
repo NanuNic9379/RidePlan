@@ -1,7 +1,11 @@
 name: Refresh dependency verification
 
-# Regenerates gradle/verification-metadata.xml on a clean Linux runner (#121), never on a
-# personal PC. Run it from the Actions tab after a dependency update and commit the artifact.
+# Regenerates gradle/verification-metadata.xml on clean runners (#121), never on a personal PC.
+# Run it from the Actions tab after a dependency update and commit the `verification-metadata`
+# artifact. Linux writes the Android and common checksums, then macOS adds the ones only the
+# iPhone build downloads (Kotlin/Native macOS bundle, iosArm64 resource archives, #367).
+# Gradle adds to the existing file; scripts/merge_verification_metadata.py also puts back any
+# entry a run left out, so checksums from other hosts (Windows, macOS) are never dropped.
 on:
   workflow_dispatch:
 
@@ -9,8 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  generate:
-    name: Write verification metadata
+  linux:
+    name: Write verification metadata (Linux)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -28,6 +32,51 @@ jobs:
           :androidApp:assembleDebug :androidApp:assembleGithubRelease
           :androidApp:processFdroidReleaseManifest :shared:testAndroidHostTest
           :shared:compileKotlinIosSimulatorArm64
+      - name: Keep entries this host could not compute
+        run: |
+          git show HEAD:gradle/verification-metadata.xml > "$RUNNER_TEMP/committed.xml"
+          python3 scripts/merge_verification_metadata.py "$RUNNER_TEMP/committed.xml" gradle/verification-metadata.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verification-metadata-linux
+          path: gradle/verification-metadata.xml
+
+  macos:
+    name: Add iPhone checksums (macOS)
+    needs: linux
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      GRADLE_OPTS: -Xmx3g
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verification-metadata-linux
+          path: gradle
+      - name: Write metadata for the common code tests on the simulator
+        run: ./gradlew --console=plain --write-verification-metadata sha256 :shared:iosSimulatorArm64Test
+      # The Xcode build phase runs Gradle itself; add the flag to it on this runner only, so the
+      # archives it resolves (iosArm64 kotlin_resources zips) are written too.
+      - name: Write metadata for the Xcode build
+        run: |
+          pbx=iosApp/iosApp.xcodeproj/project.pbxproj
+          sed -i '' 's#\./gradlew :shared:embedAndSignAppleFrameworkForXcode#./gradlew --write-verification-metadata sha256 :shared:embedAndSignAppleFrameworkForXcode#' "$pbx"
+          grep -q -- '--write-verification-metadata sha256 :shared:embedAndSignAppleFrameworkForXcode' "$pbx"
+          cd iosApp
+          xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
+            -sdk iphonesimulator -arch arm64 -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Keep entries this host could not compute
+        run: |
+          git show HEAD:gradle/verification-metadata.xml > "$RUNNER_TEMP/committed.xml"
+          python3 scripts/merge_verification_metadata.py "$RUNNER_TEMP/committed.xml" gradle/verification-metadata.xml
+          git diff --stat -- gradle/verification-metadata.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verification-metadata
