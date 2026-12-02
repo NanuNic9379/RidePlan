@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.BackupActions
 import io.github.nanunic9379.rideplan.profile.BackupNotice
+import io.github.nanunic9379.rideplan.profile.BatterySaverMode
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.ThemeMode
@@ -73,6 +74,11 @@ import io.github.nanunic9379.rideplan.resources.export_title
 import io.github.nanunic9379.rideplan.resources.fuel_map_help
 import io.github.nanunic9379.rideplan.resources.fuel_map_toggle
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_note
+import io.github.nanunic9379.rideplan.resources.battery_saver_auto
+import io.github.nanunic9379.rideplan.resources.battery_saver_note
+import io.github.nanunic9379.rideplan.resources.battery_saver_off
+import io.github.nanunic9379.rideplan.resources.battery_saver_on
+import io.github.nanunic9379.rideplan.resources.battery_saver_title
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_off
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_sound
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_title
@@ -394,6 +400,17 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             hairpinChoices.indexOf(s.hairpinWarnings).coerceAtLeast(0),
         ) { i -> store.update { it.copy(settings = it.settings.copy(hairpinWarnings = hairpinChoices[i])) } }
         Text(stringResource(Res.string.hairpin_warnings_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SectionLabel(stringResource(Res.string.battery_saver_title))
+        val saverChoices = BatterySaverMode.entries
+        ChoiceGrid(
+            listOf(
+                stringResource(Res.string.battery_saver_off),
+                stringResource(Res.string.battery_saver_auto),
+                stringResource(Res.string.battery_saver_on),
+            ),
+            saverChoices.indexOf(s.batterySaver).coerceAtLeast(0),
+        ) { i -> store.update { it.copy(settings = it.settings.copy(batterySaver = saverChoices[i])) } }
+        Text(stringResource(Res.string.battery_saver_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionLabel(stringResource(Res.string.lean_settings_title))
         RowGroup {
             SwitchRow(AppIcons.Chart, stringResource(Res.string.lean_settings_toggle), stringResource(Res.string.lean_settings_text), s.leanStats) { v ->

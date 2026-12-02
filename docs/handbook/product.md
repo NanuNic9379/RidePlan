@@ -31,7 +31,9 @@ rider with no servers of ours, offline first, open formats (GPX), no data collec
 5. **Ride.** Turn-by-turn navigation with voice, speed limit, re-routing when you leave the route,
    arrival time at the next stop, a low fuel range warning, an overview of the whole route, break
    reminders, hairpin warnings and, if turned on, voice commands and crash alert. With a GPX track the
-   app says to follow it and, when you leave it, how to rejoin it.
+   app says to follow it and, when you leave it, how to rejoin it. A battery saver lets the screen
+   sleep on long stretches and wakes it about 1 km before each turn; at the finish the app says how
+   much battery the ride used.
 6. **Share.** QR code, link or GPX file, with private zones that hide where you live. A received ride
    waits in "Received" until you keep or discard it. A new version of a ride ("v3: landslide on the
    SP12") can replace the old one. Optional: publish a ride on Nostr.
@@ -79,12 +81,36 @@ Stored in the profile file ([Data model](data-model.md)); defaults are those in 
 | Fuel stations on the map | On | Adding one to the ride is a separate action |
 | Break reminder | 2 h | Off, 1.5 h, 2 h or 3 h of riding |
 | Hairpin warnings | Sound | Off, sound or voice; bends with a radius under 25 m |
+| Battery saver while navigating | Automatic | Off, automatic (20% battery or less, not charging) or always. See [Battery saver](#battery-saver) |
 | Photo spots on the map | Off | Locally saved photographer spots |
 | Now-playing bubble | Off | Shows the Android media session while navigating; media text is never saved |
 | Voice commands | Off | Needs Android 12 or later and the offline speech pack of the language |
 | Lean statistics | Off | Records gyroscope and accelerometer while navigating |
 | Crash alert and emergency contacts | Off | Set up by the rider; see [Security and privacy](security-privacy.md) |
 | Publish on Nostr | Off | Public sharing, external signer; see [social.md](../social.md) |
+
+## Battery saver
+
+During navigation the battery goes mostly to the screen, then to drawing the map, then to the GPS.
+With the battery saver on (always, or by itself at 20% or less while not charging; it goes off again
+over 25%):
+
+- **Screen.** It is no longer kept on: Android turns it off after its usual timeout. About 1 km
+  before each turn (40 seconds ahead on fast roads), before a stop, a tight hairpin or a speed camera,
+  the app turns it on again, over the lock screen, and keeps it on until the turn is behind you. Off the
+  route, while recalculating or at the finish it stays on.
+- **Map.** The arrow moves once per GPS position instead of gliding smoothly, and the map is drawn
+  at most 20 times a second.
+- **GPS.** On a long stretch at over 30 km/h with nothing ahead for at least 30 seconds before the
+  first announcement, one position every 3 seconds instead of every second. Back to every second well
+  before the next turn.
+- **Sharing with the group.** One position a minute.
+
+What never changes: every turn is still announced by voice, also with the screen off. With the crash
+alert or the lean statistics on, the GPS stays at one position a second, because both need it. A
+banner on the navigation screen says when the saver is on; **Turn off** keeps the screen on for the
+rest of the ride. At the finish the arrival dialog shows the battery used and, after 15 minutes or
+more, the use per hour.
 
 ## Offline behavior
 

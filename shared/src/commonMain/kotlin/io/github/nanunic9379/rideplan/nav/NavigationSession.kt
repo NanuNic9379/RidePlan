@@ -21,6 +21,7 @@ import io.github.nanunic9379.rideplan.log.MotionSink
 import io.github.nanunic9379.rideplan.log.RecordingFiles
 import io.github.nanunic9379.rideplan.log.RideRecording
 import io.github.nanunic9379.rideplan.log.SensorQuality
+import io.github.nanunic9379.rideplan.profile.BatterySaverMode
 import io.github.nanunic9379.rideplan.profile.EmergencyContact
 import io.github.nanunic9379.rideplan.profile.EmergencySettings
 import io.github.nanunic9379.rideplan.profile.emergencyPlace
@@ -107,6 +108,24 @@ interface NavigationPlatform {
     fun stopSpeaking()
 
     fun keepScreenOn(on: Boolean)
+
+    /** The battery now (#172); null where the platform cannot tell. */
+    fun batteryLevel(): BatteryLevel? = null
+
+    /**
+     * Asks the GPS for a fix every [ms] milliseconds (#172) while [startLocation] runs; it starts at
+     * one a second. Best effort: the receiver may deliver more often.
+     */
+    fun setFixInterval(ms: Long) {}
+
+    /**
+     * Battery saver (#172): [on] lets the navigation show over the lock screen, so that
+     * [wakeScreen] shows the road and not the lock screen.
+     */
+    fun showOverLockScreen(on: Boolean) {}
+
+    /** Turns the screen on if it is off (#172), before a maneuver. */
+    fun wakeScreen() {}
 
     /**
      * Keeps guidance running with the screen off or the app in the background (#65), showing
@@ -272,6 +291,8 @@ class NavigationSession(
      * there; the hub decides whether the rider shares and what is sent.
      */
     private val sharing: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
+    /** Battery saver (#172): off, automatic at low battery, or always. */
+    private val batterySaver: BatterySaverMode = BatterySaverMode.OFF,
 ) {
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
@@ -348,6 +369,26 @@ class NavigationSession(
     /** "End navigation?" was asked and waits for a yes until this time (clock ms). */
     private var endAskedAt: Long? = null
 
+    /** The battery saver is on for this ride (#172): automatic at low battery, or always. */
+    var saving by mutableStateOf(false)
+        private set
+    /** The rider turned the saver off for this ride, from the navigation screen. */
+    private var saverDeclined = false
+    /** Whether the screen is wanted on now; with the saver off always true. */
+    var screenWanted by mutableStateOf(true)
+        private set
+    private var fixIntervalMs = BatterySaver.FIX_MS
+    private var batteryAtStart: Pair<BatteryLevel, Long>? = null
+    /** Battery at the last check, to tell the rider what the ride used (#172). */
+    var batteryUse by mutableStateOf<BatteryUse?>(null)
+        private set
+
+    /**
+     * Hairpins and speed cameras on the road, metres along it (#172): the screen wakes before
+     * them too, as their warnings are drawn and said by the screen. Set by the screen.
+     */
+    var alertPointsM: List<Double> = emptyList()
+
     /** The road being followed: the ride's, or the one computed after leaving it. */
     val ride: Ride get() = navigator.route.ride
 
@@ -376,8 +417,11 @@ class NavigationSession(
         paused = false
         sharing?.onChange = onSharingChange
         platform.keepScreenOn(true)
+        platform.showOverLockScreen(saving)
+        screenWanted = true
         recording?.begin()
         platform.startLocation(::onFix)
+        fixIntervalMs = BatterySaver.FIX_MS
         sink?.let { if (!platform.startMotion(it)) { motion?.clear(); noSensors = true } }
         idle.start(clock())
         if (texts == null) texts = noticeTexts()
@@ -385,10 +429,12 @@ class NavigationSession(
         publishNotice()
         sharingChanged()
         idleJob?.cancel()
+        checkBattery()
         idleJob = scope.launch {
             while (isActive) {
                 delay(IDLE_CHECK_MS)
                 checkIdle()
+                checkBattery()
             }
         }
     }
@@ -401,6 +447,7 @@ class NavigationSession(
         platform.stopMotion()
         platform.stopSpeaking()
         platform.keepScreenOn(false)
+        platform.showOverLockScreen(false)
         // Leaving navigation during the countdown: the rider is fine.
         if (alert?.sent == false) {
             alertJob?.cancel()
@@ -489,10 +536,62 @@ class NavigationSession(
         }
         if (u.reroute && rerouteJob?.isActive != true) reroute(fix, u)
         followGuide(fix, u)
+        applySaver()
         // Sharing stops at the finish (#199); the fix that reached it is not sent.
         if (finished) sharing?.arrived() else sharing?.onFix(fix)
         // At the finish guidance is over: the screen stays, the background service goes.
         if (finished) stopBackground() else publishNotice()
+    }
+
+    /**
+     * Reads the battery (#172), every minute: what the ride used so far, and in automatic mode
+     * whether the saver goes on or off.
+     */
+    fun checkBattery() {
+        val level = platform.batteryLevel()
+        val now = clock()
+        if (level != null) {
+            val start = batteryAtStart
+            // Charged on the way: the count starts again from here.
+            if (start == null || level.percent > start.first.percent) batteryAtStart = level to now
+            else batteryUse = BatteryUse(start.first.percent, level.percent, ((now - start.second) / 60_000).toInt())
+        }
+        val on = !saverDeclined && BatterySaver.active(batterySaver, level, saving)
+        if (on != saving) {
+            saving = on
+            sharing?.batterySaver = on
+            platform.showOverLockScreen(on)
+            applySaver()
+        }
+    }
+
+    /** "Battery saver: turn off" on the navigation screen (#172): the screen stays on for the rest of the ride. */
+    fun declineSaver() {
+        saverDeclined = true
+        checkBattery()
+    }
+
+    /** Off the road, re-routing or alarmed: the rider must see the screen. */
+    private val needsAttention: Boolean get() = rerouting || rerouteFailed || alert != null || arrived || guide != null
+
+    /** Screen and GPS rate for where the rider is now (#172); with the saver off, screen on and a fix a second. */
+    private fun applySaver() {
+        if (paused || permission != true) return
+        val u = update
+        val next = u?.let { BatterySaver.nextEventM(it, navigator.route.stops.map { s -> s.along }, alertPointsM) }
+        val attention = needsAttention
+        val screen = !saving || BatterySaver.screenOn(u, next, attention, screenWanted)
+        if (screen != screenWanted) {
+            screenWanted = screen
+            platform.keepScreenOn(screen)
+            if (screen) platform.wakeScreen()
+        }
+        val everyFix = crash != null || motion != null
+        val interval = if (saving) BatterySaver.fixIntervalMs(u, next, attention, everyFix) else BatterySaver.FIX_MS
+        if (interval != fixIntervalMs) {
+            fixIntervalMs = interval
+            platform.setFixInterval(interval)
+        }
     }
 
     /** A crash was detected (#229): countdown, then the contacts are warned unless the rider is OK. */
@@ -586,6 +685,7 @@ class NavigationSession(
         // app stops it when navigation really ends.
         if (sharing?.onChange === onSharingChange) sharing.onChange = null
         platform.setStopSharing(null)
+        sharing?.batterySaver = false
         stop()
         recording?.discard()
     }

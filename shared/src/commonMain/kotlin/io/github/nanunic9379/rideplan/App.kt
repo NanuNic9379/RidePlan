@@ -290,6 +290,7 @@ fun App(
                         friendsFeed = friendsFeed,
                         savedId = rides.savedId,
                         liveShare = liveShare,
+                        batterySaver = settings?.batterySaver ?: io.github.nanunic9379.rideplan.profile.BatterySaverMode.AUTO,
                         onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note, surface, recorded ->
                             val day = store.time()
                             store.update { data ->

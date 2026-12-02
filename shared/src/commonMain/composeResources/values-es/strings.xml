@@ -1465,4 +1465,14 @@
     <string name="live_share_stopped_arrived">Has llegado: ya no se comparte tu posición.</string>
     <string name="live_share_stopped_time">Se dejó de compartir la posición tras 8 horas.</string>
     <string name="live_share_dismiss">OK</string>
+    <string name="battery_saver_title">Ahorro de batería al navegar</string>
+    <string name="battery_saver_off">No</string>
+    <string name="battery_saver_auto">Automático</string>
+    <string name="battery_saver_on">Siempre</string>
+    <string name="battery_saver_note">La pantalla se apaga en los tramos largos y se enciende unos 1 km antes de cada giro, el mapa se mueve una vez por posición GPS, el GPS va más lento en las rectas largas y tu posición se comparte con menos frecuencia. La voz sigue anunciando cada giro y la detección de accidentes sigue activa. Automático: se activa con un 20 % de batería o menos, cuando el móvil no se está cargando.</string>
+    <string name="nav_saver_title">Ahorro de batería activado</string>
+    <string name="nav_saver_text">La pantalla se enciende antes de cada giro</string>
+    <string name="nav_saver_turn_off">Desactivar</string>
+    <string name="nav_battery_used">Batería usada: %1$s en %2$s</string>
+    <string name="nav_battery_used_rate">Batería usada: %1$s en %2$s, %3$s por hora</string>
 </resources>

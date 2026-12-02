@@ -11,6 +11,7 @@ android.permission.RECORD_AUDIO  # voice commands, on-device recognition only (#
 android.permission.READ_PHONE_STATE  # crash alert: knows when a call ends (#310)
 android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
 android.permission.SEND_SMS  # crash alert SMS (#229)
+android.permission.TURN_SCREEN_ON  # battery saver wakes the screen before a turn (#172)
 android.permission.USE_FULL_SCREEN_INTENT  # crash alert over the lock screen (#229)
 android.permission.VIBRATE  # crash alert vibration (#229)
 android.permission.WAKE_LOCK  # crash detection with the screen off (#229)

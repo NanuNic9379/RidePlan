@@ -1464,4 +1464,14 @@
     <string name="live_share_stopped_arrived">Sei arrivato: condivisione della posizione fermata.</string>
     <string name="live_share_stopped_time">Condivisione della posizione fermata dopo 8 ore.</string>
     <string name="live_share_dismiss">OK</string>
+    <string name="battery_saver_title">Risparmio batteria in navigazione</string>
+    <string name="battery_saver_off">No</string>
+    <string name="battery_saver_auto">Automatico</string>
+    <string name="battery_saver_on">Sempre</string>
+    <string name="battery_saver_note">Lo schermo si spegne sui tratti lunghi e si riaccende circa 1 km prima di ogni svolta, la mappa si muove a ogni posizione GPS, il GPS rallenta sui lunghi rettilinei e la tua posizione viene condivisa meno spesso. La voce annuncia comunque ogni svolta e il rilevamento incidenti resta attivo. Automatico: si attiva con la batteria al 20% o meno, quando il telefono non è in carica.</string>
+    <string name="nav_saver_title">Risparmio batteria attivo</string>
+    <string name="nav_saver_text">Lo schermo si riaccende prima di ogni svolta</string>
+    <string name="nav_saver_turn_off">Disattiva</string>
+    <string name="nav_battery_used">Batteria usata: %1$s in %2$s</string>
+    <string name="nav_battery_used_rate">Batteria usata: %1$s in %2$s, %3$s ogni ora</string>
 </resources>

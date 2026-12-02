@@ -50,7 +50,7 @@ class RiderPose {
  * long-lived: it is keyed on the follow mode only and reads the pose through snapshotFlow.
  */
 @Composable
-fun rememberRiderPose(update: NavUpdate?, line: RouteLine): RiderPose {
+fun rememberRiderPose(update: NavUpdate?, line: RouteLine, glide: Boolean = true): RiderPose {
     val pose = remember { RiderPose() }
     LaunchedEffect(update, line) {
         val u = update ?: return@LaunchedEffect
@@ -64,7 +64,8 @@ fun rememberRiderPose(update: NavUpdate?, line: RouteLine): RiderPose {
         val fromAlong = pose.alongM
         val alongRoad = u.onRoute && pose.onRoute && pose.line === line && line.points.size >= 2 &&
             abs(u.alongM - fromAlong) <= RiderMotion.SNAP_M
-        val jump = from == null || distanceKm(from, u.position) * 1000 > RiderMotion.SNAP_M
+        // Battery saver (#172): one move per fix, so the map is drawn once per fix, not every frame.
+        val jump = !glide || from == null || distanceKm(from, u.position) * 1000 > RiderMotion.SNAP_M
         pose.line = line
         pose.onRoute = u.onRoute
         if (jump) {

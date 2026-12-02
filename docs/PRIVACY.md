@@ -53,6 +53,8 @@ your ride group (see **Sharing your position with the group** below).
   ended, to move on to the next contact. `USE_FULL_SCREEN_INTENT`, `VIBRATE` and `WAKE_LOCK` let the
   alarm sound and show over the lock screen and keep crash detection running with the screen off
   during navigation. Contacts you pick are stored only on the phone.
+- `TURN_SCREEN_ON`: with the **battery saver** on during navigation, the screen sleeps on long
+  stretches and this lets RidePlan light it again about 1 km before the next turn. Nothing else.
 
 - Only if you turn on **voice commands** (off by default): `RECORD_AUDIO`, asked the first time you tap
   the microphone button on the navigation screen. The microphone is open only after that tap, or after a

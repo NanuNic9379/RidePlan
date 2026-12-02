@@ -14,6 +14,7 @@ android.permission.RECEIVE_BOOT_COMPLETED
 android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
 android.permission.REQUEST_INSTALL_PACKAGES
 android.permission.SEND_SMS  # crash alert SMS (#229)
+android.permission.TURN_SCREEN_ON  # battery saver wakes the screen before a turn (#172)
 android.permission.USE_FULL_SCREEN_INTENT  # crash alert over the lock screen (#229)
 android.permission.VIBRATE  # crash alert vibration (#229)
 android.permission.WAKE_LOCK

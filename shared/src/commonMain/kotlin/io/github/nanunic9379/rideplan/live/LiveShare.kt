@@ -79,6 +79,9 @@ class LiveShareHub(
     /** Called when [status] changes, e.g. to update the navigation notification. */
     var onChange: (() -> Unit)? = null
 
+    /** Battery saver during navigation (#172): one position at the longest interval. */
+    var batterySaver = false
+
     private var schedule = ShareSchedule()
     private var sending: LivePositions? = null
     private var sendingGroup: String? = null
@@ -152,7 +155,7 @@ class LiveShareHub(
         SharePolicy.stopReason(current.startedAtMs, now, arrived = false)?.let { stopSharing(it); return }
         val connected = positions.connected.value.isNotEmpty()
         val zones = runCatching { source?.zones?.invoke() }.getOrNull().orEmpty()
-        val out = schedule.next(fix, now, zones, connected)
+        val out = schedule.next(fix, now, zones, connected, saver = batterySaver)
         val next = current.copy(inPrivateZone = schedule.inPrivateZone, offline = !connected)
         if (next != current) status = next
         if (out != null) scope.launch(sendContext) { runCatching { positions.send(out) } }
