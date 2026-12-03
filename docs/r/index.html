@@ -24,6 +24,7 @@
   <h1 id="name" data-t="title">RidePlan ride</h1>
   <p id="summary"></p>
   <a class="btn primary" id="open" href="#" data-t="open">Open in RidePlan</a>
+  <a class="btn secondary" id="openIntent" href="#" data-t="openIntent">If nothing happens, try the alternative app link</a>
   <a class="btn secondary" id="google" href="#" rel="noreferrer" data-t="google">Open the stops in Google Maps</a>
   <ol id="stops"></ol>
   <p><span data-t="noApp">Don't have RidePlan? It's free and open source:</span>
@@ -36,6 +37,13 @@
 // English by default, Italian when the browser is Italian.
 var T = {
   title: 'RidePlan ride',
+  open: 'Open in RidePlan',
+  openIntent: 'If nothing happens, try the alternative app link',
+  google: 'Open the stops in Google Maps',
+  noApp: "Don't have RidePlan? It's free and open source:",
+  download: 'download it from GitHub',
+  osm: 'Road data',
+  privacy: 'The whole ride is in the link, after the "#" sign: the browser does not send it to any server.',
   broken: 'This link is incomplete or damaged. Ask for it to be sent again.',
   stops: ' stops',
   gpsTrack: 'GPS track'
@@ -44,6 +52,7 @@ if ((navigator.language || '').toLowerCase().indexOf('it') === 0) {
   T = {
     title: 'Giro RidePlan',
     open: 'Apri in RidePlan',
+    openIntent: 'Se non succede nulla, prova il link alternativo',
     google: 'Apri le tappe in Google Maps',
     noApp: 'Non hai RidePlan? È gratis e open source:',
     download: 'scaricalo da GitHub',
@@ -96,8 +105,12 @@ if ((navigator.language || '').toLowerCase().indexOf('it') === 0) {
       $('stops').appendChild(li);
     });
     $('summary').textContent = points.length >= 2 ? points.length + T.stops : T.gpsTrack;
-    $('open').href = 'intent://r?d=' + data + '#Intent;scheme=rideplan;package=io.github.nanunic9379.rideplan;' +
+    var appLink = 'rideplan://r?d=' + data;
+    // Prefer the standard custom URI scheme: unlike intent://, it is not Chromium-specific.
+    $('open').href = appLink;
+    $('openIntent').href = 'intent://r?d=' + data + '#Intent;scheme=rideplan;package=io.github.nanunic9379.rideplan;' +
       'S.browser_fallback_url=' + encodeURIComponent('https://github.com/NanuNic9379/RidePlan/releases/latest') + ';end';
+    // Keep an intent:// alternative for browsers that only handle that form; it has a download fallback.
     $('google').href = 'https://www.google.com/maps/dir/' + list.map(function (p) { return p[0] + ',' + p[1]; }).join('/') + '/';
   } catch (e) { fail(); }
 })();
