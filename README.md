@@ -36,6 +36,8 @@ Plan the ride, share it with whoever you want, no account and no company in betw
   ("v3: landslide on the SP12"), **multi-day trips** split into balanced days.
 - **Share from rider to rider**: QR code at the bar, link, or GPX file, with private zones that hide
   where you live. Optional publishing on Nostr with an external signer, no servers of ours.
+- **Ride together**: share your live position with the group over end-to-end encrypted Nostr relays;
+  sending is opt-in for each navigation.
 - **Look back**: rides ridden, recorded outings, statistics in plain words and, with the sensors on,
   curves and lean angle after the ride. Garage with maintenance reminders.
 - **GPX in and out**: routes come and go from Garmin, TomTom, Calimoto, Kurviger.
@@ -44,7 +46,7 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 
 ## Coming next
 - More offline areas: France, Spain-Portugal, Germany-Austria-Switzerland, Balkans (#1, #14).
-- Friends on the map during the ride and community rides (#16, #32).
+- Community ride discovery, ratings, comments and photos (#32).
 - F-Droid submission (#126).
 - iPhone: the shared code builds for the simulator; a signed app needs the Apple Developer Program.
 
@@ -54,7 +56,7 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 - Ads.
 
 ## Documentation
-- **[Handbook on GitHub Pages](https://nanunic9379.github.io/RidePlan/handbook/)**: product, architecture, data flows with diagrams, maintainer guide, security and privacy. The rider-facing pages are also [in Italian](https://nanunic9379.github.io/RidePlan/it/manuale.html).
+- **[Handbook on GitHub Pages](https://nanunic9379.github.io/RidePlan/handbook/)**: product, architecture, detailed [live group navigation](https://nanunic9379.github.io/RidePlan/handbook/live-group-navigation.html) and [driving statistics](https://nanunic9379.github.io/RidePlan/handbook/driving-statistics.html), data flows, maintenance, security and privacy. The rider-facing pages are also [in Italian](https://nanunic9379.github.io/RidePlan/it/manuale.html).
 - [Project and architecture](docs/PROJECT.md)
 - [How to contribute](CONTRIBUTING.md)
 - [Privacy](docs/PRIVACY.md): no data collected, what connects to the internet and why.

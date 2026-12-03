@@ -6,12 +6,14 @@ The authoritative records are [PRIVACY.md](../PRIVACY.md) and
 ## Privacy in one paragraph
 
 RidePlan collects no data: no accounts, ads, usage statistics or automatic crash reporting. Rides, stops
-and settings stay on the phone. The route is computed on the phone and the position is used only while
-navigating. When the rider taps Mark as done, the road actually ridden and, if Curves and lean is on,
+and settings stay on the phone. The route is computed on the phone. A location can be read for an
+explicit map-centering/planning request; continuous location is used during navigation. When the rider
+taps Mark as done, the road actually ridden and, if Curves and lean is on,
 the lean and curve figures derived from the motion sensors, and a few bytes about how well the outing was
 recorded, are saved in the profile on the phone (and in the rider's own backup). With Curves and lean on,
 the raw positions and sensor readings also go to a temporary file in app-private storage, outside every
-backup, deleted when navigation ends or at the next start after a crash of the app; only the opt-in
+backup, deleted after analysis or when navigation ends without saving, and at the next start after a
+crash of the app; only the opt-in
 "Keep raw data of the last ride" keeps one copy, replaced every ride, until the rider shares or deletes
 it. None of this is ever sent by the app (see "Your recorded outings" in [PRIVACY.md](../PRIVACY.md)). The network is used only for the cases in the table of [PRIVACY.md](../PRIVACY.md): map tiles,
 Google Maps link import, road data and update checks from GitHub, and, only if the rider turns it on,
@@ -22,7 +24,7 @@ Nostr relays. Each contacted server sees the phone IP address and request time, 
 | Permission | Why | When |
 |---|---|---|
 | `INTERNET`, `ACCESS_NETWORK_STATE` | The uses above; Wi-Fi-only downloads | Always declared |
-| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Turn-by-turn navigation | Asked at Navigate; read only while navigating |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | User-requested map centering/planning fix and turn-by-turn navigation | Requested when needed; continuous updates only during navigation |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION` | Keep guidance running with the screen off | While navigating |
 | `POST_NOTIFICATIONS` | Navigation notification, optional update alerts | Android 13+ |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Optional battery exemption so guidance is not killed | Explained at first navigation; optional |
@@ -48,8 +50,9 @@ before publishing. The Nostr private key stays in an external signer app; RidePl
 - Ordinary bugs and suggestions: rideplan.app.assistance@gmail.com or a public issue.
 - Official APKs are signed with the certificate whose SHA-256 fingerprint is in
   [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md); verify with `apksigner verify --print-certs`.
-- The in-app updater installs only an APK whose SHA-256 matches the manifest, and Android requires the
-  same signing certificate.
+- The in-app updater checks the APK SHA-256 against the manifest and verifies its signing-certificate
+  history against the installed app before handing it to Android's installer; Android checks
+  compatibility again.
 - Supply chain: Gradle dependency verification (`gradle/verification-metadata.xml`), pinned action SHAs,
   least-privilege workflow permissions, owner approval on every change (CODEOWNERS).
 

@@ -61,7 +61,7 @@ Flows in detail: [Data flows](data-flows.md).
 | Multi-day | Balanced days with overnight stops, daily cap | [multi-day-trips.md](../multi-day-trips.md) |
 | Import and export | GPX in and out, KML and Google Maps link in, QR and link out. GPX carries no timestamps | [Data flows](data-flows.md#sharing-and-importing-a-ride) |
 | Nostr | Optional public publishing of rides and photo spots, new versions of followed rides; the key stays in an external signer app | [social.md](../social.md) |
-| Updates | GitHub flavor checks the latest Release, downloads, verifies SHA-256 and hands the APK to Android's installer | [Data flows](data-flows.md#update-download-and-install) |
+| Updates | GitHub flavor checks the latest Release, verifies APK SHA-256 and signer history, then hands it to Android's installer | [Data flows](data-flows.md#update-download-and-install) |
 | Languages and units | English, Italian, German, French, Spanish; km or miles | [CONTRIBUTING.md](https://github.com/NanuNic9379/RidePlan/blob/main/CONTRIBUTING.md#translations) |
 
 ## Settings
@@ -119,7 +119,8 @@ more, the use per hour.
   (routing, re-routing, fuel stations, road notes) and the **map** of the ride. The ride screen says
   which of them is missing, and whether the saved map is older than the published tiles.
 - Normal map browsing needs the network (OpenFreeMap). A saved ride map is used without network.
-- Navigation uses the position only on the phone; no network is needed once the data is there.
+- Navigation uses the position on the phone; with a ride group, receiving friends' positions requires
+  relay access and sending yours requires the per-navigation sharing opt-in.
 - Import of a Google Maps short link and Nostr features need the network; everything else is local.
 
 ## Known limitations
@@ -140,7 +141,6 @@ more, the use per hour.
 Listed in the README and in the issues; none of these should be read as available:
 
 - More offline areas beyond Italy and the Alps.
-- Friends' positions on the map during a ride (#16) and community rides with ratings, comments and
-  photos (#32).
+- Community ride discovery, ratings, comments and photos (#32).
 - F-Droid submission (#126).
 - iPhone app (release v1.4).
