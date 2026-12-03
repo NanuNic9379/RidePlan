@@ -128,11 +128,10 @@ class RideReportDocTest {
     }
 
     @Test
-    fun threeCurvesFitOnAPage() {
-        assertEquals(3, RideReport.curvesPerPage())
+    fun eachCurveGetsItsZoomedChartsAndCoordinatePage() {
         val d = doc(Units.KM, curve(), curve(), curve(), curve())
-        // Summary, road, two curve pages, four curve-detail pages; one more for the reading guide.
-        assertEquals(8, RideReport.pageCount(d))
-        assertEquals(9, RideReport.pageCount(d, legendPage = true))
+        // Summary, road, four enlarged curve/chart pages, four coordinate pages; optional guide.
+        assertEquals(10, RideReport.pageCount(d))
+        assertEquals(11, RideReport.pageCount(d, legendPage = true))
     }
 }

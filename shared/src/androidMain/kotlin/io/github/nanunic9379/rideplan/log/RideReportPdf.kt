@@ -12,7 +12,6 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
-import io.github.nanunic9379.rideplan.log.RideReport.CURVE_H
 import io.github.nanunic9379.rideplan.log.RideReport.COORDINATES_PER_DETAIL_PAGE
 import io.github.nanunic9379.rideplan.log.RideReport.FOOTER_H
 import io.github.nanunic9379.rideplan.log.RideReport.HEADER_H
@@ -48,11 +47,6 @@ object RideReportPdf {
     fun write(doc: RideReportDoc, out: OutputStream) {
         val pdf = PdfDocument()
         try {
-            val pages = RideReport.curvePages(doc.curves.size)
-            val curveDetails = doc.curves.flatMap { curve ->
-                val chunks = curve.coordinates.chunked(COORDINATES_PER_DETAIL_PAGE).ifEmpty { listOf(emptyList()) }
-                chunks.mapIndexed { i, points -> curve to (points to i + 1) }
-            }
             // The reading guide goes under the summary when there is room, else on its own page.
             val measure = Picture()
             val summaryEnd = summary(measure.beginRecording(PAGE_W, PAGE_H), doc)
@@ -74,22 +68,16 @@ object RideReportPdf {
             }
             if (guideOwnPage) page { c -> guide(c, doc, MARGIN + 16f) }
             if (doc.real.size >= 2) page { track(it, doc) }
-            if (pages.isEmpty()) page { c ->
+            if (doc.curves.isEmpty()) page { c ->
                 header(c, doc.curvesTitle)
                 paragraph(c, doc.noCurves.orEmpty(), MARGIN, MARGIN + HEADER_H, width, text(10f, MUTED))
             }
-            pages.forEachIndexed { i, range ->
-                page { c ->
-                    header(c, if (i == 0) doc.curvesTitle else "${doc.curvesTitle} (${range.first + 1}–${range.last + 1})")
-                    var y = MARGIN + HEADER_H
-                    for (k in range) {
-                        curve(c, doc, doc.curves[k], MARGIN, y)
-                        y += CURVE_H
-                    }
+            doc.curves.forEach { curve ->
+                page { c -> curveDetail(c, doc, curve) }
+                val chunks = curve.coordinates.chunked(COORDINATES_PER_DETAIL_PAGE).ifEmpty { listOf(emptyList()) }
+                chunks.forEachIndexed { i, points ->
+                    page { c -> curveCoordinates(c, doc, curve, points, i + 1, curve.coordinates.size) }
                 }
-            }
-            curveDetails.forEach { (curve, chunk) ->
-                page { c -> curveDetail(c, doc, curve, chunk.first, chunk.second, curve.coordinates.size) }
             }
             pdf.writeTo(out)
         } finally {
@@ -215,7 +203,7 @@ object RideReportPdf {
     }
 
     private const val COL_GAP = 12f
-    private const val PLOT_H = 90f
+    private const val PLOT_H = 130f
     private const val ROW_H = 10.5f
 
     /**
@@ -259,41 +247,54 @@ object RideReportPdf {
                 ty += ROW_H
             }
         }
-        c.drawLine(x, y + CURVE_H - 6f, x + width, y + CURVE_H - 6f, stroke(LINE, 0.6f))
     }
 
     /** A zoomed curve trace followed by its actual GPX fixes, in ride order. */
-    private fun curveDetail(c: Canvas, doc: RideReportDoc, curve: ReportCurve, points: List<io.github.nanunic9379.rideplan.ride.LatLon>, part: Int, total: Int) {
-        val suffix = if (total > COORDINATES_PER_DETAIL_PAGE) " (${(part - 1) * COORDINATES_PER_DETAIL_PAGE + 1}–${minOf(part * COORDINATES_PER_DETAIL_PAGE, total)} / $total)" else ""
+    /** A zoomed curve enlargement, with the three charts immediately below it. */
+    private fun curveDetail(c: Canvas, doc: RideReportDoc, curve: ReportCurve) {
+        header(c, "${curve.title} · ${curve.subtitle}")
+        val map = RectF(MARGIN, MARGIN + HEADER_H + 12f, MARGIN + width, MARGIN + HEADER_H + 204f)
+        c.drawRoundRect(map, 8f, 8f, fill(TILE))
+        val points = curve.coordinates
+        if (points.isEmpty()) {
+            c.drawText(doc.curveCoordinatesNone, map.left + 12f, map.centerY(), text(10f, MUTED))
+        } else {
+            val lat0 = points.minOf { it.lat }
+            val lat1 = points.maxOf { it.lat }
+            val lon0 = points.minOf { it.lon }
+            val lon1 = points.maxOf { it.lon }
+            val midLat = (lat0 + lat1) / 2.0
+            val cosLat = kotlin.math.cos(Math.toRadians(midLat))
+            val dx = ((lon1 - lon0) * cosLat).coerceAtLeast(1e-9)
+            val dy = (lat1 - lat0).coerceAtLeast(1e-9)
+            val scale = minOf((map.width() - 48f) / dx.toFloat(), (map.height() - 48f) / dy.toFloat())
+            val drawW = dx.toFloat() * scale
+            val drawH = dy.toFloat() * scale
+            val left = map.centerX() - drawW / 2f
+            val top = map.centerY() - drawH / 2f
+            fun xy(p: io.github.nanunic9379.rideplan.ride.LatLon) = android.graphics.PointF(
+                left + (((p.lon - lon0) * cosLat).toFloat() * scale),
+                top + ((lat1 - p.lat).toFloat() * scale),
+            )
+            val trace = Path().apply { points.forEachIndexed { i, p -> xy(p).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) } } }
+            c.drawPath(trace, stroke(PLAIN, 2.2f))
+            points.firstOrNull()?.let { xy(it).let { p -> c.drawCircle(p.x, p.y, 4f, fill(0xFF188038.toInt())) } }
+            points.lastOrNull()?.let { xy(it).let { p -> c.drawRect(p.x - 4f, p.y - 4f, p.x + 4f, p.y + 4f, fill(0xFFB3261E.toInt())) } }
+        }
+        curve(c, doc, curve, MARGIN, map.bottom + 4f)
+    }
+
+    /** The recorded fixes belonging to a curve, listed in ride order. */
+    private fun curveCoordinates(c: Canvas, doc: RideReportDoc, curve: ReportCurve, points: List<io.github.nanunic9379.rideplan.ride.LatLon>, part: Int, total: Int) {
+        val first = (part - 1) * COORDINATES_PER_DETAIL_PAGE + 1
+        val last = minOf(part * COORDINATES_PER_DETAIL_PAGE, total)
+        val suffix = if (total > COORDINATES_PER_DETAIL_PAGE) " ($first-$last / $total)" else ""
         header(c, "${curve.title} · ${doc.curveCoordinatesTitle}$suffix")
         if (points.isEmpty()) {
             c.drawText(doc.curveCoordinatesNone, MARGIN, MARGIN + HEADER_H + 24f, text(10f, MUTED))
             return
         }
-        val map = RectF(MARGIN, MARGIN + HEADER_H + 12f, MARGIN + width, MARGIN + HEADER_H + 274f)
-        c.drawRoundRect(map, 8f, 8f, fill(TILE))
-        val lat0 = points.minOf { it.lat }
-        val lat1 = points.maxOf { it.lat }
-        val lon0 = points.minOf { it.lon }
-        val lon1 = points.maxOf { it.lon }
-        val midLat = (lat0 + lat1) / 2.0
-        val cosLat = kotlin.math.cos(Math.toRadians(midLat))
-        val dx = ((lon1 - lon0) * cosLat).coerceAtLeast(1e-9)
-        val dy = (lat1 - lat0).coerceAtLeast(1e-9)
-        val scale = minOf((map.width() - 48f) / dx.toFloat(), (map.height() - 48f) / dy.toFloat())
-        val drawW = dx.toFloat() * scale
-        val drawH = dy.toFloat() * scale
-        val left = map.centerX() - drawW / 2f
-        val top = map.centerY() - drawH / 2f
-        fun xy(p: io.github.nanunic9379.rideplan.ride.LatLon) = android.graphics.PointF(
-            left + (((p.lon - lon0) * cosLat).toFloat() * scale),
-            top + ((lat1 - p.lat).toFloat() * scale),
-        )
-        val trace = Path().apply { points.forEachIndexed { i, p -> xy(p).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) } } }
-        c.drawPath(trace, stroke(PLAIN, 2.2f))
-        points.firstOrNull()?.let { xy(it).let { p -> c.drawCircle(p.x, p.y, 4f, fill(0xFF188038.toInt())) } }
-        points.lastOrNull()?.let { xy(it).let { p -> c.drawRect(p.x - 4f, p.y - 4f, p.x + 4f, p.y + 4f, fill(0xFFB3261E.toInt())) } }
-        val topRows = MARGIN + HEADER_H + 300f
+        val topRows = MARGIN + HEADER_H + 30f
         val row = 12f
         val small = text(7.5f, INK)
         val head = text(9f, MUTED, bold = true)
@@ -304,16 +305,10 @@ object RideReportPdf {
             val r = i % rowsPerColumn
             val x = MARGIN + col * colW
             val y = topRows + r * row
-            c.drawText("${(part - 1) * COORDINATES_PER_DETAIL_PAGE + i + 1}.", x, y, head)
+            c.drawText("${first + i}.", x, y, head)
             c.drawText("${"%.5f".format(java.util.Locale.US, p.lat)}, ${"%.5f".format(java.util.Locale.US, p.lon)}", x + 24f, y, small)
         }
     }
-
-    /**
-     * One chart of a curve: its title with the line style, the plot with its top and bottom values,
-     * the entry / exit lines and its time axis in seconds from the entry. Missing values (the ends
-     * of the deceleration) leave the line out; a chart with no data shows a dash, never a 0 line.
-     */
     private fun chart(c: Canvas, doc: RideReportDoc, k: ReportCurve, line: ChartLine, label: String, x: Float, y: Float, w: Float, h: Float) {
         val small = text(7.5f, MUTED)
         val titleP = text(8f, INK, bold = true)

@@ -3,6 +3,8 @@ package io.github.nanunic9379.rideplan.update
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.content.pm.PackageInstaller
 import android.os.Build
 import io.github.nanunic9379.rideplan.BuildConfig
@@ -107,6 +109,7 @@ object GithubUpdater {
 
     /** Hands the APK to Android. The system asks for confirmation (see [InstallResultReceiver]). */
     fun install(context: Context, apk: File) {
+        verifyInstalledSigner(context, apk)
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
@@ -123,6 +126,35 @@ object GithubUpdater {
                 context, sessionId, Intent(context, InstallResultReceiver::class.java), flags,
             )
             session.commit(callback.intentSender)
+        }
+    }
+
+    /** Refuse an update unless it is signed by a certificate in the installed app's lineage. */
+    @Suppress("DEPRECATION")
+    private fun verifyInstalledSigner(context: Context, apk: File) {
+        val pm = context.packageManager
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            PackageManager.GET_SIGNATURES
+        }
+        fun certificates(info: PackageInfo): Set<String> {
+            val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.signingInfo?.signingCertificateHistory.orEmpty()
+            } else {
+                info.signatures.orEmpty()
+            }
+            return signatures.map { signature ->
+                MessageDigest.getInstance("SHA-256").digest(signature.toByteArray())
+                    .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+            }.toSet()
+        }
+        val installed = pm.getPackageInfo(context.packageName, flags)
+        val candidate = pm.getPackageArchiveInfo(apk.absolutePath, flags)
+            ?: throw UpdateException(UpdateError.SIGNATURE_CONFLICT, "APK signature could not be read")
+        val trusted = certificates(installed)
+        if (trusted.isEmpty() || trusted.intersect(certificates(candidate)).isEmpty()) {
+            throw UpdateException(UpdateError.SIGNATURE_CONFLICT, "APK is not signed by this RidePlan installation")
         }
     }
 
