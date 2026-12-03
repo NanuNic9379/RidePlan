@@ -2,9 +2,9 @@
 
 Design for issues #3 (key-based identity and route publishing on Nostr), #16 (friends' positions
 on the map during the ride) and #32 (community: shared rides with ratings, comments and photos).
-Status: **direction decided, details open** (open decisions at the end). Only the first slice is built:
-encoding a shared ride into an unsigned Nostr event, with no keys and no network
-(`shared/.../social/RideEvent.kt`).
+Status: ride sharing, group keys and live group positions are implemented; community ratings, comments
+and photo features remain a mix of implemented and planned work. This page preserves the original
+design decisions and identifies current implementation explicitly below.
 
 The project principles (docs/PROJECT.md) set the frame: no servers of ours, no accounts, offline
 first, open formats, no data collected. The owner also asked to keep **peer-to-peer (P2P) as the
@@ -34,7 +34,7 @@ below starts from the most P2P design and ends with a verdict:
 | Ride between friends (#3 part, already there) | **Pure P2P** | QR at the bar, link, GPX file (done); nearby Wi-Fi Direct transfer later |
 | Identity (#3) | **Pure P2P** (nothing goes online) | key pair made on the phone; or an external signer app |
 | Publishing rides for strangers (#3) | **Needs a server** (public relays, not ours) | signed addressable event on 3-5 public relays chosen by the user |
-| Friends on the map (#16) | **P2P + someone else's encrypted relay** | NIP-44 encrypted ephemeral events through public relays; BLE between bikes as offline fallback |
+| Friends on the map (#16) | **P2P + someone else's encrypted relay** | Implemented: NIP-44 encrypted ephemeral events through public relays; no offline BLE fallback |
 | Ratings, comments (#32) | **Needs a server** (public relays, not ours) | NIP-25 reactions and NIP-22 comments on the ride event |
 | Photos (#32) | **Needs a server** (media host) | Blossom servers chosen by the user, off by default until moderation is decided |
 
@@ -274,29 +274,28 @@ Left out: `nostr.mom` (same operator as `nos.lol`, so no extra safety if one clo
 | Mesh over phones (Briar-style, BLE/Wi-Fi hops) | no: bikes are too far apart to hop | high | none | no |
 | **NIP-44 encrypted ephemeral events through public relays** | yes | low: one small message every 15-60 s over one websocket | third-party relays that see only ciphertext | **recommended** |
 
-### Recommended design
+### Implemented design
 
 - **Group key**: the organizer creates a ride group; the QR/link of the ride carries a random group
   secret (after the `#`, never sent to any server). Whoever scans it at the bar joins. No accounts,
   no friend list on a server.
-- **Position messages**: every 15-60 s (adaptive: slower when stopped, faster on twisty bits), a
-  **kind 2xxxx ephemeral event** (relays forward, do not store) whose content is the position
+- **Position messages**: adaptive 15-60 s updates, a
+  **kind 24711 ephemeral event** (relays forward, do not store) whose content is the position
   encrypted with **NIP-44 v2** using a key derived from the group secret. Signed with a **throwaway
   key per ride**, not the user's identity key, so relays cannot link the ride to the public profile.
-  Tags: only a short group topic hash (rotating per ride) to subscribe on. Optionally wrapped as
-  **NIP-59 ephemeral gift wrap (kind 21059)** to hide even the sender key.
+  Tags: only a short group topic hash rotating every 10 minutes. NIP-59 gift wrapping is not used.
 - **Payload**: rounded position (~10 m), speed bucket, "stopped since" flag, nickname. No history.
 - **What relays see**: IP address, time, message size and the topic hash; not the position, not who.
-- **Offline fallback**: BLE advertising of the same encrypted payload between nearby bikes, useful
-  at the meeting point and in the mountains without signal (later phase).
+- **Offline fallback**: none is implemented; BLE advertising remains a possible future design.
 - **Battery**: one websocket to 2 relays, foreground service with location while sharing, GPS already
   on for navigation. Estimated extra cost is small next to the screen and GPS; to be measured.
 
 ### Wire format as built (#198)
 
-Code: `shared/.../live/` (`LivePositions`, `PositionCodec`, `LiveGroupKeys`) and
-`shared/.../social/` (`Nip44`, `ChaCha20`, `Hkdf`, `HmacSha256`, `LiveRelay`). No UI, no location
-code yet (#199, #200).
+Code: `shared/.../live/` (`LiveShareHub`, `LivePositions`, `PositionCodec`, `LiveGroupKeys`,
+`ShareSchedule`, `FriendsState`, `FriendsUi`) and `shared/.../social/` (`Nip44`, `ChaCha20`, `Hkdf`,
+`HmacSha256`, `LiveRelay`), integrated with `NavigationSession`. See the [Live group navigation
+handbook](handbook/live-group-navigation.md) for the implementation and lifecycle.
 
 - **Keys from the group secret** (32 random bytes, #197), HKDF-SHA256:
   `prk = Extract(salt "rideplan-live-v1", secret)`, `conversationKey = Expand(prk, "nip44-v2 conversation key", 32)`,
@@ -323,10 +322,10 @@ code yet (#199, #200).
 
 - **Off by default.** Opt-in per ride, with a clear "Share my position with this group" switch.
 - **Auto-stop** at the end of the ride (navigation ended or arrival) and after a maximum time
-  (default 8 h). "Stop sharing" always visible on the map.
+  (8 h). "Stop sharing" is available on the navigation screen and notification.
 - **No position sent inside private zones** (#6).
-- Background location only while sharing is active, explained in docs/PRIVACY.md; foreground service
-  notification while active.
+- Location is supplied by the navigation session; its foreground-service notification remains while
+  navigation runs. No continuous background location is used outside navigation.
 - Each friend shown with name, "2 min ago", distance; "someone stopped / you fell behind" warning.
 
 ## 5. Community: ratings, comments, photos (#32)
@@ -417,7 +416,7 @@ code reviewable; NIP-44 has official test vectors. Re-evaluate Quartz if the com
 | 1 | Publish a ride through a NIP-55 signer app (Amber) to user-editable public relays, off by default; follow a ride by its `naddr` and receive its new versions (only from the author) | public relays (not ours) | **done** (see "Phase 1 as built") |
 | 2 | Own key: generate, Keystore storage, NIP-49 backup, `npub` display; sign with secp256k1-kmp; NIP-65 relay list | public relays | for riders without a signer app |
 | 3 | Explore tab: search by area (`g`), ride page, ratings (NIP-25) and comments (NIP-22), report/mute | public relays | needs moderation (open 2) |
-| 4 | Friends on the map: group secret in the QR, NIP-44 ephemeral events, foreground service, auto-stop | public relays (ciphertext only) | needs max time and interval (open 4), privacy text |
+| 4 | Friends on the map: group secret in ride QR/link, NIP-44 ephemeral events, navigation integration, auto-stop | public relays (ciphertext only) | **done**; implementation details in the handbook |
 | 5 | Photos on Blossom; BLE offline positions; BLE ride transfer | media servers (third party) | needs photo hosting (open 1) |
 
 Phase 0 needs no network. Phase 1 talks only to the public relays in the user's list, and only when they tap Publish or check a followed ride.
@@ -426,8 +425,8 @@ Phase 0 needs no network. Phase 1 talks only to the public relays in the user's 
 
 - Direction: P2P first, third-party encrypted relays where P2P cannot work, no project servers.
 - Rides can be published publicly on Nostr, opt-in per ride, private zones applied (#3).
-- Live positions go through public relays as NIP-44 encrypted ephemeral events with throwaway keys,
-  BLE between nearby bikes as offline fallback; pure-internet P2P (WebRTC) is not used (#16).
+- Live positions go through public relays as NIP-44 encrypted ephemeral events with throwaway keys;
+  offline BLE and pure-internet P2P (WebRTC) are not implemented (#16).
 - The project never runs a relay, a media server or a search index.
 - Photos are postponed (#32).
 - Moderation is client-side: content is hidden after 3 reports from people you follow (#32, phase 3).
@@ -436,10 +435,10 @@ Phase 0 needs no network. Phase 1 talks only to the public relays in the user's 
 
 ## Open decisions for the owner
 
-1. **Defaults** still open:
+1. **Defaults** decided or still open:
    - event kind: provisional 30455 and the format above, NIP proposal later (recommended: yes);
    - own key for riders without a signer app (phase 2): Keystore with NIP-49 backup, no NIP-06 words;
-   - live positions: maximum sharing time (proposed 8 h) and update interval (proposed 15-60 s).
+   - live positions: maximum sharing time is 8 h; adaptive update interval is 15-60 s.
 2. **Followed rides are checked only on open**: today a followed ride is checked when its page is
    opened or with the button. A periodic check in the background (for example once a day on Wi-Fi)
    would bring updates without opening the app, at the cost of contacting relays on its own.

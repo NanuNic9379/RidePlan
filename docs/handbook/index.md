@@ -25,6 +25,8 @@ who want details, for contributors and for the maintainer. It describes the repo
 | See what is stored on the phone | [Data model](data-model.md) |
 | Build, test, release, run the data jobs, fix a failed run, update this handbook | [Maintainers and contributors](maintainers.md) |
 | Check privacy, permissions, licences and data-use limits | [Security and privacy](security-privacy.md) |
+| Trace group position sharing from opt-in to relay and map | [Live group navigation](live-group-navigation.md) |
+| Understand GPS and sensor capture, curve analysis and statistics | [Driving statistics](driving-statistics.md) |
 | Look up a term, a decision or a known gap | [Reference](reference.md) |
 | Find a word anywhere | [Search](../search.md) |
 
@@ -39,6 +41,7 @@ These pages go deeper on one topic each and are the authority for it.
   [worldwide coverage](../WORLDWIDE-COVERAGE.md)
 - [Stops and ride sheet](../stops-ride-sheet.md), [ride versions](../ride-versions.md), [multi-day trips](../multi-day-trips.md)
 - [Social design (Nostr)](../social.md), [UX audit](../design/UX.md)
+- [Riding telemetry definitions](riding-telemetry.md), [lean validation bench](lean-validation.md)
 - [Privacy](../PRIVACY.md), [maintainer guide](../MAINTAINING.md), [field test checklist](../field-test.md)
 - [Bug reports by email](../community/bug-reports.md), [social media](../community/social-media.md)
 

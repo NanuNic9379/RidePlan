@@ -71,7 +71,7 @@ Le pagine di dettaglio sono in inglese.
 | Più giorni | Giorni bilanciati con tappe di pernottamento, limite giornaliero | [multi-day-trips.md](../multi-day-trips.md) |
 | Importare ed esportare | GPX in entrata e in uscita, KML e link di Google Maps in entrata, QR e link in uscita. Il GPX non contiene orari | [Data flows](../handbook/data-flows.md#sharing-and-importing-a-ride) |
 | Nostr | Pubblicazione facoltativa e pubblica di giri e punti fotografici, nuove versioni dei giri seguiti; la chiave resta in un'app di firma esterna | [social.md](../social.md) |
-| Aggiornamenti | La versione GitHub controlla l'ultima Release, scarica l'APK, verifica lo SHA-256 e lo passa all'installatore di Android | [Data flows](../handbook/data-flows.md#update-download-and-install) |
+| Aggiornamenti | La versione GitHub controlla l'ultima Release, verifica SHA-256 e certificato di firma dell'APK, poi lo passa all'installatore di Android | [Data flows](../handbook/data-flows.md#update-download-and-install) |
 | Lingue e unità | Italiano, inglese, tedesco, francese, spagnolo; km o miglia | [CONTRIBUTING.md](https://github.com/NanuNic9379/RidePlan/blob/main/CONTRIBUTING.md#translations) |
 
 ## Impostazioni

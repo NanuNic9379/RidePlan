@@ -239,23 +239,13 @@ object RideReport {
     /** Title of a page, and the page number at the bottom. */
     const val HEADER_H = 44f
     const val FOOTER_H = 28f
-    /** One curve: its title, its three charts side by side and the figures by origin below them. */
-    const val CURVE_H = 220f
     /** GPX fixes printed on one zoomed curve detail page, in two columns. */
     const val COORDINATES_PER_DETAIL_PAGE = 66
 
-    /** Curves on one page of [height] points. */
-    fun curvesPerPage(height: Float = PAGE_H.toFloat(), block: Float = CURVE_H): Int =
-        max(1, floor((height - 2 * MARGIN - HEADER_H - FOOTER_H) / block).toInt())
-
-    /** The curves of each page, by index: every page full except the last. */
-    fun curvePages(count: Int, perPage: Int = curvesPerPage()): List<IntRange> =
-        (0 until count step perPage.coerceAtLeast(1)).map { it until minOf(count, it + perPage) }
-
-    /** Summary, guide, track, curve charts and zoomed GPX detail pages; an empty report still has a curve page. */
-    fun pageCount(doc: RideReportDoc, perPage: Int = curvesPerPage(), legendPage: Boolean = false): Int =
+    /** Summary, guide, track, one zoomed chart page per curve, and GPX coordinate pages. */
+    fun pageCount(doc: RideReportDoc, legendPage: Boolean = false): Int =
         1 + (if (legendPage) 1 else 0) + (if (doc.real.size >= 2) 1 else 0) +
-            max(1, curvePages(doc.curves.size, perPage).size) + doc.curves.sumOf {
+            (if (doc.curves.isEmpty()) 1 else doc.curves.size) + doc.curves.sumOf {
                 max(1, (it.coordinates.size + COORDINATES_PER_DETAIL_PAGE - 1) / COORDINATES_PER_DETAIL_PAGE)
             }
 

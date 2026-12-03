@@ -10,7 +10,7 @@ as with any web page, the phone's IP address and the time of the request.
 
 | When | Who is contacted | What it receives |
 |---|---|---|
-| You show the map | OpenFreeMap (`tiles.openfreemap.org`) | The map area to draw |
+| You show the map | OpenFreeMap (`tiles.openfreemap.org`) | The map area to draw; a current location is read only after you request map centering/planning |
 | You import a Google Maps link | Google (`maps.app.goo.gl`, `google.com`) | The link you pasted or shared |
 | You download the map of a ride for use without signal | OpenFreeMap (`tiles.openfreemap.org`) | The map tiles along the ride |
 | You download the road data of an area (roads, fuel stations, road notes) | GitHub (Releases of this repository) | The file name of the area |
@@ -19,7 +19,7 @@ as with any web page, the phone's IP address and the time of the request.
 | You follow a ride on Nostr and open or check it | Your relays and the relays named in its address | The address of the ride (author key and ride id) |
 | You publish a photo spot on Nostr | The Nostr relays in your list | Its exact coordinates, only the name, description and photo link you selected, and your Nostr public key: **public** |
 | You import a photo spot from Nostr | Your relays and the relays named in its address | The spot address (author key and spot id) |
-| You open or navigate a ride that has a ride group | The Nostr relays in your list | A subscription to the group's rotating topic tag, to receive your friends' positions: no position of yours |
+| You open or navigate a ride that has a ride group and relays configured | The Nostr relays in your list | A subscription to the group's rotating topic tag, to receive your friends' positions: no position of yours |
 | You turn on "Share my position with the group" during navigation (off by default) | The Nostr relays in your list | Your position about every 15-60 s, **end-to-end encrypted** with the group key: relays see only an unreadable message, its time and size, a throwaway key and the topic tag |
 
 The route is computed **on the phone**: stops are not sent to any server. The same holds during
@@ -29,8 +29,9 @@ your ride group (see **Sharing your position with the group** below).
 ## Permissions
 
 - `INTERNET`, for the uses in the table above.
-- `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`, only for turn-by-turn navigation. The app asks
-  for it when you tap **Navigate** and reads your position **only while navigating**, from Navigate to
+- `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`, for a one-shot current position when you ask to
+  center the map or plan from where you are, and for turn-by-turn navigation. The app asks for it when
+  the feature needs it. Continuous position updates run only while navigating, from Navigate to
   Exit. With the screen off or another app open, navigation goes on through a foreground service with a
   visible notification ("Stop navigation" ends it); it also stops at the finish, when the app is swiped
   away, or after 45 minutes without moving. There is no background location outside navigation (no
@@ -108,7 +109,8 @@ reading (gyroscope and accelerometer, 20 per second) of the navigation to a temp
 app's private storage, so a long ride does not depend on memory alone. Like everything in the app's
 storage, it is excluded from Android backups and device transfers, and it is not part of the backup file
 you make. It is deleted when navigation ends: at **Mark as done**, or when you leave navigation without
-it. If the app is killed during a ride, the file left behind is deleted the next time RidePlan starts.
+it. The temporary file is deleted after analysis. If the app is killed during a ride, the file left
+behind is deleted the next time RidePlan starts.
 
 **Keep raw data of the last ride** (Settings, under **Curves and lean**; off by default) keeps that file
 after **Mark as done**, for checking the lean estimate or attaching to a bug report. There is only one

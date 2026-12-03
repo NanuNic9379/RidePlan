@@ -57,13 +57,13 @@ Source: [`components.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 | Road data | App files, one folder per area (`cells.json`, packs, fuel lists, `road-notes.json`) | Checked against the Valhalla version of the app before use. |
 | Offline ride maps | `maplibre.db` in the app files folder (MapLibre offline packs) | Pack metadata is a small JSON (`RideMapInfo`). Moved out of the cache folder so Android does not empty it. |
 | Small preferences | `SharedPreferences` (`map`, `route`, `navigation`, `whats_new`, `updates`) | Route options, map state, update dismissals. |
-| Downloaded update APK | `files/updates/` | One at a time; checksum verified. |
+| Downloaded update APK | `files/updates/` | One at a time; checksum and installed signer history verified before install handoff. |
 
 ## Background work and services
 
 | Work | Mechanism | Trigger and limits |
 |---|---|---|
-| Navigation | Foreground service of type `location` with a notification ("Stop navigation") | Starts at Navigate, stops at the finish, on Exit, when the app is swiped away, or after 45 minutes without moving. No background location outside navigation. |
+| Location | One-shot fix for explicit map centering/planning when requested; foreground service of type `location` with a notification ("Stop navigation") for continuous navigation fixes | No continuous/background location outside navigation. Group sending is an explicit opt-in within navigation. |
 | Update check | WorkManager periodic work (`UpdateCheckWorker`), GitHub flavor | Every 12 hours when online, only after the rider opts in and grants notifications. Network only. |
 | Update download | Worker (`UpdateDownloadWorker`) | Started by the rider's Update tap; survives the app UI going away. Downloads and verifies the APK; the install itself is confirmed by the rider in the system dialog. |
 | Road data and map downloads | Coroutines in `Session` | Wi-Fi only by default. Ride maps stop themselves if they would pass 3,000 tiles or 50 MB. |
@@ -73,7 +73,7 @@ Source: [`components.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 
 The authority is [PRIVACY.md](../PRIVACY.md); the code list is `androidApp/src/main/AndroidManifest.xml`
 and `androidApp/permissions/*.txt`. In short: `INTERNET` and `ACCESS_NETWORK_STATE`; fine and coarse
-location only for navigation; `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`;
+location only for user-requested map fixes and navigation; `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`;
 `POST_NOTIFICATIONS`; `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (optional prompt); `VIBRATE`, `WAKE_LOCK`
 and `USE_FULL_SCREEN_INTENT`; `TURN_SCREEN_ON` for the navigation battery saver; and, for the crash alert only, `CALL_PHONE`, `SEND_SMS` and
 `READ_PHONE_STATE`. There is no `ACCESS_BACKGROUND_LOCATION`.
@@ -85,7 +85,7 @@ and `USE_FULL_SCREEN_INTENT`; `TURN_SCREEN_ON` for the navigation battery saver;
 | OpenFreeMap (`tiles.openfreemap.org`) | Map tiles and ride map download | `MapTiles.kt`, `RideMapDownloads.kt` |
 | GitHub Releases | App updates (`rideplan-update.json`), road data (`routing-*`), area index (`routing-index`) | `GithubUpdater.kt`, `RouteService.kt` |
 | Google short links (`maps.app.goo.gl`) | Only the redirects are read when importing a pasted link | `RideIntake.kt`, `ShortLink.kt` |
-| Nostr relays | Optional publishing and following of rides and photo spots, signed by an external signer app (Amber) | `social/`, `AndroidNostrSigner.kt` |
+| Nostr relays | Optional publishing/following of rides and photo spots; encrypted live group position receive/send | `social/`, `live/`, `AndroidNostrSigner.kt` |
 | Phone text-to-speech, geocoder, location | Voice, place search, position | Android platform |
 
 ## iOS status

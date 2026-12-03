@@ -120,8 +120,8 @@ I dettagli sono nella sezione "Sharing your position with the group" di [PRIVACY
 - Gli APK ufficiali sono firmati con il certificato la cui impronta SHA-256 è in
   [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md); si verifica con
   `apksigner verify --print-certs`.
-- L'aggiornamento dall'app installa solo un APK il cui SHA-256 corrisponde al manifest pubblicato, e
-  Android richiede lo stesso certificato di firma.
+- Prima di passare l'APK all'installatore Android, l'aggiornamento verifica lo SHA-256 del manifest e
+  la cronologia dei certificati rispetto all'app installata; Android ricontrolla la compatibilitÃ .
 - Catena di fornitura: verifica delle dipendenze Gradle (`gradle/verification-metadata.xml`), azioni di
   GitHub fissate per SHA, permessi minimi nei workflow, approvazione del proprietario su ogni modifica
   (CODEOWNERS).

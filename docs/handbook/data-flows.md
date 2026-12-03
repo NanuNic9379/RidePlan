@@ -46,9 +46,10 @@ Source: [`seq-update.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
   Release, so the anonymous REST API rate limit is not involved.
 - `UpdateRules.isNewer` compares the Release tag with the installed version code; `pickApk` chooses the
   APK for the phone's ABI. An asset with no SHA-256 digest is never installed.
-- The APK is downloaded into app-private storage and its SHA-256 is verified. Android itself checks
-  that the new APK is signed with the same certificate as the installed one, and asks the rider to
-  confirm. Certificate fingerprint: [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md).
+- The APK is downloaded into app-private storage; SHA-256 and signing-certificate history are
+  verified against the installed app before Android's installer is opened. Android checks update
+  compatibility again and asks the rider to confirm. Certificate fingerprint:
+  [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md).
 
 ## Sharing and importing a ride
 
@@ -76,9 +77,15 @@ Source: [`seq-share-import.mmd`](https://github.com/NanuNic9379/RidePlan/blob/ma
 Source: [`state-navigation.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/state-navigation.mmd).
 
 `NavigationSession` holds the state shown on screen (`permission`, `rerouting`, `rerouteFailed`, `paused`,
-`arrived`). The position is used only between Navigate and Exit. Re-routing needs road data; without
+`arrived`). A one-shot location may also be requested by explicit map-centering/planning actions;
+continuous location is used during navigation. With a group ride, incoming positions are received
+while its map/feed is active, and outgoing positions are sent only after per-navigation opt-in.
+Re-routing needs road data; without
 it the rider is guided along the original track. The background service stops at the finish, on Exit,
 when the app is swiped away, or after a long stop (paused to save battery).
+
+See [Live group navigation](live-group-navigation.md) for the relay protocol and lifecycle and
+[Driving statistics](driving-statistics.md) for GPS/sensor recording and analysis.
 
 ## Road data pipeline
 
