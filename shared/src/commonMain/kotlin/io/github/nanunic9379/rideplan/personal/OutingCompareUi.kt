@@ -63,6 +63,10 @@ import io.github.nanunic9379.rideplan.resources.compare_pick
 import io.github.nanunic9379.rideplan.resources.compare_sketch_description
 import io.github.nanunic9379.rideplan.resources.compare_this
 import io.github.nanunic9379.rideplan.resources.compare_title
+import io.github.nanunic9379.rideplan.resources.outing_average
+import io.github.nanunic9379.rideplan.resources.outing_curve_number
+import io.github.nanunic9379.rideplan.resources.outing_distance
+import io.github.nanunic9379.rideplan.resources.outing_max
 import io.github.nanunic9379.rideplan.resources.report_compare_title
 import io.github.nanunic9379.rideplan.resources.report_generated_on
 import io.github.nanunic9379.rideplan.resources.outing_point_none

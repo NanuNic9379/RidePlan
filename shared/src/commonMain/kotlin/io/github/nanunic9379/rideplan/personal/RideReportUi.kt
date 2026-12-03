@@ -101,6 +101,8 @@ import io.github.nanunic9379.rideplan.resources.report_pdf_legend_time
 import io.github.nanunic9379.rideplan.resources.report_pdf_legend_title
 import io.github.nanunic9379.rideplan.resources.report_pdf_end
 import io.github.nanunic9379.rideplan.resources.report_pdf_footer
+import io.github.nanunic9379.rideplan.resources.report_pdf_curve_coordinates
+import io.github.nanunic9379.rideplan.resources.report_pdf_curve_coordinates_none
 import io.github.nanunic9379.rideplan.resources.report_existing_title
 import io.github.nanunic9379.rideplan.resources.report_existing_text
 import io.github.nanunic9379.rideplan.resources.report_existing_open
