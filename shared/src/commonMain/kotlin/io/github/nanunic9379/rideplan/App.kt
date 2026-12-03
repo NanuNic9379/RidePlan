@@ -401,13 +401,16 @@ private fun MapScreen(
     // Every mapped ZTL, ride or not (#287), and the one tapped.
     val allZtl = rememberAllZtl(routeActions?.roadNotes)
     var selectedZtl by remember { mutableStateOf<Ztl?>(null) }
-    // Explore opens where you looked last, or around your rides: not on a whole continent.
-    // Explore (#40): your position, shown as a dot once you ask for it.
-    var me by remember { mutableStateOf<LatLon?>(null) }
+    // Explore opens around the current position when the phone already has a fix, otherwise
+    // where you looked last or around your rides. A fresh fix is requested by the locate action.
+    // Use an already known fix to centre the map as soon as it opens. The explicit locate
+    // action below requests a fresh fix when the phone has no cached position.
+    var me by remember { mutableStateOf(lastKnownPosition()) }
     // Unpaved and closed roads over the map (#9), off by default.
     var offroad by remember { mutableStateOf(false) }
     val roadColors = offroadColors()
     val start = remember { MapStart.of(mapViews?.load(), store?.data?.rides.orEmpty()) }
+    val initialMap = me?.let { MapView(it.lat, it.lon, maxOf(start.zoom, 13.0)) } ?: start
     // Friends on the ride (#200): only where they are and how old the news is, no warnings here.
     val friends = io.github.nanunic9379.rideplan.live.rememberLiveFriends(friendsFeed, ride?.takeIf { rides.plan == null }, rides.savedId, me = null, myAlongM = null, route = null)
     // The map follows daylight where you are, read from the phone, the map centre or the ride.
@@ -423,8 +426,8 @@ private fun MapScreen(
     val state = rememberMapState(
         baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(
-            center = Position(latitude = start.lat, longitude = start.lon),
-            zoom = start.zoom,
+            center = Position(latitude = initialMap.lat, longitude = initialMap.lon),
+            zoom = initialMap.zoom,
         ),
     ) {
         MapPoiMarkerLayers(
@@ -746,11 +749,37 @@ private fun MapScreen(
                 if (showFab && !picking && store != null && routeActions != null) {
                     // Explore (#33): the main action on the empty map is planning a ride.
                     ExtendedFloatingActionButton(
-                        onClick = { rides.startPlan() },
+                        onClick = {
+                            val here = me ?: lastKnownPosition()
+                            if (here != null) {
+                                rides.startPlan(here)
+                            } else if (navigation != null && !exploreLocating) {
+                                exploreLocating = true
+                                exploreFailed = false
+                                scope.launch {
+                                    val fix = navigation.currentPosition()
+                                    exploreLocating = false
+                                    if (fix == null) {
+                                        exploreFailed = true
+                                        rides.startPlan()
+                                    } else {
+                                        me = fix
+                                        state.flyTo(fix)
+                                        rides.startPlan(fix)
+                                    }
+                                }
+                            } else {
+                                rides.startPlan()
+                            }
+                        },
+                        enabled = !exploreLocating,
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
-                        icon = { Icon(AppIcons.Add, contentDescription = null) },
-                        text = { Text(stringResource(Res.string.plan_title), style = MaterialTheme.typography.labelLarge) },
+                        icon = {
+                            if (exploreLocating) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                            else Icon(AppIcons.Add, contentDescription = null)
+                        },
+                        text = { Text(stringResource(if (exploreLocating) io.github.nanunic9379.rideplan.resources.plan_locating else Res.string.plan_title), style = MaterialTheme.typography.labelLarge) },
                         modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = navBar).padding(16.dp).tourTarget(TourTarget.PLAN).heightIn(min = Touch.Glove),
                     )
                 } else if (showFab && !picking && importActions != null) {

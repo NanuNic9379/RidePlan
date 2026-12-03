@@ -280,8 +280,10 @@ class RideScreenState {
      * "Plan a ride" (#33): an empty map ready for taps. Leaving it goes back to where it was
      * opened from (Rides or the map).
      */
-    fun startPlan() {
-        val draft = PlanDraft()
+    fun startPlan(start: LatLon? = null) {
+        // When the rider starts from their current position, the next selected point is the
+        // destination. With no available fix, keep the original first-tap-sets-start flow.
+        val draft = start?.let { PlanDraft().withStartHere(it) } ?: PlanDraft()
         plan = draft
         options = defaultOptions
         planLeaving = false
