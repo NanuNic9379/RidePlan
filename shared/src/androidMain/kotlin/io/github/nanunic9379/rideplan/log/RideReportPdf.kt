@@ -13,6 +13,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import io.github.nanunic9379.rideplan.log.RideReport.CURVE_H
+import io.github.nanunic9379.rideplan.log.RideReport.COORDINATES_PER_DETAIL_PAGE
 import io.github.nanunic9379.rideplan.log.RideReport.FOOTER_H
 import io.github.nanunic9379.rideplan.log.RideReport.HEADER_H
 import io.github.nanunic9379.rideplan.log.RideReport.MARGIN
@@ -49,7 +50,7 @@ object RideReportPdf {
         try {
             val pages = RideReport.curvePages(doc.curves.size)
             val curveDetails = doc.curves.flatMap { curve ->
-                val chunks = curve.coordinates.chunked(66).ifEmpty { listOf(emptyList()) }
+                val chunks = curve.coordinates.chunked(COORDINATES_PER_DETAIL_PAGE).ifEmpty { listOf(emptyList()) }
                 chunks.mapIndexed { i, points -> curve to (points to i + 1) }
             }
             // The reading guide goes under the summary when there is room, else on its own page.
@@ -57,7 +58,7 @@ object RideReportPdf {
             val summaryEnd = summary(measure.beginRecording(PAGE_W, PAGE_H), doc)
             measure.endRecording()
             val guideOwnPage = summaryEnd + 18f + guideHeight(doc) > bottom
-            val total = RideReport.pageCount(doc, legendPage = guideOwnPage) + curveDetails.size
+            val total = RideReport.pageCount(doc, legendPage = guideOwnPage)
             var n = 0
             fun page(draw: (Canvas) -> Unit) {
                 n++
@@ -263,7 +264,7 @@ object RideReportPdf {
 
     /** A zoomed curve trace followed by its actual GPX fixes, in ride order. */
     private fun curveDetail(c: Canvas, doc: RideReportDoc, curve: ReportCurve, points: List<io.github.nanunic9379.rideplan.ride.LatLon>, part: Int, total: Int) {
-        val suffix = if (total > 66) " (${(part - 1) * 66 + 1}–${minOf(part * 66, total)} / $total)" else ""
+        val suffix = if (total > COORDINATES_PER_DETAIL_PAGE) " (${(part - 1) * COORDINATES_PER_DETAIL_PAGE + 1}–${minOf(part * COORDINATES_PER_DETAIL_PAGE, total)} / $total)" else ""
         header(c, "${curve.title} · ${doc.curveCoordinatesTitle}$suffix")
         if (points.isEmpty()) {
             c.drawText(doc.curveCoordinatesNone, MARGIN, MARGIN + HEADER_H + 24f, text(10f, MUTED))
@@ -298,11 +299,12 @@ object RideReportPdf {
         val head = text(9f, MUTED, bold = true)
         val colW = width / 2f
         points.forEachIndexed { i, p ->
-            val col = i / 33
-            val r = i % 33
+            val rowsPerColumn = COORDINATES_PER_DETAIL_PAGE / 2
+            val col = i / rowsPerColumn
+            val r = i % rowsPerColumn
             val x = MARGIN + col * colW
             val y = topRows + r * row
-            c.drawText("${(part - 1) * 66 + i + 1}.", x, y, head)
+            c.drawText("${(part - 1) * COORDINATES_PER_DETAIL_PAGE + i + 1}.", x, y, head)
             c.drawText("${"%.5f".format(java.util.Locale.US, p.lat)}, ${"%.5f".format(java.util.Locale.US, p.lon)}", x + 24f, y, small)
         }
     }

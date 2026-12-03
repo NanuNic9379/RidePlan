@@ -241,6 +241,8 @@ object RideReport {
     const val FOOTER_H = 28f
     /** One curve: its title, its three charts side by side and the figures by origin below them. */
     const val CURVE_H = 220f
+    /** GPX fixes printed on one zoomed curve detail page, in two columns. */
+    const val COORDINATES_PER_DETAIL_PAGE = 66
 
     /** Curves on one page of [height] points. */
     fun curvesPerPage(height: Float = PAGE_H.toFloat(), block: Float = CURVE_H): Int =
@@ -250,9 +252,12 @@ object RideReport {
     fun curvePages(count: Int, perPage: Int = curvesPerPage()): List<IntRange> =
         (0 until count step perPage.coerceAtLeast(1)).map { it until minOf(count, it + perPage) }
 
-    /** Summary, track (when there is a road to draw) and the curve pages; at least one curve page says there are none. */
+    /** Summary, guide, track, curve charts and zoomed GPX detail pages; an empty report still has a curve page. */
     fun pageCount(doc: RideReportDoc, perPage: Int = curvesPerPage(), legendPage: Boolean = false): Int =
-        1 + (if (legendPage) 1 else 0) + (if (doc.real.size >= 2) 1 else 0) + max(1, curvePages(doc.curves.size, perPage).size)
+        1 + (if (legendPage) 1 else 0) + (if (doc.real.size >= 2) 1 else 0) +
+            max(1, curvePages(doc.curves.size, perPage).size) + doc.curves.sumOf {
+                max(1, (it.coordinates.size + COORDINATES_PER_DETAIL_PAGE - 1) / COORDINATES_PER_DETAIL_PAGE)
+            }
 
     /** Top of the symmetric deceleration axis, whole m/s², at least 1: it holds every value of [values]. */
     fun decelAxis(values: List<Double?>): Int =

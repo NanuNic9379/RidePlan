@@ -52,7 +52,7 @@ class RideReportDocTest {
         chartDecel = "«chartDecel»", decel = { "«decel $it»" }, legendTitle = "«legendTitle»", legendLean = "«legendLean»",
         legendSpeed = { "«legendSpeed $it»" }, legendDecel = "«legendDecel»", legendTime = "«legendTime»",
         legendEstimates = "«legendEstimates»", legendMissing = "«legendMissing»", page = { n, of -> "«page $n $of»" },
-        footer = "«footer»",
+        footer = "«footer»", curveCoordinatesTitle = "«coordinatesTitle»", curveCoordinatesNone = "«coordinatesNone»",
     )
 
     private fun doc(units: Units = Units.KM, vararg curves: CurveStat = arrayOf(curve())) =
@@ -131,8 +131,8 @@ class RideReportDocTest {
     fun threeCurvesFitOnAPage() {
         assertEquals(3, RideReport.curvesPerPage())
         val d = doc(Units.KM, curve(), curve(), curve(), curve())
-        // Summary, road, two curve pages; one more when the reading guide needs its own page.
-        assertEquals(4, RideReport.pageCount(d))
-        assertEquals(5, RideReport.pageCount(d, legendPage = true))
+        // Summary, road, two curve pages, four curve-detail pages; one more for the reading guide.
+        assertEquals(8, RideReport.pageCount(d))
+        assertEquals(9, RideReport.pageCount(d, legendPage = true))
     }
 }
