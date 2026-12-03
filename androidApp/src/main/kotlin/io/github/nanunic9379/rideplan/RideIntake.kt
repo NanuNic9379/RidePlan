@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan
 import android.content.Context
 import android.net.Uri
 import android.os.Build
+import io.github.nanunic9379.rideplan.log.RecordingCodec
 import io.github.nanunic9379.rideplan.ride.ImportError
 import io.github.nanunic9379.rideplan.ride.ImportException
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -35,6 +36,19 @@ object RideIntake {
         context.contentResolver.openInputStream(uri)?.use { input ->
             val out = java.io.ByteArrayOutputStream()
             val buf = ByteArray(64 * 1024)
+            // Detect our binary telemetry format before the generic import-size limit. Raw
+            // recordings can be larger than GPX/KML files and should get a useful explanation.
+            val header = ByteArray(5)
+            var headerSize = 0
+            while (headerSize < header.size) {
+                val n = input.read(header, headerSize, header.size - headerSize)
+                if (n < 0) break
+                headerSize += n
+                if (RecordingCodec.isRecording(header.copyOf(headerSize))) {
+                    throw ImportException(ImportError.RAW_RECORDING)
+                }
+            }
+            out.write(header, 0, headerSize)
             while (true) {
                 val n = input.read(buf)
                 if (n < 0) break

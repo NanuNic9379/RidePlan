@@ -50,6 +50,7 @@
     <string name="link_dialog_import">Importer</string>
     <string name="link_dialog_paste">Coller</string>
     <string name="err_unknown_format">Format inconnu. Les fichiers GPX ou KML et les liens Google Maps fonctionnent.</string>
+    <string name="err_raw_recording">Il s’agit d’un fichier de télémétrie RidePlan, pas d’un fichier d’itinéraire. Il sert à l’analyse technique ; pour partager ou ouvrir l’itinéraire, exportez-le au format GPX.</string>
     <string name="err_gpx_empty">Le fichier GPX ne contient ni trace ni au moins deux étapes.</string>
     <string name="err_kml_empty">Le fichier KML ne contient ni ligne ni au moins deux points.</string>
     <string name="err_not_google_maps">Ce n’est pas un lien Google Maps.</string>

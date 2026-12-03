@@ -202,6 +202,10 @@ object RecordingCodec {
     const val MAX_RECORD_BYTES = FIX_BYTES
     private val MAGIC = byteArrayOf('R'.code.toByte(), 'P'.code.toByte(), 'R'.code.toByte(), 'C'.code.toByte())
 
+    /** Identifies this private telemetry format without decoding or allocating its contents. */
+    fun isRecording(bytes: ByteArray): Boolean =
+        bytes.size >= MAGIC.size && (0 until MAGIC.size).all { bytes[it] == MAGIC[it] }
+
     fun header(): ByteArray = MAGIC + VERSION
 
     fun encodeFix(fix: Fix, into: ByteArray): Int {
@@ -260,7 +264,7 @@ object RecordingCodec {
      * was killed) gives everything before the cut, with [RecordedData.complete] false.
      */
     fun decode(bytes: ByteArray): RecordedData? {
-        if (bytes.size < HEADER_BYTES || !bytes.copyOfRange(0, 4).contentEquals(MAGIC) || bytes[4] != VERSION) return null
+        if (bytes.size < HEADER_BYTES || !isRecording(bytes) || bytes[4] != VERSION) return null
         val fixes = ArrayList<Fix>()
         val motion = MotionSamples(capacity = Int.MAX_VALUE, initial = (bytes.size / MOTION_BYTES).coerceIn(1024, 1 shl 23))
         var o = HEADER_BYTES

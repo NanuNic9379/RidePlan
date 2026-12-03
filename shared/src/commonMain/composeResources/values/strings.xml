@@ -51,6 +51,7 @@
     <string name="link_dialog_import">Import</string>
     <string name="link_dialog_paste">Paste</string>
     <string name="err_unknown_format">Unknown format. GPX or KML files and Google Maps links work.</string>
+    <string name="err_raw_recording">This is a RidePlan telemetry recording, not a ride file. It is for technical analysis; export the ride as GPX to share or open its route.</string>
     <string name="err_gpx_empty">The GPX file has no track and fewer than two stops.</string>
     <string name="err_kml_empty">The KML file has no line and fewer than two points.</string>
     <string name="err_not_google_maps">This is not a Google Maps link.</string>

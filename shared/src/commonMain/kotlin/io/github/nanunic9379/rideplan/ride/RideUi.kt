@@ -78,6 +78,7 @@ import io.github.nanunic9379.rideplan.resources.err_single_place
 import io.github.nanunic9379.rideplan.resources.err_stop_without_coords
 import io.github.nanunic9379.rideplan.resources.err_unexpected
 import io.github.nanunic9379.rideplan.resources.err_unknown_format
+import io.github.nanunic9379.rideplan.resources.err_raw_recording
 import io.github.nanunic9379.rideplan.resources.err_zip_without_ride
 import io.github.nanunic9379.rideplan.resources.import_another
 import io.github.nanunic9379.rideplan.resources.import_button
@@ -833,6 +834,7 @@ private fun errorText(e: Throwable): String {
 
 internal fun importErrorText(error: ImportError): StringResource = when (error) {
     ImportError.UNKNOWN_FORMAT -> Res.string.err_unknown_format
+    ImportError.RAW_RECORDING -> Res.string.err_raw_recording
     ImportError.GPX_EMPTY -> Res.string.err_gpx_empty
     ImportError.KML_EMPTY -> Res.string.err_kml_empty
     ImportError.NOT_GOOGLE_MAPS -> Res.string.err_not_google_maps
