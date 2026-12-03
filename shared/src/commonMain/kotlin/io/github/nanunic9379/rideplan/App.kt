@@ -110,6 +110,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.layout.onSizeChanged
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.plan_title
+import io.github.nanunic9379.rideplan.resources.plan_locating
 import io.github.nanunic9379.rideplan.resources.explore_locate
 import io.github.nanunic9379.rideplan.resources.explore_locate_failed
 import io.github.nanunic9379.rideplan.resources.photo_spots_tap_map
@@ -772,14 +773,13 @@ private fun MapScreen(
                                 rides.startPlan()
                             }
                         },
-                        enabled = !exploreLocating,
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         icon = {
                             if (exploreLocating) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                             else Icon(AppIcons.Add, contentDescription = null)
                         },
-                        text = { Text(stringResource(if (exploreLocating) io.github.nanunic9379.rideplan.resources.plan_locating else Res.string.plan_title), style = MaterialTheme.typography.labelLarge) },
+                        text = { Text(stringResource(if (exploreLocating) Res.string.plan_locating else Res.string.plan_title), style = MaterialTheme.typography.labelLarge) },
                         modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = navBar).padding(16.dp).tourTarget(TourTarget.PLAN).heightIn(min = Touch.Glove),
                     )
                 } else if (showFab && !picking && importActions != null) {
