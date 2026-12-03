@@ -23,6 +23,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -100,7 +101,9 @@ class AndroidNavigation(
     private val locations by lazy { activity.getSystemService(LocationManager::class.java) }
     private val audio by lazy { activity.getSystemService(AudioManager::class.java) }
     private val power by lazy { activity.getSystemService(PowerManager::class.java) }
-    private var listener: LocationListener? = null
+    private val locationListeners = mutableMapOf<String, LocationListener>()
+    private var lastLocationElapsedNanos = 0L
+    private var receivedGpsFix = false
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var queued: String? = null
@@ -178,21 +181,46 @@ class AndroidNavigation(
         stopLocation()
         stoppedOutside = false
         if (!granted() || locations == null) return
-        val l = LocationListener { loc -> onFix(loc.toFix()) }
-        listener = l
         fixMs = 1000L
         val providers = locations.getProviders(true)
-        // GPS for riding; the network position only helps while the GPS is still searching.
-        val provider = when {
-            LocationManager.GPS_PROVIDER in providers -> LocationManager.GPS_PROVIDER
-            LocationManager.NETWORK_PROVIDER in providers -> LocationManager.NETWORK_PROVIDER
-            else -> return
+        val activeProviders = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .filter { it in providers }
+        if (activeProviders.isEmpty()) return
+
+        lastLocationElapsedNanos = 0L
+        receivedGpsFix = false
+        val nowElapsedNanos = SystemClock.elapsedRealtimeNanos()
+        // A recent accurate fix makes the map useful while the receiver obtains a new GNSS fix.
+        val cached = activeProviders.mapNotNull { provider ->
+            runCatching { locations.getLastKnownLocation(provider) }.getOrNull()
+                ?.takeIf { isUsable(it) && nowElapsedNanos - it.elapsedRealtimeNanos in 0..MAX_CACHED_LOCATION_AGE_NANOS }
+        }.maxByOrNull { it.elapsedRealtimeNanos }
+        cached?.let {
+            lastLocationElapsedNanos = it.elapsedRealtimeNanos
+            onFix(it.toFix())
         }
-        this.provider = provider
-        locations.requestLocationUpdates(provider, fixMs, 0f, l, Looper.getMainLooper())
+
+        activeProviders.forEach { provider ->
+            val l = LocationListener { loc ->
+                if (!isUsable(loc)) return@LocationListener
+                // Network fixes help during acquisition only; once GNSS is ready, keep its
+                // more precise updates and stop spending power on the network provider.
+                if (provider == LocationManager.NETWORK_PROVIDER && receivedGpsFix) return@LocationListener
+                if (loc.elapsedRealtimeNanos <= lastLocationElapsedNanos) return@LocationListener
+                if (provider == LocationManager.GPS_PROVIDER) {
+                    receivedGpsFix = true
+                    locationListeners.remove(LocationManager.NETWORK_PROVIDER)?.let { networkListener ->
+                        locations.removeUpdates(networkListener)
+                    }
+                }
+                lastLocationElapsedNanos = loc.elapsedRealtimeNanos
+                onFix(loc.toFix())
+            }
+            runCatching { locations.requestLocationUpdates(provider, fixMs, 0f, l, Looper.getMainLooper()) }
+                .onSuccess { locationListeners[provider] = l }
+        }
     }
 
-    private var provider: String? = null
     private var fixMs = 1000L
 
     /** Battery saver (#172): the same listener asked again replaces its request with the new interval. */
@@ -200,10 +228,11 @@ class AndroidNavigation(
     override fun setFixInterval(ms: Long) {
         if (ms == fixMs) return
         fixMs = ms
-        val l = listener ?: return
-        val p = provider ?: return
+        if (locationListeners.isEmpty()) return
         if (!granted() || locations == null) return
-        runCatching { locations.requestLocationUpdates(p, ms, 0f, l, Looper.getMainLooper()) }
+        locationListeners.forEach { (provider, listener) ->
+            runCatching { locations.requestLocationUpdates(provider, ms, 0f, listener, Looper.getMainLooper()) }
+        }
     }
 
     override fun batteryLevel(): io.github.nanunic9379.rideplan.nav.BatteryLevel? {
@@ -331,8 +360,10 @@ class AndroidNavigation(
     }
 
     override fun stopLocation() {
-        listener?.let { locations?.removeUpdates(it) }
-        listener = null
+        locationListeners.values.forEach { locations?.removeUpdates(it) }
+        locationListeners.clear()
+        lastLocationElapsedNanos = 0L
+        receivedGpsFix = false
         tone?.release()
         tone = null
     }
@@ -444,6 +475,8 @@ class AndroidNavigation(
     private companion object {
         /** The wake lock only lights the screen; the window flag then keeps it on. */
         const val WAKE_HOLD_MS = 5_000L
+        const val MAX_LOCATION_ACCURACY_M = 40f
+        const val MAX_CACHED_LOCATION_AGE_NANOS = 30_000_000_000L
     }
 
     private fun Location.toFix() = Fix(
@@ -455,6 +488,9 @@ class AndroidNavigation(
         accuracyM = if (hasAccuracy()) accuracy.toDouble() else null,
         altitudeM = if (hasAltitude()) altitude else null,
     )
+
+    private fun isUsable(location: Location): Boolean =
+        location.hasAccuracy() && location.accuracy <= MAX_LOCATION_ACCURACY_M
 }
 
 /** The folder of the ride recording files (#296 A6, #344) in the app's private storage. */
