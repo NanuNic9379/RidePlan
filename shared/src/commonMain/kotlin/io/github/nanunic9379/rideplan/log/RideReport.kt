@@ -89,6 +89,8 @@ data class ReportCurve(
     val decel: List<Double?>,
     /** Entry, slowest point, exit and, when there was a clear one, the strongest slowing down. */
     val marks: ChartMarks?,
+    /** Recorded GPX fixes from the curve entry to its exit, including adjacent fixes. */
+    val coordinates: List<LatLon> = emptyList(),
 )
 
 /**
@@ -133,6 +135,8 @@ data class RideReportDoc(
     /** "Page 2 of 7". */
     val page: (Int, Int) -> String,
     val footer: String,
+    val curveCoordinatesTitle: String = "GPX coordinates",
+    val curveCoordinatesNone: String = "No GPX fixes were recorded for this curve.",
 ) {
     /**
      * Every text the PDF prints, its templates filled with sample numbers: the renderer adds only
@@ -152,6 +156,7 @@ data class RideReportDoc(
         }
         noCurves?.let { add(it) }
         addAll(listOf(chartLean, chartSpeed, chartDecel, seconds("2"), page(1, 2), footer))
+        add(curveCoordinatesTitle); add(curveCoordinatesNone)
     }
 }
 
@@ -221,6 +226,8 @@ data class ReportWords(
     val legendMissing: String,
     val page: (Int, Int) -> String,
     val footer: String,
+    val curveCoordinatesTitle: String = "GPX coordinates",
+    val curveCoordinatesNone: String = "No GPX fixes were recorded for this curve.",
 )
 
 /** The pure part of the ride report (#344): its content, numbers and page layout. */
@@ -385,6 +392,7 @@ object RideReport {
                 speed = kmh.take(size).map { Measures.speed(it.toDouble(), units) },
                 decel = CurveSheet.deceleration(kmh.take(size)),
                 marks = marks,
+                coordinates = TrackLayout.curveRange(points, c)?.let { range -> range.map { points[it].point } }.orEmpty(),
             )
         }
         return RideReportDoc(
@@ -423,6 +431,8 @@ object RideReport {
             seconds = w.seconds,
             page = w.page,
             footer = w.footer,
+            curveCoordinatesTitle = w.curveCoordinatesTitle,
+            curveCoordinatesNone = w.curveCoordinatesNone,
         )
     }
 }

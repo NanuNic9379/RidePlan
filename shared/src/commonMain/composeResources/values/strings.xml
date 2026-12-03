@@ -1326,6 +1326,14 @@
     <string name="report_close">Close</string>
     <string name="report_failed">The report could not be made. The ride is saved in the log as usual.</string>
     <string name="report_outing_button">PDF report</string>
+    <string name="report_compare_title">Generated PDF comparison</string>
+    <string name="report_generated_on">Generated %1$s</string>
+    <string name="report_pdf_curve_coordinates">GPX coordinates</string>
+    <string name="report_pdf_curve_coordinates_none">No GPX fixes were recorded for this curve.</string>
+    <string name="report_existing_title">Report already exists</string>
+    <string name="report_existing_text">A PDF with this name is already in the selected folder.</string>
+    <string name="report_existing_open">Open PDF</string>
+    <string name="report_existing_regenerate">Regenerate</string>
     <string name="report_settings_title">Ride report</string>
     <string name="report_mode_ask">Ask</string>
     <string name="report_mode_always">Always</string>

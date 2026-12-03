@@ -21,10 +21,13 @@ import androidx.lifecycle.lifecycleScope
 import io.github.nanunic9379.rideplan.log.RideReportPdf
 import io.github.nanunic9379.rideplan.personal.ReportFile
 import io.github.nanunic9379.rideplan.personal.RideReportActions
+import io.github.nanunic9379.rideplan.personal.SavedRideReport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * The ride report PDF on Android (#344). The PDF is written to a private temporary file in the
@@ -65,13 +68,17 @@ class AndroidRideReports(private val activity: ComponentActivity) {
     private val notificationPermission = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     val actions = RideReportActions(
-        create = { doc, name -> withContext(Dispatchers.IO) { runCatching { write(doc, name) }.getOrNull() } },
+        create = { doc, name, rideId, day -> withContext(Dispatchers.IO) { runCatching { write(doc, name, rideId, day) }.getOrNull() } },
         save = { file -> toSave = file; runCatching { saveLauncher.launch(file.name) } },
         share = ::share,
         folder = { folder()?.let(::folderName) },
         pickFolder = { done -> folderPicked = done; runCatching { folderLauncher.launch(null) }.onFailure { folderPicked = null; done(false) } },
         saveToFolder = { file -> withContext(Dispatchers.IO) { saveToFolder(file) } },
         forgetFolder = ::forget,
+        reportsForRide = { rideId -> withContext(Dispatchers.IO) { listReports(rideId) } },
+        existingInFolder = { name -> withContext(Dispatchers.IO) { existingDocument(name) != null } },
+        openExisting = ::openExisting,
+        shareExisting = ::shareExisting,
     )
 
     private fun prefs() = activity.getSharedPreferences("ride_report", Context.MODE_PRIVATE)
@@ -90,11 +97,66 @@ class AndroidRideReports(private val activity: ComponentActivity) {
         }
     }.getOrNull() ?: tree.lastPathSegment.orEmpty().substringAfterLast(':').substringAfterLast('/')
 
-    private fun write(doc: io.github.nanunic9379.rideplan.log.RideReportDoc, name: String): ReportFile {
-        val dir = reportsDir(activity).apply { deleteRecursively(); mkdirs() }
-        val file = File(dir, name)
+    /** Finds the exact PDF in the selected output folder; reports are written directly under it. */
+    private fun existingDocument(name: String): Uri? {
+        val tree = folder() ?: return null
+        return runCatching {
+            val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+            activity.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE), null, null, null)?.use { c ->
+                val idColumn = c.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                val nameColumn = c.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                val mimeColumn = c.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
+                while (c.moveToNext()) {
+                    if (c.getString(nameColumn) == name && c.getString(mimeColumn) == PDF) {
+                        return@runCatching DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(idColumn))
+                    }
+                }
+                null
+            }
+        }.getOrNull()
+    }
+
+    private fun openExisting(name: String) {
+        val uri = existingDocument(name) ?: return
+        val view = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, PDF)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { activity.startActivity(Intent.createChooser(view, null)) }
+    }
+
+    private fun shareExisting(name: String) {
+        val uri = existingDocument(name) ?: return
+        runCatching { activity.startActivity(Intent.createChooser(sendIntent(uri), null)) }
+    }
+
+    private fun write(doc: io.github.nanunic9379.rideplan.log.RideReportDoc, name: String, rideId: String, day: Long): ReportFile {
+        val timestamp = System.currentTimeMillis()
+        val tempDir = reportsDir(activity).apply { mkdirs() }
+        val file = File(tempDir, "${timestamp}_$name")
         file.outputStream().buffered().use { RideReportPdf.write(doc, it) }
+        val safeRideId = rideId.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        val archive = File(archiveDir(activity), "$safeRideId/$day").apply { mkdirs() }
+        val archivedPdf = File(archive, "${timestamp}_$name")
+        file.copyTo(archivedPdf, overwrite = true)
+        fun encoded(value: String) = android.util.Base64.encodeToString(value.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
+        val generated = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(timestamp))
+        val fields = listOf(name, doc.summary.getOrNull(0)?.value.orEmpty(), doc.summary.getOrNull(3)?.value.orEmpty(), doc.summary.getOrNull(4)?.value.orEmpty(), doc.curves.size.toString(), generated)
+        File(archive, "${timestamp}.meta").writeText((listOf(day.toString(), timestamp.toString()) + fields.map(::encoded)).joinToString("\n"), Charsets.UTF_8)
         return ReportFile(file.path, name)
+    }
+
+    private fun listReports(rideId: String): List<SavedRideReport> {
+        val safeRideId = rideId.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        val root = File(archiveDir(activity), safeRideId)
+        fun decoded(s: String) = String(android.util.Base64.decode(s, android.util.Base64.DEFAULT), Charsets.UTF_8)
+        return root.walkTopDown().filter { it.isFile && it.extension == "meta" }.mapNotNull { meta ->
+            runCatching {
+                val f = meta.readLines(Charsets.UTF_8)
+                if (f.size < 8) return@runCatching null
+                SavedRideReport(f[0].toLong(), f[1].toLong(), decoded(f[7]), decoded(f[2]), decoded(f[3]), decoded(f[4]), decoded(f[5]), decoded(f[6]).toInt())
+            }.getOrNull()
+        }.sortedBy { it.createdAt }.toList()
     }
 
     private fun share(file: ReportFile) {
@@ -104,6 +166,14 @@ class AndroidRideReports(private val activity: ComponentActivity) {
 
     private fun saveToFolder(file: ReportFile): Boolean {
         val tree = folder() ?: return false
+        val existing = existingDocument(file.name)
+        if (existing != null) {
+            runCatching {
+                activity.contentResolver.openOutputStream(existing, "wt")!!.use { out -> File(file.path).inputStream().use { it.copyTo(out) } }
+            }.getOrElse { return false }
+            notifySaved(existing, file.name, folderName(tree))
+            return true
+        }
         val uri = runCatching {
             val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
             val created = DocumentsContract.createDocument(activity.contentResolver, parent, PDF, file.name) ?: return false
@@ -175,7 +245,8 @@ class AndroidRideReports(private val activity: ComponentActivity) {
         private const val CHANNEL = "ride_reports"
         private const val NOTIFICATION_ID = 344
 
-        /** The temporary reports, replaced at every new one and removed with "Delete all data". */
+        /** The generated reports handed to Android's save/share flows. */
         fun reportsDir(context: Context) = File(context.cacheDir, "reports")
+        fun archiveDir(context: Context) = File(context.filesDir, "ride_reports")
     }
 }
