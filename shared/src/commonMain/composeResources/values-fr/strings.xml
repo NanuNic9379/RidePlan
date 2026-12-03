@@ -1327,6 +1327,14 @@
     <string name="report_close">Fermer</string>
     <string name="report_failed">Le rapport n'a pas pu être créé. La balade est enregistrée dans le journal comme d'habitude.</string>
     <string name="report_outing_button">Rapport PDF</string>
+    <string name="report_compare_title">Comparaison des PDF générés</string>
+    <string name="report_generated_on">Généré le %1$s</string>
+    <string name="report_pdf_curve_coordinates">Coordonnées GPX</string>
+    <string name="report_pdf_curve_coordinates_none">Aucun point GPX enregistré pour ce virage.</string>
+    <string name="report_existing_title">Le rapport existe déjà</string>
+    <string name="report_existing_text">Un PDF portant ce nom existe déjà dans le dossier sélectionné.</string>
+    <string name="report_existing_open">Ouvrir le PDF</string>
+    <string name="report_existing_regenerate">Régénérer</string>
     <string name="report_settings_title">Rapport de balade</string>
     <string name="report_mode_ask">Demander</string>
     <string name="report_mode_always">Toujours</string>

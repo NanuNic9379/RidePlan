@@ -1326,6 +1326,14 @@
     <string name="report_close">Schließen</string>
     <string name="report_failed">Der Bericht konnte nicht erstellt werden. Die Fahrt ist wie immer im Fahrtenbuch gespeichert.</string>
     <string name="report_outing_button">PDF-Bericht</string>
+    <string name="report_compare_title">Vergleich der erstellten PDFs</string>
+    <string name="report_generated_on">Erstellt am %1$s</string>
+    <string name="report_pdf_curve_coordinates">GPX-Koordinaten</string>
+    <string name="report_pdf_curve_coordinates_none">Für diese Kurve wurden keine GPX-Punkte aufgezeichnet.</string>
+    <string name="report_existing_title">Bericht ist bereits vorhanden</string>
+    <string name="report_existing_text">Im ausgewählten Ordner gibt es bereits ein PDF mit diesem Namen.</string>
+    <string name="report_existing_open">PDF öffnen</string>
+    <string name="report_existing_regenerate">Neu erstellen</string>
     <string name="report_settings_title">Fahrtbericht</string>
     <string name="report_mode_ask">Fragen</string>
     <string name="report_mode_always">Immer</string>

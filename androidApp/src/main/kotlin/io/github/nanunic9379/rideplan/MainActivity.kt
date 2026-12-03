@@ -705,6 +705,7 @@ class MainActivity : ComponentActivity() {
         File(cacheDir, "shared").deleteRecursively()
         File(filesDir, "recording").deleteRecursively()
         AndroidRideReports.reportsDir(this).deleteRecursively()
+        AndroidRideReports.archiveDir(this).deleteRecursively()
         rideReports.forget()
         lifecycleScope.launch(Dispatchers.IO) { router.wipe() }
         session.rideMaps.wipe()

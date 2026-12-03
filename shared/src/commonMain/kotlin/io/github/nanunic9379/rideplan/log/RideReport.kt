@@ -89,6 +89,8 @@ data class ReportCurve(
     val decel: List<Double?>,
     /** Entry, slowest point, exit and, when there was a clear one, the strongest slowing down. */
     val marks: ChartMarks?,
+    /** Recorded GPX fixes from the curve entry to its exit, including adjacent fixes. */
+    val coordinates: List<LatLon> = emptyList(),
 )
 
 /**
@@ -133,6 +135,8 @@ data class RideReportDoc(
     /** "Page 2 of 7". */
     val page: (Int, Int) -> String,
     val footer: String,
+    val curveCoordinatesTitle: String = "GPX coordinates",
+    val curveCoordinatesNone: String = "No GPX fixes were recorded for this curve.",
 ) {
     /**
      * Every text the PDF prints, its templates filled with sample numbers: the renderer adds only
@@ -152,6 +156,7 @@ data class RideReportDoc(
         }
         noCurves?.let { add(it) }
         addAll(listOf(chartLean, chartSpeed, chartDecel, seconds("2"), page(1, 2), footer))
+        add(curveCoordinatesTitle); add(curveCoordinatesNone)
     }
 }
 
@@ -221,6 +226,8 @@ data class ReportWords(
     val legendMissing: String,
     val page: (Int, Int) -> String,
     val footer: String,
+    val curveCoordinatesTitle: String = "GPX coordinates",
+    val curveCoordinatesNone: String = "No GPX fixes were recorded for this curve.",
 )
 
 /** The pure part of the ride report (#344): its content, numbers and page layout. */
@@ -234,6 +241,8 @@ object RideReport {
     const val FOOTER_H = 28f
     /** One curve: its title, its three charts side by side and the figures by origin below them. */
     const val CURVE_H = 220f
+    /** GPX fixes printed on one zoomed curve detail page, in two columns. */
+    const val COORDINATES_PER_DETAIL_PAGE = 66
 
     /** Curves on one page of [height] points. */
     fun curvesPerPage(height: Float = PAGE_H.toFloat(), block: Float = CURVE_H): Int =
@@ -243,9 +252,12 @@ object RideReport {
     fun curvePages(count: Int, perPage: Int = curvesPerPage()): List<IntRange> =
         (0 until count step perPage.coerceAtLeast(1)).map { it until minOf(count, it + perPage) }
 
-    /** Summary, track (when there is a road to draw) and the curve pages; at least one curve page says there are none. */
+    /** Summary, guide, track, curve charts and zoomed GPX detail pages; an empty report still has a curve page. */
     fun pageCount(doc: RideReportDoc, perPage: Int = curvesPerPage(), legendPage: Boolean = false): Int =
-        1 + (if (legendPage) 1 else 0) + (if (doc.real.size >= 2) 1 else 0) + max(1, curvePages(doc.curves.size, perPage).size)
+        1 + (if (legendPage) 1 else 0) + (if (doc.real.size >= 2) 1 else 0) +
+            max(1, curvePages(doc.curves.size, perPage).size) + doc.curves.sumOf {
+                max(1, (it.coordinates.size + COORDINATES_PER_DETAIL_PAGE - 1) / COORDINATES_PER_DETAIL_PAGE)
+            }
 
     /** Top of the symmetric deceleration axis, whole m/s², at least 1: it holds every value of [values]. */
     fun decelAxis(values: List<Double?>): Int =
@@ -385,6 +397,7 @@ object RideReport {
                 speed = kmh.take(size).map { Measures.speed(it.toDouble(), units) },
                 decel = CurveSheet.deceleration(kmh.take(size)),
                 marks = marks,
+                coordinates = TrackLayout.curveRange(points, c)?.let { range -> range.map { points[it].point } }.orEmpty(),
             )
         }
         return RideReportDoc(
@@ -423,6 +436,8 @@ object RideReport {
             seconds = w.seconds,
             page = w.page,
             footer = w.footer,
+            curveCoordinatesTitle = w.curveCoordinatesTitle,
+            curveCoordinatesNone = w.curveCoordinatesNone,
         )
     }
 }

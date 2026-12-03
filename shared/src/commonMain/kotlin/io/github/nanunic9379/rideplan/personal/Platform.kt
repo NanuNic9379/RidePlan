@@ -192,13 +192,25 @@ class RawRideActions(
 /** A ride report made on the phone (#344): a private temporary file until the rider saves or shares it. */
 data class ReportFile(val path: String, val name: String)
 
+/** A report PDF kept by the app so an outing can compare every export made for its ride. */
+data class SavedRideReport(
+    val day: Long,
+    val createdAt: Long,
+    val createdLabel: String,
+    val name: String,
+    val distance: String,
+    val average: String,
+    val maximum: String,
+    val curves: Int,
+)
+
 /**
  * The ride report PDF (#344). It is made on the phone and nothing leaves it unless the rider saves
- * or shares the file; the app keeps no copy beyond the temporary one.
+ * or shares the file; the app also keeps a private copy for comparison on the outing page.
  */
 class RideReportActions(
     /** Writes the PDF of [doc] to a temporary private file named [name]; null when it failed. */
-    val create: suspend (doc: io.github.nanunic9379.rideplan.log.RideReportDoc, name: String) -> ReportFile?,
+    val create: suspend (doc: io.github.nanunic9379.rideplan.log.RideReportDoc, name: String, rideId: String, day: Long) -> ReportFile?,
     /** The system file picker: the rider chooses where to save it. */
     val save: (ReportFile) -> Unit,
     /** Android's share menu: the app the rider chooses can read only this file. */
@@ -211,4 +223,12 @@ class RideReportActions(
     val saveToFolder: suspend (ReportFile) -> Boolean,
     /** Forgets the folder and gives back the permission. */
     val forgetFolder: () -> Unit,
+    /** Lists the locally archived report PDFs for a ride. */
+    val reportsForRide: suspend (rideId: String) -> List<SavedRideReport>,
+    /** Checks whether the configured folder already has a PDF with this exact name. */
+    val existingInFolder: suspend (name: String) -> Boolean,
+    /** Opens the matching PDF from the configured folder. */
+    val openExisting: (name: String) -> Unit,
+    /** Shares the matching PDF from the configured folder. */
+    val shareExisting: (name: String) -> Unit,
 )

@@ -1326,6 +1326,14 @@
     <string name="report_close">Chiudi</string>
     <string name="report_failed">Non è stato possibile creare il report. Il giro è salvato nel diario come sempre.</string>
     <string name="report_outing_button">Report PDF</string>
+    <string name="report_compare_title">Confronto dei PDF generati</string>
+    <string name="report_generated_on">Generato il %1$s</string>
+    <string name="report_pdf_curve_coordinates">Coordinate GPX</string>
+    <string name="report_pdf_curve_coordinates_none">Nessun punto GPX registrato per questa curva.</string>
+    <string name="report_existing_title">Il report esiste già</string>
+    <string name="report_existing_text">Nella cartella selezionata c’è già un PDF con questo nome.</string>
+    <string name="report_existing_open">Apri PDF</string>
+    <string name="report_existing_regenerate">Rigenera</string>
     <string name="report_settings_title">Report del giro</string>
     <string name="report_mode_ask">Chiedi</string>
     <string name="report_mode_always">Sempre</string>

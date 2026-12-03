@@ -102,6 +102,12 @@ import io.github.nanunic9379.rideplan.resources.report_pdf_legend_time
 import io.github.nanunic9379.rideplan.resources.report_pdf_legend_title
 import io.github.nanunic9379.rideplan.resources.report_pdf_end
 import io.github.nanunic9379.rideplan.resources.report_pdf_footer
+import io.github.nanunic9379.rideplan.resources.report_pdf_curve_coordinates
+import io.github.nanunic9379.rideplan.resources.report_pdf_curve_coordinates_none
+import io.github.nanunic9379.rideplan.resources.report_existing_title
+import io.github.nanunic9379.rideplan.resources.report_existing_text
+import io.github.nanunic9379.rideplan.resources.report_existing_open
+import io.github.nanunic9379.rideplan.resources.report_existing_regenerate
 import io.github.nanunic9379.rideplan.resources.report_pdf_no_lean
 import io.github.nanunic9379.rideplan.resources.report_pdf_page
 import io.github.nanunic9379.rideplan.resources.report_pdf_planned
@@ -205,6 +211,8 @@ fun reportWords(): ReportWords {
         legendMissing = stringResource(Res.string.report_pdf_legend_missing),
         page = { n, of -> page.replace("9001", "$n").replace("9002", "$of") },
         footer = stringResource(Res.string.report_pdf_footer),
+        curveCoordinatesTitle = stringResource(Res.string.report_pdf_curve_coordinates),
+        curveCoordinatesNone = stringResource(Res.string.report_pdf_curve_coordinates_none),
     )
 }
 
@@ -235,7 +243,9 @@ private fun reportName(store: ProfileStore, rideId: String, day: Long): String {
 }
 
 private sealed interface ReportStep {
+    data object Checking : ReportStep
     data object Ask : ReportStep
+    data object Existing : ReportStep
     data object Making : ReportStep
     data class Ready(val file: ReportFile) : ReportStep
     data object Failed : ReportStep
@@ -253,17 +263,32 @@ fun RideReportHost(store: ProfileStore, actions: RideReportActions, pending: Pen
     val name = reportName(store, pending.rideId, pending.day)
     if (build == null) { LaunchedEffect(pending) { onDone() }; return }
     var asking by remember(pending) { mutableStateOf(settings.rideReport != RideReportMode.ALWAYS) }
+    var existing by remember(pending) { mutableStateOf(false) }
+    var autoRegenerate by remember(pending) { mutableStateOf(false) }
     if (!asking) {
         LaunchedEffect(pending) {
-            val file = runCatching { actions.create(build(), name) }.getOrNull()
-            if (file != null && actions.saveToFolder(file)) onDone() else asking = true
+            if (runCatching { actions.existingInFolder(name) }.getOrDefault(false)) {
+                existing = true
+            } else {
+                val file = runCatching { actions.create(build(), name, pending.rideId, pending.day) }.getOrNull()
+                if (file != null && actions.saveToFolder(file)) onDone() else asking = true
+            }
         }
+        LaunchedEffect(pending, autoRegenerate) {
+            if (autoRegenerate) {
+                val file = runCatching { actions.create(build(), name, pending.rideId, pending.day) }.getOrNull()
+                if (file != null && actions.saveToFolder(file)) onDone() else asking = true
+            }
+        }
+        if (existing) ExistingReportDialog(actions, name, onDone) { existing = false; autoRegenerate = true }
         return
     }
     ReportDialog(
         actions = actions,
         build = build,
         name = name,
+        rideId = pending.rideId,
+        day = pending.day,
         keepDefault = settings.keepRideSummary,
         onKeep = { keep ->
             store.update { it.attachTrack(pending.rideId, pending.day, RideReport.stored(pending.track, keep)) }
@@ -277,7 +302,7 @@ fun RideReportHost(store: ProfileStore, actions: RideReportActions, pending: Pen
 fun OutingReportDialog(store: ProfileStore, actions: RideReportActions, rideId: String, day: Long, track: OutingTrack, onDone: () -> Unit) {
     val build = rememberReport(store, rideId, day, track)
     if (build == null) { LaunchedEffect(Unit) { onDone() }; return }
-    ReportDialog(actions, build, reportName(store, rideId, day), keepDefault = null, onKeep = {}, onDone = onDone)
+    ReportDialog(actions, build, reportName(store, rideId, day), rideId, day, keepDefault = null, onKeep = {}, onDone = onDone)
 }
 
 /**
@@ -289,26 +314,46 @@ private fun ReportDialog(
     actions: RideReportActions,
     build: suspend () -> RideReportDoc,
     name: String,
+    rideId: String,
+    day: Long,
     keepDefault: Boolean?,
     onKeep: (Boolean) -> Unit,
     onDone: () -> Unit,
 ) {
-    var step by remember { mutableStateOf<ReportStep>(if (keepDefault == null) ReportStep.Making else ReportStep.Ask) }
+    var step by remember { mutableStateOf<ReportStep>(ReportStep.Checking) }
     var keep by remember { mutableStateOf(keepDefault ?: false) }
     val scope = rememberCoroutineScope()
     fun make() {
         step = ReportStep.Making
         scope.launch {
-            val file = runCatching { actions.create(build(), name) }.getOrNull()
+            val file = runCatching { actions.create(build(), name, rideId, day) }.getOrNull()
             step = if (file != null) ReportStep.Ready(file) else ReportStep.Failed
         }
     }
-    LaunchedEffect(Unit) { if (keepDefault == null) make() }
+    fun regenerateExisting() {
+        step = ReportStep.Making
+        scope.launch {
+            val file = runCatching { actions.create(build(), name, rideId, day) }.getOrNull()
+            if (file != null && actions.saveToFolder(file)) onDone()
+            else step = if (file != null) ReportStep.Ready(file) else ReportStep.Failed
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (runCatching { actions.existingInFolder(name) }.getOrDefault(false)) step = ReportStep.Existing
+        else if (keepDefault == null) make() else step = ReportStep.Ask
+    }
     fun answer(create: Boolean) {
         if (keepDefault != null && keep != keepDefault) onKeep(keep)
         if (create) make() else onDone()
     }
     when (val s = step) {
+        ReportStep.Checking -> AlertDialog(
+            onDismissRequest = {}, title = { Text(stringResource(Res.string.report_question_title)) },
+            text = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                CircularProgressIndicator(Modifier.size(28.dp)); Text(stringResource(Res.string.report_making))
+            } }, confirmButton = {},
+        )
+        ReportStep.Existing -> ExistingReportDialog(actions, name, onDone) { regenerateExisting() }
         ReportStep.Ask -> AlertDialog(
             onDismissRequest = { answer(false) },
             title = { Text(stringResource(Res.string.report_question_title)) },
@@ -373,6 +418,23 @@ private fun ReportDialog(
             },
         )
     }
+}
+
+@Composable
+private fun ExistingReportDialog(actions: RideReportActions, name: String, onDone: () -> Unit, onRegenerate: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDone,
+        title = { Text(stringResource(Res.string.report_existing_title)) },
+        text = { Text(stringResource(Res.string.report_existing_text)) },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                TextButton(onClick = { actions.openExisting(name); onDone() }, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_existing_open)) }
+                TextButton(onClick = { actions.shareExisting(name); onDone() }, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_share)) }
+                Button(onClick = onRegenerate, Modifier.heightIn(min = Touch.Min), shape = Radius.Control) { Text(stringResource(Res.string.report_existing_regenerate)) }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDone, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_close)) } },
+    )
 }
 
 /** A ride whose report can be made: curves and lean were recorded. */

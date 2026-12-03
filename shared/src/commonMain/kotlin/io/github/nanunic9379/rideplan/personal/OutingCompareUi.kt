@@ -1,12 +1,17 @@
 package io.github.nanunic9379.rideplan.personal
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,12 +63,20 @@ import io.github.nanunic9379.rideplan.resources.compare_pick
 import io.github.nanunic9379.rideplan.resources.compare_sketch_description
 import io.github.nanunic9379.rideplan.resources.compare_this
 import io.github.nanunic9379.rideplan.resources.compare_title
+import io.github.nanunic9379.rideplan.resources.outing_average
+import io.github.nanunic9379.rideplan.resources.outing_curve_number
+import io.github.nanunic9379.rideplan.resources.outing_distance
+import io.github.nanunic9379.rideplan.resources.outing_max
+import io.github.nanunic9379.rideplan.resources.report_compare_title
+import io.github.nanunic9379.rideplan.resources.report_generated_on
 import io.github.nanunic9379.rideplan.resources.outing_point_none
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.Brand
 import io.github.nanunic9379.rideplan.ui.Choice
 import io.github.nanunic9379.rideplan.ui.ChoiceBar
 import io.github.nanunic9379.rideplan.ui.Touch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
 /** The two line styles of the comparison: they differ in width and dashes, not only in colour. */
@@ -106,6 +120,34 @@ internal fun OutingCompareSection(store: ProfileStore, rideId: String, day: Long
     Muted(stringResource(Res.string.compare_note))
     TextButton(onClick = { otherDay = null }, modifier = Modifier.heightIn(min = Touch.Min)) {
         Text(stringResource(Res.string.compare_hide))
+    }
+}
+
+/** All generated report PDFs for this ride, compared by outing and report metrics. */
+@Composable
+internal fun RideReportCompareSection(actions: RideReportActions, rideId: String) {
+    var reports by remember(rideId) { mutableStateOf<List<SavedRideReport>>(emptyList()) }
+    LaunchedEffect(actions, rideId) {
+        reports = withContext(Dispatchers.IO) { runCatching { actions.reportsForRide(rideId) }.getOrDefault(emptyList()) }
+    }
+    if (reports.isEmpty()) return
+    SectionLabel(stringResource(Res.string.report_compare_title))
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        reports.forEach { report ->
+            Column(
+                Modifier.width(190.dp).background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.medium).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(dateText(report.day), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(report.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                Text(stringResource(Res.string.report_generated_on, report.createdLabel), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(2.dp))
+                Text("${stringResource(Res.string.outing_distance)}: ${report.distance}", style = MaterialTheme.typography.bodySmall)
+                Text("${stringResource(Res.string.outing_average)}: ${report.average}", style = MaterialTheme.typography.bodySmall)
+                Text("${stringResource(Res.string.outing_max)}: ${report.maximum}", style = MaterialTheme.typography.bodySmall)
+                Text("${stringResource(Res.string.outing_curve_number)}: ${report.curves}", style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }
 

@@ -1327,6 +1327,14 @@
     <string name="report_close">Cerrar</string>
     <string name="report_failed">No se pudo crear el informe. La ruta se guarda en el diario como siempre.</string>
     <string name="report_outing_button">Informe PDF</string>
+    <string name="report_compare_title">Comparación de PDF generados</string>
+    <string name="report_generated_on">Generado el %1$s</string>
+    <string name="report_pdf_curve_coordinates">Coordenadas GPX</string>
+    <string name="report_pdf_curve_coordinates_none">No se registraron puntos GPX para esta curva.</string>
+    <string name="report_existing_title">El informe ya existe</string>
+    <string name="report_existing_text">Ya hay un PDF con este nombre en la carpeta seleccionada.</string>
+    <string name="report_existing_open">Abrir PDF</string>
+    <string name="report_existing_regenerate">Volver a generar</string>
     <string name="report_settings_title">Informe de la ruta</string>
     <string name="report_mode_ask">Preguntar</string>
     <string name="report_mode_always">Siempre</string>
