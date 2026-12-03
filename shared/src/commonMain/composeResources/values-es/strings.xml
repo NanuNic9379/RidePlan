@@ -50,6 +50,7 @@
     <string name="link_dialog_import">Importar</string>
     <string name="link_dialog_paste">Pegar</string>
     <string name="err_unknown_format">Formato desconocido. Funcionan archivos GPX o KML y enlaces de Google Maps.</string>
+    <string name="err_raw_recording">Este es un archivo de telemetría de RidePlan, no un archivo de ruta. Sirve para análisis técnicos; para compartir o abrir la ruta, expórtala como GPX.</string>
     <string name="err_gpx_empty">El archivo GPX no contiene un track ni al menos dos paradas.</string>
     <string name="err_kml_empty">El archivo KML no contiene una línea ni al menos dos puntos.</string>
     <string name="err_not_google_maps">No es un enlace de Google Maps.</string>

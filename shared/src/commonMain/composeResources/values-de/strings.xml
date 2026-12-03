@@ -50,6 +50,7 @@
     <string name="link_dialog_import">Importieren</string>
     <string name="link_dialog_paste">Einfügen</string>
     <string name="err_unknown_format">Unbekanntes Format. GPX- oder KML-Dateien und Google-Maps-Links funktionieren.</string>
+    <string name="err_raw_recording">Dies ist eine RidePlan-Telemetrieaufzeichnung, keine Routendatei. Sie dient der technischen Analyse. Zum Teilen oder Öffnen der Route exportiere sie als GPX.</string>
     <string name="err_gpx_empty">Die GPX-Datei enthält keinen Track und weniger als zwei Stopps.</string>
     <string name="err_kml_empty">Die KML-Datei enthält keine Linie und weniger als zwei Punkte.</string>
     <string name="err_not_google_maps">Das ist kein Google-Maps-Link.</string>
