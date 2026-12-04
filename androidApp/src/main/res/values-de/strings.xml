@@ -18,6 +18,7 @@
     <string name="ride_report_open">Öffnen</string>
     <string name="ride_report_share">Teilen</string>
     <string name="auto_ride_channel">Automatische Fahrterkennung</string>
+    <string name="auto_ride_consent_title">Automatische Fahrterkennung erlauben</string>
     <string name="auto_ride_notification_waiting">Wartet auf Bewegung. Aufgezeichnete Fahrten bleiben auf diesem Telefon.</string>
     <string name="auto_ride_notification_recording">Fahrt erkannt. GPS und aktivierte Sensoren werden aufgezeichnet.</string>
     <string name="auto_ride_notification_navigation">Pausiert: Die Navigation zeichnet diese Fahrt auf.</string>

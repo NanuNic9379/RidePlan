@@ -18,6 +18,7 @@
     <string name="ride_report_open">Ouvrir</string>
     <string name="ride_report_share">Partager</string>
     <string name="auto_ride_channel">Détection automatique des trajets</string>
+    <string name="auto_ride_consent_title">Autoriser la détection automatique</string>
     <string name="auto_ride_notification_waiting">En attente de mouvement. Les trajets enregistrés restent sur ce téléphone.</string>
     <string name="auto_ride_notification_recording">Trajet détecté. Le GPS et les capteurs activés sont enregistrés.</string>
     <string name="auto_ride_notification_navigation">En pause : la navigation enregistre ce trajet.</string>

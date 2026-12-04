@@ -35,9 +35,9 @@ import io.github.nanunic9379.rideplan.nav.CrashDetector
 import io.github.nanunic9379.rideplan.nav.EmergencyRequest
 import io.github.nanunic9379.rideplan.nav.Fix
 import io.github.nanunic9379.rideplan.nav.buildRecordedTrack
-import io.github.nanunic9379.rideplan.nav.emergencyPlace
 import io.github.nanunic9379.rideplan.nav.emergencyTexts
 import io.github.nanunic9379.rideplan.personal.RideDetectionStatus
+import io.github.nanunic9379.rideplan.profile.emergencyPlace
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
