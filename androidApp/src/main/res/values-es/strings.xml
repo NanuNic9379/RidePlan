@@ -17,4 +17,16 @@
     <string name="ride_report_saved_text">%1$s, en %2$s</string>
     <string name="ride_report_open">Abrir</string>
     <string name="ride_report_share">Compartir</string>
+    <string name="auto_ride_channel">Detección automática de rutas</string>
+    <string name="auto_ride_consent_title">Permitir la detección automática</string>
+    <string name="auto_ride_notification_waiting">Esperando movimiento. Las rutas grabadas se quedan en este teléfono.</string>
+    <string name="auto_ride_notification_recording">Ruta detectada. Se están grabando el GPS y los sensores activados.</string>
+    <string name="auto_ride_notification_navigation">En pausa: la navegación está grabando esta ruta.</string>
+    <string name="auto_ride_notification_stop">Detener detección</string>
+    <string name="auto_ride_crash_cancel">Estoy bien</string>
+    <string name="auto_ride_name">Ruta grabada %1$s</string>
+    <string name="auto_ride_crash_message">Posible caída detectada. Pulsa «Estoy bien» para cancelar la alerta.</string>
+    <string name="auto_ride_notification_permission">Permite las notificaciones para iniciar la detección automática.</string>
+    <string name="auto_ride_shortcut_unavailable">Este launcher no puede fijar accesos directos.</string>
+    <string name="auto_ride_shortcut_long">Iniciar detección automática de RidePlan</string>
 </resources>

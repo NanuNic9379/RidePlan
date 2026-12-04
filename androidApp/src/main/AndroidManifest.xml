@@ -104,6 +104,11 @@
             android:name=".NavigationService"
             android:exported="false"
             android:foregroundServiceType="location" />
+        <!-- Optional automatic ride recording (#391), only after the rider starts it. -->
+        <service
+            android:name=".AutomaticRideService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
         <service
             android:name=".RidePlanMediaSessionListener"
             android:label="@string/app_name"

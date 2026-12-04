@@ -1489,4 +1489,16 @@
     <string name="nav_saver_turn_off">Ausschalten</string>
     <string name="nav_battery_used">Akku verbraucht: %1$s in %2$s</string>
     <string name="nav_battery_used_rate">Akku verbraucht: %1$s in %2$s, %3$s pro Stunde</string>
+    <string name="auto_ride_title">Fahrten automatisch erkennen</string>
+    <string name="auto_ride_body">Fahrten im Hintergrund erkennen, ohne die Navigation zu starten.</string>
+    <string name="auto_ride_consent_title">Automatische Fahrterkennung aktivieren?</string>
+    <string name="auto_ride_consent_text">RidePlan verwendet GPS in einem Vordergrunddienst, um Fahrten zu erkennen und im Hintergrund aufzuzeichnen. GPS- und aktivierte Sensordaten bleiben auf diesem Telefon. Eine dauerhafte Benachrichtigung wird angezeigt; dort oder in der App kannst du die Aufzeichnung beenden. Der Akkuverbrauch kann steigen.</string>
+    <string name="auto_ride_start">Erkennung starten</string>
+    <string name="auto_ride_stop">Erkennung beenden</string>
+    <string name="auto_ride_shortcut">Startverknüpfung zum Startbildschirm</string>
+    <string name="auto_ride_shortcut_hint">RidePlan-Erkennung über den Launcher starten</string>
+    <string name="auto_ride_status_off">Aus</string>
+    <string name="auto_ride_status_waiting">Wartet auf Bewegung</string>
+    <string name="auto_ride_status_recording">Fahrt wird aufgezeichnet</string>
+    <string name="auto_ride_status_navigation">Während der Navigation pausiert</string>
 </resources>

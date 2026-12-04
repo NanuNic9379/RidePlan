@@ -180,3 +180,33 @@ Format (little-endian): header `RPRC` and a version byte (1), then records:
 `RecordedRide.build` reads the sealed recording off the UI thread, analyzes it and combines the result
 with the outing track. To check the analysis on real rides, see the [lean validation bench](lean-validation.md).
 See [Driving statistics](driving-statistics.md) for the capture-to-report architecture and lifecycle.
+
+## Automatic recording without navigation (#391)
+
+The **You** tab offers **Automatic ride detection**. The rider explicitly confirms the first start;
+RidePlan then requests location permission and, on Android 13+, notification permission. The feature
+uses a foreground location service with an ongoing notification. It can also be started from a pinned
+launcher shortcut. The shortcut opens RidePlan, which checks consent and permissions before starting
+the service; Android may decline to pin shortcuts if the launcher does not support them.
+
+While enabled, GPS is sampled about every five seconds. A provisional recording begins when reported
+or GPS-derived speed reaches 5 m/s. It becomes a ride after at least 12 seconds and 100 m of movement;
+short movement candidates are discarded. A confirmed ride ends after ten minutes without movement,
+or immediately when the rider taps **Stop detection** in the notification or in the You tab. The
+service is paused while turn-by-turn navigation is active, so the two recorders do not compete for
+the same ride. If a ride was already underway, it is finalized before the navigation recorder takes
+over. Detection resumes after navigation ends while the feature remains enabled.
+
+The service uses the same `TrackRecorder`, lean/curve analysis and `OutingTrack` format as navigation.
+It saves an automatically named GPX ride in the local profile and marks an outing, making it available
+in history, statistics and reports like a navigation recording. **Curves and lean** controls whether
+gyroscope and accelerometer data are captured for lean and curve statistics. **Keep raw data of the
+last ride** controls retention of the temporary raw file; otherwise it is discarded after analysis.
+An enabled crash alert also uses motion sensors and the existing emergency settings. No motion sensor
+permission is required.
+
+The service records only after the rider enables it. GPS and enabled sensor data stay in app-private
+storage; no background-location permission or server upload is used. A visible notification explains
+whether the service is waiting, recording or paused for navigation and always provides a stop action.
+Continuous GPS and sensors can increase battery use. Android can still stop a service under severe
+resource pressure; in that case, the next app start removes any incomplete temporary recording.

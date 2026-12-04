@@ -17,4 +17,16 @@
     <string name="ride_report_saved_text">%1$s, in %2$s</string>
     <string name="ride_report_open">Apri</string>
     <string name="ride_report_share">Condividi</string>
+    <string name="auto_ride_channel">Rilevamento automatico dei giri</string>
+    <string name="auto_ride_consent_title">Attiva il rilevamento automatico</string>
+    <string name="auto_ride_notification_waiting">In attesa di movimento. I giri registrati restano su questo telefono.</string>
+    <string name="auto_ride_notification_recording">Giro rilevato. GPS e sensori abilitati vengono registrati.</string>
+    <string name="auto_ride_notification_navigation">In pausa: la navigazione sta registrando questo giro.</string>
+    <string name="auto_ride_notification_stop">Ferma rilevamento</string>
+    <string name="auto_ride_crash_cancel">Sto bene</string>
+    <string name="auto_ride_name">Giro registrato %1$s</string>
+    <string name="auto_ride_crash_message">Possibile caduta rilevata. Tocca «Sto bene» per annullare l’avviso.</string>
+    <string name="auto_ride_notification_permission">Consenti le notifiche per avviare il rilevamento automatico.</string>
+    <string name="auto_ride_shortcut_unavailable">Questo launcher non consente di aggiungere scorciatoie.</string>
+    <string name="auto_ride_shortcut_long">Avvia il rilevamento automatico di RidePlan</string>
 </resources>

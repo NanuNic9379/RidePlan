@@ -131,7 +131,13 @@ class NavigationService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (notice == null) stopSelf() else applyButton()
+        if (notice == null) {
+            navigationActive = false
+            stopSelf()
+        } else {
+            navigationActive = true
+            applyButton()
+        }
         return START_NOT_STICKY
     }
 
@@ -155,6 +161,11 @@ class NavigationService : Service() {
         /** What the notification shows; null when navigation is not running in the background. */
         @Volatile
         private var current: NavNotice? = null
+
+        /** Lets automatic ride detection pause GPS and sensors while navigation records the ride. */
+        @Volatile
+        var navigationActive: Boolean = false
+            private set
 
         /** The headset media button while navigating; null when it is off or navigation is not running (#227). */
         @Volatile
@@ -180,6 +191,7 @@ class NavigationService : Service() {
             val app = context.applicationContext
             val running = current != null
             current = notice
+            navigationActive = true
             if (running) {
                 app.getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(app, notice))
             } else {
@@ -192,6 +204,7 @@ class NavigationService : Service() {
             val app = context.applicationContext
             val wasRunning = current != null
             current = null
+            navigationActive = false
             if (!wasRunning) return
             app.stopService(Intent(app, NavigationService::class.java))
             app.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)

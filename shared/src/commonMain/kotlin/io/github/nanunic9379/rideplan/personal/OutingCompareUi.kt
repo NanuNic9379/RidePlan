@@ -128,7 +128,7 @@ internal fun OutingCompareSection(store: ProfileStore, rideId: String, day: Long
 internal fun RideReportCompareSection(actions: RideReportActions, rideId: String) {
     var reports by remember(rideId) { mutableStateOf<List<SavedRideReport>>(emptyList()) }
     LaunchedEffect(actions, rideId) {
-        reports = withContext(Dispatchers.IO) { runCatching { actions.reportsForRide(rideId) }.getOrDefault(emptyList()) }
+        reports = withContext(Dispatchers.Default) { runCatching { actions.reportsForRide(rideId) }.getOrDefault(emptyList()) }
     }
     if (reports.isEmpty()) return
     SectionLabel(stringResource(Res.string.report_compare_title))

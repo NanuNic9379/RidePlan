@@ -18,4 +18,16 @@
     <string name="ride_report_saved_text">%1$s, in %2$s</string>
     <string name="ride_report_open">Open</string>
     <string name="ride_report_share">Share</string>
+    <string name="auto_ride_channel">Automatic ride detection</string>
+    <string name="auto_ride_consent_title">Allow automatic ride detection</string>
+    <string name="auto_ride_notification_waiting">Watching for movement. Your recorded rides stay on this phone.</string>
+    <string name="auto_ride_notification_recording">Ride detected. GPS and enabled sensors are being recorded.</string>
+    <string name="auto_ride_notification_navigation">Paused while navigation records this ride.</string>
+    <string name="auto_ride_notification_stop">Stop detection</string>
+    <string name="auto_ride_crash_cancel">I am OK</string>
+    <string name="auto_ride_name">Recorded ride %1$s</string>
+    <string name="auto_ride_crash_message">Possible fall detected. Tap “I am OK” to cancel the alert.</string>
+    <string name="auto_ride_notification_permission">Allow notifications to start automatic ride detection.</string>
+    <string name="auto_ride_shortcut_unavailable">This launcher cannot pin shortcuts.</string>
+    <string name="auto_ride_shortcut_long">Start RidePlan automatic ride detection</string>
 </resources>
