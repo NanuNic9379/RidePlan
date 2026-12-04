@@ -68,10 +68,38 @@ class PlatformActions(
     val rawRide: RawRideActions? = null,
     /** The PDF report of a ride (#344); null where the platform cannot make one. */
     val rideReport: RideReportActions? = null,
+    /** Automatic ride detection started by the rider; null when unsupported on this platform. */
+    val rideDetection: RideDetectionActions? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)
 }
+
+/** Controls and status for the optional automatic recording service (#391). */
+@Stable
+class RideDetectionActions(
+    active: Boolean,
+    private val startAction: () -> Unit,
+    private val stopAction: () -> Unit,
+    private val shortcutAction: () -> Unit,
+    private val navigationAction: (Boolean) -> Unit,
+) {
+    var active by mutableStateOf(active)
+        private set
+    var status by mutableStateOf(if (active) RideDetectionStatus.WAITING else RideDetectionStatus.OFF)
+        private set
+
+    fun start() = startAction()
+    fun stop() = stopAction()
+    fun addShortcut() = shortcutAction()
+    fun navigationChanged(active: Boolean) = navigationAction(active)
+    fun update(active: Boolean, status: RideDetectionStatus) {
+        this.active = active
+        this.status = status
+    }
+}
+
+enum class RideDetectionStatus { OFF, WAITING, RECORDING, NAVIGATION }
 
 /** First-launch state for the bundled What's New dialog. The platform persists the dismissed build. */
 @Stable

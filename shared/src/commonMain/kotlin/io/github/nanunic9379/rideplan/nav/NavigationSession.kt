@@ -245,6 +245,19 @@ internal fun leanOf(samples: MotionSamples?, noSensors: Boolean, fixes: List<Fix
     else -> LeanResult(LeanSummary(LeanStatus.NO_DATA), null, SensorQuality(pct = 0, hz = null))
 }
 
+/** Builds the same GPS, curve and lean summary for a recording made outside navigation. */
+fun buildRecordedTrack(
+    recorder: io.github.nanunic9379.rideplan.log.TrackRecorder,
+    rideId: String,
+    day: Long,
+    now: Long,
+    motion: MotionSamples?,
+    noSensors: Boolean,
+): io.github.nanunic9379.rideplan.log.OutingTrack? {
+    val fixes = recorder.all.toList()
+    return recorder.build(rideId, day, now, leanOf(motion, noSensors, fixes))
+}
+
 fun interface RecordedRide {
     /** [now]: wall clock. Runs the analysis off the main thread; null when too little was recorded. */
     suspend fun build(now: Long): OutingTrack?

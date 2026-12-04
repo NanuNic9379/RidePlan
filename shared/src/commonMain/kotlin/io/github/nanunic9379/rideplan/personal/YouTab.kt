@@ -17,11 +17,17 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -65,6 +71,20 @@ import io.github.nanunic9379.rideplan.resources.you_anon
 import io.github.nanunic9379.rideplan.resources.you_privacy
 import io.github.nanunic9379.rideplan.resources.you_since
 import io.github.nanunic9379.rideplan.resources.you_things
+import io.github.nanunic9379.rideplan.resources.auto_ride_title
+import io.github.nanunic9379.rideplan.resources.auto_ride_body
+import io.github.nanunic9379.rideplan.resources.auto_ride_consent_title
+import io.github.nanunic9379.rideplan.resources.auto_ride_consent_text
+import io.github.nanunic9379.rideplan.resources.auto_ride_start
+import io.github.nanunic9379.rideplan.resources.auto_ride_stop
+import io.github.nanunic9379.rideplan.resources.auto_ride_shortcut
+import io.github.nanunic9379.rideplan.resources.auto_ride_shortcut_hint
+import io.github.nanunic9379.rideplan.resources.auto_ride_status_off
+import io.github.nanunic9379.rideplan.resources.auto_ride_status_waiting
+import io.github.nanunic9379.rideplan.resources.auto_ride_status_recording
+import io.github.nanunic9379.rideplan.resources.auto_ride_status_navigation
+import io.github.nanunic9379.rideplan.resources.nav_not_now
+import io.github.nanunic9379.rideplan.personal.RideDetectionStatus
 import io.github.nanunic9379.rideplan.resources.zones_count
 import io.github.nanunic9379.rideplan.resources.zones_title
 import io.github.nanunic9379.rideplan.ride.Dest
@@ -80,6 +100,9 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?, padding: PaddingValues) {
+    val detection = platform?.rideDetection
+    var consentOpen by remember { mutableStateOf(false) }
+    var pinAfterConsent by remember { mutableStateOf(false) }
     val data = store.data
     val p = data.profile
     val all = RideStats.of(data, Period.ALL, store.time())
@@ -139,6 +162,49 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
             }
             GroupDivider()
             NavRow(AppIcons.History, stringResource(Res.string.log_title), pluralStringResource(Res.plurals.outings_count, all.outings, all.outings), onClick = { rides.open(Dest.Log) })
+            if (detection != null) {
+                GroupDivider()
+                val status = when (detection.status) {
+                    RideDetectionStatus.OFF -> stringResource(Res.string.auto_ride_status_off)
+                    RideDetectionStatus.WAITING -> stringResource(Res.string.auto_ride_status_waiting)
+                    RideDetectionStatus.RECORDING -> stringResource(Res.string.auto_ride_status_recording)
+                    RideDetectionStatus.NAVIGATION -> stringResource(Res.string.auto_ride_status_navigation)
+                }
+                NavRow(
+                    AppIcons.Chart,
+                    stringResource(Res.string.auto_ride_title),
+                    if (detection.active) status else stringResource(Res.string.auto_ride_body),
+                    onClick = { if (detection.active) detection.stop() else consentOpen = true },
+                )
+                GroupDivider()
+                NavRow(
+                    AppIcons.Route,
+                    stringResource(Res.string.auto_ride_shortcut),
+                    stringResource(Res.string.auto_ride_shortcut_hint),
+                    onClick = { pinAfterConsent = true; consentOpen = true },
+                )
+            }
+        }
+
+        if (consentOpen && detection != null) {
+            AlertDialog(
+                onDismissRequest = { consentOpen = false; pinAfterConsent = false },
+                title = { Text(stringResource(Res.string.auto_ride_consent_title)) },
+                text = { Text(stringResource(Res.string.auto_ride_consent_text)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        consentOpen = false
+                        detection.start()
+                        if (pinAfterConsent) detection.addShortcut()
+                        pinAfterConsent = false
+                    }) { Text(stringResource(Res.string.auto_ride_start)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { consentOpen = false; pinAfterConsent = false }) {
+                        Text(stringResource(Res.string.nav_not_now))
+                    }
+                },
+            )
         }
 
         SectionLabel(stringResource(Res.string.you_privacy))

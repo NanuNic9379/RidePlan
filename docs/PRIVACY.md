@@ -30,20 +30,18 @@ your ride group (see **Sharing your position with the group** below).
 
 - `INTERNET`, for the uses in the table above.
 - `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`, for a one-shot current position when you ask to
-  center the map or plan from where you are, and for turn-by-turn navigation. The app asks for it when
-  the feature needs it. Continuous position updates run only while navigating, from Navigate to
-  Exit. With the screen off or another app open, navigation goes on through a foreground service with a
-  visible notification ("Stop navigation" ends it); it also stops at the finish, when the app is swiped
-  away, or after 45 minutes without moving. There is no background location outside navigation (no
-  `ACCESS_BACKGROUND_LOCATION`). The position is used on the phone to follow the route and to recompute
-  it when you leave it, and to record the road you ride (see **Your recorded outings** below). It leaves
-  the phone only when you export an outing yourself, a crash alert texts it to your contacts, or you
-  share it with your ride group during navigation (encrypted, see below).
-- `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`: only for the navigation service.
-- On Android 13+, `POST_NOTIFICATIONS`: required for optional background update alerts and requested
-  when you enable them if it has not already been granted. It is also used for the navigation service notification; refusing it does
-  not stop guidance. Background update checks are scheduled only after you enable them and grant
-  notifications. They use the network only, never location.
+  center the map or plan from where you are, and for continuous updates during navigation or when you
+  explicitly enable **Automatic ride detection**. Both use a foreground service with a visible
+  notification. Automatic detection pauses while navigation records. There is no
+  `ACCESS_BACKGROUND_LOCATION`: these features use Android foreground services. Positions are used on
+  the phone and leave it only when you export an outing yourself, a crash alert texts it to your
+  contacts, or you share it with your ride group during navigation (encrypted, see below).
+- `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`: for navigation and opt-in automatic
+  detection.
+- On Android 13+, `POST_NOTIFICATIONS`: used for optional background update alerts and visible
+  notifications for navigation and automatic ride detection. Automatic detection asks for it before
+  starting. Background update checks are scheduled only after you enable them and grant notifications.
+  They use the network only, never location.
 - `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: lets you ask Android to exempt RidePlan from battery
   restrictions that can stop turn-by-turn navigation with the screen off. RidePlan explains this
   the first time you navigate; opening the Android prompt is optional, and navigation works if you skip it.
@@ -71,16 +69,19 @@ your ride group (see **Sharing your position with the group** below).
   to us or to anyone chosen by the app.
 
 No permission is needed for the motion sensors (gyroscope and accelerometer). RidePlan reads them
-only while navigating, and only if you turn on **Curves and lean** or the **crash alert** (both off
-by default).
+only during navigation or explicitly enabled automatic recording, and only if **Curves and lean** or
+the **crash alert** is on (both off by default).
 
 Voice instructions are spoken by the phone's text-to-speech engine. The app does not read your contacts
 (the crash alert sees only the one you pick in the system picker) or photos. You open files (GPX, KML) yourself from the system picker and the app sees only those.
 
 ## Your recorded outings
 
-While you navigate, RidePlan keeps the GPS positions it receives in memory. When you tap **Mark as
-done**, it saves on the phone:
+While you navigate, or while **Automatic ride detection** is enabled, RidePlan records GPS positions
+on the phone. For automatic detection, a ride is confirmed after sustained movement and is finalized
+after ten minutes without movement or when you stop the service from its notification. The feature
+is available in **You** and can be launched from an optional pinned home-screen shortcut. It pauses
+while navigation is active. When a ride is finalized, RidePlan saves on the phone:
 
 - the road you really rode: positions with the time from the start of the outing, speed and
   altitude, simplified to at most 2500 points, plus the clock time of the start;
@@ -99,14 +100,17 @@ linked to the bike in your garage so a renamed bike keeps its outings, your shor
 never guessed). You can change the surface later on the outing page. The surface is printed in the
 ride report PDF when you set one.
 
-If you end navigation without **Mark as done**, nothing of this is saved. Crash detection reads the
-same sensors but stores nothing.
+If you end navigation without **Mark as done**, nothing of that navigation outing is saved. Automatic
+detection saves a confirmed ride when it ends as described above. Crash detection by itself reads the
+same sensors but stores no outing.
 
 ### The temporary recording file
 
-Only if **Curves and lean** is on, RidePlan also writes every GPS position and every motion-sensor
-reading (gyroscope and accelerometer, 20 per second) of the navigation to a temporary file in the
-app's private storage, so a long ride does not depend on memory alone. Like everything in the app's
+If **Curves and lean** or **Keep raw data of the last ride** is on, RidePlan also writes every GPS
+position and every motion-sensor reading (gyroscope and accelerometer, about 20 per second) to a
+temporary file in the app's private storage, so a long ride does not depend on memory alone. During
+automatic detection this file is written only while a possible ride is being checked or recorded.
+Like everything in the app's
 storage, it is excluded from Android backups and device transfers, and it is not part of the backup file
 you make. It is deleted when navigation ends: at **Mark as done**, or when you leave navigation without
 it. The temporary file is deleted after analysis. If the app is killed during a ride, the file left

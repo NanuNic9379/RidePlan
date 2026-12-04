@@ -31,6 +31,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
@@ -274,6 +277,7 @@ class MainActivity : ComponentActivity() {
         )
         val fresh = session.store == null
         store = session.store ?: profileStore().also { session.store = it }
+        RideDetectionRuntime.attach(store)
         if (fresh) {
             // A recording left by a navigation that never ended (the app was killed) goes now (#296 A6).
             lifecycleScope.launch(Dispatchers.IO) {
@@ -316,6 +320,14 @@ class MainActivity : ComponentActivity() {
             },
         )
         nostr = nostrService()
+        val rideDetection = io.github.nanunic9379.rideplan.personal.RideDetectionActions(
+            active = RideDetectionRuntime.enabled(this),
+            startAction = ::startAutomaticRideDetection,
+            stopAction = { AutomaticRideService.stop(this) },
+            shortcutAction = ::pinAutomaticRideShortcut,
+            navigationAction = { AutomaticRideService.navigationChanged(this, it) },
+        )
+        RideDetectionRuntime.actions = rideDetection
         // Groups, relays and private zones as they are now, read again at each use (#199).
         val nostrNow = nostr
         val storeNow = store
@@ -375,11 +387,20 @@ class MainActivity : ComponentActivity() {
             whatsNew = whatsNewActions,
             resolveRideName = ::resolveRideName,
             rawRide = RawRideActions(
-                size = { recordingFiles(this).size(RideRecording.LAST) },
+                size = {
+                    maxOf(
+                        recordingFiles(this).size(RideRecording.LAST) ?: 0L,
+                        RideDetectionRuntime.recordings(this).size(RideRecording.LAST) ?: 0L,
+                    ).takeIf { it > 0L }
+                },
                 share = ::shareRawRide,
-                delete = { RideRecording.deleteAll(recordingFiles(this)) },
+                delete = {
+                    RideRecording.deleteAll(recordingFiles(this))
+                    RideRecording.deleteAll(RideDetectionRuntime.recordings(this))
+                },
             ),
             rideReport = rideReports.actions,
+            rideDetection = rideDetection,
         )
         onBackPressedDispatcher.addCallback(this, backToHome)
         setContent {
@@ -420,7 +441,8 @@ class MainActivity : ComponentActivity() {
                 },
             )
         }
-        if (savedInstanceState == null) handle(intent)
+        if (intent?.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection()
+        else if (savedInstanceState == null) handle(intent)
     }
 
     /** Resolve a readable default name for a map-planned ride; null keeps the existing fallback. */
@@ -450,7 +472,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handle(intent)
+        setIntent(intent)
+        if (intent.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection() else handle(intent)
     }
 
     override fun onResume() {
@@ -512,17 +535,47 @@ class MainActivity : ComponentActivity() {
      * Written to a temporary file and then renamed: an interruption cannot corrupt anything.
      */
     private fun profileStore(): ProfileStore {
-        val file = File(filesDir, "profile.json")
-        return ProfileStore(
-            read = { file.takeIf { it.exists() }?.readText() },
-            write = { text ->
-                val tmp = File(filesDir, "profile.json.tmp")
-                tmp.writeText(text)
-                if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
-            },
-            backup = { text -> File(filesDir, "profile-rovinato-${System.currentTimeMillis()}.json").writeText(text) },
-            now = System::currentTimeMillis,
-        )
+        return RideDetectionRuntime.store(this)
+    }
+
+    private fun startAutomaticRideDetection() {
+        // The confirmation dialog stores this local consent before it launches the service.
+        if (!RideDetectionRuntime.consented(this)) {
+            Toast.makeText(this, R.string.auto_ride_consent_title, Toast.LENGTH_LONG).show()
+            return
+        }
+        RideDetectionRuntime.setConsented(this)
+        lifecycleScope.launch {
+            if (!navigation.requestLocation()) return@launch
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this@MainActivity, R.string.auto_ride_notification_permission, Toast.LENGTH_LONG).show()
+                runCatching {
+                    startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                }
+                return@launch
+            }
+            AutomaticRideService.start(this@MainActivity)
+        }
+    }
+
+    /** Pins a launcher shortcut; Android asks the rider to confirm adding it. */
+    private fun pinAutomaticRideShortcut() {
+        if (!RideDetectionRuntime.consented(this)) return
+        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) {
+            Toast.makeText(this, R.string.auto_ride_shortcut_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        val shortcutIntent = Intent(this, MainActivity::class.java).apply {
+            action = ACTION_START_AUTOMATIC_RIDE
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        val shortcut = ShortcutInfoCompat.Builder(this, "automatic-ride-detection")
+            .setShortLabel(getString(R.string.app_name))
+            .setLongLabel(getString(R.string.auto_ride_shortcut_long))
+            .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
+            .setIntent(shortcutIntent)
+            .build()
+        ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
     }
 
     /** Nostr settings, relays and followed rides (#3): their own app file, never in the backup. */
@@ -593,8 +646,10 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val uri = withContext(Dispatchers.IO) {
                 runCatching {
-                    val kept = File(File(filesDir, "recording"), RideRecording.LAST)
-                    if (!kept.isFile) return@runCatching null
+                    val navKept = File(File(filesDir, "recording"), RideRecording.LAST)
+                    val autoKept = File(File(filesDir, "automatic_recording"), RideRecording.LAST)
+                    val kept = listOf(navKept, autoKept).filter(File::isFile).maxByOrNull(File::lastModified)
+                        ?: return@runCatching null
                     val dir = File(cacheDir, "shared").apply { deleteRecursively(); mkdirs() }
                     val file = File(dir, "rideplan-last-ride.rec")
                     kept.copyTo(file, overwrite = true)
@@ -956,6 +1011,7 @@ class MainActivity : ComponentActivity() {
 
 private const val STATE_RIDE = "ride"
 private const val STATE_PANEL = "panel"
+private const val ACTION_START_AUTOMATIC_RIDE = "io.github.nanunic9379.rideplan.START_AUTOMATIC_RIDE"
 
 /** Route settings and presets as JSON (#30), in the "route" preferences. */
 private const val ROUTE_SETTINGS = "settings"

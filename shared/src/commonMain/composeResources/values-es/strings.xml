@@ -1490,4 +1490,16 @@
     <string name="nav_saver_turn_off">Desactivar</string>
     <string name="nav_battery_used">Batería usada: %1$s en %2$s</string>
     <string name="nav_battery_used_rate">Batería usada: %1$s en %2$s, %3$s por hora</string>
+    <string name="auto_ride_title">Detección automática de rutas</string>
+    <string name="auto_ride_body">Detecta rutas en segundo plano sin iniciar la navegación.</string>
+    <string name="auto_ride_consent_title">¿Activar la detección automática?</string>
+    <string name="auto_ride_consent_text">RidePlan usa el GPS en un servicio en primer plano para detectar rutas y grabarlas en segundo plano. El GPS y los sensores activados permanecen en este teléfono. Verás una notificación permanente; puedes detener la grabación desde ella o desde la aplicación. El consumo de batería puede aumentar.</string>
+    <string name="auto_ride_start">Iniciar detección</string>
+    <string name="auto_ride_stop">Detener detección</string>
+    <string name="auto_ride_shortcut">Añadir acceso directo a la pantalla de inicio</string>
+    <string name="auto_ride_shortcut_hint">Inicia la detección de RidePlan desde el launcher</string>
+    <string name="auto_ride_status_off">Desactivada</string>
+    <string name="auto_ride_status_waiting">Esperando movimiento</string>
+    <string name="auto_ride_status_recording">Grabando una ruta</string>
+    <string name="auto_ride_status_navigation">En pausa durante la navegación</string>
 </resources>

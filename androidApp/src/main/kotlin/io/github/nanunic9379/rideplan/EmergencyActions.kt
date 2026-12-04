@@ -43,30 +43,30 @@ import kotlinx.coroutines.withTimeoutOrNull
  * phone, no server. Emergency numbers are only dialled for the rider to confirm: Android lets
  * ordinary apps call them only that way.
  */
-class EmergencyActions(private val activity: Activity) {
+class EmergencyActions(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var player: MediaPlayer? = null
     private var calls: Job? = null
 
     private fun has(permission: String) =
-        ContextCompat.checkSelfPermission(activity, permission) == PackageManager.PERMISSION_GRANTED
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
-    private val telephony get() = activity.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
+    private val telephony get() = context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
 
     /** Loud alarm, vibration and a notification that opens the app over the lock screen; null stops it. */
-    fun alarm(title: String?, text: String?) {
+    fun alarm(title: String?, text: String?, cancelAction: PendingIntent? = null) {
         stopAlarm()
         if (title == null) return
         if (Build.VERSION.SDK_INT >= 27) {
-            activity.setShowWhenLocked(true)
-            activity.setTurnScreenOn(true)
+            (context as? Activity)?.setShowWhenLocked(true)
+            (context as? Activity)?.setTurnScreenOn(true)
         }
         val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
         player = uri?.let { u ->
             runCatching {
                 MediaPlayer().apply {
                     setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                    setDataSource(activity, u)
+                    setDataSource(context, u)
                     isLooping = true
                     prepare()
                     start()
@@ -74,30 +74,30 @@ class EmergencyActions(private val activity: Activity) {
             }.getOrNull()
         }
         vibrator()?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 800, 400), 0))
-        notify(title, text)
+        notify(title, text, cancelAction)
     }
 
     private fun stopAlarm() {
         player?.runCatching { stop(); release() }
         player = null
         vibrator()?.cancel()
-        activity.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+        context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
         if (Build.VERSION.SDK_INT >= 27) {
-            activity.setShowWhenLocked(false)
-            activity.setTurnScreenOn(false)
+            (context as? Activity)?.setShowWhenLocked(false)
+            (context as? Activity)?.setTurnScreenOn(false)
         }
     }
 
     private fun vibrator(): Vibrator? =
-        if (Build.VERSION.SDK_INT >= 31) activity.getSystemService(VibratorManager::class.java)?.defaultVibrator
-        else @Suppress("DEPRECATION") activity.getSystemService(Vibrator::class.java)
+        if (Build.VERSION.SDK_INT >= 31) context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
 
-    private fun notify(title: String, text: String?) {
-        val manager = activity.getSystemService(NotificationManager::class.java) ?: return
+    private fun notify(title: String, text: String?, cancelAction: PendingIntent?) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(NotificationChannel(CHANNEL, title, NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
-        val open = Intent(activity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        val pending = PendingIntent.getActivity(activity, 7, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(activity, CHANNEL)
+        val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val pending = PendingIntent.getActivity(context, 7, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_nav_notification)
             .setContentTitle(title)
             .setContentText(text)
@@ -106,6 +106,7 @@ class EmergencyActions(private val activity: Activity) {
             .setOngoing(true)
             .setContentIntent(pending)
             .setFullScreenIntent(pending, true)
+            .apply { if (cancelAction != null) addAction(0, context.getString(R.string.auto_ride_crash_cancel), cancelAction) }
             .build()
         runCatching { manager.notify(NOTIFICATION_ID, n) }
     }
@@ -130,16 +131,16 @@ class EmergencyActions(private val activity: Activity) {
     }
 
     fun dial(number: String) {
-        runCatching { activity.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     private suspend fun sms(phone: String, text: String): Boolean {
         if (!telephony || !has(Manifest.permission.SEND_SMS)) return false
-        val manager = if (Build.VERSION.SDK_INT >= 31) activity.getSystemService(SmsManager::class.java)
+        val manager = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(SmsManager::class.java)
         else @Suppress("DEPRECATION") SmsManager.getDefault()
         manager ?: return false
         val parts = manager.divideMessage(text)
-        val action = "${activity.packageName}.EMERGENCY_SMS_SENT.${SystemClock.elapsedRealtimeNanos()}"
+        val action = "${context.packageName}.EMERGENCY_SMS_SENT.${SystemClock.elapsedRealtimeNanos()}"
         val results = CompletableDeferred<Boolean>()
         var left = parts.size
         var ok = true
@@ -149,16 +150,16 @@ class EmergencyActions(private val activity: Activity) {
                 if (--left == 0) results.complete(ok)
             }
         }
-        ContextCompat.registerReceiver(activity, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(context, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
         return try {
             val sentIntents = ArrayList(parts.indices.map { i ->
-                PendingIntent.getBroadcast(activity, i, Intent(action).setPackage(activity.packageName), PendingIntent.FLAG_IMMUTABLE)
+                PendingIntent.getBroadcast(context, i, Intent(action).setPackage(context.packageName), PendingIntent.FLAG_IMMUTABLE)
             })
             runCatching { manager.sendMultipartTextMessage(phone, null, parts, sentIntents, null) }.getOrElse { return false }
             // No answer from the radio: count it as sent, it may still go.
             withTimeoutOrNull(30_000) { results.await() } ?: true
         } finally {
-            runCatching { activity.unregisterReceiver(receiver) }
+            runCatching { context.unregisterReceiver(receiver) }
         }
     }
 
@@ -170,7 +171,7 @@ class EmergencyActions(private val activity: Activity) {
      */
     @SuppressLint("MissingPermission")
     private suspend fun callInTurn(numbers: List<String>) {
-        val telecom = activity.getSystemService(TelecomManager::class.java) ?: return
+        val telecom = context.getSystemService(TelecomManager::class.java) ?: return
         for (number in numbers) {
             val extras = Bundle().apply { putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, !intercom()) }
             if (runCatching { telecom.placeCall(Uri.fromParts("tel", number, null), extras) }.isFailure) continue
@@ -185,7 +186,7 @@ class EmergencyActions(private val activity: Activity) {
 
     /** A Bluetooth headset or intercom that can carry a call: Android sends the call there. */
     private fun intercom(): Boolean {
-        val audio = activity.getSystemService(AudioManager::class.java) ?: return false
+        val audio = context.getSystemService(AudioManager::class.java) ?: return false
         val types = buildSet {
             add(AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
             if (Build.VERSION.SDK_INT >= 31) add(AudioDeviceInfo.TYPE_BLE_HEADSET)

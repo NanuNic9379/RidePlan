@@ -905,7 +905,7 @@ private fun CrashAlert(a: EmergencyAlert, emergency: EmergencySettings, session:
     }
 }
 
-internal suspend fun emergencyTexts() = EmergencyTexts(
+suspend fun emergencyTexts() = EmergencyTexts(
     title = getString(Res.string.emergency_alert_title),
     notice = getString(Res.string.emergency_notice),
     countdown = { getString(Res.string.emergency_say_countdown, it) },

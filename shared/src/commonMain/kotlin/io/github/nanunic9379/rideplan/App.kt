@@ -218,6 +218,7 @@ fun App(
         // The ride report waiting for the end-of-ride question (#344).
         var pendingReport by remember { mutableStateOf<io.github.nanunic9379.rideplan.personal.PendingReport?>(null) }
         LaunchedEffect(rides.navigating, ride, platform?.rideMap?.ready) {
+            platform?.rideDetection?.navigationChanged(rides.navigating)
             val offline = platform?.rideMap?.ready
             if (rides.navigating && ride != null) offline?.navigationStarted(ride)
             else if (!rides.navigating) offline?.navigationEnded()

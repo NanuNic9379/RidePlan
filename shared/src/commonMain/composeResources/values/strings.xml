@@ -1490,4 +1490,16 @@
     <string name="nav_saver_turn_off">Turn off</string>
     <string name="nav_battery_used">Battery used: %1$s in %2$s</string>
     <string name="nav_battery_used_rate">Battery used: %1$s in %2$s, %3$s per hour</string>
+    <string name="auto_ride_title">Automatic ride detection</string>
+    <string name="auto_ride_body">Detect rides in the background without starting navigation.</string>
+    <string name="auto_ride_consent_title">Allow automatic ride detection?</string>
+    <string name="auto_ride_consent_text">RidePlan uses GPS in a foreground service to detect a ride and records it in the background. GPS and enabled sensor data stay on this phone. A persistent notification is shown; stop recording there or in the app. Battery use may increase.</string>
+    <string name="auto_ride_start">Start detection</string>
+    <string name="auto_ride_stop">Stop detection</string>
+    <string name="auto_ride_shortcut">Add home-screen shortcut</string>
+    <string name="auto_ride_shortcut_hint">Start RidePlan detection from your launcher</string>
+    <string name="auto_ride_status_off">Off</string>
+    <string name="auto_ride_status_waiting">Waiting for movement</string>
+    <string name="auto_ride_status_recording">Recording a ride</string>
+    <string name="auto_ride_status_navigation">Paused during navigation</string>
 </resources>

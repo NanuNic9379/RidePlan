@@ -17,4 +17,15 @@
     <string name="ride_report_saved_text">%1$s, dans %2$s</string>
     <string name="ride_report_open">Ouvrir</string>
     <string name="ride_report_share">Partager</string>
+    <string name="auto_ride_channel">Détection automatique des trajets</string>
+    <string name="auto_ride_notification_waiting">En attente de mouvement. Les trajets enregistrés restent sur ce téléphone.</string>
+    <string name="auto_ride_notification_recording">Trajet détecté. Le GPS et les capteurs activés sont enregistrés.</string>
+    <string name="auto_ride_notification_navigation">En pause : la navigation enregistre ce trajet.</string>
+    <string name="auto_ride_notification_stop">Arrêter la détection</string>
+    <string name="auto_ride_crash_cancel">Je vais bien</string>
+    <string name="auto_ride_name">Trajet enregistré %1$s</string>
+    <string name="auto_ride_crash_message">Chute possible détectée. Touchez « Je vais bien » pour annuler l’alerte.</string>
+    <string name="auto_ride_notification_permission">Autorisez les notifications pour démarrer la détection automatique.</string>
+    <string name="auto_ride_shortcut_unavailable">Ce launcher ne peut pas épingler de raccourcis.</string>
+    <string name="auto_ride_shortcut_long">Démarrer la détection automatique de RidePlan</string>
 </resources>

@@ -1489,4 +1489,16 @@
     <string name="nav_saver_turn_off">Disattiva</string>
     <string name="nav_battery_used">Batteria usata: %1$s in %2$s</string>
     <string name="nav_battery_used_rate">Batteria usata: %1$s in %2$s, %3$s ogni ora</string>
+    <string name="auto_ride_title">Rilevamento automatico dei giri</string>
+    <string name="auto_ride_body">Rileva i giri in background senza avviare la navigazione.</string>
+    <string name="auto_ride_consent_title">Attivare il rilevamento automatico?</string>
+    <string name="auto_ride_consent_text">RidePlan usa il GPS con un servizio in primo piano per rilevare un giro e registrarlo in background. GPS e sensori abilitati restano su questo telefono. Vedrai una notifica permanente; puoi fermare la registrazione dalla notifica o dall'app. Il consumo della batteria può aumentare.</string>
+    <string name="auto_ride_start">Avvia rilevamento</string>
+    <string name="auto_ride_stop">Ferma rilevamento</string>
+    <string name="auto_ride_shortcut">Aggiungi scorciatoia alla schermata Home</string>
+    <string name="auto_ride_shortcut_hint">Avvia il rilevamento RidePlan dal launcher</string>
+    <string name="auto_ride_status_off">Disattivato</string>
+    <string name="auto_ride_status_waiting">In attesa di movimento</string>
+    <string name="auto_ride_status_recording">Registrazione in corso</string>
+    <string name="auto_ride_status_navigation">In pausa durante la navigazione</string>
 </resources>
