@@ -41,20 +41,20 @@ the person is: anyone can republish a copy with their own key.
   (Geofabrik regions all over the world), from packages built with GitHub Actions and published in the
   Releases, with a configurable mirror. The map (PMTiles) can be cut per area directly from the
   public world builds of Protomaps, without hosting anything.
-- **Nostr:** there is no standard format for routes; we have to define it (replaceable event).
+- **Nostr:** ride publishing uses a RidePlan-defined replaceable event format, so other clients may not display it; live positions are encrypted for the ride group.
 
 ## Milestones
 Planned releases and the v1.0 criteria: [RELEASES.md](RELEASES.md).
 
-Status on 24 November 2026 (beta 0.1.142).
+Status on 5 December 2026 (main). The [handbook product page](handbook/product.md) and [README](https://github.com/NanuNic9379/RidePlan/blob/main/README.md) are the current feature reference; the list below records the original milestones.
 
 1. Kotlin Multiplatform app skeleton (Android + iPhone) with a map screen. **Done.**
-2. Offline OpenStreetMap map of an area, anywhere in the world. **Partly done:** online map with an offline map per ride; routing data offline for Italy, more areas in #14.
+2. Offline OpenStreetMap map of an area, anywhere in the world. **Partly done:** online map with an offline map per ride and per-area routing downloads; worldwide coverage remains in #14.
 3. Route between two points with a motorcycle profile. **Done on Android** (Valhalla); iPhone engine still to wire.
-4. Draggable waypoints, prefer curves / avoid motorways. **Done** (#2); field check against Kurviger still open (#4).
+4. Draggable waypoints, prefer curves / avoid motorways. **Done** (#2); the field comparison against Kurviger is tracked in #75.
 5. GPX export and import. **Done.**
 6. Sharing with QR code and link. **Done**, with private zones (#6).
-7. Key identity and publishing / searching routes on Nostr. **In progress** (#3), external signer first.
+7. Key identity and publishing / searching routes on Nostr. **Shipped for optional ride and photo-spot publishing, following, and encrypted live group positions**; community discovery remains in #32.
 
 The initial analysis ([ANALYSIS.md](ANALYSIS.md)) brought more milestones, all as issues:
 curve check, following the ride in the saddle, private zone, range and fuel stations,

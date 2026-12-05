@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Used for online map tiles, road-data downloads, update checks, and rider-requested sharing. -->
+    <!-- Online tiles, road-data downloads and update checks. Nostr publishing/following and live
+         group sharing are opt-in; other network access happens only for rider-requested features. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Turn-by-turn navigation (#5): asked when navigation starts, used only while navigating.
          With the screen off or another app open the navigation service below keeps it going

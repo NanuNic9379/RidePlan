@@ -4,7 +4,7 @@
 - Write from the point of view of the person riding the bike: what changes for them on the road.
 - No libraries that collect data or require accounts with external services.
 - Dependencies must be compatible with GPL-3.0.
-- Code, comments and documentation in English; app texts in English and Italian.
+- Code, comments and documentation in English; app texts in the languages listed under [Translations](#translations).
 
 By contributing you agree that your code is distributed under the GPL-3.0 license and the
 additional store permission described in [LICENSE-STORE.md](LICENSE-STORE.md).
