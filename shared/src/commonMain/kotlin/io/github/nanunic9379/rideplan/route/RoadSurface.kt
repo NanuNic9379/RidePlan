@@ -121,11 +121,13 @@ data class RoadSurfaces(val stretches: List<RoughStretch>) {
 /**
  * What one walk of the route with `trace_attributes` tells about its roads. [roads]: the trunk
  * and primary roads of the route, the only ones that can be `motorroad=yes` (#77, [ValhallaMotorroads]).
+ * [tolls]: the toll stretches (#404).
  */
 data class RoadAttributes(
     val speedLimits: SpeedLimits,
     val surfaces: RoadSurfaces,
     val roads: List<ValhallaTrackCheck.Edge> = emptyList(),
+    val tolls: RoadTolls = RoadTolls.NONE,
 ) {
     companion object {
         val NONE = RoadAttributes(SpeedLimits.NONE, RoadSurfaces.NONE)
@@ -133,26 +135,35 @@ data class RoadAttributes(
 }
 
 /**
- * Speed limits (#31) and unpaved stretches (#9) from a single walk of the computed road: the
- * same `trace_attributes` request ([ValhallaSpeedLimits.request]) asks for both, so the phone
+ * Speed limits (#31), unpaved stretches (#9) and toll stretches (#404) from a single walk of the computed road: the
+ * same `trace_attributes` request ([ValhallaSpeedLimits.request]) asks for all, so the phone
  * walks the route only once.
  */
 object ValhallaRoadAttributes {
     fun compute(shape: List<LatLon>, engine: (String) -> String): RoadAttributes {
         val pieces = ValhallaSpeedLimits.walk(shape, engine) { json, offset ->
-            Triple(
+            Piece(
                 ValhallaSpeedLimits.parse(json, offset),
                 ValhallaRoadSurface.parse(json, offset),
                 ValhallaMotorroads.candidates(ValhallaTrackCheck.parseOpen(json, offset)),
+                ValhallaRoadToll.parse(json, offset),
             )
         }
         if (pieces.isEmpty()) return RoadAttributes.NONE
         return RoadAttributes(
-            SpeedLimits.of(pieces.flatMap { it.first }),
-            RoadSurfaces.of(pieces.flatMap { it.second }),
-            pieces.flatMap { it.third },
+            SpeedLimits.of(pieces.flatMap { it.speedLimits }),
+            RoadSurfaces.of(pieces.flatMap { it.surfaces }),
+            pieces.flatMap { it.roads },
+            RoadTolls.of(pieces.flatMap { it.tolls }),
         )
     }
+
+    private class Piece(
+        val speedLimits: List<SpeedLimit>,
+        val surfaces: List<RoughStretch>,
+        val roads: List<ValhallaTrackCheck.Edge>,
+        val tolls: List<TollStretch>,
+    )
 }
 
 /** Unpaved stretches in one `trace_attributes` response (#9). */
