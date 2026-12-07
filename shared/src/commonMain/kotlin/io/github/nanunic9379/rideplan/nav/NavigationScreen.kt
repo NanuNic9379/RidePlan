@@ -224,7 +224,9 @@ import io.github.nanunic9379.rideplan.ui.TextScale
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
@@ -357,6 +359,8 @@ fun NavigationScreen(
     /** Speed cameras (#13); null = none known. */
     roadNotes: (suspend () -> io.github.nanunic9379.rideplan.route.RoadNotes?)? = null,
     breakReminderMinutes: Int = 120,
+    /** Recenter on the rider this long after the last map gesture (#423); off = only the Recenter button. */
+    autoRecenter: Boolean = true,
     hairpinWarnings: HairpinWarningMode = HairpinWarningMode.SOUND,
     /** Warn this many metres before a possible ZTL (#287); zero = off. */
     ztlWarningM: Int = 500,
@@ -536,6 +540,17 @@ fun NavigationScreen(
                 everyone = false
             }
         }
+    }
+    // After the last gesture the map goes back to the rider by itself (#423); every new gesture
+    // moves the camera again and restarts the wait. Not while the route overview or a friend is framed.
+    LaunchedEffect(state, follow, overview, focus, autoRecenter) {
+        if (follow || overview || focus != null || !autoRecenter) return@LaunchedEffect
+        snapshotFlow { state.cameraPosition to state.cameraMoveReason }
+            .filter { it.second == CameraMoveReason.Gesture }
+            .collectLatest {
+                delay(AUTO_RECENTER_MS)
+                follow = true
+            }
     }
     // The camera rides with the pose every frame instead of easing to each GPS fix (#291):
     // when following starts again it blends from where the map is to the rider first.
@@ -1038,6 +1053,9 @@ private fun RiderChevron(modifier: Modifier) {
 private val RIDER_SIZE = 30.dp
 private const val PROGRESS_STEP_M = 8.0
 private const val RECENTER_MS = 700.0
+
+/** Quiet time after the last map gesture before the camera goes back to the rider (#423). */
+private const val AUTO_RECENTER_MS = 8_000L
 /** Margin around a friend framed from the list (#200), degrees: a few hundred metres. */
 private const val FOCUS_PAD_DEG = 0.003
 private const val NAV_PITCH = 45.0

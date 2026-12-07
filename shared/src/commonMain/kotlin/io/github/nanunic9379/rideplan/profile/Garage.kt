@@ -210,6 +210,8 @@ data class AppSettings(
     val viewpointsOnMap: Boolean = true,
     /** Riding time before a break reminder, in minutes; zero turns it off. */
     val breakReminderMinutes: Int = 120,
+    /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */
+    val autoRecenter: Boolean = true,
     /** Warnings before tight hairpins during navigation. */
     val hairpinWarnings: HairpinWarningMode = HairpinWarningMode.SOUND,
     /** How far before a possible ZTL (#287) the navigation warns, in metres; zero turns it off. */

@@ -973,6 +973,8 @@
     <string name="hairpin_warnings_voice">Sprache</string>
     <string name="ztl_warning_title">ZTL-Warnungen</string>
     <string name="ztl_warning_note">Vor einer Zone mit eingeschränktem Verkehr (ZTL), wie sie in OpenStreetMap eingetragen ist, auch nach einem Umweg. Die Daten können fehlen oder veraltet sein: Beachte immer die Schilder.</string>
+    <string name="auto_recenter_title">Karte automatisch zentrieren</string>
+    <string name="auto_recenter_text">Wenige Sekunden nachdem du die Karte loslässt, springt sie zurück zu deiner Position.</string>
     <string name="ztl_warning_off">Aus</string>
     <string name="nav_hairpin_ahead">Enge Kehre voraus</string>
     <string name="nav_hairpins_series">Mehrere enge Kehren auf den nächsten %1$s km</string>
