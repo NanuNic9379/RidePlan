@@ -417,8 +417,8 @@ class AutomaticRideService : Service() {
         val gyro = manager.getDefaultSensor(Sensor.TYPE_GYROSCOPE) ?: return false
         val accel = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return false
         val listener = RideMotionListener(motionSink)
-        val gyroOk = manager.registerListener(listener, gyro, SensorManager.SENSOR_DELAY_GAME)
-        val accelOk = manager.registerListener(listener, accel, SensorManager.SENSOR_DELAY_GAME)
+        val gyroOk = manager.registerListener(listener, gyro, MotionSamples.SENSOR_PERIOD_US)
+        val accelOk = manager.registerListener(listener, accel, MotionSamples.SENSOR_PERIOD_US)
         if (!gyroOk || !accelOk) { manager.unregisterListener(listener); return false }
         motionListener = listener
         wakeLock = power?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "RidePlan:auto-recording")?.apply {

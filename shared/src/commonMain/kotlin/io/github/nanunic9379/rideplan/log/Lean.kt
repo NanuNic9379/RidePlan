@@ -60,6 +60,13 @@ class MotionSamples(private val capacity: Int = MAX_SAMPLES, initial: Int = 1024
         /** Six hours at 20 Hz: only for the in-memory fallback, without a recording file. */
         const val MAX_SAMPLES = 20 * 3600 * 6
         const val RATE_HZ = 20
+        /**
+         * The sensor period asked of the phone, microseconds: five readings per sample. The system
+         * default of "game" speed is about 50 Hz on most phones, which a 50 ms window turns into
+         * 17 samples a second (#399); this keeps the samples at [RATE_HZ] on any phone that can.
+         * The analysis does not depend on it: it counts time, not samples.
+         */
+        const val SENSOR_PERIOD_US = 1_000_000 / (RATE_HZ * 5)
     }
 }
 
@@ -253,7 +260,7 @@ object LeanAnalysis {
     fun analyze(m: MotionSamples, fixes: List<Fix>): LeanResult {
         val (pct, hz) = RecordingQuality.coverage(m, fixes)
         var sensor = SensorQuality(pct, hz)
-        if (m.size < MotionSamples.RATE_HZ * 60 || fixes.size < 30) return LeanResult(LeanSummary(LeanStatus.TOO_SHORT), null, sensor)
+        if (m.size < 2 || m.timeMs(m.size - 1) - m.timeMs(0) < MIN_ANALYSIS_S * 1000 || fixes.size < 30) return LeanResult(LeanSummary(LeanStatus.TOO_SHORT), null, sensor)
         val gps = GpsSpeed(fixes)
         val calm = calmness(m)
         val up = mountUp(m, gps, calm) ?: return LeanResult(LeanSummary(LeanStatus.TOO_SHORT), null, sensor)
@@ -282,21 +289,42 @@ object LeanAnalysis {
         val fixed: Boolean get() = scatterDeg < MAX_SCATTER_DEG && movedDeg < MAX_MOVED_DEG
     }
 
-    /** The bike's vertical in the phone's axes, from straight steady riding. */
+    /**
+     * The bike's vertical in the phone's axes, from straight steady riding.
+     *
+     * Everything is measured on the mean of each second of steady riding, not on single samples:
+     * the number of samples a second differs between phones (17 Hz on a moto g86 against 20 or 50
+     * elsewhere, with gaps) and engine vibration on a rough road scatters single readings by more
+     * than a loose phone drifts. A phone that is not fixed still shows: its direction changes
+     * from one second to the next, or from the start to the end of the ride (#399).
+     */
     internal fun mountUp(m: MotionSamples, gps: GpsSpeed, calm: Smoothed): Mount? {
-        val chosen = ArrayList<DoubleArray>()
+        val seconds = ArrayList<DoubleArray>()
+        val sum = DoubleArray(3)
+        var n = 0
+        var second = Long.MIN_VALUE
+        fun close() {
+            if (n >= MIN_SECOND_SAMPLES) seconds += normalize(sum.copyOf())
+            sum.fill(0.0)
+            n = 0
+        }
         for (i in 0 until m.size) {
             val t = m.timeMs(i)
             val a = accel(m, i)
             val v = gps.speed(t)
             if (v < 8 || calm.rate(i) > 0.1 || abs(v * gps.yawRate(t)) > 0.5 || abs(gps.accel(t)) > 0.6 || abs(norm(a) - G) > 1.0) continue
-            chosen += normalize(a)
+            val s = t.floorDiv(1000L)
+            if (s != second) { close(); second = s }
+            val u = normalize(a)
+            for (k in 0..2) sum[k] += u[k]
+            n++
         }
-        if (chosen.size < MotionSamples.RATE_HZ * 5) return null
-        val axis = normalize(mean(chosen))
-        val scatter = chosen.sumOf { angle(it, axis) } / chosen.size
+        close()
+        if (seconds.size < MIN_MOUNT_S) return null
+        val axis = normalize(mean(seconds))
+        val scatter = seconds.sumOf { angle(it, axis) } / seconds.size
         // The phone must point the same way at the start, middle and end of the ride.
-        val thirds = chosen.chunked((chosen.size + 2) / 3).map { normalize(mean(it)) }
+        val thirds = seconds.chunked((seconds.size + 2) / 3).map { normalize(mean(it)) }
         val moved = thirds.maxOf { a -> thirds.maxOf { angle(a, it) } }
         return Mount(axis, scatter, moved)
     }
@@ -304,19 +332,20 @@ object LeanAnalysis {
     /** The bike's forward axis, from speeding up and braking in a straight line; null if unclear. */
     internal fun forwardAxis(m: MotionSamples, gps: GpsSpeed, up: DoubleArray, calm: Smoothed): DoubleArray? {
         val sum = DoubleArray(3)
-        var n = 0
+        // Seconds of data, by the time each sample stands for: not a number of samples.
+        var seconds = 0.0
         for (i in 0 until m.size) {
             val t = m.timeMs(i)
             val acc = gps.accel(t)
             if (gps.speed(t) < 4 || abs(acc) < 0.8 || calm.rate(i) > 0.1) continue
             val a = accel(m, i)
             val along = dot(a, up)
-            val h = DoubleArray(3) { a[it] - along * up[it] }
-            for (k in 0..2) sum[k] += sign(acc) * h[k]
-            n++
+            val w = stepS(m, i)
+            for (k in 0..2) sum[k] += sign(acc) * (a[k] - along * up[k]) * w
+            seconds += w
         }
-        if (n < MotionSamples.RATE_HZ) return null
-        if (norm(sum) / n < 0.4) return null
+        if (seconds < MIN_FORWARD_S) return null
+        if (norm(sum) / seconds < 0.4) return null
         val f = normalize(sum)
         // Exactly at right angles to the vertical.
         val along = dot(f, up)
@@ -372,18 +401,23 @@ object LeanAnalysis {
      */
     internal fun calmness(m: MotionSamples): Smoothed {
         val out = FloatArray(m.size * 3)
-        val half = MotionSamples.RATE_HZ / 2
         val sum = DoubleArray(3)
         var from = 0
         var to = -1
         for (i in 0 until m.size) {
-            while (to < minOf(m.size - 1, i + half)) { to++; for (k in 0..2) sum[k] += m.gyro(to, k) }
-            while (from < i - half) { for (k in 0..2) sum[k] -= m.gyro(from, k); from++ }
+            // Half a second either side, by the clock: the same at 10, 17 or 50 samples a second.
+            val t = m.timeMs(i)
+            while (to < m.size - 1 && m.timeMs(to + 1) <= t + CALM_HALF_MS) { to++; for (k in 0..2) sum[k] += m.gyro(to, k) }
+            while (m.timeMs(from) < t - CALM_HALF_MS) { for (k in 0..2) sum[k] -= m.gyro(from, k); from++ }
             val n = to - from + 1
             for (k in 0..2) out[i * 3 + k] = (sum[k] / n).toFloat()
         }
         return Smoothed(out)
     }
+
+    /** The time a sample stands for, seconds: since the one before, at most [MAX_STEP_S] (a gap is no data). */
+    internal fun stepS(m: MotionSamples, i: Int): Double =
+        if (i == 0) 1.0 / MotionSamples.RATE_HZ else ((m.timeMs(i) - m.timeMs(i - 1)) / 1000.0).coerceIn(0.0, MAX_STEP_S)
 
     /** The rotation rate averaged over a second, per sample. */
     internal class Smoothed(private val v: FloatArray) {
@@ -559,6 +593,16 @@ object LeanAnalysis {
 
     private const val MAX_SCATTER_DEG = 8.0
     private const val MAX_MOVED_DEG = 8.0
+    /** The least of the recording that can be analysed, seconds. */
+    private const val MIN_ANALYSIS_S = 60L
+    /** Steady straight riding needed to find the bike's vertical, in whole seconds of it (#399). */
+    private const val MIN_MOUNT_S = 5
+    /** A second of steady riding counts for the mount only with this many samples in it. */
+    private const val MIN_SECOND_SAMPLES = 3
+    /** Hard braking or speeding up needed to find the forward axis, seconds. */
+    private const val MIN_FORWARD_S = 1.0
+    private const val MAX_STEP_S = 0.2
+    private const val CALM_HALF_MS = 500L
     private const val DEG = 180 / PI
 }
 

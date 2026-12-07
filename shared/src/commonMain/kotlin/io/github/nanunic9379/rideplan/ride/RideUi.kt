@@ -269,9 +269,30 @@ class RideScreenState {
     /** Ride received by link and not saved yet (#48): no automatic saving. */
     val isPreview: Boolean get() = ride?.source == Ride.Source.RIDEPLAN_LINK && savedId == null
 
+    /**
+     * A ride opened while navigating (a link or file from the group chat, #399): it waits here until
+     * navigation ends. Showing it at once would end the navigation and throw away what was
+     * recorded so far, with no outing.
+     */
+    var held by mutableStateOf<Result<Ride>?>(null)
+        private set
+
+    /** Keeps [result] for when navigation ends. */
+    fun hold(result: Result<Ride>) {
+        busy = false
+        held = result
+    }
+
+    /** The ride kept by [hold], once navigation is over; null while navigating or when there is none. */
+    fun takeHeld(): Result<Ride>? {
+        if (navigating) return null
+        return held.also { held = null }
+    }
+
     /** Shows the ride or the error. A new ride is not among the saved ones yet. */
     fun show(result: Result<Ride>) {
         busy = false
+        held = null
         groupInvite = result.getOrNull()?.invite
         result.onSuccess { ride = it.copy(invite = null); error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false }.onFailure { error = it }
     }
@@ -333,6 +354,7 @@ class RideScreenState {
     fun goHome() {
         // A plan started from the map goes back to the map, any other ride back to the rides.
         val fromPlan = plan != null
+        held = null
         groupInvite = null
         plan = null
         planLeaving = false

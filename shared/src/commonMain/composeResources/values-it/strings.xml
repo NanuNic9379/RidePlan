@@ -215,6 +215,7 @@
     <string name="nav_battery_settings">Apri impostazioni batteria</string>
     <string name="nav_battery_help">Consigli per il tuo telefono</string>
     <string name="nav_exit">Esci</string>
+    <string name="nav_ride_held">Hai aperto un percorso durante la navigazione. Lo vedrai al termine della navigazione.</string>
     <string name="nav_mute">Silenzia</string>
     <string name="nav_overview">Percorso</string>
     <string name="nav_recenter">Ricentra</string>

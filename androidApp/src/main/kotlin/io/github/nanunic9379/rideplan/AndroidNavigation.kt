@@ -275,8 +275,8 @@ class AndroidNavigation(
         val gyro = manager.getDefaultSensor(Sensor.TYPE_GYROSCOPE) ?: return false
         val accel = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return false
         val l = MotionListener(into)
-        manager.registerListener(l, gyro, SensorManager.SENSOR_DELAY_GAME)
-        manager.registerListener(l, accel, SensorManager.SENSOR_DELAY_GAME)
+        manager.registerListener(l, gyro, MotionSamples.SENSOR_PERIOD_US)
+        manager.registerListener(l, accel, MotionSamples.SENSOR_PERIOD_US)
         motion = l
         // The sensors keep reporting with the screen off only while the CPU is awake (#229).
         wake = power?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "RidePlan:motion")?.apply {

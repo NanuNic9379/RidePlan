@@ -18,8 +18,48 @@ class LeanAnalysisTest {
     private val deg = RideSimulation.deg
     private val total = RideSimulation.total
 
-    private fun simulate(seed: Int, mountDrift: Double = 0.0, sensorStart: Double = 0.0) =
-        RideSimulation.simulate(seed, mountDrift, sensorStart)
+    private fun simulate(seed: Int, mountDrift: Double = 0.0, sensorStart: Double = 0.0, keepSample: (Int) -> Boolean = { true }, vibration: Double = 1.0) =
+        RideSimulation.simulate(seed, mountDrift, sensorStart, keepSample, vibration)
+
+    /**
+     * A phone delivering 17 samples a second, unevenly (#399: a moto g86 reported 17 Hz and the
+     * lean was refused as "moved too much"): every sixth 20 Hz sample is missing, so the gaps are
+     * 50 ms, 50 ms, 50 ms, 50 ms and 100 ms. The analysis counts time, not samples.
+     */
+    @Test
+    fun aPhoneThatSends17IrregularSamplesASecondStillGivesTheLean() {
+        for (seed in 1..3) {
+            val sim = simulate(seed, keepSample = { it % 6 != 5 })
+            val hz = sim.samples.size / total
+            assertTrue(hz in 16.0..17.5, "rate $hz")
+            val result = LeanAnalysis.analyze(sim.samples, sim.fixes)
+            val lean = result.summary
+            assertEquals(LeanStatus.OK, lean.status, "seed $seed: mount ${result.sensor?.mountDeg} moved ${result.sensor?.movedDeg}")
+            assertEquals(listOf(false, true, false), lean.curves.map { it.right }, "seed $seed: ${lean.curves}")
+            lean.curves.zip(listOf(30, 40, 20)).forEach { (c, want) ->
+                assertTrue(abs(c.absLean - want) <= 4, "seed $seed: lean ${c.maxLean}, expected $want")
+            }
+        }
+    }
+
+    /** A firmly mounted phone on a rough road: single readings scatter, the phone does not move (#399). */
+    @Test
+    fun aRoughRoadIsNotAPhoneThatMoved() {
+        for (seed in 1..3) {
+            val sim = simulate(seed, keepSample = { it % 6 != 5 }, vibration = 2.0)
+            val result = LeanAnalysis.analyze(sim.samples, sim.fixes)
+            assertEquals(LeanStatus.OK, result.summary.status, "seed $seed: mount ${result.sensor?.mountDeg} moved ${result.sensor?.movedDeg}")
+            assertTrue(result.sensor!!.mountDeg!! <= 4, "scatter ${result.sensor?.mountDeg}")
+        }
+    }
+
+    @Test
+    fun aSlowPhoneAt10HzStillGivesTheLean() {
+        val sim = simulate(2, keepSample = { it % 2 == 0 })
+        val result = LeanAnalysis.analyze(sim.samples, sim.fixes)
+        assertEquals(LeanStatus.OK, result.summary.status, "moved ${result.sensor?.movedDeg}")
+        assertEquals(listOf(false, true, false), result.summary.curves.map { it.right })
+    }
 
     @Test
     fun findsEveryCurveItsSideAndItsLean() {

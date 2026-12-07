@@ -87,7 +87,12 @@ internal object RideSimulation {
 
     class Sim(val samples: MotionSamples, val fixes: List<Fix>)
 
-    fun simulate(seed: Int, mountDrift: Double = 0.0, sensorStart: Double = 0.0): Sim {
+    /**
+     * [keepSample] decides, by sample number, which of the 20 Hz sensor samples reach the recording: a
+     * phone that delivers fewer or irregular samples (#399) is simulated by dropping some. [vibration]
+     * scales the engine and road vibration on the accelerometer.
+     */
+    fun simulate(seed: Int, mountDrift: Double = 0.0, sensorStart: Double = 0.0, keepSample: (Int) -> Boolean = { true }, vibration: Double = 1.0): Sim {
         val rnd = Random(seed)
         fun noise(sd: Double) = (rnd.nextDouble() + rnd.nextDouble() + rnd.nextDouble() - 1.5) * 2 * sd
         val samples = MotionSamples()
@@ -113,7 +118,7 @@ internal object RideSimulation {
                     altitudeM = 300.0,
                 )
             }
-            if (t >= sensorStart) {
+            if (t >= sensorStart && keepSample(step)) {
                 val tangent = doubleArrayOf(cos(psi), sin(psi), 0.0)
                 val normal = doubleArrayOf(-sin(psi), cos(psi), 0.0)
                 val fWorld = DoubleArray(3) { dv * tangent[it] + v * yawRate * normal[it] } .also { it[2] += g }
@@ -124,7 +129,7 @@ internal object RideSimulation {
                 val f = mulT(m, toBike(fWorld))
                 val w = mulT(m, toBike(wWorld))
                 // Engine vibration on the accelerometer while moving.
-                val vib = if (v > 0.5) 0.6 else 0.05
+                val vib = if (v > 0.5) 0.6 * vibration else 0.05
                 samples.add(
                     t0 + step * 50L,
                     (w[0] + bias[0] + noise(0.01)).toFloat(), (w[1] + bias[1] + noise(0.01)).toFloat(), (w[2] + bias[2] + noise(0.01)).toFloat(),

@@ -215,6 +215,7 @@
     <string name="nav_battery_settings">Akku-Einstellungen öffnen</string>
     <string name="nav_battery_help">Tipps für dein Smartphone</string>
     <string name="nav_exit">Beenden</string>
+    <string name="nav_ride_held">Eine Tour wurde während der Navigation geöffnet. Sie erscheint, wenn die Navigation endet.</string>
     <string name="nav_mute">Stumm</string>
     <string name="nav_overview">Route</string>
     <string name="nav_recenter">Zentrieren</string>

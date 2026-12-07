@@ -416,6 +416,8 @@ class MainActivity : ComponentActivity() {
             }
             val theme = store.data.settings.theme
             LaunchedEffect(theme) { saveNightMode(theme) }
+            // A ride opened during navigation (#399) is shown once the navigation is over.
+            LaunchedEffect(rides.navigating, rides.held) { rides.takeHeld()?.let(::open) }
             DisposableEffect(dark) {
                 val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                 else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
@@ -788,14 +790,19 @@ class MainActivity : ComponentActivity() {
         rides.busy = true
         session.viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching(block) }
-            routeJob?.cancel()
-            // A ride received by link is calculated the way the sender set it up (#50);
-            // your saved preferences do not change and come back with the next ride.
-            result.getOrNull()?.let { rides.options = it.sharedOptions ?: loadOptions() }
-            rides.show(result)
-            // The ride group invite (#197) stays with the screen state, not with the routed ride.
-            result.getOrNull()?.copy(invite = null)?.takeIf { it.needsRoute }?.let(::planRoute)
+            // Not while navigating (#399): it would end the navigation and lose the recording.
+            if (rides.navigating) rides.hold(result) else open(result)
         }
+    }
+
+    private fun open(result: Result<Ride>) {
+        routeJob?.cancel()
+        // A ride received by link is calculated the way the sender set it up (#50);
+        // your saved preferences do not change and come back with the next ride.
+        result.getOrNull()?.let { rides.options = it.sharedOptions ?: loadOptions() }
+        rides.show(result)
+        // The ride group invite (#197) stays with the screen state, not with the routed ride.
+        result.getOrNull()?.copy(invite = null)?.takeIf { it.needsRoute }?.let(::planRoute)
     }
 
     /**
