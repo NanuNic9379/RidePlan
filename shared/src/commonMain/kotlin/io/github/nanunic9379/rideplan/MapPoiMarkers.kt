@@ -24,6 +24,11 @@ import org.maplibre.compose.expressions.dsl.eq
 import org.maplibre.compose.expressions.dsl.feature
 import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.layers.SymbolLayer
+import org.maplibre.compose.interaction.ClickResult
+import org.maplibre.spatialk.geojson.Point
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import io.github.nanunic9379.rideplan.ride.LatLon
 import org.maplibre.compose.sources.VectorSource
 import org.maplibre.compose.sources.getBaseSource
 import org.maplibre.compose.expressions.value.SymbolAnchor
@@ -36,7 +41,7 @@ private const val FUEL_MIN_ZOOM = 11f
 
 /** Replaces the basemap's tiny category glyphs with the same clear pin treatment as photo spots. */
 @Composable
-internal fun MapPoiMarkerLayers(showFuelStations: Boolean = true, showSpeedCameras: Boolean = true, showViewpoints: Boolean = true) {
+internal fun MapPoiMarkerLayers(showFuelStations: Boolean = true, showSpeedCameras: Boolean = true, showViewpoints: Boolean = true, onPinTap: (MapPin) -> Unit = {}) {
     val source = getBaseSource<VectorSource>("openmaptiles") ?: return
     val fuel = rememberVectorPainter(AppIcons.FuelMarker)
     val charging = rememberVectorPainter(AppIcons.ChargingMarker)
@@ -44,25 +49,36 @@ internal fun MapPoiMarkerLayers(showFuelStations: Boolean = true, showSpeedCamer
     val camera = rememberVectorPainter(AppIcons.SpeedCameraMarker)
     // OpenMapTiles puts chargers in class "fuel" too: tell them apart by subclass (#400).
     if (showFuelStations) {
-        MarkerLayer("poi-fuel-markers", source, "fuel", fuel, subclass = true, minZoom = FUEL_MIN_ZOOM)
-        MarkerLayer("poi-charging-markers", source, "charging_station", charging, subclass = true, minZoom = FUEL_MIN_ZOOM)
+        MarkerLayer(source, PinKind.FUEL, "fuel", fuel, onPinTap, minZoom = FUEL_MIN_ZOOM)
+        MarkerLayer(source, PinKind.CHARGING, "charging_station", charging, onPinTap, minZoom = FUEL_MIN_ZOOM)
     }
-    if (showViewpoints) MarkerLayer("poi-viewpoint-markers", source, "viewpoint", viewpoint, subclass = true)
-    if (showSpeedCameras) MarkerLayer("poi-speed-camera-markers", source, "speed_camera", camera, subclass = true)
+    if (showViewpoints) MarkerLayer(source, PinKind.VIEWPOINT, "viewpoint", viewpoint, onPinTap)
+    if (showSpeedCameras) MarkerLayer(source, PinKind.SPEED_CAMERA, "speed_camera", camera, onPinTap)
 }
 
 @Composable
-private fun MarkerLayer(id: String, source: VectorSource, value: String, painter: androidx.compose.ui.graphics.painter.Painter, subclass: Boolean = false, minZoom: Float = 13.5f) {
+private fun MarkerLayer(source: VectorSource, kind: PinKind, value: String, painter: androidx.compose.ui.graphics.painter.Painter, onPinTap: (MapPin) -> Unit, minZoom: Float = 13.5f) {
     SymbolLayer(
-        id = id,
+        id = kind.layerId,
         source = source,
         sourceLayer = "poi",
         minZoom = minZoom,
-        filter = (if (subclass) feature["subclass"] else feature["class"]) eq const(value),
+        filter = feature["subclass"] eq const(value),
         iconImage = image(painter, size = DpSize(40.dp, 48.dp)),
         iconAnchor = const(SymbolAnchor.Bottom),
         iconAllowOverlap = const(true),
         iconIgnorePlacement = const(true),
+        hitPadding = 6.dp,
+        // A tap on a pin opens its card (#401); only on demand, so the pin switches above cover it.
+        onClick = { features ->
+            val f = features.firstOrNull()
+            val p = (f?.geometry as? Point)?.coordinates
+            if (f == null || p == null) ClickResult.Pass else {
+                fun text(key: String) = f.properties?.get(key)?.jsonPrimitive?.contentOrNull
+                onPinTap(MapPin(kind, LatLon(p.latitude, p.longitude), text("name"), text("brand")))
+                ClickResult.Consume
+            }
+        },
     )
 }
 

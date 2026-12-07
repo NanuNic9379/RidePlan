@@ -1557,4 +1557,9 @@
     <string name="take_me_arrived_title">Estás en el inicio</string>
     <string name="take_me_arrived_text">¿Empezar ahora la ruta %1$s?</string>
     <string name="take_me_arrived_start">Empezar la ruta</string>
+    <string name="pin_fuel">Gasolinera</string>
+    <string name="pin_charging">Cargador eléctrico</string>
+    <string name="pin_viewpoint">Mirador</string>
+    <string name="pin_distance_away">a %1$s de ti</string>
+    <string name="pin_take_me_there">Llévame allí</string>
 </resources>

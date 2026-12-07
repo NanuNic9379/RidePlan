@@ -51,6 +51,13 @@ import io.github.nanunic9379.rideplan.profile.SavedRow
 import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.WelcomeScreen
 import io.github.nanunic9379.rideplan.personal.LocalUnits
+import io.github.nanunic9379.rideplan.resources.pin_fuel
+import io.github.nanunic9379.rideplan.resources.pin_charging
+import io.github.nanunic9379.rideplan.resources.pin_viewpoint
+import io.github.nanunic9379.rideplan.resources.pin_distance_away
+import io.github.nanunic9379.rideplan.resources.pin_take_me_there
+import io.github.nanunic9379.rideplan.resources.speed_camera_marker_title
+import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.profile.unitsFor
 import io.github.nanunic9379.rideplan.personal.MainNavBar
 import io.github.nanunic9379.rideplan.personal.PersonalArea
@@ -423,6 +430,10 @@ private fun MapScreen(
         rememberNotesOnRide(ride.line, ride.lengthKm, routeActions?.roadNotes)
     } else null
     var selectedCamera by remember { mutableStateOf<SpeedCamera?>(null) }
+    // A fuel, charger, viewpoint or camera pin tapped on the map (#401).
+    var selectedPin by remember { mutableStateOf<MapPin?>(null) }
+    // "Take me there" waits for the road to the pin, then starts navigating (#401).
+    var pendingPinName by remember { mutableStateOf<String?>(null) }
     // Every mapped ZTL, ride or not (#287), and the one tapped.
     val allZtl = rememberAllZtl(routeActions?.roadNotes)
     var selectedZtl by remember { mutableStateOf<Ztl?>(null) }
@@ -459,6 +470,7 @@ private fun MapScreen(
             showFuelStations = store?.data?.settings?.fuelStationsOnMap != false,
             showSpeedCameras = store?.data?.settings?.speedCameras != false,
             showViewpoints = store?.data?.settings?.viewpointsOnMap != false,
+            onPinTap = { selectedPin = it },
         )
         if (ride == null && offroad) OffroadLayers(roadColors)
         ZtlZonesLayer(allZtl)
@@ -598,6 +610,18 @@ private fun MapScreen(
 
     // Navigate checks first that the ride works without signal (#68).
     val navigate = io.github.nanunic9379.rideplan.route.rememberNavigateCheck(ride, rideMap?.ready, onDownload = { rides.panelOpen = true }) { rides.navigating = true }
+    // "Take me there" (#401): once the road to the pin is ready, keep it as a ride and navigate.
+    LaunchedEffect(ride, rides.route, rides.plan) {
+        val name = pendingPinName ?: return@LaunchedEffect
+        val r = ride ?: return@LaunchedEffect
+        if (rides.plan == null) { pendingPinName = null; return@LaunchedEffect }
+        if (rides.route is RouteState.Failed || rides.route is RouteState.NotCovered) { pendingPinName = null; return@LaunchedEffect }
+        if (!r.straightLines && rides.route == RouteState.Idle) {
+            pendingPinName = null
+            rides.finishPlan(name)
+            navigate()
+        }
+    }
 
     // "Take me to the start" (#402) and its continuation: navigation begins once the road is ready.
     LaunchedEffect(rides.navigateWhenRouted, ride, rides.route) {
@@ -923,6 +947,40 @@ private fun MapScreen(
                 }
             }
         }
+    }
+    selectedPin?.let { pin ->
+        val kindName = stringResource(
+            when (pin.kind) {
+                PinKind.FUEL -> Res.string.pin_fuel
+                PinKind.CHARGING -> Res.string.pin_charging
+                PinKind.VIEWPOINT -> Res.string.pin_viewpoint
+                PinKind.SPEED_CAMERA -> Res.string.speed_camera_marker_title
+            },
+        )
+        val here = me ?: lastKnownPosition()
+        val away = MapPinInfo.distanceText(here, pin.point, LocalUnits.current, decimalComma())
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { selectedPin = null },
+            title = { Text(pin.title ?: kindName) },
+            text = {
+                Column {
+                    if (pin.title != null) Text(kindName, style = MaterialTheme.typography.bodyMedium)
+                    if (away != null) Text(stringResource(Res.string.pin_distance_away, away), style = MaterialTheme.typography.bodyLarge)
+                }
+            },
+            confirmButton = {
+                // Needs a position to route from, and a router to do it.
+                if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) {
+                    androidx.compose.material3.TextButton(onClick = {
+                        selectedPin = null
+                        pendingPinName = pin.title ?: kindName
+                        rides.startPlan(here)
+                        replan { it.withTap(pin.point) }
+                    }) { Text(stringResource(Res.string.pin_take_me_there)) }
+                }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { selectedPin = null }) { Text(stringResource(Res.string.stop_edit_done)) } },
+        )
     }
     selectedPhotoSpot?.let { spot ->
         androidx.compose.material3.AlertDialog(

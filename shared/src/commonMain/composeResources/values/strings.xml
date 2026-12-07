@@ -1557,4 +1557,9 @@
     <string name="take_me_arrived_title">You are at the start</string>
     <string name="take_me_arrived_text">Start the ride %1$s now?</string>
     <string name="take_me_arrived_start">Start the ride</string>
+    <string name="pin_fuel">Fuel station</string>
+    <string name="pin_charging">EV charger</string>
+    <string name="pin_viewpoint">Viewpoint</string>
+    <string name="pin_distance_away">%1$s away</string>
+    <string name="pin_take_me_there">Take me there</string>
 </resources>
