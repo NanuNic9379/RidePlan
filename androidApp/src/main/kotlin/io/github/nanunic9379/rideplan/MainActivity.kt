@@ -322,7 +322,11 @@ class MainActivity : ComponentActivity() {
         nostr = nostrService()
         val rideDetection = io.github.nanunic9379.rideplan.personal.RideDetectionActions(
             active = RideDetectionRuntime.enabled(this),
-            startAction = ::startAutomaticRideDetection,
+            // Called only from the consent dialog on the You tab: confirming it is the consent (#398).
+            startAction = {
+                RideDetectionRuntime.setConsented(this)
+                startAutomaticRideDetection()
+            },
             stopAction = { AutomaticRideService.stop(this) },
             shortcutAction = ::pinAutomaticRideShortcut,
             navigationAction = { AutomaticRideService.navigationChanged(this, it) },
@@ -539,14 +543,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startAutomaticRideDetection() {
-        // The confirmation dialog stores this local consent before it launches the service.
+        // The You tab's dialog records the consent; the launcher shortcut only works after it.
         if (!RideDetectionRuntime.consented(this)) {
-            Toast.makeText(this, R.string.auto_ride_consent_title, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.auto_ride_needs_consent, Toast.LENGTH_LONG).show()
             return
         }
-        RideDetectionRuntime.setConsented(this)
         lifecycleScope.launch {
-            if (!navigation.requestLocation()) return@launch
+            if (!navigation.requestLocation()) {
+                Toast.makeText(this@MainActivity, R.string.auto_ride_location_needed, Toast.LENGTH_LONG).show()
+                return@launch
+            }
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 Toast.makeText(this@MainActivity, R.string.auto_ride_notification_permission, Toast.LENGTH_LONG).show()
                 runCatching {

@@ -18,7 +18,9 @@
     <string name="ride_report_open">Abrir</string>
     <string name="ride_report_share">Compartir</string>
     <string name="auto_ride_channel">Detección automática de rutas</string>
-    <string name="auto_ride_consent_title">Permitir la detección automática</string>
+    <string name="auto_ride_needs_consent">Abre RidePlan, pestaña Tú, y permite primero la detección automática.</string>
+    <string name="auto_ride_location_needed">La detección automática necesita el permiso de ubicación.</string>
+    <string name="auto_ride_stopped">La detección automática se ha detenido. Abre RidePlan para volver a activarla.</string>
     <string name="auto_ride_notification_waiting">Esperando movimiento. Las rutas grabadas se quedan en este teléfono.</string>
     <string name="auto_ride_notification_recording">Ruta detectada. Se están grabando el GPS y los sensores activados.</string>
     <string name="auto_ride_notification_navigation">En pausa: la navegación está grabando esta ruta.</string>

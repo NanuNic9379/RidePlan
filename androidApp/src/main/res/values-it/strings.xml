@@ -18,7 +18,9 @@
     <string name="ride_report_open">Apri</string>
     <string name="ride_report_share">Condividi</string>
     <string name="auto_ride_channel">Rilevamento automatico dei giri</string>
-    <string name="auto_ride_consent_title">Attiva il rilevamento automatico</string>
+    <string name="auto_ride_needs_consent">Apri RidePlan, scheda Tu, e consenti prima il rilevamento automatico.</string>
+    <string name="auto_ride_location_needed">Il rilevamento automatico ha bisogno del permesso di posizione.</string>
+    <string name="auto_ride_stopped">Il rilevamento automatico si è fermato. Apri RidePlan per riattivarlo.</string>
     <string name="auto_ride_notification_waiting">In attesa di movimento. I giri registrati restano su questo telefono.</string>
     <string name="auto_ride_notification_recording">Giro rilevato. GPS e sensori abilitati vengono registrati.</string>
     <string name="auto_ride_notification_navigation">In pausa: la navigazione sta registrando questo giro.</string>

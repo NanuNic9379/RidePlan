@@ -181,7 +181,8 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
                     AppIcons.Route,
                     stringResource(Res.string.auto_ride_shortcut),
                     stringResource(Res.string.auto_ride_shortcut_hint),
-                    onClick = { pinAfterConsent = true; consentOpen = true },
+                    // Already allowed and running: just pin it; otherwise ask first (#398).
+                    onClick = { if (detection.active) detection.addShortcut() else { pinAfterConsent = true; consentOpen = true } },
                 )
             }
         }
