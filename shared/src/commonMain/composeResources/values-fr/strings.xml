@@ -650,6 +650,12 @@
     <string name="day_share">Partager le jour %1$d en GPX</string>
     <string name="days_share_all">Partager chaque jour en GPX</string>
     <string name="fuel_title">Carburant</string>
+    <string name="fuel_estimate">Environ %1$s de carburant</string>
+    <string name="fuel_estimate_cost">Environ %1$s de carburant, coût environ %2$s</string>
+    <string name="fuel_estimate_no_data">Ajoute la consommation de la moto dans le garage pour estimer le carburant.</string>
+    <string name="fuel_price_label">Prix par %1$s</string>
+    <string name="fuel_estimate_hide">Masquer l'estimation de carburant</string>
+    <string name="fuel_estimate_show">Afficher l'estimation de carburant</string>
     <string name="fuel_longest">Plus long tronçon sans station : %1$s</string>
     <string name="fuel_over_range">Plus long que l’autonomie de ta moto (%1$s) :</string>
     <string name="fuel_stretch">de %1$s à %2$s depuis le départ</string>

@@ -649,6 +649,12 @@
     <string name="day_share">Tag %1$d als GPX teilen</string>
     <string name="days_share_all">Jeden Tag als GPX teilen</string>
     <string name="fuel_title">Kraftstoff</string>
+    <string name="fuel_estimate">Etwa %1$s Kraftstoff</string>
+    <string name="fuel_estimate_cost">Etwa %1$s Kraftstoff, Kosten etwa %2$s</string>
+    <string name="fuel_estimate_no_data">Trage den Verbrauch des Motorrads in der Garage ein, um den Kraftstoff zu schätzen.</string>
+    <string name="fuel_price_label">Preis pro %1$s</string>
+    <string name="fuel_estimate_hide">Kraftstoffschätzung ausblenden</string>
+    <string name="fuel_estimate_show">Kraftstoffschätzung anzeigen</string>
     <string name="fuel_longest">Längste Strecke ohne Tankstelle: %1$s</string>
     <string name="fuel_over_range">Länger als die Reichweite deines Motorrads (%1$s):</string>
     <string name="fuel_stretch">von %1$s bis %2$s ab dem Start</string>

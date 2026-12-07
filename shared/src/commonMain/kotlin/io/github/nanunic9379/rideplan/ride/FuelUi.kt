@@ -7,6 +7,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.KeyboardType
+import io.github.nanunic9379.rideplan.personal.LocalFuelUnits
+import io.github.nanunic9379.rideplan.personal.decimalComma
+import io.github.nanunic9379.rideplan.profile.Engine
+import io.github.nanunic9379.rideplan.profile.Measures
+import io.github.nanunic9379.rideplan.profile.parseDecimal
+import io.github.nanunic9379.rideplan.resources.fuel_estimate
+import io.github.nanunic9379.rideplan.resources.fuel_estimate_cost
+import io.github.nanunic9379.rideplan.resources.fuel_estimate_hide
+import io.github.nanunic9379.rideplan.resources.fuel_estimate_no_data
+import io.github.nanunic9379.rideplan.resources.fuel_estimate_show
+import io.github.nanunic9379.rideplan.resources.fuel_price_label
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,7 +82,7 @@ private sealed interface FuelView {
  * the stations near the road with "Refuel here". Only rides with a real road.
  */
 @Composable
-internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: Bike?) {
+internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: Bike?, cost: FuelCostSettings? = null) {
     val ride = state.ride ?: return
     val load = actions?.fuelStations ?: return
     if (ride.straightLines || state.plan != null) return
@@ -98,6 +112,7 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
                 Icon(AppIcons.Fuel, contentDescription = null, tint = if (over.isNotEmpty()) warn else muted, modifier = Modifier.size(20.dp))
                 Text(stringResource(Res.string.fuel_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             }
+            if (cost != null) FuelEstimateRow(totalKm, bike, cost)
             if (report.stations.isEmpty()) {
                 Text(stringResource(Res.string.fuel_none), style = MaterialTheme.typography.bodyMedium)
             }
@@ -134,6 +149,60 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
                     }
                 }
             }
+        }
+    }
+}
+
+/** Switch and price of the fuel estimate (#405), shown with the estimate itself. */
+class FuelCostSettings(
+    val enabled: Boolean,
+    /** Price per litre; null = not set. */
+    val pricePerLitre: Double?,
+    val onChange: (enabled: Boolean, pricePerLitre: Double?) -> Unit,
+)
+
+@Composable
+private fun FuelEstimateRow(km: Double, bike: Bike?, cost: FuelCostSettings) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val fuel = LocalFuelUnits.current
+    val comma = decimalComma()
+    if (!cost.enabled) {
+        TextButton(onClick = { cost.onChange(true, cost.pricePerLitre) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+            Text(stringResource(Res.string.fuel_estimate_show))
+        }
+        return
+    }
+    val estimate = FuelEstimate.of(km, bike?.kmPerLitre.takeIf { bike?.engine != Engine.ELECTRIC }, cost.pricePerLitre)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (estimate == null) {
+            Text(stringResource(Res.string.fuel_estimate_no_data), style = MaterialTheme.typography.bodyMedium, color = muted)
+        } else {
+            val amount = Measures.number(fuel.tankFromLitres(estimate.litres), 1, comma) + " " + fuel.tankSymbol
+            Text(
+                if (estimate.cost != null) stringResource(Res.string.fuel_estimate_cost, amount, Measures.number(estimate.cost, 2, comma))
+                else stringResource(Res.string.fuel_estimate, amount),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+        // The price is shown and typed per displayed unit (litre or gallon), stored per litre.
+        val perUnit = fuel.tankToLitres(1.0)
+        var price by remember(cost.pricePerLitre) {
+            mutableStateOf(cost.pricePerLitre?.let { Measures.number(it * perUnit, 2, comma) }.orEmpty())
+        }
+        OutlinedTextField(
+            value = price,
+            onValueChange = {
+                price = it
+                val parsed = if (it.isBlank()) null else parseDecimal(it)?.div(perUnit)
+                if (it.isBlank() || parsed != null) cost.onChange(true, parsed)
+            },
+            label = { Text(stringResource(Res.string.fuel_price_label, fuel.tankSymbol)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextButton(onClick = { cost.onChange(false, cost.pricePerLitre) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+            Text(stringResource(Res.string.fuel_estimate_hide))
         }
     }
 }

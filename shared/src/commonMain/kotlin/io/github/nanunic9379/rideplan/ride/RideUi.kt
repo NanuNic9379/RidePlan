@@ -548,6 +548,8 @@ fun RideSheet(
     bike: Bike? = null,
     /** All garage bikes, for choosing a bike specific to this ride (#102). */
     bikes: List<Bike> = emptyList(),
+    /** Fuel estimate switch and price (#405); null = not offered. */
+    fuelCost: FuelCostSettings? = null,
     /** The map of this ride for use without signal (#1). */
     offlineMap: @Composable (Ride) -> Unit = {},
     /** Ride groups (#197); null = "Ride together" is not offered. */
@@ -637,7 +639,7 @@ fun RideSheet(
         ) {
             RouteSection(route, routeActions, ride)
             RideNotes(ride, route)
-            FuelSection(state, routeActions, bike)
+            FuelSection(state, routeActions, bike, fuelCost)
             RoadNotesSection(state, routeActions)
             CountryWarningsSection(ride)
             TrackBansSection(ride, bike?.avoidsMotorways == true, routeActions?.checkTrack)
