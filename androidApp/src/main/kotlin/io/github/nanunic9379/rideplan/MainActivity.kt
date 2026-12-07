@@ -80,6 +80,8 @@ import io.github.nanunic9379.rideplan.route.CellsDownload
 import io.github.nanunic9379.rideplan.route.OutsideStop
 import io.github.nanunic9379.rideplan.route.outsideStops
 import io.github.nanunic9379.rideplan.route.DataDownload
+import io.github.nanunic9379.rideplan.route.AutoData
+import io.github.nanunic9379.rideplan.route.areaIds
 import io.github.nanunic9379.rideplan.route.RegionDownload
 import io.github.nanunic9379.rideplan.route.routed
 import io.github.nanunic9379.rideplan.route.toggledStop
@@ -293,6 +295,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         cleanUnusedMapData()
+        session.watchAutoData()
         val backupActions = BackupActions(
             save = { saveBackup.launch("rideplan-backup.json") },
             restore = { restoreBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
@@ -811,6 +814,8 @@ class MainActivity : ComponentActivity() {
                 val points = ride.stops.map { it.point }
                 val local: RoutingData? = withContext(Dispatchers.IO) { router.localData(points) }
                 if (local != null) {
+                    // Packs fetched by themselves for another ride stay while this one is open (#418).
+                    withContext(Dispatchers.IO) { runCatching { router.hold(AutoData.OPEN_RIDE, points) } }
                     compute(ride, local)
                 } else {
                     var outside = emptyList<OutsideStop>()
@@ -829,6 +834,8 @@ class MainActivity : ComponentActivity() {
                             ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NotCovered(outside) }
                         download is CellsDownload && download.packs.isEmpty() -> compute(ride, RoutingData.Cells(download.cells, download.area))
                         download is AreasDownload && download.ready -> compute(ride, download.data)
+                        // Fetched by itself while the route waits (#418), within the rider's network rules.
+                        session.autoDecision(download) == AutoData.Decision.AUTO -> fetch(ride, download, automatic = true)
                         else -> rides.route = RouteState.NeedsData(download)
                     }
                 }
@@ -844,23 +851,35 @@ class MainActivity : ComponentActivity() {
         }
         routeJob?.cancel()
         routeJob = session.viewModelScope.launch {
-            rides.route = RouteState.Downloading(data, 0)
-            routeStep(ride) {
-                val progress = { done: Long -> rides.route = RouteState.Downloading(data, done) }
-                when (data) {
-                    is RegionDownload -> {
-                        withContext(Dispatchers.IO) { router.download(data.region, isActive = { isActive }, progress) }
-                        compute(ride, RoutingData.Region(data.region))
-                    }
-                    is CellsDownload -> {
-                        withContext(Dispatchers.IO) { router.download(data, isActive = { isActive }, progress) }
-                        compute(ride, RoutingData.Cells(data.cells, data.area))
-                    }
-                    is AreasDownload -> {
-                        withContext(Dispatchers.IO) { router.download(data, isActive = { isActive }, progress) }
-                        compute(ride, data.data)
-                    }
-                }
+            routeStep(ride) { fetch(ride, data, automatic = false) }
+        }
+    }
+
+    /**
+     * Downloads [data] and routes [ride] with it. [automatic] (#418): fetched by itself, a short
+     * status line with the area names, and the packs are temporary (removed when the ride closes,
+     * unless another ride needs them). Otherwise the rider asked: the packs stay.
+     */
+    private suspend fun fetch(ride: Ride, data: DataDownload, automatic: Boolean) {
+        val names = if (automatic) withContext(Dispatchers.IO) {
+            val byId = router.areas().associate { it.id to it.name }
+            data.areaIds().map { byId[it] ?: it }
+        } else emptyList()
+        val holder = if (automatic) AutoData.OPEN_RIDE else null
+        rides.route = RouteState.Downloading(data, 0, automatic, names)
+        val progress = { done: Long -> rides.route = RouteState.Downloading(data, done, automatic, names) }
+        when (data) {
+            is RegionDownload -> {
+                withContext(Dispatchers.IO) { router.download(data.region, isActive = { isActive }, progress) }
+                compute(ride, RoutingData.Region(data.region))
+            }
+            is CellsDownload -> {
+                withContext(Dispatchers.IO) { router.download(data, isActive = { isActive }, progress, holder) }
+                compute(ride, RoutingData.Cells(data.cells, data.area))
+            }
+            is AreasDownload -> {
+                withContext(Dispatchers.IO) { router.download(data, isActive = { isActive }, progress, holder) }
+                compute(ride, data.data)
             }
         }
     }
