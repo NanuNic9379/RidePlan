@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.ride
 
+import io.github.nanunic9379.rideplan.route.ValhallaRoute
 import kotlin.math.roundToInt
 
 /**
@@ -77,8 +78,11 @@ data class StopPlan(
 
 /**
  * The timetable of a ride (#10): when the group gets to each stop and leaves it.
- * Riding time is spread along the ride by distance, so the times are estimates
- * ([Row.estimated]); a planned time ([StopPlan.time]) is taken as it is.
+ * Riding time comes from the engine's own time of each leg when the route was computed on the
+ * phone (#83): a motorway leg and a mountain pass of the same length take different times. A
+ * GPX track, or a ride saved before #83, spreads the riding time along the ride by distance.
+ * Either way the times are estimates ([Row.estimated]); a planned time ([StopPlan.time]) is
+ * taken as it is.
  */
 data class Timetable(
     val rows: List<Row>,
@@ -87,6 +91,8 @@ data class Timetable(
     val pauseMinutes: Int,
     /** True when the riding time comes from an average speed, not from a computed route. */
     val roughSpeed: Boolean,
+    /** True when each leg has the engine's own time (#83), false when split by distance. */
+    val legTimes: Boolean = false,
 ) {
     /**
      * [arrival] and [departure]: minutes after midnight of the first day (may exceed 1440);
@@ -115,13 +121,22 @@ data class Timetable(
         /**
          * [km] and [seconds]: the length and riding time of the whole ride (from the route);
          * without [seconds] the time comes from [ROUGH_KMH].
+         * [legs]: the riding time from each stop to the next ([RouteInfo.legSeconds], #83); used
+         * when there is one per pair of stops, otherwise the time is split by distance.
          */
-        fun of(ride: Ride, km: Double = ride.lengthKm, seconds: Double? = ride.route?.seconds): Timetable {
+        fun of(
+            ride: Ride,
+            km: Double = ride.lengthKm,
+            seconds: Double? = ride.route?.seconds,
+            legs: List<Double>? = ride.route?.legSeconds,
+        ): Timetable {
             val stops = ride.stops
-            val riding = seconds ?: (km / ROUGH_KMH * 3600)
-            val legs = legKm(ride)
-            val sum = legs.sum()
-            val legSeconds = legs.map { if (sum > 0) riding * it / sum else 0.0 }
+            val timed = legs?.takeIf { l -> l.size == stops.size - 1 && l.all { it >= 0 && it.isFinite() } && l.sum() > 0 }
+            val riding = seconds ?: timed?.sum() ?: (km / ROUGH_KMH * 3600)
+            val shares = timed ?: legKm(ride)
+            val sum = shares.sum()
+            // The legs always add up to the riding time shown in the totals.
+            val legSeconds = shares.map { if (sum > 0) riding * it / sum else 0.0 }
             val rows = ArrayList<Row>(stops.size)
             var clock: Double? = null
             stops.forEachIndexed { i, stop ->
@@ -149,8 +164,29 @@ data class Timetable(
                     // The pause at the finish is not part of the ride.
                     total - (stops.lastOrNull()?.plan?.pauseMinutes ?: 0)
                 },
-                roughSpeed = seconds == null,
+                roughSpeed = seconds == null && timed == null,
+                legTimes = timed != null,
             )
+        }
+
+        /**
+         * The riding time from each stop of [stops] to the next (#83), from the engine's time of
+         * each of its legs ([routerLegs], see [ValhallaRoute.breaks]): a leg that passes through
+         * points that are not stops for the engine is shared among them by distance along
+         * [track]. Null when the legs do not match the stops (an older response, a re-route).
+         */
+        fun stopLegSeconds(stops: List<Stop>, track: List<LatLon>, routerLegs: List<Double>): List<Double>? {
+            if (stops.size < 2) return null
+            val breaks = ValhallaRoute.breaks(stops)
+            if (routerLegs.size != breaks.size - 1) return null
+            if (routerLegs.any { it < 0 || !it.isFinite() }) return null
+            val km = legKm(stops.map { it.point }, track)
+            val out = DoubleArray(stops.size - 1)
+            breaks.zipWithNext().forEachIndexed { j, (a, b) ->
+                val part = (a until b).sumOf { km[it] }
+                for (i in a until b) out[i] = if (part > 0) routerLegs[j] * km[i] / part else routerLegs[j] / (b - a)
+            }
+            return out.toList()
         }
 
         /**
@@ -169,10 +205,10 @@ data class Timetable(
          * Distance of each leg (stop i to stop i+1): along the track when there is one, as the
          * crow flies otherwise. Only the proportions matter.
          */
-        internal fun legKm(ride: Ride): List<Double> {
-            val stops = ride.stops.map { it.point }
+        internal fun legKm(ride: Ride): List<Double> = legKm(ride.stops.map { it.point }, ride.track)
+
+        private fun legKm(stops: List<LatLon>, track: List<LatLon>): List<Double> {
             if (stops.size < 2) return emptyList()
-            val track = ride.track
             if (track.size < 2) return stops.zipWithNext { a, b -> distanceKm(a, b) }
             val along = DoubleArray(track.size)
             for (i in 1 until track.size) along[i] = along[i - 1] + distanceKm(track[i - 1], track[i])
@@ -216,7 +252,20 @@ object RideSheet {
         val updated: (note: String) -> String,
         /** A clock time as the phone shows it (#82). */
         val clock: (minutes: Int) -> String = { StopPlan.timeText(it) },
+        /** "Toll roads 34 km" (#85), the distance already written; null leaves the line out. */
+        val toll: ((distance: String) -> String)? = null,
+        /** "Unpaved 3 km (3%)" (#85), the distance and the share already written. */
+        val unpaved: ((distance: String, percent: String) -> String)? = null,
     )
+
+    /**
+     * "Toll roads 34 km · Unpaved 3 km (3%)" (#85), or null when the road was not walked edge by
+     * edge (a GPX track, a ride saved before #85) or no label is given.
+     */
+    fun roadsLine(labels: Labels, km: Double, tollKm: Double?, unpavedKm: Double?): String? = listOfNotNull(
+        tollKm?.let { t -> labels.toll?.invoke(labels.distance(t)) },
+        unpavedKm?.let { u -> labels.unpaved?.invoke(labels.distance(u), RoadMix.percentText(u, km)) },
+    ).takeIf { it.isNotEmpty() }?.joinToString(" · ")
 
     fun text(
         ride: Ride,
@@ -226,8 +275,11 @@ object RideSheet {
         seconds: Double? = ride.route?.seconds,
         zones: List<PrivateZone> = emptyList(),
         link: String? = null,
+        legs: List<Double>? = ride.route?.legSeconds,
+        tollKm: Double? = ride.route?.tollKm,
+        unpavedKm: Double? = ride.route?.unpavedKm,
     ): String {
-        val table = Timetable.of(ride, km, seconds)
+        val table = Timetable.of(ride, km, seconds, legs)
         val sb = StringBuilder()
         val version = ride.version
         sb.append(name)
@@ -237,6 +289,7 @@ object RideSheet {
         sb.append(labels.distance(km)).append(" · ")
             .append(labels.totals(labels.duration(table.ridingSeconds), labels.duration(table.totalSeconds)))
             .append('\n')
+        roadsLine(labels, km, tollKm, unpavedKm)?.let { sb.append(it).append('\n') }
         sb.append('\n')
         ride.stops.forEachIndexed { i, stop ->
             val row = table.rows[i]
@@ -263,5 +316,18 @@ object RideSheet {
         if (link != null) sb.append('\n').append(link).append('\n')
         if (OsmCredit.applies(ride)) sb.append('\n').append(OsmCredit.TEXT).append('\n')
         return sb.toString().trimEnd() + "\n"
+    }
+}
+
+/** Toll and unpaved road on the ride sheet (#85). */
+object RoadMix {
+    /**
+     * The share of [partKm] in a ride [km] long, in whole percent: "3"; "<1" for a little that
+     * would round to nothing, so a few hundred metres of gravel are not shown as 0%.
+     */
+    fun percentText(partKm: Double, km: Double): String {
+        if (km <= 0 || partKm <= 0) return "0"
+        val p = partKm / km * 100
+        return if (p < 0.5) "<1" else p.roundToInt().coerceAtMost(100).toString()
     }
 }

@@ -686,6 +686,10 @@
     <string name="sheet_pause">%1$d min stop</string>
     <string name="sheet_private">Private place</string>
     <string name="sheet_updated_note">What changed: %1$s</string>
+    <string name="sheet_toll">Toll roads %1$s</string>
+    <string name="sheet_unpaved">Unpaved %1$s (%2$s%)</string>
+    <string name="sheet_roads_switch">Toll and unpaved km on the ride sheet</string>
+    <string name="sheet_roads_help">How many km of the computed route are on toll roads and unpaved, on the ride sheet and in the shared text.</string>
     <string name="purpose_meeting">Meeting point</string>
     <string name="purpose_fuel">Fuel</string>
     <string name="purpose_coffee">Coffee</string>

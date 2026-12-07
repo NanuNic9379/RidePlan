@@ -686,6 +686,10 @@
     <string name="sheet_pause">arrêt de %1$d min</string>
     <string name="sheet_private">Lieu privé</string>
     <string name="sheet_updated_note">Ce qui a changé : %1$s</string>
+    <string name="sheet_toll">Routes à péage %1$s</string>
+    <string name="sheet_unpaved">Non goudronné %1$s (%2$s %)</string>
+    <string name="sheet_roads_switch">Km à péage et non goudronnés dans la fiche du trajet</string>
+    <string name="sheet_roads_help">Combien de km de l’itinéraire calculé sont à péage et non goudronnés, dans la fiche du trajet et dans le texte partagé.</string>
     <string name="purpose_meeting">Rendez-vous</string>
     <string name="purpose_fuel">Essence</string>
     <string name="purpose_coffee">Café</string>

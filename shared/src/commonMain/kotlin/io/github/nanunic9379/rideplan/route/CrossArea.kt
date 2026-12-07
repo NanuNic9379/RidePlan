@@ -243,6 +243,10 @@ object CrossArea {
         val rough = ArrayList<RoughStretch>()
         val motorroads = ArrayList<BanStretch>()
         val tolls = ArrayList<TollStretch>()
+        // Per-leg times (#83): a hidden junction is a "break" for the engine but not a stop of
+        // the ride, so the leg that ends there and the one that starts there are one leg.
+        val legSeconds = ArrayList<Double>()
+        var legsTimed = true
         var alongM = 0.0
         parts.forEachIndexed { i, part ->
             val same = shape.isNotEmpty() && part.shape.isNotEmpty() && shape.last() == part.shape.first()
@@ -271,6 +275,14 @@ object CrossArea {
             part.surfaces.stretches.mapTo(rough) { it.copy(fromM = it.fromM + startM, toM = it.toM + startM) }
             part.motorroads.mapTo(motorroads) { it.copy(fromM = it.fromM + startM, toM = it.toM + startM) }
             part.tolls.stretches.mapTo(tolls) { it.copy(fromM = it.fromM + startM, toM = it.toM + startM) }
+            if (part.legSeconds.isEmpty()) legsTimed = false
+            part.legSeconds.forEachIndexed { k, t ->
+                if (k == 0 && i > 0 && legs[i - 1].after != null && legSeconds.isNotEmpty()) {
+                    legSeconds[legSeconds.lastIndex] = legSeconds.last() + t
+                } else {
+                    legSeconds += t
+                }
+            }
         }
         return ValhallaRoute.Result(
             shape = shape,
@@ -281,6 +293,8 @@ object CrossArea {
             surfaces = RoadSurfaces.of(rough),
             motorroads = motorroads,
             tolls = RoadTolls.of(tolls),
+            legSeconds = if (legsTimed) legSeconds else emptyList(),
+            roadsWalked = parts.all { it.roadsWalked },
         )
     }
 

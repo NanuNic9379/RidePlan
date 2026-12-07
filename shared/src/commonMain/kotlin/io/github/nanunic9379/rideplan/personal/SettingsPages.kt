@@ -75,6 +75,8 @@ import io.github.nanunic9379.rideplan.resources.export_title
 import io.github.nanunic9379.rideplan.resources.fuel_map_help
 import io.github.nanunic9379.rideplan.resources.toll_estimate_help
 import io.github.nanunic9379.rideplan.resources.toll_estimate_switch
+import io.github.nanunic9379.rideplan.resources.sheet_roads_help
+import io.github.nanunic9379.rideplan.resources.sheet_roads_switch
 import io.github.nanunic9379.rideplan.resources.fuel_map_toggle
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_note
 import io.github.nanunic9379.rideplan.resources.battery_saver_auto
@@ -517,6 +519,10 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             GroupDivider()
             SwitchRow(null, stringResource(Res.string.toll_estimate_switch), stringResource(Res.string.toll_estimate_help), s.tollEstimate) { v ->
                 store.update { it.copy(settings = it.settings.copy(tollEstimate = v)) }
+            }
+            GroupDivider()
+            SwitchRow(null, stringResource(Res.string.sheet_roads_switch), stringResource(Res.string.sheet_roads_help), s.roadMixOnSheet) { v ->
+                store.update { it.copy(settings = it.settings.copy(roadMixOnSheet = v)) }
             }
             GroupDivider()
             SwitchRow(AppIcons.SpeedCameraMarker, stringResource(Res.string.speed_cameras), stringResource(Res.string.speed_cameras_text), s.speedCameras, preserveIconColors = true) { v ->
