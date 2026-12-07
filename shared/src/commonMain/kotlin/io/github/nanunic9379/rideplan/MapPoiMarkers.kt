@@ -19,9 +19,14 @@ import org.maplibre.compose.expressions.value.SymbolAnchor
 internal fun MapPoiMarkerLayers(showFuelStations: Boolean = true, showSpeedCameras: Boolean = true) {
     val source = getBaseSource<VectorSource>("openmaptiles") ?: return
     val fuel = rememberVectorPainter(AppIcons.FuelMarker)
+    val charging = rememberVectorPainter(AppIcons.ChargingMarker)
     val viewpoint = rememberVectorPainter(AppIcons.ViewpointMarker)
     val camera = rememberVectorPainter(AppIcons.SpeedCameraMarker)
-    if (showFuelStations) MarkerLayer("poi-fuel-markers", source, "fuel", fuel)
+    // OpenMapTiles puts chargers in class "fuel" too: tell them apart by subclass (#400).
+    if (showFuelStations) {
+        MarkerLayer("poi-fuel-markers", source, "fuel", fuel, subclass = true)
+        MarkerLayer("poi-charging-markers", source, "charging_station", charging, subclass = true)
+    }
     MarkerLayer("poi-viewpoint-markers", source, "viewpoint", viewpoint, subclass = true)
     if (showSpeedCameras) MarkerLayer("poi-speed-camera-markers", source, "speed_camera", camera, subclass = true)
 }
