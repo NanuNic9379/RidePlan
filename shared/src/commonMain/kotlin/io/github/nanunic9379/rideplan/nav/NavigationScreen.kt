@@ -68,6 +68,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -205,6 +207,7 @@ import io.github.nanunic9379.rideplan.resources.now_playing_controls_hide
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_next
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_pause
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_play
+import io.github.nanunic9379.rideplan.resources.now_playing_controls_show
 import io.github.nanunic9379.rideplan.ride.EMPTY_FEATURES
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -226,6 +229,7 @@ import io.github.nanunic9379.rideplan.ui.TabularFigures
 import io.github.nanunic9379.rideplan.ui.TextScale
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
+import kotlin.time.TimeSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -289,8 +293,38 @@ private fun NowPlayingBubble(
     val playLabel = stringResource(Res.string.now_playing_controls_play)
     val pauseLabel = stringResource(Res.string.now_playing_controls_pause)
     val nextLabel = stringResource(Res.string.now_playing_controls_next)
+    // A round icon until tapped (#431), then the controls until 30 s pass without a touch on them.
+    val clock = remember { TimeSource.Monotonic.markNow() }
+    val now = { clock.elapsedNow().inWholeMilliseconds }
+    var fold by remember { mutableStateOf(NowPlayingFold()) }
+    LaunchedEffect(fold) {
+        val wait = fold.collapseInMs(now()) ?: return@LaunchedEffect
+        delay(wait)
+        fold = fold.at(now())
+    }
+    if (!fold.expanded) {
+        Surface(
+            modifier = modifier.size(56.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 4.dp,
+        ) {
+            IconButton(onClick = { fold = fold.touched(now()) }, modifier = Modifier.fillMaxSize()) {
+                Icon(AppIcons.MusicNote, contentDescription = stringResource(Res.string.now_playing_controls_show))
+            }
+        }
+        return
+    }
     Surface(
-        modifier = modifier.widthIn(max = 340.dp),
+        modifier = modifier.widthIn(max = 340.dp).pointerInput(Unit) {
+            // Any touch on the open controls, a drag included, restarts the wait.
+            awaitPointerEventScope {
+                while (true) {
+                    if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) fold = fold.touched(now())
+                }
+            }
+        },
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -309,7 +343,7 @@ private fun NowPlayingBubble(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Button(
-                onClick = onToggle,
+                onClick = { fold = fold.touched(now()); onToggle() },
                 enabled = info.canToggle,
                 modifier = Modifier.size(ButtonHeight),
                 shape = CircleShape,
@@ -322,7 +356,7 @@ private fun NowPlayingBubble(
                 )
             }
             Button(
-                onClick = onNext,
+                onClick = { fold = fold.touched(now()); onNext() },
                 enabled = info.canSkipNext,
                 modifier = Modifier.size(ButtonHeight),
                 shape = CircleShape,

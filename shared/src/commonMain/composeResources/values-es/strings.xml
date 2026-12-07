@@ -871,6 +871,7 @@
     <string name="now_playing_controls_pause">Pausa</string>
     <string name="now_playing_controls_next">Pista siguiente</string>
     <string name="now_playing_controls_hide">Ocultar controles multimedia</string>
+    <string name="now_playing_controls_show">Mostrar controles multimedia</string>
     <string name="nav_camera">Radar a %1$s</string>
     <string name="nav_say_camera">Radar más adelante</string>
     <string name="nav_say_camera_limit">Radar más adelante, límite %1$d</string>
