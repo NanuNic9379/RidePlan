@@ -1475,6 +1475,10 @@
     <string name="friend_warning_stopped">%1$s lleva unos minutos sin moverse</string>
     <string name="friend_warning_you_behind">Te has quedado atrás: el grupo va %1$s por delante</string>
     <string name="friend_warning_behind">%1$s va %2$s por detrás del grupo</string>
+    <string name="live_menu_desc">Menú de compartir en vivo: %1$d motoristas en el mapa</string>
+    <string name="live_show_everyone">Mostrar a todos</string>
+    <string name="live_riders_list">Lista de motoristas</string>
+    <string name="live_menu_close">Cerrar el menú de compartir en vivo</string>
     <string name="live_share_start">Compartir mi posición con el grupo</string>
     <string name="live_share_stop">Dejar de compartir</string>
     <string name="live_share_on">Tu posición se comparte con el grupo</string>

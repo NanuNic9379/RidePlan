@@ -17,10 +17,16 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.live_menu_close
+import io.github.nanunic9379.rideplan.resources.live_menu_desc
+import io.github.nanunic9379.rideplan.resources.live_riders_list
+import io.github.nanunic9379.rideplan.resources.live_show_everyone
 import io.github.nanunic9379.rideplan.resources.live_share_dismiss
 import io.github.nanunic9379.rideplan.resources.live_share_offline
 import io.github.nanunic9379.rideplan.resources.live_share_on
@@ -101,6 +107,56 @@ fun ShareStoppedBanner(hub: LiveShareHub, modifier: Modifier = Modifier) {
             Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
             TextButton(onClick = { hub.lastStop = null }, Modifier.align(Alignment.End).heightIn(min = 48.dp)) {
                 Text(stringResource(Res.string.live_share_dismiss))
+            }
+        }
+    }
+}
+
+/**
+ * The live-share controls folded into one button (#406): a group icon with how many riders are on
+ * the map. Filled while the rider shares or the menu is open; a tap opens [LiveSharePanel].
+ */
+@Composable
+fun LiveShareMenuButton(riders: Int, sharing: Boolean, expanded: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val description = stringResource(if (expanded) Res.string.live_menu_close else Res.string.live_menu_desc, riders)
+    val mod = modifier.heightIn(min = 64.dp).semantics { contentDescription = description }
+    val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+        Icon(AppIcons.Group, contentDescription = null, modifier = Modifier.size(28.dp))
+        Text("$riders", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
+    }
+    if (sharing || expanded) Button(onClick = onClick, modifier = mod, shape = Radius.Control, content = content)
+    else FilledTonalButton(onClick = onClick, modifier = mod, shape = Radius.Control, content = content)
+}
+
+/**
+ * What the menu of [LiveShareMenuButton] shows when open: the share switch with its status, "Show
+ * everyone" (the map keeps all riders and you in view until it is moved by hand) and the riders list.
+ */
+@Composable
+fun LiveSharePanel(
+    hub: LiveShareHub?,
+    savedId: String?,
+    showingEveryone: Boolean,
+    canShowEveryone: Boolean,
+    onToggleEveryone: () -> Unit,
+    onOpenList: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (hub != null && savedId != null) ShareControl(hub, savedId, Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (canShowEveryone) {
+                val mod = Modifier.weight(1f).heightIn(min = 64.dp)
+                val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+                    Text(stringResource(Res.string.live_show_everyone), style = MaterialTheme.typography.titleMedium)
+                }
+                if (showingEveryone) Button(onClick = onToggleEveryone, modifier = mod, shape = Radius.Control, content = label)
+                else FilledTonalButton(onClick = onToggleEveryone, modifier = mod, shape = Radius.Control, content = label)
+            }
+            if (onOpenList != null) {
+                FilledTonalButton(onClick = onOpenList, modifier = Modifier.weight(1f).heightIn(min = 64.dp), shape = Radius.Control) {
+                    Text(stringResource(Res.string.live_riders_list), style = MaterialTheme.typography.titleMedium)
+                }
             }
         }
     }
