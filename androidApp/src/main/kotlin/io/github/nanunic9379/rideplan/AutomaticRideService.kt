@@ -118,6 +118,7 @@ class AutomaticRideService : Service() {
     private var noSensors = false
     private var settings: io.github.nanunic9379.rideplan.profile.AppSettings? = null
     private var status = RideDetectionStatus.OFF
+    private var started = false
     private val tick = object : Runnable {
         override fun run() {
             if (!RideDetectionRuntime.enabled(this@AutomaticRideService)) return
@@ -147,6 +148,7 @@ class AutomaticRideService : Service() {
         when (intent?.action) {
             ACTION_STOP -> {
                 RideDetectionRuntime.setEnabled(this, false)
+                started = false
                 scope.launch { finishRide(); status = RideDetectionStatus.OFF; publish(); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
                 return START_NOT_STICKY
             }
@@ -166,13 +168,24 @@ class AutomaticRideService : Service() {
             stopSelf(startId)
             return START_NOT_STICKY
         }
+        // A second start (the shortcut, the You tab) must not reset a ride being recorded.
+        // startForeground() is still due after every startForegroundService().
+        if (started) {
+            runCatching { startForegroundNow() }
+            publish()
+            return START_STICKY
+        }
         try {
             startForegroundNow()
         } catch (_: Exception) {
+            // Typically Android 14+ refusing a location service restarted from the background:
+            // say so instead of stopping in silence (#398).
             RideDetectionRuntime.setEnabled(this, false)
+            notifyStopped()
             stopSelf(startId)
             return START_NOT_STICKY
         }
+        started = true
         settings = RideDetectionRuntime.store(this).data.settings
         emergency = settings?.emergency
         crash = emergency?.takeIf { it.active }?.let { CrashDetector() }
@@ -201,6 +214,22 @@ class AutomaticRideService : Service() {
         manager?.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.auto_ride_channel), NotificationManager.IMPORTANCE_LOW))
         val type = if (Build.VERSION.SDK_INT >= 29) android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
         ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), type)
+    }
+
+    /** A plain notification: detection stopped and the rider has to start it again from the app. */
+    private fun notifyStopped() {
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.auto_ride_channel), NotificationManager.IMPORTANCE_LOW))
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val open = packageManager.getLaunchIntentForPackage(packageName)?.let { PendingIntent.getActivity(this, 0, it, flags) }
+        val n = NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_nav_notification)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.auto_ride_stopped))
+            .setAutoCancel(true)
+            .apply { if (open != null) setContentIntent(open) }
+            .build()
+        runCatching { manager.notify(NOTIFICATION_ID, n) }
     }
 
     private fun publish() {
@@ -295,7 +324,6 @@ class AutomaticRideService : Service() {
         motion = if (s.leanStats) MotionSamples() else null
         noSensors = false
         raw = if (s.leanStats || s.keepRawRide) RideRecording(files).also { it.begin() } else null
-        crash?.let { }
         val needsSensors = s.leanStats || emergency?.active == true
         if (needsSensors && !startMotion()) noSensors = s.leanStats
         lastMovingAt = SystemClock.elapsedRealtime()
