@@ -305,6 +305,8 @@ object ValhallaRoute {
         val surfaces: RoadSurfaces = RoadSurfaces.NONE,
         /** Stretches on roads closed under 150 cc (#77, [ValhallaMotorroads]); empty unless checked. */
         val motorroads: List<BanStretch> = emptyList(),
+        /** Toll stretches along [shape] (#404); empty if not computed or none. */
+        val tolls: RoadTolls = RoadTolls.NONE,
         /** Routes returned by Valhalla when the request has exactly two locations. */
         val alternatives: List<Result> = emptyList(),
     )
@@ -596,6 +598,7 @@ fun Ride.routed(
     speedLimits = result.speedLimits,
     surfaces = result.surfaces,
     motorroads = result.motorroads,
+    tolls = result.tolls,
     routeAlternatives = emptyList(),
     routeChoiceIndex = 0,
     route = RouteInfo(
@@ -625,7 +628,7 @@ val Ride.ownOptions: RouteOptions?
 /** The ride as it was before routing, to route it again with other preferences. */
 fun Ride.unrouted(): Ride = if (route != null || routeAlternatives.isNotEmpty()) copy(
     track = emptyList(), route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE,
-    surfaces = RoadSurfaces.NONE, motorroads = emptyList(), routeAlternatives = emptyList(), routeChoiceIndex = 0,
+    surfaces = RoadSurfaces.NONE, motorroads = emptyList(), tolls = RoadTolls.NONE, routeAlternatives = emptyList(), routeChoiceIndex = 0,
 ) else this
 
 /** Re-routable: a ride made only of stops, already routed or not yet (not a GPX track). */

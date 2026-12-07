@@ -1556,4 +1556,11 @@
     <string name="take_me_arrived_title">Sei alla partenza</string>
     <string name="take_me_arrived_text">Iniziare ora il giro %1$s?</string>
     <string name="take_me_arrived_start">Inizia il giro</string>
+    <string name="toll_title">Pedaggi stimati</string>
+    <string name="toll_estimate">Pedaggi: circa %1$s per %2$s di autostrada a pagamento (moto).</string>
+    <string name="toll_estimate_other">I tratti a pedaggio nei Paesi senza tariffa (%1$s) non sono inclusi.</string>
+    <string name="toll_estimate_note">Stima approssimativa con tariffe medie al km per le moto (classe A in Italia), indicative e non verificate con i concessionari (riferimento %1$s). Il pedaggio reale può differire molto: dipende da dove entri ed esci e dal concessionario.</string>
+    <string name="toll_estimate_switch">Mostra i pedaggi stimati</string>
+    <string name="toll_estimate_help">Nella scheda del giro, una stima del pedaggio autostradale per le moto, calcolata sul telefono dal percorso. Compare solo se il percorso ha pedaggi.</string>
+    <string name="toll_money">%1$s %2$s</string>
 </resources>

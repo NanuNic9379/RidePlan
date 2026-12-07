@@ -153,6 +153,8 @@ object ValhallaSpeedLimits {
                     "edge.surface", "edge.unpaved",
                     // The roads to check for a bike under 150 cc (#77), read by ValhallaMotorroads.
                     "edge.way_id", "edge.road_class", "edge.names",
+                    // Toll stretches (#404), read by ValhallaRoadToll from the same walk.
+                    "edge.toll",
                 )
                     .forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) }
             })

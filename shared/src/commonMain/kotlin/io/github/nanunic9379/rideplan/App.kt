@@ -645,6 +645,8 @@ private fun MapScreen(
                         onHeaderHeight = { header = it },
                         groups = if (store != null) rideGroups else null,
                         nickname = store?.data?.profile?.name.orEmpty(),
+                        tollEstimate = store?.data?.settings?.tollEstimate != false,
+                        onTollEstimate = store?.let { s -> { on: Boolean -> s.update { it.copy(settings = it.settings.copy(tollEstimate = on)) } } },
                         offlineMap = { r ->
                             rideMap?.ready?.let { Box(Modifier.tourTarget(TourTarget.READY_OFFLINE)) { io.github.nanunic9379.rideplan.route.ReadyOfflineSection(r, it) } }
                             rideMap?.let { io.github.nanunic9379.rideplan.route.RideMapSection(r, it) }

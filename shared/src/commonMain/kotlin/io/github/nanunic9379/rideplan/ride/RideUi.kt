@@ -556,6 +556,9 @@ fun RideSheet(
     groups: RideGroups? = null,
     /** The rider's name in a group they create: the profile name. */
     nickname: String = "",
+    /** Show the estimated toll cost (#404); [onTollEstimate] null = no switch on the sheet. */
+    tollEstimate: Boolean = true,
+    onTollEstimate: ((Boolean) -> Unit)? = null,
 ) {
     val ride = state.ride ?: return
     val route = state.route
@@ -642,6 +645,7 @@ fun RideSheet(
             FuelSection(state, routeActions, bike, fuelCost)
             RoadNotesSection(state, routeActions)
             CountryWarningsSection(ride)
+            io.github.nanunic9379.rideplan.route.TollEstimateSection(ride, tollEstimate, onTollEstimate)
             TrackBansSection(ride, bike?.avoidsMotorways == true, routeActions?.checkTrack)
             MotorroadsSection(ride)
             if (route == RouteState.Idle && !Stages.active(ride)) offlineMap(ride)

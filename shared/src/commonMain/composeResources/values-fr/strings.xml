@@ -1557,4 +1557,11 @@
     <string name="take_me_arrived_title">Vous êtes au départ</string>
     <string name="take_me_arrived_text">Commencer la balade %1$s maintenant ?</string>
     <string name="take_me_arrived_start">Commencer la balade</string>
+    <string name="toll_title">Péages estimés</string>
+    <string name="toll_estimate">Péages : environ %1$s pour %2$s d’autoroute à péage (moto).</string>
+    <string name="toll_estimate_other">Les tronçons à péage dans les pays sans tarif (%1$s) ne sont pas inclus.</string>
+    <string name="toll_estimate_note">Estimation approximative à partir de tarifs moyens au km pour les motos (classe A en Italie), indicatifs et non vérifiés auprès des concessionnaires (référence %1$s). Le péage réel peut beaucoup différer : il dépend de l’entrée, de la sortie et du concessionnaire.</string>
+    <string name="toll_estimate_switch">Afficher les péages estimés</string>
+    <string name="toll_estimate_help">Dans la fiche du trajet, une estimation du péage autoroutier pour les motos, calculée sur le téléphone à partir de l’itinéraire. Affichée seulement si le trajet comporte des péages.</string>
+    <string name="toll_money">%1$s %2$s</string>
 </resources>
