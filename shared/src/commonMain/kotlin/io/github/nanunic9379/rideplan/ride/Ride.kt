@@ -4,6 +4,7 @@ import io.github.nanunic9379.rideplan.route.Maneuver
 import io.github.nanunic9379.rideplan.route.RouteInfo
 import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.route.RoadSurfaces
+import io.github.nanunic9379.rideplan.route.RoadTolls
 import io.github.nanunic9379.rideplan.route.SpeedLimits
 import kotlin.math.asin
 import kotlin.math.cos
@@ -105,6 +106,8 @@ data class Ride(
     val dayCap: DayCap? = null,
     /** Unpaved stretches along the computed road (#9). Not saved, like [maneuvers]. */
     val surfaces: RoadSurfaces = RoadSurfaces.NONE,
+    /** Toll stretches along the computed road (#404). Not saved, like [maneuvers]. */
+    val tolls: RoadTolls = RoadTolls.NONE,
     /** Version of the ride (#11); null until it is saved for the first time. */
     val version: RideVersion? = null,
     /**

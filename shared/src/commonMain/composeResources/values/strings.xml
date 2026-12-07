@@ -1562,4 +1562,11 @@
     <string name="pin_viewpoint">Viewpoint</string>
     <string name="pin_distance_away">%1$s away</string>
     <string name="pin_take_me_there">Take me there</string>
+    <string name="toll_title">Estimated tolls</string>
+    <string name="toll_estimate">Tolls: about %1$s for %2$s of toll motorway (motorcycle).</string>
+    <string name="toll_estimate_other">Toll roads in countries without a rate (%1$s) are not included.</string>
+    <string name="toll_estimate_note">Rough estimate from approximate, indicative per-km rates for motorcycles (class A in Italy), not verified against the operators (reference %1$s). Real tolls can differ a lot: they depend on where you enter and leave, and on the operator.</string>
+    <string name="toll_estimate_switch">Show estimated tolls</string>
+    <string name="toll_estimate_help">On the ride sheet, an estimated motorway toll for motorcycles, computed on your phone from the route. Shown only when the route has tolls.</string>
+    <string name="toll_money">%2$s%1$s</string>
 </resources>

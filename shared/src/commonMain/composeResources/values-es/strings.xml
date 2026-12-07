@@ -1562,4 +1562,11 @@
     <string name="pin_viewpoint">Mirador</string>
     <string name="pin_distance_away">a %1$s de ti</string>
     <string name="pin_take_me_there">Llévame allí</string>
+    <string name="toll_title">Peajes estimados</string>
+    <string name="toll_estimate">Peajes: unos %1$s por %2$s de autopista de peaje (moto).</string>
+    <string name="toll_estimate_other">No se incluyen los tramos de peaje en países sin tarifa (%1$s).</string>
+    <string name="toll_estimate_note">Estimación aproximada con tarifas medias por km para motos (clase A en Italia), orientativas y sin verificar con las concesionarias (referencia %1$s). El peaje real puede variar mucho: depende de dónde entres y salgas y de la concesionaria.</string>
+    <string name="toll_estimate_switch">Mostrar peajes estimados</string>
+    <string name="toll_estimate_help">En la ficha de la ruta, una estimación del peaje de autopista para motos, calculada en el teléfono a partir del recorrido. Solo aparece si la ruta tiene peajes.</string>
+    <string name="toll_money">%1$s %2$s</string>
 </resources>
