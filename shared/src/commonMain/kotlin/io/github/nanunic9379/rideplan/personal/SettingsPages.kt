@@ -79,6 +79,8 @@ import io.github.nanunic9379.rideplan.resources.battery_saver_auto
 import io.github.nanunic9379.rideplan.resources.battery_saver_note
 import io.github.nanunic9379.rideplan.resources.battery_saver_off
 import io.github.nanunic9379.rideplan.resources.battery_saver_on
+import io.github.nanunic9379.rideplan.resources.auto_recenter_text
+import io.github.nanunic9379.rideplan.resources.auto_recenter_title
 import io.github.nanunic9379.rideplan.resources.battery_saver_title
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_off
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_sound
@@ -429,6 +431,11 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             ztlChoices.indexOf(s.ztlWarningM).takeIf { it >= 0 } ?: 2,
         ) { i -> store.update { it.copy(settings = it.settings.copy(ztlWarningM = ztlChoices[i])) } }
         Text(stringResource(Res.string.ztl_warning_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        RowGroup {
+            SwitchRow(AppIcons.Map, stringResource(Res.string.auto_recenter_title), stringResource(Res.string.auto_recenter_text), s.autoRecenter) { v ->
+                store.update { it.copy(settings = it.settings.copy(autoRecenter = v)) }
+            }
+        }
         SectionLabel(stringResource(Res.string.lean_settings_title))
         RowGroup {
             SwitchRow(AppIcons.Chart, stringResource(Res.string.lean_settings_toggle), stringResource(Res.string.lean_settings_text), s.leanStats) { v ->

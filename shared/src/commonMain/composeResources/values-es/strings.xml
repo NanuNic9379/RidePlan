@@ -978,6 +978,8 @@
     <string name="hairpin_warnings_voice">Voz</string>
     <string name="ztl_warning_title">Avisos de ZTL</string>
     <string name="ztl_warning_note">Antes de una zona de tráfico limitado (ZTL) marcada en OpenStreetMap, también tras un desvío. Los datos pueden faltar o estar desfasados: comprueba siempre las señales.</string>
+    <string name="auto_recenter_title">Centrar el mapa automáticamente</string>
+    <string name="auto_recenter_text">Unos segundos después de dejar de mover el mapa, vuelve a tu posición.</string>
     <string name="ztl_warning_off">Desactivados</string>
     <string name="nav_hairpin_ahead">Curva muy cerrada adelante</string>
     <string name="nav_hairpins_series">Varias curvas cerradas en los próximos %1$s km</string>

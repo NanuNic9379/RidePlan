@@ -301,6 +301,7 @@ fun App(
                         mapColors = settings?.mapColors ?: MapColors.DAYLIGHT,
                         roadNotes = routeActions?.roadNotes,
                         breakReminderMinutes = settings?.breakReminderMinutes ?: 120,
+                        autoRecenter = settings?.autoRecenter ?: true,
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
                         ztlWarningM = settings?.ztlWarningM ?: 500,
                         fuelStations = routeActions?.fuelStations,
