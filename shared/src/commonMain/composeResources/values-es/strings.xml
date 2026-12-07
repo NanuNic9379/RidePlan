@@ -454,6 +454,14 @@
     <string name="map_colors_note">Seguir la luz del día: mapa claro de día y oscuro desde el anochecer, estés donde estés. El resto de la app mantiene su tema.</string>
     <string name="wifi_only">Descargar solo con Wi-Fi</string>
     <string name="wifi_only_text">Los datos de carreteras pueden pesar decenas de MB: con datos móviles la app pregunta antes</string>
+    <string name="route_auto_fetching">Obteniendo datos de carreteras para %1$s… %2$s de %3$s</string>
+    <string name="auto_data_title">Datos de carreteras automáticos</string>
+    <string name="auto_data_text">Lo que necesita la ruta se descarga mientras se calcula y se borra al cerrarla, salvo que otra ruta guardada aún por hacer lo necesite</string>
+    <string name="auto_mobile_title">Descargas automáticas con datos móviles</string>
+    <string name="auto_mobile_never">Nunca</string>
+    <string name="auto_mobile_small">Hasta 50 MB</string>
+    <string name="auto_mobile_always">Siempre</string>
+    <string name="auto_mobile_note">Las descargas más grandes te esperan: la ficha de la ruta muestra el tamaño y un botón.</string>
     <string name="route_mobile_ask">Estás con datos móviles. ¿Descargar igualmente los datos de carreteras? Usan unos %1$s de tu tarifa de datos.</string>
     <string name="route_mobile_confirm">Descargar con datos móviles</string>
     <string name="route_mobile_wait">Esperar al Wi-Fi</string>

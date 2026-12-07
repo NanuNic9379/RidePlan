@@ -37,6 +37,7 @@ import io.github.nanunic9379.rideplan.profile.BackupActions
 import io.github.nanunic9379.rideplan.profile.BackupNotice
 import io.github.nanunic9379.rideplan.profile.BatterySaverMode
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
+import io.github.nanunic9379.rideplan.profile.MobileDownloads
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.MapColors
@@ -109,6 +110,13 @@ import io.github.nanunic9379.rideplan.resources.lean_settings_text
 import io.github.nanunic9379.rideplan.resources.lean_settings_title
 import io.github.nanunic9379.rideplan.resources.lean_settings_toggle
 import io.github.nanunic9379.rideplan.resources.mapdata_cells
+import io.github.nanunic9379.rideplan.resources.auto_data_text
+import io.github.nanunic9379.rideplan.resources.auto_data_title
+import io.github.nanunic9379.rideplan.resources.auto_mobile_always
+import io.github.nanunic9379.rideplan.resources.auto_mobile_never
+import io.github.nanunic9379.rideplan.resources.auto_mobile_note
+import io.github.nanunic9379.rideplan.resources.auto_mobile_small
+import io.github.nanunic9379.rideplan.resources.auto_mobile_title
 import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_days
 import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_due
 import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_in_use
@@ -472,6 +480,26 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             }
             SwitchRow(AppIcons.Wifi, stringResource(Res.string.wifi_only), stringResource(Res.string.wifi_only_text), s.wifiOnly) { v ->
                 store.update { it.copy(settings = it.settings.copy(wifiOnly = v)) }
+            }
+            GroupDivider()
+            // Road data fetched by itself (#418): switchable, and limited on mobile data.
+            SwitchRow(AppIcons.Download, stringResource(Res.string.auto_data_title), stringResource(Res.string.auto_data_text), s.autoRoadData) { v ->
+                store.update { it.copy(settings = it.settings.copy(autoRoadData = v)) }
+            }
+            if (s.autoRoadData) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.auto_mobile_title), style = MaterialTheme.typography.titleSmall)
+                    val mobileChoices = MobileDownloads.entries
+                    ChoiceGrid(
+                        listOf(
+                            stringResource(Res.string.auto_mobile_never),
+                            stringResource(Res.string.auto_mobile_small),
+                            stringResource(Res.string.auto_mobile_always),
+                        ),
+                        mobileChoices.indexOf(s.autoOnMobile).coerceAtLeast(0),
+                    ) { i: Int -> store.update { it.copy(settings = it.settings.copy(autoOnMobile = mobileChoices[i])) } }
+                    Text(stringResource(Res.string.auto_mobile_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             GroupDivider()
             SwitchRow(AppIcons.FuelMarker, stringResource(Res.string.fuel_map_toggle), stringResource(Res.string.fuel_map_help), s.fuelStationsOnMap, preserveIconColors = true) { enabled ->

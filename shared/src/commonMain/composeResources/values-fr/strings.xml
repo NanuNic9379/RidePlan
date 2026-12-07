@@ -454,6 +454,14 @@
     <string name="map_colors_note">Suivre la lumière du jour : carte claire le jour, sombre dès le crépuscule, où que tu sois. Le reste de l'appli garde son thème.</string>
     <string name="wifi_only">Télécharger uniquement en Wi-Fi</string>
     <string name="wifi_only_text">Les données routières peuvent peser des dizaines de Mo : en données mobiles, l’app demande d’abord</string>
+    <string name="route_auto_fetching">Récupération des données routières pour %1$s… %2$s sur %3$s</string>
+    <string name="auto_data_title">Données routières automatiques</string>
+    <string name="auto_data_text">Ce dont la balade a besoin est téléchargé pendant le calcul de l’itinéraire, et supprimé à la fermeture de la balade sauf si une balade enregistrée encore à faire en a besoin</string>
+    <string name="auto_mobile_title">Téléchargements automatiques en données mobiles</string>
+    <string name="auto_mobile_never">Jamais</string>
+    <string name="auto_mobile_small">Jusqu’à 50 Mo</string>
+    <string name="auto_mobile_always">Toujours</string>
+    <string name="auto_mobile_note">Les téléchargements plus gros vous attendent : la fiche de la balade montre la taille et un bouton.</string>
     <string name="route_mobile_ask">Vous êtes en données mobiles. Télécharger quand même les données routières ? Cela consomme environ %1$s de votre forfait.</string>
     <string name="route_mobile_confirm">Télécharger en données mobiles</string>
     <string name="route_mobile_wait">Attendre le Wi-Fi</string>
