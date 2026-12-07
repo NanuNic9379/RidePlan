@@ -127,6 +127,12 @@ data class Ride(
      * saved ride on the phone and in the backup, never in a link, QR or GPX file.
      */
     val bikeId: String? = null,
+    /**
+     * Stretches of the computed road closed to bikes under 150 cc although the engine may use them:
+     * `motorroad=yes` roads (#77, Italian *strade extraurbane principali*). Found only when the
+     * ride's bike is under 150 cc. Not saved, like [surfaces].
+     */
+    val motorroads: List<io.github.nanunic9379.rideplan.route.BanStretch> = emptyList(),
 ) {
     enum class Source {
         GPX, KML, GOOGLE_LINK, RIDEPLAN_LINK,

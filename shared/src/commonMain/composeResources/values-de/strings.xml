@@ -589,6 +589,8 @@
     <string name="route_make_default_sub">Neue Touren verwenden sie; bestehende behalten ihre eigenen Einstellungen.</string>
     <string name="route_bike_none">Kein Motorrad in der Garage: füge eins unter Du › Garage hinzu.</string>
     <string name="route_bike_small">Unter 150 cm³ keine Autobahnen und autobahnähnlichen Ringstraßen. Das ist Gesetz: mit diesem Motorrad werden sie immer vermieden.</string>
+    <string name="route_motorroads">Kraftfahrstraßen meiden</string>
+    <string name="route_motorroads_sub">Unter 150 cm³ sind Straßen mit dem blauen Schild für dich gesperrt. An: die Route wird wie für ein Moped geplant, ohne Kurvenvorliebe. Aus: die Route behält ihre Kurven und das Tourenblatt warnt vor diesen Straßen.</string>
     <string name="route_presets">Deine Vorlagen</string>
     <string name="route_preset_save">Speichern</string>
     <string name="route_preset_title">Als Vorlage speichern</string>
@@ -891,6 +893,8 @@
     <string name="track_bans_roads">Straßen: %1$s</string>
     <string name="track_bans_partial">Nur ein Teil des Tracks konnte mit den Straßendaten geprüft werden.</string>
     <string name="track_bans_unchecked">Verbote nicht geprüft: Auf dem Handy gibt es keine Straßendaten für diesen Track.</string>
+    <string name="track_bans_motorroad">%1$s auf Kraftfahrstraßen (blaues Schild), unter 150 cm³ nicht erlaubt</string>
+    <string name="route_bans_title">Diese Route nutzt Straßen, die für dein Motorrad nicht erlaubt sind</string>
     <string name="nav_end_title">Navigation beenden?</string>
     <string name="nav_end_confirm">Beenden</string>
     <string name="nav_end_done">Beenden und als gefahren markieren</string>

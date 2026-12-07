@@ -114,7 +114,17 @@ data class RouteOptions(
     val noMotorways: Boolean = false,
     /** Unpaved roads (#9): avoided unless the rider allows or prefers them. */
     val unpaved: Unpaved = Unpaved.DEFAULT,
-)
+    /**
+     * Under 150 cc, keep off `motorroad=yes` roads too (#77, Italian *strade extraurbane
+     * principali*): the road is routed with Valhalla's moped profile, which cannot use them, and
+     * checked afterwards ([ValhallaMotorroads]). Only has an effect with [noMotorways]. The price:
+     * the moped profile has no curve preference. Switchable in the route settings.
+     */
+    val avoidMotorroads: Boolean = true,
+) {
+    /** The road is routed with the moped profile (#77). */
+    val motorScooter: Boolean get() = noMotorways && avoidMotorroads
+}
 
 /**
  * How much to seek curves: Valhalla's `use_curvature` (above 0.5 it prefers winding roads).
@@ -176,6 +186,9 @@ object ValhallaRoute {
      */
     const val DESTINATION_ONLY_PENALTY = 1800
 
+    /** `top_speed` of the moped profile (20 to 120, default 45): what a bike under 150 cc really does (#77). */
+    const val MOPED_TOP_SPEED_KMH = 110
+
     /**
      * Motorcycle profile with default values: the closest to the ride drawn on Google.
      * Stops are "break"; dragged points and towns are "through", where no U-turn is made.
@@ -217,10 +230,11 @@ object ValhallaRoute {
                 })
             }
         })
-        put("costing", "motorcycle")
+        val costing = if (options.motorScooter) "motor_scooter" else "motorcycle"
+        put("costing", costing)
         if (alternatives > 0 && stops.size == 2) put("alternates", alternatives.coerceIn(1, 3))
         put("costing_options", buildJsonObject {
-            put("motorcycle", buildJsonObject {
+            put(costing, buildJsonObject {
                 // Unpaved roads (#9). Avoid (the default) keeps the safety settings of #4/#49:
                 // bad surfaces (dirt, gravel) cost the most the engine allows, tracks (farm and
                 // forest roads) 4 times as much plus 5 minutes to enter, and a ban on unpaved
@@ -232,6 +246,12 @@ object ValhallaRoute {
                 if (unpaved.excludeUnpaved) put("exclude_unpaved", true)
                 put("destination_only_penalty", DESTINATION_ONLY_PENALTY)
                 options.curves.curvature?.let { put("use_curvature", it) }
+                if (options.motorScooter) {
+                    // The moped profile assumes 45 km/h and avoids primary roads (#77): a small
+                    // motorcycle does 110 and needs the primary roads the motorroads are not.
+                    put("top_speed", MOPED_TOP_SPEED_KMH)
+                    put("use_primary", 1.0)
+                }
                 if (options.avoidHighways || options.noMotorways) put("use_highways", 0.0)
                 else (highwayBias ?: options.mode?.highwayBias)?.let { put("use_highways", it) }
                 // The legal ban (#8): a hard exclusion, not a cost. It needs
@@ -283,6 +303,8 @@ object ValhallaRoute {
         val speedLimits: SpeedLimits = SpeedLimits.NONE,
         /** Unpaved stretches along [shape] (#9); empty if not computed or none. */
         val surfaces: RoadSurfaces = RoadSurfaces.NONE,
+        /** Stretches on roads closed under 150 cc (#77, [ValhallaMotorroads]); empty unless checked. */
+        val motorroads: List<BanStretch> = emptyList(),
         /** Routes returned by Valhalla when the request has exactly two locations. */
         val alternatives: List<Result> = emptyList(),
     )
@@ -573,6 +595,7 @@ fun Ride.routed(
     maneuvers = result.maneuvers,
     speedLimits = result.speedLimits,
     surfaces = result.surfaces,
+    motorroads = result.motorroads,
     routeAlternatives = emptyList(),
     routeChoiceIndex = 0,
     route = RouteInfo(
@@ -602,7 +625,7 @@ val Ride.ownOptions: RouteOptions?
 /** The ride as it was before routing, to route it again with other preferences. */
 fun Ride.unrouted(): Ride = if (route != null || routeAlternatives.isNotEmpty()) copy(
     track = emptyList(), route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE,
-    surfaces = RoadSurfaces.NONE, routeAlternatives = emptyList(), routeChoiceIndex = 0,
+    surfaces = RoadSurfaces.NONE, motorroads = emptyList(), routeAlternatives = emptyList(), routeChoiceIndex = 0,
 ) else this
 
 /** Re-routable: a ride made only of stops, already routed or not yet (not a GPX track). */

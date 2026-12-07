@@ -36,8 +36,9 @@ enum class Unpaved(val useTrails: Double, val useTracks: Double, val excludeUnpa
     }
 }
 
-/** The mode's switches, keeping the rider's unpaved choice (it is not part of the mode). */
-fun RidingMode.optionsKeeping(current: RouteOptions): RouteOptions = options.copy(unpaved = current.unpaved)
+/** The mode's switches, keeping the rider's unpaved and motorroad choices (they are not part of the mode). */
+fun RidingMode.optionsKeeping(current: RouteOptions): RouteOptions =
+    options.copy(unpaved = current.unpaved, avoidMotorroads = current.avoidMotorroads)
 
 /**
  * "Max curves" with unpaved roads avoided can still pick a curvy dirt road over a straight paved

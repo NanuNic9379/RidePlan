@@ -20,6 +20,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.personal.distanceText
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.route_bans_title
+import io.github.nanunic9379.rideplan.resources.track_bans_motorroad
 import io.github.nanunic9379.rideplan.resources.track_bans_motorway
 import io.github.nanunic9379.rideplan.resources.track_bans_no_access
 import io.github.nanunic9379.rideplan.resources.track_bans_partial
@@ -30,6 +32,7 @@ import io.github.nanunic9379.rideplan.route.BanKind
 import io.github.nanunic9379.rideplan.route.TrackBans
 import io.github.nanunic9379.rideplan.route.unroutedTrack
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Where the ban check of a track stands (#9). */
@@ -64,8 +67,19 @@ fun TrackBansSection(
     TrackBansContent(state)
 }
 
+/**
+ * Roads closed to a bike under 150 cc that a computed route still uses (#77, `motorroad=yes`):
+ * the engine's motorcycle profile cannot ban them, so the route is checked after it is computed.
+ * Nothing is shown when there are none or the bike may use them.
+ */
 @Composable
-private fun TrackBansContent(state: BanCheck) {
+fun MotorroadsSection(ride: Ride) {
+    if (ride.motorroads.isEmpty()) return
+    TrackBansContent(BanCheck.Done(TrackBans(ride.motorroads, 0.0, 0.0)), Res.string.route_bans_title)
+}
+
+@Composable
+private fun TrackBansContent(state: BanCheck, title: StringResource = Res.string.track_bans_title) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     when (state) {
         BanCheck.Running -> Unit
@@ -78,7 +92,7 @@ private fun TrackBansContent(state: BanCheck) {
             }
             Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    stringResource(Res.string.track_bans_title),
+                    stringResource(title),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.semantics { heading() },
@@ -90,6 +104,7 @@ private fun TrackBansContent(state: BanCheck) {
                     val text = when (kind) {
                         BanKind.MOTORWAY -> stringResource(Res.string.track_bans_motorway, length)
                         BanKind.NO_ACCESS -> stringResource(Res.string.track_bans_no_access, length)
+                        BanKind.MOTORROAD -> stringResource(Res.string.track_bans_motorroad, length)
                     }
                     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(AppIcons.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))

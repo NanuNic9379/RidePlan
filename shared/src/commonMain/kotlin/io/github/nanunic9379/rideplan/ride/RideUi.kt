@@ -632,6 +632,7 @@ fun RideSheet(
             RoadNotesSection(state, routeActions)
             CountryWarningsSection(ride)
             TrackBansSection(ride, bike?.avoidsMotorways == true, routeActions?.checkTrack)
+            MotorroadsSection(ride)
             if (route == RouteState.Idle && !Stages.active(ride)) offlineMap(ride)
             if (routeActions != null && ride.routable && route !is RouteState.NotCovered) {
                 RidingModeRow(state.options, enabled = !busy, onOpen = { settingsOpen = true })
