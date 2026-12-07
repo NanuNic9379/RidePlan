@@ -4,7 +4,10 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import io.github.nanunic9379.rideplan.log.RideReportDoc
 import io.github.nanunic9379.rideplan.ride.LatLon
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.route.DataDownload
 
@@ -221,6 +224,7 @@ class RawRideActions(
 data class ReportFile(val path: String, val name: String)
 
 /** A report PDF kept by the app so an outing can compare every export made for its ride. */
+@Serializable
 data class SavedRideReport(
     val day: Long,
     val createdAt: Long,
@@ -230,7 +234,32 @@ data class SavedRideReport(
     val average: String,
     val maximum: String,
     val curves: Int,
-)
+) {
+    /** The small JSON file kept next to the archived PDF. */
+    fun encode(): String = json.encodeToString(serializer(), this)
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true }
+
+        /** Null when [text] is not a readable record. */
+        fun decode(text: String): SavedRideReport? = runCatching { json.decodeFromString(serializer(), text) }.getOrNull()
+
+        /**
+         * The archive record of [doc]. The metrics are found by their position in
+         * [RideReportDoc.summary] (distance, moving, total, average, top, curves), see RideReport.build.
+         */
+        fun of(doc: RideReportDoc, name: String, day: Long, createdAt: Long, createdLabel: String) = SavedRideReport(
+            day = day,
+            createdAt = createdAt,
+            createdLabel = createdLabel,
+            name = name,
+            distance = doc.summary.getOrNull(0)?.value.orEmpty(),
+            average = doc.summary.getOrNull(3)?.value.orEmpty(),
+            maximum = doc.summary.getOrNull(4)?.value.orEmpty(),
+            curves = doc.curves.size,
+        )
+    }
+}
 
 /**
  * The ride report PDF (#344). It is made on the phone and nothing leaves it unless the rider saves

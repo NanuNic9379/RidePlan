@@ -149,11 +149,19 @@ object GithubUpdater {
                     .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
             }.toSet()
         }
-        val installed = pm.getPackageInfo(context.packageName, flags)
-        val candidate = pm.getPackageArchiveInfo(apk.absolutePath, flags)
-            ?: throw UpdateException(UpdateError.SIGNATURE_CONFLICT, "APK signature could not be read")
-        val trusted = certificates(installed)
-        if (trusted.isEmpty() || trusted.intersect(certificates(candidate)).isEmpty()) {
+        val trusted = runCatching { certificates(pm.getPackageInfo(context.packageName, flags)) }.getOrDefault(emptySet())
+        // getPackageArchiveInfo may come back without signing info on some Android 9+ builds; the
+        // legacy signatures still hold the signer for a single-signed APK, so try them too.
+        fun candidate(withFlags: Int): Set<String> =
+            runCatching { pm.getPackageArchiveInfo(apk.absolutePath, withFlags)?.let(::certificates) }.getOrNull().orEmpty()
+        var offered = candidate(flags)
+        if (offered.isEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            offered = candidate(PackageManager.GET_SIGNATURES)
+        }
+        if (offered.isEmpty()) {
+            throw UpdateException(UpdateError.SIGNATURE_CONFLICT, "APK signature could not be read")
+        }
+        if (trusted.isEmpty() || trusted.intersect(offered).isEmpty()) {
             throw UpdateException(UpdateError.SIGNATURE_CONFLICT, "APK is not signed by this RidePlan installation")
         }
     }
