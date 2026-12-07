@@ -612,6 +612,12 @@ private fun MapScreen(
                         onNavigate = if (navigation != null) navigate else null,
                         bike = store?.data?.bikeFor(ride),
                         bikes = store?.data?.bikes.orEmpty(),
+                        fuelCost = store?.let { st ->
+                            val cfg = st.data.settings
+                            io.github.nanunic9379.rideplan.ride.FuelCostSettings(cfg.fuelEstimate, cfg.fuelPricePerLitre) { on, price ->
+                                st.update { it.copy(settings = it.settings.copy(fuelEstimate = on, fuelPricePerLitre = price)) }
+                            }
+                        },
                         maxBodyHeight = screen * 0.5f,
                         onHeaderHeight = { header = it },
                         groups = if (store != null) rideGroups else null,

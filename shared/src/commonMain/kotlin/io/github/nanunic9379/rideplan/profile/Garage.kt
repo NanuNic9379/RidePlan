@@ -208,6 +208,10 @@ data class AppSettings(
     val fuelStationsOnMap: Boolean = true,
     /** Show viewpoint pins on the map; the map's POI button turns it with the fuel and camera pins. */
     val viewpointsOnMap: Boolean = true,
+    /** Show the estimated fuel and cost in the ride sheet (#405). */
+    val fuelEstimate: Boolean = true,
+    /** Fuel price per litre typed by the rider (#405); null = no cost shown, only the litres. */
+    val fuelPricePerLitre: Double? = null,
     /** Riding time before a break reminder, in minutes; zero turns it off. */
     val breakReminderMinutes: Int = 120,
     /** Warnings before tight hairpins during navigation. */

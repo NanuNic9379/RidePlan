@@ -648,6 +648,12 @@
     <string name="day_share">Share day %1$d as GPX</string>
     <string name="days_share_all">Share each day as GPX</string>
     <string name="fuel_title">Fuel</string>
+    <string name="fuel_estimate">About %1$s of fuel</string>
+    <string name="fuel_estimate_cost">About %1$s of fuel, cost about %2$s</string>
+    <string name="fuel_estimate_no_data">Add the bike's consumption in the garage to estimate the fuel.</string>
+    <string name="fuel_price_label">Price per %1$s</string>
+    <string name="fuel_estimate_hide">Hide fuel estimate</string>
+    <string name="fuel_estimate_show">Show fuel estimate</string>
     <string name="fuel_longest">Longest stretch without fuel: %1$s</string>
     <string name="fuel_over_range">Longer than your bike’s range (%1$s):</string>
     <string name="fuel_stretch">from %1$s to %2$s from the start</string>
