@@ -18,7 +18,12 @@ kotlin {
 
     androidLibrary {
         namespace = "io.github.nanunic9379.rideplan.shared"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        // Compose 1.13 needs compileSdk 37.1+ (AAR metadata check), same level as androidApp.
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions { jvmTarget = JvmTarget.JVM_17 }
         androidResources { enable = true }
