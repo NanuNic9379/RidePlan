@@ -17,14 +17,18 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
+import io.github.nanunic9379.rideplan.nav.VoiceCommands
+import io.github.nanunic9379.rideplan.nav.VoiceEngine
 import io.github.nanunic9379.rideplan.nav.VoiceInput
+import io.github.nanunic9379.rideplan.nav.VoiceModels
 import io.github.nanunic9379.rideplan.nav.VoiceResult
 
 /**
- * Voice commands (#227): speech recognition that runs on the phone. Only Android's on-device
- * recognizer is used (Android 12+, with the offline speech pack installed): there is no fallback to
- * the online recognizer, so no audio is ever sent to a server. The microphone opens when the rider
- * taps the button and closes at the first result, error or [cancel].
+ * Voice commands (#227): speech recognition that runs on the phone. Android's on-device recognizer
+ * (Android 12+, with the offline speech pack installed) when there is one; otherwise, or when the
+ * rider chose it, the offline Vosk model of the app language downloaded in Settings ([VoskModels]).
+ * There is never a fallback to an online recognizer, so no audio is ever sent to a server. The
+ * microphone opens when the rider taps the button and closes at the first result, error or [cancel].
  *
  * With a Bluetooth intercom or headset connected, its microphone is used: the phone sits in a
  * pocket or a tank bag and cannot hear the rider inside the helmet. The headset becomes the
@@ -34,12 +38,15 @@ import io.github.nanunic9379.rideplan.nav.VoiceResult
  * normal quality. While listening RidePlan holds exclusive audio focus: music pauses and resumes.
  *
  * @param askPermission asks for RECORD_AUDIO and reports whether it was granted.
+ * @param preferModel the rider chose the offline model also where the phone has its own recognizer.
  */
 internal class AndroidVoiceInput(
     private val activity: Activity,
+    private val preferModel: () -> Boolean = { false },
     private val askPermission: ((Boolean) -> Unit) -> Unit,
 ) : VoiceInput {
     private var recognizer: SpeechRecognizer? = null
+    private var vosk: VoskListening? = null
     private val audio by lazy { activity.getSystemService(AudioManager::class.java) }
     private val main = Handler(Looper.getMainLooper())
     /** Each [listen] gets a number: a late callback of an older one does nothing. */
@@ -52,19 +59,19 @@ internal class AndroidVoiceInput(
 
     override fun listen(language: String, onResult: (VoiceResult) -> Unit) {
         cancel()
-        if (!available(activity)) {
+        val engine = VoiceModels.choose(phoneAvailable(activity), VoskModels.installedDir(language) != null, preferModel())
+        if (engine == VoiceEngine.NONE) {
             onResult(VoiceResult.LanguageMissing)
             return
         }
         val id = attempt
-        val start = { if (id == attempt) prepare(language, onResult) }
+        val start = { if (id == attempt) prepare(language, engine, onResult) }
         if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) start()
         else askPermission { granted -> if (granted) start() else onResult(VoiceResult.PermissionDenied) }
     }
 
     /** Pauses the music and, with an intercom connected, waits for its microphone before listening. */
-    private fun prepare(language: String, onResult: (VoiceResult) -> Unit) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    private fun prepare(language: String, engine: VoiceEngine, onResult: (VoiceResult) -> Unit) {
         holdFocus()
         val id = attempt
         var started = false
@@ -73,10 +80,11 @@ internal class AndroidVoiceInput(
             if (!started && id == attempt) {
                 started = true
                 stopWaitingForRoute()
-                start(language, onResult)
+                if (engine == VoiceEngine.OFFLINE_MODEL) startModel(language, onResult) else start(language, onResult)
             }
         }
-        if (!routeToHeadset(go)) go()
+        // Before Android 12 there is no communication device to choose: the phone's microphone.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !routeToHeadset(go)) go()
     }
 
     /**
@@ -141,6 +149,29 @@ internal class AndroidVoiceInput(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) runCatching { audio?.abandonAudioFocusRequest(request) }
     }
 
+    /** The offline Vosk model: the same microphone routing, the command phrases as its grammar. */
+    private fun startModel(language: String, onResult: (VoiceResult) -> Unit) {
+        val dir = VoskModels.installedDir(language)
+        if (dir == null) {
+            releaseAudio()
+            onResult(VoiceResult.LanguageMissing)
+            return
+        }
+        val device = if (routed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) runCatching { audio?.communicationDevice }.getOrNull() else null
+        lateinit var listening: VoskListening
+        listening = VoskListening(dir, VoiceCommands.grammarJson(language), device) { result ->
+            main.post {
+                if (vosk !== listening) return@post
+                vosk = null
+                // The answer is spoken right after: the music and the headset are free again first.
+                releaseAudio()
+                onResult(result)
+            }
+        }
+        vosk = listening
+        listening.start()
+    }
+
     private fun start(language: String, onResult: (VoiceResult) -> Unit) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val speech = runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(activity) }.getOrNull()
@@ -196,6 +227,8 @@ internal class AndroidVoiceInput(
     override fun cancel() {
         attempt++
         releaseAudio()
+        vosk?.cancel()
+        vosk = null
         val speech = recognizer ?: return
         recognizer = null
         runCatching { speech.cancel() }
@@ -210,7 +243,10 @@ internal class AndroidVoiceInput(
         private val HEADSETS = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_BLE_HEADSET)
 
         /** Android 12+ with an on-device recognizer; an online-only recognizer does not count. */
-        fun available(context: android.content.Context): Boolean =
+        fun phoneAvailable(context: android.content.Context): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+
+        /** Some recognizer can work: the phone's own, or a downloaded offline model. */
+        fun available(context: android.content.Context): Boolean = phoneAvailable(context) || VoskModels.anyInstalled()
     }
 }

@@ -1145,7 +1145,7 @@
     <string name="voice_not_understood">Das habe ich nicht verstanden.</string>
     <string name="voice_no_position">Ich warte noch auf GPS.</string>
     <string name="voice_no_permission">Das Mikrofon ist nicht erlaubt, deshalb funktionieren Sprachbefehle nicht.</string>
-    <string name="voice_no_language">Das Offline-Sprachpaket für diese Sprache ist nicht installiert.</string>
+    <string name="voice_no_language">Auf dem Handy gibt es keine Spracherkennung für diese Sprache. Lade ihr Offline-Modell in Einstellungen, Sprachbefehle.</string>
     <string name="voice_duration_min">%1$d Min.</string>
     <string name="voice_duration_hours">%1$d Std. %2$d Min.</string>
     <string name="voice_button">Sprachbefehl</string>
@@ -1153,6 +1153,23 @@
     <string name="voice_commands_title">Sprachbefehle</string>
     <string name="voice_commands_text">Tippe in der Navigation auf das Mikrofon oder drücke die Medientaste deines Headsets und sage: wiederhole, nächster Halt, wie weit, nächste Tankstelle, Halt überspringen, stumm, Navigation beenden, und bei einer Gruppentour Standort teilen oder Teilen beenden. Die Erkennung läuft auf dem Handy, es verlässt kein Ton das Gerät. Ist eine Bluetooth-Gegensprechanlage verbunden, wird ihr Mikrofon genutzt und die Musik pausiert, während du sprichst. Das Mikrofon ist nur nach deinem Tippen oder Drücken offen und einmal nach der Frage, die Navigation zu beenden.</string>
     <string name="voice_commands_unavailable">Auf diesem Handy nicht verfügbar: Es braucht Android 12 oder neuer und ein Offline-Sprachpaket für deine Sprache. RidePlan nutzt nie eine Online-Erkennung.</string>
+    <string name="voice_model_mobile_ask">Du bist im Mobilfunknetz. Das Sprachmodell trotzdem herunterladen? Es verbraucht etwa %1$s deines Datenvolumens.</string>
+    <string name="voice_model_note">Für Handys ohne eigene Spracherkennung, etwa ohne Google-Dienste. Ein Modell wird nur geladen, wenn du auf Herunterladen tippst, von alphacephei.com (das Vosk-Projekt, Apache 2.0): Dieser Server sieht deine IP-Adresse und welches Modell, sonst nichts. Die Datei wird vor der Nutzung geprüft, danach läuft die Erkennung auf dem Handy und hört nur auf die Sprachbefehle. Nutze WLAN: Ein Modell hat 40 bis 50 MB.</string>
+    <string name="voice_model_prefer_text">Auch wenn das Handy eine eigene Erkennung hat.</string>
+    <string name="voice_model_prefer">Immer das Offline-Modell nutzen</string>
+    <string name="voice_model_cancel">Download von %1$s stoppen</string>
+    <string name="voice_model_delete">%1$s löschen</string>
+    <string name="voice_model_download">%1$s herunterladen, %2$s</string>
+    <string name="voice_model_no_space">Nicht genug freier Speicher auf dem Handy.</string>
+    <string name="voice_model_bad_file">Die Datei war nicht die erwartete und wurde gelöscht. Versuche es erneut.</string>
+    <string name="voice_model_failed">Download unterbrochen. Tippe auf Herunterladen, um dort weiterzumachen.</string>
+    <string name="voice_model_installing">Prüfen und Entpacken…</string>
+    <string name="voice_model_progress">%1$s von %2$s</string>
+    <string name="voice_models_title">Offline-Sprachmodelle</string>
+    <string name="voice_recognizer_none">Noch keine für %1$s: Lade unten ihr Offline-Modell.</string>
+    <string name="voice_recognizer_model">Offline-Modell: %1$s.</string>
+    <string name="voice_recognizer_phone">Die eigene des Handys, auf dem Gerät.</string>
+    <string name="voice_recognizer_title">Spracherkennung</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Ungenutzte Kartendaten entfernen</string>
     <string name="mapdata_cleanup_never">Nie</string>

@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
         // Compose may not run while the app is in the background: sharing stops here too (#199).
         session.liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
         rides.navigating = false
-    })
+    }, preferVoiceModel = { this::store.isInitialized && store.data.settings.voiceOfflineModel })
     /** Crash alert (#229, #310): permissions asked when the rider turns it on, contacts picked one by one. */
     private var emergencyAsked: CompletableDeferred<Boolean>? = null
     private val emergencyPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -238,6 +238,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         RideMapNetwork.configure(this) // before the first map
+        VoskModels.init(this)
         val actions = ImportActions(
             openFile = { openDocument.launch(arrayOf("*/*")) },
             readClipboard = ::clipboardText,
@@ -379,7 +380,16 @@ class MainActivity : ComponentActivity() {
             rideMap = session.rideMaps.actions.also { session.rideMaps.mustAskForMobile = ::mustAskForMobile },
             nostr = nostr,
             emergency = emergencyAccess(),
-            voiceCommandsAvailable = AndroidVoiceInput.available(this),
+            voiceCommandsAvailable = AndroidVoiceInput.phoneAvailable(this),
+            offlineVoice = io.github.nanunic9379.rideplan.nav.OfflineVoiceActions(
+                phoneRecognizer = AndroidVoiceInput.phoneAvailable(this),
+                states = VoskModels.states,
+                download = VoskModels::download,
+                cancel = VoskModels::cancel,
+                delete = VoskModels::delete,
+                // A model is 40 to 50 MB: always asked on a metered network, whatever the road-data setting.
+                mustAskForMobile = { getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true },
+            ),
             mediaAccess = MediaAccessActions(
                 granted = MediaSessionBridge.accessGranted,
                 openSettings = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } },
@@ -765,6 +775,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { router.wipe() }
         session.rideMaps.wipe()
         nostr.store.wipe()
+        VoskModels.wipe()
     }
 
     /**

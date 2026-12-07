@@ -1145,7 +1145,7 @@
     <string name="voice_not_understood">Scusa, non ho capito.</string>
     <string name="voice_no_position">Aspetto ancora il GPS.</string>
     <string name="voice_no_permission">Il microfono non è consentito, quindi i comandi vocali non funzionano.</string>
-    <string name="voice_no_language">Il pacchetto vocale offline per questa lingua non è installato.</string>
+    <string name="voice_no_language">Sul telefono non c'è un riconoscimento vocale per questa lingua. Scarica il modello offline in Impostazioni, Comandi vocali.</string>
     <string name="voice_duration_min">%1$d min</string>
     <string name="voice_duration_hours">%1$d h %2$d min</string>
     <string name="voice_button">Comando vocale</string>
@@ -1153,6 +1153,23 @@
     <string name="voice_commands_title">Comandi vocali</string>
     <string name="voice_commands_text">Tocca il microfono nella schermata di navigazione, o premi il tasto multimediale dell'auricolare, e di': ripeti, prossima tappa, quanto manca, distributore più vicino, salta la tappa, silenzio, termina navigazione, e in un giro di gruppo condividi la posizione o smetti di condividere. Il riconoscimento avviene sul telefono e nessun audio ne esce. Con un interfono Bluetooth collegato si usa il suo microfono e la musica si ferma mentre parli. Il microfono si apre solo dopo il tuo tocco o la tua pressione, e una volta dopo la domanda per terminare la navigazione.</string>
     <string name="voice_commands_unavailable">Non disponibile su questo telefono: servono Android 12 o successivo e un pacchetto vocale offline per la tua lingua. RidePlan non usa mai un riconoscimento online.</string>
+    <string name="voice_model_mobile_ask">Sei su rete mobile. Scaricare comunque il modello vocale? Usa circa %1$s del tuo piano dati.</string>
+    <string name="voice_model_note">Per i telefoni senza un proprio riconoscimento vocale, come quelli senza servizi Google. Un modello si scarica solo quando tocchi Scarica, da alphacephei.com (il progetto Vosk, Apache 2.0): quel server vede il tuo indirizzo IP e quale modello, nient'altro. Il file viene controllato prima dell'uso, poi il riconoscimento avviene sul telefono e ascolta solo i comandi vocali. Usa il Wi-Fi: un modello pesa da 40 a 50 MB.</string>
+    <string name="voice_model_prefer_text">Anche quando il telefono ha un suo riconoscimento.</string>
+    <string name="voice_model_prefer">Usa sempre il modello offline</string>
+    <string name="voice_model_cancel">Interrompi il download di %1$s</string>
+    <string name="voice_model_delete">Elimina %1$s</string>
+    <string name="voice_model_download">Scarica %1$s, %2$s</string>
+    <string name="voice_model_no_space">Spazio libero insufficiente sul telefono.</string>
+    <string name="voice_model_bad_file">Il file non era quello atteso ed è stato eliminato. Riprova.</string>
+    <string name="voice_model_failed">Download interrotto. Tocca Scarica per riprendere da dove si è fermato.</string>
+    <string name="voice_model_installing">Controllo ed estrazione…</string>
+    <string name="voice_model_progress">%1$s di %2$s</string>
+    <string name="voice_models_title">Modelli vocali offline</string>
+    <string name="voice_recognizer_none">Ancora nessuno per %1$s: scarica qui sotto il suo modello offline.</string>
+    <string name="voice_recognizer_model">Modello offline: %1$s.</string>
+    <string name="voice_recognizer_phone">Quello del telefono, sul dispositivo.</string>
+    <string name="voice_recognizer_title">Riconoscimento vocale</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Rimuovi i dati mappa inutilizzati</string>
     <string name="mapdata_cleanup_never">Mai</string>

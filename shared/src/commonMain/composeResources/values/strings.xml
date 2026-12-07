@@ -1146,7 +1146,7 @@
     <string name="voice_not_understood">Sorry, I did not get that.</string>
     <string name="voice_no_position">Still waiting for GPS.</string>
     <string name="voice_no_permission">The microphone is not allowed, so voice commands cannot work.</string>
-    <string name="voice_no_language">The offline speech pack for this language is not installed.</string>
+    <string name="voice_no_language">No speech recognizer for this language on the phone. Download its offline model in Settings, Voice commands.</string>
     <string name="voice_duration_min">%1$d min</string>
     <string name="voice_duration_hours">%1$d h %2$d min</string>
     <string name="voice_button">Voice command</string>
@@ -1154,6 +1154,23 @@
     <string name="voice_commands_title">Voice commands</string>
     <string name="voice_commands_text">Tap the microphone on the navigation screen, or press the media button of your headset, and say: repeat, next stop, how far, nearest fuel, skip the stop, mute, end navigation, and on a group ride share my position or stop sharing. Recognition runs on the phone and no audio leaves it. With a Bluetooth intercom connected, its microphone is used and the music pauses while you speak. The microphone is open only after you tap or press, and once after the question to end navigation.</string>
     <string name="voice_commands_unavailable">Not available on this phone: it needs Android 12 or later and an offline speech pack for your language. RidePlan never uses an online recognizer.</string>
+    <string name="voice_model_mobile_ask">You are on mobile data. Download the speech model anyway? It uses about %1$s of your data plan.</string>
+    <string name="voice_model_note">For phones without their own speech recognizer, such as phones without Google services. A model is downloaded only when you tap Download, from alphacephei.com (the Vosk project, Apache 2.0): that server sees your IP address and which model, nothing else. The file is checked before use, then recognition runs on the phone and listens only for the voice commands. Use Wi-Fi: a model is 40 to 50 MB.</string>
+    <string name="voice_model_prefer_text">Also when the phone has its own recognizer.</string>
+    <string name="voice_model_prefer">Always use the offline model</string>
+    <string name="voice_model_cancel">Stop downloading %1$s</string>
+    <string name="voice_model_delete">Delete %1$s</string>
+    <string name="voice_model_download">Download %1$s, %2$s</string>
+    <string name="voice_model_no_space">Not enough free space on the phone.</string>
+    <string name="voice_model_bad_file">The file was not the expected one and was deleted. Try again.</string>
+    <string name="voice_model_failed">Download stopped. Tap Download to go on from where it stopped.</string>
+    <string name="voice_model_installing">Checking and unpacking…</string>
+    <string name="voice_model_progress">%1$s of %2$s</string>
+    <string name="voice_models_title">Offline speech models</string>
+    <string name="voice_recognizer_none">None for %1$s yet: download its offline model below.</string>
+    <string name="voice_recognizer_model">Offline model: %1$s.</string>
+    <string name="voice_recognizer_phone">The phone's own recognizer, on the device.</string>
+    <string name="voice_recognizer_title">Speech recognizer</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Remove unused map data</string>
     <string name="mapdata_cleanup_never">Never</string>
