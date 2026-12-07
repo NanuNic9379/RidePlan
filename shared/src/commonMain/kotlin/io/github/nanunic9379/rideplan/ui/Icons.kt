@@ -255,6 +255,12 @@ object AppIcons {
         pin = Color(0xFFE18A25),
         glyph = "M15,16 H28 V34 H15 Z M17,18 V23 H26 V18 Z M18,26 H25 V32 H18 Z M28,19 H31 V16 H34 V22 L32,24 V31 H30 V23 L28,21 Z",
     )
+    /** EV charger (#400): a lightning bolt, so it is never mistaken for a fuel pump. */
+    val ChargingMarker = poiMarker(
+        name = "ChargingMarker",
+        pin = Color(0xFF2F7FC1),
+        glyph = "M27,12 L16,27 H23 L21,37 L32,21 H25 Z",
+    )
     val ViewpointMarker = poiMarker(
         name = "ViewpointMarker",
         pin = Color(0xFF31866C),
