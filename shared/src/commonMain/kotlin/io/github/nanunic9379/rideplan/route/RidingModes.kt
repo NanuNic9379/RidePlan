@@ -54,9 +54,10 @@ enum class ComingMode { SCENIC, TOURING, NEW_ROADS, DIRT }
 
 /**
  * True when the switches no longer match the chosen mode (or no mode was ever chosen). The unpaved
- * choice (#9) belongs to the rider, not to the mode: it never makes a mode "Custom".
+ * choice (#9) and the motorroad one (#77) belong to the rider, not to the mode: they never make a
+ * mode "Custom".
  */
-val RouteOptions.custom: Boolean get() = mode == null || copy(unpaved = Unpaved.DEFAULT) != mode.options
+val RouteOptions.custom: Boolean get() = mode == null || copy(unpaved = Unpaved.DEFAULT, avoidMotorroads = true) != mode.options
 
 /**
  * Picks the mode whose switches are exactly these, so preferences saved before #30 (or received
@@ -64,7 +65,7 @@ val RouteOptions.custom: Boolean get() = mode == null || copy(unpaved = Unpaved.
  */
 fun RouteOptions.withInferredMode(): RouteOptions {
     if (mode != null) return this
-    val match = RidingMode.entries.firstOrNull { it.options == copy(mode = it, unpaved = Unpaved.DEFAULT) } ?: return this
+    val match = RidingMode.entries.firstOrNull { it.options == copy(mode = it, unpaved = Unpaved.DEFAULT, avoidMotorroads = true) } ?: return this
     return copy(mode = match)
 }
 

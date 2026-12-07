@@ -590,6 +590,8 @@
     <string name="route_make_default_sub">New rides start with them; existing rides keep their own choices.</string>
     <string name="route_bike_none">No bike in the garage: add one in You › Garage.</string>
     <string name="route_bike_small">Under 150 cc no motorways or motorway ring roads. It is the law: they are always avoided with this bike.</string>
+    <string name="route_motorroads">Keep off motorroads</string>
+    <string name="route_motorroads_sub">Under 150 cc, main roads with the blue sign are closed to you. On: the road is planned like for a moped, without a curve preference. Off: the road keeps its curves and the ride sheet warns about these roads.</string>
     <string name="route_presets">Your presets</string>
     <string name="route_preset_save">Save this</string>
     <string name="route_preset_title">Save as preset</string>
@@ -892,6 +894,8 @@
     <string name="track_bans_roads">Roads: %1$s</string>
     <string name="track_bans_partial">Only part of the track could be checked against the road data.</string>
     <string name="track_bans_unchecked">Road rules not checked: there is no road data for this track on the phone.</string>
+    <string name="track_bans_motorroad">%1$s on motorroads (main roads with the blue sign), not allowed under 150 cc</string>
+    <string name="route_bans_title">This route uses roads not allowed for your bike</string>
     <string name="nav_end_title">End navigation?</string>
     <string name="nav_end_confirm">End</string>
     <string name="nav_end_done">End and mark as done</string>

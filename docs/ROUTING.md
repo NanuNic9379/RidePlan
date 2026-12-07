@@ -162,16 +162,29 @@ result check above.
 | `motor_scooter` costing "or equivalent" | equivalent: motorcycle costing plus hard ban | see below |
 | "Fastest" besides "more curves" | done: riding mode Fast | `route/RidingModes.kt` |
 
-Why not `motor_scooter`: it forbids motorways and `motorroad=yes` roads at the data level (moped
+Why not only `motor_scooter`: it forbids motorways and `motorroad=yes` roads at the data level (moped
 access), which is the full Italian rule; but in 3.9.2 it ignores `use_curvature` (no curves for
 125 riders), caps the speed at 120 km/h with a 45 km/h default, avoids primary roads by default,
 and follows `moped=no` signs that do not apply to 125 cc motorcycles.
 
+## #77: `motorroad=yes` under 150 cc
+
+Both options of the issue, because each has a hole alone:
+
+- **Route** (switch "Keep off motorroads" in the route settings, on by default, only shown for a
+  bike under 150 cc): the request uses `motor_scooter` costing with `top_speed` 110 (default 45),
+  `use_primary` 1 (default 0.5 avoids primary roads) and the same hard motorway exclusion. The price
+  is no curve preference, said in the switch's own text. Off: the motorcycle costing as before.
+- **Check** (`route/Motorroads.kt`, always for a bike under 150 cc): after the route, its trunk and
+  primary edges (the only classes where `motorroad=yes` removes moped access in the data) are
+  matched again with `motor_scooter` and `map_snap`; a way the moped match cannot use is a
+  motorroad. The ride sheet lists these stretches with their road names (`Ride.motorroads`). Only
+  when the match of the window around the edge worked is anything claimed. The same check runs
+  for imported tracks (`BanKind.MOTORROAD`).
+
+Not verified on a real engine yet: the unit tests use canned `trace_attributes` answers.
+
 Known gaps:
-- **`motorroad=yes` trunk roads** (Italian *strade extraurbane principali*, banned under 150 cc)
-  are only penalised, not banned: motorcycle costing has no way to exclude them. If riders
-  report it, switch to `motor_scooter` (with `top_speed` about 110) for bikes under 150 cc and
-  accept no curves for them.
 - **Low-power electric bikes**: in Italy electric motorcycles under 11 kW have the same
   motorway ban. The garage has one "electric" class, which is treated like over 150 cc. A power
   class (or a "below 11 kW" switch) would close it.

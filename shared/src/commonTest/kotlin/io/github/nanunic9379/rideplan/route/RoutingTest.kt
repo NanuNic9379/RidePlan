@@ -132,7 +132,7 @@ class RoutingTest {
     /** Every combination of switches a rider can make, plus the bike's ban (#4, #8). */
     private val everyOption: List<RouteOptions> = buildList {
         for (curves in Curves.entries) for (mode in listOf(null) + RidingMode.entries)
-            for (flags in 0 until 32) add(
+            for (flags in 0 until 64) add(
                 RouteOptions(
                     curves = curves,
                     avoidHighways = flags and 1 != 0,
@@ -141,6 +141,7 @@ class RoutingTest {
                     avoidTowns = flags and 8 != 0,
                     mode = mode,
                     noMotorways = flags and 16 != 0,
+                    avoidMotorroads = flags and 32 == 0,
                 ),
             )
     }
@@ -155,7 +156,7 @@ class RoutingTest {
         for (o in everyOption) {
             val root = motorcycle(o)
             val m = root.getValue("costing_options").let { it as kotlinx.serialization.json.JsonObject }
-                .getValue("motorcycle").toString()
+                .getValue(if (o.motorScooter) "motor_scooter" else "motorcycle").toString()
             assertTrue(""""use_trails":0.0""" in m, "$o")
             assertTrue(""""use_tracks":0.0""" in m, "$o")
             assertTrue(""""exclude_unpaved":true""" in m, "$o")
@@ -165,7 +166,8 @@ class RoutingTest {
             assertFalse("ignore_" in root.toString(), "$o")
             // Never the shortest route: it ignores every preference and takes any lane.
             assertFalse("shortest" in root.toString(), "$o")
-            assertEquals("\"motorcycle\"", root.getValue("costing").toString())
+            // The moped profile only for a bike under 150 cc that keeps off motorroads (#77).
+            assertEquals(if (o.motorScooter) "\"motor_scooter\"" else "\"motorcycle\"", root.getValue("costing").toString())
         }
     }
 

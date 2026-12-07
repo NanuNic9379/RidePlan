@@ -22,6 +22,12 @@ enum class BanKind {
 
     /** A road the road data closes to motorcycles (`access=no`, `motor_vehicle=no`, `motorcycle=no`...). */
     NO_ACCESS,
+
+    /**
+     * A `motorroad=yes` road (Italian *strada extraurbana principale*) and the bike is under
+     * 150 cc (#77): banned by law like a motorway, see [ValhallaMotorroads].
+     */
+    MOTORROAD,
 }
 
 /** A stretch of the track [fromM] to [toM] metres from its start, with the road's name if known. */
@@ -193,7 +199,10 @@ object ValhallaTrackCheck {
         val trackM = track.zipWithNext { a, b -> distanceKm(a, b) * 1000 }.sum()
         val edges = open.flatten()
         val checkedM = covered(edges.map { it.fromM to it.toM })
-        return TrackBans(classify(edges, legal, noMotorways), checkedM.coerceAtMost(trackM), trackM)
+        // Under 150 cc also the motorroads (#77): one more match, only around trunk and primary roads.
+        val motorroads = if (noMotorways) ValhallaMotorroads.check(track, edges, engine) else emptyList()
+        val stretches = (classify(edges, legal, noMotorways) + motorroads).sortedBy { it.fromM }
+        return TrackBans(stretches, checkedM.coerceAtMost(trackM), trackM)
     }
 
     /** Length of the union of [ranges] (pieces overlap where they meet). */

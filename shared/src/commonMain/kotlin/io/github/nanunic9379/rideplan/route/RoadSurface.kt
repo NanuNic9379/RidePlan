@@ -118,8 +118,15 @@ data class RoadSurfaces(val stretches: List<RoughStretch>) {
     }
 }
 
-/** What one walk of the route with `trace_attributes` tells about its roads. */
-data class RoadAttributes(val speedLimits: SpeedLimits, val surfaces: RoadSurfaces) {
+/**
+ * What one walk of the route with `trace_attributes` tells about its roads. [roads]: the trunk
+ * and primary roads of the route, the only ones that can be `motorroad=yes` (#77, [ValhallaMotorroads]).
+ */
+data class RoadAttributes(
+    val speedLimits: SpeedLimits,
+    val surfaces: RoadSurfaces,
+    val roads: List<ValhallaTrackCheck.Edge> = emptyList(),
+) {
     companion object {
         val NONE = RoadAttributes(SpeedLimits.NONE, RoadSurfaces.NONE)
     }
@@ -133,12 +140,17 @@ data class RoadAttributes(val speedLimits: SpeedLimits, val surfaces: RoadSurfac
 object ValhallaRoadAttributes {
     fun compute(shape: List<LatLon>, engine: (String) -> String): RoadAttributes {
         val pieces = ValhallaSpeedLimits.walk(shape, engine) { json, offset ->
-            ValhallaSpeedLimits.parse(json, offset) to ValhallaRoadSurface.parse(json, offset)
+            Triple(
+                ValhallaSpeedLimits.parse(json, offset),
+                ValhallaRoadSurface.parse(json, offset),
+                ValhallaMotorroads.candidates(ValhallaTrackCheck.parseOpen(json, offset)),
+            )
         }
         if (pieces.isEmpty()) return RoadAttributes.NONE
         return RoadAttributes(
             SpeedLimits.of(pieces.flatMap { it.first }),
             RoadSurfaces.of(pieces.flatMap { it.second }),
+            pieces.flatMap { it.third },
         )
     }
 }

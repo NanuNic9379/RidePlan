@@ -590,6 +590,8 @@
     <string name="route_make_default_sub">Se aplican a las rutas nuevas; las existentes mantienen sus opciones.</string>
     <string name="route_bike_none">No hay motos en el garaje: añade una en Tú › Garaje.</string>
     <string name="route_bike_small">Por debajo de 150 cc nada de autopistas ni circunvalaciones de autopista. Es la ley: con esta moto se evitan siempre.</string>
+    <string name="route_motorroads">Evitar vías rápidas</string>
+    <string name="route_motorroads_sub">Por debajo de 150 cc las carreteras con la señal azul están cerradas para ti. Activado: la ruta se calcula como para un ciclomotor, sin preferencia por las curvas. Desactivado: la ruta mantiene sus curvas y la ficha de la ruta avisa de estas carreteras.</string>
     <string name="route_presets">Tus preajustes</string>
     <string name="route_preset_save">Guardar este</string>
     <string name="route_preset_title">Guardar como preajuste</string>
@@ -892,6 +894,8 @@
     <string name="track_bans_roads">Carreteras: %1$s</string>
     <string name="track_bans_partial">Solo se ha podido comprobar una parte del track con los datos de carreteras.</string>
     <string name="track_bans_unchecked">Prohibiciones sin comprobar: no hay datos de carreteras para este track en el teléfono.</string>
+    <string name="track_bans_motorroad">%1$s en vías rápidas (señal azul), no permitidas por debajo de 150 cc</string>
+    <string name="route_bans_title">Esta ruta usa carreteras no permitidas para tu moto</string>
     <string name="nav_end_title">¿Terminar la navegación?</string>
     <string name="nav_end_confirm">Terminar</string>
     <string name="nav_end_done">Terminar y marcar como hecha</string>

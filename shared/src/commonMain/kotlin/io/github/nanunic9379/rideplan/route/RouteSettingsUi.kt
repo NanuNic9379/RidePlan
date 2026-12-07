@@ -92,6 +92,8 @@ import io.github.nanunic9379.rideplan.resources.route_mode_soon
 import io.github.nanunic9379.rideplan.resources.route_mode_title
 import io.github.nanunic9379.rideplan.resources.route_make_default
 import io.github.nanunic9379.rideplan.resources.route_make_default_sub
+import io.github.nanunic9379.rideplan.resources.route_motorroads
+import io.github.nanunic9379.rideplan.resources.route_motorroads_sub
 import io.github.nanunic9379.rideplan.resources.route_mode_touring
 import io.github.nanunic9379.rideplan.resources.route_mode_touring_line
 import io.github.nanunic9379.rideplan.resources.route_opt_curves
@@ -281,6 +283,13 @@ fun RouteSettingsSheet(
                         checked = draft.avoidHighways || locked,
                         enabled = !locked,
                     ) { draft = draft.copy(avoidHighways = it) }
+                    // Only a bike under 150 cc has motorroads to keep off (#77): the switch is where the rule is.
+                    if (locked) SwitchRow(
+                        null,
+                        stringResource(Res.string.route_motorroads),
+                        stringResource(Res.string.route_motorroads_sub),
+                        draft.avoidMotorroads,
+                    ) { draft = draft.copy(avoidMotorroads = it) }
                     SwitchRow(null, stringResource(Res.string.route_avoid_tolls), null, draft.avoidTolls) { draft = draft.copy(avoidTolls = it) }
                     SwitchRow(null, stringResource(Res.string.route_avoid_ferries), null, draft.avoidFerries) { draft = draft.copy(avoidFerries = it) }
                     SwitchRow(null, stringResource(Res.string.route_avoid_towns), stringResource(Res.string.route_avoid_towns_sub), draft.avoidTowns) {

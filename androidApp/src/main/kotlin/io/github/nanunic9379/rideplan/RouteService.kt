@@ -46,6 +46,8 @@ import io.github.nanunic9379.rideplan.route.FastestRoute
 import io.github.nanunic9379.rideplan.route.ValhallaRoute
 import io.github.nanunic9379.rideplan.route.TrackBans
 import io.github.nanunic9379.rideplan.route.ValhallaTrackCheck
+import io.github.nanunic9379.rideplan.route.ValhallaMotorroads
+import io.github.nanunic9379.rideplan.route.BanStretch
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -562,6 +564,11 @@ class RouteService(context: Context) {
         } catch (e: Exception) {
             RoadAttributes.NONE
         }
+        // Under 150 cc (#77): motorroads the motorcycle costing cannot ban, found on the road
+        // computed. A failure only leaves the warning out.
+        fun motorroads(shape: List<LatLon>, attributes: RoadAttributes?): List<BanStretch> =
+            if (!options.noMotorways || attributes == null) emptyList()
+            else runCatching { ValhallaMotorroads.check(shape, attributes.roads) { valhalla.traceAttributesRaw(it) } }.getOrDefault(emptyList())
         val alternatives = result.alternatives.map { alternative ->
             val altRoads = runCatching {
                 ValhallaRoadAttributes.compute(alternative.shape) { valhalla.traceAttributesRaw(it) }
@@ -569,9 +576,15 @@ class RouteService(context: Context) {
             alternative.copy(
                 speedLimits = altRoads?.speedLimits ?: SpeedLimits.NONE,
                 surfaces = altRoads?.surfaces ?: RoadSurfaces.NONE,
+                motorroads = motorroads(alternative.shape, altRoads),
             )
         }
-        return result.copy(speedLimits = roads.speedLimits, surfaces = roads.surfaces, alternatives = alternatives)
+        return result.copy(
+            speedLimits = roads.speedLimits,
+            surfaces = roads.surfaces,
+            motorroads = motorroads(result.shape, roads),
+            alternatives = alternatives,
+        )
     }
 
     /** Roads closed to motorcycles, or motorways under 150 cc, on a track drawn as it is (#9). */

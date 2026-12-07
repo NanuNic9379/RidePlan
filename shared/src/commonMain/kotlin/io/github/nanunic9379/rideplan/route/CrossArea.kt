@@ -241,6 +241,7 @@ object CrossArea {
         val maneuvers = ArrayList<Maneuver>()
         val limits = ArrayList<SpeedLimit>()
         val rough = ArrayList<RoughStretch>()
+        val motorroads = ArrayList<BanStretch>()
         var alongM = 0.0
         parts.forEachIndexed { i, part ->
             val same = shape.isNotEmpty() && part.shape.isNotEmpty() && shape.last() == part.shape.first()
@@ -267,6 +268,7 @@ object CrossArea {
             maneuvers += mine
             part.speedLimits.stretches.mapTo(limits) { it.copy(fromM = it.fromM + startM, toM = it.toM + startM) }
             part.surfaces.stretches.mapTo(rough) { it.copy(fromM = it.fromM + startM, toM = it.toM + startM) }
+            part.motorroads.mapTo(motorroads) { it.copy(fromM = it.fromM + startM, toM = it.toM + startM) }
         }
         return ValhallaRoute.Result(
             shape = shape,
@@ -275,6 +277,7 @@ object CrossArea {
             maneuvers = maneuvers,
             speedLimits = SpeedLimits.of(limits),
             surfaces = RoadSurfaces.of(rough),
+            motorroads = motorroads,
         )
     }
 
