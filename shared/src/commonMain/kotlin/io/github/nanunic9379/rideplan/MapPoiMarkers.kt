@@ -1,6 +1,20 @@
 package io.github.nanunic9379.rideplan
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.poi_off
+import io.github.nanunic9379.rideplan.resources.poi_on
+import io.github.nanunic9379.rideplan.resources.poi_toggle
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -14,9 +28,15 @@ import org.maplibre.compose.sources.VectorSource
 import org.maplibre.compose.sources.getBaseSource
 import org.maplibre.compose.expressions.value.SymbolAnchor
 
+/**
+ * Fuel stations and chargers show from this zoom (about a 10 km scale bar on a phone), instead of
+ * only from 13.5 (#403). Vector tiles carry no counts, so they cannot merge into one marker here.
+ */
+private const val FUEL_MIN_ZOOM = 11f
+
 /** Replaces the basemap's tiny category glyphs with the same clear pin treatment as photo spots. */
 @Composable
-internal fun MapPoiMarkerLayers(showFuelStations: Boolean = true, showSpeedCameras: Boolean = true) {
+internal fun MapPoiMarkerLayers(showFuelStations: Boolean = true, showSpeedCameras: Boolean = true, showViewpoints: Boolean = true) {
     val source = getBaseSource<VectorSource>("openmaptiles") ?: return
     val fuel = rememberVectorPainter(AppIcons.FuelMarker)
     val charging = rememberVectorPainter(AppIcons.ChargingMarker)
@@ -24,24 +44,38 @@ internal fun MapPoiMarkerLayers(showFuelStations: Boolean = true, showSpeedCamer
     val camera = rememberVectorPainter(AppIcons.SpeedCameraMarker)
     // OpenMapTiles puts chargers in class "fuel" too: tell them apart by subclass (#400).
     if (showFuelStations) {
-        MarkerLayer("poi-fuel-markers", source, "fuel", fuel, subclass = true)
-        MarkerLayer("poi-charging-markers", source, "charging_station", charging, subclass = true)
+        MarkerLayer("poi-fuel-markers", source, "fuel", fuel, subclass = true, minZoom = FUEL_MIN_ZOOM)
+        MarkerLayer("poi-charging-markers", source, "charging_station", charging, subclass = true, minZoom = FUEL_MIN_ZOOM)
     }
-    MarkerLayer("poi-viewpoint-markers", source, "viewpoint", viewpoint, subclass = true)
+    if (showViewpoints) MarkerLayer("poi-viewpoint-markers", source, "viewpoint", viewpoint, subclass = true)
     if (showSpeedCameras) MarkerLayer("poi-speed-camera-markers", source, "speed_camera", camera, subclass = true)
 }
 
 @Composable
-private fun MarkerLayer(id: String, source: VectorSource, value: String, painter: androidx.compose.ui.graphics.painter.Painter, subclass: Boolean = false) {
+private fun MarkerLayer(id: String, source: VectorSource, value: String, painter: androidx.compose.ui.graphics.painter.Painter, subclass: Boolean = false, minZoom: Float = 13.5f) {
     SymbolLayer(
         id = id,
         source = source,
         sourceLayer = "poi",
-        minZoom = 13.5f,
+        minZoom = minZoom,
         filter = (if (subclass) feature["subclass"] else feature["class"]) eq const(value),
         iconImage = image(painter, size = DpSize(40.dp, 48.dp)),
         iconAnchor = const(SymbolAnchor.Bottom),
         iconAllowOverlap = const(true),
         iconIgnorePlacement = const(true),
     )
+}
+
+/** Map button (#403): hides or shows the fuel, charger, viewpoint and speed camera pins together. */
+@Composable
+internal fun MapPoiToggle(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val state = stringResource(if (on) Res.string.poi_on else Res.string.poi_off)
+    SmallFloatingActionButton(
+        onClick = onToggle,
+        modifier = modifier.size(io.github.nanunic9379.rideplan.ui.Touch.Glove).semantics { role = Role.Switch; stateDescription = state },
+        containerColor = if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+    ) {
+        Icon(AppIcons.Pin, contentDescription = stringResource(Res.string.poi_toggle))
+    }
 }

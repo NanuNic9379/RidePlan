@@ -1508,4 +1508,7 @@
     <string name="auto_ride_status_waiting">Wartet auf Bewegung</string>
     <string name="auto_ride_status_recording">Fahrt wird aufgezeichnet</string>
     <string name="auto_ride_status_navigation">Während der Navigation pausiert</string>
+    <string name="poi_toggle">Interessante Orte auf der Karte</string>
+    <string name="poi_on">Angezeigt</string>
+    <string name="poi_off">Ausgeblendet</string>
 </resources>

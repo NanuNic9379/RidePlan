@@ -1509,4 +1509,7 @@
     <string name="auto_ride_status_waiting">En attente de mouvement</string>
     <string name="auto_ride_status_recording">Trajet en cours d’enregistrement</string>
     <string name="auto_ride_status_navigation">En pause pendant la navigation</string>
+    <string name="poi_toggle">Points d'intérêt sur la carte</string>
+    <string name="poi_on">Affichés</string>
+    <string name="poi_off">Masqués</string>
 </resources>
