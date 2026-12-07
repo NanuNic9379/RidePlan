@@ -128,6 +128,16 @@ data class SavedRide(
      * backup only: never in a link, QR or GPX file.
      */
     val bikeId: String? = null,
+    /**
+     * Riding seconds from each stop to the next (#83), from the engine's per-leg times, for the
+     * ride sheet's arrival times. Null for rides saved before it, GPX tracks or a route whose
+     * legs did not match the stops: the sheet then splits [seconds] by distance.
+     */
+    val legSeconds: List<Double>? = null,
+    /** Kilometres on toll roads (#85); null when unknown (older rides, GPX tracks). */
+    val tollKm: Double? = null,
+    /** Unpaved kilometres (#85); null when unknown (older rides, GPX tracks). */
+    val unpavedKm: Double? = null,
 ) {
     val lastOpened: Long get() = openedAt ?: savedAt
     val lastRidden: Long? get() = ridden.maxOrNull()
@@ -185,6 +195,9 @@ data class SavedRide(
             version = ride.version,
             options = ride.ownOptions?.let(RideLink::optionsCode),
             bikeId = ride.bikeId,
+            legSeconds = ride.route?.legSeconds?.takeIf { it.size == ride.stops.size - 1 }?.map { kotlin.math.round(it) },
+            tollKm = ride.route?.tollKm,
+            unpavedKm = ride.route?.unpavedKm,
         )
     }
 
@@ -195,9 +208,16 @@ data class SavedRide(
     internal fun sameRouteAs(other: SavedRide): Boolean =
         stops == other.stops && track == other.track && dayCap == other.dayCap
 
-    /** The calculated shape of [old] when this one has none yet (reopened, not routed again). */
+    /**
+     * The calculated shape of [old] when this one has none yet (reopened, not routed again), and
+     * with it the route's leg times and road mix (#83, #85): they belong to that same road.
+     */
     internal fun keepingShapeOf(old: SavedRide): SavedRide =
-        if (routeShape == null && track.isEmpty() && sameRouteAs(old)) copy(routeShape = old.routeShape) else this
+        if (routeShape == null && track.isEmpty() && sameRouteAs(old)) {
+            copy(routeShape = old.routeShape, legSeconds = old.legSeconds, tollKm = old.tollKm, unpavedKm = old.unpavedKm)
+        } else {
+            this
+        }
 }
 
 /** Points kept of a calculated road: enough for a full-screen map, a few KB per ride. */

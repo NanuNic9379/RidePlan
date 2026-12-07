@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan.route
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.Timetable
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -12,6 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.double
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -156,6 +158,15 @@ data class RouteInfo(
     val loweredFrom: Curves? = null,
     /** Each road-data area's OpenStreetMap extract date used for this route. */
     val osmDates: List<OsmAreaDate> = emptyList(),
+    /**
+     * Riding time from each stop to the next (#83), from the engine's own per-leg times: one per
+     * pair of stops. Null when the engine's legs could not be matched to the stops.
+     */
+    val legSeconds: List<Double>? = null,
+    /** Kilometres on toll roads (#85); null when the road was not walked edge by edge. */
+    val tollKm: Double? = null,
+    /** Unpaved kilometres (#85, the same stretches as #9); null when the road was not walked. */
+    val unpavedKm: Double? = null,
 ) {
     data class Baseline(val km: Double, val seconds: Double)
 
@@ -213,11 +224,10 @@ object ValhallaRoute {
     ): String = buildJsonObject {
         put("locations", buildJsonArray {
             stops.forEachIndexed { i, stop ->
-                val end = i == 0 || i == stops.lastIndex
                 add(buildJsonObject {
                     put("lat", stop.point.lat)
                     put("lon", stop.point.lon)
-                    val kind = if (end) Stop.Kind.STOP else stop.kind
+                    val kind = kindFor(stops, i)
                     put("type", if (kind == Stop.Kind.STOP) "break" else "through")
                     if (kind == Stop.Kind.PASS) put("radius", PASS_RADIUS_M)
                     // A bike banned from motorways must not be placed on one (#8): without this a
@@ -287,6 +297,17 @@ object ValhallaRoute {
         }
     }.toString()
 
+    /** How the engine treats stop [i]: start and finish are always stops. */
+    private fun kindFor(stops: List<Stop>, i: Int): Stop.Kind =
+        if (i == 0 || i == stops.lastIndex) Stop.Kind.STOP else stops[i].kind
+
+    /**
+     * The positions of the stops the engine splits the route at ("break" locations): start,
+     * finish and every [Stop.Kind.STOP]. The engine returns one leg between each two of them;
+     * pass-through points ("through") do not start a new leg (#83).
+     */
+    fun breaks(stops: List<Stop>): List<Int> = stops.indices.filter { kindFor(stops, it) == Stop.Kind.STOP }
+
     /** Locales with turn instructions, one per app language. */
     private val LOCALES = mapOf("en" to "en-US", "it" to "it-IT", "de" to "de-DE", "es" to "es-ES", "fr" to "fr-FR")
 
@@ -305,8 +326,20 @@ object ValhallaRoute {
         val surfaces: RoadSurfaces = RoadSurfaces.NONE,
         /** Stretches on roads closed under 150 cc (#77, [ValhallaMotorroads]); empty unless checked. */
         val motorroads: List<BanStretch> = emptyList(),
+        /** Toll stretches along [shape] (#404); empty if not computed or none. */
+        val tolls: RoadTolls = RoadTolls.NONE,
         /** Routes returned by Valhalla when the request has exactly two locations. */
         val alternatives: List<Result> = emptyList(),
+        /**
+         * The engine's riding time of each leg (#83), one per pair of "break" stops
+         * ([breaks]); empty when the response had no per-leg summary.
+         */
+        val legSeconds: List<Double> = emptyList(),
+        /**
+         * True when the road was walked with `trace_attributes` (#85): only then are [tolls] and
+         * [surfaces] known, and "none" means none rather than "not asked".
+         */
+        val roadsWalked: Boolean = false,
     )
 
     /**
@@ -335,7 +368,11 @@ object ValhallaRoute {
         val summary = trip.getValue("summary").jsonObject
         val shape = ArrayList<LatLon>()
         val maneuvers = ArrayList<Maneuver>()
+        val legSeconds = ArrayList<Double>()
+        var legsTimed = true
         for (leg in trip.getValue("legs") as JsonArray) {
+            val time = (leg.jsonObject["summary"] as? JsonObject)?.get("time")?.jsonPrimitive?.doubleOrNull
+            if (time == null) legsTimed = false else legSeconds += time
             val points = Polyline.decode(leg.jsonObject.getValue("shape").jsonPrimitive.content, 6)
             val index = IntArray(points.size)
             points.forEachIndexed { i, p ->
@@ -351,6 +388,7 @@ object ValhallaRoute {
             km = summary.getValue("length").jsonPrimitive.double,
             seconds = summary.getValue("time").jsonPrimitive.double,
             maneuvers = maneuvers,
+            legSeconds = if (legsTimed) legSeconds else emptyList(),
         )
     }
 }
@@ -596,6 +634,7 @@ fun Ride.routed(
     speedLimits = result.speedLimits,
     surfaces = result.surfaces,
     motorroads = result.motorroads,
+    tolls = result.tolls,
     routeAlternatives = emptyList(),
     routeChoiceIndex = 0,
     route = RouteInfo(
@@ -603,6 +642,9 @@ fun Ride.routed(
         baseline?.let { RouteInfo.Baseline(it.km, it.seconds) },
         loweredFrom,
         data.osmDates,
+        legSeconds = Timetable.stopLegSeconds(stops, result.shape, result.legSeconds),
+        tollKm = if (result.roadsWalked) result.tolls.tollM / 1000 else null,
+        unpavedKm = if (result.roadsWalked) result.surfaces.unpavedM / 1000 else null,
     ),
 )
 
@@ -625,7 +667,7 @@ val Ride.ownOptions: RouteOptions?
 /** The ride as it was before routing, to route it again with other preferences. */
 fun Ride.unrouted(): Ride = if (route != null || routeAlternatives.isNotEmpty()) copy(
     track = emptyList(), route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE,
-    surfaces = RoadSurfaces.NONE, motorroads = emptyList(), routeAlternatives = emptyList(), routeChoiceIndex = 0,
+    surfaces = RoadSurfaces.NONE, motorroads = emptyList(), tolls = RoadTolls.NONE, routeAlternatives = emptyList(), routeChoiceIndex = 0,
 ) else this
 
 /** Re-routable: a ride made only of stops, already routed or not yet (not a GPX track). */

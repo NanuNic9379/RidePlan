@@ -686,6 +686,10 @@
     <string name="sheet_pause">arrêt de %1$d min</string>
     <string name="sheet_private">Lieu privé</string>
     <string name="sheet_updated_note">Ce qui a changé : %1$s</string>
+    <string name="sheet_toll">Routes à péage %1$s</string>
+    <string name="sheet_unpaved">Non goudronné %1$s (%2$s %)</string>
+    <string name="sheet_roads_switch">Km à péage et non goudronnés dans la fiche du trajet</string>
+    <string name="sheet_roads_help">Combien de km de l’itinéraire calculé sont à péage et non goudronnés, dans la fiche du trajet et dans le texte partagé.</string>
     <string name="purpose_meeting">Rendez-vous</string>
     <string name="purpose_fuel">Essence</string>
     <string name="purpose_coffee">Café</string>
@@ -867,6 +871,7 @@
     <string name="now_playing_controls_pause">Pause</string>
     <string name="now_playing_controls_next">Titre suivant</string>
     <string name="now_playing_controls_hide">Masquer les commandes multimédias</string>
+    <string name="now_playing_controls_show">Afficher les commandes multimédias</string>
     <string name="nav_camera">Radar dans %1$s</string>
     <string name="nav_say_camera">Radar devant</string>
     <string name="nav_say_camera_limit">Radar devant, limite %1$d</string>
@@ -1557,4 +1562,16 @@
     <string name="take_me_arrived_title">Vous êtes au départ</string>
     <string name="take_me_arrived_text">Commencer la balade %1$s maintenant ?</string>
     <string name="take_me_arrived_start">Commencer la balade</string>
+    <string name="pin_fuel">Station-service</string>
+    <string name="pin_charging">Borne de recharge</string>
+    <string name="pin_viewpoint">Point de vue</string>
+    <string name="pin_distance_away">à %1$s de vous</string>
+    <string name="pin_take_me_there">Emmène-moi là-bas</string>
+    <string name="toll_title">Péages estimés</string>
+    <string name="toll_estimate">Péages : environ %1$s pour %2$s d’autoroute à péage (moto).</string>
+    <string name="toll_estimate_other">Les tronçons à péage dans les pays sans tarif (%1$s) ne sont pas inclus.</string>
+    <string name="toll_estimate_note">Estimation approximative à partir de tarifs moyens au km pour les motos (classe A en Italie), indicatifs et non vérifiés auprès des concessionnaires (référence %1$s). Le péage réel peut beaucoup différer : il dépend de l’entrée, de la sortie et du concessionnaire.</string>
+    <string name="toll_estimate_switch">Afficher les péages estimés</string>
+    <string name="toll_estimate_help">Dans la fiche du trajet, une estimation du péage autoroutier pour les motos, calculée sur le téléphone à partir de l’itinéraire. Affichée seulement si le trajet comporte des péages.</string>
+    <string name="toll_money">%1$s %2$s</string>
 </resources>

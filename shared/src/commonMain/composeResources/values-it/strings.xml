@@ -685,6 +685,10 @@
     <string name="sheet_pause">sosta di %1$d min</string>
     <string name="sheet_private">Luogo privato</string>
     <string name="sheet_updated_note">Cosa è cambiato: %1$s</string>
+    <string name="sheet_toll">Strade a pedaggio %1$s</string>
+    <string name="sheet_unpaved">Sterrato %1$s (%2$s%)</string>
+    <string name="sheet_roads_switch">Km a pedaggio e sterrati nella scheda del giro</string>
+    <string name="sheet_roads_help">Quanti km del percorso calcolato sono su strade a pedaggio e sterrate, nella scheda del giro e nel testo condiviso.</string>
     <string name="purpose_meeting">Ritrovo</string>
     <string name="purpose_fuel">Benzina</string>
     <string name="purpose_coffee">Caffè</string>
@@ -866,6 +870,7 @@
     <string name="now_playing_controls_pause">Pausa</string>
     <string name="now_playing_controls_next">Brano successivo</string>
     <string name="now_playing_controls_hide">Nascondi controlli multimediali</string>
+    <string name="now_playing_controls_show">Mostra controlli multimediali</string>
     <string name="nav_camera">Autovelox tra %1$s</string>
     <string name="nav_say_camera">Autovelox più avanti</string>
     <string name="nav_say_camera_limit">Autovelox più avanti, limite %1$d</string>
@@ -1556,4 +1561,16 @@
     <string name="take_me_arrived_title">Sei alla partenza</string>
     <string name="take_me_arrived_text">Iniziare ora il giro %1$s?</string>
     <string name="take_me_arrived_start">Inizia il giro</string>
+    <string name="pin_fuel">Distributore di carburante</string>
+    <string name="pin_charging">Colonnina di ricarica</string>
+    <string name="pin_viewpoint">Punto panoramico</string>
+    <string name="pin_distance_away">a %1$s da te</string>
+    <string name="pin_take_me_there">Portami lì</string>
+    <string name="toll_title">Pedaggi stimati</string>
+    <string name="toll_estimate">Pedaggi: circa %1$s per %2$s di autostrada a pagamento (moto).</string>
+    <string name="toll_estimate_other">I tratti a pedaggio nei Paesi senza tariffa (%1$s) non sono inclusi.</string>
+    <string name="toll_estimate_note">Stima approssimativa con tariffe medie al km per le moto (classe A in Italia), indicative e non verificate con i concessionari (riferimento %1$s). Il pedaggio reale può differire molto: dipende da dove entri ed esci e dal concessionario.</string>
+    <string name="toll_estimate_switch">Mostra i pedaggi stimati</string>
+    <string name="toll_estimate_help">Nella scheda del giro, una stima del pedaggio autostradale per le moto, calcolata sul telefono dal percorso. Compare solo se il percorso ha pedaggi.</string>
+    <string name="toll_money">%1$s %2$s</string>
 </resources>

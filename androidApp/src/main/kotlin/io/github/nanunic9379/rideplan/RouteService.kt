@@ -16,6 +16,7 @@ import io.github.nanunic9379.rideplan.route.RouteException
 import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.route.SpeedLimits
 import io.github.nanunic9379.rideplan.route.RoadSurfaces
+import io.github.nanunic9379.rideplan.route.RoadTolls
 import io.github.nanunic9379.rideplan.route.AreasDownload
 import io.github.nanunic9379.rideplan.route.AutoData
 import io.github.nanunic9379.rideplan.route.AutoDataLedger
@@ -577,12 +578,16 @@ class RouteService(context: Context) {
                 speedLimits = altRoads?.speedLimits ?: SpeedLimits.NONE,
                 surfaces = altRoads?.surfaces ?: RoadSurfaces.NONE,
                 motorroads = motorroads(alternative.shape, altRoads),
+                tolls = altRoads?.tolls ?: RoadTolls.NONE,
+                roadsWalked = altRoads?.walked == true,
             )
         }
         return result.copy(
             speedLimits = roads.speedLimits,
             surfaces = roads.surfaces,
             motorroads = motorroads(result.shape, roads),
+            tolls = roads.tolls,
+            roadsWalked = roads.walked,
             alternatives = alternatives,
         )
     }

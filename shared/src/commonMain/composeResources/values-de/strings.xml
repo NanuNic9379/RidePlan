@@ -685,6 +685,10 @@
     <string name="sheet_pause">%1$d Min. Pause</string>
     <string name="sheet_private">Privater Ort</string>
     <string name="sheet_updated_note">Geändert: %1$s</string>
+    <string name="sheet_toll">Mautstraßen %1$s</string>
+    <string name="sheet_unpaved">Unbefestigt %1$s (%2$s %)</string>
+    <string name="sheet_roads_switch">Maut- und Schotterkilometer in der Tourübersicht</string>
+    <string name="sheet_roads_help">Wie viele Kilometer der berechneten Route mautpflichtig und unbefestigt sind, in der Tourübersicht und im geteilten Text.</string>
     <string name="purpose_meeting">Treffpunkt</string>
     <string name="purpose_fuel">Tanken</string>
     <string name="purpose_coffee">Kaffee</string>
@@ -866,6 +870,7 @@
     <string name="now_playing_controls_pause">Pause</string>
     <string name="now_playing_controls_next">Nächster Titel</string>
     <string name="now_playing_controls_hide">Mediensteuerung ausblenden</string>
+    <string name="now_playing_controls_show">Mediensteuerung anzeigen</string>
     <string name="nav_camera">Blitzer in %1$s</string>
     <string name="nav_say_camera">Blitzer voraus</string>
     <string name="nav_say_camera_limit">Blitzer voraus, Limit %1$d</string>
@@ -1556,4 +1561,16 @@
     <string name="take_me_arrived_title">Du bist am Start</string>
     <string name="take_me_arrived_text">Die Tour %1$s jetzt starten?</string>
     <string name="take_me_arrived_start">Tour starten</string>
+    <string name="pin_fuel">Tankstelle</string>
+    <string name="pin_charging">Ladesäule</string>
+    <string name="pin_viewpoint">Aussichtspunkt</string>
+    <string name="pin_distance_away">%1$s entfernt</string>
+    <string name="pin_take_me_there">Bring mich hin</string>
+    <string name="toll_title">Geschätzte Maut</string>
+    <string name="toll_estimate">Maut: etwa %1$s für %2$s mautpflichtige Autobahn (Motorrad).</string>
+    <string name="toll_estimate_other">Mautstrecken in Ländern ohne Tarif (%1$s) sind nicht enthalten.</string>
+    <string name="toll_estimate_note">Grobe Schätzung mit ungefähren, unverbindlichen Kilometertarifen für Motorräder (in Italien Klasse A), nicht bei den Betreibern geprüft (Referenz %1$s). Die tatsächliche Maut kann stark abweichen: Sie hängt von Auffahrt, Abfahrt und Betreiber ab.</string>
+    <string name="toll_estimate_switch">Geschätzte Maut anzeigen</string>
+    <string name="toll_estimate_help">In der Tourübersicht eine geschätzte Autobahnmaut für Motorräder, auf dem Telefon aus der Route berechnet. Nur sichtbar, wenn die Route Maut enthält.</string>
+    <string name="toll_money">%1$s %2$s</string>
 </resources>
