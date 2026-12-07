@@ -240,6 +240,13 @@ data class AppSettings(
     val keepRideSummary: Boolean = false,
     /** Days after which unused downloaded map and road data are removed; 0 = never (#266). */
     val mapCleanupDays: Int = 0,
+    /**
+     * Road data a ride needs is fetched by itself while the route is computed (#418), and removed
+     * when the ride is closed unless another ride still needs it. Off: the app asks, as before.
+     */
+    val autoRoadData: Boolean = true,
+    /** Automatic road data on mobile data (#418): never, small downloads only, or always. */
+    val autoOnMobile: MobileDownloads = MobileDownloads.SMALL,
     /** Crash detection and emergency contacts (#229, #310): off until the rider sets it up. */
     val emergency: EmergencySettings = EmergencySettings(),
     /** Battery saver during navigation (#172): by default on by itself when the battery is low. */
@@ -262,6 +269,10 @@ enum class RideReportMode { ASK, ALWAYS, NEVER }
 
 @Serializable
 enum class HairpinWarningMode { OFF, SOUND, VOICE }
+
+/** Automatic road data on mobile data (#418). SMALL: up to [io.github.nanunic9379.rideplan.route.AutoData.SMALL_BYTES]. */
+@Serializable
+enum class MobileDownloads { NEVER, SMALL, ALWAYS }
 
 /** Battery saver during navigation (#172): never, by itself at 20% and not charging, or always. */
 @Serializable

@@ -53,6 +53,7 @@ import io.github.nanunic9379.rideplan.resources.route_detour
 import io.github.nanunic9379.rideplan.resources.route_detour_long
 import io.github.nanunic9379.rideplan.resources.route_download
 import io.github.nanunic9379.rideplan.resources.route_downloading
+import io.github.nanunic9379.rideplan.resources.route_auto_fetching
 import io.github.nanunic9379.rideplan.resources.route_err_checksum
 import io.github.nanunic9379.rideplan.resources.route_err_engine
 import io.github.nanunic9379.rideplan.resources.route_err_wifi
@@ -82,7 +83,16 @@ sealed interface RouteState {
     data object Checking : RouteState
     /** [onMobile]: the rider asked to download while on mobile data with "Wi-Fi only" on: confirm first. */
     data class NeedsData(val download: DataDownload, val onMobile: Boolean = false) : RouteState
-    data class Downloading(val download: DataDownload, val done: Long) : RouteState
+    /**
+     * [automatic]: fetched by itself while the route waits (#418), shown as a short status line;
+     * [areaNames]: the areas being fetched, for that line ("Getting road data for Alps…").
+     */
+    data class Downloading(
+        val download: DataDownload,
+        val done: Long,
+        val automatic: Boolean = false,
+        val areaNames: List<String> = emptyList(),
+    ) : RouteState
     data object Computing : RouteState
     /** [outside]: the stops with no published road data (#14); empty if not known. */
     data class NotCovered(val outside: List<OutsideStop> = emptyList()) : RouteState
@@ -206,7 +216,12 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) 
             }
             is RouteState.Downloading -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    stringResource(
+                    if (shown.automatic) stringResource(
+                        Res.string.route_auto_fetching,
+                        shown.areaNames.joinToString(", ").ifEmpty { dataName(shown.download) },
+                        formatBytes(shown.done),
+                        formatBytes(shown.download.bytes),
+                    ) else stringResource(
                         Res.string.route_downloading,
                         dataName(shown.download),
                         formatBytes(shown.done),

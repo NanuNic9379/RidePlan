@@ -454,6 +454,14 @@
     <string name="map_colors_note">Follow daylight: light map by day, dark from dusk, wherever you are. The rest of the app keeps its theme.</string>
     <string name="wifi_only">Download only on Wi-Fi</string>
     <string name="wifi_only_text">Road data can weigh tens of MB: on mobile data the app asks first</string>
+    <string name="route_auto_fetching">Getting road data for %1$s… %2$s of %3$s</string>
+    <string name="auto_data_title">Get road data automatically</string>
+    <string name="auto_data_text">What a ride needs is fetched while the route is calculated, and removed when you close the ride unless a saved ride still to ride needs it</string>
+    <string name="auto_mobile_title">Automatic downloads on mobile data</string>
+    <string name="auto_mobile_never">Never</string>
+    <string name="auto_mobile_small">Up to 50 MB</string>
+    <string name="auto_mobile_always">Always</string>
+    <string name="auto_mobile_note">Larger downloads wait for you: the ride sheet shows the size and a button.</string>
     <string name="route_mobile_ask">You are on mobile data. Download the road data anyway? It uses about %1$s of your data plan.</string>
     <string name="route_mobile_confirm">Download on mobile data</string>
     <string name="route_mobile_wait">Wait for Wi-Fi</string>

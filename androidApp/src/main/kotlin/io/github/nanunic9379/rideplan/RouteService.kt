@@ -17,6 +17,9 @@ import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.route.SpeedLimits
 import io.github.nanunic9379.rideplan.route.RoadSurfaces
 import io.github.nanunic9379.rideplan.route.AreasDownload
+import io.github.nanunic9379.rideplan.route.AutoData
+import io.github.nanunic9379.rideplan.route.AutoDataLedger
+import io.github.nanunic9379.rideplan.route.PackRef
 import io.github.nanunic9379.rideplan.route.CellsDownload
 import io.github.nanunic9379.rideplan.route.CrossArea
 import io.github.nanunic9379.rideplan.route.AreaLeg
@@ -88,6 +91,8 @@ class RouteService(context: Context) {
         val fuel = File(root, "fuel")
         /** Seasonal closures and speed cameras of this area (#13), from its Release. */
         val notes = File(root, RoadNotes.FILE)
+        /** The tiles of each pack (<pack id>.txt), so one pack can be removed alone (#418). */
+        val packLists = File(root, "packs")
 
         fun cells(): RoutingCells? = runCatching { RoutingCells.parse(manifest.readText()) }.getOrNull()
 
@@ -113,6 +118,19 @@ class RouteService(context: Context) {
     private val notesTried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     private val usage = MapUsage(app)
+
+    /** The packs fetched by themselves and who still needs them (#418). */
+    private val ledgerFile = File(dir, "auto.json")
+
+    /** Guards the ledger and each area's installed.txt between a download and a cleanup. */
+    private val packLock = Any()
+
+    private fun ledger(): AutoDataLedger = AutoDataLedger.decode(runCatching { ledgerFile.readText() }.getOrNull())
+
+    private fun changeLedger(change: (AutoDataLedger) -> AutoDataLedger) = synchronized(packLock) {
+        val next = change(ledger())
+        if (next.packs.isEmpty()) ledgerFile.delete() else ledgerFile.writeText(next.encode())
+    }
 
     /** Marks the road data behind [data] as used now (#266). */
     private fun markUsed(data: RoutingData) {
@@ -217,14 +235,17 @@ class RouteService(context: Context) {
         return RoutingAreas.download(published, local, points)
     }
 
-    /** The cells of every area a ride crosses, one area after the other; progress counts over all of them. */
-    fun download(plan: AreasDownload, isActive: () -> Boolean, progress: (Long) -> Unit) {
+    /**
+     * The cells of every area a ride crosses, one area after the other; progress counts over all of
+     * them. [holder]: fetched by itself for it (#418), see the other [download].
+     */
+    fun download(plan: AreasDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null) {
         if (dir.usableSpace < plan.tileBytes + 200_000_000) throw RouteException(RouteError.NO_SPACE)
         var done = 0L
         for (part in plan.parts) {
             if (part.packs.isEmpty()) continue
             val start = done
-            download(part, isActive) { progress(start + it) }
+            download(part, isActive, { progress(start + it) }, holder)
             done += part.bytes
         }
     }
@@ -232,8 +253,10 @@ class RouteService(context: Context) {
     /**
      * Downloads the missing packs one at a time, checks the SHA-256 of each and only then moves
      * its tiles into the shared directory. If interrupted, the completed packs are kept.
+     * [holder]: the packs are fetched by themselves for it (#418): temporary, removed by
+     * [releaseAndClean] once nothing needs them. Null: the rider asked, they stay (#266 aside).
      */
-    fun download(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit) {
+    fun download(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null) {
         if (dir.usableSpace < plan.tileBytes + 200_000_000) throw RouteException(RouteError.NO_SPACE)
         val area = files(plan.area)
         require(RoutingAreas.RELEASE.matches(plan.release)) { "Invalid release" }
@@ -246,6 +269,8 @@ class RouteService(context: Context) {
                 area.installed.delete()
                 area.tiles.deleteRecursively()
                 area.fuel.deleteRecursively()
+                area.packLists.deleteRecursively()
+                changeLedger { it.forgetArea(plan.area) }
                 area.root.mkdirs()
                 area.manifest.writeText(plan.cells.toJson())
             }
@@ -275,14 +300,22 @@ class RouteService(context: Context) {
                 }
                 val sha = digest.digest().joinToString("") { "%02x".format(it) }
                 if (sha != pack.sha256) throw RouteException(RouteError.CHECKSUM)
+                val tiles = ArrayList<String>()
                 staging.walkTopDown().filter { it.isFile }.forEach { f ->
-                    val target = File(area.tiles, f.relativeTo(staging).path)
+                    val rel = f.relativeTo(staging).invariantSeparatorsPath
+                    val target = File(area.tiles, rel)
                     target.parentFile?.mkdirs()
                     target.delete()
                     if (!f.renameTo(target)) throw IOException("rename")
+                    tiles += rel
                 }
                 pack.fuel?.let { downloadFuel(area, base, pack, it) }
-                area.installed.appendText(pack.id + "\n")
+                synchronized(packLock) {
+                    area.packLists.mkdirs()
+                    File(area.packLists, pack.id + ".txt").writeText(tiles.joinToString("\n"))
+                    area.installed.appendText(pack.id + "\n")
+                    if (holder != null) changeLedger { it.fetched(plan.area, listOf(pack.id), holder) }
+                }
                 done += pack.bytes + (pack.fuel?.bytes ?: 0)
             }
             downloadRoadNotes(area, base, plan.cells)
@@ -657,8 +690,11 @@ class RouteService(context: Context) {
     @Synchronized
     fun delete(item: MapDataItem) {
         closeEngine()
-        if (item.isCells) files(if (item.id == CELLS_ID) RoutingAreas.ITALY else item.id.removePrefix(CELLS_PREFIX)).root.deleteRecursively()
-        else listOf(".tar", ".json").forEach { File(dir, item.id + it).delete() }
+        if (item.isCells) {
+            val area = if (item.id == CELLS_ID) RoutingAreas.ITALY else item.id.removePrefix(CELLS_PREFIX)
+            files(area).root.deleteRecursively()
+            changeLedger { it.forgetArea(area) }
+        } else listOf(".tar", ".json").forEach { File(dir, item.id + it).delete() }
         usage.forget(item.id)
     }
 
@@ -684,8 +720,62 @@ class RouteService(context: Context) {
             freed += root.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
             closeEngine()
             root.deleteRecursively()
+            changeLedger { it.forgetArea(id) }
             usage.forget(cellsItemId(id))
         }
+        return freed
+    }
+
+    /**
+     * The ride on screen ([holder]) uses packs fetched earlier by themselves for another ride
+     * (#418): it holds them too, so they stay while it is open.
+     */
+    fun hold(holder: String, points: List<LatLon>) {
+        if (!ledgerFile.isFile) return
+        val refs = AutoData.keep(localAreas(), listOf(points), null)
+        if (refs.isNotEmpty()) changeLedger { it.hold(holder, refs) }
+    }
+
+    /**
+     * Cleanup at the end of a ride (#418): [holder] no longer needs its packs (null: nothing is
+     * open, every holder goes, e.g. at app start). Then the packs fetched by themselves that no
+     * holder, no route in [keepRoutes] and not the [home] area need are deleted, one by one.
+     * Packs the rider downloaded by hand are never touched. Returns the bytes freed.
+     */
+    @Synchronized
+    fun releaseAndClean(holder: String?, keepRoutes: List<List<LatLon>>, home: LatLon?): Long {
+        if (!ledgerFile.isFile) return 0
+        changeLedger { if (holder == null) it.releaseAll() else it.release(holder) }
+        val local = localAreas()
+        val gone = synchronized(packLock) {
+            val installed = local.associate { it.id to it.installed }
+            val removable = AutoData.removable(ledger(), AutoData.keep(local, keepRoutes, home), installed)
+            // Packs no longer on the phone (area replaced, deleted by hand) leave the ledger too.
+            val missing = ledger().packs.map { PackRef(it.area, it.id) }.filter { it.pack !in installed[it.area].orEmpty() }
+            if (removable.isNotEmpty()) closeEngine()
+            var freed = 0L
+            val deleted = removable.filter { ref -> deletePack(ref)?.let { freed += it } != null }
+            changeLedger { it.forget(deleted + missing) }
+            freed
+        }
+        return gone
+    }
+
+    /** Removes one pack of an area: its tiles, fuel list and line in installed.txt. Null if it cannot tell its tiles. */
+    private fun deletePack(ref: PackRef): Long? {
+        val area = files(ref.area)
+        val list = File(area.packLists, ref.pack + ".txt")
+        if (!list.isFile) return null
+        var freed = 0L
+        list.readLines().map { it.trim() }.filter { TILE.matches(it) }.forEach { rel ->
+            val f = File(area.tiles, rel)
+            freed += f.length()
+            f.delete()
+        }
+        File(area.fuel, ref.pack + ".tsv").let { freed += it.length(); it.delete() }
+        val left = area.installedPacks() - ref.pack
+        area.installed.writeText(left.joinToString("") { it + "\n" })
+        list.delete()
         return freed
     }
 
@@ -700,6 +790,7 @@ class RouteService(context: Context) {
     @Synchronized
     fun wipe() {
         usage.clear()
+        // The ledger lives in the same directory: it goes with the rest.
         closeEngine()
         dir.listFiles().orEmpty().forEach { it.deleteRecursively() }
     }

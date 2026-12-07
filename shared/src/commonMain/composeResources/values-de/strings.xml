@@ -453,6 +453,14 @@
     <string name="map_colors_note">Tageslicht folgen: helle Karte am Tag, dunkle ab der Dämmerung, wo immer du bist. Der Rest der App behält sein Design.</string>
     <string name="wifi_only">Nur über WLAN laden</string>
     <string name="wifi_only_text">Straßendaten können Dutzende MB groß sein: im Mobilfunknetz fragt die App vorher</string>
+    <string name="route_auto_fetching">Hole Straßendaten für %1$s… %2$s von %3$s</string>
+    <string name="auto_data_title">Straßendaten automatisch holen</string>
+    <string name="auto_data_text">Was eine Tour braucht, wird beim Berechnen der Route geladen und beim Schließen der Tour entfernt, außer eine gespeicherte, noch nicht gefahrene Tour braucht es</string>
+    <string name="auto_mobile_title">Automatische Downloads im Mobilfunknetz</string>
+    <string name="auto_mobile_never">Nie</string>
+    <string name="auto_mobile_small">Bis 50 MB</string>
+    <string name="auto_mobile_always">Immer</string>
+    <string name="auto_mobile_note">Größere Downloads warten auf dich: das Tourblatt zeigt die Größe und einen Knopf.</string>
     <string name="route_mobile_ask">Du bist im Mobilfunknetz. Straßendaten trotzdem herunterladen? Das verbraucht etwa %1$s deines Datenvolumens.</string>
     <string name="route_mobile_confirm">Über Mobilfunk laden</string>
     <string name="route_mobile_wait">Auf WLAN warten</string>

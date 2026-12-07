@@ -453,6 +453,14 @@
     <string name="map_colors_note">Segui la luce: mappa chiara di giorno, scura dal tramonto, ovunque tu sia. Il resto dell'app mantiene il suo tema.</string>
     <string name="wifi_only">Scarica solo con il Wi-Fi</string>
     <string name="wifi_only_text">I dati stradali possono pesare decine di MB: sulla rete mobile l’app chiede prima</string>
+    <string name="route_auto_fetching">Prendo i dati stradali per %1$s… %2$s di %3$s</string>
+    <string name="auto_data_title">Dati stradali automatici</string>
+    <string name="auto_data_text">Quello che serve al giro viene scaricato mentre si calcola il percorso e rimosso quando chiudi il giro, se nessun giro salvato da fare ne ha ancora bisogno</string>
+    <string name="auto_mobile_title">Download automatici sulla rete mobile</string>
+    <string name="auto_mobile_never">Mai</string>
+    <string name="auto_mobile_small">Fino a 50 MB</string>
+    <string name="auto_mobile_always">Sempre</string>
+    <string name="auto_mobile_note">I download più grandi aspettano te: la scheda del giro mostra la dimensione e un pulsante.</string>
     <string name="route_mobile_ask">Sei sulla rete mobile. Scarico lo stesso i dati stradali? Usano circa %1$s del tuo traffico dati.</string>
     <string name="route_mobile_confirm">Scarica con la rete mobile</string>
     <string name="route_mobile_wait">Aspetto il Wi-Fi</string>
