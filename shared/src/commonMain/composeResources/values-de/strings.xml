@@ -1471,6 +1471,10 @@
     <string name="friend_warning_stopped">%1$s steht seit einigen Minuten</string>
     <string name="friend_warning_you_behind">Du bist zurückgefallen: Die Gruppe ist %1$s voraus</string>
     <string name="friend_warning_behind">%1$s ist %2$s hinter der Gruppe</string>
+    <string name="live_menu_desc">Live-Teilen-Menü: %1$d Fahrer auf der Karte</string>
+    <string name="live_show_everyone">Alle anzeigen</string>
+    <string name="live_riders_list">Fahrerliste</string>
+    <string name="live_menu_close">Live-Teilen-Menü schließen</string>
     <string name="live_share_start">Meinen Standort mit der Gruppe teilen</string>
     <string name="live_share_stop">Teilen beenden</string>
     <string name="live_share_on">Dein Standort wird mit der Gruppe geteilt</string>

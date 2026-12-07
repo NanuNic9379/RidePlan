@@ -1472,6 +1472,10 @@
     <string name="friend_warning_stopped">%1$s has not moved for a few minutes</string>
     <string name="friend_warning_you_behind">You fell behind: the group is %1$s ahead</string>
     <string name="friend_warning_behind">%1$s is %2$s behind the group</string>
+    <string name="live_menu_desc">Live sharing menu: %1$d riders on the map</string>
+    <string name="live_show_everyone">Show everyone</string>
+    <string name="live_riders_list">Riders list</string>
+    <string name="live_menu_close">Close live sharing menu</string>
     <string name="live_share_start">Share my position with the group</string>
     <string name="live_share_stop">Stop sharing</string>
     <string name="live_share_on">Your position is shared with the group</string>

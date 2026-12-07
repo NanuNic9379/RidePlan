@@ -102,7 +102,8 @@ import io.github.nanunic9379.rideplan.profile.of
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.live.FriendMarkerLayers
 import io.github.nanunic9379.rideplan.live.FriendWarningBanners
-import io.github.nanunic9379.rideplan.live.FriendsButton
+import io.github.nanunic9379.rideplan.live.LiveShareMenuButton
+import io.github.nanunic9379.rideplan.live.LiveSharePanel
 import io.github.nanunic9379.rideplan.live.FriendsFeed
 import io.github.nanunic9379.rideplan.live.FriendsSheet
 import io.github.nanunic9379.rideplan.live.friendWarningSpeech
@@ -223,6 +224,7 @@ import io.github.nanunic9379.rideplan.ui.TextScale
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
@@ -492,6 +494,10 @@ fun NavigationScreen(
         onWarning = { session.speakBreakReminder(friendWarningSpeech(it, units)) },
     )
     var friendsOpen by remember { mutableStateOf(false) }
+    // Live-share controls are folded into one button (#406); opened by a tap.
+    var liveMenuOpen by remember { mutableStateOf(false) }
+    // "Show everyone" (#406): all friends and you stay framed until the map is moved by hand.
+    var everyone by remember { mutableStateOf(false) }
     // True once the camera sits on the rider: the dot is then drawn by Compose at the focal
     // point, in the same frame as the camera, instead of by a map source that lags behind it.
     var locked by remember { mutableStateOf(false) }
@@ -527,16 +533,28 @@ fun NavigationScreen(
                 follow = false
                 overview = false
                 focus = null
+                everyone = false
             }
         }
     }
     // The camera rides with the pose every frame instead of easing to each GPS fix (#291):
     // when following starts again it blends from where the map is to the rider first.
-    LaunchedEffect(state, follow, overview, focus) {
+    LaunchedEffect(state, follow, overview, focus, everyone) {
         locked = false
         if (!follow) {
             val points = focus
-            if (points != null && points.isNotEmpty()) {
+            if (everyone) {
+                // Re-fitted whenever a friend or the rider moves, so nobody leaves the view.
+                snapshotFlow { listOfNotNull(session.update?.position) + friends?.friends.orEmpty().map { it.point } }.collectLatest { all ->
+                    if (all.isNotEmpty()) {
+                        val pad = FOCUS_PAD_DEG
+                        state.animateCameraToBounds(
+                            BoundingBox(all.minOf { it.lon } - pad, all.minOf { it.lat } - pad, all.maxOf { it.lon } + pad, all.maxOf { it.lat } + pad),
+                            CameraFit(bearing = 0.0, pitch = 0.0, fitPadding = DpPadding(top = 200.dp, bottom = 240.dp, left = 32.dp, right = 32.dp)),
+                        )
+                    }
+                }
+            } else if (points != null && points.isNotEmpty()) {
                 val pad = FOCUS_PAD_DEG
                 state.animateCameraToBounds(
                     BoundingBox(points.minOf { it.lon } - pad, points.minOf { it.lat } - pad, points.maxOf { it.lon } + pad, points.maxOf { it.lat } + pad),
@@ -677,23 +695,49 @@ fun NavigationScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.End,
             ) {
-                if (shareHub != null && savedId != null) {
-                    io.github.nanunic9379.rideplan.live.ShareControl(shareHub, savedId, Modifier.fillMaxWidth())
+                val liveMenu = shareHub != null || friends != null
+                if (liveMenu && liveMenuOpen) {
+                    LiveSharePanel(
+                        hub = shareHub,
+                        savedId = savedId,
+                        showingEveryone = everyone,
+                        canShowEveryone = friends != null && friends.friends.isNotEmpty(),
+                        onToggleEveryone = {
+                            if (everyone) {
+                                everyone = false
+                            } else {
+                                // Stays in navigation: only the camera stops following until "Recenter".
+                                follow = false
+                                overview = false
+                                focus = null
+                                everyone = true
+                            }
+                            liveMenuOpen = false
+                        },
+                        onOpenList = friends?.let { { liveMenuOpen = false; friendsOpen = true } },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    friends?.let { FriendsButton(it.friends.size, onClick = { friendsOpen = true }) }
+                    if (liveMenu) LiveShareMenuButton(
+                        riders = friends?.friends?.size ?: 0,
+                        sharing = shareHub?.status?.savedId == savedId && shareHub?.status != null,
+                        expanded = liveMenuOpen,
+                        onClick = { liveMenuOpen = !liveMenuOpen },
+                    )
                     if (follow) {
                         FilledTonalButton(
                             onClick = {
                                 follow = false
                                 focus = null
+                                everyone = false
                                 overview = true
                             },
                             modifier = Modifier.heightIn(min = ButtonHeight),
                             shape = Radius.Control,
                         ) { Text(stringResource(Res.string.nav_overview), style = MaterialTheme.typography.titleMedium) }
                     } else {
-                        Button(onClick = { overview = false; focus = null; follow = true },modifier = Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
+                        Button(onClick = { overview = false; focus = null; everyone = false; follow = true },modifier = Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
                             Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
                         }
                     }
@@ -708,6 +752,7 @@ fun NavigationScreen(
             friendsOpen = false
             follow = false
             overview = false
+            everyone = false
             // The friend and you in one view; the friend alone when your position is unknown.
             focus = listOfNotNull(f.point, update?.position)
         }
