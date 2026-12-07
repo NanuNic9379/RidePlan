@@ -866,6 +866,7 @@
     <string name="now_playing_controls_pause">Pausa</string>
     <string name="now_playing_controls_next">Brano successivo</string>
     <string name="now_playing_controls_hide">Nascondi controlli multimediali</string>
+    <string name="now_playing_controls_show">Mostra controlli multimediali</string>
     <string name="nav_camera">Autovelox tra %1$s</string>
     <string name="nav_say_camera">Autovelox più avanti</string>
     <string name="nav_say_camera_limit">Autovelox più avanti, limite %1$d</string>

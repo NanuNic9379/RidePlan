@@ -867,6 +867,7 @@
     <string name="now_playing_controls_pause">Pause</string>
     <string name="now_playing_controls_next">Next track</string>
     <string name="now_playing_controls_hide">Hide media controls</string>
+    <string name="now_playing_controls_show">Show media controls</string>
     <string name="nav_camera">Speed camera in %1$s</string>
     <string name="nav_say_camera">Speed camera ahead</string>
     <string name="nav_say_camera_limit">Speed camera ahead, limit %1$d</string>

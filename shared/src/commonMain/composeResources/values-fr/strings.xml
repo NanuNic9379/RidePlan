@@ -867,6 +867,7 @@
     <string name="now_playing_controls_pause">Pause</string>
     <string name="now_playing_controls_next">Titre suivant</string>
     <string name="now_playing_controls_hide">Masquer les commandes multimédias</string>
+    <string name="now_playing_controls_show">Afficher les commandes multimédias</string>
     <string name="nav_camera">Radar dans %1$s</string>
     <string name="nav_say_camera">Radar devant</string>
     <string name="nav_say_camera_limit">Radar devant, limite %1$d</string>

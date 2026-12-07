@@ -866,6 +866,7 @@
     <string name="now_playing_controls_pause">Pause</string>
     <string name="now_playing_controls_next">Nächster Titel</string>
     <string name="now_playing_controls_hide">Mediensteuerung ausblenden</string>
+    <string name="now_playing_controls_show">Mediensteuerung anzeigen</string>
     <string name="nav_camera">Blitzer in %1$s</string>
     <string name="nav_say_camera">Blitzer voraus</string>
     <string name="nav_say_camera_limit">Blitzer voraus, Limit %1$d</string>
