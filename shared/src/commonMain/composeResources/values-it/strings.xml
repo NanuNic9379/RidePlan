@@ -575,6 +575,9 @@
     <string name="route_avoid_towns_sub">Gira attorno ai paesi quando si può</string>
     <string name="route_avoid_unpaved">Strade sterrate</string>
     <string name="route_bike">Moto</string>
+    <string name="route_bike_default">Moto predefinita</string>
+    <string name="route_make_default">Usa queste opzioni come predefinite</string>
+    <string name="route_make_default_sub">Saranno usate per i nuovi giri; quelli esistenti mantengono le proprie opzioni.</string>
     <string name="route_bike_none">Nessuna moto in garage: aggiungila in Tu › Garage.</string>
     <string name="route_bike_small">Sotto i 150 cc niente autostrade e tangenziali autostradali. È la legge: le evito sempre con questa moto.</string>
     <string name="route_presets">I tuoi preset</string>

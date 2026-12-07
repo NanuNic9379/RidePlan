@@ -515,6 +515,8 @@ fun RideSheet(
     onNavigate: (() -> Unit)? = null,
     /** The default bike: under 150 cc it locks "avoid motorways" in the route settings (#8). */
     bike: Bike? = null,
+    /** All garage bikes, for choosing a bike specific to this ride (#102). */
+    bikes: List<Bike> = emptyList(),
     /** The map of this ride for use without signal (#1). */
     offlineMap: @Composable (Ride) -> Unit = {},
     /** Ride groups (#197); null = "Ride together" is not offered. */
@@ -537,7 +539,11 @@ fun RideSheet(
             applied = state.options,
             presets = state.presets,
             bike = bike,
-            onApply = { settingsOpen = false; routeActions.changeOptions(it) },
+            bikes = bikes,
+            onApply = { options, bikeId, makeDefault ->
+                settingsOpen = false
+                routeActions.applyRideSettings(options, bikeId, makeDefault)
+            },
             onSavePreset = routeActions.savePreset,
             onDeletePreset = routeActions.deletePreset,
             onDismiss = { settingsOpen = false },

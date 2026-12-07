@@ -576,6 +576,9 @@
     <string name="route_avoid_towns_sub">Contourne les villages quand c’est possible</string>
     <string name="route_avoid_unpaved">Routes non goudronnées</string>
     <string name="route_bike">Moto</string>
+    <string name="route_bike_default">Moto par défaut</string>
+    <string name="route_make_default">Utiliser ces options par défaut</string>
+    <string name="route_make_default_sub">Les nouveaux trajets les utiliseront ; les trajets existants gardent leurs options.</string>
     <string name="route_bike_none">Aucune moto au garage : ajoutes-en une dans Toi › Garage.</string>
     <string name="route_bike_small">Sous 150 cm³, pas d’autoroutes ni de rocades autoroutières. C’est la loi : avec cette moto, elles sont toujours évitées.</string>
     <string name="route_presets">Tes préréglages</string>

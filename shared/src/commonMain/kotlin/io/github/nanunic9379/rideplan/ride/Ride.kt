@@ -121,6 +121,12 @@ data class Ride(
      * exported or published; the app asks whether to join and then drops it.
      */
     val invite: RideGroupKey? = null,
+    /**
+     * The garage bike this ride is for (#102), by [io.github.nanunic9379.rideplan.profile.Bike.id];
+     * null = the default bike. Its rules (under 150 cc, #8) and range route the ride. Kept with the
+     * saved ride on the phone and in the backup, never in a link, QR or GPX file.
+     */
+    val bikeId: String? = null,
 ) {
     enum class Source {
         GPX, KML, GOOGLE_LINK, RIDEPLAN_LINK,

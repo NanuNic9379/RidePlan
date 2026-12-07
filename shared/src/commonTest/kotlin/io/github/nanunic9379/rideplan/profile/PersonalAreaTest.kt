@@ -178,6 +178,43 @@ class PersonalAreaTest {
     }
 
     @Test
+    fun aRideUsesItsOwnBikeWhileTheDefaultStays() {
+        val small = Bike("s", "SH 125", engine = Engine.UP_TO_150)
+        val big = Bike("b", "Tracer", engine = Engine.OVER_150)
+        val d = data().saveBike(big, default = true).saveBike(small, default = false)
+        assertEquals("b", d.defaultBikeId)
+        val ride = Ride(null, emptyList(), listOf(Stop(null, LatLon(45.0, 9.0)), Stop(null, LatLon(45.1, 9.1))), Ride.Source.PLANNED)
+        assertEquals("b", d.bikeFor(ride)?.id)
+        // The 125 for this ride: it forbids motorways although the default bike would not.
+        val onSmall = ride.copy(bikeId = "s")
+        assertEquals("s", d.bikeFor(onSmall)?.id)
+        assertTrue(RouteOptions().forBike(d.bikeFor(onSmall)).noMotorways)
+        assertFalse(RouteOptions().forBike(d.bikeFor(ride)).noMotorways)
+        // The other way round.
+        val d2 = d.copy(defaultBikeId = "s")
+        assertTrue(RouteOptions().forBike(d2.bikeFor(ride)).noMotorways)
+        assertFalse(RouteOptions().forBike(d2.bikeFor(ride.copy(bikeId = "b"))).noMotorways)
+        // A bike deleted from the garage: back to the default one.
+        assertEquals("b", d.bikeFor(ride.copy(bikeId = "gone"))?.id)
+    }
+
+    @Test
+    fun theBikeOfARideIsSavedButNotShared() {
+        val ride = Ride(null, emptyList(), listOf(Stop(null, LatLon(45.0, 9.0)), Stop(null, LatLon(45.1, 9.1))), Ride.Source.PLANNED, bikeId = "s")
+        val (d, id) = data().save(ride, null, 10)
+        val saved = d.rides.single { it.id == id }
+        assertEquals("s", saved.bikeId)
+        assertEquals("s", saved.toRide().bikeId)
+        // Saved again with another bike, then back to the default one.
+        val (d2, _) = d.save(ride.copy(bikeId = "b"), id, 20)
+        assertEquals("b", d2.rides.single().bikeId)
+        val (d3, _) = d2.save(ride.copy(bikeId = null), id, 30)
+        assertNull(d3.rides.single().bikeId)
+        // An older profile file has no bikeId.
+        assertNull(ProfileStore.decode(oldJson).rides.single().bikeId)
+    }
+
+    @Test
     fun defaultBikeFollowsTheGarage() {
         val a = Bike("a", "Tracer")
         val b = Bike("b", "SH")

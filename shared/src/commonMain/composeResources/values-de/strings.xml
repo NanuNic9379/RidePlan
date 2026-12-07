@@ -575,6 +575,9 @@
     <string name="route_avoid_towns_sub">Fährt um Orte herum, wo es geht</string>
     <string name="route_avoid_unpaved">Unbefestigte Straßen</string>
     <string name="route_bike">Motorrad</string>
+    <string name="route_bike_default">Standardmotorrad</string>
+    <string name="route_make_default">Diese Routeneinstellungen als Standard festlegen</string>
+    <string name="route_make_default_sub">Neue Touren verwenden sie; bestehende behalten ihre eigenen Einstellungen.</string>
     <string name="route_bike_none">Kein Motorrad in der Garage: füge eins unter Du › Garage hinzu.</string>
     <string name="route_bike_small">Unter 150 cm³ keine Autobahnen und autobahnähnlichen Ringstraßen. Das ist Gesetz: mit diesem Motorrad werden sie immer vermieden.</string>
     <string name="route_presets">Deine Vorlagen</string>
