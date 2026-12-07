@@ -140,6 +140,8 @@ import io.github.nanunic9379.rideplan.ride.PlanSheet
 import io.github.nanunic9379.rideplan.ride.PlanTopBar
 import io.github.nanunic9379.rideplan.ride.canRemoveStop
 import io.github.nanunic9379.rideplan.ride.currentPosition
+import io.github.nanunic9379.rideplan.ride.freshPositionIfAllowed
+import org.maplibre.compose.camera.CameraMoveReason
 import io.github.nanunic9379.rideplan.route.RidingModeChips
 import io.github.nanunic9379.rideplan.route.RouteSettingsSheet
 import io.github.nanunic9379.rideplan.ui.AppIcons
@@ -315,7 +317,7 @@ fun App(
                     store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups)
                     !store.data.profile.welcomed -> Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     rides.onMap -> Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups) }
                         MainNavBar(rides)
                     }
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar)
@@ -438,7 +440,8 @@ private fun MapScreen(
         )
         if (ride == null && offroad) OffroadLayers(roadColors)
         ZtlZonesLayer(allZtl)
-        if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes) } else me?.let { MyPositionLayer(it) }
+        if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes) }
+        if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends) }
         store?.takeIf { it.data.settings.photoSpots }?.data?.photoSpots?.filter { it.enabled }?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it) }
     }
@@ -453,6 +456,25 @@ private fun MapScreen(
         snapshotFlow { if (state.isCameraMoving) null else state.cameraPosition }
             .filter { it != null && it.zoom >= MapStart.RIDE_ZOOM - 4 }
             .collect { p -> p?.let { mapViews.save(MapView(it.center.latitude, it.center.longitude, it.zoom)) } }
+    }
+    // Lock on to the rider as soon as the map opens, in every mode: the last known fix first, then
+    // the first fresh one. Only once, never after the rider moved the map or used the locate
+    // action, and never when the map was opened on a ride (saved, shared, imported).
+    var exploreLocating by remember { mutableStateOf(false) }
+    var userMovedMap by remember { mutableStateOf(false) }
+    LaunchedEffect(state) {
+        snapshotFlow { state.isCameraMoving && state.cameraMoveReason == CameraMoveReason.Gesture }
+            .collect { if (it) userMovedMap = true }
+    }
+    LaunchedEffect(state) {
+        if (ride != null && (plan == null || plan.points.size > 1)) return@LaunchedEffect
+        suspend fun centre(here: LatLon) {
+            me = here
+            if (!userMovedMap && !exploreLocating) state.flyTo(here)
+        }
+        lastKnownPosition()?.let { centre(it) }
+        val fresh = navigation?.freshPositionIfAllowed(keepRunning = { exploreLocating }) ?: return@LaunchedEffect
+        centre(fresh)
     }
     // Editing the stops on the map (#2): only rides made of stops, and not while data is downloading.
     // A ride being planned (#33) is always editable: the data offer comes after the taps.
@@ -526,7 +548,6 @@ private fun MapScreen(
     val scope = rememberCoroutineScope()
     var locating by remember { mutableStateOf(false) }
     var locateFailed by remember { mutableStateOf(false) }
-    var exploreLocating by remember { mutableStateOf(false) }
     var exploreFailed by remember { mutableStateOf(false) }
     var modesOpen by remember { mutableStateOf(false) }
     var planSheet by remember { mutableStateOf(0.dp) }
