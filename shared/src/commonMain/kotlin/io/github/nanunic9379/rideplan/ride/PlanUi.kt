@@ -88,6 +88,23 @@ suspend fun NavigationPlatform.currentPosition(timeoutMs: Long = 20_000): LatLon
 }
 
 /**
+ * The first fresh fix when location is already allowed, at most [timeoutMs]. Unlike
+ * [currentPosition] it never asks for the permission: without it the result is simply null.
+ * [keepRunning] is checked at the end so a locate action started meanwhile keeps its own updates.
+ */
+suspend fun NavigationPlatform.freshPositionIfAllowed(timeoutMs: Long = 15_000, keepRunning: () -> Boolean = { false }): LatLon? {
+    return try {
+        withTimeoutOrNull(timeoutMs) {
+            suspendCancellableCoroutine { cont ->
+                startLocation { fix -> if (cont.isActive) cont.resume(fix.point) }
+            }
+        }
+    } finally {
+        if (!keepRunning()) stopLocation()
+    }
+}
+
+/**
  * Top of the map while planning (#33): back, place search and "Undo last". The placeholder
  * also explains that a map tap can set the start or add another stop.
  */
