@@ -32,10 +32,16 @@ SHA-256: B6:B2:A9:4D:4D:6F:A4:F9:D9:D9:8C:57:50:95:71:61:15:07:AB:BE:10:A1:FE:DA
 To check: `apksigner verify --print-certs RidePlan.apk`. If the fingerprint differs, do not
 install it. The app updates itself only with APKs signed with the same certificate.
 
-## Never share the private key
+## Nostr keys, signer and relay events
 
-When Nostr arrives: your private key (`nsec...`) must **never** be pasted into an issue,
-a chat or a website. Nobody from the project will ever ask you for it.
+Nostr ride and photo-spot publishing, followed rides, and encrypted live group positions are
+shipped. Your Nostr identity private key (`nsec...`) stays in an external signer app and must
+**never** be pasted into an issue, a chat or a website. Nobody from the project will ever ask
+you for it.
+
+Public Nostr events and relay requests are visible to relays and other observers. Live position
+events are encrypted for the ride group, but relays still see connection metadata and the
+ephemeral event envelope. Keep group links and keys private as described in [the privacy policy](docs/PRIVACY.md).
 
 ## Ordinary bugs
 

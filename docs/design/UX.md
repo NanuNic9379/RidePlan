@@ -157,17 +157,9 @@ Before → after notes:
 
 ## 9. Known gaps / next steps
 
-- The routing data release (`cells.json` / `regions.json`) currently returns 404, so every ride
-  shows "not covered": the download, progress, failure and route-preference UI could not be
-  screenshotted on the emulator. They are implemented per section 6 and compile, but need a
-  visual check once the data is published.
-- Switching dark mode (a configuration change) recreates the activity and closes the open ride,
-  because `RideScreenState` lives in the activity. Moving it to a `ViewModel` or saving it with
-  `rememberSaveable` would fix it.
-- The Android starting window uses `@android:style/Theme.Material.NoActionBar` (dark), so the
-  first frames before Compose draws show a dark window with light status bar icons. A DayNight
-  splash theme matching the surface colour would remove the flash.
 - In the peek state a few pixels of the sheet body are visible behind the gesture bar; harmless,
   but the body could fade out while collapsed.
-- Explore opens at zoom 3 where some tiles load slowly; starting from the last ride or the
-  device location would be more useful.
+
+The audit and screenshots above document the earlier UI. The routing-data release is now published,
+`RideScreenState` survives activity recreation through the `Session` view model, the starting window
+matches the app background, and Explore opens around the last map area, recent ride or known position.
