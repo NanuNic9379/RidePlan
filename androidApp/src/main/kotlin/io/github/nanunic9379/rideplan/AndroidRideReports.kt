@@ -132,27 +132,47 @@ class AndroidRideReports(private val activity: ComponentActivity) {
 
     private fun write(doc: io.github.nanunic9379.rideplan.log.RideReportDoc, name: String, rideId: String, day: Long): ReportFile {
         val timestamp = System.currentTimeMillis()
-        val tempDir = reportsDir(activity).apply { mkdirs() }
+        // Only the newest PDF has to stay in the cache; the archive keeps the comparison copies.
+        val tempDir = reportsDir(activity).apply { deleteRecursively(); mkdirs() }
         val file = File(tempDir, "${timestamp}_$name")
         file.outputStream().buffered().use { RideReportPdf.write(doc, it) }
-        val safeRideId = rideId.replace(Regex("[^A-Za-z0-9_-]"), "_")
-        val archive = File(archiveDir(activity), "$safeRideId/$day").apply { mkdirs() }
+        val archive = File(archiveDir(activity), "${safeId(rideId)}/$day").apply { mkdirs() }
         val archivedPdf = File(archive, "${timestamp}_$name")
         file.copyTo(archivedPdf, overwrite = true)
-        fun encoded(value: String) = android.util.Base64.encodeToString(value.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
         val generated = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(timestamp))
-        val fields = listOf(name, doc.summary.getOrNull(0)?.value.orEmpty(), doc.summary.getOrNull(3)?.value.orEmpty(), doc.summary.getOrNull(4)?.value.orEmpty(), doc.curves.size.toString(), generated)
-        File(archive, "${timestamp}.meta").writeText((listOf(day.toString(), timestamp.toString()) + fields.map(::encoded)).joinToString("\n"), Charsets.UTF_8)
+        File(archive, "$timestamp.json").writeText(SavedRideReport.of(doc, name, day, timestamp, generated).encode(), Charsets.UTF_8)
+        prune(File(archiveDir(activity), safeId(rideId)), keepName = name, keepTimestamp = timestamp)
         return ReportFile(file.path, name)
     }
 
+    private fun safeId(rideId: String) = rideId.replace(Regex("[^A-Za-z0-9_-]"), "_")
+
+    /**
+     * Keeps the archive of one ride small: a report generated again under the same name replaces
+     * the older copy, and at most [MAX_ARCHIVED_PER_RIDE] reports are kept.
+     */
+    private fun prune(rideRoot: File, keepName: String, keepTimestamp: Long) {
+        val records = rideRoot.walkTopDown().filter { it.isFile && it.extension == "json" }.mapNotNull { json ->
+            val saved = runCatching { SavedRideReport.decode(json.readText(Charsets.UTF_8)) }.getOrNull() ?: return@mapNotNull null
+            Triple(json, saved, json.parentFile)
+        }.sortedByDescending { it.second.createdAt }.toList()
+        val drop = records.filter { (_, saved, _) -> saved.name == keepName && saved.createdAt != keepTimestamp } +
+            records.filter { (_, saved, _) -> !(saved.name == keepName && saved.createdAt != keepTimestamp) }.drop(MAX_ARCHIVED_PER_RIDE)
+        drop.forEach { (json, saved, dir) ->
+            json.delete()
+            dir?.listFiles { f -> f.name.startsWith("${saved.createdAt}_") }?.forEach { it.delete() }
+            if (dir != null && dir != rideRoot && dir.list().isNullOrEmpty()) dir.delete()
+        }
+    }
+
     private fun listReports(rideId: String): List<SavedRideReport> {
-        val safeRideId = rideId.replace(Regex("[^A-Za-z0-9_-]"), "_")
-        val root = File(archiveDir(activity), safeRideId)
+        val root = File(archiveDir(activity), safeId(rideId))
         fun decoded(s: String) = String(android.util.Base64.decode(s, android.util.Base64.DEFAULT), Charsets.UTF_8)
-        return root.walkTopDown().filter { it.isFile && it.extension == "meta" }.mapNotNull { meta ->
+        return root.walkTopDown().filter { it.isFile && (it.extension == "json" || it.extension == "meta") }.mapNotNull { file ->
             runCatching {
-                val f = meta.readLines(Charsets.UTF_8)
+                if (file.extension == "json") return@runCatching SavedRideReport.decode(file.readText(Charsets.UTF_8))
+                // Older base64 line format, written before the archive used JSON.
+                val f = file.readLines(Charsets.UTF_8)
                 if (f.size < 8) return@runCatching null
                 SavedRideReport(f[0].toLong(), f[1].toLong(), decoded(f[7]), decoded(f[2]), decoded(f[3]), decoded(f[4]), decoded(f[5]), decoded(f[6]).toInt())
             }.getOrNull()
@@ -244,6 +264,7 @@ class AndroidRideReports(private val activity: ComponentActivity) {
         private const val FOLDER = "folder"
         private const val CHANNEL = "ride_reports"
         private const val NOTIFICATION_ID = 344
+        private const val MAX_ARCHIVED_PER_RIDE = 10
 
         /** The generated reports handed to Android's save/share flows. */
         fun reportsDir(context: Context) = File(context.cacheDir, "reports")

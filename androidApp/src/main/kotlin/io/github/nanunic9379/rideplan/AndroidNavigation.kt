@@ -202,7 +202,7 @@ class AndroidNavigation(
 
         activeProviders.forEach { provider ->
             val l = LocationListener { loc ->
-                if (!isUsable(loc)) return@LocationListener
+                if (!isUsable(loc, provider)) return@LocationListener
                 // Network fixes help during acquisition only; once GNSS is ready, keep its
                 // more precise updates and stop spending power on the network provider.
                 if (provider == LocationManager.NETWORK_PROVIDER && receivedGpsFix) return@LocationListener
@@ -475,7 +475,12 @@ class AndroidNavigation(
     private companion object {
         /** The wake lock only lights the screen; the window flag then keeps it on. */
         const val WAKE_HOLD_MS = 5_000L
+        /** A cached fix only seeds the map: it has to be good. */
         const val MAX_LOCATION_ACCURACY_M = 40f
+        /** GNSS fixes while navigating: urban canyons often give 40-100 m, still better than no fix. */
+        const val MAX_GNSS_ACCURACY_M = 100f
+        /** Until the first fix arrives anything this good (network included) is better than a blank map. */
+        const val MAX_FIRST_FIX_ACCURACY_M = 200f
         const val MAX_CACHED_LOCATION_AGE_NANOS = 30_000_000_000L
     }
 
@@ -491,6 +496,16 @@ class AndroidNavigation(
 
     private fun isUsable(location: Location): Boolean =
         location.hasAccuracy() && location.accuracy <= MAX_LOCATION_ACCURACY_M
+
+    private fun isUsable(location: Location, provider: String): Boolean {
+        if (!location.hasAccuracy()) return false
+        val limit = when {
+            lastLocationElapsedNanos == 0L -> MAX_FIRST_FIX_ACCURACY_M
+            provider == LocationManager.GPS_PROVIDER -> MAX_GNSS_ACCURACY_M
+            else -> MAX_LOCATION_ACCURACY_M
+        }
+        return location.accuracy <= limit
+    }
 }
 
 /** The folder of the ride recording files (#296 A6, #344) in the app's private storage. */

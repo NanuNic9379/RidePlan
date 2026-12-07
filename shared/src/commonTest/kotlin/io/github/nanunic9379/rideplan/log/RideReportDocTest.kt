@@ -134,4 +134,16 @@ class RideReportDocTest {
         assertEquals(10, RideReport.pageCount(d))
         assertEquals(11, RideReport.pageCount(d, legendPage = true))
     }
+
+    @Test
+    fun archiveRecordRoundTripsAndTakesTheSummaryFigures() {
+        val d = doc()
+        val saved = io.github.nanunic9379.rideplan.personal.SavedRideReport.of(d, "a, \"b\"\nc.pdf", 5L, 99L, "label")
+        assertEquals(d.summary[0].value, saved.distance)
+        assertEquals(d.summary[3].value, saved.average)
+        assertEquals(d.summary[4].value, saved.maximum)
+        assertEquals(d.curves.size, saved.curves)
+        assertEquals(saved, io.github.nanunic9379.rideplan.personal.SavedRideReport.decode(saved.encode()))
+        assertNull(io.github.nanunic9379.rideplan.personal.SavedRideReport.decode("not json"))
+    }
 }
