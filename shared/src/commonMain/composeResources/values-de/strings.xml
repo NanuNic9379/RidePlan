@@ -1524,4 +1524,11 @@
     <string name="poi_toggle">Interessante Orte auf der Karte</string>
     <string name="poi_on">Angezeigt</string>
     <string name="poi_off">Ausgeblendet</string>
+    <string name="detail_take_me_there">Bring mich zum Start</string>
+    <string name="detail_take_me_locating">Position wird gesucht…</string>
+    <string name="take_me_failed">Deine Position wurde nicht gefunden. Prüfe, ob der Standort an und für RidePlan erlaubt ist.</string>
+    <string name="take_me_ride_name">Zum Start von %1$s</string>
+    <string name="take_me_arrived_title">Du bist am Start</string>
+    <string name="take_me_arrived_text">Die Tour %1$s jetzt starten?</string>
+    <string name="take_me_arrived_start">Tour starten</string>
 </resources>

@@ -131,6 +131,9 @@ import io.github.nanunic9379.rideplan.resources.nav_arrival_note
 import io.github.nanunic9379.rideplan.resources.nav_arrival_note_hint
 import io.github.nanunic9379.rideplan.resources.nav_arrived_text
 import io.github.nanunic9379.rideplan.resources.nav_arrived_title
+import io.github.nanunic9379.rideplan.resources.take_me_arrived_start
+import io.github.nanunic9379.rideplan.resources.take_me_arrived_text
+import io.github.nanunic9379.rideplan.resources.take_me_arrived_title
 import io.github.nanunic9379.rideplan.resources.nav_battery_help
 import io.github.nanunic9379.rideplan.resources.nav_battery_used
 import io.github.nanunic9379.rideplan.resources.nav_battery_used_rate
@@ -348,6 +351,8 @@ fun NavigationScreen(
     exitAsked: Boolean,
     onAskExit: (Boolean) -> Unit,
     onMarkDone: ((Bike?, String?, RoadSurface?, RecordedRide) -> Unit)? = null,
+    /** Arrived at the start of a saved ride (#402): offers to start that ride; null = a normal arrival. */
+    continueWith: Pair<String, () -> Unit>? = null,
     bikes: List<Bike> = emptyList(),
     defaultBike: Bike? = null,
     /** The app theme: the map uses it only when it cannot tell day from night. */
@@ -795,7 +800,23 @@ fun NavigationScreen(
         )
     }
 
-    if (session.arrived) {
+    if (session.arrived && continueWith != null) {
+        AlertDialog(
+            onDismissRequest = session::dismissArrival,
+            title = { Text(stringResource(Res.string.take_me_arrived_title)) },
+            text = { Text(stringResource(Res.string.take_me_arrived_text, continueWith.first)) },
+            confirmButton = {
+                Button(onClick = { session.dismissArrival(); continueWith.second() }, Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
+                    Text(stringResource(Res.string.take_me_arrived_start))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { session.dismissArrival(); onExit() }, Modifier.heightIn(min = ButtonHeight)) {
+                    Text(stringResource(Res.string.nav_exit))
+                }
+            },
+        )
+    } else if (session.arrived) {
         AlertDialog(
             onDismissRequest = session::dismissArrival,
             title = { Text(stringResource(Res.string.nav_arrived_title)) },

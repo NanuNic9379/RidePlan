@@ -63,6 +63,13 @@ import io.github.nanunic9379.rideplan.resources.detail_stop_from_start
 import io.github.nanunic9379.rideplan.resources.detail_stop_n
 import io.github.nanunic9379.rideplan.resources.detail_stop_start
 import io.github.nanunic9379.rideplan.resources.detail_view_map
+import io.github.nanunic9379.rideplan.resources.detail_take_me_locating
+import io.github.nanunic9379.rideplan.resources.detail_take_me_there
+import io.github.nanunic9379.rideplan.resources.take_me_failed
+import io.github.nanunic9379.rideplan.resources.take_me_ride_name
+import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.currentPosition
 import io.github.nanunic9379.rideplan.resources.menu_delete
 import io.github.nanunic9379.rideplan.resources.menu_done
 import io.github.nanunic9379.rideplan.resources.menu_more
@@ -106,6 +113,25 @@ fun openOnMap(store: ProfileStore, rides: RideScreenState, actions: ImportAction
 }
 
 /**
+ * "Take me to the start" (#402): a two-stop ride from [here] to the first stop of [saved] is opened
+ * and routed with the rider's settings; navigation starts as soon as its road is ready.
+ */
+private fun takeMeToStart(rides: RideScreenState, actions: ImportActions, saved: SavedRide, here: LatLon, approachName: String) {
+    val first = saved.stops.first()
+    val approach = Ride(
+        approachName,
+        emptyList(),
+        listOf(Stop(null, here), Stop(first.name, LatLon(first.lat, first.lon))),
+        Ride.Source.PLANNED,
+    )
+    actions.openRide(approach)
+    // After openRide: showing a ride clears these.
+    rides.savedId = null
+    rides.approachTo = saved.id
+    rides.navigateWhenRouted = true
+}
+
+/**
  * The page of a ride (#21): its shape, numbers, the map button, stops, your private notes and
  * when you rode it. A ride received by link first asks whether to keep it.
  */
@@ -119,6 +145,8 @@ fun RideDetailPage(
     snackbar: SnackbarHostState,
     platform: PlatformActions? = null,
     undoSnackbar: (String, () -> Unit) -> Unit,
+    /** Where the rider is, for "Take me to the start" (#402); null = not offered. */
+    navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform? = null,
 ) {
     val saved = store.data.rides.firstOrNull { it.id == id }
     if (saved == null) {
@@ -261,6 +289,32 @@ fun RideDetailPage(
                 Icon(AppIcons.Map, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                 Text(stringResource(Res.string.detail_open_map), style = MaterialTheme.typography.titleMedium)
+            }
+            val start = saved.stops.firstOrNull()
+            if (navigation != null && start != null && actions != null) {
+                val failed = stringResource(Res.string.take_me_failed)
+                val approachName = stringResource(Res.string.take_me_ride_name, name)
+                var locating by remember { mutableStateOf(false) }
+                TonalAction(
+                    AppIcons.MyLocation,
+                    stringResource(if (locating) Res.string.detail_take_me_locating else Res.string.detail_take_me_there),
+                    {
+                        if (!locating) {
+                            locating = true
+                            scope.launch {
+                                // Asks for the permission when needed; null when refused or no fix in time.
+                                val here = navigation.currentPosition()
+                                locating = false
+                                if (here == null) {
+                                    snackbar.showSnackbar(failed)
+                                } else {
+                                    takeMeToStart(rides, actions, saved, here, approachName)
+                                }
+                            }
+                        }
+                    },
+                    Modifier.fillMaxWidth(),
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TonalAction(AppIcons.Check, stringResource(Res.string.menu_done), { pickDay = true }, Modifier.weight(1f))

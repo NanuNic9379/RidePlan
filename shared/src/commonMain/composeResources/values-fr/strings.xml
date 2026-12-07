@@ -1525,4 +1525,11 @@
     <string name="poi_toggle">Points d'intérêt sur la carte</string>
     <string name="poi_on">Affichés</string>
     <string name="poi_off">Masqués</string>
+    <string name="detail_take_me_there">Emmène-moi au départ</string>
+    <string name="detail_take_me_locating">Recherche de votre position…</string>
+    <string name="take_me_failed">Position introuvable. Vérifiez que la localisation est activée et autorisée pour RidePlan.</string>
+    <string name="take_me_ride_name">Vers le départ de %1$s</string>
+    <string name="take_me_arrived_title">Vous êtes au départ</string>
+    <string name="take_me_arrived_text">Commencer la balade %1$s maintenant ?</string>
+    <string name="take_me_arrived_start">Commencer la balade</string>
 </resources>

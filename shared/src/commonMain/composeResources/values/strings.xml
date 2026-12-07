@@ -1525,4 +1525,11 @@
     <string name="poi_toggle">Map points of interest</string>
     <string name="poi_on">Shown</string>
     <string name="poi_off">Hidden</string>
+    <string name="detail_take_me_there">Take me to the start</string>
+    <string name="detail_take_me_locating">Finding your position…</string>
+    <string name="take_me_failed">Could not find your position. Check that location is on and allowed for RidePlan.</string>
+    <string name="take_me_ride_name">To the start of %1$s</string>
+    <string name="take_me_arrived_title">You are at the start</string>
+    <string name="take_me_arrived_text">Start the ride %1$s now?</string>
+    <string name="take_me_arrived_start">Start the ride</string>
 </resources>

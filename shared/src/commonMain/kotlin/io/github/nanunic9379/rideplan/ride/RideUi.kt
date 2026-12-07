@@ -220,6 +220,13 @@ class RideScreenState {
     var stopsEdited by mutableStateOf(false)
     /** Turn-by-turn navigation of the ride on screen (#5). */
     var navigating by mutableStateOf(false)
+    /**
+     * "Take me to the start" (#402): the ride on screen is the way from the rider to the first
+     * stop of this saved ride. It is not kept in "Your rides"; on arrival the rider is offered the ride.
+     */
+    var approachTo by mutableStateOf<String?>(null)
+    /** Navigation starts by itself as soon as the ride on screen has its road. */
+    var navigateWhenRouted by mutableStateOf(false)
     /** The guided tour (#295) is on screen: from the first-launch offer or from About and updates. */
     var tourOpen by mutableStateOf(false)
     /** "End navigation?" is on screen (#66): Exit and Back ask before ending. */
@@ -294,7 +301,7 @@ class RideScreenState {
         busy = false
         held = null
         groupInvite = result.getOrNull()?.invite
-        result.onSuccess { ride = it.copy(invite = null); error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false }.onFailure { error = it }
+        result.onSuccess { ride = it.copy(invite = null); error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; approachTo = null; navigateWhenRouted = false }.onFailure { error = it }
     }
 
     /**
@@ -366,6 +373,8 @@ class RideScreenState {
         if (page == Page.MAP && !fromPlan) page = Page.HOME
         stopsEdited = false
         navigating = false
+        approachTo = null
+        navigateWhenRouted = false
     }
 }
 
