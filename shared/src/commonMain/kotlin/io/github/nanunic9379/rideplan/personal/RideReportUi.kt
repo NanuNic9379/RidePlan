@@ -2,7 +2,6 @@ package io.github.nanunic9379.rideplan.personal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -396,17 +395,15 @@ private fun ReportDialog(
             title = { Text(stringResource(Res.string.report_ready_title)) },
             text = { Text(stringResource(Res.string.report_ready_text)) },
             confirmButton = {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { actions.share(s.file); onDone() }, Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
-                        Text(stringResource(Res.string.report_share))
-                    }
-                    Button(onClick = { actions.save(s.file); onDone() }, Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
+                ReportActionColumn {
+                    Button(onClick = { actions.save(s.file); onDone() }, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
                         Text(stringResource(Res.string.report_save))
                     }
+                    OutlinedButton(onClick = { actions.share(s.file); onDone() }, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
+                        Text(stringResource(Res.string.report_share))
+                    }
+                    TextButton(onClick = onDone, Modifier.fillMaxWidth().heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_close)) }
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = onDone, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_close)) }
             },
         )
         ReportStep.Failed -> AlertDialog(
@@ -427,14 +424,26 @@ private fun ExistingReportDialog(actions: RideReportActions, name: String, onDon
         title = { Text(stringResource(Res.string.report_existing_title)) },
         text = { Text(stringResource(Res.string.report_existing_text)) },
         confirmButton = {
-            Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = { actions.openExisting(name); onDone() }, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_existing_open)) }
-                TextButton(onClick = { actions.shareExisting(name); onDone() }, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_share)) }
-                Button(onClick = onRegenerate, Modifier.heightIn(min = Touch.Min), shape = Radius.Control) { Text(stringResource(Res.string.report_existing_regenerate)) }
+            ReportActionColumn {
+                Button(onClick = { actions.openExisting(name); onDone() }, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
+                    Text(stringResource(Res.string.report_existing_open))
+                }
+                OutlinedButton(onClick = { actions.shareExisting(name); onDone() }, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
+                    Text(stringResource(Res.string.report_share))
+                }
+                OutlinedButton(onClick = onRegenerate, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
+                    Text(stringResource(Res.string.report_existing_regenerate))
+                }
+                TextButton(onClick = onDone, Modifier.fillMaxWidth().heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_close)) }
             }
         },
-        dismissButton = { TextButton(onClick = onDone, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_close)) } },
     )
+}
+
+/** Dialog actions stacked full width: primary first, dismiss last; labels wrap instead of squeezing at large font scales. */
+@Composable
+private fun ReportActionColumn(content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
 /** A ride whose report can be made: curves and lean were recorded. */
