@@ -46,7 +46,7 @@ val releaseKeystore: String? = System.getenv("RIDEPLAN_KEYSTORE_FILE")?.takeIf {
 
 android {
     namespace = "io.github.nanunic9379.rideplan"
-    // Compose 1.13 needs compileSdk 37.1 or later (AAR metadata check).
+    // Compose 1.13 needs compileSdk 37.1+, maplibre-compose 0.21 needs 37.2+ (AAR metadata check).
     compileSdk {
         version = release(libs.versions.android.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
