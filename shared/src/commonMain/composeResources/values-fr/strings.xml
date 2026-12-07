@@ -1170,7 +1170,7 @@
     <string name="voice_not_understood">Désolé, je n'ai pas compris.</string>
     <string name="voice_no_position">J'attends encore le GPS.</string>
     <string name="voice_no_permission">Le micro n'est pas autorisé : les commandes vocales ne peuvent pas fonctionner.</string>
-    <string name="voice_no_language">Le pack vocal hors ligne de cette langue n'est pas installé.</string>
+    <string name="voice_no_language">Le téléphone n'a pas de reconnaissance vocale pour cette langue. Télécharge son modèle hors ligne dans Réglages, Commandes vocales.</string>
     <string name="voice_duration_min">%1$d min</string>
     <string name="voice_duration_hours">%1$d h %2$d min</string>
     <string name="voice_button">Commande vocale</string>
@@ -1178,6 +1178,23 @@
     <string name="voice_commands_title">Commandes vocales</string>
     <string name="voice_commands_text">Touchez le micro sur l'écran de navigation, ou appuyez sur la touche multimédia de votre casque, et dites : répète, prochain arrêt, c'est encore loin, station-service la plus proche, saute l'arrêt, silence, termine la navigation, et lors d'une balade en groupe partage ma position ou arrête le partage. La reconnaissance se fait sur le téléphone et aucun son n'en sort. Avec un intercom Bluetooth connecté, son micro est utilisé et la musique se met en pause pendant que vous parlez. Le micro ne s'ouvre qu'après votre toucher ou appui, et une fois après la question pour terminer la navigation.</string>
     <string name="voice_commands_unavailable">Indisponible sur ce téléphone : il faut Android 12 ou plus et un pack vocal hors ligne pour votre langue. RidePlan n'utilise jamais de reconnaissance en ligne.</string>
+    <string name="voice_model_mobile_ask">Tu es sur les données mobiles. Télécharger quand même le modèle vocal ? Il utilise environ %1$s de ton forfait.</string>
+    <string name="voice_model_note">Pour les téléphones sans reconnaissance vocale propre, comme ceux sans services Google. Un modèle n'est téléchargé que si tu touches Télécharger, depuis alphacephei.com (le projet Vosk, Apache 2.0) : ce serveur voit ton adresse IP et quel modèle, rien d'autre. Le fichier est vérifié avant usage, puis la reconnaissance se fait sur le téléphone et n'écoute que les commandes vocales. Utilise le Wi-Fi : un modèle pèse de 40 à 50 Mo.</string>
+    <string name="voice_model_prefer_text">Même quand le téléphone a sa propre reconnaissance.</string>
+    <string name="voice_model_prefer">Toujours utiliser le modèle hors ligne</string>
+    <string name="voice_model_cancel">Arrêter le téléchargement de %1$s</string>
+    <string name="voice_model_delete">Supprimer %1$s</string>
+    <string name="voice_model_download">Télécharger %1$s, %2$s</string>
+    <string name="voice_model_no_space">Pas assez d'espace libre sur le téléphone.</string>
+    <string name="voice_model_bad_file">Le fichier n'était pas celui attendu et a été supprimé. Réessaie.</string>
+    <string name="voice_model_failed">Téléchargement interrompu. Touche Télécharger pour reprendre là où il s'est arrêté.</string>
+    <string name="voice_model_installing">Vérification et décompression…</string>
+    <string name="voice_model_progress">%1$s sur %2$s</string>
+    <string name="voice_models_title">Modèles vocaux hors ligne</string>
+    <string name="voice_recognizer_none">Aucune pour %1$s pour l'instant : télécharge son modèle hors ligne ci-dessous.</string>
+    <string name="voice_recognizer_model">Modèle hors ligne : %1$s.</string>
+    <string name="voice_recognizer_phone">Celle du téléphone, sur l'appareil.</string>
+    <string name="voice_recognizer_title">Reconnaissance vocale</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Supprimer les données de carte inutilisées</string>
     <string name="mapdata_cleanup_never">Jamais</string>

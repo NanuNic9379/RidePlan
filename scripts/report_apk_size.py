@@ -9,15 +9,17 @@ from pathlib import Path, PurePosixPath
 from zipfile import BadZipFile, ZipFile
 
 
+# +10 MB each for the offline Vosk speech recognizer (libvosk.so, stored uncompressed, #227).
 ABI_BUDGETS = {
-    "arm64-v8a": 35_000_000,
-    "armeabi-v7a": 28_000_000,
-    "x86_64": 35_000_000,
+    "arm64-v8a": 45_000_000,
+    "armeabi-v7a": 38_000_000,
+    "x86_64": 45_000_000,
 }
 CONTRIBUTOR_ORDER = (
     "maplibre",
     "valhalla",
     "secp256k1 JNI",
+    "vosk",
     "dex",
     "resources",
     "other native",
@@ -36,6 +38,8 @@ def contributor_for(name: str) -> str:
         return "dex"
     if "secp256k1" in normalized:
         return "secp256k1 JNI"
+    if "vosk" in normalized or "jnidispatch" in normalized:
+        return "vosk"
     if "valhalla" in normalized:
         return "valhalla"
     if "maplibre" in normalized or "mbgl" in normalized:

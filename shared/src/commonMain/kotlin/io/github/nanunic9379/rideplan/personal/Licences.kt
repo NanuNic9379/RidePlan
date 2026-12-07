@@ -31,6 +31,9 @@ object Licences {
         Entry("libsecp256k1", "MIT", "https://github.com/bitcoin-core/secp256k1"),
         Entry("OkHttp, Okio", "Apache-2.0", "https://github.com/square/okhttp", "com.squareup.okhttp3"),
         Entry("QRose", "MIT", "https://github.com/alexzhirkevich/qrose", "io.github.alexzhirkevich"),
+        Entry("Vosk", "Apache-2.0", "https://github.com/alphacep/vosk-api", "com.alphacephei"),
+        Entry("Kaldi", "Apache-2.0", "https://github.com/kaldi-asr/kaldi"),
+        Entry("JNA", "LGPL-2.1 or Apache-2.0", "https://github.com/java-native-access/jna", "net.java.dev.jna"),
     )
 
     val data = listOf(
@@ -38,6 +41,7 @@ object Licences {
         Entry("OpenFreeMap", "OpenFreeMap terms, OpenMapTiles", "https://openfreemap.org"),
         Entry("Geofabrik extracts", "ODbL 1.0", "https://download.geofabrik.de"),
         Entry("Natural Earth", "Public domain", "https://www.naturalearthdata.com"),
+        Entry("Vosk speech models (downloaded on request)", "Apache-2.0", "https://alphacephei.com/vosk/models"),
     )
 }
 

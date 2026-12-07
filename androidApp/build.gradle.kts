@@ -13,6 +13,10 @@ dependencies {
     // Nostr (#3): native Schnorr check (about 1.4 MB per processor) and relay websockets.
     implementation(libs.secp256k1.jni.android)
     implementation(libs.okhttp)
+    // Offline voice commands (#227): Vosk (about 10 MB per processor, stored uncompressed). Its JNA
+    // dependency must be the Android AAR, which carries libjnidispatch.so, not the desktop jar.
+    implementation(libs.vosk.android) { exclude(group = "net.java.dev.jna") }
+    implementation(libs.jna) { artifact { type = "aar" } }
     runtimeOnly(libs.maplibre.compose.runtime.vulkan.android)
 }
 

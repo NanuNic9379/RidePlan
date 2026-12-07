@@ -230,6 +230,8 @@ data class AppSettings(
     val voiceCommands: Boolean = false,
     /** The headset or intercom media button opens the microphone during navigation (#227). */
     val voiceButton: VoiceButton = VoiceButton.DOUBLE,
+    /** Voice commands use the downloaded offline model even when the phone has its own recognizer (#227). */
+    val voiceOfflineModel: Boolean = false,
     /** Record gyroscope and accelerometer while navigating, for curves and lean after the ride (#296). */
     val leanStats: Boolean = false,
     /**

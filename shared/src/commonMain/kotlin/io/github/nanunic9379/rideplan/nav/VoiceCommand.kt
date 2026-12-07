@@ -13,7 +13,7 @@ enum class VoiceCommand {
 enum class VoiceAnswer { YES, NO }
 
 /**
- * Turns the words the on-device recognizer heard into a [VoiceCommand] (#227). Pure text: the
+ * Turns the words the recognizer heard (the phone's own, or the offline Vosk model) into a [VoiceCommand] (#227). Pure text: the
  * phrases of the app language are tried first, then English. Accents, case and punctuation are
  * ignored and a phrase must match whole words, so "unmute" is never read as "mute".
  */
@@ -77,13 +77,52 @@ object VoiceCommands {
         return out.toString().trim().replace(Regex(" +"), " ")
     }
 
-    private fun grammar(vararg entries: Pair<VoiceCommand, List<String>>): Map<VoiceCommand, List<String>> =
-        entries.associate { (command, phrases) -> command to phrases.map(::normalize) }
+    /**
+     * The phrases of one language as a recognizer with a fixed grammar (the offline Vosk model) wants
+     * them: lower case, accents, apostrophes and hyphens kept ("l'arrêt", "tais-toi"), other
+     * punctuation as spaces. Commands first, then yes and no, then "[unk]" so that other words are
+     * heard as unknown instead of being forced onto the nearest command. Phrases with a word the
+     * model does not know are left out: the model would drop that word and hear another phrase.
+     */
+    fun grammar(language: String): List<String> {
+        val lang = modelLanguage(language)
+        val skip = NOT_IN_MODEL[lang].orEmpty()
+        val all = phrases[lang].orEmpty().values.flatten() + yesNoPhrases[lang].orEmpty().values.flatten()
+        return all.map(::grammarForm).filter { it.isNotEmpty() && it !in skip }.distinct() + UNKNOWN
+    }
+
+    /** [grammar] as the JSON array Vosk takes: `["next stop", "mute", "[unk]"]`. */
+    fun grammarJson(language: String): String =
+        grammar(language).joinToString(",", "[", "]") { "\"$it\"" }
+
+    /** The language of the commands for an app language: its own when the app has it, English otherwise. */
+    fun modelLanguage(language: String): String = order(language).first()
+
+    /** The word Vosk returns for speech outside the grammar. */
+    const val UNKNOWN = "[unk]"
+
+    internal fun grammarForm(phrase: String): String {
+        val out = StringBuilder()
+        for (c in phrase.lowercase()) out.append(if (c.isLetterOrDigit() || c == '\'' || c == '-') c else ' ')
+        return out.toString().trim().replace(Regex(" +"), " ")
+    }
+
+    /**
+     * Phrases with a word missing from the small Vosk model of the language (checked against the
+     * vocabulary of the pinned models in [VoiceModels]); the system recognizer still hears them.
+     */
+    private val NOT_IN_MODEL = mapOf(
+        "en" to setOf("unmute"),
+        "de" to setOf("überspringe den halt", "überspringe den stopp", "stummschaltung aus"),
+    )
+
+    private fun grammar(vararg entries: Pair<VoiceCommand, List<String>>): Map<VoiceCommand, List<String>> = entries.toMap()
 
     private fun yesNo(yes: List<String>, no: List<String>): Map<VoiceAnswer, List<String>> =
-        mapOf(VoiceAnswer.YES to yes.map(::normalize), VoiceAnswer.NO to no.map(::normalize))
+        mapOf(VoiceAnswer.YES to yes, VoiceAnswer.NO to no)
 
-    private val commands: Map<String, Map<VoiceCommand, List<String>>> = mapOf(
+    /** The phrases as written, per language. */
+    private val phrases: Map<String, Map<VoiceCommand, List<String>>> = mapOf(
         "en" to grammar(
             VoiceCommand.REPEAT to listOf("repeat", "say again", "say that again", "repeat that"),
             VoiceCommand.NEXT_STOP to listOf("next stop", "where is the next stop"),
@@ -98,7 +137,7 @@ object VoiceCommands {
         ),
         "it" to grammar(
             VoiceCommand.REPEAT to listOf("ripeti", "ripetere", "di nuovo", "ripeti istruzione"),
-            VoiceCommand.NEXT_STOP to listOf("prossima tappa", "prossima fermata", "dov è la prossima tappa"),
+            VoiceCommand.NEXT_STOP to listOf("prossima tappa", "prossima fermata", "dov'è la prossima tappa"),
             VoiceCommand.HOW_FAR to listOf("quanto manca", "quanto dista", "quanto tempo", "a che ora arrivo", "orario di arrivo"),
             VoiceCommand.NEAREST_FUEL to listOf("distributore più vicino", "benzinaio più vicino", "prossimo distributore", "prossimo benzinaio", "distributore vicino", "dove faccio benzina", "dove posso fare benzina"),
             VoiceCommand.SKIP_STOP to listOf("salta tappa", "salta la tappa", "salta la prossima tappa", "salta prossima tappa", "salta fermata", "salta la fermata"),
@@ -121,12 +160,12 @@ object VoiceCommands {
             VoiceCommand.SHARE_STOP to listOf("teilen beenden", "teilen stoppen", "nicht mehr teilen", "hör auf zu teilen", "freigabe beenden", "standort teilen aus"),
         ),
         "fr" to grammar(
-            VoiceCommand.REPEAT to listOf("répète", "répéter", "encore une fois", "répète l instruction"),
+            VoiceCommand.REPEAT to listOf("répète", "répéter", "encore une fois", "répète l'instruction"),
             VoiceCommand.NEXT_STOP to listOf("prochain arrêt", "prochaine étape", "où est le prochain arrêt"),
-            VoiceCommand.HOW_FAR to listOf("combien reste", "combien de temps", "encore loin", "c est encore loin", "heure d arrivée", "à quelle heure j arrive"),
-            VoiceCommand.NEAREST_FUEL to listOf("station service la plus proche", "prochaine station service", "station service", "station essence", "où faire le plein", "où puis je faire le plein"),
-            VoiceCommand.SKIP_STOP to listOf("sauter l arrêt", "saute l arrêt", "passer l arrêt", "ignorer l arrêt", "sauter l étape", "saute l étape", "sauter la prochaine étape"),
-            VoiceCommand.MUTE to listOf("silence", "muet", "coupe le son", "coupe la voix", "couper la voix", "tais toi"),
+            VoiceCommand.HOW_FAR to listOf("combien reste", "combien de temps", "encore loin", "c'est encore loin", "heure d'arrivée", "à quelle heure j'arrive"),
+            VoiceCommand.NEAREST_FUEL to listOf("station service la plus proche", "prochaine station service", "station service", "station essence", "où faire le plein", "où puis-je faire le plein"),
+            VoiceCommand.SKIP_STOP to listOf("sauter l'arrêt", "saute l'arrêt", "passer l'arrêt", "ignorer l'arrêt", "sauter l'étape", "saute l'étape", "sauter la prochaine étape"),
+            VoiceCommand.MUTE to listOf("silence", "muet", "coupe le son", "coupe la voix", "couper la voix", "tais-toi"),
             VoiceCommand.UNMUTE to listOf("réactive", "réactive la voix", "active la voix", "remets le son", "rétablis le son"),
             VoiceCommand.END_NAVIGATION to listOf("terminer la navigation", "termine la navigation", "arrêter la navigation", "arrête la navigation", "fin de la navigation", "quitter la navigation"),
             VoiceCommand.SHARE_START to listOf("partage ma position", "partager ma position", "partage la position", "partager la position", "commence le partage", "active le partage"),
@@ -146,11 +185,18 @@ object VoiceCommands {
         ),
     )
 
-    private val answers: Map<String, Map<VoiceAnswer, List<String>>> = mapOf(
+    private val yesNoPhrases: Map<String, Map<VoiceAnswer, List<String>>> = mapOf(
         "en" to yesNo(listOf("yes", "yeah", "yep", "confirm", "ok", "okay"), listOf("no", "nope", "cancel", "never mind")),
         "it" to yesNo(listOf("sì", "si", "conferma", "ok", "certo"), listOf("no", "annulla", "lascia stare")),
         "de" to yesNo(listOf("ja", "bestätigen", "ok", "klar"), listOf("nein", "abbrechen")),
-        "fr" to yesNo(listOf("oui", "confirme", "ok", "d accord"), listOf("non", "annule", "annuler")),
+        "fr" to yesNo(listOf("oui", "confirme", "ok", "d'accord"), listOf("non", "annule", "annuler")),
         "es" to yesNo(listOf("sí", "si", "confirmo", "confirmar", "vale", "ok"), listOf("no", "cancelar", "cancela")),
     )
+
+    /** The phrases as the matcher compares them ([normalize]d). */
+    private val commands: Map<String, Map<VoiceCommand, List<String>>> =
+        phrases.mapValues { (_, grammar) -> grammar.mapValues { (_, list) -> list.map(::normalize) } }
+
+    private val answers: Map<String, Map<VoiceAnswer, List<String>>> =
+        yesNoPhrases.mapValues { (_, grammar) -> grammar.mapValues { (_, list) -> list.map(::normalize) } }
 }

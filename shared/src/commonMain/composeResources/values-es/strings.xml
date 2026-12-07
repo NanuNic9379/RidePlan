@@ -1170,7 +1170,7 @@
     <string name="voice_not_understood">Perdona, no lo he entendido.</string>
     <string name="voice_no_position">Todavía espero el GPS.</string>
     <string name="voice_no_permission">El micrófono no está permitido, así que los comandos de voz no pueden funcionar.</string>
-    <string name="voice_no_language">El paquete de voz sin conexión de este idioma no está instalado.</string>
+    <string name="voice_no_language">El teléfono no tiene reconocimiento de voz para este idioma. Descarga su modelo sin conexión en Ajustes, Comandos de voz.</string>
     <string name="voice_duration_min">%1$d min</string>
     <string name="voice_duration_hours">%1$d h %2$d min</string>
     <string name="voice_button">Comando de voz</string>
@@ -1178,6 +1178,23 @@
     <string name="voice_commands_title">Comandos de voz</string>
     <string name="voice_commands_text">Toca el micrófono en la pantalla de navegación, o pulsa el botón multimedia de tu casco, y di: repite, siguiente parada, cuánto falta, gasolinera más cercana, salta la parada, silencio, termina la navegación, y en una ruta en grupo comparte mi posición o deja de compartir. El reconocimiento se hace en el teléfono y ningún audio sale de él. Con un intercomunicador Bluetooth conectado se usa su micrófono y la música se pausa mientras hablas. El micrófono solo se abre después de tu toque o pulsación, y una vez tras la pregunta para terminar la navegación.</string>
     <string name="voice_commands_unavailable">No disponible en este teléfono: necesita Android 12 o posterior y un paquete de voz sin conexión para tu idioma. RidePlan nunca usa reconocimiento en línea.</string>
+    <string name="voice_model_mobile_ask">Estás con datos móviles. ¿Descargar el modelo de voz de todos modos? Usa unos %1$s de tu plan de datos.</string>
+    <string name="voice_model_note">Para teléfonos sin reconocimiento de voz propio, como los que no tienen servicios de Google. Un modelo se descarga solo cuando tocas Descargar, desde alphacephei.com (el proyecto Vosk, Apache 2.0): ese servidor ve tu dirección IP y qué modelo, nada más. El archivo se comprueba antes de usarlo; luego el reconocimiento se hace en el teléfono y solo escucha los comandos de voz. Usa wifi: un modelo pesa de 40 a 50 MB.</string>
+    <string name="voice_model_prefer_text">También cuando el teléfono tiene su propio reconocimiento.</string>
+    <string name="voice_model_prefer">Usar siempre el modelo sin conexión</string>
+    <string name="voice_model_cancel">Detener la descarga de %1$s</string>
+    <string name="voice_model_delete">Borrar %1$s</string>
+    <string name="voice_model_download">Descargar %1$s, %2$s</string>
+    <string name="voice_model_no_space">No hay suficiente espacio libre en el teléfono.</string>
+    <string name="voice_model_bad_file">El archivo no era el esperado y se ha borrado. Inténtalo de nuevo.</string>
+    <string name="voice_model_failed">Descarga interrumpida. Toca Descargar para seguir desde donde se quedó.</string>
+    <string name="voice_model_installing">Comprobando y descomprimiendo…</string>
+    <string name="voice_model_progress">%1$s de %2$s</string>
+    <string name="voice_models_title">Modelos de voz sin conexión</string>
+    <string name="voice_recognizer_none">Aún ninguno para %1$s: descarga abajo su modelo sin conexión.</string>
+    <string name="voice_recognizer_model">Modelo sin conexión: %1$s.</string>
+    <string name="voice_recognizer_phone">El propio del teléfono, en el dispositivo.</string>
+    <string name="voice_recognizer_title">Reconocimiento de voz</string>
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Eliminar datos de mapa sin usar</string>
     <string name="mapdata_cleanup_never">Nunca</string>

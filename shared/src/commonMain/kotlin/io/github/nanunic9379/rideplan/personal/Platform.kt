@@ -57,6 +57,8 @@ class PlatformActions(
     val mediaAccess: MediaAccessActions? = null,
     /** The phone can recognize speech on the device for the voice commands (#227); never a cloud recognizer. */
     val voiceCommandsAvailable: Boolean = false,
+    /** Offline speech models for the voice commands (#227), for phones without an on-device recognizer; null = not offered. */
+    val offlineVoice: io.github.nanunic9379.rideplan.nav.OfflineVoiceActions? = null,
     /** Bundled, offline release highlights shown once for a version and available from Info. */
     val whatsNew: WhatsNewActions? = null,
     /** Reverse-geocodes the start and end of a map-planned ride into a default ride name. */

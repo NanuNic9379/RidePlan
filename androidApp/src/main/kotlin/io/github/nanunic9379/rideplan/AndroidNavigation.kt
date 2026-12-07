@@ -57,6 +57,8 @@ class AndroidNavigation(
     private val reroute: suspend (ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions) -> Ride?,
     /** The Stop action of the notification, or the app swiped away (#65). */
     private val onStopRequested: () -> Unit = {},
+    /** The rider chose the offline voice model also where the phone has a recognizer (#227). */
+    private val preferVoiceModel: () -> Boolean = { false },
 ) : NavigationPlatform {
     override val nowPlaying get() = MediaSessionBridge.current
     override fun observeNowPlaying(enabled: Boolean) = MediaSessionBridge.navigationActive(enabled)
@@ -69,7 +71,7 @@ class AndroidNavigation(
         micAnswer = null
     }
     private val voiceLazy = lazy {
-        AndroidVoiceInput(activity) { answer -> micAnswer = answer; micRequest.launch(Manifest.permission.RECORD_AUDIO) }
+        AndroidVoiceInput(activity, preferVoiceModel) { answer -> micAnswer = answer; micRequest.launch(Manifest.permission.RECORD_AUDIO) }
     }
     private val voice by voiceLazy
     override val voiceInput: io.github.nanunic9379.rideplan.nav.VoiceInput? get() = if (AndroidVoiceInput.available(activity)) voice else null
@@ -467,6 +469,7 @@ class AndroidNavigation(
         NavigationService.onStopSharingRequested = null
         // The microphone and the intercom route never outlive the screen (#227).
         if (voiceLazy.isInitialized()) voice.cancel()
+        VoskModelCache.close()
         tts?.shutdown()
         tts = null
         ttsReady = false

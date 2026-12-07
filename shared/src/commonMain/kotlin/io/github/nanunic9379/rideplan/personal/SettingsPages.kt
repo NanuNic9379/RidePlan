@@ -364,7 +364,7 @@ fun DeleteAllPage(store: ProfileStore, rides: RideScreenState, backup: BackupAct
 /** The languages the app has, each written in its own language. */
 private val Languages = listOf("it" to "Italiano", "en" to "English", "de" to "Deutsch", "es" to "Español", "fr" to "Français")
 
-private fun languageName(tag: String?): String? = Languages.firstOrNull { tag != null && tag.startsWith(it.first) }?.second
+internal fun languageName(tag: String?): String? = Languages.firstOrNull { tag != null && tag.startsWith(it.first) }?.second
 
 /** Settings (#21): language, units, theme, road data and Info. */
 @Composable
@@ -518,7 +518,8 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             }
             if (platform != null) {
                 GroupDivider()
-                val voiceOk = platform.voiceCommandsAvailable
+                // Without the phone's own recognizer the offline model can still be downloaded (#227).
+                val voiceOk = platform.voiceCommandsAvailable || platform.offlineVoice != null
                 SwitchRow(
                     AppIcons.Mic,
                     stringResource(Res.string.voice_commands_title),
@@ -540,6 +541,11 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
                             buttonChoices.indexOf(s.voiceButton).coerceAtLeast(0),
                         ) { i: Int -> store.update { it.copy(settings = it.settings.copy(voiceButton = buttonChoices[i])) } }
                         Text(stringResource(Res.string.voice_button_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    platform.offlineVoice?.let { offline ->
+                        VoiceModelSection(offline, androidx.compose.ui.text.intl.Locale.current.language, s.voiceOfflineModel) { v ->
+                            store.update { it.copy(settings = it.settings.copy(voiceOfflineModel = v)) }
+                        }
                     }
                 }
             }
