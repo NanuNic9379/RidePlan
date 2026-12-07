@@ -24,6 +24,46 @@ class RideScreenStateTest {
         assertFalse(s.isPreview)
     }
 
+    /**
+     * #399: a link opened from the group chat while riding must not end the navigation (and the
+     * recording of the ride): it waits until the navigation is over.
+     */
+    @Test
+    fun aRideOpenedWhileNavigatingWaitsForTheEnd() {
+        val s = RideScreenState()
+        val current = ride(Ride.Source.GPX)
+        s.show(Result.success(current))
+        s.savedId = "mine"
+        s.navigating = true
+        val shared = Result.success(ride(Ride.Source.RIDEPLAN_LINK))
+        s.hold(shared)
+        assertEquals(shared, s.held)
+        assertFalse(s.busy)
+        assertTrue(s.navigating, "still navigating")
+        assertEquals(current, s.ride)
+        assertEquals("mine", s.savedId)
+        assertNull(s.takeHeld(), "not while navigating")
+        assertEquals(shared, s.held)
+        s.navigating = false
+        assertEquals(shared, s.takeHeld())
+        assertNull(s.held)
+        assertNull(s.takeHeld(), "only once")
+    }
+
+    @Test
+    fun aHeldRideIsDroppedWhenAnotherIsShownOrTheRiderGoesHome() {
+        val s = RideScreenState()
+        s.navigating = true
+        s.hold(Result.success(ride(Ride.Source.RIDEPLAN_LINK)))
+        s.navigating = false
+        s.show(Result.success(ride(Ride.Source.GPX)))
+        assertNull(s.held)
+        s.navigating = true
+        s.hold(Result.success(ride(Ride.Source.RIDEPLAN_LINK)))
+        s.goHome()
+        assertNull(s.held)
+    }
+
     /** #2: after an edit on the map the camera stays put, until another ride is shown. */
     @Test
     fun stopsEditedResetsWithANewRide() {

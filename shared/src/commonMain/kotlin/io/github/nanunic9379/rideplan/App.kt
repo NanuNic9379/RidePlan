@@ -149,8 +149,10 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.TextButton
 import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.resources.nav_ride_held
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.maplibre.compose.camera.CameraAnimation
 import org.maplibre.compose.camera.CameraUpdate
@@ -217,6 +219,10 @@ fun App(
         // A ride received by link waits in "Received" until you keep or discard it (#48, #21).
         // A ride being planned (#33) is saved only on "Done", when the plan ends.
         val notices = rememberCoroutineScope()
+        // A ride opened during navigation waits for its end (#399): say so, the rider may have tapped a link.
+        LaunchedEffect(rides.held) {
+            if (rides.held != null) snackbar.showSnackbar(getString(Res.string.nav_ride_held))
+        }
         // The ride report waiting for the end-of-ride question (#344).
         var pendingReport by remember { mutableStateOf<io.github.nanunic9379.rideplan.personal.PendingReport?>(null) }
         LaunchedEffect(rides.navigating, ride, platform?.rideMap?.ready) {

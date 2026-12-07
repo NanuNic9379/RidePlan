@@ -49,7 +49,7 @@ data class RecordingQuality(
         val pct = sensorPct ?: return null
         return when {
             pct < 80 || status == LeanStatus.NOT_MOUNTED -> QualityLevel.LIMITED
-            pct < 97 || (sensorHz ?: RATE) < 15 || forward == false || (mountDeg ?: 0) > 4 -> QualityLevel.FAIR
+            pct < 97 || (sensorHz ?: RATE) < MIN_GOOD_HZ || forward == false || (mountDeg ?: 0) > 4 -> QualityLevel.FAIR
             else -> QualityLevel.GOOD
         }
     }
@@ -57,6 +57,8 @@ data class RecordingQuality(
     companion object {
         const val GAP_S = 5
         private const val RATE = MotionSamples.RATE_HZ
+        /** Below this many samples a second the lean is still found but coarser; 17 (a 50 Hz phone) is fine (#399). */
+        private const val MIN_GOOD_HZ = 10
 
         /** The quality of a recording: [fixes] are the positions kept, [counters] what was left out. */
         internal fun of(fixes: List<Fix>, counters: GpsCounters, sensor: SensorQuality?): RecordingQuality {
