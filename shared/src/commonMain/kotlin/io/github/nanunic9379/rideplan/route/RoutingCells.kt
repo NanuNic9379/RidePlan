@@ -61,8 +61,18 @@ data class RoutingCells(
      * Null if a stop falls outside every published cell.
      */
     fun needed(points: List<LatLon>): List<RoutingPack>? {
-        val cells = packs.filter { it.level == 1 }
         if (points.isEmpty() || outside(points).isNotEmpty()) return null
+        return touched(points)
+    }
+
+    /**
+     * The packs of this build within the corridor of [points], like [needed], also when part of
+     * the ride leaves the published cells (#418): what a ride across areas uses of this one, and
+     * what the cleanup must keep. Empty for no points.
+     */
+    fun touched(points: List<LatLon>): List<RoutingPack> {
+        if (points.isEmpty()) return emptyList()
+        val cells = packs.filter { it.level == 1 }
         val legs = if (points.size == 1) listOf(points[0] to points[0]) else points.zipWithNext()
         val chosen = cells.filter { cell -> legs.any { (a, b) -> Corridor.near(a, b, cell.bbox) } }
         val bases = packs.filter { it.level == 0 && chosen.any(it::containsCenterOf) }
