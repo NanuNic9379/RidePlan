@@ -1556,6 +1556,11 @@
     <string name="take_me_arrived_title">Sei alla partenza</string>
     <string name="take_me_arrived_text">Iniziare ora il giro %1$s?</string>
     <string name="take_me_arrived_start">Inizia il giro</string>
+    <string name="pin_fuel">Distributore di carburante</string>
+    <string name="pin_charging">Colonnina di ricarica</string>
+    <string name="pin_viewpoint">Punto panoramico</string>
+    <string name="pin_distance_away">a %1$s da te</string>
+    <string name="pin_take_me_there">Portami lì</string>
     <string name="toll_title">Pedaggi stimati</string>
     <string name="toll_estimate">Pedaggi: circa %1$s per %2$s di autostrada a pagamento (moto).</string>
     <string name="toll_estimate_other">I tratti a pedaggio nei Paesi senza tariffa (%1$s) non sono inclusi.</string>
