@@ -161,9 +161,10 @@ fun MapOverlayScope.StopHandles(
                                         }
                                     }
                                 } finally {
-                                    val start = map.screenLocationFromPosition(position)
+                                    val viewport = map.viewport
+                                    val start = viewport?.screenLocationFromPosition(position)
                                     val end = start?.let { DpOffset(it.x + drag.x.toDp(), it.y + drag.y.toDp()) }
-                                    val target = end?.let(map::positionFromScreenLocation)?.let { mapLatLon(it.latitude, it.longitude) }
+                                    val target = end?.let { viewport?.positionFromScreenLocation(it) }?.let { mapLatLon(it.latitude, it.longitude) }
                                     dragging = false
                                     drag = Offset.Zero
                                     if (completed && target != null) move(i, target)
