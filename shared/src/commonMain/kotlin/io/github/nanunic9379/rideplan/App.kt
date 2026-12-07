@@ -110,6 +110,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.layout.onSizeChanged
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.plan_title
+import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.plan_locating
 import io.github.nanunic9379.rideplan.resources.explore_locate
 import io.github.nanunic9379.rideplan.resources.explore_locate_failed
@@ -232,7 +233,8 @@ fun App(
             else if (!rides.navigating) offline?.navigationEnded()
         }
         LaunchedEffect(ride, rides.plan == null) {
-            if (ride != null && store != null && rides.plan == null) {
+            // The way to the start of a ride (#402) is not a ride of its own: it is not kept.
+            if (ride != null && store != null && rides.plan == null && rides.approachTo == null) {
                 val now = store.time()
                 store.update { d ->
                     val (fresh, id) = if (rides.isPreview) d.receive(ride, now) else d.save(ride, rides.savedId, now)
@@ -281,6 +283,18 @@ fun App(
                         ride,
                         navigation,
                         onExit = { rides.navigating = false },
+                        continueWith = rides.approachTo?.let { id ->
+                            store?.data?.rides?.firstOrNull { it.id == id }?.let { target ->
+                                (target.name?.takeIf(String::isNotBlank) ?: stringResource(Res.string.ride_default_name)) to {
+                                    // The saved ride takes the place of the approach and starts at once.
+                                    rides.navigating = false
+                                    importActions?.openRide?.invoke(target.toRide())
+                                    rides.savedId = id
+                                    rides.approachTo = null
+                                    rides.navigateWhenRouted = true
+                                }
+                            }
+                        },
                         exitAsked = rides.endNavigationAsked,
                         onAskExit = { rides.endNavigationAsked = it },
                         appDark = dark,
@@ -326,7 +340,7 @@ fun App(
                         Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups) }
                         MainNavBar(rides)
                     }
-                    else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar)
+                    else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation)
                 }
                 overlay()
               }
@@ -583,6 +597,14 @@ private fun MapScreen(
 
     // Navigate checks first that the ride works without signal (#68).
     val navigate = io.github.nanunic9379.rideplan.route.rememberNavigateCheck(ride, rideMap?.ready, onDownload = { rides.panelOpen = true }) { rides.navigating = true }
+
+    // "Take me to the start" (#402) and its continuation: navigation begins once the road is ready.
+    LaunchedEffect(rides.navigateWhenRouted, ride, rides.route) {
+        if (rides.navigateWhenRouted && ride != null && !ride.straightLines && rides.route == io.github.nanunic9379.rideplan.route.RouteState.Idle) {
+            rides.navigateWhenRouted = false
+            rides.navigating = true
+        }
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screen = maxHeight

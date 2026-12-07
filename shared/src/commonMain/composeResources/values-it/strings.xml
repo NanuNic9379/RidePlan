@@ -1520,4 +1520,11 @@
     <string name="poi_toggle">Punti di interesse sulla mappa</string>
     <string name="poi_on">Visibili</string>
     <string name="poi_off">Nascosti</string>
+    <string name="detail_take_me_there">Portami alla partenza</string>
+    <string name="detail_take_me_locating">Cerco la tua posizione…</string>
+    <string name="take_me_failed">Non riesco a trovare la tua posizione. Controlla che la posizione sia attiva e consentita a RidePlan.</string>
+    <string name="take_me_ride_name">Verso la partenza di %1$s</string>
+    <string name="take_me_arrived_title">Sei alla partenza</string>
+    <string name="take_me_arrived_text">Iniziare ora il giro %1$s?</string>
+    <string name="take_me_arrived_start">Inizia il giro</string>
 </resources>

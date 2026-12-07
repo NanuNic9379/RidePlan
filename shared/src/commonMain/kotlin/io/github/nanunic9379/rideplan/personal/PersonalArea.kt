@@ -34,6 +34,7 @@ fun PersonalArea(
     backup: BackupActions?,
     platform: PlatformActions?,
     snackbar: SnackbarHostState,
+    navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform? = null,
 ) {
     val scope = rememberCoroutineScope()
     val undoSnackbar: (String, () -> Unit) -> Unit = { message, onUndo ->
@@ -53,7 +54,7 @@ fun PersonalArea(
     if (top != null) {
         Surface(Modifier.fillMaxSize()) {
             when (top) {
-                is Dest.RideDetail -> RideDetailPage(store, rides, importActions, top.id, snackbar, platform, undoSnackbar)
+                is Dest.RideDetail -> RideDetailPage(store, rides, importActions, top.id, snackbar, platform, undoSnackbar, navigation)
                 Dest.EditProfile -> EditProfilePage(store, rides)
                 Dest.Stats -> StatsPage(store, rides)
                 Dest.Garage -> GaragePage(store, rides)
