@@ -206,6 +206,8 @@ data class AppSettings(
     val speedCameras: Boolean = true,
     /** Show fuel station POI pins on the map. Adding a station to a ride stays a separate action. */
     val fuelStationsOnMap: Boolean = true,
+    /** Show viewpoint pins on the map; the map's POI button turns it with the fuel and camera pins. */
+    val viewpointsOnMap: Boolean = true,
     /** Riding time before a break reminder, in minutes; zero turns it off. */
     val breakReminderMinutes: Int = 120,
     /** Warnings before tight hairpins during navigation. */

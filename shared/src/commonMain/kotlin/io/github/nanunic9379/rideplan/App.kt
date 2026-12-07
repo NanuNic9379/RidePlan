@@ -437,6 +437,7 @@ private fun MapScreen(
         MapPoiMarkerLayers(
             showFuelStations = store?.data?.settings?.fuelStationsOnMap != false,
             showSpeedCameras = store?.data?.settings?.speedCameras != false,
+            showViewpoints = store?.data?.settings?.viewpointsOnMap != false,
         )
         if (ride == null && offroad) OffroadLayers(roadColors)
         ZtlZonesLayer(allZtl)
@@ -835,6 +836,16 @@ private fun MapScreen(
                         store?.update { it.savePhotoSpot(spot) }
                         rides.photoSpotCoordinate = null
                     })
+                }
+                if (ride == null && !picking && store != null && navigation != null) {
+                    val st = store.data.settings
+                    val poiOn = st.fuelStationsOnMap || st.speedCameras || st.viewpointsOnMap
+                    // One button over the existing per-layer settings (#403), above the locate button.
+                    MapPoiToggle(
+                        poiOn,
+                        { store.update { it.copy(settings = it.settings.copy(fuelStationsOnMap = !poiOn, speedCameras = !poiOn, viewpointsOnMap = !poiOn)) } },
+                        Modifier.align(Alignment.BottomEnd).padding(bottom = navBar + (if (showFab) FabHeight else 0.dp) + Touch.Glove + 16.dp).padding(16.dp),
+                    )
                 }
                 if (ride == null && !picking) OffroadControls(offroad, { offroad = !offroad }, roadColors, { state.cameraPosition.zoom }, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp))
                 if (ride == null && !picking && navigation != null) {

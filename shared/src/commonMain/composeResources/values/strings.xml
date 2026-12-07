@@ -1502,4 +1502,7 @@
     <string name="auto_ride_status_waiting">Waiting for movement</string>
     <string name="auto_ride_status_recording">Recording a ride</string>
     <string name="auto_ride_status_navigation">Paused during navigation</string>
+    <string name="poi_toggle">Map points of interest</string>
+    <string name="poi_on">Shown</string>
+    <string name="poi_off">Hidden</string>
 </resources>

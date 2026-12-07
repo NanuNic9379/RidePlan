@@ -1501,4 +1501,7 @@
     <string name="auto_ride_status_waiting">In attesa di movimento</string>
     <string name="auto_ride_status_recording">Registrazione in corso</string>
     <string name="auto_ride_status_navigation">In pausa durante la navigazione</string>
+    <string name="poi_toggle">Punti di interesse sulla mappa</string>
+    <string name="poi_on">Visibili</string>
+    <string name="poi_off">Nascosti</string>
 </resources>
