@@ -579,6 +579,7 @@ class RouteService(context: Context) {
                 surfaces = altRoads?.surfaces ?: RoadSurfaces.NONE,
                 motorroads = motorroads(alternative.shape, altRoads),
                 tolls = altRoads?.tolls ?: RoadTolls.NONE,
+                roadsWalked = altRoads?.walked == true,
             )
         }
         return result.copy(
@@ -586,6 +587,7 @@ class RouteService(context: Context) {
             surfaces = roads.surfaces,
             motorroads = motorroads(result.shape, roads),
             tolls = roads.tolls,
+            roadsWalked = roads.walked,
             alternatives = alternatives,
         )
     }

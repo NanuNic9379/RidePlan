@@ -686,6 +686,10 @@
     <string name="sheet_pause">parada de %1$d min</string>
     <string name="sheet_private">Lugar privado</string>
     <string name="sheet_updated_note">Qué ha cambiado: %1$s</string>
+    <string name="sheet_toll">Carreteras de peaje %1$s</string>
+    <string name="sheet_unpaved">Sin asfaltar %1$s (%2$s %)</string>
+    <string name="sheet_roads_switch">Km de peaje y sin asfaltar en la ficha de la ruta</string>
+    <string name="sheet_roads_help">Cuántos km de la ruta calculada son de peaje y sin asfaltar, en la ficha de la ruta y en el texto compartido.</string>
     <string name="purpose_meeting">Punto de encuentro</string>
     <string name="purpose_fuel">Gasolina</string>
     <string name="purpose_coffee">Café</string>

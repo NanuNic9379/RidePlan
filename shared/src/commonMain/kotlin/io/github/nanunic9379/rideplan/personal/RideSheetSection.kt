@@ -66,7 +66,9 @@ import io.github.nanunic9379.rideplan.resources.sheet_private
 import io.github.nanunic9379.rideplan.resources.sheet_rough
 import io.github.nanunic9379.rideplan.resources.sheet_share
 import io.github.nanunic9379.rideplan.resources.sheet_title
+import io.github.nanunic9379.rideplan.resources.sheet_toll
 import io.github.nanunic9379.rideplan.resources.sheet_totals
+import io.github.nanunic9379.rideplan.resources.sheet_unpaved
 import io.github.nanunic9379.rideplan.resources.sheet_updated_note
 import io.github.nanunic9379.rideplan.resources.sheet_version
 import io.github.nanunic9379.rideplan.resources.update_added
@@ -136,7 +138,11 @@ fun updateDetails(update: RideUpdate): String {
 @Composable
 fun RideSheetSection(store: ProfileStore, saved: SavedRide, shareText: ((String) -> Unit)?) {
     val ride = remember(saved) { saved.toRide() }
-    val table = remember(saved) { Timetable.of(ride, saved.km, saved.seconds?.toDouble()) }
+    val table = remember(saved) { Timetable.of(ride, saved.km, saved.seconds?.toDouble(), saved.legSeconds) }
+    // Toll and unpaved km (#85): only for a route computed on the phone, and the rider can turn them off.
+    val roadMix = store.data.settings.roadMixOnSheet
+    val tollKm = saved.tollKm.takeIf { roadMix }
+    val unpavedKm = saved.unpavedKm.takeIf { roadMix }
     var editing by remember { mutableStateOf<Int?>(null) }
     var noting by remember { mutableStateOf(false) }
     val now = store.time()
@@ -180,15 +186,25 @@ fun RideSheetSection(store: ProfileStore, saved: SavedRide, shareText: ((String)
         listOfNotNull(totals, table.finish?.let { stringResource(Res.string.sheet_finish, "~" + StopPlan.timeText(it, is24HourClock())) }).joinToString(" · "),
         style = MaterialTheme.typography.bodyMedium,
     )
+    val labels = sheetLabels()
+    RideSheet.roadsLine(labels, saved.km, tollKm, unpavedKm)?.let {
+        Text(it, style = MaterialTheme.typography.bodyMedium)
+    }
     if (table.roughSpeed && table.hasTimes) {
         Text(stringResource(Res.string.sheet_rough, Measures.speedText(Timetable.ROUGH_KMH, LocalUnits.current)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (shareText != null) {
-        val labels = sheetLabels()
         val name = title(saved)
         val zones = store.data.privateZones
         OutlinedButton(
-            onClick = { shareText(RideSheet.text(ride, name, labels, saved.km, saved.seconds?.toDouble(), zones)) },
+            onClick = {
+                shareText(
+                    RideSheet.text(
+                        ride, name, labels, saved.km, saved.seconds?.toDouble(), zones,
+                        legs = saved.legSeconds, tollKm = tollKm, unpavedKm = unpavedKm,
+                    ),
+                )
+            },
             modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
             shape = Radius.Control,
         ) {
@@ -263,6 +279,8 @@ private fun sheetLabels(): RideSheet.Labels {
     val totals = stringResource(Res.string.sheet_totals, "\u0001", "\u0002")
     val updated = stringResource(Res.string.sheet_updated_note, "\u0001")
     val stopN = stringResource(Res.string.detail_stop_n, 999)
+    val toll = stringResource(Res.string.sheet_toll, "\u0001")
+    val unpaved = stringResource(Res.string.sheet_unpaved, "\u0001", "\u0002")
     val distanceUnit = distanceUnit()
     val units = LocalUnits.current
     val km = { k: Double -> formatKm(units.of(k)) }
@@ -282,6 +300,8 @@ private fun sheetLabels(): RideSheet.Labels {
         late = "(" + stringResource(Res.string.sheet_late) + ")",
         updated = { n -> updated.replace("\u0001", n) },
         clock = { m -> StopPlan.timeText(m, h24) },
+        toll = { d -> toll.replace("\u0001", d) },
+        unpaved = { d, p -> unpaved.replace("\u0001", d).replace("\u0002", p) },
     )
 }
 

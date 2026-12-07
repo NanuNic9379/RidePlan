@@ -121,16 +121,18 @@ data class RoadSurfaces(val stretches: List<RoughStretch>) {
 /**
  * What one walk of the route with `trace_attributes` tells about its roads. [roads]: the trunk
  * and primary roads of the route, the only ones that can be `motorroad=yes` (#77, [ValhallaMotorroads]).
- * [tolls]: the toll stretches (#404).
+ * [tolls]: the toll stretches (#404). [walked]: false when the road could not be walked at all,
+ * so no surface or toll is known (#85: unknown, not "none").
  */
 data class RoadAttributes(
     val speedLimits: SpeedLimits,
     val surfaces: RoadSurfaces,
     val roads: List<ValhallaTrackCheck.Edge> = emptyList(),
     val tolls: RoadTolls = RoadTolls.NONE,
+    val walked: Boolean = true,
 ) {
     companion object {
-        val NONE = RoadAttributes(SpeedLimits.NONE, RoadSurfaces.NONE)
+        val NONE = RoadAttributes(SpeedLimits.NONE, RoadSurfaces.NONE, walked = false)
     }
 }
 

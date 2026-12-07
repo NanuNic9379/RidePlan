@@ -685,6 +685,10 @@
     <string name="sheet_pause">sosta di %1$d min</string>
     <string name="sheet_private">Luogo privato</string>
     <string name="sheet_updated_note">Cosa è cambiato: %1$s</string>
+    <string name="sheet_toll">Strade a pedaggio %1$s</string>
+    <string name="sheet_unpaved">Sterrato %1$s (%2$s%)</string>
+    <string name="sheet_roads_switch">Km a pedaggio e sterrati nella scheda del giro</string>
+    <string name="sheet_roads_help">Quanti km del percorso calcolato sono su strade a pedaggio e sterrate, nella scheda del giro e nel testo condiviso.</string>
     <string name="purpose_meeting">Ritrovo</string>
     <string name="purpose_fuel">Benzina</string>
     <string name="purpose_coffee">Caffè</string>

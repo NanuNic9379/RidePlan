@@ -17,7 +17,7 @@ The diagram lists the main fields only; the code is the authority
 |---|---|
 | `ProfileData` | Root. `version`, the profile, rides, private zones, photo spots, bikes, default bike, settings, recorded tracks. |
 | `Profile` | Local name, bike label, welcome flag, creation time, colour. No email, phone or account. |
-| `SavedRide` | A saved or received ride: name, stops, optional track (flat list of coordinates), km and seconds, source (`GPX`, `KML`, `GOOGLE_LINK`, `RIDEPLAN_LINK` or planned on the map), favourite, notes, `ridden` dates, optional day cap for multi-day trips, `version` and a pending `update` (ride versions), the route options used (`options`, link format) and, for a received ride, `received` (time and channel). |
+| `SavedRide` | A saved or received ride: name, stops, optional track (flat list of coordinates), km and seconds, source (`GPX`, `KML`, `GOOGLE_LINK`, `RIDEPLAN_LINK` or planned on the map), favourite, notes, `ridden` dates, optional day cap for multi-day trips, `version` and a pending `update` (ride versions), the route options used (`options`, link format), the router's riding seconds from each stop to the next (`legSeconds`), toll and unpaved km (`tollKm`, `unpavedKm`; all three null for older rides and GPX tracks) and, for a received ride, `received` (time and channel). |
 | `SavedStop` | Name, coordinates, kind (how much the exact point matters), overnight flag, and the stop plan: purpose, time, pause, note. |
 | `PrivateZone` | Name, centre (already moved by a random distance, so the real place is not stored) and radius (500 m, 750 m, 1 km). |
 | `PhotoSpot` | Local photographer spot: name, details, coordinates, optional photo URL, enabled, per-field "share" flags and the Nostr address if it was imported. |

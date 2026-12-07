@@ -685,6 +685,10 @@
     <string name="sheet_pause">%1$d Min. Pause</string>
     <string name="sheet_private">Privater Ort</string>
     <string name="sheet_updated_note">Geändert: %1$s</string>
+    <string name="sheet_toll">Mautstraßen %1$s</string>
+    <string name="sheet_unpaved">Unbefestigt %1$s (%2$s %)</string>
+    <string name="sheet_roads_switch">Maut- und Schotterkilometer in der Tourübersicht</string>
+    <string name="sheet_roads_help">Wie viele Kilometer der berechneten Route mautpflichtig und unbefestigt sind, in der Tourübersicht und im geteilten Text.</string>
     <string name="purpose_meeting">Treffpunkt</string>
     <string name="purpose_fuel">Tanken</string>
     <string name="purpose_coffee">Kaffee</string>
