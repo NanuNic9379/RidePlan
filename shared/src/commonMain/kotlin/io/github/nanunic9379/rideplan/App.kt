@@ -520,11 +520,12 @@ private fun MapScreen(
     // Pins stand on their point (bottom anchor): a tap counts on the drawn pin, at any zoom,
     // not only on the ground point beneath it.
     fun <T> pinAtTap(point: LatLon?, items: List<T>, at: (T) -> LatLon, pin: DpSize): T? {
-        val tapped = point?.let { state.screenLocationFromPosition(Position(longitude = it.lon, latitude = it.lat)) } ?: return null
+        val viewport = state.viewport ?: return null
+        val tapped = point?.let { viewport.screenLocationFromPosition(Position(longitude = it.lon, latitude = it.lat)) } ?: return null
         val slop = 8f
         return items.mapNotNull { item ->
             val p = at(item)
-            val screen = state.screenLocationFromPosition(Position(longitude = p.lon, latitude = p.lat)) ?: return@mapNotNull null
+            val screen = viewport.screenLocationFromPosition(Position(longitude = p.lon, latitude = p.lat)) ?: return@mapNotNull null
             val dx = tapped.x.value - screen.x.value
             val dy = tapped.y.value - (screen.y.value - pin.height.value / 2)
             val inside = kotlin.math.abs(dx) <= pin.width.value / 2 + slop && kotlin.math.abs(dy) <= pin.height.value / 2 + slop
