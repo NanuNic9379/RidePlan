@@ -62,6 +62,7 @@ import io.github.nanunic9379.rideplan.resources.route_avoid_tolls
 import io.github.nanunic9379.rideplan.resources.route_avoid_towns
 import io.github.nanunic9379.rideplan.resources.route_avoid_towns_sub
 import io.github.nanunic9379.rideplan.resources.route_bike
+import io.github.nanunic9379.rideplan.resources.route_bike_default
 import io.github.nanunic9379.rideplan.resources.route_bike_none
 import io.github.nanunic9379.rideplan.resources.route_bike_small
 import io.github.nanunic9379.rideplan.resources.route_cancel
@@ -89,6 +90,8 @@ import io.github.nanunic9379.rideplan.resources.route_mode_scenic_line
 import io.github.nanunic9379.rideplan.resources.route_mode_section
 import io.github.nanunic9379.rideplan.resources.route_mode_soon
 import io.github.nanunic9379.rideplan.resources.route_mode_title
+import io.github.nanunic9379.rideplan.resources.route_make_default
+import io.github.nanunic9379.rideplan.resources.route_make_default_sub
 import io.github.nanunic9379.rideplan.resources.route_mode_touring
 import io.github.nanunic9379.rideplan.resources.route_mode_touring_line
 import io.github.nanunic9379.rideplan.resources.route_opt_curves
@@ -216,15 +219,19 @@ fun RouteSettingsSheet(
     applied: RouteOptions,
     presets: List<RoutePreset>,
     bike: Bike?,
-    onApply: (RouteOptions) -> Unit,
+    bikes: List<Bike> = emptyList(),
+    onApply: (RouteOptions, String?, Boolean) -> Unit,
     onSavePreset: (String, RouteOptions) -> Unit,
     onDeletePreset: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var draft by remember(applied) { mutableStateOf(applied.withInferredMode()) }
+    var selectedBikeId by remember(ride, bikes) { mutableStateOf(ride.bikeId) }
+    var makeDefault by remember(ride) { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<RoutePreset?>(null) }
-    val locked = bike?.avoidsMotorways == true
+    val selectedBike = bikes.firstOrNull { it.id == selectedBikeId } ?: bike
+    val locked = selectedBike?.avoidsMotorways == true
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight().navigationBarsPadding()) {
@@ -237,7 +244,7 @@ fun RouteSettingsSheet(
                     Icon(AppIcons.Close, contentDescription = stringResource(Res.string.close))
                 }
             }
-            Preview(ride, applied, bike, pending = draft != applied, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Preview(ride, applied, selectedBike, pending = draft != applied, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -261,7 +268,8 @@ fun RouteSettingsSheet(
                     Section(stringResource(Res.string.route_fine_title))
                     if (draft.custom) Box(Modifier.padding(top = 16.dp)) { CustomBadge() }
                 }
-                BikeRow(bike)
+                BikePicker(bikes, selectedBikeId) { selectedBikeId = it }
+                BikeRow(selectedBike)
                 Label(stringResource(Res.string.route_opt_curves))
                 ChoiceGrid(Curves.entries.map { curvesLabel(it) }, Curves.entries.indexOf(draft.curves), onSelect = { draft = draft.copy(curves = Curves.entries[it]) })
                 Label(stringResource(Res.string.route_avoid))
@@ -280,6 +288,12 @@ fun RouteSettingsSheet(
                     }
                 }
                 UnpavedChoice(draft.unpaved) { draft = draft.copy(unpaved = it) }
+                SwitchRow(
+                    null,
+                    stringResource(Res.string.route_make_default),
+                    stringResource(Res.string.route_make_default_sub),
+                    makeDefault,
+                ) { makeDefault = it }
                 Spacer(Modifier.size(8.dp))
             }
             HorizontalDivider()
@@ -294,7 +308,7 @@ fun RouteSettingsSheet(
                     enabled = draft.custom,
                     modifier = Modifier.heightIn(min = Touch.Glove),
                 ) { Text(stringResource(Res.string.route_reset)) }
-                Button(onClick = { onApply(draft) }, modifier = Modifier.weight(1f).heightIn(min = Touch.Glove), shape = Radius.Control) {
+                Button(onClick = { onApply(draft, selectedBikeId, makeDefault) }, modifier = Modifier.weight(1f).heightIn(min = Touch.Glove), shape = Radius.Control) {
                     Text(stringResource(Res.string.route_apply))
                 }
             }
@@ -319,6 +333,18 @@ fun RouteSettingsSheet(
             },
         )
     }
+}
+
+@Composable
+private fun BikePicker(bikes: List<Bike>, selectedBikeId: String?, onSelect: (String?) -> Unit) {
+    Label(stringResource(Res.string.route_bike))
+    if (bikes.isEmpty()) return
+    ChoiceGrid(
+        listOf(Choice(stringResource(Res.string.route_bike_default), selectedBikeId == null, { onSelect(null) })) +
+            bikes.map { bike -> Choice(bike.name, selectedBikeId == bike.id, { onSelect(bike.id) }) },
+        columns = 2,
+        minCellHeight = Touch.Min,
+    )
 }
 
 @Composable
@@ -464,7 +490,6 @@ private fun ModeDescription(mode: RidingMode) {
 @Composable
 private fun BikeRow(bike: Bike?) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Label(stringResource(Res.string.route_bike))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             RowIcon(AppIcons.Moto)
             Text(

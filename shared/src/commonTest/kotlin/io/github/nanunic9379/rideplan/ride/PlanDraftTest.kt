@@ -27,6 +27,13 @@ class PlanDraftTest {
     }
 
     @Test
+    fun theChosenBikeGoesToTheRide() {
+        val d = PlanDraft(bikeId = "s").withTap(como).withTap(menaggio)
+        assertEquals("s", d.ride().bikeId)
+        assertNull(PlanDraft().withTap(como).withTap(menaggio).ride().bikeId)
+    }
+
+    @Test
     fun aRouteNeedsTwoPoints() {
         val one = PlanDraft().withTap(como)
         assertFalse(one.canFinish)

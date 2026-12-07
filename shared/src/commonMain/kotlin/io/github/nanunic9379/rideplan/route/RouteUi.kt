@@ -103,6 +103,10 @@ class RouteActions(
     val retry: () -> Unit,
     /** Preferences changed: the platform remembers them and routes the ride again (#4). */
     val changeOptions: (RouteOptions) -> Unit = {},
+    /** Applies a ride's options and bike; only [makeDefault] changes preferences for future rides. */
+    val applyRideSettings: (options: RouteOptions, bikeId: String?, makeDefault: Boolean) -> Unit = { _, _, _ -> },
+    /** Another garage bike for the ride on screen (#102): routed again when its rules differ. */
+    val changeBike: (bikeId: String) -> Unit = {},
     /** Saves the options with a name, kept on the phone (#30). */
     val savePreset: (name: String, options: RouteOptions) -> Unit = { _, _ -> },
     val deletePreset: (id: String) -> Unit = {},

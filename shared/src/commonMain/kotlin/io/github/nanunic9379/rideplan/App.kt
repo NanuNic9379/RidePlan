@@ -288,7 +288,7 @@ fun App(
                         voiceEnabled = settings?.voiceCommands == true,
                         voiceButton = settings?.voiceButton ?: io.github.nanunic9379.rideplan.profile.VoiceButton.DOUBLE,
                         bikes = store?.data?.bikes.orEmpty(),
-                        defaultBike = store?.data?.defaultBike,
+                        defaultBike = store?.data?.bikeFor(ride),
                         recordLean = settings?.leanStats == true,
                         keepRawRide = settings?.leanStats == true && settings.keepRawRide,
                         emergency = settings?.emergency ?: io.github.nanunic9379.rideplan.profile.EmergencySettings(),
@@ -603,7 +603,8 @@ private fun MapScreen(
                         importActions,
                         routeActions,
                         onNavigate = if (navigation != null) navigate else null,
-                        bike = store?.data?.defaultBike,
+                        bike = store?.data?.bikeFor(ride),
+                        bikes = store?.data?.bikes.orEmpty(),
                         maxBodyHeight = screen * 0.5f,
                         onHeaderHeight = { header = it },
                         groups = if (store != null) rideGroups else null,
@@ -759,8 +760,12 @@ private fun MapScreen(
                             title = plan.name.ifBlank { stringResource(Res.string.plan_title) },
                             applied = rides.options,
                             presets = rides.presets,
-                            bike = store?.data?.defaultBike,
-                            onApply = { modesOpen = false; routeActions.changeOptions(it) },
+                            bike = store?.data?.bikeFor(ride),
+                            bikes = store?.data?.bikes.orEmpty(),
+                            onApply = { options, bikeId, makeDefault ->
+                                modesOpen = false
+                                routeActions.applyRideSettings(options, bikeId, makeDefault)
+                            },
                             onSavePreset = routeActions.savePreset,
                             onDeletePreset = routeActions.deletePreset,
                             onDismiss = { modesOpen = false },

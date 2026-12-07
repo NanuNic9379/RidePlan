@@ -15,6 +15,8 @@ data class PlanDraft(
     val name: String = "",
     /** Earlier versions of [points], last = the one before the current. */
     private val history: List<Snapshot> = emptyList(),
+    /** The bike chosen for this ride (#102), see [Ride.bikeId]; null = the default bike. */
+    val bikeId: String? = null,
 ) {
     data class Snapshot(val points: List<LatLon>, val placeNames: List<String?>)
     val canUndo: Boolean get() = history.isNotEmpty()
@@ -64,7 +66,7 @@ data class PlanDraft(
      * The ride to show and route while planning. Its name is applied only by [finished]: typing
      * the name does not route the ride again.
      */
-    fun ride(): Ride = Ride(null, emptyList(), stops, Ride.Source.PLANNED)
+    fun ride(): Ride = Ride(null, emptyList(), stops, Ride.Source.PLANNED, bikeId = bikeId)
 
     /** "Done": [current] (the planned ride, routed or still being routed) with the typed name. */
     fun finished(current: Ride, defaultName: String? = null): Ride {

@@ -123,6 +123,11 @@ data class SavedRide(
     val routeShape: String? = null,
     val riddenBikeIds: Map<Long, String> = emptyMap(),
     val riddenSurface: Map<Long, String> = emptyMap(),
+    /**
+     * The garage bike the ride is for (#102), by [Bike.id]; null = the default bike. Phone and
+     * backup only: never in a link, QR or GPX file.
+     */
+    val bikeId: String? = null,
 ) {
     val lastOpened: Long get() = openedAt ?: savedAt
     val lastRidden: Long? get() = ridden.maxOrNull()
@@ -158,6 +163,7 @@ data class SavedRide(
         dayCap = dayCap?.toDayCap(),
         version = version,
         sharedOptions = options?.let(RideLink::parseOptions),
+        bikeId = bikeId,
     )
 
     companion object {
@@ -178,6 +184,7 @@ data class SavedRide(
             dayCap = ride.dayCap?.let(SavedDayCap::from),
             version = ride.version,
             options = ride.ownOptions?.let(RideLink::optionsCode),
+            bikeId = ride.bikeId,
         )
     }
 
@@ -227,6 +234,17 @@ data class ProfileData(
 
     /** The bike that sets the rules of new rides; the first one if none is marked. */
     val defaultBike: Bike? get() = bikes.firstOrNull { it.id == defaultBikeId } ?: bikes.firstOrNull()
+
+    /**
+     * The bike a ride is for (#102): the one chosen for it while it is in the garage, else the
+     * default bike. Its rules route the ride, its range checks fuel, its outings are marked with it.
+     */
+    fun bikeFor(ride: Ride?): Bike? = bikeById(ride?.bikeId) ?: defaultBike
+
+    /** [bikeFor] for a ride of the list. */
+    fun bikeFor(ride: SavedRide?): Bike? = bikeById(ride?.bikeId) ?: defaultBike
+
+    private fun bikeById(id: String?): Bike? = id?.let { wanted -> bikes.firstOrNull { it.id == wanted } }
 
     /**
      * The saved ride (new or updated), at the top of the list. What only lives in the list
@@ -286,6 +304,8 @@ data class ProfileData(
             riddenSurface = old.riddenSurface,
             version = incoming,
             update = RideUpdate.between(old.toRide(), ride, now),
+            // A newer version from a link carries no bike: the rider's choice stays.
+            bikeId = ride.bikeId ?: old.bikeId,
         )
         return copy(rides = listOf(saved) + rides.filter { it.id != old.id }) to old.id
     }

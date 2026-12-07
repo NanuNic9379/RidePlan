@@ -576,6 +576,9 @@
     <string name="route_avoid_towns_sub">Goes around towns where it can</string>
     <string name="route_avoid_unpaved">Unpaved roads</string>
     <string name="route_bike">Bike</string>
+    <string name="route_bike_default">Default bike</string>
+    <string name="route_make_default">Make these route choices the default</string>
+    <string name="route_make_default_sub">New rides start with them; existing rides keep their own choices.</string>
     <string name="route_bike_none">No bike in the garage: add one in You › Garage.</string>
     <string name="route_bike_small">Under 150 cc no motorways or motorway ring roads. It is the law: they are always avoided with this bike.</string>
     <string name="route_presets">Your presets</string>

@@ -253,6 +253,8 @@ class MainActivity : ComponentActivity() {
             cancel = ::cancelRoute,
             retry = { rides.ride?.let(::planRoute) },
             changeOptions = ::changeOptions,
+            applyRideSettings = ::applyRideSettings,
+            changeBike = ::changeBike,
             savePreset = { name, options -> saveRouteSettings(routeSettings().withPreset(name, options, ProfileData.newId())) },
             deletePreset = { id -> saveRouteSettings(routeSettings().withoutPreset(id)) },
             toggleStop = { i -> rides.ride?.let { reroute(it.toggledStop(i)) } },
@@ -870,9 +872,32 @@ class MainActivity : ComponentActivity() {
      * During a download nothing is interrupted: the routing after the download already uses them.
      */
     private fun changeOptions(options: RouteOptions) {
+        applyRideSettings(options, rides.ride?.bikeId, makeDefault = false)
+    }
+
+    /** A ride's preferences stay on that ride; changing future rides is always an explicit choice (#101). */
+    private fun applyRideSettings(options: RouteOptions, bikeId: String?, makeDefault: Boolean) {
+        val current = rides.ride ?: return
+        val previousOptions = rides.options
+        val previousBike = store.data.bikeFor(current)
+        val updated = current.copy(bikeId = bikeId, sharedOptions = options)
+        val nextBike = store.data.bikeFor(updated)
+        val routeChanged = previousOptions.forBike(previousBike) != options.forBike(nextBike)
         rides.options = options
-        saveRouteSettings(routeSettings().copy(options = options))
-        rides.ride?.let { reroute(it.unrouted().copy(sharedOptions = options)) }
+        rides.plan?.let { rides.plan = it.copy(bikeId = bikeId) }
+        if (makeDefault) {
+            saveRouteSettings(routeSettings().copy(options = options))
+            rides.defaultOptions = options
+        }
+        if (routeChanged && updated.routable) reroute(updated.unrouted()) else rides.ride = updated
+    }
+
+    /**
+     * Another garage bike for the ride on screen (#102). The default bike does not change. When
+     * the bike's rules change the road (under 150 cc or not, #8) the ride is routed again.
+     */
+    private fun changeBike(bikeId: String) {
+        applyRideSettings(rides.options, bikeId, makeDefault = false)
     }
 
     /** Ride changed (preferences or stops): route it again, if possible already. */
@@ -924,9 +949,11 @@ class MainActivity : ComponentActivity() {
 
     private suspend fun compute(ride: Ride, data: RoutingData) {
         rides.route = RouteState.Computing
-        // Under 150 cc the bike forbids motorways, whatever the preferences say.
+        // Under 150 cc the bike forbids motorways, whatever the preferences say. The bike is the
+        // one chosen for this ride, else the default one (#102).
         val asked = rides.options
-        val options = asked.forBike(store.data.defaultBike)
+        val bike = store.data.bikeFor(ride)
+        val options = asked.forBike(bike)
         val (outcome, baseline) = withContext(Dispatchers.Default) {
             // Top curves level still on dirt: one level lower, and the ride sheet says so (#9).
             val main = CurvesFallback.route(options) {
@@ -935,7 +962,7 @@ class MainActivity : ComponentActivity() {
             // Unless this is already the fastest route, also compute it (#30): the ride sheet and
             // the route settings tell how much longer the ride gets. Same data, no instructions:
             // one more local computation. If it fails it does not matter: the ride stays valid.
-            val fast = RidingMode.FAST.options.forBike(store.data.defaultBike)
+            val fast = RidingMode.FAST.options.forBike(bike)
             val base = if (options == fast) null
             else runCatching { router.route(ride, data, fast, instructions = false) }.getOrNull()
             main to base

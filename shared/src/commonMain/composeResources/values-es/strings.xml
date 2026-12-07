@@ -576,6 +576,9 @@
     <string name="route_avoid_towns_sub">Rodea los pueblos cuando puede</string>
     <string name="route_avoid_unpaved">Caminos sin asfaltar</string>
     <string name="route_bike">Moto</string>
+    <string name="route_bike_default">Moto predeterminada</string>
+    <string name="route_make_default">Usar estas opciones como predeterminadas</string>
+    <string name="route_make_default_sub">Se aplican a las rutas nuevas; las existentes mantienen sus opciones.</string>
     <string name="route_bike_none">No hay motos en el garaje: añade una en Tú › Garaje.</string>
     <string name="route_bike_small">Por debajo de 150 cc nada de autopistas ni circunvalaciones de autopista. Es la ley: con esta moto se evitan siempre.</string>
     <string name="route_presets">Tus preajustes</string>
