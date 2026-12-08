@@ -85,6 +85,8 @@ import io.github.nanunic9379.rideplan.resources.auto_ride_status_recording
 import io.github.nanunic9379.rideplan.resources.auto_ride_status_navigation
 import io.github.nanunic9379.rideplan.resources.nav_not_now
 import io.github.nanunic9379.rideplan.personal.RideDetectionStatus
+import io.github.nanunic9379.rideplan.resources.places_count
+import io.github.nanunic9379.rideplan.resources.places_title
 import io.github.nanunic9379.rideplan.resources.zones_count
 import io.github.nanunic9379.rideplan.resources.zones_title
 import io.github.nanunic9379.rideplan.ride.Dest
@@ -210,6 +212,13 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
 
         SectionLabel(stringResource(Res.string.you_privacy))
         RowGroup {
+            NavRow(
+                AppIcons.Pin,
+                stringResource(Res.string.places_title),
+                pluralStringResource(Res.plurals.places_count, data.places.size, data.places.size),
+                onClick = { rides.open(Dest.Places) },
+            )
+            GroupDivider()
             NavRow(
                 AppIcons.Pin,
                 stringResource(Res.string.zones_title),

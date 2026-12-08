@@ -182,6 +182,8 @@ sealed interface Dest {
     /** The sheet of one curve of an outing (#296 C1-C2), by its number in time order. */
     data class Curve(val rideId: String, val day: Long, val number: Int) : Dest
     data object Zones : Dest
+    /** Saved places to go to from here (#170). */
+    data object Places : Dest
     data object PhotoSpots : Dest
     data object Privacy : Dest
     data object DeleteAll : Dest
@@ -229,6 +231,11 @@ class RideScreenState {
     var approachTo by mutableStateOf<String?>(null)
     /** Navigation starts by itself as soon as the ride on screen has its road. */
     var navigateWhenRouted by mutableStateOf(false)
+    /**
+     * "Go to" a saved place (#170): the ride on screen is the quick way from the rider to it. It is
+     * not kept in "Your rides" and is dropped when navigation ends.
+     */
+    var quickTrip by mutableStateOf(false)
     /** The guided tour (#295) is on screen: from the first-launch offer or from About and updates. */
     var tourOpen by mutableStateOf(false)
     /** "End navigation?" is on screen (#66): Exit and Back ask before ending. */
@@ -305,7 +312,7 @@ class RideScreenState {
         busy = false
         held = null
         groupInvite = result.getOrNull()?.invite
-        result.onSuccess { ride = it.copy(invite = null); error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false }.onFailure { error = it }
+        result.onSuccess { ride = it.copy(invite = null); error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false; quickTrip = false }.onFailure { error = it }
     }
 
     /**
@@ -328,6 +335,21 @@ class RideScreenState {
         // The camera stays where the rider taps: no re-framing after every stop.
         stopsEdited = true
         navigating = false
+        quickTrip = false
+    }
+
+    /**
+     * "Go to" a saved place (#170): a plan from [here] to [place] in Fast mode, with the bike rules
+     * of the garage. The caller routes the returned draft; the trip is not saved to "Your rides".
+     */
+    fun startQuickTrip(here: LatLon, place: io.github.nanunic9379.rideplan.profile.SavedPlace): PlanDraft {
+        startPlan()
+        options = io.github.nanunic9379.rideplan.route.RidingMode.FAST.options
+        quickTrip = true
+        val draft = io.github.nanunic9379.rideplan.profile.QuickTrip.draft(here, place)
+        plan = draft
+        ride = draft.ride()
+        return draft
     }
 
     /**
@@ -382,6 +404,7 @@ class RideScreenState {
         navigating = false
         approachTo = null
         navigateWhenRouted = false
+        quickTrip = false
     }
 }
 

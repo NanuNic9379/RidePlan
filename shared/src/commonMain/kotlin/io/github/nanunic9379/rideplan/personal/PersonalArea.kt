@@ -85,6 +85,7 @@ fun PersonalArea(
                     }
                     is Dest.Curve -> CurveSheetPage(store, rides, top.rideId, top.day, top.number)
                     Dest.Zones -> ZonesPage(store, rides)
+                    Dest.Places -> PlacesPage(store, rides, navigation)
                     Dest.PhotoSpots -> PhotoSpotsPage(store, rides, platform?.openUrl, platform?.nostr, importActions?.shareText)
                     Dest.Privacy -> PrivacyPage(store, rides, backup, platform)
                     Dest.DeleteAll -> DeleteAllPage(store, rides, backup, platform)
