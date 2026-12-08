@@ -1763,5 +1763,5 @@
     <string name="profile_picture_remove">Remove</string>
     <string name="profile_picture_share">Show my picture to my group</string>
     <string name="profile_picture_share_sub">Off by default. Only the riders of your ride group see it, encrypted like your position, while you share your position. The photo is cropped and made small, nothing else from it is kept.</string>
-    <string name="whats_new_511_picture">A picture for group rides: choose one in your profile and turn on “Show my picture to my group”. The riders of your group see it on the map and in the Group menu, encrypted like your position; without it they see your initials.</string>
+    <string name="whats_new_512_picture">A picture for group rides: choose one in your profile and turn on “Show my picture to my group”. The riders of your group see it on the map and in the Group menu, encrypted like your position; without it they see your initials.</string>
 </resources>

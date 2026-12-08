@@ -1763,5 +1763,5 @@
     <string name="profile_picture_remove">Retirer</string>
     <string name="profile_picture_share">Montrer ma photo à mon groupe</string>
     <string name="profile_picture_share_sub">Désactivé par défaut. Seuls les motards de votre groupe la voient, chiffrée comme votre position, pendant que vous partagez votre position. La photo est recadrée et réduite, rien d’autre n’en est gardé.</string>
-    <string name="whats_new_511_picture">Une photo pour les sorties en groupe : choisissez-la dans votre profil et activez « Montrer ma photo à mon groupe ». Les motards de votre groupe la voient sur la carte et dans le menu Groupe, chiffrée comme votre position ; sans photo, ils voient vos initiales.</string>
+    <string name="whats_new_512_picture">Une photo pour les sorties en groupe : choisissez-la dans votre profil et activez « Montrer ma photo à mon groupe ». Les motards de votre groupe la voient sur la carte et dans le menu Groupe, chiffrée comme votre position ; sans photo, ils voient vos initiales.</string>
 </resources>

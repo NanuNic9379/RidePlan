@@ -1763,5 +1763,5 @@
     <string name="profile_picture_remove">Quitar</string>
     <string name="profile_picture_share">Mostrar mi foto a mi grupo</string>
     <string name="profile_picture_share_sub">Apagado por defecto. Solo la ven los motoristas de tu grupo, cifrada como tu posición, mientras compartes tu posición. La foto se recorta y se reduce, no se guarda nada más de ella.</string>
-    <string name="whats_new_511_picture">Una foto para las rutas en grupo: elígela en tu perfil y activa “Mostrar mi foto a mi grupo”. Los motoristas de tu grupo la ven en el mapa y en el menú Grupo, cifrada como tu posición; sin ella ven tus iniciales.</string>
+    <string name="whats_new_512_picture">Una foto para las rutas en grupo: elígela en tu perfil y activa “Mostrar mi foto a mi grupo”. Los motoristas de tu grupo la ven en el mapa y en el menú Grupo, cifrada como tu posición; sin ella ven tus iniciales.</string>
 </resources>

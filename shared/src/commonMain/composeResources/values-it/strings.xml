@@ -1762,5 +1762,5 @@
     <string name="profile_picture_remove">Rimuovi</string>
     <string name="profile_picture_share">Mostra la mia foto al gruppo</string>
     <string name="profile_picture_share_sub">Spento di base. La vedono solo i motociclisti del tuo gruppo, cifrata come la tua posizione, mentre condividi la posizione. La foto viene ritagliata e rimpicciolita, nient’altro viene conservato.</string>
-    <string name="whats_new_511_picture">Una foto per i giri in gruppo: sceglila nel profilo e accendi “Mostra la mia foto al gruppo”. I motociclisti del gruppo la vedono sulla mappa e nel menu Gruppo, cifrata come la posizione; senza, vedono le tue iniziali.</string>
+    <string name="whats_new_512_picture">Una foto per i giri in gruppo: sceglila nel profilo e accendi “Mostra la mia foto al gruppo”. I motociclisti del gruppo la vedono sulla mappa e nel menu Gruppo, cifrata come la posizione; senza, vedono le tue iniziali.</string>
 </resources>
