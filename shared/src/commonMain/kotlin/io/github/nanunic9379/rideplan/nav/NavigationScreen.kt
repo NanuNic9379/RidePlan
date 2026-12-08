@@ -1293,8 +1293,9 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boo
     }
 }
 
+/** Public only so the screenshot tests in :androidApp can render it. */
 @Composable
-private fun TurnBanner(
+fun TurnBanner(
     sign: TurnSign,
     distance: String,
     text: String,

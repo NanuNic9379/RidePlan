@@ -50,8 +50,9 @@ internal fun HideZonesOption(zones: List<PrivateZone>, checked: Boolean, onChang
 }
 
 /** What leaves the phone (#6): length, stops, and how far start and finish moved. */
+/** Public only so the screenshot tests in :androidApp can render it. */
 @Composable
-internal fun SharePreviewText(preview: SharePreview) {
+fun SharePreviewText(preview: SharePreview) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (preview.empty) {
             Text(stringResource(Res.string.share_preview_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
