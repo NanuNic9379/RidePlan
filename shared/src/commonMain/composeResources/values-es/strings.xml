@@ -190,6 +190,16 @@
     <string name="backup_saved">Copia guardada.</string>
     <string name="backup_restored">Copia restaurada. Rutas nuevas: %1$d.</string>
     <string name="backup_failed">Este archivo no es una copia de RidePlan.</string>
+    <string name="backup_protect">Proteger con contraseña</string>
+    <string name="backup_protect_text">Desactivado: un archivo normal, como antes. Activado: el archivo se cifra y solo se abre con la contraseña.</string>
+    <string name="backup_password">Contraseña</string>
+    <string name="backup_password_repeat">Repite la contraseña</string>
+    <string name="backup_password_mismatch">Las contraseñas no coinciden.</string>
+    <string name="backup_password_warning">Si pierdes esta contraseña, la copia se pierde: nadie puede recuperarla. Al menos 8 caracteres.</string>
+    <string name="backup_unlock_title">Hace falta la contraseña</string>
+    <string name="backup_unlock_text">Esta copia está cifrada. Introduce la contraseña que elegiste al guardarla.</string>
+    <string name="backup_unlock_action">Restaurar</string>
+    <string name="backup_wrong_password">Contraseña incorrecta o archivo dañado.</string>
     <string name="share_hide_zones">Ocultar mis zonas privadas (%1$d)</string>
     <string name="share_no_zones">Consejo: añade tu casa como zona privada en el perfil y se ocultará en cada ruta compartida.</string>
     <string name="share_preview_summary">Lo que sale del teléfono: %1$s, %2$d paradas</string>

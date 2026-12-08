@@ -51,7 +51,36 @@ class ProfileStore(
     var backupNotice by mutableStateOf<BackupNotice?>(null)
 
     /** The text to save as a backup (#43): the same format as the file on the phone. */
-    fun backupText(): String = encode(data)
+    fun backupText(password: String? = null): String =
+        if (password.isNullOrEmpty()) encode(data) else BackupCrypto.encrypt(encode(data), password)
+
+    /** An encrypted backup just picked, waiting for its password (#174); null = none. */
+    var passwordNeeded by mutableStateOf<String?>(null)
+
+    /**
+     * Restores a backup file's [text], plain or encrypted (#174). An encrypted file without a
+     * [password] is kept in [passwordNeeded] and null is returned; a wrong password gives
+     * [BackupNotice.WrongPassword] and the file stays pending so it can be tried again.
+     */
+    fun restoreFile(text: String, password: String? = null): BackupNotice? {
+        var plain = text
+        if (BackupCrypto.isEncrypted(text)) {
+            if (password == null) {
+                passwordNeeded = text
+                return null
+            }
+            plain = try {
+                BackupCrypto.decrypt(text, password)
+            } catch (e: WrongBackupPasswordException) {
+                return BackupNotice.WrongPassword
+            } catch (e: IllegalArgumentException) {
+                passwordNeeded = null
+                return BackupNotice.Failed
+            }
+        }
+        passwordNeeded = null
+        return runCatching { BackupNotice.Restored(restore(plain)) }.getOrElse { BackupNotice.Failed }
+    }
 
     /**
      * Merges a previously saved backup (#43) and returns how many new rides arrived.
@@ -108,10 +137,13 @@ sealed interface BackupNotice {
     data object Saved : BackupNotice
     data class Restored(val added: Int) : BackupNotice
     data object Failed : BackupNotice
+    /** The password for an encrypted backup was wrong (#174). */
+    data object WrongPassword : BackupNotice
 }
 
 /** Saving and restoring the profile backup, on this platform (#43). */
 class BackupActions(
-    val save: () -> Unit,
+    /** Saves a copy; a non-empty password encrypts it (#174), null saves it as plain JSON. */
+    val save: (password: String?) -> Unit,
     val restore: () -> Unit,
 )

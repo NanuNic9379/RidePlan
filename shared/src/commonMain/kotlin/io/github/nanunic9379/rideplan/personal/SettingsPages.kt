@@ -58,6 +58,7 @@ import io.github.nanunic9379.rideplan.resources.backup_restored
 import io.github.nanunic9379.rideplan.resources.backup_save
 import io.github.nanunic9379.rideplan.resources.backup_saved
 import io.github.nanunic9379.rideplan.resources.backup_text
+import io.github.nanunic9379.rideplan.resources.backup_wrong_password
 import io.github.nanunic9379.rideplan.resources.backup_title
 import io.github.nanunic9379.rideplan.resources.break_reminder_120
 import io.github.nanunic9379.rideplan.resources.break_reminder_180
@@ -267,10 +268,13 @@ fun PrivacyPage(store: ProfileStore, rides: RideScreenState, backup: BackupActio
         Text(stringResource(Res.string.privacy_promise), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         if (backup != null) {
+            var savingBackup by remember { mutableStateOf(false) }
+            if (savingBackup) BackupSaveDialog(onDismiss = { savingBackup = false }, onSave = { savingBackup = false; backup.save(it) })
+            BackupPasswordDialog(store)
             SectionLabel(stringResource(Res.string.backup_title))
             Text(stringResource(Res.string.backup_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TonalAction(AppIcons.Upload, stringResource(Res.string.backup_save), backup.save, Modifier.weight(1f))
+                TonalAction(AppIcons.Upload, stringResource(Res.string.backup_save), { savingBackup = true }, Modifier.weight(1f))
                 TonalAction(AppIcons.Download, stringResource(Res.string.backup_restore), backup.restore, Modifier.weight(1f))
             }
             when (val n = store.backupNotice) {
@@ -280,6 +284,7 @@ fun PrivacyPage(store: ProfileStore, rides: RideScreenState, backup: BackupActio
                 BackupNotice.Saved -> Text(stringResource(Res.string.backup_saved), style = MaterialTheme.typography.bodyMedium)
                 is BackupNotice.Restored -> Text(stringResource(Res.string.backup_restored, n.added), style = MaterialTheme.typography.bodyMedium)
                 BackupNotice.Failed -> Text(stringResource(Res.string.backup_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                BackupNotice.WrongPassword -> Text(stringResource(Res.string.backup_wrong_password), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
         }
 
@@ -347,7 +352,9 @@ fun DeleteAllPage(store: ProfileStore, rides: RideScreenState, backup: BackupAct
             NavRow(AppIcons.Lock, pluralStringResource(Res.plurals.wipe_zones, w.zones, w.zones), onClick = null)
         }
         if (backup != null) {
-            OutlinedButton(onClick = backup.save, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {
+            var savingBackup by remember { mutableStateOf(false) }
+            if (savingBackup) BackupSaveDialog(onDismiss = { savingBackup = false }, onSave = { savingBackup = false; backup.save(it) })
+            OutlinedButton(onClick = { savingBackup = true }, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {
                 Icon(AppIcons.Upload, contentDescription = null)
                 Text(stringResource(Res.string.wipe_backup_first), Modifier.padding(start = 8.dp))
             }
