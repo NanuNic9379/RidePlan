@@ -2,7 +2,13 @@ package io.github.nanunic9379.rideplan.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -194,5 +200,27 @@ internal fun contrastPairs(scheme: ColorScheme): List<ContrastPair> = buildList 
 
 @Composable
 fun RidePlanTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (dark) Dark else Light, typography = Type, shapes = Shape, content = content)
+    MaterialTheme(colorScheme = if (dark) Dark else Light, motionScheme = RidePlanMotion, typography = Type, shapes = Shape, content = content)
+}
+
+/**
+ * Motion of the Material components (sheets, switches, menus), #463: the standard Material
+ * springs, critically damped so nothing overshoots, and instant with [Motion.reduced]. Springs
+ * rather than tweens here: a sheet let go mid-swipe keeps the speed of the finger.
+ */
+private object RidePlanMotion : MotionScheme {
+    private val material = MotionScheme.standard()
+
+    private fun <T> calm(spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> = when {
+        Motion.reduced -> snap()
+        spec is SpringSpec<T> -> spring(Spring.DampingRatioNoBouncy, spec.stiffness, spec.visibilityThreshold)
+        else -> spec
+    }
+
+    override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = calm(material.defaultSpatialSpec())
+    override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> = calm(material.fastSpatialSpec())
+    override fun <T> slowSpatialSpec(): FiniteAnimationSpec<T> = calm(material.slowSpatialSpec())
+    override fun <T> defaultEffectsSpec(): FiniteAnimationSpec<T> = if (Motion.reduced) snap() else material.defaultEffectsSpec()
+    override fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> = if (Motion.reduced) snap() else material.fastEffectsSpec()
+    override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> = if (Motion.reduced) snap() else material.slowEffectsSpec()
 }

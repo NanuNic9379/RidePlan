@@ -110,6 +110,7 @@ import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Choice
 import io.github.nanunic9379.rideplan.ui.ChoiceBar
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
+import io.github.nanunic9379.rideplan.ui.listItem
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.nanunic9379.rideplan.ui.pressable
@@ -257,7 +258,7 @@ fun RidesTab(store: ProfileStore, rides: RideScreenState, padding: PaddingValues
                 titles[saved.id].orEmpty(),
                 onOpen = { rides.open(Dest.RideDetail(saved.id)) },
                 onStar = { store.update { it.setFavourite(saved.id, !saved.favourite) } },
-                modifier = Modifier.padding(horizontal = 16.dp).staggerIn(i, stagger),
+                modifier = listItem(Modifier.padding(horizontal = 16.dp).staggerIn(i, stagger)),
             )
         }
     }

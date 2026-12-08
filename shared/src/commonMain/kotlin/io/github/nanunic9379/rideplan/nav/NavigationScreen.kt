@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.nav
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -228,6 +229,7 @@ import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.CapFontScale
 import io.github.nanunic9379.rideplan.ui.Figure
+import io.github.nanunic9379.rideplan.ui.CalmOf
 import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
@@ -709,7 +711,8 @@ fun NavigationScreen(
             val bannerFit = if (shareHeight) Modifier.heightIn(max = bannerRoom).verticalScroll(rememberScrollState()) else Modifier
             Column(Modifier.align(Alignment.TopStart).then(panel).then(bannerFit)) {
                 Banner(session, onExit, maneuverExpanded, { maneuverExpanded = !maneuverExpanded })
-                if (session.breakReminderDue) {
+                // While riding only calm fades (#463): nothing slides or grows under the rider's eye.
+                AnimatedVisibility(session.breakReminderDue, enter = Motion.calmIn, exit = Motion.calmOut) {
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -726,7 +729,7 @@ fun NavigationScreen(
                         }
                     }
                 }
-                rangeWarning?.let { w ->
+                CalmOf(rangeWarning) { w ->
                     val gap = Measures.shortDistance(w.gapKm * 1000, units, comma)
                     val toStation = Measures.shortDistance(w.toStationKm * 1000, units, comma)
                     val isStop = navRide.stops.any { distanceKm(it.point, w.station.station.point) < 0.03 }
@@ -763,7 +766,7 @@ fun NavigationScreen(
                 friends?.let { FriendWarningBanners(it) }
                 io.github.nanunic9379.rideplan.live.DetourBanner(session, Modifier.padding(top = 6.dp))
                 shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }
-                if (session.saving) BatterySaverChip(session::declineSaver, Modifier.padding(top = 6.dp))
+                AnimatedVisibility(session.saving, enter = Motion.calmIn, exit = Motion.calmOut) { BatterySaverChip(session::declineSaver, Modifier.padding(top = 6.dp)) }
             }
             if (nowPlayingEnabled && nowPlaying != null && nowPlayingHide.shows(nowPlaying)) {
                 NowPlayingBubble(
