@@ -102,6 +102,7 @@ import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.durationText
+import io.github.nanunic9379.rideplan.ui.RevealOf
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.nanunic9379.rideplan.ui.scaledByText
@@ -202,7 +203,8 @@ fun OutingPage(
                 onPlanned = { showPlanned = !showPlanned },
             )
             if (replay.available) ReplayPanel(replay)
-            selected?.let { i -> points.getOrNull(i)?.let { i to it } }?.let { (i, p) ->
+            // The point and the curve shown on the road open and close in place (#463).
+            RevealOf(selected?.let { i -> points.getOrNull(i)?.let { i to it } }) { (i, p) ->
                 val inCurve = TrackLayout.curveAt(p.t, curves)
                 PointCard(
                     point = p,
@@ -212,7 +214,7 @@ fun OutingPage(
                     onClose = { selected = null },
                 )
             }
-            focus?.let { c -> RowGroup { CurveRow(c, number(c)) { openCurve(c) } } }
+            RevealOf(focus) { c -> RowGroup { CurveRow(c, number(c)) { openCurve(c) } } }
             Figures(saved, track, points)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val share = actions?.shareFiles

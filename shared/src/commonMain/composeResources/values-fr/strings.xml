@@ -461,6 +461,8 @@
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_note">Le sombre fatigue moins les yeux le soir ; le clair se lit mieux au soleil.</string>
+    <string name="reduce_motion_title">Réduire les animations</string>
+    <string name="reduce_motion_text">Les écrans et les panneaux changent aussitôt, sans animation. Aussi actif quand les animations sont désactivées sur le téléphone.</string>
     <string name="map_colors_title">Couleurs de la carte</string>
     <string name="map_colors_daylight">Suivre la lumière du jour</string>
     <string name="map_colors_light">Toujours claire</string>
@@ -1670,6 +1672,7 @@
     <string name="whats_new_496_trends">Évolution de la conduite : depuis les virages d'une sortie, voyez comment l'angle à gauche et à droite, le ralentissement sur l'angle et les corrections évoluent semaine après semaine. Reste sur votre téléphone et peut être désactivée.</string>
     <string name="whats_new_500_follow">Suivre depuis la maison : dans le menu Groupe, partagez un lien pour que famille et amis voient le groupe sur une carte dans leur navigateur pendant que vous partagez. Chiffré, sans application, et désactivable.</string>
     <string name="whats_new_500_sunset">Alerte coucher du soleil : la fiche du trajet indique quand vous arrivez de nuit, et la navigation vous prévient une fois, à la voix, si l'arrivée dépasse le coucher du soleil. Calculée sur votre téléphone et désactivable.</string>
+    <string name="whats_new_500_motion">Des écrans plus fluides : pages, panneaux et listes bougent avec des transitions courtes et calmes, pour voir d’où viennent les choses. En roulant, seulement des fondus doux. Désactivable dans les Réglages avec Réduire les animations.</string>
     <plurals name="trends_based_on">
         <item quantity="one">D'après %1$d sortie avec des données d'angle.</item>
         <item quantity="other">D'après %1$d sorties avec des données d'angle.</item>

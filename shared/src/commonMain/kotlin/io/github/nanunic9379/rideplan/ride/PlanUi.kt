@@ -62,6 +62,7 @@ import io.github.nanunic9379.rideplan.route.RouteSection
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Reveal
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.CancellationException
@@ -239,7 +240,7 @@ fun PlanTopBar(
                 }
             }
         }
-        if (places.isNotEmpty() || (searched && places.isEmpty() && !searching)) {
+        Reveal(places.isNotEmpty() || (searched && places.isEmpty() && !searching)) {
             Surface(
                 shape = Radius.Card,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,

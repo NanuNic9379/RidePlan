@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -20,6 +21,7 @@ import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.RideScreenState
+import io.github.nanunic9379.rideplan.ui.Motion
 
 /**
  * The personal area (#21): the Rides and You tabs with the bottom bar, and the pages opened
@@ -50,47 +52,80 @@ fun PersonalArea(
         kept.retainAll(open)
         kept += open
     }
-    val top = rides.stack.lastOrNull()
-    if (top != null) {
-        Surface(Modifier.fillMaxSize()) {
-            when (top) {
-                is Dest.RideDetail -> RideDetailPage(store, rides, importActions, top.id, snackbar, platform, undoSnackbar, navigation)
-                Dest.EditProfile -> EditProfilePage(store, rides)
-                Dest.Stats -> StatsPage(store, rides)
-                Dest.Trends -> RidingTrendsPage(store, rides)
-                Dest.Garage -> GaragePage(store, rides)
-                is Dest.BikePage -> BikePage(store, rides, top.id)
-                Dest.Log -> LogPage(store, rides)
-                // Its zoom, selection and scroll stay while a curve sheet is open on top of it.
-                is Dest.Outing -> outings.SaveableStateProvider(outingKey(top)) {
-                    OutingPage(store, rides, importActions, top.rideId, top.day, top.focus, undoSnackbar, platform?.rideReport)
+    // A page opened on top comes from the right, back goes the other way; tabs fade through (#463).
+    // The content draws [shown], the page it stands for while it moves, not the live stack.
+    val shown = Shown(rides.stack.size, rides.stack.lastOrNull(), rides.page)
+    AnimatedContent(
+        shown,
+        Modifier.fillMaxSize(),
+        transitionSpec = {
+            when {
+                targetState.depth > initialState.depth -> Motion.page(forward = true)
+                targetState.depth < initialState.depth -> Motion.page(forward = false)
+                else -> Motion.screen
+            }
+        },
+        contentKey = { it.key },
+        label = "personal",
+    ) { at ->
+        val top = at.top
+        if (top != null) {
+            Surface(Modifier.fillMaxSize()) {
+                when (top) {
+                    is Dest.RideDetail -> RideDetailPage(store, rides, importActions, top.id, snackbar, platform, undoSnackbar, navigation)
+                    Dest.EditProfile -> EditProfilePage(store, rides)
+                    Dest.Stats -> StatsPage(store, rides)
+                    Dest.Trends -> RidingTrendsPage(store, rides)
+                    Dest.Garage -> GaragePage(store, rides)
+                    is Dest.BikePage -> BikePage(store, rides, top.id)
+                    Dest.Log -> LogPage(store, rides)
+                    // Its zoom, selection and scroll stay while a curve sheet is open on top of it.
+                    is Dest.Outing -> outings.SaveableStateProvider(outingKey(top)) {
+                        OutingPage(store, rides, importActions, top.rideId, top.day, top.focus, undoSnackbar, platform?.rideReport)
+                    }
+                    is Dest.Curve -> CurveSheetPage(store, rides, top.rideId, top.day, top.number)
+                    Dest.Zones -> ZonesPage(store, rides)
+                    Dest.PhotoSpots -> PhotoSpotsPage(store, rides, platform?.openUrl, platform?.nostr, importActions?.shareText)
+                    Dest.Privacy -> PrivacyPage(store, rides, backup, platform)
+                    Dest.DeleteAll -> DeleteAllPage(store, rides, backup, platform)
+                    Dest.Settings -> SettingsPage(store, rides, platform)
+                    Dest.Emergency -> EmergencyPage(store, rides, platform?.emergency)
+                    Dest.Language -> LanguagePage(rides, platform)
+                    Dest.MapData -> MapDataPage(rides, platform, store)
+                    Dest.Info -> InfoPage(store, rides, platform)
+                    Dest.Licences -> LicencesPage(rides, platform)
+                    Dest.Nostr -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrSettingsPage(it, rides, platform.openUrl) }
                 }
-                is Dest.Curve -> CurveSheetPage(store, rides, top.rideId, top.day, top.number)
-                Dest.Zones -> ZonesPage(store, rides)
-                Dest.PhotoSpots -> PhotoSpotsPage(store, rides, platform?.openUrl, platform?.nostr, importActions?.shareText)
-                Dest.Privacy -> PrivacyPage(store, rides, backup, platform)
-                Dest.DeleteAll -> DeleteAllPage(store, rides, backup, platform)
-                Dest.Settings -> SettingsPage(store, rides, platform)
-                Dest.Emergency -> EmergencyPage(store, rides, platform?.emergency)
-                Dest.Language -> LanguagePage(rides, platform)
-                Dest.MapData -> MapDataPage(rides, platform, store)
-                Dest.Info -> InfoPage(store, rides, platform)
-                Dest.Licences -> LicencesPage(rides, platform)
-                Dest.Nostr -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrSettingsPage(it, rides, platform.openUrl) }
+            }
+        } else {
+            Scaffold(
+                bottomBar = { MainNavBar(rides) },
+                floatingActionButton = {
+                    if (at.page == Page.HOME && importActions != null && !rides.busy) NewRideFab(importActions, rides)
+                },
+            ) { padding ->
+                // The bar stays; only the body of the tab fades through.
+                AnimatedContent(at.page, Modifier.fillMaxSize(), transitionSpec = { Motion.fadeThrough }, label = "tab") { page ->
+                    when (page) {
+                        Page.YOU -> YouTab(store, rides, platform, padding)
+                        else -> RidesTab(store, rides, padding)
+                    }
+                }
             }
         }
-        return
     }
-    Scaffold(
-        bottomBar = { MainNavBar(rides) },
-        floatingActionButton = {
-            if (rides.page == Page.HOME && importActions != null && !rides.busy) NewRideFab(importActions, rides)
-        },
-    ) { padding ->
-        when (rides.page) {
-            Page.YOU -> YouTab(store, rides, platform, padding)
-            else -> RidesTab(store, rides, padding)
-        }
+}
+
+/** What the personal area shows: [depth] pages on top of the [page] tab, [top] the last one. */
+private data class Shown(val depth: Int, val top: Dest?, val page: Page) {
+    /**
+     * The tabs are one page (they switch inside it, under a bar that stays), and the same outing
+     * stays the same page when only its one-off focus request changes.
+     */
+    val key: Any get() = when (top) {
+        null -> "tabs"
+        is Dest.Outing -> outingKey(top)
+        else -> top
     }
 }
 

@@ -460,6 +460,8 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="theme_note">Dunkel schont abends die Augen; Hell ist in der Sonne besser lesbar.</string>
+    <string name="reduce_motion_title">Bewegung reduzieren</string>
+    <string name="reduce_motion_text">Bildschirme und Bereiche wechseln sofort, ohne Animation. Auch aktiv, wenn Animationen auf dem Handy ausgeschaltet sind.</string>
     <string name="map_colors_title">Kartenfarben</string>
     <string name="map_colors_daylight">Tageslicht folgen</string>
     <string name="map_colors_light">Immer hell</string>
@@ -1669,6 +1671,7 @@
     <string name="whats_new_496_trends">Fahrverlauf: von den Kurven einer Ausfahrt aus siehst du, wie sich Schräglage links und rechts, Verzögern in Schräglage und Korrekturen Woche für Woche entwickeln. Bleibt auf dem Handy und lässt sich ausschalten.</string>
     <string name="whats_new_500_follow">Von zu Hause mitverfolgen: im Menü Gruppe einen Link teilen, damit Familie und Freunde die Gruppe im Browser auf einer Karte sehen, solange ihr teilt. Verschlüsselt, ohne App und abschaltbar.</string>
     <string name="whats_new_500_sunset">Sonnenuntergangswarnung: Die Tourübersicht zeigt, wann du im Dunkeln ankommst, und die Navigation warnt dich einmal per Sprache, wenn sich deine Ankunft über den Sonnenuntergang hinaus verschiebt. Auf dem Handy berechnet und abschaltbar.</string>
+    <string name="whats_new_500_motion">Flüssigere Bildschirme: Seiten, Bereiche und Listen bewegen sich mit kurzen, ruhigen Übergängen, damit du siehst, woher etwas kommt. Während der Fahrt nur sanfte Überblendungen. Abschaltbar in den Einstellungen mit Bewegung reduzieren.</string>
     <plurals name="trends_based_on">
         <item quantity="one">Aus %1$d Ausfahrt mit Schräglagedaten.</item>
         <item quantity="other">Aus %1$d Ausfahrten mit Schräglagedaten.</item>

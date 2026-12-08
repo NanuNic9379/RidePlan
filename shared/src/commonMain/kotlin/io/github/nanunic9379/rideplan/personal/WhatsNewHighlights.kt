@@ -19,6 +19,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_493_pip
 import io.github.nanunic9379.rideplan.resources.whats_new_493_prices
 import io.github.nanunic9379.rideplan.resources.whats_new_496_trends
 import io.github.nanunic9379.rideplan.resources.whats_new_500_follow
+import io.github.nanunic9379.rideplan.resources.whats_new_500_motion
 import io.github.nanunic9379.rideplan.resources.whats_new_500_sunset
 import io.github.nanunic9379.rideplan.resources.whats_new_503_loops
 import io.github.nanunic9379.rideplan.ui.AppIcons
@@ -81,12 +82,13 @@ object WhatsNewHighlights {
             496,
             listOf(Highlight(AppIcons.Chart, Res.string.whats_new_496_trends)),
         ),
-        // Follow a group ride from home with a link (#453), sunset warnings (#231).
+        // Follow a group ride from home with a link (#453), sunset warnings (#231), smooth transitions (#463).
         WhatsNewRelease(
             500,
             listOf(
                 Highlight(AppIcons.Group, Res.string.whats_new_500_follow),
                 Highlight(AppIcons.Moon, Res.string.whats_new_500_sunset),
+                Highlight(AppIcons.Tune, Res.string.whats_new_500_motion),
             ),
         ),
         // Loop rides of about N km or N hours from here (#168).

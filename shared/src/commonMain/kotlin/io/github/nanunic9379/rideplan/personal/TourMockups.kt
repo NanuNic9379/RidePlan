@@ -110,7 +110,7 @@ private fun mockPalette(): MockPalette {
 @Composable
 fun TourMockup(mock: TourMock, modifier: Modifier = Modifier, focus: TourTarget? = null) {
     val palette = mockPalette()
-    val still = reducedMotion()
+    val still = reducedMotion() || io.github.nanunic9379.rideplan.ui.Motion.reduced
     val progress: State<Float> = if (still) {
         remember(mock) { mutableFloatStateOf(mock.stillFrame) }
     } else {
