@@ -1672,7 +1672,7 @@
     <string name="whats_new_496_trends">Riding trends: from an outing's curves, see how lean left and right, slowing down while leaned and lean changes evolve week by week. Kept on your phone, and it can be turned off.</string>
     <string name="whats_new_500_follow">Follow from home: in the Group menu, share a link so family and friends see the group on a map in their browser while you share. Encrypted, no app needed, and it can be turned off.</string>
     <string name="whats_new_500_sunset">Sunset warnings: the ride sheet tells you when you arrive after dark, and navigation warns you once, by voice, if your arrival moves past sunset. Computed on your phone, and it can be turned off.</string>
-    <string name="whats_new_500_motion">Smoother screens: pages, panels and lists move with short, calm transitions, so you see where things come from. While riding, only gentle fades. Turn it off in Settings with Reduce motion.</string>
+    <string name="whats_new_504_motion">Smoother screens: pages, panels and lists move with short, calm transitions, so you see where things come from. While riding, only gentle fades. Turn it off in Settings with Reduce motion.</string>
     <plurals name="trends_based_on">
         <item quantity="one">From %1$d outing with lean data.</item>
         <item quantity="other">From %1$d outings with lean data.</item>
