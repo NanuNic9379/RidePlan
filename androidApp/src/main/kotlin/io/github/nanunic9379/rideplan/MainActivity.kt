@@ -1,5 +1,9 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.route.LoopTarget
+import io.github.nanunic9379.rideplan.route.LoopSearch
+import io.github.nanunic9379.rideplan.route.LoopOutcome
+import io.github.nanunic9379.rideplan.route.LoopAttempt
 import io.github.nanunic9379.rideplan.log.RideRecording
 import io.github.nanunic9379.rideplan.personal.RawRideActions
 import kotlinx.coroutines.CompletableDeferred
@@ -309,6 +313,7 @@ class MainActivity : ComponentActivity() {
             deletePreset = { id -> saveRouteSettings(routeSettings().withoutPreset(id)) },
             toggleStop = { i -> rides.ride?.let { reroute(it.toggledStop(i)) } },
             editStops = ::editStops,
+            findLoops = ::findLoops,
             fuelStations = { line -> withContext(Dispatchers.IO) { router.fuelNear(line) } },
             fuelStationsIn = { area -> withContext(Dispatchers.IO) { router.fuelIn(area) } },
             roadNotes = {
@@ -1159,6 +1164,29 @@ class MainActivity : ComponentActivity() {
             val data = router.localData(points, strict = false) ?: return@withContext null
             val fresh = ride.copy(track = emptyList(), stops = all, route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE)
             runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading), data, options) }.getOrNull()
+        }
+
+    /**
+     * Loop rides (#168): circles around [start] routed on the road data on the phone, with the
+     * riding mode and bike of the plan. Only where the data is already downloaded.
+     */
+    private suspend fun findLoops(start: LatLon, target: LoopTarget, turn: Double, progress: (Int) -> Unit): LoopOutcome =
+        withContext(Dispatchers.IO) {
+            if (router.localData(listOf(start), strict = false) == null) return@withContext LoopOutcome.NotCovered
+            val options = rides.options.forBike(store.data.bikeFor(rides.ride))
+            LoopSearch.run(start, target, options.curves, turn, isActive = { isActive }, progress = progress) { points ->
+                val data = router.localData(points) ?: router.localData(points, strict = false)
+                    ?: return@run LoopAttempt.NotCovered
+                val ride = Ride(null, emptyList(), LoopSearch.stops(points), Ride.Source.PLANNED)
+                try {
+                    val result = router.route(ride, data, options, instructions = false)
+                    LoopAttempt.Routed(result.km, result.seconds, result.shape)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    LoopAttempt.Failed
+                }
+            }
         }
 }
 

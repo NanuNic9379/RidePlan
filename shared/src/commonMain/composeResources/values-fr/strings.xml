@@ -1278,7 +1278,7 @@
     <string name="tour_search_title">Retrouver vos balades</string>
     <string name="tour_search_text">Cherchez par nom, lieu ou note, ou triez et filtrez par moto et longueur.</string>
     <string name="tour_plan_title">Planifier une balade sur la carte</string>
-    <string name="tour_plan_text">Touchez la carte ou cherchez un lieu pour ajouter des étapes : l’itinéraire suit les routes. Choisissez un mode de conduite et votre moto fixe les règles, par exemple pas d’autoroute sous 150 cm³.</string>
+    <string name="tour_plan_text">Touchez la carte ou cherchez un lieu pour ajouter des étapes : l’itinéraire suit les routes. Choisissez un mode de conduite et votre moto fixe les règles, par exemple pas d’autoroute sous 150 cm³. En panne d’idées ? « Boucle d’ici » trouve une boucle de la longueur voulue.</string>
     <string name="tour_navigate_title">Naviguer</string>
     <string name="tour_navigate_text">Guidage vocal avec votre heure d’arrivée à la prochaine étape et une alerte quand l’autonomie baisse. À la fin, Marquer comme faite enregistre la sortie dans le journal des sorties. Si vous quittez l’app, une petite fenêtre continue d’afficher la prochaine indication.</string>
     <string name="tour_offline_title">Prêt sans réseau</string>
@@ -1682,4 +1682,25 @@
         <item quantity="one">%1$d virage mis de côté : un angle de plus de %2$d° est plus probablement un choc sur le téléphone que de la conduite.</item>
         <item quantity="other">%1$d virages mis de côté : un angle de plus de %2$d° est plus probablement un choc sur le téléphone que de la conduite.</item>
     </plurals>
+    <string name="loop_switch">Boucles</string>
+    <string name="loop_switch_help">Pendant la planification, « Boucle d’ici » trouve des boucles de la longueur ou de la durée choisie, avec les données routières du téléphone.</string>
+    <string name="loop_from_here">Boucle d’ici</string>
+    <string name="loop_title">Boucle d’ici</string>
+    <string name="loop_close">Fermer</string>
+    <string name="loop_hint">Choisissez la longueur, puis trouvez des boucles qui partent et reviennent ici. Touchez la carte pour déplacer le départ. Le mode de conduite ci-dessus est utilisé.</string>
+    <string name="loop_need_start">Touchez la carte ou cherchez un lieu pour fixer le départ et l’arrivée de la boucle.</string>
+    <string name="loop_by_distance">Distance</string>
+    <string name="loop_by_time">Durée</string>
+    <string name="loop_about">Environ %1$s</string>
+    <string name="loop_find">Trouver des boucles</string>
+    <string name="loop_searching">Recherche de boucles sur les routes du téléphone…</string>
+    <string name="loop_cancel">Annuler</string>
+    <string name="loop_n">Boucle %1$d</string>
+    <string name="loop_stats">%1$s, %2$s</string>
+    <string name="loop_some_twice">Certaines routes parcourues deux fois</string>
+    <string name="loop_other">Autres boucles</string>
+    <string name="loop_use">Prendre cette boucle</string>
+    <string name="loop_not_covered">Pas de données routières sur le téléphone ici. Téléchargez d’abord cette zone, puis réessayez.</string>
+    <string name="loop_no_route">Aucune boucle trouvée d’ici. Essayez une autre longueur ou déplacez le départ.</string>
+    <string name="whats_new_503_loops">Boucle d’ici : indiquez combien de km ou combien de temps, et l’app trouve des boucles depuis votre position, sur les routes du téléphone. Choisissez-en une et elle devient une sortie normale. Désactivable dans les réglages.</string>
 </resources>

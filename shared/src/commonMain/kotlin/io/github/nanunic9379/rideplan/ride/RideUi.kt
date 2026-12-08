@@ -245,6 +245,8 @@ class RideScreenState {
     var plan by mutableStateOf<PlanDraft?>(null)
     /** Leaving the plan was asked (back) while it has points: the map asks whether to discard them. */
     var planLeaving by mutableStateOf(false)
+    /** The loop generator (#168) is open over the plan: its sheet replaces the plan's one. */
+    var loop by mutableStateOf<LoopSetup?>(null)
     /** The map is waiting for one tap to choose a photographer spot. */
     var choosingPhotoSpot by mutableStateOf(false)
     /** A point selected on the map, ready for its details to be edited. */
@@ -303,7 +305,7 @@ class RideScreenState {
         busy = false
         held = null
         groupInvite = result.getOrNull()?.invite
-        result.onSuccess { ride = it.copy(invite = null); error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; approachTo = null; navigateWhenRouted = false }.onFailure { error = it }
+        result.onSuccess { ride = it.copy(invite = null); error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false }.onFailure { error = it }
     }
 
     /**
@@ -317,6 +319,7 @@ class RideScreenState {
         plan = draft
         options = defaultOptions
         planLeaving = false
+        loop = null
         ride = draft.ride()
         error = null
         route = RouteState.Idle
@@ -338,6 +341,7 @@ class RideScreenState {
         val done = draft.finished(current, defaultName)
         plan = null
         planLeaving = false
+        loop = null
         ride = done
         savedId = null
         panelOpen = true
@@ -367,6 +371,7 @@ class RideScreenState {
         groupInvite = null
         plan = null
         planLeaving = false
+        loop = null
         choosingPhotoSpot = false
         photoSpotCoordinate = null
         ride = null

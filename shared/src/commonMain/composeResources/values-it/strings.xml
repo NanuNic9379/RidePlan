@@ -1277,7 +1277,7 @@
     <string name="tour_search_title">Ritrova i tuoi giri</string>
     <string name="tour_search_text">Cerca per nome, luogo o nota, oppure ordina e filtra per moto e lunghezza.</string>
     <string name="tour_plan_title">Pianifica un giro sulla mappa</string>
-    <string name="tour_plan_text">Tocca la mappa o cerca un luogo per aggiungere tappe: il percorso segue le strade. Scegli una modalità di guida e la tua moto imposta le regole, per esempio niente autostrade sotto i 150 cc.</string>
+    <string name="tour_plan_text">Tocca la mappa o cerca un luogo per aggiungere tappe: il percorso segue le strade. Scegli una modalità di guida e la tua moto imposta le regole, per esempio niente autostrade sotto i 150 cc. Senza idee? “Anello da qui” trova un giro circolare della lunghezza che vuoi.</string>
     <string name="tour_navigate_title">Navigazione</string>
     <string name="tour_navigate_text">Guida vocale con l'orario di arrivo alla prossima tappa e un avviso quando l'autonomia è bassa. Alla fine, Segna come fatto salva l'uscita nel diario delle uscite. Se esci dall'app, una piccola finestra continua a mostrare la prossima svolta.</string>
     <string name="tour_offline_title">Pronto senza campo</string>
@@ -1681,4 +1681,25 @@
         <item quantity="one">%1$d curva messa da parte: una piega oltre %2$d° è più probabilmente un colpo al telefono che guida.</item>
         <item quantity="other">%1$d curve messe da parte: una piega oltre %2$d° è più probabilmente un colpo al telefono che guida.</item>
     </plurals>
+    <string name="loop_switch">Giri ad anello</string>
+    <string name="loop_switch_help">Mentre pianifichi, “Anello da qui” trova giri circolari della lunghezza o del tempo che scegli, sui dati stradali del telefono.</string>
+    <string name="loop_from_here">Anello da qui</string>
+    <string name="loop_title">Anello da qui</string>
+    <string name="loop_close">Chiudi</string>
+    <string name="loop_hint">Scegli quanto lungo, poi trova anelli che partono e finiscono qui. Tocca la mappa per spostare la partenza. Si usa la modalità di guida qui sopra.</string>
+    <string name="loop_need_start">Tocca la mappa o cerca un luogo per scegliere dove parte e finisce l'anello.</string>
+    <string name="loop_by_distance">Distanza</string>
+    <string name="loop_by_time">Tempo</string>
+    <string name="loop_about">Circa %1$s</string>
+    <string name="loop_find">Trova anelli</string>
+    <string name="loop_searching">Cerco anelli sulle strade del telefono…</string>
+    <string name="loop_cancel">Annulla</string>
+    <string name="loop_n">Anello %1$d</string>
+    <string name="loop_stats">%1$s, %2$s</string>
+    <string name="loop_some_twice">Alcune strade percorse due volte</string>
+    <string name="loop_other">Altri anelli</string>
+    <string name="loop_use">Usa questo anello</string>
+    <string name="loop_not_covered">Nessun dato stradale sul telefono qui. Scarica prima questa zona, poi riprova.</string>
+    <string name="loop_no_route">Nessun anello trovato da qui. Prova un'altra lunghezza o sposta la partenza.</string>
+    <string name="whats_new_503_loops">Anello da qui: dici quanti km o quanto tempo e l'app trova giri circolari da dove sei, sulle strade del telefono. Ne scegli uno e diventa un giro come gli altri. Si può spegnere nelle impostazioni.</string>
 </resources>

@@ -149,6 +149,10 @@ import org.maplibre.compose.sources.rememberGeoJsonSource
 import io.github.nanunic9379.rideplan.ride.PlanDraft
 import io.github.nanunic9379.rideplan.ride.PlanLeaveDialog
 import io.github.nanunic9379.rideplan.ride.PlanSheet
+import io.github.nanunic9379.rideplan.ride.LoopLayers
+import io.github.nanunic9379.rideplan.ride.LoopSetup
+import io.github.nanunic9379.rideplan.ride.LoopSheet
+import io.github.nanunic9379.rideplan.ride.fitLoops
 import io.github.nanunic9379.rideplan.ride.PlanTopBar
 import io.github.nanunic9379.rideplan.ride.canRemoveStop
 import io.github.nanunic9379.rideplan.ride.currentPosition
@@ -166,6 +170,7 @@ import io.github.nanunic9379.rideplan.resources.crash_report_title
 import io.github.nanunic9379.rideplan.resources.crash_report_text
 import io.github.nanunic9379.rideplan.resources.crash_report_share
 import io.github.nanunic9379.rideplan.resources.crash_report_dismiss
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import org.jetbrains.compose.resources.getString
@@ -474,6 +479,10 @@ private fun MapScreen(
 ) {
     val ride = rides.ride
     val plan = rides.plan
+    // The loop generator (#168): its sheet replaces the plan sheet, the loops found are drawn on the map.
+    val loopSetup = rides.loop.takeIf { plan != null }
+    val loopStart = plan?.points?.firstOrNull()
+    val loopFound = loopSetup?.found(loopStart)
     val plannedRideFallback = stringResource(Res.string.plan_title)
     val roadNotes = if (ride != null && !ride.straightLines) {
         rememberNotesOnRide(ride.line, ride.lengthKm, routeActions?.roadNotes)
@@ -530,6 +539,7 @@ private fun MapScreen(
         if (ride == null && offroad) OffroadLayers(roadColors)
         ZtlZonesLayer(allZtl)
         if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes) }
+        loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends) }
         store?.takeIf { it.data.settings.photoSpots }?.data?.photoSpots?.filter { it.enabled }?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it) }
@@ -628,6 +638,7 @@ private fun MapScreen(
         onAdd = when {
             rides.choosingPhotoSpot -> null
             !editable -> null
+            plan != null && rides.loop != null -> ({ point -> selected = null; if (rides.loop?.searching != true) replan { it.withStart(point) } })
             plan != null -> ({ point -> selected = null; replan { it.withTap(point) } })
             else -> ({ point -> selected = null; edit { it.withStopAdded(point) } })
         },
@@ -645,6 +656,8 @@ private fun MapScreen(
                     selectedZtl = ztlAtTap(point)
                     selectedZtl != null
                 }
+                // Setting up a loop (#168): a tap moves its start.
+                rides.plan != null && rides.loop != null && point != null -> { if (rides.loop?.searching != true) replan { it.withStart(point) }; true }
                 rides.plan != null && point != null && routeActions != null -> { replan { it.withTap(point) }; true }
                 else -> false
             }
@@ -656,6 +669,28 @@ private fun MapScreen(
     var exploreFailed by remember { mutableStateOf(false) }
     var modesOpen by remember { mutableStateOf(false) }
     var planSheet by remember { mutableStateOf(0.dp) }
+    var loopJob by remember { mutableStateOf<Job?>(null) }
+    // Loops answer one start and one riding mode: a change sends the rider back to the form.
+    LaunchedEffect(loopStart, rides.options) {
+        if (rides.loop?.searching == true) loopJob?.cancel()
+        rides.loop = rides.loop?.reset()
+    }
+    LaunchedEffect(loopFound?.start, loopFound?.loops) {
+        val found = loopFound ?: return@LaunchedEffect
+        if (found.loops.isNotEmpty()) state.fitLoops(found, PaddingValues(32.dp))
+    }
+    fun findLoops(setup: LoopSetup) {
+        val find = routeActions?.findLoops ?: return
+        val from = rides.plan?.points?.firstOrNull() ?: return
+        loopJob?.cancel()
+        rides.loop = setup.copy(phase = LoopSetup.Phase.Searching())
+        loopJob = scope.launch {
+            val outcome = find(from, setup.target, setup.turn) { done ->
+                scope.launch { rides.loop?.takeIf { it.searching }?.let { rides.loop = it.copy(phase = LoopSetup.Phase.Searching(done)) } }
+            }
+            rides.loop?.takeIf { it.searching }?.let { rides.loop = it.withOutcome(from, outcome) }
+        }
+    }
 
     val sheet = rememberStandardBottomSheetState(
         initialValue = if (rides.panelOpen) SheetValue.Expanded else SheetValue.PartiallyExpanded,
@@ -809,7 +844,8 @@ private fun MapScreen(
                             onUndo = { selected = null; replan { it.undone() } },
                             searchPlaces = routeActions?.searchPlaces,
                             onPlaceSelected = { place ->
-                                replan { it.withPlace(place.name, place.point) }
+                                if (rides.loop != null) replan { it.withStart(place.point, place.name) }
+                                else replan { it.withPlace(place.name, place.point) }
                                 scope.launch { state.flyTo(place.point) }
                             },
                         )
@@ -841,7 +877,24 @@ private fun MapScreen(
                 }
                 selectedCamera?.let { camera -> SpeedCameraInfoDialog(camera) { selectedCamera = null } }
                 selectedZtl?.let { zone -> ZtlInfoDialog(zone) { selectedZtl = null } }
-                if (plan != null && ride != null) {
+                if (plan != null && ride != null && loopSetup != null) {
+                    LoopSheet(
+                        loopSetup,
+                        start = loopStart,
+                        onChange = { rides.loop = it },
+                        onFind = { findLoops(loopSetup) },
+                        onCancel = { loopJob?.cancel(); rides.loop = rides.loop?.reset() },
+                        onOther = { findLoops(loopSetup.turned()) },
+                        onUse = { loop ->
+                            loopJob?.cancel()
+                            selected = null
+                            rides.loop = null
+                            replan { it.withLoop(loop.points) }
+                        },
+                        onClose = { loopJob?.cancel(); rides.loop = null },
+                        modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { planSheet = with(density) { it.height.toDp() } },
+                    )
+                } else if (plan != null && ride != null) {
                     PlanSheet(
                         plan,
                         ride,
@@ -881,7 +934,12 @@ private fun MapScreen(
                             }
                         },
                         modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { planSheet = with(density) { it.height.toDp() } },
+                        onLoop = if (store?.data?.settings?.loopRides != false && routeActions?.findLoops != null) {
+                            { selected = null; rides.loop = LoopSetup() }
+                        } else null,
                     )
+                }
+                if (plan != null && ride != null) {
                     if (rides.planLeaving) {
                         PlanLeaveDialog(
                             onKeep = { rides.planLeaving = false },

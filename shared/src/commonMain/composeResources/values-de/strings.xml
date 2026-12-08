@@ -1277,7 +1277,7 @@
     <string name="tour_search_title">Deine Touren finden</string>
     <string name="tour_search_text">Suche nach Name, Ort oder Notiz, oder sortiere und filtere nach Motorrad und Länge.</string>
     <string name="tour_plan_title">Tour auf der Karte planen</string>
-    <string name="tour_plan_text">Tippe auf die Karte oder suche einen Ort, um Stopps hinzuzufügen: Die Route folgt den Straßen. Wähle einen Fahrmodus, und dein Motorrad bestimmt die Regeln, zum Beispiel keine Autobahn unter 150 cm³.</string>
+    <string name="tour_plan_text">Tippe auf die Karte oder suche einen Ort, um Stopps hinzuzufügen: Die Route folgt den Straßen. Wähle einen Fahrmodus, und dein Motorrad bestimmt die Regeln, zum Beispiel keine Autobahn unter 150 cm³. Keine Idee? „Rundtour von hier“ findet eine Runde in der gewünschten Länge.</string>
     <string name="tour_navigate_title">Navigieren</string>
     <string name="tour_navigate_text">Sprachführung mit deiner Ankunftszeit am nächsten Stopp und einer Warnung, wenn die Reichweite knapp wird. Am Ende speichert Als gefahren markieren die Ausfahrt im Fahrtenbuch. Verlässt du die App, zeigt ein kleines Fenster weiter die nächste Abbiegung.</string>
     <string name="tour_offline_title">Bereit ohne Empfang</string>
@@ -1681,4 +1681,25 @@
         <item quantity="one">%1$d Kurve beiseitegelassen: eine Schräglage über %2$d° ist eher ein Stoß gegen das Handy als Fahren.</item>
         <item quantity="other">%1$d Kurven beiseitegelassen: eine Schräglage über %2$d° ist eher ein Stoß gegen das Handy als Fahren.</item>
     </plurals>
+    <string name="loop_switch">Rundtouren</string>
+    <string name="loop_switch_help">Beim Planen findet „Rundtour von hier“ Rundtouren der gewählten Länge oder Zeit, mit den Straßendaten auf deinem Handy.</string>
+    <string name="loop_from_here">Rundtour von hier</string>
+    <string name="loop_title">Rundtour von hier</string>
+    <string name="loop_close">Schließen</string>
+    <string name="loop_hint">Wähle, wie lang, und finde Rundtouren, die hier beginnen und enden. Tippe auf die Karte, um den Start zu verschieben. Der Fahrmodus oben gilt.</string>
+    <string name="loop_need_start">Tippe auf die Karte oder suche einen Ort, um Start und Ziel der Rundtour festzulegen.</string>
+    <string name="loop_by_distance">Strecke</string>
+    <string name="loop_by_time">Zeit</string>
+    <string name="loop_about">Etwa %1$s</string>
+    <string name="loop_find">Rundtouren finden</string>
+    <string name="loop_searching">Suche Rundtouren auf den Straßen auf deinem Handy…</string>
+    <string name="loop_cancel">Abbrechen</string>
+    <string name="loop_n">Rundtour %1$d</string>
+    <string name="loop_stats">%1$s, %2$s</string>
+    <string name="loop_some_twice">Manche Straßen doppelt gefahren</string>
+    <string name="loop_other">Andere Rundtouren</string>
+    <string name="loop_use">Diese nehmen</string>
+    <string name="loop_not_covered">Hier sind keine Straßendaten auf deinem Handy. Lade zuerst dieses Gebiet herunter und versuche es dann erneut.</string>
+    <string name="loop_no_route">Keine Rundtour von hier gefunden. Versuche eine andere Länge oder verschiebe den Start.</string>
+    <string name="whats_new_503_loops">Rundtour von hier: Sag, wie viele km oder wie viel Zeit, und die App findet Rundtouren ab deinem Standort, mit den Straßen auf deinem Handy. Wähle eine aus, und sie wird eine normale Tour. Lässt sich in den Einstellungen ausschalten.</string>
 </resources>
