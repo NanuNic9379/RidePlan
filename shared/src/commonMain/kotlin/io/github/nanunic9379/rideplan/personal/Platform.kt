@@ -89,12 +89,17 @@ class PlatformActions(
      * offline or on an error. Null = not offered on this platform.
      */
     val fetchWeather: (suspend (String) -> String)? = null,
+    /** "Add to home screen" for a saved ride (#170); null where the launcher cannot pin shortcuts. */
+    val rideShortcut: RideShortcutActions? = null,
     /** Group positions between nearby bikes over Bluetooth (#201); null = not offered (iOS for now). */
     val nearby: io.github.nanunic9379.rideplan.live.NearbyBluetoothActions? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)
 }
+
+/** Pins a launcher shortcut that opens one saved ride; Android asks the rider to confirm. */
+class RideShortcutActions(val pin: (rideId: String, name: String) -> Unit)
 
 /** Controls and status for the optional automatic recording service (#391). */
 @Stable

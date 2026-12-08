@@ -38,6 +38,9 @@ import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.nav.NavPip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import io.github.nanunic9379.rideplan.ride.RideShortcut
+import io.github.nanunic9379.rideplan.personal.RideShortcutActions
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
@@ -510,6 +513,7 @@ class MainActivity : ComponentActivity() {
             rideReport = rideReports.actions,
             rideDetection = rideDetection,
             pictureInPictureAvailable = pictureInPictureSupported(),
+            rideShortcut = RideShortcutActions(::pinRideShortcut).takeIf { ShortcutManagerCompat.isRequestPinShortcutSupported(this) },
         )
         onBackPressedDispatcher.addCallback(this, backToHome)
         addOnPictureInPictureModeChangedListener { info -> inPictureInPicture = info.isInPictureInPictureMode }
@@ -558,6 +562,7 @@ class MainActivity : ComponentActivity() {
         }
         if (intent?.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection()
         else if (savedInstanceState == null) handle(intent)
+        keepRideShortcutsInSync()
     }
 
     /** Resolve a readable default name for a map-planned ride; null keeps the existing fallback. */
@@ -608,6 +613,7 @@ class MainActivity : ComponentActivity() {
                     !text.isNullOrBlank() -> load { RideIntake.fromText(text) }
                 }
             }
+            ACTION_OPEN_RIDE -> openRideFromShortcut(intent.getStringExtra(EXTRA_RIDE_ID))
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
                 if (uri.scheme == "content" || uri.scheme == "file") load { RideIntake.fromUri(this, uri) }
                 else load { RideIntake.fromText(uri.toString()) }
@@ -693,6 +699,82 @@ class MainActivity : ComponentActivity() {
             .setIntent(shortcutIntent)
             .build()
         ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
+    }
+
+    private fun rideShortcutInfo(rideId: String, name: String): ShortcutInfoCompat {
+        // Only the ride id travels in the intent: the ride is looked up in the app when it is tapped.
+        val shortcutIntent = Intent(this, MainActivity::class.java).apply {
+            action = ACTION_OPEN_RIDE
+            putExtra(EXTRA_RIDE_ID, rideId)
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        return ShortcutInfoCompat.Builder(this, RideShortcut.shortcutId(rideId))
+            .setShortLabel(name)
+            .setLongLabel(name)
+            .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
+            .setIntent(shortcutIntent)
+            .build()
+    }
+
+    /** "Add to home screen" on a ride (#170); Android asks the rider to confirm adding it. */
+    private fun pinRideShortcut(rideId: String, name: String) {
+        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) {
+            Toast.makeText(this, R.string.auto_ride_shortcut_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        ShortcutManagerCompat.requestPinShortcut(this, rideShortcutInfo(rideId, name.ifBlank { getString(R.string.app_name) }), null)
+    }
+
+    /** A tapped ride shortcut: the ride if it still exists, otherwise the Rides list and a short message. */
+    private fun openRideFromShortcut(rideId: String?) {
+        when (val target = RideShortcut.resolve(rideId, store.data.rides)) {
+            RideShortcut.Target.None -> Unit
+            RideShortcut.Target.Missing -> {
+                Toast.makeText(this, R.string.ride_shortcut_missing, Toast.LENGTH_LONG).show()
+                // Not while navigating (#399): it would end the navigation and lose the recording.
+                if (!rides.navigating) {
+                    rides.goHome()
+                    rides.tab(Page.HOME)
+                }
+            }
+            is RideShortcut.Target.Open -> {
+                if (rides.navigating) return
+                rides.tab(Page.HOME)
+                openRide(target.ride.toRide())
+                rides.savedId = target.ride.id
+                store.update { it.opened(target.ride.id, store.time()) }
+            }
+        }
+    }
+
+    /** Pinned shortcuts of deleted rides are disabled, those of renamed rides get the new name (#170). */
+    private fun keepRideShortcutsInSync() {
+        val disabledHere = mutableSetOf<String>()
+        lifecycleScope.launch {
+            snapshotFlow { store.data.rides.map { it.id to it.name } }.collect {
+                runCatching {
+                    val pinned = ShortcutManagerCompat.getShortcuts(this@MainActivity, ShortcutManagerCompat.FLAG_MATCH_PINNED)
+                        .map { RideShortcut.Pinned(it.id, it.shortLabel.toString()) }
+                    val sync = RideShortcut.sync(pinned, store.data.rides)
+                    // A deleted ride brought back by Undo gets its shortcut back.
+                    val back = disabledHere.filter { id -> RideShortcut.rideIdOf(id)?.let { r -> store.data.rides.any { it.id == r } } == true }
+                    if (back.isNotEmpty()) {
+                        ShortcutManagerCompat.enableShortcuts(this@MainActivity, back.mapNotNull { id -> RideShortcut.rideIdOf(id)?.let { rideShortcutInfo(it, pinned.firstOrNull { p -> p.shortcutId == id }?.label ?: getString(R.string.app_name)) } })
+                        disabledHere.removeAll(back.toSet())
+                    }
+                    if (sync.disable.isNotEmpty()) {
+                        ShortcutManagerCompat.disableShortcuts(this@MainActivity, sync.disable, getString(R.string.ride_shortcut_disabled))
+                        disabledHere += sync.disable
+                    }
+                    if (sync.rename.isNotEmpty()) {
+                        ShortcutManagerCompat.updateShortcuts(
+                            this@MainActivity,
+                            sync.rename.mapNotNull { r -> RideShortcut.rideIdOf(r.shortcutId)?.let { rideShortcutInfo(it, r.label) } },
+                        )
+                    }
+                }
+            }
+        }
     }
 
     /** Nostr settings, relays and followed rides (#3): their own app file, never in the backup. */
@@ -1216,6 +1298,8 @@ class MainActivity : ComponentActivity() {
 
 private const val STATE_RIDE = "ride"
 private const val STATE_PANEL = "panel"
+private const val ACTION_OPEN_RIDE = "io.github.nanunic9379.rideplan.OPEN_RIDE"
+private const val EXTRA_RIDE_ID = "ride_id"
 private const val ACTION_START_AUTOMATIC_RIDE = "io.github.nanunic9379.rideplan.START_AUTOMATIC_RIDE"
 
 /** Route settings and presets as JSON (#30), in the "route" preferences. */
