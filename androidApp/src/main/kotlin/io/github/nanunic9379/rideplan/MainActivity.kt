@@ -469,6 +469,7 @@ class MainActivity : ComponentActivity() {
             ),
             whatsNew = whatsNewActions,
             resolveRideName = ::resolveRideName,
+            fetchWeather = WeatherFetch::get,
             prices = session.prices.updates,
             rawRide = RawRideActions(
                 size = {

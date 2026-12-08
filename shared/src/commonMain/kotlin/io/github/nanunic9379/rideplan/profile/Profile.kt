@@ -138,6 +138,14 @@ data class SavedRide(
     val tollKm: Double? = null,
     /** Unpaved kilometres (#85); null when unknown (older rides, GPX tracks). */
     val unpavedKm: Double? = null,
+    /**
+     * The day the rider plans to ride it (#167, a first step of #79), as days since 1970-01-01
+     * on the phone's calendar; null = not chosen. Phone and backup only for now: never in a link,
+     * QR or GPX file.
+     */
+    val date: Int? = null,
+    /** The last weather forecast fetched for the ride (#167), kept for reading it without signal. */
+    val forecast: io.github.nanunic9379.rideplan.ride.RideForecast? = null,
 ) {
     val lastOpened: Long get() = openedAt ?: savedAt
     val lastRidden: Long? get() = ridden.maxOrNull()
@@ -235,6 +243,8 @@ data class ProfileData(
     val rides: List<SavedRide> = emptyList(),
     /** Places cut out of every shared ride (#6). */
     val privateZones: List<PrivateZone> = emptyList(),
+    /** Home, work and other places to go to from here (#170). Phone and backup only. */
+    val places: List<SavedPlace> = emptyList(),
     /** Photographer places saved on this device (#254). */
     val photoSpots: List<PhotoSpot> = emptyList(),
     /** The garage (#21). */
@@ -365,6 +375,13 @@ data class ProfileData(
         if (fresh.sameRouteAs(r)) r else fresh.copy(version = nextVersion(r, fresh, null, now))
     }
 
+    /** The day the rider plans to ride [id] (#167); it does not change the ride's version. */
+    fun setRideDate(id: String, day: Int?): ProfileData = change(id) { it.copy(date = day) }
+
+    /** Keeps the forecast just fetched for [id] (#167), for reading it again offline. */
+    fun setForecast(id: String, forecast: io.github.nanunic9379.rideplan.ride.RideForecast?): ProfileData =
+        change(id) { it.copy(forecast = forecast) }
+
     /** The leader's note for the current version ("v3: landslide on the SP12", #11). */
     fun setVersionNote(id: String, note: String, now: Long): ProfileData = change(id) { r ->
         val v = r.version ?: RideVersion.first(now)
@@ -480,6 +497,22 @@ data class ProfileData(
 
     fun deletePhotoSpot(id: String): ProfileData = copy(photoSpots = photoSpots.filterNot { it.id == id })
 
+    /** Adds a place, or replaces the one with the same id; the list is capped. */
+    fun savePlace(place: SavedPlace): ProfileData {
+        if (places.any { it.id == place.id }) return copy(places = places.map { if (it.id == place.id) place else it })
+        if (places.size >= SavedPlace.MAX_PLACES) return this
+        return copy(places = places + place)
+    }
+
+    fun deletePlace(id: String): ProfileData = copy(places = places.filterNot { it.id == id })
+
+    /** Moves a place one step earlier; the first [SavedPlace.QUICK] are in the Explore row. */
+    fun movePlaceUp(id: String): ProfileData {
+        val i = places.indexOfFirst { it.id == id }
+        if (i <= 0) return this
+        return copy(places = places.toMutableList().apply { add(i - 1, removeAt(i)) })
+    }
+
     fun deleteZone(id: String): ProfileData = copy(privateZones = privateZones.filter { it.id != id })
 
     /** Adds or replaces a bike. The first bike, or one marked [default], becomes the default. */
@@ -546,6 +579,7 @@ data class ProfileData(
             profile = p,
             rides = merged.values.sortedByDescending { it.savedAt },
             privateZones = (privateZones + other.privateZones).distinctBy { it.id },
+            places = (places + other.places).distinctBy { it.id }.take(SavedPlace.MAX_PLACES),
             photoSpots = (photoSpots + other.photoSpots).distinctBy { it.id },
             tracks = (tracks + other.tracks).distinctBy { it.rideId to it.day },
             bikes = all,

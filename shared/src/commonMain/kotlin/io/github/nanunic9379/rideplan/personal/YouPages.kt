@@ -54,11 +54,15 @@ import io.github.nanunic9379.rideplan.profile.CylinderChoices
 import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.EngineLayout
 import io.github.nanunic9379.rideplan.profile.FinalDrive
+import io.github.nanunic9379.rideplan.profile.MaintenanceRule
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
 import io.github.nanunic9379.rideplan.profile.HistoryFilter
 import io.github.nanunic9379.rideplan.profile.Period
 import io.github.nanunic9379.rideplan.profile.PeriodStats
 import io.github.nanunic9379.rideplan.profile.PrivateZonesSection
+import io.github.nanunic9379.rideplan.profile.SavedPlacesSection
+import io.github.nanunic9379.rideplan.resources.places_title
+import io.github.nanunic9379.rideplan.ride.currentPosition
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.TYRES_MAX_LENGTH
@@ -144,6 +148,7 @@ import io.github.nanunic9379.rideplan.resources.maintenance_chain_tension
 import io.github.nanunic9379.rideplan.resources.maintenance_coolant
 import io.github.nanunic9379.rideplan.resources.maintenance_cooling
 import io.github.nanunic9379.rideplan.resources.maintenance_done
+import io.github.nanunic9379.rideplan.resources.snack_undo
 import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_bike
 import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_odometer
 import io.github.nanunic9379.rideplan.resources.maintenance_drive
@@ -445,6 +450,14 @@ fun LogPage(store: ProfileStore, rides: RideScreenState) {
     }
 }
 
+/** Saved places (#170) on a page of their own; "My position" needs the phone's navigation. */
+@Composable
+fun PlacesPage(store: ProfileStore, rides: RideScreenState, navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform?) {
+    SubPage(stringResource(Res.string.places_title), onBack = { rides.back() }) {
+        SavedPlacesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } })
+    }
+}
+
 /** Private zones (#6) on a page of their own. */
 @Composable
 fun ZonesPage(store: ProfileStore, rides: RideScreenState) {
@@ -697,6 +710,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
         )
+        var lastDone by remember(id) { mutableStateOf<DoneUndo?>(null) }
         val now = store.time()
         val applicableRules = maintenanceRules.filter { it.task.appliesTo(finalDrive, cooling) }
         // Why "Done" cannot be pressed yet (#300): it records the service at the current odometer.
@@ -720,6 +734,24 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         }
+                        // Undo for a mis-tap on "Done": puts the rule, the odometer and the log back.
+                        lastDone?.takeIf { it.rule.task == rule.task && old != null && it.bikeId == old.id }?.let { undo ->
+                            TextButton(
+                                onClick = {
+                                    store.update { data ->
+                                        data.copy(bikes = data.bikes.map { b -> if (b.id != undo.bikeId) b else b.copy(
+                                            odometerKm = undo.odometerKm,
+                                            maintenance = if (undo.hadRule) b.maintenance.map { r -> if (r.task == undo.rule.task) undo.rule else r }
+                                            else b.maintenance.filterNot { it.task == undo.rule.task },
+                                            maintenanceLog = if (b.maintenanceLog.lastOrNull()?.task == undo.rule.task) b.maintenanceLog.dropLast(1) else b.maintenanceLog,
+                                        ) })
+                                    }
+                                    maintenanceRules = maintenanceRules.map { if (it.task == undo.rule.task) undo.rule else it }
+                                    lastDone = null
+                                },
+                                modifier = Modifier.heightIn(min = Touch.Min),
+                            ) { Text(stringResource(Res.string.snack_undo)) }
+                        }
                     }
                     // Tonal, not outlined: still readable while disabled (no odometer yet), and
                     // with the corners of the other buttons.
@@ -728,6 +760,8 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
                             // Records only this service and the odometer: other edits in the form stay unsaved
                             // until "Save", as everywhere else.
                             if (draft.odometerKm > 0 && old != null) store.update { data ->
+                                val before = data.bikes.firstOrNull { it.id == old.id }
+                                if (before != null) lastDone = DoneUndo(old.id, rule, before.odometerKm, before.maintenance.any { it.task == rule.task })
                                 val done = rule.copy(lastKm = draft.odometerKm, lastAt = now)
                                 data.copy(bikes = data.bikes.map { b -> if (b.id != old.id) b else b.copy(
                                     odometerKm = draft.odometerKm,
@@ -903,3 +937,6 @@ private fun maintenanceTaskName(task: MaintenanceTask): String = stringResource(
     MaintenanceTask.GENERAL_SERVICE -> Res.string.maintenance_general
 })
 
+
+/** What "Done" overwrote, so the rider can take back a mis-tap (#300). */
+private class DoneUndo(val bikeId: String, val rule: MaintenanceRule, val odometerKm: Int, val hadRule: Boolean)

@@ -216,6 +216,8 @@ data class AppSettings(
     val fuelPricePerLitre: Double? = null,
     /** Show the estimated motorway toll cost on the ride sheet (#404). */
     val tollEstimate: Boolean = true,
+    /** "Go to" saved places (home, work) in the Explore row (#170): off hides the row. */
+    val quickPlaces: Boolean = true,
     /** "Loop from here" while planning a ride (#168): loops of about the length or time asked. */
     val loopRides: Boolean = true,
     /**
@@ -230,6 +232,11 @@ data class AppSettings(
      * when the arrival moves past sunset (#231). The sun is computed on the phone.
      */
     val sunsetWarnings: Boolean = true,
+    /**
+     * Weather along the ride on the ride sheet (#167) and the cold warning it gives (#231). Even
+     * when on, nothing is fetched until the rider taps "Get forecast".
+     */
+    val weatherForecast: Boolean = true,
     /** Riding time before a break reminder, in minutes; zero turns it off. */
     val breakReminderMinutes: Int = 120,
     /** Riders' current and cruising speed in the group menu during navigation (#433). */

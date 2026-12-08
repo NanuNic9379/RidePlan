@@ -20,9 +20,11 @@ import io.github.nanunic9379.rideplan.resources.whats_new_493_prices
 import io.github.nanunic9379.rideplan.resources.whats_new_496_trends
 import io.github.nanunic9379.rideplan.resources.whats_new_500_follow
 import io.github.nanunic9379.rideplan.resources.whats_new_504_motion
+import io.github.nanunic9379.rideplan.resources.whats_new_505_places
 import io.github.nanunic9379.rideplan.resources.whats_new_500_sunset
 import io.github.nanunic9379.rideplan.resources.whats_new_503_loops
-import io.github.nanunic9379.rideplan.resources.whats_new_506_group_warnings
+import io.github.nanunic9379.rideplan.resources.whats_new_508_group_warnings
+import io.github.nanunic9379.rideplan.resources.whats_new_507_weather
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -101,10 +103,20 @@ object WhatsNewHighlights {
             504,
             listOf(Highlight(AppIcons.Tune, Res.string.whats_new_504_motion)),
         ),
+        // Saved places and one-tap "Go to" from Explore (#170).
+        WhatsNewRelease(
+            505,
+            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_505_places)),
+        ),
+        // Weather along the ride and the cold warning (#167, #231).
+        WhatsNewRelease(
+            507,
+            listOf(Highlight(AppIcons.Cloud, Res.string.whats_new_507_weather)),
+        ),
         // Group warnings with their own switches, riders on the ride map with age and distance (#200).
         WhatsNewRelease(
-            506,
-            listOf(Highlight(AppIcons.Group, Res.string.whats_new_506_group_warnings)),
+            508,
+            listOf(Highlight(AppIcons.Group, Res.string.whats_new_508_group_warnings)),
         ),
     )
 
