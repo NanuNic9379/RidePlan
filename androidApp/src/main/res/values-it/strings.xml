@@ -31,4 +31,6 @@
     <string name="auto_ride_notification_permission">Consenti le notifiche per avviare il rilevamento automatico.</string>
     <string name="auto_ride_shortcut_unavailable">Questo launcher non consente di aggiungere scorciatoie.</string>
     <string name="auto_ride_shortcut_long">Avvia il rilevamento automatico di RidePlan</string>
+    <string name="ride_shortcut_disabled">Questo giro è stato eliminato.</string>
+    <string name="ride_shortcut_missing">Quel giro non è più tra i tuoi giri.</string>
 </resources>

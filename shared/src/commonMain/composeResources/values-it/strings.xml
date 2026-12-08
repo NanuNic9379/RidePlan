@@ -1728,4 +1728,6 @@
     <string name="loop_no_route">Nessun anello trovato da qui. Prova un'altra lunghezza o sposta la partenza.</string>
     <string name="whats_new_503_loops">Anello da qui: dici quanti km o quanto tempo e l'app trova giri circolari da dove sei, sulle strade del telefono. Ne scegli uno e diventa un giro come gli altri. Si può spegnere nelle impostazioni.</string>
     <string name="whats_new_507_weather">Meteo lungo il giro: nella scheda del giro scegli il giorno e tocca Previsioni per vedere pioggia, temperatura e vento a ogni sosta quando ci arrivi, con un avviso quando fa freddo. A Open-Meteo vanno solo punti arrotondati, le previsioni restano anche offline e si può spegnere.</string>
+    <string name="menu_add_home_screen">Aggiungi alla schermata Home</string>
+    <string name="whats_new_509_shortcut">Giro sulla schermata Home: apri un giro salvato, tocca i tre puntini e scegli Aggiungi alla schermata Home. Un tocco apre quel giro, pronto per navigare. La scorciatoia contiene solo il giro e il nome che gli hai dato, e smette di funzionare se elimini il giro.</string>
 </resources>

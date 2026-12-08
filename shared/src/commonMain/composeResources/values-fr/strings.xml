@@ -1729,4 +1729,6 @@
     <string name="loop_no_route">Aucune boucle trouvée d’ici. Essayez une autre longueur ou déplacez le départ.</string>
     <string name="whats_new_503_loops">Boucle d’ici : indiquez combien de km ou combien de temps, et l’app trouve des boucles depuis votre position, sur les routes du téléphone. Choisissez-en une et elle devient une sortie normale. Désactivable dans les réglages.</string>
     <string name="whats_new_507_weather">Météo le long de la sortie : sur la feuille de route, choisissez le jour et touchez Voir la météo pour voir pluie, température et vent à chaque arrêt à votre arrivée, avec une alerte quand il fait froid. Seuls des points arrondis partent vers Open-Meteo, la prévision reste lisible hors ligne, et c’est désactivable.</string>
+    <string name="menu_add_home_screen">Ajouter à l’écran d’accueil</string>
+    <string name="whats_new_509_shortcut">Sortie sur l’écran d’accueil : ouvrez une sortie enregistrée, touchez les trois points et choisissez Ajouter à l’écran d’accueil. Un toucher ouvre cette sortie, prête à naviguer. Le raccourci ne contient que la sortie et le nom que vous lui avez donné, et cesse de fonctionner si vous supprimez la sortie.</string>
 </resources>

@@ -69,6 +69,7 @@ import io.github.nanunic9379.rideplan.resources.take_me_ride_name
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.currentPosition
+import io.github.nanunic9379.rideplan.resources.menu_add_home_screen
 import io.github.nanunic9379.rideplan.resources.menu_delete
 import io.github.nanunic9379.rideplan.resources.menu_done
 import io.github.nanunic9379.rideplan.resources.menu_more
@@ -219,6 +220,9 @@ fun RideDetailPage(
                     Icon(AppIcons.More, contentDescription = stringResource(Res.string.menu_more))
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    platform?.rideShortcut?.takeIf { saved.received == null }?.let { shortcut ->
+                        MenuItem(AppIcons.Phone, stringResource(Res.string.menu_add_home_screen)) { menu = false; shortcut.pin(id, name) }
+                    }
                     MenuItem(AppIcons.Delete, stringResource(Res.string.menu_delete)) { menu = false; delete() }
                 }
             }

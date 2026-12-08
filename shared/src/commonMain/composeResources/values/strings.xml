@@ -1729,4 +1729,6 @@
     <string name="loop_no_route">No loop found from here. Try another length or move the start.</string>
     <string name="whats_new_503_loops">Loop from here: say how many km or how much time, and the app finds round rides from where you are on the roads on your phone. Pick one and it becomes a normal ride. It can be turned off in the settings.</string>
     <string name="whats_new_507_weather">Weather along the ride: on the ride sheet, pick the day and tap Get forecast to see rain, temperature and wind at each stop when you get there, with a warning when it gets cold. Only rounded points go to Open-Meteo, the forecast stays for offline use, and it can be turned off.</string>
+    <string name="menu_add_home_screen">Add to home screen</string>
+    <string name="whats_new_509_shortcut">Add a ride to your home screen: open a saved ride, tap the three dots and choose Add to home screen. One tap then opens that ride, ready to navigate. The shortcut holds only the ride and the name you gave it, and it stops working if you delete the ride.</string>
 </resources>

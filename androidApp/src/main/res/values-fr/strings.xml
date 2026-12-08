@@ -31,4 +31,6 @@
     <string name="auto_ride_notification_permission">Autorisez les notifications pour démarrer la détection automatique.</string>
     <string name="auto_ride_shortcut_unavailable">Ce launcher ne peut pas épingler de raccourcis.</string>
     <string name="auto_ride_shortcut_long">Démarrer la détection automatique de RidePlan</string>
+    <string name="ride_shortcut_disabled">Cette sortie a été supprimée.</string>
+    <string name="ride_shortcut_missing">Cette sortie n’est plus dans vos sorties.</string>
 </resources>

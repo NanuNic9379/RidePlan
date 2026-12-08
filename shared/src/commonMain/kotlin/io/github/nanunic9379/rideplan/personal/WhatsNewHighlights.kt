@@ -23,6 +23,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_504_motion
 import io.github.nanunic9379.rideplan.resources.whats_new_500_sunset
 import io.github.nanunic9379.rideplan.resources.whats_new_503_loops
 import io.github.nanunic9379.rideplan.resources.whats_new_507_weather
+import io.github.nanunic9379.rideplan.resources.whats_new_509_shortcut
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -105,6 +106,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             507,
             listOf(Highlight(AppIcons.Cloud, Res.string.whats_new_507_weather)),
+        ),
+        // Home-screen shortcut for a saved ride (#170).
+        WhatsNewRelease(
+            509,
+            listOf(Highlight(AppIcons.Phone, Res.string.whats_new_509_shortcut)),
         ),
     )
 

@@ -32,4 +32,6 @@
     <string name="auto_ride_notification_permission">Allow notifications to start automatic ride detection.</string>
     <string name="auto_ride_shortcut_unavailable">This launcher cannot pin shortcuts.</string>
     <string name="auto_ride_shortcut_long">Start RidePlan automatic ride detection</string>
+    <string name="ride_shortcut_disabled">This ride was deleted.</string>
+    <string name="ride_shortcut_missing">That ride is no longer in your rides.</string>
 </resources>
