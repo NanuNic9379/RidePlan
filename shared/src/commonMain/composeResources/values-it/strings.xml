@@ -719,6 +719,28 @@
     <string name="sunset_help">La scheda del giro ti dice quando arrivi dopo il tramonto e la navigazione ti avvisa una volta se l’arrivo slitta oltre il tramonto. Il sole è calcolato sul telefono, senza rete.</string>
     <string name="sheet_after_sunset">Arrivi dopo il tramonto (%1$s)</string>
     <string name="nav_sunset">Di questo passo arrivi dopo il tramonto (%1$s)</string>
+    <string name="weather_switch">Meteo lungo il giro</string>
+    <string name="weather_help">Nella scheda del giro, le previsioni a ogni sosta all'ora in cui ci arrivi, e un avviso quando fa freddo. Non si invia nulla finché non tocchi Previsioni: solo allora le soste, arrotondate a circa 5-10 km, vanno a Open-Meteo.</string>
+    <string name="weather_title">Meteo</string>
+    <string name="weather_day">Giorno del giro: %1$s</string>
+    <string name="weather_prev_day">Giorno prima</string>
+    <string name="weather_next_day">Giorno dopo</string>
+    <string name="weather_fetch">Previsioni</string>
+    <string name="weather_update">Aggiorna previsioni</string>
+    <string name="weather_loading">Previsioni in arrivo…</string>
+    <string name="weather_privacy">A Open-Meteo vanno solo le soste, arrotondate a circa 5-10 km, e gli orari: nessun nome, nessun percorso, né partenza né arrivo esatti.</string>
+    <string name="weather_unavailable">Meteo non disponibile: niente connessione o il servizio non ha risposto. Riprova più tardi.</string>
+    <string name="weather_none">Nessuna previsione per questi orari: le previsioni coprono i prossimi 16 giorni.</string>
+    <string name="weather_fetched">Previsioni del %1$s, %2$s · Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_stale">Il giro, gli orari o il giorno sono cambiati da queste previsioni: aggiornale.</string>
+    <string name="weather_default_start">Nessuna sosta ha un orario: le previsioni ipotizzano la partenza alle %1$s.</string>
+    <string name="weather_rain">pioggia %1$d%</string>
+    <string name="weather_wind">vento %1$s</string>
+    <string name="weather_gusts">raffiche %1$s</string>
+    <string name="weather_height">previsione per circa %1$s</string>
+    <string name="weather_cold">Freddo a %1$s verso le %2$s: circa %3$s</string>
+    <string name="weather_ice">Rischio ghiaccio a %1$s verso le %2$s: circa %3$s</string>
+    <string name="weather_turn_off">Spegni il meteo</string>
     <string name="purpose_meeting">Ritrovo</string>
     <string name="purpose_fuel">Benzina</string>
     <string name="purpose_coffee">Caffè</string>
@@ -1720,4 +1742,5 @@
     <string name="places_here_failed">La posizione non è disponibile ora. Scegli un’altra opzione.</string>
     <string name="places_full">Hai raggiunto il limite di luoghi salvati. Eliminane uno per aggiungerne un altro.</string>
     <string name="whats_new_505_places">Luoghi salvati: aggiungi casa o lavoro, poi toccali sulla mappa Esplora e la navigazione parte sulla strada più veloce da dove sei, senza salvare un giro. I luoghi non lasciano mai il telefono. Si spengono in Luoghi salvati.</string>
+    <string name="whats_new_507_weather">Meteo lungo il giro: nella scheda del giro scegli il giorno e tocca Previsioni per vedere pioggia, temperatura e vento a ogni sosta quando ci arrivi, con un avviso quando fa freddo. A Open-Meteo vanno solo punti arrotondati, le previsioni restano anche offline e si può spegnere.</string>
 </resources>
