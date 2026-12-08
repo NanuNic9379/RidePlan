@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +34,12 @@ import io.github.nanunic9379.rideplan.profile.EmergencySettings
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.normalizePhone
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.detect_crash_consent_text
+import io.github.nanunic9379.rideplan.resources.detect_crash_consent_title
+import io.github.nanunic9379.rideplan.resources.detect_crash_needs_alert
+import io.github.nanunic9379.rideplan.resources.detect_crash_start
+import io.github.nanunic9379.rideplan.resources.detect_crash_text
+import io.github.nanunic9379.rideplan.resources.detect_crash_title
 import io.github.nanunic9379.rideplan.resources.emergency_action
 import io.github.nanunic9379.rideplan.resources.emergency_add
 import io.github.nanunic9379.rideplan.resources.emergency_add_by_hand
@@ -74,13 +81,16 @@ import org.jetbrains.compose.resources.stringResource
  * rider turns it on; the permissions are asked only then.
  */
 @Composable
-fun EmergencyPage(store: ProfileStore, rides: RideScreenState, access: EmergencyAccess?) {
+fun EmergencyPage(store: ProfileStore, rides: RideScreenState, access: EmergencyAccess?, detection: RideDetectionActions? = null) {
     val e = store.data.settings.emergency
     fun update(f: (EmergencySettings) -> EmergencySettings) =
         store.update { it.copy(settings = it.settings.copy(emergency = f(it.settings.emergency))) }
     val scope = rememberCoroutineScope()
     var denied by remember { mutableStateOf(false) }
     var typing by remember { mutableStateOf(false) }
+    var crashConsentOpen by remember { mutableStateOf(false) }
+    // The background crash watch (#391) follows the alert: off with it, back with it.
+    LaunchedEffect(e.active) { detection?.settingsChanged() }
     SubPage(stringResource(Res.string.emergency_title), onBack = { rides.back() }) {
         if (access == null) {
             NoteCard(AppIcons.Info, stringResource(Res.string.emergency_unavailable), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
@@ -105,6 +115,19 @@ fun EmergencyPage(store: ProfileStore, rides: RideScreenState, access: Emergency
         }
         if (e.contacts.isEmpty()) Hint(stringResource(Res.string.emergency_no_contacts))
         if (denied) Hint(stringResource(Res.string.emergency_permissions_denied))
+        if (detection != null) {
+            // Its own setting (#391): always on in the background when enabled, not tied to navigation.
+            RowGroup {
+                SwitchRow(
+                    AppIcons.Shield,
+                    stringResource(Res.string.detect_crash_title),
+                    stringResource(if (e.active) Res.string.detect_crash_text else Res.string.detect_crash_needs_alert),
+                    checked = detection.crashActive && e.active,
+                    enabled = e.active,
+                ) { on -> if (on) crashConsentOpen = true else detection.setCrashDetection(false) }
+            }
+            if (detection.crashActive && e.active) DetectionNoticeCard(detection)
+        }
         NoteCard(AppIcons.Warning, stringResource(Res.string.emergency_disclaimer), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
 
         SectionLabel(stringResource(Res.string.emergency_contacts))
@@ -165,6 +188,19 @@ fun EmergencyPage(store: ProfileStore, rides: RideScreenState, access: Emergency
         )
         Hint(stringResource(Res.string.emergency_privacy))
     }
+    if (crashConsentOpen && detection != null) AlertDialog(
+        onDismissRequest = { crashConsentOpen = false },
+        title = { Text(stringResource(Res.string.detect_crash_consent_title)) },
+        text = { Text(stringResource(Res.string.detect_crash_consent_text)) },
+        confirmButton = {
+            TextButton(onClick = { crashConsentOpen = false; detection.setCrashDetection(true) }, Modifier.heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.detect_crash_start))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { crashConsentOpen = false }, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.emergency_cancel)) }
+        },
+    )
     if (typing) TypeContactDialog(
         onAdd = { c -> update { s -> if (s.contacts.any { it.phone == c.phone }) s else s.copy(contacts = (s.contacts + c).take(EmergencySettings.MAX_CONTACTS)) }; typing = false },
         onDismiss = { typing = false },

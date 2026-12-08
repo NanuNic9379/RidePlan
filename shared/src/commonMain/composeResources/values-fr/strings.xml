@@ -1632,9 +1632,9 @@
     <string name="nav_battery_used">Batterie utilisée : %1$s en %2$s</string>
     <string name="nav_battery_used_rate">Batterie utilisée : %1$s en %2$s, %3$s par heure</string>
     <string name="auto_ride_title">Détection automatique des trajets</string>
-    <string name="auto_ride_body">Détecte les trajets en arrière-plan sans démarrer la navigation.</string>
+    <string name="auto_ride_body">Enregistre les trajets en arrière-plan sans navigation. Reste actif jusqu’à ce que vous le coupiez.</string>
     <string name="auto_ride_consent_title">Activer la détection automatique ?</string>
-    <string name="auto_ride_consent_text">RidePlan utilise le GPS dans un service de premier plan pour détecter et enregistrer les trajets en arrière-plan. Le GPS et les capteurs activés restent sur ce téléphone. Une notification permanente s’affiche ; vous pouvez arrêter l’enregistrement depuis la notification ou l’application. La consommation de batterie peut augmenter.</string>
+    <string name="auto_ride_consent_text">RidePlan utilise le GPS dans un service de premier plan pour détecter et enregistrer les trajets en arrière-plan. Le GPS et les capteurs activés restent sur ce téléphone. Une notification permanente s’affiche. Cela reste actif, même après un redémarrage du téléphone, jusqu’à ce que vous le coupiez ici ou dans la notification. L’écoute ralentit quand le téléphone est immobile, mais la consommation de batterie peut augmenter.</string>
     <string name="auto_ride_start">Démarrer la détection</string>
     <string name="auto_ride_stop">Arrêter la détection</string>
     <string name="auto_ride_shortcut">Ajouter un raccourci à l’écran d’accueil</string>
@@ -1643,6 +1643,16 @@
     <string name="auto_ride_status_waiting">En attente de mouvement</string>
     <string name="auto_ride_status_recording">Trajet en cours d’enregistrement</string>
     <string name="auto_ride_status_navigation">En pause pendant la navigation</string>
+    <string name="detect_crash_title">Détecter les chutes aussi sans navigation</string>
+    <string name="detect_crash_text">Surveille en arrière-plan chaque fois que vous roulez, téléphone sur le support. Reste actif, même après un redémarrage, jusqu’à ce que vous le coupiez.</string>
+    <string name="detect_crash_needs_alert">Activez d’abord l’alerte de chute et ajoutez un contact.</string>
+    <string name="detect_crash_consent_title">Surveiller les chutes en arrière-plan ?</string>
+    <string name="detect_crash_consent_text">RidePlan utilise le GPS dans un service de premier plan pour savoir quand vous roulez, puis les capteurs de mouvement pour détecter une chute, même sans navigation. Rien ne quitte le téléphone sauf si une alerte est envoyée. Une notification permanente s’affiche. Cela reste actif, même après un redémarrage du téléphone, jusqu’à ce que vous le coupiez. L’écoute ralentit quand le téléphone est immobile, mais la consommation de batterie peut augmenter.</string>
+    <string name="detect_crash_start">Activer</string>
+    <string name="detect_notice_location">La localisation n’est pas autorisée : la détection en arrière-plan est en pause.</string>
+    <string name="detect_notice_notifications">Les notifications sont désactivées : Android masque l’état de la détection et le bouton « Je vais bien » de l’alerte de chute.</string>
+    <string name="detect_notice_restart">Après un redémarrage du téléphone, la détection attend un appui sur sa notification. Autorisez la localisation « Toujours » pour qu’elle redémarre seule.</string>
+    <string name="detect_notice_fix">Autoriser</string>
     <string name="poi_toggle">Points d'intérêt sur la carte</string>
     <string name="poi_on">Affichés</string>
     <string name="poi_off">Masqués</string>
@@ -1762,4 +1772,5 @@
     <string name="nearby_denied">Autorise les appareils à proximité pour utiliser le Bluetooth entre motos.</string>
     <string name="live_share_nearby">Partage avec les motards proches par Bluetooth, sans internet</string>
     <string name="whats_new_510_nearby">Motards proches par Bluetooth : activez-le dans le menu Groupe et les motos à environ 50 m se voient même sans réseau. Seule la position chiffrée passe par radio, c’est désactivé par défaut et consomme un peu plus de batterie.</string>
+    <string name="whats_new_511_always_on">Détection toujours active : l’enregistrement automatique des trajets (onglet Moi) et la détection des chutes sans navigation (Alerte de chute) sont maintenant des réglages à part. Une fois activés, ils continuent en arrière-plan, même après un redémarrage, jusqu’à ce que vous les coupiez, et écoutent peu quand le téléphone est immobile.</string>
 </resources>

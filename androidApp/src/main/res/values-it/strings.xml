@@ -17,10 +17,9 @@
     <string name="ride_report_saved_text">%1$s, in %2$s</string>
     <string name="ride_report_open">Apri</string>
     <string name="ride_report_share">Condividi</string>
-    <string name="auto_ride_channel">Rilevamento automatico dei giri</string>
+    <string name="auto_ride_channel">Rilevamento di giri e cadute</string>
     <string name="auto_ride_needs_consent">Apri RidePlan, scheda Tu, e consenti prima il rilevamento automatico.</string>
     <string name="auto_ride_location_needed">Il rilevamento automatico ha bisogno del permesso di posizione.</string>
-    <string name="auto_ride_stopped">Il rilevamento automatico si è fermato. Apri RidePlan per riattivarlo.</string>
     <string name="auto_ride_notification_waiting">In attesa di movimento. I giri registrati restano su questo telefono.</string>
     <string name="auto_ride_notification_recording">Giro rilevato. GPS e sensori abilitati vengono registrati.</string>
     <string name="auto_ride_notification_navigation">In pausa: la navigazione sta registrando questo giro.</string>
@@ -31,6 +30,13 @@
     <string name="auto_ride_notification_permission">Consenti le notifiche per avviare il rilevamento automatico.</string>
     <string name="auto_ride_shortcut_unavailable">Questo launcher non consente di aggiungere scorciatoie.</string>
     <string name="auto_ride_shortcut_long">Avvia il rilevamento automatico di RidePlan</string>
+    <string name="detect_notification_crash">Rilevamento cadute attivo. I sensori di movimento partono quando guidi.</string>
+    <string name="detect_notification_both">Attento a giri e cadute. Tutto resta su questo telefono.</string>
+    <string name="detect_notification_navigation_crash">In pausa: la navigazione controlla le cadute.</string>
+    <string name="detect_resume_tap">Il rilevamento di giri e cadute è in pausa dopo un riavvio. Tocca per riattivarlo.</string>
+    <string name="detect_resume_open">Il rilevamento di giri e cadute è in pausa: apri RidePlan e consenti la posizione.</string>
+    <string name="detect_crash_location_needed">Il rilevamento cadute ha bisogno del permesso di posizione per sapere quando guidi.</string>
+    <string name="detect_crash_notification_permission">Consenti le notifiche: l’avviso di caduta mostra lì il pulsante «Sto bene».</string>
     <string name="ride_shortcut_disabled">Questo giro è stato eliminato.</string>
     <string name="ride_shortcut_missing">Quel giro non è più tra i tuoi giri.</string>
 </resources>

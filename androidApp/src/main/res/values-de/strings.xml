@@ -17,10 +17,9 @@
     <string name="ride_report_saved_text">%1$s, in %2$s</string>
     <string name="ride_report_open">Öffnen</string>
     <string name="ride_report_share">Teilen</string>
-    <string name="auto_ride_channel">Automatische Fahrterkennung</string>
+    <string name="auto_ride_channel">Fahrt- und Sturzerkennung</string>
     <string name="auto_ride_needs_consent">Öffne RidePlan, Tab Du, und erlaube zuerst die automatische Fahrterkennung.</string>
     <string name="auto_ride_location_needed">Die automatische Fahrterkennung braucht die Standortberechtigung.</string>
-    <string name="auto_ride_stopped">Die automatische Fahrterkennung wurde beendet. Öffne RidePlan, um sie neu zu starten.</string>
     <string name="auto_ride_notification_waiting">Wartet auf Bewegung. Aufgezeichnete Fahrten bleiben auf diesem Telefon.</string>
     <string name="auto_ride_notification_recording">Fahrt erkannt. GPS und aktivierte Sensoren werden aufgezeichnet.</string>
     <string name="auto_ride_notification_navigation">Pausiert: Die Navigation zeichnet diese Fahrt auf.</string>
@@ -31,6 +30,13 @@
     <string name="auto_ride_notification_permission">Erlaube Benachrichtigungen, um die automatische Fahrterkennung zu starten.</string>
     <string name="auto_ride_shortcut_unavailable">Dieser Launcher kann keine Verknüpfungen anheften.</string>
     <string name="auto_ride_shortcut_long">RidePlan-Fahrterkennung automatisch starten</string>
+    <string name="detect_notification_crash">Sturzerkennung an. Die Bewegungssensoren starten, wenn du fährst.</string>
+    <string name="detect_notification_both">Achtet auf Fahrten und Stürze. Alles bleibt auf diesem Telefon.</string>
+    <string name="detect_notification_navigation_crash">Pausiert: Die Navigation achtet auf Stürze.</string>
+    <string name="detect_resume_tap">Die Fahrt- und Sturzerkennung ist nach einem Neustart pausiert. Tippe, um sie wieder einzuschalten.</string>
+    <string name="detect_resume_open">Die Fahrt- und Sturzerkennung ist pausiert: Öffne RidePlan und erlaube den Standort.</string>
+    <string name="detect_crash_location_needed">Die Sturzerkennung braucht die Standortberechtigung, um zu wissen, wann du fährst.</string>
+    <string name="detect_crash_notification_permission">Erlaube Benachrichtigungen: Der Sturzalarm zeigt dort die Taste „Mir geht es gut“.</string>
     <string name="ride_shortcut_disabled">Diese Tour wurde gelöscht.</string>
     <string name="ride_shortcut_missing">Diese Tour ist nicht mehr in deinen Touren.</string>
 </resources>

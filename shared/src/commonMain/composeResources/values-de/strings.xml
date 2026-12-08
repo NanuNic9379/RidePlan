@@ -1631,9 +1631,9 @@
     <string name="nav_battery_used">Akku verbraucht: %1$s in %2$s</string>
     <string name="nav_battery_used_rate">Akku verbraucht: %1$s in %2$s, %3$s pro Stunde</string>
     <string name="auto_ride_title">Fahrten automatisch erkennen</string>
-    <string name="auto_ride_body">Fahrten im Hintergrund erkennen, ohne die Navigation zu starten.</string>
+    <string name="auto_ride_body">Fahrten im Hintergrund ohne Navigation aufzeichnen. Bleibt an, bis du es ausschaltest.</string>
     <string name="auto_ride_consent_title">Automatische Fahrterkennung aktivieren?</string>
-    <string name="auto_ride_consent_text">RidePlan verwendet GPS in einem Vordergrunddienst, um Fahrten zu erkennen und im Hintergrund aufzuzeichnen. GPS- und aktivierte Sensordaten bleiben auf diesem Telefon. Eine dauerhafte Benachrichtigung wird angezeigt; dort oder in der App kannst du die Aufzeichnung beenden. Der Akkuverbrauch kann steigen.</string>
+    <string name="auto_ride_consent_text">RidePlan verwendet GPS in einem Vordergrunddienst, um Fahrten zu erkennen und im Hintergrund aufzuzeichnen. GPS- und aktivierte Sensordaten bleiben auf diesem Telefon. Eine dauerhafte Benachrichtigung wird angezeigt. Es bleibt an, auch nach einem Neustart des Telefons, bis du es hier oder in der Benachrichtigung ausschaltest. Solange das Telefon still liegt, lauscht es nur selten, der Akkuverbrauch kann aber steigen.</string>
     <string name="auto_ride_start">Erkennung starten</string>
     <string name="auto_ride_stop">Erkennung beenden</string>
     <string name="auto_ride_shortcut">Startverknüpfung zum Startbildschirm</string>
@@ -1642,6 +1642,16 @@
     <string name="auto_ride_status_waiting">Wartet auf Bewegung</string>
     <string name="auto_ride_status_recording">Fahrt wird aufgezeichnet</string>
     <string name="auto_ride_status_navigation">Während der Navigation pausiert</string>
+    <string name="detect_crash_title">Stürze auch ohne Navigation erkennen</string>
+    <string name="detect_crash_text">Achtet im Hintergrund darauf, wann immer du fährst, mit dem Telefon in der Halterung. Bleibt an, auch nach einem Neustart, bis du es ausschaltest.</string>
+    <string name="detect_crash_needs_alert">Schalte zuerst den Sturzalarm ein und füge einen Kontakt hinzu.</string>
+    <string name="detect_crash_consent_title">Im Hintergrund auf Stürze achten?</string>
+    <string name="detect_crash_consent_text">RidePlan verwendet GPS in einem Vordergrunddienst, um zu merken, wann du fährst, und dann die Bewegungssensoren, um einen Sturz zu erkennen, auch ohne Navigation. Nichts verlässt das Telefon, außer ein Alarm wird gesendet. Eine dauerhafte Benachrichtigung wird angezeigt. Es bleibt an, auch nach einem Neustart des Telefons, bis du es ausschaltest. Solange das Telefon still liegt, lauscht es nur selten, der Akkuverbrauch kann aber steigen.</string>
+    <string name="detect_crash_start">Einschalten</string>
+    <string name="detect_notice_location">Der Standort ist nicht erlaubt: Die Erkennung im Hintergrund ist pausiert.</string>
+    <string name="detect_notice_notifications">Benachrichtigungen sind aus: Android blendet den Status der Erkennung und die Taste „Mir geht es gut“ des Sturzalarms aus.</string>
+    <string name="detect_notice_restart">Nach einem Neustart des Telefons wartet die Erkennung auf einen Tipp auf ihre Benachrichtigung. Erlaube den Standort „Immer“, damit sie von selbst wieder startet.</string>
+    <string name="detect_notice_fix">Erlauben</string>
     <string name="poi_toggle">Interessante Orte auf der Karte</string>
     <string name="poi_on">Angezeigt</string>
     <string name="poi_off">Ausgeblendet</string>
@@ -1761,4 +1771,5 @@
     <string name="nearby_denied">Erlaube Geräte in der Nähe, um Bluetooth zwischen den Motorrädern zu nutzen.</string>
     <string name="live_share_nearby">Teilen mit Fahrern in der Nähe über Bluetooth, ohne Internet</string>
     <string name="whats_new_510_nearby">Fahrer in der Nähe über Bluetooth: im Menü Gruppe einschalten, und Motorräder im Umkreis von etwa 50 m sehen sich auch ohne Empfang. Über Funk geht nur der verschlüsselte Standort, es ist standardmäßig aus und braucht etwas mehr Akku.</string>
+    <string name="whats_new_511_always_on">Erkennung, die an bleibt: Die automatische Fahrtaufzeichnung (Tab Du) und die Sturzerkennung ohne Navigation (Sturzalarm) sind jetzt eigene Einstellungen. Einmal eingeschaltet arbeiten sie im Hintergrund weiter, auch nach einem Neustart, bis du sie ausschaltest, und lauschen nur selten, solange das Telefon still liegt.</string>
 </resources>
