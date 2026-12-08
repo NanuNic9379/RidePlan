@@ -83,6 +83,12 @@ class PlatformActions(
     val rideDetection: RideDetectionActions? = null,
     /** The phone can keep the navigation in a small floating window when the app is left (#439). */
     val pictureInPictureAvailable: Boolean = false,
+    /**
+     * Weather along the ride (#167): one plain GET of an Open-Meteo forecast URL built by
+     * [io.github.nanunic9379.rideplan.ride.RideWeather.url], returning the body; throws when
+     * offline or on an error. Null = not offered on this platform.
+     */
+    val fetchWeather: (suspend (String) -> String)? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)

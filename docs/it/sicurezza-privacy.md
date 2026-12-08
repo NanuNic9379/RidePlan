@@ -24,7 +24,8 @@ sostituita a ogni giro, finché non la condividi o la elimini. L'app non invia m
 questo: esce dal telefono solo se lo esporti o condividi tu (vedi "Your recorded outings" in
 [PRIVACY.md](../PRIVACY.md)). La rete si usa solo nei casi elencati in
 [PRIVACY.md](../PRIVACY.md): tile della mappa, importazione dei link di Google Maps, dati stradali e
-controllo degli aggiornamenti da GitHub e, solo se lo attivi tu, i relay Nostr (anche per la
+controllo degli aggiornamenti da GitHub, le previsioni meteo di Open-Meteo quando tocchi "Previsioni"
+nella scheda del giro (solo le soste arrotondate a 5-10 km) e, solo se lo attivi tu, i relay Nostr (anche per la
 posizione condivisa con il gruppo, cifrata, vedi sotto). Ogni server contattato
 vede l'indirizzo IP del telefono e l'ora della richiesta, come per qualsiasi pagina web.
 
@@ -142,6 +143,7 @@ I dettagli sono nella sezione "Sharing your position with the group" di [PRIVACY
 | Dati di mappa e strade | Contributori di OpenStreetMap, ODbL 1.0; estratti da openstreetmap.fr e Geofabrik |
 | Tile della mappa | OpenFreeMap (OpenMapTiles); il credito OSM è mostrato sulla mappa |
 | Confini dei paesi | Natural Earth, pubblico dominio |
+| Previsioni meteo | Open-Meteo.com, CC BY 4.0, chieste solo su richiesta |
 
 ## Servizi esterni e limiti d'uso dei dati
 
@@ -153,6 +155,9 @@ I dettagli sono nella sezione "Sharing your position with the group" di [PRIVACY
 - **Autovelox:** i dati degli autovelox fissi si usano solo dove la legge lo consente (oggi l'Italia);
   vedi [pass-closures-and-speed-cameras.md](../pass-closures-and-speed-cameras.md), in inglese.
 - **Link di Google:** di un link breve incollato si leggono solo i reindirizzamenti, non la pagina.
+- **Open-Meteo:** API gratuita per uso non commerciale (meno di 10.000 chiamate al giorno), senza
+  chiave né account; dati CC BY 4.0, attribuiti accanto alle previsioni e nelle licenze dell'app.
+  Riceve solo le soste arrotondate e i giorni del giro.
 - **GitHub:** le Release ospitano APK e dati; GitHub vede l'indirizzo IP e l'ora della richiesta.
 - La verifica delle licenze e dei termini delle fonti di dati è in corso (#180): la tabella qui sopra
   descrive la pratica attuale e non è un parere legale.

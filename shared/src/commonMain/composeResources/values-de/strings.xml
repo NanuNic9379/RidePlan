@@ -719,6 +719,28 @@
     <string name="sunset_help">Die Tourübersicht zeigt, wenn du nach Sonnenuntergang ankommst, und die Navigation warnt dich einmal, wenn sich deine Ankunft über den Sonnenuntergang hinaus verschiebt. Die Sonne wird auf deinem Handy berechnet, ohne Netz.</string>
     <string name="sheet_after_sunset">Du kommst nach Sonnenuntergang an (%1$s)</string>
     <string name="nav_sunset">In diesem Tempo kommst du nach Sonnenuntergang an (%1$s)</string>
+    <string name="weather_switch">Wetter entlang der Tour</string>
+    <string name="weather_help">Auf dem Tourblatt die Vorhersage an jedem Halt zur Zeit deiner Ankunft und eine Warnung bei Kälte. Nichts wird gesendet, bis du auf Vorhersage abrufen tippst: dann gehen nur die Halte, auf etwa 5 bis 10 km gerundet, an Open-Meteo.</string>
+    <string name="weather_title">Wetter</string>
+    <string name="weather_day">Tourtag: %1$s</string>
+    <string name="weather_prev_day">Vorheriger Tag</string>
+    <string name="weather_next_day">Nächster Tag</string>
+    <string name="weather_fetch">Vorhersage abrufen</string>
+    <string name="weather_update">Vorhersage aktualisieren</string>
+    <string name="weather_loading">Vorhersage wird geladen…</string>
+    <string name="weather_privacy">Nur die Halte, auf etwa 5 bis 10 km gerundet, und die Zeiten gehen an Open-Meteo: kein Name, keine Route, kein genauer Start oder Ziel.</string>
+    <string name="weather_unavailable">Wetter nicht verfügbar: keine Verbindung, oder der Dienst hat nicht geantwortet. Versuch es später noch einmal.</string>
+    <string name="weather_none">Keine Vorhersage für diese Zeiten: die Vorhersage reicht 16 Tage voraus.</string>
+    <string name="weather_fetched">Vorhersage vom %1$s, %2$s · Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_stale">Die Tour, ihre Zeiten oder der Tag haben sich seit dieser Vorhersage geändert: aktualisiere sie.</string>
+    <string name="weather_default_start">Kein Halt hat eine Zeit: die Vorhersage geht von einem Start um %1$s aus.</string>
+    <string name="weather_rain">Regen %1$d%</string>
+    <string name="weather_wind">Wind %1$s</string>
+    <string name="weather_gusts">Böen %1$s</string>
+    <string name="weather_height">Vorhersage für etwa %1$s</string>
+    <string name="weather_cold">Kalt bei %1$s gegen %2$s: etwa %3$s</string>
+    <string name="weather_ice">Glättegefahr bei %1$s gegen %2$s: etwa %3$s</string>
+    <string name="weather_turn_off">Wetter ausschalten</string>
     <string name="purpose_meeting">Treffpunkt</string>
     <string name="purpose_fuel">Tanken</string>
     <string name="purpose_coffee">Kaffee</string>
@@ -1705,4 +1727,5 @@
     <string name="loop_not_covered">Hier sind keine Straßendaten auf deinem Handy. Lade zuerst dieses Gebiet herunter und versuche es dann erneut.</string>
     <string name="loop_no_route">Keine Rundtour von hier gefunden. Versuche eine andere Länge oder verschiebe den Start.</string>
     <string name="whats_new_503_loops">Rundtour von hier: Sag, wie viele km oder wie viel Zeit, und die App findet Rundtouren ab deinem Standort, mit den Straßen auf deinem Handy. Wähle eine aus, und sie wird eine normale Tour. Lässt sich in den Einstellungen ausschalten.</string>
+    <string name="whats_new_507_weather">Wetter entlang der Tour: Wähle auf dem Tourblatt den Tag und tippe auf Vorhersage abrufen, um Regen, Temperatur und Wind an jedem Halt zur Ankunftszeit zu sehen, mit einer Warnung bei Kälte. Nur gerundete Punkte gehen an Open-Meteo, die Vorhersage bleibt offline lesbar, und es lässt sich ausschalten.</string>
 </resources>

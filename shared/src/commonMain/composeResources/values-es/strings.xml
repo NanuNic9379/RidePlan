@@ -720,6 +720,28 @@
     <string name="sunset_help">La ficha de la ruta te dice cuándo llegas después de la puesta de sol y la navegación te avisa una vez si la llegada pasa de la puesta de sol. El sol se calcula en tu teléfono, sin red.</string>
     <string name="sheet_after_sunset">Llegas después de la puesta de sol (%1$s)</string>
     <string name="nav_sunset">A este ritmo llegas después de la puesta de sol (%1$s)</string>
+    <string name="weather_switch">Tiempo a lo largo de la ruta</string>
+    <string name="weather_help">En la hoja de ruta, el pronóstico en cada parada a la hora en que llegas y un aviso cuando hace frío. No se envía nada hasta que tocas Ver pronóstico: entonces solo las paradas, redondeadas a unos 5 a 10 km, van a Open-Meteo.</string>
+    <string name="weather_title">Tiempo</string>
+    <string name="weather_day">Día de la ruta: %1$s</string>
+    <string name="weather_prev_day">Día anterior</string>
+    <string name="weather_next_day">Día siguiente</string>
+    <string name="weather_fetch">Ver pronóstico</string>
+    <string name="weather_update">Actualizar pronóstico</string>
+    <string name="weather_loading">Obteniendo el pronóstico…</string>
+    <string name="weather_privacy">Solo las paradas, redondeadas a unos 5 a 10 km, y las horas van a Open-Meteo: ningún nombre, ninguna ruta, ni salida ni llegada exactas.</string>
+    <string name="weather_unavailable">Tiempo no disponible: sin conexión o el servicio no respondió. Inténtalo más tarde.</string>
+    <string name="weather_none">No hay pronóstico para estas horas: el pronóstico cubre los próximos 16 días.</string>
+    <string name="weather_fetched">Pronóstico del %1$s, %2$s · Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_stale">La ruta, sus horas o el día han cambiado desde este pronóstico: actualízalo.</string>
+    <string name="weather_default_start">Ninguna parada tiene hora: el pronóstico supone que sales a las %1$s.</string>
+    <string name="weather_rain">lluvia %1$d%</string>
+    <string name="weather_wind">viento %1$s</string>
+    <string name="weather_gusts">rachas %1$s</string>
+    <string name="weather_height">pronóstico para unos %1$s</string>
+    <string name="weather_cold">Frío en %1$s hacia las %2$s: unos %3$s</string>
+    <string name="weather_ice">Riesgo de hielo en %1$s hacia las %2$s: unos %3$s</string>
+    <string name="weather_turn_off">Desactivar el tiempo</string>
     <string name="purpose_meeting">Punto de encuentro</string>
     <string name="purpose_fuel">Gasolina</string>
     <string name="purpose_coffee">Café</string>
@@ -1706,4 +1728,5 @@
     <string name="loop_not_covered">No hay datos de carreteras en el teléfono aquí. Descarga primero esta zona y vuelve a intentarlo.</string>
     <string name="loop_no_route">No se encontró ninguna ruta circular desde aquí. Prueba otra longitud o mueve la salida.</string>
     <string name="whats_new_503_loops">Ruta circular desde aquí: di cuántos km o cuánto tiempo y la app encuentra rutas circulares desde donde estás, con las carreteras del teléfono. Elige una y será una ruta normal. Se puede desactivar en los ajustes.</string>
+    <string name="whats_new_507_weather">Tiempo a lo largo de la ruta: en la hoja de ruta elige el día y toca Ver pronóstico para ver lluvia, temperatura y viento en cada parada cuando llegues, con un aviso cuando haga frío. Solo van puntos redondeados a Open-Meteo, el pronóstico se queda para usarlo sin conexión y se puede desactivar.</string>
 </resources>
