@@ -11,6 +11,12 @@ import io.github.nanunic9379.rideplan.resources.whats_new_418_report
 import io.github.nanunic9379.rideplan.resources.whats_new_418_stats
 import io.github.nanunic9379.rideplan.resources.whats_new_418_surface
 import io.github.nanunic9379.rideplan.resources.whats_new_418_tour
+import io.github.nanunic9379.rideplan.resources.whats_new_493_coverage
+import io.github.nanunic9379.rideplan.resources.whats_new_493_fixes
+import io.github.nanunic9379.rideplan.resources.whats_new_493_fuel
+import io.github.nanunic9379.rideplan.resources.whats_new_493_group
+import io.github.nanunic9379.rideplan.resources.whats_new_493_pip
+import io.github.nanunic9379.rideplan.resources.whats_new_493_prices
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -22,6 +28,8 @@ class WhatsNewRelease(val code: Int, val items: List<Highlight>, val offersTour:
 
 /**
  * Every release with highlights, keyed by its official version code (v0.1.<code>), oldest first.
+ * What's New opens at every update anyway (see [WhatsNewCatalog]): a release with no entry here
+ * shows a single "Fixes and improvements" line.
  * The one table to touch when a release brings something riders should know about: add a release
  * here and its strings in every language. `WhatsNewCoverageTest` fails when the newest entry falls
  * too far behind the version being built (see docs/handbook/maintainers.md, Releases).
@@ -46,6 +54,21 @@ object WhatsNewHighlights {
                 Highlight(AppIcons.Moto, Res.string.whats_new_418_surface),
                 Highlight(AppIcons.Upload, Res.string.whats_new_418_csv),
                 Highlight(AppIcons.Explore, Res.string.whats_new_418_tour),
+            ),
+            offersTour = true,
+        ),
+        // Group menu and detours (#444, #449), floating next turn (#448), daily prices (#446),
+        // Balkans and Turkey (#447), clustered fuel stations (#441), lean and crash report (#442, #443).
+        // The tour gained a group ride step.
+        WhatsNewRelease(
+            493,
+            listOf(
+                Highlight(AppIcons.Group, Res.string.whats_new_493_group),
+                Highlight(AppIcons.Route, Res.string.whats_new_493_pip),
+                Highlight(AppIcons.Fuel, Res.string.whats_new_493_prices),
+                Highlight(AppIcons.Map, Res.string.whats_new_493_coverage),
+                Highlight(AppIcons.Pin, Res.string.whats_new_493_fuel),
+                Highlight(AppIcons.Shield, Res.string.whats_new_493_fixes),
             ),
             offersTour = true,
         ),

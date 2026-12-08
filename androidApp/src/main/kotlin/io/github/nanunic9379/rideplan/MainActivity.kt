@@ -368,6 +368,7 @@ class MainActivity : ComponentActivity() {
             markSeen = { versionCode ->
                 whatsNewPreferences.edit().putInt("last_seen_version_code", versionCode).apply()
             },
+            lastSeenVersionCode = lastSeenVersionCode,
         )
         nostr = nostrService()
         val rideDetection = io.github.nanunic9379.rideplan.personal.RideDetectionActions(

@@ -23,27 +23,29 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.whats_new_all_changes
 import io.github.nanunic9379.rideplan.resources.whats_new_done
+import io.github.nanunic9379.rideplan.resources.whats_new_generic
 import io.github.nanunic9379.rideplan.resources.whats_new_intro
 import io.github.nanunic9379.rideplan.resources.whats_new_take_tour
 import io.github.nanunic9379.rideplan.resources.whats_new_title
+import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The highlights of [releaseCode] from [WhatsNewHighlights]. [onOpenReleases] opens the full list
- * of changes on GitHub; [onTour] (when the release offers it) closes the dialog and starts the
- * guided tour.
+ * The highlights of [releases] (newest first, from [WhatsNewCatalog.releasesSince]); with none, a
+ * single generic "Fixes and improvements" line, so every update says something. [onOpenReleases]
+ * opens the full list of changes on GitHub; [onTour] (when one of the releases offers it) closes the
+ * dialog and starts the guided tour.
  */
 @Composable
 fun WhatsNewDialog(
-    releaseCode: Int,
+    releases: List<WhatsNewRelease>,
     onDismiss: () -> Unit,
     onOpenReleases: (() -> Unit)? = null,
     onTour: (() -> Unit)? = null,
 ) {
-    val release = WhatsNewHighlights.release(releaseCode) ?: return
-    if (release.items.isEmpty()) return
-    val tour = onTour?.takeIf { release.offersTour }
+    val items = releases.flatMap { it.items }.ifEmpty { listOf(Highlight(AppIcons.Check, Res.string.whats_new_generic)) }
+    val tour = onTour?.takeIf { releases.any { it.offersTour } }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -51,7 +53,7 @@ fun WhatsNewDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.whats_new_intro))
-                release.items.forEach { highlight ->
+                items.forEach { highlight ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.Start,

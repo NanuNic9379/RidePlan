@@ -27,7 +27,7 @@ class TourCatalogTest {
     fun stepsAreShortAndHaveUniqueKeys() {
         val keys = TourStep.entries.map { it.key }
         assertEquals(keys.size, keys.toSet().size)
-        assertTrue(keys.size in 10..12, "A tour of ${keys.size} steps: keep it between 10 and 12")
+        assertTrue(keys.size in 10..13, "A tour of ${keys.size} steps: keep it between 10 and 13")
     }
 
     @Test

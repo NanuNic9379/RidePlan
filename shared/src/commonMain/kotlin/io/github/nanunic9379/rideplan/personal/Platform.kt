@@ -114,22 +114,29 @@ class RideDetectionActions(
 
 enum class RideDetectionStatus { OFF, WAITING, RECORDING, NAVIGATION }
 
-/** First-launch state for the bundled What's New dialog. The platform persists the dismissed build. */
+/**
+ * State of the bundled What's New dialog. The platform persists the build it was dismissed on
+ * ([markSeen]); [lastSeenVersionCode] is that build as read at startup, null when none was stored.
+ */
 @Stable
 class WhatsNewActions(
     val versionCode: Int,
     val isDebugBuild: Boolean,
     showAtStartup: Boolean,
     private val markSeen: (Int) -> Unit,
+    lastSeenVersionCode: Int? = null,
 ) {
     var isOpen by mutableStateOf(showAtStartup)
         private set
-    var releaseCode by mutableStateOf(WhatsNewCatalog.latestFor(versionCode, isDebugBuild))
+
+    /** What the open dialog lists, newest first; empty = the generic "Fixes and improvements" line. */
+    var releases by mutableStateOf(WhatsNewCatalog.releasesSince(versionCode, isDebugBuild, lastSeenVersionCode))
         private set
 
+    /** Opened again from Info and updates: the highlights of the newest release with some. */
     fun openLatest() {
         val latest = WhatsNewCatalog.latestFor(versionCode, isDebugBuild) ?: return
-        releaseCode = latest
+        releases = listOfNotNull(WhatsNewHighlights.release(latest))
         isOpen = true
     }
 
@@ -138,13 +145,14 @@ class WhatsNewActions(
         markSeen(versionCode)
     }
 
-    val canOpenLatest: Boolean get() = releaseCode != null
+    val canOpenLatest: Boolean get() = WhatsNewCatalog.latestFor(versionCode, isDebugBuild) != null
 }
 
 /**
  * Release codes are the official version codes (v0.1.<code>). Debug builds use the same code without +100.
- * A release's highlights show once, at the first start of that release or of any later one, so riders
- * who skip versions still see them.
+ * What's New opens once at every update, never on a fresh install (the guided tour is offered there).
+ * It lists the highlights of every release since the one last seen, so riders who skip versions still
+ * see them; an update with no highlights shows a single "Fixes and improvements" line.
  */
 object WhatsNewCatalog {
     private val releasesWithHighlights get() = WhatsNewHighlights.codes
@@ -162,12 +170,25 @@ object WhatsNewCatalog {
 
     /**
      * [freshInstall]: the app was installed with this very build. A new rider sees the welcome
-     * screen, not a list of changes to an app they have never used.
+     * screen and the tour offer, not a list of changes to an app they have never used.
      */
     fun shouldShow(versionCode: Int, isDebugBuild: Boolean, lastSeenVersionCode: Int?, freshInstall: Boolean = false): Boolean {
-        val latest = latestFor(versionCode, isDebugBuild) ?: return false
         if (lastSeenVersionCode == null) return !freshInstall
-        return officialCode(lastSeenVersionCode, isDebugBuild) < latest
+        return officialCode(versionCode, isDebugBuild) > officialCode(lastSeenVersionCode, isDebugBuild)
+    }
+
+    /**
+     * The releases with highlights newer than [lastSeenVersionCode] and not newer than the installed
+     * build, newest first. With nothing stored (an update from a version that kept no record) only
+     * the newest release, rather than the whole history.
+     */
+    fun releasesSince(versionCode: Int, isDebugBuild: Boolean, lastSeenVersionCode: Int?): List<WhatsNewRelease> {
+        val installed = officialCode(versionCode, isDebugBuild)
+        if (lastSeenVersionCode == null) {
+            return listOfNotNull(latestFor(versionCode, isDebugBuild)?.let(WhatsNewHighlights::release))
+        }
+        val seen = officialCode(lastSeenVersionCode, isDebugBuild)
+        return WhatsNewHighlights.releases.filter { it.code in (seen + 1)..installed }.sortedByDescending { it.code }
     }
 }
 
