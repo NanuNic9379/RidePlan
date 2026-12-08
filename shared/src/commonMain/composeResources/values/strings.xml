@@ -1543,6 +1543,18 @@
     <string name="friend_speed_now">%1$s now</string>
     <string name="friend_speed_cruise">cruising %1$s</string>
     <string name="friend_speeds_switch">Show riders’ speed</string>
+    <!-- Group ride detours (#407) -->
+    <string name="detour_switch">Detours: go to a rider or take the fastest way</string>
+    <string name="detour_go">Ride there</string>
+    <string name="detour_go_desc">Go to %1$s, the group route is put on hold</string>
+    <string name="detour_fastest">Take the fastest way</string>
+    <string name="detour_fastest_hint">Leave the group route and ride to the finish on the fastest roads.</string>
+    <string name="detour_to_rider">Going to %1$s</string>
+    <string name="detour_to_finish">Fastest way to the finish</string>
+    <string name="detour_on_hold">The group route is on hold.</string>
+    <string name="detour_resume">Back to group route</string>
+    <string name="detour_failed">No way found from here: the phone has no road data for this area. Keep following the group route.</string>
+    <string name="detour_dismiss">OK</string>
     <string name="battery_saver_title">Battery saver while navigating</string>
     <string name="battery_saver_off">Off</string>
     <string name="battery_saver_auto">Automatic</string>

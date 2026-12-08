@@ -413,6 +413,22 @@ class NavigationSession(
     /** The road being followed: the ride's, or the one computed after leaving it. */
     val ride: Ride get() = navigator.route.ride
 
+    /** A detour from the group's route in progress (#407); null while on the planned route. */
+    var detour by mutableStateOf<Detour?>(null)
+        private set
+    /** The last detour could not be computed (no road data here): the planned route goes on. */
+    var detourFailed by mutableStateOf(false)
+        private set
+    /** The planned route, on hold while a [detour] is followed. */
+    private var held: Navigator? = null
+    private var detourJob: Job? = null
+    /** Where the road of a detour to a rider was computed to, and when (fix time). */
+    private var detourRoutedTo: LatLon? = null
+    private var detourRoutedAtMs = 0L
+
+    /** The planned route, also while a detour is followed: for the group's gaps along it. */
+    val plannedRoute: NavRoute get() = held?.route ?: navigator.route
+
     /** Starts navigation, also again after the permission was refused or after the idle pause. */
     fun start() {
         scope.launch {
@@ -462,6 +478,7 @@ class NavigationSession(
 
     fun stop() {
         rerouteJob?.cancel()
+        detourJob?.cancel()
         idleJob?.cancel()
         stopBackground()
         platform.stopLocation()
@@ -520,7 +537,8 @@ class NavigationSession(
     fun addFuelStop(at: StationOnRide) {
         val fix = lastFix ?: return
         val current = update ?: return
-        if (!navigator.route.canReroute || rerouting) return
+        // The station is placed along the planned road: not on a detour.
+        if (!navigator.route.canReroute || rerouting || detour != null) return
         val stop = Stop(at.station.label, at.station.point, Stop.Kind.STOP)
         reroute(fix, current, navigator.remainingStopsWith(stop, at.km * 1000))
     }
@@ -548,14 +566,24 @@ class NavigationSession(
         update = u
         if (u.onRoute) rerouteFailed = false
         var finished = false
+        // On the way to a rider (#407) their place is not the finish: reaching them brings the group route back.
+        val toRider = detour as? Detour.ToRider
+        var reachedRider = toRider != null && GroupDetour.reached(fix.point, toRider.target)
         for (a in u.announcements) {
             if (a is Announcement.Arrived && a.stop.finish) {
+                if (toRider != null) {
+                    reachedRider = true
+                    continue
+                }
                 arrived = true
                 finished = true
             }
             speak(a)
         }
-        if (u.reroute && rerouteJob?.isActive != true) reroute(fix, u)
+        if (toRider != null && reachedRider) {
+            speak(Announcement.Arrived(StopMark(0, Stop(toRider.nickname, toRider.target), u.alongM, arrival = true, finish = false)))
+            endDetour()
+        } else if (u.reroute && rerouteJob?.isActive != true && detourJob?.isActive != true) reroute(fix, u)
         followGuide(fix, u)
         applySaver()
         // Sharing stops at the finish (#199); the fix that reached it is not sent.
@@ -886,12 +914,113 @@ class NavigationSession(
         }
     }
 
-    private fun reroute(fix: Fix, u: NavUpdate, stops: List<Stop> = navigator.remainingStops()) {
-        val options = original.route?.options ?: RouteOptions()
+    /**
+     * "Go to this rider" (#407): the planned route is put on hold and the road leads to [target],
+     * the rider's last known place; it follows them as they move ([moveDetourTarget]).
+     */
+    fun goToRider(id: String, nickname: String, target: LatLon) = startDetour(Detour.ToRider(id, nickname, target))
+
+    /** "Take the fastest way" (#407): the planned route is put on hold, the fastest road leads to the finish. */
+    fun takeFastestWay() = startDetour(Detour.Fastest)
+
+    /** "Back to group route" (#407): the planned route again, rejoined from where the rider is. */
+    fun resumeGroupRoute() {
+        if (detourJob?.isActive == true) {
+            detourJob?.cancel()
+            rerouting = false
+        }
+        if (held == null) return
+        endDetour()
+        lastFix?.let(::onFix)
+    }
+
+    fun dismissDetourFailed() {
+        detourFailed = false
+    }
+
+    /**
+     * The rider being reached moved (#407): the road is computed again when they moved far enough
+     * and the last road is old enough ([GroupDetour.shouldFollow]).
+     */
+    fun moveDetourTarget(id: String, target: LatLon) {
+        val d = detour as? Detour.ToRider ?: return
+        if (d.id != id || d.target == target) return
+        val moved = d.copy(target = target)
+        detour = moved
+        val fix = lastFix ?: return
+        if (detourJob?.isActive == true || !GroupDetour.shouldFollow(detourRoutedTo, target, detourRoutedAtMs, fix.timeMs)) return
+        detourJob = scope.launch {
+            val fresh = routeDetour(fix, moved) ?: return@launch
+            if (detour != moved) return@launch
+            navigator = Navigator(NavRoute(fresh))
+            lastFix?.let(::onFix)
+        }
+    }
+
+    private fun startDetour(next: Detour) {
+        val fix = lastFix
+        detourJob?.cancel()
+        detourFailed = false
+        if (fix == null) {
+            detourFailed = true
+            return
+        }
+        rerouteJob?.cancel()
+        rerouting = true
+        publishNotice()
+        detourJob = scope.launch {
+            val fresh = routeDetour(fix, next)
+            rerouting = false
+            if (fresh == null) {
+                detourFailed = true
+                publishNotice()
+                return@launch
+            }
+            if (held == null) held = navigator
+            detour = next
+            rerouteFailed = false
+            navigator = Navigator(NavRoute(fresh))
+            lastFix?.let(::onFix)
+        }
+    }
+
+    /** The road of [d] from [fix], on the road data on the phone; null when there is none. */
+    private suspend fun routeDetour(fix: Fix, d: Detour): Ride? {
+        val planned = held?.route?.ride ?: navigator.route.ride
+        if (d is Detour.ToRider) {
+            detourRoutedTo = d.target
+            detourRoutedAtMs = fix.timeMs
+        }
+        val options = GroupDetour.options(original.route?.options ?: RouteOptions())
+        val fresh = runCatching {
+            platform.reroute(original, fix.point, update?.bearing ?: fix.bearing, GroupDetour.stops(d, planned.stops), options)
+        }.getOrNull()
+        return fresh?.takeIf { !it.straightLines && it.line.size >= 2 }
+    }
+
+    /** The planned route comes back; the next fix rejoins it (off it, a new road to the stops ahead). */
+    private fun endDetour() {
+        val planned = held ?: return
+        // A road being computed for the detour must not replace the planned route afterwards.
+        if (rerouteJob?.isActive == true) {
+            rerouteJob?.cancel()
+            rerouting = false
+        }
+        held = null
+        detour = null
+        detourRoutedTo = null
+        navigator = planned
+    }
+
+    private fun reroute(fix: Fix, u: NavUpdate, stops: List<Stop>? = null) {
+        val d = detour
+        // Off the road of a detour: a new one to the same place, with the detour's options.
+        val to = stops ?: d?.let { GroupDetour.stops(it, held?.route?.ride?.stops ?: original.stops) } ?: navigator.remainingStops()
+        val options = (original.route?.options ?: RouteOptions()).let { if (d != null) GroupDetour.options(it) else it }
         rerouting = true
         publishNotice()
         rerouteJob = scope.launch {
-            val fresh = runCatching { platform.reroute(original, fix.point, u.bearing ?: fix.bearing, stops, options) }.getOrNull()
+            val fresh = runCatching { platform.reroute(original, fix.point, u.bearing ?: fix.bearing, to, options) }.getOrNull()
             rerouting = false
             if (fresh == null || fresh.straightLines) {
                 rerouteFailed = true

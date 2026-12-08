@@ -220,6 +220,8 @@ data class AppSettings(
     val breakReminderMinutes: Int = 120,
     /** Riders' current and cruising speed in the group menu during navigation (#433). */
     val riderSpeeds: Boolean = true,
+    /** "Go to this rider" and "Take the fastest way" in the group menu during navigation (#407). */
+    val groupDetours: Boolean = true,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */
     val autoRecenter: Boolean = true,
     /** Warnings before tight hairpins during navigation. */

@@ -265,10 +265,11 @@ fun friendSpeedText(f: FriendView): String? {
 
 /**
  * One rider in the group menu (#200, #433): name, how far ahead or behind, last update and, with
- * [showSpeed], how fast they ride now and their cruising speed. A tap shows them on the map.
+ * [showSpeed], how fast they ride now and their cruising speed. A tap shows them on the map;
+ * [onGoTo], when given, adds "Ride there" (#407).
  */
 @Composable
-internal fun FriendRow(f: FriendView, showSpeed: Boolean, onClick: () -> Unit) {
+internal fun FriendRow(f: FriendView, showSpeed: Boolean, onGoTo: (() -> Unit)? = null, onClick: () -> Unit) {
     val age = friendAgeText(f.ageMs)
     val distance = friendDistanceText(f)
     val speed = if (showSpeed) friendSpeedText(f) else null
@@ -299,6 +300,8 @@ internal fun FriendRow(f: FriendView, showSpeed: Boolean, onClick: () -> Unit) {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = if (f.stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.tertiary)
             }
         }
+        // "Go to this rider" (#407): a road to them, the group route on hold.
+        onGoTo?.let { GoToRiderButton(f, it) }
     }
 }
 

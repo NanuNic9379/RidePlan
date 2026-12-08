@@ -1543,6 +1543,18 @@
     <string name="friend_speed_now">ahora %1$s</string>
     <string name="friend_speed_cruise">crucero %1$s</string>
     <string name="friend_speeds_switch">Mostrar la velocidad de los motoristas</string>
+    <!-- Group ride detours (#407) -->
+    <string name="detour_switch">Desvíos: ir hasta un motorista o tomar el camino más rápido</string>
+    <string name="detour_go">Ir allí</string>
+    <string name="detour_go_desc">Ir hasta %1$s, la ruta del grupo queda en pausa</string>
+    <string name="detour_fastest">Tomar el camino más rápido</string>
+    <string name="detour_fastest_hint">Deja la ruta del grupo y ve al destino por las carreteras más rápidas.</string>
+    <string name="detour_to_rider">Hacia %1$s</string>
+    <string name="detour_to_finish">Camino más rápido al destino</string>
+    <string name="detour_on_hold">La ruta del grupo está en pausa.</string>
+    <string name="detour_resume">Volver a la ruta del grupo</string>
+    <string name="detour_failed">No se encontró camino desde aquí: el teléfono no tiene datos de carreteras de esta zona. Sigue la ruta del grupo.</string>
+    <string name="detour_dismiss">OK</string>
     <string name="battery_saver_title">Ahorro de batería al navegar</string>
     <string name="battery_saver_off">No</string>
     <string name="battery_saver_auto">Automático</string>
