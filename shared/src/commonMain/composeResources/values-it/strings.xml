@@ -1631,9 +1631,9 @@
     <string name="nav_battery_used">Batteria usata: %1$s in %2$s</string>
     <string name="nav_battery_used_rate">Batteria usata: %1$s in %2$s, %3$s ogni ora</string>
     <string name="auto_ride_title">Rilevamento automatico dei giri</string>
-    <string name="auto_ride_body">Rileva i giri in background senza avviare la navigazione.</string>
+    <string name="auto_ride_body">Registra i giri in background senza navigazione. Resta attivo finché non lo spegni.</string>
     <string name="auto_ride_consent_title">Attivare il rilevamento automatico?</string>
-    <string name="auto_ride_consent_text">RidePlan usa il GPS con un servizio in primo piano per rilevare un giro e registrarlo in background. GPS e sensori abilitati restano su questo telefono. Vedrai una notifica permanente; puoi fermare la registrazione dalla notifica o dall'app. Il consumo della batteria può aumentare.</string>
+    <string name="auto_ride_consent_text">RidePlan usa il GPS con un servizio in primo piano per rilevare un giro e registrarlo in background. GPS e sensori abilitati restano su questo telefono. Vedrai una notifica permanente. Resta attivo, anche dopo il riavvio del telefono, finché non lo spegni qui o dalla notifica. Ascolta piano quando il telefono è fermo, ma il consumo della batteria può aumentare.</string>
     <string name="auto_ride_start">Avvia rilevamento</string>
     <string name="auto_ride_stop">Ferma rilevamento</string>
     <string name="auto_ride_shortcut">Aggiungi scorciatoia alla schermata Home</string>
@@ -1642,6 +1642,16 @@
     <string name="auto_ride_status_waiting">In attesa di movimento</string>
     <string name="auto_ride_status_recording">Registrazione in corso</string>
     <string name="auto_ride_status_navigation">In pausa durante la navigazione</string>
+    <string name="detect_crash_title">Rileva le cadute anche senza navigazione</string>
+    <string name="detect_crash_text">Controlla in background ogni volta che guidi, con il telefono sul supporto. Resta attivo, anche dopo un riavvio, finché non lo spegni.</string>
+    <string name="detect_crash_needs_alert">Prima attiva l’avviso di caduta e aggiungi un contatto.</string>
+    <string name="detect_crash_consent_title">Controllare le cadute in background?</string>
+    <string name="detect_crash_consent_text">RidePlan usa il GPS con un servizio in primo piano per capire quando guidi, poi i sensori di movimento per rilevare una caduta, anche senza navigazione. Nulla lascia il telefono se non parte un avviso. Vedrai una notifica permanente. Resta attivo, anche dopo il riavvio del telefono, finché non lo spegni. Ascolta piano quando il telefono è fermo, ma il consumo della batteria può aumentare.</string>
+    <string name="detect_crash_start">Attiva</string>
+    <string name="detect_notice_location">La posizione non è consentita: il rilevamento in background è in pausa.</string>
+    <string name="detect_notice_notifications">Le notifiche sono spente: Android nasconde lo stato del rilevamento e il pulsante «Sto bene» dell’avviso di caduta.</string>
+    <string name="detect_notice_restart">Dopo il riavvio del telefono il rilevamento aspetta un tocco sulla sua notifica. Consenti la posizione «Sempre» per farlo ripartire da solo.</string>
+    <string name="detect_notice_fix">Consenti</string>
     <string name="poi_toggle">Punti di interesse sulla mappa</string>
     <string name="poi_on">Visibili</string>
     <string name="poi_off">Nascosti</string>
@@ -1744,10 +1754,15 @@
     <string name="places_move_up">Sposta su</string>
     <string name="places_here">La mia posizione</string>
     <string name="places_here_failed">La posizione non è disponibile ora. Scegli un’altra opzione.</string>
+    <string name="places_search">Cerca un indirizzo</string>
+    <string name="places_search_loading">Ricerca in corso…</string>
+    <string name="places_search_failed">Ricerca non riuscita. Controlla la connessione o scegli un’altra opzione.</string>
     <string name="places_full">Hai raggiunto il limite di luoghi salvati. Eliminane uno per aggiungerne un altro.</string>
     <string name="whats_new_505_places">Luoghi salvati: aggiungi casa o lavoro, poi toccali sulla mappa Esplora e la navigazione parte sulla strada più veloce da dove sei, senza salvare un giro. I luoghi non lasciano mai il telefono. Si spengono in Luoghi salvati.</string>
     <string name="whats_new_507_weather">Meteo lungo il giro: nella scheda del giro scegli il giorno e tocca Previsioni per vedere pioggia, temperatura e vento a ogni sosta quando ci arrivi, con un avviso quando fa freddo. A Open-Meteo vanno solo punti arrotondati, le previsioni restano anche offline e si può spegnere.</string>
     <string name="whats_new_508_group_warnings">Giri di gruppo: gli avvisi “fermo” e “rimasto indietro” hanno i loro interruttori nel menu Gruppo, voce compresa, e la mappa del giro mostra ultimo aggiornamento e distanza di ogni motociclista. Un pulsante sulla mappa li nasconde.</string>
+    <string name="menu_add_home_screen">Aggiungi alla schermata Home</string>
+    <string name="whats_new_509_shortcut">Giro sulla schermata Home: apri un giro salvato, tocca i tre puntini e scegli Aggiungi alla schermata Home. Un tocco apre quel giro, pronto per navigare. La scorciatoia contiene solo il giro e il nome che gli hai dato, e smette di funzionare se elimini il giro.</string>
     <string name="nearby_switch">Motociclisti vicini via Bluetooth</string>
     <string name="nearby_note">Senza segnale, le moto entro circa 50 m si vedono lo stesso. Via radio passa solo la posizione cifrata. Consuma un po’ più di batteria.</string>
     <string name="nearby_off">Il Bluetooth è spento: accendilo per vedere i motociclisti vicini.</string>
@@ -1763,4 +1778,5 @@
     <string name="profile_picture_share">Mostra la mia foto al gruppo</string>
     <string name="profile_picture_share_sub">Spento di base. La vedono solo i motociclisti del tuo gruppo, cifrata come la tua posizione, mentre condividi la posizione. La foto viene ritagliata e rimpicciolita, nient’altro viene conservato.</string>
     <string name="whats_new_512_picture">Una foto per i giri in gruppo: sceglila nel profilo e accendi “Mostra la mia foto al gruppo”. I motociclisti del gruppo la vedono sulla mappa e nel menu Gruppo, cifrata come la posizione; senza, vedono le tue iniziali.</string>
+    <string name="whats_new_511_always_on">Rilevamento sempre attivo: la registrazione automatica dei giri (scheda Tu) e il rilevamento cadute senza navigazione (Avviso di caduta) ora sono impostazioni a sé. Una volta accesi funzionano in background, anche dopo un riavvio, finché non li spegni, e ascoltano piano quando il telefono è fermo.</string>
 </resources>

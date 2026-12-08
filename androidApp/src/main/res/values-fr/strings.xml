@@ -17,10 +17,9 @@
     <string name="ride_report_saved_text">%1$s, dans %2$s</string>
     <string name="ride_report_open">Ouvrir</string>
     <string name="ride_report_share">Partager</string>
-    <string name="auto_ride_channel">Détection automatique des trajets</string>
+    <string name="auto_ride_channel">Détection des trajets et des chutes</string>
     <string name="auto_ride_needs_consent">Ouvre RidePlan, onglet Moi, et autorise d’abord la détection automatique.</string>
     <string name="auto_ride_location_needed">La détection automatique a besoin de l’autorisation de localisation.</string>
-    <string name="auto_ride_stopped">La détection automatique s’est arrêtée. Ouvre RidePlan pour la relancer.</string>
     <string name="auto_ride_notification_waiting">En attente de mouvement. Les trajets enregistrés restent sur ce téléphone.</string>
     <string name="auto_ride_notification_recording">Trajet détecté. Le GPS et les capteurs activés sont enregistrés.</string>
     <string name="auto_ride_notification_navigation">En pause : la navigation enregistre ce trajet.</string>
@@ -31,4 +30,13 @@
     <string name="auto_ride_notification_permission">Autorisez les notifications pour démarrer la détection automatique.</string>
     <string name="auto_ride_shortcut_unavailable">Ce launcher ne peut pas épingler de raccourcis.</string>
     <string name="auto_ride_shortcut_long">Démarrer la détection automatique de RidePlan</string>
+    <string name="detect_notification_crash">Détection des chutes activée. Les capteurs de mouvement démarrent quand vous roulez.</string>
+    <string name="detect_notification_both">Attentif aux trajets et aux chutes. Tout reste sur ce téléphone.</string>
+    <string name="detect_notification_navigation_crash">En pause : la navigation surveille les chutes.</string>
+    <string name="detect_resume_tap">La détection des trajets et des chutes est en pause après un redémarrage. Touchez pour la réactiver.</string>
+    <string name="detect_resume_open">La détection des trajets et des chutes est en pause : ouvrez RidePlan et autorisez la localisation.</string>
+    <string name="detect_crash_location_needed">La détection des chutes a besoin de l’autorisation de localisation pour savoir quand vous roulez.</string>
+    <string name="detect_crash_notification_permission">Autorisez les notifications : l’alerte de chute y affiche le bouton « Je vais bien ».</string>
+    <string name="ride_shortcut_disabled">Cette sortie a été supprimée.</string>
+    <string name="ride_shortcut_missing">Cette sortie n’est plus dans vos sorties.</string>
 </resources>

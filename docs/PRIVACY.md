@@ -39,12 +39,18 @@ your ride group (see **Sharing your position with the group** below).
 - `INTERNET`, for the uses in the table above.
 - `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`, for a one-shot current position when you ask to
   center the map or plan from where you are, and for continuous updates during navigation or when you
-  explicitly enable **Automatic ride detection**. Both use a foreground service with a visible
-  notification. Automatic detection pauses while navigation records. There is no
-  `ACCESS_BACKGROUND_LOCATION`: these features use Android foreground services. Positions are used on
-  the phone and leave it only when you export an outing yourself, a crash alert texts it to your
-  contacts, or you share it with your ride group during navigation (encrypted, see below).
-- `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`: for navigation and opt-in automatic
+  explicitly enable **Automatic ride detection** or **Crash detection outside navigation**. Both use a
+  foreground service with a visible notification. These two settings stay on, also after a reboot,
+  until you turn them off; while the phone lies still they ask for a position about once a minute,
+  and both pause while navigation records. Positions are used on the phone and leave it only when you
+  export an outing yourself, a crash alert texts it to your contacts, or you share it with your ride
+  group during navigation (encrypted, see below).
+- `ACCESS_BACKGROUND_LOCATION` ("Allow all the time"), optional and never asked at install: only from
+  the notice next to those two switches. It only lets the detection start again by itself after a
+  reboot or an app update (Android 14+ requires it for that); without it a notification asks you to
+  tap once. It reads no position beyond what the visible detection service already reads.
+- `RECEIVE_BOOT_COMPLETED`: brings that detection back after a reboot, only when you left it on.
+- `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_LOCATION`: for navigation and the opt-in ride and crash
   detection.
 - On Android 13+, `POST_NOTIFICATIONS`: used for optional background update alerts and visible
   notifications for navigation and automatic ride detection. Automatic detection asks for it before

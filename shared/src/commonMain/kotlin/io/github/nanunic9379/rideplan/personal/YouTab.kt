@@ -94,6 +94,10 @@ import io.github.nanunic9379.rideplan.resources.auto_ride_status_waiting
 import io.github.nanunic9379.rideplan.resources.auto_ride_status_recording
 import io.github.nanunic9379.rideplan.resources.auto_ride_status_navigation
 import io.github.nanunic9379.rideplan.resources.nav_not_now
+import io.github.nanunic9379.rideplan.resources.detect_notice_fix
+import io.github.nanunic9379.rideplan.resources.detect_notice_location
+import io.github.nanunic9379.rideplan.resources.detect_notice_notifications
+import io.github.nanunic9379.rideplan.resources.detect_notice_restart
 import io.github.nanunic9379.rideplan.personal.RideDetectionStatus
 import io.github.nanunic9379.rideplan.resources.places_count
 import io.github.nanunic9379.rideplan.resources.places_title
@@ -183,12 +187,13 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
                     RideDetectionStatus.RECORDING -> stringResource(Res.string.auto_ride_status_recording)
                     RideDetectionStatus.NAVIGATION -> stringResource(Res.string.auto_ride_status_navigation)
                 }
-                NavRow(
+                // A setting (#391): once on it stays on in the background, also after a restart.
+                SwitchRow(
                     AppIcons.Chart,
                     stringResource(Res.string.auto_ride_title),
                     if (detection.active) status else stringResource(Res.string.auto_ride_body),
-                    onClick = { if (detection.active) detection.stop() else consentOpen = true },
-                )
+                    checked = detection.active,
+                ) { on -> if (on) consentOpen = true else detection.stop() }
                 GroupDivider()
                 NavRow(
                     AppIcons.Route,
@@ -199,6 +204,8 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
                 )
             }
         }
+
+        if (detection != null && detection.active) DetectionNoticeCard(detection)
 
         if (consentOpen && detection != null) {
             AlertDialog(
@@ -313,6 +320,32 @@ private fun ProfilePictureSection(store: ProfileStore, pickPicture: (suspend () 
             checked = p.showPicture && p.picture != null,
             enabled = p.picture != null,
         ) { on -> store.update { it.copy(profile = it.profile.copy(showPicture = on)) } }
+    }
+}
+
+/**
+ * What keeps the always-on detection (#391) from working fully, next to its switch, with the one
+ * tap that fixes it. Nothing fails in silence.
+ */
+@Composable
+internal fun DetectionNoticeCard(detection: RideDetectionActions) {
+    val notice = detection.notice ?: return
+    val text = when (notice) {
+        DetectionNotice.LOCATION -> stringResource(Res.string.detect_notice_location)
+        DetectionNotice.NOTIFICATIONS -> stringResource(Res.string.detect_notice_notifications)
+        DetectionNotice.RESTART_NEEDS_TAP -> stringResource(Res.string.detect_notice_restart)
+    }
+    val warning = notice != DetectionNotice.RESTART_NEEDS_TAP
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        NoteCard(
+            if (warning) AppIcons.Warning else AppIcons.Info,
+            text,
+            if (warning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+            if (warning) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface,
+        )
+        TextButton(onClick = { detection.fix(notice) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+            Text(stringResource(Res.string.detect_notice_fix))
+        }
     }
 }
 

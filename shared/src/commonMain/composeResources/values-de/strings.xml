@@ -1631,9 +1631,9 @@
     <string name="nav_battery_used">Akku verbraucht: %1$s in %2$s</string>
     <string name="nav_battery_used_rate">Akku verbraucht: %1$s in %2$s, %3$s pro Stunde</string>
     <string name="auto_ride_title">Fahrten automatisch erkennen</string>
-    <string name="auto_ride_body">Fahrten im Hintergrund erkennen, ohne die Navigation zu starten.</string>
+    <string name="auto_ride_body">Fahrten im Hintergrund ohne Navigation aufzeichnen. Bleibt an, bis du es ausschaltest.</string>
     <string name="auto_ride_consent_title">Automatische Fahrterkennung aktivieren?</string>
-    <string name="auto_ride_consent_text">RidePlan verwendet GPS in einem Vordergrunddienst, um Fahrten zu erkennen und im Hintergrund aufzuzeichnen. GPS- und aktivierte Sensordaten bleiben auf diesem Telefon. Eine dauerhafte Benachrichtigung wird angezeigt; dort oder in der App kannst du die Aufzeichnung beenden. Der Akkuverbrauch kann steigen.</string>
+    <string name="auto_ride_consent_text">RidePlan verwendet GPS in einem Vordergrunddienst, um Fahrten zu erkennen und im Hintergrund aufzuzeichnen. GPS- und aktivierte Sensordaten bleiben auf diesem Telefon. Eine dauerhafte Benachrichtigung wird angezeigt. Es bleibt an, auch nach einem Neustart des Telefons, bis du es hier oder in der Benachrichtigung ausschaltest. Solange das Telefon still liegt, lauscht es nur selten, der Akkuverbrauch kann aber steigen.</string>
     <string name="auto_ride_start">Erkennung starten</string>
     <string name="auto_ride_stop">Erkennung beenden</string>
     <string name="auto_ride_shortcut">Startverknüpfung zum Startbildschirm</string>
@@ -1642,6 +1642,16 @@
     <string name="auto_ride_status_waiting">Wartet auf Bewegung</string>
     <string name="auto_ride_status_recording">Fahrt wird aufgezeichnet</string>
     <string name="auto_ride_status_navigation">Während der Navigation pausiert</string>
+    <string name="detect_crash_title">Stürze auch ohne Navigation erkennen</string>
+    <string name="detect_crash_text">Achtet im Hintergrund darauf, wann immer du fährst, mit dem Telefon in der Halterung. Bleibt an, auch nach einem Neustart, bis du es ausschaltest.</string>
+    <string name="detect_crash_needs_alert">Schalte zuerst den Sturzalarm ein und füge einen Kontakt hinzu.</string>
+    <string name="detect_crash_consent_title">Im Hintergrund auf Stürze achten?</string>
+    <string name="detect_crash_consent_text">RidePlan verwendet GPS in einem Vordergrunddienst, um zu merken, wann du fährst, und dann die Bewegungssensoren, um einen Sturz zu erkennen, auch ohne Navigation. Nichts verlässt das Telefon, außer ein Alarm wird gesendet. Eine dauerhafte Benachrichtigung wird angezeigt. Es bleibt an, auch nach einem Neustart des Telefons, bis du es ausschaltest. Solange das Telefon still liegt, lauscht es nur selten, der Akkuverbrauch kann aber steigen.</string>
+    <string name="detect_crash_start">Einschalten</string>
+    <string name="detect_notice_location">Der Standort ist nicht erlaubt: Die Erkennung im Hintergrund ist pausiert.</string>
+    <string name="detect_notice_notifications">Benachrichtigungen sind aus: Android blendet den Status der Erkennung und die Taste „Mir geht es gut“ des Sturzalarms aus.</string>
+    <string name="detect_notice_restart">Nach einem Neustart des Telefons wartet die Erkennung auf einen Tipp auf ihre Benachrichtigung. Erlaube den Standort „Immer“, damit sie von selbst wieder startet.</string>
+    <string name="detect_notice_fix">Erlauben</string>
     <string name="poi_toggle">Interessante Orte auf der Karte</string>
     <string name="poi_on">Angezeigt</string>
     <string name="poi_off">Ausgeblendet</string>
@@ -1744,10 +1754,15 @@
     <string name="places_move_up">Nach oben</string>
     <string name="places_here">Meine Position</string>
     <string name="places_here_failed">Die Position ist gerade nicht verfügbar. Wähle eine andere Option.</string>
+    <string name="places_search">Adresse suchen</string>
+    <string name="places_search_loading">Suche läuft…</string>
+    <string name="places_search_failed">Suche fehlgeschlagen. Prüfe die Verbindung oder wähle eine andere Option.</string>
     <string name="places_full">Du hast die Höchstzahl gespeicherter Orte erreicht. Lösche einen, um einen anderen hinzuzufügen.</string>
     <string name="whats_new_505_places">Gespeicherte Orte: Füge Zuhause oder Arbeit hinzu, tippe auf der Entdecken-Karte darauf, und die Navigation startet auf der schnellsten Straße von deinem Standort, ohne eine Tour zu speichern. Orte verlassen nie das Handy. Abschaltbar unter Gespeicherte Orte.</string>
     <string name="whats_new_507_weather">Wetter entlang der Tour: Wähle auf dem Tourblatt den Tag und tippe auf Vorhersage abrufen, um Regen, Temperatur und Wind an jedem Halt zur Ankunftszeit zu sehen, mit einer Warnung bei Kälte. Nur gerundete Punkte gehen an Open-Meteo, die Vorhersage bleibt offline lesbar, und es lässt sich ausschalten.</string>
     <string name="whats_new_508_group_warnings">Gruppentouren: Die Warnungen „steht“ und „zurückgefallen“ haben eigene Schalter im Menü Gruppe, auch für die Sprache, und die Tourkarte zeigt bei jedem Fahrer letzte Aktualisierung und Entfernung. Ein Knopf auf der Karte blendet sie aus.</string>
+    <string name="menu_add_home_screen">Zum Startbildschirm hinzufügen</string>
+    <string name="whats_new_509_shortcut">Tour auf dem Startbildschirm: Öffne eine gespeicherte Tour, tippe auf die drei Punkte und wähle Zum Startbildschirm hinzufügen. Ein Tipp öffnet die Tour, bereit zur Navigation. Die Verknüpfung enthält nur die Tour und den von dir gewählten Namen und funktioniert nicht mehr, wenn du die Tour löschst.</string>
     <string name="nearby_switch">Fahrer in der Nähe über Bluetooth</string>
     <string name="nearby_note">Ohne Empfang sehen sich Motorräder im Umkreis von etwa 50 m trotzdem. Über Funk geht nur der verschlüsselte Standort. Braucht etwas mehr Akku.</string>
     <string name="nearby_off">Bluetooth ist aus: schalte es ein, um Fahrer in der Nähe zu sehen.</string>
@@ -1763,4 +1778,5 @@
     <string name="profile_picture_share">Mein Bild meiner Gruppe zeigen</string>
     <string name="profile_picture_share_sub">Standardmäßig aus. Nur die Fahrer deiner Gruppe sehen es, verschlüsselt wie dein Standort, während du deinen Standort teilst. Das Foto wird zugeschnitten und verkleinert, sonst wird nichts davon behalten.</string>
     <string name="whats_new_512_picture">Ein Bild für Gruppenfahrten: wähle eins in deinem Profil und schalte „Mein Bild meiner Gruppe zeigen“ ein. Die Fahrer deiner Gruppe sehen es auf der Karte und im Menü Gruppe, verschlüsselt wie dein Standort; ohne Bild sehen sie deine Initialen.</string>
+    <string name="whats_new_511_always_on">Erkennung, die an bleibt: Die automatische Fahrtaufzeichnung (Tab Du) und die Sturzerkennung ohne Navigation (Sturzalarm) sind jetzt eigene Einstellungen. Einmal eingeschaltet arbeiten sie im Hintergrund weiter, auch nach einem Neustart, bis du sie ausschaltest, und lauschen nur selten, solange das Telefon still liegt.</string>
 </resources>

@@ -96,6 +96,8 @@ class PlatformActions(
      * could not be read. Null action = not offered on this platform (iOS for now).
      */
     val pickPicture: (suspend () -> io.github.nanunic9379.rideplan.live.RiderPicture?)? = null,
+    /** "Add to home screen" for a saved ride (#170); null where the launcher cannot pin shortcuts. */
+    val rideShortcut: RideShortcutActions? = null,
     /** Group positions between nearby bikes over Bluetooth (#201); null = not offered (iOS for now). */
     val nearby: io.github.nanunic9379.rideplan.live.NearbyBluetoothActions? = null,
 ) {
@@ -103,7 +105,14 @@ class PlatformActions(
     var exportNotice by mutableStateOf<Boolean?>(null)
 }
 
-/** Controls and status for the optional automatic recording service (#391). */
+/** Pins a launcher shortcut that opens one saved ride; Android asks the rider to confirm. */
+class RideShortcutActions(val pin: (rideId: String, name: String) -> Unit)
+
+/**
+ * Controls and status of the always-on background detection (#391): the automatic ride recording
+ * and the crash detection outside navigation, two settings that share one service. Each stays on,
+ * also after a restart, until the rider turns it off.
+ */
 @Stable
 class RideDetectionActions(
     active: Boolean,
@@ -111,20 +120,38 @@ class RideDetectionActions(
     private val stopAction: () -> Unit,
     private val shortcutAction: () -> Unit,
     private val navigationAction: (Boolean) -> Unit,
+    crashActive: Boolean = false,
+    /** Turns crash detection outside navigation on (after the permissions) or off. */
+    private val crashAction: (Boolean) -> Unit = {},
+    /** Opens what fixes a [DetectionNotice]: a permission request or the system settings. */
+    private val fixAction: (DetectionNotice) -> Unit = {},
+    /** The rider changed something the service depends on (the crash alert, its contacts). */
+    private val settingsAction: () -> Unit = {},
 ) {
     var active by mutableStateOf(active)
         private set
     var status by mutableStateOf(if (active) RideDetectionStatus.WAITING else RideDetectionStatus.OFF)
+        private set
+    /** Crash detection outside navigation is on. */
+    var crashActive by mutableStateOf(crashActive)
+        private set
+    /** A permission that keeps the detection from working fully; null when nothing is missing. */
+    var notice by mutableStateOf<DetectionNotice?>(null)
         private set
 
     fun start() = startAction()
     fun stop() = stopAction()
     fun addShortcut() = shortcutAction()
     fun navigationChanged(active: Boolean) = navigationAction(active)
+    fun setCrashDetection(on: Boolean) = crashAction(on)
+    fun fix(notice: DetectionNotice) = fixAction(notice)
+    fun settingsChanged() = settingsAction()
     fun update(active: Boolean, status: RideDetectionStatus) {
         this.active = active
         this.status = status
     }
+    fun updateCrash(active: Boolean) { crashActive = active }
+    fun updateNotice(notice: DetectionNotice?) { this.notice = notice }
 }
 
 enum class RideDetectionStatus { OFF, WAITING, RECORDING, NAVIGATION }

@@ -38,6 +38,9 @@ import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.nav.NavPip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import io.github.nanunic9379.rideplan.ride.RideShortcut
+import io.github.nanunic9379.rideplan.personal.RideShortcutActions
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
@@ -142,6 +145,10 @@ class MainActivity : ComponentActivity() {
         radio.refresh()
         nearbyAsked?.complete(radio.hasPermission())
         nearbyAsked = null
+    }
+    /** "Allow all the time" (#391), asked only from the notice next to the detection switches. */
+    private val backgroundLocationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        AutomaticRideService.settingsChanged(this)
     }
     private var contactPicked: CompletableDeferred<Uri?>? = null
     private val contactPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -431,8 +438,14 @@ class MainActivity : ComponentActivity() {
             stopAction = { AutomaticRideService.stop(this) },
             shortcutAction = ::pinAutomaticRideShortcut,
             navigationAction = { AutomaticRideService.navigationChanged(this, it) },
+            crashActive = RideDetectionRuntime.crashEnabled(this),
+            // Called from the crash detection consent dialog on the Emergency page (#391).
+            crashAction = { on -> if (on) startCrashDetection() else AutomaticRideService.setCrash(this, false) },
+            fixAction = ::fixDetectionNotice,
+            settingsAction = { AutomaticRideService.settingsChanged(this) },
         )
         RideDetectionRuntime.actions = rideDetection
+        RideDetectionRuntime.refreshNotice(this)
         // Groups, relays and private zones as they are now, read again at each use (#199).
         val nostrNow = nostr
         val storeNow = store
@@ -528,6 +541,7 @@ class MainActivity : ComponentActivity() {
             rideReport = rideReports.actions,
             rideDetection = rideDetection,
             pictureInPictureAvailable = pictureInPictureSupported(),
+            rideShortcut = RideShortcutActions(::pinRideShortcut).takeIf { ShortcutManagerCompat.isRequestPinShortcutSupported(this) },
         )
         onBackPressedDispatcher.addCallback(this, backToHome)
         addOnPictureInPictureModeChangedListener { info -> inPictureInPicture = info.isInPictureInPictureMode }
@@ -576,6 +590,7 @@ class MainActivity : ComponentActivity() {
         }
         if (intent?.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection()
         else if (savedInstanceState == null) handle(intent)
+        keepRideShortcutsInSync()
     }
 
     /** Resolve a readable default name for a map-planned ride; null keeps the existing fallback. */
@@ -612,6 +627,14 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         MediaSessionBridge.refreshAccess(this)
+        // Back in the app: a permission may have changed in the system settings, and a detection
+        // left paused after a reboot can start again now that the app is in the foreground (#391).
+        if (RideDetectionRuntime.actions != null) {
+            if (!AutomaticRideService.running && RideDetectionRuntime.plan(this).running && RideDetectionRuntime.hasLocation(this)) {
+                AutomaticRideService.ensureRunning(this)
+            }
+            RideDetectionRuntime.refreshNotice(this)
+        }
     }
 
     /** "Share" from Google Maps (text with the link) or opening a GPX/KML/KMZ file. */
@@ -626,6 +649,7 @@ class MainActivity : ComponentActivity() {
                     !text.isNullOrBlank() -> load { RideIntake.fromText(text) }
                 }
             }
+            ACTION_OPEN_RIDE -> openRideFromShortcut(intent.getStringExtra(EXTRA_RIDE_ID))
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
                 if (uri.scheme == "content" || uri.scheme == "file") load { RideIntake.fromUri(this, uri) }
                 else load { RideIntake.fromText(uri.toString()) }
@@ -693,6 +717,43 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Crash detection outside navigation (#391): location to know the rider moves, notifications for the alert. */
+    private fun startCrashDetection() {
+        lifecycleScope.launch {
+            if (!navigation.requestLocation()) {
+                Toast.makeText(this@MainActivity, R.string.detect_crash_location_needed, Toast.LENGTH_LONG).show()
+                RideDetectionRuntime.actions?.updateCrash(false)
+                return@launch
+            }
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this@MainActivity, R.string.detect_crash_notification_permission, Toast.LENGTH_LONG).show()
+                runCatching {
+                    startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                }
+                RideDetectionRuntime.actions?.updateCrash(false)
+                return@launch
+            }
+            AutomaticRideService.setCrash(this@MainActivity, true)
+        }
+    }
+
+    /** The fix button of the notice next to the detection switches (#391). */
+    private fun fixDetectionNotice(notice: io.github.nanunic9379.rideplan.personal.DetectionNotice) {
+        when (notice) {
+            io.github.nanunic9379.rideplan.personal.DetectionNotice.LOCATION -> lifecycleScope.launch {
+                navigation.requestLocation()
+                AutomaticRideService.settingsChanged(this@MainActivity)
+            }
+            io.github.nanunic9379.rideplan.personal.DetectionNotice.NOTIFICATIONS -> runCatching {
+                startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            }
+            // Android shows "Allow all the time" only in its own settings page, reached from this request.
+            io.github.nanunic9379.rideplan.personal.DetectionNotice.RESTART_NEEDS_TAP -> if (Build.VERSION.SDK_INT >= 29) {
+                runCatching { backgroundLocationPermission.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) }
+            }
+        }
+    }
+
     /** Pins a launcher shortcut; Android asks the rider to confirm adding it. */
     private fun pinAutomaticRideShortcut() {
         if (!RideDetectionRuntime.consented(this)) return
@@ -711,6 +772,82 @@ class MainActivity : ComponentActivity() {
             .setIntent(shortcutIntent)
             .build()
         ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
+    }
+
+    private fun rideShortcutInfo(rideId: String, name: String): ShortcutInfoCompat {
+        // Only the ride id travels in the intent: the ride is looked up in the app when it is tapped.
+        val shortcutIntent = Intent(this, MainActivity::class.java).apply {
+            action = ACTION_OPEN_RIDE
+            putExtra(EXTRA_RIDE_ID, rideId)
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        return ShortcutInfoCompat.Builder(this, RideShortcut.shortcutId(rideId))
+            .setShortLabel(name)
+            .setLongLabel(name)
+            .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
+            .setIntent(shortcutIntent)
+            .build()
+    }
+
+    /** "Add to home screen" on a ride (#170); Android asks the rider to confirm adding it. */
+    private fun pinRideShortcut(rideId: String, name: String) {
+        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) {
+            Toast.makeText(this, R.string.auto_ride_shortcut_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        ShortcutManagerCompat.requestPinShortcut(this, rideShortcutInfo(rideId, name.ifBlank { getString(R.string.app_name) }), null)
+    }
+
+    /** A tapped ride shortcut: the ride if it still exists, otherwise the Rides list and a short message. */
+    private fun openRideFromShortcut(rideId: String?) {
+        when (val target = RideShortcut.resolve(rideId, store.data.rides)) {
+            RideShortcut.Target.None -> Unit
+            RideShortcut.Target.Missing -> {
+                Toast.makeText(this, R.string.ride_shortcut_missing, Toast.LENGTH_LONG).show()
+                // Not while navigating (#399): it would end the navigation and lose the recording.
+                if (!rides.navigating) {
+                    rides.goHome()
+                    rides.tab(Page.HOME)
+                }
+            }
+            is RideShortcut.Target.Open -> {
+                if (rides.navigating) return
+                rides.tab(Page.HOME)
+                openRide(target.ride.toRide())
+                rides.savedId = target.ride.id
+                store.update { it.opened(target.ride.id, store.time()) }
+            }
+        }
+    }
+
+    /** Pinned shortcuts of deleted rides are disabled, those of renamed rides get the new name (#170). */
+    private fun keepRideShortcutsInSync() {
+        val disabledHere = mutableSetOf<String>()
+        lifecycleScope.launch {
+            snapshotFlow { store.data.rides.map { it.id to it.name } }.collect {
+                runCatching {
+                    val pinned = ShortcutManagerCompat.getShortcuts(this@MainActivity, ShortcutManagerCompat.FLAG_MATCH_PINNED)
+                        .map { RideShortcut.Pinned(it.id, it.shortLabel.toString()) }
+                    val sync = RideShortcut.sync(pinned, store.data.rides)
+                    // A deleted ride brought back by Undo gets its shortcut back.
+                    val back = disabledHere.filter { id -> RideShortcut.rideIdOf(id)?.let { r -> store.data.rides.any { it.id == r } } == true }
+                    if (back.isNotEmpty()) {
+                        ShortcutManagerCompat.enableShortcuts(this@MainActivity, back.mapNotNull { id -> RideShortcut.rideIdOf(id)?.let { rideShortcutInfo(it, pinned.firstOrNull { p -> p.shortcutId == id }?.label ?: getString(R.string.app_name)) } })
+                        disabledHere.removeAll(back.toSet())
+                    }
+                    if (sync.disable.isNotEmpty()) {
+                        ShortcutManagerCompat.disableShortcuts(this@MainActivity, sync.disable, getString(R.string.ride_shortcut_disabled))
+                        disabledHere += sync.disable
+                    }
+                    if (sync.rename.isNotEmpty()) {
+                        ShortcutManagerCompat.updateShortcuts(
+                            this@MainActivity,
+                            sync.rename.mapNotNull { r -> RideShortcut.rideIdOf(r.shortcutId)?.let { rideShortcutInfo(it, r.label) } },
+                        )
+                    }
+                }
+            }
+        }
     }
 
     /** Nostr settings, relays and followed rides (#3): their own app file, never in the backup. */
@@ -1234,6 +1371,8 @@ class MainActivity : ComponentActivity() {
 
 private const val STATE_RIDE = "ride"
 private const val STATE_PANEL = "panel"
+private const val ACTION_OPEN_RIDE = "io.github.nanunic9379.rideplan.OPEN_RIDE"
+private const val EXTRA_RIDE_ID = "ride_id"
 private const val ACTION_START_AUTOMATIC_RIDE = "io.github.nanunic9379.rideplan.START_AUTOMATIC_RIDE"
 
 /** Route settings and presets as JSON (#30), in the "route" preferences. */

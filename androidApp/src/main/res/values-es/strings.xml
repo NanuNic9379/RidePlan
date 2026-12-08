@@ -17,10 +17,9 @@
     <string name="ride_report_saved_text">%1$s, en %2$s</string>
     <string name="ride_report_open">Abrir</string>
     <string name="ride_report_share">Compartir</string>
-    <string name="auto_ride_channel">Detección automática de rutas</string>
+    <string name="auto_ride_channel">Detección de rutas y caídas</string>
     <string name="auto_ride_needs_consent">Abre RidePlan, pestaña Tú, y permite primero la detección automática.</string>
     <string name="auto_ride_location_needed">La detección automática necesita el permiso de ubicación.</string>
-    <string name="auto_ride_stopped">La detección automática se ha detenido. Abre RidePlan para volver a activarla.</string>
     <string name="auto_ride_notification_waiting">Esperando movimiento. Las rutas grabadas se quedan en este teléfono.</string>
     <string name="auto_ride_notification_recording">Ruta detectada. Se están grabando el GPS y los sensores activados.</string>
     <string name="auto_ride_notification_navigation">En pausa: la navegación está grabando esta ruta.</string>
@@ -31,4 +30,13 @@
     <string name="auto_ride_notification_permission">Permite las notificaciones para iniciar la detección automática.</string>
     <string name="auto_ride_shortcut_unavailable">Este launcher no puede fijar accesos directos.</string>
     <string name="auto_ride_shortcut_long">Iniciar detección automática de RidePlan</string>
+    <string name="detect_notification_crash">Detección de caídas activada. Los sensores de movimiento se activan cuando conduces.</string>
+    <string name="detect_notification_both">Atento a rutas y caídas. Todo se queda en este teléfono.</string>
+    <string name="detect_notification_navigation_crash">En pausa: la navegación vigila las caídas.</string>
+    <string name="detect_resume_tap">La detección de rutas y caídas está en pausa tras un reinicio. Pulsa para volver a activarla.</string>
+    <string name="detect_resume_open">La detección de rutas y caídas está en pausa: abre RidePlan y permite la ubicación.</string>
+    <string name="detect_crash_location_needed">La detección de caídas necesita el permiso de ubicación para saber cuándo conduces.</string>
+    <string name="detect_crash_notification_permission">Permite las notificaciones: la alerta de caída muestra ahí el botón «Estoy bien».</string>
+    <string name="ride_shortcut_disabled">Esta ruta se ha eliminado.</string>
+    <string name="ride_shortcut_missing">Esa ruta ya no está en tus rutas.</string>
 </resources>

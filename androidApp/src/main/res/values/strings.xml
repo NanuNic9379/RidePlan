@@ -18,10 +18,9 @@
     <string name="ride_report_saved_text">%1$s, in %2$s</string>
     <string name="ride_report_open">Open</string>
     <string name="ride_report_share">Share</string>
-    <string name="auto_ride_channel">Automatic ride detection</string>
+    <string name="auto_ride_channel">Ride and crash detection</string>
     <string name="auto_ride_needs_consent">Open RidePlan, You tab, and allow automatic ride detection first.</string>
     <string name="auto_ride_location_needed">Automatic ride detection needs the location permission.</string>
-    <string name="auto_ride_stopped">Automatic ride detection stopped. Open RidePlan to start it again.</string>
     <string name="auto_ride_notification_waiting">Watching for movement. Your recorded rides stay on this phone.</string>
     <string name="auto_ride_notification_recording">Ride detected. GPS and enabled sensors are being recorded.</string>
     <string name="auto_ride_notification_navigation">Paused while navigation records this ride.</string>
@@ -32,4 +31,13 @@
     <string name="auto_ride_notification_permission">Allow notifications to start automatic ride detection.</string>
     <string name="auto_ride_shortcut_unavailable">This launcher cannot pin shortcuts.</string>
     <string name="auto_ride_shortcut_long">Start RidePlan automatic ride detection</string>
+    <string name="detect_notification_crash">Crash detection on. The motion sensors start when you ride.</string>
+    <string name="detect_notification_both">Watching for rides and crashes. Everything stays on this phone.</string>
+    <string name="detect_notification_navigation_crash">Paused while navigation watches for crashes.</string>
+    <string name="detect_resume_tap">Ride and crash detection is paused after a restart. Tap to turn it back on.</string>
+    <string name="detect_resume_open">Ride and crash detection is paused: open RidePlan and allow location.</string>
+    <string name="detect_crash_location_needed">Crash detection needs the location permission to know when you ride.</string>
+    <string name="detect_crash_notification_permission">Allow notifications: the crash alert shows its “I am OK” button there.</string>
+    <string name="ride_shortcut_disabled">This ride was deleted.</string>
+    <string name="ride_shortcut_missing">That ride is no longer in your rides.</string>
 </resources>
