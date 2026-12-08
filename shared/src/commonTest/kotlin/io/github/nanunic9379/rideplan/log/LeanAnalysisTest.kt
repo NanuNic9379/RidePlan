@@ -4,6 +4,7 @@ import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -18,8 +19,8 @@ class LeanAnalysisTest {
     private val deg = RideSimulation.deg
     private val total = RideSimulation.total
 
-    private fun simulate(seed: Int, mountDrift: Double = 0.0, sensorStart: Double = 0.0, keepSample: (Int) -> Boolean = { true }, vibration: Double = 1.0) =
-        RideSimulation.simulate(seed, mountDrift, sensorStart, keepSample, vibration)
+    private fun simulate(seed: Int, mountDrift: Double = 0.0, sensorStart: Double = 0.0, keepSample: (Int) -> Boolean = { true }, vibration: Double = 1.0, driftFrom: Double = 0.0) =
+        RideSimulation.simulate(seed, mountDrift, sensorStart, keepSample, vibration, driftFrom)
 
     /**
      * A phone delivering 17 samples a second, unevenly (#399: a moto g86 reported 17 Hz and the
@@ -200,6 +201,32 @@ class LeanAnalysisTest {
     fun aPhoneThatMovesDuringTheRideGivesNoLean() {
         val sim = simulate(3, mountDrift = 35.0)
         assertEquals(LeanStatus.NOT_MOUNTED, LeanAnalysis.analyze(sim.samples, sim.fixes).summary.status)
+    }
+
+    @Test
+    fun aPhoneSteadyForHalfTheRideGivesPartialLeanOnlyForThatHalf() {
+        // Fixed for the first half, then it slides 70 degrees: the whole-ride check fails.
+        val sim = simulate(3, mountDrift = 70.0, driftFrom = 0.5)
+        val summary = LeanAnalysis.analyze(sim.samples, sim.fixes).summary
+        assertEquals(LeanStatus.OK, summary.status)
+        assertTrue(summary.isPartial)
+        assertTrue(summary.steadyKm!! > 0 && summary.steadyKm!! < summary.rideKm!!)
+        // The curves found are in the steady half, with the lean they really had.
+        assertTrue(summary.curves.isNotEmpty())
+        for (c in summary.curves) {
+            assertTrue(c.t < total / 2 + 5, "curve at ${c.t}s is in the moving half")
+            val truth = RideSimulation.CURVES.minByOrNull { abs(it - c.maxLean) }!!
+            assertTrue(abs(truth - c.maxLean) <= 5, "lean ${c.maxLean} against ${RideSimulation.CURVES}")
+        }
+    }
+
+    @Test
+    fun aPhoneThatMovedAllRideGivesNoPartialLeanEither() {
+        val sim = simulate(3, mountDrift = 35.0)
+        val summary = LeanAnalysis.analyze(sim.samples, sim.fixes).summary
+        assertEquals(LeanStatus.NOT_MOUNTED, summary.status)
+        assertFalse(summary.isPartial)
+        assertTrue(summary.curves.isEmpty())
     }
 
     @Test

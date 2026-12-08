@@ -68,6 +68,7 @@ import io.github.nanunic9379.rideplan.resources.lean_no_curves
 import io.github.nanunic9379.rideplan.resources.lean_no_data
 import io.github.nanunic9379.rideplan.resources.lean_no_sensors
 import io.github.nanunic9379.rideplan.resources.lean_not_mounted
+import io.github.nanunic9379.rideplan.resources.lean_partial
 import io.github.nanunic9379.rideplan.resources.lean_off_hint
 import io.github.nanunic9379.rideplan.resources.lean_right
 import io.github.nanunic9379.rideplan.resources.lean_side_mean
@@ -335,6 +336,8 @@ private fun LeanSection(
         Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.lean_how_button))
     }
+    // The phone moved during part of the ride: say that the figures cover only the steady stretches (#399).
+    if (lean.isPartial) Muted(stringResource(Res.string.lean_partial, distanceText(lean.steadyKm!!), distanceText(lean.rideKm!!)))
     // The sensors keep at most 6 hours: say so rather than let the rest look like a straight road.
     lean.leanUntilS?.let { Muted(stringResource(Res.string.lean_truncated, durationText(it.toDouble()))) }
     if (lean.curves.isEmpty()) {

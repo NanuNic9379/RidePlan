@@ -1070,7 +1070,8 @@
     <string name="lean_settings_note">Only works with the phone held firmly on a handlebar mount. The sensors stay on only during navigation; the data stays on this phone.</string>
     <string name="lean_off_hint">Turn on Curves and lean in Settings to see lean and curves for your next outings.</string>
     <string name="lean_title">Curves and lean</string>
-    <string name="lean_not_mounted">The phone moved too much for a lean estimate: in a pocket or on a loose mount. Fix it firmly to the handlebars.</string>
+    <string name="lean_not_mounted">The phone did not stay still during this ride, so there is no reliable lean. Put it in a holder fixed to the handlebars (not in a pocket or a tank bag) and leave it in the same position for the whole ride.</string>
+    <string name="lean_partial">Lean measured on %1$s of %2$s, where the phone stayed still. The rest of the ride is left out, because the phone moved there.</string>
     <string name="lean_too_short">Too little was recorded for a lean estimate.</string>
     <string name="lean_disclaimer">Estimates from the phone’s sensors: a few degrees off is normal. Not a target: ride within your limits.</string>
     <string name="lean_truncated">Lean data covers only the first %1$s of this outing: the sensors record up to 19 hours per navigation.</string>

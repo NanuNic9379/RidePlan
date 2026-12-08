@@ -1070,7 +1070,8 @@
     <string name="lean_settings_note">Solo funciona con el teléfono bien sujeto a un soporte en el manillar. Los sensores solo están activos durante la navegación; los datos se quedan en este teléfono.</string>
     <string name="lean_off_hint">Activa Curvas e inclinación en Ajustes para ver la inclinación y las curvas de tus próximas salidas.</string>
     <string name="lean_title">Curvas e inclinación</string>
-    <string name="lean_not_mounted">El teléfono se movió demasiado para estimar la inclinación: en un bolsillo o en un soporte flojo. Sujétalo bien al manillar.</string>
+    <string name="lean_not_mounted">El teléfono no se quedó quieto durante esta salida, así que no hay una inclinación fiable. Ponlo en un soporte fijado al manillar (no en un bolsillo ni en una bolsa de depósito) y déjalo en la misma posición durante toda la salida.</string>
+    <string name="lean_partial">Inclinación medida en %1$s de %2$s, donde el teléfono se mantuvo quieto. El resto de la salida queda fuera porque allí el teléfono se movió.</string>
     <string name="lean_too_short">Se grabó demasiado poco para estimar la inclinación.</string>
     <string name="lean_disclaimer">Estimaciones de los sensores del teléfono: unos grados de error son normales. No es un objetivo: conduce dentro de tus límites.</string>
     <string name="lean_truncated">Los datos de inclinación cubren solo las primeras %1$s de esta salida: los sensores graban como máximo 19 horas por navegación.</string>

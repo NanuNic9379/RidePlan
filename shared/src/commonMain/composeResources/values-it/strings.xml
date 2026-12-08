@@ -1069,7 +1069,8 @@
     <string name="lean_settings_note">Funziona solo con il telefono fissato bene a un supporto sul manubrio. I sensori restano accesi solo durante la navigazione; i dati restano su questo telefono.</string>
     <string name="lean_off_hint">Attiva Curve e piega nelle Impostazioni per vedere piega e curve delle prossime uscite.</string>
     <string name="lean_title">Curve e piega</string>
-    <string name="lean_not_mounted">Il telefono si è mosso troppo per stimare la piega: in tasca o su un supporto lento. Fissalo bene al manubrio.</string>
+    <string name="lean_not_mounted">Il telefono non è rimasto fermo durante questo giro, quindi non c’è una piega affidabile. Mettilo in un supporto fissato al manubrio (non in tasca né in una borsa da serbatoio) e lascialo nella stessa posizione per tutto il giro.</string>
+    <string name="lean_partial">Piega misurata su %1$s di %2$s, dove il telefono è rimasto fermo. Il resto del giro è escluso perché lì il telefono si è mosso.</string>
     <string name="lean_too_short">Registrato troppo poco per stimare la piega.</string>
     <string name="lean_disclaimer">Stime dai sensori del telefono: qualche grado di errore è normale. Non è un obiettivo: guida entro i tuoi limiti.</string>
     <string name="lean_truncated">I dati della piega coprono solo le prime %1$s di questa uscita: i sensori registrano al massimo 19 ore per navigazione.</string>
