@@ -101,6 +101,8 @@ import io.github.nanunic9379.rideplan.route.OffroadLayers
 import io.github.nanunic9379.rideplan.route.offroadColors
 import io.github.nanunic9379.rideplan.route.optionsKeeping
 import io.github.nanunic9379.rideplan.route.RouteActions
+import io.github.nanunic9379.rideplan.route.FuelMap
+import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.route.SpeedCamera
 import io.github.nanunic9379.rideplan.nav.NavigationPlatform
@@ -133,6 +135,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.seconds
 import org.maplibre.compose.map.MapState
 import org.maplibre.compose.expressions.dsl.const
@@ -459,6 +463,10 @@ private fun MapScreen(
             rideStart = ride?.line?.firstOrNull(),
         )
     }
+    // Fuel stations from further out (#403): the lists on the phone around the map, clustered.
+    val showFuel = store?.data?.settings?.fuelStationsOnMap != false
+    val offlineFuel = rememberOfflineFuel(if (showFuel) routeActions?.fuelStationsIn else null, centre)
+    var fuelClusterTap by remember { mutableStateOf<LatLon?>(null) }
     val state = rememberMapState(
         baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(
@@ -467,10 +475,12 @@ private fun MapScreen(
         ),
     ) {
         MapPoiMarkerLayers(
-            showFuelStations = store?.data?.settings?.fuelStationsOnMap != false,
+            showFuelStations = showFuel,
             showSpeedCameras = store?.data?.settings?.speedCameras != false,
             showViewpoints = store?.data?.settings?.viewpointsOnMap != false,
+            offlineFuel = offlineFuel,
             onPinTap = { selectedPin = it },
+            onClusterTap = { fuelClusterTap = it },
         )
         if (ride == null && offroad) OffroadLayers(roadColors)
         ZtlZonesLayer(allZtl)
@@ -483,6 +493,21 @@ private fun MapScreen(
         snapshotFlow { if (state.isCameraMoving) null else state.cameraPosition }
             .filter { it != null }
             .collect { p -> p?.let { centre = MapView(it.center.latitude, it.center.longitude, it.zoom) } }
+    }
+    // A tapped fuel bubble opens on its stations, at the zoom where each one has its pin.
+    LaunchedEffect(fuelClusterTap) {
+        val at = fuelClusterTap ?: return@LaunchedEffect
+        state.animateCamera(
+            CameraUpdate(
+                center = Position(latitude = at.lat, longitude = at.lon),
+                zoom = FuelMap.PIN_MIN_ZOOM + 0.5,
+                bearing = state.cameraPosition.bearing,
+                pitch = state.cameraPosition.pitch,
+                padding = state.cameraPosition.padding,
+            ),
+            CameraAnimation.Ease(CameraAnimation.Ease.Standard) { duration = 600.milliseconds },
+        )
+        fuelClusterTap = null
     }
     // The area on screen is remembered each time the map stops moving (not the world overview).
     LaunchedEffect(state, mapViews) {
@@ -1019,6 +1044,26 @@ private suspend fun MapState.flyTo(here: LatLon) {
         ),
         CameraAnimation.Ease(CameraAnimation.Ease.Standard) { duration = 800.milliseconds },
     )
+}
+
+/**
+ * The fuel stations on the phone around the map (#403), as GeoJSON for the clustered source; null
+ * when [load] is off (the rider hid fuel stations) or no list on the phone covers the area. Loaded
+ * again only after the map stopped far enough from the last load ([FuelMap.loadCentre]).
+ */
+@Composable
+private fun rememberOfflineFuel(load: (suspend (FuelMap.Area) -> List<FuelStation>?)?, view: MapView): String? {
+    var at by remember { mutableStateOf<LatLon?>(null) }
+    var json by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(view, load) { at = if (load == null) null else FuelMap.loadCentre(at, LatLon(view.lat, view.lon), view.zoom) }
+    LaunchedEffect(at, load) {
+        val centre = at
+        if (load == null || centre == null) { json = null; return@LaunchedEffect }
+        val area = FuelMap.around(centre)
+        val stations = runCatching { load(area) }.getOrNull()
+        json = stations?.let { withContext(Dispatchers.Default) { FuelMap.featuresJson(FuelMap.nearest(it, centre, area)) } }
+    }
+    return json
 }
 
 /** Your position on the Explore map (#40): the same blue dot as in navigation. */
