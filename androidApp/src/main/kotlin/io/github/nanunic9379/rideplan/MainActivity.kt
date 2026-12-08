@@ -78,6 +78,7 @@ import io.github.nanunic9379.rideplan.route.RoutingRegion
 import io.github.nanunic9379.rideplan.route.RoutingData
 import io.github.nanunic9379.rideplan.route.AreasDownload
 import io.github.nanunic9379.rideplan.route.CellsDownload
+import io.github.nanunic9379.rideplan.route.MissingCoverage
 import io.github.nanunic9379.rideplan.route.OutsideStop
 import io.github.nanunic9379.rideplan.route.outsideStops
 import io.github.nanunic9379.rideplan.route.DataDownload
@@ -858,19 +859,24 @@ class MainActivity : ComponentActivity() {
                     compute(ride, local)
                 } else {
                     var outside = emptyList<OutsideStop>()
+                    var missing: MissingCoverage? = null
                     val download: DataDownload? = withContext(Dispatchers.IO) {
                         // Areas of road data (#14): the one covering the ride, see RoutingAreas.
                         val published = router.publishedAreas(points)
                         outside = outsideStops(ride.stops, published.orEmpty())
-                        if (published != null) router.plan(published, points)
+                        val plan = if (published != null) router.plan(published, points)
                         else RoutingRegion.bestFor(router.published(), points)?.let(::RegionDownload)
+                        // The countries with no data, from every area of the index (#270): a ride in
+                        // Turkey has no area near it at all, and would get only "no data here".
+                        if (plan == null) missing = MissingCoverage.of(router.areas(), points)
+                        plan
                     }
                     when {
-                        // Stops with no area's data, or areas that do not meet: say which (#14).
-                        download == null && outside.isNotEmpty() -> rides.route = RouteState.NotCovered(outside)
+                        // Stops with no area's data, or areas that do not meet: say which (#14, #270).
+                        download == null && outside.isNotEmpty() -> rides.route = RouteState.NotCovered(outside, missing)
                         // Nothing known online: the cells on the phone, if they cover the stops (#14).
                         download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false) }
-                            ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NotCovered(outside) }
+                            ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NotCovered(outside, missing) }
                         download is CellsDownload && download.packs.isEmpty() -> compute(ride, RoutingData.Cells(download.cells, download.area))
                         download is AreasDownload && download.ready -> compute(ride, download.data)
                         // Fetched by itself while the route waits (#418), within the rider's network rules.

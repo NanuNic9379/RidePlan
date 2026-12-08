@@ -93,6 +93,9 @@
     <string name="route_computing">Calculando la ruta en el teléfono…</string>
     <string name="route_not_covered">Aún no hay datos de carreteras para esta zona: las paradas siguen unidas en línea recta.</string>
     <string name="route_not_covered_stops">Paradas fuera de la zona con datos de carreteras de RidePlan: %1$s. Esa parte de la ruta necesita los datos de otra zona, aún no disponibles: la ruta sigue en línea recta. Mueve esas paradas o espera a que la zona esté cubierta.</string>
+    <string name="route_missing_country">%1$s: zona aún sin cobertura. RidePlan no tiene datos de carreteras allí, así que la ruta sigue dibujada en línea recta.</string>
+    <string name="route_missing_countries">Zonas aún sin cobertura: %1$s. RidePlan no tiene datos de carreteras allí, así que la ruta sigue dibujada en línea recta.</string>
+    <string name="route_missing_between">Todas las paradas tienen datos de carreteras, pero el camino entre ellas cruza %1$s, zona aún sin cobertura: la ruta sigue dibujada en línea recta.</string>
     <string name="route_outside_stop_n">parada %1$d</string>
     <string name="route_needs_space">Ocupa unos %1$s en el teléfono.</string>
     <string name="route_done_note">Ruta calculada en el teléfono · datos de OpenStreetMap del %1$s</string>
@@ -766,6 +769,8 @@
     <string name="country_sk">Eslovaquia</string>
     <string name="country_sm">San Marino</string>
     <string name="country_xk">Kosovo</string>
+    <string name="country_cy">Chipre</string>
+    <string name="country_tr">Turquía</string>
     <string name="ridemap_title">Mapa sin cobertura</string>
     <string name="ridemap_size">El mapa a lo largo de la carretera, %3$s a cada lado: %1$s teselas, unos %2$s. Funciona sin cobertura.</string>
     <string name="ridemap_reduced">Con todo el detalle este mapa ocuparía %1$s, más de lo que permite una descarga. Con menos detalle (al acercar mucho faltan algunas calles pequeñas): %2$s teselas, unos %3$s.</string>

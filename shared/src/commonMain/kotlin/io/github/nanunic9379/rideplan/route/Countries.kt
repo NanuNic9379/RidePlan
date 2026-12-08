@@ -61,8 +61,24 @@ object Countries {
         }
     }
 
+    /** Countries outlined only to be named (#270): no rules, never in [at] or [crossed]. */
+    private val namedOnly: List<Outline> by lazy {
+        CountryBorders.namedOnly.map { (code, rings) ->
+            Outline(code, rings.map { ring -> decode(ring, CountryBorders.PRECISION).let { Ring(it.first, it.second) } })
+        }
+    }
+
     /** The countries with an outline (ISO 3166 alpha-2). */
     val known: Set<String> get() = CountryBorders.rings.keys
+
+    /** Every country [named] can return: [known] and the ones outlined only to be named. */
+    val nameable: Set<String> get() = CountryBorders.rings.keys + CountryBorders.namedOnly.keys
+
+    /**
+     * The country of a point for a message (#270), e.g. which one has no road data yet: like [at],
+     * but also the neighbours outlined only to be named (Turkey, Cyprus). Null at sea or farther away.
+     */
+    fun named(p: LatLon): String? = at(p) ?: namedOnly.firstOrNull { it.contains(p.lat, p.lon) }?.code
 
     /** Google encoded polyline with [precision] decimals: latitudes and longitudes. */
     internal fun decode(s: String, precision: Int): Pair<DoubleArray, DoubleArray> {
