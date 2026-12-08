@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<!-- Follow a group ride from home (#453). Only this site's files, the OpenFreeMap map and the
+     relays named in the link: no CDN, no fonts from elsewhere, no analytics. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org wss:; worker-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Follow the ride · RidePlan</title>
+<!-- MapLibre GL JS 6.21.0, vendored (BSD-3-Clause, see vendor/maplibre-gl-6.21.0/SOURCE.txt); pinned with SRI. -->
+<link rel="stylesheet" href="vendor/maplibre-gl-6.21.0/maplibre-gl.css" integrity="sha384-S+OnE5M4U3Qc2nR0RgljGrVs06xqfRg8L7uFk/pOF5+sRuSDG4oKkqKZmFrx7w09">
+<link rel="modulepreload" href="vendor/maplibre-gl-6.21.0/maplibre-gl.mjs" integrity="sha384-WjYP49XXainFWgjVvmNPQTymOSyf+IjkeoWzDZrDDU6YMJBCcKfn6nwpRILu29/I">
+<link rel="stylesheet" href="follow.css">
+<script type="module" src="follow.js"></script>
+</head>
+<body>
+<div id="map"></div>
+<main id="panel">
+  <h1 id="name" data-t="title">Follow the ride</h1>
+  <p id="status" aria-live="polite"></p>
+  <button type="button" id="showAll" data-t="showAll">Show everyone</button>
+  <h2 data-t="riders">Riders</h2>
+  <ul id="riders"></ul>
+  <p id="nobody" data-t="nobody">Nobody is sharing their position right now.</p>
+  <p><strong data-t="stopNote">Positions appear only while riders share them, and stop when they stop sharing (at the finish at the latest).</strong></p>
+  <p><small data-t="readOnly">This page only listens and never sends anything.</small></p>
+  <p><small><a href="https://github.com/NanuNic9379/RidePlan" rel="noreferrer" data-t="madeWith">Made with RidePlan, the free and open source app for motorcycle rides.</a></small></p>
+</main>
+</body>
+</html>

@@ -214,6 +214,14 @@ ride, and only then does your position leave the phone.
   topic on your relays to show your friends on the map. This sends none of your positions; relays see
   your IP address and the topic tag. Friends' positions are kept only in memory and forgotten when
   you close the ride.
+- **Follow links for people at home (off by default).** In the group menu during navigation you can
+  turn on "Follow links for people at home" and share a link to a web page (`nanunic9379.github.io/RidePlan/follow/`)
+  where someone at home sees the group's positions. The link carries a read key derived from the
+  group key (never the group key itself), the relays, the ride name and the route with your private
+  zones cut out, all after the `#`, which browsers do not send to any server. The page only listens
+  and decrypts in the browser; it has no trackers. Anyone holding the link can follow the group's
+  positions while riders share them, until a new group is made; because the key is symmetric, a
+  holder could also forge positions, so send it only to people you trust.
 
 **Nostr (off by default).** In Settings, Publish on Nostr you can turn on public sharing. What you
 publish is **public**, copied to several servers (relays) run by others, and cannot be really

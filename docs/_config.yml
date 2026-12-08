@@ -38,3 +38,5 @@ exclude:
   - diagrams
   - community/cover.html
   - community/profile.svg
+  # The follow page's test and its vector (#453) are checked in CI, not published.
+  - follow/test

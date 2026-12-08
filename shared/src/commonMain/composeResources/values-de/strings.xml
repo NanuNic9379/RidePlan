@@ -1270,7 +1270,7 @@
     <string name="tour_share_title">Teilen und private Zonen</string>
     <string name="tour_share_text">Teile eine Tour als GPX-Datei, QR-Code oder Link. Lege dein Zuhause als private Zone an, dann wird es aus allem herausgeschnitten, was du teilst.</string>
     <string name="tour_group_title">In der Gruppe fahren</string>
-    <string name="tour_group_text">Bei einer Gruppenfahrt listet die Schaltfläche Gruppe jeden Fahrer mit seinem Tempo. Fahre zu jemandem, der angehalten hat, oder nimm den schnellsten Weg zum Ziel, danach geht es zurück zur Gruppenroute.</string>
+    <string name="tour_group_text">Bei einer Gruppenfahrt listet die Schaltfläche Gruppe jeden Fahrer mit seinem Tempo. Fahre zu jemandem, der angehalten hat, oder nimm den schnellsten Weg zum Ziel, danach geht es zurück zur Gruppenroute. Wer zu Hause ist, kann euch über einen Link aus demselben Menü verfolgen.</string>
     <string name="tour_garage_title">Garage, Reifen und Wartung</string>
     <string name="tour_garage_text">Lege deine Motorräder unter Du, Garage an, mit den Reifen und dem Tag der Montage. Trage den Kilometerstand ein, und RidePlan erinnert dich, wenn Kette, Öl, Reifen oder Bremsen fällig sind.</string>
     <string name="tour_outing_title">Jede Ausfahrt, Kurve für Kurve</string>
@@ -1561,6 +1561,12 @@
     <string name="friend_speeds_switch">Tempo der Fahrer anzeigen</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Umwege: zu einem Fahrer oder auf dem schnellsten Weg</string>
+    <string name="follow_switch">Links zum Mitverfolgen von zu Hause</string>
+    <string name="follow_share">Link zum Mitverfolgen von zu Hause teilen</string>
+    <string name="follow_confirm_title">Link zum Mitverfolgen teilen?</string>
+    <string name="follow_confirm_text">Wer diesen Link hat, sieht im Browser auf einer Karte die Live-Positionen aller, die in dieser Gruppe teilen, jedes Mal wenn sie teilen, bis die Gruppe geändert wird. Teilt niemand, ist nichts zu sehen, und Positionen in privaten Zonen werden nie gesendet. Sprecht euch vorher in der Gruppe ab.</string>
+    <string name="follow_confirm_ok">Link teilen</string>
+    <string name="follow_share_text">Verfolge unsere Tour live auf der Karte (ohne App): %1$s</string>
     <string name="detour_go">Hinfahren</string>
     <string name="detour_go_desc">Zu %1$s fahren, die Gruppenroute wird angehalten</string>
     <string name="detour_fastest">Schnellsten Weg nehmen</string>
@@ -1646,6 +1652,7 @@
     <string name="trends_missing">In diesen Zeiträumen gibt es nicht genug Kurven für diesen Wert.</string>
     <string name="trends_chart_description">%1$s, von %2$s bis %3$s</string>
     <string name="whats_new_496_trends">Fahrverlauf: von den Kurven einer Ausfahrt aus siehst du, wie sich Schräglage links und rechts, Verzögern in Schräglage und Korrekturen Woche für Woche entwickeln. Bleibt auf dem Handy und lässt sich ausschalten.</string>
+    <string name="whats_new_500_follow">Von zu Hause mitverfolgen: im Menü Gruppe einen Link teilen, damit Familie und Freunde die Gruppe im Browser auf einer Karte sehen, solange ihr teilt. Verschlüsselt, ohne App und abschaltbar.</string>
     <plurals name="trends_based_on">
         <item quantity="one">Aus %1$d Ausfahrt mit Schräglagedaten.</item>
         <item quantity="other">Aus %1$d Ausfahrten mit Schräglagedaten.</item>

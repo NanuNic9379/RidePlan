@@ -1271,7 +1271,7 @@
     <string name="tour_share_title">Share and private zones</string>
     <string name="tour_share_text">Share a ride as a GPX file, a QR code or a link. Add home as a private zone and it is cut out of everything you share.</string>
     <string name="tour_group_title">Riding in a group</string>
-    <string name="tour_group_text">During a group ride the Group button lists every rider with their speed. Ride to someone who stopped, or take the fastest way to the finish, then go back to the group route.</string>
+    <string name="tour_group_text">During a group ride the Group button lists every rider with their speed. Ride to someone who stopped, or take the fastest way to the finish, then go back to the group route. Family at home can follow you with a link from the same menu.</string>
     <string name="tour_garage_title">Garage, tires and maintenance</string>
     <string name="tour_garage_text">Add your bikes in You, Garage, with the tires and the day you fitted them. Set the odometer and RidePlan reminds you when chain, oil, tires or brakes are due.</string>
     <string name="tour_outing_title">Each outing, curve by curve</string>
@@ -1562,6 +1562,12 @@
     <string name="friend_speeds_switch">Show riders’ speed</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Detours: go to a rider or take the fastest way</string>
+    <string name="follow_switch">Follow links for people at home</string>
+    <string name="follow_share">Share a follow link for people at home</string>
+    <string name="follow_confirm_title">Share a follow link?</string>
+    <string name="follow_confirm_text">Anyone with this link sees on a map, in their browser, the live positions of everyone sharing in this group, every time they share, until the group is changed. Nothing is shown when nobody shares, and positions inside private zones are never sent. Agree on it with the group first.</string>
+    <string name="follow_confirm_ok">Share the link</string>
+    <string name="follow_share_text">Follow our ride live on the map (no app needed): %1$s</string>
     <string name="detour_go">Ride there</string>
     <string name="detour_go_desc">Go to %1$s, the group route is put on hold</string>
     <string name="detour_fastest">Take the fastest way</string>
@@ -1647,6 +1653,7 @@
     <string name="trends_missing">Not enough curves in these periods for this figure.</string>
     <string name="trends_chart_description">%1$s, from %2$s to %3$s</string>
     <string name="whats_new_496_trends">Riding trends: from an outing's curves, see how lean left and right, slowing down while leaned and lean changes evolve week by week. Kept on your phone, and it can be turned off.</string>
+    <string name="whats_new_500_follow">Follow from home: in the Group menu, share a link so family and friends see the group on a map in their browser while you share. Encrypted, no app needed, and it can be turned off.</string>
     <plurals name="trends_based_on">
         <item quantity="one">From %1$d outing with lean data.</item>
         <item quantity="other">From %1$d outings with lean data.</item>

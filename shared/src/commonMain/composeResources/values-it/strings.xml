@@ -1270,7 +1270,7 @@
     <string name="tour_share_title">Condivisione e zone private</string>
     <string name="tour_share_text">Condividi un giro come file GPX, codice QR o link. Aggiungi casa come zona privata e viene esclusa da tutto ciò che condividi.</string>
     <string name="tour_group_title">In gruppo</string>
-    <string name="tour_group_text">Durante un giro in gruppo il pulsante Gruppo elenca ogni motociclista con la sua velocità. Raggiungi chi si è fermato o prendi la strada più veloce verso l'arrivo, poi torna al percorso del gruppo.</string>
+    <string name="tour_group_text">Durante un giro in gruppo il pulsante Gruppo elenca ogni motociclista con la sua velocità. Raggiungi chi si è fermato o prendi la strada più veloce verso l'arrivo, poi torna al percorso del gruppo. Dallo stesso menu chi è a casa può seguirvi con un link.</string>
     <string name="tour_garage_title">Garage, gomme e manutenzione</string>
     <string name="tour_garage_text">Aggiungi le tue moto in Tu, Garage, con le gomme e il giorno in cui le hai montate. Indica il contachilometri e RidePlan ti ricorda quando sono in scadenza catena, olio, gomme o freni.</string>
     <string name="tour_outing_title">Ogni uscita, curva per curva</string>
@@ -1561,6 +1561,12 @@
     <string name="friend_speeds_switch">Mostra la velocità dei motociclisti</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Deviazioni: raggiungi un motociclista o prendi la strada più veloce</string>
+    <string name="follow_switch">Link per chi segue da casa</string>
+    <string name="follow_share">Condividi un link per chi segue da casa</string>
+    <string name="follow_confirm_title">Condividere un link per seguire il giro?</string>
+    <string name="follow_confirm_text">Chiunque abbia questo link vede su una mappa, nel browser, le posizioni in tempo reale di tutti quelli che condividono in questo gruppo, ogni volta che condividono, finché il gruppo non cambia. Se nessuno condivide non si vede niente, e le posizioni nelle zone private non vengono mai inviate. Mettetevi d'accordo prima nel gruppo.</string>
+    <string name="follow_confirm_ok">Condividi il link</string>
+    <string name="follow_share_text">Segui il nostro giro in diretta sulla mappa (non serve l'app): %1$s</string>
     <string name="detour_go">Raggiungi</string>
     <string name="detour_go_desc">Vai da %1$s, il percorso del gruppo viene messo in pausa</string>
     <string name="detour_fastest">Prendi la strada più veloce</string>
@@ -1646,6 +1652,7 @@
     <string name="trends_missing">Non ci sono abbastanza curve in questi periodi per questo valore.</string>
     <string name="trends_chart_description">%1$s, da %2$s a %3$s</string>
     <string name="whats_new_496_trends">Andamento della guida: dalle curve di un'uscita vedi come cambiano settimana dopo settimana la piega a sinistra e a destra, i rallentamenti in piega e le correzioni. Resta sul telefono e si può spegnere.</string>
+    <string name="whats_new_500_follow">Segui da casa: dal menu Gruppo condividi un link e famiglia e amici vedono il gruppo su una mappa nel browser mentre condividete. Cifrato, senza app, e si può spegnere.</string>
     <plurals name="trends_based_on">
         <item quantity="one">Da %1$d uscita con dati di piega.</item>
         <item quantity="other">Da %1$d uscite con dati di piega.</item>

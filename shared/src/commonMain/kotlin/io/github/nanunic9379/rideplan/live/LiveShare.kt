@@ -94,6 +94,16 @@ class LiveShareHub(
         return runCatching { src.groupFor(savedId) }.getOrNull()
     }
 
+    /**
+     * A "follow from home" link for the group of [savedId] (#453): the group's read key, this
+     * rider's relays and [route] outside their private zones. Null when the ride has no group.
+     */
+    fun followLink(savedId: String?, name: String?, route: List<io.github.nanunic9379.rideplan.ride.LatLon>): String? {
+        val src = source ?: return null
+        val group = groupFor(savedId) ?: return null
+        return FollowLink.build(group, src.relays(), name, route, src.zones())
+    }
+
     /** Friends of the group of the ride being shown: the newest position of each (#200). */
     val feed: FriendsFeed = object : FriendsFeed {
         override fun positions(ride: io.github.nanunic9379.rideplan.ride.Ride, savedId: String?): Flow<List<FriendPosition>> {
