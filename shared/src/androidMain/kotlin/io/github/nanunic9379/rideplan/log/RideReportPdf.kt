@@ -235,19 +235,29 @@ object RideReportPdf {
         k.groups.take(3).forEachIndexed { j, g ->
             val cx = colX(j + 1)
             var ty = factsTop
-            c.drawText(fit(g.title, head, colW), cx, ty, head)
-            ty += ROW_H + 1f
+            for (ln in RideReport.wrap(g.title, colW) { head.measureText(it) }) {
+                c.drawText(ln, cx, ty, head)
+                ty += ROW_H
+            }
+            ty += 1f
             for (f in g.facts) {
                 val vw = valueP.measureText(f.value)
-                if (vw <= colW * 0.6f) {
+                val fits = vw <= colW * 0.6f && labelP.measureText(f.label) <= colW - vw - 6f
+                if (fits) {
                     // Label and value on one row, the value right-aligned.
-                    c.drawText(fit(f.label, labelP, colW - vw - 6f), cx, ty, labelP)
+                    c.drawText(f.label, cx, ty, labelP)
                     c.drawText(f.value, cx + colW - vw, ty, valueP)
                 } else {
-                    // A long value (deceleration and when) goes under its label.
-                    c.drawText(fit(f.label, labelP, colW), cx, ty, labelP)
-                    ty += ROW_H
-                    c.drawText(fit(f.value, valueP, colW), cx, ty, valueP)
+                    // A long label wraps on as many lines as it needs, the value goes under it.
+                    for (ln in RideReport.wrap(f.label, colW) { labelP.measureText(it) }) {
+                        c.drawText(ln, cx, ty, labelP)
+                        ty += ROW_H
+                    }
+                    for (ln in RideReport.wrap(f.value, colW) { valueP.measureText(it) }) {
+                        c.drawText(ln, cx, ty, valueP)
+                        ty += ROW_H
+                    }
+                    ty -= ROW_H
                 }
                 ty += ROW_H
             }
@@ -334,10 +344,6 @@ object RideReportPdf {
         fun vy(v: Double) = y + h * ((hi - v) / (hi - lo).toFloat()).toFloat()
         // Zero line where the sign matters: lean right / left, slowing down / speeding up.
         if (line != ChartLine.SPEED) c.drawLine(x, vy(0.0), x + w, vy(0.0), stroke(MUTED, 0.5f))
-        val top = "$hi$unit"
-        c.drawText(top, x + w - small.measureText(top) - 2f, y + 8f, small)
-        val low = "$lo$unit"
-        c.drawText(low, x + w - small.measureText(low) - 2f, y + h - 2f, small)
         val m = k.marks
         if (m != null) {
             val dash = stroke(MUTED, 0.6f, dash = floatArrayOf(2f, 2f))
@@ -352,6 +358,14 @@ object RideReportPdf {
                 if (i == run.first) p.moveTo(xi(i), vy(v)) else p.lineTo(xi(i), vy(v))
             }
             c.drawPath(p, paint)
+        }
+        // Axis bounds inside the plot, on the left over a small white backing: the right end of
+        // the line and the time labels under the plot stay clear.
+        val backing = fill(0xE6FFFFFF.toInt())
+        for ((txt, base) in listOf("$hi$unit" to y + 8f, "$lo$unit" to y + h - 2f)) {
+            val tw = small.measureText(txt)
+            c.drawRect(x + 1f, base - 7f, x + tw + 4f, base + 2f, backing)
+            c.drawText(txt, x + 2.5f, base, small)
         }
         val mark = fill(ChartPalette.argb(line).toInt())
         if (m != null) {

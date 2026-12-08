@@ -266,6 +266,35 @@ object RideReport {
         return kept.sorted()
     }
 
+    /**
+     * Wraps [s] on spaces into lines no wider than [maxWidth] as given by [measure]; a single word
+     * wider than that is split by characters. Never truncates and never returns an empty list.
+     */
+    fun wrap(s: String, maxWidth: Float, measure: (String) -> Float): List<String> {
+        val lines = mutableListOf<String>()
+        var cur = ""
+        fun push(word: String) {
+            var w = word
+            while (w.isNotEmpty() && measure(w) > maxWidth && w.length > 1) {
+                var k = w.length - 1
+                while (k > 1 && measure(w.substring(0, k)) > maxWidth) k--
+                lines += w.substring(0, k)
+                w = w.substring(k)
+            }
+            cur = w
+        }
+        for (word in s.split(' ').filter { it.isNotEmpty() }) {
+            val tryLine = if (cur.isEmpty()) word else "$cur $word"
+            if (measure(tryLine) <= maxWidth) cur = tryLine
+            else {
+                if (cur.isNotEmpty()) lines += cur
+                push(word)
+            }
+        }
+        if (cur.isNotEmpty() || lines.isEmpty()) lines += cur
+        return lines
+    }
+
     /** Top of the symmetric deceleration axis, whole m/s², at least 1: it holds every value of [values]. */
     fun decelAxis(values: List<Double?>): Int =
         max(1, ceil(values.filterNotNull().maxOfOrNull { abs(it) } ?: 0.0).toInt())

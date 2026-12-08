@@ -32,4 +32,15 @@ class RideReportTest {
         assertSame(noted, RideReport.stored(noted, keepSummary = false))
         assertSame(plain, RideReport.stored(plain, keepSummary = false))
     }
+
+    @Test
+    fun longLabelsWrapOnSeveralLinesInsteadOfBeingCut() {
+        val measure = { t: String -> t.length * 4f }
+        val lines = RideReport.wrap("Strongest slowing down (from the entry)", 80f, measure)
+        assertEquals(true, lines.size > 1)
+        assertEquals(true, lines.all { measure(it) <= 80f })
+        assertEquals("Strongest slowing down (from the entry)", lines.joinToString(" "))
+        assertEquals(listOf("abcd", "efgh", "i"), RideReport.wrap("abcdefghi", 16f, measure))
+        assertEquals(listOf("Short"), RideReport.wrap("Short", 80f, measure))
+    }
 }
