@@ -127,6 +127,11 @@ class RouteActions(
     /** Fuel stations that may be near a line (#7), from the data on the phone; null = unknown. */
     val fuelStations: (suspend (List<io.github.nanunic9379.rideplan.ride.LatLon>) -> List<FuelStation>?)? = null,
     /**
+     * Fuel stations in an area of the map (#403), from the lists on the phone; null = no list on
+     * the phone covers it (then the map keeps the tile pins only).
+     */
+    val fuelStationsIn: (suspend (FuelMap.Area) -> List<FuelStation>?)? = null,
+    /**
      * Seasonal closures and fixed speed cameras (#13), from the file on the phone; null = not
      * known (no file): then nothing is said. Cameras are left out when the rider turned them off.
      */

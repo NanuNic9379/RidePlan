@@ -263,6 +263,7 @@ class MainActivity : ComponentActivity() {
             toggleStop = { i -> rides.ride?.let { reroute(it.toggledStop(i)) } },
             editStops = ::editStops,
             fuelStations = { line -> withContext(Dispatchers.IO) { router.fuelNear(line) } },
+            fuelStationsIn = { area -> withContext(Dispatchers.IO) { router.fuelIn(area) } },
             roadNotes = {
                 withContext(Dispatchers.IO) { router.roadNotes(fetch = !mustAskForMobile()) }
                     ?.let { if (store.data.settings.speedCameras) it else it.copy(cameras = emptyList()) }

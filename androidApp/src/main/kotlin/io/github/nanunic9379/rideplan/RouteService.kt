@@ -27,6 +27,7 @@ import io.github.nanunic9379.rideplan.route.AreaLeg
 import io.github.nanunic9379.rideplan.route.DataDownload
 import io.github.nanunic9379.rideplan.route.FuelData
 import io.github.nanunic9379.rideplan.route.FuelFile
+import io.github.nanunic9379.rideplan.route.FuelMap
 import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.route.LocalArea
@@ -379,6 +380,41 @@ class RouteService(context: Context) {
             }?.let { return it }
         }
         return null
+    }
+
+    /**
+     * The fuel stations of the installed cells that touch [area] (#403), for the clustered pins
+     * on the map. Each cell is read once even when several areas hold it. Null when no list on
+     * the phone covers the area: then the map shows only what the tiles carry.
+     */
+    fun fuelIn(area: FuelMap.Area): List<FuelStation>? {
+        val seen = HashSet<String>()
+        val out = ArrayList<FuelStation>()
+        for (local in localAreas()) {
+            val cells = local.cells ?: continue
+            val fuelDir = files(local.id).fuel
+            for (cell in FuelMap.cellsIn(cells, area)) {
+                if (cell.id in seen || cell.id !in local.installed) continue
+                val stations = cachedFuel(File(fuelDir, "${cell.id}.tsv")) ?: continue
+                seen += cell.id
+                out += stations
+            }
+        }
+        return out.takeIf { seen.isNotEmpty() }
+    }
+
+    /** Parsed station lists by file, so moving the map does not read and parse them again. */
+    private val fuelCache = object : LinkedHashMap<String, Pair<Long, List<FuelStation>>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Long, List<FuelStation>>>?) = size > FUEL_CACHE_CELLS
+    }
+
+    private fun cachedFuel(file: File): List<FuelStation>? {
+        if (!file.isFile) return null
+        val stamp = file.lastModified()
+        synchronized(fuelCache) { fuelCache[file.path]?.takeIf { it.first == stamp }?.let { return it.second } }
+        val stations = runCatching { FuelData.parse(file.readText()) }.getOrNull() ?: return null
+        synchronized(fuelCache) { fuelCache[file.path] = stamp to stations }
+        return stations
     }
 
     /**
@@ -875,6 +911,8 @@ class RouteService(context: Context) {
         const val MAX_AREAS_TRIED = 4
         /** A cell's fuel list is a few kB: anything this big is not one. */
         const val MAX_FUEL_BYTES = 4_000_000
+        /** Cells whose parsed station lists stay in memory: a map view touches a handful (#403). */
+        const val FUEL_CACHE_CELLS = 16
         val TILE = Regex("""[012](/\d{3})+\.gph""")
     }
 
