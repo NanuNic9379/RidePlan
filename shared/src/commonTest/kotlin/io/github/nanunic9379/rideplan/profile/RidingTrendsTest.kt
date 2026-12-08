@@ -22,7 +22,7 @@ class RidingTrendsTest {
     private val monday = 20_759 * day
 
     private fun curve(lean: Int, right: Boolean, corrections: Int = 1, trail: Boolean = false) =
-        CurveStat(0, 5.0, 45.0, 9.0, right, if (right) lean else -lean, lean - 5, lean, 60, 50, 60, 2.0, -1.0, trail, 1.0, corrections, "", "")
+        CurveStat(0, 5.0, 45.0, 9.0, right, if (right) lean else -lean, lean - 5, if (right) lean else -lean, 60, 50, 60, 2.0, -1.0, trail, 1.0, corrections, "", "")
 
     private fun outing(
         d: Long,

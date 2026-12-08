@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 class RideHistoryTest {
     private val ride = SavedRide(id = "r", name = "r", savedAt = 0, km = 50.0, source = "GPX", stops = emptyList())
     private fun day(y: Int, m: Int, d: Int) = epochDay(y, m, d) * 86_400_000L
-    private fun curve(lean: Int) = CurveStat(0, 5.0, 45.0, 9.0, true, lean, lean, lean, 60, 50, 60, 2.0, null, false, null, 0, "", "")
+    private fun curve(lean: Int) = CurveStat(0, 5.0, 45.0, 9.0, lean > 0, lean, lean, lean, 60, 50, 60, 2.0, null, false, null, 0, "", "")
 
     private fun outing(d: Long, bike: String? = null, surface: RoadSurface? = null, km: Double? = null, lean: LeanSummary? = null) =
         Outing(d, ride, bike, track = km?.let { OutingTrack("r", d, d, "", TrackSummary(it, 1800, 2000, 90.0), lean) }, surface = surface)

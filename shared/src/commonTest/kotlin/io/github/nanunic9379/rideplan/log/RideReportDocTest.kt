@@ -30,7 +30,7 @@ class RideReportDocTest {
     }
 
     private fun track(vararg curves: CurveStat) =
-        plain.copy(lean = LeanSummary(LeanStatus.OK, curves = curves.toList(), bucketsS = listOf(100, 50, 10, 5, 0)))
+        plain.copy(lean = LeanSummary(LeanStatus.OK, storedCurves = curves.toList(), storedBucketsS = listOf(100, 50, 10, 5, 0)))
 
     /**
      * Words standing for a non-English string set: every word is a «tag», every template keeps its

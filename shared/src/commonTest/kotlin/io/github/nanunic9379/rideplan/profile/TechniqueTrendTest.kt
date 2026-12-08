@@ -19,7 +19,7 @@ class TechniqueTrendTest {
     private val good = RecordingQuality(accM = 4, acc90M = 8, sensorPct = 100, sensorHz = 20, mountDeg = 1, forward = true)
 
     private fun curve(i: Int, lean: Int = 25, corrections: Int = 1, entry: Int = 60, apex: Int = 50, trail: Boolean = false) =
-        CurveStat(i * 30, 5.0, 45.0 + i * 0.01, 9.0, i % 2 == 0, lean, lean - 5, lean, entry, apex, entry, 2.0, -1.0, trail, 1.0, corrections, "", "")
+        CurveStat(i * 30, 5.0, 45.0 + i * 0.01, 9.0, i % 2 == 0, lean, lean - 5, if (i % 2 == 0) lean else -lean, entry, apex, entry, 2.0, -1.0, trail, 1.0, corrections, "", "")
 
     private fun track(d: Long, curves: List<CurveStat>, quality: RecordingQuality? = good, status: LeanStatus = LeanStatus.OK) =
         OutingTrack("r", d, d, "", TrackSummary(40.0, 3000, 3600, 100.0), LeanSummary(status, curves), quality)

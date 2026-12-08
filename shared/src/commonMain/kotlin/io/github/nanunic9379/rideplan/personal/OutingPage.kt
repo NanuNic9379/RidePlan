@@ -145,7 +145,7 @@ fun OutingPage(
         // Editable later (#296 D1): the rider may not have answered at the end of the ride.
         RoadSurfacePicker(saved.surface(day)) { s -> store.update { it.setOutingSurface(rideId, day, s) } }
         OutingTyres(store.data.bikes, saved.bikeName(day, store.data.bikes), day)
-        val leanAt = remember(track) { track?.lean?.leanPoints() }
+        val leanAt = remember(track) { track?.lean?.leanPoints(points) }
         val lean = track?.lean
         // In the order they were ridden: "Curve 12" is the twelfth.
         val curves = remember(lean) { TrackLayout.numbered(lean?.curves.orEmpty()) }
