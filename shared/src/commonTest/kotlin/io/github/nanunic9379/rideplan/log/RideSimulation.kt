@@ -90,9 +90,9 @@ internal object RideSimulation {
     /**
      * [keepSample] decides, by sample number, which of the 20 Hz sensor samples reach the recording: a
      * phone that delivers fewer or irregular samples (#399) is simulated by dropping some. [vibration]
-     * scales the engine and road vibration on the accelerometer.
+     * scales the engine and road vibration on the accelerometer. The mount drifts by [mountDrift] degrees from the fraction [driftFrom] of the ride to its end.
      */
-    fun simulate(seed: Int, mountDrift: Double = 0.0, sensorStart: Double = 0.0, keepSample: (Int) -> Boolean = { true }, vibration: Double = 1.0): Sim {
+    fun simulate(seed: Int, mountDrift: Double = 0.0, sensorStart: Double = 0.0, keepSample: (Int) -> Boolean = { true }, vibration: Double = 1.0, driftFrom: Double = 0.0): Sim {
         val rnd = Random(seed)
         fun noise(sd: Double) = (rnd.nextDouble() + rnd.nextDouble() + rnd.nextDouble() - 1.5) * 2 * sd
         val samples = MotionSamples()
@@ -125,7 +125,7 @@ internal object RideSimulation {
                 val wWorld = DoubleArray(3) { phiRate * tangent[it] }.also { it[2] += yawRate }
                 // World to bike: undo the heading, then the lean.
                 val toBike = { w: DoubleArray -> mulT(rotX(phi), mulT(rotZ(psi), w)) }
-                val m = mount(mountDrift * t / total)
+                val m = mount(mountDrift * ((t / total - driftFrom) / (1 - driftFrom)).coerceAtLeast(0.0))
                 val f = mulT(m, toBike(fWorld))
                 val w = mulT(m, toBike(wWorld))
                 // Engine vibration on the accelerometer while moving.

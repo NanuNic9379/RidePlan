@@ -1068,7 +1068,8 @@
     <string name="lean_settings_note">Ne fonctionne qu’avec le téléphone bien fixé sur un support de guidon. Les capteurs ne sont actifs que pendant la navigation ; les données restent sur ce téléphone.</string>
     <string name="lean_off_hint">Activez Virages et angle dans les Réglages pour voir l’angle et les virages de vos prochaines sorties.</string>
     <string name="lean_title">Virages et angle</string>
-    <string name="lean_not_mounted">Le téléphone a trop bougé pour estimer l’angle : dans une poche ou sur un support lâche. Fixez-le bien au guidon.</string>
+    <string name="lean_not_mounted">Le téléphone n’est pas resté immobile pendant cette sortie, donc il n’y a pas d’angle fiable. Mettez-le dans un support fixé au guidon (pas dans une poche ni dans un sac de réservoir) et laissez-le à la même place pendant toute la sortie.</string>
+    <string name="lean_partial">Angle mesuré sur %1$s sur %2$s, là où le téléphone est resté immobile. Le reste de la sortie est exclu parce que le téléphone y a bougé.</string>
     <string name="lean_too_short">Trop peu de données pour estimer l’angle.</string>
     <string name="lean_disclaimer">Estimations issues des capteurs du téléphone : quelques degrés d’écart sont normaux. Pas un objectif : roulez dans vos limites.</string>
     <string name="lean_truncated">Les données d’angle ne couvrent que les premières %1$s de cette sortie : les capteurs enregistrent 19 heures au maximum par navigation.</string>

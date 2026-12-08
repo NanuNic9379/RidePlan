@@ -1067,7 +1067,8 @@
     <string name="lean_settings_note">Funktioniert nur, wenn das Telefon fest in einer Lenkerhalterung sitzt. Die Sensoren laufen nur während der Navigation; die Daten bleiben auf diesem Telefon.</string>
     <string name="lean_off_hint">Schalte Kurven und Schräglage in den Einstellungen ein, um sie bei deinen nächsten Ausfahrten zu sehen.</string>
     <string name="lean_title">Kurven und Schräglage</string>
-    <string name="lean_not_mounted">Das Telefon hat sich für eine Schätzung zu viel bewegt: in der Tasche oder in einer lockeren Halterung. Befestige es fest am Lenker.</string>
+    <string name="lean_not_mounted">Das Telefon hat sich auf dieser Fahrt bewegt, daher gibt es keine verlässliche Schräglage. Steck es in eine fest am Lenker montierte Halterung (nicht in die Tasche oder in einen Tankrucksack) und lass es die ganze Fahrt in derselben Position.</string>
+    <string name="lean_partial">Schräglage gemessen auf %1$s von %2$s, wo das Telefon ruhig lag. Der Rest der Fahrt fehlt, weil sich das Telefon dort bewegt hat.</string>
     <string name="lean_too_short">Zu wenig aufgezeichnet für eine Schätzung der Schräglage.</string>
     <string name="lean_disclaimer">Schätzungen aus den Sensoren des Telefons: ein paar Grad Abweichung sind normal. Kein Ziel: fahr innerhalb deiner Grenzen.</string>
     <string name="lean_truncated">Die Schräglagendaten decken nur die ersten %1$s dieser Ausfahrt ab: Die Sensoren zeichnen höchstens 19 Stunden pro Navigation auf.</string>
