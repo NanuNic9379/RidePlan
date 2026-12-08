@@ -5,6 +5,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
+import io.github.nanunic9379.rideplan.ride.PlaceResult
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import io.github.nanunic9379.rideplan.resources.places_search
+import io.github.nanunic9379.rideplan.resources.places_search_loading
+import io.github.nanunic9379.rideplan.resources.places_search_failed
+import io.github.nanunic9379.rideplan.resources.plan_search_empty
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -58,7 +70,9 @@ import org.jetbrains.compose.resources.stringResource
  * phone's position (null = no "My position" choice). Places stay on the phone.
  */
 @Composable
-fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = null) {
+fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = null,
+    searchPlaces: (suspend (String) -> List<PlaceResult>)? = null,
+) {
     val places = store.data.places
     var adding by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -96,7 +110,7 @@ fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = n
         val candidates = remember(store.data) {
             PrivateZones.candidates(store.data.rides, emptyList()).filter { c -> places.none { distanceM(it.point, c.point) <= 100 } }.take(5)
         }
-        AddPlaceDialog(candidates, locate, onDismiss = { adding = false }) { place, name ->
+        AddPlaceDialog(candidates, locate, searchPlaces, onDismiss = { adding = false }) { place, name ->
             adding = false
             store.update { it.savePlace(SavedPlace.of(ProfileData.newId(), name, place, name)) }
         }
@@ -109,11 +123,12 @@ private fun distanceM(a: LatLon, b: LatLon): Double = io.github.nanunic9379.ride
 private fun AddPlaceDialog(
     candidates: List<PrivateZones.Candidate>,
     locate: (suspend () -> LatLon?)?,
+    searchPlaces: (suspend (String) -> List<PlaceResult>)?,
     onDismiss: () -> Unit,
     onSave: (place: LatLon, name: String) -> Unit,
 ) {
     // Index in candidates; HERE = the phone's position; OTHER = coordinates typed by hand.
-    var picked by remember { mutableStateOf(if (candidates.isEmpty() && locate == null) OTHER else if (candidates.isEmpty()) HERE else 0) }
+    var picked by remember { mutableStateOf(if (candidates.isEmpty() && locate == null && searchPlaces == null) OTHER else if (candidates.isEmpty()) HERE else 0) }
     var coords by remember { mutableStateOf("") }
     var here by remember { mutableStateOf<LatLon?>(null) }
     var locating by remember { mutableStateOf(false) }
@@ -121,7 +136,36 @@ private fun AddPlaceDialog(
     val scope = rememberCoroutineScope()
     val defaultName = stringResource(Res.string.zones_name_default)
     var name by remember { mutableStateOf(defaultName) }
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<PlaceResult>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+    var searched by remember { mutableStateOf(false) }
+    var searchFailed by remember { mutableStateOf(false) }
+    var searchPick by remember { mutableStateOf<PlaceResult?>(null) }
+    // Same debounce as the planner search: only what the rider typed, only after a pause.
+    LaunchedEffect(query, searchPlaces) {
+        val search = searchPlaces ?: return@LaunchedEffect
+        val q = query.trim()
+        if (q.length < 3) return@LaunchedEffect
+        delay(1_000)
+        if (q != query.trim()) return@LaunchedEffect
+        searching = true
+        searchFailed = false
+        try {
+            results = search(q).take(5)
+            searched = true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            results = emptyList()
+            searchFailed = true
+            searched = true
+        } finally {
+            searching = false
+        }
+    }
     val place = when (picked) {
+        SEARCH -> searchPick?.point
         HERE -> here
         OTHER -> PrivateZones.parseLatLon(coords)
         else -> candidates.getOrNull(picked)?.point
@@ -130,7 +174,36 @@ private fun AddPlaceDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.places_add)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (searchPlaces != null) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = {
+                            query = it
+                            results = emptyList()
+                            searched = false
+                            searchFailed = false
+                        },
+                        label = { Text(stringResource(Res.string.places_search)) },
+                        singleLine = true,
+                        trailingIcon = { if (searching) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (searching) {
+                        Text(stringResource(Res.string.places_search_loading), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else if (searchFailed) {
+                        Text(stringResource(Res.string.places_search_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    } else if (searched && results.isEmpty()) {
+                        Text(stringResource(Res.string.plan_search_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    results.forEach { r ->
+                        Choice(r.name, picked == SEARCH && searchPick == r) {
+                            picked = SEARCH
+                            searchPick = r
+                            name = r.name.take(SavedPlace.MAX_NAME)
+                        }
+                    }
+                }
                 if (candidates.isNotEmpty()) {
                     Text(stringResource(Res.string.zones_suggested), style = MaterialTheme.typography.bodyMedium)
                     candidates.forEachIndexed { i, c ->
@@ -191,5 +264,6 @@ private fun AddPlaceDialog(
     )
 }
 
+private const val SEARCH = -3
 private const val HERE = -2
 private const val OTHER = -1

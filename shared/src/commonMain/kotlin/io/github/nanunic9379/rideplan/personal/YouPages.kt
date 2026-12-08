@@ -452,9 +452,11 @@ fun LogPage(store: ProfileStore, rides: RideScreenState) {
 
 /** Saved places (#170) on a page of their own; "My position" needs the phone's navigation. */
 @Composable
-fun PlacesPage(store: ProfileStore, rides: RideScreenState, navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform?) {
+fun PlacesPage(store: ProfileStore, rides: RideScreenState, navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform?,
+    searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
+) {
     SubPage(stringResource(Res.string.places_title), onBack = { rides.back() }) {
-        SavedPlacesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } })
+        SavedPlacesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } }, searchPlaces = searchPlaces)
     }
 }
 

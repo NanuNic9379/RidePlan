@@ -1744,6 +1744,9 @@
     <string name="places_move_up">Nach oben</string>
     <string name="places_here">Meine Position</string>
     <string name="places_here_failed">Die Position ist gerade nicht verfügbar. Wähle eine andere Option.</string>
+    <string name="places_search">Adresse suchen</string>
+    <string name="places_search_loading">Suche läuft…</string>
+    <string name="places_search_failed">Suche fehlgeschlagen. Prüfe die Verbindung oder wähle eine andere Option.</string>
     <string name="places_full">Du hast die Höchstzahl gespeicherter Orte erreicht. Lösche einen, um einen anderen hinzuzufügen.</string>
     <string name="whats_new_505_places">Gespeicherte Orte: Füge Zuhause oder Arbeit hinzu, tippe auf der Entdecken-Karte darauf, und die Navigation startet auf der schnellsten Straße von deinem Standort, ohne eine Tour zu speichern. Orte verlassen nie das Handy. Abschaltbar unter Gespeicherte Orte.</string>
     <string name="whats_new_507_weather">Wetter entlang der Tour: Wähle auf dem Tourblatt den Tag und tippe auf Vorhersage abrufen, um Regen, Temperatur und Wind an jedem Halt zur Ankunftszeit zu sehen, mit einer Warnung bei Kälte. Nur gerundete Punkte gehen an Open-Meteo, die Vorhersage bleibt offline lesbar, und es lässt sich ausschalten.</string>

@@ -37,6 +37,7 @@ fun PersonalArea(
     platform: PlatformActions?,
     snackbar: SnackbarHostState,
     navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform? = null,
+    searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val undoSnackbar: (String, () -> Unit) -> Unit = { message, onUndo ->
@@ -85,7 +86,7 @@ fun PersonalArea(
                     }
                     is Dest.Curve -> CurveSheetPage(store, rides, top.rideId, top.day, top.number)
                     Dest.Zones -> ZonesPage(store, rides)
-                    Dest.Places -> PlacesPage(store, rides, navigation)
+                    Dest.Places -> PlacesPage(store, rides, navigation, searchPlaces)
                     Dest.PhotoSpots -> PhotoSpotsPage(store, rides, platform?.openUrl, platform?.nostr, importActions?.shareText)
                     Dest.Privacy -> PrivacyPage(store, rides, backup, platform)
                     Dest.DeleteAll -> DeleteAllPage(store, rides, backup, platform)

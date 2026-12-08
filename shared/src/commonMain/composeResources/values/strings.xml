@@ -1745,6 +1745,9 @@
     <string name="places_move_up">Move up</string>
     <string name="places_here">My position</string>
     <string name="places_here_failed">The position is not available now. Choose another option.</string>
+    <string name="places_search">Search an address</string>
+    <string name="places_search_loading">Searching…</string>
+    <string name="places_search_failed">Search failed. Check your connection, or pick another option.</string>
     <string name="places_full">You have reached the limit of saved places. Delete one to add another.</string>
     <string name="whats_new_505_places">Saved places: add home or work, then tap it on the Explore map and navigation starts on the fastest road from where you are, without saving a ride. Places never leave the phone. Turn them off in Saved places.</string>
     <string name="whats_new_507_weather">Weather along the ride: on the ride sheet, pick the day and tap Get forecast to see rain, temperature and wind at each stop when you get there, with a warning when it gets cold. Only rounded points go to Open-Meteo, the forecast stays for offline use, and it can be turned off.</string>
