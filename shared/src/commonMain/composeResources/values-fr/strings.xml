@@ -93,6 +93,9 @@
     <string name="route_computing">Calcul de l’itinéraire sur le téléphone…</string>
     <string name="route_not_covered">Il n’y a pas encore de données routières pour cette zone : les étapes restent reliées en ligne droite.</string>
     <string name="route_not_covered_stops">Étapes hors de la zone pour laquelle RidePlan a des données routières : %1$s. Cette partie de la balade a besoin des données d’une autre zone, pas encore disponibles : l’itinéraire reste en ligne droite. Déplace ces étapes ou attends que la zone soit couverte.</string>
+    <string name="route_missing_country">%1$s : zone pas encore couverte. RidePlan n’y a pas de données routières, la balade reste donc tracée en ligne droite.</string>
+    <string name="route_missing_countries">Zones pas encore couvertes : %1$s. RidePlan n’y a pas de données routières, la balade reste donc tracée en ligne droite.</string>
+    <string name="route_missing_between">Toutes les étapes ont des données routières, mais le chemin entre elles traverse %1$s, zone pas encore couverte : la balade reste tracée en ligne droite.</string>
     <string name="route_outside_stop_n">étape %1$d</string>
     <string name="route_needs_space">Occupe environ %1$s sur le téléphone.</string>
     <string name="route_done_note">Itinéraire calculé sur le téléphone · données OpenStreetMap du %1$s</string>
@@ -756,6 +759,8 @@
     <string name="country_sk">Slovaquie</string>
     <string name="country_sm">Saint-Marin</string>
     <string name="country_xk">Kosovo</string>
+    <string name="country_cy">Chypre</string>
+    <string name="country_tr">Turquie</string>
     <string name="ridemap_title">Carte sans réseau</string>
     <string name="ridemap_size">La carte le long de la route, %3$s de chaque côté : %1$s tuiles, environ %2$s. Elle fonctionne sans réseau.</string>
     <string name="ridemap_reduced">Avec tout le détail, cette carte ferait %1$s, plus qu’un téléchargement ne le permet. Avec moins de détail (quelques petites rues manquent en zoomant de près) : %2$s tuiles, environ %3$s.</string>

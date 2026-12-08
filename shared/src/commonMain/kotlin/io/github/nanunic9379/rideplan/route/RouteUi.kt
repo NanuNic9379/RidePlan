@@ -94,8 +94,11 @@ sealed interface RouteState {
         val areaNames: List<String> = emptyList(),
     ) : RouteState
     data object Computing : RouteState
-    /** [outside]: the stops with no published road data (#14); empty if not known. */
-    data class NotCovered(val outside: List<OutsideStop> = emptyList()) : RouteState
+    /**
+     * [outside]: the stops with no published road data (#14); empty if not known.
+     * [missing]: the countries with no road data the ride needs (#270), named when known.
+     */
+    data class NotCovered(val outside: List<OutsideStop> = emptyList(), val missing: MissingCoverage? = null) : RouteState
     data class Failed(val error: RouteError, val detail: String? = null) : RouteState
 }
 

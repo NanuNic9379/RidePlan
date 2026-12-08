@@ -93,6 +93,9 @@
     <string name="route_computing">Route wird auf dem Telefon berechnet…</string>
     <string name="route_not_covered">Für dieses Gebiet gibt es noch keine Straßendaten: Die Stopps bleiben mit geraden Linien verbunden.</string>
     <string name="route_not_covered_stops">Stopps außerhalb des Gebiets, für das RidePlan Straßendaten hat: %1$s. Dieser Teil der Tour braucht die Straßendaten eines anderen Gebiets, die noch nicht verfügbar sind: Die Route bleibt eine gerade Linie. Verschiebe diese Stopps oder warte, bis das Gebiet abgedeckt ist.</string>
+    <string name="route_missing_country">%1$s ist noch nicht abgedeckt: RidePlan hat dort keine Straßendaten, deshalb bleibt die Tour als gerade Linie gezeichnet.</string>
+    <string name="route_missing_countries">Noch nicht abgedeckt: %1$s. RidePlan hat dort keine Straßendaten, deshalb bleibt die Tour als gerade Linie gezeichnet.</string>
+    <string name="route_missing_between">Alle Stopps haben Straßendaten, aber der Weg dazwischen führt durch %1$s, noch nicht abgedeckt: Die Tour bleibt als gerade Linie gezeichnet.</string>
     <string name="route_outside_stop_n">Stopp %1$d</string>
     <string name="route_needs_space">Belegt etwa %1$s auf dem Telefon.</string>
     <string name="route_done_note">Route auf dem Telefon berechnet · OpenStreetMap-Daten vom %1$s</string>
@@ -755,6 +758,8 @@
     <string name="country_sk">Slowakei</string>
     <string name="country_sm">San Marino</string>
     <string name="country_xk">Kosovo</string>
+    <string name="country_cy">Zypern</string>
+    <string name="country_tr">Türkei</string>
     <string name="ridemap_title">Karte ohne Empfang</string>
     <string name="ridemap_size">Die Karte entlang der Strecke, %3$s auf jeder Seite: %1$s Kacheln, etwa %2$s. Sie funktioniert ohne Empfang.</string>
     <string name="ridemap_reduced">In voller Detailstufe wäre diese Karte %1$s groß, mehr als ein Download erlaubt. Mit weniger Details (beim nahen Zoomen fehlen einige kleine Straßen): %2$s Kacheln, etwa %3$s.</string>
