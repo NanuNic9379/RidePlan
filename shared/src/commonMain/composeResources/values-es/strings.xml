@@ -714,6 +714,10 @@
     <string name="sheet_unpaved">Sin asfaltar %1$s (%2$s %)</string>
     <string name="sheet_roads_switch">Km de peaje y sin asfaltar en la ficha de la ruta</string>
     <string name="sheet_roads_help">Cuántos km de la ruta calculada son de peaje y sin asfaltar, en la ficha de la ruta y en el texto compartido.</string>
+    <string name="sunset_switch">Avisos de puesta de sol</string>
+    <string name="sunset_help">La ficha de la ruta te dice cuándo llegas después de la puesta de sol y la navegación te avisa una vez si la llegada pasa de la puesta de sol. El sol se calcula en tu teléfono, sin red.</string>
+    <string name="sheet_after_sunset">Llegas después de la puesta de sol (%1$s)</string>
+    <string name="nav_sunset">A este ritmo llegas después de la puesta de sol (%1$s)</string>
     <string name="purpose_meeting">Punto de encuentro</string>
     <string name="purpose_fuel">Gasolina</string>
     <string name="purpose_coffee">Café</string>
@@ -1665,6 +1669,7 @@
     <string name="trends_chart_description">%1$s, de %2$s a %3$s</string>
     <string name="whats_new_496_trends">Evolución de la conducción: desde las curvas de una salida, ve cómo cambian semana a semana la inclinación a izquierda y derecha, frenar inclinado y las correcciones. Se queda en tu teléfono y se puede desactivar.</string>
     <string name="whats_new_500_follow">Seguir desde casa: en el menú Grupo comparte un enlace para que familia y amigos vean al grupo en un mapa en su navegador mientras compartís. Cifrado, sin app y se puede desactivar.</string>
+    <string name="whats_new_500_sunset">Avisos de puesta de sol: la ficha de la ruta te dice cuándo llegas de noche y la navegación te avisa una vez, por voz, si la llegada pasa de la puesta de sol. Se calcula en tu teléfono y se puede desactivar.</string>
     <plurals name="trends_based_on">
         <item quantity="one">De %1$d salida con datos de inclinación.</item>
         <item quantity="other">De %1$d salidas con datos de inclinación.</item>

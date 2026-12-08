@@ -714,6 +714,10 @@
     <string name="sheet_unpaved">Non goudronné %1$s (%2$s %)</string>
     <string name="sheet_roads_switch">Km à péage et non goudronnés dans la fiche du trajet</string>
     <string name="sheet_roads_help">Combien de km de l’itinéraire calculé sont à péage et non goudronnés, dans la fiche du trajet et dans le texte partagé.</string>
+    <string name="sunset_switch">Alerte coucher du soleil</string>
+    <string name="sunset_help">La fiche du trajet indique quand tu arrives après le coucher du soleil, et la navigation te prévient une fois si l’arrivée dépasse le coucher du soleil. Le soleil est calculé sur ton téléphone, sans réseau.</string>
+    <string name="sheet_after_sunset">Tu arrives après le coucher du soleil (%1$s)</string>
+    <string name="nav_sunset">À ce rythme, tu arrives après le coucher du soleil (%1$s)</string>
     <string name="purpose_meeting">Rendez-vous</string>
     <string name="purpose_fuel">Essence</string>
     <string name="purpose_coffee">Café</string>
@@ -1665,6 +1669,7 @@
     <string name="trends_chart_description">%1$s, de %2$s à %3$s</string>
     <string name="whats_new_496_trends">Évolution de la conduite : depuis les virages d'une sortie, voyez comment l'angle à gauche et à droite, le ralentissement sur l'angle et les corrections évoluent semaine après semaine. Reste sur votre téléphone et peut être désactivée.</string>
     <string name="whats_new_500_follow">Suivre depuis la maison : dans le menu Groupe, partagez un lien pour que famille et amis voient le groupe sur une carte dans leur navigateur pendant que vous partagez. Chiffré, sans application, et désactivable.</string>
+    <string name="whats_new_500_sunset">Alerte coucher du soleil : la fiche du trajet indique quand vous arrivez de nuit, et la navigation vous prévient une fois, à la voix, si l'arrivée dépasse le coucher du soleil. Calculée sur votre téléphone et désactivable.</string>
     <plurals name="trends_based_on">
         <item quantity="one">D'après %1$d sortie avec des données d'angle.</item>
         <item quantity="other">D'après %1$d sorties avec des données d'angle.</item>

@@ -713,6 +713,10 @@
     <string name="sheet_unpaved">Unbefestigt %1$s (%2$s %)</string>
     <string name="sheet_roads_switch">Maut- und Schotterkilometer in der Tourübersicht</string>
     <string name="sheet_roads_help">Wie viele Kilometer der berechneten Route mautpflichtig und unbefestigt sind, in der Tourübersicht und im geteilten Text.</string>
+    <string name="sunset_switch">Sonnenuntergangswarnung</string>
+    <string name="sunset_help">Die Tourübersicht zeigt, wenn du nach Sonnenuntergang ankommst, und die Navigation warnt dich einmal, wenn sich deine Ankunft über den Sonnenuntergang hinaus verschiebt. Die Sonne wird auf deinem Handy berechnet, ohne Netz.</string>
+    <string name="sheet_after_sunset">Du kommst nach Sonnenuntergang an (%1$s)</string>
+    <string name="nav_sunset">In diesem Tempo kommst du nach Sonnenuntergang an (%1$s)</string>
     <string name="purpose_meeting">Treffpunkt</string>
     <string name="purpose_fuel">Tanken</string>
     <string name="purpose_coffee">Kaffee</string>
@@ -1664,6 +1668,7 @@
     <string name="trends_chart_description">%1$s, von %2$s bis %3$s</string>
     <string name="whats_new_496_trends">Fahrverlauf: von den Kurven einer Ausfahrt aus siehst du, wie sich Schräglage links und rechts, Verzögern in Schräglage und Korrekturen Woche für Woche entwickeln. Bleibt auf dem Handy und lässt sich ausschalten.</string>
     <string name="whats_new_500_follow">Von zu Hause mitverfolgen: im Menü Gruppe einen Link teilen, damit Familie und Freunde die Gruppe im Browser auf einer Karte sehen, solange ihr teilt. Verschlüsselt, ohne App und abschaltbar.</string>
+    <string name="whats_new_500_sunset">Sonnenuntergangswarnung: Die Tourübersicht zeigt, wann du im Dunkeln ankommst, und die Navigation warnt dich einmal per Sprache, wenn sich deine Ankunft über den Sonnenuntergang hinaus verschiebt. Auf dem Handy berechnet und abschaltbar.</string>
     <plurals name="trends_based_on">
         <item quantity="one">Aus %1$d Ausfahrt mit Schräglagedaten.</item>
         <item quantity="other">Aus %1$d Ausfahrten mit Schräglagedaten.</item>
