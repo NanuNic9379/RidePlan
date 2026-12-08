@@ -7,6 +7,8 @@ import io.github.nanunic9379.rideplan.profile.EmergencyContact
 import io.github.nanunic9379.rideplan.personal.EmergencyAccess
 import android.provider.ContactsContract
 import android.app.LocaleManager
+import android.app.PictureInPictureParams
+import android.util.Rational
 import android.app.UiModeManager
 import android.content.ClipData
 import android.widget.Toast
@@ -25,6 +27,11 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.nanunic9379.rideplan.nav.NavPip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.activity.enableEdgeToEdge
@@ -48,6 +55,7 @@ import io.github.nanunic9379.rideplan.personal.LanguageActions
 import io.github.nanunic9379.rideplan.personal.MapDataActions
 import io.github.nanunic9379.rideplan.personal.Links
 import io.github.nanunic9379.rideplan.personal.PlatformActions
+import io.github.nanunic9379.rideplan.personal.CrashReportActions
 import io.github.nanunic9379.rideplan.personal.ProblemReport
 import io.github.nanunic9379.rideplan.personal.MediaAccessActions
 import io.github.nanunic9379.rideplan.personal.WhatsNewActions
@@ -77,6 +85,7 @@ import io.github.nanunic9379.rideplan.route.RoutingRegion
 import io.github.nanunic9379.rideplan.route.RoutingData
 import io.github.nanunic9379.rideplan.route.AreasDownload
 import io.github.nanunic9379.rideplan.route.CellsDownload
+import io.github.nanunic9379.rideplan.route.MissingCoverage
 import io.github.nanunic9379.rideplan.route.OutsideStop
 import io.github.nanunic9379.rideplan.route.outsideStops
 import io.github.nanunic9379.rideplan.route.DataDownload
@@ -114,6 +123,7 @@ class MainActivity : ComponentActivity() {
         // Compose may not run while the app is in the background: sharing stops here too (#199).
         session.liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
         rides.navigating = false
+        applyPictureInPicture(false)
     }, preferVoiceModel = { this::store.isInitialized && store.data.settings.voiceOfflineModel })
     /** Crash alert (#229, #310): permissions asked when the rider turns it on, contacts picked one by one. */
     private var emergencyAsked: CompletableDeferred<Boolean>? = null
@@ -211,6 +221,39 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var platform: PlatformActions
 
+    /** The app is in the small floating window (#439). */
+    private var inPictureInPicture by mutableStateOf(false)
+    /** Leaving the app now keeps it in the floating window: navigating, with the setting on. */
+    private var pictureInPictureWanted = false
+
+    private fun pictureInPictureSupported() = packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    private fun pictureInPictureParams(autoEnter: Boolean) = PictureInPictureParams.Builder()
+        .setAspectRatio(Rational(NavPip.ASPECT_WIDTH, NavPip.ASPECT_HEIGHT))
+        .apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Android 12+ enters by itself when the rider leaves, with no flash of the full screen.
+                setAutoEnterEnabled(autoEnter)
+                // A turn banner is not video: it is drawn again at the new size, not scaled.
+                setSeamlessResizeEnabled(false)
+            }
+        }
+        .build()
+
+    /** Turns the floating window on while navigating (#439), and off again when navigation ends. */
+    private fun applyPictureInPicture(wanted: Boolean) {
+        pictureInPictureWanted = wanted && pictureInPictureSupported()
+        runCatching { setPictureInPictureParams(pictureInPictureParams(pictureInPictureWanted)) }
+    }
+
+    /** Before Android 12 the app has to ask for the window itself when the rider leaves. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (pictureInPictureWanted && Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !isInPictureInPictureMode) {
+            runCatching { enterPictureInPictureMode(pictureInPictureParams(true)) }
+        }
+    }
+
     private fun backupIo(block: suspend () -> BackupNotice) {
         lifecycleScope.launch {
             store.backupNotice = runCatching { withContext(Dispatchers.IO) { block() } }.getOrElse { BackupNotice.Failed }
@@ -263,6 +306,7 @@ class MainActivity : ComponentActivity() {
             toggleStop = { i -> rides.ride?.let { reroute(it.toggledStop(i)) } },
             editStops = ::editStops,
             fuelStations = { line -> withContext(Dispatchers.IO) { router.fuelNear(line) } },
+            fuelStationsIn = { area -> withContext(Dispatchers.IO) { router.fuelIn(area) } },
             roadNotes = {
                 withContext(Dispatchers.IO) { router.roadNotes(fetch = !mustAskForMobile()) }
                     ?.let { if (store.data.settings.speedCameras) it else it.copy(cameras = emptyList()) }
@@ -350,6 +394,13 @@ class MainActivity : ComponentActivity() {
             versionName = BuildConfig.VERSION_NAME,
             openUrl = ::openUrl,
             reportProblem = ::reportProblem,
+            crashReport = CrashReportActions(
+                pending = CrashCapture.enabled(this) && CrashCapture.report(this) != null,
+                enabled = CrashCapture.enabled(this),
+                shareAction = ::shareCrashReport,
+                dismissAction = { CrashCapture.delete(this) },
+                enabledAction = { CrashCapture.setEnabled(this, it) },
+            ),
             deviceInfo = ProblemReport.Device(
                 androidVersion = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
                 model = ProblemReport.model(Build.MANUFACTURER, Build.MODEL),
@@ -405,6 +456,7 @@ class MainActivity : ComponentActivity() {
             ),
             whatsNew = whatsNewActions,
             resolveRideName = ::resolveRideName,
+            prices = session.prices.updates,
             rawRide = RawRideActions(
                 size = {
                     maxOf(
@@ -420,9 +472,13 @@ class MainActivity : ComponentActivity() {
             ),
             rideReport = rideReports.actions,
             rideDetection = rideDetection,
+            pictureInPictureAvailable = pictureInPictureSupported(),
         )
         onBackPressedDispatcher.addCallback(this, backToHome)
+        addOnPictureInPictureModeChangedListener { info -> inPictureInPicture = info.isInPictureInPictureMode }
         setContent {
+            val pictureInPicture = NavPip.wanted(rides.navigating, store.data.settings.pictureInPicture)
+            SideEffect { applyPictureInPicture(pictureInPicture) }
             // The system bars follow the theme chosen in Settings, not only the phone's.
             val dark = when (store.data.settings.theme) {
                 ThemeMode.LIGHT -> false
@@ -451,6 +507,7 @@ class MainActivity : ComponentActivity() {
                 // The ride group's live positions (#200); fake friends instead in debug builds when asked for.
                 friendsFeed = remember { DebugFriends.feed(intent) ?: session.liveShare.feed },
                 liveShare = session.liveShare,
+                inPictureInPicture = inPictureInPicture,
                 overlay = {
                     UpdateOverlay(
                         checkAtStart = store.data.settings.checkUpdates,
@@ -738,6 +795,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** The last crash report (#388) through the share sheet; the rider picks where it goes. */
+    private fun shareCrashReport() {
+        val text = CrashCapture.report(this) ?: return
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_EMAIL, arrayOf(Links.SUPPORT_EMAIL))
+            .putExtra(Intent.EXTRA_SUBJECT, "RidePlan ${BuildConfig.VERSION_NAME} - crash report")
+            .putExtra(Intent.EXTRA_TEXT, text)
+        runCatching { startActivity(Intent.createChooser(send, null)) }
+    }
+
     private fun openUrl(url: String) {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
     }
@@ -789,6 +856,7 @@ class MainActivity : ComponentActivity() {
         session.rideMaps.wipe()
         nostr.store.wipe()
         VoskModels.wipe()
+        session.prices.wipe()
     }
 
     /**
@@ -839,19 +907,24 @@ class MainActivity : ComponentActivity() {
                     compute(ride, local)
                 } else {
                     var outside = emptyList<OutsideStop>()
+                    var missing: MissingCoverage? = null
                     val download: DataDownload? = withContext(Dispatchers.IO) {
                         // Areas of road data (#14): the one covering the ride, see RoutingAreas.
                         val published = router.publishedAreas(points)
                         outside = outsideStops(ride.stops, published.orEmpty())
-                        if (published != null) router.plan(published, points)
+                        val plan = if (published != null) router.plan(published, points)
                         else RoutingRegion.bestFor(router.published(), points)?.let(::RegionDownload)
+                        // The countries with no data, from every area of the index (#270): a ride in
+                        // Turkey has no area near it at all, and would get only "no data here".
+                        if (plan == null) missing = MissingCoverage.of(router.areas(), points)
+                        plan
                     }
                     when {
-                        // Stops with no area's data, or areas that do not meet: say which (#14).
-                        download == null && outside.isNotEmpty() -> rides.route = RouteState.NotCovered(outside)
+                        // Stops with no area's data, or areas that do not meet: say which (#14, #270).
+                        download == null && outside.isNotEmpty() -> rides.route = RouteState.NotCovered(outside, missing)
                         // Nothing known online: the cells on the phone, if they cover the stops (#14).
                         download == null -> withContext(Dispatchers.IO) { router.localData(points, strict = false) }
-                            ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NotCovered(outside) }
+                            ?.let { compute(ride, it) } ?: run { rides.route = RouteState.NotCovered(outside, missing) }
                         download is CellsDownload && download.packs.isEmpty() -> compute(ride, RoutingData.Cells(download.cells, download.area))
                         download is AreasDownload && download.ready -> compute(ride, download.data)
                         // Fetched by itself while the route waits (#418), within the rider's network rules.
@@ -888,6 +961,8 @@ class MainActivity : ComponentActivity() {
         val holder = if (automatic) AutoData.OPEN_RIDE else null
         rides.route = RouteState.Downloading(data, 0, automatic, names)
         val progress = { done: Long -> rides.route = RouteState.Downloading(data, done, automatic, names) }
+        // The rider pressed the button: the packs fetched earlier by themselves for this ride are theirs too.
+        if (!automatic) withContext(Dispatchers.IO) { runCatching { router.adopt(ride.stops.map { it.point }) } }
         when (data) {
             is RegionDownload -> {
                 withContext(Dispatchers.IO) { router.download(data.region, isActive = { isActive }, progress) }

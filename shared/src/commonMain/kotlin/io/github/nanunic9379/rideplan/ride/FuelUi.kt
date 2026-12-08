@@ -52,7 +52,13 @@ import io.github.nanunic9379.rideplan.resources.fuel_stretch
 import io.github.nanunic9379.rideplan.resources.fuel_title
 import io.github.nanunic9379.rideplan.resources.fuel_unknown
 import io.github.nanunic9379.rideplan.resources.fuel_within_range
+import io.github.nanunic9379.rideplan.route.Countries
 import io.github.nanunic9379.rideplan.route.FuelAlong
+import io.github.nanunic9379.rideplan.route.PriceBook
+import io.github.nanunic9379.rideplan.route.PriceBooks
+import io.github.nanunic9379.rideplan.route.RideFuelPrice
+import io.github.nanunic9379.rideplan.route.priceDateText
+import io.github.nanunic9379.rideplan.resources.fuel_price_auto
 import io.github.nanunic9379.rideplan.route.FuelReport
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.RouteState
@@ -112,7 +118,7 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
                 Icon(AppIcons.Fuel, contentDescription = null, tint = if (over.isNotEmpty()) warn else muted, modifier = Modifier.size(20.dp))
                 Text(stringResource(Res.string.fuel_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             }
-            if (cost != null) FuelEstimateRow(totalKm, bike, cost)
+            if (cost != null) FuelEstimateRow(line, totalKm, bike, cost)
             if (report.stations.isEmpty()) {
                 Text(stringResource(Res.string.fuel_none), style = MaterialTheme.typography.bodyMedium)
             }
@@ -156,13 +162,15 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
 /** Switch and price of the fuel estimate (#405), shown with the estimate itself. */
 class FuelCostSettings(
     val enabled: Boolean,
-    /** Price per litre; null = not set. */
+    /** Price per litre typed by the rider; null = not set, the average of [prices] is used (#436). */
     val pricePerLitre: Double?,
+    /** Average prices by country: downloaded or built in (#436). */
+    val prices: PriceBook = PriceBooks.BUILT_IN,
     val onChange: (enabled: Boolean, pricePerLitre: Double?) -> Unit,
 )
 
 @Composable
-private fun FuelEstimateRow(km: Double, bike: Bike?, cost: FuelCostSettings) {
+private fun FuelEstimateRow(line: List<LatLon>, km: Double, bike: Bike?, cost: FuelCostSettings) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val fuel = LocalFuelUnits.current
     val comma = decimalComma()
@@ -172,7 +180,14 @@ private fun FuelEstimateRow(km: Double, bike: Bike?, cost: FuelCostSettings) {
         }
         return
     }
-    val estimate = FuelEstimate.of(km, bike?.kmPerLitre.takeIf { bike?.engine != Engine.ELECTRIC }, cost.pricePerLitre)
+    // The average price of the countries of the ride (#436), only when the rider typed none.
+    val auto by produceState<RideFuelPrice?>(null, line, cost.prices) {
+        value = withContext(Dispatchers.Default) {
+            runCatching { PriceBooks.rideFuelPrice(cost.prices, Countries.kmByCountry(line)) }.getOrNull()
+        }
+    }
+    val typed = cost.pricePerLitre
+    val estimate = FuelEstimate.of(km, bike?.kmPerLitre.takeIf { bike?.engine != Engine.ELECTRIC }, PriceBooks.pricePerLitre(typed, auto))
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (estimate == null) {
             Text(stringResource(Res.string.fuel_estimate_no_data), style = MaterialTheme.typography.bodyMedium, color = muted)
@@ -201,6 +216,19 @@ private fun FuelEstimateRow(km: Double, bike: Bike?, cost: FuelCostSettings) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth(),
         )
+        val average = auto
+        if (typed == null && average != null) {
+            Text(
+                stringResource(
+                    Res.string.fuel_price_auto,
+                    "€ " + Measures.number(average.perLitre * perUnit, 2, comma),
+                    fuel.tankSymbol,
+                    priceDateText(average.date),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+            )
+        }
         TextButton(onClick = { cost.onChange(false, cost.pricePerLitre) }, modifier = Modifier.heightIn(min = Touch.Min)) {
             Text(stringResource(Res.string.fuel_estimate_hide))
         }

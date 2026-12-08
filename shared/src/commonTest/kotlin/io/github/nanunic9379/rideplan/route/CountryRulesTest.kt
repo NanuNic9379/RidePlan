@@ -72,7 +72,7 @@ class CountryRulesTest {
 
     @Test
     fun everyCountryHasANameInTheSheet() {
-        assertEquals(Countries.known, countryNames.keys)
+        assertEquals(Countries.nameable, countryNames.keys)
     }
 
     @Test

@@ -6,23 +6,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -47,6 +39,8 @@ import androidx.compose.ui.unit.sp
 import io.github.nanunic9379.rideplan.nav.RouteLine
 import io.github.nanunic9379.rideplan.nav.distanceText
 import io.github.nanunic9379.rideplan.nav.spokenText
+import io.github.nanunic9379.rideplan.personal.LocalUnits
+import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.close
@@ -58,13 +52,12 @@ import io.github.nanunic9379.rideplan.resources.friend_away
 import io.github.nanunic9379.rideplan.resources.friend_behind
 import io.github.nanunic9379.rideplan.resources.friend_no_signal
 import io.github.nanunic9379.rideplan.resources.friend_show
+import io.github.nanunic9379.rideplan.resources.friend_speed_cruise
+import io.github.nanunic9379.rideplan.resources.friend_speed_now
 import io.github.nanunic9379.rideplan.resources.friend_stopped
 import io.github.nanunic9379.rideplan.resources.friend_warning_behind
 import io.github.nanunic9379.rideplan.resources.friend_warning_stopped
 import io.github.nanunic9379.rideplan.resources.friend_warning_you_behind
-import io.github.nanunic9379.rideplan.resources.friends_button_desc
-import io.github.nanunic9379.rideplan.resources.friends_empty
-import io.github.nanunic9379.rideplan.resources.friends_title
 import io.github.nanunic9379.rideplan.ride.EMPTY_FEATURES
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -261,48 +254,25 @@ private fun FriendLayers(id: String, source: GeoJsonSource, stale: Boolean, opac
     )
 }
 
-/** One tap opens the friends list: big enough with gloves on, with how many are shown. */
+/** "75 km/h now · cruising 70 km/h" (#433), or only the part that is known; null when neither is. */
 @Composable
-fun FriendsButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val description = stringResource(Res.string.friends_button_desc, count)
-    FilledTonalButton(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 64.dp).semantics { contentDescription = description },
-        shape = Radius.Control,
-    ) {
-        Icon(AppIcons.Group, contentDescription = null, modifier = Modifier.size(28.dp))
-        Text("$count", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
-    }
+fun friendSpeedText(f: FriendView): String? {
+    val units = LocalUnits.current
+    val now = f.nowKmh?.let { stringResource(Res.string.friend_speed_now, Measures.speedText(it, units)) }
+    val cruise = f.cruiseKmh?.let { stringResource(Res.string.friend_speed_cruise, Measures.speedText(it.toDouble(), units)) }
+    return listOfNotNull(now, cruise).joinToString(" · ").ifEmpty { null }
 }
 
 /**
- * The friends at a glance (#200): name, last update and how far ahead or behind, the leader
- * first. A row shows that friend on the map.
+ * One rider in the group menu (#200, #433): name, how far ahead or behind, last update and, with
+ * [showSpeed], how fast they ride now and their cruising speed. A tap shows them on the map;
+ * [onGoTo], when given, adds "Ride there" (#407).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FriendsSheet(friends: List<FriendView>, onDismiss: () -> Unit, onShow: (FriendView) -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(stringResource(Res.string.friends_title), style = MaterialTheme.typography.titleLarge)
-            if (friends.isEmpty()) {
-                Text(stringResource(Res.string.friends_empty), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 16.dp))
-            } else {
-                LazyColumn(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    items(friends, key = { it.id }) { f -> FriendRow(f) { onShow(f) } }
-                }
-            }
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp), shape = Radius.Control) {
-                Text(stringResource(Res.string.close), style = MaterialTheme.typography.titleMedium)
-            }
-        }
-    }
-}
-
-@Composable
-private fun FriendRow(f: FriendView, onClick: () -> Unit) {
+internal fun FriendRow(f: FriendView, showSpeed: Boolean, onGoTo: (() -> Unit)? = null, onClick: () -> Unit) {
     val age = friendAgeText(f.ageMs)
     val distance = friendDistanceText(f)
+    val speed = if (showSpeed) friendSpeedText(f) else null
     val status = when {
         f.stale -> stringResource(Res.string.friend_no_signal)
         f.stopped -> stringResource(Res.string.friend_stopped)
@@ -325,10 +295,13 @@ private fun FriendRow(f: FriendView, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(f.nickname, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(distance, age).joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
+            speed?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             status?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = if (f.stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.tertiary)
             }
         }
+        // "Go to this rider" (#407): a road to them, the group route on hold.
+        onGoTo?.let { GoToRiderButton(f, it) }
     }
 }
 

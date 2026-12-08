@@ -101,6 +101,8 @@ import io.github.nanunic9379.rideplan.route.OffroadLayers
 import io.github.nanunic9379.rideplan.route.offroadColors
 import io.github.nanunic9379.rideplan.route.optionsKeeping
 import io.github.nanunic9379.rideplan.route.RouteActions
+import io.github.nanunic9379.rideplan.route.FuelMap
+import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.route.SpeedCamera
 import io.github.nanunic9379.rideplan.nav.NavigationPlatform
@@ -133,6 +135,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.seconds
 import org.maplibre.compose.map.MapState
 import org.maplibre.compose.expressions.dsl.const
@@ -158,6 +162,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.TextButton
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.nav_ride_held
+import io.github.nanunic9379.rideplan.resources.crash_report_title
+import io.github.nanunic9379.rideplan.resources.crash_report_text
+import io.github.nanunic9379.rideplan.resources.crash_report_share
+import io.github.nanunic9379.rideplan.resources.crash_report_dismiss
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import org.jetbrains.compose.resources.getString
@@ -199,6 +207,8 @@ fun App(
     friendsFeed: io.github.nanunic9379.rideplan.live.FriendsFeed? = null,
     /** Sharing the position with the ride group while navigating (#199); null = not on this platform. */
     liveShare: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
+    /** The app is in the small floating window (#439): navigation shows only the next turn. */
+    inPictureInPicture: Boolean = false,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     // Sharing never outlives the navigation (#199).
@@ -209,6 +219,14 @@ fun App(
         }
     }
     val settings = store?.data?.settings
+    // Fuel prices and toll rates (#436): the downloaded file, at most once a day, or the built-in values.
+    val priceUpdates = platform?.prices
+    val autoPrices = settings?.autoPrices != false
+    LaunchedEffect(priceUpdates, autoPrices, rides.ride != null) { if (autoPrices) priceUpdates?.refresh() }
+    val downloadedPrices = priceUpdates?.downloaded
+    val prices = remember(autoPrices, downloadedPrices) {
+        io.github.nanunic9379.rideplan.route.PriceBooks.effective(autoPrices, downloadedPrices)
+    }
     val dark = when (settings?.theme) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
@@ -227,6 +245,27 @@ fun App(
         // A ride received by link waits in "Received" until you keep or discard it (#48, #21).
         // A ride being planned (#33) is saved only on "Done", when the plan ends.
         val notices = rememberCoroutineScope()
+        // The last crash (#388): asked once per start; nothing is sent unless the rider shares it.
+        platform?.crashReport?.let { crash ->
+            var askedAlready by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            if (crash.enabled && crash.pending && !askedAlready) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { askedAlready = true },
+                    title = { Text(stringResource(Res.string.crash_report_title)) },
+                    text = { Text(stringResource(Res.string.crash_report_text)) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = { askedAlready = true; crash.share() }) {
+                            Text(stringResource(Res.string.crash_report_share))
+                        }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(onClick = { askedAlready = true; crash.dismiss() }) {
+                            Text(stringResource(Res.string.crash_report_dismiss))
+                        }
+                    },
+                )
+            }
+        }
         // A ride opened during navigation waits for its end (#399): say so, the rider may have tapped a link.
         LaunchedEffect(rides.held) {
             if (rides.held != null) snackbar.showSnackbar(getString(Res.string.nav_ride_held))
@@ -323,7 +362,12 @@ fun App(
                         friendsFeed = friendsFeed,
                         savedId = rides.savedId,
                         liveShare = liveShare,
+                        riderSpeeds = settings?.riderSpeeds ?: true,
+                        onRiderSpeeds = { v -> store?.update { it.copy(settings = it.settings.copy(riderSpeeds = v)) } },
+                        groupDetours = settings?.groupDetours ?: true,
+                        onGroupDetours = { v -> store?.update { it.copy(settings = it.settings.copy(groupDetours = v)) } },
                         batterySaver = settings?.batterySaver ?: io.github.nanunic9379.rideplan.profile.BatterySaverMode.AUTO,
+                        inPictureInPicture = inPictureInPicture,
                         onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note, surface, recorded ->
                             val day = store.time()
                             store.update { data ->
@@ -342,15 +386,15 @@ fun App(
                             }
                         } } else null,
                     )
-                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups)
+                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices)
                     !store.data.profile.welcomed -> Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     rides.onMap -> Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices) }
                         MainNavBar(rides)
                     }
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation)
                 }
-                overlay()
+                if (!inPictureInPicture) overlay()
               }
                 val reportActions = platform?.rideReport
                 val waiting = pendingReport
@@ -422,6 +466,8 @@ private fun MapScreen(
     friendsFeed: io.github.nanunic9379.rideplan.live.FriendsFeed? = null,
     /** Ride groups (#197) for "Ride together" in the share dialog. */
     rideGroups: io.github.nanunic9379.rideplan.social.RideGroups? = null,
+    /** Fuel prices and toll rates for the estimates (#436). */
+    prices: io.github.nanunic9379.rideplan.route.PriceBook = io.github.nanunic9379.rideplan.route.PriceBooks.BUILT_IN,
 ) {
     val ride = rides.ride
     val plan = rides.plan
@@ -459,6 +505,10 @@ private fun MapScreen(
             rideStart = ride?.line?.firstOrNull(),
         )
     }
+    // Fuel stations from further out (#403): the lists on the phone around the map, clustered.
+    val showFuel = store?.data?.settings?.fuelStationsOnMap != false
+    val offlineFuel = rememberOfflineFuel(if (showFuel) routeActions?.fuelStationsIn else null, centre)
+    var fuelClusterTap by remember { mutableStateOf<LatLon?>(null) }
     val state = rememberMapState(
         baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(
@@ -467,10 +517,12 @@ private fun MapScreen(
         ),
     ) {
         MapPoiMarkerLayers(
-            showFuelStations = store?.data?.settings?.fuelStationsOnMap != false,
+            showFuelStations = showFuel,
             showSpeedCameras = store?.data?.settings?.speedCameras != false,
             showViewpoints = store?.data?.settings?.viewpointsOnMap != false,
+            offlineFuel = offlineFuel,
             onPinTap = { selectedPin = it },
+            onClusterTap = { fuelClusterTap = it },
         )
         if (ride == null && offroad) OffroadLayers(roadColors)
         ZtlZonesLayer(allZtl)
@@ -483,6 +535,21 @@ private fun MapScreen(
         snapshotFlow { if (state.isCameraMoving) null else state.cameraPosition }
             .filter { it != null }
             .collect { p -> p?.let { centre = MapView(it.center.latitude, it.center.longitude, it.zoom) } }
+    }
+    // A tapped fuel bubble opens on its stations, at the zoom where each one has its pin.
+    LaunchedEffect(fuelClusterTap) {
+        val at = fuelClusterTap ?: return@LaunchedEffect
+        state.animateCamera(
+            CameraUpdate(
+                center = Position(latitude = at.lat, longitude = at.lon),
+                zoom = FuelMap.PIN_MIN_ZOOM + 0.5,
+                bearing = state.cameraPosition.bearing,
+                pitch = state.cameraPosition.pitch,
+                padding = state.cameraPosition.padding,
+            ),
+            CameraAnimation.Ease(CameraAnimation.Ease.Standard) { duration = 600.milliseconds },
+        )
+        fuelClusterTap = null
     }
     // The area on screen is remembered each time the map stops moving (not the world overview).
     LaunchedEffect(state, mapViews) {
@@ -662,7 +729,7 @@ private fun MapScreen(
                         bikes = store?.data?.bikes.orEmpty(),
                         fuelCost = store?.let { st ->
                             val cfg = st.data.settings
-                            io.github.nanunic9379.rideplan.ride.FuelCostSettings(cfg.fuelEstimate, cfg.fuelPricePerLitre) { on, price ->
+                            io.github.nanunic9379.rideplan.ride.FuelCostSettings(cfg.fuelEstimate, cfg.fuelPricePerLitre, prices) { on, price ->
                                 st.update { it.copy(settings = it.settings.copy(fuelEstimate = on, fuelPricePerLitre = price)) }
                             }
                         },
@@ -672,6 +739,7 @@ private fun MapScreen(
                         nickname = store?.data?.profile?.name.orEmpty(),
                         tollEstimate = store?.data?.settings?.tollEstimate != false,
                         onTollEstimate = store?.let { s -> { on: Boolean -> s.update { it.copy(settings = it.settings.copy(tollEstimate = on)) } } },
+                        tollRates = prices.tolls,
                         offlineMap = { r ->
                             rideMap?.ready?.let { Box(Modifier.tourTarget(TourTarget.READY_OFFLINE)) { io.github.nanunic9379.rideplan.route.ReadyOfflineSection(r, it) } }
                             rideMap?.let { io.github.nanunic9379.rideplan.route.RideMapSection(r, it) }
@@ -1019,6 +1087,26 @@ private suspend fun MapState.flyTo(here: LatLon) {
         ),
         CameraAnimation.Ease(CameraAnimation.Ease.Standard) { duration = 800.milliseconds },
     )
+}
+
+/**
+ * The fuel stations on the phone around the map (#403), as GeoJSON for the clustered source; null
+ * when [load] is off (the rider hid fuel stations) or no list on the phone covers the area. Loaded
+ * again only after the map stopped far enough from the last load ([FuelMap.loadCentre]).
+ */
+@Composable
+private fun rememberOfflineFuel(load: (suspend (FuelMap.Area) -> List<FuelStation>?)?, view: MapView): String? {
+    var at by remember { mutableStateOf<LatLon?>(null) }
+    var json by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(view, load) { at = if (load == null) null else FuelMap.loadCentre(at, LatLon(view.lat, view.lon), view.zoom) }
+    LaunchedEffect(at, load) {
+        val centre = at
+        if (load == null || centre == null) { json = null; return@LaunchedEffect }
+        val area = FuelMap.around(centre)
+        val stations = runCatching { load(area) }.getOrNull()
+        json = stations?.let { withContext(Dispatchers.Default) { FuelMap.featuresJson(FuelMap.nearest(it, centre, area)) } }
+    }
+    return json
 }
 
 /** Your position on the Explore map (#40): the same blue dot as in navigation. */

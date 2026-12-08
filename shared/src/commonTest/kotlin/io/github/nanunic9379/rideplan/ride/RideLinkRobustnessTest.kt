@@ -1,0 +1,39 @@
+package io.github.nanunic9379.rideplan.ride
+
+import io.github.nanunic9379.rideplan.route.RouteOptions
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+/** Malformed, truncated and oversized invite links must end as an import error, never a crash (#388). */
+class RideLinkRobustnessTest {
+    private val stops = listOf(Stop("A", LatLon(40.0, 16.0)), Stop("B", LatLon(40.5, 16.5)))
+    private val link = RideLink.encode(Ride("Trip", emptyList(), stops, Ride.Source.GOOGLE_LINK), RouteOptions())
+
+    private fun assertRejected(text: String) {
+        val e = assertFailsWith<ImportException> { RideImport.parse(text) }
+        assertTrue(e.error == ImportError.LINK_BROKEN || e.error == ImportError.NO_STOPS || e.error == ImportError.UNKNOWN_FORMAT, "${e.error}")
+    }
+
+    @Test
+    fun truncatedPayloadsNeverCrash() {
+        val data = link.substringAfter('#')
+        for (n in 0..data.length) {
+            try { RideImport.parse("rideplan://r?d=" + data.take(n)) } catch (_: ImportException) {}
+        }
+    }
+
+    @Test
+    fun garbagePayloads() {
+        assertRejected("rideplan://r?d=")
+        assertRejected("rideplan://r?d=!!!")
+        assertRejected("rideplan://r?d=AAAA")
+    }
+
+    @Test
+    fun oversizedLinkIsRejected() {
+        val e = assertFailsWith<ImportException> { RideLink.decode("rideplan://r?d=" + "A".repeat(RideLink.MAX_PAYLOAD + 1)) }
+        assertEquals(ImportError.LINK_BROKEN, e.error)
+    }
+}

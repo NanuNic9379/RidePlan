@@ -53,6 +53,13 @@ class MotionSamples(private val capacity: Int = MAX_SAMPLES, initial: Int = 1024
 
     fun clear() { size = 0; truncated = false }
 
+    /** A copy of the samples from [from] up to [to] (exclusive). */
+    fun slice(from: Int, to: Int): MotionSamples {
+        val out = MotionSamples(capacity, (to - from).coerceAtLeast(16))
+        for (i in from until to) out.add(time[i], values[i * 6], values[i * 6 + 1], values[i * 6 + 2], values[i * 6 + 3], values[i * 6 + 4], values[i * 6 + 5])
+        return out
+    }
+
     /** The recording these samples come from stopped early (a full or failing disk). */
     fun markTruncated() { truncated = true }
 
@@ -102,7 +109,14 @@ data class LeanSummary(
      * cut short (it keeps at most [MotionSamples.MAX_SAMPLES]); null when it covers the whole outing.
      */
     val leanUntilS: Int? = null,
+    /**
+     * Set when the phone was steady only for part of the ride: the figures cover just those
+     * stretches, [steadyKm] of the [rideKm] ridden. Null when they cover the whole ride.
+     */
+    val steadyKm: Double? = null,
+    val rideKm: Double? = null,
 ) {
+    val isPartial: Boolean get() = steadyKm != null && rideKm != null
     val left: List<CurveStat> get() = curves.filter { !it.right }
     val right: List<CurveStat> get() = curves.filter { it.right }
 
@@ -208,7 +222,9 @@ internal class LeanSeries(val timeMs: LongArray, val lean: FloatArray, val speed
             val mid = (lo + hi) / 2
             if (timeMs[mid] < t) lo = mid + 1 else hi = mid
         }
-        return lean[lo]
+        // Between two stretches with lean data there is none: no value, not the nearest one.
+        val near = if (lo > 0 && abs(timeMs[lo - 1] - t) < abs(timeMs[lo] - t)) lo - 1 else lo
+        return if (abs(timeMs[near] - t) > 1000) null else lean[near]
     }
 }
 
@@ -265,27 +281,122 @@ object LeanAnalysis {
         val calm = calmness(m)
         val up = mountUp(m, gps, calm) ?: return LeanResult(LeanSummary(LeanStatus.TOO_SHORT), null, sensor)
         sensor = sensor.copy(mountDeg = up.scatterDeg.roundToInt(), movedDeg = up.movedDeg.roundToInt())
-        if (!up.fixed) return LeanResult(LeanSummary(LeanStatus.NOT_MOUNTED), null, sensor)
+        if (!up.fixed) return partial(m, fixes, gps, calm, sensor)
+        val t0 = fixes.first().timeMs
+        val part = stretch(m, gps, fixes, up, t0)
+        sensor = sensor.copy(forward = part.forward)
+        val summary = summarize(listOf(part), if (m.truncated) ((m.timeMs(m.size - 1) - t0) / 1000).toInt().coerceAtLeast(0) else null)
+        return LeanResult(summary, part.series, sensor)
+    }
+
+    /** The lean of one stretch of the ride for which the phone's mount [up] holds. */
+    internal class Stretch(val curves: List<CurveStat>, val series: LeanSeries, val forward: Boolean)
+
+    internal fun stretch(m: MotionSamples, gps: GpsSpeed, fixes: List<Fix>, up: Mount, t0: Long): Stretch {
+        val calm = calmness(m)
         val b = up.axis
         val forward = forwardAxis(m, gps, b, calm)
-        sensor = sensor.copy(forward = forward != null)
         val right = forward?.let { normalize(cross(it, b)) }
         val series = filter(m, gps, b, right, calm)
-        val t0 = fixes.first().timeMs
-        val curves = curves(series, gps, fixes, t0)
+        return Stretch(curves(series, gps, fixes, t0), series, forward != null)
+    }
+
+    private fun summarize(parts: List<Stretch>, until: Int?, steadyKm: Double? = null, rideKm: Double? = null): LeanSummary {
         val buckets = IntArray(LeanScale.bands)
         val tenths = DoubleArray(LeanScale.bands)
-        for (i in series.lean.indices) {
-            if (series.speed[i] < CURVE_SPEED) continue
-            tenths[LeanScale.band(series.lean[i].toDouble())] += 1.0 / SERIES_HZ
+        for (p in parts) for (i in p.series.lean.indices) {
+            if (p.series.speed[i] < CURVE_SPEED) continue
+            tenths[LeanScale.band(p.series.lean[i].toDouble())] += 1.0 / SERIES_HZ
         }
         for (k in buckets.indices) buckets[k] = tenths[k].roundToInt()
-        val until = if (m.truncated) ((m.timeMs(m.size - 1) - t0) / 1000).toInt().coerceAtLeast(0) else null
-        return LeanResult(LeanSummary(LeanStatus.OK, curves, buckets.toList(), leanUntilS = until), series, sensor)
+        val curves = parts.flatMap { it.curves }.sortedBy { it.t }
+        return LeanSummary(LeanStatus.OK, curves, buckets.toList(), leanUntilS = until, steadyKm = steadyKm, rideKm = rideKm)
+    }
+
+    /**
+     * The phone moved during the ride as a whole (#399): the lean of the stretches where it was
+     * steady, each judged by the same mount check as a whole ride, or [LeanStatus.NOT_MOUNTED] when
+     * there is none long enough. Never looser than the whole-ride check.
+     */
+    private fun partial(m: MotionSamples, fixes: List<Fix>, gps: GpsSpeed, calm: Smoothed, sensor: SensorQuality): LeanResult {
+        val none = LeanResult(LeanSummary(LeanStatus.NOT_MOUNTED), null, sensor)
+        val ranges = steadyStretches(m, gps, calm)
+        if (ranges.isEmpty()) return none
+        val t0 = fixes.first().timeMs
+        val parts = ArrayList<Stretch>()
+        val spans = ArrayList<LongRange>()
+        for (r in ranges) {
+            val sub = m.slice(r.first, r.last + 1)
+            val subCalm = calmness(sub)
+            val up = mountUp(sub, gps, subCalm)?.takeIf { it.fixed } ?: continue
+            parts += stretch(sub, gps, fixes, up, t0)
+            spans += m.timeMs(r.first)..m.timeMs(r.last)
+        }
+        if (parts.isEmpty()) return none
+        var steady = 0.0
+        var all = 0.0
+        for (i in 1 until fixes.size) {
+            val d = distanceKm(fixes[i - 1].point, fixes[i].point)
+            all += d
+            if (spans.any { fixes[i - 1].timeMs >= it.first && fixes[i].timeMs <= it.last }) steady += d
+        }
+        val series = LeanSeries(
+            parts.flatMap { it.series.timeMs.asList() }.toLongArray(),
+            parts.flatMap { it.series.lean.asList() }.toFloatArray(),
+            parts.flatMap { it.series.speed.asList() }.toFloatArray(),
+            parts.flatMap { it.series.yaw.asList() }.toFloatArray(),
+        )
+        val summary = summarize(parts, null, steadyKm = steady, rideKm = all)
+        return LeanResult(summary, series, sensor.copy(forward = parts.all { it.forward }))
+    }
+
+    /**
+     * Sample index ranges of the ride where the phone was steady: the ride is cut into blocks of
+     * [BLOCK_MS]; a block counts only if it passes the mount check on its own, and neighbouring
+     * blocks are joined only while the joined stretch still passes it. A block that fails ends the
+     * stretch; up to [MAX_UNJUDGED_BLOCKS] without enough steady riding to judge may lie inside one. Short stretches are dropped.
+     */
+    internal fun steadyStretches(m: MotionSamples, gps: GpsSpeed, calm: Smoothed): List<IntRange> {
+        val out = ArrayList<IntRange>()
+        val start = m.timeMs(0)
+        var curFrom = -1
+        var curTo = -1
+        var lastBlock = -1L
+        fun close() {
+            if (curFrom >= 0) {
+                val long = m.timeMs(curTo) - m.timeMs(curFrom) >= MIN_PARTIAL_S * 1000
+                val steady = mountUp(m, gps, calm, curFrom, curTo + 1)?.steadyS ?: 0
+                if (long && steady >= MIN_PARTIAL_STEADY_S) out += curFrom..curTo
+            }
+            curFrom = -1
+        }
+        var i = 0
+        while (i < m.size) {
+            val block = (m.timeMs(i) - start) / BLOCK_MS
+            var j = i
+            while (j < m.size && (m.timeMs(j) - start) / BLOCK_MS == block) j++
+            val alone = mountUp(m, gps, calm, i, j)
+            if (alone == null) {
+                // Too little steady riding to judge (a twisty bit): it neither breaks nor extends the
+                // stretch; the next block that is judged decides, over the whole joined range.
+                if (curFrom >= 0 && block - lastBlock > MAX_UNJUDGED_BLOCKS) close()
+            } else if (!alone.fixed) {
+                close()
+            } else if (curFrom >= 0 && block - lastBlock <= MAX_UNJUDGED_BLOCKS + 1 && mountUp(m, gps, calm, curFrom, j)?.fixed == true) {
+                curTo = j - 1
+                lastBlock = block
+            } else {
+                close()
+                curFrom = i; curTo = j - 1; lastBlock = block
+            }
+            i = j
+        }
+        close()
+        return out
     }
 
     /** The bike's "up" in the phone's axes; [scatterDeg] and [movedDeg] decide whether the phone was [fixed]. */
-    internal class Mount(val axis: DoubleArray, val scatterDeg: Double, val movedDeg: Double) {
+    internal class Mount(val axis: DoubleArray, val scatterDeg: Double, val movedDeg: Double, val steadyS: Int = 0) {
         val fixed: Boolean get() = scatterDeg < MAX_SCATTER_DEG && movedDeg < MAX_MOVED_DEG
     }
 
@@ -298,7 +409,7 @@ object LeanAnalysis {
      * than a loose phone drifts. A phone that is not fixed still shows: its direction changes
      * from one second to the next, or from the start to the end of the ride (#399).
      */
-    internal fun mountUp(m: MotionSamples, gps: GpsSpeed, calm: Smoothed): Mount? {
+    internal fun mountUp(m: MotionSamples, gps: GpsSpeed, calm: Smoothed, from: Int = 0, to: Int = m.size): Mount? {
         val seconds = ArrayList<DoubleArray>()
         val sum = DoubleArray(3)
         var n = 0
@@ -308,7 +419,7 @@ object LeanAnalysis {
             sum.fill(0.0)
             n = 0
         }
-        for (i in 0 until m.size) {
+        for (i in from until to) {
             val t = m.timeMs(i)
             val a = accel(m, i)
             val v = gps.speed(t)
@@ -326,7 +437,7 @@ object LeanAnalysis {
         // The phone must point the same way at the start, middle and end of the ride.
         val thirds = seconds.chunked((seconds.size + 2) / 3).map { normalize(mean(it)) }
         val moved = thirds.maxOf { a -> thirds.maxOf { angle(a, it) } }
-        return Mount(axis, scatter, moved)
+        return Mount(axis, scatter, moved, seconds.size)
     }
 
     /** The bike's forward axis, from speeding up and braking in a straight line; null if unclear. */
@@ -591,6 +702,12 @@ object LeanAnalysis {
     private fun accel(m: MotionSamples, i: Int) = DoubleArray(3) { m.accel(i, it) }
     private fun gyro(m: MotionSamples, i: Int) = DoubleArray(3) { m.gyro(i, it) }
 
+    /** Partial results (#399): the block the ride is cut into, the least stretch kept, and its steady riding. */
+    private const val BLOCK_MS = 30_000L
+    /** Blocks in a row without enough steady riding to judge that a stretch may span. */
+    private const val MAX_UNJUDGED_BLOCKS = 2
+    private const val MIN_PARTIAL_S = 60L
+    private const val MIN_PARTIAL_STEADY_S = 20
     private const val MAX_SCATTER_DEG = 8.0
     private const val MAX_MOVED_DEG = 8.0
     /** The least of the recording that can be analysed, seconds. */

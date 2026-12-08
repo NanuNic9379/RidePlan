@@ -12,6 +12,7 @@ import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.route.AreasDownload
 import io.github.nanunic9379.rideplan.route.AutoData
+import io.github.nanunic9379.rideplan.route.AutoDataLedger
 import io.github.nanunic9379.rideplan.route.DataDownload
 import io.github.nanunic9379.rideplan.route.CellsDownload
 import io.github.nanunic9379.rideplan.route.ReadyOfflineActions
@@ -20,6 +21,7 @@ import io.github.nanunic9379.rideplan.route.RoutingRegion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,6 +43,8 @@ class Session(app: Application) : AndroidViewModel(app) {
      * is recreated in the middle of a navigation. Closed with the app.
      */
     val liveShare by lazy { io.github.nanunic9379.rideplan.live.LiveShareHub(OkHttpRelayTransport(), viewModelScope) }
+    /** Fuel prices and toll rates downloaded at most once a day (#436). */
+    val prices by lazy { PriceDownloads(app, { store?.data?.settings }, ::metered) }
     /** The watch of [watchAutoData] already runs. */
     private var autoDataWatched = false
 
@@ -61,8 +65,10 @@ class Session(app: Application) : AndroidViewModel(app) {
     /**
      * Automatic road data (#418), once per run of the app: when the ride on screen is closed, the
      * packs fetched by themselves for it go, except those a saved ride still to ride or the home
-     * area needs; when a navigation starts, the road data along the ride is fetched if missing, so
-     * re-routing works without signal.
+     * area needs; the same when a saved ride is deleted or ridden; when a navigation starts, the
+     * road data along the ride is fetched if missing, so re-routing works without signal. The
+     * cleanup runs even with "Get road data automatically" off: it only touches what was fetched
+     * by itself earlier.
      */
     fun watchAutoData() {
         if (autoDataWatched) return
@@ -71,9 +77,20 @@ class Session(app: Application) : AndroidViewModel(app) {
             var first = true
             snapshotFlow { rides.ride == null }.distinctUntilChanged().collect { closed ->
                 // At app start nothing is open: holders left by an earlier run (killed app) go too.
-                if (closed) cleanAutoData(if (first) null else AutoData.OPEN_RIDE)
+                if (closed) {
+                    if (first) cleanAutoData { it.releaseAll() } else cleanAutoData { it.release(AutoData.OPEN_RIDE) }
+                }
                 first = false
             }
+        }
+        viewModelScope.launch {
+            // A saved ride deleted, or ridden: its data may go now, not only when a ride closes.
+            snapshotFlow { store?.data?.rides?.map { it.id to it.ridden.isEmpty() }?.toSet() }
+                .distinctUntilChanged().drop(1).collect {
+                    // Never in the middle of a navigation: the ride on screen keeps its data anyway,
+                    // and the cleanup closes the routing engine.
+                    if (!rides.navigating) cleanAutoData { it }
+                }
         }
         viewModelScope.launch {
             snapshotFlow { rides.navigating }.distinctUntilChanged().collect { navigating ->
@@ -82,12 +99,12 @@ class Session(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun cleanAutoData(holder: String?) {
+    private suspend fun cleanAutoData(release: (AutoDataLedger) -> AutoDataLedger) {
         val data = store?.data ?: return
         val open = rides.ride?.let(::ridePoints)
         val routes = AutoData.keptRoutes(data.rides, open, System.currentTimeMillis())
         val home = AutoData.home(data.rides.mapNotNull { r -> r.stops.firstOrNull()?.let { LatLon(it.lat, it.lon) } })
-        val freed = withContext(Dispatchers.IO) { runCatching { router.releaseAndClean(holder, routes, home) }.getOrDefault(0L) }
+        val freed = withContext(Dispatchers.IO) { runCatching { router.releaseAndClean(release, routes, home) }.getOrDefault(0L) }
         if (BuildConfig.DEBUG && freed > 0) android.util.Log.i("AutoData", "removed $freed bytes")
     }
 
@@ -124,6 +141,8 @@ class Session(app: Application) : AndroidViewModel(app) {
         hasRoadData = { points -> withContext(Dispatchers.IO) { router.localData(points, strict = false) != null } },
         planRoadData = { points ->
             withContext(Dispatchers.IO) {
+                // Only on the rider's button: the road data already fetched for this ride is theirs now (#418).
+                runCatching { router.adopt(points) }
                 val published = router.publishedAreas(points)
                 if (published != null) router.plan(published, points)
                 else RoutingRegion.bestFor(router.published(), points)?.let(::RegionDownload)

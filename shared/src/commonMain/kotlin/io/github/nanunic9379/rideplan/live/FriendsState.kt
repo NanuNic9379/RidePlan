@@ -41,8 +41,14 @@ data class FriendView(
     val straightM: Double?,
     /** Distance along the route, positive when the friend is ahead of you; null when either is off the route. */
     val gapM: Double?,
+    /** Typical speed while riding, from the speeds they shared (#433); null until there is enough riding. */
+    val cruiseKmh: Int? = null,
 ) {
     val initial: String get() = nickname.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+
+    /** About how fast they ride now, the middle of the shared speed bucket; null when stopped, unknown or stale. */
+    val nowKmh: Double?
+        get() = speedKmh?.takeIf { !stopped && !stale && it >= CruisingSpeed.MIN_MOVING_KMH }?.let(CruisingSpeed::bucketMidKmh)
 }
 
 /** A warning to show (and maybe say) once. */
@@ -73,6 +79,8 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
     /** Last known metres along the route of each friend: the next search starts near it. */
     private val alongHint = HashMap<String, Double>()
     private val latches = HashMap<String, Latch>()
+    /** Cruising speed of each friend (#433), from the speeds received. */
+    private val cruise = HashMap<String, CruisingSpeed>()
 
     /** Merges positions as they arrive: the most recent one per friend wins. */
     fun receive(positions: Collection<FriendPosition>) {
@@ -80,6 +88,7 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
             val old = latest[p.id]
             if (old != null && old.receivedAtMs > p.receivedAtMs) continue
             latest[p.id] = p
+            cruise.getOrPut(p.id) { CruisingSpeed() }.add(p.speedKmh, p.stopped, p.receivedAtMs)
             if (p.stopped) stoppedSince.getOrPut(p.id) { p.receivedAtMs } else stoppedSince.remove(p.id)
         }
     }
@@ -90,6 +99,7 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
         stoppedSince.clear()
         alongHint.clear()
         latches.clear()
+        cruise.clear()
     }
 
     /**
@@ -112,6 +122,7 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
                 stale = age > config.staleAfterMs,
                 straightM = me?.let { distanceKm(it, p.point) * 1000 },
                 gapM = if (along != null && myAlongM != null) along - myAlongM else null,
+                cruiseKmh = cruise[p.id]?.kmh(nowMs),
             )
         }.sortedWith(compareByDescending<FriendView> { it.gapM ?: Double.NEGATIVE_INFINITY }.thenBy { it.straightM ?: Double.MAX_VALUE })
         val warnings = ArrayList<FriendWarning>()
@@ -183,6 +194,7 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
         latest.remove(id)
         stoppedSince.remove(id)
         alongHint.remove(id)
+        cruise.remove(id)
         latches.keys.removeAll { it.endsWith(":$id") }
     }
 

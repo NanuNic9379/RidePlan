@@ -39,6 +39,7 @@ import io.github.nanunic9379.rideplan.resources.country_ba
 import io.github.nanunic9379.rideplan.resources.country_be
 import io.github.nanunic9379.rideplan.resources.country_bg
 import io.github.nanunic9379.rideplan.resources.country_ch
+import io.github.nanunic9379.rideplan.resources.country_cy
 import io.github.nanunic9379.rideplan.resources.country_cz
 import io.github.nanunic9379.rideplan.resources.country_de
 import io.github.nanunic9379.rideplan.resources.country_dk
@@ -71,6 +72,7 @@ import io.github.nanunic9379.rideplan.resources.country_se
 import io.github.nanunic9379.rideplan.resources.country_si
 import io.github.nanunic9379.rideplan.resources.country_sk
 import io.github.nanunic9379.rideplan.resources.country_sm
+import io.github.nanunic9379.rideplan.resources.country_tr
 import io.github.nanunic9379.rideplan.resources.country_xk
 import io.github.nanunic9379.rideplan.route.CountryNote
 import io.github.nanunic9379.rideplan.route.CountryRules
@@ -81,7 +83,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Name of every country with an outline, for the ride sheet (#15). */
+/** Name of every country with an outline, for the ride sheet (#15) and the coverage message (#270). */
 internal val countryNames: Map<String, StringResource> = mapOf(
     "AD" to Res.string.country_ad,
     "AL" to Res.string.country_al,
@@ -123,6 +125,9 @@ internal val countryNames: Map<String, StringResource> = mapOf(
     "SK" to Res.string.country_sk,
     "SM" to Res.string.country_sm,
     "XK" to Res.string.country_xk,
+    // Named only, to say they have no road data yet (#270): no rules, no warnings.
+    "CY" to Res.string.country_cy,
+    "TR" to Res.string.country_tr,
 )
 
 /**

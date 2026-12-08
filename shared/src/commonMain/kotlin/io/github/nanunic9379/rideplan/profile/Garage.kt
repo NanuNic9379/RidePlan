@@ -214,12 +214,23 @@ data class AppSettings(
     val fuelPricePerLitre: Double? = null,
     /** Show the estimated motorway toll cost on the ride sheet (#404). */
     val tollEstimate: Boolean = true,
+    /**
+     * Download average fuel prices and toll rates once a day (#436), a plain GET of a public file.
+     * Off: the values built into the app. A price typed by the rider always wins.
+     */
+    val autoPrices: Boolean = true,
     /** Show toll and unpaved km of the computed route on the ride sheet and in its shared text (#85). */
     val roadMixOnSheet: Boolean = true,
     /** Riding time before a break reminder, in minutes; zero turns it off. */
     val breakReminderMinutes: Int = 120,
+    /** Riders' current and cruising speed in the group menu during navigation (#433). */
+    val riderSpeeds: Boolean = true,
+    /** "Go to this rider" and "Take the fastest way" in the group menu during navigation (#407). */
+    val groupDetours: Boolean = true,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */
     val autoRecenter: Boolean = true,
+    /** Keep a small floating window with the next turn when the rider leaves the app while navigating (#439). */
+    val pictureInPicture: Boolean = true,
     /** Warnings before tight hairpins during navigation. */
     val hairpinWarnings: HairpinWarningMode = HairpinWarningMode.SOUND,
     /** How far before a possible ZTL (#287) the navigation warns, in metres; zero turns it off. */

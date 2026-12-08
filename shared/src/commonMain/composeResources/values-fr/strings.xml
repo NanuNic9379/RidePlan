@@ -93,6 +93,9 @@
     <string name="route_computing">Calcul de l’itinéraire sur le téléphone…</string>
     <string name="route_not_covered">Il n’y a pas encore de données routières pour cette zone : les étapes restent reliées en ligne droite.</string>
     <string name="route_not_covered_stops">Étapes hors de la zone pour laquelle RidePlan a des données routières : %1$s. Cette partie de la balade a besoin des données d’une autre zone, pas encore disponibles : l’itinéraire reste en ligne droite. Déplace ces étapes ou attends que la zone soit couverte.</string>
+    <string name="route_missing_country">%1$s : zone pas encore couverte. RidePlan n’y a pas de données routières, la balade reste donc tracée en ligne droite.</string>
+    <string name="route_missing_countries">Zones pas encore couvertes : %1$s. RidePlan n’y a pas de données routières, la balade reste donc tracée en ligne droite.</string>
+    <string name="route_missing_between">Toutes les étapes ont des données routières, mais le chemin entre elles traverse %1$s, zone pas encore couverte : la balade reste tracée en ligne droite.</string>
     <string name="route_outside_stop_n">étape %1$d</string>
     <string name="route_needs_space">Occupe environ %1$s sur le téléphone.</string>
     <string name="route_done_note">Itinéraire calculé sur le téléphone · données OpenStreetMap du %1$s</string>
@@ -471,6 +474,8 @@
     <string name="mapdata_none">Aucune donnée routière sur le téléphone</string>
     <string name="mapdata_none_text">RidePlan télécharge uniquement les routes autour de tes balades, quand il en calcule une.</string>
     <string name="mapdata_used">Utilisés</string>
+    <string name="mapdata_auto">%1$s téléchargés automatiquement</string>
+    <string name="mapdata_auto_note">%1$s ont été téléchargés automatiquement pour tes balades. Ils partent dès qu’aucune balade à venir n’en a besoin ; les données que tu as téléchargées toi-même restent.</string>
     <string name="mapdata_date">Données du %1$s</string>
     <string name="mapdata_stale">Plus anciennes que 90 jours</string>
     <string name="mapdata_update">Mettre à jour les données routières (%1$s)</string>
@@ -496,6 +501,14 @@
     <string name="info_coffee_text">Si RidePlan t’est utile : s’ouvre dans le navigateur</string>
     <string name="info_report">Signaler un problème</string>
     <string name="info_report_text">Ouvre ton appli de messagerie avec un brouillon. Rien n’est envoyé tant que tu n’appuies pas sur envoyer.</string>
+    <string name="crash_report_title">RidePlan s’est fermée de façon inattendue la dernière fois</string>
+    <string name="crash_report_text">Partager le rapport pour aider à corriger ? Il contient l’erreur, la version de l’appli, la version d’Android et le modèle du téléphone, sans lieux ni sorties. Rien n’est envoyé sauf si tu choisis où le partager.</string>
+    <string name="crash_report_share">Partager</string>
+    <string name="crash_report_dismiss">Ignorer</string>
+    <string name="crash_report_switch">Enregistrer les rapports de plantage</string>
+    <string name="crash_report_switch_text">Garde le dernier plantage uniquement sur ton téléphone pour que tu puisses le partager. Jamais envoyé automatiquement.</string>
+    <string name="crash_report_share_row">Partager le dernier rapport de plantage</string>
+    <string name="crash_report_share_row_text">Choisis où l’envoyer, par exemple par mail</string>
     <string name="soon_title">Bientôt</string>
     <string name="soon_friends">Amis et groupes</string>
     <string name="soon_friends_text">Où sont les autres pendant la balade</string>
@@ -656,6 +669,7 @@
     <string name="fuel_price_label">Prix par %1$s</string>
     <string name="fuel_estimate_hide">Masquer l'estimation de carburant</string>
     <string name="fuel_estimate_show">Afficher l'estimation de carburant</string>
+    <string name="fuel_price_auto">Prix moyen de l'essence sur ce trajet : %1$s par %2$s, prix du %3$s. Saisissez un prix pour utiliser le vôtre.</string>
     <string name="fuel_longest">Plus long tronçon sans station : %1$s</string>
     <string name="fuel_over_range">Plus long que l’autonomie de ta moto (%1$s) :</string>
     <string name="fuel_stretch">de %1$s à %2$s depuis le départ</string>
@@ -756,6 +770,8 @@
     <string name="country_sk">Slovaquie</string>
     <string name="country_sm">Saint-Marin</string>
     <string name="country_xk">Kosovo</string>
+    <string name="country_cy">Chypre</string>
+    <string name="country_tr">Turquie</string>
     <string name="ridemap_title">Carte sans réseau</string>
     <string name="ridemap_size">La carte le long de la route, %3$s de chaque côté : %1$s tuiles, environ %2$s. Elle fonctionne sans réseau.</string>
     <string name="ridemap_reduced">Avec tout le détail, cette carte ferait %1$s, plus qu’un téléchargement ne le permet. Avec moins de détail (quelques petites rues manquent en zoomant de près) : %2$s tuiles, environ %3$s.</string>
@@ -991,6 +1007,8 @@
     <string name="ztl_warning_note">Avant une zone à trafic limité (ZTL) indiquée sur OpenStreetMap, même après un détour. Les données peuvent manquer ou être anciennes : vérifie toujours les panneaux.</string>
     <string name="auto_recenter_title">Recentrer la carte automatiquement</string>
     <string name="auto_recenter_text">Quelques secondes après avoir cessé de déplacer la carte, elle revient sur ta position.</string>
+    <string name="pip_title">Petite fenêtre en quittant l'app</string>
+    <string name="pip_text">Quand tu quittes RidePlan pendant la navigation, le prochain virage reste dans une petite fenêtre flottante. Touche-la pour revenir.</string>
     <string name="ztl_warning_off">Désactivées</string>
     <string name="nav_hairpin_ahead">Virage très serré à venir</string>
     <string name="nav_hairpins_series">Plusieurs virages serrés sur les prochains %1$s km</string>
@@ -1068,7 +1086,8 @@
     <string name="lean_settings_note">Ne fonctionne qu’avec le téléphone bien fixé sur un support de guidon. Les capteurs ne sont actifs que pendant la navigation ; les données restent sur ce téléphone.</string>
     <string name="lean_off_hint">Activez Virages et angle dans les Réglages pour voir l’angle et les virages de vos prochaines sorties.</string>
     <string name="lean_title">Virages et angle</string>
-    <string name="lean_not_mounted">Le téléphone a trop bougé pour estimer l’angle : dans une poche ou sur un support lâche. Fixez-le bien au guidon.</string>
+    <string name="lean_not_mounted">Le téléphone n’est pas resté immobile pendant cette sortie, donc il n’y a pas d’angle fiable. Mettez-le dans un support fixé au guidon (pas dans une poche ni dans un sac de réservoir) et laissez-le à la même place pendant toute la sortie.</string>
+    <string name="lean_partial">Angle mesuré sur %1$s sur %2$s, là où le téléphone est resté immobile. Le reste de la sortie est exclu parce que le téléphone y a bougé.</string>
     <string name="lean_too_short">Trop peu de données pour estimer l’angle.</string>
     <string name="lean_disclaimer">Estimations issues des capteurs du téléphone : quelques degrés d’écart sont normaux. Pas un objectif : roulez dans vos limites.</string>
     <string name="lean_truncated">Les données d’angle ne couvrent que les premières %1$s de cette sortie : les capteurs enregistrent 19 heures au maximum par navigation.</string>
@@ -1503,8 +1522,6 @@
     <string name="group_leave_title">Quitter le groupe ?</string>
     <string name="group_leave_text">La clé du groupe est supprimée de ce téléphone. Pour revenir, ouvre à nouveau le QR code ou le lien de la balade.</string>
     <!-- Friends on the map (#200) -->
-    <string name="friends_button_desc">Amis sur la carte : %1$d</string>
-    <string name="friends_title">Amis</string>
     <string name="friends_empty">Pas encore de position de tes amis.</string>
     <string name="friend_age_now">à l’instant</string>
     <string name="friend_age_min">il y a %1$d min</string>
@@ -1518,10 +1535,9 @@
     <string name="friend_warning_stopped">%1$s ne bouge plus depuis quelques minutes</string>
     <string name="friend_warning_you_behind">Tu es à la traîne : le groupe est %1$s devant</string>
     <string name="friend_warning_behind">%1$s est %2$s derrière le groupe</string>
-    <string name="live_menu_desc">Menu de partage en direct : %1$d motards sur la carte</string>
+    <string name="live_menu_desc">Menu du groupe : %1$d motards sur la carte</string>
     <string name="live_show_everyone">Voir tout le monde</string>
     <string name="live_riders_list">Liste des motards</string>
-    <string name="live_menu_close">Fermer le menu de partage en direct</string>
     <string name="live_share_start">Partager ma position avec le groupe</string>
     <string name="live_share_stop">Arrêter le partage</string>
     <string name="live_share_on">Ta position est partagée avec le groupe</string>
@@ -1530,6 +1546,23 @@
     <string name="live_share_stopped_arrived">Tu es arrivé : le partage de position est arrêté.</string>
     <string name="live_share_stopped_time">Partage de position arrêté après 8 heures.</string>
     <string name="live_share_dismiss">OK</string>
+    <string name="live_menu_label">Groupe</string>
+    <string name="live_menu_title">Balade en groupe</string>
+    <string name="friend_speed_now">%1$s maintenant</string>
+    <string name="friend_speed_cruise">croisière %1$s</string>
+    <string name="friend_speeds_switch">Afficher la vitesse des motards</string>
+    <!-- Group ride detours (#407) -->
+    <string name="detour_switch">Détours : rejoindre un motard ou prendre le plus rapide</string>
+    <string name="detour_go">Rejoindre</string>
+    <string name="detour_go_desc">Rejoindre %1$s, l’itinéraire du groupe est mis en pause</string>
+    <string name="detour_fastest">Prendre le plus rapide</string>
+    <string name="detour_fastest_hint">Quitter l’itinéraire du groupe et aller à l’arrivée par les routes les plus rapides.</string>
+    <string name="detour_to_rider">Vers %1$s</string>
+    <string name="detour_to_finish">Le plus rapide vers l’arrivée</string>
+    <string name="detour_on_hold">L’itinéraire du groupe est en pause.</string>
+    <string name="detour_resume">Retour à l’itinéraire du groupe</string>
+    <string name="detour_failed">Aucun chemin trouvé d’ici : le téléphone n’a pas les données routières de cette zone. Continuez à suivre l’itinéraire du groupe.</string>
+    <string name="detour_dismiss">OK</string>
     <string name="battery_saver_title">Économie de batterie en navigation</string>
     <string name="battery_saver_off">Non</string>
     <string name="battery_saver_auto">Automatique</string>
@@ -1570,8 +1603,10 @@
     <string name="toll_title">Péages estimés</string>
     <string name="toll_estimate">Péages : environ %1$s pour %2$s d’autoroute à péage (moto).</string>
     <string name="toll_estimate_other">Les tronçons à péage dans les pays sans tarif (%1$s) ne sont pas inclus.</string>
-    <string name="toll_estimate_note">Estimation approximative à partir de tarifs moyens au km pour les motos (classe A en Italie), indicatifs et non vérifiés auprès des concessionnaires (référence %1$s). Le péage réel peut beaucoup différer : il dépend de l’entrée, de la sortie et du concessionnaire.</string>
+    <string name="toll_estimate_note">Estimation approximative à partir de tarifs moyens au km pour les motos (classe A en Italie), indicatifs et non vérifiés auprès des concessionnaires (tarifs de %1$s). Le péage réel peut beaucoup différer : il dépend de l’entrée, de la sortie et du concessionnaire.</string>
     <string name="toll_estimate_switch">Afficher les péages estimés</string>
     <string name="toll_estimate_help">Dans la fiche du trajet, une estimation du péage autoroutier pour les motos, calculée sur le téléphone à partir de l’itinéraire. Affichée seulement si le trajet comporte des péages.</string>
+    <string name="prices_auto_switch">Mettre à jour les prix du carburant et des péages</string>
+    <string name="prices_auto_help">Une fois par jour, l'app télécharge un petit fichier public avec les prix moyens de l'essence (Weekly Oil Bulletin de l'UE, MIMIT pour l'Italie) et les tarifs de péage pour les motos. Rien vous concernant n'est envoyé. Avec les données routières en Wi-Fi uniquement, elle attend le Wi-Fi. Désactivé : les valeurs intégrées à l'app sont utilisées. Un prix que vous saisissez n'est jamais remplacé.</string>
     <string name="toll_money">%1$s %2$s</string>
 </resources>

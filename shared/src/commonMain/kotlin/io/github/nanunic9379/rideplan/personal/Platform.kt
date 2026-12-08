@@ -28,6 +28,8 @@ data class MapDataItem(
     val lastUsed: Long? = null,
     /** Needed by the ride on screen: automatic cleanup never removes it (#266). */
     val inUse: Boolean = false,
+    /** Of [bytes], the part fetched by itself for rides (#418): removed once no ride needs it. */
+    val autoBytes: Long = 0,
 )
 
 /** What only the platform can do for the personal area (#21). Every action is optional. */
@@ -63,8 +65,12 @@ class PlatformActions(
     val whatsNew: WhatsNewActions? = null,
     /** Reverse-geocodes the start and end of a map-planned ride into a default ride name. */
     val resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
+    /** Fuel prices and toll rates downloaded once a day (#436); null = only the built-in values. */
+    val prices: io.github.nanunic9379.rideplan.route.PriceUpdates? = null,
     /** Opens the mail app with a prefilled problem report (#308); null = not offered. */
     val reportProblem: ((subject: String, body: String) -> Unit)? = null,
+    /** Local crash report of the last crash (#388); null where the platform keeps none. */
+    val crashReport: CrashReportActions? = null,
     /** Phone details for the problem report, e.g. "14 (API 34)" and "Google Pixel 8". */
     val deviceInfo: ProblemReport.Device? = null,
     /** Crash alert (#310): calls and messages from the phone; null where the phone cannot. */
@@ -75,6 +81,8 @@ class PlatformActions(
     val rideReport: RideReportActions? = null,
     /** Automatic ride detection started by the rider; null when unsupported on this platform. */
     val rideDetection: RideDetectionActions? = null,
+    /** The phone can keep the navigation in a small floating window when the app is left (#439). */
+    val pictureInPictureAvailable: Boolean = false,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)

@@ -85,6 +85,8 @@ import io.github.nanunic9379.rideplan.resources.battery_saver_off
 import io.github.nanunic9379.rideplan.resources.battery_saver_on
 import io.github.nanunic9379.rideplan.resources.auto_recenter_text
 import io.github.nanunic9379.rideplan.resources.auto_recenter_title
+import io.github.nanunic9379.rideplan.resources.pip_text
+import io.github.nanunic9379.rideplan.resources.pip_title
 import io.github.nanunic9379.rideplan.resources.battery_saver_title
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_off
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_sound
@@ -97,6 +99,10 @@ import io.github.nanunic9379.rideplan.resources.info_coffee
 import io.github.nanunic9379.rideplan.resources.info_coffee_text
 import io.github.nanunic9379.rideplan.resources.info_licences
 import io.github.nanunic9379.rideplan.resources.info_report
+import io.github.nanunic9379.rideplan.resources.crash_report_switch
+import io.github.nanunic9379.rideplan.resources.crash_report_switch_text
+import io.github.nanunic9379.rideplan.resources.crash_report_share_row
+import io.github.nanunic9379.rideplan.resources.crash_report_share_row_text
 import io.github.nanunic9379.rideplan.resources.info_report_text
 import io.github.nanunic9379.rideplan.resources.info_licences_text
 import io.github.nanunic9379.rideplan.resources.info_privacy
@@ -148,6 +154,8 @@ import io.github.nanunic9379.rideplan.resources.mapdata_title
 import io.github.nanunic9379.rideplan.resources.mapdata_update
 import io.github.nanunic9379.rideplan.resources.mapdata_update_failed
 import io.github.nanunic9379.rideplan.resources.mapdata_used
+import io.github.nanunic9379.rideplan.resources.mapdata_auto
+import io.github.nanunic9379.rideplan.resources.mapdata_auto_note
 import io.github.nanunic9379.rideplan.resources.now_playing_access_hint
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_continue
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_text
@@ -213,6 +221,8 @@ import io.github.nanunic9379.rideplan.resources.tour_open
 import io.github.nanunic9379.rideplan.resources.tour_open_sub
 import io.github.nanunic9379.rideplan.resources.whats_new_open
 import io.github.nanunic9379.rideplan.resources.whats_new_open_sub
+import io.github.nanunic9379.rideplan.resources.prices_auto_help
+import io.github.nanunic9379.rideplan.resources.prices_auto_switch
 import io.github.nanunic9379.rideplan.resources.wifi_only
 import io.github.nanunic9379.rideplan.resources.wifi_only_text
 import io.github.nanunic9379.rideplan.resources.wipe_backup_first
@@ -439,6 +449,12 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             SwitchRow(AppIcons.Map, stringResource(Res.string.auto_recenter_title), stringResource(Res.string.auto_recenter_text), s.autoRecenter) { v ->
                 store.update { it.copy(settings = it.settings.copy(autoRecenter = v)) }
             }
+            if (platform?.pictureInPictureAvailable == true) {
+                GroupDivider()
+                SwitchRow(AppIcons.Phone, stringResource(Res.string.pip_title), stringResource(Res.string.pip_text), s.pictureInPicture) { v ->
+                    store.update { it.copy(settings = it.settings.copy(pictureInPicture = v)) }
+                }
+            }
         }
         SectionLabel(stringResource(Res.string.lean_settings_title))
         RowGroup {
@@ -519,6 +535,11 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             GroupDivider()
             SwitchRow(null, stringResource(Res.string.toll_estimate_switch), stringResource(Res.string.toll_estimate_help), s.tollEstimate) { v ->
                 store.update { it.copy(settings = it.settings.copy(tollEstimate = v)) }
+            }
+            GroupDivider()
+            // Fuel prices and toll rates updated once a day (#436): next to the estimates that use them.
+            SwitchRow(null, stringResource(Res.string.prices_auto_switch), stringResource(Res.string.prices_auto_help), s.autoPrices) { v ->
+                store.update { it.copy(settings = it.settings.copy(autoPrices = v)) }
             }
             GroupDivider()
             SwitchRow(null, stringResource(Res.string.sheet_roads_switch), stringResource(Res.string.sheet_roads_help), s.roadMixOnSheet) { v ->
@@ -717,6 +738,10 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
             StatTile(if (loaded == null) "…" else sizeText(items.sumOf { it.bytes }), stringResource(Res.string.mapdata_used), Modifier.weight(1f))
             StatTile(free?.let(::sizeText) ?: "…", stringResource(Res.string.mapdata_free), Modifier.weight(1f))
         }
+        // Road data fetched by itself for rides (#418): how much, and that it does not stay.
+        items.sumOf { it.autoBytes }.takeIf { it > 0 }?.let { auto ->
+            Text(stringResource(Res.string.mapdata_auto_note, sizeText(auto)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (loaded == null) {
             Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -730,6 +755,7 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
                     if (i > 0) GroupDivider()
                     val details = buildList {
                         add(sizeText(item.bytes))
+                        if (item.autoBytes > 0) add(stringResource(Res.string.mapdata_auto, sizeText(item.autoBytes)))
                         item.osmDate?.takeIf(String::isNotBlank)?.let { add(stringResource(Res.string.mapdata_date, osmDateText(it))) }
                         if (item.isStale) add(stringResource(Res.string.mapdata_stale))
                         if (days > 0) item.lastUsed?.let { used ->
@@ -890,6 +916,15 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
             NavRow(AppIcons.Shield, stringResource(Res.string.info_privacy), onClick = open?.let { { it(Links.PRIVACY) } })
             GroupDivider()
             NavRow(AppIcons.Coffee, stringResource(Res.string.info_coffee), stringResource(Res.string.info_coffee_text), onClick = open?.let { { it(Links.COFFEE) } })
+        }
+        platform?.crashReport?.let { crash ->
+            RowGroup {
+                SwitchRow(AppIcons.Warning, stringResource(Res.string.crash_report_switch), stringResource(Res.string.crash_report_switch_text), crash.enabled) { crash.switchTo(it) }
+                if (crash.pending) {
+                    GroupDivider()
+                    NavRow(AppIcons.Mail, stringResource(Res.string.crash_report_share_row), stringResource(Res.string.crash_report_share_row_text), onClick = { crash.share() })
+                }
+            }
         }
         platform?.reportProblem?.let { report ->
             RowGroup {

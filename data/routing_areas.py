@@ -1,7 +1,7 @@
 """Areas of road data beyond Italy (#14). Standard library only.
 
   python routing_areas.py matrix  AREAS.json "alps,fr"         -> JSON list of the areas to build
-  python routing_areas.py config  AREAS.json ID OUT.json       -> config for routing_data.py (source, bbox)
+  python routing_areas.py config  AREAS.json ID OUT.json       -> config for routing_data.py (sources, bbox)
   python routing_areas.py release AREAS.json ID                -> Release tag of the area
   python routing_areas.py index   AREAS.json POLY_DIR IDS OUT.json
                                                                -> the index the app reads (areas.json)
@@ -62,6 +62,11 @@ def find(path, area_id):
     sys.exit(f"unknown area: {area_id}")
 
 
+def sources(a):
+    """The extracts of an area: "sources" (merged into one build, #270) or the single "source"."""
+    return a.get("sources") or ([a["source"]] if a.get("source") else [])
+
+
 def buildable(path, wanted):
     """The ids of `wanted` (comma-separated), checked: known, with a source, not Italy."""
     ids = [w.strip() for w in wanted.split(",") if w.strip()]
@@ -72,7 +77,7 @@ def buildable(path, wanted):
         a = find(path, area_id)
         if area_id == LEGACY:
             sys.exit("Italy is built by routing-data.yml, not here")
-        if not a.get("source"):
+        if not sources(a):
             sys.exit(f"area {area_id} has no source")
         if area_id not in out:
             out.append(area_id)
@@ -84,10 +89,14 @@ def matrix(path, wanted):
 
 
 def config(path, area_id, out_path):
-    """The config routing_data.py expects (same keys as routing-data.json; poly: outline of the extract, #60)."""
+    """The config routing_data.py expects (same keys as routing-data.json; poly: outline of the extract, #60).
+    sources: every extract of the area, the workflow merges them into one file (#270)."""
     a = find(path, area_id)
+    urls = sources(a)
+    if not urls:
+        sys.exit(f"area {area_id} has no source")
     with open(out_path, "w", encoding="utf-8") as f:
-        json.dump({"source": a["source"], "bbox": a["bbox"], "poly": a.get("poly", "")}, f, indent=2)
+        json.dump({"source": urls[0], "sources": urls, "bbox": a["bbox"], "poly": a.get("poly", "")}, f, indent=2)
 
 
 def release(path, area_id):

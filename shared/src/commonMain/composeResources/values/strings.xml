@@ -94,6 +94,9 @@
     <string name="route_computing">Calculating the route on the phone…</string>
     <string name="route_not_covered">There is no road data for this area yet, so the stops stay joined with straight lines.</string>
     <string name="route_not_covered_stops">Stops outside the area RidePlan has road data for: %1$s. That part of the ride needs the road data of another area, not available yet: the route stays drawn with straight lines. Move those stops, or wait until the area is covered.</string>
+    <string name="route_missing_country">%1$s is not covered yet: RidePlan has no road data there, so the ride stays drawn with straight lines.</string>
+    <string name="route_missing_countries">Not covered yet: %1$s. RidePlan has no road data there, so the ride stays drawn with straight lines.</string>
+    <string name="route_missing_between">Every stop has road data, but the way between them crosses %1$s, which is not covered yet: the ride stays drawn with straight lines.</string>
     <string name="route_outside_stop_n">stop %1$d</string>
     <string name="route_needs_space">It takes about %1$s on the phone.</string>
     <string name="route_done_note">Route calculated on the phone · OpenStreetMap data of %1$s</string>
@@ -471,6 +474,8 @@
     <string name="mapdata_none">No road data on the phone</string>
     <string name="mapdata_none_text">RidePlan downloads only the roads around your rides, when it calculates one.</string>
     <string name="mapdata_used">Used</string>
+    <string name="mapdata_auto">%1$s fetched automatically</string>
+    <string name="mapdata_auto_note">%1$s was fetched automatically for your rides. It goes once no ride still to ride needs it; data you downloaded yourself stays.</string>
     <string name="mapdata_date">Data from %1$s</string>
     <string name="mapdata_stale">Older than 90 days</string>
     <string name="mapdata_update">Update road data (%1$s)</string>
@@ -496,6 +501,14 @@
     <string name="info_coffee_text">If RidePlan is useful to you: it opens in the browser</string>
     <string name="info_report">Report a problem</string>
     <string name="info_report_text">Opens your mail app with a draft. Nothing is sent until you press send.</string>
+    <string name="crash_report_title">RidePlan closed unexpectedly last time</string>
+    <string name="crash_report_text">Share the report to help fix it? It has the error, app version, Android version and phone model, no places or rides. Nothing is sent unless you choose where to share it.</string>
+    <string name="crash_report_share">Share</string>
+    <string name="crash_report_dismiss">Dismiss</string>
+    <string name="crash_report_switch">Save crash reports</string>
+    <string name="crash_report_switch_text">Keeps the last crash on your phone only, so you can share it. Never sent automatically.</string>
+    <string name="crash_report_share_row">Share last crash report</string>
+    <string name="crash_report_share_row_text">Choose where to send it, for example by mail</string>
     <string name="soon_title">Coming soon</string>
     <string name="soon_friends">Friends and groups</string>
     <string name="soon_friends_text">Where the others are during the ride</string>
@@ -656,6 +669,7 @@
     <string name="fuel_price_label">Price per %1$s</string>
     <string name="fuel_estimate_hide">Hide fuel estimate</string>
     <string name="fuel_estimate_show">Show fuel estimate</string>
+    <string name="fuel_price_auto">Average petrol price on this route: %1$s per %2$s, prices of %3$s. Type a price to use your own.</string>
     <string name="fuel_longest">Longest stretch without fuel: %1$s</string>
     <string name="fuel_over_range">Longer than your bike’s range (%1$s):</string>
     <string name="fuel_stretch">from %1$s to %2$s from the start</string>
@@ -756,6 +770,8 @@
     <string name="country_sk">Slovakia</string>
     <string name="country_sm">San Marino</string>
     <string name="country_xk">Kosovo</string>
+    <string name="country_cy">Cyprus</string>
+    <string name="country_tr">Turkey</string>
     <string name="ridemap_title">Map without signal</string>
     <string name="ridemap_size">The map along the road, %3$s each side: %1$s tiles, about %2$s. It works with no signal.</string>
     <string name="ridemap_reduced">At full detail this map would be %1$s, more than one download allows. With less detail (some small streets missing when you zoom in close): %2$s tiles, about %3$s.</string>
@@ -991,6 +1007,8 @@
     <string name="ztl_warning_note">Before a zone with limited traffic (ZTL) as mapped on OpenStreetMap, also after a detour. Map data can be missing or out of date: always check the signs.</string>
     <string name="auto_recenter_title">Recenter map automatically</string>
     <string name="auto_recenter_text">A few seconds after you stop moving the map, it goes back to your position.</string>
+    <string name="pip_title">Small window when leaving the app</string>
+    <string name="pip_text">While navigating, leaving RidePlan keeps the next turn in a small floating window. Tap it to come back.</string>
     <string name="ztl_warning_off">Off</string>
     <string name="nav_hairpin_ahead">Tight hairpin ahead</string>
     <string name="nav_hairpins_series">Several tight hairpins over the next %1$s km</string>
@@ -1068,7 +1086,8 @@
     <string name="lean_settings_note">Only works with the phone held firmly on a handlebar mount. The sensors stay on only during navigation; the data stays on this phone.</string>
     <string name="lean_off_hint">Turn on Curves and lean in Settings to see lean and curves for your next outings.</string>
     <string name="lean_title">Curves and lean</string>
-    <string name="lean_not_mounted">The phone moved too much for a lean estimate: in a pocket or on a loose mount. Fix it firmly to the handlebars.</string>
+    <string name="lean_not_mounted">The phone did not stay still during this ride, so there is no reliable lean. Put it in a holder fixed to the handlebars (not in a pocket or a tank bag) and leave it in the same position for the whole ride.</string>
+    <string name="lean_partial">Lean measured on %1$s of %2$s, where the phone stayed still. The rest of the ride is left out, because the phone moved there.</string>
     <string name="lean_too_short">Too little was recorded for a lean estimate.</string>
     <string name="lean_disclaimer">Estimates from the phone’s sensors: a few degrees off is normal. Not a target: ride within your limits.</string>
     <string name="lean_truncated">Lean data covers only the first %1$s of this outing: the sensors record up to 19 hours per navigation.</string>
@@ -1503,8 +1522,6 @@
     <string name="group_leave_title">Leave the ride group?</string>
     <string name="group_leave_text">The group key is deleted from this phone. To join again, open the ride’s QR or link once more.</string>
     <!-- Friends on the map (#200) -->
-    <string name="friends_button_desc">Friends on the map: %1$d</string>
-    <string name="friends_title">Friends</string>
     <string name="friends_empty">No positions from your friends yet.</string>
     <string name="friend_age_now">just now</string>
     <string name="friend_age_min">%1$d min ago</string>
@@ -1518,10 +1535,9 @@
     <string name="friend_warning_stopped">%1$s has not moved for a few minutes</string>
     <string name="friend_warning_you_behind">You fell behind: the group is %1$s ahead</string>
     <string name="friend_warning_behind">%1$s is %2$s behind the group</string>
-    <string name="live_menu_desc">Live sharing menu: %1$d riders on the map</string>
+    <string name="live_menu_desc">Group menu: %1$d riders on the map</string>
     <string name="live_show_everyone">Show everyone</string>
     <string name="live_riders_list">Riders list</string>
-    <string name="live_menu_close">Close live sharing menu</string>
     <string name="live_share_start">Share my position with the group</string>
     <string name="live_share_stop">Stop sharing</string>
     <string name="live_share_on">Your position is shared with the group</string>
@@ -1530,6 +1546,23 @@
     <string name="live_share_stopped_arrived">You arrived: position sharing stopped.</string>
     <string name="live_share_stopped_time">Position sharing stopped after 8 hours.</string>
     <string name="live_share_dismiss">OK</string>
+    <string name="live_menu_label">Group</string>
+    <string name="live_menu_title">Group ride</string>
+    <string name="friend_speed_now">%1$s now</string>
+    <string name="friend_speed_cruise">cruising %1$s</string>
+    <string name="friend_speeds_switch">Show riders’ speed</string>
+    <!-- Group ride detours (#407) -->
+    <string name="detour_switch">Detours: go to a rider or take the fastest way</string>
+    <string name="detour_go">Ride there</string>
+    <string name="detour_go_desc">Go to %1$s, the group route is put on hold</string>
+    <string name="detour_fastest">Take the fastest way</string>
+    <string name="detour_fastest_hint">Leave the group route and ride to the finish on the fastest roads.</string>
+    <string name="detour_to_rider">Going to %1$s</string>
+    <string name="detour_to_finish">Fastest way to the finish</string>
+    <string name="detour_on_hold">The group route is on hold.</string>
+    <string name="detour_resume">Back to group route</string>
+    <string name="detour_failed">No way found from here: the phone has no road data for this area. Keep following the group route.</string>
+    <string name="detour_dismiss">OK</string>
     <string name="battery_saver_title">Battery saver while navigating</string>
     <string name="battery_saver_off">Off</string>
     <string name="battery_saver_auto">Automatic</string>
@@ -1570,8 +1603,10 @@
     <string name="toll_title">Estimated tolls</string>
     <string name="toll_estimate">Tolls: about %1$s for %2$s of toll motorway (motorcycle).</string>
     <string name="toll_estimate_other">Toll roads in countries without a rate (%1$s) are not included.</string>
-    <string name="toll_estimate_note">Rough estimate from approximate, indicative per-km rates for motorcycles (class A in Italy), not verified against the operators (reference %1$s). Real tolls can differ a lot: they depend on where you enter and leave, and on the operator.</string>
+    <string name="toll_estimate_note">Rough estimate from approximate, indicative per-km rates for motorcycles (class A in Italy), not verified against the operators (rates of %1$s). Real tolls can differ a lot: they depend on where you enter and leave, and on the operator.</string>
     <string name="toll_estimate_switch">Show estimated tolls</string>
     <string name="toll_estimate_help">On the ride sheet, an estimated motorway toll for motorcycles, computed on your phone from the route. Shown only when the route has tolls.</string>
+    <string name="prices_auto_switch">Update fuel prices and toll rates</string>
+    <string name="prices_auto_help">Once a day, the app downloads a small public file with average petrol prices (EU Weekly Oil Bulletin, MIMIT for Italy) and motorcycle toll rates. Nothing about you is sent. With road data only on Wi-Fi, it waits for Wi-Fi. Off: the values built into the app are used. A price you type is never replaced.</string>
     <string name="toll_money">%2$s%1$s</string>
 </resources>

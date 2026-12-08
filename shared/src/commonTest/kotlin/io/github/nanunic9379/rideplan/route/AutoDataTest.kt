@@ -176,6 +176,75 @@ class AutoDataTest {
         assertEquals(AutoDataLedger(), AutoDataLedger.decode(null))
     }
 
+    // --- One cleanup pass: what goes, what only leaves the ledger ---
+
+    @Test
+    fun cleanupDeletesReleasedAndDropsMissing() {
+        // l1-7 is in the ledger but not installed: a download killed midway, or deleted by hand.
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1", "l1-2", "l1-7"), "open").release("open")
+        val plan = AutoData.cleanup(ledger, keep = setOf(b), installed = installed)
+        assertEquals(listOf(a), plan.delete)
+        assertEquals(listOf(PackRef("it", "l1-7")), plan.drop)
+    }
+
+    @Test
+    fun cleanupLeavesPacksBeingInstalled() {
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1", "l1-7"), "open").releaseAll()
+        val plan = AutoData.cleanup(ledger, emptySet(), installed, busy = setOf(a, PackRef("it", "l1-7")))
+        assertTrue(plan.isEmpty)
+    }
+
+    @Test
+    fun cleanupIsIdempotent() {
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1", "l1-7"), "open").fetched("alps", listOf("l1-3"), "open").releaseAll()
+        val first = AutoData.cleanup(ledger, emptySet(), installed)
+        assertEquals(listOf(a, c), first.delete)
+        // After the pass: the deleted packs left the phone and the ledger.
+        val after = ledger.forget(first.delete + first.drop)
+        val left = mapOf("it" to setOf("l1-2", "l1-9"), "alps" to emptySet<String>())
+        assertTrue(AutoData.cleanup(after, emptySet(), left).isEmpty)
+        assertTrue(after.packs.isEmpty())
+    }
+
+    @Test
+    fun heldPacksSurviveACleanupPass() {
+        // A navigation (the ride on screen) still holds the pack: nothing goes, nothing is dropped.
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1"), "open")
+        assertTrue(AutoData.cleanup(ledger, emptySet(), installed).isEmpty)
+    }
+
+    @Test
+    fun adoptedPacksAreNeverCleaned() {
+        // The rider pressed "Ready without signal": the packs are theirs now.
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1", "l1-2"), "open").adopt(listOf(a)).releaseAll()
+        assertEquals(listOf(b), AutoData.cleanup(ledger, emptySet(), installed).delete)
+        assertEquals(0, ledger.count(a))
+    }
+
+    @Test
+    fun deletingASavedRideFreesItsDataButNotAnotherRidesOrTheRidersOwn() {
+        val bariTaranto = saved("bt", now - day, emptyList(), bari, taranto)
+        val napoli = saved("na", now - day, emptyList(), naples, LatLon(40.9, 14.5))
+        val btCells = italy.touched(listOf(bari, taranto)).map { it.id }
+        val naCells = italy.touched(napoli.stops.map { LatLon(it.lat, it.lon) }).map { it.id }
+        // The rider downloaded one more cell by hand (l1 at 12,37): never in the ledger.
+        val own = cell(12, 37)
+        val local = listOf(LocalArea("it", italy, (btCells + naCells + own).toSet()))
+        val ledger = AutoDataLedger().fetched("it", btCells, "open").fetched("it", naCells, "open").releaseAll()
+        val inst = mapOf("it" to local.single().installed)
+        fun pass(saved: List<SavedRide>) =
+            AutoData.cleanup(ledger, AutoData.keep(local, AutoData.keptRoutes(saved, null, now), null), inst)
+
+        // Both rides saved and still to ride: nothing goes.
+        assertTrue(pass(listOf(bariTaranto, napoli)).isEmpty)
+        // Bari-Taranto deleted: only what Naples does not share goes, and never the rider's own cell.
+        val gone = pass(listOf(napoli)).delete.map { it.pack }.toSet()
+        assertEquals((btCells - naCells.toSet()).toSet(), gone)
+        assertFalse(own in gone)
+        // Bari-Taranto ridden: the same as deleted.
+        assertEquals(gone, pass(listOf(bariTaranto.copy(ridden = listOf(now)), napoli)).delete.map { it.pack }.toSet())
+    }
+
     // --- What stays after a ride is closed ---
 
     private val day = 24L * 60 * 60 * 1000

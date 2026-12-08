@@ -183,8 +183,42 @@ area holds every stop (Milan - Lugano: Italy holds Milan, only the Alps hold Lug
   outside the data, as before. Without the index (only Italy, no outline) the country decides:
   a stop abroad is named, its part needs another area.
 
-Not done yet: a mirror URL, the monthly `cron`, the next areas (add an entry to
+Not done yet: a mirror URL, the next areas (add an entry to
 `routing-areas.json` and run the workflow).
+
+### Ferries, the Balkans and Turkey (#270)
+
+Field report: Bari - Tirana could not be planned, and a ride in Turkey said only "no data".
+
+* **Ferries survive the build.** Both workflows keep `w/route=ferry r/route=ferry` in the
+  road filter, Valhalla builds them into the tiles and the motorcycle costing uses them
+  (unless "avoid ferries" is on). The sea cells on the straight line between two stops are
+  part of the download, and the 5,000 km motorcycle distance limit is far away.
+* **But a ferry only joins the shores of one build.** Areas join only where their outlines
+  overlap (hidden junction above), never across the sea, and `routing_data.py` drops the ferry
+  ends outside an outline. Bari - Durres needs one build holding Apulia *and* Albania.
+* **Area `balkans`** (Release `routing-balkans`): eleven Geofabrik extracts merged with
+  `osmium merge` (`sources` in `routing-areas.json`): Southern Italy, Albania, Montenegro,
+  Kosovo, North Macedonia, Bosnia and Herzegovina, Serbia, Croatia, Slovenia, Greece, Bulgaria.
+  About 2.0 GB of PBF on 2026-12-08, the size of Italy (about 21 min, *estimate*). Its outline,
+  `data/outlines/balkans.poly`, is the union of the eleven Geofabrik `.poly` files (Apulia and
+  the Balkans are two parts, the sea between them is under the 0.1 degree margin, so the
+  Adriatic and Ionian ferry cells are kept). It overlaps Italy (Bari, Naples) and the Alps
+  (Slovenia, Croatia), so rides from the north join there.
+  To redraw it: download the `.poly` of each extract, `shapely.ops.unary_union`, drop holes
+  smaller than 0.001 square degrees, write it in Osmosis `.poly` format.
+* **Area `tr`** (Turkey, Release `routing-tr`): one extract, 655 MB (about 8 min, *estimate*).
+  Its outline overlaps the Balkans one along the Greek and Bulgarian borders (Thrace and the
+  Aegean coast, about 0.7 square degrees), on the straight line Thessaloniki - Istanbul too,
+  so that ride goes from `balkans` into `tr` through a hidden junction. Cyprus is not built.
+* **The app names what is missing.** When a stop, or the land between two covered stops, has
+  no area, the message names the country ("Turkey is not covered yet", `MissingCoverage.kt`)
+  from the bundled country outlines; Turkey and Cyprus are outlined only to be named (no
+  rules, no warnings). A stop at sea still names the stops, as before.
+
+To publish: `gh workflow run routing-areas.yml -f areas=balkans,tr` (the index is refreshed at
+the end of the run). Check Bari - Tirana (ferry Bari - Durres), Brindisi - Igoumenitsa, a ride
+inside Istanbul, Thessaloniki - Istanbul (junction in Thrace).
 
 ## Monthly schedule (#70)
 
