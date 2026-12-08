@@ -1551,6 +1551,18 @@
     <string name="friend_speed_now">%1$s maintenant</string>
     <string name="friend_speed_cruise">croisière %1$s</string>
     <string name="friend_speeds_switch">Afficher la vitesse des motards</string>
+    <!-- Group ride detours (#407) -->
+    <string name="detour_switch">Détours : rejoindre un motard ou prendre le plus rapide</string>
+    <string name="detour_go">Rejoindre</string>
+    <string name="detour_go_desc">Rejoindre %1$s, l’itinéraire du groupe est mis en pause</string>
+    <string name="detour_fastest">Prendre le plus rapide</string>
+    <string name="detour_fastest_hint">Quitter l’itinéraire du groupe et aller à l’arrivée par les routes les plus rapides.</string>
+    <string name="detour_to_rider">Vers %1$s</string>
+    <string name="detour_to_finish">Le plus rapide vers l’arrivée</string>
+    <string name="detour_on_hold">L’itinéraire du groupe est en pause.</string>
+    <string name="detour_resume">Retour à l’itinéraire du groupe</string>
+    <string name="detour_failed">Aucun chemin trouvé d’ici : le téléphone n’a pas les données routières de cette zone. Continuez à suivre l’itinéraire du groupe.</string>
+    <string name="detour_dismiss">OK</string>
     <string name="battery_saver_title">Économie de batterie en navigation</string>
     <string name="battery_saver_off">Non</string>
     <string name="battery_saver_auto">Automatique</string>

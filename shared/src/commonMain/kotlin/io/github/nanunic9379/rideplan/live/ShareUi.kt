@@ -32,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.close
+import io.github.nanunic9379.rideplan.resources.detour_switch
+import io.github.nanunic9379.rideplan.nav.Detour
 import io.github.nanunic9379.rideplan.resources.friend_speeds_switch
 import io.github.nanunic9379.rideplan.resources.friends_empty
 import io.github.nanunic9379.rideplan.resources.live_menu_desc
@@ -151,7 +153,9 @@ fun GroupMenuButton(riders: Int, sharing: Boolean, onClick: () -> Unit, modifier
  * The in-ride group menu (#432): a sheet over the map with the share switch and its status (so
  * "Stop sharing" is two taps away), "Show everyone" and the riders list, each rider with distance,
  * last update and speed (#433). A rider row frames that rider on the map; [onShowSpeeds] is the
- * switch for the speeds, next to them. Never shown by itself: only after a tap on [GroupMenuButton].
+ * switch for the speeds, next to them. With [detours] (#407): "Take the fastest way", "Ride there"
+ * on each rider, "Back to group route" while one is followed, and their switch.
+ * Never shown by itself: only after a tap on [GroupMenuButton].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -165,6 +169,8 @@ fun GroupMenuSheet(
     onShowSpeeds: (Boolean) -> Unit,
     onShow: (FriendView) -> Unit,
     onDismiss: () -> Unit,
+    /** Detours from the group route (#407); null when the ride cannot have them. */
+    detours: GroupDetourActions? = null,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         LazyColumn(
@@ -182,6 +188,24 @@ fun GroupMenuSheet(
                 }
                 if (showingEveryone) Button(onClick = onToggleEveryone, modifier = mod, shape = Radius.Control, content = label)
                 else FilledTonalButton(onClick = onToggleEveryone, modifier = mod, shape = Radius.Control, content = label)
+            }
+            if (detours != null) {
+                if (detours.active != null) item(key = "resume") {
+                    ResumeGroupRouteButton(detours.onResume, Modifier.fillMaxWidth())
+                }
+                item(key = "detours") {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                            .toggleable(value = detours.enabled, role = Role.Switch, onValueChange = detours.onEnabled),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(Res.string.detour_switch), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                        Switch(checked = detours.enabled, onCheckedChange = null)
+                    }
+                }
+                if (detours.enabled && detours.active != Detour.Fastest) item(key = "fastest") {
+                    FastestWayButton(detours.onFastest, Modifier.fillMaxWidth())
+                }
             }
             if (friends != null) {
                 item(key = "riders") {
@@ -202,7 +226,10 @@ fun GroupMenuSheet(
                             Switch(checked = showSpeeds, onCheckedChange = null)
                         }
                     }
-                    items(friends, key = { "f:" + it.id }) { f -> FriendRow(f, showSpeeds) { onShow(f) } }
+                    items(friends, key = { "f:" + it.id }) { f ->
+                        val goTo = detours?.takeIf { it.enabled }?.let { d -> { d.onGoTo(f) } }
+                        FriendRow(f, showSpeeds, onGoTo = goTo) { onShow(f) }
+                    }
                 }
             }
             item(key = "close") {

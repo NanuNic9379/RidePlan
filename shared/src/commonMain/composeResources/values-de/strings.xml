@@ -1550,6 +1550,18 @@
     <string name="friend_speed_now">jetzt %1$s</string>
     <string name="friend_speed_cruise">Reisetempo %1$s</string>
     <string name="friend_speeds_switch">Tempo der Fahrer anzeigen</string>
+    <!-- Group ride detours (#407) -->
+    <string name="detour_switch">Umwege: zu einem Fahrer oder auf dem schnellsten Weg</string>
+    <string name="detour_go">Hinfahren</string>
+    <string name="detour_go_desc">Zu %1$s fahren, die Gruppenroute wird angehalten</string>
+    <string name="detour_fastest">Schnellsten Weg nehmen</string>
+    <string name="detour_fastest_hint">Die Gruppenroute verlassen und auf den schnellsten Straßen zum Ziel fahren.</string>
+    <string name="detour_to_rider">Unterwegs zu %1$s</string>
+    <string name="detour_to_finish">Schnellster Weg zum Ziel</string>
+    <string name="detour_on_hold">Die Gruppenroute ist angehalten.</string>
+    <string name="detour_resume">Zurück zur Gruppenroute</string>
+    <string name="detour_failed">Von hier aus kein Weg gefunden: Auf dem Handy fehlen die Straßendaten für dieses Gebiet. Folge weiter der Gruppenroute.</string>
+    <string name="detour_dismiss">OK</string>
     <string name="battery_saver_title">Energiesparen beim Navigieren</string>
     <string name="battery_saver_off">Aus</string>
     <string name="battery_saver_auto">Automatisch</string>

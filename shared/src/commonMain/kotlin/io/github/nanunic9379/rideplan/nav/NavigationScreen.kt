@@ -423,6 +423,9 @@ fun NavigationScreen(
     /** Riders' speeds in the group menu (#433); the switch next to them calls [onRiderSpeeds]. */
     riderSpeeds: Boolean = true,
     onRiderSpeeds: (Boolean) -> Unit = {},
+    /** Detours from the group route in the group menu (#407); the switch next to them calls [onGroupDetours]. */
+    groupDetours: Boolean = true,
+    onGroupDetours: (Boolean) -> Unit = {},
     /** Battery saver (#172): off, automatic at low battery, or always. */
     batterySaver: io.github.nanunic9379.rideplan.profile.BatterySaverMode = io.github.nanunic9379.rideplan.profile.BatterySaverMode.OFF,
     /** The app is in the small floating window (#439): only the next turn is shown, the rest keeps running. */
@@ -536,13 +539,16 @@ fun NavigationScreen(
     val friends = rememberLiveFriends(
         friendsFeed, ride, savedId,
         me = update?.position,
-        myAlongM = update?.takeIf { !it.offRoute }?.alongM,
-        route = session.navigator.route.line,
+        // On a detour (#407) the gaps stay along the group's route; yours is unknown until back on it.
+        myAlongM = update?.takeIf { !it.offRoute && session.detour == null }?.alongM,
+        route = session.plannedRoute.line,
         onWarning = { session.speakBreakReminder(friendWarningSpeech(it, units)) },
     )
     // The group controls live in one menu (#406, #432), opened by a tap on the "Group" button.
     var groupMenuOpen by remember { mutableStateOf(false) }
     var showSpeeds by remember(riderSpeeds) { mutableStateOf(riderSpeeds) }
+    var showDetours by remember(groupDetours) { mutableStateOf(groupDetours) }
+    io.github.nanunic9379.rideplan.live.FollowDetourRider(session, friends?.friends)
     // "Show everyone" (#406): all friends and you stay framed until the map is moved by hand.
     var everyone by remember { mutableStateOf(false) }
     // True once the camera sits on the rider: the dot is then drawn by Compose at the focal
@@ -718,6 +724,7 @@ fun NavigationScreen(
                 SpeedCameraBanner(session, cameras, platform)
                 ZtlBanner(session, ztl, allZtl, platform, ztlWarningM)
                 friends?.let { FriendWarningBanners(it) }
+                io.github.nanunic9379.rideplan.live.DetourBanner(session, Modifier.padding(top = 6.dp))
                 shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }
                 if (session.saving) BatterySaverChip(session::declineSaver, Modifier.padding(top = 6.dp))
             }
@@ -813,6 +820,23 @@ fun NavigationScreen(
                 focus = listOfNotNull(f.point, update?.position)
             },
             onDismiss = { groupMenuOpen = false },
+            detours = io.github.nanunic9379.rideplan.live.GroupDetourActions(
+                enabled = showDetours,
+                onEnabled = { showDetours = it; onGroupDetours(it) },
+                active = session.detour,
+                onGoTo = { f ->
+                    groupMenuOpen = false
+                    session.goToRider(f.id, f.nickname, f.point)
+                },
+                onFastest = {
+                    groupMenuOpen = false
+                    session.takeFastestWay()
+                },
+                onResume = {
+                    groupMenuOpen = false
+                    session.resumeGroupRoute()
+                },
+            ),
         )
     }
 
