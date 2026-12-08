@@ -7,6 +7,8 @@ import io.github.nanunic9379.rideplan.profile.EmergencyContact
 import io.github.nanunic9379.rideplan.personal.EmergencyAccess
 import android.provider.ContactsContract
 import android.app.LocaleManager
+import android.app.PictureInPictureParams
+import android.util.Rational
 import android.app.UiModeManager
 import android.content.ClipData
 import android.widget.Toast
@@ -25,6 +27,11 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.nanunic9379.rideplan.nav.NavPip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.activity.enableEdgeToEdge
@@ -115,6 +122,7 @@ class MainActivity : ComponentActivity() {
         // Compose may not run while the app is in the background: sharing stops here too (#199).
         session.liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
         rides.navigating = false
+        applyPictureInPicture(false)
     }, preferVoiceModel = { this::store.isInitialized && store.data.settings.voiceOfflineModel })
     /** Crash alert (#229, #310): permissions asked when the rider turns it on, contacts picked one by one. */
     private var emergencyAsked: CompletableDeferred<Boolean>? = null
@@ -211,6 +219,39 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var platform: PlatformActions
+
+    /** The app is in the small floating window (#439). */
+    private var inPictureInPicture by mutableStateOf(false)
+    /** Leaving the app now keeps it in the floating window: navigating, with the setting on. */
+    private var pictureInPictureWanted = false
+
+    private fun pictureInPictureSupported() = packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    private fun pictureInPictureParams(autoEnter: Boolean) = PictureInPictureParams.Builder()
+        .setAspectRatio(Rational(NavPip.ASPECT_WIDTH, NavPip.ASPECT_HEIGHT))
+        .apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Android 12+ enters by itself when the rider leaves, with no flash of the full screen.
+                setAutoEnterEnabled(autoEnter)
+                // A turn banner is not video: it is drawn again at the new size, not scaled.
+                setSeamlessResizeEnabled(false)
+            }
+        }
+        .build()
+
+    /** Turns the floating window on while navigating (#439), and off again when navigation ends. */
+    private fun applyPictureInPicture(wanted: Boolean) {
+        pictureInPictureWanted = wanted && pictureInPictureSupported()
+        runCatching { setPictureInPictureParams(pictureInPictureParams(pictureInPictureWanted)) }
+    }
+
+    /** Before Android 12 the app has to ask for the window itself when the rider leaves. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (pictureInPictureWanted && Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !isInPictureInPictureMode) {
+            runCatching { enterPictureInPictureMode(pictureInPictureParams(true)) }
+        }
+    }
 
     private fun backupIo(block: suspend () -> BackupNotice) {
         lifecycleScope.launch {
@@ -429,9 +470,13 @@ class MainActivity : ComponentActivity() {
             ),
             rideReport = rideReports.actions,
             rideDetection = rideDetection,
+            pictureInPictureAvailable = pictureInPictureSupported(),
         )
         onBackPressedDispatcher.addCallback(this, backToHome)
+        addOnPictureInPictureModeChangedListener { info -> inPictureInPicture = info.isInPictureInPictureMode }
         setContent {
+            val pictureInPicture = NavPip.wanted(rides.navigating, store.data.settings.pictureInPicture)
+            SideEffect { applyPictureInPicture(pictureInPicture) }
             // The system bars follow the theme chosen in Settings, not only the phone's.
             val dark = when (store.data.settings.theme) {
                 ThemeMode.LIGHT -> false
@@ -460,6 +505,7 @@ class MainActivity : ComponentActivity() {
                 // The ride group's live positions (#200); fake friends instead in debug builds when asked for.
                 friendsFeed = remember { DebugFriends.feed(intent) ?: session.liveShare.feed },
                 liveShare = session.liveShare,
+                inPictureInPicture = inPictureInPicture,
                 overlay = {
                     UpdateOverlay(
                         checkAtStart = store.data.settings.checkUpdates,

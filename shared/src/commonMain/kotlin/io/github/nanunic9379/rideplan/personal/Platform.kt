@@ -79,6 +79,8 @@ class PlatformActions(
     val rideReport: RideReportActions? = null,
     /** Automatic ride detection started by the rider; null when unsupported on this platform. */
     val rideDetection: RideDetectionActions? = null,
+    /** The phone can keep the navigation in a small floating window when the app is left (#439). */
+    val pictureInPictureAvailable: Boolean = false,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)

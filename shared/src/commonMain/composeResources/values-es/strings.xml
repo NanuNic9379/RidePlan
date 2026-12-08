@@ -1001,6 +1001,8 @@
     <string name="ztl_warning_note">Antes de una zona de tráfico limitado (ZTL) marcada en OpenStreetMap, también tras un desvío. Los datos pueden faltar o estar desfasados: comprueba siempre las señales.</string>
     <string name="auto_recenter_title">Centrar el mapa automáticamente</string>
     <string name="auto_recenter_text">Unos segundos después de dejar de mover el mapa, vuelve a tu posición.</string>
+    <string name="pip_title">Ventana pequeña al salir de la app</string>
+    <string name="pip_text">Al salir de RidePlan mientras navegas, el próximo giro queda en una pequeña ventana flotante. Tócala para volver.</string>
     <string name="ztl_warning_off">Desactivados</string>
     <string name="nav_hairpin_ahead">Curva muy cerrada adelante</string>
     <string name="nav_hairpins_series">Varias curvas cerradas en los próximos %1$s km</string>

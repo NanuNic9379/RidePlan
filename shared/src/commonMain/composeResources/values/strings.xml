@@ -1001,6 +1001,8 @@
     <string name="ztl_warning_note">Before a zone with limited traffic (ZTL) as mapped on OpenStreetMap, also after a detour. Map data can be missing or out of date: always check the signs.</string>
     <string name="auto_recenter_title">Recenter map automatically</string>
     <string name="auto_recenter_text">A few seconds after you stop moving the map, it goes back to your position.</string>
+    <string name="pip_title">Small window when leaving the app</string>
+    <string name="pip_text">While navigating, leaving RidePlan keeps the next turn in a small floating window. Tap it to come back.</string>
     <string name="ztl_warning_off">Off</string>
     <string name="nav_hairpin_ahead">Tight hairpin ahead</string>
     <string name="nav_hairpins_series">Several tight hairpins over the next %1$s km</string>

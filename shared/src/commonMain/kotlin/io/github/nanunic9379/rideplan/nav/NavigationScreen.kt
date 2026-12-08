@@ -425,6 +425,8 @@ fun NavigationScreen(
     onRiderSpeeds: (Boolean) -> Unit = {},
     /** Battery saver (#172): off, automatic at low battery, or always. */
     batterySaver: io.github.nanunic9379.rideplan.profile.BatterySaverMode = io.github.nanunic9379.rideplan.profile.BatterySaverMode.OFF,
+    /** The app is in the small floating window (#439): only the next turn is shown, the rest keeps running. */
+    inPictureInPicture: Boolean = false,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
     val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
@@ -778,6 +780,8 @@ fun NavigationScreen(
                 BottomBar(session, { onAskExit(true) }, voiceEnabled && platform.voiceInput != null, Modifier.fillMaxWidth())
             }
         } }
+        // Over the map, not instead of it: voice, recording and the camera keep running.
+        if (inPictureInPicture) PipNavigation(session)
     }
 
     if (groupMenuOpen && (shareHub != null || friends != null)) {
