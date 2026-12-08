@@ -1751,4 +1751,12 @@
     <string name="whats_new_508_group_warnings">Rutas en grupo: los avisos “parado” y “se ha quedado atrás” tienen sus propios interruptores en el menú Grupo, voz incluida, y el mapa de la ruta muestra la última actualización y la distancia de cada motorista. Un botón en el mapa los oculta.</string>
     <string name="menu_add_home_screen">Añadir a la pantalla de inicio</string>
     <string name="whats_new_509_shortcut">Ruta en la pantalla de inicio: abre una ruta guardada, toca los tres puntos y elige Añadir a la pantalla de inicio. Un toque abre esa ruta, lista para navegar. El acceso directo solo guarda la ruta y el nombre que le diste, y deja de funcionar si borras la ruta.</string>
+    <string name="nearby_switch">Motoristas cercanos por Bluetooth</string>
+    <string name="nearby_note">Sin cobertura, las motos a unos 50 m se siguen viendo. Por radio solo va la posición cifrada. Gasta un poco más de batería.</string>
+    <string name="nearby_off">El Bluetooth está apagado: enciéndelo para ver a los motoristas cercanos.</string>
+    <string name="nearby_settings">Ajustes de Bluetooth</string>
+    <string name="nearby_unsupported">Este teléfono no puede enviar posiciones por Bluetooth.</string>
+    <string name="nearby_denied">Permite los dispositivos cercanos para usar el Bluetooth entre motos.</string>
+    <string name="live_share_nearby">Compartiendo con los cercanos por Bluetooth, sin internet</string>
+    <string name="whats_new_510_nearby">Motoristas cercanos por Bluetooth: actívalo en el menú Grupo y las motos a unos 50 m se ven incluso sin cobertura. Por radio solo va la posición cifrada, viene apagado y gasta un poco más de batería.</string>
 </resources>

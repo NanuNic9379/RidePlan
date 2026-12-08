@@ -1750,4 +1750,12 @@
     <string name="whats_new_508_group_warnings">Giri di gruppo: gli avvisi “fermo” e “rimasto indietro” hanno i loro interruttori nel menu Gruppo, voce compresa, e la mappa del giro mostra ultimo aggiornamento e distanza di ogni motociclista. Un pulsante sulla mappa li nasconde.</string>
     <string name="menu_add_home_screen">Aggiungi alla schermata Home</string>
     <string name="whats_new_509_shortcut">Giro sulla schermata Home: apri un giro salvato, tocca i tre puntini e scegli Aggiungi alla schermata Home. Un tocco apre quel giro, pronto per navigare. La scorciatoia contiene solo il giro e il nome che gli hai dato, e smette di funzionare se elimini il giro.</string>
+    <string name="nearby_switch">Motociclisti vicini via Bluetooth</string>
+    <string name="nearby_note">Senza segnale, le moto entro circa 50 m si vedono lo stesso. Via radio passa solo la posizione cifrata. Consuma un po’ più di batteria.</string>
+    <string name="nearby_off">Il Bluetooth è spento: accendilo per vedere i motociclisti vicini.</string>
+    <string name="nearby_settings">Impostazioni Bluetooth</string>
+    <string name="nearby_unsupported">Questo telefono non può inviare posizioni via Bluetooth.</string>
+    <string name="nearby_denied">Consenti i dispositivi nelle vicinanze per usare il Bluetooth tra le moto.</string>
+    <string name="live_share_nearby">Condivisione con i vicini via Bluetooth, senza internet</string>
+    <string name="whats_new_510_nearby">Motociclisti vicini via Bluetooth: accendilo dal menu Gruppo e le moto entro circa 50 m si vedono anche senza segnale. Via radio passa solo la posizione cifrata, è spento di base e consuma un po’ più di batteria.</string>
 </resources>

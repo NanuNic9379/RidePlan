@@ -1751,4 +1751,12 @@
     <string name="whats_new_508_group_warnings">Group rides: the “stopped” and “fell behind” warnings have their own switches in the Group menu, voice included, and the ride map shows each rider’s last update and distance. A button on the map hides them.</string>
     <string name="menu_add_home_screen">Add to home screen</string>
     <string name="whats_new_509_shortcut">Add a ride to your home screen: open a saved ride, tap the three dots and choose Add to home screen. One tap then opens that ride, ready to navigate. The shortcut holds only the ride and the name you gave it, and it stops working if you delete the ride.</string>
+    <string name="nearby_switch">Riders nearby over Bluetooth</string>
+    <string name="nearby_note">Without signal, bikes within about 50 m still see each other. Only the encrypted position goes over the air. Uses a little more battery.</string>
+    <string name="nearby_off">Bluetooth is off: turn it on to see riders nearby.</string>
+    <string name="nearby_settings">Bluetooth settings</string>
+    <string name="nearby_unsupported">This phone cannot send positions over Bluetooth.</string>
+    <string name="nearby_denied">Allow nearby devices to use Bluetooth between bikes.</string>
+    <string name="live_share_nearby">Sharing with riders nearby over Bluetooth, no internet</string>
+    <string name="whats_new_510_nearby">Riders nearby over Bluetooth: turn it on in the Group menu and bikes within about 50 m see each other even without signal. Only the encrypted position goes over the air, it is off by default and uses a little more battery.</string>
 </resources>

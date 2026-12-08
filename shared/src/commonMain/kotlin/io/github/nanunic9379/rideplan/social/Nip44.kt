@@ -63,11 +63,19 @@ object Nip44 {
      * Base64 payload: version byte 2, 32-byte [nonce], ciphertext, 32-byte MAC. [nonce] must be
      * fresh random bytes for every message; it is a parameter only for the test vectors.
      */
-    fun encrypt(plaintext: String, conversationKey: ByteArray, nonce: ByteArray = secureRandomBytes(32)): String {
+    fun encrypt(plaintext: String, conversationKey: ByteArray, nonce: ByteArray = secureRandomBytes(32)): String =
+        Base64.Default.encode(encryptBytes(plaintext.encodeToByteArray(), conversationKey, nonce))
+
+    /**
+     * The same payload as [encrypt], as raw bytes and for any plaintext bytes: version byte 2,
+     * nonce, ciphertext, MAC. Used where base64 and UTF-8 text cost too much room, as in a
+     * Bluetooth advertisement (#201).
+     */
+    fun encryptBytes(plaintext: ByteArray, conversationKey: ByteArray, nonce: ByteArray = secureRandomBytes(32)): ByteArray {
         val keys = messageKeys(conversationKey, nonce)
-        val ciphertext = ChaCha20.xor(keys.chachaKey, keys.chachaNonce, pad(plaintext.encodeToByteArray()))
+        val ciphertext = ChaCha20.xor(keys.chachaKey, keys.chachaNonce, pad(plaintext))
         val mac = HmacSha256.mac(keys.hmacKey, nonce + ciphertext)
-        return Base64.Default.encode(byteArrayOf(VERSION) + nonce + ciphertext + mac)
+        return byteArrayOf(VERSION) + nonce + ciphertext + mac
     }
 
     /** The plaintext, or null for an unknown version, bad encoding, wrong key, tampering or bad padding. */
@@ -75,13 +83,18 @@ object Nip44 {
         if (payload.isEmpty() || payload[0] == '#') return null
         if (payload.length !in 132..87472) return null
         val data = runCatching { Base64.Default.decode(payload) }.getOrNull() ?: return null
+        val plain = decryptBytes(data, conversationKey) ?: return null
+        return runCatching { plain.decodeToString(throwOnInvalidSequence = true) }.getOrNull()
+    }
+
+    /** The plaintext bytes of a raw payload made by [encryptBytes], or null as in [decrypt]. */
+    fun decryptBytes(data: ByteArray, conversationKey: ByteArray): ByteArray? {
         if (data.size !in 99..65603 || data[0] != VERSION) return null
         val nonce = data.copyOfRange(1, 33)
         val ciphertext = data.copyOfRange(33, data.size - 32)
         val mac = data.copyOfRange(data.size - 32, data.size)
         val keys = messageKeys(conversationKey, nonce)
         if (!constantTimeEquals(HmacSha256.mac(keys.hmacKey, nonce + ciphertext), mac)) return null
-        val plain = unpad(ChaCha20.xor(keys.chachaKey, keys.chachaNonce, ciphertext)) ?: return null
-        return runCatching { plain.decodeToString(throwOnInvalidSequence = true) }.getOrNull()
+        return unpad(ChaCha20.xor(keys.chachaKey, keys.chachaNonce, ciphertext))
     }
 }

@@ -115,7 +115,7 @@ class LatestPositions(private val maxFriends: Int = 64) {
 
     fun add(p: FriendPosition): List<FriendPosition> {
         val old = latest[p.id]
-        if (old == null || old.receivedAtMs <= p.receivedAtMs) {
+        if (old == null || p.newerThan(old)) {
             latest.remove(p.id)
             latest[p.id] = p
             while (latest.size > maxFriends) latest.remove(latest.keys.first())

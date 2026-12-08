@@ -50,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -457,6 +458,11 @@ fun NavigationScreen(
     onFollowLinks: (Boolean) -> Unit = {},
     /** The system share sheet for a text; null hides the follow link. */
     shareText: ((String) -> Unit)? = null,
+    /** Bluetooth between nearby bikes (#201); null where the platform cannot, and the switch is hidden. */
+    nearby: io.github.nanunic9379.rideplan.live.NearbyBluetoothActions? = null,
+    /** The rider's switch for [nearby], off by default; it calls [onNearbyBluetooth]. */
+    nearbyBluetooth: Boolean = false,
+    onNearbyBluetooth: (Boolean) -> Unit = {},
     /** Battery saver (#172): off, automatic at low battery, or always. */
     batterySaver: io.github.nanunic9379.rideplan.profile.BatterySaverMode = io.github.nanunic9379.rideplan.profile.BatterySaverMode.OFF,
     /** The app is in the small floating window (#439): only the next turn is shown, the rest keeps running. */
@@ -584,6 +590,17 @@ fun NavigationScreen(
     var showSpeeds by remember(riderSpeeds) { mutableStateOf(riderSpeeds) }
     var showDetours by remember(groupDetours) { mutableStateOf(groupDetours) }
     var showFollow by remember(followLinks) { mutableStateOf(followLinks) }
+    // Bluetooth between nearby bikes (#201): only for a ride with a group, while the switch is on
+    // and the permissions are granted. Asked only when the rider turns it on.
+    val nearbyActions = nearby?.takeIf { shareHub != null }
+    var nearbyOn by remember(nearbyBluetooth) { mutableStateOf(nearbyBluetooth) }
+    var nearbyDenied by remember { mutableStateOf(false) }
+    val noRadio = remember { kotlinx.coroutines.flow.MutableStateFlow(io.github.nanunic9379.rideplan.live.NearbyState.UNSUPPORTED) }
+    val nearbyState by (nearbyActions?.radio?.state ?: noRadio).collectAsState()
+    DisposableEffect(shareHub, nearbyActions, nearbyOn, nearbyState) {
+        shareHub?.nearby = nearbyActions?.takeIf { nearbyOn && it.hasPermission() }?.radio
+        onDispose { shareHub?.nearby = null }
+    }
     val followText = stringResource(Res.string.follow_share_text, FOLLOW_LINK_SLOT)
     io.github.nanunic9379.rideplan.live.FollowDetourRider(session, friends?.friends)
     // "Show everyone" (#406): all friends and you stay framed until the map is moved by hand.
@@ -895,6 +912,27 @@ fun NavigationScreen(
                     }
                 },
             ) else null,
+            nearby = nearbyActions?.let { a ->
+                io.github.nanunic9379.rideplan.live.NearbyMenuActions(
+                    enabled = nearbyOn,
+                    onEnabled = { on ->
+                        if (!on) {
+                            nearbyOn = false
+                            onNearbyBluetooth(false)
+                        } else scope.launch {
+                            val granted = a.hasPermission() || a.requestPermission()
+                            nearbyDenied = !granted
+                            if (granted) {
+                                nearbyOn = true
+                                onNearbyBluetooth(true)
+                            }
+                        }
+                    },
+                    state = nearbyState,
+                    denied = nearbyDenied,
+                    openSettings = a.openSettings,
+                )
+            },
         )
     }
 

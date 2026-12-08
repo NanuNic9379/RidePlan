@@ -37,6 +37,8 @@ data class ShareStatus(
     val inPrivateZone: Boolean = false,
     /** No relay is connected right now. */
     val offline: Boolean = true,
+    /** Positions also go over Bluetooth to bikes in range (#201). */
+    val nearby: Boolean = false,
 )
 
 /**
@@ -81,6 +83,19 @@ class LiveShareHub(
 
     /** Battery saver during navigation (#172): one position at the longest interval. */
     var batterySaver = false
+
+    /**
+     * Bluetooth between nearby bikes (#201), set by the navigation while the rider's switch is on
+     * and the permissions are granted; null = off. Friends in range are heard at once; this
+     * rider's position goes out over Bluetooth only while sharing.
+     */
+    var nearby: NearbyRadio? = null
+        set(value) {
+            if (field === value) return
+            field = value
+            entries.values.forEach { it.positions.nearby = value }
+            status?.let { s -> (s.copy(nearby = value != null)).takeIf { it != s }?.let { status = it; onChange?.invoke() } }
+        }
 
     private var schedule = ShareSchedule()
     private var sending: LivePositions? = null
@@ -131,7 +146,7 @@ class LiveShareHub(
         schedule = ShareSchedule()
         lastStop = null
         val started = clock()
-        status = ShareStatus(savedId, started, offline = positions.connected.value.isEmpty())
+        status = ShareStatus(savedId, started, offline = positions.connected.value.isEmpty(), nearby = nearby != null)
         timer = scope.launch {
             delay(SharePolicy.MAX_DURATION_MS)
             stopSharing(ShareStop.MAX_TIME)
@@ -146,6 +161,7 @@ class LiveShareHub(
         timer?.cancel()
         timer = null
         val id = sendingGroup
+        sending?.stopNearby()
         sending = null
         sendingGroup = null
         status = null
@@ -165,8 +181,10 @@ class LiveShareHub(
         SharePolicy.stopReason(current.startedAtMs, now, arrived = false)?.let { stopSharing(it); return }
         val connected = positions.connected.value.isNotEmpty()
         val zones = runCatching { source?.zones?.invoke() }.getOrNull().orEmpty()
-        val out = schedule.next(fix, now, zones, connected, saver = batterySaver)
-        val next = current.copy(inPrivateZone = schedule.inPrivateZone, offline = !connected)
+        // Bikes in range hear every position too: no reason to slow down without a relay (#201).
+        val reachable = connected || nearby != null
+        val out = schedule.next(fix, now, zones, reachable, saver = batterySaver)
+        val next = current.copy(inPrivateZone = schedule.inPrivateZone, offline = !connected, nearby = nearby != null)
         if (next != current) status = next
         if (out != null) scope.launch(sendContext) { runCatching { positions.send(out) } }
     }
@@ -176,6 +194,7 @@ class LiveShareHub(
         val relays = source?.relays?.invoke().orEmpty()
         if (relays.isEmpty()) return null
         val positions = runCatching { open(group, relays, transport, scope) }.getOrNull() ?: return null
+        positions.nearby = nearby
         entries[group.id] = Entry(positions, 1)
         return positions
     }

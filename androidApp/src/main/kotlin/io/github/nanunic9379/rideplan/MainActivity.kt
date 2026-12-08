@@ -138,6 +138,14 @@ class MainActivity : ComponentActivity() {
         emergencyAsked?.complete(emergencyGranted())
         emergencyAsked = null
     }
+    /** Bluetooth between nearby bikes (#201): permissions asked when the rider turns it on. */
+    private var nearbyAsked: CompletableDeferred<Boolean>? = null
+    private val nearbyPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        val radio = session.nearbyRadio
+        radio.refresh()
+        nearbyAsked?.complete(radio.hasPermission())
+        nearbyAsked = null
+    }
     private var contactPicked: CompletableDeferred<Uri?>? = null
     private val contactPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         contactPicked?.complete(result.data?.data.takeIf { result.resultCode == RESULT_OK })
@@ -146,6 +154,20 @@ class MainActivity : ComponentActivity() {
 
     private fun emergencyGranted() = EmergencyActions.REQUIRED.all {
         checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun nearbyAccess(): io.github.nanunic9379.rideplan.live.NearbyBluetoothActions? {
+        if (!packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE)) return null
+        val radio = session.nearbyRadio
+        return io.github.nanunic9379.rideplan.live.NearbyBluetoothActions(
+            radio = radio,
+            hasPermission = radio::hasPermission,
+            requestPermission = {
+                if (radio.hasPermission()) true
+                else CompletableDeferred<Boolean>().also { nearbyAsked = it; nearbyPermissions.launch(AndroidNearbyRadio.PERMISSIONS) }.await()
+            },
+            openSettings = { runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } },
+        )
     }
 
     private fun emergencyAccess(): EmergencyAccess? {
@@ -473,6 +495,7 @@ class MainActivity : ComponentActivity() {
             whatsNew = whatsNewActions,
             resolveRideName = ::resolveRideName,
             fetchWeather = WeatherFetch::get,
+            nearby = nearbyAccess(),
             prices = session.prices.updates,
             rawRide = RawRideActions(
                 size = {
