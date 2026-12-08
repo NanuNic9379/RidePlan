@@ -1279,7 +1279,7 @@
     <string name="tour_curve_title">Inside a curve</string>
     <string name="tour_curve_text">Tap a curve number: lean, speed and slowing down on one time line, from entry to the slowest point and back on the throttle. Phone estimates for looking back, not a score.</string>
     <string name="tour_stats_title">Statistics and trend</string>
-    <string name="tour_stats_text">In You, Statistics shows your km month by month and how your riding changes from one outing to the next. Filter by bike or road surface.</string>
+    <string name="tour_stats_text">In You, Statistics shows your km month by month and how your riding changes from one outing to the next. Filter by bike or road surface. Riding trends add lean left and right, week by week.</string>
     <string name="tour_report_title">PDF ride report</string>
     <string name="tour_report_text">At the end of a navigation RidePlan can make a PDF with distance, times and every curve. It is made on the phone and goes nowhere unless you share it.</string>
     <string name="tour_crash_title">Crash alert</string>
@@ -1618,4 +1618,45 @@
     <string name="prices_auto_switch">Update fuel prices and toll rates</string>
     <string name="prices_auto_help">Once a day, the app downloads a small public file with average petrol prices (EU Weekly Oil Bulletin, MIMIT for Italy) and motorcycle toll rates. Nothing about you is sent. With road data only on Wi-Fi, it waits for Wi-Fi. Off: the values built into the app are used. A price you type is never replaced.</string>
     <string name="toll_money">%2$s%1$s</string>
+
+    <!-- Riding trends over weeks and months (#296) -->
+    <string name="trends_title">Riding trends</string>
+    <string name="trends_open">Trends over your outings</string>
+    <string name="trends_open_text">Lean left and right, slowing down while leaned and lean changes, week by week or month by month.</string>
+    <string name="trends_switch">Show riding trends</string>
+    <string name="trends_switch_text">Worked out and kept on this phone only. Never sent with shared rides or on Nostr.</string>
+    <string name="trends_off">Riding trends are off. Turn them on above to see how your outings change over the weeks.</string>
+    <string name="trends_disclaimer">Phone estimates to learn how you ride, not measurements and not a score. Never use them to push your limits: the road and the conditions decide, not a number.</string>
+    <string name="trends_weeks">Weeks</string>
+    <string name="trends_months">Months</string>
+    <string name="trends_none">No outing with curves and lean yet. Turn on Record curves and lean in Settings and navigate a ride: its curves show up here.</string>
+    <string name="trends_one_week">Only one week with analysed curves so far. The charts appear from two.</string>
+    <string name="trends_one_month">Only one month with analysed curves so far. The charts appear from two.</string>
+    <string name="trends_curves_title">Curves analysed</string>
+    <string name="trends_curves_text">How many curves each period gives: with few curves the figures below are shaky.</string>
+    <string name="trends_high_title">Greatest lean, left and right</string>
+    <string name="trends_high_text">Close to the greatest of each side: one odd curve is ignored. Shown with at least %1$d curves on a side.</string>
+    <string name="trends_typical_title">Typical lean, left and right</string>
+    <string name="trends_typical_text">The middle value of the curves on each side.</string>
+    <string name="trends_slowing_title">Slowing down while leaned</string>
+    <string name="trends_slowing_text">Share of curves where the speed dropped while leaned over (brakes or engine braking). Slowing down before leaning in leaves more grip for the curve.</string>
+    <string name="trends_changes_title">Lean changes mid-curve</string>
+    <string name="trends_changes_text">Usual number of times per curve the lean eased off and went in again. Fewer means a smoother line.</string>
+    <string name="trends_latest">Latest: %1$s</string>
+    <string name="trends_latest_sides">Latest: left %1$s, right %2$s</string>
+    <string name="trends_missing">Not enough curves in these periods for this figure.</string>
+    <string name="trends_chart_description">%1$s, from %2$s to %3$s</string>
+    <string name="whats_new_496_trends">Riding trends: from an outing's curves, see how lean left and right, slowing down while leaned and lean changes evolve week by week. Kept on your phone, and it can be turned off.</string>
+    <plurals name="trends_based_on">
+        <item quantity="one">From %1$d outing with lean data.</item>
+        <item quantity="other">From %1$d outings with lean data.</item>
+    </plurals>
+    <plurals name="trends_left_out">
+        <item quantity="one">%1$d outing left out: its recording was too poor to trust.</item>
+        <item quantity="other">%1$d outings left out: their recording was too poor to trust.</item>
+    </plurals>
+    <plurals name="trends_set_aside">
+        <item quantity="one">%1$d curve set aside: a lean over %2$d° is more likely a knock on the phone than riding.</item>
+        <item quantity="other">%1$d curves set aside: a lean over %2$d° is more likely a knock on the phone than riding.</item>
+    </plurals>
 </resources>

@@ -194,6 +194,9 @@ import io.github.nanunic9379.rideplan.resources.stats_typical
 import io.github.nanunic9379.rideplan.resources.stats_typical_sub
 import io.github.nanunic9379.rideplan.resources.zones_delete
 import io.github.nanunic9379.rideplan.resources.zones_title
+import io.github.nanunic9379.rideplan.resources.trends_open
+import io.github.nanunic9379.rideplan.resources.trends_open_text
+import io.github.nanunic9379.rideplan.profile.showRidingTrends
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.durationText
@@ -274,6 +277,15 @@ fun StatsPage(store: ProfileStore, rides: RideScreenState) {
             HistoryFilters(bikes, filter) { filter = it }
             HistorySection(months)
             TechniqueTrendSection(all, filter)
+            // Lean left and right and the other curve figures week by week (#296), unless turned off.
+            if (store.data.settings.showRidingTrends) {
+                RowGroup {
+                    NavRow(
+                        AppIcons.Chart, stringResource(Res.string.trends_open), stringResource(Res.string.trends_open_text),
+                        onClick = { rides.open(Dest.Trends) },
+                    )
+                }
+            }
             Spacer(Modifier.height(8.dp))
         }
     }

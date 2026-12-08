@@ -57,6 +57,7 @@ fun PersonalArea(
                 is Dest.RideDetail -> RideDetailPage(store, rides, importActions, top.id, snackbar, platform, undoSnackbar, navigation)
                 Dest.EditProfile -> EditProfilePage(store, rides)
                 Dest.Stats -> StatsPage(store, rides)
+                Dest.Trends -> RidingTrendsPage(store, rides)
                 Dest.Garage -> GaragePage(store, rides)
                 is Dest.BikePage -> BikePage(store, rides, top.id)
                 Dest.Log -> LogPage(store, rides)

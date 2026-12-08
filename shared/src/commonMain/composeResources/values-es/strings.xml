@@ -1279,7 +1279,7 @@
     <string name="tour_curve_title">Dentro de una curva</string>
     <string name="tour_curve_text">Toca el número de una curva: inclinación, velocidad y frenada en una sola línea de tiempo, desde la entrada hasta el punto más lento y de vuelta al gas. Estimaciones del teléfono para repasar, no una nota.</string>
     <string name="tour_stats_title">Estadísticas y tendencia</string>
-    <string name="tour_stats_text">En Tú, Estadísticas muestra tus km mes a mes y cómo cambia tu conducción de una salida a otra. Filtra por moto o por firme.</string>
+    <string name="tour_stats_text">En Tú, Estadísticas muestra tus km mes a mes y cómo cambia tu conducción de una salida a otra. Filtra por moto o por firme. La evolución de la conducción añade la inclinación a izquierda y derecha, semana a semana.</string>
     <string name="tour_report_title">Informe PDF de la ruta</string>
     <string name="tour_report_text">Al final de una navegación RidePlan puede crear un PDF con distancia, tiempos y cada curva. Se crea en el teléfono y no va a ninguna parte si no lo compartes.</string>
     <string name="tour_crash_title">Alerta de caída</string>
@@ -1618,4 +1618,45 @@
     <string name="prices_auto_switch">Actualizar precios de combustible y peajes</string>
     <string name="prices_auto_help">Una vez al día, la app descarga un pequeño archivo público con los precios medios de la gasolina (Weekly Oil Bulletin de la UE, MIMIT para Italia) y las tarifas de peaje para motos. No se envía nada sobre ti. Con los datos de carreteras solo por Wi-Fi, espera al Wi-Fi. Desactivado: se usan los valores incluidos en la app. Un precio que escribas nunca se sustituye.</string>
     <string name="toll_money">%1$s %2$s</string>
+
+    <!-- Riding trends over weeks and months (#296) -->
+    <string name="trends_title">Evolución de la conducción</string>
+    <string name="trends_open">Evolución en tus salidas</string>
+    <string name="trends_open_text">Inclinación a izquierda y derecha, frenar inclinado y correcciones, semana a semana o mes a mes.</string>
+    <string name="trends_switch">Mostrar la evolución de la conducción</string>
+    <string name="trends_switch_text">Se calcula y se guarda solo en este teléfono. Nunca se envía con las rutas compartidas ni en Nostr.</string>
+    <string name="trends_off">La evolución de la conducción está desactivada. Actívala arriba para ver cómo cambian tus salidas con las semanas.</string>
+    <string name="trends_disclaimer">Estimaciones del teléfono para aprender cómo conduces, no medidas ni una puntuación. No las uses nunca para forzar tus límites: deciden la carretera y las condiciones, no un número.</string>
+    <string name="trends_weeks">Semanas</string>
+    <string name="trends_months">Meses</string>
+    <string name="trends_none">Aún no hay salidas con curvas e inclinación. Activa Grabar curvas e inclinación en Ajustes y navega una ruta: sus curvas aparecerán aquí.</string>
+    <string name="trends_one_week">Por ahora solo una semana con curvas analizadas. Los gráficos aparecen a partir de dos.</string>
+    <string name="trends_one_month">Por ahora solo un mes con curvas analizadas. Los gráficos aparecen a partir de dos.</string>
+    <string name="trends_curves_title">Curvas analizadas</string>
+    <string name="trends_curves_text">Cuántas curvas da cada periodo: con pocas curvas los valores de abajo son poco fiables.</string>
+    <string name="trends_high_title">Inclinación máxima, izquierda y derecha</string>
+    <string name="trends_high_text">Cerca de la máxima de cada lado: una curva atípica no cuenta. Se muestra con al menos %1$d curvas por lado.</string>
+    <string name="trends_typical_title">Inclinación típica, izquierda y derecha</string>
+    <string name="trends_typical_text">El valor central de las curvas de cada lado.</string>
+    <string name="trends_slowing_title">Frenar inclinado</string>
+    <string name="trends_slowing_text">Parte de las curvas en que la velocidad bajó estando inclinado (frenos o freno motor). Frenar antes de inclinar deja más agarre para la curva.</string>
+    <string name="trends_changes_title">Correcciones a mitad de curva</string>
+    <string name="trends_changes_text">Cuántas veces por curva, normalmente, la inclinación bajó y volvió a subir. Menos significa una trazada más fluida.</string>
+    <string name="trends_latest">Último: %1$s</string>
+    <string name="trends_latest_sides">Último: izquierda %1$s, derecha %2$s</string>
+    <string name="trends_missing">No hay suficientes curvas en estos periodos para este valor.</string>
+    <string name="trends_chart_description">%1$s, de %2$s a %3$s</string>
+    <string name="whats_new_496_trends">Evolución de la conducción: desde las curvas de una salida, ve cómo cambian semana a semana la inclinación a izquierda y derecha, frenar inclinado y las correcciones. Se queda en tu teléfono y se puede desactivar.</string>
+    <plurals name="trends_based_on">
+        <item quantity="one">De %1$d salida con datos de inclinación.</item>
+        <item quantity="other">De %1$d salidas con datos de inclinación.</item>
+    </plurals>
+    <plurals name="trends_left_out">
+        <item quantity="one">%1$d salida excluida: su grabación era demasiado pobre para fiarse.</item>
+        <item quantity="other">%1$d salidas excluidas: su grabación era demasiado pobre para fiarse.</item>
+    </plurals>
+    <plurals name="trends_set_aside">
+        <item quantity="one">%1$d curva apartada: una inclinación de más de %2$d° es más probablemente un golpe al teléfono que conducción.</item>
+        <item quantity="other">%1$d curvas apartadas: una inclinación de más de %2$d° es más probablemente un golpe al teléfono que conducción.</item>
+    </plurals>
 </resources>

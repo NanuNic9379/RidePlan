@@ -168,6 +168,8 @@ sealed interface Dest {
     data class RideDetail(val id: String) : Dest
     data object EditProfile : Dest
     data object Stats : Dest
+    /** Riding trends over weeks and months (#296): lean, slowing down while leaned, lean changes. */
+    data object Trends : Dest
     data object Garage : Dest
     /** A bike of the garage; null id = a new one. */
     data class BikePage(val id: String?) : Dest

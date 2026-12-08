@@ -250,6 +250,11 @@ data class AppSettings(
     /** Record gyroscope and accelerometer while navigating, for curves and lean after the ride (#296). */
     val leanStats: Boolean = false,
     /**
+     * Riding trends over weeks and months (#296), from the lean summaries kept on the phone.
+     * Null = as the rider chose for curves and lean ([leanStats]); see [showRidingTrends].
+     */
+    val ridingTrends: Boolean? = null,
+    /**
      * Keep the raw sensor and GPS data of the last ride marked as done (#296 A6), for checking the
      * lean estimate or a bug report: one file, replaced every ride, outside the profile and every backup.
      */
@@ -275,6 +280,9 @@ data class AppSettings(
     /** Battery saver during navigation (#172): by default on by itself when the battery is low. */
     val batterySaver: BatterySaverMode = BatterySaverMode.AUTO,
 )
+
+/** Whether the riding trends (#296) are shown: as set, otherwise on with curves and lean. */
+val AppSettings.showRidingTrends: Boolean get() = ridingTrends ?: leanStats
 
 @Serializable
 enum class Units { KM, MILES }

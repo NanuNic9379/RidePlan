@@ -1279,7 +1279,7 @@
     <string name="tour_curve_title">Dans un virage</string>
     <string name="tour_curve_text">Touchez le numéro d’un virage : angle, vitesse et ralentissement sur une seule ligne de temps, de l’entrée au point le plus lent jusqu’à la remise des gaz. Des estimations du téléphone pour revoir la sortie, pas une note.</string>
     <string name="tour_stats_title">Statistiques et tendance</string>
-    <string name="tour_stats_text">Dans Moi, Statistiques montre vos km mois par mois et comment votre conduite évolue d’une sortie à l’autre. Filtrez par moto ou chaussée.</string>
+    <string name="tour_stats_text">Dans Moi, Statistiques montre vos km mois par mois et comment votre conduite évolue d’une sortie à l’autre. Filtrez par moto ou chaussée. L’évolution de la conduite ajoute l’angle à gauche et à droite, semaine après semaine.</string>
     <string name="tour_report_title">Rapport PDF de la balade</string>
     <string name="tour_report_text">À la fin d’une navigation, RidePlan peut créer un PDF avec la distance, les temps et chaque virage. Il est créé sur le téléphone et ne va nulle part si vous ne le partagez pas.</string>
     <string name="tour_crash_title">Alerte chute</string>
@@ -1618,4 +1618,45 @@
     <string name="prices_auto_switch">Mettre à jour les prix du carburant et des péages</string>
     <string name="prices_auto_help">Une fois par jour, l'app télécharge un petit fichier public avec les prix moyens de l'essence (Weekly Oil Bulletin de l'UE, MIMIT pour l'Italie) et les tarifs de péage pour les motos. Rien vous concernant n'est envoyé. Avec les données routières en Wi-Fi uniquement, elle attend le Wi-Fi. Désactivé : les valeurs intégrées à l'app sont utilisées. Un prix que vous saisissez n'est jamais remplacé.</string>
     <string name="toll_money">%1$s %2$s</string>
+
+    <!-- Riding trends over weeks and months (#296) -->
+    <string name="trends_title">Évolution de la conduite</string>
+    <string name="trends_open">Évolution sur vos sorties</string>
+    <string name="trends_open_text">Angle à gauche et à droite, ralentissement sur l'angle et corrections, semaine après semaine ou mois après mois.</string>
+    <string name="trends_switch">Afficher l'évolution de la conduite</string>
+    <string name="trends_switch_text">Calculée et conservée uniquement sur ce téléphone. Jamais envoyée avec les balades partagées ni sur Nostr.</string>
+    <string name="trends_off">L'évolution de la conduite est désactivée. Activez-la ci-dessus pour voir comment vos sorties changent au fil des semaines.</string>
+    <string name="trends_disclaimer">Des estimations du téléphone pour apprendre comment vous roulez, pas des mesures ni un score. Ne vous en servez jamais pour repousser vos limites : la route et les conditions décident, pas un chiffre.</string>
+    <string name="trends_weeks">Semaines</string>
+    <string name="trends_months">Mois</string>
+    <string name="trends_none">Aucune sortie avec virages et angle pour l'instant. Activez Enregistrer virages et angle dans les Réglages et naviguez une balade : ses virages apparaîtront ici.</string>
+    <string name="trends_one_week">Une seule semaine avec des virages analysés pour l'instant. Les graphiques apparaissent à partir de deux.</string>
+    <string name="trends_one_month">Un seul mois avec des virages analysés pour l'instant. Les graphiques apparaissent à partir de deux.</string>
+    <string name="trends_curves_title">Virages analysés</string>
+    <string name="trends_curves_text">Combien de virages chaque période apporte : avec peu de virages, les valeurs ci-dessous sont fragiles.</string>
+    <string name="trends_high_title">Angle maximal, gauche et droite</string>
+    <string name="trends_high_text">Proche du plus grand de chaque côté : un virage aberrant est ignoré. Affiché à partir de %1$d virages par côté.</string>
+    <string name="trends_typical_title">Angle typique, gauche et droite</string>
+    <string name="trends_typical_text">La valeur médiane des virages de chaque côté.</string>
+    <string name="trends_slowing_title">Ralentir sur l'angle</string>
+    <string name="trends_slowing_text">Part des virages où la vitesse a baissé sur l'angle (freins ou frein moteur). Ralentir avant de prendre l'angle laisse plus d'adhérence pour le virage.</string>
+    <string name="trends_changes_title">Corrections en milieu de virage</string>
+    <string name="trends_changes_text">Combien de fois par virage, d'habitude, l'angle a diminué puis repris. Moins signifie une trajectoire plus fluide.</string>
+    <string name="trends_latest">Dernier : %1$s</string>
+    <string name="trends_latest_sides">Dernier : gauche %1$s, droite %2$s</string>
+    <string name="trends_missing">Pas assez de virages sur ces périodes pour cette valeur.</string>
+    <string name="trends_chart_description">%1$s, de %2$s à %3$s</string>
+    <string name="whats_new_496_trends">Évolution de la conduite : depuis les virages d'une sortie, voyez comment l'angle à gauche et à droite, le ralentissement sur l'angle et les corrections évoluent semaine après semaine. Reste sur votre téléphone et peut être désactivée.</string>
+    <plurals name="trends_based_on">
+        <item quantity="one">D'après %1$d sortie avec des données d'angle.</item>
+        <item quantity="other">D'après %1$d sorties avec des données d'angle.</item>
+    </plurals>
+    <plurals name="trends_left_out">
+        <item quantity="one">%1$d sortie écartée : son enregistrement était trop faible pour s'y fier.</item>
+        <item quantity="other">%1$d sorties écartées : leur enregistrement était trop faible pour s'y fier.</item>
+    </plurals>
+    <plurals name="trends_set_aside">
+        <item quantity="one">%1$d virage mis de côté : un angle de plus de %2$d° est plus probablement un choc sur le téléphone que de la conduite.</item>
+        <item quantity="other">%1$d virages mis de côté : un angle de plus de %2$d° est plus probablement un choc sur le téléphone que de la conduite.</item>
+    </plurals>
 </resources>

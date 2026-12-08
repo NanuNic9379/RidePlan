@@ -1278,7 +1278,7 @@
     <string name="tour_curve_title">In einer Kurve</string>
     <string name="tour_curve_text">Tippe auf eine Kurvennummer: Schräglage, Tempo und Verzögerung auf einer Zeitachse, vom Einlenken über den langsamsten Punkt bis zurück am Gas. Schätzungen des Handys zum Zurückschauen, keine Bewertung.</string>
     <string name="tour_stats_title">Statistik und Verlauf</string>
-    <string name="tour_stats_text">Unter Du, Statistik siehst du deine km Monat für Monat und wie sich dein Fahren von Ausfahrt zu Ausfahrt verändert. Filtere nach Motorrad oder Fahrbahn.</string>
+    <string name="tour_stats_text">Unter Du, Statistik siehst du deine km Monat für Monat und wie sich dein Fahren von Ausfahrt zu Ausfahrt verändert. Filtere nach Motorrad oder Fahrbahn. Der Fahrverlauf zeigt dazu die Schräglage links und rechts, Woche für Woche.</string>
     <string name="tour_report_title">PDF-Fahrtbericht</string>
     <string name="tour_report_text">Am Ende einer Navigation kann RidePlan ein PDF mit Strecke, Zeiten und jeder Kurve erstellen. Es entsteht auf dem Handy und geht nirgendwohin, außer du teilst es.</string>
     <string name="tour_crash_title">Sturzalarm</string>
@@ -1617,4 +1617,45 @@
     <string name="prices_auto_switch">Kraftstoffpreise und Mauttarife aktualisieren</string>
     <string name="prices_auto_help">Einmal am Tag lädt die App eine kleine öffentliche Datei mit durchschnittlichen Benzinpreisen (Weekly Oil Bulletin der EU, MIMIT für Italien) und Mauttarifen für Motorräder. Es wird nichts über dich gesendet. Mit Straßendaten nur über WLAN wartet sie auf WLAN. Aus: Es gelten die Werte der App. Ein selbst eingegebener Preis wird nie ersetzt.</string>
     <string name="toll_money">%1$s %2$s</string>
+
+    <!-- Riding trends over weeks and months (#296) -->
+    <string name="trends_title">Fahrverlauf</string>
+    <string name="trends_open">Verlauf über deine Ausfahrten</string>
+    <string name="trends_open_text">Schräglage links und rechts, Verzögern in Schräglage und Korrekturen, Woche für Woche oder Monat für Monat.</string>
+    <string name="trends_switch">Fahrverlauf anzeigen</string>
+    <string name="trends_switch_text">Nur auf diesem Handy berechnet und gespeichert. Nie mit geteilten Touren oder über Nostr gesendet.</string>
+    <string name="trends_off">Der Fahrverlauf ist aus. Schalte ihn oben ein, um zu sehen, wie sich deine Ausfahrten über die Wochen ändern.</string>
+    <string name="trends_disclaimer">Schätzungen des Handys, um zu lernen, wie du fährst, keine Messungen und keine Wertung. Nutze sie nie, um an deine Grenzen zu gehen: Straße und Bedingungen entscheiden, nicht eine Zahl.</string>
+    <string name="trends_weeks">Wochen</string>
+    <string name="trends_months">Monate</string>
+    <string name="trends_none">Noch keine Ausfahrt mit Kurven und Schräglage. Schalte Kurven und Schräglage aufzeichnen in den Einstellungen ein und navigiere eine Tour: ihre Kurven erscheinen hier.</string>
+    <string name="trends_one_week">Bisher nur eine Woche mit ausgewerteten Kurven. Die Diagramme erscheinen ab zwei.</string>
+    <string name="trends_one_month">Bisher nur ein Monat mit ausgewerteten Kurven. Die Diagramme erscheinen ab zwei.</string>
+    <string name="trends_curves_title">Ausgewertete Kurven</string>
+    <string name="trends_curves_text">Wie viele Kurven jeder Zeitraum liefert: mit wenigen Kurven sind die Werte unten unsicher.</string>
+    <string name="trends_high_title">Größte Schräglage, links und rechts</string>
+    <string name="trends_high_text">Nahe der größten jeder Seite: eine einzelne Ausreißerkurve zählt nicht. Angezeigt ab %1$d Kurven pro Seite.</string>
+    <string name="trends_typical_title">Typische Schräglage, links und rechts</string>
+    <string name="trends_typical_text">Der mittlere Wert der Kurven jeder Seite.</string>
+    <string name="trends_slowing_title">Verzögern in Schräglage</string>
+    <string name="trends_slowing_text">Anteil der Kurven, in denen die Geschwindigkeit in Schräglage sank (Bremse oder Motorbremse). Vor dem Einlenken zu verzögern lässt mehr Grip für die Kurve.</string>
+    <string name="trends_changes_title">Korrekturen in der Kurve</string>
+    <string name="trends_changes_text">Wie oft pro Kurve die Schräglage üblicherweise nachließ und wieder zunahm. Weniger heißt eine flüssigere Linie.</string>
+    <string name="trends_latest">Zuletzt: %1$s</string>
+    <string name="trends_latest_sides">Zuletzt: links %1$s, rechts %2$s</string>
+    <string name="trends_missing">In diesen Zeiträumen gibt es nicht genug Kurven für diesen Wert.</string>
+    <string name="trends_chart_description">%1$s, von %2$s bis %3$s</string>
+    <string name="whats_new_496_trends">Fahrverlauf: von den Kurven einer Ausfahrt aus siehst du, wie sich Schräglage links und rechts, Verzögern in Schräglage und Korrekturen Woche für Woche entwickeln. Bleibt auf dem Handy und lässt sich ausschalten.</string>
+    <plurals name="trends_based_on">
+        <item quantity="one">Aus %1$d Ausfahrt mit Schräglagedaten.</item>
+        <item quantity="other">Aus %1$d Ausfahrten mit Schräglagedaten.</item>
+    </plurals>
+    <plurals name="trends_left_out">
+        <item quantity="one">%1$d Ausfahrt ausgelassen: die Aufzeichnung war zu schwach, um ihr zu trauen.</item>
+        <item quantity="other">%1$d Ausfahrten ausgelassen: die Aufzeichnung war zu schwach, um ihr zu trauen.</item>
+    </plurals>
+    <plurals name="trends_set_aside">
+        <item quantity="one">%1$d Kurve beiseitegelassen: eine Schräglage über %2$d° ist eher ein Stoß gegen das Handy als Fahren.</item>
+        <item quantity="other">%1$d Kurven beiseitegelassen: eine Schräglage über %2$d° ist eher ein Stoß gegen das Handy als Fahren.</item>
+    </plurals>
 </resources>

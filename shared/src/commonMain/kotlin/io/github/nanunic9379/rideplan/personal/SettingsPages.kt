@@ -43,6 +43,9 @@ import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.MapColors
 import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
+import io.github.nanunic9379.rideplan.profile.showRidingTrends
+import io.github.nanunic9379.rideplan.resources.trends_switch
+import io.github.nanunic9379.rideplan.resources.trends_switch_text
 import io.github.nanunic9379.rideplan.profile.VoiceButton
 import io.github.nanunic9379.rideplan.profile.WipeSummary
 import io.github.nanunic9379.rideplan.profile.civilDate
@@ -462,6 +465,11 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
                 store.update { it.copy(settings = it.settings.copy(leanStats = v)) }
             }
             platform?.rawRide?.let { raw -> RawRideRows(raw, s.leanStats, s.keepRawRide) { v -> store.update { it.copy(settings = it.settings.copy(keepRawRide = v)) } } }
+            // Riding trends over many outings (#296): by default as curves and lean; also on the trends page.
+            GroupDivider()
+            SwitchRow(AppIcons.Chart, stringResource(Res.string.trends_switch), stringResource(Res.string.trends_switch_text), s.showRidingTrends) { v ->
+                store.update { it.copy(settings = it.settings.copy(ridingTrends = v)) }
+            }
         }
         Text(stringResource(Res.string.lean_settings_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         platform?.rideReport?.let { report -> RideReportSettings(store, report, s.leanStats) }
