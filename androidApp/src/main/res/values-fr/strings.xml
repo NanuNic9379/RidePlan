@@ -37,4 +37,6 @@
     <string name="detect_resume_open">La détection des trajets et des chutes est en pause : ouvrez RidePlan et autorisez la localisation.</string>
     <string name="detect_crash_location_needed">La détection des chutes a besoin de l’autorisation de localisation pour savoir quand vous roulez.</string>
     <string name="detect_crash_notification_permission">Autorisez les notifications : l’alerte de chute y affiche le bouton « Je vais bien ».</string>
+    <string name="ride_shortcut_disabled">Cette sortie a été supprimée.</string>
+    <string name="ride_shortcut_missing">Cette sortie n’est plus dans vos sorties.</string>
 </resources>

@@ -38,4 +38,6 @@
     <string name="detect_resume_open">Ride and crash detection is paused: open RidePlan and allow location.</string>
     <string name="detect_crash_location_needed">Crash detection needs the location permission to know when you ride.</string>
     <string name="detect_crash_notification_permission">Allow notifications: the crash alert shows its “I am OK” button there.</string>
+    <string name="ride_shortcut_disabled">This ride was deleted.</string>
+    <string name="ride_shortcut_missing">That ride is no longer in your rides.</string>
 </resources>

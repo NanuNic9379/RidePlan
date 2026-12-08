@@ -37,4 +37,6 @@
     <string name="detect_resume_open">La detección de rutas y caídas está en pausa: abre RidePlan y permite la ubicación.</string>
     <string name="detect_crash_location_needed">La detección de caídas necesita el permiso de ubicación para saber cuándo conduces.</string>
     <string name="detect_crash_notification_permission">Permite las notificaciones: la alerta de caída muestra ahí el botón «Estoy bien».</string>
+    <string name="ride_shortcut_disabled">Esta ruta se ha eliminado.</string>
+    <string name="ride_shortcut_missing">Esa ruta ya no está en tus rutas.</string>
 </resources>

@@ -1754,10 +1754,15 @@
     <string name="places_move_up">Sposta su</string>
     <string name="places_here">La mia posizione</string>
     <string name="places_here_failed">La posizione non è disponibile ora. Scegli un’altra opzione.</string>
+    <string name="places_search">Cerca un indirizzo</string>
+    <string name="places_search_loading">Ricerca in corso…</string>
+    <string name="places_search_failed">Ricerca non riuscita. Controlla la connessione o scegli un’altra opzione.</string>
     <string name="places_full">Hai raggiunto il limite di luoghi salvati. Eliminane uno per aggiungerne un altro.</string>
     <string name="whats_new_505_places">Luoghi salvati: aggiungi casa o lavoro, poi toccali sulla mappa Esplora e la navigazione parte sulla strada più veloce da dove sei, senza salvare un giro. I luoghi non lasciano mai il telefono. Si spengono in Luoghi salvati.</string>
     <string name="whats_new_507_weather">Meteo lungo il giro: nella scheda del giro scegli il giorno e tocca Previsioni per vedere pioggia, temperatura e vento a ogni sosta quando ci arrivi, con un avviso quando fa freddo. A Open-Meteo vanno solo punti arrotondati, le previsioni restano anche offline e si può spegnere.</string>
     <string name="whats_new_508_group_warnings">Giri di gruppo: gli avvisi “fermo” e “rimasto indietro” hanno i loro interruttori nel menu Gruppo, voce compresa, e la mappa del giro mostra ultimo aggiornamento e distanza di ogni motociclista. Un pulsante sulla mappa li nasconde.</string>
+    <string name="menu_add_home_screen">Aggiungi alla schermata Home</string>
+    <string name="whats_new_509_shortcut">Giro sulla schermata Home: apri un giro salvato, tocca i tre puntini e scegli Aggiungi alla schermata Home. Un tocco apre quel giro, pronto per navigare. La scorciatoia contiene solo il giro e il nome che gli hai dato, e smette di funzionare se elimini il giro.</string>
     <string name="nearby_switch">Motociclisti vicini via Bluetooth</string>
     <string name="nearby_note">Senza segnale, le moto entro circa 50 m si vedono lo stesso. Via radio passa solo la posizione cifrata. Consuma un po’ più di batteria.</string>
     <string name="nearby_off">Il Bluetooth è spento: accendilo per vedere i motociclisti vicini.</string>

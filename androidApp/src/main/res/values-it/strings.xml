@@ -37,4 +37,6 @@
     <string name="detect_resume_open">Il rilevamento di giri e cadute è in pausa: apri RidePlan e consenti la posizione.</string>
     <string name="detect_crash_location_needed">Il rilevamento cadute ha bisogno del permesso di posizione per sapere quando guidi.</string>
     <string name="detect_crash_notification_permission">Consenti le notifiche: l’avviso di caduta mostra lì il pulsante «Sto bene».</string>
+    <string name="ride_shortcut_disabled">Questo giro è stato eliminato.</string>
+    <string name="ride_shortcut_missing">Quel giro non è più tra i tuoi giri.</string>
 </resources>

@@ -37,4 +37,6 @@
     <string name="detect_resume_open">Die Fahrt- und Sturzerkennung ist pausiert: Öffne RidePlan und erlaube den Standort.</string>
     <string name="detect_crash_location_needed">Die Sturzerkennung braucht die Standortberechtigung, um zu wissen, wann du fährst.</string>
     <string name="detect_crash_notification_permission">Erlaube Benachrichtigungen: Der Sturzalarm zeigt dort die Taste „Mir geht es gut“.</string>
+    <string name="ride_shortcut_disabled">Diese Tour wurde gelöscht.</string>
+    <string name="ride_shortcut_missing">Diese Tour ist nicht mehr in deinen Touren.</string>
 </resources>

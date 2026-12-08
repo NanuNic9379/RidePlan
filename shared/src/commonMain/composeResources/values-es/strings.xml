@@ -1755,10 +1755,15 @@
     <string name="places_move_up">Subir</string>
     <string name="places_here">Mi posición</string>
     <string name="places_here_failed">La posición no está disponible ahora. Elige otra opción.</string>
+    <string name="places_search">Buscar una dirección</string>
+    <string name="places_search_loading">Buscando…</string>
+    <string name="places_search_failed">La búsqueda ha fallado. Comprueba la conexión o elige otra opción.</string>
     <string name="places_full">Has llegado al límite de lugares guardados. Elimina uno para añadir otro.</string>
     <string name="whats_new_505_places">Lugares guardados: añade casa o trabajo, tócalos en el mapa Explorar y la navegación empieza por la carretera más rápida desde donde estás, sin guardar una ruta. Los lugares nunca salen del teléfono. Se desactivan en Lugares guardados.</string>
     <string name="whats_new_507_weather">Tiempo a lo largo de la ruta: en la hoja de ruta elige el día y toca Ver pronóstico para ver lluvia, temperatura y viento en cada parada cuando llegues, con un aviso cuando haga frío. Solo van puntos redondeados a Open-Meteo, el pronóstico se queda para usarlo sin conexión y se puede desactivar.</string>
     <string name="whats_new_508_group_warnings">Rutas en grupo: los avisos “parado” y “se ha quedado atrás” tienen sus propios interruptores en el menú Grupo, voz incluida, y el mapa de la ruta muestra la última actualización y la distancia de cada motorista. Un botón en el mapa los oculta.</string>
+    <string name="menu_add_home_screen">Añadir a la pantalla de inicio</string>
+    <string name="whats_new_509_shortcut">Ruta en la pantalla de inicio: abre una ruta guardada, toca los tres puntos y elige Añadir a la pantalla de inicio. Un toque abre esa ruta, lista para navegar. El acceso directo solo guarda la ruta y el nombre que le diste, y deja de funcionar si borras la ruta.</string>
     <string name="nearby_switch">Motoristas cercanos por Bluetooth</string>
     <string name="nearby_note">Sin cobertura, las motos a unos 50 m se siguen viendo. Por radio solo va la posición cifrada. Gasta un poco más de batería.</string>
     <string name="nearby_off">El Bluetooth está apagado: enciéndelo para ver a los motoristas cercanos.</string>
