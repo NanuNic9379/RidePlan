@@ -230,6 +230,11 @@ data class AppSettings(
      * when the arrival moves past sunset (#231). The sun is computed on the phone.
      */
     val sunsetWarnings: Boolean = true,
+    /**
+     * Weather along the ride on the ride sheet (#167) and the cold warning it gives (#231). Even
+     * when on, nothing is fetched until the rider taps "Get forecast".
+     */
+    val weatherForecast: Boolean = true,
     /** Riding time before a break reminder, in minutes; zero turns it off. */
     val breakReminderMinutes: Int = 120,
     /** Riders' current and cruising speed in the group menu during navigation (#433). */

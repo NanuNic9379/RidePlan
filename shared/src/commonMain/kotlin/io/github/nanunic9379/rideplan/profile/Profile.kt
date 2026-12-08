@@ -138,6 +138,14 @@ data class SavedRide(
     val tollKm: Double? = null,
     /** Unpaved kilometres (#85); null when unknown (older rides, GPX tracks). */
     val unpavedKm: Double? = null,
+    /**
+     * The day the rider plans to ride it (#167, a first step of #79), as days since 1970-01-01
+     * on the phone's calendar; null = not chosen. Phone and backup only for now: never in a link,
+     * QR or GPX file.
+     */
+    val date: Int? = null,
+    /** The last weather forecast fetched for the ride (#167), kept for reading it without signal. */
+    val forecast: io.github.nanunic9379.rideplan.ride.RideForecast? = null,
 ) {
     val lastOpened: Long get() = openedAt ?: savedAt
     val lastRidden: Long? get() = ridden.maxOrNull()
@@ -364,6 +372,13 @@ data class ProfileData(
         val fresh = r.copy(stops = r.stops.toMutableList().also { it[index] = updated })
         if (fresh.sameRouteAs(r)) r else fresh.copy(version = nextVersion(r, fresh, null, now))
     }
+
+    /** The day the rider plans to ride [id] (#167); it does not change the ride's version. */
+    fun setRideDate(id: String, day: Int?): ProfileData = change(id) { it.copy(date = day) }
+
+    /** Keeps the forecast just fetched for [id] (#167), for reading it again offline. */
+    fun setForecast(id: String, forecast: io.github.nanunic9379.rideplan.ride.RideForecast?): ProfileData =
+        change(id) { it.copy(forecast = forecast) }
 
     /** The leader's note for the current version ("v3: landslide on the SP12", #11). */
     fun setVersionNote(id: String, note: String, now: Long): ProfileData = change(id) { r ->

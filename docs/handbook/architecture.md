@@ -85,6 +85,7 @@ and `USE_FULL_SCREEN_INTENT`; `TURN_SCREEN_ON` for the navigation battery saver;
 | OpenFreeMap (`tiles.openfreemap.org`) | Map tiles and ride map download | `MapTiles.kt`, `RideMapDownloads.kt` |
 | GitHub Releases | App updates (`rideplan-update.json`), road data (`routing-*`), area index (`routing-index`) | `GithubUpdater.kt`, `RouteService.kt` |
 | Google short links (`maps.app.goo.gl`) | Only the redirects are read when importing a pasted link | `RideIntake.kt`, `ShortLink.kt` |
+| Open-Meteo (`api.open-meteo.com`) | Weather along the ride, on the rider's tap: rounded stop points only, data CC BY 4.0 | `RideWeather.kt`, `WeatherFetch.kt` |
 | Nostr relays | Optional publishing/following of rides and photo spots; encrypted live group position receive/send | `social/`, `live/`, `AndroidNostrSigner.kt` |
 | Phone text-to-speech, geocoder, location | Voice, place search, position | Android platform |
 

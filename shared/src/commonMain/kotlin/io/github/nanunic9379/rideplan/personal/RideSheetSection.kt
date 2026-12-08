@@ -138,7 +138,12 @@ fun updateDetails(update: RideUpdate): String {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RideSheetSection(store: ProfileStore, saved: SavedRide, shareText: ((String) -> Unit)?) {
+fun RideSheetSection(
+    store: ProfileStore,
+    saved: SavedRide,
+    shareText: ((String) -> Unit)?,
+    fetchWeather: (suspend (String) -> String)? = null,
+) {
     val ride = remember(saved) { saved.toRide() }
     val table = remember(saved) { Timetable.of(ride, saved.km, saved.seconds?.toDouble(), saved.legSeconds) }
     // Toll and unpaved km (#85): only for a route computed on the phone, and the rider can turn them off.
@@ -193,12 +198,14 @@ fun RideSheetSection(store: ProfileStore, saved: SavedRide, shareText: ((String)
         val offset = localUtcOffsetMinutes(now)
         SunsetWatch.forSheet(table, ride.stops, SunsetWatch.localMidnight(now, offset))?.let {
             val sunset = StopPlan.timeText(SunsetWatch.clockMinutes(it.sunsetMillis, offset), is24HourClock())
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(AppIcons.Moon, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
-                Text(stringResource(Res.string.sheet_after_sunset, sunset), style = MaterialTheme.typography.bodyMedium)
-            }
+            SheetWarningLine(AppIcons.Moon, stringResource(Res.string.sheet_after_sunset, sunset))
         }
     }
+    // Weather along the ride (#167) and the cold warning from it (#231): only where the phone can
+    // fetch a forecast and the rider has not turned it off.
+    val weather = fetchWeather.takeIf { store.data.settings.weatherForecast }
+    val weatherPlan = if (weather != null) rememberWeatherPlan(saved, ride, table, now) else null
+    if (weatherPlan != null) ColdWarningLine(weatherPlan, ride, saved.forecast)
     val labels = sheetLabels()
     RideSheet.roadsLine(labels, saved.km, tollKm, unpavedKm)?.let {
         Text(it, style = MaterialTheme.typography.bodyMedium)
@@ -226,6 +233,7 @@ fun RideSheetSection(store: ProfileStore, saved: SavedRide, shareText: ((String)
             Text(stringResource(Res.string.sheet_share))
         }
     }
+    if (weather != null && weatherPlan != null) RideWeatherSection(store, saved, ride, weatherPlan, weather)
 }
 
 @Composable
@@ -267,7 +275,7 @@ private fun SheetRow(index: Int, count: Int, stop: Stop, row: Timetable.Row, onC
 }
 
 @Composable
-private fun stopRole(index: Int, count: Int): String = when {
+internal fun stopRole(index: Int, count: Int): String = when {
     index == 0 -> stringResource(Res.string.detail_stop_start)
     index == count - 1 -> stringResource(Res.string.detail_stop_finish)
     else -> stringResource(Res.string.detail_stop_n, index + 1)

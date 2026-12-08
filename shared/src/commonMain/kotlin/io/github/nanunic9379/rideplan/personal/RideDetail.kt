@@ -331,7 +331,7 @@ fun RideDetailPage(
                 saved.stops.forEachIndexed { i, stop -> StopRow(i, saved.stops.size, stop.name, stop.lat, stop.lon, alongKm[i]) }
             }
         }
-        if (saved.stops.size >= 2) RideSheetSection(store, saved, actions?.shareText)
+        if (saved.stops.size >= 2) RideSheetSection(store, saved, actions?.shareText, platform?.fetchWeather)
         platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrRideSection(it, store, saved, saved.toRide().ownOptions ?: rides.options, actions?.shareText) }
         if (received == null) {
             Notes(store, saved)

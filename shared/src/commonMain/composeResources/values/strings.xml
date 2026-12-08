@@ -720,6 +720,28 @@
     <string name="sunset_help">The ride sheet tells you when you arrive after sunset, and navigation warns you once if your arrival moves past it. The sun is computed on your phone, no network needed.</string>
     <string name="sheet_after_sunset">You arrive after sunset (%1$s)</string>
     <string name="nav_sunset">At this pace you arrive after sunset (%1$s)</string>
+    <string name="weather_switch">Weather along the ride</string>
+    <string name="weather_help">On the ride sheet, the forecast at each stop at the time you get there, and a warning when it gets cold. Nothing is sent until you tap Get forecast: then only the stops, rounded to about 5 to 10 km, go to Open-Meteo.</string>
+    <string name="weather_title">Weather</string>
+    <string name="weather_day">Ride day: %1$s</string>
+    <string name="weather_prev_day">Previous day</string>
+    <string name="weather_next_day">Next day</string>
+    <string name="weather_fetch">Get forecast</string>
+    <string name="weather_update">Update forecast</string>
+    <string name="weather_loading">Getting the forecast…</string>
+    <string name="weather_privacy">Only the stops, rounded to about 5 to 10 km, and the times go to Open-Meteo: no name, no route, no exact start or finish.</string>
+    <string name="weather_unavailable">Weather unavailable: no connection, or the service did not answer. Try again later.</string>
+    <string name="weather_none">No forecast for these times: the forecast covers the next 16 days.</string>
+    <string name="weather_fetched">Forecast of %1$s, %2$s · Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_stale">The ride, its times or the day changed since this forecast: update it.</string>
+    <string name="weather_default_start">No stop has a time: the forecast assumes you leave at %1$s.</string>
+    <string name="weather_rain">rain %1$d%</string>
+    <string name="weather_wind">wind %1$s</string>
+    <string name="weather_gusts">gusts %1$s</string>
+    <string name="weather_height">forecast for about %1$s</string>
+    <string name="weather_cold">Cold at %1$s around %2$s: about %3$s</string>
+    <string name="weather_ice">Risk of ice at %1$s around %2$s: about %3$s</string>
+    <string name="weather_turn_off">Turn off weather</string>
     <string name="purpose_meeting">Meeting point</string>
     <string name="purpose_fuel">Fuel</string>
     <string name="purpose_coffee">Coffee</string>
@@ -1706,4 +1728,5 @@
     <string name="loop_not_covered">No road data on your phone here. Download this area first, then try again.</string>
     <string name="loop_no_route">No loop found from here. Try another length or move the start.</string>
     <string name="whats_new_503_loops">Loop from here: say how many km or how much time, and the app finds round rides from where you are on the roads on your phone. Pick one and it becomes a normal ride. It can be turned off in the settings.</string>
+    <string name="whats_new_507_weather">Weather along the ride: on the ride sheet, pick the day and tap Get forecast to see rain, temperature and wind at each stop when you get there, with a warning when it gets cold. Only rounded points go to Open-Meteo, the forecast stays for offline use, and it can be turned off.</string>
 </resources>

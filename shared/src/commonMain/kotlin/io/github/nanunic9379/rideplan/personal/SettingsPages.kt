@@ -83,6 +83,8 @@ import io.github.nanunic9379.rideplan.resources.sheet_roads_help
 import io.github.nanunic9379.rideplan.resources.sheet_roads_switch
 import io.github.nanunic9379.rideplan.resources.sunset_help
 import io.github.nanunic9379.rideplan.resources.sunset_switch
+import io.github.nanunic9379.rideplan.resources.weather_help
+import io.github.nanunic9379.rideplan.resources.weather_switch
 import io.github.nanunic9379.rideplan.resources.loop_switch
 import io.github.nanunic9379.rideplan.resources.loop_switch_help
 import io.github.nanunic9379.rideplan.resources.fuel_map_toggle
@@ -578,6 +580,10 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             GroupDivider()
             SwitchRow(null, stringResource(Res.string.sunset_switch), stringResource(Res.string.sunset_help), s.sunsetWarnings) { v ->
                 store.update { it.copy(settings = it.settings.copy(sunsetWarnings = v)) }
+            }
+            GroupDivider()
+            SwitchRow(null, stringResource(Res.string.weather_switch), stringResource(Res.string.weather_help), s.weatherForecast) { v ->
+                store.update { it.copy(settings = it.settings.copy(weatherForecast = v)) }
             }
             GroupDivider()
             // The loop generator (#168) on the plan sheet: off hides "Loop from here".
