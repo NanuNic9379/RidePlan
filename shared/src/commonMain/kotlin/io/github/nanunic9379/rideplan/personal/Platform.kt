@@ -28,6 +28,8 @@ data class MapDataItem(
     val lastUsed: Long? = null,
     /** Needed by the ride on screen: automatic cleanup never removes it (#266). */
     val inUse: Boolean = false,
+    /** Of [bytes], the part fetched by itself for rides (#418): removed once no ride needs it. */
+    val autoBytes: Long = 0,
 )
 
 /** What only the platform can do for the personal area (#21). Every action is optional. */

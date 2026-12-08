@@ -470,6 +470,8 @@
     <string name="mapdata_none">Nessun dato stradale sul telefono</string>
     <string name="mapdata_none_text">RidePlan scarica solo le strade intorno ai tuoi giri, quando ne calcola uno.</string>
     <string name="mapdata_used">Usati</string>
+    <string name="mapdata_auto">%1$s scaricati in automatico</string>
+    <string name="mapdata_auto_note">%1$s sono stati scaricati in automatico per i tuoi giri. Vengono rimossi quando nessun giro ancora da fare li usa; i dati che hai scaricato tu restano.</string>
     <string name="mapdata_date">Dati del %1$s</string>
     <string name="mapdata_stale">Più vecchi di 90 giorni</string>
     <string name="mapdata_update">Aggiorna dati stradali (%1$s)</string>
