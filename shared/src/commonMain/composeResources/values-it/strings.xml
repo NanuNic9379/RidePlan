@@ -1728,4 +1728,12 @@
     <string name="loop_no_route">Nessun anello trovato da qui. Prova un'altra lunghezza o sposta la partenza.</string>
     <string name="whats_new_503_loops">Anello da qui: dici quanti km o quanto tempo e l'app trova giri circolari da dove sei, sulle strade del telefono. Ne scegli uno e diventa un giro come gli altri. Si può spegnere nelle impostazioni.</string>
     <string name="whats_new_507_weather">Meteo lungo il giro: nella scheda del giro scegli il giorno e tocca Previsioni per vedere pioggia, temperatura e vento a ogni sosta quando ci arrivi, con un avviso quando fa freddo. A Open-Meteo vanno solo punti arrotondati, le previsioni restano anche offline e si può spegnere.</string>
+    <string name="nearby_switch">Motociclisti vicini via Bluetooth</string>
+    <string name="nearby_note">Senza segnale, le moto entro circa 50 m si vedono lo stesso. Via radio passa solo la posizione cifrata. Consuma un po’ più di batteria.</string>
+    <string name="nearby_off">Il Bluetooth è spento: accendilo per vedere i motociclisti vicini.</string>
+    <string name="nearby_settings">Impostazioni Bluetooth</string>
+    <string name="nearby_unsupported">Questo telefono non può inviare posizioni via Bluetooth.</string>
+    <string name="nearby_denied">Consenti i dispositivi nelle vicinanze per usare il Bluetooth tra le moto.</string>
+    <string name="live_share_nearby">Condivisione con i vicini via Bluetooth, senza internet</string>
+    <string name="whats_new_510_nearby">Motociclisti vicini via Bluetooth: accendilo dal menu Gruppo e le moto entro circa 50 m si vedono anche senza segnale. Via radio passa solo la posizione cifrata, è spento di base e consuma un po’ più di batteria.</string>
 </resources>

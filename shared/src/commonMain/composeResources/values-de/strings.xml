@@ -1728,4 +1728,12 @@
     <string name="loop_no_route">Keine Rundtour von hier gefunden. Versuche eine andere Länge oder verschiebe den Start.</string>
     <string name="whats_new_503_loops">Rundtour von hier: Sag, wie viele km oder wie viel Zeit, und die App findet Rundtouren ab deinem Standort, mit den Straßen auf deinem Handy. Wähle eine aus, und sie wird eine normale Tour. Lässt sich in den Einstellungen ausschalten.</string>
     <string name="whats_new_507_weather">Wetter entlang der Tour: Wähle auf dem Tourblatt den Tag und tippe auf Vorhersage abrufen, um Regen, Temperatur und Wind an jedem Halt zur Ankunftszeit zu sehen, mit einer Warnung bei Kälte. Nur gerundete Punkte gehen an Open-Meteo, die Vorhersage bleibt offline lesbar, und es lässt sich ausschalten.</string>
+    <string name="nearby_switch">Fahrer in der Nähe über Bluetooth</string>
+    <string name="nearby_note">Ohne Empfang sehen sich Motorräder im Umkreis von etwa 50 m trotzdem. Über Funk geht nur der verschlüsselte Standort. Braucht etwas mehr Akku.</string>
+    <string name="nearby_off">Bluetooth ist aus: schalte es ein, um Fahrer in der Nähe zu sehen.</string>
+    <string name="nearby_settings">Bluetooth-Einstellungen</string>
+    <string name="nearby_unsupported">Dieses Telefon kann keine Standorte über Bluetooth senden.</string>
+    <string name="nearby_denied">Erlaube Geräte in der Nähe, um Bluetooth zwischen den Motorrädern zu nutzen.</string>
+    <string name="live_share_nearby">Teilen mit Fahrern in der Nähe über Bluetooth, ohne Internet</string>
+    <string name="whats_new_510_nearby">Fahrer in der Nähe über Bluetooth: im Menü Gruppe einschalten, und Motorräder im Umkreis von etwa 50 m sehen sich auch ohne Empfang. Über Funk geht nur der verschlüsselte Standort, es ist standardmäßig aus und braucht etwas mehr Akku.</string>
 </resources>

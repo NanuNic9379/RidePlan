@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.Flow
  * they chose for the group. [speedKmh]: null when their phone did not send it. [stopped]: the
  * friend's phone says the bike is standing still. [receivedAtMs]: wall clock (epoch ms) of this
  * phone when the position arrived, not the sender's clock: the two phones may disagree.
+ * [sequence]: the sender's counter, the same over the relays and over Bluetooth (#201); null when
+ * unknown. [nearby]: this copy came over Bluetooth from a bike in range.
  */
 data class FriendPosition(
     val id: String,
@@ -19,8 +21,19 @@ data class FriendPosition(
     val speedKmh: Int?,
     val stopped: Boolean,
     val receivedAtMs: Long,
+    val sequence: Long? = null,
+    val nearby: Boolean = false,
 ) {
     val point: LatLon get() = LatLon(lat, lon)
+
+    /**
+     * True when this position should replace [old] of the same friend. With both sequence numbers
+     * known the higher one wins, whichever channel brought it (#201): a relay copy arriving after
+     * the Bluetooth one, or an older frame heard late, never moves the friend back. Otherwise the
+     * one received last wins.
+     */
+    fun newerThan(old: FriendPosition): Boolean =
+        if (sequence != null && old.sequence != null) sequence > old.sequence else receivedAtMs >= old.receivedAtMs
 }
 
 /**

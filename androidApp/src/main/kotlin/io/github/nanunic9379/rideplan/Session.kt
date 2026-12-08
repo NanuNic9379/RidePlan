@@ -43,6 +43,8 @@ class Session(app: Application) : AndroidViewModel(app) {
      * is recreated in the middle of a navigation. Closed with the app.
      */
     val liveShare by lazy { io.github.nanunic9379.rideplan.live.LiveShareHub(OkHttpRelayTransport(), viewModelScope) }
+    /** Bluetooth between nearby bikes (#201): one radio for the app, used only while the rider's switch is on. */
+    val nearbyRadio by lazy { AndroidNearbyRadio(app) }
     /** Fuel prices and toll rates downloaded at most once a day (#436). */
     val prices by lazy { PriceDownloads(app, { store?.data?.settings }, ::metered) }
     /** The watch of [watchAutoData] already runs. */

@@ -54,7 +54,14 @@ import io.github.nanunic9379.rideplan.resources.live_menu_title
 import io.github.nanunic9379.rideplan.resources.live_riders_list
 import io.github.nanunic9379.rideplan.resources.live_show_everyone
 import io.github.nanunic9379.rideplan.resources.live_share_dismiss
+import io.github.nanunic9379.rideplan.resources.live_share_nearby
 import io.github.nanunic9379.rideplan.resources.live_share_offline
+import io.github.nanunic9379.rideplan.resources.nearby_denied
+import io.github.nanunic9379.rideplan.resources.nearby_note
+import io.github.nanunic9379.rideplan.resources.nearby_off
+import io.github.nanunic9379.rideplan.resources.nearby_settings
+import io.github.nanunic9379.rideplan.resources.nearby_switch
+import io.github.nanunic9379.rideplan.resources.nearby_unsupported
 import io.github.nanunic9379.rideplan.resources.live_share_on
 import io.github.nanunic9379.rideplan.resources.live_share_start
 import io.github.nanunic9379.rideplan.resources.live_share_stop
@@ -95,6 +102,7 @@ fun ShareControl(hub: LiveShareHub, savedId: String, modifier: Modifier = Modifi
                     stringResource(
                         when {
                             status.inPrivateZone -> Res.string.live_share_zone
+                            status.offline && status.nearby -> Res.string.live_share_nearby
                             status.offline -> Res.string.live_share_offline
                             else -> Res.string.live_share_on
                         },
@@ -151,6 +159,56 @@ class FollowLinkActions(
 )
 
 /**
+ * "Riders nearby over Bluetooth" in the group menu (#201): the switch, off by default, with what it
+ * does and that it costs battery. [state]: what the phone's Bluetooth can do, shown under the
+ * switch while it is on; [denied]: the rider refused the permission the last time.
+ */
+class NearbyMenuActions(
+    val enabled: Boolean,
+    val onEnabled: (Boolean) -> Unit,
+    val state: NearbyState,
+    val denied: Boolean,
+    val openSettings: () -> Unit,
+)
+
+@Composable
+private fun NearbyControl(nearby: NearbyMenuActions, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                .toggleable(value = nearby.enabled, role = Role.Switch, onValueChange = nearby.onEnabled),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(stringResource(Res.string.nearby_switch), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(Res.string.nearby_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = nearby.enabled, onCheckedChange = null)
+        }
+        val problem = when {
+            !nearby.enabled && nearby.denied -> Res.string.nearby_denied
+            !nearby.enabled -> null
+            nearby.state == NearbyState.BLUETOOTH_OFF -> Res.string.nearby_off
+            nearby.state == NearbyState.UNSUPPORTED -> Res.string.nearby_unsupported
+            nearby.state == NearbyState.NO_PERMISSION -> Res.string.nearby_denied
+            else -> null
+        }
+        if (problem != null) {
+            Text(stringResource(problem), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            if (problem == Res.string.nearby_off) {
+                TextButton(onClick = nearby.openSettings, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(Res.string.nearby_settings))
+                }
+            }
+        }
+    }
+}
+
+/**
  * The one control the map keeps for the group (#406, #432): a group icon, the word "Group" and how
  * many riders are on the map. Filled while the rider shares. A tap opens [GroupMenuSheet], where
  * sharing, "Show everyone" and the riders are.
@@ -197,6 +255,8 @@ fun GroupMenuSheet(
     detours: GroupDetourActions? = null,
     /** "Follow from home" links (#453); null when the ride has no group to follow. */
     follow: FollowLinkActions? = null,
+    /** Bluetooth between nearby bikes (#201); null where the phone or platform cannot. */
+    nearby: NearbyMenuActions? = null,
 ) {
     var confirmFollow by remember { mutableStateOf(false) }
     if (confirmFollow && follow != null) {
@@ -225,6 +285,7 @@ fun GroupMenuSheet(
                 Text(stringResource(Res.string.live_menu_title), style = MaterialTheme.typography.titleLarge)
             }
             if (hub != null && savedId != null) item(key = "share") { ShareControl(hub, savedId, Modifier.fillMaxWidth()) }
+            if (nearby != null) item(key = "nearby") { NearbyControl(nearby, Modifier.fillMaxWidth()) }
             if (!friends.isNullOrEmpty()) item(key = "everyone") {
                 val mod = Modifier.fillMaxWidth().heightIn(min = 64.dp)
                 val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {

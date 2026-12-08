@@ -89,6 +89,8 @@ class PlatformActions(
      * offline or on an error. Null = not offered on this platform.
      */
     val fetchWeather: (suspend (String) -> String)? = null,
+    /** Group positions between nearby bikes over Bluetooth (#201); null = not offered (iOS for now). */
+    val nearby: io.github.nanunic9379.rideplan.live.NearbyBluetoothActions? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)

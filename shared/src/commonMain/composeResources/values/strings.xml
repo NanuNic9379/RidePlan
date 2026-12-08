@@ -1729,4 +1729,12 @@
     <string name="loop_no_route">No loop found from here. Try another length or move the start.</string>
     <string name="whats_new_503_loops">Loop from here: say how many km or how much time, and the app finds round rides from where you are on the roads on your phone. Pick one and it becomes a normal ride. It can be turned off in the settings.</string>
     <string name="whats_new_507_weather">Weather along the ride: on the ride sheet, pick the day and tap Get forecast to see rain, temperature and wind at each stop when you get there, with a warning when it gets cold. Only rounded points go to Open-Meteo, the forecast stays for offline use, and it can be turned off.</string>
+    <string name="nearby_switch">Riders nearby over Bluetooth</string>
+    <string name="nearby_note">Without signal, bikes within about 50 m still see each other. Only the encrypted position goes over the air. Uses a little more battery.</string>
+    <string name="nearby_off">Bluetooth is off: turn it on to see riders nearby.</string>
+    <string name="nearby_settings">Bluetooth settings</string>
+    <string name="nearby_unsupported">This phone cannot send positions over Bluetooth.</string>
+    <string name="nearby_denied">Allow nearby devices to use Bluetooth between bikes.</string>
+    <string name="live_share_nearby">Sharing with riders nearby over Bluetooth, no internet</string>
+    <string name="whats_new_510_nearby">Riders nearby over Bluetooth: turn it on in the Group menu and bikes within about 50 m see each other even without signal. Only the encrypted position goes over the air, it is off by default and uses a little more battery.</string>
 </resources>

@@ -246,6 +246,11 @@ data class AppSettings(
      * position sharing itself: a follow link shows the whole group's positions outside the group.
      */
     val followLinks: Boolean = false,
+    /**
+     * Group positions between nearby bikes over Bluetooth (#201), in the group menu. Off by
+     * default: it asks for the nearby-devices permission and costs some battery.
+     */
+    val nearbyBluetooth: Boolean = false,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */
     val autoRecenter: Boolean = true,
     /** Keep a small floating window with the next turn when the rider leaves the app while navigating (#439). */

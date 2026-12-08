@@ -82,11 +82,14 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
     /** Cruising speed of each friend (#433), from the speeds received. */
     private val cruise = HashMap<String, CruisingSpeed>()
 
-    /** Merges positions as they arrive: the most recent one per friend wins. */
+    /**
+     * Merges positions as they arrive, from the relays and over Bluetooth alike (#201): the most
+     * recent one per friend wins ([FriendPosition.newerThan]); the same position again is ignored.
+     */
     fun receive(positions: Collection<FriendPosition>) {
         for (p in positions) {
             val old = latest[p.id]
-            if (old != null && old.receivedAtMs > p.receivedAtMs) continue
+            if (old != null && (old == p || !p.newerThan(old))) continue
             latest[p.id] = p
             cruise.getOrPut(p.id) { CruisingSpeed() }.add(p.speedKmh, p.stopped, p.receivedAtMs)
             if (p.stopped) stoppedSince.getOrPut(p.id) { p.receivedAtMs } else stoppedSince.remove(p.id)

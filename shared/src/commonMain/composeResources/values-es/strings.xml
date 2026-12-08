@@ -1729,4 +1729,12 @@
     <string name="loop_no_route">No se encontró ninguna ruta circular desde aquí. Prueba otra longitud o mueve la salida.</string>
     <string name="whats_new_503_loops">Ruta circular desde aquí: di cuántos km o cuánto tiempo y la app encuentra rutas circulares desde donde estás, con las carreteras del teléfono. Elige una y será una ruta normal. Se puede desactivar en los ajustes.</string>
     <string name="whats_new_507_weather">Tiempo a lo largo de la ruta: en la hoja de ruta elige el día y toca Ver pronóstico para ver lluvia, temperatura y viento en cada parada cuando llegues, con un aviso cuando haga frío. Solo van puntos redondeados a Open-Meteo, el pronóstico se queda para usarlo sin conexión y se puede desactivar.</string>
+    <string name="nearby_switch">Motoristas cercanos por Bluetooth</string>
+    <string name="nearby_note">Sin cobertura, las motos a unos 50 m se siguen viendo. Por radio solo va la posición cifrada. Gasta un poco más de batería.</string>
+    <string name="nearby_off">El Bluetooth está apagado: enciéndelo para ver a los motoristas cercanos.</string>
+    <string name="nearby_settings">Ajustes de Bluetooth</string>
+    <string name="nearby_unsupported">Este teléfono no puede enviar posiciones por Bluetooth.</string>
+    <string name="nearby_denied">Permite los dispositivos cercanos para usar el Bluetooth entre motos.</string>
+    <string name="live_share_nearby">Compartiendo con los cercanos por Bluetooth, sin internet</string>
+    <string name="whats_new_510_nearby">Motoristas cercanos por Bluetooth: actívalo en el menú Grupo y las motos a unos 50 m se ven incluso sin cobertura. Por radio solo va la posición cifrada, viene apagado y gasta un poco más de batería.</string>
 </resources>

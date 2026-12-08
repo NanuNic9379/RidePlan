@@ -393,6 +393,9 @@ fun App(
                         followLinks = settings?.followLinks ?: false,
                         onFollowLinks = { v -> store?.update { it.copy(settings = it.settings.copy(followLinks = v)) } },
                         shareText = importActions?.shareText,
+                        nearby = platform?.nearby,
+                        nearbyBluetooth = settings?.nearbyBluetooth ?: false,
+                        onNearbyBluetooth = { v -> store?.update { it.copy(settings = it.settings.copy(nearbyBluetooth = v)) } },
                         batterySaver = settings?.batterySaver ?: io.github.nanunic9379.rideplan.profile.BatterySaverMode.AUTO,
                         inPictureInPicture = inPictureInPicture,
                         onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note, surface, recorded ->

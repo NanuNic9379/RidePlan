@@ -1729,4 +1729,12 @@
     <string name="loop_no_route">Aucune boucle trouvée d’ici. Essayez une autre longueur ou déplacez le départ.</string>
     <string name="whats_new_503_loops">Boucle d’ici : indiquez combien de km ou combien de temps, et l’app trouve des boucles depuis votre position, sur les routes du téléphone. Choisissez-en une et elle devient une sortie normale. Désactivable dans les réglages.</string>
     <string name="whats_new_507_weather">Météo le long de la sortie : sur la feuille de route, choisissez le jour et touchez Voir la météo pour voir pluie, température et vent à chaque arrêt à votre arrivée, avec une alerte quand il fait froid. Seuls des points arrondis partent vers Open-Meteo, la prévision reste lisible hors ligne, et c’est désactivable.</string>
+    <string name="nearby_switch">Motards proches par Bluetooth</string>
+    <string name="nearby_note">Sans réseau, les motos à environ 50 m se voient quand même. Seule la position chiffrée passe par radio. Consomme un peu plus de batterie.</string>
+    <string name="nearby_off">Le Bluetooth est éteint : active-le pour voir les motards proches.</string>
+    <string name="nearby_settings">Réglages Bluetooth</string>
+    <string name="nearby_unsupported">Ce téléphone ne peut pas envoyer de positions par Bluetooth.</string>
+    <string name="nearby_denied">Autorise les appareils à proximité pour utiliser le Bluetooth entre motos.</string>
+    <string name="live_share_nearby">Partage avec les motards proches par Bluetooth, sans internet</string>
+    <string name="whats_new_510_nearby">Motards proches par Bluetooth : activez-le dans le menu Groupe et les motos à environ 50 m se voient même sans réseau. Seule la position chiffrée passe par radio, c’est désactivé par défaut et consomme un peu plus de batterie.</string>
 </resources>
