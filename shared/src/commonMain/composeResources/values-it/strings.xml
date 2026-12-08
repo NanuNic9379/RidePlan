@@ -1278,7 +1278,7 @@
     <string name="tour_curve_title">Dentro una curva</string>
     <string name="tour_curve_text">Tocca il numero di una curva: piega, velocità e rallentamento su un'unica linea del tempo, dall'ingresso al punto più lento fino alla riapertura del gas. Stime del telefono per rivedere il giro, non un voto.</string>
     <string name="tour_stats_title">Statistiche e andamento</string>
-    <string name="tour_stats_text">In Tu, Statistiche mostra i tuoi km mese per mese e come cambia la tua guida da un'uscita all'altra. Filtra per moto o fondo.</string>
+    <string name="tour_stats_text">In Tu, Statistiche mostra i tuoi km mese per mese e come cambia la tua guida da un'uscita all'altra. Filtra per moto o fondo. L'andamento della guida aggiunge la piega a sinistra e a destra, settimana per settimana.</string>
     <string name="tour_report_title">Resoconto PDF del giro</string>
     <string name="tour_report_text">Alla fine di una navigazione RidePlan può creare un PDF con distanza, tempi e ogni curva. Viene creato sul telefono e non va da nessuna parte se non lo condividi.</string>
     <string name="tour_crash_title">Allarme caduta</string>
@@ -1617,4 +1617,45 @@
     <string name="prices_auto_switch">Aggiorna prezzi carburante e pedaggi</string>
     <string name="prices_auto_help">Una volta al giorno l'app scarica un piccolo file pubblico con i prezzi medi della benzina (Weekly Oil Bulletin UE, MIMIT per l'Italia) e le tariffe dei pedaggi per le moto. Non viene inviato nulla su di te. Con i dati stradali solo in Wi-Fi, aspetta il Wi-Fi. Disattivato: si usano i valori inclusi nell'app. Un prezzo scritto da te non viene mai sostituito.</string>
     <string name="toll_money">%1$s %2$s</string>
+
+    <!-- Riding trends over weeks and months (#296) -->
+    <string name="trends_title">Andamento della guida</string>
+    <string name="trends_open">Andamento nelle uscite</string>
+    <string name="trends_open_text">Piega a sinistra e a destra, rallentamenti in piega e correzioni, settimana per settimana o mese per mese.</string>
+    <string name="trends_switch">Mostra l'andamento della guida</string>
+    <string name="trends_switch_text">Calcolato e conservato solo su questo telefono. Mai inviato con i giri condivisi o su Nostr.</string>
+    <string name="trends_off">L'andamento della guida è spento. Accendilo qui sopra per vedere come cambiano le tue uscite nelle settimane.</string>
+    <string name="trends_disclaimer">Stime del telefono per capire come guidi, non misure e non un punteggio. Non usarle mai per spingerti oltre i tuoi limiti: decidono la strada e le condizioni, non un numero.</string>
+    <string name="trends_weeks">Settimane</string>
+    <string name="trends_months">Mesi</string>
+    <string name="trends_none">Ancora nessuna uscita con curve e piega. Attiva Registra curve e piega nelle Impostazioni e naviga un giro: le sue curve compariranno qui.</string>
+    <string name="trends_one_week">Per ora una sola settimana con curve analizzate. I grafici compaiono da due.</string>
+    <string name="trends_one_month">Per ora un solo mese con curve analizzate. I grafici compaiono da due.</string>
+    <string name="trends_curves_title">Curve analizzate</string>
+    <string name="trends_curves_text">Quante curve dà ogni periodo: con poche curve i valori qui sotto sono incerti.</string>
+    <string name="trends_high_title">Piega massima, sinistra e destra</string>
+    <string name="trends_high_text">Vicina alla massima di ogni lato: una curva anomala viene ignorata. Mostrata con almeno %1$d curve per lato.</string>
+    <string name="trends_typical_title">Piega tipica, sinistra e destra</string>
+    <string name="trends_typical_text">Il valore centrale delle curve di ogni lato.</string>
+    <string name="trends_slowing_title">Rallentare in piega</string>
+    <string name="trends_slowing_text">Quota di curve in cui la velocità è scesa mentre eri in piega (freni o freno motore). Rallentare prima di piegare lascia più aderenza per la curva.</string>
+    <string name="trends_changes_title">Correzioni a metà curva</string>
+    <string name="trends_changes_text">Quante volte per curva, di solito, la piega è calata e poi è tornata. Meno vuol dire una linea più fluida.</string>
+    <string name="trends_latest">Ultimo: %1$s</string>
+    <string name="trends_latest_sides">Ultimo: sinistra %1$s, destra %2$s</string>
+    <string name="trends_missing">Non ci sono abbastanza curve in questi periodi per questo valore.</string>
+    <string name="trends_chart_description">%1$s, da %2$s a %3$s</string>
+    <string name="whats_new_496_trends">Andamento della guida: dalle curve di un'uscita vedi come cambiano settimana dopo settimana la piega a sinistra e a destra, i rallentamenti in piega e le correzioni. Resta sul telefono e si può spegnere.</string>
+    <plurals name="trends_based_on">
+        <item quantity="one">Da %1$d uscita con dati di piega.</item>
+        <item quantity="other">Da %1$d uscite con dati di piega.</item>
+    </plurals>
+    <plurals name="trends_left_out">
+        <item quantity="one">%1$d uscita esclusa: la registrazione era troppo scarsa per fidarsi.</item>
+        <item quantity="other">%1$d uscite escluse: la registrazione era troppo scarsa per fidarsi.</item>
+    </plurals>
+    <plurals name="trends_set_aside">
+        <item quantity="one">%1$d curva messa da parte: una piega oltre %2$d° è più probabilmente un colpo al telefono che guida.</item>
+        <item quantity="other">%1$d curve messe da parte: una piega oltre %2$d° è più probabilmente un colpo al telefono che guida.</item>
+    </plurals>
 </resources>

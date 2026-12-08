@@ -17,6 +17,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_493_fuel
 import io.github.nanunic9379.rideplan.resources.whats_new_493_group
 import io.github.nanunic9379.rideplan.resources.whats_new_493_pip
 import io.github.nanunic9379.rideplan.resources.whats_new_493_prices
+import io.github.nanunic9379.rideplan.resources.whats_new_496_trends
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -71,6 +72,11 @@ object WhatsNewHighlights {
                 Highlight(AppIcons.Shield, Res.string.whats_new_493_fixes),
             ),
             offersTour = true,
+        ),
+        // Riding trends over weeks and months (#296).
+        WhatsNewRelease(
+            496,
+            listOf(Highlight(AppIcons.Chart, Res.string.whats_new_496_trends)),
         ),
     )
 

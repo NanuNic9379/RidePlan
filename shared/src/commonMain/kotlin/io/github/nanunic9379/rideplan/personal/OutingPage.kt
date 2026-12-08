@@ -52,6 +52,7 @@ import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.title
+import io.github.nanunic9379.rideplan.profile.showRidingTrends
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.curve_compare_few
 import io.github.nanunic9379.rideplan.resources.lean_after
@@ -75,6 +76,8 @@ import io.github.nanunic9379.rideplan.resources.lean_side_mean
 import io.github.nanunic9379.rideplan.resources.lean_title
 import io.github.nanunic9379.rideplan.resources.lean_too_short
 import io.github.nanunic9379.rideplan.resources.lean_truncated
+import io.github.nanunic9379.rideplan.resources.trends_open
+import io.github.nanunic9379.rideplan.resources.trends_open_text
 import io.github.nanunic9379.rideplan.resources.outing_about
 import io.github.nanunic9379.rideplan.resources.outing_average
 import io.github.nanunic9379.rideplan.resources.outing_climb
@@ -248,9 +251,14 @@ fun OutingPage(
             report?.let { RideReportCompareSection(it, rideId) }
         }
         if (lean != null) {
-            LeanSection(lean, number, openCurve, csv = actions?.shareFiles?.let { share ->
-                { share(listOf("$rideTitle ${isoDate(day)} curves.csv".replace(Regex("""[\\/:*?"<>|]"""), " ") to OutingFacts.curvesCsv(lean))) }
-            })
+            LeanSection(
+                lean, number, openCurve,
+                csv = actions?.shareFiles?.let { share ->
+                    { share(listOf("$rideTitle ${isoDate(day)} curves.csv".replace(Regex("""[\\/:*?"<>|]"""), " ") to OutingFacts.curvesCsv(lean))) }
+                },
+                // The trends over many outings (#296), unless the rider turned them off.
+                trends = { rides.open(Dest.Trends) }.takeIf { store.data.settings.showRidingTrends },
+            )
         } else if (track != null && !store.data.settings.leanStats) {
             Text(stringResource(Res.string.lean_off_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -314,6 +322,7 @@ private fun LeanSection(
     number: (CurveStat) -> Int,
     openCurve: (CurveStat) -> Unit,
     csv: (() -> Unit)?,
+    trends: (() -> Unit)? = null,
 ) {
     var explain by remember { mutableStateOf<Explain?>(null) }
     explain?.let { ExplainDialog(it) { explain = null } }
@@ -373,6 +382,9 @@ private fun LeanSection(
                 CurveRow(c, number(c)) { openCurve(c) }
             }
         }
+    }
+    if (trends != null) {
+        RowGroup { NavRow(AppIcons.Chart, stringResource(Res.string.trends_open), stringResource(Res.string.trends_open_text), onClick = trends) }
     }
     if (csv != null) TonalAction(AppIcons.Document, stringResource(Res.string.lean_export_csv), csv, Modifier.fillMaxWidth())
 }
