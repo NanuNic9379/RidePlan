@@ -214,6 +214,11 @@ data class AppSettings(
     val fuelPricePerLitre: Double? = null,
     /** Show the estimated motorway toll cost on the ride sheet (#404). */
     val tollEstimate: Boolean = true,
+    /**
+     * Download average fuel prices and toll rates once a day (#436), a plain GET of a public file.
+     * Off: the values built into the app. A price typed by the rider always wins.
+     */
+    val autoPrices: Boolean = true,
     /** Show toll and unpaved km of the computed route on the ride sheet and in its shared text (#85). */
     val roadMixOnSheet: Boolean = true,
     /** Riding time before a break reminder, in minutes; zero turns it off. */

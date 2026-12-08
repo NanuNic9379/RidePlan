@@ -655,6 +655,7 @@
     <string name="fuel_price_label">Prezzo per %1$s</string>
     <string name="fuel_estimate_hide">Nascondi stima carburante</string>
     <string name="fuel_estimate_show">Mostra stima carburante</string>
+    <string name="fuel_price_auto">Prezzo medio della benzina su questo percorso: %1$s per %2$s, prezzi del %3$s. Scrivi un prezzo per usare il tuo.</string>
     <string name="fuel_longest">Tratto più lungo senza distributori: %1$s</string>
     <string name="fuel_over_range">Più lungo dell’autonomia della moto (%1$s):</string>
     <string name="fuel_stretch">da %1$s a %2$s dalla partenza</string>
@@ -1569,8 +1570,10 @@
     <string name="toll_title">Pedaggi stimati</string>
     <string name="toll_estimate">Pedaggi: circa %1$s per %2$s di autostrada a pagamento (moto).</string>
     <string name="toll_estimate_other">I tratti a pedaggio nei Paesi senza tariffa (%1$s) non sono inclusi.</string>
-    <string name="toll_estimate_note">Stima approssimativa con tariffe medie al km per le moto (classe A in Italia), indicative e non verificate con i concessionari (riferimento %1$s). Il pedaggio reale può differire molto: dipende da dove entri ed esci e dal concessionario.</string>
+    <string name="toll_estimate_note">Stima approssimativa con tariffe medie al km per le moto (classe A in Italia), indicative e non verificate con i concessionari (tariffe di %1$s). Il pedaggio reale può differire molto: dipende da dove entri ed esci e dal concessionario.</string>
     <string name="toll_estimate_switch">Mostra i pedaggi stimati</string>
     <string name="toll_estimate_help">Nella scheda del giro, una stima del pedaggio autostradale per le moto, calcolata sul telefono dal percorso. Compare solo se il percorso ha pedaggi.</string>
+    <string name="prices_auto_switch">Aggiorna prezzi carburante e pedaggi</string>
+    <string name="prices_auto_help">Una volta al giorno l'app scarica un piccolo file pubblico con i prezzi medi della benzina (Weekly Oil Bulletin UE, MIMIT per l'Italia) e le tariffe dei pedaggi per le moto. Non viene inviato nulla su di te. Con i dati stradali solo in Wi-Fi, aspetta il Wi-Fi. Disattivato: si usano i valori inclusi nell'app. Un prezzo scritto da te non viene mai sostituito.</string>
     <string name="toll_money">%1$s %2$s</string>
 </resources>

@@ -72,7 +72,9 @@ object ValhallaRoadToll {
 
 /**
  * What a motorcycle pays per kilometre of toll motorway, by country (#404). Honest averages, not
- * a tariff: each operator prices by section and class. Edit [rates] to update; no network.
+ * a tariff: each operator prices by section and class. These are the built-in values; the app
+ * also downloads them, with their date, from the published prices file (#436, [PriceBooks]):
+ * edit data/toll-rates.json and keep [rates] in step with it.
  *
  * Values are approximate, indicative euro costs per km for class A / motorcycles on the main
  * national networks, rounded and NOT verified against the operators ([REFERENCE] is only the date of the figures). Countries with a vignette or flat charges (AT, CH, SI, ...) are
@@ -82,7 +84,8 @@ object TollRates {
     /** Date of the figures. They are approximate and not verified against the operators' tariffs. */
     const val REFERENCE = "2026-12"
 
-    data class Rate(val perKm: Double, val currency: String = "EUR")
+    /** [date] is when the rate was set (YYYY-MM or YYYY-MM-DD); [source] an id of the prices file. */
+    data class Rate(val perKm: Double, val currency: String = "EUR", val date: String = REFERENCE, val source: String = "approximate")
 
     val rates: Map<String, Rate> = mapOf(
         // Autostrade per l'Italia and others, class A (motorcycles share it with cars): about 0.08.

@@ -656,6 +656,7 @@
     <string name="fuel_price_label">Price per %1$s</string>
     <string name="fuel_estimate_hide">Hide fuel estimate</string>
     <string name="fuel_estimate_show">Show fuel estimate</string>
+    <string name="fuel_price_auto">Average petrol price on this route: %1$s per %2$s, prices of %3$s. Type a price to use your own.</string>
     <string name="fuel_longest">Longest stretch without fuel: %1$s</string>
     <string name="fuel_over_range">Longer than your bike’s range (%1$s):</string>
     <string name="fuel_stretch">from %1$s to %2$s from the start</string>
@@ -1570,8 +1571,10 @@
     <string name="toll_title">Estimated tolls</string>
     <string name="toll_estimate">Tolls: about %1$s for %2$s of toll motorway (motorcycle).</string>
     <string name="toll_estimate_other">Toll roads in countries without a rate (%1$s) are not included.</string>
-    <string name="toll_estimate_note">Rough estimate from approximate, indicative per-km rates for motorcycles (class A in Italy), not verified against the operators (reference %1$s). Real tolls can differ a lot: they depend on where you enter and leave, and on the operator.</string>
+    <string name="toll_estimate_note">Rough estimate from approximate, indicative per-km rates for motorcycles (class A in Italy), not verified against the operators (rates of %1$s). Real tolls can differ a lot: they depend on where you enter and leave, and on the operator.</string>
     <string name="toll_estimate_switch">Show estimated tolls</string>
     <string name="toll_estimate_help">On the ride sheet, an estimated motorway toll for motorcycles, computed on your phone from the route. Shown only when the route has tolls.</string>
+    <string name="prices_auto_switch">Update fuel prices and toll rates</string>
+    <string name="prices_auto_help">Once a day, the app downloads a small public file with average petrol prices (EU Weekly Oil Bulletin, MIMIT for Italy) and motorcycle toll rates. Nothing about you is sent. With road data only on Wi-Fi, it waits for Wi-Fi. Off: the values built into the app are used. A price you type is never replaced.</string>
     <string name="toll_money">%2$s%1$s</string>
 </resources>

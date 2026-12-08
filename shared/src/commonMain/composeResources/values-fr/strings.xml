@@ -656,6 +656,7 @@
     <string name="fuel_price_label">Prix par %1$s</string>
     <string name="fuel_estimate_hide">Masquer l'estimation de carburant</string>
     <string name="fuel_estimate_show">Afficher l'estimation de carburant</string>
+    <string name="fuel_price_auto">Prix moyen de l'essence sur ce trajet : %1$s par %2$s, prix du %3$s. Saisissez un prix pour utiliser le vôtre.</string>
     <string name="fuel_longest">Plus long tronçon sans station : %1$s</string>
     <string name="fuel_over_range">Plus long que l’autonomie de ta moto (%1$s) :</string>
     <string name="fuel_stretch">de %1$s à %2$s depuis le départ</string>
@@ -1570,8 +1571,10 @@
     <string name="toll_title">Péages estimés</string>
     <string name="toll_estimate">Péages : environ %1$s pour %2$s d’autoroute à péage (moto).</string>
     <string name="toll_estimate_other">Les tronçons à péage dans les pays sans tarif (%1$s) ne sont pas inclus.</string>
-    <string name="toll_estimate_note">Estimation approximative à partir de tarifs moyens au km pour les motos (classe A en Italie), indicatifs et non vérifiés auprès des concessionnaires (référence %1$s). Le péage réel peut beaucoup différer : il dépend de l’entrée, de la sortie et du concessionnaire.</string>
+    <string name="toll_estimate_note">Estimation approximative à partir de tarifs moyens au km pour les motos (classe A en Italie), indicatifs et non vérifiés auprès des concessionnaires (tarifs de %1$s). Le péage réel peut beaucoup différer : il dépend de l’entrée, de la sortie et du concessionnaire.</string>
     <string name="toll_estimate_switch">Afficher les péages estimés</string>
     <string name="toll_estimate_help">Dans la fiche du trajet, une estimation du péage autoroutier pour les motos, calculée sur le téléphone à partir de l’itinéraire. Affichée seulement si le trajet comporte des péages.</string>
+    <string name="prices_auto_switch">Mettre à jour les prix du carburant et des péages</string>
+    <string name="prices_auto_help">Une fois par jour, l'app télécharge un petit fichier public avec les prix moyens de l'essence (Weekly Oil Bulletin de l'UE, MIMIT pour l'Italie) et les tarifs de péage pour les motos. Rien vous concernant n'est envoyé. Avec les données routières en Wi-Fi uniquement, elle attend le Wi-Fi. Désactivé : les valeurs intégrées à l'app sont utilisées. Un prix que vous saisissez n'est jamais remplacé.</string>
     <string name="toll_money">%1$s %2$s</string>
 </resources>

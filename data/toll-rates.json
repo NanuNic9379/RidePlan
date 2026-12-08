@@ -1,0 +1,10 @@
+{
+  "comment": "Motorcycle toll rates per km of toll motorway (#404, #436). Kept by hand: no operator publishes them as open data (see data/PRICES.md). Edit a rate together with its date and source; prices.py copies them into prices.json.",
+  "tolls": {
+    "IT": {"perKm": 0.08, "currency": "EUR", "date": "2026-12", "source": "approximate", "note": "Class A (motorcycles share it with cars) on Autostrade per l'Italia and others."},
+    "FR": {"perKm": 0.10, "currency": "EUR", "date": "2026-12", "source": "approximate", "note": "Class 5 (motorcycles) on the concessions: close to class 1 cars."},
+    "ES": {"perKm": 0.10, "currency": "EUR", "date": "2026-12", "source": "approximate", "note": "Toll motorways (AP-), class 1 light vehicles and motorcycles."},
+    "PT": {"perKm": 0.08, "currency": "EUR", "date": "2026-12", "source": "approximate", "note": "Class 1 (motorcycles, light vehicles)."},
+    "HR": {"perKm": 0.04, "currency": "EUR", "date": "2026-12", "source": "approximate", "note": "HAC/ARZ class IA (motorcycles): about half of a car."}
+  }
+}

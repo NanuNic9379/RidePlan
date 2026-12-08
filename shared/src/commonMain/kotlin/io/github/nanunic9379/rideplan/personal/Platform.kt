@@ -63,6 +63,8 @@ class PlatformActions(
     val whatsNew: WhatsNewActions? = null,
     /** Reverse-geocodes the start and end of a map-planned ride into a default ride name. */
     val resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
+    /** Fuel prices and toll rates downloaded once a day (#436); null = only the built-in values. */
+    val prices: io.github.nanunic9379.rideplan.route.PriceUpdates? = null,
     /** Opens the mail app with a prefilled problem report (#308); null = not offered. */
     val reportProblem: ((subject: String, body: String) -> Unit)? = null,
     /** Phone details for the problem report, e.g. "14 (API 34)" and "Google Pixel 8". */
