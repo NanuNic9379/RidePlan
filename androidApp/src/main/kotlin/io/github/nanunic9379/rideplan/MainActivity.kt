@@ -178,9 +178,14 @@ class MainActivity : ComponentActivity() {
     private val rideReports = AndroidRideReports(this)
 
     /** Backup (#43): the user chooses where to save it (Downloads, Drive, ...). */
+    private var pendingBackupPassword: String? = null
+
     private val saveBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val password = pendingBackupPassword
+        pendingBackupPassword = null
         if (uri != null) backupIo {
-            contentResolver.openOutputStream(uri, "wt")!!.use { it.write(store.backupText().toByteArray()) }
+            val text = withContext(Dispatchers.Main) { store.backupText(password) }
+            contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
             withContext(Dispatchers.Main) {
                 store.update { it.copy(settings = it.settings.copy(lastBackupAt = store.time())) }
             }
@@ -191,8 +196,7 @@ class MainActivity : ComponentActivity() {
     private val restoreBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) backupIo {
             val text = contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
-            val profile = ProfileStore.decode(text)
-            withContext(Dispatchers.Main) { BackupNotice.Restored(store.restore(ProfileStore.encode(profile))) }
+            withContext(Dispatchers.Main) { store.restoreFile(text) }
         }
     }
 
@@ -254,7 +258,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun backupIo(block: suspend () -> BackupNotice) {
+    private fun backupIo(block: suspend () -> BackupNotice?) {
         lifecycleScope.launch {
             store.backupNotice = runCatching { withContext(Dispatchers.IO) { block() } }.getOrElse { BackupNotice.Failed }
         }
@@ -344,7 +348,10 @@ class MainActivity : ComponentActivity() {
         cleanUnusedMapData()
         session.watchAutoData()
         val backupActions = BackupActions(
-            save = { saveBackup.launch("rideplan-backup.json") },
+            save = { password ->
+                pendingBackupPassword = password
+                saveBackup.launch("rideplan-backup.json")
+            },
             restore = { restoreBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
         )
         val whatsNewPreferences = getSharedPreferences("whats_new", MODE_PRIVATE)

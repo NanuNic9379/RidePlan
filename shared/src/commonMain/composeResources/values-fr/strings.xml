@@ -190,6 +190,16 @@
     <string name="backup_saved">Copie enregistrée.</string>
     <string name="backup_restored">Copie restaurée. Nouvelles balades : %1$d.</string>
     <string name="backup_failed">Ce fichier n’est pas une sauvegarde RidePlan.</string>
+    <string name="backup_protect">Protéger par mot de passe</string>
+    <string name="backup_protect_text">Désactivé : un fichier en clair, comme avant. Activé : le fichier est chiffré et ne s’ouvre qu’avec le mot de passe.</string>
+    <string name="backup_password">Mot de passe</string>
+    <string name="backup_password_repeat">Répète le mot de passe</string>
+    <string name="backup_password_mismatch">Les mots de passe ne correspondent pas.</string>
+    <string name="backup_password_warning">Si tu perds ce mot de passe, la sauvegarde est perdue : personne ne peut la récupérer. Au moins 8 caractères.</string>
+    <string name="backup_unlock_title">Mot de passe requis</string>
+    <string name="backup_unlock_text">Cette sauvegarde est chiffrée. Saisis le mot de passe choisi lors de l’enregistrement.</string>
+    <string name="backup_unlock_action">Restaurer</string>
+    <string name="backup_wrong_password">Mot de passe incorrect, ou fichier endommagé.</string>
     <string name="share_hide_zones">Masquer mes zones privées (%1$d)</string>
     <string name="share_no_zones">Astuce : ajoute ton domicile comme zone privée dans le profil, il sera masqué de chaque balade partagée.</string>
     <string name="share_preview_summary">Ce qui quitte le téléphone : %1$s, %2$d étapes</string>
