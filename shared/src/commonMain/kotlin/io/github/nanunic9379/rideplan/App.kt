@@ -402,10 +402,9 @@ fun App(
                     io.github.nanunic9379.rideplan.personal.RideReportHost(store, reportActions, waiting) { pendingReport = null }
                 }
                 platform?.whatsNew?.let { actions ->
-                    val releaseCode = actions.releaseCode
-                    if (actions.isOpen && releaseCode != null) {
+                    if (actions.isOpen) {
                         WhatsNewDialog(
-                            releaseCode,
+                            actions.releases,
                             onDismiss = actions::dismiss,
                             onOpenReleases = platform?.openUrl?.let { open -> { open(io.github.nanunic9379.rideplan.personal.Links.RELEASES) } },
                             onTour = if (store != null && store.data.profile.welcomed && !rides.navigating) {

@@ -66,8 +66,10 @@ build plus a release build and an emulator launch test.
 2. If the release brings something riders should notice, add its highlights to What's New: one entry
    in `WhatsNewHighlights` (`shared/.../personal/WhatsNewHighlights.kt`) keyed by the release code
    `N`, with its `whats_new_<N>_*` strings in all five languages. `WhatsNewCoverageTest` fails when
-   the newest entry is more than 120 releases behind the version being built. The dialog links to all
-   changes on GitHub Releases and can offer the guided tour.
+   the newest entry is more than 120 releases behind the version being built. What's New opens at every
+   update (never on a fresh install, which gets the tour offer): it lists the highlights of every release
+   since the last one seen, newest first, or a single "Fixes and improvements" line when there are none.
+   The dialog links to all changes on GitHub Releases and can offer the guided tour.
 3. Planned releases (v0.2 ... v1.4) are GitHub milestones: [RELEASES.md](../RELEASES.md).
 4. Before calling a build stable follow the checklist in [MAINTAINING.md](../MAINTAINING.md#before-calling-a-build-stable).
 5. If the signing secret is missing the workflow warns and publishes nothing.

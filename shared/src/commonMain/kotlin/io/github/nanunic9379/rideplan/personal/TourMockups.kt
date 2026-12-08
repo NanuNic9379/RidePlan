@@ -56,6 +56,7 @@ import kotlin.math.sin
 enum class TourMock(internal val loopMs: Int, internal val stillFrame: Float) {
     PLAN(5200, 1f),
     RIDE_SHEET(4200, 0.6f),
+    GROUP(6000, 0.62f),
     OUTING(6400, 0.55f),
     CURVE(4800, 0.55f),
     STATS(5600, 1f),
@@ -128,6 +129,7 @@ fun TourMockup(mock: TourMock, modifier: Modifier = Modifier, focus: TourTarget?
         when (mock) {
             TourMock.PLAN -> drawPlan(t, palette)
             TourMock.RIDE_SHEET -> drawRideSheet(t, palette, focus)
+            TourMock.GROUP -> drawGroup(t, palette)
             TourMock.OUTING -> drawOuting(t, palette)
             TourMock.CURVE -> drawCurve(t, palette)
             TourMock.STATS -> drawStats(t, palette)
@@ -295,6 +297,66 @@ private fun DrawScope.drawRideSheet(t: Float, p: MockPalette, focus: TourTarget?
         TourTarget.SHARE -> ringAround(Rect(share, px(17)), p)
         TourTarget.READY_OFFLINE -> ringAround(Rect(left, rowY - px(12), right, rowY + px(12)), p)
         else -> Unit
+    }
+}
+
+// ---- group ride ----------------------------------------------------------------------------
+
+/**
+ * A group ride: two riders move along the group route, a third one has stopped off it. The group
+ * menu below lists them with a speed pill each; "ride there" lights up on the stopped rider and a
+ * dashed road leads to them, then back onto the group route.
+ */
+private fun DrawScope.drawGroup(t: Float, p: MockPalette) {
+    val mapH = size.height * 0.52f
+    mapBackground(p, Rect(0f, 0f, size.width, mapH))
+    val route = Path().apply {
+        moveTo(size.width * 0.06f, mapH * 0.78f)
+        cubicTo(size.width * 0.32f, mapH * 0.05f, size.width * 0.62f, mapH * 1.05f, size.width * 0.94f, mapH * 0.22f)
+    }
+    drawPath(route, p.accent, style = Stroke(px(5), cap = StrokeCap.Round))
+    val measure = PathMeasure().apply { setPath(route, false) }
+    val riders = listOf(p.primary, p.ok, p.error)
+    // The two moving riders: you (primary) and a friend ahead.
+    val me = measure.getPosition(measure.length * (0.22f + 0.08f * ease(phase(t, 0f, 0.3f))))
+    val friend = measure.getPosition(measure.length * (0.55f + 0.25f * t))
+    // The stopped rider, off the route, with a soft pulse.
+    val stopped = Offset(size.width * 0.50f, mapH * 0.18f)
+    drawCircle(riders[2].copy(alpha = 0.18f + 0.12f * sin(t * 4f * PI.toFloat())), px(14), stopped)
+    // The detour: a dashed road from you to the stopped rider, drawn once "ride there" is tapped.
+    val detour = Path().apply {
+        moveTo(me.x, me.y)
+        quadraticTo((me.x + stopped.x) / 2f, stopped.y + mapH * 0.05f, stopped.x, stopped.y)
+    }
+    drawPath(
+        trimmed(detour, ease(phase(t, 0.35f, 0.65f))),
+        p.primary,
+        style = Stroke(px(3), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(px(6), px(5)))),
+    )
+    listOf(me, friend, stopped).forEachIndexed { i, at ->
+        drawCircle(p.surface, px(8), at)
+        drawCircle(riders[i], px(6), at)
+    }
+    // The group menu: one row per rider, the speed on the right.
+    val top = mapH - px(8)
+    drawRoundRect(p.surface, Offset(0f, top), Size(size.width, size.height - top + px(16)), CornerRadius(px(16), px(16)))
+    val left = px(16)
+    val right = size.width - px(16)
+    val rowH = (size.height - top - px(16)) / 3f
+    for (i in 0 until 3) {
+        val cy = top + px(12) + rowH * (i + 0.5f)
+        drawCircle(riders[i], px(7), Offset(left + px(7), cy))
+        textLine(left + px(22), cy, size.width * 0.32f, p.line.copy(alpha = 0.8f), px(5))
+        val speed = Rect(Offset(right - px(92), cy - px(8)), Size(px(40), px(16)))
+        pill(speed, p.raised)
+        textLine(speed.left + px(8), speed.center.y, speed.width - px(16), p.line.copy(alpha = 0.7f), px(3))
+        if (i == 2) {
+            // "Ride there", pressed in the middle of the loop.
+            val go = Rect(Offset(right - px(44), cy - px(9)), Size(px(44), px(18)))
+            pill(go, p.primary)
+            textLine(go.left + px(10), go.center.y, go.width - px(20), p.onPrimary.copy(alpha = 0.9f), px(3))
+            if (t in 0.22f..0.42f) ringAround(go, p)
+        }
     }
 }
 
