@@ -27,7 +27,16 @@ object RideImport {
     fun isShortLink(url: String): Boolean = shortLinkHosts.any { url.contains("://$it") }
 
     /** Detects the format by itself. [text] is the content of a file or a full link. */
-    fun parse(text: String): Ride {
+    fun parse(text: String): Ride = try {
+        parseUnchecked(text)
+    } catch (e: ImportException) {
+        throw e
+    } catch (e: Exception) {
+        // A parser bug on odd input must show the "unreadable" message, not crash the app.
+        throw ImportException(ImportError.UNKNOWN_FORMAT, e::class.simpleName)
+    }
+
+    private fun parseUnchecked(text: String): Ride {
         val trimmed = text.trim().removePrefix("﻿")
         val url = findUrl(trimmed)
         return when {

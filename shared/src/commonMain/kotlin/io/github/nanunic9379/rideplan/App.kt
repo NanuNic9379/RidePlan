@@ -158,6 +158,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.TextButton
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.nav_ride_held
+import io.github.nanunic9379.rideplan.resources.crash_report_title
+import io.github.nanunic9379.rideplan.resources.crash_report_text
+import io.github.nanunic9379.rideplan.resources.crash_report_share
+import io.github.nanunic9379.rideplan.resources.crash_report_dismiss
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import org.jetbrains.compose.resources.getString
@@ -227,6 +231,27 @@ fun App(
         // A ride received by link waits in "Received" until you keep or discard it (#48, #21).
         // A ride being planned (#33) is saved only on "Done", when the plan ends.
         val notices = rememberCoroutineScope()
+        // The last crash (#388): asked once per start; nothing is sent unless the rider shares it.
+        platform?.crashReport?.let { crash ->
+            var askedAlready by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            if (crash.enabled && crash.pending && !askedAlready) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { askedAlready = true },
+                    title = { Text(stringResource(Res.string.crash_report_title)) },
+                    text = { Text(stringResource(Res.string.crash_report_text)) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = { askedAlready = true; crash.share() }) {
+                            Text(stringResource(Res.string.crash_report_share))
+                        }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(onClick = { askedAlready = true; crash.dismiss() }) {
+                            Text(stringResource(Res.string.crash_report_dismiss))
+                        }
+                    },
+                )
+            }
+        }
         // A ride opened during navigation waits for its end (#399): say so, the rider may have tapped a link.
         LaunchedEffect(rides.held) {
             if (rides.held != null) snackbar.showSnackbar(getString(Res.string.nav_ride_held))

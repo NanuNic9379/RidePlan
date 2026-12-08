@@ -48,6 +48,7 @@ import io.github.nanunic9379.rideplan.personal.LanguageActions
 import io.github.nanunic9379.rideplan.personal.MapDataActions
 import io.github.nanunic9379.rideplan.personal.Links
 import io.github.nanunic9379.rideplan.personal.PlatformActions
+import io.github.nanunic9379.rideplan.personal.CrashReportActions
 import io.github.nanunic9379.rideplan.personal.ProblemReport
 import io.github.nanunic9379.rideplan.personal.MediaAccessActions
 import io.github.nanunic9379.rideplan.personal.WhatsNewActions
@@ -350,6 +351,13 @@ class MainActivity : ComponentActivity() {
             versionName = BuildConfig.VERSION_NAME,
             openUrl = ::openUrl,
             reportProblem = ::reportProblem,
+            crashReport = CrashReportActions(
+                pending = CrashCapture.enabled(this) && CrashCapture.report(this) != null,
+                enabled = CrashCapture.enabled(this),
+                shareAction = ::shareCrashReport,
+                dismissAction = { CrashCapture.delete(this) },
+                enabledAction = { CrashCapture.setEnabled(this, it) },
+            ),
             deviceInfo = ProblemReport.Device(
                 androidVersion = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
                 model = ProblemReport.model(Build.MANUFACTURER, Build.MODEL),
@@ -736,6 +744,16 @@ class MainActivity : ComponentActivity() {
                 Toast.makeText(this, getString(R.string.report_no_mail_app, Links.SUPPORT_EMAIL), Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    /** The last crash report (#388) through the share sheet; the rider picks where it goes. */
+    private fun shareCrashReport() {
+        val text = CrashCapture.report(this) ?: return
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_EMAIL, arrayOf(Links.SUPPORT_EMAIL))
+            .putExtra(Intent.EXTRA_SUBJECT, "RidePlan ${BuildConfig.VERSION_NAME} - crash report")
+            .putExtra(Intent.EXTRA_TEXT, text)
+        runCatching { startActivity(Intent.createChooser(send, null)) }
     }
 
     private fun openUrl(url: String) {

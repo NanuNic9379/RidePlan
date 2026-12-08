@@ -97,6 +97,10 @@ import io.github.nanunic9379.rideplan.resources.info_coffee
 import io.github.nanunic9379.rideplan.resources.info_coffee_text
 import io.github.nanunic9379.rideplan.resources.info_licences
 import io.github.nanunic9379.rideplan.resources.info_report
+import io.github.nanunic9379.rideplan.resources.crash_report_switch
+import io.github.nanunic9379.rideplan.resources.crash_report_switch_text
+import io.github.nanunic9379.rideplan.resources.crash_report_share_row
+import io.github.nanunic9379.rideplan.resources.crash_report_share_row_text
 import io.github.nanunic9379.rideplan.resources.info_report_text
 import io.github.nanunic9379.rideplan.resources.info_licences_text
 import io.github.nanunic9379.rideplan.resources.info_privacy
@@ -890,6 +894,15 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
             NavRow(AppIcons.Shield, stringResource(Res.string.info_privacy), onClick = open?.let { { it(Links.PRIVACY) } })
             GroupDivider()
             NavRow(AppIcons.Coffee, stringResource(Res.string.info_coffee), stringResource(Res.string.info_coffee_text), onClick = open?.let { { it(Links.COFFEE) } })
+        }
+        platform?.crashReport?.let { crash ->
+            RowGroup {
+                SwitchRow(AppIcons.Warning, stringResource(Res.string.crash_report_switch), stringResource(Res.string.crash_report_switch_text), crash.enabled) { crash.switchTo(it) }
+                if (crash.pending) {
+                    GroupDivider()
+                    NavRow(AppIcons.Mail, stringResource(Res.string.crash_report_share_row), stringResource(Res.string.crash_report_share_row_text), onClick = { crash.share() })
+                }
+            }
         }
         platform?.reportProblem?.let { report ->
             RowGroup {

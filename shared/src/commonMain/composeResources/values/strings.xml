@@ -496,6 +496,14 @@
     <string name="info_coffee_text">If RidePlan is useful to you: it opens in the browser</string>
     <string name="info_report">Report a problem</string>
     <string name="info_report_text">Opens your mail app with a draft. Nothing is sent until you press send.</string>
+    <string name="crash_report_title">RidePlan closed unexpectedly last time</string>
+    <string name="crash_report_text">Share the report to help fix it? It has the error, app version, Android version and phone model, no places or rides. Nothing is sent unless you choose where to share it.</string>
+    <string name="crash_report_share">Share</string>
+    <string name="crash_report_dismiss">Dismiss</string>
+    <string name="crash_report_switch">Save crash reports</string>
+    <string name="crash_report_switch_text">Keeps the last crash on your phone only, so you can share it. Never sent automatically.</string>
+    <string name="crash_report_share_row">Share last crash report</string>
+    <string name="crash_report_share_row_text">Choose where to send it, for example by mail</string>
     <string name="soon_title">Coming soon</string>
     <string name="soon_friends">Friends and groups</string>
     <string name="soon_friends_text">Where the others are during the ride</string>

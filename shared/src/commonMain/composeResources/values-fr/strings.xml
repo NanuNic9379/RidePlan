@@ -496,6 +496,14 @@
     <string name="info_coffee_text">Si RidePlan t’est utile : s’ouvre dans le navigateur</string>
     <string name="info_report">Signaler un problème</string>
     <string name="info_report_text">Ouvre ton appli de messagerie avec un brouillon. Rien n’est envoyé tant que tu n’appuies pas sur envoyer.</string>
+    <string name="crash_report_title">RidePlan s’est fermée de façon inattendue la dernière fois</string>
+    <string name="crash_report_text">Partager le rapport pour aider à corriger ? Il contient l’erreur, la version de l’appli, la version d’Android et le modèle du téléphone, sans lieux ni sorties. Rien n’est envoyé sauf si tu choisis où le partager.</string>
+    <string name="crash_report_share">Partager</string>
+    <string name="crash_report_dismiss">Ignorer</string>
+    <string name="crash_report_switch">Enregistrer les rapports de plantage</string>
+    <string name="crash_report_switch_text">Garde le dernier plantage uniquement sur ton téléphone pour que tu puisses le partager. Jamais envoyé automatiquement.</string>
+    <string name="crash_report_share_row">Partager le dernier rapport de plantage</string>
+    <string name="crash_report_share_row_text">Choisis où l’envoyer, par exemple par mail</string>
     <string name="soon_title">Bientôt</string>
     <string name="soon_friends">Amis et groupes</string>
     <string name="soon_friends_text">Où sont les autres pendant la balade</string>
