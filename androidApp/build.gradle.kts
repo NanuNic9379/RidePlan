@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.roborazzi)
 }
 
 dependencies {
@@ -68,6 +69,11 @@ android {
 
     buildFeatures { buildConfig = true }
 
+    // Screenshot tests (#188): Robolectric native graphics, with the merged resources and manifest.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
@@ -132,4 +138,18 @@ android {
 
 dependencies {
     add("githubImplementation", libs.androidx.work.runtime)
+}
+
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
+}
+
+dependencies {
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.compose.material3)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.compose.ui.test.junit4)
+    // Registers the ComponentActivity that createComposeRule launches; test classpath only.
+    testImplementation(libs.compose.ui.test.manifest)
 }

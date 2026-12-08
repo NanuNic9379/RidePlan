@@ -1,0 +1,131 @@
+package io.github.nanunic9379.rideplan
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.RoborazziOptions
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.nanunic9379.rideplan.nav.TurnBanner
+import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.PlanDraft
+import io.github.nanunic9379.rideplan.ride.PlanTopBar
+import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.SharePreview
+import io.github.nanunic9379.rideplan.ride.SharePreviewText
+import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.route.TurnSign
+import io.github.nanunic9379.rideplan.ui.RidePlanTheme
+import io.github.nanunic9379.rideplan.update.UpdateBanner
+import io.github.nanunic9379.rideplan.update.UpdateUi
+import android.content.ComponentName
+import org.junit.Rule
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Screenshots of the screens that render without a map or GPS (#188): light and dark, font scale 1
+ * and 2. A layout change fails `verifyRoborazziGithubDebug` until the new PNGs are recorded with
+ * `recordRoborazziGithubDebug` and reviewed in the PR. Subclasses run the same cases per language.
+ */
+abstract class ScreenshotCases {
+    protected abstract val lang: String
+
+    private val composeRule = createComposeRule()
+
+    // The activity createComposeRule launches is not in the app manifest (and ui-test-manifest is not
+    // merged into unit tests), so register it before the rule starts.
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(object : ExternalResource() { override fun before() = registerComposeActivity() }).around(composeRule)
+
+    @Test
+    fun turnBanner() = variants("turn-banner") {
+        TurnBanner(TurnSign.RIGHT, "350 m", "Turn right onto Via Roma", then = null, expanded = true, onToggle = {})
+    }
+
+    @Test
+    fun updateBanner() = variants("update-banner") {
+        UpdateBanner(UpdateUi.Available("1.2.3"), onUpdate = {}, onOpenSettings = {}, onDismiss = {})
+    }
+
+    @Test
+    fun sharePreview() {
+        val a = LatLon(41.12, 16.87)
+        val b = LatLon(40.67, 16.60)
+        val ride = Ride("Bari to Matera", listOf(a, b), listOf(Stop("Bari", a), Stop("Matera", b)), Ride.Source.PLANNED)
+        variants("share-preview") {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) { SharePreviewText(SharePreview.of(ride, emptyList(), trimEnds = false)) }
+        }
+    }
+
+    @Test
+    fun planTopBarIconButtonsAreLabelled() {
+        composeRule.setContent { RidePlanTheme(dark = false) { PlanTopBar(PlanDraft(), onBack = {}, onUndo = {}) } }
+        val back = if (lang == "de") "Planung verlassen" else "Leave planning"
+        composeRule.onNode(hasContentDescription(back)).assertExists()
+    }
+
+    private fun variants(name: String, content: @Composable () -> Unit) {
+        // setContent works once per test: the variants change state and recompose.
+        var dark by mutableStateOf(false)
+        var fontScale by mutableFloatStateOf(1f)
+        composeRule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                RidePlanTheme(dark = dark) { Surface(color = MaterialTheme.colorScheme.background) { content() } }
+            }
+        }
+        for (d in listOf(false, true)) for (f in listOf(1f, 2f)) {
+            dark = d
+            fontScale = f
+            composeRule.waitForIdle()
+            val file = "src/test/screenshots/$name-$lang-${if (d) "dark" else "light"}-font${f.toInt()}.png"
+            composeRule.onRoot().captureRoboImage(file, TOLERANCE)
+        }
+    }
+
+    private fun registerComposeActivity() {
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app.packageName, "androidx.activity.ComponentActivity"))
+    }
+
+    private companion object {
+        // Text anti-aliasing differs a little between the Windows and Linux JVMs: allow 1 % of changed pixels.
+        val TOLERANCE = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f))
+    }
+}
+
+// SDK 36 = targetSdk. Robolectric on SDK 37 can return stale frames from the real surface.
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "en-w411dp-h891dp-xxhdpi")
+class EnglishScreenshotTest : ScreenshotCases() {
+    override val lang = "en"
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "de-w411dp-h891dp-xxhdpi")
+class GermanScreenshotTest : ScreenshotCases() {
+    override val lang = "de"
+}

@@ -31,6 +31,7 @@ jobs:
           ./gradlew --console=plain --write-verification-metadata sha256
           :androidApp:assembleDebug :androidApp:assembleGithubRelease
           :androidApp:processFdroidReleaseManifest :shared:testAndroidHostTest
+          :androidApp:verifyRoborazziGithubDebug
           :shared:compileKotlinIosSimulatorArm64
       - name: Keep entries this host could not compute
         run: |

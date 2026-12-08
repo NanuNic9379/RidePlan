@@ -41,7 +41,7 @@ jobs:
       - name: NDK to strip debug symbols from native libraries
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" > /dev/null
       - name: Build and test
-        run: ./gradlew --console=plain :androidApp:assembleDebug :androidApp:assembleGithubRelease :shared:testAndroidHostTest
+        run: ./gradlew --console=plain :androidApp:assembleDebug :androidApp:assembleGithubRelease :shared:testAndroidHostTest :androidApp:verifyRoborazziGithubDebug
       - name: Report APK sizes and enforce budgets
         run: python3 scripts/report_apk_size.py androidApp/build/outputs/apk/github/release/*.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
