@@ -104,10 +104,9 @@ import io.github.nanunic9379.rideplan.profile.of
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.live.FriendMarkerLayers
 import io.github.nanunic9379.rideplan.live.FriendWarningBanners
-import io.github.nanunic9379.rideplan.live.LiveShareMenuButton
-import io.github.nanunic9379.rideplan.live.LiveSharePanel
+import io.github.nanunic9379.rideplan.live.GroupMenuButton
+import io.github.nanunic9379.rideplan.live.GroupMenuSheet
 import io.github.nanunic9379.rideplan.live.FriendsFeed
-import io.github.nanunic9379.rideplan.live.FriendsSheet
 import io.github.nanunic9379.rideplan.live.friendWarningSpeech
 import io.github.nanunic9379.rideplan.live.rememberLiveFriends
 import io.github.nanunic9379.rideplan.resources.emergency_alert_countdown
@@ -421,6 +420,9 @@ fun NavigationScreen(
     savedId: String? = null,
     /** Sharing the position with the ride group (#199); null = not available on this platform. */
     liveShare: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
+    /** Riders' speeds in the group menu (#433); the switch next to them calls [onRiderSpeeds]. */
+    riderSpeeds: Boolean = true,
+    onRiderSpeeds: (Boolean) -> Unit = {},
     /** Battery saver (#172): off, automatic at low battery, or always. */
     batterySaver: io.github.nanunic9379.rideplan.profile.BatterySaverMode = io.github.nanunic9379.rideplan.profile.BatterySaverMode.OFF,
 ) {
@@ -536,9 +538,9 @@ fun NavigationScreen(
         route = session.navigator.route.line,
         onWarning = { session.speakBreakReminder(friendWarningSpeech(it, units)) },
     )
-    var friendsOpen by remember { mutableStateOf(false) }
-    // Live-share controls are folded into one button (#406); opened by a tap.
-    var liveMenuOpen by remember { mutableStateOf(false) }
+    // The group controls live in one menu (#406, #432), opened by a tap on the "Group" button.
+    var groupMenuOpen by remember { mutableStateOf(false) }
+    var showSpeeds by remember(riderSpeeds) { mutableStateOf(riderSpeeds) }
     // "Show everyone" (#406): all friends and you stay framed until the map is moved by hand.
     var everyone by remember { mutableStateOf(false) }
     // True once the camera sits on the rider: the dot is then drawn by Compose at the focal
@@ -749,35 +751,12 @@ fun NavigationScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.End,
             ) {
-                val liveMenu = shareHub != null || friends != null
-                if (liveMenu && liveMenuOpen) {
-                    LiveSharePanel(
-                        hub = shareHub,
-                        savedId = savedId,
-                        showingEveryone = everyone,
-                        canShowEveryone = friends != null && friends.friends.isNotEmpty(),
-                        onToggleEveryone = {
-                            if (everyone) {
-                                everyone = false
-                            } else {
-                                // Stays in navigation: only the camera stops following until "Recenter".
-                                follow = false
-                                overview = false
-                                focus = null
-                                everyone = true
-                            }
-                            liveMenuOpen = false
-                        },
-                        onOpenList = friends?.let { { liveMenuOpen = false; friendsOpen = true } },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                val groupMenu = shareHub != null || friends != null
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (liveMenu) LiveShareMenuButton(
+                    if (groupMenu) GroupMenuButton(
                         riders = friends?.friends?.size ?: 0,
                         sharing = shareHub?.status?.savedId == savedId && shareHub?.status != null,
-                        expanded = liveMenuOpen,
-                        onClick = { liveMenuOpen = !liveMenuOpen },
+                        onClick = { groupMenuOpen = true },
                     )
                     if (follow) {
                         FilledTonalButton(
@@ -801,15 +780,36 @@ fun NavigationScreen(
         } }
     }
 
-    if (friendsOpen && friends != null) {
-        FriendsSheet(friends.friends, onDismiss = { friendsOpen = false }) { f ->
-            friendsOpen = false
-            follow = false
-            overview = false
-            everyone = false
-            // The friend and you in one view; the friend alone when your position is unknown.
-            focus = listOfNotNull(f.point, update?.position)
-        }
+    if (groupMenuOpen && (shareHub != null || friends != null)) {
+        GroupMenuSheet(
+            hub = shareHub,
+            savedId = savedId,
+            friends = friends?.friends,
+            showingEveryone = everyone,
+            onToggleEveryone = {
+                if (everyone) {
+                    everyone = false
+                } else {
+                    // Stays in navigation: only the camera stops following until "Recenter".
+                    follow = false
+                    overview = false
+                    focus = null
+                    everyone = true
+                }
+                groupMenuOpen = false
+            },
+            showSpeeds = showSpeeds,
+            onShowSpeeds = { showSpeeds = it; onRiderSpeeds(it) },
+            onShow = { f ->
+                groupMenuOpen = false
+                follow = false
+                overview = false
+                everyone = false
+                // The friend and you in one view; the friend alone when your position is unknown.
+                focus = listOfNotNull(f.point, update?.position)
+            },
+            onDismiss = { groupMenuOpen = false },
+        )
     }
 
     // One dialog only (#300): when the ride can still be marked as done, it is offered here

@@ -1502,8 +1502,6 @@
     <string name="group_leave_title">Gruppe verlassen?</string>
     <string name="group_leave_text">Der Gruppenschlüssel wird von diesem Handy gelöscht. Um wieder beizutreten, öffne den QR-Code oder Link der Tour erneut.</string>
     <!-- Friends on the map (#200) -->
-    <string name="friends_button_desc">Freunde auf der Karte: %1$d</string>
-    <string name="friends_title">Freunde</string>
     <string name="friends_empty">Noch keine Positionen deiner Freunde.</string>
     <string name="friend_age_now">gerade eben</string>
     <string name="friend_age_min">vor %1$d Min.</string>
@@ -1517,10 +1515,9 @@
     <string name="friend_warning_stopped">%1$s steht seit einigen Minuten</string>
     <string name="friend_warning_you_behind">Du bist zurückgefallen: Die Gruppe ist %1$s voraus</string>
     <string name="friend_warning_behind">%1$s ist %2$s hinter der Gruppe</string>
-    <string name="live_menu_desc">Live-Teilen-Menü: %1$d Fahrer auf der Karte</string>
+    <string name="live_menu_desc">Gruppenmenü: %1$d Fahrer auf der Karte</string>
     <string name="live_show_everyone">Alle anzeigen</string>
     <string name="live_riders_list">Fahrerliste</string>
-    <string name="live_menu_close">Live-Teilen-Menü schließen</string>
     <string name="live_share_start">Meinen Standort mit der Gruppe teilen</string>
     <string name="live_share_stop">Teilen beenden</string>
     <string name="live_share_on">Dein Standort wird mit der Gruppe geteilt</string>
@@ -1529,6 +1526,11 @@
     <string name="live_share_stopped_arrived">Du bist angekommen: Standort wird nicht mehr geteilt.</string>
     <string name="live_share_stopped_time">Standortfreigabe nach 8 Stunden beendet.</string>
     <string name="live_share_dismiss">OK</string>
+    <string name="live_menu_label">Gruppe</string>
+    <string name="live_menu_title">Gruppenausfahrt</string>
+    <string name="friend_speed_now">jetzt %1$s</string>
+    <string name="friend_speed_cruise">Reisetempo %1$s</string>
+    <string name="friend_speeds_switch">Tempo der Fahrer anzeigen</string>
     <string name="battery_saver_title">Energiesparen beim Navigieren</string>
     <string name="battery_saver_off">Aus</string>
     <string name="battery_saver_auto">Automatisch</string>

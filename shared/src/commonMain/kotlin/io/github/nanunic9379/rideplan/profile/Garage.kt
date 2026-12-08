@@ -218,6 +218,8 @@ data class AppSettings(
     val roadMixOnSheet: Boolean = true,
     /** Riding time before a break reminder, in minutes; zero turns it off. */
     val breakReminderMinutes: Int = 120,
+    /** Riders' current and cruising speed in the group menu during navigation (#433). */
+    val riderSpeeds: Boolean = true,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */
     val autoRecenter: Boolean = true,
     /** Warnings before tight hairpins during navigation. */

@@ -1503,8 +1503,6 @@
     <string name="group_leave_title">¿Salir del grupo?</string>
     <string name="group_leave_text">La clave del grupo se borra de este teléfono. Para volver a unirte, abre de nuevo el código QR o el enlace de la ruta.</string>
     <!-- Friends on the map (#200) -->
-    <string name="friends_button_desc">Amigos en el mapa: %1$d</string>
-    <string name="friends_title">Amigos</string>
     <string name="friends_empty">Aún no hay posiciones de tus amigos.</string>
     <string name="friend_age_now">ahora mismo</string>
     <string name="friend_age_min">hace %1$d min</string>
@@ -1518,10 +1516,9 @@
     <string name="friend_warning_stopped">%1$s lleva unos minutos sin moverse</string>
     <string name="friend_warning_you_behind">Te has quedado atrás: el grupo va %1$s por delante</string>
     <string name="friend_warning_behind">%1$s va %2$s por detrás del grupo</string>
-    <string name="live_menu_desc">Menú de compartir en vivo: %1$d motoristas en el mapa</string>
+    <string name="live_menu_desc">Menú del grupo: %1$d motoristas en el mapa</string>
     <string name="live_show_everyone">Mostrar a todos</string>
     <string name="live_riders_list">Lista de motoristas</string>
-    <string name="live_menu_close">Cerrar el menú de compartir en vivo</string>
     <string name="live_share_start">Compartir mi posición con el grupo</string>
     <string name="live_share_stop">Dejar de compartir</string>
     <string name="live_share_on">Tu posición se comparte con el grupo</string>
@@ -1530,6 +1527,11 @@
     <string name="live_share_stopped_arrived">Has llegado: ya no se comparte tu posición.</string>
     <string name="live_share_stopped_time">Se dejó de compartir la posición tras 8 horas.</string>
     <string name="live_share_dismiss">OK</string>
+    <string name="live_menu_label">Grupo</string>
+    <string name="live_menu_title">Ruta en grupo</string>
+    <string name="friend_speed_now">ahora %1$s</string>
+    <string name="friend_speed_cruise">crucero %1$s</string>
+    <string name="friend_speeds_switch">Mostrar la velocidad de los motoristas</string>
     <string name="battery_saver_title">Ahorro de batería al navegar</string>
     <string name="battery_saver_off">No</string>
     <string name="battery_saver_auto">Automático</string>
