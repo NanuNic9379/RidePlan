@@ -1706,4 +1706,19 @@
     <string name="loop_not_covered">No hay datos de carreteras en el teléfono aquí. Descarga primero esta zona y vuelve a intentarlo.</string>
     <string name="loop_no_route">No se encontró ninguna ruta circular desde aquí. Prueba otra longitud o mueve la salida.</string>
     <string name="whats_new_503_loops">Ruta circular desde aquí: di cuántos km o cuánto tiempo y la app encuentra rutas circulares desde donde estás, con las carreteras del teléfono. Elige una y será una ruta normal. Se puede desactivar en los ajustes.</string>
+    <string name="places_title">Lugares guardados</string>
+    <plurals name="places_count">
+        <item quantity="one">%1$d lugar</item>
+        <item quantity="other">%1$d lugares</item>
+    </plurals>
+    <string name="places_text">Casa, trabajo, cualquier sitio al que vayas a menudo. Se quedan en este teléfono: nunca se añaden a una ruta compartida, a un enlace ni a un informe. A diferencia de las zonas privadas, se guardan con la posición exacta.</string>
+    <string name="places_empty">Aún no hay lugares guardados. Añade uno y aparecerá en el mapa Explorar, a un toque de la carretera más rápida.</string>
+    <string name="places_add">Añadir un lugar</string>
+    <string name="places_switch">Ir a lugares guardados</string>
+    <string name="places_switch_help">Muestra tus primeros lugares en el mapa Explorar. Toca uno y la navegación empieza por la carretera más rápida desde donde estás, sin guardar una ruta.</string>
+    <string name="places_move_up">Subir</string>
+    <string name="places_here">Mi posición</string>
+    <string name="places_here_failed">La posición no está disponible ahora. Elige otra opción.</string>
+    <string name="places_full">Has llegado al límite de lugares guardados. Elimina uno para añadir otro.</string>
+    <string name="whats_new_505_places">Lugares guardados: añade casa o trabajo, tócalos en el mapa Explorar y la navegación empieza por la carretera más rápida desde donde estás, sin guardar una ruta. Los lugares nunca salen del teléfono. Se desactivan en Lugares guardados.</string>
 </resources>

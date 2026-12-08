@@ -235,6 +235,8 @@ data class ProfileData(
     val rides: List<SavedRide> = emptyList(),
     /** Places cut out of every shared ride (#6). */
     val privateZones: List<PrivateZone> = emptyList(),
+    /** Home, work and other places to go to from here (#170). Phone and backup only. */
+    val places: List<SavedPlace> = emptyList(),
     /** Photographer places saved on this device (#254). */
     val photoSpots: List<PhotoSpot> = emptyList(),
     /** The garage (#21). */
@@ -480,6 +482,22 @@ data class ProfileData(
 
     fun deletePhotoSpot(id: String): ProfileData = copy(photoSpots = photoSpots.filterNot { it.id == id })
 
+    /** Adds a place, or replaces the one with the same id; the list is capped. */
+    fun savePlace(place: SavedPlace): ProfileData {
+        if (places.any { it.id == place.id }) return copy(places = places.map { if (it.id == place.id) place else it })
+        if (places.size >= SavedPlace.MAX_PLACES) return this
+        return copy(places = places + place)
+    }
+
+    fun deletePlace(id: String): ProfileData = copy(places = places.filterNot { it.id == id })
+
+    /** Moves a place one step earlier; the first [SavedPlace.QUICK] are in the Explore row. */
+    fun movePlaceUp(id: String): ProfileData {
+        val i = places.indexOfFirst { it.id == id }
+        if (i <= 0) return this
+        return copy(places = places.toMutableList().apply { add(i - 1, removeAt(i)) })
+    }
+
     fun deleteZone(id: String): ProfileData = copy(privateZones = privateZones.filter { it.id != id })
 
     /** Adds or replaces a bike. The first bike, or one marked [default], becomes the default. */
@@ -546,6 +564,7 @@ data class ProfileData(
             profile = p,
             rides = merged.values.sortedByDescending { it.savedAt },
             privateZones = (privateZones + other.privateZones).distinctBy { it.id },
+            places = (places + other.places).distinctBy { it.id }.take(SavedPlace.MAX_PLACES),
             photoSpots = (photoSpots + other.photoSpots).distinctBy { it.id },
             tracks = (tracks + other.tracks).distinctBy { it.rideId to it.day },
             bikes = all,

@@ -20,6 +20,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_493_prices
 import io.github.nanunic9379.rideplan.resources.whats_new_496_trends
 import io.github.nanunic9379.rideplan.resources.whats_new_500_follow
 import io.github.nanunic9379.rideplan.resources.whats_new_504_motion
+import io.github.nanunic9379.rideplan.resources.whats_new_505_places
 import io.github.nanunic9379.rideplan.resources.whats_new_500_sunset
 import io.github.nanunic9379.rideplan.resources.whats_new_503_loops
 import io.github.nanunic9379.rideplan.ui.AppIcons
@@ -99,6 +100,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             504,
             listOf(Highlight(AppIcons.Tune, Res.string.whats_new_504_motion)),
+        ),
+        // Saved places and one-tap "Go to" from Explore (#170).
+        WhatsNewRelease(
+            505,
+            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_505_places)),
         ),
     )
 

@@ -59,6 +59,9 @@ import io.github.nanunic9379.rideplan.profile.HistoryFilter
 import io.github.nanunic9379.rideplan.profile.Period
 import io.github.nanunic9379.rideplan.profile.PeriodStats
 import io.github.nanunic9379.rideplan.profile.PrivateZonesSection
+import io.github.nanunic9379.rideplan.profile.SavedPlacesSection
+import io.github.nanunic9379.rideplan.resources.places_title
+import io.github.nanunic9379.rideplan.ride.currentPosition
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.TYRES_MAX_LENGTH
@@ -442,6 +445,14 @@ fun LogPage(store: ProfileStore, rides: RideScreenState) {
                 }
             }
         }
+    }
+}
+
+/** Saved places (#170) on a page of their own; "My position" needs the phone's navigation. */
+@Composable
+fun PlacesPage(store: ProfileStore, rides: RideScreenState, navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform?) {
+    SubPage(stringResource(Res.string.places_title), onBack = { rides.back() }) {
+        SavedPlacesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } })
     }
 }
 
