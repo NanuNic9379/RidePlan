@@ -64,8 +64,21 @@ object RideLink {
         return PREFIX + Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(fields.joinToString("\n").encodeToByteArray())
     }
 
-    fun decode(link: String): Shared {
+    /** Longest link payload accepted (base64 characters); a real ride link is far below this. */
+    internal const val MAX_PAYLOAD = 2_000_000
+
+    /** Any malformed, truncated or oversized link is [ImportError.LINK_BROKEN]; nothing else escapes. */
+    fun decode(link: String): Shared = try {
+        decodeChecked(link)
+    } catch (e: ImportException) {
+        throw e
+    } catch (e: Exception) {
+        throw ImportException(ImportError.LINK_BROKEN, e::class.simpleName)
+    }
+
+    private fun decodeChecked(link: String): Shared {
         val data = pattern.find(link)?.groupValues?.get(1) ?: throw ImportException(ImportError.LINK_BROKEN)
+        if (data.length > MAX_PAYLOAD) throw ImportException(ImportError.LINK_BROKEN)
         val text = runCatching {
             Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL).decode(data).decodeToString()
         }.getOrElse { throw ImportException(ImportError.LINK_BROKEN) }

@@ -497,6 +497,14 @@
     <string name="info_coffee_text">Wenn dir RidePlan nützt: öffnet sich im Browser</string>
     <string name="info_report">Problem melden</string>
     <string name="info_report_text">Öffnet deine Mail-App mit einem Entwurf. Es wird nichts gesendet, bis du auf Senden tippst.</string>
+    <string name="crash_report_title">RidePlan wurde beim letzten Mal unerwartet beendet</string>
+    <string name="crash_report_text">Bericht teilen, um bei der Behebung zu helfen? Er enthält den Fehler, die App-Version, die Android-Version und das Handymodell, keine Orte oder Touren. Es wird nichts gesendet, außer du wählst, wohin du ihn teilst.</string>
+    <string name="crash_report_share">Teilen</string>
+    <string name="crash_report_dismiss">Verwerfen</string>
+    <string name="crash_report_switch">Absturzberichte speichern</string>
+    <string name="crash_report_switch_text">Behält den letzten Absturz nur auf deinem Handy, damit du ihn teilen kannst. Nie automatisch gesendet.</string>
+    <string name="crash_report_share_row">Letzten Absturzbericht teilen</string>
+    <string name="crash_report_share_row_text">Wähle, wohin er geht, zum Beispiel per Mail</string>
     <string name="soon_title">Demnächst</string>
     <string name="soon_friends">Freunde und Gruppen</string>
     <string name="soon_friends_text">Wo die anderen während der Tour sind</string>

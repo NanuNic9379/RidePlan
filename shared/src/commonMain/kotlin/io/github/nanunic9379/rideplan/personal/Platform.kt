@@ -67,6 +67,8 @@ class PlatformActions(
     val resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
     /** Opens the mail app with a prefilled problem report (#308); null = not offered. */
     val reportProblem: ((subject: String, body: String) -> Unit)? = null,
+    /** Local crash report of the last crash (#388); null where the platform keeps none. */
+    val crashReport: CrashReportActions? = null,
     /** Phone details for the problem report, e.g. "14 (API 34)" and "Google Pixel 8". */
     val deviceInfo: ProblemReport.Device? = null,
     /** Crash alert (#310): calls and messages from the phone; null where the phone cannot. */

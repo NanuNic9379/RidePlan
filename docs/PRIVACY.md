@@ -5,6 +5,12 @@
 RidePlan **collects no data**. It has no accounts, ads, usage statistics or automatic
 crash reporting. Rides, stops and settings stay on the phone.
 
+**Local crash file.** If the app crashes, it keeps the last stack trace in one private file on the
+phone (app version, Android version, phone model; links, ride payloads, coordinates and long
+encoded data are removed). It is never sent automatically: next time you open the app you can share
+it through Android's share sheet (for example by mail) or dismiss it, which deletes it. You can also
+share it later from Info, or turn the file off there (turning it off deletes it).
+
 The app uses the internet only for the things below, and in those cases the server contacted sees,
 as with any web page, the phone's IP address and the time of the request.
 
