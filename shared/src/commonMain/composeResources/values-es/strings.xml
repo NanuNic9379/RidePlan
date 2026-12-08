@@ -1271,7 +1271,7 @@
     <string name="tour_share_title">Compartir y zonas privadas</string>
     <string name="tour_share_text">Comparte una ruta como archivo GPX, código QR o enlace. Añade tu casa como zona privada y se recorta de todo lo que compartes.</string>
     <string name="tour_group_title">En grupo</string>
-    <string name="tour_group_text">Durante una salida en grupo el botón Grupo lista a cada motorista con su velocidad. Ve hasta quien se ha parado o toma el camino más rápido a la llegada, y luego vuelve a la ruta del grupo.</string>
+    <string name="tour_group_text">Durante una salida en grupo el botón Grupo lista a cada motorista con su velocidad. Ve hasta quien se ha parado o toma el camino más rápido a la llegada, y luego vuelve a la ruta del grupo. Desde el mismo menú, quien está en casa puede seguiros con un enlace.</string>
     <string name="tour_garage_title">Garaje, neumáticos y mantenimiento</string>
     <string name="tour_garage_text">Añade tus motos en Tú, Garaje, con los neumáticos y el día en que los montaste. Indica el cuentakilómetros y RidePlan te avisa cuando tocan cadena, aceite, neumáticos o frenos.</string>
     <string name="tour_outing_title">Cada salida, curva a curva</string>
@@ -1562,6 +1562,12 @@
     <string name="friend_speeds_switch">Mostrar la velocidad de los motoristas</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Desvíos: ir hasta un motorista o tomar el camino más rápido</string>
+    <string name="follow_switch">Enlaces para seguir desde casa</string>
+    <string name="follow_share">Compartir un enlace para seguir desde casa</string>
+    <string name="follow_confirm_title">¿Compartir un enlace para seguir la ruta?</string>
+    <string name="follow_confirm_text">Cualquiera con este enlace ve en un mapa, en su navegador, las posiciones en directo de todos los que comparten en este grupo, cada vez que comparten, hasta que se cambie el grupo. Si nadie comparte no se ve nada, y las posiciones dentro de las zonas privadas nunca se envían. Acordadlo antes con el grupo.</string>
+    <string name="follow_confirm_ok">Compartir el enlace</string>
+    <string name="follow_share_text">Sigue nuestra ruta en directo en el mapa (sin app): %1$s</string>
     <string name="detour_go">Ir allí</string>
     <string name="detour_go_desc">Ir hasta %1$s, la ruta del grupo queda en pausa</string>
     <string name="detour_fastest">Tomar el camino más rápido</string>
@@ -1647,6 +1653,7 @@
     <string name="trends_missing">No hay suficientes curvas en estos periodos para este valor.</string>
     <string name="trends_chart_description">%1$s, de %2$s a %3$s</string>
     <string name="whats_new_496_trends">Evolución de la conducción: desde las curvas de una salida, ve cómo cambian semana a semana la inclinación a izquierda y derecha, frenar inclinado y las correcciones. Se queda en tu teléfono y se puede desactivar.</string>
+    <string name="whats_new_500_follow">Seguir desde casa: en el menú Grupo comparte un enlace para que familia y amigos vean al grupo en un mapa en su navegador mientras compartís. Cifrado, sin app y se puede desactivar.</string>
     <plurals name="trends_based_on">
         <item quantity="one">De %1$d salida con datos de inclinación.</item>
         <item quantity="other">De %1$d salidas con datos de inclinación.</item>

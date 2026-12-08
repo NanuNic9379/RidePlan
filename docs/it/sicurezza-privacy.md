@@ -108,6 +108,13 @@ esce dal telefono.
 - **Ricevere.** Con un giro di gruppo aperto o in navigazione l'app ascolta l'argomento del gruppo sui
   tuoi relay per mostrare gli amici sulla mappa; così non invia nessuna tua posizione. Le posizioni
   degli amici restano solo in memoria.
+- **Link per chi segue da casa (spento di default).** Nel menu del gruppo, in navigazione, puoi
+  accendere "Link per chi segue da casa" e condividere un link a una pagina web dove chi è a casa vede le
+  posizioni del gruppo. Il link porta una chiave di sola lettura derivata da quella del gruppo (mai la
+  chiave del gruppo), i relay, il nome e il percorso senza le tue zone private, tutto dopo il `#`, che
+  il browser non manda a nessun server. La pagina ascolta e decifra nel browser, senza tracker. Chi ha
+  il link segue le posizioni finché le condividete, fino a un nuovo gruppo; la chiave è simmetrica, quindi
+  potrebbe anche falsificarle: mandalo solo a persone fidate.
 
 I dettagli sono nella sezione "Sharing your position with the group" di [PRIVACY.md](../PRIVACY.md).
 

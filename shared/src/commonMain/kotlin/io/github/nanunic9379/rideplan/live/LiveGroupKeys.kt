@@ -25,14 +25,18 @@ import io.github.nanunic9379.rideplan.social.hex
  * The topic tag lets relays route events to the group without understanding them; it changes
  * every window, so an outsider who sees two windows cannot tell they belong to the same group.
  */
-class LiveGroupKeys(groupSecret: ByteArray) {
-    init {
-        require(groupSecret.size == 32) { "group secret must be 32 bytes" }
-    }
+class LiveGroupKeys private constructor(
+    internal val conversationKey: ByteArray,
+    private val topicKey: ByteArray,
+) {
+    constructor(groupSecret: ByteArray) : this(derive(groupSecret, CONVERSATION_LABEL), derive(groupSecret, TOPIC_LABEL))
 
-    private val prk = Hkdf.extract(SALT, groupSecret)
-    internal val conversationKey: ByteArray = Hkdf.expand(prk, "nip44-v2 conversation key".encodeToByteArray(), 32)
-    private val topicKey = Hkdf.expand(prk, "topic key".encodeToByteArray(), 32)
+    /**
+     * The read key of a follow link (#453): the two derived keys above, never the group secret.
+     * Enough to find and decrypt the group's positions; not enough to find the secret again
+     * (HKDF is one-way), so not enough to open the ride link, join the group or compute its id.
+     */
+    fun followKey(): FollowKey = FollowKey.of(conversationKey + topicKey)
 
     /** Topic tag value of [window] (32 lowercase hex characters). */
     fun topic(window: Long): String {
@@ -47,6 +51,20 @@ class LiveGroupKeys(groupSecret: ByteArray) {
     }
 
     companion object {
+        /** The keys of a follow link (#453): the same topics and conversation key as the group's. */
+        fun of(follow: FollowKey): LiveGroupKeys {
+            val b = follow.bytes
+            return LiveGroupKeys(b.copyOfRange(0, 32), b.copyOfRange(32, 64))
+        }
+
+        private const val CONVERSATION_LABEL = "nip44-v2 conversation key"
+        private const val TOPIC_LABEL = "topic key"
+
+        private fun derive(groupSecret: ByteArray, label: String): ByteArray {
+            require(groupSecret.size == 32) { "group secret must be 32 bytes" }
+            return Hkdf.expand(Hkdf.extract(SALT, groupSecret), label.encodeToByteArray(), 32)
+        }
+
         /** Ten minutes: short enough to stop long-term linking, long enough to rarely resubscribe. */
         const val WINDOW_SECONDS = 600L
         private val SALT = "rideplan-live-v1".encodeToByteArray()

@@ -161,6 +161,7 @@ import io.github.nanunic9379.rideplan.resources.nav_notice_stop
 import io.github.nanunic9379.rideplan.resources.live_share_stop
 import io.github.nanunic9379.rideplan.resources.nav_off_track
 import io.github.nanunic9379.rideplan.resources.nav_overview
+import io.github.nanunic9379.rideplan.resources.follow_share_text
 import io.github.nanunic9379.rideplan.resources.nav_paused_text
 import io.github.nanunic9379.rideplan.resources.nav_permission_allow
 import io.github.nanunic9379.rideplan.resources.nav_permission_text
@@ -426,6 +427,11 @@ fun NavigationScreen(
     /** Detours from the group route in the group menu (#407); the switch next to them calls [onGroupDetours]. */
     groupDetours: Boolean = true,
     onGroupDetours: (Boolean) -> Unit = {},
+    /** "Share a follow link for people at home" in the group menu (#453); the switch calls [onFollowLinks]. */
+    followLinks: Boolean = false,
+    onFollowLinks: (Boolean) -> Unit = {},
+    /** The system share sheet for a text; null hides the follow link. */
+    shareText: ((String) -> Unit)? = null,
     /** Battery saver (#172): off, automatic at low battery, or always. */
     batterySaver: io.github.nanunic9379.rideplan.profile.BatterySaverMode = io.github.nanunic9379.rideplan.profile.BatterySaverMode.OFF,
     /** The app is in the small floating window (#439): only the next turn is shown, the rest keeps running. */
@@ -548,6 +554,8 @@ fun NavigationScreen(
     var groupMenuOpen by remember { mutableStateOf(false) }
     var showSpeeds by remember(riderSpeeds) { mutableStateOf(riderSpeeds) }
     var showDetours by remember(groupDetours) { mutableStateOf(groupDetours) }
+    var showFollow by remember(followLinks) { mutableStateOf(followLinks) }
+    val followText = stringResource(Res.string.follow_share_text, FOLLOW_LINK_SLOT)
     io.github.nanunic9379.rideplan.live.FollowDetourRider(session, friends?.friends)
     // "Show everyone" (#406): all friends and you stay framed until the map is moved by hand.
     var everyone by remember { mutableStateOf(false) }
@@ -837,6 +845,17 @@ fun NavigationScreen(
                     session.resumeGroupRoute()
                 },
             ),
+            follow = if (shareHub != null && shareText != null) io.github.nanunic9379.rideplan.live.FollowLinkActions(
+                enabled = showFollow,
+                onEnabled = { showFollow = it; onFollowLinks(it) },
+                onShare = {
+                    // The group route, not a detour: followers see where the group rides.
+                    shareHub.followLink(savedId, ride.name, session.plannedRoute.line.points)?.let { link ->
+                        groupMenuOpen = false
+                        shareText(followText.replace(FOLLOW_LINK_SLOT, link))
+                    }
+                },
+            ) else null,
         )
     }
 
@@ -1134,6 +1153,8 @@ private fun RiderChevron(modifier: Modifier) {
 }
 
 private val RIDER_SIZE = 30.dp
+/** Where the follow link goes in its share text (#453). */
+private const val FOLLOW_LINK_SLOT = "@@link@@"
 private const val PROGRESS_STEP_M = 8.0
 private const val RECENTER_MS = 700.0
 

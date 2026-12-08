@@ -227,6 +227,11 @@ data class AppSettings(
     val riderSpeeds: Boolean = true,
     /** "Go to this rider" and "Take the fastest way" in the group menu during navigation (#407). */
     val groupDetours: Boolean = true,
+    /**
+     * "Share a follow link for people at home" in the group menu (#453). Off by default like
+     * position sharing itself: a follow link shows the whole group's positions outside the group.
+     */
+    val followLinks: Boolean = false,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */
     val autoRecenter: Boolean = true,
     /** Keep a small floating window with the next turn when the rider leaves the app while navigating (#439). */

@@ -25,7 +25,7 @@ class WhatsNewCatalogTest {
     @Test
     fun listsEveryReleaseSinceTheLastSeenNewestFirst() {
         // Skipped versions: updating from 239 straight to 500 shows every release in between, once.
-        assertEquals(listOf(496, 493, 418, 240), codesSince(500, lastSeen = 239))
+        assertEquals(listOf(500, 496, 493, 418, 240), codesSince(500, lastSeen = 239))
         assertEquals(listOf(493, 418), codesSince(493, lastSeen = 300))
         // Releases newer than the installed build are not shown yet.
         assertEquals(listOf(418), codesSince(450, lastSeen = 300))
@@ -56,7 +56,8 @@ class WhatsNewCatalogTest {
         assertFalse(WhatsNewCatalog.shouldShow(500, isDebugBuild = false, lastSeenVersionCode = null, freshInstall = true))
         // An update from a version that never stored what it showed still gets the newest highlights only.
         assertTrue(WhatsNewCatalog.shouldShow(240, isDebugBuild = false, lastSeenVersionCode = null, freshInstall = false))
-        assertEquals(listOf(496), codesSince(500, lastSeen = null))
+        assertEquals(listOf(500), codesSince(500, lastSeen = null))
+        assertEquals(listOf(496), codesSince(499, lastSeen = null))
         // The first update after a fresh install (which stored its own code) shows as usual.
         assertTrue(WhatsNewCatalog.shouldShow(245, isDebugBuild = false, lastSeenVersionCode = 238, freshInstall = false))
     }

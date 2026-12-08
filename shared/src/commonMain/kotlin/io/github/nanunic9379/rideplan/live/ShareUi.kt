@@ -24,7 +24,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import io.github.nanunic9379.rideplan.resources.follow_confirm_ok
+import io.github.nanunic9379.rideplan.resources.follow_confirm_text
+import io.github.nanunic9379.rideplan.resources.follow_confirm_title
+import io.github.nanunic9379.rideplan.resources.follow_share
+import io.github.nanunic9379.rideplan.resources.follow_switch
+import io.github.nanunic9379.rideplan.resources.route_cancel
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
@@ -127,6 +138,17 @@ fun ShareStoppedBanner(hub: LiveShareHub, modifier: Modifier = Modifier) {
 }
 
 /**
+ * "Share a follow link for people at home" in the group menu (#453): shown only while [enabled]
+ * (the switch next to it, off by default), and [onShare] runs only after the rider confirmed the
+ * warning that anyone with the link sees the group's live positions.
+ */
+class FollowLinkActions(
+    val enabled: Boolean,
+    val onEnabled: (Boolean) -> Unit,
+    val onShare: () -> Unit,
+)
+
+/**
  * The one control the map keeps for the group (#406, #432): a group icon, the word "Group" and how
  * many riders are on the map. Filled while the rider shares. A tap opens [GroupMenuSheet], where
  * sharing, "Show everyone" and the riders are.
@@ -171,7 +193,27 @@ fun GroupMenuSheet(
     onDismiss: () -> Unit,
     /** Detours from the group route (#407); null when the ride cannot have them. */
     detours: GroupDetourActions? = null,
+    /** "Follow from home" links (#453); null when the ride has no group to follow. */
+    follow: FollowLinkActions? = null,
 ) {
+    var confirmFollow by remember { mutableStateOf(false) }
+    if (confirmFollow && follow != null) {
+        AlertDialog(
+            onDismissRequest = { confirmFollow = false },
+            title = { Text(stringResource(Res.string.follow_confirm_title)) },
+            text = { Text(stringResource(Res.string.follow_confirm_text)) },
+            confirmButton = {
+                TextButton(onClick = { confirmFollow = false; follow.onShare() }, Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(Res.string.follow_confirm_ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmFollow = false }, Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(Res.string.route_cancel))
+                }
+            },
+        )
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         LazyColumn(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp),
@@ -205,6 +247,28 @@ fun GroupMenuSheet(
                 }
                 if (detours.enabled && detours.active != Detour.Fastest) item(key = "fastest") {
                     FastestWayButton(detours.onFastest, Modifier.fillMaxWidth())
+                }
+            }
+            if (follow != null) {
+                item(key = "follow-switch") {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                            .toggleable(value = follow.enabled, role = Role.Switch, onValueChange = follow.onEnabled),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(Res.string.follow_switch), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                        Switch(checked = follow.enabled, onCheckedChange = null)
+                    }
+                }
+                if (follow.enabled) item(key = "follow-share") {
+                    FilledTonalButton(
+                        onClick = { confirmFollow = true },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                        shape = Radius.Control,
+                    ) {
+                        Icon(AppIcons.Share, contentDescription = null, modifier = Modifier.size(24.dp))
+                        Text(stringResource(Res.string.follow_share), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 8.dp))
+                    }
                 }
             }
             if (friends != null) {

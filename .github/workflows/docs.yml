@@ -27,3 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check links and diagrams
         run: python3 scripts/check_docs.py
+      # The follow page (#453) decrypts the vector written by FollowVectorTest.kt; Node's built-in
+      # test runner and WebCrypto, nothing installed.
+      - name: Follow page decrypts the app's test vector
+        run: node --test docs/follow/test/follow-crypto.test.mjs

@@ -1271,7 +1271,7 @@
     <string name="tour_share_title">Partage et zones privées</string>
     <string name="tour_share_text">Partagez une balade en fichier GPX, en code QR ou par lien. Ajoutez votre domicile comme zone privée et il est retiré de tout ce que vous partagez.</string>
     <string name="tour_group_title">Rouler en groupe</string>
-    <string name="tour_group_text">Pendant une sortie en groupe le bouton Groupe liste chaque motard avec sa vitesse. Rejoignez celui qui s’est arrêté ou prenez le plus rapide vers l’arrivée, puis revenez à l’itinéraire du groupe.</string>
+    <string name="tour_group_text">Pendant une sortie en groupe le bouton Groupe liste chaque motard avec sa vitesse. Rejoignez celui qui s’est arrêté ou prenez le plus rapide vers l’arrivée, puis revenez à l’itinéraire du groupe. Depuis le même menu, vos proches peuvent vous suivre avec un lien.</string>
     <string name="tour_garage_title">Garage, pneus et entretien</string>
     <string name="tour_garage_text">Ajoutez vos motos dans Moi, Garage, avec les pneus et le jour où vous les avez montés. Indiquez le compteur et RidePlan vous rappelle quand chaîne, huile, pneus ou freins sont à faire.</string>
     <string name="tour_outing_title">Chaque sortie, virage par virage</string>
@@ -1562,6 +1562,12 @@
     <string name="friend_speeds_switch">Afficher la vitesse des motards</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Détours : rejoindre un motard ou prendre le plus rapide</string>
+    <string name="follow_switch">Liens pour suivre depuis la maison</string>
+    <string name="follow_share">Partager un lien pour suivre depuis la maison</string>
+    <string name="follow_confirm_title">Partager un lien pour suivre la sortie ?</string>
+    <string name="follow_confirm_text">Toute personne ayant ce lien voit sur une carte, dans son navigateur, les positions en direct de tous ceux qui partagent dans ce groupe, chaque fois qu’ils partagent, jusqu’à ce que le groupe change. Si personne ne partage, rien ne s’affiche, et les positions dans les zones privées ne sont jamais envoyées. Mettez-vous d’accord avec le groupe avant.</string>
+    <string name="follow_confirm_ok">Partager le lien</string>
+    <string name="follow_share_text">Suivez notre sortie en direct sur la carte (sans application) : %1$s</string>
     <string name="detour_go">Rejoindre</string>
     <string name="detour_go_desc">Rejoindre %1$s, l’itinéraire du groupe est mis en pause</string>
     <string name="detour_fastest">Prendre le plus rapide</string>
@@ -1647,6 +1653,7 @@
     <string name="trends_missing">Pas assez de virages sur ces périodes pour cette valeur.</string>
     <string name="trends_chart_description">%1$s, de %2$s à %3$s</string>
     <string name="whats_new_496_trends">Évolution de la conduite : depuis les virages d'une sortie, voyez comment l'angle à gauche et à droite, le ralentissement sur l'angle et les corrections évoluent semaine après semaine. Reste sur votre téléphone et peut être désactivée.</string>
+    <string name="whats_new_500_follow">Suivre depuis la maison : dans le menu Groupe, partagez un lien pour que famille et amis voient le groupe sur une carte dans leur navigateur pendant que vous partagez. Chiffré, sans application, et désactivable.</string>
     <plurals name="trends_based_on">
         <item quantity="one">D'après %1$d sortie avec des données d'angle.</item>
         <item quantity="other">D'après %1$d sorties avec des données d'angle.</item>

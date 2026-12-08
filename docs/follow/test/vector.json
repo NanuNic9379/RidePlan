@@ -1,0 +1,34 @@
+{
+    "about": "Made by FollowVectorTest.kt (#453): a follow link and a position event the page must decrypt.",
+    "link": "https://nanunic9379.github.io/RidePlan/follow/#ZjEKS0ZPNnB4bHFDYVp4aHF0LVI3ak1LZTBoT2V3WWNaWWZoUFJVQ1psX1hWbmRmSEpCa3lzYlNabXJENV9mQzhaeUg4ZV9ycXJ6U2ZFR3VwU2pwZHAzSEEKcmVsYXkuZGFtdXMuaW8sbm9zLmxvbApMYWdvIGRpIENvbW8Kb2dydkdfbWx2QF95Rl95Rm93SF9zTl9wUm93SA",
+    "now": 1765000000,
+    "topics": [
+        "c5945927f2c22e60a1b704e8de0484a7",
+        "89139971584530f60928bcfafb06df6b"
+    ],
+    "event": {
+        "id": "74d8d33ec1bae8185ec13e26ca2b09dc1447b41eeb6b5aa03924d5d74b933017",
+        "pubkey": "f70207ff338d4e83c89a18e1b7d19e10c91037ab086aa2fb2498f2ffa402ae52",
+        "created_at": 1765000000,
+        "kind": 24711,
+        "tags": [
+            [
+                "t",
+                "c5945927f2c22e60a1b704e8de0484a7"
+            ]
+        ],
+        "content": "Apg3svTrT+UKQyukHBFIwQmaGceLscaWLp5nTOLnPR1Tw+RuHirPbQlV6U0zYgl5ttBf55EyLYSakwOz/K9y/IaSo7znCfBI27aqjeEv3pGLxBNdEhaNxFzOqAUHFfIULRpFt1sa+w9GIv0qzKAdal8i/bW1UeWFJHojWWRr27U0TWil0lUplwjKR2Cnb6wwDp2L1k6iZFxPK2q2+TVhlyMgBRRwBOnururz7chLZ1q5D89Vn1RY6/oi8181272hA8rr4f+4S5xgN1rQDRfLNvf2CKKI7HrHQkigJjp/RQXmVP8=",
+        "sig": "1935c5e1409380f25d1735724c0b75a80419828d7a3a89411390815685bd7964759401a327931b3f8e691889c23a53cb0833518d9eacd8959c6a750bed906d58"
+    },
+    "expected": {
+        "rider": "f70207ff338d4e83c89a18e1b7d19e10c91037ab086aa2fb2498f2ffa402ae52",
+        "nickname": "Anna 🏍",
+        "lat": 45.8612,
+        "lon": 9.1346,
+        "speedKmh": 50,
+        "headingDeg": 90.0,
+        "stopped": false,
+        "sequence": 7,
+        "sentAt": 1765000000
+    }
+}
