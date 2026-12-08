@@ -1,0 +1,64 @@
+name: Prices
+
+# Fuel prices and motorcycle toll rates for the ride estimates (#436): data/prices.py builds a
+# small prices.json from official open data (EU Weekly Oil Bulletin, MIMIT prezzi carburanti) and
+# the hand-kept data/toll-rates.json, and publishes it in the "prices" Release. The app downloads
+# it at most once a day with a plain GET, no data sent. Sources and licences: data/PRICES.md.
+# GitHub turns a schedule off after 60 days without activity in the repository: if that happens,
+# turn it back on in Actions > Prices. The app keeps working with its last copy or built-in values.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every day at 06:30 UTC, after MIMIT publishes the prices of 8:00 of the day before.
+    - cron: "30 6 * * *"
+  push:
+    # Only main: a push to a pull request branch must never publish the data.
+    branches: [main]
+    paths:
+      - .github/workflows/prices.yml
+      - data/prices.py
+      - data/toll-rates.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish prices.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test
+        run: python3 -m unittest data/test_prices.py
+      - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The file published last time: a source that is down today keeps its countries from it.
+          gh release download prices --pattern prices.json --dir previous 2>/dev/null || true
+          python3 data/prices.py build prices.json --previous=previous/prices.json
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view prices >/dev/null 2>&1; then
+            {
+              echo "Fuel prices and motorcycle toll rates for the ride estimates of the app (#436)."
+              echo "The app downloads prices.json by itself, at most once a day."
+              echo
+              echo "Petrol prices: European Commission, Weekly Oil Bulletin (CC BY 4.0), converted to EUR per litre;"
+              echo "Italy: MIMIT open data \"prezzi carburanti\" (IODL 2.0), median self-service price."
+              echo "Toll rates: approximate values kept by hand in data/toll-rates.json. Details: data/PRICES.md."
+            } > notes.md
+            gh release create prices --target main --prerelease --latest=false \
+              --title "Prices" --notes-file notes.md
+          fi
+          gh release upload prices prices.json --clobber

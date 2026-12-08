@@ -415,6 +415,7 @@ class MainActivity : ComponentActivity() {
             ),
             whatsNew = whatsNewActions,
             resolveRideName = ::resolveRideName,
+            prices = session.prices.updates,
             rawRide = RawRideActions(
                 size = {
                     maxOf(
@@ -809,6 +810,7 @@ class MainActivity : ComponentActivity() {
         session.rideMaps.wipe()
         nostr.store.wipe()
         VoskModels.wipe()
+        session.prices.wipe()
     }
 
     /**

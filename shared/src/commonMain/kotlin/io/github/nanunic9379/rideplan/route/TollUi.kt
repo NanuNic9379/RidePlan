@@ -17,6 +17,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.personal.SwitchRow
 import io.github.nanunic9379.rideplan.personal.distanceText
+import io.github.nanunic9379.rideplan.personal.monthShort
+import io.github.nanunic9379.rideplan.personal.osmDateText
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.toll_estimate
 import io.github.nanunic9379.rideplan.resources.toll_estimate_note
@@ -33,15 +35,16 @@ import org.jetbrains.compose.resources.stringResource
  * The estimated motorway toll cost for a motorcycle (#404), in the ride sheet: toll km of the
  * computed road times a per-country rate ([TollRates]), all on the phone. Nothing for a ride
  * without priced tolls. [enabled] turns the estimate off (the switch stays here, so it can come
- * back); [onEnabled] null hides the switch.
+ * back); [onEnabled] null hides the switch. [rates] are downloaded or built in (#436); the note
+ * shows the date of the oldest rate used.
  */
 @Composable
-fun TollEstimateSection(ride: Ride, enabled: Boolean, onEnabled: ((Boolean) -> Unit)?) {
+fun TollEstimateSection(ride: Ride, enabled: Boolean, onEnabled: ((Boolean) -> Unit)?, rates: Map<String, TollRates.Rate> = TollRates.rates) {
     val tolls = ride.tolls
     val track = ride.track
-    var estimate by remember(tolls, track) { mutableStateOf<TollEstimate?>(null) }
-    LaunchedEffect(tolls, track) {
-        estimate = if (tolls.isEmpty) null else withContext(Dispatchers.Default) { TollEstimator.estimate(tolls, track) }
+    var estimate by remember(tolls, track, rates) { mutableStateOf<TollEstimate?>(null) }
+    LaunchedEffect(tolls, track, rates) {
+        estimate = if (tolls.isEmpty) null else withContext(Dispatchers.Default) { TollEstimator.estimate(tolls, track, rates) }
     }
     val e = estimate ?: return
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -61,10 +64,20 @@ fun TollEstimateSection(ride: Ride, enabled: Boolean, onEnabled: ((Boolean) -> U
         if (e.unpricedKm >= TollEstimator.MIN_PRICED_KM) {
             Text(stringResource(Res.string.toll_estimate_other, distanceText(e.unpricedKm)), style = MaterialTheme.typography.bodySmall, color = muted, modifier = side)
         }
-        Text(stringResource(Res.string.toll_estimate_note, TollRates.REFERENCE), style = MaterialTheme.typography.bodySmall, color = muted, modifier = side)
+        val date = e.byCountry.mapNotNull { rates[it.country]?.date }.minOrNull() ?: TollRates.REFERENCE
+        Text(stringResource(Res.string.toll_estimate_note, priceDateText(date)), style = MaterialTheme.typography.bodySmall, color = muted, modifier = side)
     }
 }
 
 @Composable
 private fun moneyText(amount: String, currency: String): String =
     stringResource(Res.string.toll_money, amount, if (currency == "EUR") "€" else currency)
+
+/** The date of a price or rate (#436): "6 Dec 2026" for a day, "Dec 2026" for a month. */
+@Composable
+fun priceDateText(date: String): String {
+    if (date.length == 10) return osmDateText(date)
+    val year = date.take(4).toIntOrNull()
+    val month = date.drop(5).take(2).toIntOrNull()
+    return if (year != null && month != null && month in 1..12) "${monthShort(month)} $year" else date
+}

@@ -219,6 +219,8 @@ import io.github.nanunic9379.rideplan.resources.tour_open
 import io.github.nanunic9379.rideplan.resources.tour_open_sub
 import io.github.nanunic9379.rideplan.resources.whats_new_open
 import io.github.nanunic9379.rideplan.resources.whats_new_open_sub
+import io.github.nanunic9379.rideplan.resources.prices_auto_help
+import io.github.nanunic9379.rideplan.resources.prices_auto_switch
 import io.github.nanunic9379.rideplan.resources.wifi_only
 import io.github.nanunic9379.rideplan.resources.wifi_only_text
 import io.github.nanunic9379.rideplan.resources.wipe_backup_first
@@ -525,6 +527,11 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             GroupDivider()
             SwitchRow(null, stringResource(Res.string.toll_estimate_switch), stringResource(Res.string.toll_estimate_help), s.tollEstimate) { v ->
                 store.update { it.copy(settings = it.settings.copy(tollEstimate = v)) }
+            }
+            GroupDivider()
+            // Fuel prices and toll rates updated once a day (#436): next to the estimates that use them.
+            SwitchRow(null, stringResource(Res.string.prices_auto_switch), stringResource(Res.string.prices_auto_help), s.autoPrices) { v ->
+                store.update { it.copy(settings = it.settings.copy(autoPrices = v)) }
             }
             GroupDivider()
             SwitchRow(null, stringResource(Res.string.sheet_roads_switch), stringResource(Res.string.sheet_roads_help), s.roadMixOnSheet) { v ->

@@ -559,6 +559,8 @@ fun RideSheet(
     /** Show the estimated toll cost (#404); [onTollEstimate] null = no switch on the sheet. */
     tollEstimate: Boolean = true,
     onTollEstimate: ((Boolean) -> Unit)? = null,
+    /** Toll rates by country: downloaded or built in (#436). */
+    tollRates: Map<String, io.github.nanunic9379.rideplan.route.TollRates.Rate> = io.github.nanunic9379.rideplan.route.TollRates.rates,
 ) {
     val ride = state.ride ?: return
     val route = state.route
@@ -645,7 +647,7 @@ fun RideSheet(
             FuelSection(state, routeActions, bike, fuelCost)
             RoadNotesSection(state, routeActions)
             CountryWarningsSection(ride)
-            io.github.nanunic9379.rideplan.route.TollEstimateSection(ride, tollEstimate, onTollEstimate)
+            io.github.nanunic9379.rideplan.route.TollEstimateSection(ride, tollEstimate, onTollEstimate, tollRates)
             TrackBansSection(ride, bike?.avoidsMotorways == true, routeActions?.checkTrack)
             MotorroadsSection(ride)
             if (route == RouteState.Idle && !Stages.active(ride)) offlineMap(ride)

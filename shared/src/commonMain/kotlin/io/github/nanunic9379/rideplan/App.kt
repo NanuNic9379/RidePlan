@@ -217,6 +217,14 @@ fun App(
         }
     }
     val settings = store?.data?.settings
+    // Fuel prices and toll rates (#436): the downloaded file, at most once a day, or the built-in values.
+    val priceUpdates = platform?.prices
+    val autoPrices = settings?.autoPrices != false
+    LaunchedEffect(priceUpdates, autoPrices, rides.ride != null) { if (autoPrices) priceUpdates?.refresh() }
+    val downloadedPrices = priceUpdates?.downloaded
+    val prices = remember(autoPrices, downloadedPrices) {
+        io.github.nanunic9379.rideplan.route.PriceBooks.effective(autoPrices, downloadedPrices)
+    }
     val dark = when (settings?.theme) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
@@ -373,10 +381,10 @@ fun App(
                             }
                         } } else null,
                     )
-                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups)
+                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices)
                     !store.data.profile.welcomed -> Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     rides.onMap -> Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices) }
                         MainNavBar(rides)
                     }
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation)
@@ -453,6 +461,8 @@ private fun MapScreen(
     friendsFeed: io.github.nanunic9379.rideplan.live.FriendsFeed? = null,
     /** Ride groups (#197) for "Ride together" in the share dialog. */
     rideGroups: io.github.nanunic9379.rideplan.social.RideGroups? = null,
+    /** Fuel prices and toll rates for the estimates (#436). */
+    prices: io.github.nanunic9379.rideplan.route.PriceBook = io.github.nanunic9379.rideplan.route.PriceBooks.BUILT_IN,
 ) {
     val ride = rides.ride
     val plan = rides.plan
@@ -714,7 +724,7 @@ private fun MapScreen(
                         bikes = store?.data?.bikes.orEmpty(),
                         fuelCost = store?.let { st ->
                             val cfg = st.data.settings
-                            io.github.nanunic9379.rideplan.ride.FuelCostSettings(cfg.fuelEstimate, cfg.fuelPricePerLitre) { on, price ->
+                            io.github.nanunic9379.rideplan.ride.FuelCostSettings(cfg.fuelEstimate, cfg.fuelPricePerLitre, prices) { on, price ->
                                 st.update { it.copy(settings = it.settings.copy(fuelEstimate = on, fuelPricePerLitre = price)) }
                             }
                         },
@@ -724,6 +734,7 @@ private fun MapScreen(
                         nickname = store?.data?.profile?.name.orEmpty(),
                         tollEstimate = store?.data?.settings?.tollEstimate != false,
                         onTollEstimate = store?.let { s -> { on: Boolean -> s.update { it.copy(settings = it.settings.copy(tollEstimate = on)) } } },
+                        tollRates = prices.tolls,
                         offlineMap = { r ->
                             rideMap?.ready?.let { Box(Modifier.tourTarget(TourTarget.READY_OFFLINE)) { io.github.nanunic9379.rideplan.route.ReadyOfflineSection(r, it) } }
                             rideMap?.let { io.github.nanunic9379.rideplan.route.RideMapSection(r, it) }
