@@ -888,6 +888,8 @@ class MainActivity : ComponentActivity() {
         val holder = if (automatic) AutoData.OPEN_RIDE else null
         rides.route = RouteState.Downloading(data, 0, automatic, names)
         val progress = { done: Long -> rides.route = RouteState.Downloading(data, done, automatic, names) }
+        // The rider pressed the button: the packs fetched earlier by themselves for this ride are theirs too.
+        if (!automatic) withContext(Dispatchers.IO) { runCatching { router.adopt(ride.stops.map { it.point }) } }
         when (data) {
             is RegionDownload -> {
                 withContext(Dispatchers.IO) { router.download(data.region, isActive = { isActive }, progress) }

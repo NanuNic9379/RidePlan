@@ -471,6 +471,8 @@
     <string name="mapdata_none">No road data on the phone</string>
     <string name="mapdata_none_text">RidePlan downloads only the roads around your rides, when it calculates one.</string>
     <string name="mapdata_used">Used</string>
+    <string name="mapdata_auto">%1$s fetched automatically</string>
+    <string name="mapdata_auto_note">%1$s was fetched automatically for your rides. It goes once no ride still to ride needs it; data you downloaded yourself stays.</string>
     <string name="mapdata_date">Data from %1$s</string>
     <string name="mapdata_stale">Older than 90 days</string>
     <string name="mapdata_update">Update road data (%1$s)</string>

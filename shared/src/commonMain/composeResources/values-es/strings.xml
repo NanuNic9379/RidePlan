@@ -471,6 +471,8 @@
     <string name="mapdata_none">No hay datos de carreteras en el móvil</string>
     <string name="mapdata_none_text">RidePlan descarga solo las carreteras alrededor de tus rutas, cuando calcula una.</string>
     <string name="mapdata_used">Usados</string>
+    <string name="mapdata_auto">%1$s descargados automáticamente</string>
+    <string name="mapdata_auto_note">%1$s se descargaron automáticamente para tus rutas. Se borran cuando ninguna ruta pendiente los necesita; los datos que descargaste tú se quedan.</string>
     <string name="mapdata_date">Datos del %1$s</string>
     <string name="mapdata_stale">Más antiguos de 90 días</string>
     <string name="mapdata_update">Actualizar datos de carreteras (%1$s)</string>

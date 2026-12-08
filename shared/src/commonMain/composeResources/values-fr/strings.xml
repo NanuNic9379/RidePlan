@@ -471,6 +471,8 @@
     <string name="mapdata_none">Aucune donnée routière sur le téléphone</string>
     <string name="mapdata_none_text">RidePlan télécharge uniquement les routes autour de tes balades, quand il en calcule une.</string>
     <string name="mapdata_used">Utilisés</string>
+    <string name="mapdata_auto">%1$s téléchargés automatiquement</string>
+    <string name="mapdata_auto_note">%1$s ont été téléchargés automatiquement pour tes balades. Ils partent dès qu’aucune balade à venir n’en a besoin ; les données que tu as téléchargées toi-même restent.</string>
     <string name="mapdata_date">Données du %1$s</string>
     <string name="mapdata_stale">Plus anciennes que 90 jours</string>
     <string name="mapdata_update">Mettre à jour les données routières (%1$s)</string>

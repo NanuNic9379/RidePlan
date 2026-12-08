@@ -107,6 +107,27 @@ object AutoData {
         ledger.packs.filter { it.holders.isEmpty() }
             .map { PackRef(it.area, it.id) }
             .filter { it !in keep && it.pack in installed[it.area].orEmpty() }
+
+    /**
+     * One cleanup pass (#418), decided from the files alone so that it is the same after a killed
+     * app: [Cleanup.delete], the packs fetched by themselves that nothing needs any more (see
+     * [removable]); [Cleanup.drop], the ledger entries of packs not on the phone (area replaced or
+     * deleted by hand, or a download killed before the pack was complete), whose leftover tiles go
+     * too. Packs in [busy] (a download is installing them right now) are left alone either way.
+     * Packs the rider downloaded on purpose are never in the ledger, so never in either list.
+     * Running it twice changes nothing the second time.
+     */
+    fun cleanup(ledger: AutoDataLedger, keep: Set<PackRef>, installed: Map<String, Set<String>>, busy: Set<PackRef> = emptySet()): Cleanup {
+        val delete = removable(ledger, keep, installed).filter { it !in busy }
+        val drop = ledger.packs.map { PackRef(it.area, it.id) }
+            .filter { it.pack !in installed[it.area].orEmpty() && it !in busy }
+        return Cleanup(delete, drop)
+    }
+
+    /** See [cleanup]. */
+    data class Cleanup(val delete: List<PackRef>, val drop: List<PackRef>) {
+        val isEmpty: Boolean get() = delete.isEmpty() && drop.isEmpty()
+    }
 }
 
 /** One pack of one area's road data. */
@@ -144,6 +165,12 @@ data class AutoDataLedger(val packs: List<AutoPack> = emptyList()) {
 
     /** At app start nothing is open: every holder is gone. */
     fun releaseAll(): AutoDataLedger = copy(packs = packs.map { it.copy(holders = emptySet()) })
+
+    /**
+     * The rider asked for this data on purpose (a download button, "Ready without signal"): it is
+     * no longer temporary, so it leaves the ledger and no automatic cleanup removes it.
+     */
+    fun adopt(refs: Collection<PackRef>): AutoDataLedger = forget(refs)
 
     /** The packs were deleted (cleanup, or by hand). */
     fun forget(refs: Collection<PackRef>): AutoDataLedger {

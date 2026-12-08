@@ -148,6 +148,8 @@ import io.github.nanunic9379.rideplan.resources.mapdata_title
 import io.github.nanunic9379.rideplan.resources.mapdata_update
 import io.github.nanunic9379.rideplan.resources.mapdata_update_failed
 import io.github.nanunic9379.rideplan.resources.mapdata_used
+import io.github.nanunic9379.rideplan.resources.mapdata_auto
+import io.github.nanunic9379.rideplan.resources.mapdata_auto_note
 import io.github.nanunic9379.rideplan.resources.now_playing_access_hint
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_continue
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_text
@@ -717,6 +719,10 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
             StatTile(if (loaded == null) "…" else sizeText(items.sumOf { it.bytes }), stringResource(Res.string.mapdata_used), Modifier.weight(1f))
             StatTile(free?.let(::sizeText) ?: "…", stringResource(Res.string.mapdata_free), Modifier.weight(1f))
         }
+        // Road data fetched by itself for rides (#418): how much, and that it does not stay.
+        items.sumOf { it.autoBytes }.takeIf { it > 0 }?.let { auto ->
+            Text(stringResource(Res.string.mapdata_auto_note, sizeText(auto)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (loaded == null) {
             Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -730,6 +736,7 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
                     if (i > 0) GroupDivider()
                     val details = buildList {
                         add(sizeText(item.bytes))
+                        if (item.autoBytes > 0) add(stringResource(Res.string.mapdata_auto, sizeText(item.autoBytes)))
                         item.osmDate?.takeIf(String::isNotBlank)?.let { add(stringResource(Res.string.mapdata_date, osmDateText(it))) }
                         if (item.isStale) add(stringResource(Res.string.mapdata_stale))
                         if (days > 0) item.lastUsed?.let { used ->

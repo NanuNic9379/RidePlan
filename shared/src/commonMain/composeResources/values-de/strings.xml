@@ -470,6 +470,8 @@
     <string name="mapdata_none">Keine Straßendaten auf dem Handy</string>
     <string name="mapdata_none_text">RidePlan lädt nur die Straßen rund um deine Touren, wenn es eine berechnet.</string>
     <string name="mapdata_used">Belegt</string>
+    <string name="mapdata_auto">%1$s automatisch geladen</string>
+    <string name="mapdata_auto_note">%1$s wurden automatisch für deine Touren geladen. Sie werden entfernt, sobald keine noch geplante Tour sie braucht; selbst geladene Daten bleiben.</string>
     <string name="mapdata_date">Daten vom %1$s</string>
     <string name="mapdata_stale">Älter als 90 Tage</string>
     <string name="mapdata_update">Straßendaten aktualisieren (%1$s)</string>
