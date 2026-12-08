@@ -143,6 +143,10 @@ class MainActivity : ComponentActivity() {
         nearbyAsked?.complete(radio.hasPermission())
         nearbyAsked = null
     }
+    /** "Allow all the time" (#391), asked only from the notice next to the detection switches. */
+    private val backgroundLocationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        AutomaticRideService.settingsChanged(this)
+    }
     private var contactPicked: CompletableDeferred<Uri?>? = null
     private val contactPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         contactPicked?.complete(result.data?.data.takeIf { result.resultCode == RESULT_OK })
@@ -415,8 +419,14 @@ class MainActivity : ComponentActivity() {
             stopAction = { AutomaticRideService.stop(this) },
             shortcutAction = ::pinAutomaticRideShortcut,
             navigationAction = { AutomaticRideService.navigationChanged(this, it) },
+            crashActive = RideDetectionRuntime.crashEnabled(this),
+            // Called from the crash detection consent dialog on the Emergency page (#391).
+            crashAction = { on -> if (on) startCrashDetection() else AutomaticRideService.setCrash(this, false) },
+            fixAction = ::fixDetectionNotice,
+            settingsAction = { AutomaticRideService.settingsChanged(this) },
         )
         RideDetectionRuntime.actions = rideDetection
+        RideDetectionRuntime.refreshNotice(this)
         // Groups, relays and private zones as they are now, read again at each use (#199).
         val nostrNow = nostr
         val storeNow = store
@@ -594,6 +604,14 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         MediaSessionBridge.refreshAccess(this)
+        // Back in the app: a permission may have changed in the system settings, and a detection
+        // left paused after a reboot can start again now that the app is in the foreground (#391).
+        if (RideDetectionRuntime.actions != null) {
+            if (!AutomaticRideService.running && RideDetectionRuntime.plan(this).running && RideDetectionRuntime.hasLocation(this)) {
+                AutomaticRideService.ensureRunning(this)
+            }
+            RideDetectionRuntime.refreshNotice(this)
+        }
     }
 
     /** "Share" from Google Maps (text with the link) or opening a GPX/KML/KMZ file. */
@@ -672,6 +690,43 @@ class MainActivity : ComponentActivity() {
                 return@launch
             }
             AutomaticRideService.start(this@MainActivity)
+        }
+    }
+
+    /** Crash detection outside navigation (#391): location to know the rider moves, notifications for the alert. */
+    private fun startCrashDetection() {
+        lifecycleScope.launch {
+            if (!navigation.requestLocation()) {
+                Toast.makeText(this@MainActivity, R.string.detect_crash_location_needed, Toast.LENGTH_LONG).show()
+                RideDetectionRuntime.actions?.updateCrash(false)
+                return@launch
+            }
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this@MainActivity, R.string.detect_crash_notification_permission, Toast.LENGTH_LONG).show()
+                runCatching {
+                    startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                }
+                RideDetectionRuntime.actions?.updateCrash(false)
+                return@launch
+            }
+            AutomaticRideService.setCrash(this@MainActivity, true)
+        }
+    }
+
+    /** The fix button of the notice next to the detection switches (#391). */
+    private fun fixDetectionNotice(notice: io.github.nanunic9379.rideplan.personal.DetectionNotice) {
+        when (notice) {
+            io.github.nanunic9379.rideplan.personal.DetectionNotice.LOCATION -> lifecycleScope.launch {
+                navigation.requestLocation()
+                AutomaticRideService.settingsChanged(this@MainActivity)
+            }
+            io.github.nanunic9379.rideplan.personal.DetectionNotice.NOTIFICATIONS -> runCatching {
+                startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            }
+            // Android shows "Allow all the time" only in its own settings page, reached from this request.
+            io.github.nanunic9379.rideplan.personal.DetectionNotice.RESTART_NEEDS_TAP -> if (Build.VERSION.SDK_INT >= 29) {
+                runCatching { backgroundLocationPermission.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) }
+            }
         }
     }
 

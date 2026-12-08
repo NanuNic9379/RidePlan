@@ -1631,9 +1631,9 @@
     <string name="nav_battery_used">Batteria usata: %1$s in %2$s</string>
     <string name="nav_battery_used_rate">Batteria usata: %1$s in %2$s, %3$s ogni ora</string>
     <string name="auto_ride_title">Rilevamento automatico dei giri</string>
-    <string name="auto_ride_body">Rileva i giri in background senza avviare la navigazione.</string>
+    <string name="auto_ride_body">Registra i giri in background senza navigazione. Resta attivo finché non lo spegni.</string>
     <string name="auto_ride_consent_title">Attivare il rilevamento automatico?</string>
-    <string name="auto_ride_consent_text">RidePlan usa il GPS con un servizio in primo piano per rilevare un giro e registrarlo in background. GPS e sensori abilitati restano su questo telefono. Vedrai una notifica permanente; puoi fermare la registrazione dalla notifica o dall'app. Il consumo della batteria può aumentare.</string>
+    <string name="auto_ride_consent_text">RidePlan usa il GPS con un servizio in primo piano per rilevare un giro e registrarlo in background. GPS e sensori abilitati restano su questo telefono. Vedrai una notifica permanente. Resta attivo, anche dopo il riavvio del telefono, finché non lo spegni qui o dalla notifica. Ascolta piano quando il telefono è fermo, ma il consumo della batteria può aumentare.</string>
     <string name="auto_ride_start">Avvia rilevamento</string>
     <string name="auto_ride_stop">Ferma rilevamento</string>
     <string name="auto_ride_shortcut">Aggiungi scorciatoia alla schermata Home</string>
@@ -1642,6 +1642,16 @@
     <string name="auto_ride_status_waiting">In attesa di movimento</string>
     <string name="auto_ride_status_recording">Registrazione in corso</string>
     <string name="auto_ride_status_navigation">In pausa durante la navigazione</string>
+    <string name="detect_crash_title">Rileva le cadute anche senza navigazione</string>
+    <string name="detect_crash_text">Controlla in background ogni volta che guidi, con il telefono sul supporto. Resta attivo, anche dopo un riavvio, finché non lo spegni.</string>
+    <string name="detect_crash_needs_alert">Prima attiva l’avviso di caduta e aggiungi un contatto.</string>
+    <string name="detect_crash_consent_title">Controllare le cadute in background?</string>
+    <string name="detect_crash_consent_text">RidePlan usa il GPS con un servizio in primo piano per capire quando guidi, poi i sensori di movimento per rilevare una caduta, anche senza navigazione. Nulla lascia il telefono se non parte un avviso. Vedrai una notifica permanente. Resta attivo, anche dopo il riavvio del telefono, finché non lo spegni. Ascolta piano quando il telefono è fermo, ma il consumo della batteria può aumentare.</string>
+    <string name="detect_crash_start">Attiva</string>
+    <string name="detect_notice_location">La posizione non è consentita: il rilevamento in background è in pausa.</string>
+    <string name="detect_notice_notifications">Le notifiche sono spente: Android nasconde lo stato del rilevamento e il pulsante «Sto bene» dell’avviso di caduta.</string>
+    <string name="detect_notice_restart">Dopo il riavvio del telefono il rilevamento aspetta un tocco sulla sua notifica. Consenti la posizione «Sempre» per farlo ripartire da solo.</string>
+    <string name="detect_notice_fix">Consenti</string>
     <string name="poi_toggle">Punti di interesse sulla mappa</string>
     <string name="poi_on">Visibili</string>
     <string name="poi_off">Nascosti</string>
@@ -1756,4 +1766,5 @@
     <string name="nearby_denied">Consenti i dispositivi nelle vicinanze per usare il Bluetooth tra le moto.</string>
     <string name="live_share_nearby">Condivisione con i vicini via Bluetooth, senza internet</string>
     <string name="whats_new_510_nearby">Motociclisti vicini via Bluetooth: accendilo dal menu Gruppo e le moto entro circa 50 m si vedono anche senza segnale. Via radio passa solo la posizione cifrata, è spento di base e consuma un po’ più di batteria.</string>
+    <string name="whats_new_511_always_on">Rilevamento sempre attivo: la registrazione automatica dei giri (scheda Tu) e il rilevamento cadute senza navigazione (Avviso di caduta) ora sono impostazioni a sé. Una volta accesi funzionano in background, anche dopo un riavvio, finché non li spegni, e ascoltano piano quando il telefono è fermo.</string>
 </resources>

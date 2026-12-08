@@ -26,6 +26,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_503_loops
 import io.github.nanunic9379.rideplan.resources.whats_new_508_group_warnings
 import io.github.nanunic9379.rideplan.resources.whats_new_507_weather
 import io.github.nanunic9379.rideplan.resources.whats_new_510_nearby
+import io.github.nanunic9379.rideplan.resources.whats_new_511_always_on
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -123,6 +124,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             510,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_510_nearby)),
+        ),
+        // Always-on ride recording and crash detection outside navigation, as settings (#391).
+        WhatsNewRelease(
+            511,
+            listOf(Highlight(AppIcons.Shield, Res.string.whats_new_511_always_on)),
         ),
     )
 

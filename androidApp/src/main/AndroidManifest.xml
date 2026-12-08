@@ -6,10 +6,17 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Turn-by-turn navigation (#5): asked when navigation starts, used only while navigating.
          With the screen off or another app open the navigation service below keeps it going
-         (#65), with an ongoing notification; it stops at Exit. No ACCESS_BACKGROUND_LOCATION:
-         never any position outside navigation. -->
+         (#65), with an ongoing notification; it stops at Exit. Outside navigation the position is
+         read only by the always-on detection the rider turns on (#391). -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Optional, never asked at install: "Allow all the time" lets the always-on ride and crash
+         detection (#391) start again by itself after a reboot or an update. Android 14+ refuses a
+         location foreground service started from the background without it; when it is not given,
+         a notification asks for one tap instead. Asked only from the notice next to the switches. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Brings the always-on detection back after a reboot, only when the rider left it on (#391). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <!-- The navigation service (#65): a foreground service of type location and its notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -116,11 +123,22 @@
             android:name=".NavigationService"
             android:exported="false"
             android:foregroundServiceType="location" />
-        <!-- Optional automatic ride recording (#391), only after the rider starts it. -->
+        <!-- Always-on ride recording and crash detection outside navigation (#391): two settings the
+             rider turns on, each staying on until turned off. -->
         <service
             android:name=".AutomaticRideService"
             android:exported="false"
             android:foregroundServiceType="location" />
+        <!-- Restarts that detection after a reboot or an app update, if a setting is on (#391).
+             Both are protected system broadcasts, delivered to a receiver that is not exported. -->
+        <receiver
+            android:name=".DetectionBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <service
             android:name=".RidePlanMediaSessionListener"
             android:label="@string/app_name"

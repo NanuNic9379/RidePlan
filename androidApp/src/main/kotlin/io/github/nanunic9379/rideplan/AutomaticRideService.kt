@@ -14,6 +14,8 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.hardware.TriggerEvent
+import android.hardware.TriggerEventListener
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -23,6 +25,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.github.nanunic9379.rideplan.log.DirRecordingFiles
@@ -36,7 +39,13 @@ import io.github.nanunic9379.rideplan.nav.EmergencyRequest
 import io.github.nanunic9379.rideplan.nav.Fix
 import io.github.nanunic9379.rideplan.nav.buildRecordedTrack
 import io.github.nanunic9379.rideplan.nav.emergencyTexts
+import io.github.nanunic9379.rideplan.personal.BackgroundRestart
+import io.github.nanunic9379.rideplan.personal.DetectionNotice
+import io.github.nanunic9379.rideplan.personal.DetectionPlan
+import io.github.nanunic9379.rideplan.personal.DetectionPower
+import io.github.nanunic9379.rideplan.personal.DetectionRestart
 import io.github.nanunic9379.rideplan.personal.RideDetectionStatus
+import io.github.nanunic9379.rideplan.personal.SensingMode
 import io.github.nanunic9379.rideplan.profile.emergencyPlace
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -52,10 +61,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** Shared process state: the service and the activity must update the same profile instance. */
+/**
+ * Shared process state: the service and the activity must update the same profile instance.
+ *
+ * The two always-on settings (#391) live here, in the app's private preferences and outside every
+ * backup: automatic ride recording ([enabled]) and crash detection outside navigation
+ * ([crashEnabled]). Each stays on, across swipes, process deaths and reboots, until the rider turns
+ * it off.
+ */
 object RideDetectionRuntime {
     private const val PREFS = "automatic_ride_detection"
     private const val ENABLED = "enabled"
+    private const val CRASH = "crash_enabled"
     private const val CONSENTED = "consented"
     @Volatile private var profile: ProfileStore? = null
     @Volatile var actions: io.github.nanunic9379.rideplan.personal.RideDetectionActions? = null
@@ -66,12 +83,52 @@ object RideDetectionRuntime {
 
     fun attach(store: ProfileStore) { profile = store }
     fun enabled(context: Context): Boolean = prefs(context).getBoolean(ENABLED, false)
+    fun crashEnabled(context: Context): Boolean = prefs(context).getBoolean(CRASH, false)
     fun consented(context: Context): Boolean = prefs(context).getBoolean(CONSENTED, false)
     fun setConsented(context: Context) { prefs(context).edit().putBoolean(CONSENTED, true).apply() }
     fun setEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(ENABLED, enabled).apply()
         if (!enabled) actions?.update(false, RideDetectionStatus.OFF)
+        refreshNotice(context)
     }
+    fun setCrashEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(CRASH, enabled).apply()
+        actions?.updateCrash(enabled)
+        refreshNotice(context)
+    }
+
+    /** What the background service has to do now: each setting on its own, crashes only with a contact to warn. */
+    fun plan(context: Context): DetectionPlan =
+        DetectionPlan.of(enabled(context), crashEnabled(context), store(context).data.settings.emergency)
+
+    fun hasLocation(context: Context): Boolean =
+        listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+
+    /** "Allow all the time": before Android 10 every location permission was. */
+    fun hasBackgroundLocation(context: Context): Boolean = Build.VERSION.SDK_INT < 29 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    fun notificationsAllowed(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    /** How the service may come back with nobody in the app (boot, update, killed). */
+    fun restart(context: Context): DetectionRestart =
+        BackgroundRestart.decide(plan(context).running, hasLocation(context), hasBackgroundLocation(context), Build.VERSION.SDK_INT)
+
+    /** Says next to the switches what is missing (#391); the activity calls it again on every resume. */
+    fun refreshNotice(context: Context) {
+        val a = actions ?: return
+        a.updateNotice(
+            DetectionNotice.of(
+                running = plan(context).running,
+                location = hasLocation(context),
+                notifications = notificationsAllowed(context),
+                backgroundLocation = hasBackgroundLocation(context),
+                sdk = Build.VERSION.SDK_INT,
+            ),
+        )
+    }
+
     fun publish(active: Boolean, status: RideDetectionStatus) { actions?.update(active, status) }
     fun recordings(context: Context) = DirRecordingFiles(File(context.applicationContext.filesDir, "automatic_recording"))
 
@@ -92,40 +149,70 @@ object RideDetectionRuntime {
     }
 }
 
-/** Movement detector and GPS/sensor recorder. Location runs only while the rider enabled it. */
+/**
+ * The always-on background detection (#391): one foreground service, one GPS listener and one
+ * sensor pipeline for two settings that can be switched on their own, the automatic ride recording
+ * and the crash detection outside navigation.
+ *
+ * Battery: while the phone lies still it asks for a fix a minute and arms the significant-motion
+ * sensor (a low-power hardware trigger); a fix at riding speed or the trigger ramps GPS up to every
+ * 5 s ([DetectionPower]). The gyroscope and accelerometer run, at 20 Hz with a partial wake lock,
+ * only during a movement, and only when crash detection or the lean statistics need them.
+ *
+ * While navigating, the navigation records and runs its own crash detector: this service rests, so
+ * there is one detector at a time.
+ *
+ * Restarts: it is sticky and comes back after a reboot or an app update ([DetectionBootReceiver]).
+ * Android 14+ throws when a location foreground service is started from the background without
+ * ACCESS_BACKGROUND_LOCATION, and Android 11-13 starts it without location: BOOT_COMPLETED does not
+ * lift that rule. With "Allow all the time" it starts by itself; otherwise a notification asks for
+ * one tap, whose action starts it (a start from a notification is allowed). See [BackgroundRestart].
+ */
 class AutomaticRideService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val location by lazy { getSystemService(LocationManager::class.java) }
     private val sensors by lazy { getSystemService(SensorManager::class.java) }
     private val power by lazy { getSystemService(PowerManager::class.java) }
     private val files by lazy { RideDetectionRuntime.recordings(this) }
+    private val sensing = DetectionPower()
+    private var plan = DetectionPlan.OFF
     private var locationListener: LocationListener? = null
+    private var listeningEveryMs = 0L
     private var motionListener: SensorEventListener? = null
+    private var motionTrigger: TriggerEventListener? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var recorder: TrackRecorder? = null
     private var motion: MotionSamples? = null
     private var raw: RideRecording? = null
     private var crash: CrashDetector? = null
-    private var emergency: io.github.nanunic9379.rideplan.profile.EmergencySettings? = null
     private var emergencyActions: EmergencyActions? = null
     private var crashJob: Job? = null
     private var lastFix: Fix? = null
     private var candidateAt: Long? = null
     private var candidatePoint: io.github.nanunic9379.rideplan.ride.LatLon? = null
     private var lastMovingAt: Long? = null
-    private var recordingRide = false
+    /** The movement was confirmed as riding: a ride is being recorded and/or watched for crashes. */
+    private var confirmed = false
     private var navigationPaused = false
     private var noSensors = false
     private var settings: io.github.nanunic9379.rideplan.profile.AppSettings? = null
     private var status = RideDetectionStatus.OFF
     private var started = false
+    private val moving get() = candidateAt != null || confirmed
     private val tick = object : Runnable {
         override fun run() {
-            if (!RideDetectionRuntime.enabled(this@AutomaticRideService)) return
-            syncNavigationState()
-            if (!navigationPaused && recordingRide && lastMovingAt?.let { SystemClock.elapsedRealtime() - it >= STOP_AFTER_MS } == true) {
-                scope.launch { finishRide() }
+            if (!started) return
+            val next = RideDetectionRuntime.plan(this@AutomaticRideService)
+            if (next != plan) {
+                applyPlan(next)
+                if (!next.running) return
             }
+            syncNavigationState()
+            val now = SystemClock.elapsedRealtime()
+            if (!navigationPaused && moving && lastMovingAt?.let { now - it >= plan.restAfterMs } == true) {
+                scope.launch { endMovement() }
+            }
+            if (!navigationPaused) applySensing(sensing.onTick(now, busy = moving || crashJob?.isActive == true))
             mainHandler.postDelayed(this, STATUS_TICK_MS)
         }
     }
@@ -147,15 +234,12 @@ class AutomaticRideService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                // "Stop detection" in the notification: both settings off, until turned on again.
                 RideDetectionRuntime.setEnabled(this, false)
-                started = false
-                scope.launch { finishRide(); status = RideDetectionStatus.OFF; publish(); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+                RideDetectionRuntime.setCrashEnabled(this, false)
+                if (!started) runCatching { startForegroundNow() }
+                shutDown()
                 return START_NOT_STICKY
-            }
-            ACTION_NAVIGATION -> {
-                navigationPaused = intent.getBooleanExtra(EXTRA_ACTIVE, false)
-                syncNavigationState(force = true)
-                return START_STICKY
             }
             ACTION_CRASH_CANCEL -> {
                 crashJob?.cancel()
@@ -164,34 +248,47 @@ class AutomaticRideService : Service() {
                 return START_STICKY
             }
         }
-        if (!RideDetectionRuntime.enabled(this)) {
-            stopSelf(startId)
+        val next = RideDetectionRuntime.plan(this)
+        if (!next.running) {
+            // A start through startForegroundService() still owes startForeground().
+            if (!started && intent != null) runCatching { startForegroundNow() }
+            plan = next
+            shutDown()
             return START_NOT_STICKY
         }
-        // A second start (the shortcut, the You tab) must not reset a ride being recorded.
-        // startForeground() is still due after every startForegroundService().
         if (started) {
             runCatching { startForegroundNow() }
-            publish()
+            applyPlan(next)
             return START_STICKY
+        }
+        // Restarted by the system after the process was killed: in the background, where Android
+        // may refuse location (see the class comment). Ask for a tap instead of running blind.
+        if (intent == null) {
+            val decision = RideDetectionRuntime.restart(this)
+            if (decision != DetectionRestart.START) {
+                notifyPaused(this, decision)
+                stopSelf(startId)
+                return START_NOT_STICKY
+            }
         }
         try {
             startForegroundNow()
         } catch (_: Exception) {
-            // Typically Android 14+ refusing a location service restarted from the background:
-            // say so instead of stopping in silence (#398).
-            RideDetectionRuntime.setEnabled(this, false)
-            notifyStopped()
+            // Typically Android 14+ refusing a location service started from the background (#398):
+            // the settings stay on, and the rider is told how to resume them.
+            notifyPaused(this, RideDetectionRuntime.restart(this).takeIf { it != DetectionRestart.START } ?: DetectionRestart.TAP_TO_RESUME)
             stopSelf(startId)
             return START_NOT_STICKY
         }
+        getSystemService(NotificationManager::class.java)?.cancel(PAUSED_NOTIFICATION_ID)
         started = true
-        settings = RideDetectionRuntime.store(this).data.settings
-        emergency = settings?.emergency
-        crash = emergency?.takeIf { it.active }?.let { CrashDetector() }
         RideRecording.discardStale(files)
         navigationPaused = NavigationService.navigationActive
-        if (!navigationPaused) startLocation()
+        applyPlan(next)
+        if (!navigationPaused) {
+            sensing.start(SystemClock.elapsedRealtime())
+            startLocation()
+        }
         status = if (navigationPaused) RideDetectionStatus.NAVIGATION else RideDetectionStatus.WAITING
         publish()
         mainHandler.removeCallbacks(tick)
@@ -199,14 +296,61 @@ class AutomaticRideService : Service() {
         return START_STICKY
     }
 
+    /** The app swiped away: navigation ends with it, so this service takes over again. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        mainHandler.postDelayed({
+            if (started && navigationPaused && !NavigationService.navigationActive) {
+                navigationPaused = false
+                syncNavigationState(force = true)
+            }
+        }, 1_000L)
+    }
+
     override fun onDestroy() {
         mainHandler.removeCallbacks(tick)
         stopLocation()
         stopMotion()
+        disarmMotionTrigger()
         if (instance === this) instance = null
         emergencyActions?.close()
         scope.cancel()
         super.onDestroy()
+    }
+
+    /** Follows the settings: what to record, whether to watch for crashes, or nothing (then it stops). */
+    private fun applyPlan(next: DetectionPlan) {
+        val previous = plan
+        plan = next
+        settings = RideDetectionRuntime.store(this).data.settings
+        crash = if (next.detectCrashes) crash ?: CrashDetector() else null
+        if (!next.running) {
+            shutDown()
+            return
+        }
+        // Stats turned off during a ride: what was recorded is saved, the movement starts over.
+        if (previous.recordRides && !next.recordRides && recorder != null) {
+            scope.launch { endMovement() }
+        } else if (moving && !navigationPaused) {
+            val wanted = next.needsSensors(settings?.leanStats == true)
+            if (wanted && motionListener == null) startMotion()
+            else if (!wanted && motionListener != null) stopMotion()
+        }
+        publish()
+    }
+
+    private fun shutDown() {
+        started = false
+        mainHandler.removeCallbacks(tick)
+        scope.launch {
+            endMovement()
+            stopLocation()
+            disarmMotionTrigger()
+            status = RideDetectionStatus.OFF
+            RideDetectionRuntime.publish(RideDetectionRuntime.enabled(this@AutomaticRideService), status)
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+        }
     }
 
     private fun startForegroundNow() {
@@ -216,33 +360,19 @@ class AutomaticRideService : Service() {
         ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), type)
     }
 
-    /** A plain notification: detection stopped and the rider has to start it again from the app. */
-    private fun notifyStopped() {
-        val manager = getSystemService(NotificationManager::class.java) ?: return
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.auto_ride_channel), NotificationManager.IMPORTANCE_LOW))
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        val open = packageManager.getLaunchIntentForPackage(packageName)?.let { PendingIntent.getActivity(this, 0, it, flags) }
-        val n = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_nav_notification)
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.auto_ride_stopped))
-            .setAutoCancel(true)
-            .apply { if (open != null) setContentIntent(open) }
-            .build()
-        runCatching { manager.notify(NOTIFICATION_ID, n) }
-    }
-
     private fun publish() {
-        RideDetectionRuntime.publish(RideDetectionRuntime.enabled(this), status)
-        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification())
+        RideDetectionRuntime.publish(RideDetectionRuntime.enabled(this), if (plan.recordRides) status else RideDetectionStatus.OFF)
+        if (started) getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification())
     }
 
     private fun notification(): Notification {
-        val text = when (status) {
-            RideDetectionStatus.OFF -> getString(R.string.auto_ride_notification_waiting)
-            RideDetectionStatus.WAITING -> getString(R.string.auto_ride_notification_waiting)
-            RideDetectionStatus.RECORDING -> getString(R.string.auto_ride_notification_recording)
-            RideDetectionStatus.NAVIGATION -> getString(R.string.auto_ride_notification_navigation)
+        val text = when {
+            status == RideDetectionStatus.NAVIGATION ->
+                getString(if (plan.recordRides) R.string.auto_ride_notification_navigation else R.string.detect_notification_navigation_crash)
+            status == RideDetectionStatus.RECORDING -> getString(R.string.auto_ride_notification_recording)
+            plan.recordRides && plan.detectCrashes -> getString(R.string.detect_notification_both)
+            plan.detectCrashes -> getString(R.string.detect_notification_crash)
+            else -> getString(R.string.auto_ride_notification_waiting)
         }
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let { PendingIntent.getActivity(this, 0, it, flags) }
@@ -251,6 +381,7 @@ class AutomaticRideService : Service() {
             .setSmallIcon(R.drawable.ic_nav_notification)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -264,10 +395,11 @@ class AutomaticRideService : Service() {
 
     @SuppressLint("MissingPermission")
     private fun startLocation() {
-        if (!hasLocationPermission() || location == null || locationListener != null) return
+        if (!RideDetectionRuntime.hasLocation(this) || location == null || locationListener != null) return
         val listener = LocationListener { loc -> if (usable(loc)) onFix(loc.toFix()) }
         locationListener = listener
-        runCatching { location.requestLocationUpdates(LocationManager.GPS_PROVIDER, FIX_INTERVAL_MS, 0f, listener, Looper.getMainLooper()) }
+        listeningEveryMs = sensing.fixIntervalMs
+        runCatching { location.requestLocationUpdates(LocationManager.GPS_PROVIDER, listeningEveryMs, 0f, listener, Looper.getMainLooper()) }
             .onFailure { locationListener = null }
     }
 
@@ -276,8 +408,38 @@ class AutomaticRideService : Service() {
         locationListener = null
     }
 
-    private fun hasLocationPermission() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-        .any { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
+    /** Slow while still, fast while something moves (#391). */
+    private fun applySensing(mode: SensingMode) {
+        if (navigationPaused || !started) return
+        if (locationListener != null && listeningEveryMs != sensing.fixIntervalMs) {
+            stopLocation()
+            startLocation()
+        }
+        if (mode == SensingMode.IDLE) armMotionTrigger() else disarmMotionTrigger()
+    }
+
+    /** The significant-motion sensor: a one-shot hardware trigger that costs next to nothing while armed. */
+    private fun armMotionTrigger() {
+        if (motionTrigger != null) return
+        val manager = sensors ?: return
+        val sensor = manager.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION) ?: return
+        val listener = object : TriggerEventListener() {
+            override fun onTrigger(event: TriggerEvent?) {
+                mainHandler.post {
+                    motionTrigger = null
+                    applySensing(sensing.onMotionTrigger(SystemClock.elapsedRealtime()))
+                }
+            }
+        }
+        if (runCatching { manager.requestTriggerSensor(listener, sensor) }.getOrDefault(false)) motionTrigger = listener
+    }
+
+    private fun disarmMotionTrigger() {
+        val listener = motionTrigger ?: return
+        motionTrigger = null
+        val manager = sensors ?: return
+        runCatching { manager.cancelTriggerSensor(listener, manager.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION)) }
+    }
 
     private fun onFix(fix: Fix) {
         val previous = lastFix
@@ -287,54 +449,56 @@ class AutomaticRideService : Service() {
         } else 0.0
         val speed = maxOf(fix.speedMps ?: 0.0, derived)
         lastFix = fix
+        crash?.onFix(fix)
+        applySensing(sensing.onSpeed(fix.timeMs, speed))
         if (speed >= MOVING_MPS) {
             lastMovingAt = fix.timeMs
-            if (!recordingRide) {
+            if (!confirmed) {
                 if (candidateAt == null) {
                     candidateAt = fix.timeMs
                     candidatePoint = fix.point
-                    prepareRide()
+                    prepareMovement()
                 }
                 recorder?.add(fix)
                 raw?.addFix(fix)
-                crash?.onFix(fix)
                 val elapsedMoving = fix.timeMs - (candidateAt ?: fix.timeMs)
                 val distance = candidatePoint?.let { io.github.nanunic9379.rideplan.ride.distanceKm(it, fix.point) } ?: 0.0
                 if (elapsedMoving >= START_CONFIRM_MS && distance >= START_DISTANCE_KM) {
-                    recordingRide = true
-                    setStatus(RideDetectionStatus.RECORDING)
+                    confirmed = true
+                    if (recorder != null) setStatus(RideDetectionStatus.RECORDING)
                 }
             } else {
                 recorder?.add(fix)
                 raw?.addFix(fix)
-                crash?.onFix(fix)
             }
-        } else if (recordingRide) {
+        } else if (confirmed) {
             recorder?.add(fix)
             raw?.addFix(fix)
-            crash?.onFix(fix)
         } else if (candidateAt != null) {
-            discardCandidate()
+            discardMovement()
         }
     }
 
-    private fun prepareRide() {
+    /** A possible ride begins: the recorder when rides are recorded, the sensors when something needs them. */
+    private fun prepareMovement() {
         val s = settings ?: RideDetectionRuntime.store(this).data.settings.also { settings = it }
-        recorder = TrackRecorder()
-        motion = if (s.leanStats) MotionSamples() else null
+        if (plan.recordRides) {
+            recorder = TrackRecorder()
+            motion = if (s.leanStats) MotionSamples() else null
+            raw = if (s.leanStats || s.keepRawRide) RideRecording(files).also { it.begin() } else null
+        }
         noSensors = false
-        raw = if (s.leanStats || s.keepRawRide) RideRecording(files).also { it.begin() } else null
-        val needsSensors = s.leanStats || emergency?.active == true
-        if (needsSensors && !startMotion()) noSensors = s.leanStats
+        if (plan.needsSensors(s.leanStats) && !startMotion()) noSensors = s.leanStats
         lastMovingAt = SystemClock.elapsedRealtime()
     }
 
-    private fun discardCandidate() {
+    private fun discardMovement() {
         stopMotion()
         raw?.discard()
         recorder = null
         motion = null
         raw = null
+        confirmed = false
         candidateAt = null
         candidatePoint = null
         lastMovingAt = null
@@ -352,34 +516,36 @@ class AutomaticRideService : Service() {
         if (shouldPause) {
             navigationPaused = true
             scope.launch {
-                if (recordingRide) finishRide() else discardCandidate()
+                endMovement()
                 stopLocation()
                 stopMotion()
+                disarmMotionTrigger()
                 setStatus(RideDetectionStatus.NAVIGATION)
             }
         } else {
             navigationPaused = false
+            sensing.start(SystemClock.elapsedRealtime())
             startLocation()
-            setStatus(if (recordingRide) RideDetectionStatus.RECORDING else RideDetectionStatus.WAITING)
+            setStatus(if (confirmed && recorder != null) RideDetectionStatus.RECORDING else RideDetectionStatus.WAITING)
         }
     }
 
-    private suspend fun finishRide() {
-        if (recorder == null) { discardCandidate(); return }
+    /** The movement is over: a confirmed recorded ride is saved, everything else is let go. */
+    private suspend fun endMovement() {
         stopMotion()
         val currentRecorder = recorder
         val currentMotion = motion
         val currentRaw = raw
-        val wasActive = recordingRide
+        val wasConfirmed = confirmed
         recorder = null
         motion = null
         raw = null
-        recordingRide = false
+        confirmed = false
         candidateAt = null
         candidatePoint = null
         lastMovingAt = null
         var stored: OutingTrack? = null
-        if (wasActive && currentRecorder != null) {
+        if (wasConfirmed && currentRecorder != null) {
             val sealed = currentRaw?.seal() == true
             val data = if (sealed) RideRecording.load(files) else null
             val leanMotion = if (settings?.leanStats == true) data?.motion?.takeIf { it.size > 0 } ?: currentMotion else null
@@ -392,7 +558,7 @@ class AutomaticRideService : Service() {
         } else currentRaw?.discard()
         val track = stored
         if (track != null) persist(track)
-        setStatus(if (navigationPaused || NavigationService.navigationActive) RideDetectionStatus.NAVIGATION else RideDetectionStatus.WAITING)
+        if (started) setStatus(if (navigationPaused || NavigationService.navigationActive) RideDetectionStatus.NAVIGATION else RideDetectionStatus.WAITING)
     }
 
     private fun persist(track: OutingTrack) {
@@ -413,6 +579,7 @@ class AutomaticRideService : Service() {
     }
 
     private fun startMotion(): Boolean {
+        if (motionListener != null) return true
         val manager = sensors ?: return false
         val gyro = manager.getDefaultSensor(Sensor.TYPE_GYROSCOPE) ?: return false
         val accel = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return false
@@ -435,9 +602,10 @@ class AutomaticRideService : Service() {
         wakeLock = null
     }
 
+    /** The same alert as during navigation (#229, #310): countdown with "I am OK", then the contacts. */
     private fun onCrash() {
-        if (crashJob?.isActive == true) return
-        val config = emergency?.takeIf { it.active } ?: return
+        if (crashJob?.isActive == true || !plan.detectCrashes) return
+        val config = RideDetectionRuntime.store(this).data.settings.emergency.takeIf { it.active } ?: return
         crashJob = scope.launch {
             val text = emergencyTexts()
             val cancel = PendingIntent.getService(
@@ -474,40 +642,101 @@ class AutomaticRideService : Service() {
     companion object {
         private const val CHANNEL = "automatic_ride_detection"
         private const val NOTIFICATION_ID = 391
+        private const val PAUSED_NOTIFICATION_ID = 392
         private const val ACTION_START = "io.github.nanunic9379.rideplan.START_AUTOMATIC_RIDE"
         private const val ACTION_STOP = "io.github.nanunic9379.rideplan.STOP_AUTOMATIC_RIDE"
-        private const val ACTION_NAVIGATION = "io.github.nanunic9379.rideplan.NAVIGATION_STATE"
         private const val ACTION_CRASH_CANCEL = "io.github.nanunic9379.rideplan.CANCEL_AUTOMATIC_CRASH"
-        private const val EXTRA_ACTIVE = "active"
-        private const val FIX_INTERVAL_MS = 5_000L
         private const val START_CONFIRM_MS = 12_000L
         private const val START_DISTANCE_KM = 0.10
-        private const val MOVING_MPS = 5.0
-        private const val STOP_AFTER_MS = 10 * 60_000L
+        private const val MOVING_MPS = DetectionPower.MOVING_MPS
         private const val STATUS_TICK_MS = 30_000L
         private const val MAX_ACCURACY_M = 40f
         @Volatile private var instance: AutomaticRideService? = null
 
+        /** The service runs and holds its foreground notification. */
+        val running: Boolean get() = instance?.started == true
+
+        /** Automatic ride recording on: a setting that stays on until turned off. */
         fun start(context: Context) {
             val app = context.applicationContext
             RideDetectionRuntime.setEnabled(app, true)
-            runCatching { ContextCompat.startForegroundService(app, Intent(app, AutomaticRideService::class.java).setAction(ACTION_START)) }
-                .onFailure { RideDetectionRuntime.setEnabled(app, false) }
+            ensureRunning(app)
         }
 
+        /** Automatic ride recording off; crash detection, if on, goes on. */
         fun stop(context: Context) {
             val app = context.applicationContext
             RideDetectionRuntime.setEnabled(app, false)
-            runCatching { app.startService(Intent(app, AutomaticRideService::class.java).setAction(ACTION_STOP)) }
+            settingsChanged(app)
         }
 
-        fun navigationChanged(context: Context, active: Boolean) {
+        /** Crash detection outside navigation on or off; the ride recording, if on, goes on. */
+        fun setCrash(context: Context, on: Boolean) {
             val app = context.applicationContext
-            if (!RideDetectionRuntime.enabled(app)) return
-            runCatching {
-                app.startService(Intent(app, AutomaticRideService::class.java).setAction(ACTION_NAVIGATION).putExtra(EXTRA_ACTIVE, active))
+            RideDetectionRuntime.setCrashEnabled(app, on)
+            if (on) ensureRunning(app) else settingsChanged(app)
+        }
+
+        /** Starts the service when a setting wants it; call it from the foreground or an allowed start. */
+        fun ensureRunning(context: Context) {
+            val app = context.applicationContext
+            if (!RideDetectionRuntime.plan(app).running) return
+            runCatching { ContextCompat.startForegroundService(app, Intent(app, AutomaticRideService::class.java).setAction(ACTION_START)) }
+                .onFailure { notifyPaused(app, DetectionRestart.TAP_TO_RESUME) }
+        }
+
+        /** A setting changed: the running service follows it at once (and stops when nothing is left). */
+        fun settingsChanged(context: Context) {
+            val app = context.applicationContext
+            val service = instance
+            if (service != null && service.started) service.applyPlan(RideDetectionRuntime.plan(app))
+            else if (RideDetectionRuntime.plan(app).running && RideDetectionRuntime.hasLocation(app)) ensureRunning(app)
+            RideDetectionRuntime.refreshNotice(app)
+        }
+
+        /** Navigation records the ride and watches for crashes itself: one detector at a time. */
+        fun navigationChanged(context: Context, active: Boolean) {
+            val service = instance ?: return
+            if (!service.started) return
+            service.navigationPaused = active
+            service.syncNavigationState(force = true)
+        }
+
+        /** After a reboot or an app update ([DetectionBootReceiver]): back on, or one tap away. */
+        fun restoreAfterRestart(context: Context) {
+            val app = context.applicationContext
+            when (val decision = RideDetectionRuntime.restart(app)) {
+                DetectionRestart.NOTHING -> Unit
+                DetectionRestart.START -> ensureRunning(app)
+                else -> notifyPaused(app, decision)
             }
-            instance?.navigationPaused = active
+        }
+
+        /**
+         * The settings are on but Android did not let the service start by itself: a notification
+         * says so. Its tap starts the service directly (allowed from a notification) or, when the
+         * location permission is gone, opens the app to ask for it again.
+         */
+        fun notifyPaused(context: Context, decision: DetectionRestart) {
+            if (decision == DetectionRestart.NOTHING || decision == DetectionRestart.START) return
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            manager.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.auto_ride_channel), NotificationManager.IMPORTANCE_LOW))
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            val tap = if (decision == DetectionRestart.TAP_TO_RESUME) {
+                PendingIntent.getForegroundService(context, 3, Intent(context, AutomaticRideService::class.java).setAction(ACTION_START), flags)
+            } else {
+                context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { PendingIntent.getActivity(context, 4, it, flags) }
+            }
+            val text = context.getString(if (decision == DetectionRestart.TAP_TO_RESUME) R.string.detect_resume_tap else R.string.detect_resume_open)
+            val n = NotificationCompat.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_nav_notification)
+                .setContentTitle(context.getString(R.string.app_name))
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setAutoCancel(true)
+                .apply { if (tap != null) setContentIntent(tap) }
+                .build()
+            runCatching { manager.notify(PAUSED_NOTIFICATION_ID, n) }
         }
     }
 

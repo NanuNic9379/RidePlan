@@ -1632,9 +1632,9 @@
     <string name="nav_battery_used">Battery used: %1$s in %2$s</string>
     <string name="nav_battery_used_rate">Battery used: %1$s in %2$s, %3$s per hour</string>
     <string name="auto_ride_title">Automatic ride detection</string>
-    <string name="auto_ride_body">Detect rides in the background without starting navigation.</string>
+    <string name="auto_ride_body">Record rides in the background without navigation. Stays on until you turn it off.</string>
     <string name="auto_ride_consent_title">Allow automatic ride detection?</string>
-    <string name="auto_ride_consent_text">RidePlan uses GPS in a foreground service to detect a ride and records it in the background. GPS and enabled sensor data stay on this phone. A persistent notification is shown; stop recording there or in the app. Battery use may increase.</string>
+    <string name="auto_ride_consent_text">RidePlan uses GPS in a foreground service to detect a ride and records it in the background. GPS and enabled sensor data stay on this phone. A persistent notification is shown. It stays on, also after the phone restarts, until you turn it off here or in the notification. It listens slowly while the phone is still, but battery use may increase.</string>
     <string name="auto_ride_start">Start detection</string>
     <string name="auto_ride_stop">Stop detection</string>
     <string name="auto_ride_shortcut">Add home-screen shortcut</string>
@@ -1643,6 +1643,16 @@
     <string name="auto_ride_status_waiting">Waiting for movement</string>
     <string name="auto_ride_status_recording">Recording a ride</string>
     <string name="auto_ride_status_navigation">Paused during navigation</string>
+    <string name="detect_crash_title">Detect crashes also without navigation</string>
+    <string name="detect_crash_text">Watches in the background whenever you ride, with the phone on the mount. Stays on, also after a restart, until you turn it off.</string>
+    <string name="detect_crash_needs_alert">Turn on the crash alert and add a contact first.</string>
+    <string name="detect_crash_consent_title">Watch for crashes in the background?</string>
+    <string name="detect_crash_consent_text">RidePlan uses GPS in a foreground service to notice when you ride, then the motion sensors to detect a crash, also without navigation. Nothing leaves the phone unless an alert is sent. A persistent notification is shown. It stays on, also after the phone restarts, until you turn it off. It listens slowly while the phone is still, but battery use may increase.</string>
+    <string name="detect_crash_start">Turn on</string>
+    <string name="detect_notice_location">Location is not allowed: background detection is paused.</string>
+    <string name="detect_notice_notifications">Notifications are off: Android hides the detection status and the crash alert’s “I am OK” button.</string>
+    <string name="detect_notice_restart">After the phone restarts, detection waits for one tap on its notification. Allow location “All the time” to let it restart by itself.</string>
+    <string name="detect_notice_fix">Allow</string>
     <string name="poi_toggle">Map points of interest</string>
     <string name="poi_on">Shown</string>
     <string name="poi_off">Hidden</string>
@@ -1757,4 +1767,5 @@
     <string name="nearby_denied">Allow nearby devices to use Bluetooth between bikes.</string>
     <string name="live_share_nearby">Sharing with riders nearby over Bluetooth, no internet</string>
     <string name="whats_new_510_nearby">Riders nearby over Bluetooth: turn it on in the Group menu and bikes within about 50 m see each other even without signal. Only the encrypted position goes over the air, it is off by default and uses a little more battery.</string>
+    <string name="whats_new_511_always_on">Always-on detection: automatic ride recording (You tab) and crash detection without navigation (Crash alert) are now settings of their own. Once on, they keep working in the background, also after a restart, until you turn them off, and listen slowly while the phone is still.</string>
 </resources>
