@@ -9,7 +9,15 @@ LICENCES = os.path.join(ROOT, "shared", "src", "commonMain", "kotlin", "io", "gi
                         "rideplan", "personal", "Licences.kt")
 
 # Only used by the tests, never shipped in the app.
-TEST_ONLY = {"org.jetbrains.kotlin:kotlin-test"}
+TEST_ONLY = {
+    "org.jetbrains.kotlin:kotlin-test",
+    # Screenshot tests (#188): testImplementation only, not in the APK.
+    "io.github.takahirom.roborazzi:roborazzi",
+    "io.github.takahirom.roborazzi:roborazzi-compose",
+    "org.robolectric:robolectric",
+    "org.jetbrains.compose.ui:ui-test-junit4",
+    "androidx.compose.ui:ui-test-manifest",
+}
 
 
 def catalog_modules(text):
