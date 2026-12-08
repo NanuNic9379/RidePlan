@@ -117,7 +117,10 @@ def verify_md5_cli(data_path, checksum_path):
 
 
 def source(config_path):
-    print(load(config_path)["source"])
+    """The extracts to download, one URL per line: several are merged into one build (#270)."""
+    cfg = load(config_path)
+    for url in cfg.get("sources") or [cfg["source"]]:
+        print(url)
 
 
 def poly(config_path):

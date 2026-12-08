@@ -1,12 +1,17 @@
 {
-  "comment": "Areas of road data (#14). Each area is its own build, published in its own Release, with its own cells.json; the app reads the index (Release routing-index, areas.json) and picks the area that covers the ride. Italy (id it) is still built by routing-data.yml from routing-data.json into the routing-data Release, untouched, so older app versions keep working; it is listed here only for the index. Every other area is built by routing-areas.yml, on demand. bbox = lon min, lat min, lon max, lat max: a sanity check for the build (every cell must touch it). poly: outline of the extract (Osmosis .poly); inside it the data is complete, and the app prefers the area whose outline holds every stop.",
+  "comment": "Areas of road data (#14). Each area is its own build, published in its own Release, with its own cells.json; the app reads the index (Release routing-index, areas.json) and picks the area that covers the ride. Italy (id it) is still built by routing-data.yml from routing-data.json into the routing-data Release, untouched, so older app versions keep working; it is listed here only for the index. Every other area is built by routing-areas.yml, on demand. bbox = lon min, lat min, lon max, lat max: a sanity check for the build (every cell must touch it). poly: outline of the extract (Osmosis .poly); inside it the data is complete, and the app prefers the area whose outline holds every stop. sources: several extracts merged into one build (osmium merge), so a ferry between them (Bari - Durres, #270) is in the same build: areas join only where their outlines overlap, never across the sea. A poly that is not a URL is a file of this repository.",
   "areas": [
     {
       "id": "it",
       "name": "Italy",
       "release": "routing-data",
       "poly": "https://download.openstreetmap.fr/polygons/europe/italy.poly",
-      "bbox": [6.0, 35.0, 19.0, 48.0]
+      "bbox": [
+        6.0,
+        35.0,
+        19.0,
+        48.0
+      ]
     },
     {
       "id": "alps",
@@ -14,7 +19,50 @@
       "release": "routing-alps",
       "source": "https://download.geofabrik.de/europe/alps-latest.osm.pbf",
       "poly": "https://download.geofabrik.de/europe/alps.poly",
-      "bbox": [4.5, 42.5, 17.0, 48.5]
+      "bbox": [
+        4.5,
+        42.5,
+        17.0,
+        48.5
+      ]
+    },
+    {
+      "id": "balkans",
+      "name": "Balkans and Greece",
+      "release": "routing-balkans",
+      "sources": [
+        "https://download.geofabrik.de/europe/italy/sud-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/albania-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/montenegro-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/kosovo-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/macedonia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/bosnia-herzegovina-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/serbia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/croatia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/slovenia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/greece-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/bulgaria-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/balkans.poly",
+      "bbox": [
+        13.0,
+        34.5,
+        29.7,
+        46.9
+      ]
+    },
+    {
+      "id": "tr",
+      "name": "Turkey",
+      "release": "routing-tr",
+      "source": "https://download.geofabrik.de/europe/turkey-latest.osm.pbf",
+      "poly": "https://download.geofabrik.de/europe/turkey.poly",
+      "bbox": [
+        25.6,
+        35.8,
+        44.9,
+        42.2
+      ]
     }
   ]
 }

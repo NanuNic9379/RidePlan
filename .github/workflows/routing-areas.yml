@@ -32,6 +32,7 @@ on:
       - .github/workflows/routing-areas.yml
       - data/routing-areas.json
       - data/routing_areas.py
+      - data/outlines/**
 
 permissions:
   contents: read
@@ -58,7 +59,7 @@ jobs:
         run: |
           # Scheduled run: every area already published, except Italy (routing-data.yml).
           if [ "${{ github.event_name }}" = schedule ]; then
-            for row in $(python3 -c "import json; [print(a['id'] + ',' + a['release']) for a in json.load(open('data/routing-areas.json'))['areas'] if a['id'] != 'it' and a.get('source')]"); do
+            for row in $(python3 -c "import json; [print(a['id'] + ',' + a['release']) for a in json.load(open('data/routing-areas.json'))['areas'] if a['id'] != 'it' and (a.get('source') or a.get('sources'))]"); do
               if gh release view "${row#*,}" --json assets -q '.assets[].name' 2>/dev/null | grep -qx cells.json; then
                 WANTED="$WANTED,${row%%,*}"
               fi
@@ -110,17 +111,32 @@ jobs:
       - name: OpenStreetMap data
         run: |
           mkdir -p osm
-          url="$(python3 data/routing_data.py source area.json)"
-          curl -sSfL --retry 3 -o osm/all.osm.pbf "$url"
-          # Geofabrik publishes a checksum next to every extract: a broken download stops here.
-          if curl -sSfL --retry 3 -o osm/all.md5 "${url}.md5"; then
-            echo "$(cut -d' ' -f1 osm/all.md5)  osm/all.osm.pbf" | md5sum -c -
+          # One extract, or several merged into one build (#270: Apulia and the Balkans together,
+          # so the Bari - Durres ferry joins both shores; areas never join across the sea).
+          n=0
+          for url in $(python3 data/routing_data.py source area.json); do
+            n=$((n + 1))
+            curl -sSfL --retry 3 -o "osm/part$n.osm.pbf" "$url"
+            # Geofabrik publishes a checksum next to every extract: a broken download stops here.
+            if curl -sSfL --retry 3 -o "osm/part$n.md5" "${url}.md5"; then
+              echo "$(cut -d' ' -f1 "osm/part$n.md5")  osm/part$n.osm.pbf" | md5sum -c -
+            fi
+          done
+          if [ "$n" = 1 ]; then
+            mv osm/part1.osm.pbf osm/all.osm.pbf
+          else
+            # The merged file has no replication date: keep the one of the first extract.
+            osmium fileinfo -g header.option.osmosis_replication_timestamp osm/part1.osm.pbf > osm/date.txt || true
+            # Objects in two overlapping extracts are the same: merge keeps one copy.
+            osmium merge osm/part*.osm.pbf -o osm/all.osm.pbf
+            rm osm/part*.osm.pbf
           fi
           ls -la osm
       - id: osm
         name: Data date
         run: |
-          d=$(osmium fileinfo -g header.option.osmosis_replication_timestamp osm/all.osm.pbf || true)
+          d=$(cat osm/date.txt 2>/dev/null || true)
+          [ -n "$d" ] || d=$(osmium fileinfo -g header.option.osmosis_replication_timestamp osm/all.osm.pbf || true)
           [ -n "$d" ] || d=$(osmium fileinfo -g header.option.timestamp osm/all.osm.pbf || true)
           echo "date=${d:-unknown}" >> "$GITHUB_OUTPUT"
           echo "OpenStreetMap data from $d"
@@ -172,7 +188,11 @@ jobs:
           # Without it (download failed) the bbox of the area is used instead.
           outline=""
           poly="$(python3 data/routing_data.py poly area.json)"
-          if [ -n "$poly" ] && curl -sSfL --retry 3 -o area.poly "$poly"; then outline="--outline=area.poly"; fi
+          # A URL, or a file of this repository (an outline drawn for merged extracts, #270).
+          case "$poly" in
+            http*) if curl -sSfL --retry 3 -o area.poly "$poly"; then outline="--outline=area.poly"; fi ;;
+            ?*) cp "$poly" area.poly; outline="--outline=area.poly" ;;
+          esac
           # cells.json lists road-notes.json with its size and SHA-256 (#61).
           python3 data/routing_data.py cells area.json data-build/tiles out \
             "${{ github.run_id }}" "${{ steps.osm.outputs.date }}" "$VALHALLA_VERSION" \
@@ -225,7 +245,10 @@ jobs:
             id=${row%%,*}; rest=${row#*,}; release=${rest%%,*}; poly=${rest#*,}
             if gh release view "$release" --json assets -q '.assets[].name' 2>/dev/null | grep -qx cells.json; then
               published="$published,$id"
-              [ -z "$poly" ] || curl -sSfL --retry 3 -o "polys/$id.poly" "$poly" || echo "no outline for $id"
+              case "$poly" in
+                http*) curl -sSfL --retry 3 -o "polys/$id.poly" "$poly" || echo "no outline for $id" ;;
+                ?*) cp "$poly" "polys/$id.poly" || echo "no outline for $id" ;;
+              esac
             fi
           done
           echo "published: $published"

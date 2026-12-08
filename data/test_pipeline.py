@@ -2,7 +2,9 @@
 
   python3 -m unittest discover -s data
 """
+import contextlib
 import hashlib
+import io
 import json
 import os
 import sys
@@ -12,6 +14,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import road_notes  # noqa: E402
+import routing_areas  # noqa: E402
 import routing_data  # noqa: E402
 
 # Packs reported outside the Alps by the failed run 45444361349 of routing-areas.yml (#60):
@@ -233,6 +236,76 @@ class CamerasTest(unittest.TestCase):
         points = road_notes.decode("_p~iF~ps|U_ulLnnqC_mqNvxq`@", 5)
         self.assertEqual([(-120.2, 38.5), (-120.95, 40.7), (-126.453, 43.252)],
                          [(round(x, 3), round(y, 3)) for x, y in points])
+
+
+class AreasFileTest(unittest.TestCase):
+    """data/routing-areas.json (#270): merged extracts and outlines kept in the repository."""
+    HERE = os.path.dirname(os.path.abspath(__file__))
+    AREAS = os.path.join(HERE, "routing-areas.json")
+
+    def config(self, area_id):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "area.json")
+            routing_areas.config(self.AREAS, area_id, out)
+            with open(out, encoding="utf-8") as f:
+                return json.load(f)
+
+    def test_balkans_merge_apulia_and_albania_in_one_build(self):
+        # Areas join only where their outlines overlap: the Bari - Durres ferry needs both shores.
+        cfg = self.config("balkans")
+        self.assertEqual(cfg["source"], cfg["sources"][0])
+        names = [u.rsplit("/", 1)[1] for u in cfg["sources"]]
+        self.assertIn("sud-latest.osm.pbf", names)
+        self.assertIn("albania-latest.osm.pbf", names)
+        self.assertIn("greece-latest.osm.pbf", names)
+
+    def test_single_source_areas_are_unchanged(self):
+        cfg = self.config("tr")
+        self.assertEqual([cfg["source"]], cfg["sources"])
+        self.assertEqual(["alps", "balkans", "tr"],
+                         routing_areas.buildable(self.AREAS, "alps,balkans,tr"))
+
+    def test_routing_data_prints_every_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "area.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"sources": ["a", "b"], "bbox": [0, 0, 1, 1]}, f)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                routing_data.source(path)
+            self.assertEqual("a\nb\n", out.getvalue())
+
+    def test_local_outlines_exist_and_hold_both_shores(self):
+        for a in routing_areas.areas(self.AREAS):
+            poly = a.get("poly", "")
+            if not poly or poly.startswith("http"):
+                continue
+            with open(os.path.join(self.HERE, "..", poly), encoding="utf-8") as f:
+                rings = routing_areas.parse_poly(f.read())
+            box = routing_areas.outline_bbox(rings)
+            # The outline stays inside the sanity bbox of the area.
+            self.assertTrue(a["bbox"][0] <= box[0] and box[2] <= a["bbox"][2], a["id"])
+            self.assertTrue(a["bbox"][1] <= box[1] and box[3] <= a["bbox"][3], a["id"])
+
+        with open(os.path.join(self.HERE, "outlines", "balkans.poly"), encoding="utf-8") as f:
+            rings = routing_areas.parse_poly(f.read())
+
+        def inside(lon, lat):
+            hit = False
+            for _, ring in rings:
+                j = len(ring) - 1
+                for i in range(len(ring)):
+                    (xi, yi), (xj, yj) = ring[i], ring[j]
+                    if (yi > lat) != (yj > lat) and lon < xi + (lat - yi) / (yj - yi) * (xj - xi):
+                        hit = not hit
+                    j = i
+            return hit
+
+        self.assertTrue(inside(16.87, 41.12))   # Bari
+        self.assertTrue(inside(19.45, 41.32))   # Durres
+        self.assertTrue(inside(19.82, 41.33))   # Tirana
+        self.assertTrue(inside(23.73, 37.98))   # Athens
+        self.assertFalse(inside(12.50, 41.90))  # Rome: the Italy area
 
 
 if __name__ == "__main__":
