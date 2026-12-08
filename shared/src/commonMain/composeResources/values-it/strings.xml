@@ -1727,5 +1727,20 @@
     <string name="loop_not_covered">Nessun dato stradale sul telefono qui. Scarica prima questa zona, poi riprova.</string>
     <string name="loop_no_route">Nessun anello trovato da qui. Prova un'altra lunghezza o sposta la partenza.</string>
     <string name="whats_new_503_loops">Anello da qui: dici quanti km o quanto tempo e l'app trova giri circolari da dove sei, sulle strade del telefono. Ne scegli uno e diventa un giro come gli altri. Si può spegnere nelle impostazioni.</string>
+    <string name="places_title">Luoghi salvati</string>
+    <plurals name="places_count">
+        <item quantity="one">%1$d luogo</item>
+        <item quantity="other">%1$d luoghi</item>
+    </plurals>
+    <string name="places_text">Casa, lavoro, ovunque vai spesso. Restano su questo telefono: non vengono mai aggiunti a un giro condiviso, a un link o a un rapporto. A differenza delle zone private, sono salvati con la posizione esatta.</string>
+    <string name="places_empty">Nessun luogo salvato. Aggiungine uno: compare sulla mappa Esplora, a un tocco dalla strada più veloce.</string>
+    <string name="places_add">Aggiungi un luogo</string>
+    <string name="places_switch">Vai ai luoghi salvati</string>
+    <string name="places_switch_help">Mostra i primi luoghi sulla mappa Esplora. Toccane uno e la navigazione parte sulla strada più veloce da dove sei, senza salvare un giro.</string>
+    <string name="places_move_up">Sposta su</string>
+    <string name="places_here">La mia posizione</string>
+    <string name="places_here_failed">La posizione non è disponibile ora. Scegli un’altra opzione.</string>
+    <string name="places_full">Hai raggiunto il limite di luoghi salvati. Eliminane uno per aggiungerne un altro.</string>
+    <string name="whats_new_505_places">Luoghi salvati: aggiungi casa o lavoro, poi toccali sulla mappa Esplora e la navigazione parte sulla strada più veloce da dove sei, senza salvare un giro. I luoghi non lasciano mai il telefono. Si spengono in Luoghi salvati.</string>
     <string name="whats_new_507_weather">Meteo lungo il giro: nella scheda del giro scegli il giorno e tocca Previsioni per vedere pioggia, temperatura e vento a ogni sosta quando ci arrivi, con un avviso quando fa freddo. A Open-Meteo vanno solo punti arrotondati, le previsioni restano anche offline e si può spegnere.</string>
 </resources>

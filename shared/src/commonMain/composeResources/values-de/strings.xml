@@ -1727,5 +1727,20 @@
     <string name="loop_not_covered">Hier sind keine Straßendaten auf deinem Handy. Lade zuerst dieses Gebiet herunter und versuche es dann erneut.</string>
     <string name="loop_no_route">Keine Rundtour von hier gefunden. Versuche eine andere Länge oder verschiebe den Start.</string>
     <string name="whats_new_503_loops">Rundtour von hier: Sag, wie viele km oder wie viel Zeit, und die App findet Rundtouren ab deinem Standort, mit den Straßen auf deinem Handy. Wähle eine aus, und sie wird eine normale Tour. Lässt sich in den Einstellungen ausschalten.</string>
+    <string name="places_title">Gespeicherte Orte</string>
+    <plurals name="places_count">
+        <item quantity="one">%1$d Ort</item>
+        <item quantity="other">%1$d Orte</item>
+    </plurals>
+    <string name="places_text">Zuhause, Arbeit, jeder Ort, den du oft ansteuerst. Sie bleiben auf diesem Handy: Sie werden nie zu einer geteilten Tour, einem Link oder einem Bericht hinzugefügt. Anders als private Zonen werden sie mit der genauen Position gespeichert.</string>
+    <string name="places_empty">Noch keine gespeicherten Orte. Füge einen hinzu, und er erscheint auf der Entdecken-Karte, einen Tipp von der schnellsten Straße entfernt.</string>
+    <string name="places_add">Ort hinzufügen</string>
+    <string name="places_switch">Zu gespeicherten Orten fahren</string>
+    <string name="places_switch_help">Zeigt deine ersten Orte auf der Entdecken-Karte. Tippe auf einen, und die Navigation startet auf der schnellsten Straße von deinem Standort, ohne eine Tour zu speichern.</string>
+    <string name="places_move_up">Nach oben</string>
+    <string name="places_here">Meine Position</string>
+    <string name="places_here_failed">Die Position ist gerade nicht verfügbar. Wähle eine andere Option.</string>
+    <string name="places_full">Du hast die Höchstzahl gespeicherter Orte erreicht. Lösche einen, um einen anderen hinzuzufügen.</string>
+    <string name="whats_new_505_places">Gespeicherte Orte: Füge Zuhause oder Arbeit hinzu, tippe auf der Entdecken-Karte darauf, und die Navigation startet auf der schnellsten Straße von deinem Standort, ohne eine Tour zu speichern. Orte verlassen nie das Handy. Abschaltbar unter Gespeicherte Orte.</string>
     <string name="whats_new_507_weather">Wetter entlang der Tour: Wähle auf dem Tourblatt den Tag und tippe auf Vorhersage abrufen, um Regen, Temperatur und Wind an jedem Halt zur Ankunftszeit zu sehen, mit einer Warnung bei Kälte. Nur gerundete Punkte gehen an Open-Meteo, die Vorhersage bleibt offline lesbar, und es lässt sich ausschalten.</string>
 </resources>

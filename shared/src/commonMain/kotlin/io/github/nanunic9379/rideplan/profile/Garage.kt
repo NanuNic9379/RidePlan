@@ -216,6 +216,8 @@ data class AppSettings(
     val fuelPricePerLitre: Double? = null,
     /** Show the estimated motorway toll cost on the ride sheet (#404). */
     val tollEstimate: Boolean = true,
+    /** "Go to" saved places (home, work) in the Explore row (#170): off hides the row. */
+    val quickPlaces: Boolean = true,
     /** "Loop from here" while planning a ride (#168): loops of about the length or time asked. */
     val loopRides: Boolean = true,
     /**
