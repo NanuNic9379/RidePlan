@@ -85,7 +85,7 @@ Stored in the profile file ([Data model](data-model.md)); defaults are those in 
 | Battery saver while navigating | Automatic | Off, automatic (20% battery or less, not charging) or always. See [Battery saver](#battery-saver) |
 | ZTL warnings | 500 m | Off, 300 m, 500 m or 1 km before a possible ZTL, on the route and after a detour |
 | Photo spots on the map | Off | Locally saved photographer spots |
-| Now-playing bubble | Off | Shows the Android media session while navigating; media text is never saved |
+| Now-playing bubble | Off | Shows the Android media session while navigating: a round icon that opens the controls, folding back 30 s after the last touch or with its arrow; a long press hides it until the next track. Media text is never saved |
 | Voice commands | Off | Needs Android 12 or later and the offline speech pack of the language |
 | Lean statistics | Off | Records gyroscope and accelerometer while navigating |
 | Crash alert and emergency contacts | Off | Set up by the rider; see [Security and privacy](security-privacy.md) |

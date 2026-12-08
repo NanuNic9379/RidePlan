@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -62,6 +63,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
@@ -206,6 +209,7 @@ import io.github.nanunic9379.rideplan.resources.now_playing_controls_hide
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_next
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_pause
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_play
+import io.github.nanunic9379.rideplan.resources.now_playing_controls_reduce
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_show
 import io.github.nanunic9379.rideplan.ride.EMPTY_FEATURES
 import io.github.nanunic9379.rideplan.ride.LatLon
@@ -228,7 +232,6 @@ import io.github.nanunic9379.rideplan.ui.TabularFigures
 import io.github.nanunic9379.rideplan.ui.TextScale
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
-import kotlin.time.TimeSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -281,8 +284,14 @@ private object NavColors {
 /** Big touch targets: usable with gloves. */
 private val ButtonHeight = 64.dp
 
+/**
+ * The now playing bubble (#431): a round icon until tapped, then the track and its controls, which
+ * fold back to the icon [NOW_PLAYING_COLLAPSE_MS] after the last touch or with the fold button.
+ * A long press on the icon calls [onHide] (until the next track, see [NowPlayingHide]).
+ * Public so :androidApp tests can drive it.
+ */
 @Composable
-private fun NowPlayingBubble(
+fun NowPlayingBubble(
     info: NowPlayingInfo,
     onToggle: () -> Unit,
     onNext: () -> Unit,
@@ -292,14 +301,12 @@ private fun NowPlayingBubble(
     val playLabel = stringResource(Res.string.now_playing_controls_play)
     val pauseLabel = stringResource(Res.string.now_playing_controls_pause)
     val nextLabel = stringResource(Res.string.now_playing_controls_next)
-    // A round icon until tapped (#431), then the controls until 30 s pass without a touch on them.
-    val clock = remember { TimeSource.Monotonic.markNow() }
-    val now = { clock.elapsedNow().inWholeMilliseconds }
     var fold by remember { mutableStateOf(NowPlayingFold()) }
+    // Each touch is a new value, so the wait starts again; it ends folded whatever the time says (see NowPlayingFold).
     LaunchedEffect(fold) {
-        val wait = fold.collapseInMs(now()) ?: return@LaunchedEffect
-        delay(wait)
-        fold = fold.at(now())
+        if (!fold.expanded) return@LaunchedEffect
+        delay(NOW_PLAYING_COLLAPSE_MS)
+        fold = fold.folded()
     }
     if (!fold.expanded) {
         Surface(
@@ -309,7 +316,16 @@ private fun NowPlayingBubble(
             contentColor = MaterialTheme.colorScheme.onSurface,
             tonalElevation = 4.dp,
         ) {
-            IconButton(onClick = { fold = fold.touched(now()) }, modifier = Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize().clip(CircleShape).combinedClickable(
+                    onClickLabel = stringResource(Res.string.now_playing_controls_show),
+                    onLongClickLabel = stringResource(Res.string.now_playing_controls_hide),
+                    role = Role.Button,
+                    onLongClick = onHide,
+                    onClick = { fold = fold.touched() },
+                ),
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(AppIcons.MusicNote, contentDescription = stringResource(Res.string.now_playing_controls_show))
             }
         }
@@ -320,7 +336,7 @@ private fun NowPlayingBubble(
             // Any touch on the open controls, a drag included, restarts the wait.
             awaitPointerEventScope {
                 while (true) {
-                    if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) fold = fold.touched(now())
+                    if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) fold = fold.touched()
                 }
             }
         },
@@ -342,7 +358,7 @@ private fun NowPlayingBubble(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Button(
-                onClick = { fold = fold.touched(now()); onToggle() },
+                onClick = { fold = fold.touched(); onToggle() },
                 enabled = info.canToggle,
                 modifier = Modifier.size(ButtonHeight),
                 shape = CircleShape,
@@ -355,7 +371,7 @@ private fun NowPlayingBubble(
                 )
             }
             Button(
-                onClick = { fold = fold.touched(now()); onNext() },
+                onClick = { fold = fold.touched(); onNext() },
                 enabled = info.canSkipNext,
                 modifier = Modifier.size(ButtonHeight),
                 shape = CircleShape,
@@ -363,8 +379,9 @@ private fun NowPlayingBubble(
             ) {
                 Text("⏭", Modifier.semantics { contentDescription = nextLabel }, style = MaterialTheme.typography.titleLarge)
             }
-            IconButton(onClick = onHide, modifier = Modifier.size(64.dp)) {
-                Icon(AppIcons.Close, contentDescription = stringResource(Res.string.now_playing_controls_hide))
+            // Folds back to the round icon, which sits at this end of the screen.
+            IconButton(onClick = { fold = fold.folded() }, modifier = Modifier.size(ButtonHeight)) {
+                Icon(AppIcons.Chevron, contentDescription = stringResource(Res.string.now_playing_controls_reduce))
             }
         }
     }
@@ -646,7 +663,8 @@ fun NavigationScreen(
         snapshotFlow { pose.camera() }.collect { target -> if (target != null) state.setCameraPosition(target) }
     }
 
-    var hideNowPlaying by remember(ride) { mutableStateOf(false) }
+    // A long press on the round icon hides it until the next track (#431); Settings turns it off for good.
+    var nowPlayingHide by remember(ride) { mutableStateOf(NowPlayingHide()) }
     val density = LocalDensity.current
     var mediaOffset by remember(ride, density) { mutableStateOf(Offset(0f, with(density) { 168.dp.toPx() })) }
     Box(Modifier.fillMaxSize()) {
@@ -728,12 +746,12 @@ fun NavigationScreen(
                 shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }
                 if (session.saving) BatterySaverChip(session::declineSaver, Modifier.padding(top = 6.dp))
             }
-            if (nowPlayingEnabled && !hideNowPlaying && nowPlaying != null) {
+            if (nowPlayingEnabled && nowPlaying != null && nowPlayingHide.shows(nowPlaying)) {
                 NowPlayingBubble(
                     info = nowPlaying,
                     onToggle = platform::toggleNowPlaying,
                     onNext = platform::skipNowPlaying,
-                    onHide = { hideNowPlaying = true },
+                    onHide = { nowPlayingHide = nowPlayingHide.hide(nowPlaying) },
                     modifier = Modifier.align(Alignment.TopEnd)
                         .offset { IntOffset(mediaOffset.x.toInt(), mediaOffset.y.toInt()) }
                         .pointerInput(maxWidth, maxHeight) {
