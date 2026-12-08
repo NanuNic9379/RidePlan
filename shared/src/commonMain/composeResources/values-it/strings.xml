@@ -1598,6 +1598,10 @@
     <string name="friend_speed_now">ora %1$s</string>
     <string name="friend_speed_cruise">andatura %1$s</string>
     <string name="friend_speeds_switch">Mostra la velocità dei motociclisti</string>
+    <string name="friend_warnings_switch">Avvisa se un motociclista si ferma o resta indietro</string>
+    <string name="friend_warnings_voice_switch">Leggi questi avvisi a voce</string>
+    <string name="friends_map_toggle">Motociclisti</string>
+    <string name="friends_map_toggle_desc">Motociclisti del gruppo sulla mappa, con ultimo aggiornamento e distanza</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Deviazioni: raggiungi un motociclista o prendi la strada più veloce</string>
     <string name="follow_switch">Link per chi segue da casa</string>
@@ -1727,7 +1731,23 @@
     <string name="loop_not_covered">Nessun dato stradale sul telefono qui. Scarica prima questa zona, poi riprova.</string>
     <string name="loop_no_route">Nessun anello trovato da qui. Prova un'altra lunghezza o sposta la partenza.</string>
     <string name="whats_new_503_loops">Anello da qui: dici quanti km o quanto tempo e l'app trova giri circolari da dove sei, sulle strade del telefono. Ne scegli uno e diventa un giro come gli altri. Si può spegnere nelle impostazioni.</string>
+    <string name="places_title">Luoghi salvati</string>
+    <plurals name="places_count">
+        <item quantity="one">%1$d luogo</item>
+        <item quantity="other">%1$d luoghi</item>
+    </plurals>
+    <string name="places_text">Casa, lavoro, ovunque vai spesso. Restano su questo telefono: non vengono mai aggiunti a un giro condiviso, a un link o a un rapporto. A differenza delle zone private, sono salvati con la posizione esatta.</string>
+    <string name="places_empty">Nessun luogo salvato. Aggiungine uno: compare sulla mappa Esplora, a un tocco dalla strada più veloce.</string>
+    <string name="places_add">Aggiungi un luogo</string>
+    <string name="places_switch">Vai ai luoghi salvati</string>
+    <string name="places_switch_help">Mostra i primi luoghi sulla mappa Esplora. Toccane uno e la navigazione parte sulla strada più veloce da dove sei, senza salvare un giro.</string>
+    <string name="places_move_up">Sposta su</string>
+    <string name="places_here">La mia posizione</string>
+    <string name="places_here_failed">La posizione non è disponibile ora. Scegli un’altra opzione.</string>
+    <string name="places_full">Hai raggiunto il limite di luoghi salvati. Eliminane uno per aggiungerne un altro.</string>
+    <string name="whats_new_505_places">Luoghi salvati: aggiungi casa o lavoro, poi toccali sulla mappa Esplora e la navigazione parte sulla strada più veloce da dove sei, senza salvare un giro. I luoghi non lasciano mai il telefono. Si spengono in Luoghi salvati.</string>
     <string name="whats_new_507_weather">Meteo lungo il giro: nella scheda del giro scegli il giorno e tocca Previsioni per vedere pioggia, temperatura e vento a ogni sosta quando ci arrivi, con un avviso quando fa freddo. A Open-Meteo vanno solo punti arrotondati, le previsioni restano anche offline e si può spegnere.</string>
+    <string name="whats_new_508_group_warnings">Giri di gruppo: gli avvisi “fermo” e “rimasto indietro” hanno i loro interruttori nel menu Gruppo, voce compresa, e la mappa del giro mostra ultimo aggiornamento e distanza di ogni motociclista. Un pulsante sulla mappa li nasconde.</string>
     <string name="nearby_switch">Motociclisti vicini via Bluetooth</string>
     <string name="nearby_note">Senza segnale, le moto entro circa 50 m si vedono lo stesso. Via radio passa solo la posizione cifrata. Consuma un po’ più di batteria.</string>
     <string name="nearby_off">Il Bluetooth è spento: accendilo per vedere i motociclisti vicini.</string>

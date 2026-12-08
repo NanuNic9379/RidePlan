@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.BackupActions
 import io.github.nanunic9379.rideplan.profile.HomeButton
 import io.github.nanunic9379.rideplan.profile.ProfileStore
+import io.github.nanunic9379.rideplan.profile.QuickTrip
 import io.github.nanunic9379.rideplan.profile.PhotoSpot
 import io.github.nanunic9379.rideplan.profile.SavedRow
 import io.github.nanunic9379.rideplan.profile.ThemeMode
@@ -88,6 +89,8 @@ import io.github.nanunic9379.rideplan.route.Ztl
 import io.github.nanunic9379.rideplan.route.ZtlMap
 import io.github.nanunic9379.rideplan.ride.rememberNotesOnRide
 import io.github.nanunic9379.rideplan.ride.SpeedCameraInfoDialog
+import io.github.nanunic9379.rideplan.ride.Page
+import io.github.nanunic9379.rideplan.ride.QuickPlacesRow
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.RideSheet
@@ -293,7 +296,7 @@ fun App(
         }
         LaunchedEffect(ride, rides.plan == null) {
             // The way to the start of a ride (#402) is not a ride of its own: it is not kept.
-            if (ride != null && store != null && rides.plan == null && rides.approachTo == null) {
+            if (ride != null && store != null && rides.plan == null && rides.approachTo == null && !rides.quickTrip) {
                 val now = store.time()
                 store.update { d ->
                     val (fresh, id) = if (rides.isPreview) d.receive(ride, now) else d.save(ride, rides.savedId, now)
@@ -351,7 +354,8 @@ fun App(
                     AppScreen.NAVIGATION -> if (navigation != null && ride != null) NavigationScreen(
                         ride,
                         navigation,
-                        onExit = { rides.navigating = false },
+                        // A quick trip to a saved place (#170) leaves nothing behind: back to Explore.
+                        onExit = { if (rides.quickTrip) { rides.goHome(); rides.page = Page.MAP } else rides.navigating = false },
                         continueWith = rides.approachTo?.let { id ->
                             store?.data?.rides?.firstOrNull { it.id == id }?.let { target ->
                                 (target.name?.takeIf(String::isNotBlank) ?: stringResource(Res.string.ride_default_name)) to {
@@ -390,6 +394,11 @@ fun App(
                         onRiderSpeeds = { v -> store?.update { it.copy(settings = it.settings.copy(riderSpeeds = v)) } },
                         groupDetours = settings?.groupDetours ?: true,
                         onGroupDetours = { v -> store?.update { it.copy(settings = it.settings.copy(groupDetours = v)) } },
+                        groupWarnings = io.github.nanunic9379.rideplan.live.GroupWarningPrefs(
+                            shown = settings?.groupWarnings ?: true,
+                            spoken = settings?.groupWarningsVoice ?: true,
+                        ),
+                        onGroupWarnings = { v -> store?.update { it.copy(settings = it.settings.copy(groupWarnings = v.shown, groupWarningsVoice = v.spoken)) } },
                         followLinks = settings?.followLinks ?: false,
                         onFollowLinks = { v -> store?.update { it.copy(settings = it.settings.copy(followLinks = v)) } },
                         shareText = importActions?.shareText,
@@ -527,8 +536,24 @@ private fun MapScreen(
     val roadColors = offroadColors()
     val start = remember { MapStart.of(mapViews?.load(), store?.data?.rides.orEmpty()) }
     val initialMap = me?.let { MapView(it.lat, it.lon, maxOf(start.zoom, 13.0)) } ?: start
-    // Friends on the ride (#200): only where they are and how old the news is, no warnings here.
-    val friends = io.github.nanunic9379.rideplan.live.rememberLiveFriends(friendsFeed, ride?.takeIf { rides.plan == null }, rides.savedId, me = null, myAlongM = null, route = null)
+    // Friends on the ride (#200): where they are, how old the news is and how far from you; no
+    // warnings here. Only for a ride with a group, and only while the switch on the map is on:
+    // off, nothing is received.
+    val groupRide = ride != null && rides.plan == null &&
+        rides.savedId?.let { id -> runCatching { rideGroups?.groupFor(id) }.getOrNull() } != null
+    val friendsOnMap = store?.data?.settings?.friendsOnRideMap != false
+    // Your position for the distances, refreshed now and then; it never leaves the phone.
+    var friendsFrom by remember { mutableStateOf<LatLon?>(null) }
+    LaunchedEffect(groupRide && friendsOnMap) {
+        while (groupRide && friendsOnMap) {
+            friendsFrom = lastKnownPosition() ?: me
+            delay(FRIENDS_FROM_REFRESH)
+        }
+    }
+    val friends = io.github.nanunic9379.rideplan.live.rememberLiveFriends(
+        friendsFeed?.takeIf { groupRide && friendsOnMap }, ride?.takeIf { rides.plan == null }, rides.savedId,
+        me = friendsFrom, myAlongM = null, route = null,
+    )
     // The map follows daylight where you are, read from the phone, the map centre or the ride.
     var centre by remember { mutableStateOf(MapView(start.lat, start.lon, start.zoom)) }
     val darkMap = rememberDarkMap(mapColors, appDark) {
@@ -563,7 +588,7 @@ private fun MapScreen(
         if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes) }
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
-        friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends) }
+        friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends, detailed = true) }
         store?.takeIf { it.data.settings.photoSpots }?.data?.photoSpots?.filter { it.enabled }?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it) }
     }
     LaunchedEffect(state) {
@@ -742,8 +767,8 @@ private fun MapScreen(
     LaunchedEffect(ride, rides.route, rides.plan) {
         val name = pendingPinName ?: return@LaunchedEffect
         val r = ride ?: return@LaunchedEffect
-        if (rides.plan == null) { pendingPinName = null; return@LaunchedEffect }
-        if (rides.route is RouteState.Failed || rides.route is RouteState.NotCovered) { pendingPinName = null; return@LaunchedEffect }
+        if (rides.plan == null) { pendingPinName = null; rides.quickTrip = false; return@LaunchedEffect }
+        if (rides.route is RouteState.Failed || rides.route is RouteState.NotCovered) { pendingPinName = null; rides.quickTrip = false; return@LaunchedEffect }
         if (!r.straightLines && rides.route == RouteState.Idle) {
             pendingPinName = null
             rides.finishPlan(name)
@@ -880,6 +905,15 @@ private fun MapScreen(
                         HomeButton(onClick = { routeActions?.cancel?.invoke(); rides.goHome() })
                     }
                     ImportStatus(rides)
+                }
+                // The riders of the group on the ride map (#200): their switch, where they appear.
+                if (groupRide && selectedStop == null && store != null) {
+                    io.github.nanunic9379.rideplan.live.FriendsMapToggle(
+                        on = friendsOnMap,
+                        riders = friends?.friends?.size ?: 0,
+                        onToggle = { store.update { it.copy(settings = it.settings.copy(friendsOnRideMap = !friendsOnMap)) } },
+                        modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp),
+                    )
                 }
                 if (ride != null && selectedStop != null) {
                     StopToolbar(
@@ -1065,6 +1099,33 @@ private fun MapScreen(
                         Modifier.align(Alignment.BottomEnd).padding(bottom = navBar + (if (showFab) FabHeight else 0.dp) + Touch.Glove + 16.dp).padding(16.dp),
                     )
                 }
+                if (ride == null && !picking && store != null && routeActions != null && navigation != null) {
+                    // "Go to" a saved place (#170): the fastest road from here, started in one tap. Off in Saved places.
+                    val quick = QuickTrip.row(store.data.places, store.data.settings.quickPlaces)
+                    if (quick.isNotEmpty()) {
+                        QuickPlacesRow(
+                            quick,
+                            enabled = !exploreLocating,
+                            onGo = { place ->
+                                scope.launch {
+                                    val here = me ?: lastKnownPosition() ?: run {
+                                        exploreLocating = true
+                                        exploreFailed = false
+                                        navigation.currentPosition().also { exploreLocating = false }
+                                    }
+                                    if (here == null) {
+                                        exploreFailed = true
+                                    } else {
+                                        me = here
+                                        pendingPinName = place.name
+                                        routeActions.editStops(rides.startQuickTrip(here, place).ride())
+                                    }
+                                }
+                            },
+                            modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 12.dp, top = 12.dp, end = 76.dp),
+                        )
+                    }
+                }
                 if (ride == null && !picking) OffroadControls(offroad, { offroad = !offroad }, roadColors, { state.cameraPosition.zoom }, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp))
                 if (ride == null && !picking && navigation != null) {
                     // Explore (#40): back to where you are, above the main action.
@@ -1157,6 +1218,9 @@ private val PlanTopHeight: Dp = 148.dp
 
 /** Zoom when "Use my position" moves the map: a few villages around, enough to tap the next stop. */
 private const val PLAN_ZOOM = 11.0
+
+/** How often the ride map reads your position again for the distances to the riders (#200). */
+private val FRIENDS_FROM_REFRESH = 30.seconds
 
 /** Moves the map to a position at [PLAN_ZOOM] or closer, keeping the current angle and padding. */
 private suspend fun MapState.flyTo(here: LatLon) {

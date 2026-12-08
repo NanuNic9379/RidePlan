@@ -159,6 +159,111 @@ class FriendsStateTest {
         assertEquals("?", f.copy(nickname = "  ").initial)
     }
 
+    @Test fun lastSeenAgesWithoutNewPositions() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 10.0, 10_000)))
+        assertEquals(0, s.at(10.0, 10_000).friends.single().ageMs)
+        assertEquals(90_000, s.at(10.0, 100_000).friends.single().ageMs)
+        // Exactly the stale time: still fresh; one moment later: faded.
+        assertFalse(s.at(10.0, 10_000 + 2 * 60_000).friends.single().stale)
+        assertTrue(s.at(10.0, 10_000 + 2 * 60_000 + 1).friends.single().stale)
+        // Exactly the hide time: still shown, faded; one moment later: gone.
+        assertTrue(s.at(10.0, 10_000 + 15 * 60_000).friends.single().stale)
+        assertTrue(s.at(10.0, 10_000 + 15 * 60_000 + 1).friends.isEmpty())
+    }
+
+    @Test fun aNewPositionMakesAFadedFriendFreshAgain() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 10.0, 0)))
+        assertTrue(s.at(10.0, 5 * 60_000).friends.single().stale)
+        s.receive(listOf(pos("anna", 10.5, 5 * 60_000)))
+        val f = s.at(10.0, 5 * 60_000 + 1_000).friends.single()
+        assertFalse(f.stale)
+        assertEquals(1_000, f.ageMs)
+    }
+
+    @Test fun aClockAheadNeverGivesANegativeAge() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 10.0, 50_000)))
+        assertEquals(0, s.at(10.0, 40_000).friends.single().ageMs)
+    }
+
+    @Test fun aStoppedFriendWithoutNewsDoesNotWarn() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 11.0, 0, stopped = true)))
+        // Stopped for long enough, but the last news is old: "no signal", not "stopped".
+        assertTrue(s.at(10.0, 4 * 60_000).warnings.isEmpty())
+    }
+
+    @Test fun aShortGapDoesNotSplitTheGroup() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 15.0, 0)))
+        assertTrue(s.at(10.0, 0).warnings.isEmpty())
+        // Back with the group before the hold time: the hold starts over.
+        s.receive(listOf(pos("anna", 15.0, 20_000)))
+        assertTrue(s.at(14.0, 20_000).warnings.isEmpty())
+        s.receive(listOf(pos("anna", 17.5, 40_000)))
+        assertTrue(s.at(14.2, 40_000).warnings.isEmpty())
+        s.receive(listOf(pos("anna", 17.5, 60_000)))
+        assertTrue(s.at(14.4, 60_000).warnings.isEmpty())
+        s.receive(listOf(pos("anna", 17.5, 71_000)))
+        assertIs<FriendWarning.YouFellBehind>(s.at(14.4, 71_000).warnings.single())
+    }
+
+    @Test fun youFellBehindIsSaidAgainOnlyAfterCatchingUpAndTheRepeatTime() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 15.0, 0)))
+        s.at(10.0, 0)
+        s.receive(listOf(pos("anna", 15.0, 31_000)))
+        assertIs<FriendWarning.YouFellBehind>(s.at(10.0, 31_000).warnings.single())
+        // Still behind much later: never repeated without catching up first.
+        s.receive(listOf(pos("anna", 15.0, 12 * 60_000L)))
+        assertTrue(s.at(10.0, 12 * 60_000L).warnings.isEmpty())
+        // Caught up (under half the gap), then behind again: said again.
+        s.receive(listOf(pos("anna", 15.0, 13 * 60_000L)))
+        assertTrue(s.at(14.8, 13 * 60_000L).warnings.isEmpty())
+        s.receive(listOf(pos("anna", 18.0, 14 * 60_000L)))
+        s.at(14.8, 14 * 60_000L)
+        s.receive(listOf(pos("anna", 18.0, 14 * 60_000L + 31_000)))
+        assertIs<FriendWarning.YouFellBehind>(s.at(14.8, 14 * 60_000L + 31_000).warnings.single())
+    }
+
+    @Test fun onlyTheLeaderIsToldWhoFellBehind() {
+        val s = FriendsState()
+        // Anna leads, you are in the middle, Bob far behind.
+        s.receive(listOf(pos("anna", 10.3, 0), pos("bob", 6.0, 0)))
+        s.at(10.0, 0)
+        s.receive(listOf(pos("anna", 10.3, 31_000), pos("bob", 6.0, 31_000)))
+        assertTrue(s.at(10.0, 31_000).warnings.none { it is FriendWarning.FellBehind })
+    }
+
+    @Test fun offTheRouteNobodyFallsBehind() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 15.0, 0)))
+        // Your position along the route is unknown (off route or on a detour).
+        assertTrue(s.update(at(10.0), null, route, 0).warnings.isEmpty())
+        s.receive(listOf(pos("anna", 15.0, 31_000)))
+        assertTrue(s.update(at(10.0), null, route, 31_000).warnings.isEmpty())
+    }
+
+    @Test fun warningPrefsGateBannersAndVoice() {
+        val w = listOf<FriendWarning>(FriendWarning.YouFellBehind(3_000.0))
+        assertEquals(w, GroupWarningPrefs().toShow(w))
+        assertTrue(GroupWarningPrefs().speaks)
+        assertTrue(GroupWarningPrefs(shown = false).toShow(w).isEmpty())
+        assertFalse(GroupWarningPrefs(shown = false).speaks)
+        assertEquals(w, GroupWarningPrefs(spoken = false).toShow(w))
+        assertFalse(GroupWarningPrefs(spoken = false).speaks)
+    }
+
+    @Test fun markerLabels() {
+        val f = FriendView("a", "Anna", LatLon(45.0, 9.0), 60, false, 30_000, stale = false, straightM = 3_400.0, gapM = null)
+        assertEquals("Anna", friendMarkerLabel(f, detailed = false, age = "just now", distance = "3.4 km away"))
+        assertEquals("Anna · 4 min ago", friendMarkerLabel(f.copy(stale = true), detailed = false, age = "4 min ago", distance = null))
+        assertEquals("Anna · just now · 3.4 km away", friendMarkerLabel(f, detailed = true, age = "just now", distance = "3.4 km away"))
+        assertEquals("Anna · 4 min ago", friendMarkerLabel(f.copy(stale = true), detailed = true, age = "4 min ago", distance = null))
+    }
+
     @Test fun minutes() {
         assertEquals(0, ageMinutes(59_999))
         assertEquals(2, ageMinutes(150_000))

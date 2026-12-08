@@ -30,6 +30,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,12 +60,17 @@ import io.github.nanunic9379.rideplan.resources.friend_stopped
 import io.github.nanunic9379.rideplan.resources.friend_warning_behind
 import io.github.nanunic9379.rideplan.resources.friend_warning_stopped
 import io.github.nanunic9379.rideplan.resources.friend_warning_you_behind
+import io.github.nanunic9379.rideplan.resources.friends_map_toggle
+import io.github.nanunic9379.rideplan.resources.friends_map_toggle_desc
+import io.github.nanunic9379.rideplan.resources.poi_off
+import io.github.nanunic9379.rideplan.resources.poi_on
 import io.github.nanunic9379.rideplan.ride.EMPTY_FEATURES
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.CapFontScale
 import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -116,8 +123,9 @@ class LiveFriends internal constructor(config: FriendsConfig) {
 
 /**
  * Collects [feed] for [ride] (saved as [savedId]) and refreshes the friends every few seconds (their age changes even
- * when nothing arrives). [me], [myAlongM] and [route]: read at each refresh. [onWarning]: called
- * once for each new warning, e.g. to say it. Null [feed]: no friends, nothing collected.
+ * when nothing arrives). [me], [myAlongM] and [route]: read at each refresh. [warnings]: whether
+ * new warnings are shown (#200); [onWarning]: called once for each warning shown, e.g. to say it.
+ * Null [feed]: no friends, nothing collected.
  */
 @Composable
 fun rememberLiveFriends(
@@ -128,12 +136,14 @@ fun rememberLiveFriends(
     myAlongM: Double?,
     route: RouteLine?,
     config: FriendsConfig = FriendsConfig(),
+    warnings: GroupWarningPrefs = GroupWarningPrefs(),
     onWarning: suspend (FriendWarning) -> Unit = {},
 ): LiveFriends? {
     if (feed == null || ride == null) return null
     val live = remember(feed, ride, savedId) { LiveFriends(config) }
     val current by rememberUpdatedState(Triple(me, myAlongM, route))
     val warn by rememberUpdatedState(onWarning)
+    val prefs by rememberUpdatedState(warnings)
     val arrived = remember(live) { Channel<Unit>(Channel.CONFLATED) }
     LaunchedEffect(live) {
         feed.positions(ride, savedId).collect {
@@ -146,9 +156,11 @@ fun rememberLiveFriends(
             val (p, along, line) = current
             val snapshot = live.state.update(p, along, line, Clock.System.now().toEpochMilliseconds())
             live.friends = snapshot.friends
-            if (snapshot.warnings.isNotEmpty()) {
-                live.show(snapshot.warnings)
-                snapshot.warnings.forEach { warn(it) }
+            // Computed even when off, so turning them on does not bring back old ones.
+            val shown = prefs.toShow(snapshot.warnings)
+            if (shown.isNotEmpty()) {
+                live.show(shown)
+                shown.forEach { warn(it) }
             }
             // The next refresh: on the next position received, or in a few seconds.
             withTimeoutOrNull(REFRESH_MS) { arrived.receive() }
@@ -196,12 +208,13 @@ internal fun friendsJson(friends: List<FriendView>, label: (FriendView) -> Strin
 /**
  * Friends on the map (#200): a purple disc with the initial and the nickname under it. Without
  * news for a while the marker fades and its label also says how old it is, so the colour is
- * never the only sign. Drawn above the route and the stops.
+ * never the only sign. [detailed] (the ride map): the label always says the last update and the
+ * distance from you, see [friendMarkerLabel]. Drawn above the route and the stops.
  */
 @Composable
-fun FriendMarkerLayers(friends: List<FriendView>) {
+fun FriendMarkerLayers(friends: List<FriendView>, detailed: Boolean = false) {
     val labels = friends.associate { f ->
-        f.id to if (f.stale) "${f.nickname} · ${friendAgeText(f.ageMs)}" else f.nickname
+        f.id to friendMarkerLabel(f, detailed, friendAgeText(f.ageMs), if (detailed) friendDistanceText(f) else null)
     }
     val json = remember(friends, labels) { friendsJson(friends) { labels[it.id] ?: it.nickname } }
     val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
@@ -345,6 +358,40 @@ fun FriendWarningBanners(live: LiveFriends) {
                     Icon(AppIcons.Close, contentDescription = stringResource(Res.string.close))
                 }
             }
+        }
+    }
+}
+
+/**
+ * The switch of the riders on the ride map (#200), over the map where they appear: the group icon,
+ * "Riders" and, while shown, how many. A tap hides them, and then nothing is received at all.
+ */
+@Composable
+fun FriendsMapToggle(on: Boolean, riders: Int, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val state = stringResource(if (on) Res.string.poi_on else Res.string.poi_off)
+    val description = stringResource(Res.string.friends_map_toggle_desc)
+    val label = stringResource(Res.string.friends_map_toggle)
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onToggle,
+        shape = Radius.Control,
+        color = if (on) scheme.secondaryContainer else scheme.surfaceContainerHigh,
+        contentColor = if (on) scheme.onSecondaryContainer else scheme.onSurface,
+        shadowElevation = 3.dp,
+        modifier = modifier.heightIn(min = Touch.Glove).semantics {
+            role = Role.Switch
+            stateDescription = state
+            contentDescription = description
+        },
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(AppIcons.Group, contentDescription = null, modifier = Modifier.size(24.dp).alpha(if (on) 1f else 0.6f))
+            Text(
+                if (on && riders > 0) "$label · $riders" else label,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 8.dp),
+            )
         }
     }
 }

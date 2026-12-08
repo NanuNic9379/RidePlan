@@ -47,6 +47,8 @@ import io.github.nanunic9379.rideplan.resources.close
 import io.github.nanunic9379.rideplan.resources.detour_switch
 import io.github.nanunic9379.rideplan.nav.Detour
 import io.github.nanunic9379.rideplan.resources.friend_speeds_switch
+import io.github.nanunic9379.rideplan.resources.friend_warnings_switch
+import io.github.nanunic9379.rideplan.resources.friend_warnings_voice_switch
 import io.github.nanunic9379.rideplan.resources.friends_empty
 import io.github.nanunic9379.rideplan.resources.live_menu_desc
 import io.github.nanunic9379.rideplan.resources.live_menu_label
@@ -255,6 +257,9 @@ fun GroupMenuSheet(
     detours: GroupDetourActions? = null,
     /** "Follow from home" links (#453); null when the ride has no group to follow. */
     follow: FollowLinkActions? = null,
+    /** "Stopped" and "fell behind" warnings (#200) and their voice; the switches call [onWarnings]. */
+    warnings: GroupWarningPrefs = GroupWarningPrefs(),
+    onWarnings: (GroupWarningPrefs) -> Unit = {},
     /** Bluetooth between nearby bikes (#201); null where the phone or platform cannot. */
     nearby: NearbyMenuActions? = null,
 ) {
@@ -338,6 +343,13 @@ fun GroupMenuSheet(
                 item(key = "riders") {
                     Text(stringResource(Res.string.live_riders_list), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
                 }
+                // The warnings are about the riders (#200): their switches sit above the list.
+                item(key = "warnings") {
+                    MenuSwitch(stringResource(Res.string.friend_warnings_switch), warnings.shown) { onWarnings(warnings.copy(shown = it)) }
+                }
+                if (warnings.shown) item(key = "warnings-voice") {
+                    MenuSwitch(stringResource(Res.string.friend_warnings_voice_switch), warnings.spoken) { onWarnings(warnings.copy(spoken = it)) }
+                }
                 if (friends.isEmpty()) {
                     item(key = "empty") {
                         Text(stringResource(Res.string.friends_empty), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 8.dp))
@@ -365,5 +377,18 @@ fun GroupMenuSheet(
                 }
             }
         }
+    }
+}
+
+/** One switch of the group menu: the whole row toggles it, at least 64 dp high. */
+@Composable
+private fun MenuSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }

@@ -79,7 +79,8 @@ class NearbyBluetoothActions(
  * 0    1   frame version (1)
  * 1    n   NIP-44 v2 payload, raw: 0x02, nonce (32), ciphertext (2 + padded plaintext), MAC (32)
  * ```
- * Plaintext, 49 bytes plus the nickname (at most [MAX_NICKNAME_BYTES]), so always padded to 96:
+ * Plaintext, always 96 bytes (NIP-44 would pad 49-64 bytes to 64, so the nickname field is
+ * filled with zero bytes to keep every frame the same size whatever the name):
  * ```
  * 0    32  the rider's throwaway key of this ride (the same id as on the relays)
  * 32   4   sent at, unix seconds, unsigned big-endian
@@ -89,7 +90,7 @@ class NearbyBluetoothActions(
  * 46   1   speed bucket ([PositionCodec.SPEED_BUCKET_KMH] wide), 0xFF = unknown
  * 47   1   heading sector (of [PositionCodec.HEADING_SECTORS]), 0xFF = unknown
  * 48   1   flags: bit 0 = stopped
- * 49   ..  nickname, UTF-8
+ * 49   47  nickname, UTF-8, then zero bytes (a cleaned nickname has no control characters)
  * ```
  * Service data 164 bytes, the whole advertisement 182: one extended advertising packet.
  *
@@ -119,7 +120,7 @@ internal object NearbyFrame {
         require(fix.lat.isFinite() && fix.lon.isFinite()) { "position must be finite" }
         val key = requireNotNull(pubkey.unhex(32)) { "pubkey must be 32 bytes of hex" }
         val name = utf8Prefix(PositionCodec.cleanNickname(nickname), MAX_NICKNAME_BYTES)
-        val plain = ByteArray(PLAIN_HEADER + name.size)
+        val plain = ByteArray(PLAIN_HEADER + MAX_NICKNAME_BYTES)
         key.copyInto(plain, 0)
         putInt(plain, 32, now.coerceIn(0, 0xFFFF_FFFFL), 4)
         putInt(plain, 36, sequence.coerceIn(0, 0xFFFF_FFFFL), 4)
@@ -158,7 +159,9 @@ internal object NearbyFrame {
         if (speed != UNKNOWN && speed > PositionCodec.MAX_SPEED_BUCKET) return null
         if (heading != UNKNOWN && heading >= PositionCodec.HEADING_SECTORS) return null
         if ((flags and 1.inv()) != 0) return null
-        val nickname = runCatching { plain.copyOfRange(PLAIN_HEADER, plain.size).decodeToString(throwOnInvalidSequence = true) }.getOrNull() ?: return null
+        var end = plain.size
+        while (end > PLAIN_HEADER && plain[end - 1] == 0.toByte()) end--
+        val nickname = runCatching { plain.copyOfRange(PLAIN_HEADER, end).decodeToString(throwOnInvalidSequence = true) }.getOrNull() ?: return null
         if (!guard.accept(rider, sequence)) return null
         return ReceivedPosition(
             rider = rider,

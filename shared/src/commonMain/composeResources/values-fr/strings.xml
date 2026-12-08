@@ -1599,6 +1599,10 @@
     <string name="friend_speed_now">%1$s maintenant</string>
     <string name="friend_speed_cruise">croisière %1$s</string>
     <string name="friend_speeds_switch">Afficher la vitesse des motards</string>
+    <string name="friend_warnings_switch">Prévenir quand un motard s’arrête ou se laisse distancer</string>
+    <string name="friend_warnings_voice_switch">Lire ces alertes à voix haute</string>
+    <string name="friends_map_toggle">Motards</string>
+    <string name="friends_map_toggle_desc">Motards du groupe sur la carte, avec dernière mise à jour et distance</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Détours : rejoindre un motard ou prendre le plus rapide</string>
     <string name="follow_switch">Liens pour suivre depuis la maison</string>
@@ -1728,7 +1732,23 @@
     <string name="loop_not_covered">Pas de données routières sur le téléphone ici. Téléchargez d’abord cette zone, puis réessayez.</string>
     <string name="loop_no_route">Aucune boucle trouvée d’ici. Essayez une autre longueur ou déplacez le départ.</string>
     <string name="whats_new_503_loops">Boucle d’ici : indiquez combien de km ou combien de temps, et l’app trouve des boucles depuis votre position, sur les routes du téléphone. Choisissez-en une et elle devient une sortie normale. Désactivable dans les réglages.</string>
+    <string name="places_title">Lieux enregistrés</string>
+    <plurals name="places_count">
+        <item quantity="one">%1$d lieu</item>
+        <item quantity="other">%1$d lieux</item>
+    </plurals>
+    <string name="places_text">Maison, travail, tout endroit où vous allez souvent. Ils restent sur ce téléphone : ils ne sont jamais ajoutés à une sortie partagée, à un lien ni à un rapport. Contrairement aux zones privées, ils sont enregistrés avec la position exacte.</string>
+    <string name="places_empty">Aucun lieu enregistré. Ajoutez-en un : il apparaît sur la carte Explorer, à un toucher de la route la plus rapide.</string>
+    <string name="places_add">Ajouter un lieu</string>
+    <string name="places_switch">Aller aux lieux enregistrés</string>
+    <string name="places_switch_help">Affiche vos premiers lieux sur la carte Explorer. Touchez-en un et la navigation démarre sur la route la plus rapide depuis votre position, sans enregistrer de sortie.</string>
+    <string name="places_move_up">Monter</string>
+    <string name="places_here">Ma position</string>
+    <string name="places_here_failed">La position n’est pas disponible pour le moment. Choisissez une autre option.</string>
+    <string name="places_full">Vous avez atteint la limite de lieux enregistrés. Supprimez-en un pour en ajouter un autre.</string>
+    <string name="whats_new_505_places">Lieux enregistrés : ajoutez la maison ou le travail, touchez-les sur la carte Explorer et la navigation démarre sur la route la plus rapide depuis votre position, sans enregistrer de sortie. Les lieux ne quittent jamais le téléphone. À désactiver dans Lieux enregistrés.</string>
     <string name="whats_new_507_weather">Météo le long de la sortie : sur la feuille de route, choisissez le jour et touchez Voir la météo pour voir pluie, température et vent à chaque arrêt à votre arrivée, avec une alerte quand il fait froid. Seuls des points arrondis partent vers Open-Meteo, la prévision reste lisible hors ligne, et c’est désactivable.</string>
+    <string name="whats_new_508_group_warnings">Sorties en groupe : les alertes « arrêté » et « distancé » ont leurs propres interrupteurs dans le menu Groupe, voix comprise, et la carte de la sortie montre la dernière mise à jour et la distance de chaque motard. Un bouton sur la carte les masque.</string>
     <string name="nearby_switch">Motards proches par Bluetooth</string>
     <string name="nearby_note">Sans réseau, les motos à environ 50 m se voient quand même. Seule la position chiffrée passe par radio. Consomme un peu plus de batterie.</string>
     <string name="nearby_off">Le Bluetooth est éteint : active-le pour voir les motards proches.</string>

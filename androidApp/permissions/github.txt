@@ -2,6 +2,10 @@
 android.permission.ACCESS_COARSE_LOCATION
 android.permission.ACCESS_FINE_LOCATION
 android.permission.ACCESS_NETWORK_STATE
+android.permission.BLUETOOTH  # nearby bikes over Bluetooth, Android 11 and older only (#201)
+android.permission.BLUETOOTH_ADMIN  # nearby bikes over Bluetooth, Android 11 and older only (#201)
+android.permission.BLUETOOTH_ADVERTISE  # nearby bikes: broadcast the encrypted group position (#201)
+android.permission.BLUETOOTH_SCAN  # nearby bikes: hear the group, neverForLocation (#201)
 android.permission.CALL_PHONE  # crash alert calls (#229, #310)
 android.permission.FOREGROUND_SERVICE
 android.permission.FOREGROUND_SERVICE_DATA_SYNC
