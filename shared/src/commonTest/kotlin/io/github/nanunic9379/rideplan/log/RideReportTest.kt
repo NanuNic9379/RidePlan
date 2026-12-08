@@ -13,7 +13,7 @@ class RideReportTest {
         Fix(LatLon(45.0 + s * 20.0 / 111_195.0, 9.0), 10_000L + s * 1000L, speedMps = 20.0, accuracyM = 5.0)
     }
     private val plain = TrackRecorder.build(fixes, "", 0, 0)!!
-    private val withLean = plain.copy(lean = LeanSummary(LeanStatus.OK, bucketsS = listOf(100, 50, 10, 0, 0)))
+    private val withLean = plain.copy(lean = LeanSummary(LeanStatus.OK, storedBucketsS = listOf(100, 50, 10, 0, 0)))
 
     @Test
     fun curvesAndLeanStayOnlyWhenTheRiderKeepsTheSummary() {

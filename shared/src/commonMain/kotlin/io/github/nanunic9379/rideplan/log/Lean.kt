@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.log
 
 import io.github.nanunic9379.rideplan.nav.Fix
 import io.github.nanunic9379.rideplan.ride.distanceKm
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.math.PI
 import kotlin.math.abs
@@ -90,13 +91,18 @@ enum class LeanStatus {
 /**
  * Curves and lean of one outing (#296), computed on the phone after the ride. Lean angles are
  * degrees, positive to the right. They are estimates: see [LeanAnalysis].
+ *
+ * What is stored stays as the analysis wrote it; what is read ([curves], [bucketsS],
+ * [leanPoints]) has been through [LeanPlausibility], so outings saved before #455 show no lean
+ * that speed and turn rate do not allow, and no curve on the wrong side.
  */
 @Serializable
 data class LeanSummary(
     val status: LeanStatus,
-    val curves: List<CurveStat> = emptyList(),
-    /** Seconds riding in each band of [LeanScale]: 0–10°, 10–20°, 20–30°, 30–40° and over 40°. */
-    val bucketsS: List<Int> = emptyList(),
+    /** The curves as stored; read [curves]. */
+    @SerialName("curves") val storedCurves: List<CurveStat> = emptyList(),
+    /** Seconds riding in each band of [LeanScale] as stored; read [bucketsS]. */
+    @SerialName("bucketsS") val storedBucketsS: List<Int> = emptyList(),
     /**
      * The lean at each track point, for the coloured line. A point with no lean value is written as
      * 0 here (so older app versions still read the field) and listed in [leanGaps].
@@ -116,17 +122,33 @@ data class LeanSummary(
     val steadyKm: Double? = null,
     val rideKm: Double? = null,
 ) {
+    /** The curves that can be shown, each within what its speed and turn rate allow (#455). */
+    val curves: List<CurveStat> by lazy { storedCurves.mapNotNull(LeanPlausibility::check) }
+
+    /**
+     * Seconds riding in each band of [LeanScale]: 0–10°, 10–20°, 20–30°, 30–40° and over 40°; none
+     * above the band of the largest lean of [curves] (#455).
+     */
+    val bucketsS: List<Int> by lazy { LeanPlausibility.buckets(storedBucketsS, maxShown) }
+
+    /** The largest lean the outing can show anywhere: its largest curve, or the least lean of a curve. */
+    private val maxShown: Int get() = maxOf(curves.maxOfOrNull { it.absLean } ?: 0, LeanAnalysis.MIN_CURVE_MAX.toInt())
+
     val isPartial: Boolean get() = steadyKm != null && rideKm != null
     val left: List<CurveStat> get() = curves.filter { !it.right }
     val right: List<CurveStat> get() = curves.filter { it.right }
 
-    /** The lean at each track point, null where there is none; null when nothing was stored. */
-    fun leanPoints(): List<Int?>? {
+    /**
+     * The lean at each track point, null where there is none; null when nothing was stored. With
+     * the track's [points] (what is shown: the map, the report, the replay), capped as
+     * [LeanPlausibility.points] says (#455); without them, as stored.
+     */
+    fun leanPoints(points: List<TrackPoint>? = null): List<Int?>? {
         if (leanAt.isEmpty()) return null
         val values = TrackCodec.decodeSeries(leanAt)
-        if (leanGaps.isEmpty()) return values
-        val gaps = TrackCodec.decodeSeries(leanGaps).toSet()
-        return values.mapIndexed { i, v -> if (i in gaps) null else v }
+        val gaps = if (leanGaps.isEmpty()) emptySet() else TrackCodec.decodeSeries(leanGaps).toSet()
+        val stored = values.mapIndexed { i, v -> if (i in gaps) null else v }
+        return if (points == null) stored else LeanPlausibility.points(stored, points, storedCurves, maxShown)
     }
 }
 
@@ -248,8 +270,12 @@ internal fun LeanResult.withLeanAt(points: List<TrackPoint>, startMs: Long): Lea
  * 2. Forward: the push felt when speeding up or braking (sign from the GPS speed) gives the
  *    bike's forward axis, to keep pitch (hills, braking) out of the lean.
  * 3. A complementary filter turns the gyroscope into the true vertical, corrected by the
- *    accelerometer only when there is no turning force (it would hide the lean in a curve).
+ *    accelerometer: in curves too once the bike's own acceleration is taken out of it, which needs
+ *    the forward axis; without it, only when there is no turning force. The gyroscope bias is
+ *    learned at a standstill and while riding (#455).
  * 4. Lean is the angle between the true vertical and the bike's axis, around the forward axis.
+ * 5. It is kept within a margin of what speed and turn rate allow, atan(v·ω/g) (#455), and a
+ *    curve whose side disagrees with the turn is dropped ([LeanPlausibility]).
  *
  * Every step works on numbers only, so it is the same on Android and iOS.
  */
@@ -297,7 +323,8 @@ object LeanAnalysis {
         val b = up.axis
         val forward = forwardAxis(m, gps, b, calm)
         val right = forward?.let { normalize(cross(it, b)) }
-        val series = filter(m, gps, b, right, calm)
+        val series = filter(m, gps, b, forward, right, calm)
+        boundToPhysics(series)
         return Stretch(curves(series, gps, fixes, t0), series, forward != null)
     }
 
@@ -463,13 +490,35 @@ object LeanAnalysis {
         return normalize(DoubleArray(3) { f[it] - along * up[it] })
     }
 
-    /** The complementary filter, giving lean at [SERIES_HZ]. */
-    internal fun filter(m: MotionSamples, gps: GpsSpeed, bike: DoubleArray, right: DoubleArray?, calm: Smoothed): LeanSeries {
+    /**
+     * The complementary filter, giving lean at [SERIES_HZ].
+     *
+     * The gyroscope is integrated into the true vertical `u` and the accelerometer pulls `u` back
+     * where gravity is. Two things keep it from drifting on a long twisty road (#455), where the
+     * old filter had no correction at all for minutes and a small gyroscope error grew into tens of
+     * degrees (a V7 Stone "at 55°", curves on the wrong side):
+     *
+     * 1. In a curve the accelerometer feels gravity plus the bike's own acceleration, so it was only
+     *    used with no turning force. With the forward axis known, the bike's acceleration is taken
+     *    out: g·up = f − v̇·forward − v·(ω × forward), with v from the GPS and ω from the gyroscope
+     *    (the centripetal acceleration of a bike going forward at v and turning at ω). What is left
+     *    is gravity in curves too. Both f and ω are means over the same second ([calmness]): engine
+     *    vibration shakes single accelerometer readings by more than the check allows, which on a
+     *    big twin kept the correction off most of the time even on straights.
+     * 2. The gyroscope bias was learned only at a standstill. Engine vibration that the phone's
+     *    gyroscope turns into a steady error (aliasing, rectification) is there only while riding,
+     *    and changes with the revs, so it is learned while riding too: the correction `u` keeps
+     *    needing is the bias ([BIAS_GAIN], the integral term of a Mahony filter).
+     *
+     * Then [boundToPhysics] keeps the result within what speed and turn rate allow.
+     */
+    internal fun filter(m: MotionSamples, gps: GpsSpeed, bike: DoubleArray, forward: DoubleArray?, right: DoubleArray?, calm: Smoothed): LeanSeries {
         val step = 1000L / SERIES_HZ
         val times = ArrayList<Long>()
         val leans = ArrayList<Float>()
         val speeds = ArrayList<Float>()
         val yaws = ArrayList<Float>()
+        val force = calmness(m, accelerometer = true)
         var u = bike.copyOf()
         val bias = DoubleArray(3)
         var next = m.timeMs(0)
@@ -482,6 +531,8 @@ object LeanAnalysis {
             // At a standstill the gyroscope should read zero: what it reads is its bias.
             if (v < 0.3 && abs(norm(a) - G) < 0.3 && norm(raw) < 0.05) for (k in 0..2) bias[k] += 0.02 * (raw[k] - bias[k])
             val w = DoubleArray(3) { raw[it] - bias[it] }
+            // The turn rate over the second around this sample, without the bias.
+            val mean = calm.at(i).also { for (k in 0..2) it[k] -= bias[k] }
             if (dt > 1.0) {
                 if (abs(norm(a) - G) < 0.5) u = normalize(a)
             } else if (dt > 0) {
@@ -489,17 +540,42 @@ object LeanAnalysis {
                 val c = cross(w, u)
                 u = normalize(DoubleArray(3) { u[it] - dt * c[it] })
                 val turning = abs(v * dot(calm.at(i), u))
-                if (turning < 0.4 && calm.rate(i) < 0.3 && abs(gps.accel(t)) < 0.8 && abs(norm(a) - G) < 0.8) {
-                    val k = (dt / if (v < 1) 0.3 else 1.0).coerceAtMost(1.0)
-                    val n = normalize(a)
-                    u = normalize(DoubleArray(3) { u[it] + k * (n[it] - u[it]) })
+                var gravity: DoubleArray? = null
+                var tau = 1.0
+                if (forward != null && v >= 1) {
+                    val spin = cross(mean, forward)
+                    val f = force.at(i)
+                    val along = gps.accel(t)
+                    val n = DoubleArray(3) { f[it] - along * forward[it] - v * spin[it] }
+                    // Not while the bike rolls quickly into or out of a curve (the means over a
+                    // second would not match this moment) nor under hard braking or speeding up
+                    // (the GPS acceleration is a mean over two seconds).
+                    if (abs(norm(n) - G) < 1.0 && abs(along) < 1.5 && abs(dot(mean, forward)) < MAX_ROLL_RATE) {
+                        gravity = normalize(n)
+                        // In a curve the result rests on the GPS speed as well: trusted a little less.
+                        if (turning >= 0.4) tau = 2.0
+                    }
+                } else if (turning < 0.4 && calm.rate(i) < 0.3 && abs(gps.accel(t)) < 0.8 && abs(norm(a) - G) < 0.8) {
+                    gravity = normalize(a)
+                    if (v < 1) tau = 0.3
+                }
+                if (gravity != null) {
+                    // The rotation that would bring u onto gravity: what the gyroscope missed.
+                    val e = cross(gravity, u)
+                    val k = (dt / tau).coerceAtMost(1.0)
+                    u = normalize(DoubleArray(3) { u[it] + k * (gravity[it] - u[it]) })
+                    for (j in 0..2) bias[j] -= BIAS_GAIN * e[j] * dt
+                    val size = norm(bias)
+                    if (size > MAX_BIAS) for (j in 0..2) bias[j] *= MAX_BIAS / size
                 }
             }
             if (t >= next) {
                 times += t
-                leans += lean(u, bike, right, dot(w, u)).toFloat()
+                // The turn rate from the mean over a second: vibration makes single readings jumpy,
+                // and it decides the side when there is no forward axis.
+                leans += lean(u, bike, right, dot(mean, u)).toFloat()
                 speeds += v.toFloat()
-                yaws += (-dot(w, u)).toFloat()
+                yaws += (-dot(mean, u)).toFloat()
                 next = t + step
             }
         }
@@ -507,19 +583,47 @@ object LeanAnalysis {
     }
 
     /**
-     * How fast the phone turns, averaged over a second (rad/s): engine vibration makes single
-     * gyroscope readings jumpy.
+     * Keeps the lean within what speed and turn rate allow (#455), in place.
+     *
+     * A bike going round at speed v and turn rate ω leans by atan(v·ω/g), whatever the phone says;
+     * real bikes differ from it by a few degrees (wide tyres lean further, a rider hanging off lets
+     * the bike lean less), which is [LeanPlausibility]'s margin. That value does not drift: v comes
+     * from the GPS and ω, around the true vertical, is a large rate measured directly, not an angle
+     * summed over minutes. So any lean outside the margin around it is drift, and is brought back to
+     * the edge of the margin. The lean leads the turn rate by a fraction of a second when going in
+     * and out of a curve: the band is the widest over [PHYSICS_WINDOW_MS] either side. Below
+     * [MIN_PHYSICS_SPEED] the bike is stopped and nothing is changed.
      */
-    internal fun calmness(m: MotionSamples): Smoothed {
+    internal fun boundToPhysics(s: LeanSeries) {
+        val n = s.lean.size
+        val physics = DoubleArray(n) { atan(s.speed[it] * s.yaw[it] / G) * DEG }
+        for (k in 0 until n) {
+            if (s.speed[k] < MIN_PHYSICS_SPEED) continue
+            var lo = physics[k]
+            var hi = physics[k]
+            var j = k - 1
+            while (j >= 0 && s.timeMs[k] - s.timeMs[j] <= PHYSICS_WINDOW_MS) { lo = minOf(lo, physics[j]); hi = maxOf(hi, physics[j]); j-- }
+            j = k + 1
+            while (j < n && s.timeMs[j] - s.timeMs[k] <= PHYSICS_WINDOW_MS) { lo = minOf(lo, physics[j]); hi = maxOf(hi, physics[j]); j++ }
+            s.lean[k] = s.lean[k].toDouble().coerceIn(LeanPlausibility.lowest(lo), LeanPlausibility.highest(hi)).toFloat()
+        }
+    }
+
+    /**
+     * How fast the phone turns, averaged over a second (rad/s): engine vibration makes single
+     * gyroscope readings jumpy. With [accelerometer], the same mean of the specific force (m/s²).
+     */
+    internal fun calmness(m: MotionSamples, accelerometer: Boolean = false): Smoothed {
         val out = FloatArray(m.size * 3)
         val sum = DoubleArray(3)
         var from = 0
         var to = -1
+        fun value(i: Int, k: Int) = if (accelerometer) m.accel(i, k) else m.gyro(i, k)
         for (i in 0 until m.size) {
             // Half a second either side, by the clock: the same at 10, 17 or 50 samples a second.
             val t = m.timeMs(i)
-            while (to < m.size - 1 && m.timeMs(to + 1) <= t + CALM_HALF_MS) { to++; for (k in 0..2) sum[k] += m.gyro(to, k) }
-            while (m.timeMs(from) < t - CALM_HALF_MS) { for (k in 0..2) sum[k] -= m.gyro(from, k); from++ }
+            while (to < m.size - 1 && m.timeMs(to + 1) <= t + CALM_HALF_MS) { to++; for (k in 0..2) sum[k] += value(to, k) }
+            while (m.timeMs(from) < t - CALM_HALF_MS) { for (k in 0..2) sum[k] -= value(from, k); from++ }
             val n = to - from + 1
             for (k in 0..2) out[i * 3 + k] = (sum[k] / n).toFloat()
         }
@@ -539,7 +643,9 @@ object LeanAnalysis {
     /** Degrees, positive to the right. */
     internal fun lean(u: DoubleArray, bike: DoubleArray, right: DoubleArray?, yawRate: Double): Double {
         if (right != null) return atan2(-dot(u, right), dot(u, bike)) * DEG
-        // No forward axis: the size of the tilt, to the side the bike is turning.
+        // No forward axis: the size of the tilt, to the side the bike is turning. It holds pitch
+        // (a slope, braking) as well, and any drift makes it larger on both sides: only the bound
+        // to physics ([boundToPhysics]) keeps it honest (#455).
         val tilt = acos(dot(u, bike).coerceIn(-1.0, 1.0)) * DEG
         return if (yawRate > 0) -tilt else tilt
     }
@@ -574,7 +680,9 @@ object LeanAnalysis {
                 sum += abs(s.lean[k])
             }
             if (durS < MIN_CURVE_S || abs(s.lean[maxAt]) < MIN_CURVE_MAX) continue
-            out += measure(s, gps, fixes, t0, from, to, maxAt, side > 0, sum / (to - from + 1))
+            // The same check as for curves saved before it existed (#455): a curve on the other
+            // side of the turn, or that speed and turn rate do not allow, is not shown.
+            LeanPlausibility.check(measure(s, gps, fixes, t0, from, to, maxAt, side > 0, sum / (to - from + 1)))?.let { out += it }
         }
         return out
     }
@@ -720,6 +828,20 @@ object LeanAnalysis {
     private const val MIN_FORWARD_S = 1.0
     private const val MAX_STEP_S = 0.2
     private const val CALM_HALF_MS = 500L
+    /**
+     * How fast the filter learns the gyroscope bias from the corrections it keeps needing, 1/s²
+     * (#455). With the correction's own time constant of 1 s the bias settles in about 20 s of
+     * riding with a correction, slow enough for vibration and GPS noise to average out.
+     */
+    private const val BIAS_GAIN = 0.05
+    /** No phone's gyroscope is off by more than this, rad/s (6°/s): a cap on what is learned. */
+    private const val MAX_BIAS = 0.1
+    /** Rolling faster than this, rad/s, the means over a second do not match the moment. */
+    private const val MAX_ROLL_RATE = 0.3
+    /** How far before and after a moment the lean may lead the turn rate, ms ([boundToPhysics]). */
+    private const val PHYSICS_WINDOW_MS = 1000L
+    /** Under this speed, m/s, the bike is stopped or pushed: no physics to compare with. */
+    private const val MIN_PHYSICS_SPEED = 1.0
     private const val DEG = 180 / PI
 }
 
