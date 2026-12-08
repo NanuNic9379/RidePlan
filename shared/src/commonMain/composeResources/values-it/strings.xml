@@ -1756,4 +1756,11 @@
     <string name="nearby_denied">Consenti i dispositivi nelle vicinanze per usare il Bluetooth tra le moto.</string>
     <string name="live_share_nearby">Condivisione con i vicini via Bluetooth, senza internet</string>
     <string name="whats_new_510_nearby">Motociclisti vicini via Bluetooth: accendilo dal menu Gruppo e le moto entro circa 50 m si vedono anche senza segnale. Via radio passa solo la posizione cifrata, è spento di base e consuma un po’ più di batteria.</string>
+    <string name="profile_picture_title">Foto per i giri in gruppo</string>
+    <string name="profile_picture_choose">Scegli foto</string>
+    <string name="profile_picture_change">Cambia foto</string>
+    <string name="profile_picture_remove">Rimuovi</string>
+    <string name="profile_picture_share">Mostra la mia foto al gruppo</string>
+    <string name="profile_picture_share_sub">Spento di base. La vedono solo i motociclisti del tuo gruppo, cifrata come la tua posizione, mentre condividi la posizione. La foto viene ritagliata e rimpicciolita, nient’altro viene conservato.</string>
+    <string name="whats_new_511_picture">Una foto per i giri in gruppo: sceglila nel profilo e accendi “Mostra la mia foto al gruppo”. I motociclisti del gruppo la vedono sulla mappa e nel menu Gruppo, cifrata come la posizione; senza, vedono le tue iniziali.</string>
 </resources>

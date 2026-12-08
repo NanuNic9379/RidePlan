@@ -38,6 +38,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -128,8 +129,21 @@ fun osmDateText(value: String): String {
 /** The colours you can give your avatar (#21): brand, orange, sky, ink, green. */
 val AvatarColors = listOf(Color(0xFF9C4400), Brand.Orange, Color(0xFF00677F), Brand.Ink, Color(0xFF4E6B2E))
 
+/** Your avatar: your [picture] when you chose one, otherwise your initial on your colour. */
 @Composable
-fun Avatar(name: String, color: Int, size: Dp, modifier: Modifier = Modifier) {
+fun Avatar(name: String, color: Int, size: Dp, modifier: Modifier = Modifier, picture: String? = null) {
+    val bitmap = io.github.nanunic9379.rideplan.live.rememberPictureBitmap(
+        androidx.compose.runtime.remember(picture) { io.github.nanunic9379.rideplan.live.RiderPicture.decode(picture) },
+    )
+    if (bitmap != null) {
+        androidx.compose.foundation.Image(
+            bitmap,
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = modifier.size(size).clip(CircleShape),
+        )
+        return
+    }
     val bg = AvatarColors.getOrElse(color) { AvatarColors[0] }
     Box(modifier.size(size).background(bg, CircleShape), contentAlignment = Alignment.Center) {
         val initial = name.trim().firstOrNull()?.uppercase()

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -39,6 +40,10 @@ import kotlin.time.Clock
  * from them join the relay events: one replay guard for both, so whichever channel brings a
  * position first wins and the copy from the other one is dropped.
  *
+ * The rider's profile picture, when they share one ([picture]), goes as a separate encrypted event
+ * of its own ([PictureCodec]) along with the positions, only now and then ([PictureAnnouncer]);
+ * the pictures of the others are kept in memory ([pictures]) until [close].
+ *
  * Everything runs in [scope]; [close] (or cancelling [scope]) stops sharing and closes the sockets.
  */
 class LivePositions(
@@ -54,6 +59,13 @@ class LivePositions(
     private val keys = LiveGroupKeys(groupSecret)
     private val key = ThrowawayKey()
     private val codec = PositionCodec(keys, key, nickname)
+    private val pictureCodec = PictureCodec(keys, key)
+    private val announcer = PictureAnnouncer()
+    private var pictureSequence = 0L
+    private val ownPicture = MutableStateFlow<RiderPicture?>(null)
+    private val pictureCache = MutableStateFlow(PictureCache())
+    /** Riders heard so far (throwaway keys): a new one gets the picture again. */
+    private val ridersSeen = MutableStateFlow<Set<String>>(emptySet())
     private val relay = LiveRelay(transport, relays, scope, filtersAt(clock()), backoff, verifier)
     private val sendLock = Mutex()
     private var sequence = 0L
@@ -72,6 +84,17 @@ class LivePositions(
             old?.stopAdvertising()
             radio.value = value
         }
+
+    /**
+     * The picture this rider shares with the group (null = none, or the switch is off). It goes
+     * out with the next [send]; turning it off sends a removal to the riders who got it.
+     */
+    var picture: RiderPicture?
+        get() = ownPicture.value
+        set(value) { ownPicture.value = value }
+
+    /** Pictures of the other riders, by their throwaway key ([ReceivedPosition.rider]); memory only. */
+    val pictures: Flow<Map<String, RiderPicture>> get() = pictureCache.map { it.pictures }
 
     /** This session's throwaway public key (hex): how friends tell this rider's positions apart. */
     val rider: String get() = key.pubkey
@@ -92,8 +115,14 @@ class LivePositions(
             .flatMapLatest { (r, ids) -> r?.listen(ids) ?: emptyFlow() }
         merge(relay.events, nearbyFrames).collect { item ->
             val position = when (item) {
-                is io.github.nanunic9379.rideplan.social.NostrEvent ->
-                    if (item.pubkey != key.pubkey) codec.open(item, clock(), guard, verifier) else null
+                is io.github.nanunic9379.rideplan.social.NostrEvent -> when {
+                    item.pubkey == key.pubkey -> null
+                    item.kind == PictureCodec.KIND -> {
+                        pictureCodec.open(item, clock(), verifier)?.let { r -> pictureCache.update { it.with(r) } }
+                        null
+                    }
+                    else -> codec.open(item, clock(), guard, verifier)
+                }
                 is NearbyAdvert -> {
                     // The same advertisement is heard many times a second: decrypt it once.
                     val nonce = NearbyFrame.nonceOf(item)
@@ -105,7 +134,10 @@ class LivePositions(
                 }
                 else -> null
             }
-            position?.let { emit(it) }
+            position?.let { p ->
+                ridersSeen.update { if (p.rider in it || it.size >= MAX_RIDERS) it else it + p.rider }
+                emit(p)
+            }
         }
     }
 
@@ -129,7 +161,15 @@ class LivePositions(
         sequence++
         val now = clock()
         radio.value?.let { r -> runCatching { val f = NearbyFrame.seal(keys, key.pubkey, nickname, fix, sequence, now); r.advertise(f.serviceId, f.data) } }
-        relay.publish(codec.seal(fix, sequence, now))
+        relay.publish(codec.seal(fix, sequence, now)).also { sendPictureIfDue(now) }
+    }
+
+    /** The picture after a position, when [announcer] says so; over the relays only, never Bluetooth. */
+    private fun sendPictureIfDue(now: Long) {
+        val seen = ridersSeen.value.size
+        val due = announcer.next(ownPicture.value, seen, now) ?: return
+        val published = runCatching { relay.publish(pictureCodec.seal(due.picture, ++pictureSequence, now)) }.getOrDefault(0)
+        if (published > 0) announcer.sent(due, seen, now)
     }
 
     /** Stops broadcasting over Bluetooth (sharing ended); listening goes on while [nearby] is set. */
@@ -141,6 +181,8 @@ class LivePositions(
     fun close() {
         nearby = null
         relay.close()
+        pictureCache.value = PictureCache()
+        ridersSeen.value = emptySet()
     }
 
     /** Follows the topic window of [clock]; called by the timer, and by tests with a fake clock. */
@@ -153,7 +195,9 @@ class LivePositions(
     private companion object {
         /** Nonces of the frames already heard, to skip repeats. */
         const val MAX_HEARD = 256
+        /** Riders counted for [PictureAnnouncer]: more than any real group. */
+        const val MAX_RIDERS = 256
     }
 
-    private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND), t = keys.listeningTopics(now)))
+    private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND, PictureCodec.KIND), t = keys.listeningTopics(now)))
 }

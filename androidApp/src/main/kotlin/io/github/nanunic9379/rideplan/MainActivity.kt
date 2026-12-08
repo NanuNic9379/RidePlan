@@ -149,6 +149,22 @@ class MainActivity : ComponentActivity() {
         contactPicked = null
     }
 
+    /** Profile picture for group rides: the system photo picker, no storage permission. */
+    private var picturePicked: CompletableDeferred<Uri?>? = null
+    private val picturePicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        picturePicked?.complete(uri)
+        picturePicked = null
+    }
+
+    private suspend fun pickPicture(): io.github.nanunic9379.rideplan.live.RiderPicture? {
+        val wait = CompletableDeferred<Uri?>().also { picturePicked = it }
+        val launched = runCatching {
+            picturePicker.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }.isSuccess
+        val uri = (if (launched) wait.await() else null) ?: return null
+        return withContext(Dispatchers.Default) { ProfilePictures.thumbnail(contentResolver, uri) }
+    }
+
     private fun emergencyGranted() = EmergencyActions.REQUIRED.all {
         checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED
     }
@@ -424,6 +440,7 @@ class MainActivity : ComponentActivity() {
             groupFor = { id -> nostrNow.groups.groupFor(id) },
             relays = { nostrNow.data.relays },
             zones = { storeNow.data.privateZones },
+            picture = { storeNow.data.profile.groupPicture },
         )
         platform = PlatformActions(
             versionName = BuildConfig.VERSION_NAME,
@@ -493,6 +510,7 @@ class MainActivity : ComponentActivity() {
             resolveRideName = ::resolveRideName,
             fetchWeather = WeatherFetch::get,
             nearby = nearbyAccess(),
+            pickPicture = ::pickPicture,
             prices = session.prices.updates,
             rawRide = RawRideActions(
                 size = {

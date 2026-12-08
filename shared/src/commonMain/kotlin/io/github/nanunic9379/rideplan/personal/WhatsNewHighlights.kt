@@ -26,6 +26,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_503_loops
 import io.github.nanunic9379.rideplan.resources.whats_new_508_group_warnings
 import io.github.nanunic9379.rideplan.resources.whats_new_507_weather
 import io.github.nanunic9379.rideplan.resources.whats_new_510_nearby
+import io.github.nanunic9379.rideplan.resources.whats_new_511_picture
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -123,6 +124,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             510,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_510_nearby)),
+        ),
+        // An optional profile picture shown to the ride group, encrypted like the positions.
+        WhatsNewRelease(
+            511,
+            listOf(Highlight(AppIcons.Person, Res.string.whats_new_511_picture)),
         ),
     )
 

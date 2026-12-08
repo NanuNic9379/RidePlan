@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan.live
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * One position of a friend riding with you (#16, #200), as received from the group.
@@ -47,4 +48,10 @@ fun interface FriendsFeed {
      * shown, which tells the ride group (#197); null for a ride that is not saved.
      */
     fun positions(ride: Ride, savedId: String?): Flow<List<FriendPosition>>
+
+    /**
+     * The profile pictures the friends of the group share, by [FriendPosition.id], each time one
+     * arrives or goes; empty by default. Friends without one are drawn with their initials.
+     */
+    fun pictures(ride: Ride, savedId: String?): Flow<Map<String, RiderPicture>> = emptyFlow()
 }

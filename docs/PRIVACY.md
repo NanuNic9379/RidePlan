@@ -211,6 +211,17 @@ ride, and only then does your position leave the phone.
   the relays); the phone uses a random Bluetooth address that changes with it. No device name, no
   connection, nothing logged. Android 12+ asks for "nearby devices" when you turn it on, and the app
   never uses Bluetooth to find your location.
+- **Your picture (off by default).** In your profile you can choose a picture from the gallery (the
+  system photo picker: the app gets that one photo only, no storage permission). The app crops it to
+  a square, shrinks it to 96x96 pixels and encodes it again, so nothing of the original file is kept
+  (no EXIF, no location, no camera details); the thumbnail is stored in your profile, and so in your
+  backup. Only with **Show my picture to my group** on, and only while you share your position, it is
+  sent to the group as a separate message encrypted with the group key like the positions: once when
+  sharing starts, when it changes, when a new rider shows up (at most once a minute) and every 10
+  minutes for riders who only watch, never with every position and never over Bluetooth. Relays see one more unreadable message of a few
+  kilobytes. Turning the switch off or removing the picture sends a removal. The pictures of the
+  others are kept only in memory and forgotten when you close the ride. Like the positions, someone
+  holding a follow link could decrypt it. Without a picture, friends see your initials.
 - **Private zones.** No position is sent while you are inside one of your private zones: the screen
   says so, and sending resumes when you leave the zone.
 - **It stops by itself** at the finish, when navigation ends (Exit, Stop in the notification, the app

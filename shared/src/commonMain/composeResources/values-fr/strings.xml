@@ -1757,4 +1757,11 @@
     <string name="nearby_denied">Autorise les appareils à proximité pour utiliser le Bluetooth entre motos.</string>
     <string name="live_share_nearby">Partage avec les motards proches par Bluetooth, sans internet</string>
     <string name="whats_new_510_nearby">Motards proches par Bluetooth : activez-le dans le menu Groupe et les motos à environ 50 m se voient même sans réseau. Seule la position chiffrée passe par radio, c’est désactivé par défaut et consomme un peu plus de batterie.</string>
+    <string name="profile_picture_title">Photo pour les sorties en groupe</string>
+    <string name="profile_picture_choose">Choisir une photo</string>
+    <string name="profile_picture_change">Changer la photo</string>
+    <string name="profile_picture_remove">Retirer</string>
+    <string name="profile_picture_share">Montrer ma photo à mon groupe</string>
+    <string name="profile_picture_share_sub">Désactivé par défaut. Seuls les motards de votre groupe la voient, chiffrée comme votre position, pendant que vous partagez votre position. La photo est recadrée et réduite, rien d’autre n’en est gardé.</string>
+    <string name="whats_new_511_picture">Une photo pour les sorties en groupe : choisissez-la dans votre profil et activez « Montrer ma photo à mon groupe ». Les motards de votre groupe la voient sur la carte et dans le menu Groupe, chiffrée comme votre position ; sans photo, ils voient vos initiales.</string>
 </resources>

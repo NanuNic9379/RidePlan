@@ -24,6 +24,9 @@ const val MAX_OUTING_NOTE = 120
  * [bike]: the name of the default bike. Before the garage (#21) it was the only bike; it is kept
  * in step with the garage so older versions reading a newer backup still find it.
  * [color]: the colour behind your initial, an index into the app palette.
+ * [picture]: an optional profile picture for group rides, a small re-encoded thumbnail
+ * ([io.github.nanunic9379.rideplan.live.RiderPicture.encode]); [showPicture]: the rider's switch,
+ * off by default, that lets it go to the ride group (encrypted, like the positions).
  */
 @Serializable
 data class Profile(
@@ -34,7 +37,13 @@ data class Profile(
     val welcomed: Boolean = false,
     val createdAt: Long,
     val color: Int = 0,
-)
+    val picture: String? = null,
+    val showPicture: Boolean = false,
+) {
+    /** The picture to send to the ride group: only with the switch on. */
+    val groupPicture: io.github.nanunic9379.rideplan.live.RiderPicture?
+        get() = if (showPicture) io.github.nanunic9379.rideplan.live.RiderPicture.decode(picture) else null
+}
 
 /** A saved stop: [kind] is the name of [Stop.Kind], so the file stays readable. [overnight]: see [Stop.overnight]. */
 @Serializable

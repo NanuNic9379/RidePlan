@@ -16,7 +16,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
@@ -27,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +40,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.live.RiderPicture
 import io.github.nanunic9379.rideplan.profile.Period
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.RideStats
@@ -56,6 +60,12 @@ import io.github.nanunic9379.rideplan.resources.profile_color
 import io.github.nanunic9379.rideplan.resources.profile_edit
 import io.github.nanunic9379.rideplan.resources.profile_local
 import io.github.nanunic9379.rideplan.resources.profile_name
+import io.github.nanunic9379.rideplan.resources.profile_picture_change
+import io.github.nanunic9379.rideplan.resources.profile_picture_choose
+import io.github.nanunic9379.rideplan.resources.profile_picture_remove
+import io.github.nanunic9379.rideplan.resources.profile_picture_share
+import io.github.nanunic9379.rideplan.resources.profile_picture_share_sub
+import io.github.nanunic9379.rideplan.resources.profile_picture_title
 import io.github.nanunic9379.rideplan.resources.profile_your_bike
 import io.github.nanunic9379.rideplan.resources.settings_sub
 import io.github.nanunic9379.rideplan.resources.settings_title
@@ -95,6 +105,7 @@ import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.launch
 
 /**
  * The You tab (#21): who you are, three numbers, then everything that is yours. Nothing here
@@ -116,7 +127,7 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
     ) {
         Text(stringResource(Res.string.nav_you), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Avatar(p.name, p.color, 64.dp)
+            Avatar(p.name, p.color, 64.dp, picture = p.picture)
             Column(Modifier.weight(1f)) {
                 Text(
                     p.name.trim().ifEmpty { stringResource(Res.string.you_anon) },
@@ -252,6 +263,59 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
     }
 }
 
+/**
+ * The optional picture for group rides: chosen from the gallery, removed, and a switch, off by
+ * default, that lets it go to the ride group. It is shown only to the riders of the group,
+ * encrypted with the group key like the positions, and only while sharing the position.
+ */
+@Composable
+private fun ProfilePictureSection(store: ProfileStore, pickPicture: (suspend () -> RiderPicture?)?) {
+    val p = store.data.profile
+    val scope = rememberCoroutineScope()
+    var picking by remember { mutableStateOf(false) }
+    if (pickPicture == null && p.picture == null) return
+    SectionLabel(stringResource(Res.string.profile_picture_title))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (pickPicture != null) {
+            FilledTonalButton(
+                onClick = {
+                    picking = true
+                    scope.launch {
+                        try {
+                            val picked = pickPicture()
+                            if (picked != null) store.update { it.copy(profile = it.profile.copy(picture = picked.encode())) }
+                        } finally {
+                            picking = false
+                        }
+                    }
+                },
+                enabled = !picking,
+                modifier = Modifier.weight(1f).heightIn(min = Touch.Min),
+            ) {
+                Text(stringResource(if (p.picture == null) Res.string.profile_picture_choose else Res.string.profile_picture_change))
+            }
+        }
+        if (p.picture != null) {
+            OutlinedButton(
+                // Removed also from the group: the switch goes off and the next position says so.
+                onClick = { store.update { it.copy(profile = it.profile.copy(picture = null, showPicture = false)) } },
+                modifier = Modifier.weight(1f).heightIn(min = Touch.Min),
+            ) {
+                Text(stringResource(Res.string.profile_picture_remove))
+            }
+        }
+    }
+    RowGroup {
+        SwitchRow(
+            AppIcons.Group,
+            stringResource(Res.string.profile_picture_share),
+            stringResource(Res.string.profile_picture_share_sub),
+            checked = p.showPicture && p.picture != null,
+            enabled = p.picture != null,
+        ) { on -> store.update { it.copy(profile = it.profile.copy(showPicture = on)) } }
+    }
+}
+
 /** What will come (#16): a quiet section, shown but not usable, with no card around it. */
 @Composable
 private fun ComingSoon() {
@@ -266,12 +330,18 @@ private fun ComingSoon() {
     }
 }
 
-/** Your name and colour (#21): saved as you type. */
+/**
+ * Your name and colour (#21): saved as you type. [pickPicture]: the platform's photo picker for
+ * the optional picture for group rides; null hides "Choose picture".
+ */
 @Composable
-fun EditProfilePage(store: ProfileStore, rides: RideScreenState) {
+fun EditProfilePage(store: ProfileStore, rides: RideScreenState, pickPicture: (suspend () -> RiderPicture?)? = null) {
     val p = store.data.profile
     SubPage(stringResource(Res.string.profile_edit), onBack = { rides.back() }) {
-        Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) { Avatar(p.name, p.color, 104.dp) }
+        Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+            Avatar(p.name, p.color, 104.dp, picture = p.picture)
+        }
+        ProfilePictureSection(store, pickPicture)
         SectionLabel(stringResource(Res.string.profile_color))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             AvatarColors.forEachIndexed { i, c ->

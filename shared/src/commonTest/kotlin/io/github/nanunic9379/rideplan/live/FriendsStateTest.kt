@@ -153,7 +153,7 @@ class FriendsStateTest {
         val f = FriendView("x", "Jo \"Speedy\" \\ O", LatLon(45.0, 9.0), null, false, 0, stale = true, straightM = null, gapM = null)
         val json = friendsJson(listOf(f)) { it.nickname }
         assertTrue(json.contains(""""l":"Jo \"Speedy\" \\ O""""), json)
-        assertTrue(json.contains(""""i":"J""""))
+        assertTrue(json.contains(""""i":"JS""""))
         assertTrue(json.contains(""""s":"1""""))
         assertTrue(json.contains("[9.0,45.0]"))
         assertEquals("?", f.copy(nickname = "  ").initial)
