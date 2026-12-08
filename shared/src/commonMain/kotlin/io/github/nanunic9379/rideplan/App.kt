@@ -207,6 +207,8 @@ fun App(
     friendsFeed: io.github.nanunic9379.rideplan.live.FriendsFeed? = null,
     /** Sharing the position with the ride group while navigating (#199); null = not on this platform. */
     liveShare: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
+    /** The app is in the small floating window (#439): navigation shows only the next turn. */
+    inPictureInPicture: Boolean = false,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     // Sharing never outlives the navigation (#199).
@@ -363,6 +365,7 @@ fun App(
                         riderSpeeds = settings?.riderSpeeds ?: true,
                         onRiderSpeeds = { v -> store?.update { it.copy(settings = it.settings.copy(riderSpeeds = v)) } },
                         batterySaver = settings?.batterySaver ?: io.github.nanunic9379.rideplan.profile.BatterySaverMode.AUTO,
+                        inPictureInPicture = inPictureInPicture,
                         onMarkDone = if (store != null) rides.savedId?.let { id -> { bike, note, surface, recorded ->
                             val day = store.time()
                             store.update { data ->
@@ -389,7 +392,7 @@ fun App(
                     }
                     else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation)
                 }
-                overlay()
+                if (!inPictureInPicture) overlay()
               }
                 val reportActions = platform?.rideReport
                 val waiting = pendingReport
