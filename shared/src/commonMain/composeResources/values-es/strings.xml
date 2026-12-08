@@ -1278,7 +1278,7 @@
     <string name="tour_search_title">Encuentra tus rutas</string>
     <string name="tour_search_text">Busca por nombre, lugar o nota, u ordena y filtra por moto y longitud.</string>
     <string name="tour_plan_title">Planifica una ruta en el mapa</string>
-    <string name="tour_plan_text">Toca el mapa o busca un lugar para añadir paradas: la ruta sigue las carreteras. Elige un modo de conducción y tu moto pone las reglas, por ejemplo nada de autopistas por debajo de 150 cc.</string>
+    <string name="tour_plan_text">Toca el mapa o busca un lugar para añadir paradas: la ruta sigue las carreteras. Elige un modo de conducción y tu moto pone las reglas, por ejemplo nada de autopistas por debajo de 150 cc. ¿Sin ideas? «Ruta circular desde aquí» encuentra una vuelta de la longitud que quieras.</string>
     <string name="tour_navigate_title">Navegar</string>
     <string name="tour_navigate_text">Guía por voz con tu hora de llegada a la próxima parada y un aviso cuando queda poca autonomía. Al final, Marcar como hecha guarda la salida en el diario de salidas. Si sales de la app, una pequeña ventana sigue mostrando el próximo giro.</string>
     <string name="tour_offline_title">Listo sin cobertura</string>
@@ -1682,4 +1682,25 @@
         <item quantity="one">%1$d curva apartada: una inclinación de más de %2$d° es más probablemente un golpe al teléfono que conducción.</item>
         <item quantity="other">%1$d curvas apartadas: una inclinación de más de %2$d° es más probablemente un golpe al teléfono que conducción.</item>
     </plurals>
+    <string name="loop_switch">Rutas circulares</string>
+    <string name="loop_switch_help">Al planificar, «Ruta circular desde aquí» encuentra rutas circulares de la longitud o el tiempo que elijas, con los datos de carreteras del teléfono.</string>
+    <string name="loop_from_here">Ruta circular desde aquí</string>
+    <string name="loop_title">Ruta circular desde aquí</string>
+    <string name="loop_close">Cerrar</string>
+    <string name="loop_hint">Elige cuánto, y busca rutas circulares que empiezan y terminan aquí. Toca el mapa para mover la salida. Se usa el modo de conducción de arriba.</string>
+    <string name="loop_need_start">Toca el mapa o busca un lugar para fijar dónde empieza y termina la ruta circular.</string>
+    <string name="loop_by_distance">Distancia</string>
+    <string name="loop_by_time">Tiempo</string>
+    <string name="loop_about">Unos %1$s</string>
+    <string name="loop_find">Buscar rutas</string>
+    <string name="loop_searching">Buscando rutas circulares en las carreteras del teléfono…</string>
+    <string name="loop_cancel">Cancelar</string>
+    <string name="loop_n">Ruta %1$d</string>
+    <string name="loop_stats">%1$s, %2$s</string>
+    <string name="loop_some_twice">Algunas carreteras se recorren dos veces</string>
+    <string name="loop_other">Otras rutas</string>
+    <string name="loop_use">Usar esta ruta</string>
+    <string name="loop_not_covered">No hay datos de carreteras en el teléfono aquí. Descarga primero esta zona y vuelve a intentarlo.</string>
+    <string name="loop_no_route">No se encontró ninguna ruta circular desde aquí. Prueba otra longitud o mueve la salida.</string>
+    <string name="whats_new_503_loops">Ruta circular desde aquí: di cuántos km o cuánto tiempo y la app encuentra rutas circulares desde donde estás, con las carreteras del teléfono. Elige una y será una ruta normal. Se puede desactivar en los ajustes.</string>
 </resources>

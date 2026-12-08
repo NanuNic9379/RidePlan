@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.CircleShape
 import io.github.nanunic9379.rideplan.nav.NavigationPlatform
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.loop_from_here
 import io.github.nanunic9379.rideplan.resources.plan_done
 import io.github.nanunic9379.rideplan.resources.plan_here
 import io.github.nanunic9379.rideplan.resources.plan_here_failed
@@ -291,6 +292,8 @@ fun PlanSheet(
     onRoundTrip: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    /** "Loop from here" (#168), offered once the start is set; null when the loop rides are off. */
+    onLoop: (() -> Unit)? = null,
 ) {
     Surface(
         shape = Radius.Sheet,
@@ -330,6 +333,17 @@ fun PlanSheet(
                 }
                 if (locateFailed) {
                     Text(stringResource(Res.string.plan_here_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
+            }
+            if (onLoop != null && draft.points.size == 1) {
+                FilledTonalButton(
+                    onClick = onLoop,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+                    shape = Radius.Control,
+                ) {
+                    Icon(AppIcons.Loop, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(stringResource(Res.string.loop_from_here), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

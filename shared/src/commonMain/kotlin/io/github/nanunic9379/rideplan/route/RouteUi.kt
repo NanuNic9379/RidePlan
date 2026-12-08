@@ -145,6 +145,12 @@ class RouteActions(
     val searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
     /** Select one of the alternatives returned by the local router. */
     val selectAlternative: (Ride) -> Unit = {},
+    /**
+     * Loops from a start (#168), see [LoopSearch], with the ride's riding mode and bike, only on the
+     * road data already on the phone. [turn] turns every direction; [progress] counts engine calls.
+     * Null where there is no engine on the phone.
+     */
+    val findLoops: (suspend (start: io.github.nanunic9379.rideplan.ride.LatLon, target: LoopTarget, turn: Double, progress: (Int) -> Unit) -> LoopOutcome)? = null,
 )
 
 /**

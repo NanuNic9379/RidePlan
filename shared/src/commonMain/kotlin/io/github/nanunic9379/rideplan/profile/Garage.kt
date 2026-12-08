@@ -214,6 +214,8 @@ data class AppSettings(
     val fuelPricePerLitre: Double? = null,
     /** Show the estimated motorway toll cost on the ride sheet (#404). */
     val tollEstimate: Boolean = true,
+    /** "Loop from here" while planning a ride (#168): loops of about the length or time asked. */
+    val loopRides: Boolean = true,
     /**
      * Download average fuel prices and toll rates once a day (#436), a plain GET of a public file.
      * Off: the values built into the app. A price typed by the rider always wins.

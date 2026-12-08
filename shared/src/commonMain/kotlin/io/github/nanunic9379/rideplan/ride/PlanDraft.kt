@@ -17,8 +17,13 @@ data class PlanDraft(
     private val history: List<Snapshot> = emptyList(),
     /** The bike chosen for this ride (#102), see [Ride.bikeId]; null = the default bike. */
     val bikeId: String? = null,
+    /**
+     * Waypoints placed by the loop generator (#168): the road only passes near them
+     * ([Stop.Kind.PASS]), they are not places the rider chose.
+     */
+    val passing: Set<LatLon> = emptySet(),
 ) {
-    data class Snapshot(val points: List<LatLon>, val placeNames: List<String?>)
+    data class Snapshot(val points: List<LatLon>, val placeNames: List<String?>, val passing: Set<LatLon> = emptySet())
     val canUndo: Boolean get() = history.isNotEmpty()
 
     /** A route needs a start and at least one more stop. */
@@ -43,6 +48,26 @@ data class PlanDraft(
     /** Adds the start again as the finish. */
     fun withRoundTrip(): PlanDraft = if (!canRoundTrip) this else changed(points + points.first(), normalizedNames() + normalizedNames().firstOrNull())
 
+    /**
+     * A loop from the generator (#168): [loop] is start, waypoints and start again. It replaces the
+     * stops after the start, in one step that "Undo last" takes back.
+     */
+    fun withLoop(loop: List<LatLon>): PlanDraft {
+        if (loop.size < 3 || loop == points) return this
+        val startName = normalizedNames().firstOrNull()
+        val names = loop.indices.map { if (it == 0 || it == loop.lastIndex) startName else null }
+        return changed(loop, names, passing = loop.subList(1, loop.lastIndex).toSet())
+    }
+
+    /** The start moved to [point] (a tap or a place while setting up a loop, #168), or set when there is none. */
+    fun withStart(point: LatLon, name: String? = null): PlanDraft {
+        val clean = name?.trim()?.take(MAX_NAME)?.ifBlank { null }
+        if (points.isEmpty()) return changed(listOf(point), listOf(clean))
+        if (points.first() == point) return this
+        val names = normalizedNames().toMutableList().also { it[0] = clean }
+        return changed(points.toMutableList().also { it[0] = point }, names)
+    }
+
     fun withMoved(index: Int, point: LatLon): PlanDraft =
         if (index !in points.indices || points[index] == point) this
         else changed(points.toMutableList().also { it[index] = point }, normalizedNames())
@@ -56,11 +81,15 @@ data class PlanDraft(
         if (index !in points.indices) this else changed(points.toMutableList().also { it.removeAt(index) }, normalizedNames().toMutableList().also { it.removeAt(index) })
 
     /** Back to the points before the last change (a tap, a drag, "Round trip"...). */
-    fun undone(): PlanDraft = if (!canUndo) this else copy(points = history.last().points, placeNames = history.last().placeNames, history = history.dropLast(1))
+    fun undone(): PlanDraft = if (!canUndo) this else history.last().let { last ->
+        copy(points = last.points, placeNames = last.placeNames, passing = last.passing, history = history.dropLast(1))
+    }
 
     fun withName(name: String): PlanDraft = copy(name = name.take(MAX_NAME))
 
-    val stops: List<Stop> get() = Stop.guessKinds(points.mapIndexed { i, point -> Stop(normalizedNames().getOrNull(i), point) }, towns = false)
+    val stops: List<Stop>
+        get() = Stop.guessKinds(points.mapIndexed { i, point -> Stop(normalizedNames().getOrNull(i), point) }, towns = false)
+            .mapIndexed { i, stop -> if (i in 1 until points.lastIndex && stop.point in passing) stop.copy(kind = Stop.Kind.PASS) else stop }
 
     /**
      * The ride to show and route while planning. Its name is applied only by [finished]: typing
@@ -76,10 +105,12 @@ data class PlanDraft(
 
     private fun normalizedNames() = points.indices.map { placeNames.getOrNull(it) }
 
-    private fun changed(fresh: List<LatLon>, names: List<String?>) = copy(
+    private fun changed(fresh: List<LatLon>, names: List<String?>, passing: Set<LatLon> = this.passing) = copy(
         points = fresh,
         placeNames = names,
-        history = (history + Snapshot(points, normalizedNames())).takeLast(MAX_UNDO),
+        // A waypoint the rider removed or moved is no longer the generator's.
+        passing = passing.filterTo(HashSet()) { it in fresh },
+        history = (history + Snapshot(points, normalizedNames(), this.passing)).takeLast(MAX_UNDO),
     )
 
     companion object {

@@ -129,6 +129,39 @@ class PlanDraftTest {
     }
 
     @Test
+    fun aLoopReplacesTheStopsAndOnlyPassesNearItsWaypoints() {
+        val start = PlanDraft().withPlace("Como", como)
+        val d = start.withLoop(listOf(como, menaggio, colico, lecco, como))
+        assertEquals(listOf(como, menaggio, colico, lecco, como), d.points)
+        assertEquals(listOf(Stop.Kind.STOP, Stop.Kind.PASS, Stop.Kind.PASS, Stop.Kind.PASS, Stop.Kind.STOP), d.stops.map { it.kind })
+        // Start and finish keep the start's name.
+        assertEquals(listOf("Como", null, null, null, "Como"), d.stops.map { it.name })
+        assertTrue(d.isRoundTrip)
+        // One "Undo last" takes the whole loop back.
+        assertEquals(start.points, d.undone().points)
+        assertTrue(d.undone().passing.isEmpty())
+        // Too short to be a loop: nothing changes.
+        assertSame(start, start.withLoop(listOf(como, como)))
+    }
+
+    @Test
+    fun aRemovedWaypointLeavesTheOthersPassing() {
+        val d = PlanDraft().withTap(como).withLoop(listOf(como, menaggio, colico, como)).withRemoved(1)
+        assertEquals(setOf(colico), d.passing)
+        assertEquals(listOf(Stop.Kind.STOP, Stop.Kind.PASS, Stop.Kind.STOP), d.stops.map { it.kind })
+    }
+
+    @Test
+    fun theStartMoves() {
+        assertEquals(listOf(como), PlanDraft().withStart(como).points)
+        val d = PlanDraft().withPlace("Como", como).withStart(lecco, "Lecco")
+        assertEquals(listOf(lecco), d.points)
+        assertEquals("Lecco", d.stops.first().name)
+        assertSame(d, d.withStart(lecco))
+        assertEquals(listOf(como), d.undone().points)
+    }
+
+    @Test
     fun plannedRidesKeepTheirSourceWhenSaved() {
         val ride = PlanDraft().withTap(como).withTap(menaggio).ride()
         assertEquals(Ride.Source.PLANNED, SavedRide.from(ride, "p", 1).toRide().source)

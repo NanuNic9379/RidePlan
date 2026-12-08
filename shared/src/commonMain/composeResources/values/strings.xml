@@ -1278,7 +1278,7 @@
     <string name="tour_search_title">Find your rides</string>
     <string name="tour_search_text">Search by name, place or note, or sort and filter by bike and length.</string>
     <string name="tour_plan_title">Plan a ride on the map</string>
-    <string name="tour_plan_text">Tap the map or search a place to add stops: the route follows the roads. Pick a riding mode and your bike sets the rules, for example no motorways under 150 cc.</string>
+    <string name="tour_plan_text">Tap the map or search a place to add stops: the route follows the roads. Pick a riding mode and your bike sets the rules, for example no motorways under 150 cc. Short of ideas? “Loop from here” finds a round ride of the length you want.</string>
     <string name="tour_navigate_title">Navigate</string>
     <string name="tour_navigate_text">Voice guidance with your arrival time at the next stop and a warning when fuel range is low. At the end, Mark as done saves the outing in the ride log. Leave the app and a small window keeps showing the next turn.</string>
     <string name="tour_offline_title">Ready without signal</string>
@@ -1682,4 +1682,25 @@
         <item quantity="one">%1$d curve set aside: a lean over %2$d° is more likely a knock on the phone than riding.</item>
         <item quantity="other">%1$d curves set aside: a lean over %2$d° is more likely a knock on the phone than riding.</item>
     </plurals>
+    <string name="loop_switch">Loop rides</string>
+    <string name="loop_switch_help">While planning, “Loop from here” finds round rides of the length or time you choose, on the road data on your phone.</string>
+    <string name="loop_from_here">Loop from here</string>
+    <string name="loop_title">Loop from here</string>
+    <string name="loop_close">Close</string>
+    <string name="loop_hint">Choose how long, then find loops that start and end here. Tap the map to move the start. The riding mode above is used.</string>
+    <string name="loop_need_start">Tap the map or search a place to set where the loop starts and ends.</string>
+    <string name="loop_by_distance">Distance</string>
+    <string name="loop_by_time">Time</string>
+    <string name="loop_about">About %1$s</string>
+    <string name="loop_find">Find loops</string>
+    <string name="loop_searching">Looking for loops on the roads on your phone…</string>
+    <string name="loop_cancel">Cancel</string>
+    <string name="loop_n">Loop %1$d</string>
+    <string name="loop_stats">%1$s, %2$s</string>
+    <string name="loop_some_twice">Some roads ridden twice</string>
+    <string name="loop_other">Other loops</string>
+    <string name="loop_use">Use this loop</string>
+    <string name="loop_not_covered">No road data on your phone here. Download this area first, then try again.</string>
+    <string name="loop_no_route">No loop found from here. Try another length or move the start.</string>
+    <string name="whats_new_503_loops">Loop from here: say how many km or how much time, and the app finds round rides from where you are on the roads on your phone. Pick one and it becomes a normal ride. It can be turned off in the settings.</string>
 </resources>
