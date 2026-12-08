@@ -58,6 +58,7 @@ import io.github.nanunic9379.rideplan.resources.purpose_lunch
 import io.github.nanunic9379.rideplan.resources.purpose_meeting
 import io.github.nanunic9379.rideplan.resources.purpose_photo
 import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.resources.sheet_after_sunset
 import io.github.nanunic9379.rideplan.resources.sheet_finish
 import io.github.nanunic9379.rideplan.resources.sheet_hint
 import io.github.nanunic9379.rideplan.resources.sheet_late
@@ -85,6 +86,7 @@ import io.github.nanunic9379.rideplan.ride.RideSheet
 import io.github.nanunic9379.rideplan.ride.RideUpdate
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.StopPlan
+import io.github.nanunic9379.rideplan.ride.SunsetWatch
 import io.github.nanunic9379.rideplan.ride.Timetable
 import io.github.nanunic9379.rideplan.ride.formatKm
 import io.github.nanunic9379.rideplan.route.durationText
@@ -186,6 +188,17 @@ fun RideSheetSection(store: ProfileStore, saved: SavedRide, shareText: ((String)
         listOfNotNull(totals, table.finish?.let { stringResource(Res.string.sheet_finish, "~" + StopPlan.timeText(it, is24HourClock())) }).joinToString(" · "),
         style = MaterialTheme.typography.bodyMedium,
     )
+    // Arrival after sunset (#231): only when the rider asks for it and some stop has a time.
+    if (store.data.settings.sunsetWarnings) {
+        val offset = localUtcOffsetMinutes(now)
+        SunsetWatch.forSheet(table, ride.stops, SunsetWatch.localMidnight(now, offset))?.let {
+            val sunset = StopPlan.timeText(SunsetWatch.clockMinutes(it.sunsetMillis, offset), is24HourClock())
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(AppIcons.Moon, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                Text(stringResource(Res.string.sheet_after_sunset, sunset), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
     val labels = sheetLabels()
     RideSheet.roadsLine(labels, saved.km, tollKm, unpavedKm)?.let {
         Text(it, style = MaterialTheme.typography.bodyMedium)

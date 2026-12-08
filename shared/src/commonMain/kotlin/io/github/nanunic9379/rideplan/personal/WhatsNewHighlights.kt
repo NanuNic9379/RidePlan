@@ -19,6 +19,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_493_pip
 import io.github.nanunic9379.rideplan.resources.whats_new_493_prices
 import io.github.nanunic9379.rideplan.resources.whats_new_496_trends
 import io.github.nanunic9379.rideplan.resources.whats_new_500_follow
+import io.github.nanunic9379.rideplan.resources.whats_new_500_sunset
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -79,10 +80,13 @@ object WhatsNewHighlights {
             496,
             listOf(Highlight(AppIcons.Chart, Res.string.whats_new_496_trends)),
         ),
-        // Follow a group ride from home with a link (#453).
+        // Follow a group ride from home with a link (#453), sunset warnings (#231).
         WhatsNewRelease(
             500,
-            listOf(Highlight(AppIcons.Group, Res.string.whats_new_500_follow)),
+            listOf(
+                Highlight(AppIcons.Group, Res.string.whats_new_500_follow),
+                Highlight(AppIcons.Moon, Res.string.whats_new_500_sunset),
+            ),
         ),
     )
 

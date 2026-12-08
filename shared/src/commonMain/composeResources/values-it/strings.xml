@@ -703,6 +703,10 @@
     <string name="sheet_unpaved">Sterrato %1$s (%2$s%)</string>
     <string name="sheet_roads_switch">Km a pedaggio e sterrati nella scheda del giro</string>
     <string name="sheet_roads_help">Quanti km del percorso calcolato sono su strade a pedaggio e sterrate, nella scheda del giro e nel testo condiviso.</string>
+    <string name="sunset_switch">Avvisi al tramonto</string>
+    <string name="sunset_help">La scheda del giro ti dice quando arrivi dopo il tramonto e la navigazione ti avvisa una volta se l’arrivo slitta oltre il tramonto. Il sole è calcolato sul telefono, senza rete.</string>
+    <string name="sheet_after_sunset">Arrivi dopo il tramonto (%1$s)</string>
+    <string name="nav_sunset">Di questo passo arrivi dopo il tramonto (%1$s)</string>
     <string name="purpose_meeting">Ritrovo</string>
     <string name="purpose_fuel">Benzina</string>
     <string name="purpose_coffee">Caffè</string>
@@ -1653,6 +1657,7 @@
     <string name="trends_chart_description">%1$s, da %2$s a %3$s</string>
     <string name="whats_new_496_trends">Andamento della guida: dalle curve di un'uscita vedi come cambiano settimana dopo settimana la piega a sinistra e a destra, i rallentamenti in piega e le correzioni. Resta sul telefono e si può spegnere.</string>
     <string name="whats_new_500_follow">Segui da casa: dal menu Gruppo condividi un link e famiglia e amici vedono il gruppo su una mappa nel browser mentre condividete. Cifrato, senza app, e si può spegnere.</string>
+    <string name="whats_new_500_sunset">Avvisi al tramonto: la scheda del giro ti dice quando arrivi col buio e la navigazione ti avvisa una volta, a voce, se l'arrivo slitta oltre il tramonto. Calcolato sul telefono e si può spegnere.</string>
     <plurals name="trends_based_on">
         <item quantity="one">Da %1$d uscita con dati di piega.</item>
         <item quantity="other">Da %1$d uscite con dati di piega.</item>

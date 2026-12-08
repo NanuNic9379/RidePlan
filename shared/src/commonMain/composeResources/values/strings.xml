@@ -704,6 +704,10 @@
     <string name="sheet_unpaved">Unpaved %1$s (%2$s%)</string>
     <string name="sheet_roads_switch">Toll and unpaved km on the ride sheet</string>
     <string name="sheet_roads_help">How many km of the computed route are on toll roads and unpaved, on the ride sheet and in the shared text.</string>
+    <string name="sunset_switch">Sunset warnings</string>
+    <string name="sunset_help">The ride sheet tells you when you arrive after sunset, and navigation warns you once if your arrival moves past it. The sun is computed on your phone, no network needed.</string>
+    <string name="sheet_after_sunset">You arrive after sunset (%1$s)</string>
+    <string name="nav_sunset">At this pace you arrive after sunset (%1$s)</string>
     <string name="purpose_meeting">Meeting point</string>
     <string name="purpose_fuel">Fuel</string>
     <string name="purpose_coffee">Coffee</string>
@@ -1654,6 +1658,7 @@
     <string name="trends_chart_description">%1$s, from %2$s to %3$s</string>
     <string name="whats_new_496_trends">Riding trends: from an outing's curves, see how lean left and right, slowing down while leaned and lean changes evolve week by week. Kept on your phone, and it can be turned off.</string>
     <string name="whats_new_500_follow">Follow from home: in the Group menu, share a link so family and friends see the group on a map in their browser while you share. Encrypted, no app needed, and it can be turned off.</string>
+    <string name="whats_new_500_sunset">Sunset warnings: the ride sheet tells you when you arrive after dark, and navigation warns you once, by voice, if your arrival moves past sunset. Computed on your phone, and it can be turned off.</string>
     <plurals name="trends_based_on">
         <item quantity="one">From %1$d outing with lean data.</item>
         <item quantity="other">From %1$d outings with lean data.</item>

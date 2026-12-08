@@ -221,6 +221,11 @@ data class AppSettings(
     val autoPrices: Boolean = true,
     /** Show toll and unpaved km of the computed route on the ride sheet and in its shared text (#85). */
     val roadMixOnSheet: Boolean = true,
+    /**
+     * "You arrive after sunset" on the ride sheet and one voice and banner warning in navigation
+     * when the arrival moves past sunset (#231). The sun is computed on the phone.
+     */
+    val sunsetWarnings: Boolean = true,
     /** Riding time before a break reminder, in minutes; zero turns it off. */
     val breakReminderMinutes: Int = 120,
     /** Riders' current and cruising speed in the group menu during navigation (#433). */

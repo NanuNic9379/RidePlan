@@ -8,3 +8,6 @@ expect fun is24HourClock(): Boolean
 
 /** Minutes after midnight on the phone's clock now (#107). */
 expect fun localMinutesOfDay(): Int
+
+/** Minutes the phone's time zone is ahead of UTC at [epochMillis], daylight saving included (#231). */
+expect fun localUtcOffsetMinutes(epochMillis: Long): Int
