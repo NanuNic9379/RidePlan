@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.log
 
 import io.github.nanunic9379.rideplan.profile.Measures
+import io.github.nanunic9379.rideplan.profile.Sketch
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.ride.LatLon
 import kotlin.math.abs
@@ -239,15 +240,31 @@ object RideReport {
     /** Title of a page, and the page number at the bottom. */
     const val HEADER_H = 44f
     const val FOOTER_H = 28f
-    /** GPX fixes printed on one zoomed curve detail page, in two columns. */
-    const val COORDINATES_PER_DETAIL_PAGE = 66
+    /** Curves drawn on one page: two blocks of map, charts, figures and coordinates. */
+    const val CURVES_PER_PAGE = 2
+    /** Most GPX fixes printed under a curve's map; a longer trace shows its first and last ones. */
+    const val COORDINATES_PER_CURVE = 8
 
-    /** Summary, guide, track, one zoomed chart page per curve, and GPX coordinate pages. */
+    /** Summary, guide, track, then [CURVES_PER_PAGE] curves per page. */
     fun pageCount(doc: RideReportDoc, legendPage: Boolean = false): Int =
         1 + (if (legendPage) 1 else 0) + (if (doc.real.size >= 2) 1 else 0) +
-            (if (doc.curves.isEmpty()) 1 else doc.curves.size) + doc.curves.sumOf {
-                max(1, (it.coordinates.size + COORDINATES_PER_DETAIL_PAGE - 1) / COORDINATES_PER_DETAIL_PAGE)
-            }
+            (if (doc.curves.isEmpty()) 1 else (doc.curves.size + CURVES_PER_PAGE - 1) / CURVES_PER_PAGE)
+
+    /**
+     * Which of the numbered markers [at] (their positions on the page) get a label: the ones with
+     * the highest [band] first, then the lowest number, and none that would overlap one already
+     * kept, so the numbers stay readable where curves bunch up. Returns the indices, ascending.
+     */
+    fun visibleMarkers(at: List<Sketch.Pt>, bands: List<Int>, radius: Float): List<Int> {
+        val order = at.indices.sortedWith(compareByDescending<Int> { bands.getOrElse(it) { 0 } }.thenBy { it })
+        val kept = ArrayList<Int>()
+        val limit = (2 * radius + 1f).let { it * it }
+        for (i in order) {
+            val p = at[i]
+            if (kept.none { val q = at[it]; (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y) < limit }) kept += i
+        }
+        return kept.sorted()
+    }
 
     /** Top of the symmetric deceleration axis, whole m/s², at least 1: it holds every value of [values]. */
     fun decelAxis(values: List<Double?>): Int =

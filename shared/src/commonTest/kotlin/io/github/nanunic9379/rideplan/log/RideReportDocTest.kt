@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.log
 
+import io.github.nanunic9379.rideplan.profile.Sketch
 import io.github.nanunic9379.rideplan.nav.Fix
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.ride.LatLon
@@ -128,11 +129,28 @@ class RideReportDocTest {
     }
 
     @Test
-    fun eachCurveGetsItsZoomedChartsAndCoordinatePage() {
-        val d = doc(Units.KM, curve(), curve(), curve(), curve())
-        // Summary, road, four enlarged curve/chart pages, four coordinate pages; optional guide.
-        assertEquals(10, RideReport.pageCount(d))
-        assertEquals(11, RideReport.pageCount(d, legendPage = true))
+    fun twoCurvesShareAPageAndCoordinatesHaveNoPageOfTheirOwn() {
+        val d = doc(Units.KM, curve(), curve(), curve(), curve(), curve())
+        // Summary, road, three pages of two curves (the last holds one); optional guide.
+        assertEquals(5, RideReport.pageCount(d))
+        assertEquals(6, RideReport.pageCount(d, legendPage = true))
+        assertEquals(3, RideReport.pageCount(doc(Units.KM, curve(), curve())))
+    }
+
+    @Test
+    fun aLongRideStaysShort() {
+        val d = doc(Units.KM, *Array(150) { curve() })
+        assertTrue(RideReport.pageCount(d, legendPage = true) <= 80)
+    }
+
+    @Test
+    fun overlappingMarkerLabelsAreSkippedStrongestLeanFirst() {
+        val at = listOf(Sketch.Pt(10f, 10f), Sketch.Pt(12f, 10f), Sketch.Pt(100f, 10f), Sketch.Pt(11f, 11f))
+        // Curve 2 leans more than 1 and 4: it wins its cluster; 3 is far away.
+        assertEquals(listOf(1, 2), RideReport.visibleMarkers(at, listOf(1, 3, 0, 1), 5f))
+        // Same lean: the lower number wins.
+        assertEquals(listOf(0, 2), RideReport.visibleMarkers(at, listOf(1, 1, 0, 1), 5f))
+        assertEquals(listOf(0, 1, 2, 3), RideReport.visibleMarkers(at, listOf(0, 0, 0, 0), 0.1f))
     }
 
     @Test
