@@ -1575,6 +1575,10 @@
     <string name="friend_speed_now">%1$s now</string>
     <string name="friend_speed_cruise">cruising %1$s</string>
     <string name="friend_speeds_switch">Show riders’ speed</string>
+    <string name="friend_warnings_switch">Warn when a rider stops or falls behind</string>
+    <string name="friend_warnings_voice_switch">Say these warnings aloud</string>
+    <string name="friends_map_toggle">Riders</string>
+    <string name="friends_map_toggle_desc">Riders of the group on the map, with last update and distance</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Detours: go to a rider or take the fastest way</string>
     <string name="follow_switch">Follow links for people at home</string>
@@ -1703,4 +1707,5 @@
     <string name="loop_not_covered">No road data on your phone here. Download this area first, then try again.</string>
     <string name="loop_no_route">No loop found from here. Try another length or move the start.</string>
     <string name="whats_new_503_loops">Loop from here: say how many km or how much time, and the app finds round rides from where you are on the roads on your phone. Pick one and it becomes a normal ride. It can be turned off in the settings.</string>
+    <string name="whats_new_506_group_warnings">Group rides: the “stopped” and “fell behind” warnings have their own switches in the Group menu, voice included, and the ride map shows each rider’s last update and distance. A button on the map hides them.</string>
 </resources>

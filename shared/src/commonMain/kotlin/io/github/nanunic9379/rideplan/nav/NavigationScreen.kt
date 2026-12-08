@@ -110,6 +110,7 @@ import io.github.nanunic9379.rideplan.live.FriendWarningBanners
 import io.github.nanunic9379.rideplan.live.GroupMenuButton
 import io.github.nanunic9379.rideplan.live.GroupMenuSheet
 import io.github.nanunic9379.rideplan.live.FriendsFeed
+import io.github.nanunic9379.rideplan.live.GroupWarningPrefs
 import io.github.nanunic9379.rideplan.live.friendWarningSpeech
 import io.github.nanunic9379.rideplan.live.rememberLiveFriends
 import io.github.nanunic9379.rideplan.resources.emergency_alert_countdown
@@ -446,6 +447,9 @@ fun NavigationScreen(
     /** Detours from the group route in the group menu (#407); the switch next to them calls [onGroupDetours]. */
     groupDetours: Boolean = true,
     onGroupDetours: (Boolean) -> Unit = {},
+    /** "Stopped" and "fell behind" warnings (#200), shown and said; switches in the group menu. */
+    groupWarnings: GroupWarningPrefs = GroupWarningPrefs(),
+    onGroupWarnings: (GroupWarningPrefs) -> Unit = {},
     /** "Share a follow link for people at home" in the group menu (#453); the switch calls [onFollowLinks]. */
     followLinks: Boolean = false,
     onFollowLinks: (Boolean) -> Unit = {},
@@ -560,14 +564,18 @@ fun NavigationScreen(
     }
     SideEffect { session.alertPointsM = alertPoints }
     val pose = rememberRiderPose(update, session.navigator.route.line, glide = !session.saving)
-    // Friends on the map (#200): their warnings are said like the break reminder, unless muted.
+    // The rider's choice for the group warnings (#200), switches in the group menu.
+    var warningPrefs by remember(groupWarnings) { mutableStateOf(groupWarnings) }
+    // Friends on the map (#200): their warnings are said like the break reminder, unless muted
+    // or the rider turned the voice of the group warnings off.
     val friends = rememberLiveFriends(
         friendsFeed, ride, savedId,
         me = update?.position,
         // On a detour (#407) the gaps stay along the group's route; yours is unknown until back on it.
         myAlongM = update?.takeIf { !it.offRoute && session.detour == null }?.alongM,
         route = session.plannedRoute.line,
-        onWarning = { session.speakBreakReminder(friendWarningSpeech(it, units)) },
+        warnings = warningPrefs,
+        onWarning = { if (warningPrefs.speaks) session.speakBreakReminder(friendWarningSpeech(it, units)) },
     )
     // The group controls live in one menu (#406, #432), opened by a tap on the "Group" button.
     var groupMenuOpen by remember { mutableStateOf(false) }
@@ -840,6 +848,13 @@ fun NavigationScreen(
             },
             showSpeeds = showSpeeds,
             onShowSpeeds = { showSpeeds = it; onRiderSpeeds(it) },
+            warnings = warningPrefs,
+            onWarnings = { p ->
+                warningPrefs = p
+                // Off: the banners on screen go too.
+                if (!p.shown) friends?.warnings?.clear()
+                onGroupWarnings(p)
+            },
             onShow = { f ->
                 groupMenuOpen = false
                 follow = false

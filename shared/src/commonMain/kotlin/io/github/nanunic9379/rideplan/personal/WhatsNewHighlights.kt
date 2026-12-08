@@ -21,6 +21,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_496_trends
 import io.github.nanunic9379.rideplan.resources.whats_new_500_follow
 import io.github.nanunic9379.rideplan.resources.whats_new_500_sunset
 import io.github.nanunic9379.rideplan.resources.whats_new_503_loops
+import io.github.nanunic9379.rideplan.resources.whats_new_506_group_warnings
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -93,6 +94,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             503,
             listOf(Highlight(AppIcons.Loop, Res.string.whats_new_503_loops)),
+        ),
+        // Group warnings with their own switches, riders on the ride map with age and distance (#200).
+        WhatsNewRelease(
+            506,
+            listOf(Highlight(AppIcons.Group, Res.string.whats_new_506_group_warnings)),
         ),
     )
 

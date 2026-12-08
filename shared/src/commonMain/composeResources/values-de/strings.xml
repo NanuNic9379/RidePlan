@@ -1574,6 +1574,10 @@
     <string name="friend_speed_now">jetzt %1$s</string>
     <string name="friend_speed_cruise">Reisetempo %1$s</string>
     <string name="friend_speeds_switch">Tempo der Fahrer anzeigen</string>
+    <string name="friend_warnings_switch">Warnen, wenn jemand anhält oder zurückfällt</string>
+    <string name="friend_warnings_voice_switch">Diese Warnungen vorlesen</string>
+    <string name="friends_map_toggle">Fahrer</string>
+    <string name="friends_map_toggle_desc">Fahrer der Gruppe auf der Karte, mit letzter Aktualisierung und Entfernung</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Umwege: zu einem Fahrer oder auf dem schnellsten Weg</string>
     <string name="follow_switch">Links zum Mitverfolgen von zu Hause</string>
@@ -1702,4 +1706,5 @@
     <string name="loop_not_covered">Hier sind keine Straßendaten auf deinem Handy. Lade zuerst dieses Gebiet herunter und versuche es dann erneut.</string>
     <string name="loop_no_route">Keine Rundtour von hier gefunden. Versuche eine andere Länge oder verschiebe den Start.</string>
     <string name="whats_new_503_loops">Rundtour von hier: Sag, wie viele km oder wie viel Zeit, und die App findet Rundtouren ab deinem Standort, mit den Straßen auf deinem Handy. Wähle eine aus, und sie wird eine normale Tour. Lässt sich in den Einstellungen ausschalten.</string>
+    <string name="whats_new_506_group_warnings">Gruppentouren: Die Warnungen „steht“ und „zurückgefallen“ haben eigene Schalter im Menü Gruppe, auch für die Sprache, und die Tourkarte zeigt bei jedem Fahrer letzte Aktualisierung und Entfernung. Ein Knopf auf der Karte blendet sie aus.</string>
 </resources>

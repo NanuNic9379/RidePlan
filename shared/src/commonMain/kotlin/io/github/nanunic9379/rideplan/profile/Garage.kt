@@ -234,6 +234,12 @@ data class AppSettings(
     val riderSpeeds: Boolean = true,
     /** "Go to this rider" and "Take the fastest way" in the group menu during navigation (#407). */
     val groupDetours: Boolean = true,
+    /** "X stopped" and "fell behind" banners during a group ride (#200), switch in the group menu. */
+    val groupWarnings: Boolean = true,
+    /** The group warnings are also said aloud, unless the voice is muted (#200). */
+    val groupWarningsVoice: Boolean = true,
+    /** Riders of the ride group on the ride map, with last update and distance (#200). */
+    val friendsOnRideMap: Boolean = true,
     /**
      * "Share a follow link for people at home" in the group menu (#453). Off by default like
      * position sharing itself: a follow link shows the whole group's positions outside the group.

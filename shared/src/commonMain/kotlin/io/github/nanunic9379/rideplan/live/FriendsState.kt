@@ -231,5 +231,28 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
     }
 }
 
+/**
+ * What the rider chose for the group warnings (#200): [shown] as a banner, and [spoken] aloud too.
+ * Spoken only when shown: turning the warnings off silences them as well.
+ */
+data class GroupWarningPrefs(val shown: Boolean = true, val spoken: Boolean = true) {
+    /** The warnings to put on screen out of [new]. */
+    fun toShow(new: List<FriendWarning>): List<FriendWarning> = if (shown) new else emptyList()
+
+    /** A warning shown is also said (the navigation voice still has to be on). */
+    val speaks: Boolean get() = shown && spoken
+}
+
+/**
+ * The label of a friend's marker. In navigation ([detailed] false) only the name, plus [age] once
+ * the news is old: glanceable. On the ride map ([detailed] true) also the age and the [distance]
+ * from you when known: "Anna · 2 min ago · 3.4 km".
+ */
+fun friendMarkerLabel(f: FriendView, detailed: Boolean, age: String, distance: String?): String = when {
+    detailed -> listOfNotNull(f.nickname, age, distance).joinToString(" · ")
+    f.stale -> "${f.nickname} · $age"
+    else -> f.nickname
+}
+
 /** Whole minutes in [ageMs], for "2 min ago". */
 fun ageMinutes(ageMs: Long): Long = (ageMs.coerceAtLeast(0) / 60_000L)

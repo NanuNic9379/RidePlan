@@ -1575,6 +1575,10 @@
     <string name="friend_speed_now">%1$s maintenant</string>
     <string name="friend_speed_cruise">croisière %1$s</string>
     <string name="friend_speeds_switch">Afficher la vitesse des motards</string>
+    <string name="friend_warnings_switch">Prévenir quand un motard s’arrête ou se laisse distancer</string>
+    <string name="friend_warnings_voice_switch">Lire ces alertes à voix haute</string>
+    <string name="friends_map_toggle">Motards</string>
+    <string name="friends_map_toggle_desc">Motards du groupe sur la carte, avec dernière mise à jour et distance</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Détours : rejoindre un motard ou prendre le plus rapide</string>
     <string name="follow_switch">Liens pour suivre depuis la maison</string>
@@ -1703,4 +1707,5 @@
     <string name="loop_not_covered">Pas de données routières sur le téléphone ici. Téléchargez d’abord cette zone, puis réessayez.</string>
     <string name="loop_no_route">Aucune boucle trouvée d’ici. Essayez une autre longueur ou déplacez le départ.</string>
     <string name="whats_new_503_loops">Boucle d’ici : indiquez combien de km ou combien de temps, et l’app trouve des boucles depuis votre position, sur les routes du téléphone. Choisissez-en une et elle devient une sortie normale. Désactivable dans les réglages.</string>
+    <string name="whats_new_506_group_warnings">Sorties en groupe : les alertes « arrêté » et « distancé » ont leurs propres interrupteurs dans le menu Groupe, voix comprise, et la carte de la sortie montre la dernière mise à jour et la distance de chaque motard. Un bouton sur la carte les masque.</string>
 </resources>

@@ -1574,6 +1574,10 @@
     <string name="friend_speed_now">ora %1$s</string>
     <string name="friend_speed_cruise">andatura %1$s</string>
     <string name="friend_speeds_switch">Mostra la velocità dei motociclisti</string>
+    <string name="friend_warnings_switch">Avvisa se un motociclista si ferma o resta indietro</string>
+    <string name="friend_warnings_voice_switch">Leggi questi avvisi a voce</string>
+    <string name="friends_map_toggle">Motociclisti</string>
+    <string name="friends_map_toggle_desc">Motociclisti del gruppo sulla mappa, con ultimo aggiornamento e distanza</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Deviazioni: raggiungi un motociclista o prendi la strada più veloce</string>
     <string name="follow_switch">Link per chi segue da casa</string>
@@ -1702,4 +1706,5 @@
     <string name="loop_not_covered">Nessun dato stradale sul telefono qui. Scarica prima questa zona, poi riprova.</string>
     <string name="loop_no_route">Nessun anello trovato da qui. Prova un'altra lunghezza o sposta la partenza.</string>
     <string name="whats_new_503_loops">Anello da qui: dici quanti km o quanto tempo e l'app trova giri circolari da dove sei, sulle strade del telefono. Ne scegli uno e diventa un giro come gli altri. Si può spegnere nelle impostazioni.</string>
+    <string name="whats_new_506_group_warnings">Giri di gruppo: gli avvisi “fermo” e “rimasto indietro” hanno i loro interruttori nel menu Gruppo, voce compresa, e la mappa del giro mostra ultimo aggiornamento e distanza di ogni motociclista. Un pulsante sulla mappa li nasconde.</string>
 </resources>
