@@ -25,6 +25,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_500_sunset
 import io.github.nanunic9379.rideplan.resources.whats_new_503_loops
 import io.github.nanunic9379.rideplan.resources.whats_new_508_group_warnings
 import io.github.nanunic9379.rideplan.resources.whats_new_507_weather
+import io.github.nanunic9379.rideplan.resources.whats_new_510_nearby
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -117,6 +118,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             508,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_508_group_warnings)),
+        ),
+        // Group positions between nearby bikes over Bluetooth, without signal (#201).
+        WhatsNewRelease(
+            510,
+            listOf(Highlight(AppIcons.Group, Res.string.whats_new_510_nearby)),
         ),
     )
 

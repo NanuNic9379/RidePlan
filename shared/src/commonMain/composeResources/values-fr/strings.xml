@@ -1749,4 +1749,12 @@
     <string name="whats_new_505_places">Lieux enregistrés : ajoutez la maison ou le travail, touchez-les sur la carte Explorer et la navigation démarre sur la route la plus rapide depuis votre position, sans enregistrer de sortie. Les lieux ne quittent jamais le téléphone. À désactiver dans Lieux enregistrés.</string>
     <string name="whats_new_507_weather">Météo le long de la sortie : sur la feuille de route, choisissez le jour et touchez Voir la météo pour voir pluie, température et vent à chaque arrêt à votre arrivée, avec une alerte quand il fait froid. Seuls des points arrondis partent vers Open-Meteo, la prévision reste lisible hors ligne, et c’est désactivable.</string>
     <string name="whats_new_508_group_warnings">Sorties en groupe : les alertes « arrêté » et « distancé » ont leurs propres interrupteurs dans le menu Groupe, voix comprise, et la carte de la sortie montre la dernière mise à jour et la distance de chaque motard. Un bouton sur la carte les masque.</string>
+    <string name="nearby_switch">Motards proches par Bluetooth</string>
+    <string name="nearby_note">Sans réseau, les motos à environ 50 m se voient quand même. Seule la position chiffrée passe par radio. Consomme un peu plus de batterie.</string>
+    <string name="nearby_off">Le Bluetooth est éteint : active-le pour voir les motards proches.</string>
+    <string name="nearby_settings">Réglages Bluetooth</string>
+    <string name="nearby_unsupported">Ce téléphone ne peut pas envoyer de positions par Bluetooth.</string>
+    <string name="nearby_denied">Autorise les appareils à proximité pour utiliser le Bluetooth entre motos.</string>
+    <string name="live_share_nearby">Partage avec les motards proches par Bluetooth, sans internet</string>
+    <string name="whats_new_510_nearby">Motards proches par Bluetooth : activez-le dans le menu Groupe et les motos à environ 50 m se voient même sans réseau. Seule la position chiffrée passe par radio, c’est désactivé par défaut et consomme un peu plus de batterie.</string>
 </resources>

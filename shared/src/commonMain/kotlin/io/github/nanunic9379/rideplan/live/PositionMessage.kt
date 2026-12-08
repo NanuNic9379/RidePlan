@@ -39,13 +39,17 @@ data class ReceivedPosition(
     val sequence: Long,
     /** When the friend sent it, unix seconds (their clock). */
     val sentAt: Long,
+    /** Heard over Bluetooth from a bike in range (#201), not from a relay. */
+    val nearby: Boolean = false,
 ) {
     /**
      * The form the map and the group state use ([FriendsFeed]): [id] is the throwaway key,
      * [receivedAtMs] this phone's wall clock when the position arrived (not the sender's clock).
      */
-    fun toFriendPosition(receivedAtMs: Long): FriendPosition =
-        FriendPosition(id = rider, nickname = nickname, lat = lat, lon = lon, speedKmh = speedKmh, stopped = stopped, receivedAtMs = receivedAtMs)
+    fun toFriendPosition(receivedAtMs: Long): FriendPosition = FriendPosition(
+        id = rider, nickname = nickname, lat = lat, lon = lon, speedKmh = speedKmh, stopped = stopped,
+        receivedAtMs = receivedAtMs, sequence = sequence, nearby = nearby,
+    )
 }
 
 /**
@@ -114,9 +118,9 @@ internal class PositionCodec(
             nickname = nickname,
             sequence = sequence,
             sentAt = now,
-            lat = (fix.lat.coerceIn(-90.0, 90.0) * COORD_SCALE).roundToInt(),
-            lon = (normalizeLon(fix.lon) * COORD_SCALE).roundToInt(),
-            speedBucket = fix.speedKmh?.takeIf { it.isFinite() }?.let { (it.coerceAtLeast(0.0) / SPEED_BUCKET_KMH).toInt().coerceAtMost(MAX_SPEED_BUCKET) },
+            lat = latUnits(fix.lat),
+            lon = lonUnits(fix.lon),
+            speedBucket = speedBucket(fix.speedKmh),
             headingSector = fix.headingDeg?.takeIf { it.isFinite() }?.let(::headingSector),
             stopped = fix.stopped,
         )
@@ -185,12 +189,20 @@ internal class PositionCodec(
             return if (cut.last().isHighSurrogate()) cut.dropLast(1) else cut
         }
 
+        /** Latitude in units of 1e-4 degrees, the precision every channel sends. */
+        internal fun latUnits(lat: Double): Int = (lat.coerceIn(-90.0, 90.0) * COORD_SCALE).roundToInt()
+
+        internal fun lonUnits(lon: Double): Int = (normalizeLon(lon) * COORD_SCALE).roundToInt()
+
+        internal fun speedBucket(kmh: Double?): Int? =
+            kmh?.takeIf { it.isFinite() }?.let { (it.coerceAtLeast(0.0) / SPEED_BUCKET_KMH).toInt().coerceAtMost(MAX_SPEED_BUCKET) }
+
         private fun normalizeLon(lon: Double): Double {
             val l = ((lon + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
             return if (l.isFinite()) l else 0.0
         }
 
-        private fun headingSector(deg: Double): Int {
+        internal fun headingSector(deg: Double): Int {
             val d = ((deg % 360.0) + 360.0) % 360.0
             return ((d + 180.0 / HEADING_SECTORS) / (360.0 / HEADING_SECTORS)).toInt() % HEADING_SECTORS
         }

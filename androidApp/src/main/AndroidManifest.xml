@@ -33,6 +33,15 @@
          microphone is open only while listening and speech is recognized on the phone. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Group positions between nearby bikes over Bluetooth (#201): off by default, asked only when
+         the rider turns it on in the group menu. Scanning never derives a location (neverForLocation);
+         nothing connects, so no BLUETOOTH_CONNECT. Before Android 12 the old install-time pair, and
+         scanning uses the location permission that navigation already has. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <!-- Optional media controls: Android only binds this service after the rider grants access. -->
 
     <!-- Public sharing on Nostr (#3): finds a signer app such as Amber (NIP-55). -->

@@ -203,6 +203,14 @@ ride, and only then does your position leave the phone.
   that changes every 10 minutes, and a signing key made for this sharing session and then thrown
   away (never your Nostr identity). They cannot read the position, the name or the speed, and they
   cannot link two topic windows without the group key.
+- **Riders nearby over Bluetooth (off by default, Android).** In the group menu during navigation you
+  can turn on "Riders nearby over Bluetooth", so bikes within Bluetooth range still see each other
+  without mobile data. While sharing is on, the phone broadcasts the same position, encrypted with
+  the same group key, as a Bluetooth advertisement; it listens for the group's advertisements. Over
+  the air there is only the ciphertext and an id that changes every 10 minutes (the same topic as on
+  the relays); the phone uses a random Bluetooth address that changes with it. No device name, no
+  connection, nothing logged. Android 12+ asks for "nearby devices" when you turn it on, and the app
+  never uses Bluetooth to find your location.
 - **Private zones.** No position is sent while you are inside one of your private zones: the screen
   says so, and sending resumes when you leave the zone.
 - **It stops by itself** at the finish, when navigation ends (Exit, Stop in the notification, the app

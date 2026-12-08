@@ -358,7 +358,7 @@ class LivePositionsTest {
         assertEquals("Alice with a very very long nick", p.nickname)
         // The form the map uses: id = throwaway key, time = this phone's clock at receipt.
         assertEquals(
-            FriendPosition(p.rider, p.nickname, -33.8679, 151.2073, 250, true, 42_000L),
+            FriendPosition(p.rider, p.nickname, -33.8679, 151.2073, 250, true, 42_000L, sequence = 1),
             p.toFriendPosition(42_000L),
         )
         val q = bob.open(alice.seal(LiveFix(0.0, 0.0), 2, now), now, ReplayGuard(), Secp256k1Verifier)!!
