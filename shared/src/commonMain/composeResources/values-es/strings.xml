@@ -1599,6 +1599,10 @@
     <string name="friend_speed_now">ahora %1$s</string>
     <string name="friend_speed_cruise">crucero %1$s</string>
     <string name="friend_speeds_switch">Mostrar la velocidad de los motoristas</string>
+    <string name="friend_warnings_switch">Avisar si alguien se para o se queda atrás</string>
+    <string name="friend_warnings_voice_switch">Leer estos avisos en voz alta</string>
+    <string name="friends_map_toggle">Motoristas</string>
+    <string name="friends_map_toggle_desc">Motoristas del grupo en el mapa, con última actualización y distancia</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Desvíos: ir hasta un motorista o tomar el camino más rápido</string>
     <string name="follow_switch">Enlaces para seguir desde casa</string>
@@ -1744,4 +1748,5 @@
     <string name="places_full">Has llegado al límite de lugares guardados. Elimina uno para añadir otro.</string>
     <string name="whats_new_505_places">Lugares guardados: añade casa o trabajo, tócalos en el mapa Explorar y la navegación empieza por la carretera más rápida desde donde estás, sin guardar una ruta. Los lugares nunca salen del teléfono. Se desactivan en Lugares guardados.</string>
     <string name="whats_new_507_weather">Tiempo a lo largo de la ruta: en la hoja de ruta elige el día y toca Ver pronóstico para ver lluvia, temperatura y viento en cada parada cuando llegues, con un aviso cuando haga frío. Solo van puntos redondeados a Open-Meteo, el pronóstico se queda para usarlo sin conexión y se puede desactivar.</string>
+    <string name="whats_new_508_group_warnings">Rutas en grupo: los avisos “parado” y “se ha quedado atrás” tienen sus propios interruptores en el menú Grupo, voz incluida, y el mapa de la ruta muestra la última actualización y la distancia de cada motorista. Un botón en el mapa los oculta.</string>
 </resources>

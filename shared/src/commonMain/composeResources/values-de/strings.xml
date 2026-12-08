@@ -1598,6 +1598,10 @@
     <string name="friend_speed_now">jetzt %1$s</string>
     <string name="friend_speed_cruise">Reisetempo %1$s</string>
     <string name="friend_speeds_switch">Tempo der Fahrer anzeigen</string>
+    <string name="friend_warnings_switch">Warnen, wenn jemand anhält oder zurückfällt</string>
+    <string name="friend_warnings_voice_switch">Diese Warnungen vorlesen</string>
+    <string name="friends_map_toggle">Fahrer</string>
+    <string name="friends_map_toggle_desc">Fahrer der Gruppe auf der Karte, mit letzter Aktualisierung und Entfernung</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Umwege: zu einem Fahrer oder auf dem schnellsten Weg</string>
     <string name="follow_switch">Links zum Mitverfolgen von zu Hause</string>
@@ -1743,4 +1747,5 @@
     <string name="places_full">Du hast die Höchstzahl gespeicherter Orte erreicht. Lösche einen, um einen anderen hinzuzufügen.</string>
     <string name="whats_new_505_places">Gespeicherte Orte: Füge Zuhause oder Arbeit hinzu, tippe auf der Entdecken-Karte darauf, und die Navigation startet auf der schnellsten Straße von deinem Standort, ohne eine Tour zu speichern. Orte verlassen nie das Handy. Abschaltbar unter Gespeicherte Orte.</string>
     <string name="whats_new_507_weather">Wetter entlang der Tour: Wähle auf dem Tourblatt den Tag und tippe auf Vorhersage abrufen, um Regen, Temperatur und Wind an jedem Halt zur Ankunftszeit zu sehen, mit einer Warnung bei Kälte. Nur gerundete Punkte gehen an Open-Meteo, die Vorhersage bleibt offline lesbar, und es lässt sich ausschalten.</string>
+    <string name="whats_new_508_group_warnings">Gruppentouren: Die Warnungen „steht“ und „zurückgefallen“ haben eigene Schalter im Menü Gruppe, auch für die Sprache, und die Tourkarte zeigt bei jedem Fahrer letzte Aktualisierung und Entfernung. Ein Knopf auf der Karte blendet sie aus.</string>
 </resources>

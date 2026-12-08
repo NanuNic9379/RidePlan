@@ -1599,6 +1599,10 @@
     <string name="friend_speed_now">%1$s now</string>
     <string name="friend_speed_cruise">cruising %1$s</string>
     <string name="friend_speeds_switch">Show riders’ speed</string>
+    <string name="friend_warnings_switch">Warn when a rider stops or falls behind</string>
+    <string name="friend_warnings_voice_switch">Say these warnings aloud</string>
+    <string name="friends_map_toggle">Riders</string>
+    <string name="friends_map_toggle_desc">Riders of the group on the map, with last update and distance</string>
     <!-- Group ride detours (#407) -->
     <string name="detour_switch">Detours: go to a rider or take the fastest way</string>
     <string name="follow_switch">Follow links for people at home</string>
@@ -1744,4 +1748,5 @@
     <string name="places_full">You have reached the limit of saved places. Delete one to add another.</string>
     <string name="whats_new_505_places">Saved places: add home or work, then tap it on the Explore map and navigation starts on the fastest road from where you are, without saving a ride. Places never leave the phone. Turn them off in Saved places.</string>
     <string name="whats_new_507_weather">Weather along the ride: on the ride sheet, pick the day and tap Get forecast to see rain, temperature and wind at each stop when you get there, with a warning when it gets cold. Only rounded points go to Open-Meteo, the forecast stays for offline use, and it can be turned off.</string>
+    <string name="whats_new_508_group_warnings">Group rides: the “stopped” and “fell behind” warnings have their own switches in the Group menu, voice included, and the ride map shows each rider’s last update and distance. A button on the map hides them.</string>
 </resources>

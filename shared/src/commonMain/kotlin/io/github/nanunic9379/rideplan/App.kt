@@ -394,6 +394,11 @@ fun App(
                         onRiderSpeeds = { v -> store?.update { it.copy(settings = it.settings.copy(riderSpeeds = v)) } },
                         groupDetours = settings?.groupDetours ?: true,
                         onGroupDetours = { v -> store?.update { it.copy(settings = it.settings.copy(groupDetours = v)) } },
+                        groupWarnings = io.github.nanunic9379.rideplan.live.GroupWarningPrefs(
+                            shown = settings?.groupWarnings ?: true,
+                            spoken = settings?.groupWarningsVoice ?: true,
+                        ),
+                        onGroupWarnings = { v -> store?.update { it.copy(settings = it.settings.copy(groupWarnings = v.shown, groupWarningsVoice = v.spoken)) } },
                         followLinks = settings?.followLinks ?: false,
                         onFollowLinks = { v -> store?.update { it.copy(settings = it.settings.copy(followLinks = v)) } },
                         shareText = importActions?.shareText,
@@ -528,8 +533,24 @@ private fun MapScreen(
     val roadColors = offroadColors()
     val start = remember { MapStart.of(mapViews?.load(), store?.data?.rides.orEmpty()) }
     val initialMap = me?.let { MapView(it.lat, it.lon, maxOf(start.zoom, 13.0)) } ?: start
-    // Friends on the ride (#200): only where they are and how old the news is, no warnings here.
-    val friends = io.github.nanunic9379.rideplan.live.rememberLiveFriends(friendsFeed, ride?.takeIf { rides.plan == null }, rides.savedId, me = null, myAlongM = null, route = null)
+    // Friends on the ride (#200): where they are, how old the news is and how far from you; no
+    // warnings here. Only for a ride with a group, and only while the switch on the map is on:
+    // off, nothing is received.
+    val groupRide = ride != null && rides.plan == null &&
+        rides.savedId?.let { id -> runCatching { rideGroups?.groupFor(id) }.getOrNull() } != null
+    val friendsOnMap = store?.data?.settings?.friendsOnRideMap != false
+    // Your position for the distances, refreshed now and then; it never leaves the phone.
+    var friendsFrom by remember { mutableStateOf<LatLon?>(null) }
+    LaunchedEffect(groupRide && friendsOnMap) {
+        while (groupRide && friendsOnMap) {
+            friendsFrom = lastKnownPosition() ?: me
+            delay(FRIENDS_FROM_REFRESH)
+        }
+    }
+    val friends = io.github.nanunic9379.rideplan.live.rememberLiveFriends(
+        friendsFeed?.takeIf { groupRide && friendsOnMap }, ride?.takeIf { rides.plan == null }, rides.savedId,
+        me = friendsFrom, myAlongM = null, route = null,
+    )
     // The map follows daylight where you are, read from the phone, the map centre or the ride.
     var centre by remember { mutableStateOf(MapView(start.lat, start.lon, start.zoom)) }
     val darkMap = rememberDarkMap(mapColors, appDark) {
@@ -564,7 +585,7 @@ private fun MapScreen(
         if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes) }
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
-        friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends) }
+        friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends, detailed = true) }
         store?.takeIf { it.data.settings.photoSpots }?.data?.photoSpots?.filter { it.enabled }?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it) }
     }
     LaunchedEffect(state) {
@@ -882,6 +903,15 @@ private fun MapScreen(
                     }
                     ImportStatus(rides)
                 }
+                // The riders of the group on the ride map (#200): their switch, where they appear.
+                if (groupRide && selectedStop == null && store != null) {
+                    io.github.nanunic9379.rideplan.live.FriendsMapToggle(
+                        on = friendsOnMap,
+                        riders = friends?.friends?.size ?: 0,
+                        onToggle = { store.update { it.copy(settings = it.settings.copy(friendsOnRideMap = !friendsOnMap)) } },
+                        modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp),
+                    )
+                }
                 if (ride != null && selectedStop != null) {
                     StopToolbar(
                         ride,
@@ -1185,6 +1215,9 @@ private val PlanTopHeight: Dp = 148.dp
 
 /** Zoom when "Use my position" moves the map: a few villages around, enough to tap the next stop. */
 private const val PLAN_ZOOM = 11.0
+
+/** How often the ride map reads your position again for the distances to the riders (#200). */
+private val FRIENDS_FROM_REFRESH = 30.seconds
 
 /** Moves the map to a position at [PLAN_ZOOM] or closer, keeping the current angle and padding. */
 private suspend fun MapState.flyTo(here: LatLon) {
