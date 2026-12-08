@@ -1514,8 +1514,6 @@
     <string name="group_leave_title">Leave the ride group?</string>
     <string name="group_leave_text">The group key is deleted from this phone. To join again, open the ride’s QR or link once more.</string>
     <!-- Friends on the map (#200) -->
-    <string name="friends_button_desc">Friends on the map: %1$d</string>
-    <string name="friends_title">Friends</string>
     <string name="friends_empty">No positions from your friends yet.</string>
     <string name="friend_age_now">just now</string>
     <string name="friend_age_min">%1$d min ago</string>
@@ -1529,10 +1527,9 @@
     <string name="friend_warning_stopped">%1$s has not moved for a few minutes</string>
     <string name="friend_warning_you_behind">You fell behind: the group is %1$s ahead</string>
     <string name="friend_warning_behind">%1$s is %2$s behind the group</string>
-    <string name="live_menu_desc">Live sharing menu: %1$d riders on the map</string>
+    <string name="live_menu_desc">Group menu: %1$d riders on the map</string>
     <string name="live_show_everyone">Show everyone</string>
     <string name="live_riders_list">Riders list</string>
-    <string name="live_menu_close">Close live sharing menu</string>
     <string name="live_share_start">Share my position with the group</string>
     <string name="live_share_stop">Stop sharing</string>
     <string name="live_share_on">Your position is shared with the group</string>
@@ -1541,6 +1538,11 @@
     <string name="live_share_stopped_arrived">You arrived: position sharing stopped.</string>
     <string name="live_share_stopped_time">Position sharing stopped after 8 hours.</string>
     <string name="live_share_dismiss">OK</string>
+    <string name="live_menu_label">Group</string>
+    <string name="live_menu_title">Group ride</string>
+    <string name="friend_speed_now">%1$s now</string>
+    <string name="friend_speed_cruise">cruising %1$s</string>
+    <string name="friend_speeds_switch">Show riders’ speed</string>
     <string name="battery_saver_title">Battery saver while navigating</string>
     <string name="battery_saver_off">Off</string>
     <string name="battery_saver_auto">Automatic</string>

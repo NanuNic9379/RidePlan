@@ -7,7 +7,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -23,8 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
-import io.github.nanunic9379.rideplan.resources.live_menu_close
+import io.github.nanunic9379.rideplan.resources.close
+import io.github.nanunic9379.rideplan.resources.friend_speeds_switch
+import io.github.nanunic9379.rideplan.resources.friends_empty
 import io.github.nanunic9379.rideplan.resources.live_menu_desc
+import io.github.nanunic9379.rideplan.resources.live_menu_label
+import io.github.nanunic9379.rideplan.resources.live_menu_title
 import io.github.nanunic9379.rideplan.resources.live_riders_list
 import io.github.nanunic9379.rideplan.resources.live_show_everyone
 import io.github.nanunic9379.rideplan.resources.live_share_dismiss
@@ -113,49 +125,89 @@ fun ShareStoppedBanner(hub: LiveShareHub, modifier: Modifier = Modifier) {
 }
 
 /**
- * The live-share controls folded into one button (#406): a group icon with how many riders are on
- * the map. Filled while the rider shares or the menu is open; a tap opens [LiveSharePanel].
+ * The one control the map keeps for the group (#406, #432): a group icon, the word "Group" and how
+ * many riders are on the map. Filled while the rider shares. A tap opens [GroupMenuSheet], where
+ * sharing, "Show everyone" and the riders are.
  */
 @Composable
-fun LiveShareMenuButton(riders: Int, sharing: Boolean, expanded: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val description = stringResource(if (expanded) Res.string.live_menu_close else Res.string.live_menu_desc, riders)
+fun GroupMenuButton(riders: Int, sharing: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val description = stringResource(Res.string.live_menu_desc, riders)
     val mod = modifier.heightIn(min = 64.dp).semantics { contentDescription = description }
     val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
         Icon(AppIcons.Group, contentDescription = null, modifier = Modifier.size(28.dp))
-        Text("$riders", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 8.dp))
+        val label = stringResource(Res.string.live_menu_label)
+        Text(
+            if (riders > 0) "$label · $riders" else label,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            modifier = Modifier.padding(start = 8.dp),
+        )
     }
-    if (sharing || expanded) Button(onClick = onClick, modifier = mod, shape = Radius.Control, content = content)
+    if (sharing) Button(onClick = onClick, modifier = mod, shape = Radius.Control, content = content)
     else FilledTonalButton(onClick = onClick, modifier = mod, shape = Radius.Control, content = content)
 }
 
 /**
- * What the menu of [LiveShareMenuButton] shows when open: the share switch with its status, "Show
- * everyone" (the map keeps all riders and you in view until it is moved by hand) and the riders list.
+ * The in-ride group menu (#432): a sheet over the map with the share switch and its status (so
+ * "Stop sharing" is two taps away), "Show everyone" and the riders list, each rider with distance,
+ * last update and speed (#433). A rider row frames that rider on the map; [onShowSpeeds] is the
+ * switch for the speeds, next to them. Never shown by itself: only after a tap on [GroupMenuButton].
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LiveSharePanel(
+fun GroupMenuSheet(
     hub: LiveShareHub?,
     savedId: String?,
+    friends: List<FriendView>?,
     showingEveryone: Boolean,
-    canShowEveryone: Boolean,
     onToggleEveryone: () -> Unit,
-    onOpenList: (() -> Unit)?,
-    modifier: Modifier = Modifier,
+    showSpeeds: Boolean,
+    onShowSpeeds: (Boolean) -> Unit,
+    onShow: (FriendView) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (hub != null && savedId != null) ShareControl(hub, savedId, Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (canShowEveryone) {
-                val mod = Modifier.weight(1f).heightIn(min = 64.dp)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        LazyColumn(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(key = "title") {
+                Text(stringResource(Res.string.live_menu_title), style = MaterialTheme.typography.titleLarge)
+            }
+            if (hub != null && savedId != null) item(key = "share") { ShareControl(hub, savedId, Modifier.fillMaxWidth()) }
+            if (!friends.isNullOrEmpty()) item(key = "everyone") {
+                val mod = Modifier.fillMaxWidth().heightIn(min = 64.dp)
                 val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
                     Text(stringResource(Res.string.live_show_everyone), style = MaterialTheme.typography.titleMedium)
                 }
                 if (showingEveryone) Button(onClick = onToggleEveryone, modifier = mod, shape = Radius.Control, content = label)
                 else FilledTonalButton(onClick = onToggleEveryone, modifier = mod, shape = Radius.Control, content = label)
             }
-            if (onOpenList != null) {
-                FilledTonalButton(onClick = onOpenList, modifier = Modifier.weight(1f).heightIn(min = 64.dp), shape = Radius.Control) {
-                    Text(stringResource(Res.string.live_riders_list), style = MaterialTheme.typography.titleMedium)
+            if (friends != null) {
+                item(key = "riders") {
+                    Text(stringResource(Res.string.live_riders_list), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                }
+                if (friends.isEmpty()) {
+                    item(key = "empty") {
+                        Text(stringResource(Res.string.friends_empty), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 8.dp))
+                    }
+                } else {
+                    item(key = "speeds") {
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                                .toggleable(value = showSpeeds, role = Role.Switch, onValueChange = onShowSpeeds),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(stringResource(Res.string.friend_speeds_switch), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                            Switch(checked = showSpeeds, onCheckedChange = null)
+                        }
+                    }
+                    items(friends, key = { "f:" + it.id }) { f -> FriendRow(f, showSpeeds) { onShow(f) } }
+                }
+            }
+            item(key = "close") {
+                Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 64.dp), shape = Radius.Control) {
+                    Text(stringResource(Res.string.close), style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
