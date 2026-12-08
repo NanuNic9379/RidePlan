@@ -197,9 +197,9 @@ fun FieldLabel(text: String, modifier: Modifier = Modifier) {
 
 /** Rows grouped on a card, with thin dividers between them. */
 @Composable
-fun RowGroup(content: @Composable ColumnScope.() -> Unit) {
+fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
-        Modifier.fillMaxWidth(),
+        modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) { Column(content = content) }
 }

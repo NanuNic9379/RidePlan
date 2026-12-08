@@ -1,5 +1,10 @@
 package io.github.nanunic9379.rideplan
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.runtime.SideEffect
+import io.github.nanunic9379.rideplan.ui.AppScreen
+import io.github.nanunic9379.rideplan.ui.Motion
+import io.github.nanunic9379.rideplan.ui.reducedMotion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -237,6 +242,9 @@ fun App(
         ThemeMode.DARK -> true
         else -> isSystemInDarkTheme()
     }
+    // Reduce motion (#463): the switch in Settings or animations removed on the phone.
+    val reduceMotion = settings?.reduceMotion == true || reducedMotion()
+    SideEffect { Motion.reduced = reduceMotion }
     RidePlanTheme(dark = dark) {
       val region = platform?.region ?: androidx.compose.ui.text.intl.Locale.current.region
       val units = (settings ?: io.github.nanunic9379.rideplan.profile.AppSettings()).unitsFor(region)
@@ -329,8 +337,18 @@ fun App(
             Box(Modifier.fillMaxSize()) {
               // Under the tour the app is only a picture: TalkBack must not land on what the dim hides.
               Box(if (touring) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
-                when {
-                    rides.navigating && navigation != null && ride != null && !ride.straightLines -> NavigationScreen(
+                val screen = when {
+                    rides.navigating && navigation != null && ride != null && !ride.straightLines -> AppScreen.NAVIGATION
+                    store == null || rides.ride != null -> AppScreen.RIDE_MAP
+                    !store.data.profile.welcomed -> AppScreen.WELCOME
+                    rides.onMap -> AppScreen.EXPLORE
+                    else -> AppScreen.PERSONAL
+                }
+                // Screen changes fade through (#463); the branches read [shown], the screen they draw
+                // while it fades, and check what they need again: the state may have moved on.
+                AnimatedContent(screen, Modifier.fillMaxSize(), transitionSpec = { AppScreen.transition(initialState, targetState) }, label = "screen") { shown ->
+                when (shown) {
+                    AppScreen.NAVIGATION -> if (navigation != null && ride != null) NavigationScreen(
                         ride,
                         navigation,
                         onExit = { rides.navigating = false },
@@ -395,13 +413,14 @@ fun App(
                             }
                         } } else null,
                     )
-                    store == null || rides.ride != null -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices)
-                    !store.data.profile.welcomed -> Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
-                    rides.onMap -> Column(Modifier.fillMaxSize()) {
+                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices)
+                    AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
+                    AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices) }
                         MainNavBar(rides)
                     }
-                    else -> PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation)
+                    AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation)
+                }
                 }
                 if (!inPictureInPicture) overlay()
               }

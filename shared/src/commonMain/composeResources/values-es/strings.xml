@@ -461,6 +461,8 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="theme_note">El oscuro cansa menos la vista por la noche; el claro se lee mejor al sol.</string>
+    <string name="reduce_motion_title">Reducir movimiento</string>
+    <string name="reduce_motion_text">Las pantallas y los paneles cambian al instante, sin animación. También activo si las animaciones están desactivadas en el teléfono.</string>
     <string name="map_colors_title">Colores del mapa</string>
     <string name="map_colors_daylight">Seguir la luz del día</string>
     <string name="map_colors_light">Siempre claro</string>
@@ -1670,6 +1672,7 @@
     <string name="whats_new_496_trends">Evolución de la conducción: desde las curvas de una salida, ve cómo cambian semana a semana la inclinación a izquierda y derecha, frenar inclinado y las correcciones. Se queda en tu teléfono y se puede desactivar.</string>
     <string name="whats_new_500_follow">Seguir desde casa: en el menú Grupo comparte un enlace para que familia y amigos vean al grupo en un mapa en su navegador mientras compartís. Cifrado, sin app y se puede desactivar.</string>
     <string name="whats_new_500_sunset">Avisos de puesta de sol: la ficha de la ruta te dice cuándo llegas de noche y la navegación te avisa una vez, por voz, si la llegada pasa de la puesta de sol. Se calcula en tu teléfono y se puede desactivar.</string>
+    <string name="whats_new_504_motion">Pantallas más fluidas: páginas, paneles y listas se mueven con transiciones breves y tranquilas, para que veas de dónde viene cada cosa. Mientras conduces, solo fundidos suaves. Se desactiva en Ajustes con Reducir movimiento.</string>
     <plurals name="trends_based_on">
         <item quantity="one">De %1$d salida con datos de inclinación.</item>
         <item quantity="other">De %1$d salidas con datos de inclinación.</item>

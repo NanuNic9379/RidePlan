@@ -19,6 +19,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_493_pip
 import io.github.nanunic9379.rideplan.resources.whats_new_493_prices
 import io.github.nanunic9379.rideplan.resources.whats_new_496_trends
 import io.github.nanunic9379.rideplan.resources.whats_new_500_follow
+import io.github.nanunic9379.rideplan.resources.whats_new_504_motion
 import io.github.nanunic9379.rideplan.resources.whats_new_500_sunset
 import io.github.nanunic9379.rideplan.resources.whats_new_503_loops
 import io.github.nanunic9379.rideplan.ui.AppIcons
@@ -93,6 +94,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             503,
             listOf(Highlight(AppIcons.Loop, Res.string.whats_new_503_loops)),
+        ),
+        // Smooth, calm transitions and a Reduce motion switch (#463).
+        WhatsNewRelease(
+            504,
+            listOf(Highlight(AppIcons.Tune, Res.string.whats_new_504_motion)),
         ),
     )
 

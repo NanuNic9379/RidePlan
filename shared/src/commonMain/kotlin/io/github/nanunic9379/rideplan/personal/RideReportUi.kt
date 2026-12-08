@@ -39,6 +39,7 @@ import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
+import io.github.nanunic9379.rideplan.ui.Reveal
 import io.github.nanunic9379.rideplan.resources.surface_value
 import io.github.nanunic9379.rideplan.resources.report_settings_title
 import io.github.nanunic9379.rideplan.resources.report_mode_ask
@@ -485,7 +486,7 @@ internal fun RideReportSettings(store: ProfileStore, actions: RideReportActions,
         }
     }
     RowGroup {
-        if (s.rideReport == RideReportMode.ALWAYS) {
+        Reveal(s.rideReport == RideReportMode.ALWAYS) { Column {
             NavRow(
                 AppIcons.File,
                 stringResource(Res.string.report_folder),
@@ -494,7 +495,7 @@ internal fun RideReportSettings(store: ProfileStore, actions: RideReportActions,
                 onClick = { choose() },
             )
             GroupDivider()
-        }
+        } }
         SwitchRow(AppIcons.Chart, stringResource(Res.string.report_keep_toggle), stringResource(Res.string.report_keep_text), s.keepRideSummary && leanOn, enabled = leanOn) { v ->
             store.update { it.copy(settings = it.settings.copy(keepRideSummary = v)) }
         }

@@ -126,6 +126,8 @@ import io.github.nanunic9379.rideplan.resources.raw_ride_delete
 import io.github.nanunic9379.rideplan.resources.raw_ride_share
 import io.github.nanunic9379.rideplan.resources.raw_ride_text
 import io.github.nanunic9379.rideplan.resources.raw_ride_toggle
+import io.github.nanunic9379.rideplan.resources.reduce_motion_text
+import io.github.nanunic9379.rideplan.resources.reduce_motion_title
 import io.github.nanunic9379.rideplan.resources.lean_settings_text
 import io.github.nanunic9379.rideplan.resources.lean_settings_title
 import io.github.nanunic9379.rideplan.resources.lean_settings_toggle
@@ -247,6 +249,9 @@ import io.github.nanunic9379.rideplan.resources.zones_delete
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.Reveal
+import io.github.nanunic9379.rideplan.ui.StateSwap
+import io.github.nanunic9379.rideplan.ui.motionSize
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -500,6 +505,12 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             ThemeMode.entries.indexOf(s.theme),
         ) { i -> store.update { it.copy(settings = it.settings.copy(theme = ThemeMode.entries[i])) } }
         Text(stringResource(Res.string.theme_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Transitions (#463): off here, or with animations removed on the phone.
+        RowGroup {
+            SwitchRow(AppIcons.Tune, stringResource(Res.string.reduce_motion_title), stringResource(Res.string.reduce_motion_text), s.reduceMotion) { v ->
+                store.update { it.copy(settings = it.settings.copy(reduceMotion = v)) }
+            }
+        }
         SectionLabel(stringResource(Res.string.map_colors_title))
         val mapColorChoices = MapColors.entries
         ChoiceGrid(
@@ -532,7 +543,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             SwitchRow(AppIcons.Download, stringResource(Res.string.auto_data_title), stringResource(Res.string.auto_data_text), s.autoRoadData) { v ->
                 store.update { it.copy(settings = it.settings.copy(autoRoadData = v)) }
             }
-            if (s.autoRoadData) {
+            Reveal(s.autoRoadData) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(Res.string.auto_mobile_title), style = MaterialTheme.typography.titleSmall)
                     val mobileChoices = MobileDownloads.entries
@@ -588,7 +599,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
                     s.voiceCommands && voiceOk,
                     enabled = voiceOk,
                 ) { enabled -> store.update { it.copy(settings = it.settings.copy(voiceCommands = enabled)) } }
-                if (s.voiceCommands && voiceOk) {
+                Reveal(s.voiceCommands && voiceOk) { Column {
                     // Which press of the headset media button opens the microphone (#227).
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(Res.string.voice_button_title), style = MaterialTheme.typography.titleSmall)
@@ -608,7 +619,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
                             store.update { it.copy(settings = it.settings.copy(voiceOfflineModel = v)) }
                         }
                     }
-                }
+                } }
             }
             platform?.mediaAccess?.let { media ->
                 GroupDivider()
@@ -616,7 +627,7 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
                     if (enabled) showMediaDisclosure = true
                     else store.update { it.copy(settings = it.settings.copy(nowPlayingBubble = false)) }
                 }
-                if (s.nowPlayingBubble && !media.granted.value) {
+                Reveal(s.nowPlayingBubble && !media.granted.value) {
                     Text(
                         stringResource(Res.string.now_playing_access_hint),
                         Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -770,15 +781,17 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
         items.sumOf { it.autoBytes }.takeIf { it > 0 }?.let { auto ->
             Text(stringResource(Res.string.mapdata_auto_note, sizeText(auto)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (loaded == null) {
+        // Loading, nothing, or the list: one fades into the other (#463).
+        StateSwap(if (loaded == null) 0 else if (items.isEmpty()) 1 else 2) { shown -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (shown == 0) {
             Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-        } else if (items.isEmpty()) {
+        } else if (shown == 1) {
             EmptyState(stringResource(Res.string.mapdata_none), stringResource(Res.string.mapdata_none_text))
         } else {
             SectionLabel(stringResource(Res.string.mapdata_list))
-            RowGroup {
+            RowGroup(Modifier.motionSize()) {
                 items.forEachIndexed { i, item ->
                     if (i > 0) GroupDivider()
                     val details = buildList {
@@ -821,6 +834,7 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
                 }
             }
         }
+        } }
         Text(stringResource(Res.string.mapdata_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (md != null) CleanupSection(rides, store, items, loaded != null)
         if (updateFailed) Text(stringResource(Res.string.mapdata_update_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)

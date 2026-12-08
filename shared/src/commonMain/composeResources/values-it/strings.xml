@@ -460,6 +460,8 @@
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
     <string name="theme_note">Lo scuro stanca meno gli occhi la sera; il chiaro si legge meglio al sole.</string>
+    <string name="reduce_motion_title">Riduci animazioni</string>
+    <string name="reduce_motion_text">Schermate e pannelli cambiano subito, senza animazioni. Attivo anche quando le animazioni sono disattivate sul telefono.</string>
     <string name="map_colors_title">Colori della mappa</string>
     <string name="map_colors_daylight">Segui la luce</string>
     <string name="map_colors_light">Sempre chiara</string>
@@ -1669,6 +1671,7 @@
     <string name="whats_new_496_trends">Andamento della guida: dalle curve di un'uscita vedi come cambiano settimana dopo settimana la piega a sinistra e a destra, i rallentamenti in piega e le correzioni. Resta sul telefono e si può spegnere.</string>
     <string name="whats_new_500_follow">Segui da casa: dal menu Gruppo condividi un link e famiglia e amici vedono il gruppo su una mappa nel browser mentre condividete. Cifrato, senza app, e si può spegnere.</string>
     <string name="whats_new_500_sunset">Avvisi al tramonto: la scheda del giro ti dice quando arrivi col buio e la navigazione ti avvisa una volta, a voce, se l'arrivo slitta oltre il tramonto. Calcolato sul telefono e si può spegnere.</string>
+    <string name="whats_new_504_motion">Schermate più fluide: pagine, pannelli e liste si muovono con transizioni brevi e calme, così vedi da dove arrivano le cose. In navigazione solo dissolvenze leggere. Si spegne in Impostazioni con Riduci animazioni.</string>
     <plurals name="trends_based_on">
         <item quantity="one">Da %1$d uscita con dati di piega.</item>
         <item quantity="other">Da %1$d uscite con dati di piega.</item>

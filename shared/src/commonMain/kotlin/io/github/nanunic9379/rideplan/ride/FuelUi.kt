@@ -64,6 +64,8 @@ import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.route.StationOnRide
 import io.github.nanunic9379.rideplan.route.withRefuelStop
+import io.github.nanunic9379.rideplan.ui.Reveal
+import io.github.nanunic9379.rideplan.ui.RevealOf
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.CancellationException
@@ -106,7 +108,8 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
         }
     }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    when (val v = view) {
+    // The fuel section opens in place once it is known instead of pushing the sheet at once (#463).
+    RevealOf(view.takeIf { it != FuelView.Loading }) { v -> when (v) {
         FuelView.Loading -> Unit
         FuelView.Unknown -> Text(stringResource(Res.string.fuel_unknown), style = MaterialTheme.typography.bodyMedium, color = muted)
         is FuelView.Ready -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -142,7 +145,7 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
                 TextButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = Touch.Min)) {
                     Text(if (open) stringResource(Res.string.fuel_hide) else pluralStringResource(Res.plurals.fuel_show, report.stations.size, report.stations.size))
                 }
-                if (open) {
+                Reveal(open) { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val canEdit = ride.stopsEditable && state.route == RouteState.Idle
                     report.stations.forEach { s ->
                         StationRow(s, isStop = ride.stops.any { distanceKm(it.point, s.station.point) < 0.03 }, onRefuel = if (canEdit) ({
@@ -153,10 +156,10 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
                             }
                         }) else null)
                     }
-                }
+                } }
             }
         }
-    }
+    } }
 }
 
 /** Switch and price of the fuel estimate (#405), shown with the estimate itself. */

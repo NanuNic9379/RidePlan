@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.live
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,6 +63,7 @@ import io.github.nanunic9379.rideplan.resources.live_share_stopped_time
 import io.github.nanunic9379.rideplan.resources.live_share_zone
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.listItem
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -292,7 +294,7 @@ fun GroupMenuSheet(
                     }
                     items(friends, key = { "f:" + it.id }) { f ->
                         val goTo = detours?.takeIf { it.enabled }?.let { d -> { d.onGoTo(f) } }
-                        FriendRow(f, showSpeeds, onGoTo = goTo) { onShow(f) }
+                        Box(listItem()) { FriendRow(f, showSpeeds, onGoTo = goTo) { onShow(f) } }
                     }
                 }
             }

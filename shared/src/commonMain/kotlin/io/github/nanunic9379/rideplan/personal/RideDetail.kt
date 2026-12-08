@@ -1,7 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -238,7 +237,7 @@ fun RideDetailPage(
         groups?.groupFor(id)?.let { group -> RideGroupCard(group, onLeave = { groups.leave(id) }) }
         // The route draws itself once when the page opens (the system "remove animations" setting skips it).
         val drawn = remember(saved.id) { Animatable(0f) }
-        LaunchedEffect(saved.id) { drawn.animateTo(1f, tween(Motion.Draw, easing = Motion.Emphasized)) }
+        LaunchedEffect(saved.id) { drawn.animateTo(1f, Motion.draw()) }
         RideSketch(
             listOf(saved.shape),
             Modifier.fillMaxWidth().aspectRatio(16f / 10f),
