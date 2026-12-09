@@ -56,16 +56,17 @@ the app version, the phone model and Android or ROM version, and where you downl
 [GitHub issue](https://github.com/NanuNic9379/RidePlan/issues) or write to
 rideplan.app.assistance@gmail.com. Do not send private keys or personal data.
 
-## Nostr keys, signer and relay events
+## Nostr keys and relays
 
-Nostr ride and photo-spot publishing, followed rides, and encrypted live group positions are
-shipped. Your Nostr identity private key (`nsec...`) stays in an external signer app and must
-**never** be pasted into an issue, a chat or a website. Nobody from the project will ever ask
-you for it.
+The app can publish rides and photo spots on Nostr, follow rides and share live positions with a
+group, encrypted. The private key of your Nostr identity (`nsec...`) lives in a separate signer app.
+Do not paste it anywhere: not in an issue, a chat or a web page. The project will never ask you
+for it.
 
-Public Nostr events and relay requests are visible to relays and other observers. Live position
-events are encrypted for the ride group, but relays still see connection metadata and the
-ephemeral event envelope. Keep group links and keys private as described in [the privacy policy](docs/PRIVACY.md).
+Relays, and anyone watching them, can see public Nostr events and the requests the app sends.
+Live positions are encrypted so only the group can read them, yet relays still see who connects
+and the outer part of each short-lived event. Treat group links and keys as private, as
+[the privacy policy](docs/PRIVACY.md) explains.
 
 ## Ordinary bugs
 

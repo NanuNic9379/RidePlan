@@ -6,7 +6,7 @@
   (Calimoto, Kurviger, Google Maps, Garmin, Komoot, Scenic, MyRoute-app, REVER, Wheelo…). You can search the web
   for real user reviews and complaints to confirm.
 - Respect the project principles: no accounts, no servers of our own (c2c sharing), offline first,
-  GPX, no data collection, open source GPL-3.0.
+  GPX, no data collection, source available, free for personal and non-commercial use (PolyForm Noncommercial 1.0.0).
 - Final report in Italian, concise, in this order:
   1. **Who you are** (one line).
   2. **For issues #1–#7**: what must be there for you (concrete acceptance criteria), what to avoid.

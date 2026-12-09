@@ -2,7 +2,7 @@
 # Readable error messages in beta crashes.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
-# No obfuscation: the code is open source and Play Protect distrusts obfuscated apps
+# No obfuscation: the source code is public and Play Protect distrusts obfuscated apps
 # that install updates. Shrinking stays on.
 -dontobfuscate
 # secp256k1-kmp finds its native loader by reflection (Nostr signatures, #3).

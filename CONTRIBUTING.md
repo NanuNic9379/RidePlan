@@ -3,11 +3,27 @@
 - Every change starts from an issue, then a branch and a pull request.
 - Write from the point of view of the person riding the bike: what changes for them on the road.
 - No libraries that collect data or require accounts with external services.
-- Dependencies must be compatible with GPL-3.0.
-- Code, comments and documentation in English; app texts in the languages listed under [Translations](#translations).
+- Dependencies must allow RidePlan to be distributed under the PolyForm Noncommercial License 1.0.0
+  and, on request, under a commercial license: permissive licenses (Apache-2.0, MIT, BSD, ISC) are fine,
+  GPL/AGPL code is not. Ask in the issue if unsure.
+- Write code, code comments and docs in English. The app's own texts come in every language listed in
+  [Translations](#translations).
 
-By contributing you agree that your code is distributed under the GPL-3.0 license and the
-additional store permission described in [LICENSE-STORE.md](LICENSE-STORE.md).
+## License of contributions
+
+RidePlan is source available, free for personal and non-commercial use, under the
+[PolyForm Noncommercial License 1.0.0](LICENSE). The owner also sells commercial licenses
+([COMMERCIAL.md](COMMERCIAL.md)). By sending a contribution (code, text, translations, images or
+anything else) you confirm that:
+
+1. You wrote it, or you have the right to submit it.
+2. It is licensed to everyone under the PolyForm Noncommercial License 1.0.0, like the rest of the
+   project.
+3. You also grant Nicola Nanula, the project owner, a perpetual, worldwide, non-exclusive,
+   royalty-free and irrevocable license to use, change and relicense your contribution under any
+   other terms, including commercial licenses. You keep the copyright in your work.
+
+If you do not agree, please do not send the contribution; opening an issue is always welcome.
 
 ## Translations
 

@@ -504,7 +504,7 @@
     <string name="update_check_start">Automatisch prüfen</string>
     <string name="update_check_text">Fragt GitHub beim Öffnen der App oder bei der Rückkehr, ob es eine neue Version gibt</string>
     <string name="info_source">Quellcode</string>
-    <string name="info_source_text">Offen, auf GitHub</string>
+    <string name="info_source_text">Einsehbar, auf GitHub</string>
     <string name="info_licences">Lizenzen</string>
     <string name="info_licences_text">OpenStreetMap, OpenFreeMap, MapLibre, Valhalla</string>
     <string name="info_privacy">Datenschutzerklärung</string>
@@ -1000,7 +1000,7 @@
     <string name="plan_time_set">Uhrzeit wählen</string>
     <string name="plan_time_clear">Keine Uhrzeit</string>
     <string name="licences_app">RidePlan</string>
-    <string name="licences_app_text">GPL-3.0, der vollständige Text auf GitHub</string>
+    <string name="licences_app_text">Quellcode einsehbar, kostenlos für private und nicht kommerzielle Nutzung (PolyForm Noncommercial 1.0.0). Vollständiger Text auf GitHub</string>
     <string name="licences_libraries">Bibliotheken</string>
     <string name="licences_data">Daten</string>
     <string name="photo_spots_title">Fotopunkte</string>
@@ -1779,4 +1779,5 @@
     <string name="profile_picture_share_sub">Standardmäßig aus. Nur die Fahrer deiner Gruppe sehen es, verschlüsselt wie dein Standort, während du deinen Standort teilst. Das Foto wird zugeschnitten und verkleinert, sonst wird nichts davon behalten.</string>
     <string name="whats_new_512_picture">Ein Bild für Gruppenfahrten: wähle eins in deinem Profil und schalte „Mein Bild meiner Gruppe zeigen“ ein. Die Fahrer deiner Gruppe sehen es auf der Karte und im Menü Gruppe, verschlüsselt wie dein Standort; ohne Bild sehen sie deine Initialen.</string>
     <string name="whats_new_511_always_on">Erkennung, die an bleibt: Die automatische Fahrtaufzeichnung (Tab Du) und die Sturzerkennung ohne Navigation (Sturzalarm) sind jetzt eigene Einstellungen. Einmal eingeschaltet arbeiten sie im Hintergrund weiter, auch nach einem Neustart, bis du sie ausschaltest, und lauschen nur selten, solange das Telefon still liegt.</string>
+    <string name="whats_new_514_license">Neue Lizenz: RidePlan bleibt kostenlos für dich, deine Freunde und deinen Club. Der Quellcode ist einsehbar, kostenlos für private und nicht kommerzielle Nutzung; Unternehmen, die die App nutzen oder verkaufen wollen, brauchen eine kommerzielle Lizenz. Details unter Du, Info und Updates, Lizenzen.</string>
 </resources>

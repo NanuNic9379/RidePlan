@@ -48,7 +48,7 @@ en:
     - Ask for an email, a phone number or a registration.
     - Sell or collect where you ride.
     - Show ads.
-  never_note: RidePlan is free software under GPL-3.0. The code is public; anyone can check these promises.
+  never_note: RidePlan is source available, free for personal and non-commercial use. The code is public; anyone can check these promises.
   honest_title: Where it is today
   honest:
     - Beta. It works on real rides, and it still changes every week.
@@ -117,7 +117,7 @@ it:
     - Chiederti email, numero di telefono o registrazione.
     - Vendere o raccogliere dove vai in moto.
     - Mostrare pubblicità.
-  never_note: RidePlan è software libero con licenza GPL-3.0. Il codice è pubblico, chiunque può verificare queste promesse.
+  never_note: RidePlan è codice aperto, gratis per uso personale e non commerciale. Il codice è pubblico, chiunque può verificare queste promesse.
   honest_title: A che punto è
   honest:
     - Beta. Funziona sui giri veri e cambia ancora ogni settimana.

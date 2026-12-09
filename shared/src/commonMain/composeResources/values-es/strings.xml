@@ -505,7 +505,7 @@
     <string name="update_check_start">Comprobar automáticamente</string>
     <string name="update_check_text">Al abrir la app o volver a ella, pregunta a GitHub si hay una versión nueva</string>
     <string name="info_source">Código fuente</string>
-    <string name="info_source_text">Abierto, en GitHub</string>
+    <string name="info_source_text">Disponible, en GitHub</string>
     <string name="info_licences">Licencias</string>
     <string name="info_licences_text">OpenStreetMap, OpenFreeMap, MapLibre, Valhalla</string>
     <string name="info_privacy">Política de privacidad</string>
@@ -1001,7 +1001,7 @@
     <string name="plan_time_set">Elegir una hora</string>
     <string name="plan_time_clear">Sin hora</string>
     <string name="licences_app">RidePlan</string>
-    <string name="licences_app_text">GPL-3.0, el texto completo en GitHub</string>
+    <string name="licences_app_text">Código disponible, gratis para uso personal y no comercial (PolyForm Noncommercial 1.0.0). Texto completo en GitHub</string>
     <string name="licences_libraries">Bibliotecas</string>
     <string name="licences_data">Datos</string>
     <string name="photo_spots_title">Puntos fotográficos</string>
@@ -1780,4 +1780,5 @@
     <string name="profile_picture_share_sub">Apagado por defecto. Solo la ven los motoristas de tu grupo, cifrada como tu posición, mientras compartes tu posición. La foto se recorta y se reduce, no se guarda nada más de ella.</string>
     <string name="whats_new_512_picture">Una foto para las rutas en grupo: elígela en tu perfil y activa “Mostrar mi foto a mi grupo”. Los motoristas de tu grupo la ven en el mapa y en el menú Grupo, cifrada como tu posición; sin ella ven tus iniciales.</string>
     <string name="whats_new_511_always_on">Detección siempre activa: la grabación automática de rutas (pestaña Tú) y la detección de caídas sin navegación (Alerta de caída) ahora son ajustes propios. Una vez activados siguen funcionando en segundo plano, también tras un reinicio, hasta que los apagues, y escuchan poco mientras el teléfono está quieto.</string>
+    <string name="whats_new_514_license">Nueva licencia: RidePlan sigue siendo gratis para ti, tus amigos y tu club. El código está disponible, gratis para uso personal y no comercial; las empresas que quieran usarlo o venderlo necesitan una licencia comercial. Detalles en Tú, Información y actualizaciones, Licencias.</string>
 </resources>

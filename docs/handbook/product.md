@@ -2,16 +2,16 @@
 
 ## What RidePlan is
 
-A free, open-source Android app (beta) to plan a motorcycle ride, ride it with turn-by-turn
+A source-available Android app (beta), free for personal and non-commercial use, to plan a motorcycle ride, ride it with turn-by-turn
 guidance and share it with other riders. Principles (from [PROJECT.md](../PROJECT.md)): from rider to
-rider with no servers of ours, offline first, open formats (GPX), no data collected, GPL-3.0, global.
+rider with no servers of ours, offline first, open formats (GPX), no data collected, PolyForm Noncommercial 1.0.0 with commercial licenses on request, global.
 
 ## Platforms
 
 | Platform | State |
 |---|---|
 | Android 8.0+ (`minSdk 26`) | The shipped app. Signed APKs per processor (`arm64-v8a`, `armeabi-v7a`, `x86_64`) are published as GitHub Releases on every app-affecting merge to `main`. |
-| Android, F-Droid flavor | Builds from the same code without the in-app updater and without the permission to install apps. The F-Droid submission is planned (#126). |
+| Android, `fdroid` flavor | Builds from the same code without the in-app updater and without the permission to install apps. It is not published on F-Droid, which lists only free software. |
 | iPhone | The shared Compose code and an Xcode project (`iosApp/`) build for the simulator, unsigned. There is no signed or distributed iPhone app: it needs the Apple Developer Program. The CI job for it is currently paused and runs only by hand. Planned for release v1.4 ([RELEASES.md](../RELEASES.md)). |
 
 ## Main journeys
@@ -143,5 +143,4 @@ Listed in the README and in the issues; none of these should be read as availabl
 
 - More offline areas beyond Italy and the Alps.
 - Community ride discovery, ratings, comments and photos (#32).
-- F-Droid submission (#126).
 - iPhone app (release v1.4).

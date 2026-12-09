@@ -11,7 +11,7 @@ phone battery, the group waiting at the bar.
 2. **Offline first.** Map and route calculation work without a network.
 3. **Open formats.** The route is a GPX: it goes in and out of any navigator.
 4. **No data collected.** No usage statistics, no ads.
-5. **Open source** GPL-3.0: whoever improves it gives it back to everyone.
+5. **Source available**, free for personal and non-commercial use (PolyForm Noncommercial 1.0.0): anyone can read, check and improve the code; commercial use needs a license from the owner.
 6. **Global.** It works all over the world, not just in Italy: data for any country,
    UI in several languages (English as the base, Italian from day one, translations from the
    community), km or miles, per-country rules (e.g. engine size limits on motorways).
@@ -41,20 +41,20 @@ the person is: anyone can republish a copy with their own key.
   (Geofabrik regions all over the world), from packages built with GitHub Actions and published in the
   Releases, with a configurable mirror. The map (PMTiles) can be cut per area directly from the
   public world builds of Protomaps, without hosting anything.
-- **Nostr:** ride publishing uses a RidePlan-defined replaceable event format, so other clients may not display it; live positions are encrypted for the ride group.
+- **Nostr:** routes are published as a replaceable event in a format RidePlan defines itself, so other Nostr apps may not show them; group live positions are encrypted.
 
 ## Milestones
 Planned releases and the v1.0 criteria: [RELEASES.md](RELEASES.md).
 
-Status on 5 December 2026 (main). The [handbook product page](handbook/product.md) and [README](https://github.com/NanuNic9379/RidePlan/blob/main/README.md) are the current feature reference; the list below records the original milestones.
+Status on 5 December 2026 (main). For what the app does today, read the [README](https://github.com/NanuNic9379/RidePlan/blob/main/README.md) and the [handbook product page](handbook/product.md); this list keeps the first milestones.
 
 1. Kotlin Multiplatform app skeleton (Android + iPhone) with a map screen. **Done.**
-2. Offline OpenStreetMap map of an area, anywhere in the world. **Partly done:** online map with an offline map per ride and per-area routing downloads; worldwide coverage remains in #14.
+2. Offline OpenStreetMap map of an area, anywhere in the world. **Partly done:** online map, offline map for each ride and routing data downloaded per area; covering the whole world is #14.
 3. Route between two points with a motorcycle profile. **Done on Android** (Valhalla); iPhone engine still to wire.
-4. Draggable waypoints, prefer curves / avoid motorways. **Done** (#2); the field comparison against Kurviger is tracked in #75.
+4. Draggable waypoints, prefer curves / avoid motorways. **Done** (#2); comparing it with Kurviger on real roads is #75.
 5. GPX export and import. **Done.**
 6. Sharing with QR code and link. **Done**, with private zones (#6).
-7. Key identity and publishing / searching routes on Nostr. **Shipped for optional ride and photo-spot publishing, following, and encrypted live group positions**; community discovery remains in #32.
+7. Key identity and publishing / searching routes on Nostr. **Done for optional publishing of rides and photo spots, following, and encrypted group live positions**; finding rides from the community is still #32.
 
 The initial analysis ([ANALYSIS.md](ANALYSIS.md)) brought more milestones, all as issues:
 curve check, following the ride in the saddle, private zone, range and fuel stations,

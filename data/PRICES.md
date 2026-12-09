@@ -33,7 +33,7 @@ The **Prices** workflow (`.github/workflows/prices.yml`) rebuilds the file every
 |---|---|---|---|
 | Petrol (Euro-super 95) per litre, EU-27 | European Commission, DG ENER, [Weekly Oil Bulletin](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en), "Prices with taxes, latest prices" (XLSX) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), under the Commission's reuse policy ([legal notice](https://commission.europa.eu/legal-notice_en), Decision 2011/833/EU) | Average consumer price with taxes for the bulletin's Monday. Converted from EUR per 1000 l to EUR per litre and rounded to 0.001. |
 | Petrol per litre, Italy | Ministero delle Imprese e del Made in Italy, [open data "Carburanti - prezzi praticati e anagrafica degli impianti"](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti), `prezzo_alle_8.csv` | [IODL 2.0](https://www.dati.gov.it/iodl/2.0/) (attribution) | Median self-service petrol ("Benzina", `isSelf=1`) price of every station at 8:00 on the extraction day. More recent than the bulletin, so it replaces the bulletin's figure for Italy. |
-| Motorcycle toll rate per km | None: `data/toll-rates.json`, kept by hand | GPL-3.0 (this repository) | Approximate figures, not verified against the operators. |
+| Motorcycle toll rate per km | None: `data/toll-rates.json`, kept by hand | PolyForm Noncommercial 1.0.0 (this repository) | Approximate figures, not verified against the operators. |
 
 Changes made to the data: averages and medians are computed and units are converted, as described
 above. The app's Licences page credits both fuel sources.

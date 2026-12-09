@@ -44,12 +44,12 @@
 
 - Offline road data covers the configured areas only; most of the world is not routable offline.
 - No signed iPhone app; the iPhone CI job is paused and the iPhone routing engine is not wired.
-- Optional Nostr publishing, following and encrypted live group positions are shipped; community
-  discovery features remain planned.
+- Nostr is optional: publishing, following and encrypted group live positions work; finding rides
+  from the community is still planned.
 - Field comparison of curves with Kurviger is open (#75); a v1.0 field-test on a real phone is open (#63).
 - Data-source licence and terms review (#180), a full release and maintenance guide (#181) and a refresh of
-  older design notes (#119) are tracked separately. Older design notes are historical; prefer current code,
-  the README and the workflow files for build and release status.
+  older design notes (#119) are tracked separately. The older design notes are kept as history: for how the
+  app is built and released, trust the code, the README and the workflow files.
 - The Italian version covers the rider-facing pages only (home, product, security and privacy, glossary,
   search); the technical pages and the design notes are in English.
 - Diagrams are drawn by hand from the code; they are checked for freshness against their source files

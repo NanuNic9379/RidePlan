@@ -9,7 +9,7 @@ en:
   switch_lang: it
   switch_title: Leggi in italiano
   footer: >-
-    RidePlan is free software, GPL-3.0. This site sets no cookies and loads nothing from other servers.
+    RidePlan is source available, free for personal and non-commercial use. This site sets no cookies and loads nothing from other servers.
     Found a mistake? <a href="https://github.com/NanuNic9379/RidePlan/issues">Open an issue</a> or write to
     <a href="mailto:rideplan.app.assistance@gmail.com">rideplan.app.assistance@gmail.com</a>.
     Security problems go only through the private report in
@@ -32,7 +32,7 @@ it:
   switch_lang: en
   switch_title: Read in English
   footer: >-
-    RidePlan è software libero, GPL-3.0. Questo sito non usa cookie e non carica nulla da altri server.
+    RidePlan è codice aperto, gratis per uso personale e non commerciale. Questo sito non usa cookie e non carica nulla da altri server.
     Hai trovato un errore? <a href="https://github.com/NanuNic9379/RidePlan/issues">Apri una segnalazione</a> o scrivi a
     <a href="mailto:rideplan.app.assistance@gmail.com">rideplan.app.assistance@gmail.com</a>.
     I problemi di sicurezza si segnalano solo con il report privato descritto in

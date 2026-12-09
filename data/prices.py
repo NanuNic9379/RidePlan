@@ -45,7 +45,7 @@ SOURCES = {
     "approximate": {
         "name": "RidePlan maintainers: approximate per-km rates, not verified against the operators",
         "url": "https://github.com/NanuNic9379/RidePlan/blob/main/data/toll-rates.json",
-        "licence": "GPL-3.0",
+        "licence": "PolyForm-Noncommercial-1.0.0",
     },
 }
 

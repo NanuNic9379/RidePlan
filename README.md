@@ -49,7 +49,6 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 ## Coming next
 - More offline areas: France, Spain-Portugal, Germany-Austria-Switzerland, Balkans (#1, #14).
 - Community ride discovery, ratings, comments and photos (#32).
-- F-Droid submission (#126).
 - iPhone: the shared code builds for the simulator; a signed app needs the Apple Developer Program.
 
 ## What it will never do
@@ -70,8 +69,10 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 - [Security](SECURITY.md): how to report a flaw and verify the APK signature.
 
 ## License
-GPL-3.0 (see [LICENSE](LICENSE)), with an additional permission for distribution on app stores
-(see [LICENSE-STORE.md](LICENSE-STORE.md)).
+Source available, free for personal and non-commercial use:
+[PolyForm Noncommercial License 1.0.0](LICENSE). Selling it or using it in a company's business
+needs a commercial license, available on request: see [COMMERCIAL.md](COMMERCIAL.md).
+Releases up to and including v0.1.513 remain available under the GPL-3.0.
 The name and logo are not covered by the license: see [TRADEMARKS.md](TRADEMARKS.md).
 Map data © OpenStreetMap contributors, ODbL license.
 
@@ -88,7 +89,8 @@ Two Android flavors:
 - `github`: the Release APKs. On startup it asks GitHub for the latest Release
   and, if it is newer, offers the update (#30). It is the only contact with GitHub:
   no data sent beyond the IP address of every web request. Off in debug builds.
-- `fdroid`: without the in-app update and without the permission to install apps.
+- `fdroid`: without the in-app update and without the permission to install apps, for phones
+  without Google services. F-Droid itself only lists free software, so it is not published there.
 
 Releases are signed with a key that lives only in the repo secrets, never in the code.
 Without those secrets the release build is signed with the debug key.
@@ -106,5 +108,5 @@ through the private vulnerability report described in [SECURITY.md](SECURITY.md)
 News, releases and ride ideas on [Instagram](https://www.instagram.com/rideplan.app/) and [Facebook](https://www.facebook.com/profile.php?id=61597039382819).
 
 ## Support
-RidePlan is free, open source and built in spare time. If it helped you find a better road,
+RidePlan is free for personal use, source available and built in spare time. If it helped you find a better road,
 you can [buy me a coffee](https://buymeacoffee.com/nanunic9379). Thank you!

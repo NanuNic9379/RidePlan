@@ -160,6 +160,7 @@ Before → after notes:
 - In the peek state a few pixels of the sheet body are visible behind the gesture bar; harmless,
   but the body could fade out while collapsed.
 
-The audit and screenshots above document the earlier UI. The routing-data release is now published,
-`RideScreenState` survives activity recreation through the `Session` view model, the starting window
-matches the app background, and Explore opens around the last map area, recent ride or known position.
+The audit and screenshots above show an older UI. Since then the routing data has been released,
+`RideScreenState` is kept by the `Session` view model when the activity is recreated, the launch
+window uses the app background, and Explore starts on the last map area, a recent ride or the last
+known position.
