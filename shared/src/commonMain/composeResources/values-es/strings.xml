@@ -962,6 +962,10 @@
     <string name="track_bans_partial">Solo se ha podido comprobar una parte del track con los datos de carreteras.</string>
     <string name="track_bans_unchecked">Prohibiciones sin comprobar: no hay datos de carreteras para este track en el teléfono.</string>
     <string name="track_bans_motorroad">%1$s en vías rápidas (señal azul), no permitidas por debajo de 150 cc</string>
+    <string name="track_recompute">Recalcular por carreteras</string>
+    <string name="track_recompute_help">Convierte el track en paradas y lo calcula por carreteras permitidas para tu moto. El track original se conserva: puedes volver a él.</string>
+    <string name="track_recomputed">Ruta calculada por carreteras a partir del track importado, evitando las carreteras no permitidas para tu moto.</string>
+    <string name="track_recomputed_undo">Volver al track original</string>
     <string name="route_bans_title">Esta ruta usa carreteras no permitidas para tu moto</string>
     <string name="nav_end_title">¿Terminar la navegación?</string>
     <string name="nav_end_confirm">Terminar</string>
@@ -1832,6 +1836,7 @@
     <string name="track_no_laps">No se encontró ninguna vuelta completa. El sentido de la línea se aprende en el primer paso rápido.</string>
     <string name="whats_new_516_track_mode">Modo circuito, para aprender: en circuito RidePlan separa las vueltas solo al cruzar la línea de meta y muestra la última vuelta solo cuando te paras en boxes. Los tiempos se quedan en tu teléfono, sin clasificaciones. Desactivado por defecto: actívalo en Tú.</string>
     <string name="whats_new_518_ride_mode">Cada ruta guarda su propio modo de conducción, mostrado bajo su nombre: pasar una ruta a Curvas ya no cambia las demás. Para usarlo también en rutas nuevas, marca «Usar estas opciones como predeterminadas».</string>
+    <string name="whats_new_520_recompute">¿Has importado un track que usa una carretera prohibida para tu moto? Toca Recalcular por carreteras bajo el aviso: RidePlan lo convierte en paradas y lo calcula por carreteras permitidas. Siempre puedes volver al track original.</string>
     <plurals name="track_circuits_count">
         <item quantity="one">%1$d circuito</item>
         <item quantity="other">%1$d circuitos</item>
