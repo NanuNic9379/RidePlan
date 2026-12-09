@@ -178,7 +178,11 @@ fun RideDetailPage(
             inGroup = groups?.groupFor(id) != null,
         ) { out, asLink, together ->
             sharing = false
-            if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: rides.options, groupKeyToShare(groups, id, together, store.data.profile.name))
+            // The saved km of a computed road go with the stops (#105), unless the ends were cut.
+            val sender = if (saved.routeShape != null && out.stops == ride.stops && out.straightLines) {
+                RideLink.SenderRoute(saved.km, noMotorways = store.data.bikeFor(saved)?.avoidsMotorways == true)
+            } else null
+            if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: rides.options, groupKeyToShare(groups, id, together, store.data.profile.name), sender)
             else share(out, name)
         }
     }

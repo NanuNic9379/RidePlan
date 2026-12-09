@@ -622,6 +622,9 @@ fun RideSheet(
     onTollEstimate: ((Boolean) -> Unit)? = null,
     /** Toll rates by country: downloaded or built in (#436). */
     tollRates: Map<String, io.github.nanunic9379.rideplan.route.TollRates.Rate> = io.github.nanunic9379.rideplan.route.TollRates.rates,
+    /** Warn when a ride received by link computes differently from the sender's (#105); [onRouteDiffWarning] null = no "Don't warn again". */
+    routeDiffWarning: Boolean = true,
+    onRouteDiffWarning: ((Boolean) -> Unit)? = null,
 ) {
     val ride = state.ride ?: return
     val route = state.route
@@ -710,6 +713,7 @@ fun RideSheet(
             RouteSection(route, routeActions, ride)
             RideNotes(ride, route)
             RideDayRow(state)
+            RouteDifferenceSection(ride, routeDiffWarning, onRouteDiffWarning, actions?.openFile)
             FuelSection(state, routeActions, bike, fuelCost)
             RoadNotesSection(state, routeActions)
             CountryWarningsSection(ride)
