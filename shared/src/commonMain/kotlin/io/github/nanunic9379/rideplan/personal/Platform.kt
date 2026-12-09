@@ -90,6 +90,12 @@ class PlatformActions(
      */
     val fetchWeather: (suspend (String) -> String)? = null,
     /**
+     * Track mode (#476): one plain GET of an Overpass URL built by
+     * [io.github.nanunic9379.rideplan.log.CircuitCheck.url], returning the body; throws when
+     * offline or on an error. Null = circuits cannot be added on this platform.
+     */
+    val fetchCircuit: (suspend (String) -> String)? = null,
+    /**
      * Picks a photo with the system photo picker (no storage permission) and turns it into a
      * profile picture: centred square, [io.github.nanunic9379.rideplan.live.RiderPicture.SIZE_PX]
      * pixels, re-encoded so no EXIF or location is kept. Null when nothing was picked or the photo

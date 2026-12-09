@@ -30,6 +30,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_510_nearby
 import io.github.nanunic9379.rideplan.resources.whats_new_512_picture
 import io.github.nanunic9379.rideplan.resources.whats_new_511_always_on
 import io.github.nanunic9379.rideplan.resources.whats_new_514_license
+import io.github.nanunic9379.rideplan.resources.whats_new_516_track_mode
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -147,6 +148,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             514,
             listOf(Highlight(AppIcons.Document, Res.string.whats_new_514_license)),
+        ),
+        // Track mode (#476): laps split at the start/finish line of a circuit, off by default.
+        WhatsNewRelease(
+            516,
+            listOf(Highlight(AppIcons.Timer, Res.string.whats_new_516_track_mode)),
         ),
     )
 

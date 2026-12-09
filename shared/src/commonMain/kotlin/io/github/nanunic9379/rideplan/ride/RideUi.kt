@@ -195,6 +195,8 @@ sealed interface Dest {
     data object Licences : Dest
     /** Public sharing on Nostr (#3, #11). */
     data object Nostr : Dest
+    /** Track mode (#476): circuits and the track session. */
+    data object TrackMode : Dest
 }
 
 /** State of the ride on screen. The platform (file, link) changes it and [App] reads it. */
@@ -222,8 +224,19 @@ class RideScreenState {
     var panelOpen by mutableStateOf(true)
     /** The stops were edited on the map (#2): the camera stops re-framing the ride at every change. */
     var stopsEdited by mutableStateOf(false)
-    /** Turn-by-turn navigation of the ride on screen (#5). */
-    var navigating by mutableStateOf(false)
+    private var navigatingState by mutableStateOf(false)
+    /**
+     * Turn-by-turn navigation of the ride on screen (#5). Starting it ends a track session first
+     * (#476), before navigation takes over the GPS and the sensors.
+     */
+    var navigating: Boolean
+        get() = navigatingState
+        set(value) {
+            if (value && circuitSession?.active == true) circuitSession?.finish()
+            navigatingState = value
+        }
+    /** The track session running or just ended (#476); null when there is none. */
+    var circuitSession by mutableStateOf<io.github.nanunic9379.rideplan.track.CircuitSessionRunner?>(null)
     /**
      * "Take me to the start" (#402): the ride on screen is the way from the rider to the first
      * stop of this saved ride. It is not kept in "Your rides"; on arrival the rider is offered the ride.

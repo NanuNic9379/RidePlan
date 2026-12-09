@@ -216,6 +216,8 @@ fun OutingPage(
             }
             RevealOf(focus) { c -> RowGroup { CurveRow(c, number(c)) { openCurve(c) } } }
             Figures(saved, track, points)
+            // Track mode (#476): the laps, only while the rider keeps track mode on.
+            track.circuit?.takeIf { store.data.settings.trackMode }?.let { io.github.nanunic9379.rideplan.track.LapsSection(it) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val share = actions?.shareFiles
                 if (share != null) {

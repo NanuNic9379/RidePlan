@@ -130,6 +130,8 @@ class MainActivity : ComponentActivity() {
         // Compose may not run while the app is in the background: sharing stops here too (#199).
         session.liveShare.stopSharing(io.github.nanunic9379.rideplan.live.ShareStop.NAVIGATION_ENDED, remember = false)
         rides.navigating = false
+        // The same Stop ends a track session (#476), saved as an outing.
+        rides.circuitSession?.takeIf { it.active }?.finish()
         applyPictureInPicture(false)
     }, preferVoiceModel = { this::store.isInitialized && store.data.settings.voiceOfflineModel })
     /** Crash alert (#229, #310): permissions asked when the rider turns it on, contacts picked one by one. */
@@ -522,6 +524,7 @@ class MainActivity : ComponentActivity() {
             whatsNew = whatsNewActions,
             resolveRideName = ::resolveRideName,
             fetchWeather = WeatherFetch::get,
+            fetchCircuit = WeatherFetch::circuit,
             nearby = nearbyAccess(),
             pickPicture = ::pickPicture,
             prices = session.prices.updates,

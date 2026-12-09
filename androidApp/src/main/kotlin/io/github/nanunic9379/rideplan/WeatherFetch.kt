@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.log.CircuitCheck
 import io.github.nanunic9379.rideplan.ride.RideWeather
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -16,11 +17,26 @@ import java.net.URL
 object WeatherFetch {
     private const val MAX_BYTES = 512 * 1024
 
-    suspend fun get(url: String): String = withContext(Dispatchers.IO) {
+    suspend fun get(url: String): String {
         require(url.startsWith(RideWeather.BASE_URL + "?")) { "not a forecast URL" }
+        return plainGet(url, MAX_BYTES, readMs = 15_000)
+    }
+
+    /**
+     * Track mode (#476): whether OpenStreetMap has a race track at the line, only for a URL that
+     * [CircuitCheck.url] built (position rounded to about 100 m, nothing else).
+     */
+    suspend fun circuit(url: String): String {
+        require(url.startsWith(CircuitCheck.BASE_URL + "?")) { "not a circuit check URL" }
+        // Overpass may take up to its own 20 s timeout.
+        return plainGet(url, 64 * 1024, readMs = 25_000)
+    }
+
+    /** One GET without cookies, key or version in the User-Agent; throws on any error. */
+    private suspend fun plainGet(url: String, maxBytes: Int, readMs: Int): String = withContext(Dispatchers.IO) {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
-            readTimeout = 15_000
+            readTimeout = readMs
             instanceFollowRedirects = false
             useCaches = false
             setRequestProperty("User-Agent", "RidePlan")
@@ -34,7 +50,7 @@ object WeatherFetch {
                     val n = input.read(chunk)
                     if (n < 0) break
                     buf.write(chunk, 0, n)
-                    if (buf.size() > MAX_BYTES) throw IOException("forecast too big")
+                    if (buf.size() > maxBytes) throw IOException("answer too big")
                 }
                 buf.toByteArray().decodeToString()
             }

@@ -298,6 +298,11 @@ data class AppSettings(
      * checkbox in the end-of-ride question. Off: curves and lean are not saved in the profile.
      */
     val keepRideSummary: Boolean = false,
+    /**
+     * Track mode (#476): track sessions on a circuit with laps split at the start/finish line.
+     * Off until the rider turns it on, in the You tab where the sessions start.
+     */
+    val trackMode: Boolean = false,
     /** Days after which unused downloaded map and road data are removed; 0 = never (#266). */
     val mapCleanupDays: Int = 0,
     /**
