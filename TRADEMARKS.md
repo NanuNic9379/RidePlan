@@ -1,8 +1,9 @@
 # Name and logo
 
-RidePlan is made by a rider for every rider, experienced and above all new ones. The code
-belongs to everyone under the GPL-3.0: you may copy it, change it and publish your own
-version, as long as its source stays open under the same license.
+RidePlan is made by a rider for every rider, experienced and above all new ones. The code is
+source available, free for personal and non-commercial use, under the PolyForm Noncommercial
+License 1.0.0 ([LICENSE](LICENSE)): for noncommercial purposes you may copy it, change it and
+share your own version. Commercial use needs a license from the owner ([COMMERCIAL.md](COMMERCIAL.md)).
 
 The name "RidePlan" and its logo are not part of that license. They tell riders which app
 comes from this project, so that nobody installs a copy thinking it is this one.

@@ -14,8 +14,8 @@ how it works, and the proposal for the per-country road rules, which still need 
   settings) lists exactly the translated languages.
 - Texts that are identical to English in a translation were reviewed: they are all real
   cognates or symbols ("Naked", "Scooter", "Garage", "OK", "km/h", "mph", "Version %1$s").
-- Not done: community translations (Weblate). Weblate Hosted is free for open source projects
-  and reads Android-style `strings.xml`; it needs an account linked to the GitHub repository,
+- Not done: community translations (Weblate). Weblate Hosted is free only for libre (open source) projects,
+  which RidePlan no longer is since the PolyForm Noncommercial license; it reads Android-style `strings.xml`; it needs an account linked to the GitHub repository,
   which is an owner decision. The test above already protects the build from incomplete
   contributions.
 
@@ -55,7 +55,7 @@ A ride that stays in the phone's country shows nothing. Routing does not change.
 - Outlines: **Natural Earth 1:10m "Admin 0 – Countries", version 5.1.2**
   (https://www.naturalearthdata.com/, file `ne_10m_admin_0_countries.geojson` from
   github.com/nvkelso/natural-earth-vector). Natural Earth is **public domain**: no attribution
-  needed, compatible with the app licence and with F-Droid.
+  needed, compatible with the app licence.
 - `data/country_borders.py` (standard library only) keeps the 40 European countries of the
   table, drops overseas parts (French Guiana, Madeira, the Canaries...) and islands under about
   30 km², simplifies every outline to about 500 m (Douglas-Peucker) and writes them as encoded
@@ -164,6 +164,6 @@ The data must be checked by hand and dated (`checked`): rules change, and a wron
 than no rule. Community corrections can go through the same Weblate/GitHub flow.
 
 ### Decisions for the owner
-1. Weblate: create the project linked to the GitHub repository (free for open source)?
+1. Weblate: create the project linked to the GitHub repository (paid plan, the free libre hosting does not apply)?
 2. Country rules: option A is done. Who checks the data per country (owner, community)?
 3. Should the bike profile ask the exact cc instead of "up to 150 / over 150 / electric"?

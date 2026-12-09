@@ -8,7 +8,7 @@ settings win over this page. Existing authorities: [CONTRIBUTING.md](https://git
 
 - Every change starts from an issue, then a branch and a pull request, from the point of view of the
   person riding.
-- No library that collects data or needs an account. Dependencies must be compatible with GPL-3.0.
+- No library that collects data or needs an account. Dependencies must allow distribution under the PolyForm Noncommercial License 1.0.0 and under commercial licenses (permissive licenses yes, GPL/AGPL no; see [CONTRIBUTING.md](https://github.com/NanuNic9379/RidePlan/blob/main/CONTRIBUTING.md)).
 - Code, comments and docs in English; app texts in all five languages.
 - Owner approval is required (CODEOWNERS). Do not bypass required checks.
 
@@ -19,7 +19,7 @@ simulator app.
 
 ```
 ./gradlew :androidApp:assembleGithubDebug   # APK in androidApp/build/outputs/apk/github/debug
-./gradlew :androidApp:assembleFdroidDebug   # F-Droid flavor
+./gradlew :androidApp:assembleFdroidDebug   # fdroid flavor (no updater, no Google services)
 ./gradlew :shared:compileAndroidMain -q     # fast compile of the shared code
 ./gradlew :shared:testAndroidHostTest       # unit tests of the shared code
 python3 -m unittest discover -s data        # road data scripts

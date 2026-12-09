@@ -505,7 +505,7 @@
     <string name="update_check_start">Vérifier automatiquement</string>
     <string name="update_check_text">À l’ouverture de l’app ou au retour, demande à GitHub s’il y a une nouvelle version</string>
     <string name="info_source">Code source</string>
-    <string name="info_source_text">Ouvert, sur GitHub</string>
+    <string name="info_source_text">Disponible, sur GitHub</string>
     <string name="info_licences">Licences</string>
     <string name="info_licences_text">OpenStreetMap, OpenFreeMap, MapLibre, Valhalla</string>
     <string name="info_privacy">Politique de confidentialité</string>
@@ -1001,7 +1001,7 @@
     <string name="plan_time_set">Choisir une heure</string>
     <string name="plan_time_clear">Pas d’heure</string>
     <string name="licences_app">RidePlan</string>
-    <string name="licences_app_text">GPL-3.0, le texte complet sur GitHub</string>
+    <string name="licences_app_text">Code source disponible, gratuit pour un usage personnel et non commercial (PolyForm Noncommercial 1.0.0). Texte complet sur GitHub</string>
     <string name="licences_libraries">Bibliothèques</string>
     <string name="licences_data">Données</string>
     <string name="photo_spots_title">Lieux photo</string>
@@ -1773,4 +1773,5 @@
     <string name="live_share_nearby">Partage avec les motards proches par Bluetooth, sans internet</string>
     <string name="whats_new_510_nearby">Motards proches par Bluetooth : activez-le dans le menu Groupe et les motos à environ 50 m se voient même sans réseau. Seule la position chiffrée passe par radio, c’est désactivé par défaut et consomme un peu plus de batterie.</string>
     <string name="whats_new_511_always_on">Détection toujours active : l’enregistrement automatique des trajets (onglet Moi) et la détection des chutes sans navigation (Alerte de chute) sont maintenant des réglages à part. Une fois activés, ils continuent en arrière-plan, même après un redémarrage, jusqu’à ce que vous les coupiez, et écoutent peu quand le téléphone est immobile.</string>
+    <string name="whats_new_513_license">Nouvelle licence : RidePlan reste gratuit pour vous, vos amis et votre club. Le code source est disponible, gratuit pour un usage personnel et non commercial ; les entreprises qui veulent l’utiliser ou le vendre ont besoin d’une licence commerciale. Détails dans Moi, Infos et mises à jour, Licences.</string>
 </resources>

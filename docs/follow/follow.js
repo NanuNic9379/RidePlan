@@ -26,7 +26,7 @@ const T = {
     stopNote: 'Positions appear only while riders share them, and stop when they stop sharing (at the finish at the latest).',
     readOnly: 'This page only listens and never sends anything. The key is in the link after the "#" sign, which your browser does not send to any server. Relays carry the positions encrypted: they see your IP address, not where the riders are.',
     broken: 'This link is incomplete or damaged. Ask for it to be sent again.',
-    madeWith: 'Made with RidePlan, the free and open source app for motorcycle rides.',
+    madeWith: 'Made with RidePlan, the source-available motorcycle ride app, free for personal and non-commercial use.',
     mapError: 'The map cannot be shown in this browser, but the list of riders keeps updating.',
   },
   it: {
@@ -41,7 +41,7 @@ const T = {
     stopNote: 'Le posizioni compaiono solo mentre i motociclisti le condividono, e si fermano quando smettono di condividerle (al più tardi all\'arrivo).',
     readOnly: 'Questa pagina ascolta soltanto e non invia mai niente. La chiave è nel link dopo il simbolo "#", che il browser non manda a nessun server. I relay trasportano le posizioni cifrate: vedono il tuo indirizzo IP, non dove sono i motociclisti.',
     broken: 'Questo link è incompleto o rovinato. Fattelo mandare di nuovo.',
-    madeWith: 'Fatto con RidePlan, l\'app gratuita e open source per i giri in moto.',
+    madeWith: 'Fatto con RidePlan, l\'app a codice aperto per i giri in moto, gratis per uso personale e non commerciale.',
     mapError: 'In questo browser la mappa non si può mostrare, ma l\'elenco dei motociclisti continua ad aggiornarsi.',
   },
   de: {
@@ -56,7 +56,7 @@ const T = {
     stopNote: 'Positionen erscheinen nur, solange die Fahrer sie teilen, und enden, wenn sie aufhören (spätestens am Ziel).',
     readOnly: 'Diese Seite hört nur zu und sendet nie etwas. Der Schlüssel steht im Link nach dem Zeichen "#", das dein Browser an keinen Server schickt. Relays transportieren die Positionen verschlüsselt: Sie sehen deine IP-Adresse, nicht wo die Fahrer sind.',
     broken: 'Dieser Link ist unvollständig oder beschädigt. Lass ihn dir noch einmal schicken.',
-    madeWith: 'Gemacht mit RidePlan, der freien Open-Source-App für Motorradtouren.',
+    madeWith: 'Gemacht mit RidePlan, der App für Motorradtouren mit einsehbarem Quellcode, kostenlos für private und nicht kommerzielle Nutzung.',
     mapError: 'Die Karte kann in diesem Browser nicht angezeigt werden, die Fahrerliste wird aber weiter aktualisiert.',
   },
   es: {
@@ -71,7 +71,7 @@ const T = {
     stopNote: 'Las posiciones aparecen solo mientras los motoristas las comparten, y se detienen cuando dejan de compartir (como muy tarde en la llegada).',
     readOnly: 'Esta página solo escucha y nunca envía nada. La clave está en el enlace después del signo "#", que tu navegador no envía a ningún servidor. Los relays llevan las posiciones cifradas: ven tu dirección IP, no dónde están los motoristas.',
     broken: 'Este enlace está incompleto o dañado. Pide que te lo envíen de nuevo.',
-    madeWith: 'Hecho con RidePlan, la app libre y de código abierto para rutas en moto.',
+    madeWith: 'Hecho con RidePlan, la app de código disponible para rutas en moto, gratis para uso personal y no comercial.',
     mapError: 'El mapa no se puede mostrar en este navegador, pero la lista de motoristas sigue actualizándose.',
   },
   fr: {
@@ -86,7 +86,7 @@ const T = {
     stopNote: 'Les positions n\'apparaissent que pendant que les motards les partagent, et s\'arrêtent quand ils arrêtent (au plus tard à l\'arrivée).',
     readOnly: 'Cette page ne fait qu\'écouter et n\'envoie jamais rien. La clé est dans le lien après le signe « # », que votre navigateur n\'envoie à aucun serveur. Les relais transportent les positions chiffrées : ils voient votre adresse IP, pas où sont les motards.',
     broken: 'Ce lien est incomplet ou abîmé. Demandez qu\'on vous le renvoie.',
-    madeWith: 'Fait avec RidePlan, l\'application libre et open source pour les sorties à moto.',
+    madeWith: 'Fait avec RidePlan, l\'application à code source disponible pour les sorties à moto, gratuite pour un usage personnel et non commercial.',
     mapError: 'La carte ne peut pas s\'afficher dans ce navigateur, mais la liste des motards continue de se mettre à jour.',
   },
 };

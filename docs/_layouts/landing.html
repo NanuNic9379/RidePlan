@@ -103,7 +103,7 @@
 
   <footer>
     <nav>{% for l in t.footer_links %}<a href="{% if l.url contains '://' %}{{ l.url }}{% else %}{{ l.url | relative_url }}{% endif %}">{{ l.label }}</a>{% endfor %}</nav>
-    <p>GPL-3.0. {{ t.footer }}</p>
+    <p>PolyForm Noncommercial 1.0.0. {{ t.footer }}</p>
   </footer>
 </body>
 </html>

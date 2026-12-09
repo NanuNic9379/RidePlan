@@ -7,17 +7,17 @@ lang: it
 
 ## Cos'è RidePlan
 
-Un'app Android libera e open source (in beta) per pianificare un giro in moto, percorrerlo con la guida
+Un'app Android a codice aperto, gratis per uso personale e non commerciale (in beta), per pianificare un giro in moto, percorrerlo con la guida
 svolta per svolta e condividerlo con altri motociclisti. I principi (da [PROJECT.md](../PROJECT.md), in
 inglese): da motociclista a motociclista senza server nostri, prima di tutto offline, formati aperti
-(GPX), nessun dato raccolto, licenza GPL-3.0, pensata per tutto il mondo.
+(GPX), nessun dato raccolto, licenza PolyForm Noncommercial 1.0.0 con licenza commerciale su richiesta, pensata per tutto il mondo.
 
 ## Piattaforme
 
 | Piattaforma | Stato |
 |---|---|
 | Android 8.0 o successivo | È l'app distribuita. Gli APK firmati, uno per tipo di processore (`arm64-v8a`, `armeabi-v7a`, `x86_64`), sono pubblicati nelle [Release di GitHub](https://github.com/NanuNic9379/RidePlan/releases) a ogni modifica dell'app unita in `main`. |
-| Android, versione F-Droid | Stesso codice, senza aggiornamento dall'app e senza il permesso di installare app. La pubblicazione su F-Droid è in programma (#126). |
+| Android, versione `fdroid` | Stesso codice, senza aggiornamento dall'app e senza il permesso di installare app. Non è pubblicata su F-Droid, che accetta solo software libero. |
 | iPhone | Il codice condiviso e un progetto Xcode si compilano solo per il simulatore, senza firma. Non esiste un'app per iPhone firmata o distribuita: serve l'Apple Developer Program. È prevista per la versione v1.4 ([RELEASES.md](../RELEASES.md), in inglese). |
 
 ## Cosa si fa con l'app
@@ -155,5 +155,4 @@ Nessuna di queste funzioni va considerata disponibile:
 - Altre aree offline oltre a Italia e Alpi.
 - Posizione degli amici sulla mappa durante il giro (#16) e giri della comunità con voti, commenti e
   foto (#32).
-- Pubblicazione su F-Droid (#126).
 - App per iPhone (versione v1.4).

@@ -505,7 +505,7 @@
     <string name="update_check_start">Check automatically</string>
     <string name="update_check_text">When you open the app or come back to it, asks GitHub whether there is a new version</string>
     <string name="info_source">Source code</string>
-    <string name="info_source_text">Open, on GitHub</string>
+    <string name="info_source_text">Source available, on GitHub</string>
     <string name="info_licences">Licences</string>
     <string name="info_licences_text">OpenStreetMap, OpenFreeMap, MapLibre, Valhalla</string>
     <string name="info_privacy">Privacy policy</string>
@@ -1001,7 +1001,7 @@
     <string name="plan_time_set">Set a time</string>
     <string name="plan_time_clear">No time</string>
     <string name="licences_app">RidePlan</string>
-    <string name="licences_app_text">GPL-3.0, the full text on GitHub</string>
+    <string name="licences_app_text">Source available, free for personal and non-commercial use (PolyForm Noncommercial 1.0.0). Full text on GitHub</string>
     <string name="licences_libraries">Libraries</string>
     <string name="licences_data">Data</string>
     <string name="photo_spots_title">Photo spots</string>
@@ -1773,4 +1773,5 @@
     <string name="live_share_nearby">Sharing with riders nearby over Bluetooth, no internet</string>
     <string name="whats_new_510_nearby">Riders nearby over Bluetooth: turn it on in the Group menu and bikes within about 50 m see each other even without signal. Only the encrypted position goes over the air, it is off by default and uses a little more battery.</string>
     <string name="whats_new_511_always_on">Always-on detection: automatic ride recording (You tab) and crash detection without navigation (Crash alert) are now settings of their own. Once on, they keep working in the background, also after a restart, until you turn them off, and listen slowly while the phone is still.</string>
+    <string name="whats_new_513_license">New license: RidePlan stays free for you, your friends and your club. The code is source available, free for personal and non-commercial use; companies that want to use or sell it need a commercial license. Details in You, About and updates, Licences.</string>
 </resources>
