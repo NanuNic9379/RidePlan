@@ -632,6 +632,9 @@ fun RideSheet(
     /** What the GPX file carries (#93), and where the choice is remembered. */
     gpxMode: GpxMode = GpxMode.BOTH,
     onGpxMode: (GpxMode) -> Unit = {},
+    /** Warn when a ride received by link computes differently from the sender's (#105); [onRouteDiffWarning] null = no "Don't warn again". */
+    routeDiffWarning: Boolean = true,
+    onRouteDiffWarning: ((Boolean) -> Unit)? = null,
 ) {
     val ride = state.ride ?: return
     val route = state.route
@@ -721,6 +724,7 @@ fun RideSheet(
             RouteSection(route, routeActions, ride)
             RideNotes(ride, route)
             RideDayRow(state)
+            RouteDifferenceSection(ride, routeDiffWarning, onRouteDiffWarning, actions?.openFile)
             FuelSection(state, routeActions, bike, fuelCost)
             RoadNotesSection(state, routeActions)
             CountryWarningsSection(ride)

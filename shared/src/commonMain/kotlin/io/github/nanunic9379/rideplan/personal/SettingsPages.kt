@@ -152,6 +152,7 @@ import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_reclaim
 import io.github.nanunic9379.rideplan.resources.mapdata_cleanup_title
 import io.github.nanunic9379.rideplan.resources.mapdata_unused_days
 import io.github.nanunic9379.rideplan.route.MapRetention
+import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.resources.mapdata_date
 import io.github.nanunic9379.rideplan.resources.mapdata_delete_title
 import io.github.nanunic9379.rideplan.resources.mapdata_free
@@ -165,6 +166,7 @@ import io.github.nanunic9379.rideplan.resources.mapdata_sub
 import io.github.nanunic9379.rideplan.resources.mapdata_title
 import io.github.nanunic9379.rideplan.resources.mapdata_update
 import io.github.nanunic9379.rideplan.resources.mapdata_update_failed
+import io.github.nanunic9379.rideplan.resources.mapdata_update_no_space
 import io.github.nanunic9379.rideplan.resources.mapdata_used
 import io.github.nanunic9379.rideplan.resources.mapdata_auto
 import io.github.nanunic9379.rideplan.resources.mapdata_auto_note
@@ -198,6 +200,8 @@ import io.github.nanunic9379.rideplan.resources.privacy_promise
 import io.github.nanunic9379.rideplan.resources.privacy_title
 import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.resources.route_diff_help
+import io.github.nanunic9379.rideplan.resources.route_diff_switch
 import io.github.nanunic9379.rideplan.resources.route_mobile_ask
 import io.github.nanunic9379.rideplan.resources.route_mobile_confirm
 import io.github.nanunic9379.rideplan.resources.settings_app
@@ -569,6 +573,10 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
                 store.update { it.copy(settings = it.settings.copy(tollEstimate = v)) }
             }
             GroupDivider()
+            SwitchRow(null, stringResource(Res.string.route_diff_switch), stringResource(Res.string.route_diff_help), s.routeDiffWarning) { v ->
+                store.update { it.copy(settings = it.settings.copy(routeDiffWarning = v)) }
+            }
+            GroupDivider()
             // Fuel prices and toll rates updated once a day (#436): next to the estimates that use them.
             SwitchRow(null, stringResource(Res.string.prices_auto_switch), stringResource(Res.string.prices_auto_help), s.autoPrices) { v ->
                 store.update { it.copy(settings = it.settings.copy(autoPrices = v)) }
@@ -762,7 +770,7 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
     var confirm by remember { mutableStateOf<MapDataItem?>(null) }
     var confirmMobile by remember { mutableStateOf<MapDataItem?>(null) }
     var updating by remember { mutableStateOf<String?>(null) }
-    var updateFailed by remember { mutableStateOf(false) }
+    var updateFailed by remember { mutableStateOf<RouteError?>(null) }
     LaunchedEffect(md, version) {
         val snapshot = withContext(Dispatchers.Default) {
             (md?.list().orEmpty()) to (md?.freeBytes() ?: 0L)
@@ -772,10 +780,11 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
     }
     fun update(item: MapDataItem, mobileConfirmed: Boolean) {
         updating = item.id
-        md?.update?.invoke(item, mobileConfirmed) { success ->
+        md?.update?.invoke(item, mobileConfirmed) { error ->
             updating = null
-            updateFailed = !success
-            if (success) version++
+            updateFailed = error
+            // A full phone (#111): the list and the free space are read again, so the rider sees what to remove.
+            if (error == null || error == RouteError.NO_SPACE) version++
         } ?: run { updating = null }
     }
     SubPage(stringResource(Res.string.mapdata_title), onBack = { rides.back() }) {
@@ -843,7 +852,10 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
         } }
         Text(stringResource(Res.string.mapdata_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (md != null) CleanupSection(rides, store, items, loaded != null)
-        if (updateFailed) Text(stringResource(Res.string.mapdata_update_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        updateFailed?.let { error ->
+            val message = if (error == RouteError.NO_SPACE) Res.string.mapdata_update_no_space else Res.string.mapdata_update_failed
+            Text(stringResource(message), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        }
     }
     confirm?.let { item ->
         androidx.compose.material3.AlertDialog(

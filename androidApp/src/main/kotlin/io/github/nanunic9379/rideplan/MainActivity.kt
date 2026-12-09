@@ -483,7 +483,7 @@ class MainActivity : ComponentActivity() {
                 update = { item, mobileConfirmed, finished ->
                     val download = item.updateData
                     if (download == null || (!mobileConfirmed && mustAskForMobile())) {
-                        finished(false)
+                        finished(if (download == null) RouteError.NETWORK else RouteError.WIFI_ONLY)
                     } else lifecycleScope.launch {
                         try {
                             withContext(Dispatchers.IO) {
@@ -494,9 +494,12 @@ class MainActivity : ComponentActivity() {
                                     is AreasDownload -> router.download(download, isActive = { isActive }, progress)
                                 }
                             }
-                            finished(true)
+                            finished(null)
+                        } catch (e: RouteException) {
+                            // A full phone (#111) says so instead of blaming the connection.
+                            finished(e.error)
                         } catch (_: Exception) {
-                            finished(false)
+                            finished(RouteError.NETWORK)
                         }
                     }
                 },

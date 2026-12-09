@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan
 
+import android.app.ActivityManager
 import android.content.Context
 import com.valhalla.valhalla.Valhalla
 import com.valhalla.valhalla.ValhallaException
@@ -36,6 +37,8 @@ import io.github.nanunic9379.rideplan.route.PublishedArea
 import io.github.nanunic9379.rideplan.route.RoadNotes
 import io.github.nanunic9379.rideplan.route.RoutingArea
 import io.github.nanunic9379.rideplan.route.RoutingAreas
+import io.github.nanunic9379.rideplan.route.RoutingMemory
+import io.github.nanunic9379.rideplan.route.StorageFull
 import io.github.nanunic9379.rideplan.route.RoutingPack
 import io.github.nanunic9379.rideplan.route.RoutingCells
 import io.github.nanunic9379.rideplan.route.RoutingData
@@ -155,6 +158,13 @@ class RouteService(context: Context) {
     private fun cellsUsed(area: String): Long? {
         val f = files(area)
         return maxOf(usage.lastUsed(cellsItemId(area)) ?: 0L, f.manifest.lastModified(), f.installed.lastModified()).takeIf { it > 0 }
+    }
+
+    /** The engine's tile cache for this phone's memory (#111), see [RoutingMemory]. */
+    private val tileCacheBytes: Int by lazy {
+        val manager = app.getSystemService(ActivityManager::class.java)
+        val memory = ActivityManager.MemoryInfo().also { manager?.getMemoryInfo(it) }
+        RoutingMemory.cacheBytes(if (manager != null) memory.totalMem else 0L, manager?.isLowRamDevice == true)
     }
 
     private var engine: Valhalla? = null
@@ -333,7 +343,8 @@ class RouteService(context: Context) {
             }
             downloadRoadNotes(area, base, plan.cells)
         } catch (e: IOException) {
-            throw RouteException(if (dir.usableSpace < 50_000_000) RouteError.NO_SPACE else RouteError.NETWORK, e.javaClass.simpleName)
+            // A full phone (ENOSPC) while unpacking says so, not "network" (#111).
+            throw RouteException(StorageFull.downloadError(e, dir.usableSpace), e.javaClass.simpleName)
         } finally {
             installing -= plan.packs.map { PackRef(plan.area, it.id) }.toSet()
             staging.deleteRecursively()
@@ -532,7 +543,8 @@ class RouteService(context: Context) {
             if (!part.renameTo(tar(region))) throw IOException("rename")
             File(dir, region.id + ".json").writeText(region.toJson())
         } catch (e: IOException) {
-            throw RouteException(if (dir.usableSpace < 50_000_000) RouteError.NO_SPACE else RouteError.NETWORK, e.javaClass.simpleName)
+            // A full phone (ENOSPC) while unpacking says so, not "network" (#111).
+            throw RouteException(StorageFull.downloadError(e, dir.usableSpace), e.javaClass.simpleName)
         } finally {
             part.delete()
         }
@@ -661,14 +673,22 @@ class RouteService(context: Context) {
         }
         // Towns passed near need a wide radius (#29); by default the engine rejects it.
         // Hard exclusions carry the motorway ban under 150 cc (#8): off by default in Valhalla.
+        // Tile cache sized to the phone (#111): Valhalla's default of 1 GB is too much for 3 GB.
         val config = base.copy(
+            mjolnir = base.mjolnir?.copy(maxCacheSize = tileCacheBytes),
             serviceLimits = base.serviceLimits?.copy(
                 maxRadius = maxOf(base.serviceLimits?.maxRadius ?: 0, ValhallaRoute.PASS_RADIUS_M),
                 allowHardExclusions = true,
             ),
         )
         val manager = ValhallaConfigManager(app, ValhallaFile(app, "valhalla.json", dir))
-        return Valhalla(app, config, manager).also {
+        return try {
+            Valhalla(app, config, manager)
+        } catch (e: Exception) {
+            // The engine writes its configuration first: on a full phone that is "no space" (#111).
+            if (StorageFull.isNoSpace(e, dir.usableSpace)) throw RouteException(RouteError.NO_SPACE, e.javaClass.simpleName)
+            throw e
+        }.also {
             engine = it
             engineData = data.dataId
         }

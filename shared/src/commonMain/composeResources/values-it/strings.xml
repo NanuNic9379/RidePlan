@@ -499,6 +499,7 @@
     <string name="mapdata_stale">Più vecchi di 90 giorni</string>
     <string name="mapdata_update">Aggiorna dati stradali (%1$s)</string>
     <string name="mapdata_update_failed">Impossibile aggiornare i dati stradali. Controlla la connessione e riprova.</string>
+    <string name="mapdata_update_no_space">Spazio libero insufficiente sul telefono per aggiornare i dati stradali. Elimina da questo elenco i dati che non ti servono più e riprova.</string>
     <string name="mapdata_free">Liberi</string>
     <string name="mapdata_list">Sul telefono</string>
     <string name="mapdata_cells">Strade intorno ai tuoi giri</string>
@@ -1685,6 +1686,19 @@
     <string name="toll_estimate_note">Stima approssimativa con tariffe medie al km per le moto (classe A in Italia), indicative e non verificate con i concessionari (tariffe di %1$s). Il pedaggio reale può differire molto: dipende da dove entri ed esci e dal concessionario.</string>
     <string name="toll_estimate_switch">Mostra i pedaggi stimati</string>
     <string name="toll_estimate_help">Nella scheda del giro, una stima del pedaggio autostradale per le moto, calcolata sul telefono dal percorso. Compare solo se il percorso ha pedaggi.</string>
+    <string name="route_diff_title">Il tuo percorso differisce da quello dell'organizzatore di %1$s</string>
+    <string name="route_diff_detail">Il tuo telefono ha calcolato %1$s, quello dell'organizzatore %2$s.</string>
+    <string name="route_diff_reason_own_bike">Motivo probabile: la tua moto è sotto i 150 cc, quindi il tuo percorso evita le autostrade.</string>
+    <string name="route_diff_reason_sender_bike">Motivo probabile: la moto dell'organizzatore è sotto i 150 cc, quindi il suo percorso evita le autostrade.</string>
+    <string name="route_diff_reason_settings">Motivo probabile: hai cambiato le impostazioni del percorso arrivate con il giro.</string>
+    <string name="route_diff_reason_data">Motivo probabile: i tuoi dati stradali sono di una versione diversa da quelli dell'organizzatore. Aggiornare i dati della mappa può aiutare.</string>
+    <string name="route_diff_reason_unknown">Motivo probabile: dati stradali diversi, o una zona che manca sul tuo telefono.</string>
+    <string name="route_diff_gpx">Per fare esattamente la strada dell'organizzatore, chiedigli il file GPX (Condividi, File GPX) e aprilo.</string>
+    <string name="route_diff_open_gpx">Apri il GPX dell'organizzatore</string>
+    <string name="route_diff_hide">Nascondi</string>
+    <string name="route_diff_never">Non avvisarmi più</string>
+    <string name="route_diff_switch">Avvisa se un giro ricevuto è diverso</string>
+    <string name="route_diff_help">Quando un giro ricevuto con link o QR viene calcolato sul tuo telefono con una lunghezza diversa da quella dell'organizzatore, la scheda del giro lo dice e indica il motivo probabile.</string>
     <string name="prices_auto_switch">Aggiorna prezzi carburante e pedaggi</string>
     <string name="prices_auto_help">Una volta al giorno l'app scarica un piccolo file pubblico con i prezzi medi della benzina (Weekly Oil Bulletin UE, MIMIT per l'Italia) e le tariffe dei pedaggi per le moto. Non viene inviato nulla su di te. Con i dati stradali solo in Wi-Fi, aspetta il Wi-Fi. Disattivato: si usano i valori inclusi nell'app. Un prezzo scritto da te non viene mai sostituito.</string>
     <string name="toll_money">%1$s %2$s</string>

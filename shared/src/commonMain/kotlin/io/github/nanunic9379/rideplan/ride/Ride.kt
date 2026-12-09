@@ -141,7 +141,22 @@ data class Ride(
      * not chosen. Only the day, never a time: saved, and carried by links, QR and GPX files.
      */
     val date: Int? = null,
+    /**
+     * What the sender of a link computed (#105), to warn when this phone builds a different road.
+     * Transient: never saved, exported or shared again.
+     */
+    val sent: Sent? = null,
 ) {
+    /**
+     * The sender's [route] with the [stops] (point and kind) and [options] the link came with:
+     * once the rider changes the stops, there is nothing left to compare.
+     */
+    data class Sent(
+        val route: RideLink.SenderRoute,
+        val stops: List<Pair<LatLon, Stop.Kind>>,
+        val options: RouteOptions?,
+    )
+
     enum class Source {
         GPX, KML, GOOGLE_LINK, RIDEPLAN_LINK,
 

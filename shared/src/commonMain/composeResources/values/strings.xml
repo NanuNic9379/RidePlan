@@ -500,6 +500,7 @@
     <string name="mapdata_stale">Older than 90 days</string>
     <string name="mapdata_update">Update road data (%1$s)</string>
     <string name="mapdata_update_failed">Road data could not be updated. Check your connection and try again.</string>
+    <string name="mapdata_update_no_space">Not enough free space on the phone to update the road data. Delete data you no longer need from this list and try again.</string>
     <string name="mapdata_free">Free</string>
     <string name="mapdata_list">On the phone</string>
     <string name="mapdata_cells">Roads around your rides</string>
@@ -1686,6 +1687,19 @@
     <string name="toll_estimate_note">Rough estimate from approximate, indicative per-km rates for motorcycles (class A in Italy), not verified against the operators (rates of %1$s). Real tolls can differ a lot: they depend on where you enter and leave, and on the operator.</string>
     <string name="toll_estimate_switch">Show estimated tolls</string>
     <string name="toll_estimate_help">On the ride sheet, an estimated motorway toll for motorcycles, computed on your phone from the route. Shown only when the route has tolls.</string>
+    <string name="route_diff_title">Your route differs from the organiser's by %1$s</string>
+    <string name="route_diff_detail">Your phone computed %1$s, the organiser's phone %2$s.</string>
+    <string name="route_diff_reason_own_bike">Likely reason: your bike is under 150 cc, so your route stays off motorways.</string>
+    <string name="route_diff_reason_sender_bike">Likely reason: the organiser's bike is under 150 cc, so their route stays off motorways.</string>
+    <string name="route_diff_reason_settings">Likely reason: you changed the route settings the ride came with.</string>
+    <string name="route_diff_reason_data">Likely reason: your road data is a different version from the organiser's. Updating the map data may help.</string>
+    <string name="route_diff_reason_unknown">Likely reason: different road data, or an area missing on your phone.</string>
+    <string name="route_diff_gpx">To ride exactly the organiser's road, ask them for the GPX file (Share, GPX file) and open it.</string>
+    <string name="route_diff_open_gpx">Open the organiser's GPX</string>
+    <string name="route_diff_hide">Hide</string>
+    <string name="route_diff_never">Don't warn again</string>
+    <string name="route_diff_switch">Warn when a received ride differs</string>
+    <string name="route_diff_help">When a ride received by link or QR computes on your phone with a different length from the organiser's, the ride sheet says so and gives the likely reason.</string>
     <string name="prices_auto_switch">Update fuel prices and toll rates</string>
     <string name="prices_auto_help">Once a day, the app downloads a small public file with average petrol prices (EU Weekly Oil Bulletin, MIMIT for Italy) and motorcycle toll rates. Nothing about you is sent. With road data only on Wi-Fi, it waits for Wi-Fi. Off: the values built into the app are used. A price you type is never replaced.</string>
     <string name="toll_money">%2$s%1$s</string>
