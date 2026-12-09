@@ -120,6 +120,7 @@
     <string name="stop_edit_earlier">Prima</string>
     <string name="stop_edit_later">Dopo</string>
     <string name="stop_edit_remove">Togli</string>
+    <string name="stop_removed">Tappa rimossa</string>
     <string name="stop_edit_done">Fatto</string>
     <string name="route_cancel">Annulla</string>
     <string name="route_err_network">Errore di rete: i dati stradali non sono stati scaricati.</string>

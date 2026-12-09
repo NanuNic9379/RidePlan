@@ -120,6 +120,7 @@
     <string name="stop_edit_earlier">Antes</string>
     <string name="stop_edit_later">Después</string>
     <string name="stop_edit_remove">Quitar</string>
+    <string name="stop_removed">Parada quitada</string>
     <string name="stop_edit_done">Listo</string>
     <string name="route_cancel">Cancelar</string>
     <string name="route_err_network">Error de red: no se descargaron los datos de carreteras.</string>

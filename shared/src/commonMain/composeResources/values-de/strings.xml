@@ -120,6 +120,7 @@
     <string name="stop_edit_earlier">Früher</string>
     <string name="stop_edit_later">Später</string>
     <string name="stop_edit_remove">Entfernen</string>
+    <string name="stop_removed">Stopp entfernt</string>
     <string name="stop_edit_done">Fertig</string>
     <string name="route_cancel">Abbrechen</string>
     <string name="route_err_network">Netzwerkfehler: Die Straßendaten wurden nicht heruntergeladen.</string>

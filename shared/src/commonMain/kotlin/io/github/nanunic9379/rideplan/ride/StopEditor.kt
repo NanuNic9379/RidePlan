@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.snack_undo
 import io.github.nanunic9379.rideplan.resources.stop_edit_done
 import io.github.nanunic9379.rideplan.resources.stop_edit_earlier
 import io.github.nanunic9379.rideplan.resources.stop_edit_later
@@ -197,6 +198,8 @@ fun StopToolbar(
     onRemove: (Int) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Takes back the last stop edit (#104); null when there is nothing to undo. */
+    onUndo: (() -> Unit)? = null,
     /** While planning (#33) any stop can go; on a saved ride start and finish stay. */
     canRemove: Boolean = ride.canRemoveStop,
 ) {
@@ -226,6 +229,7 @@ fun StopToolbar(
                     enabled = canRemove,
                     modifier = Modifier.heightIn(min = Touch.Glove),
                 ) { Text(stringResource(Res.string.stop_edit_remove)) }
+                if (onUndo != null) TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = Touch.Glove)) { Text(stringResource(Res.string.snack_undo)) }
                 TextButton(onClick = onDone, modifier = Modifier.heightIn(min = Touch.Glove)) { Text(stringResource(Res.string.stop_edit_done)) }
             }
         }
