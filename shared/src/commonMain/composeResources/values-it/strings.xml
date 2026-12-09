@@ -1829,6 +1829,7 @@
     <string name="track_best_tag">Migliore</string>
     <string name="track_no_laps">Nessun giro completo trovato. La direzione della linea si impara al primo passaggio veloce.</string>
     <string name="whats_new_516_track_mode">Modalità pista, per imparare: in circuito RidePlan divide i giri da solo quando passi sul traguardo e mostra l’ultimo giro solo quando ti fermi ai box. I tempi restano sul telefono, niente classifiche. Spenta di base: attivala in Tu.</string>
+    <string name="whats_new_517_ride_mode">Ogni giro tiene la sua modalità di guida, mostrata sotto il nome: passare un giro a Curve non cambia più gli altri. Per usarla anche nei giri nuovi, spunta “Usa queste opzioni come predefinite”.</string>
     <plurals name="track_circuits_count">
         <item quantity="one">%1$d circuito</item>
         <item quantity="other">%1$d circuiti</item>
