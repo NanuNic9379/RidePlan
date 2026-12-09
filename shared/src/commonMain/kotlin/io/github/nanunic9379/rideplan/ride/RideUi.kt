@@ -666,6 +666,10 @@ fun RideSheet(
                 ) {
                     Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(stats(ride), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    // Each ride keeps its own riding mode (#101): shown even with the sheet collapsed.
+                    if (routeActions != null && ride.routable) {
+                        io.github.nanunic9379.rideplan.route.RidingModeLabel(state.options, Modifier.padding(top = 2.dp))
+                    }
                 }
                 actions?.shareGpx?.let { share ->
                     var asking by remember { mutableStateOf(false) }
