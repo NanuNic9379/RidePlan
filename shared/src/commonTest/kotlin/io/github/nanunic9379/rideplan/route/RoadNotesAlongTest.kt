@@ -141,6 +141,43 @@ class RoadNotesAlongTest {
     }
 
     @Test
+    fun cameraDirectionTagKeepsSameDirectionAndDropsOpposite() {
+        val ride = north(45.0, 45.5) // heading north (0 degrees)
+        val same = SpeedCamera("same", LatLon(45.1, 10.0001), 50, "0")
+        val opposite = SpeedCamera("opp", LatLon(45.2, 10.0001), 50, "180")
+        val cardinal = SpeedCamera("ne", LatLon(45.3, 10.0001), 50, "NE")
+        val side = SpeedCamera("east", LatLon(45.35, 10.0001), 50, "E")
+        val multi = SpeedCamera("multi", LatLon(45.4, 10.0001), 50, "S;N")
+        val untagged = SpeedCamera("none", LatLon(45.45, 10.0001), 50)
+        val found = RoadNotesAlong.cameras(ride, listOf(same, opposite, cardinal, side, multi, untagged))
+        assertEquals(listOf("same", "ne", "multi", "none"), found.map { it.camera.id })
+    }
+
+    @Test
+    fun cameraDirectionFollowsTheRideBearingOnTheWayBack() {
+        val ride = north(45.0, 45.3) + north(45.3, 45.0).drop(1)
+        val cam = SpeedCamera("n1", LatLon(45.1, 10.0), 50, "180")
+        val found = RoadNotesAlong.cameras(ride, listOf(cam))
+        assertEquals(1, found.size)
+        near(found.single().km, km(45.0, 45.3) + km(45.3, 45.1))
+    }
+
+    @Test
+    fun parseDirectionTag() {
+        assertEquals(listOf(90.0), RoadNotesAlong.parseDirections("90"))
+        assertEquals(listOf(45.0, 202.5), RoadNotesAlong.parseDirections(" ne ; SSW "))
+        assertEquals(listOf(0.0), RoadNotesAlong.parseDirections("360"))
+        assertEquals(emptyList(), RoadNotesAlong.parseDirections("forward"))
+        assertEquals(emptyList(), RoadNotesAlong.parseDirections("400;abc"))
+        assertEquals(emptyList(), RoadNotesAlong.parseDirections(null))
+        assertTrue(RoadNotesAlong.directionMatches(null, 10.0))
+        assertTrue(RoadNotesAlong.directionMatches("backward", 10.0))
+        assertTrue(RoadNotesAlong.directionMatches("350", 20.0)) // wraps around north
+        assertTrue(RoadNotesAlong.directionMatches("60", 0.0))
+        assertTrue(!RoadNotesAlong.directionMatches("61", 0.0))
+    }
+
+    @Test
     fun cameraPassedTwiceAppearsTwice() {
         val ride = north(45.0, 45.3) + north(45.3, 45.0).drop(1)
         val cam = SpeedCamera("n1", LatLon(45.1, 10.0))
