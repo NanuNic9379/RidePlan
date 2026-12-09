@@ -26,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
@@ -97,6 +98,10 @@ import io.github.nanunic9379.rideplan.ride.RideSheet
 import io.github.nanunic9379.rideplan.ride.StopHandles
 import io.github.nanunic9379.rideplan.personal.updateNotice
 import io.github.nanunic9379.rideplan.ride.StopToolbar
+import io.github.nanunic9379.rideplan.ride.StopUndoStack
+import io.github.nanunic9379.rideplan.ride.withStopsRestored
+import io.github.nanunic9379.rideplan.resources.snack_undo
+import io.github.nanunic9379.rideplan.resources.stop_removed
 import io.github.nanunic9379.rideplan.ride.rememberStopInteractions
 import io.github.nanunic9379.rideplan.ride.stopsEditable
 import io.github.nanunic9379.rideplan.ride.withStopAdded
@@ -666,10 +671,16 @@ private fun MapScreen(
         if (allZtl.isEmpty() || zoom < ZtlMap.MIN_ZOOM) return null
         return ZtlMap.at(allZtl, point, ZtlMap.TAP_SLOP_DP * ZtlMap.metresPerPoint(zoom, point.lat))
     }
+    // Undo for the stop edits of a saved or imported ride (#104); planning has its own in the draft.
+    val stopUndo = remember { StopUndoStack() }
+    var editCount by remember { mutableStateOf(0) }
+    LaunchedEffect(rides.stopsEdited, plan != null) { if (!rides.stopsEdited || plan != null) stopUndo.clear() }
     fun edit(change: (Ride) -> Ride) {
         val current = rides.ride ?: return
         val fresh = change(current)
         if (fresh === current) return
+        stopUndo.record(current.stops, fresh.stops)
+        editCount++
         rides.stopsEdited = true
         routeActions?.editStops?.invoke(fresh)
     }
@@ -743,6 +754,27 @@ private fun MapScreen(
         initialValue = if (rides.panelOpen) SheetValue.Expanded else SheetValue.PartiallyExpanded,
     )
     val scaffold = rememberBottomSheetScaffoldState(sheet)
+    fun undoStopEdit() {
+        val current = rides.ride ?: return
+        val back = stopUndo.undo(current.stops) ?: return
+        selected = null
+        rides.stopsEdited = true
+        routeActions?.editStops?.invoke(current.withStopsRestored(back))
+    }
+    val stopRemovedMessage = stringResource(Res.string.stop_removed)
+    val undoLabel = stringResource(Res.string.snack_undo)
+    fun removeStop(index: Int) {
+        selected = null
+        if (plan != null) { replan { it.withRemoved(index) }; return }
+        val before = rides.ride
+        edit { it.withStopRemoved(index) }
+        if (before == null || !before.stopsEditable || !before.canRemoveStop) return
+        val token = editCount
+        scope.launch {
+            scaffold.snackbarHostState.currentSnackbarData?.dismiss()
+            if (scaffold.snackbarHostState.showSnackbar(stopRemovedMessage, undoLabel, withDismissAction = false) == SnackbarResult.ActionPerformed && editCount == token) undoStopEdit()
+        }
+    }
     val density = LocalDensity.current
     val navBar = if (tabs) 0.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -923,7 +955,8 @@ private fun MapScreen(
                             selected = to
                             if (plan != null) replan { it.withReordered(from, to) } else edit { it.withStopReordered(from, to) }
                         },
-                        onRemove = { i -> selected = null; if (plan != null) replan { it.withRemoved(i) } else edit { it.withStopRemoved(i) } },
+                        onRemove = { i -> removeStop(i) },
+                        onUndo = if (plan == null && stopUndo.canUndo) ({ undoStopEdit() }) else null,
                         onDone = { selected = null },
                         // While planning the toolbar goes under the top bar and the mode chips.
                         modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding()

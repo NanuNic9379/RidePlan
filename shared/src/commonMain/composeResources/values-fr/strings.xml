@@ -120,6 +120,7 @@
     <string name="stop_edit_earlier">Avant</string>
     <string name="stop_edit_later">Après</string>
     <string name="stop_edit_remove">Retirer</string>
+    <string name="stop_removed">Étape retirée</string>
     <string name="stop_edit_done">Terminé</string>
     <string name="route_cancel">Annuler</string>
     <string name="route_err_network">Erreur réseau : les données routières n’ont pas été téléchargées.</string>

@@ -121,6 +121,7 @@
     <string name="stop_edit_earlier">Earlier</string>
     <string name="stop_edit_later">Later</string>
     <string name="stop_edit_remove">Remove</string>
+    <string name="stop_removed">Stop removed</string>
     <string name="stop_edit_done">Done</string>
     <string name="route_cancel">Cancel</string>
     <string name="route_err_network">Network error: the road data was not downloaded.</string>
