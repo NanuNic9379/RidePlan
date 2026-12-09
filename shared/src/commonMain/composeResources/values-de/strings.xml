@@ -961,6 +961,10 @@
     <string name="track_bans_partial">Nur ein Teil des Tracks konnte mit den Straßendaten geprüft werden.</string>
     <string name="track_bans_unchecked">Verbote nicht geprüft: Auf dem Handy gibt es keine Straßendaten für diesen Track.</string>
     <string name="track_bans_motorroad">%1$s auf Kraftfahrstraßen (blaues Schild), unter 150 cm³ nicht erlaubt</string>
+    <string name="track_recompute">Auf Straßen neu berechnen</string>
+    <string name="track_recompute_help">Macht aus dem Track Stopps und berechnet ihn auf Straßen, die dein Motorrad befahren darf. Der Original-Track bleibt: du kannst zu ihm zurück.</string>
+    <string name="track_recomputed">Auf Straßen aus dem importierten Track berechnet, ohne die für dein Motorrad verbotenen Straßen.</string>
+    <string name="track_recomputed_undo">Zurück zum Original-Track</string>
     <string name="route_bans_title">Diese Route nutzt Straßen, die für dein Motorrad nicht erlaubt sind</string>
     <string name="nav_end_title">Navigation beenden?</string>
     <string name="nav_end_confirm">Beenden</string>
@@ -1830,6 +1834,7 @@
     <string name="track_best_tag">Beste</string>
     <string name="track_no_laps">Keine vollständige Runde gefunden. Die Richtung der Linie wird bei der ersten schnellen Überfahrt gelernt.</string>
     <string name="whats_new_516_track_mode">Rennstreckenmodus, zum Lernen: auf der Rennstrecke trennt RidePlan die Runden von selbst, wenn du die Start-Ziel-Linie überquerst, und zeigt die letzte Runde erst, wenn du in der Box stehst. Die Zeiten bleiben auf deinem Handy, keine Ranglisten. Standardmäßig aus: schalte ihn unter Du ein.</string>
+    <string name="whats_new_518_recompute">Einen Track importiert, der eine für dein Motorrad gesperrte Straße nutzt? Tippe unter der Warnung auf Auf Straßen neu berechnen: RidePlan macht daraus Stopps und berechnet ihn auf erlaubten Straßen. Du kannst jederzeit zum Original-Track zurück.</string>
     <plurals name="track_circuits_count">
         <item quantity="one">%1$d Strecke</item>
         <item quantity="other">%1$d Strecken</item>

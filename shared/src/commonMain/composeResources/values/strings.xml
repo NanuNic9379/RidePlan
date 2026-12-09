@@ -962,6 +962,10 @@
     <string name="track_bans_partial">Only part of the track could be checked against the road data.</string>
     <string name="track_bans_unchecked">Road rules not checked: there is no road data for this track on the phone.</string>
     <string name="track_bans_motorroad">%1$s on motorroads (main roads with the blue sign), not allowed under 150 cc</string>
+    <string name="track_recompute">Recompute on roads</string>
+    <string name="track_recompute_help">Turns the track into stops and routes it on roads your bike may use. The original track stays: you can go back to it.</string>
+    <string name="track_recomputed">Routed on roads from the imported track, keeping away from the roads not allowed for your bike.</string>
+    <string name="track_recomputed_undo">Back to the original track</string>
     <string name="route_bans_title">This route uses roads not allowed for your bike</string>
     <string name="nav_end_title">End navigation?</string>
     <string name="nav_end_confirm">End</string>
@@ -1831,6 +1835,7 @@
     <string name="track_best_tag">Best</string>
     <string name="track_no_laps">No complete lap was found. The direction of the line is learned on the first fast pass over it.</string>
     <string name="whats_new_516_track_mode">Track mode, to learn: on a circuit RidePlan splits the laps by itself when you cross the start/finish line, and shows the last lap only once you stop in the pits. Times stay on your phone, no rankings. Off by default: turn it on in You.</string>
+    <string name="whats_new_518_recompute">Imported a track that uses a road closed to your bike? Tap Recompute on roads under the warning: RidePlan turns it into stops and routes it on legal roads. You can always go back to the original track.</string>
     <plurals name="track_circuits_count">
         <item quantity="one">%1$d circuit</item>
         <item quantity="other">%1$d circuits</item>

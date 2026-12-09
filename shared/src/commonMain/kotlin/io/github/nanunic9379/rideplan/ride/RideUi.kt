@@ -224,6 +224,24 @@ class RideScreenState {
     var panelOpen by mutableStateOf(true)
     /** The stops were edited on the map (#2): the camera stops re-framing the ride at every change. */
     var stopsEdited by mutableStateOf(false)
+    /**
+     * The imported track as it was before "Recompute on roads" (#76): the ride on screen is routed
+     * from it and [undoTrackRecompute] puts it back. Kept only while this ride is on screen.
+     */
+    var trackOriginal by mutableStateOf<Ride?>(null)
+        private set
+
+    /**
+     * "Recompute on roads" (#76): [ride]'s track becomes stops around the banned [stretches]; the
+     * ride to route is returned and the original is kept for [undoTrackRecompute].
+     */
+    fun recomputeTrack(ride: Ride, stretches: List<io.github.nanunic9379.rideplan.route.BanStretch>): Ride {
+        trackOriginal = ride
+        return io.github.nanunic9379.rideplan.route.TrackReroute.ride(ride, stretches)
+    }
+
+    /** The original track back, after [recomputeTrack]; null when there is none. */
+    fun undoTrackRecompute(): Ride? = trackOriginal.also { trackOriginal = null }
     private var navigatingState by mutableStateOf(false)
     /**
      * Turn-by-turn navigation of the ride on screen (#5). Starting it ends a track session first
@@ -325,7 +343,7 @@ class RideScreenState {
         busy = false
         held = null
         groupInvite = result.getOrNull()?.invite
-        result.onSuccess { ride = it.copy(invite = null); error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false; quickTrip = false }.onFailure { error = it }
+        result.onSuccess { ride = it.copy(invite = null); trackOriginal = null; error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false; quickTrip = false }.onFailure { error = it }
     }
 
     /**
@@ -691,7 +709,13 @@ fun RideSheet(
             RoadNotesSection(state, routeActions)
             CountryWarningsSection(ride)
             io.github.nanunic9379.rideplan.route.TollEstimateSection(ride, tollEstimate, onTollEstimate, tollRates)
-            TrackBansSection(ride, bike?.avoidsMotorways == true, routeActions?.checkTrack)
+            TrackBansSection(
+                ride, bike?.avoidsMotorways == true, routeActions?.checkTrack,
+                onRecompute = routeActions?.takeIf { !busy }?.let { actions -> { bans -> actions.editStops(state.recomputeTrack(ride, bans.stretches)) } },
+            )
+            if (routeActions != null) TrackRecomputedSection(state.trackOriginal) {
+                state.undoTrackRecompute()?.let(routeActions.editStops)
+            }
             MotorroadsSection(ride)
             if (route == RouteState.Idle && !Stages.active(ride)) offlineMap(ride)
             if (routeActions != null && ride.routable && route !is RouteState.NotCovered) {

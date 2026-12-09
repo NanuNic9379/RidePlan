@@ -3,9 +3,11 @@ package io.github.nanunic9379.rideplan.ride
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,10 +30,16 @@ import io.github.nanunic9379.rideplan.resources.track_bans_partial
 import io.github.nanunic9379.rideplan.resources.track_bans_roads
 import io.github.nanunic9379.rideplan.resources.track_bans_title
 import io.github.nanunic9379.rideplan.resources.track_bans_unchecked
+import io.github.nanunic9379.rideplan.resources.track_recompute
+import io.github.nanunic9379.rideplan.resources.track_recompute_help
+import io.github.nanunic9379.rideplan.resources.track_recomputed
+import io.github.nanunic9379.rideplan.resources.track_recomputed_undo
 import io.github.nanunic9379.rideplan.route.BanKind
 import io.github.nanunic9379.rideplan.route.TrackBans
 import io.github.nanunic9379.rideplan.route.unroutedTrack
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -49,12 +57,15 @@ private sealed interface BanCheck {
  * The ban check of an imported track drawn as it is (#9): roads closed to motorcycles and, for a
  * bike under 150 cc ([noMotorways]), motorways. [check] runs on the phone's road data (null = the
  * platform cannot check). Says nothing for a computed route: the engine already kept to the rules.
+ * [onRecompute] (#76): the rider asked to turn the track into stops routed on legal roads; null
+ * where there is no engine to route it.
  */
 @Composable
 fun TrackBansSection(
     ride: Ride,
     noMotorways: Boolean,
     check: (suspend (track: List<LatLon>, noMotorways: Boolean) -> TrackBans?)?,
+    onRecompute: ((TrackBans) -> Unit)? = null,
 ) {
     if (!ride.unroutedTrack || ride.track.size < 2) return
     val track = ride.track
@@ -64,7 +75,22 @@ fun TrackBansSection(
         val result = check?.let { runCatching { it(track, noMotorways) }.getOrNull() }
         state = if (result == null) BanCheck.Unchecked else BanCheck.Done(result)
     }
-    TrackBansContent(state)
+    TrackBansContent(state, onRecompute = onRecompute)
+}
+
+/**
+ * After "Recompute on roads" (#76): the ride on screen is routed from the imported track, and
+ * [onUndo] puts the original track back. Nothing is shown when there is no [original].
+ */
+@Composable
+fun TrackRecomputedSection(original: Ride?, onUndo: () -> Unit) {
+    if (original == null) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(Res.string.track_recomputed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick = onUndo, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
+            Text(stringResource(Res.string.track_recomputed_undo))
+        }
+    }
 }
 
 /**
@@ -79,7 +105,11 @@ fun MotorroadsSection(ride: Ride) {
 }
 
 @Composable
-private fun TrackBansContent(state: BanCheck, title: StringResource = Res.string.track_bans_title) {
+private fun TrackBansContent(
+    state: BanCheck,
+    title: StringResource = Res.string.track_bans_title,
+    onRecompute: ((TrackBans) -> Unit)? = null,
+) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     when (state) {
         BanCheck.Running -> Unit
@@ -118,6 +148,15 @@ private fun TrackBansContent(state: BanCheck, title: StringResource = Res.string
                     }
                 }
                 if (bans.partial) Text(stringResource(Res.string.track_bans_partial), style = MaterialTheme.typography.bodySmall, color = muted)
+            }
+            if (onRecompute != null) {
+                // Recompute on roads (#76): an explicit action, the original track can come back.
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OutlinedButton(onClick = { onRecompute(bans) }, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
+                        Text(stringResource(Res.string.track_recompute))
+                    }
+                    Text(stringResource(Res.string.track_recompute_help), style = MaterialTheme.typography.bodySmall, color = muted)
+                }
             }
         }
     }

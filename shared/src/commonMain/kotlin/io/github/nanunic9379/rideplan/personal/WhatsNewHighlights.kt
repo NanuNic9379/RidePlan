@@ -31,6 +31,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_512_picture
 import io.github.nanunic9379.rideplan.resources.whats_new_511_always_on
 import io.github.nanunic9379.rideplan.resources.whats_new_514_license
 import io.github.nanunic9379.rideplan.resources.whats_new_516_track_mode
+import io.github.nanunic9379.rideplan.resources.whats_new_518_recompute
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -153,6 +154,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             516,
             listOf(Highlight(AppIcons.Timer, Res.string.whats_new_516_track_mode)),
+        ),
+        // "Recompute on roads" from the warning on an imported track with banned roads (#76).
+        WhatsNewRelease(
+            518,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_518_recompute)),
         ),
     )
 
