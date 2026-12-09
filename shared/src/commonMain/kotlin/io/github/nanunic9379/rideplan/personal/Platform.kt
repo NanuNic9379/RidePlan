@@ -89,6 +89,13 @@ class PlatformActions(
      * offline or on an error. Null = not offered on this platform.
      */
     val fetchWeather: (suspend (String) -> String)? = null,
+    /**
+     * Picks a photo with the system photo picker (no storage permission) and turns it into a
+     * profile picture: centred square, [io.github.nanunic9379.rideplan.live.RiderPicture.SIZE_PX]
+     * pixels, re-encoded so no EXIF or location is kept. Null when nothing was picked or the photo
+     * could not be read. Null action = not offered on this platform (iOS for now).
+     */
+    val pickPicture: (suspend () -> io.github.nanunic9379.rideplan.live.RiderPicture?)? = null,
     /** "Add to home screen" for a saved ride (#170); null where the launcher cannot pin shortcuts. */
     val rideShortcut: RideShortcutActions? = null,
     /** Group positions between nearby bikes over Bluetooth (#201); null = not offered (iOS for now). */

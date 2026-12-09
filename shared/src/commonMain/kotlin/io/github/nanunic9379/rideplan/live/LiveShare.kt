@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
@@ -27,6 +28,8 @@ class LiveShareSource(
     val relays: () -> List<String>,
     /** The rider's private zones (#6). */
     val zones: () -> List<PrivateZone>,
+    /** The profile picture to share with the group, null when there is none or its switch is off. */
+    val picture: () -> RiderPicture? = { null },
 )
 
 /** Position sharing in progress (#199). [startedAtMs]: on the hub's monotonic clock. */
@@ -133,6 +136,18 @@ class LiveShareHub(
                 }
             }
         }
+
+        override fun pictures(ride: io.github.nanunic9379.rideplan.ride.Ride, savedId: String?): Flow<Map<String, RiderPicture>> {
+            val group = groupFor(savedId) ?: return emptyFlow()
+            return flow {
+                val positions = acquire(group) ?: return@flow
+                try {
+                    emitAll(positions.pictures)
+                } finally {
+                    release(group)
+                }
+            }
+        }
     }
 
     /** Starts sending this rider's position to the group of [savedId]; false when it has none. */
@@ -143,6 +158,7 @@ class LiveShareHub(
         val positions = acquire(group) ?: return false
         sending = positions
         sendingGroup = group.id
+        positions.picture = currentPicture()
         schedule = ShareSchedule()
         lastStop = null
         val started = clock()
@@ -162,6 +178,8 @@ class LiveShareHub(
         timer = null
         val id = sendingGroup
         sending?.stopNearby()
+        // Not sent any more: the next sharing reads the switch again.
+        sending?.picture = null
         sending = null
         sendingGroup = null
         status = null
@@ -184,10 +202,14 @@ class LiveShareHub(
         // Bikes in range hear every position too: no reason to slow down without a relay (#201).
         val reachable = connected || nearby != null
         val out = schedule.next(fix, now, zones, reachable, saver = batterySaver)
+        // The switch may have changed while sharing: the next position brings the change along.
+        positions.picture = currentPicture()
         val next = current.copy(inPrivateZone = schedule.inPrivateZone, offline = !connected, nearby = nearby != null)
         if (next != current) status = next
         if (out != null) scope.launch(sendContext) { runCatching { positions.send(out) } }
     }
+
+    private fun currentPicture(): RiderPicture? = runCatching { source?.picture?.invoke() }.getOrNull()
 
     private fun acquire(group: RideGroup): LivePositions? {
         entries[group.id]?.let { it.users++; return it.positions }

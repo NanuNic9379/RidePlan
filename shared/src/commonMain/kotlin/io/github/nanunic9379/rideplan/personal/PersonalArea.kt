@@ -74,7 +74,7 @@ fun PersonalArea(
             Surface(Modifier.fillMaxSize()) {
                 when (top) {
                     is Dest.RideDetail -> RideDetailPage(store, rides, importActions, top.id, snackbar, platform, undoSnackbar, navigation)
-                    Dest.EditProfile -> EditProfilePage(store, rides)
+                    Dest.EditProfile -> EditProfilePage(store, rides, platform?.pickPicture)
                     Dest.Stats -> StatsPage(store, rides)
                     Dest.Trends -> RidingTrendsPage(store, rides)
                     Dest.Garage -> GaragePage(store, rides)
