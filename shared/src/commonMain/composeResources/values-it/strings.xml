@@ -28,6 +28,13 @@
     <string name="share_trim_ends">Togli il primo e l’ultimo km</string>
     <string name="share_confirm">File GPX</string>
     <string name="share_gpx_for">Per navigatori e altre app: esporta il giro come file GPX.</string>
+    <string name="gpx_mode_label">Cosa contiene il file GPX</string>
+    <string name="gpx_mode_route">Navigatore (percorso)</string>
+    <string name="gpx_mode_track">Solo traccia</string>
+    <string name="gpx_mode_both">Entrambi</string>
+    <string name="gpx_mode_route_hint">Per Garmin Zūmo e TomTom: un percorso con punti di forma ogni pochi km e dopo ogni svolta, così il navigatore resta sulle stesse strade.</string>
+    <string name="gpx_mode_track_hint">Solo la strada come traccia, con le tappe. Per app e navigatori che seguono una traccia.</string>
+    <string name="gpx_mode_both_hint">Percorso con punti di forma e traccia nello stesso file: il navigatore li mostra entrambi, scegli tu quale seguire.</string>
     <string name="share_qr">QR e link</string>
     <string name="share_qr_for">Per chi usa RidePlan: può scansionare il codice o aprire il giro dal link.</string>
     <string name="qr_title">Inquadra con la fotocamera</string>
@@ -1850,4 +1857,5 @@
     <string name="ride_day_set">Scegli il giorno</string>
     <string name="ride_day_clear">Nessuna data</string>
     <string name="whats_new_521_ride_day">Il giorno del giro e le strade che hai scelto di evitare, come un passo chiuso d’inverno, ora restano col giro e viaggiano nel link, nel QR e nel file GPX.</string>
+    <string name="whats_new_524_satnav_gpx">I file GPX per Garmin Zūmo e TomTom ora hanno punti di forma lungo la strada, così il navigatore resta sulle stesse strade di RidePlan. Quando condividi scegli percorso, traccia o entrambi.</string>
 </resources>

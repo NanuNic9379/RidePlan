@@ -176,10 +176,14 @@ fun RideDetailPage(
             ride, store.data.privateZones, onDismiss = { sharing = false },
             canRideTogether = groups != null,
             inGroup = groups?.groupFor(id) != null,
-        ) { out, asLink, together ->
+            gpxMode = store.data.settings.gpxMode,
+        ) { out, asLink, together, mode ->
             sharing = false
             if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: rides.options, groupKeyToShare(groups, id, together, store.data.profile.name))
-            else share(out, name)
+            else {
+                store.update { it.copy(settings = it.settings.copy(gpxMode = mode)) }
+                share(out, name, mode)
+            }
         }
     }
     qr?.let { QrDialog(it, actions?.shareText, onDismiss = { qr = null }) }

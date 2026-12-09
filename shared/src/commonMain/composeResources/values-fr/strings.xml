@@ -28,6 +28,13 @@
     <string name="share_trim_ends">Retirer le premier et le dernier km</string>
     <string name="share_confirm">Fichier GPX</string>
     <string name="share_gpx_for">Pour les applis GPS et autres outils de navigation : exporte la balade en fichier GPX.</string>
+    <string name="gpx_mode_label">Ce que contient le fichier GPX</string>
+    <string name="gpx_mode_route">GPS (itinéraire)</string>
+    <string name="gpx_mode_track">Trace seule</string>
+    <string name="gpx_mode_both">Les deux</string>
+    <string name="gpx_mode_route_hint">Pour Garmin Zūmo et TomTom : un itinéraire avec des points de forme tous les quelques km et après chaque virage, pour que le GPS reste sur les mêmes routes.</string>
+    <string name="gpx_mode_track_hint">Seulement la route en trace, avec les arrêts. Pour les applis et GPS qui suivent une trace.</string>
+    <string name="gpx_mode_both_hint">Itinéraire avec points de forme et trace dans un seul fichier : le GPS affiche les deux, tu choisis lequel suivre.</string>
     <string name="share_qr">QR et lien</string>
     <string name="share_qr_for">Pour les personnes qui utilisent RidePlan : elles peuvent scanner le code ou ouvrir la balade avec le lien.</string>
     <string name="qr_title">Scanne avec l’appareil photo</string>
@@ -1851,4 +1858,5 @@
     <string name="ride_day_set">Choisir le jour</string>
     <string name="ride_day_clear">Pas de date</string>
     <string name="whats_new_521_ride_day">Le jour de la sortie et les routes que vous avez choisi d’éviter, comme un col fermé en hiver, restent désormais avec la sortie et voyagent dans son lien, son QR code et son fichier GPX.</string>
+    <string name="whats_new_524_satnav_gpx">Les fichiers GPX pour Garmin Zūmo et TomTom ont maintenant des points de forme le long de la route, pour que le GPS reste sur les mêmes routes que RidePlan. Au partage, choisis itinéraire, trace ou les deux.</string>
 </resources>

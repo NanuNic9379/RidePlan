@@ -303,6 +303,11 @@ data class AppSettings(
      * Off until the rider turns it on, in the You tab where the sessions start.
      */
     val trackMode: Boolean = false,
+    /**
+     * What a shared GPX file carries (#93): satnav route, track or both. Both by default, as
+     * before; the route now has shaping points so a Zūmo or TomTom follows the same roads.
+     */
+    val gpxMode: io.github.nanunic9379.rideplan.ride.GpxMode = io.github.nanunic9379.rideplan.ride.GpxMode.BOTH,
     /** Days after which unused downloaded map and road data are removed; 0 = never (#266). */
     val mapCleanupDays: Int = 0,
     /**
