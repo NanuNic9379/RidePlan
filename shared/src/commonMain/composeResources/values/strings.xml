@@ -1845,4 +1845,10 @@
         <item quantity="one">%1$d session</item>
         <item quantity="other">%1$d sessions</item>
     </plurals>
+    <string name="weekdays_long">Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday</string>
+    <string name="ride_day_text">%1$s, %2$s</string>
+    <string name="ride_day_none">No ride day chosen</string>
+    <string name="ride_day_set">Choose day</string>
+    <string name="ride_day_clear">No date</string>
+    <string name="whats_new_521_ride_day">The ride day and the roads you chose to avoid, like a pass closed in winter, now stay with the ride and travel in its link, QR code and GPX file.</string>
 </resources>

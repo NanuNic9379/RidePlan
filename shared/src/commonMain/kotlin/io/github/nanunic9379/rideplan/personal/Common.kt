@@ -63,6 +63,8 @@ import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.date_medium
 import io.github.nanunic9379.rideplan.resources.months_long
+import io.github.nanunic9379.rideplan.resources.ride_day_text
+import io.github.nanunic9379.rideplan.resources.weekdays_long
 import io.github.nanunic9379.rideplan.resources.months_short
 import io.github.nanunic9379.rideplan.resources.nav_back
 import io.github.nanunic9379.rideplan.resources.ride_km
@@ -115,6 +117,14 @@ fun monthLong(month: Int): String = stringResource(Res.string.months_long).split
 fun dateText(millis: Long): String {
     val (d, m, y) = civilDate(millis)
     return stringResource(Res.string.date_medium, d, monthShort(m), y)
+}
+
+/** "Sunday, Nov 30, 2026": the ride day (#79), [day] in days since 1970-01-01. */
+@Composable
+fun rideDayText(day: Int): String {
+    val weekday = stringResource(Res.string.weekdays_long).split('|')
+        .getOrElse(io.github.nanunic9379.rideplan.ride.RideDate.weekday(day) - 1) { "" }
+    return stringResource(Res.string.ride_day_text, weekday, dateText(day * 86_400_000L))
 }
 
 /** OpenStreetMap's YYYY-MM-DD dates formatted using the app language. */

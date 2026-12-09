@@ -709,6 +709,7 @@ fun RideSheet(
         ) {
             RouteSection(route, routeActions, ride)
             RideNotes(ride, route)
+            RideDayRow(state)
             FuelSection(state, routeActions, bike, fuelCost)
             RoadNotesSection(state, routeActions)
             CountryWarningsSection(ride)

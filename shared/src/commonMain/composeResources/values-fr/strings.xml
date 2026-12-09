@@ -1845,4 +1845,10 @@
         <item quantity="one">%1$d session</item>
         <item quantity="other">%1$d sessions</item>
     </plurals>
+    <string name="weekdays_long">lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche</string>
+    <string name="ride_day_text">%1$s %2$s</string>
+    <string name="ride_day_none">Aucun jour choisi</string>
+    <string name="ride_day_set">Choisir le jour</string>
+    <string name="ride_day_clear">Pas de date</string>
+    <string name="whats_new_521_ride_day">Le jour de la sortie et les routes que vous avez choisi d’éviter, comme un col fermé en hiver, restent désormais avec la sortie et voyagent dans son lien, son QR code et son fichier GPX.</string>
 </resources>

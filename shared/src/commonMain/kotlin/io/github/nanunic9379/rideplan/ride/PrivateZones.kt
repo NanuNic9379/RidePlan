@@ -174,7 +174,15 @@ data class SharePreview(
                 stop.plan != null && zones.any { it.contains(stop.point) }
             } else 0
             var out = if (hideZones) PrivateZones.apply(ride, zones) else ride
-            if (trimEnds && out.line.size >= 2) out = PrivateEnds.trim(out)
+            // A road avoided inside a private zone (#79) would point at it: it stays on the phone.
+            if (hideZones) out = out.copy(avoid = out.avoid.filterNot { a -> a.area.any { p -> zones.any { it.contains(p) } } })
+            if (trimEnds && out.line.size >= 2) {
+                // Same for one in the first or last km that are trimmed off.
+                val ends = listOfNotNull(out.line.firstOrNull(), out.line.lastOrNull())
+                out = PrivateEnds.trim(out).let { t ->
+                    t.copy(avoid = t.avoid.filterNot { a -> a.area.any { p -> ends.any { distanceKm(it, p) <= PrivateEnds.KM } } })
+                }
+            }
             return SharePreview(ride, out, hiddenPlans)
         }
     }

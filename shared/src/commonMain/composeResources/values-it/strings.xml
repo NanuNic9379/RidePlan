@@ -1844,4 +1844,10 @@
         <item quantity="one">%1$d turno</item>
         <item quantity="other">%1$d turni</item>
     </plurals>
+    <string name="weekdays_long">lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica</string>
+    <string name="ride_day_text">%1$s %2$s</string>
+    <string name="ride_day_none">Nessun giorno scelto</string>
+    <string name="ride_day_set">Scegli il giorno</string>
+    <string name="ride_day_clear">Nessuna data</string>
+    <string name="whats_new_521_ride_day">Il giorno del giro e le strade che hai scelto di evitare, come un passo chiuso d’inverno, ora restano col giro e viaggiano nel link, nel QR e nel file GPX.</string>
 </resources>
