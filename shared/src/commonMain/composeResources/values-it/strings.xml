@@ -492,6 +492,7 @@
     <string name="mapdata_stale">Più vecchi di 90 giorni</string>
     <string name="mapdata_update">Aggiorna dati stradali (%1$s)</string>
     <string name="mapdata_update_failed">Impossibile aggiornare i dati stradali. Controlla la connessione e riprova.</string>
+    <string name="mapdata_update_no_space">Spazio libero insufficiente sul telefono per aggiornare i dati stradali. Elimina da questo elenco i dati che non ti servono più e riprova.</string>
     <string name="mapdata_free">Liberi</string>
     <string name="mapdata_list">Sul telefono</string>
     <string name="mapdata_cells">Strade intorno ai tuoi giri</string>

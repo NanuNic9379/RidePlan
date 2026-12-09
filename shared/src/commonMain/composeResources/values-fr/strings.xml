@@ -493,6 +493,7 @@
     <string name="mapdata_stale">Plus anciennes que 90 jours</string>
     <string name="mapdata_update">Mettre à jour les données routières (%1$s)</string>
     <string name="mapdata_update_failed">Impossible de mettre à jour les données routières. Vérifiez la connexion et réessayez.</string>
+    <string name="mapdata_update_no_space">Pas assez d’espace libre sur le téléphone pour mettre à jour les données routières. Supprimez de cette liste les données dont vous n’avez plus besoin et réessayez.</string>
     <string name="mapdata_free">Libres</string>
     <string name="mapdata_list">Sur le téléphone</string>
     <string name="mapdata_cells">Routes autour de tes balades</string>
