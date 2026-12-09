@@ -1772,6 +1772,13 @@
     <string name="nearby_denied">Allow nearby devices to use Bluetooth between bikes.</string>
     <string name="live_share_nearby">Sharing with riders nearby over Bluetooth, no internet</string>
     <string name="whats_new_510_nearby">Riders nearby over Bluetooth: turn it on in the Group menu and bikes within about 50 m see each other even without signal. Only the encrypted position goes over the air, it is off by default and uses a little more battery.</string>
+    <string name="profile_picture_title">Picture for group rides</string>
+    <string name="profile_picture_choose">Choose picture</string>
+    <string name="profile_picture_change">Change picture</string>
+    <string name="profile_picture_remove">Remove</string>
+    <string name="profile_picture_share">Show my picture to my group</string>
+    <string name="profile_picture_share_sub">Off by default. Only the riders of your ride group see it, encrypted like your position, while you share your position. The photo is cropped and made small, nothing else from it is kept.</string>
+    <string name="whats_new_512_picture">A picture for group rides: choose one in your profile and turn on “Show my picture to my group”. The riders of your group see it on the map and in the Group menu, encrypted like your position; without it they see your initials.</string>
     <string name="whats_new_511_always_on">Always-on detection: automatic ride recording (You tab) and crash detection without navigation (Crash alert) are now settings of their own. Once on, they keep working in the background, also after a restart, until you turn them off, and listen slowly while the phone is still.</string>
-    <string name="whats_new_513_license">New license: RidePlan stays free for you, your friends and your club. The code is source available, free for personal and non-commercial use; companies that want to use or sell it need a commercial license. Details in You, About and updates, Licences.</string>
+    <string name="whats_new_514_license">New license: RidePlan stays free for you, your friends and your club. The code is source available, free for personal and non-commercial use; companies that want to use or sell it need a commercial license. Details in You, About and updates, Licences.</string>
 </resources>

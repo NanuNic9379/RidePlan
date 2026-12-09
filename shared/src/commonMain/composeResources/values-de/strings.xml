@@ -1771,6 +1771,13 @@
     <string name="nearby_denied">Erlaube Geräte in der Nähe, um Bluetooth zwischen den Motorrädern zu nutzen.</string>
     <string name="live_share_nearby">Teilen mit Fahrern in der Nähe über Bluetooth, ohne Internet</string>
     <string name="whats_new_510_nearby">Fahrer in der Nähe über Bluetooth: im Menü Gruppe einschalten, und Motorräder im Umkreis von etwa 50 m sehen sich auch ohne Empfang. Über Funk geht nur der verschlüsselte Standort, es ist standardmäßig aus und braucht etwas mehr Akku.</string>
+    <string name="profile_picture_title">Bild für Gruppenfahrten</string>
+    <string name="profile_picture_choose">Bild wählen</string>
+    <string name="profile_picture_change">Bild ändern</string>
+    <string name="profile_picture_remove">Entfernen</string>
+    <string name="profile_picture_share">Mein Bild meiner Gruppe zeigen</string>
+    <string name="profile_picture_share_sub">Standardmäßig aus. Nur die Fahrer deiner Gruppe sehen es, verschlüsselt wie dein Standort, während du deinen Standort teilst. Das Foto wird zugeschnitten und verkleinert, sonst wird nichts davon behalten.</string>
+    <string name="whats_new_512_picture">Ein Bild für Gruppenfahrten: wähle eins in deinem Profil und schalte „Mein Bild meiner Gruppe zeigen“ ein. Die Fahrer deiner Gruppe sehen es auf der Karte und im Menü Gruppe, verschlüsselt wie dein Standort; ohne Bild sehen sie deine Initialen.</string>
     <string name="whats_new_511_always_on">Erkennung, die an bleibt: Die automatische Fahrtaufzeichnung (Tab Du) und die Sturzerkennung ohne Navigation (Sturzalarm) sind jetzt eigene Einstellungen. Einmal eingeschaltet arbeiten sie im Hintergrund weiter, auch nach einem Neustart, bis du sie ausschaltest, und lauschen nur selten, solange das Telefon still liegt.</string>
-    <string name="whats_new_513_license">Neue Lizenz: RidePlan bleibt kostenlos für dich, deine Freunde und deinen Club. Der Quellcode ist einsehbar, kostenlos für private und nicht kommerzielle Nutzung; Unternehmen, die die App nutzen oder verkaufen wollen, brauchen eine kommerzielle Lizenz. Details unter Du, Info und Updates, Lizenzen.</string>
+    <string name="whats_new_514_license">Neue Lizenz: RidePlan bleibt kostenlos für dich, deine Freunde und deinen Club. Der Quellcode ist einsehbar, kostenlos für private und nicht kommerzielle Nutzung; Unternehmen, die die App nutzen oder verkaufen wollen, brauchen eine kommerzielle Lizenz. Details unter Du, Info und Updates, Lizenzen.</string>
 </resources>

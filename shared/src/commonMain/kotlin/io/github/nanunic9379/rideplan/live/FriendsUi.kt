@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,6 +80,9 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.maplibre.compose.expressions.dsl.asString
 import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.expressions.dsl.convertToColor
+import org.maplibre.compose.expressions.dsl.image
+import androidx.compose.ui.unit.DpSize
 import org.maplibre.compose.expressions.dsl.eq
 import org.maplibre.compose.expressions.dsl.feature
 import org.maplibre.compose.expressions.dsl.format
@@ -152,6 +156,12 @@ fun rememberLiveFriends(
         }
     }
     LaunchedEffect(live) {
+        feed.pictures(ride, savedId).collect {
+            live.state.pictures(it)
+            arrived.trySend(Unit)
+        }
+    }
+    LaunchedEffect(live) {
         while (true) {
             val (p, along, line) = current
             val snapshot = live.state.update(p, along, line, Clock.System.now().toEpochMilliseconds())
@@ -196,17 +206,23 @@ fun friendDistanceText(f: FriendView): String? {
     }
 }
 
-/** Hand-made GeoJSON: one point per friend, with the initial, the label and whether it is stale. */
+/**
+ * Hand-made GeoJSON: one point per friend, with the initials (none when a picture covers the
+ * disc), the colour, the id, the label and whether it is stale.
+ */
 internal fun friendsJson(friends: List<FriendView>, label: (FriendView) -> String): String {
     if (friends.isEmpty()) return EMPTY_FEATURES
     return friends.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { f ->
-        val props = """"i":${JsonPrimitive(f.initial)},"l":${JsonPrimitive(label(f))},"s":"${if (f.stale) "1" else "0"}""""
+        val initials = if (f.picture != null) "" else f.initial
+        val props = """"i":${JsonPrimitive(initials)},"c":"${riderColor(f.nickname).hex()}","k":${JsonPrimitive(f.id)},""" +
+            """"l":${JsonPrimitive(label(f))},"s":"${if (f.stale) "1" else "0"}""""
         """{"type":"Feature","properties":{$props},"geometry":{"type":"Point","coordinates":[${f.point.lon},${f.point.lat}]}}"""
     }
 }
 
 /**
- * Friends on the map (#200): a purple disc with the initial and the nickname under it. Without
+ * Friends on the map (#200): a disc of their colour with their initials, or their picture when
+ * they share one, and the nickname under it. Without
  * news for a while the marker fades and its label also says how old it is, so the colour is
  * never the only sign. [detailed] (the ride map): the label always says the last update and the
  * distance from you, see [friendMarkerLabel]. Drawn above the route and the stops.
@@ -220,6 +236,23 @@ fun FriendMarkerLayers(friends: List<FriendView>, detailed: Boolean = false) {
     val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
     FriendLayers("friends-fresh", source, stale = false, opacity = 1f)
     FriendLayers("friends-stale", source, stale = true, opacity = 0.45f)
+    // One small layer per friend with a picture: a handful of riders at most.
+    friends.filter { it.picture != null }.forEach { f -> key(f.id) { FriendPictureLayer(f, source) } }
+}
+
+@Composable
+private fun FriendPictureLayer(f: FriendView, source: GeoJsonSource) {
+    val bitmap = rememberPictureBitmap(f.picture) ?: return
+    val painter = remember(bitmap) { RoundPicturePainter(bitmap) }
+    SymbolLayer(
+        id = "friends-picture-${f.id}",
+        source = source,
+        filter = feature["k"] eq const(f.id),
+        iconImage = image(painter, size = DpSize(32.dp, 32.dp)),
+        iconOpacity = const(if (f.stale) 0.45f else 1f),
+        iconAllowOverlap = const(true),
+        iconIgnorePlacement = const(true),
+    )
 }
 
 @Composable
@@ -229,7 +262,7 @@ private fun FriendLayers(id: String, source: GeoJsonSource, stale: Boolean, opac
         id = "$id-disc",
         source = source,
         filter = filter,
-        color = const(FriendColor),
+        color = feature["c"].convertToColor(),
         opacity = const(opacity),
         radius = const(13.dp),
         strokeColor = const(Color.White),
@@ -299,12 +332,7 @@ internal fun FriendRow(f: FriendView, showSpeed: Boolean, onGoTo: (() -> Unit)? 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Surface(shape = CircleShape, color = FriendColor, contentColor = Color.White, modifier = Modifier.size(48.dp).alpha(if (f.stale) 0.45f else 1f)) {
-            Box(contentAlignment = Alignment.Center) {
-                // The initial is part of the round badge: it does not follow large text (#118).
-                CapFontScale(1f) { Text(f.initial, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
-            }
-        }
+        RiderBadge(f.nickname, f.picture, 48.dp, faded = f.stale)
         Column(Modifier.weight(1f)) {
             Text(f.nickname, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(distance, age).joinToString(" · "), style = MaterialTheme.typography.bodyLarge)

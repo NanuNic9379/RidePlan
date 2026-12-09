@@ -34,7 +34,7 @@ involved. Terms and price are agreed case by case.
 
 ## Earlier versions
 
-Releases up to and including v0.1.512 were published under the GPL-3.0, and those copies stay
+Releases up to and including v0.1.513 were published under the GPL-3.0, and those copies stay
 available under it. The PolyForm Noncommercial License applies from the change that introduced
 this file onward.
 

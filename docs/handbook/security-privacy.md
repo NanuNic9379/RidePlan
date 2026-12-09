@@ -60,7 +60,7 @@ before publishing. The Nostr private key stays in an external signer app; RidePl
 
 | Item | Licence |
 |---|---|
-| RidePlan | PolyForm Noncommercial 1.0.0, commercial licenses on request ([LICENSE](https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE), [COMMERCIAL.md](https://github.com/NanuNic9379/RidePlan/blob/main/COMMERCIAL.md)); releases up to v0.1.512 remain under GPL-3.0 |
+| RidePlan | PolyForm Noncommercial 1.0.0, commercial licenses on request ([LICENSE](https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE), [COMMERCIAL.md](https://github.com/NanuNic9379/RidePlan/blob/main/COMMERCIAL.md)); releases up to v0.1.513 remain under GPL-3.0 |
 | Libraries | Listed with licences in the app (Settings, About, Licences), generated from `Licences.kt` and checked by `data/test_licences.py` |
 | Map and road data | OpenStreetMap contributors, ODbL 1.0; extracts from openstreetmap.fr and Geofabrik |
 | Map tiles | OpenFreeMap (OpenMapTiles); the OSM credit is shown on the map |

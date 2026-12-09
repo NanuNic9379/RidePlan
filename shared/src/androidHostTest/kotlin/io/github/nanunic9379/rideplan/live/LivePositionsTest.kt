@@ -365,4 +365,55 @@ class LivePositionsTest {
         assertNull(q.speedKmh)
         assertNull(q.headingDeg)
     }
+
+    /** A small valid "JPEG" for the tests: the magic bytes and some filler. */
+    private fun jpeg(fill: Int): RiderPicture =
+        RiderPicture.of(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()) + ByteArray(3000) { (it * fill).toByte() })!!
+
+    @Test
+    fun pictureGoesToTheGroupOnceEncryptedAndCanBeRemoved() = runBlocking {
+        val fake = FakeRelays()
+        val alice = member(fake, "Alice")
+        val bob = member(fake, "Bob")
+        val eve = member(fake, "Eve", otherSecret)
+        val bobInbox = bob.inbox()
+        val eveInbox = eve.inbox()
+        listOf(alice, bob, eve).forEach { it.awaitConnected() }
+        val picture = jpeg(7)
+        alice.picture = picture
+
+        alice.send(milan)
+        bobInbox.next()
+        val bobPictures = withTimeout(5_000) { bob.pictures.first { it.isNotEmpty() } }
+        assertEquals(mapOf(alice.rider to picture), bobPictures)
+        // Eve, in another group, gets neither the position nor the picture.
+        eveInbox.nothingWithin(100)
+        assertTrue(eve.pictures.first().isEmpty())
+
+        // Sent once, not with every position.
+        val before = fake.publishedEvents().count { it.kind == PictureCodec.KIND }
+        assertEquals(2, before) // once, to each of the two relays
+        alice.send(milan.copy(lat = 45.47))
+        bobInbox.next()
+        assertEquals(before, fake.publishedEvents().count { it.kind == PictureCodec.KIND })
+
+        // The relays saw only ciphertext: no image bytes in any form.
+        val everything = fake.transcript.joinToString("\n")
+        assertFalse(everything.contains(picture.encode().take(40)))
+        assertFalse(everything.contains("\"a\":"))
+
+        // Switched off: the next position carries a removal.
+        alice.picture = null
+        alice.send(milan.copy(lat = 45.48))
+        bobInbox.next()
+        withTimeout(5_000) { bob.pictures.first { it.isEmpty() } }
+
+        // The cache goes with the group connection.
+        alice.picture = picture
+        alice.send(milan.copy(lat = 45.49))
+        withTimeout(5_000) { bob.pictures.first { it.isNotEmpty() } }
+        bob.close()
+        assertTrue(bob.pictures.first().isEmpty())
+        listOf(alice, eve).forEach { it.close() }
+    }
 }

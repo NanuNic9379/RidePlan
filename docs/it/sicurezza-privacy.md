@@ -138,7 +138,7 @@ I dettagli sono nella sezione "Sharing your position with the group" di [PRIVACY
 
 | Elemento | Licenza |
 |---|---|
-| RidePlan | PolyForm Noncommercial 1.0.0, licenza commerciale su richiesta ([LICENSE](https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE), [COMMERCIAL.md](https://github.com/NanuNic9379/RidePlan/blob/main/COMMERCIAL.md), in inglese); le release fino alla v0.1.512 restano sotto GPL-3.0 |
+| RidePlan | PolyForm Noncommercial 1.0.0, licenza commerciale su richiesta ([LICENSE](https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE), [COMMERCIAL.md](https://github.com/NanuNic9379/RidePlan/blob/main/COMMERCIAL.md), in inglese); le release fino alla v0.1.513 restano sotto GPL-3.0 |
 | Librerie | Elencate con le licenze nell'app, generate da `Licences.kt` e controllate da `data/test_licences.py` |
 | Dati di mappa e strade | Contributori di OpenStreetMap, ODbL 1.0; estratti da openstreetmap.fr e Geofabrik |
 | Tile della mappa | OpenFreeMap (OpenMapTiles); il credito OSM è mostrato sulla mappa |

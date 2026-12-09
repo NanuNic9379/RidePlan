@@ -43,8 +43,11 @@ data class FriendView(
     val gapM: Double?,
     /** Typical speed while riding, from the speeds they shared (#433); null until there is enough riding. */
     val cruiseKmh: Int? = null,
+    /** The profile picture they share with the group; null = none, drawn with [initial]. */
+    val picture: RiderPicture? = null,
 ) {
-    val initial: String get() = nickname.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+    /** One or two letters from the nickname, for a friend without a picture. */
+    val initial: String get() = riderInitials(nickname)
 
     /** About how fast they ride now, the middle of the shared speed bucket; null when stopped, unknown or stale. */
     val nowKmh: Double?
@@ -81,6 +84,13 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
     private val latches = HashMap<String, Latch>()
     /** Cruising speed of each friend (#433), from the speeds received. */
     private val cruise = HashMap<String, CruisingSpeed>()
+    /** The pictures the friends share, by id: kept apart from the positions, they arrive rarely. */
+    private var pictures: Map<String, RiderPicture> = emptyMap()
+
+    /** The pictures of the group as they are now ([FriendsFeed.pictures]). */
+    fun pictures(byId: Map<String, RiderPicture>) {
+        pictures = byId
+    }
 
     /**
      * Merges positions as they arrive, from the relays and over Bluetooth alike (#201): the most
@@ -103,6 +113,7 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
         alongHint.clear()
         latches.clear()
         cruise.clear()
+        pictures = emptyMap()
     }
 
     /**
@@ -126,6 +137,7 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
                 straightM = me?.let { distanceKm(it, p.point) * 1000 },
                 gapM = if (along != null && myAlongM != null) along - myAlongM else null,
                 cruiseKmh = cruise[p.id]?.kmh(nowMs),
+                picture = pictures[p.id],
             )
         }.sortedWith(compareByDescending<FriendView> { it.gapM ?: Double.NEGATIVE_INFINITY }.thenBy { it.straightM ?: Double.MAX_VALUE })
         val warnings = ArrayList<FriendWarning>()

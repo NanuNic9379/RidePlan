@@ -72,7 +72,7 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 Source available, free for personal and non-commercial use:
 [PolyForm Noncommercial License 1.0.0](LICENSE). Selling it or using it in a company's business
 needs a commercial license, available on request: see [COMMERCIAL.md](COMMERCIAL.md).
-Releases up to and including v0.1.512 remain available under the GPL-3.0.
+Releases up to and including v0.1.513 remain available under the GPL-3.0.
 The name and logo are not covered by the license: see [TRADEMARKS.md](TRADEMARKS.md).
 Map data © OpenStreetMap contributors, ODbL license.
 
