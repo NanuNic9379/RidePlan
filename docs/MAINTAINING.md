@@ -69,7 +69,7 @@ python3 data/valhalla_version.py --check
    available. Fix the cause and rerun that area, then confirm its Release and the `routing-index`
    asset.
 5. After a successful run, inspect the target Release for `cells.json` and the referenced packs,
-   fuel lists, and `road-notes.json`. Italy's workflow publishes to `routing-data`; other areas use
+   fuel lists, `road-notes.json` and `places.tsv.gz` (place index, #90). Italy's workflow publishes to `routing-data`; other areas use
    the Release name configured in `data/routing-areas.json`.
 
 The scheduled workflows run monthly on the first day at 02:00 UTC for Italy and 03:00 UTC for

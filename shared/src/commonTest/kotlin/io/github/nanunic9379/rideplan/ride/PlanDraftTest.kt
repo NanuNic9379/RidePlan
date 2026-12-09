@@ -27,6 +27,24 @@ class PlanDraftTest {
     }
 
     @Test
+    fun aPlaceFoundByNameGoesWhereItAddsTheLeastDetour() {
+        // Menaggio lies between Como and Colico: it goes in the middle, with its name.
+        val d = PlanDraft().withTap(como).withTap(colico).withPlaceAtBest("Menaggio", menaggio)
+        assertEquals(listOf(como, menaggio, colico), d.points)
+        assertEquals(listOf(null, "Menaggio", null), d.placeNames)
+        // Beyond the last stop: added at the end.
+        val e = PlanDraft().withTap(como).withTap(menaggio).withPlaceAtBest("Colico", colico)
+        assertEquals(listOf(como, menaggio, colico), e.points)
+        // A round trip keeps its finish last.
+        val loop = PlanDraft().withTap(como).withTap(colico).withRoundTrip().withPlaceAtBest("Lecco", lecco)
+        assertEquals(listOf(como, lecco, colico, como), loop.points)
+        // With no start yet it is simply the start; one step back with "Undo last".
+        val first = PlanDraft().withPlaceAtBest("Como", como)
+        assertEquals(listOf(como), first.points)
+        assertEquals(listOf(como, colico), d.undone().points)
+    }
+
+    @Test
     fun theChosenBikeGoesToTheRide() {
         val d = PlanDraft(bikeId = "s").withTap(como).withTap(menaggio)
         assertEquals("s", d.ride().bikeId)

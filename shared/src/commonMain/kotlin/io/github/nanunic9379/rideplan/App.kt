@@ -932,11 +932,22 @@ private fun MapScreen(
                             plan,
                             onBack = { if (!rides.askBeforeLeavingPlan()) { routeActions?.cancel?.invoke(); rides.goHome() } },
                             onUndo = { selected = null; replan { it.undone() } },
-                            searchPlaces = routeActions?.searchPlaces,
+                            // Online only on tap, and only while the rider leaves it on (#90).
+                            searchPlaces = routeActions?.searchPlaces?.takeIf { store?.data?.settings?.onlinePlaceSearch != false },
                             onPlaceSelected = { place ->
                                 if (rides.loop != null) replan { it.withStart(place.point, place.name) }
-                                else replan { it.withPlace(place.name, place.point) }
+                                else replan { it.withPlaceAtBest(place.name, place.point) }
                                 scope.launch { state.flyTo(place.point) }
+                            },
+                            // Nearest to the last stop, or to the middle of the map, first (#90).
+                            searchOffline = routeActions?.searchPlacesOffline?.let { offline ->
+                                { query: String ->
+                                    val near = plan.points.lastOrNull() ?: state.cameraPosition.center.let { runCatching { LatLon(it.latitude, it.longitude) }.getOrNull() }
+                                    offline(query, near)
+                                }
+                            },
+                            onTurnOffOnline = store?.let { st ->
+                                { st.update { it.copy(settings = it.settings.copy(onlinePlaceSearch = false)) } }
                             },
                         )
                         RidingModeChips(

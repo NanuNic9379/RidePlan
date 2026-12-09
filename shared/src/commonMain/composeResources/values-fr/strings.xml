@@ -1873,4 +1873,21 @@
     <string name="ride_day_clear">Pas de date</string>
     <string name="whats_new_521_ride_day">Le jour de la sortie et les routes que vous avez choisi d’éviter, comme un col fermé en hiver, restent désormais avec la sortie et voyagent dans son lien, son QR code et son fichier GPX.</string>
     <string name="whats_new_524_satnav_gpx">Les fichiers GPX pour Garmin Zūmo et TomTom ont maintenant des points de forme le long de la route, pour que le GPS reste sur les mêmes routes que RidePlan. Au partage, choisis itinéraire, trace ou les deux.</string>
+    <string name="plan_search_offline_none">Pas encore de lieux hors ligne pour cette zone : ils arrivent avec ses données routières.</string>
+    <string name="plan_search_offline_empty">Introuvable parmi les lieux de votre téléphone</string>
+    <string name="plan_search_online">Chercher en ligne</string>
+    <string name="plan_search_online_off">Ne plus proposer</string>
+    <string name="plan_search_online_note">Envoie seulement le texte saisi à la recherche de lieux du téléphone.</string>
+    <string name="place_search_online_switch">Recherche de lieux en ligne</string>
+    <string name="place_search_online_help">Pendant la planification, « Chercher en ligne » envoie seulement le texte saisi à la recherche de lieux du téléphone, et seulement quand vous le touchez. Désactivé : la recherche utilise seulement les lieux de votre téléphone.</string>
+    <string name="place_kind_city">Ville</string>
+    <string name="place_kind_town">Petite ville</string>
+    <string name="place_kind_village">Village</string>
+    <string name="place_kind_hamlet">Hameau</string>
+    <string name="place_kind_peak">Sommet</string>
+    <string name="place_kind_pass">Col</string>
+    <string name="place_kind_viewpoint">Point de vue</string>
+    <string name="place_kind_castle">Château</string>
+    <string name="place_kind_lake">Lac</string>
+    <string name="whats_new_525_place_search">Cherchez des lieux hors ligne pendant la planification : tapez une ville, un col ou un sommet, comme Passo Gavia ou Bormio, et il est trouvé dans les données routières du téléphone, sans réseau. L’étape se place là où elle rallonge le moins. La recherche en ligne seulement quand vous la touchez, et vous pouvez la désactiver.</string>
 </resources>

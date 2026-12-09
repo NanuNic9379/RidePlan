@@ -42,6 +42,38 @@ data class PlanDraft(
     fun withPlace(name: String, point: LatLon): PlanDraft =
         if (points.lastOrNull() == point) this else changed(points + point, normalizedNames() + name.trim().take(MAX_NAME).ifBlank { null })
 
+    /**
+     * A place found by name (#90): put where it adds the shortest detour, between two stops or
+     * after the last one. A round trip keeps its finish last. With fewer than two stops it is
+     * simply the next one, like [withPlace].
+     */
+    fun withPlaceAtBest(name: String, point: LatLon): PlanDraft {
+        if (points.size < 2) return withPlace(name, point)
+        if (point in points) return this
+        val at = bestIndex(point)
+        val clean = name.trim().take(MAX_NAME).ifBlank { null }
+        return changed(points.toMutableList().also { it.add(at, point) }, normalizedNames().toMutableList().also { it.add(at, clean) })
+    }
+
+    /** Where [point] adds the least distance (straight lines): an index between stops, or [points].size for the end. */
+    internal fun bestIndex(point: LatLon): Int {
+        var best = points.size
+        var cost = if (isRoundTrip) Double.MAX_VALUE else distance(points.last(), point)
+        for (i in 1..points.lastIndex) {
+            val extra = distance(points[i - 1], point) + distance(point, points[i]) - distance(points[i - 1], points[i])
+            if (extra < cost) {
+                cost = extra
+                best = i
+            }
+        }
+        return best
+    }
+
+    private fun distance(a: LatLon, b: LatLon): Double {
+        val x = (b.lon - a.lon) * kotlin.math.cos((a.lat + b.lat) / 2 * kotlin.math.PI / 180)
+        return kotlin.math.hypot(x, b.lat - a.lat)
+    }
+
     /** "Use my position": where the rider is becomes the start, before anything already tapped. */
     fun withStartHere(point: LatLon): PlanDraft = if (points.firstOrNull() == point) this else changed(listOf(point) + points, listOf(null) + normalizedNames())
 

@@ -3,7 +3,7 @@
   python routing_data.py source CONFIG.json                     -> URL of the OpenStreetMap data
   python routing_data.py poly   CONFIG.json                     -> URL of the outline of the extract (.poly), or nothing
   python routing_data.py cells  CONFIG.json TILES_DIR OUTDIR BUILD OSM_DATE VALHALLA [FUEL.geojsonseq]
-                                [--outline=AREA.poly] [--notes=road-notes.json]
+                                [--outline=AREA.poly] [--notes=road-notes.json] [--places=places.tsv.gz]
                                                                -> one .zip pack per grid cell, plus cells.json
                                                                   (and one fuel station list per cell, #7)
   python routing_data.py stale  CELLS.json < NAMES             -> old packs to remove from the Release
@@ -31,6 +31,11 @@ as it is and only changes what is published.)
 
 Road notes (#61): with --notes, cells.json lists road-notes.json with its size and SHA-256, so the
 app keeps only the exact file of this build.
+
+Place index (#90): with --places, cells.json lists places.tsv.gz (data/places.py) the same way,
+under "places". One file per area, so search works on the whole area once its road data is on
+the phone. App versions without #90 ignore the extra field; builds without it still work in the
+app, which then offers only the online search.
 """
 import hashlib
 import json
@@ -72,6 +77,9 @@ MAX_RELEASE_ASSETS = 1000
 # Same limit as the app (RoadNotes.MAX_BYTES): a bigger file would be refused on the phone.
 MAX_NOTES_BYTES = 16_000_000
 
+# Same limit as the app (PlaceIndex.MAX_BYTES) and data/places.py.
+MAX_PLACES_BYTES = 32_000_000
+
 # A pack is kept when its square meets the outline grown by this much (degrees, about 10 km):
 # cells along the edge hold part of the area's roads.
 OUTLINE_MARGIN = 0.1
@@ -83,9 +91,9 @@ def release_problems(packs):
                 for p in packs if p["bytes"] >= MAX_ASSET_BYTES]
     # Each cell can also carry a fuel station list (#7): one more file in the Release.
     files = len(packs) + sum(1 for p in packs if "fuel" in p)
-    # Plus cells.json and road-notes.json (#13), replaced in place.
-    if 2 * files + 2 > MAX_RELEASE_ASSETS:
-        problems.append(f"{len(packs)} packs and their side files: an update needs {2 * files + 2} files, "
+    # Plus cells.json, road-notes.json (#13) and places.tsv.gz (#90), replaced in place.
+    if 2 * files + 3 > MAX_RELEASE_ASSETS:
+        problems.append(f"{len(packs)} packs and their side files: an update needs {2 * files + 3} files, "
                         f"over the {MAX_RELEASE_ASSETS}-file limit of a Release; split the area")
     return problems
 
@@ -201,11 +209,11 @@ def split_area(sizes, area_bbox, rings=None):
     return kept, dropped
 
 
-def notes_entry(path):
-    """The cells.json entry of road-notes.json (#61): name in the Release, size, SHA-256."""
+def notes_entry(path, limit=MAX_NOTES_BYTES):
+    """The cells.json entry of road-notes.json (#61) or places.tsv.gz (#90): name in the Release, size, SHA-256."""
     size = os.path.getsize(path)
-    if not 0 < size <= MAX_NOTES_BYTES:
-        sys.exit(f"{path} is {size} bytes: the app reads only 1 to {MAX_NOTES_BYTES}")
+    if not 0 < size <= limit:
+        sys.exit(f"{path} is {size} bytes: the app reads only 1 to {limit}")
     return {"file": os.path.basename(path), "bytes": size, "sha256": sha256(path)}
 
 
@@ -295,7 +303,8 @@ def write_fuel(outdir, build, cell_ids, stations):
     return entries
 
 
-def cells(config_path, tiles_dir, outdir, build, osm_date, valhalla, fuel_path=None, outline=None, notes=None):
+def cells(config_path, tiles_dir, outdir, build, osm_date, valhalla, fuel_path=None, outline=None, notes=None,
+          places=None):
     area = load(config_path)["bbox"]
     groups = {}  # (pack level, id) -> [relative paths]
     sizes = {}  # (pack level, id) -> tile bytes
@@ -365,6 +374,8 @@ def cells(config_path, tiles_dir, outdir, build, osm_date, valhalla, fuel_path=N
     data = {"format": FORMAT, "build": build, "osmDate": osm_date, "valhalla": valhalla, "packs": packs}
     if notes:
         data["roadNotes"] = notes_entry(notes)
+    if places:
+        data["places"] = notes_entry(places, MAX_PLACES_BYTES)
     with open(os.path.join(outdir, "cells.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
     cell_sizes = sorted(p["bytes"] for p in packs if p["level"] == 1)

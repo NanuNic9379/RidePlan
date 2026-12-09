@@ -54,7 +54,7 @@ Source: [`components.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 |---|---|---|
 | Profile, rides, zones, garage, settings, recorded tracks | One JSON file read and written by `ProfileStore` | A corrupt file is set aside as a backup and the app starts from a new profile. Included in the user's backup file. See [Data model](data-model.md). |
 | Nostr settings (relays, followed rides) | Separate file (`SocialStore`) | Not in the backup; removed by "Delete all data". |
-| Road data | App files, one folder per area (`cells.json`, packs, fuel lists, `road-notes.json`) | Checked against the Valhalla version of the app before use. |
+| Road data | App files, one folder per area (`cells.json`, packs, fuel lists, `road-notes.json`, `places.tsv.gz`) | Checked against the Valhalla version of the app before use. |
 | Offline ride maps | `maplibre.db` in the app files folder (MapLibre offline packs) | Pack metadata is a small JSON (`RideMapInfo`). Moved out of the cache folder so Android does not empty it. |
 | Small preferences | `SharedPreferences` (`map`, `route`, `navigation`, `whats_new`, `updates`) | Route options, map state, update dismissals. |
 | Downloaded update APK | `files/updates/` | One at a time; checksum and installed signer history verified before install handoff. |
@@ -87,7 +87,7 @@ and `USE_FULL_SCREEN_INTENT`; `TURN_SCREEN_ON` for the navigation battery saver;
 | Google short links (`maps.app.goo.gl`) | Only the redirects are read when importing a pasted link | `RideIntake.kt`, `ShortLink.kt` |
 | Open-Meteo (`api.open-meteo.com`) | Weather along the ride, on the rider's tap: rounded stop points only, data CC BY 4.0 | `RideWeather.kt`, `WeatherFetch.kt` |
 | Nostr relays | Optional publishing/following of rides and photo spots; encrypted live group position receive/send | `social/`, `live/`, `AndroidNostrSigner.kt` |
-| Phone text-to-speech, geocoder, location | Voice, place search, position | Android platform |
+| Phone text-to-speech, geocoder, location | Voice, online place search (only on tap, #90), position | Android platform |
 
 ## iOS status
 

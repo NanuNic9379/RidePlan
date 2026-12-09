@@ -87,6 +87,8 @@ import io.github.nanunic9379.rideplan.resources.weather_help
 import io.github.nanunic9379.rideplan.resources.weather_switch
 import io.github.nanunic9379.rideplan.resources.loop_switch
 import io.github.nanunic9379.rideplan.resources.loop_switch_help
+import io.github.nanunic9379.rideplan.resources.place_search_online_help
+import io.github.nanunic9379.rideplan.resources.place_search_online_switch
 import io.github.nanunic9379.rideplan.resources.fuel_map_toggle
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_note
 import io.github.nanunic9379.rideplan.resources.battery_saver_auto
@@ -597,6 +599,11 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             // The loop generator (#168) on the plan sheet: off hides "Loop from here".
             SwitchRow(AppIcons.Loop, stringResource(Res.string.loop_switch), stringResource(Res.string.loop_switch_help), s.loopRides) { v ->
                 store.update { it.copy(settings = it.settings.copy(loopRides = v)) }
+            }
+            GroupDivider()
+            // The online fallback of the place search while planning (#90); also turned off from its panel.
+            SwitchRow(AppIcons.Search, stringResource(Res.string.place_search_online_switch), stringResource(Res.string.place_search_online_help), s.onlinePlaceSearch) { v ->
+                store.update { it.copy(settings = it.settings.copy(onlinePlaceSearch = v)) }
             }
             GroupDivider()
             SwitchRow(AppIcons.SpeedCameraMarker,stringResource(Res.string.speed_cameras), stringResource(Res.string.speed_cameras_text), s.speedCameras, preserveIconColors = true) { v ->

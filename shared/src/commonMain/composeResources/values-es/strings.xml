@@ -1873,4 +1873,21 @@
     <string name="ride_day_clear">Sin fecha</string>
     <string name="whats_new_521_ride_day">El día de la ruta y las carreteras que elegiste evitar, como un puerto cerrado en invierno, ahora se quedan con la ruta y viajan en su enlace, código QR y archivo GPX.</string>
     <string name="whats_new_524_satnav_gpx">Los archivos GPX para Garmin Zūmo y TomTom ahora llevan puntos de forma a lo largo de la carretera, para que el navegador siga las mismas carreteras que RidePlan. Al compartir eliges ruta, track o ambos.</string>
+    <string name="plan_search_offline_none">Aún no hay lugares sin conexión para esta zona: llegan con sus datos de carreteras.</string>
+    <string name="plan_search_offline_empty">No está entre los lugares de tu teléfono</string>
+    <string name="plan_search_online">Buscar en línea</string>
+    <string name="plan_search_online_off">No ofrecer</string>
+    <string name="plan_search_online_note">Envía solo el texto escrito a la búsqueda de lugares del teléfono.</string>
+    <string name="place_search_online_switch">Búsqueda de lugares en línea</string>
+    <string name="place_search_online_help">Al planificar, «Buscar en línea» envía solo el texto escrito a la búsqueda de lugares del teléfono, y solo cuando lo tocas. Desactivado: la búsqueda usa solo los lugares de tu teléfono.</string>
+    <string name="place_kind_city">Ciudad</string>
+    <string name="place_kind_town">Localidad</string>
+    <string name="place_kind_village">Pueblo</string>
+    <string name="place_kind_hamlet">Aldea</string>
+    <string name="place_kind_peak">Cima</string>
+    <string name="place_kind_pass">Puerto</string>
+    <string name="place_kind_viewpoint">Mirador</string>
+    <string name="place_kind_castle">Castillo</string>
+    <string name="place_kind_lake">Lago</string>
+    <string name="whats_new_525_place_search">Busca lugares sin conexión al planificar: escribe un pueblo, un puerto o una cima, como Passo Gavia o Bormio, y se encuentra en los datos de carreteras de tu teléfono, sin cobertura. La parada va donde menos alarga la ruta. La búsqueda en línea solo cuando la tocas, y puedes desactivarla.</string>
 </resources>

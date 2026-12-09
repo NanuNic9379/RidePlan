@@ -17,8 +17,16 @@ data class LatLon(val lat: Double, val lon: Double) {
     }
 }
 
-/** A place found by the platform geocoder. */
-data class PlaceResult(val name: String, val point: LatLon)
+/**
+ * A place found by name: in the offline index of the road data (#90, with [kind] and, for peaks
+ * and passes, [ele] in metres) or by the platform geocoder (both null).
+ */
+data class PlaceResult(
+    val name: String,
+    val point: LatLon,
+    val kind: io.github.nanunic9379.rideplan.route.PlaceKind? = null,
+    val ele: Int? = null,
+)
 
 /**
  * A stop with its name, if the source provides one.

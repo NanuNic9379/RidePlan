@@ -1873,4 +1873,21 @@
     <string name="ride_day_clear">No date</string>
     <string name="whats_new_521_ride_day">The ride day and the roads you chose to avoid, like a pass closed in winter, now stay with the ride and travel in its link, QR code and GPX file.</string>
     <string name="whats_new_524_satnav_gpx">GPX files for Garmin Zūmo and TomTom now carry shaping points along the road, so the satnav keeps to the same roads as RidePlan. Choose route, track or both when you share.</string>
+    <string name="plan_search_offline_none">No offline places for this area yet: they come with its road data.</string>
+    <string name="plan_search_offline_empty">Not found among the places on your phone</string>
+    <string name="plan_search_online">Search online</string>
+    <string name="plan_search_online_off">Don’t offer</string>
+    <string name="plan_search_online_note">Sends only the typed text to your phone’s place search.</string>
+    <string name="place_search_online_switch">Online place search</string>
+    <string name="place_search_online_help">While planning, “Search online” sends only the typed text to your phone’s place search, and only when you tap it. Off: search uses only the places on your phone.</string>
+    <string name="place_kind_city">City</string>
+    <string name="place_kind_town">Town</string>
+    <string name="place_kind_village">Village</string>
+    <string name="place_kind_hamlet">Hamlet</string>
+    <string name="place_kind_peak">Peak</string>
+    <string name="place_kind_pass">Pass</string>
+    <string name="place_kind_viewpoint">Viewpoint</string>
+    <string name="place_kind_castle">Castle</string>
+    <string name="place_kind_lake">Lake</string>
+    <string name="whats_new_525_place_search">Search places offline while planning: type a town, a pass or a peak, like Passo Gavia or Bormio, and it is found in the road data on your phone, without signal. The stop goes where it adds the least detour. Online search only when you tap it, and you can turn it off.</string>
 </resources>
