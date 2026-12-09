@@ -148,13 +148,14 @@ data class SavedRide(
     /** Unpaved kilometres (#85); null when unknown (older rides, GPX tracks). */
     val unpavedKm: Double? = null,
     /**
-     * The day the rider plans to ride it (#167, a first step of #79), as days since 1970-01-01
-     * on the phone's calendar; null = not chosen. Phone and backup only for now: never in a link,
-     * QR or GPX file.
+     * The day the rider plans to ride it (#167, #79), as days since 1970-01-01 on the phone's
+     * calendar; null = not chosen. Only the day: it travels in links, QR and GPX files too.
      */
     val date: Int? = null,
     /** The last weather forecast fetched for the ride (#167), kept for reading it without signal. */
     val forecast: io.github.nanunic9379.rideplan.ride.RideForecast? = null,
+    /** Roads the route keeps away from (#13, #79), e.g. a pass closed in winter. */
+    val avoid: List<SavedAvoid> = emptyList(),
 ) {
     val lastOpened: Long get() = openedAt ?: savedAt
     val lastRidden: Long? get() = ridden.maxOrNull()
@@ -191,6 +192,8 @@ data class SavedRide(
         version = version,
         sharedOptions = options?.let(RideLink::parseOptions),
         bikeId = bikeId,
+        date = date,
+        avoid = avoid.mapNotNull(SavedAvoid::toAvoidedRoad),
     )
 
     companion object {
@@ -215,6 +218,8 @@ data class SavedRide(
             legSeconds = ride.route?.legSeconds?.takeIf { it.size == ride.stops.size - 1 }?.map { kotlin.math.round(it) },
             tollKm = ride.route?.tollKm,
             unpavedKm = ride.route?.unpavedKm,
+            date = ride.date,
+            avoid = ride.avoid.map(SavedAvoid::of),
         )
     }
 
@@ -226,6 +231,13 @@ data class SavedRide(
         stops == other.stops && track == other.track && dayCap == other.dayCap
 
     /**
+     * Same road, same plans, same day and same roads avoided (#79): a change of any of them is a
+     * new version of the ride for the group (#11).
+     */
+    internal fun samePlanAs(other: SavedRide): Boolean =
+        sameRouteAs(other) && date == other.date && avoid == other.avoid
+
+    /**
      * The calculated shape of [old] when this one has none yet (reopened, not routed again), and
      * with it the route's leg times and road mix (#83, #85): they belong to that same road.
      */
@@ -235,6 +247,24 @@ data class SavedRide(
         } else {
             this
         }
+}
+
+/**
+ * A road to avoid (#13, #79): [area] is the closed ring sent to the engine, alternating lat and
+ * lon like [SavedRide.track].
+ */
+@Serializable
+data class SavedAvoid(val id: String, val name: String? = null, val area: List<Double> = emptyList()) {
+    fun toAvoidedRoad(): io.github.nanunic9379.rideplan.route.AvoidedRoad? {
+        val ring = area.chunked(2).filter { it.size == 2 }
+            .mapNotNull { runCatching { LatLon(it[0], it[1]) }.getOrNull() }
+        return if (id.isBlank() || ring.size < 3) null else io.github.nanunic9379.rideplan.route.AvoidedRoad(id, name, ring)
+    }
+
+    companion object {
+        fun of(road: io.github.nanunic9379.rideplan.route.AvoidedRoad) =
+            SavedAvoid(road.id, road.name, road.area.flatMap { listOf(it.lat, it.lon) })
+    }
 }
 
 /** Points kept of a calculated road: enough for a full-screen map, a few KB per ride. */
@@ -310,6 +340,8 @@ data class ProfileData(
             riddenSurface = old.riddenSurface,
             version = nextVersion(old, fresh, ride.version, now),
             update = old.update,
+            // The forecast knows which day and times it was asked for: a stale one is never shown.
+            forecast = old.forecast,
         ).keepingShapeOf(old)
         return copy(rides = listOf(saved) + rides.filter { it.id != newId }) to newId
     }
@@ -347,6 +379,9 @@ data class ProfileData(
             update = RideUpdate.between(old.toRide(), ride, now),
             // A newer version from a link carries no bike: the rider's choice stays.
             bikeId = ride.bikeId ?: old.bikeId,
+            // A link from an older app carries no day: the one already here stays.
+            date = ride.date ?: old.date,
+            forecast = old.forecast,
         )
         return copy(rides = listOf(saved) + rides.filter { it.id != old.id }) to old.id
     }
@@ -359,7 +394,7 @@ data class ProfileData(
     private fun nextVersion(old: SavedRide, fresh: SavedRide, incoming: RideVersion?, now: Long): RideVersion {
         val base = old.version ?: incoming ?: RideVersion.first(now)
         return when {
-            fresh.sameRouteAs(old) -> base
+            fresh.samePlanAs(old) -> base
             base.updatedAt >= old.lastOpened -> base.copy(updatedAt = now)
             else -> RideVersion(base.rideId, base.number + 1, "", now)
         }
@@ -371,7 +406,7 @@ data class ProfileData(
      */
     private fun isStale(old: SavedRide, fresh: SavedRide, incoming: RideVersion?): Boolean {
         val v = old.version ?: return false
-        return v.isNewerThan(incoming) && !fresh.sameRouteAs(old) && v.updatedAt < old.lastOpened
+        return v.isNewerThan(incoming) && !fresh.samePlanAs(old) && v.updatedAt < old.lastOpened
     }
 
     /** Plan of stop [index] (#10); null removes it. A changed plan counts as a change of the ride. */
@@ -386,8 +421,11 @@ data class ProfileData(
         if (fresh.sameRouteAs(r)) r else fresh.copy(version = nextVersion(r, fresh, null, now))
     }
 
-    /** The day the rider plans to ride [id] (#167); it does not change the ride's version. */
-    fun setRideDate(id: String, day: Int?): ProfileData = change(id) { it.copy(date = day) }
+    /** The day the rider plans to ride [id] (#167); a new day is a new version for the group (#79). */
+    fun setRideDate(id: String, day: Int?, now: Long): ProfileData = change(id) { r ->
+        val fresh = r.copy(date = day)
+        if (fresh.samePlanAs(r)) r else fresh.copy(version = nextVersion(r, fresh, null, now))
+    }
 
     /** Keeps the forecast just fetched for [id] (#167), for reading it again offline. */
     fun setForecast(id: String, forecast: io.github.nanunic9379.rideplan.ride.RideForecast?): ProfileData =

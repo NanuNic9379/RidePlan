@@ -70,6 +70,8 @@ import io.github.nanunic9379.rideplan.resources.sheet_title
 import io.github.nanunic9379.rideplan.resources.sheet_toll
 import io.github.nanunic9379.rideplan.resources.sheet_totals
 import io.github.nanunic9379.rideplan.resources.sheet_unpaved
+import io.github.nanunic9379.rideplan.resources.closure_avoiding
+import io.github.nanunic9379.rideplan.resources.closure_unnamed
 import io.github.nanunic9379.rideplan.resources.sheet_updated_note
 import io.github.nanunic9379.rideplan.resources.sheet_version
 import io.github.nanunic9379.rideplan.resources.update_added
@@ -216,12 +218,13 @@ fun RideSheetSection(
     if (shareText != null) {
         val name = title(saved)
         val zones = store.data.privateZones
+        val day = saved.date?.let { rideDayText(it) }
         OutlinedButton(
             onClick = {
                 shareText(
                     RideSheet.text(
                         ride, name, labels, saved.km, saved.seconds?.toDouble(), zones,
-                        legs = saved.legSeconds, tollKm = tollKm, unpavedKm = unpavedKm,
+                        legs = saved.legSeconds, tollKm = tollKm, unpavedKm = unpavedKm, day = day,
                     ),
                 )
             },
@@ -302,6 +305,7 @@ private fun sheetLabels(): RideSheet.Labels {
     val stopN = stringResource(Res.string.detail_stop_n, 999)
     val toll = stringResource(Res.string.sheet_toll, "\u0001")
     val unpaved = stringResource(Res.string.sheet_unpaved, "\u0001", "\u0002")
+    val avoiding = stringResource(Res.string.closure_avoiding, "\u0001")
     val distanceUnit = distanceUnit()
     val units = LocalUnits.current
     val km = { k: Double -> formatKm(units.of(k)) }
@@ -323,6 +327,8 @@ private fun sheetLabels(): RideSheet.Labels {
         clock = { m -> StopPlan.timeText(m, h24) },
         toll = { d -> toll.replace("\u0001", d) },
         unpaved = { d, p -> unpaved.replace("\u0001", d).replace("\u0002", p) },
+        avoiding = { road -> avoiding.replace("\u0001", road) },
+        unnamedRoad = stringResource(Res.string.closure_unnamed),
     )
 }
 

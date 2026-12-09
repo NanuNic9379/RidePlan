@@ -36,6 +36,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.personal.dateText
+import io.github.nanunic9379.rideplan.personal.rideDayText
+import io.github.nanunic9379.rideplan.resources.ride_day_clear
+import io.github.nanunic9379.rideplan.resources.ride_day_none
+import io.github.nanunic9379.rideplan.resources.ride_day_set
+import io.github.nanunic9379.rideplan.resources.weather_day
 import io.github.nanunic9379.rideplan.personal.distanceText
 import io.github.nanunic9379.rideplan.personal.monthLong
 import io.github.nanunic9379.rideplan.profile.civilDate
@@ -184,22 +189,15 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?) {
                 Text(stringResource(Res.string.closure_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             }
         }
-        // Rides have no date: today and now, unless the rider says when they leave.
-        var dayMillis by remember(ride.stops) { mutableStateOf(today()) }
+        // The ride's day (#79), chosen in the ride day row above; today until the rider picks one.
+        val dayMillis = ride.date?.let { it * DAY_MILLIS } ?: today()
         var minute by remember(ride.stops) { mutableStateOf(localMinutesOfDay()) }
-        var pickingDay by remember { mutableStateOf(false) }
         var pickingTime by remember { mutableStateOf(false) }
         val h24 = is24HourClock()
         val date = dateText(dayMillis)
-        if (pickingDay) RideDayPicker(dayMillis, onDismiss = { pickingDay = false }) { dayMillis = it; pickingDay = false }
         if (pickingTime) RideTimePicker(minute, h24, onDismiss = { pickingTime = false }) { minute = it; pickingTime = false }
-        if (closures.isNotEmpty() || ztl.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.closure_date, date), style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.weight(1f))
-                TextButton(onClick = { pickingDay = true }, modifier = Modifier.heightIn(min = Touch.Min)) {
-                    Text(stringResource(Res.string.closure_date_change))
-                }
-            }
+        if ((closures.isNotEmpty() || ztl.isNotEmpty()) && ride.date == null) {
+            Text(stringResource(Res.string.closure_date, date), style = MaterialTheme.typography.bodyMedium, color = muted)
         }
         if (closures.isNotEmpty()) {
             val (d, m, _) = civilDate(dayMillis)
@@ -381,7 +379,41 @@ private fun periodsText(ranges: List<DayRange>): String = ranges.map { r ->
 private fun dayText(d: MonthDay): String = stringResource(Res.string.closure_day, d.day, monthLong(d.month))
 
 /** Today at midnight UTC, as the date picker counts days. */
-private fun today(): Long = Clock.System.now().toEpochMilliseconds().floorDiv(86_400_000L) * 86_400_000L
+private fun today(): Long = Clock.System.now().toEpochMilliseconds().floorDiv(DAY_MILLIS) * DAY_MILLIS
+
+private const val DAY_MILLIS = 86_400_000L
+
+/**
+ * The ride day (#79) on the map's ride sheet: "Ride day: Sunday, Nov 30, 2026", chosen or cleared
+ * here. It is saved with the ride and travels in its link, QR and GPX file, so the group sees the
+ * same day. Not for a plan being drawn or a quick trip: those are not rides of the list.
+ */
+@Composable
+internal fun RideDayRow(state: RideScreenState) {
+    val ride = state.ride ?: return
+    if (state.plan != null || state.approachTo != null || state.quickTrip) return
+    var picking by remember { mutableStateOf(false) }
+    if (picking) RideDayPicker(ride.date?.let { it * DAY_MILLIS } ?: today(), onDismiss = { picking = false }) { millis ->
+        picking = false
+        state.ride = state.ride?.copy(date = millis.floorDiv(DAY_MILLIS).toInt())
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(AppIcons.Calendar, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Text(
+            ride.date?.let { stringResource(Res.string.weather_day, rideDayText(it)) } ?: stringResource(Res.string.ride_day_none),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = { picking = true }, modifier = Modifier.heightIn(min = Touch.Min)) {
+            Text(stringResource(if (ride.date == null) Res.string.ride_day_set else Res.string.closure_date_change))
+        }
+    }
+    if (ride.date != null) {
+        TextButton(onClick = { state.ride = state.ride?.copy(date = null) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+            Text(stringResource(Res.string.ride_day_clear))
+        }
+    }
+}
 
 /** The day of the ride: today or later. */
 @OptIn(ExperimentalMaterial3Api::class)

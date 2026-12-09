@@ -103,7 +103,10 @@ internal object Gpx {
         val storedTrack = if (track.size > MAX_STORED_TRACK_POINTS) {
             RideLink.simplify(track, MAX_STORED_TRACK_POINTS, IMPORT_SIMPLIFY_METRES, balancedSplits = true)
         } else track
-        return Ride(name, storedTrack, guessed, Ride.Source.GPX, dayCap = parsed.dayCap, version = parsed.version())
+        return Ride(
+            name, storedTrack, guessed, Ride.Source.GPX, dayCap = parsed.dayCap, version = parsed.version(),
+            date = parsed.date, avoid = parsed.avoid,
+        )
     }
 }
 
@@ -150,6 +153,8 @@ private data class GpxScanResult(
     val routeName: String?,
     val dayCap: DayCap?,
     val versionData: GpxVersionData?,
+    val date: Int? = null,
+    val avoid: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList(),
 ) {
     fun version(): RideVersion? = versionData?.version()
 }
@@ -171,6 +176,9 @@ private class GpxScanner(private val xml: String) {
     private var metadataDescription = ""
     private var versionAttributes: String? = null
     private var dayCap: DayCap? = null
+    private var date: Int? = null
+    /** The roads to avoid (#79), each already in the link form of [RideLink.avoidCode]. */
+    private val avoid = mutableListOf<String>()
     private var index = 0
 
     fun read(): GpxScanResult {
@@ -188,7 +196,8 @@ private class GpxScanner(private val xml: String) {
             }
         }
         return GpxScanResult(track, routePoints, waypoints, metadataName, trackName, routeName, dayCap,
-            versionAttributes?.let { GpxVersionData(it, metadataDescription) })
+            versionAttributes?.let { GpxVersionData(it, metadataDescription) }, date,
+            RideLink.parseAvoid(avoid.joinToString("\u001f")))
     }
 
     private fun appendLeafText(from: Int, to: Int) {
@@ -275,6 +284,15 @@ private class GpxScanner(private val xml: String) {
             if (dayCap == null) dayCap = xmlAttribute(attrs, "cap")?.let(RideLink::parseDayCap)
         }
         if (name == "version" && activePoint == null && stack.contains("metadata")) versionAttributes = attrs
+        // The ride day and the roads to avoid (#79).
+        if (name == "ride" && activePoint == null && stack.contains("metadata")) {
+            if (date == null) date = xmlAttribute(attrs, "date")?.let(RideDate::parse)
+        }
+        if (name == "avoid" && activePoint == null && stack.contains("metadata") && avoid.size < RideLink.MAX_AVOID) {
+            val clean = { s: String? -> s.orEmpty().replace('\u001f', ' ').replace('\u001e', ' ') }
+            avoid += listOf(clean(xmlAttribute(attrs, "id")), clean(xmlAttribute(attrs, "name")), clean(xmlAttribute(attrs, "area")))
+                .joinToString("\u001e")
+        }
         if (name in LEAF_TAGS && leafTag == null && !selfClosing) {
             leafTag = name
             leafDepth = stack.size + 1

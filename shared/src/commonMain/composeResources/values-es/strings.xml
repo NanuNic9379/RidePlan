@@ -1839,4 +1839,10 @@
         <item quantity="one">%1$d tanda</item>
         <item quantity="other">%1$d tandas</item>
     </plurals>
+    <string name="weekdays_long">lunes|martes|miércoles|jueves|viernes|sábado|domingo</string>
+    <string name="ride_day_text">%1$s, %2$s</string>
+    <string name="ride_day_none">Ningún día elegido</string>
+    <string name="ride_day_set">Elegir día</string>
+    <string name="ride_day_clear">Sin fecha</string>
+    <string name="whats_new_518_ride_day">El día de la ruta y las carreteras que elegiste evitar, como un puerto cerrado en invierno, ahora se quedan con la ruta y viajan en su enlace, código QR y archivo GPX.</string>
 </resources>

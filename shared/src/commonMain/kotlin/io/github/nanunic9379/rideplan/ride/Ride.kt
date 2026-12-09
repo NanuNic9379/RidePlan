@@ -111,8 +111,8 @@ data class Ride(
     /** Version of the ride (#11); null until it is saved for the first time. */
     val version: RideVersion? = null,
     /**
-     * Roads the route must keep away from (#13), e.g. a pass closed in winter. Not saved: the
-     * ride sheet offers it again when the ride is reopened.
+     * Roads the route must keep away from (#13), e.g. a pass closed in winter. Saved with the ride
+     * and carried by links, QR and GPX files (#79): the avoided pass stays avoided.
      */
     val avoid: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList(),
     /** Alternative locally computed routes; transient and omitted from ride exports. */
@@ -136,6 +136,11 @@ data class Ride(
      * ride's bike is under 150 cc. Not saved, like [surfaces].
      */
     val motorroads: List<io.github.nanunic9379.rideplan.route.BanStretch> = emptyList(),
+    /**
+     * The day the group rides it (#79), as days since 1970-01-01 on the phone's calendar; null =
+     * not chosen. Only the day, never a time: saved, and carried by links, QR and GPX files.
+     */
+    val date: Int? = null,
 ) {
     enum class Source {
         GPX, KML, GOOGLE_LINK, RIDEPLAN_LINK,
@@ -160,6 +165,27 @@ data class Ride(
         val all = line + stops.map { it.point }
         return LatLon(all.minOf { it.lat }, all.minOf { it.lon }) to LatLon(all.maxOf { it.lat }, all.maxOf { it.lon })
     }
+}
+
+/** The ride day (#79) as text: "2026-11-30", the form links and GPX files carry. */
+object RideDate {
+    /** Days outside this range are nonsense (or tampering): no ride is planned that far. */
+    private val YEARS = 2000..2999
+
+    fun iso(day: Int): String = RideWeather.isoDate(day)
+
+    /** The day of "2026-11-30"; null for anything else, including impossible dates. */
+    fun parse(text: String): Int? {
+        val m = Regex("""(\d{4})-(\d{2})-(\d{2})""").matchEntire(text.trim()) ?: return null
+        val (y, mo, d) = m.destructured.toList().map(String::toInt)
+        if (y !in YEARS || mo !in 1..12 || d !in 1..31) return null
+        val day = io.github.nanunic9379.rideplan.profile.epochDay(y, mo, d).toInt()
+        // 2026-02-31 would quietly become 3 March: refuse it.
+        return day.takeIf { iso(it) == text.trim() }
+    }
+
+    /** ISO day of the week, 1 = Monday ... 7 = Sunday. */
+    fun weekday(day: Int): Int = (day + 3).mod(7) + 1
 }
 
 /** Reconstruct the original order of route choices after a different one becomes selected. */

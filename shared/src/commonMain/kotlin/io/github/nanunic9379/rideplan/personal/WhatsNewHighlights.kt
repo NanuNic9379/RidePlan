@@ -31,6 +31,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_512_picture
 import io.github.nanunic9379.rideplan.resources.whats_new_511_always_on
 import io.github.nanunic9379.rideplan.resources.whats_new_514_license
 import io.github.nanunic9379.rideplan.resources.whats_new_516_track_mode
+import io.github.nanunic9379.rideplan.resources.whats_new_518_ride_day
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -153,6 +154,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             516,
             listOf(Highlight(AppIcons.Timer, Res.string.whats_new_516_track_mode)),
+        ),
+        // The ride day and the avoided roads stay with the ride and travel in links and GPX (#79).
+        WhatsNewRelease(
+            518,
+            listOf(Highlight(AppIcons.Calendar, Res.string.whats_new_518_ride_day)),
         ),
     )
 
