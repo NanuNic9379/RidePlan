@@ -108,6 +108,13 @@ import io.github.nanunic9379.rideplan.resources.ride_straight_lines_note
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.share_confirm
 import io.github.nanunic9379.rideplan.resources.share_gpx_for
+import io.github.nanunic9379.rideplan.resources.gpx_mode_both
+import io.github.nanunic9379.rideplan.resources.gpx_mode_both_hint
+import io.github.nanunic9379.rideplan.resources.gpx_mode_label
+import io.github.nanunic9379.rideplan.resources.gpx_mode_route
+import io.github.nanunic9379.rideplan.resources.gpx_mode_route_hint
+import io.github.nanunic9379.rideplan.resources.gpx_mode_track
+import io.github.nanunic9379.rideplan.resources.gpx_mode_track_hint
 import io.github.nanunic9379.rideplan.resources.share_gpx
 import io.github.nanunic9379.rideplan.resources.share_privacy_note
 import io.github.nanunic9379.rideplan.resources.share_qr
@@ -450,8 +457,8 @@ class ImportActions(
     val readClipboard: () -> String?,
     val importText: (String) -> Unit,
     val openRide: (Ride) -> Unit = {},
-    /** Sends the ride as a GPX file (#5). The name is used when the ride has none. */
-    val shareGpx: ((ride: Ride, fallbackName: String) -> Unit)? = null,
+    /** Sends the ride as a GPX file (#5), with route, track or both (#93). The name is used when the ride has none. */
+    val shareGpx: ((ride: Ride, fallbackName: String, mode: GpxMode) -> Unit)? = null,
     /** Sends a text (the ride link, #6) with the system share sheet. */
     val shareText: ((String) -> Unit)? = null,
     /** Sends several GPX files at once (name, content): the days of a trip, #12. */
@@ -622,6 +629,9 @@ fun RideSheet(
     onTollEstimate: ((Boolean) -> Unit)? = null,
     /** Toll rates by country: downloaded or built in (#436). */
     tollRates: Map<String, io.github.nanunic9379.rideplan.route.TollRates.Rate> = io.github.nanunic9379.rideplan.route.TollRates.rates,
+    /** What the GPX file carries (#93), and where the choice is remembered. */
+    gpxMode: GpxMode = GpxMode.BOTH,
+    onGpxMode: (GpxMode) -> Unit = {},
     /** Warn when a ride received by link computes differently from the sender's (#105); [onRouteDiffWarning] null = no "Don't warn again". */
     routeDiffWarning: Boolean = true,
     onRouteDiffWarning: ((Boolean) -> Unit)? = null,
@@ -685,10 +695,11 @@ fun RideSheet(
                         ride, zones, onDismiss = { asking = false },
                         canRideTogether = groups != null && savedId != null,
                         inGroup = savedId != null && groups?.groupFor(savedId) != null,
-                    ) { out, asLink, together ->
+                        gpxMode = gpxMode,
+                    ) { out, asLink, together, mode ->
                         asking = false
                         if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: state.options, groupKeyToShare(groups, savedId, together, nickname))
-                        else share(out, title)
+                        else { onGpxMode(mode); share(out, title, mode) }
                     }
                     qr?.let { QrDialog(it, actions.shareText, onDismiss = { qr = null }) }
                 }
@@ -786,9 +797,12 @@ internal fun ShareDialog(
     canRideTogether: Boolean = false,
     /** The rider is already in this ride's group: the switch starts on. */
     inGroup: Boolean = false,
-    onShare: (out: Ride, asLink: Boolean, together: Boolean) -> Unit,
+    /** The GPX content chosen last time (#93). */
+    gpxMode: GpxMode = GpxMode.BOTH,
+    onShare: (out: Ride, asLink: Boolean, together: Boolean, mode: GpxMode) -> Unit,
 ) {
     var trim by remember { mutableStateOf(true) }
+    var mode by remember { mutableStateOf(gpxMode) }
     var hideZones by remember { mutableStateOf(true) }
     var together by remember { mutableStateOf(inGroup) }
     val preview = remember(ride, zones, trim, hideZones) { SharePreview.of(ride, zones, trim, hideZones) }
@@ -817,14 +831,15 @@ internal fun ShareDialog(
                 }
                 // The QR and link for those who have RidePlan (#6); the GPX file for navigators and other apps.
                 val qr: @Composable () -> Unit = {
-                    ShareButton(primary = !gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, true, canRideTogether && together) }) {
+                    ShareButton(primary = !gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, true, canRideTogether && together, mode) }) {
                         Icon(AppIcons.Qr, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                         Text(stringResource(Res.string.share_qr))
                     }
                 }
                 val gpx: @Composable () -> Unit = {
-                    ShareButton(primary = gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, false, false) }) {
+                    GpxModeChoice(mode, hasTrack = !preview.ride.straightLines) { mode = it }
+                    ShareButton(primary = gpxFirst, enabled = !preview.empty, onClick = { onShare(preview.ride, false, false, mode) }) {
                         Icon(AppIcons.File, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                         Text(stringResource(Res.string.share_confirm))
@@ -845,6 +860,36 @@ internal fun ShareDialog(
         },
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.route_cancel)) } },
+    )
+}
+
+/**
+ * Satnav route, track only or both (#93), right above the GPX button. Without a road there is
+ * only the route to send: the choice is shown but off.
+ */
+@Composable
+private fun GpxModeChoice(mode: GpxMode, hasTrack: Boolean, onMode: (GpxMode) -> Unit) {
+    val modes = listOf(GpxMode.ROUTE, GpxMode.TRACK, GpxMode.BOTH)
+    Text(stringResource(Res.string.gpx_mode_label), style = MaterialTheme.typography.labelLarge)
+    io.github.nanunic9379.rideplan.ui.ChoiceGrid(
+        listOf(
+            stringResource(Res.string.gpx_mode_route),
+            stringResource(Res.string.gpx_mode_track),
+            stringResource(Res.string.gpx_mode_both),
+        ),
+        modes.indexOf(mode),
+        enabled = hasTrack,
+    ) { onMode(modes[it]) }
+    if (hasTrack) Text(
+        stringResource(
+            when (mode) {
+                GpxMode.ROUTE -> Res.string.gpx_mode_route_hint
+                GpxMode.TRACK -> Res.string.gpx_mode_track_hint
+                GpxMode.BOTH -> Res.string.gpx_mode_both_hint
+            },
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

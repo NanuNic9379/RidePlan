@@ -28,6 +28,13 @@
     <string name="share_trim_ends">Ersten und letzten km entfernen</string>
     <string name="share_confirm">GPX-Datei</string>
     <string name="share_gpx_for">Für Navi-Apps und andere Navigationsprogramme: Exportiere die Tour als GPX-Datei.</string>
+    <string name="gpx_mode_label">Was die GPX-Datei enthält</string>
+    <string name="gpx_mode_route">Navi (Route)</string>
+    <string name="gpx_mode_track">Nur Track</string>
+    <string name="gpx_mode_both">Beides</string>
+    <string name="gpx_mode_route_hint">Für Garmin Zūmo und TomTom: eine Route mit Formpunkten alle paar km und nach jedem Abbiegen, damit das Navi auf denselben Straßen bleibt.</string>
+    <string name="gpx_mode_track_hint">Nur die Strecke als Track, mit den Stopps. Für Apps und Navis, die einem Track folgen.</string>
+    <string name="gpx_mode_both_hint">Route mit Formpunkten und Track in einer Datei: Das Navi zeigt beides, du wählst, was du fährst.</string>
     <string name="share_qr">QR und Link</string>
     <string name="share_qr_for">Für RidePlan-Nutzende: QR-Code scannen oder den Link öffnen, um diese Tour zu laden.</string>
     <string name="qr_title">Mit der Kamera scannen</string>
@@ -1864,4 +1871,5 @@
     <string name="ride_day_set">Tag wählen</string>
     <string name="ride_day_clear">Kein Datum</string>
     <string name="whats_new_521_ride_day">Der Tourtag und die Straßen, die du meiden willst, etwa ein im Winter gesperrter Pass, bleiben jetzt bei der Tour und reisen mit Link, QR-Code und GPX-Datei.</string>
+    <string name="whats_new_524_satnav_gpx">GPX-Dateien für Garmin Zūmo und TomTom haben jetzt Formpunkte entlang der Strecke, damit das Navi auf denselben Straßen bleibt wie RidePlan. Beim Teilen wählst du Route, Track oder beides.</string>
 </resources>

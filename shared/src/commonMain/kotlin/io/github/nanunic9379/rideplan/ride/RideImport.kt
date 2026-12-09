@@ -85,20 +85,26 @@ internal object Gpx {
         val routePoints = parsed.routePoints
         val waypoints = parsed.waypoints
 
-        // A route (rte) without a track: its points are the stops.
-        val stops = waypoints.mapNotNull { it.stop() }.ifEmpty {
-            if (trackPoints.isEmpty()) routePoints.mapNotNull { it.stop() } else emptyList()
-        }
-        val track = if (trackPoints.isNotEmpty()) trackPoints
-            else if (waypoints.isNotEmpty()) routePoints.mapNotNull { it.point }
+        // The road a Garmin route carries between its points (gpxx:rpt, #93).
+        val routeRoad = routePoints.flatMap { it.road }.takeIf { it.size >= 2 }
+        // A route (rte) without a track: its points are the stops. Shaping points only shape the
+        // road: with the road in the file they are dropped, unless RidePlan marked them as stops.
+        val sourceStops = waypoints.filter { it.point != null }.ifEmpty {
+            if (trackPoints.isEmpty()) routePoints.filter { it.point != null && (!it.shaping || it.kind != null || routeRoad == null) }
             else emptyList()
+        }
+        val stops = sourceStops.mapNotNull { it.stop() }
+        val track = trackPoints.ifEmpty {
+            routeRoad ?: if (waypoints.isNotEmpty()) routePoints.mapNotNull { it.point } else emptyList()
+        }
         if (track.size < 2 && stops.size < 2) throw ImportException(ImportError.GPX_EMPTY)
 
         val name = parsed.metadataName ?: parsed.trackName ?: parsed.routeName
         // A planned stop (#10) or a night's stay (#12) is a real stop, even without a name.
         val guessed = Stop.guessKinds(stops, towns = false).mapIndexed { i, s ->
             val overnight = s.overnight && i != 0 && i != stops.lastIndex
-            if (s.plan != null || overnight) s.copy(kind = Stop.Kind.STOP, overnight = overnight) else s.copy(overnight = false)
+            if (s.plan != null || overnight) s.copy(kind = Stop.Kind.STOP, overnight = overnight)
+            else s.copy(overnight = false, kind = sourceStops[i].kind(i == 0 || i == stops.lastIndex) ?: s.kind)
         }
         val storedTrack = if (track.size > MAX_STORED_TRACK_POINTS) {
             RideLink.simplify(track, MAX_STORED_TRACK_POINTS, IMPORT_SIMPLIFY_METRES, balancedSplits = true)
@@ -119,7 +125,22 @@ private data class GpxPoint(
     var pause: String? = null,
     var overnight: Boolean = false,
     var note: String = "",
+    /** A Garmin shaping point (`trp:ShapingPoint`, #93). */
+    var shaping: Boolean = false,
+    /** The pass-by kind RidePlan wrote ("via" or "pass", #93). */
+    var kind: String? = null,
+    /** The road to the next route point (`gpxx:rpt`, #93). */
+    val road: MutableList<LatLon> = mutableListOf(),
 ) {
+    /** The kind written in the file; a foreign shaping point passes exactly there. Never at the ends. */
+    fun kind(ends: Boolean): Stop.Kind? = when {
+        ends -> null
+        kind == "via" -> Stop.Kind.VIA
+        kind == "pass" -> Stop.Kind.PASS
+        shaping -> Stop.Kind.VIA
+        else -> null
+    }
+
     fun stop(): Stop? = point?.let {
         Stop(
             name,
@@ -278,7 +299,13 @@ private class GpxScanner(private val xml: String) {
                 it.overnight = xmlAttribute(attrs, "overnight") == "1"
                 it.time = xmlAttribute(attrs, "time")
                 it.pause = xmlAttribute(attrs, "pause")
+                it.kind = xmlAttribute(attrs, "kind")
             }
+        }
+        // Garmin route extensions (#93): shaping points and the road between route points.
+        activePoint?.takeIf { it.tag == "rtept" }?.let { p ->
+            if (name == "shapingpoint") p.shaping = true
+            if (name == "rpt") coordinate(attrs)?.let(p.road::add)
         }
         if (name == "days" && activePoint == null && stack.contains("metadata")) {
             if (dayCap == null) dayCap = xmlAttribute(attrs, "cap")?.let(RideLink::parseDayCap)

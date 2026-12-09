@@ -29,6 +29,13 @@
     <string name="share_trim_ends">Remove the first and last km</string>
     <string name="share_confirm">GPX file</string>
     <string name="share_gpx_for">For GPS apps and other navigation tools: export this ride as a GPX file.</string>
+    <string name="gpx_mode_label">What the GPX file carries</string>
+    <string name="gpx_mode_route">Satnav (route)</string>
+    <string name="gpx_mode_track">Track only</string>
+    <string name="gpx_mode_both">Both</string>
+    <string name="gpx_mode_route_hint">For Garmin Zūmo and TomTom: a route with shaping points every few km and after each turn, so the satnav keeps to the same roads.</string>
+    <string name="gpx_mode_track_hint">Only the road as a track, with the stops. For apps and satnavs that follow a track.</string>
+    <string name="gpx_mode_both_hint">Route with shaping points and track in one file: the satnav shows both, you pick which one to ride.</string>
     <string name="share_qr">QR and link</string>
     <string name="share_qr_for">For RidePlan riders: scan the code or open the link to get this ride.</string>
     <string name="qr_title">Scan with the camera</string>
@@ -1865,4 +1872,5 @@
     <string name="ride_day_set">Choose day</string>
     <string name="ride_day_clear">No date</string>
     <string name="whats_new_521_ride_day">The ride day and the roads you chose to avoid, like a pass closed in winter, now stay with the ride and travel in its link, QR code and GPX file.</string>
+    <string name="whats_new_524_satnav_gpx">GPX files for Garmin Zūmo and TomTom now carry shaping points along the road, so the satnav keeps to the same roads as RidePlan. Choose route, track or both when you share.</string>
 </resources>

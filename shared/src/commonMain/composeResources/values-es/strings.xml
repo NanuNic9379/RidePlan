@@ -28,6 +28,13 @@
     <string name="share_trim_ends">Quitar el primer y el último km</string>
     <string name="share_confirm">Archivo GPX</string>
     <string name="share_gpx_for">Para apps de GPS y otras herramientas de navegación: exporta la ruta como archivo GPX.</string>
+    <string name="gpx_mode_label">Qué lleva el archivo GPX</string>
+    <string name="gpx_mode_route">Navegador (ruta)</string>
+    <string name="gpx_mode_track">Solo track</string>
+    <string name="gpx_mode_both">Ambos</string>
+    <string name="gpx_mode_route_hint">Para Garmin Zūmo y TomTom: una ruta con puntos de forma cada pocos km y después de cada giro, para que el navegador siga las mismas carreteras.</string>
+    <string name="gpx_mode_track_hint">Solo la carretera como track, con las paradas. Para apps y navegadores que siguen un track.</string>
+    <string name="gpx_mode_both_hint">Ruta con puntos de forma y track en un solo archivo: el navegador muestra los dos y tú eliges cuál seguir.</string>
     <string name="share_qr">QR y enlace</string>
     <string name="share_qr_for">Para quienes usan RidePlan: pueden escanear el código o abrir la ruta desde el enlace.</string>
     <string name="qr_title">Escanea con la cámara</string>
@@ -1865,4 +1872,5 @@
     <string name="ride_day_set">Elegir día</string>
     <string name="ride_day_clear">Sin fecha</string>
     <string name="whats_new_521_ride_day">El día de la ruta y las carreteras que elegiste evitar, como un puerto cerrado en invierno, ahora se quedan con la ruta y viajan en su enlace, código QR y archivo GPX.</string>
+    <string name="whats_new_524_satnav_gpx">Los archivos GPX para Garmin Zūmo y TomTom ahora llevan puntos de forma a lo largo de la carretera, para que el navegador siga las mismas carreteras que RidePlan. Al compartir eliges ruta, track o ambos.</string>
 </resources>
