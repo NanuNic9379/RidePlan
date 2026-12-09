@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.ride
 
+import io.github.nanunic9379.rideplan.route.Polyline
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -11,8 +12,8 @@ import kotlin.math.roundToLong
  *   the road through them.
  * - `trk`: the actual road, when there is one (imported GPX/KML or route calculated on the phone).
  *   For those who want to follow exactly that road.
- * - Stop plans (#10) and overnights (#12) on `wpt` and `rtept`, the ride version (#11) and the
- *   daily cap (#12) in the metadata: see [planTags].
+ * - Stop plans (#10) and overnights (#12) on `wpt` and `rtept`, the ride version (#11), the
+ *   daily cap (#12), the ride day and the roads to avoid (#79) in the metadata: see [planTags].
  */
 object GpxExport {
     fun write(ride: Ride, fallbackName: String): String {
@@ -30,7 +31,8 @@ object GpxExport {
                 .append(OsmCredit.LICENSE_URL).append("</license></copyright>")
         }
         val cap = ride.dayCap?.takeIf { it.valid }
-        if (ride.version != null || cap != null) {
+        val avoid = RideLink.avoidCode(ride.avoid)
+        if (ride.version != null || cap != null || ride.date != null || avoid.isNotEmpty()) {
             sb.append("<extensions>")
             ride.version?.let { v ->
                 sb.append("<rideplan:version id=\"").append(escape(v.rideId)).append("\" number=\"").append(v.number)
@@ -38,6 +40,13 @@ object GpxExport {
             }
             // Daily cap of a multi-day trip (#12), in the same form as the ride link.
             cap?.let { sb.append("<rideplan:days cap=\"").append(RideLink.dayCapCode(it)).append("\"/>") }
+            // The ride day and the roads to avoid (#79), as in the ride link.
+            ride.date?.let { sb.append("<rideplan:ride date=\"").append(RideDate.iso(it)).append("\"/>") }
+            RideLink.parseAvoid(avoid).forEach { a ->
+                sb.append("<rideplan:avoid id=\"").append(escape(a.id)).append('"')
+                a.name?.let { sb.append(" name=\"").append(escape(it)).append('"') }
+                sb.append(" area=\"").append(escape(Polyline.encode(a.area, 5))).append("\"/>")
+            }
             sb.append("</extensions>")
         }
         sb.append("</metadata>\n")

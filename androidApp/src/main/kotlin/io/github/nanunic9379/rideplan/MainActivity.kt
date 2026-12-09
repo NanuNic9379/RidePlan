@@ -86,7 +86,8 @@ import io.github.nanunic9379.rideplan.route.RouteSettings
 import io.github.nanunic9379.rideplan.route.RidingMode
 import io.github.nanunic9379.rideplan.route.routable
 import io.github.nanunic9379.rideplan.route.unrouted
-import io.github.nanunic9379.rideplan.route.ownOptions
+import io.github.nanunic9379.rideplan.route.optionsOr
+import io.github.nanunic9379.rideplan.route.withRideSettings
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.route.RoutingRegion
 import io.github.nanunic9379.rideplan.route.RoutingData
@@ -872,7 +873,7 @@ class MainActivity : ComponentActivity() {
     private fun openRide(ride: Ride) {
         routeJob?.cancel()
         // The ride keeps the options it was routed with (#64): editing it does not switch mode.
-        routeSettings().let { rides.options = ride.ownOptions ?: it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
+        routeSettings().let { rides.options = ride.optionsOr(it.options); rides.defaultOptions = it.options; rides.presets = it.presets }
         rides.show(Result.success(ride))
         if (ride.needsRoute) planRoute(ride)
     }
@@ -1187,14 +1188,15 @@ class MainActivity : ComponentActivity() {
         val current = rides.ride ?: return
         val previousOptions = rides.options
         val previousBike = store.data.bikeFor(current)
-        val updated = current.copy(bikeId = bikeId, sharedOptions = options)
+        val applied = current.withRideSettings(options, bikeId, rides.defaultOptions, makeDefault)
+        val updated = applied.ride
         val nextBike = store.data.bikeFor(updated)
         val routeChanged = previousOptions.forBike(previousBike) != options.forBike(nextBike)
         rides.options = options
         rides.plan?.let { rides.plan = it.copy(bikeId = bikeId) }
         if (makeDefault) {
-            saveRouteSettings(routeSettings().copy(options = options))
-            rides.defaultOptions = options
+            saveRouteSettings(routeSettings().copy(options = applied.defaultOptions))
+            rides.defaultOptions = applied.defaultOptions
         }
         if (routeChanged && updated.routable) reroute(updated.unrouted()) else rides.ride = updated
     }

@@ -256,6 +256,9 @@ object RideSheet {
         val toll: ((distance: String) -> String)? = null,
         /** "Unpaved 3 km (3%)" (#85), the distance and the share already written. */
         val unpaved: ((distance: String, percent: String) -> String)? = null,
+        /** "The route avoids Passo X." (#79), the road's name or [unnamedRoad]; null leaves the lines out. */
+        val avoiding: ((road: String) -> String)? = null,
+        val unnamedRoad: String = "",
     )
 
     /**
@@ -278,6 +281,8 @@ object RideSheet {
         legs: List<Double>? = ride.route?.legSeconds,
         tollKm: Double? = ride.route?.tollKm,
         unpavedKm: Double? = ride.route?.unpavedKm,
+        /** The ride day already written ("Sunday, Nov 30, 2026", #79); null when it has none. */
+        day: String? = null,
     ): String {
         val table = Timetable.of(ride, km, seconds, legs)
         val sb = StringBuilder()
@@ -285,11 +290,15 @@ object RideSheet {
         sb.append(name)
         labels.title(version?.number).takeIf { it.isNotEmpty() }?.let { sb.append(" · ").append(it) }
         sb.append('\n')
+        day?.takeIf { it.isNotBlank() }?.let { sb.append(it).append('\n') }
         version?.note?.takeIf { it.isNotBlank() }?.let { sb.append(labels.updated(it)).append('\n') }
         sb.append(labels.distance(km)).append(" · ")
             .append(labels.totals(labels.duration(table.ridingSeconds), labels.duration(table.totalSeconds)))
             .append('\n')
         roadsLine(labels, km, tollKm, unpavedKm)?.let { sb.append(it).append('\n') }
+        // Like a stop's name, a road avoided inside a private zone (#6) is not written.
+        val avoided = ride.avoid.filterNot { a -> a.area.any { p -> zones.any { it.contains(p) } } }
+        labels.avoiding?.let { line -> avoided.forEach { sb.append(line(it.name ?: labels.unnamedRoad)).append('\n') } }
         sb.append('\n')
         ride.stops.forEachIndexed { i, stop ->
             val row = table.rows[i]

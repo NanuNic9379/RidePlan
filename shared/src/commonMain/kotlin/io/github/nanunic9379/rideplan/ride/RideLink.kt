@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.ride
 
+import io.github.nanunic9379.rideplan.route.AvoidedRoad
 import io.github.nanunic9379.rideplan.route.Curves
 import io.github.nanunic9379.rideplan.route.Polyline
 import io.github.nanunic9379.rideplan.route.RouteOptions
@@ -84,6 +85,9 @@ object RideLink {
             ride.dayCap?.let(::dayCapCode).orEmpty(),
             // #197: the ride group's secret, only after the "#" like the rest; older apps ignore it.
             group?.code.orEmpty(),
+            // #79: the ride day and the roads to avoid; older apps ignore them.
+            ride.date?.let(RideDate::iso).orEmpty(),
+            avoidCode(ride.avoid),
             // #105: the sender's km, road data and bike rule, to tell the receiver when its road differs.
             sender?.takeIf { stopsOnly && ride.stops.size >= 2 }?.let(::senderCode).orEmpty(),
         ).map { it.replace('\n', ' ') }.trimOptional()
@@ -128,6 +132,8 @@ object RideLink {
             f[1].ifEmpty { null }, track, stops, Ride.Source.RIDEPLAN_LINK,
             sharedOptions = options, dayCap = parseDayCap(f.getOrNull(10).orEmpty()), version = version,
             invite = group,
+            date = f.getOrNull(DATE_FIELD)?.let(RideDate::parse),
+            avoid = parseAvoid(f.getOrNull(AVOID_FIELD).orEmpty()),
             sent = sender?.let { Ride.Sent(it, stops.map { s -> s.point to s.kind }, options) },
         )
         return Shared(ride, options, group)
@@ -142,8 +148,18 @@ object RideLink {
     /** Position of the ride group's key (#197). */
     internal const val GROUP_FIELD = 11
 
+    /** Position of the ride day (#79), "2026-11-30". */
+    internal const val DATE_FIELD = 12
+
+    /** Position of the roads to avoid (#79), see [avoidCode]. */
+    internal const val AVOID_FIELD = 13
+
+    /** At most this many avoided roads, and points per area, are read from a link or file. */
+    internal const val MAX_AVOID = 20
+    internal const val MAX_AVOID_POINTS = 64
+
     /** Position of the sender's route check value (#105). */
-    internal const val SENDER_FIELD = 12
+    internal const val SENDER_FIELD = 14
 
     /** Longer rides in a link are nonsense (or tampering). */
     private const val MAX_SENDER_KM = 50_000.0
@@ -207,6 +223,31 @@ object RideLink {
      */
     internal fun overnightsCode(stops: List<Stop>): String =
         stops.indices.joinToString("") { i -> if (i != 0 && i != stops.lastIndex && stops[i].overnight) "1" else "0" }.trimEnd('0')
+
+    /**
+     * The roads to avoid (#79): "id<SUB>name<SUB>area" per road, separated like the stop names;
+     * the area is an encoded polyline (5 decimals, about a metre). Empty when there is none.
+     */
+    internal fun avoidCode(avoid: List<AvoidedRoad>): String =
+        avoid.filter { it.area.size >= 3 }.take(MAX_AVOID).joinToString(SEP) { a ->
+            val area = if (a.area.size > MAX_AVOID_POINTS) simplify(a.area, MAX_AVOID_POINTS, 5.0) else a.area
+            listOf(clean(a.id).take(64), clean(a.name.orEmpty()).take(MAX_AVOID_NAME), Polyline.encode(area, 5)).joinToString(SUB)
+        }
+
+    internal fun parseAvoid(code: String): List<AvoidedRoad> {
+        if (code.isEmpty()) return emptyList()
+        return code.split(SEP).take(MAX_AVOID).mapNotNull { entry ->
+            val p = entry.split(SUB)
+            val id = p.getOrNull(0)?.takeIf { it.isNotBlank() && it.length <= 64 } ?: return@mapNotNull null
+            val area = runCatching { Polyline.decode(p.getOrNull(2).orEmpty(), 5) }.getOrNull()
+                ?.takeIf { it.size in 3..MAX_AVOID_POINTS } ?: return@mapNotNull null
+            AvoidedRoad(id, p.getOrNull(1)?.take(MAX_AVOID_NAME)?.ifBlank { null }, area)
+        }.distinctBy { it.id }
+    }
+
+    private const val MAX_AVOID_NAME = 120
+
+    private fun clean(s: String) = s.replace(SEP, " ").replace(SUB, " ").replace('\n', ' ')
 
     /** Daily cap (#12): "K300" (km a day) or "H6.5" (riding hours a day). */
     internal fun dayCapCode(cap: DayCap): String {

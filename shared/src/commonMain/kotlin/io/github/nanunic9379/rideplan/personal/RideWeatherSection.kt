@@ -161,7 +161,7 @@ internal fun RideWeatherSection(
     SectionLabel(stringResource(Res.string.weather_title))
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(
-            onClick = { failed = false; store.update { it.setRideDate(saved.id, plan.day - 1) } },
+            onClick = { failed = false; store.update { it.setRideDate(saved.id, plan.day - 1, store.time()) } },
             enabled = plan.day > plan.today,
         ) { Icon(AppIcons.Back, contentDescription = stringResource(Res.string.weather_prev_day)) }
         Text(
@@ -170,7 +170,7 @@ internal fun RideWeatherSection(
             modifier = Modifier.weight(1f),
         )
         IconButton(
-            onClick = { failed = false; store.update { it.setRideDate(saved.id, plan.day + 1) } },
+            onClick = { failed = false; store.update { it.setRideDate(saved.id, plan.day + 1, store.time()) } },
             enabled = plan.day < plan.today + RideWeather.HORIZON_DAYS - 1,
         ) { Icon(AppIcons.Back, contentDescription = stringResource(Res.string.weather_next_day), modifier = Modifier.rotate(180f)) }
     }

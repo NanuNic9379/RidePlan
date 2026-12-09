@@ -962,6 +962,10 @@
     <string name="track_bans_partial">Seule une partie de la trace a pu être vérifiée avec les données routières.</string>
     <string name="track_bans_unchecked">Interdictions non vérifiées : aucune donnée routière pour cette trace sur le téléphone.</string>
     <string name="track_bans_motorroad">%1$s sur des voies rapides (panneau bleu), interdites sous 150 cm³</string>
+    <string name="track_recompute">Recalculer sur routes</string>
+    <string name="track_recompute_help">Transforme la trace en étapes et la calcule sur des routes autorisées pour votre moto. La trace d'origine reste : vous pouvez y revenir.</string>
+    <string name="track_recomputed">Itinéraire calculé sur routes à partir de la trace importée, en évitant les routes interdites à votre moto.</string>
+    <string name="track_recomputed_undo">Revenir à la trace d'origine</string>
     <string name="route_bans_title">Ce trajet utilise des routes interdites à ta moto</string>
     <string name="nav_end_title">Terminer la navigation ?</string>
     <string name="nav_end_confirm">Terminer</string>
@@ -1844,6 +1848,8 @@
     <string name="track_best_tag">Meilleur</string>
     <string name="track_no_laps">Aucun tour complet trouvé. Le sens de la ligne est appris au premier passage rapide.</string>
     <string name="whats_new_516_track_mode">Mode circuit, pour apprendre : sur circuit, RidePlan sépare les tours tout seul quand vous franchissez la ligne d’arrivée, et n’affiche le dernier tour qu’à l’arrêt aux stands. Les temps restent sur votre téléphone, pas de classement. Désactivé par défaut : activez-le dans Moi.</string>
+    <string name="whats_new_518_ride_mode">Chaque balade garde son propre mode de conduite, affiché sous son nom : passer une balade en Virages ne change plus les autres. Pour l’utiliser aussi pour les nouvelles balades, cochez « Utiliser ces options par défaut ».</string>
+    <string name="whats_new_520_recompute">Vous avez importé une trace qui emprunte une route interdite à votre moto ? Touchez Recalculer sur routes sous l’avertissement : RidePlan la transforme en étapes et la calcule sur des routes autorisées. Vous pouvez toujours revenir à la trace d’origine.</string>
     <plurals name="track_circuits_count">
         <item quantity="one">%1$d circuit</item>
         <item quantity="other">%1$d circuits</item>
@@ -1852,4 +1858,10 @@
         <item quantity="one">%1$d session</item>
         <item quantity="other">%1$d sessions</item>
     </plurals>
+    <string name="weekdays_long">lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche</string>
+    <string name="ride_day_text">%1$s %2$s</string>
+    <string name="ride_day_none">Aucun jour choisi</string>
+    <string name="ride_day_set">Choisir le jour</string>
+    <string name="ride_day_clear">Pas de date</string>
+    <string name="whats_new_521_ride_day">Le jour de la sortie et les routes que vous avez choisi d’éviter, comme un col fermé en hiver, restent désormais avec la sortie et voyagent dans son lien, son QR code et son fichier GPX.</string>
 </resources>

@@ -312,6 +312,13 @@ fun App(
                 updateNotice(store.data.rides.firstOrNull { it.id == rides.savedId }, now)?.let { notices.launch { snackbar.showSnackbar(it) } }
             }
         }
+        // The ride day can change on the ride's page (#79): the ride on the map follows it, so the
+        // next save or share does not bring back the old day.
+        val savedDay = store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.date
+        LaunchedEffect(rides.savedId, savedDay) {
+            val shown = rides.ride
+            if (rides.savedId != null && shown != null && shown.date != savedDay) rides.ride = shown.copy(date = savedDay)
+        }
         // A link with a ride group (#197): once the ride is saved (in "Received" or "Your rides"),
         // ask whether to join. Without somewhere to keep groups the invitation is just dropped.
         val groups = platform?.nostr?.groups

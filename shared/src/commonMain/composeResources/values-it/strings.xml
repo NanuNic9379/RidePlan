@@ -961,6 +961,10 @@
     <string name="track_bans_partial">Solo una parte della traccia è stata controllata sui dati stradali.</string>
     <string name="track_bans_unchecked">Divieti non controllati: sul telefono non ci sono dati stradali per questa traccia.</string>
     <string name="track_bans_motorroad">%1$s su strade extraurbane principali (cartello blu), vietate sotto i 150 cc</string>
+    <string name="track_recompute">Ricalcola su strade</string>
+    <string name="track_recompute_help">Trasforma la traccia in tappe e la calcola su strade permesse alla tua moto. La traccia originale resta: puoi tornarci.</string>
+    <string name="track_recomputed">Percorso calcolato su strade a partire dalla traccia importata, lontano dalle strade non permesse alla tua moto.</string>
+    <string name="track_recomputed_undo">Torna alla traccia originale</string>
     <string name="route_bans_title">Questo percorso usa strade non consentite alla tua moto</string>
     <string name="nav_end_title">Terminare la navigazione?</string>
     <string name="nav_end_confirm">Termina</string>
@@ -1843,6 +1847,8 @@
     <string name="track_best_tag">Migliore</string>
     <string name="track_no_laps">Nessun giro completo trovato. La direzione della linea si impara al primo passaggio veloce.</string>
     <string name="whats_new_516_track_mode">Modalità pista, per imparare: in circuito RidePlan divide i giri da solo quando passi sul traguardo e mostra l’ultimo giro solo quando ti fermi ai box. I tempi restano sul telefono, niente classifiche. Spenta di base: attivala in Tu.</string>
+    <string name="whats_new_518_ride_mode">Ogni giro tiene la sua modalità di guida, mostrata sotto il nome: passare un giro a Curve non cambia più gli altri. Per usarla anche nei giri nuovi, spunta “Usa queste opzioni come predefinite”.</string>
+    <string name="whats_new_520_recompute">Hai importato una traccia che passa su una strada vietata alla tua moto? Tocca Ricalcola su strade sotto l’avviso: RidePlan la trasforma in tappe e la calcola su strade permesse. Puoi sempre tornare alla traccia originale.</string>
     <plurals name="track_circuits_count">
         <item quantity="one">%1$d circuito</item>
         <item quantity="other">%1$d circuiti</item>
@@ -1851,4 +1857,10 @@
         <item quantity="one">%1$d turno</item>
         <item quantity="other">%1$d turni</item>
     </plurals>
+    <string name="weekdays_long">lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica</string>
+    <string name="ride_day_text">%1$s %2$s</string>
+    <string name="ride_day_none">Nessun giorno scelto</string>
+    <string name="ride_day_set">Scegli il giorno</string>
+    <string name="ride_day_clear">Nessuna data</string>
+    <string name="whats_new_521_ride_day">Il giorno del giro e le strade che hai scelto di evitare, come un passo chiuso d’inverno, ora restano col giro e viaggiano nel link, nel QR e nel file GPX.</string>
 </resources>
