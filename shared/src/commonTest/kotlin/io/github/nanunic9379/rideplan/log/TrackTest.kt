@@ -171,8 +171,8 @@ class TrackTest {
         val near = curve.copy(lat = 45.0102, maxLean = 26)
         val other = curve.copy(right = false, maxLean = -40)
         val tracks = listOf(
-            track.copy(rideId = "a", day = 300, lean = LeanSummary(LeanStatus.OK, listOf(near, other))),
-            track.copy(rideId = "a", day = 200, lean = LeanSummary(LeanStatus.OK, listOf(near.copy(maxLean = 22)))),
+            track.copy(rideId = "a", day = 300, storedLean = LeanSummary(LeanStatus.OK, listOf(near, other))),
+            track.copy(rideId = "a", day = 200, storedLean = LeanSummary(LeanStatus.OK, listOf(near.copy(maxLean = 22)))),
             track.copy(rideId = "a", day = 250),
         )
         assertEquals(listOf(200L to 22, 300L to 26), OutingFacts.sameCurve(curve, tracks).map { it.first to it.second.maxLean })

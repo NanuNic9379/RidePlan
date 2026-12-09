@@ -349,7 +349,7 @@ object RideReport {
      * the summary. A ride without lean figures (sensors off, phone not fixed) keeps its note.
      */
     fun stored(track: OutingTrack, keepSummary: Boolean): OutingTrack =
-        if (keepSummary || track.lean?.status != LeanStatus.OK) track else track.copy(lean = null)
+        if (keepSummary || track.lean?.status != LeanStatus.OK) track else track.copy(storedLean = null)
 
     /** Hours and minutes, or minutes alone under an hour. */
     fun duration(seconds: Int, w: ReportWords): String {
