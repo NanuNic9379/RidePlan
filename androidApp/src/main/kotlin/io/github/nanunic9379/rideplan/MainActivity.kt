@@ -900,13 +900,13 @@ class MainActivity : ComponentActivity() {
         startActivity(Intent.createChooser(send, null))
     }
 
-    private fun shareGpx(ride: Ride, fallbackName: String) {
+    private fun shareGpx(ride: Ride, fallbackName: String, mode: io.github.nanunic9379.rideplan.ride.GpxMode) {
         lifecycleScope.launch {
             val uri = withContext(Dispatchers.IO) {
                 runCatching {
                     val dir = File(cacheDir, "shared").apply { deleteRecursively(); mkdirs() }
                     val file = File(dir, GpxExport.fileName(ride, fallbackName))
-                    file.writeText(GpxExport.write(ride, fallbackName))
+                    file.writeText(GpxExport.write(ride, fallbackName, mode))
                     FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
                 }.getOrNull()
             } ?: return@launch

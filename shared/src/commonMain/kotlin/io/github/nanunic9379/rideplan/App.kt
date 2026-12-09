@@ -884,6 +884,8 @@ private fun MapScreen(
                             }
                         },
                         zones = store?.data?.privateZones.orEmpty(),
+                        gpxMode = store?.data?.settings?.gpxMode ?: io.github.nanunic9379.rideplan.ride.GpxMode.BOTH,
+                        onGpxMode = { mode -> store?.update { it.copy(settings = it.settings.copy(gpxMode = mode)) } },
                     )
                 }
             },
