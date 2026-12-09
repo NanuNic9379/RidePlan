@@ -493,6 +493,7 @@
     <string name="mapdata_stale">Más antiguos de 90 días</string>
     <string name="mapdata_update">Actualizar datos de carreteras (%1$s)</string>
     <string name="mapdata_update_failed">No se pudieron actualizar los datos de carreteras. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="mapdata_update_no_space">No hay espacio libre suficiente en el teléfono para actualizar los datos de carreteras. Borra de esta lista los datos que ya no necesites e inténtalo de nuevo.</string>
     <string name="mapdata_free">Libres</string>
     <string name="mapdata_list">En el móvil</string>
     <string name="mapdata_cells">Carreteras alrededor de tus rutas</string>

@@ -492,6 +492,7 @@
     <string name="mapdata_stale">Älter als 90 Tage</string>
     <string name="mapdata_update">Straßendaten aktualisieren (%1$s)</string>
     <string name="mapdata_update_failed">Straßendaten konnten nicht aktualisiert werden. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="mapdata_update_no_space">Nicht genug freier Speicher auf dem Handy, um die Straßendaten zu aktualisieren. Lösche in dieser Liste Daten, die du nicht mehr brauchst, und versuche es erneut.</string>
     <string name="mapdata_free">Frei</string>
     <string name="mapdata_list">Auf dem Handy</string>
     <string name="mapdata_cells">Straßen rund um deine Touren</string>

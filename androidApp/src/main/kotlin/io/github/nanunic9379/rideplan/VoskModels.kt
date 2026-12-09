@@ -7,6 +7,7 @@ import io.github.nanunic9379.rideplan.nav.VoiceModel
 import io.github.nanunic9379.rideplan.nav.VoiceModelError
 import io.github.nanunic9379.rideplan.nav.VoiceModelState
 import io.github.nanunic9379.rideplan.nav.VoiceModels
+import io.github.nanunic9379.rideplan.route.StorageFull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -126,8 +127,10 @@ object VoskModels {
             // The part stays: the next Download goes on from it.
             set(model, VoiceModelState.Missing)
             throw e
-        } catch (_: IOException) {
-            set(model, VoiceModelState.Failed(VoiceModelError.NETWORK))
+        } catch (e: IOException) {
+            // A full phone (ENOSPC, #111) says so, not "network".
+            val full = StorageFull.isNoSpace(e, dir.parentFile?.usableSpace ?: -1L)
+            set(model, VoiceModelState.Failed(if (full) VoiceModelError.SPACE else VoiceModelError.NETWORK))
         } finally {
             synchronized(this) { if (jobs[model.language] == coroutineContext[Job]) jobs.remove(model.language) }
         }
@@ -198,19 +201,25 @@ object VoskModels {
         val tmp = File(dir.parentFile, dir.name + ".tmp")
         tmp.deleteRecursively()
         tmp.mkdirs()
-        ZipInputStream(zip.inputStream().buffered()).use { input ->
-            while (true) {
-                coroutineContext.ensureActive()
-                val entry = input.nextEntry ?: break
-                val path = VoiceModels.entryPath(model, entry.name) ?: continue
-                val target = File(tmp, path)
-                if (entry.isDirectory) {
-                    target.mkdirs()
-                } else {
-                    target.parentFile?.mkdirs()
-                    FileOutputStream(target).use { input.copyTo(it) }
+        try {
+            ZipInputStream(zip.inputStream().buffered()).use { input ->
+                while (true) {
+                    coroutineContext.ensureActive()
+                    val entry = input.nextEntry ?: break
+                    val path = VoiceModels.entryPath(model, entry.name) ?: continue
+                    val target = File(tmp, path)
+                    if (entry.isDirectory) {
+                        target.mkdirs()
+                    } else {
+                        target.parentFile?.mkdirs()
+                        FileOutputStream(target).use { input.copyTo(it) }
+                    }
                 }
             }
+        } catch (e: Throwable) {
+            // A half-unpacked model (a full phone, #111) must not keep taking the space.
+            tmp.deleteRecursively()
+            throw e
         }
         if (!File(tmp, "am/final.mdl").isFile) {
             tmp.deleteRecursively()

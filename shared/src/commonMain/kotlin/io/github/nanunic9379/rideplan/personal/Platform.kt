@@ -262,7 +262,9 @@ class MapDataActions(
     val delete: (MapDataItem) -> Unit,
     val freeBytes: () -> Long,
     val mustAskForMobile: () -> Boolean = { false },
-    val update: (MapDataItem, mobileConfirmed: Boolean, finished: (Boolean) -> Unit) -> Unit = { _, _, finished -> finished(false) },
+    /** [finished] gets null when the update went through, otherwise why it failed (#111: a full phone says so). */
+    val update: (MapDataItem, mobileConfirmed: Boolean, finished: (io.github.nanunic9379.rideplan.route.RouteError?) -> Unit) -> Unit =
+        { _, _, finished -> finished(io.github.nanunic9379.rideplan.route.RouteError.NETWORK) },
 )
 
 object Links {
