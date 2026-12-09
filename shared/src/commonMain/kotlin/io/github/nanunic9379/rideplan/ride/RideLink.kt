@@ -30,6 +30,21 @@ object RideLink {
      */
     data class Shared(val ride: Ride, val options: RouteOptions?, val group: RideGroupKey? = null)
 
+    /**
+     * The sender's computed route (#105), carried as a check value: the receiver's phone computes
+     * the road again from the stops and compares, see [RouteDifference].
+     * [km]: the length on the sender's phone. [dataId]: the road data it was computed with
+     * ([io.github.nanunic9379.rideplan.route.RouteInfo.regionId]); null when not known (a saved
+     * ride). [noMotorways]: the sender's bike is under 150 cc (#8), motorways were forbidden.
+     */
+    data class SenderRoute(val km: Double, val dataId: String? = null, val noMotorways: Boolean = false) {
+        companion object {
+            /** The check value of a ride computed on this phone; null when it has no computed road. */
+            fun of(ride: Ride): SenderRoute? =
+                ride.route?.let { SenderRoute(it.km, it.regionId.ifBlank { null }, it.options.noMotorways) }
+        }
+    }
+
     /** The web link (after "#") or the one the web page passes to the app (rideplan://r?d=...). */
     private val pattern = Regex("""(?:nanunic9379\.github\.io/RidePlan/r/?#|rideplan://r/?\?d=)([A-Za-z0-9_-]*)""")
 
@@ -39,7 +54,16 @@ object RideLink {
      * [group]: the ride group's key (#197), only when the rider chose "Ride together". It is never
      * taken from [ride]: a published ride (#3) or a GPX file must not carry it by accident.
      */
-    fun encode(ride: Ride, options: RouteOptions? = null, group: RideGroupKey? = null): String {
+    /**
+     * [sender]: the sender's route (#105), only sent when the link carries the stops (the receiver
+     * computes the road again); by default the road computed on this phone.
+     */
+    fun encode(
+        ride: Ride,
+        options: RouteOptions? = null,
+        group: RideGroupKey? = null,
+        sender: SenderRoute? = SenderRoute.of(ride),
+    ): String {
         // A calculated route is recalculated from the stops: the link stays short.
         val stopsOnly = ride.straightLines || ride.route != null
         val track = if (stopsOnly) emptyList() else simplify(ride.track)
@@ -60,6 +84,8 @@ object RideLink {
             ride.dayCap?.let(::dayCapCode).orEmpty(),
             // #197: the ride group's secret, only after the "#" like the rest; older apps ignore it.
             group?.code.orEmpty(),
+            // #105: the sender's km, road data and bike rule, to tell the receiver when its road differs.
+            sender?.takeIf { stopsOnly && ride.stops.size >= 2 }?.let(::senderCode).orEmpty(),
         ).map { it.replace('\n', ' ') }.trimOptional()
         return PREFIX + Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(fields.joinToString("\n").encodeToByteArray())
     }
@@ -97,10 +123,12 @@ object RideLink {
         val options = parseOptions(f[2])
         val version = parseVersion(f.getOrNull(8).orEmpty())
         val group = RideGroupKey.parse(f.getOrNull(GROUP_FIELD).orEmpty())
+        val sender = if (track.size < 2 && stops.size >= 2) parseSender(f.getOrNull(SENDER_FIELD).orEmpty()) else null
         val ride = Ride(
             f[1].ifEmpty { null }, track, stops, Ride.Source.RIDEPLAN_LINK,
             sharedOptions = options, dayCap = parseDayCap(f.getOrNull(10).orEmpty()), version = version,
             invite = group,
+            sent = sender?.let { Ride.Sent(it, stops.map { s -> s.point to s.kind }, options) },
         )
         return Shared(ride, options, group)
     }
@@ -113,6 +141,31 @@ object RideLink {
 
     /** Position of the ride group's key (#197). */
     internal const val GROUP_FIELD = 11
+
+    /** Position of the sender's route check value (#105). */
+    internal const val SENDER_FIELD = 12
+
+    /** Longer rides in a link are nonsense (or tampering). */
+    private const val MAX_SENDER_KM = 50_000.0
+
+    private const val MAX_DATA_ID = 200
+
+    /** "km<SEP>dataId<SEP>flags": km with one decimal, flag "s" = the sender's bike is under 150 cc. */
+    internal fun senderCode(s: SenderRoute): String {
+        if (!s.km.isFinite() || s.km <= 0 || s.km > MAX_SENDER_KM) return ""
+        val km = kotlin.math.round(s.km * 10) / 10
+        val text = if (km == kotlin.math.floor(km)) km.toLong().toString() else km.toString()
+        val data = s.dataId?.replace(SEP, "")?.replace(SUB, "")?.take(MAX_DATA_ID).orEmpty()
+        return listOf(text, data, if (s.noMotorways) "s" else "").joinToString(SEP).trimEnd(SEP[0])
+    }
+
+    internal fun parseSender(code: String): SenderRoute? {
+        if (code.isEmpty()) return null
+        val p = code.split(SEP)
+        val km = p[0].toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 && it <= MAX_SENDER_KM } ?: return null
+        val data = p.getOrNull(1)?.takeIf { it.isNotBlank() && it.length <= MAX_DATA_ID }
+        return SenderRoute(km, data, noMotorways = p.getOrNull(2)?.contains('s') == true)
+    }
 
     private const val SEP = "\u001f"
     private const val SUB = "\u001e"

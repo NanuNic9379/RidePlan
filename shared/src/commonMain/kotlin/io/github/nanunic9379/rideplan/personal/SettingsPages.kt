@@ -198,6 +198,8 @@ import io.github.nanunic9379.rideplan.resources.privacy_promise
 import io.github.nanunic9379.rideplan.resources.privacy_title
 import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.resources.route_diff_help
+import io.github.nanunic9379.rideplan.resources.route_diff_switch
 import io.github.nanunic9379.rideplan.resources.route_mobile_ask
 import io.github.nanunic9379.rideplan.resources.route_mobile_confirm
 import io.github.nanunic9379.rideplan.resources.settings_app
@@ -567,6 +569,10 @@ fun SettingsPage(store: ProfileStore, rides: RideScreenState, platform: Platform
             GroupDivider()
             SwitchRow(null, stringResource(Res.string.toll_estimate_switch), stringResource(Res.string.toll_estimate_help), s.tollEstimate) { v ->
                 store.update { it.copy(settings = it.settings.copy(tollEstimate = v)) }
+            }
+            GroupDivider()
+            SwitchRow(null, stringResource(Res.string.route_diff_switch), stringResource(Res.string.route_diff_help), s.routeDiffWarning) { v ->
+                store.update { it.copy(settings = it.settings.copy(routeDiffWarning = v)) }
             }
             GroupDivider()
             // Fuel prices and toll rates updated once a day (#436): next to the estimates that use them.

@@ -856,6 +856,8 @@ private fun MapScreen(
                         nickname = store?.data?.profile?.name.orEmpty(),
                         tollEstimate = store?.data?.settings?.tollEstimate != false,
                         onTollEstimate = store?.let { s -> { on: Boolean -> s.update { it.copy(settings = it.settings.copy(tollEstimate = on)) } } },
+                        routeDiffWarning = store?.data?.settings?.routeDiffWarning != false,
+                        onRouteDiffWarning = store?.let { s -> { on: Boolean -> s.update { it.copy(settings = it.settings.copy(routeDiffWarning = on)) } } },
                         tollRates = prices.tolls,
                         offlineMap = { r ->
                             rideMap?.ready?.let { Box(Modifier.tourTarget(TourTarget.READY_OFFLINE)) { io.github.nanunic9379.rideplan.route.ReadyOfflineSection(r, it) } }
