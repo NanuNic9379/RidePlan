@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.route
 
+import io.github.nanunic9379.rideplan.ride.Ride
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -127,3 +128,17 @@ data class RouteSettings(
         }
     }
 }
+
+/** What applying the route settings sheet leaves behind (#101): the ride and the rider's default. */
+data class AppliedRideSettings(val ride: Ride, val defaultOptions: RouteOptions)
+
+/**
+ * The route settings sheet applied to one ride (#101): the options and bike go on that ride only
+ * ([Ride.sharedOptions], saved with it). The default for new rides changes only when the rider
+ * ticks "Make this my default" ([makeDefault]).
+ */
+fun Ride.withRideSettings(options: RouteOptions, bikeId: String?, defaultOptions: RouteOptions, makeDefault: Boolean): AppliedRideSettings =
+    AppliedRideSettings(copy(bikeId = bikeId, sharedOptions = options), if (makeDefault) options else defaultOptions)
+
+/** The options a ride opens with (#101): its own, else (older rides, GPX tracks) the default. */
+fun Ride.optionsOr(defaultOptions: RouteOptions): RouteOptions = ownOptions ?: defaultOptions
