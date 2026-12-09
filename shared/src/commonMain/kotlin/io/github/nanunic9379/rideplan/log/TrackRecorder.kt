@@ -75,7 +75,7 @@ class TrackRecorder {
                 startedAt = now - (fixes.last().timeMs - t0),
                 points = TrackCodec.encodePoints(points),
                 summary = summary(fixes, km, totalS),
-                lean = lean?.withLeanAt(points, t0),
+                storedLean = lean?.withLeanAt(points, t0),
                 quality = counters?.let { RecordingQuality.of(fixes, it, lean?.sensor) },
             )
         }

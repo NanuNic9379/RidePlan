@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.log
 
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.distanceKm
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -19,11 +20,17 @@ data class OutingTrack(
     val startedAt: Long,
     val points: String,
     val summary: TrackSummary,
-    /** Curves and lean (#296), when the rider turned the sensors on. */
-    val lean: LeanSummary? = null,
+    /** Curves and lean (#296), when the rider turned the sensors on, as stored; read [lean]. */
+    @SerialName("lean") val storedLean: LeanSummary? = null,
     /** How good the GPS and sensor recording was (#296 A4); null on outings saved before it existed. */
     val quality: RecordingQuality? = null,
 ) {
+    /**
+     * Curves and lean (#296), when the rider turned the sensors on: what speed and turn rate allow
+     * in each curve is taken from the GPS course of [points] (#455).
+     */
+    val lean: LeanSummary? by lazy { storedLean?.onTrack(decoded()) }
+
     fun decoded(): List<TrackPoint> = TrackCodec.decodePoints(points)
 }
 
