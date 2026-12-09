@@ -3,6 +3,8 @@ package io.github.nanunic9379.rideplan.route
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
 
 /**
@@ -58,9 +60,12 @@ object RoadNotesAlong {
 
     /**
      * A camera counts when it is this close to the ride's line: cameras stand at the roadside,
-     * a camera on the other carriageway of a dual road may be included (direction is not used).
+     * a camera on the other carriageway of a dual road is dropped by its `direction` tag ([directionMatches]).
      */
     const val CAMERA_NEAR_M = 30.0
+
+    /** A camera whose `direction` tag differs from the ride bearing by more than this is not for the rider (#80). */
+    const val DIRECTION_TOLERANCE_DEG = 60.0
 
     /** Half side of the square that blocks a closed road for the alternative route. */
     const val AVOID_HALF_M = 25.0
@@ -117,21 +122,67 @@ object RoadNotesAlong {
         for (cam in cameras) {
             if (!box.contains(cam.point)) continue
             var best: CameraOnRide? = null
+            var bestSeg = -1
             var lastKm = -1.0
+            fun keep() {
+                val b = best ?: return
+                if (directionMatches(cam.direction, bearing(line[bestSeg], line[bestSeg + 1]))) out += b
+            }
             for (i in grid.near(cam.point)) {
                 val (km, off) = geo.project(cam.point, i)
                 val offM = off * 1000
                 if (offM > CAMERA_NEAR_M) continue
                 if (best != null && km - lastKm > NEW_PASS_KM) {
-                    out += best
+                    keep()
                     best = null
                 }
-                if (best == null || offM < best.offM) best = CameraOnRide(cam, km, offM)
+                if (best == null || offM < best.offM) {
+                    best = CameraOnRide(cam, km, offM)
+                    bestSeg = i
+                }
                 lastKm = km
             }
-            best?.let { out += it }
+            keep()
         }
         return out.sortedBy { it.km }
+    }
+
+    /**
+     * Whether a camera's OSM `direction` tag fits the ride [bearing] (degrees, 0 = north), within
+     * [DIRECTION_TOLERANCE_DEG]. The tag may hold several values separated by `;`, each degrees
+     * ("90") or cardinal letters ("NE"): one fitting is enough. No tag, or nothing readable
+     * ("forward", "both"...: no way direction is known here), keeps the camera.
+     */
+    fun directionMatches(tag: String?, bearing: Double): Boolean {
+        val values = parseDirections(tag)
+        if (values.isEmpty()) return true
+        return values.any { angleDiff(it, bearing) <= DIRECTION_TOLERANCE_DEG }
+    }
+
+    /** The readable values of a `direction` tag, in degrees [0, 360). */
+    fun parseDirections(tag: String?): List<Double> =
+        tag.orEmpty().split(';').mapNotNull { raw ->
+            val v = raw.trim().uppercase()
+            val n = v.toDoubleOrNull()
+            when {
+                n != null -> if (n.isFinite() && n in 0.0..360.0) n % 360.0 else null
+                else -> CARDINALS.indexOf(v).takeIf { it >= 0 }?.let { it * 22.5 }
+            }
+        }
+
+    private val CARDINALS = listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
+
+    private fun angleDiff(a: Double, b: Double): Double {
+        val d = abs(a - b) % 360.0
+        return if (d > 180.0) 360.0 - d else d
+    }
+
+    /** Initial compass bearing from [a] to [b], degrees [0, 360). */
+    internal fun bearing(a: LatLon, b: LatLon): Double {
+        val dx = (b.lon - a.lon) * cos((a.lat + b.lat) / 2 * PI / 180)
+        val dy = b.lat - a.lat
+        val deg = atan2(dx, dy) * 180 / PI
+        return (deg + 360.0) % 360.0
     }
 
     /**
