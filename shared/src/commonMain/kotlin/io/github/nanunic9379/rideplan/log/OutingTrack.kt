@@ -24,6 +24,8 @@ data class OutingTrack(
     @SerialName("lean") val storedLean: LeanSummary? = null,
     /** How good the GPS and sensor recording was (#296 A4); null on outings saved before it existed. */
     val quality: RecordingQuality? = null,
+    /** The laps, when the outing was a track session on a circuit (#476); null for every other outing. */
+    val circuit: CircuitSession? = null,
 ) {
     /**
      * Curves and lean (#296), when the rider turned the sensors on: what speed and turn rate allow

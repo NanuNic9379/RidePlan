@@ -81,6 +81,11 @@ import io.github.nanunic9379.rideplan.resources.you_anon
 import io.github.nanunic9379.rideplan.resources.you_privacy
 import io.github.nanunic9379.rideplan.resources.you_since
 import io.github.nanunic9379.rideplan.resources.you_things
+import io.github.nanunic9379.rideplan.resources.track_mode_title
+import io.github.nanunic9379.rideplan.resources.track_mode_switch_sub
+import io.github.nanunic9379.rideplan.resources.track_sessions_title
+import io.github.nanunic9379.rideplan.resources.track_session_running
+import io.github.nanunic9379.rideplan.resources.track_circuits_count
 import io.github.nanunic9379.rideplan.resources.auto_ride_title
 import io.github.nanunic9379.rideplan.resources.auto_ride_body
 import io.github.nanunic9379.rideplan.resources.auto_ride_consent_title
@@ -179,6 +184,29 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
             }
             GroupDivider()
             NavRow(AppIcons.History, stringResource(Res.string.log_title), pluralStringResource(Res.plurals.outings_count, all.outings, all.outings), onClick = { rides.open(Dest.Log) })
+            GroupDivider()
+            // Track mode (#476): off by default, its own switch; its page only while it is on.
+            val trackMode = data.settings.trackMode
+            SwitchRow(
+                AppIcons.Loop,
+                stringResource(Res.string.track_mode_title),
+                stringResource(Res.string.track_mode_switch_sub),
+                checked = trackMode,
+            ) { on ->
+                if (!on) rides.circuitSession?.finish()
+                store.update { it.copy(settings = it.settings.copy(trackMode = on)) }
+            }
+            if (trackMode) {
+                GroupDivider()
+                val running = rides.circuitSession?.active == true
+                NavRow(
+                    AppIcons.Timer,
+                    stringResource(Res.string.track_sessions_title),
+                    if (running) stringResource(Res.string.track_session_running)
+                    else pluralStringResource(Res.plurals.track_circuits_count, data.circuits.size, data.circuits.size),
+                    onClick = { rides.open(Dest.TrackMode) },
+                )
+            }
             if (detection != null) {
                 GroupDivider()
                 val status = when (detection.status) {

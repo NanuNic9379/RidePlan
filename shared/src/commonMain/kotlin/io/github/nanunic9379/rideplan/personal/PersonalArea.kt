@@ -97,6 +97,7 @@ fun PersonalArea(
                     Dest.Info -> InfoPage(store, rides, platform)
                     Dest.Licences -> LicencesPage(rides, platform)
                     Dest.Nostr -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrSettingsPage(it, rides, platform.openUrl) }
+                    Dest.TrackMode -> io.github.nanunic9379.rideplan.track.TrackModePage(store, rides, navigation, platform?.fetchCircuit)
                 }
             }
         } else {

@@ -262,6 +262,8 @@ data class ProfileData(
     val settings: AppSettings = AppSettings(),
     /** The roads really ridden (#299), one per outing that navigation recorded. Phone and backup only. */
     val tracks: List<OutingTrack> = emptyList(),
+    /** Circuits of track mode (#476), with their start/finish lines. Phone and backup only. */
+    val circuits: List<io.github.nanunic9379.rideplan.log.Circuit> = emptyList(),
 ) {
     val stats: Stats get() = Stats(
         saved = rides.size,
@@ -591,6 +593,7 @@ data class ProfileData(
             places = (places + other.places).distinctBy { it.id }.take(SavedPlace.MAX_PLACES),
             photoSpots = (photoSpots + other.photoSpots).distinctBy { it.id },
             tracks = (tracks + other.tracks).distinctBy { it.rideId to it.day },
+            circuits = (circuits + other.circuits).distinctBy { it.id },
             bikes = all,
             defaultBikeId = defaultBikeId?.takeIf { id -> all.any { it.id == id } }
                 ?: other.defaultBikeId?.takeIf { id -> newBikes.any { it.id == id } },
