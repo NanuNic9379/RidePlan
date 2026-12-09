@@ -1831,6 +1831,7 @@
     <string name="track_best_tag">Meilleur</string>
     <string name="track_no_laps">Aucun tour complet trouvé. Le sens de la ligne est appris au premier passage rapide.</string>
     <string name="whats_new_516_track_mode">Mode circuit, pour apprendre : sur circuit, RidePlan sépare les tours tout seul quand vous franchissez la ligne d’arrivée, et n’affiche le dernier tour qu’à l’arrêt aux stands. Les temps restent sur votre téléphone, pas de classement. Désactivé par défaut : activez-le dans Moi.</string>
+    <string name="whats_new_518_ride_mode">Chaque balade garde son propre mode de conduite, affiché sous son nom : passer une balade en Virages ne change plus les autres. Pour l’utiliser aussi pour les nouvelles balades, cochez « Utiliser ces options par défaut ».</string>
     <plurals name="track_circuits_count">
         <item quantity="one">%1$d circuit</item>
         <item quantity="other">%1$d circuits</item>
@@ -1844,5 +1845,5 @@
     <string name="ride_day_none">Aucun jour choisi</string>
     <string name="ride_day_set">Choisir le jour</string>
     <string name="ride_day_clear">Pas de date</string>
-    <string name="whats_new_518_ride_day">Le jour de la sortie et les routes que vous avez choisi d’éviter, comme un col fermé en hiver, restent désormais avec la sortie et voyagent dans son lien, son QR code et son fichier GPX.</string>
+    <string name="whats_new_521_ride_day">Le jour de la sortie et les routes que vous avez choisi d’éviter, comme un col fermé en hiver, restent désormais avec la sortie et voyagent dans son lien, son QR code et son fichier GPX.</string>
 </resources>

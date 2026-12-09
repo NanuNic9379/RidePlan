@@ -1831,6 +1831,7 @@
     <string name="track_best_tag">Mejor</string>
     <string name="track_no_laps">No se encontró ninguna vuelta completa. El sentido de la línea se aprende en el primer paso rápido.</string>
     <string name="whats_new_516_track_mode">Modo circuito, para aprender: en circuito RidePlan separa las vueltas solo al cruzar la línea de meta y muestra la última vuelta solo cuando te paras en boxes. Los tiempos se quedan en tu teléfono, sin clasificaciones. Desactivado por defecto: actívalo en Tú.</string>
+    <string name="whats_new_518_ride_mode">Cada ruta guarda su propio modo de conducción, mostrado bajo su nombre: pasar una ruta a Curvas ya no cambia las demás. Para usarlo también en rutas nuevas, marca «Usar estas opciones como predeterminadas».</string>
     <plurals name="track_circuits_count">
         <item quantity="one">%1$d circuito</item>
         <item quantity="other">%1$d circuitos</item>
@@ -1844,5 +1845,5 @@
     <string name="ride_day_none">Ningún día elegido</string>
     <string name="ride_day_set">Elegir día</string>
     <string name="ride_day_clear">Sin fecha</string>
-    <string name="whats_new_518_ride_day">El día de la ruta y las carreteras que elegiste evitar, como un puerto cerrado en invierno, ahora se quedan con la ruta y viajan en su enlace, código QR y archivo GPX.</string>
+    <string name="whats_new_521_ride_day">El día de la ruta y las carreteras que elegiste evitar, como un puerto cerrado en invierno, ahora se quedan con la ruta y viajan en su enlace, código QR y archivo GPX.</string>
 </resources>

@@ -6,8 +6,11 @@ import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.route.Curves
 import io.github.nanunic9379.rideplan.route.RidingMode
 import io.github.nanunic9379.rideplan.route.RouteInfo
+import io.github.nanunic9379.rideplan.route.RouteOptions
+import io.github.nanunic9379.rideplan.route.optionsOr
 import io.github.nanunic9379.rideplan.route.ownOptions
 import io.github.nanunic9379.rideplan.route.unrouted
+import io.github.nanunic9379.rideplan.route.withRideSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -71,6 +74,75 @@ class RideOptionsTest {
         val (data, id) = ProfileData.fresh(0).save(gpx, null, 1)
         assertNull(data.rides.first { it.id == id }.options)
         assertNull(data.rides.first { it.id == id }.toRide().ownOptions)
+    }
+
+    private val balanced = RidingMode.BALANCED.options
+
+    private fun ride(name: String, lat: Double, options: RouteOptions?): Ride = Ride(
+        name, listOf(LatLon(lat, 9.0), LatLon(lat + 0.5, 9.5)),
+        listOf(Stop("A", LatLon(lat, 9.0)), Stop("B", LatLon(lat + 0.5, 9.5))), Ride.Source.PLANNED,
+        sharedOptions = options,
+    )
+
+    /** #101, the issue's "done when": Curvy on ride A leaves ride B and the default untouched. */
+    @Test
+    fun curvyOnOneRideLeavesTheOthersAndTheDefault() {
+        val default = balanced
+        var data = ProfileData.fresh(0)
+        val (withA, idA) = data.save(ride("A", 45.0, fast), null, 1)
+        val (withB, idB) = withA.save(ride("B", 46.0, fast), null, 2)
+        data = withB
+
+        val openedA = data.rides.first { it.id == idA }.toRide()
+        val applied = openedA.withRideSettings(curvy, openedA.bikeId, default, makeDefault = false)
+        assertEquals(default, applied.defaultOptions)
+        data = data.save(applied.ride, idA, 3).first
+
+        val back = ProfileStore.decode(ProfileStore.encode(data))
+        assertEquals(curvy, back.rides.first { it.id == idA }.toRide().optionsOr(applied.defaultOptions))
+        assertEquals(fast, back.rides.first { it.id == idB }.toRide().optionsOr(applied.defaultOptions))
+
+        val s = RideScreenState()
+        s.defaultOptions = applied.defaultOptions
+        s.options = curvy
+        s.startPlan()
+        assertEquals(default, s.options)
+    }
+
+    /** Ticking "Make these route choices the default" changes new rides, still not the other saved ones. */
+    @Test
+    fun makeDefaultChangesOnlyTheDefault() {
+        val b = ride("B", 46.0, fast)
+        val applied = ride("A", 45.0, fast).withRideSettings(curvy, null, balanced, makeDefault = true)
+        assertEquals(curvy, applied.defaultOptions)
+        assertEquals(curvy, applied.ride.ownOptions)
+        assertEquals(fast, b.optionsOr(applied.defaultOptions))
+    }
+
+    /** The bike chosen in the sheet goes on the ride too. */
+    @Test
+    fun appliedBikeGoesOnTheRide() {
+        val applied = ride("A", 45.0, null).withRideSettings(curvy, "bike-2", balanced, makeDefault = false)
+        assertEquals("bike-2", applied.ride.bikeId)
+    }
+
+    /** Rides stored before per-ride options (no "options" field) open with the default. */
+    @Test
+    fun oldStoredRideWithoutOptionsUsesTheDefault() {
+        val (data, id) = ProfileData.fresh(0).save(ride("Old", 45.0, curvy), null, 1)
+        val legacy = data.copy(rides = data.rides.map { it.copy(options = null) })
+        val back = ProfileStore.decode(ProfileStore.encode(legacy))
+        assertEquals(balanced, back.rides.first { it.id == id }.toRide().optionsOr(balanced))
+    }
+
+    /** A received ride keeps the sender's mode when saved, whatever the rider's default. */
+    @Test
+    fun receivedRideKeepsTheSendersOptions() {
+        val link = RideLink.encode(ride("Shared", 45.0, curvy), curvy)
+        val received = RideLink.decode(link).ride
+        val (data, id) = ProfileData.fresh(0).save(received, null, 1)
+        val back = ProfileStore.decode(ProfileStore.encode(data))
+        assertEquals(curvy, back.rides.first { it.id == id }.toRide().optionsOr(fast))
     }
 
     /** A new plan starts from the global options, not from the ride opened before. */

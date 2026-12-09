@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -167,6 +168,32 @@ fun RidingModeRow(options: RouteOptions, enabled: Boolean, onOpen: () -> Unit) {
             }
             Text(stringResource(Res.string.route_mode_change), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
+    }
+}
+
+/**
+ * The ride's riding mode in the ride sheet header (#101): each ride keeps its own mode, so the
+ * rider sees which one this ride uses even with the sheet collapsed. "Custom" when the switches
+ * were changed by hand.
+ */
+@Composable
+fun RidingModeLabel(options: RouteOptions, modifier: Modifier = Modifier) {
+    val look = options.mode?.look()
+    val name = look?.let { stringResource(it.name) }
+    val custom = stringResource(Res.string.route_custom)
+    val text = when {
+        name == null -> custom
+        options.custom -> "$name · $custom"
+        else -> name
+    }
+    val section = stringResource(Res.string.route_mode_section)
+    Row(
+        modifier.semantics(mergeDescendants = true) { contentDescription = "$section: $text" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(look?.icon ?: AppIcons.Tune, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

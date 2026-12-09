@@ -1830,6 +1830,7 @@
     <string name="track_best_tag">Beste</string>
     <string name="track_no_laps">Keine vollständige Runde gefunden. Die Richtung der Linie wird bei der ersten schnellen Überfahrt gelernt.</string>
     <string name="whats_new_516_track_mode">Rennstreckenmodus, zum Lernen: auf der Rennstrecke trennt RidePlan die Runden von selbst, wenn du die Start-Ziel-Linie überquerst, und zeigt die letzte Runde erst, wenn du in der Box stehst. Die Zeiten bleiben auf deinem Handy, keine Ranglisten. Standardmäßig aus: schalte ihn unter Du ein.</string>
+    <string name="whats_new_518_ride_mode">Jede Tour behält ihren eigenen Fahrmodus, angezeigt unter ihrem Namen: Stellst du eine Tour auf Kurvig, ändern sich deine anderen Touren nicht mehr. Für neue Touren hake „Diese Routeneinstellungen als Standard festlegen“ an.</string>
     <plurals name="track_circuits_count">
         <item quantity="one">%1$d Strecke</item>
         <item quantity="other">%1$d Strecken</item>
@@ -1843,5 +1844,5 @@
     <string name="ride_day_none">Kein Tourtag gewählt</string>
     <string name="ride_day_set">Tag wählen</string>
     <string name="ride_day_clear">Kein Datum</string>
-    <string name="whats_new_518_ride_day">Der Tourtag und die Straßen, die du meiden willst, etwa ein im Winter gesperrter Pass, bleiben jetzt bei der Tour und reisen mit Link, QR-Code und GPX-Datei.</string>
+    <string name="whats_new_521_ride_day">Der Tourtag und die Straßen, die du meiden willst, etwa ein im Winter gesperrter Pass, bleiben jetzt bei der Tour und reisen mit Link, QR-Code und GPX-Datei.</string>
 </resources>
