@@ -160,6 +160,21 @@ jobs:
           python3 data/road_notes.py osm/notes.geojsonseq notes/road-notes.json "${{ steps.osm.outputs.date }}"
           rm osm/notes.osm.pbf osm/notes.geojsonseq
           ls -la notes
+      # Place index for search while planning (#90): towns, passes, peaks and a few named places,
+      # from the full data before it is cut down to roads. One small gzipped file per area.
+      - name: Place index
+        run: |
+          osmium tags-filter osm/all.osm.pbf \
+            nwr/place=city,town,village,hamlet \
+            n/natural=peak,volcano,saddle n/mountain_pass=yes \
+            nwr/tourism=viewpoint nwr/historic=castle nwr/water=lake \
+            -o osm/places.osm.pbf
+          osmium export osm/places.osm.pbf -f geojsonseq -x print_record_separator=false \
+            --geometry-types=point,polygon -o osm/places.geojsonseq
+          mkdir -p places
+          python3 data/places.py osm/places.geojsonseq places/places.tsv.gz "${{ steps.osm.outputs.date }}"
+          rm osm/places.osm.pbf osm/places.geojsonseq
+          ls -la places
       - name: Only roads, ferries, turn restrictions and boundaries
         run: |
           /usr/bin/time -v osmium tags-filter osm/all.osm.pbf \
@@ -196,7 +211,8 @@ jobs:
           # cells.json lists road-notes.json with its size and SHA-256 (#61).
           python3 data/routing_data.py cells area.json data-build/tiles out \
             "${{ github.run_id }}" "${{ steps.osm.outputs.date }}" "$VALHALLA_VERSION" \
-            data-build/fuel.geojsonseq $outline --notes=notes/road-notes.json
+            data-build/fuel.geojsonseq $outline --notes=notes/road-notes.json \
+            --places=places/places.tsv.gz
           ls -la out | head -20
           du -sh out
       - name: Publish
@@ -219,6 +235,8 @@ jobs:
           gh release upload "$RELEASE" out/*.tsv --clobber
           # Road notes before cells.json, which carries their checksum (#61).
           gh release upload "$RELEASE" notes/road-notes.json --clobber
+          # Place index (#90), before cells.json like the road notes.
+          gh release upload "$RELEASE" places/places.tsv.gz --clobber
           gh release upload "$RELEASE" out/cells.json --clobber
           gh release view "$RELEASE" --json assets -q '.assets[].name' \
             | python3 data/routing_data.py stale out/cells.json \

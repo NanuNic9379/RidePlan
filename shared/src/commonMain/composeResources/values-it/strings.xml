@@ -1864,4 +1864,21 @@
     <string name="ride_day_set">Scegli il giorno</string>
     <string name="ride_day_clear">Nessuna data</string>
     <string name="whats_new_521_ride_day">Il giorno del giro e le strade che hai scelto di evitare, come un passo chiuso d’inverno, ora restano col giro e viaggiano nel link, nel QR e nel file GPX.</string>
+    <string name="plan_search_offline_none">Ancora nessun luogo offline per quest’area: arrivano con i suoi dati stradali.</string>
+    <string name="plan_search_offline_empty">Non trovato tra i luoghi sul telefono</string>
+    <string name="plan_search_online">Cerca online</string>
+    <string name="plan_search_online_off">Non proporlo</string>
+    <string name="plan_search_online_note">Invia solo il testo scritto alla ricerca luoghi del telefono.</string>
+    <string name="place_search_online_switch">Ricerca luoghi online</string>
+    <string name="place_search_online_help">Mentre pianifichi, “Cerca online” invia solo il testo scritto alla ricerca luoghi del telefono, e solo quando lo tocchi. Spento: la ricerca usa solo i luoghi sul telefono.</string>
+    <string name="place_kind_city">Città</string>
+    <string name="place_kind_town">Cittadina</string>
+    <string name="place_kind_village">Paese</string>
+    <string name="place_kind_hamlet">Frazione</string>
+    <string name="place_kind_peak">Vetta</string>
+    <string name="place_kind_pass">Passo</string>
+    <string name="place_kind_viewpoint">Belvedere</string>
+    <string name="place_kind_castle">Castello</string>
+    <string name="place_kind_lake">Lago</string>
+    <string name="whats_new_525_place_search">Cerca i luoghi offline mentre pianifichi: scrivi un paese, un passo o una vetta, come Passo Gavia o Bormio, e lo trovi nei dati stradali sul telefono, anche senza campo. La tappa va dove allunga meno il giro. La ricerca online parte solo se la tocchi, e puoi spegnerla.</string>
 </resources>

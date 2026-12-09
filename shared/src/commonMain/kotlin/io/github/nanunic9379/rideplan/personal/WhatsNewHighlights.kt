@@ -34,6 +34,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_516_track_mode
 import io.github.nanunic9379.rideplan.resources.whats_new_518_ride_mode
 import io.github.nanunic9379.rideplan.resources.whats_new_520_recompute
 import io.github.nanunic9379.rideplan.resources.whats_new_521_ride_day
+import io.github.nanunic9379.rideplan.resources.whats_new_525_place_search
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -171,6 +172,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             521,
             listOf(Highlight(AppIcons.Calendar, Res.string.whats_new_521_ride_day)),
+        ),
+        // Offline place search while planning (#90): towns, passes and peaks from the road data.
+        WhatsNewRelease(
+            525,
+            listOf(Highlight(AppIcons.Search, Res.string.whats_new_525_place_search)),
         ),
     )
 

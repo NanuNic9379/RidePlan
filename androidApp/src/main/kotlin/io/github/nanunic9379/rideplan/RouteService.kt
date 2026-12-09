@@ -35,6 +35,9 @@ import io.github.nanunic9379.rideplan.route.LocalArea
 import io.github.nanunic9379.rideplan.route.LongRoute
 import io.github.nanunic9379.rideplan.route.PublishedArea
 import io.github.nanunic9379.rideplan.route.RoadNotes
+import io.github.nanunic9379.rideplan.route.OfflinePlaces
+import io.github.nanunic9379.rideplan.route.PlaceIndex
+import io.github.nanunic9379.rideplan.route.PlaceIndexFile
 import io.github.nanunic9379.rideplan.route.RoutingArea
 import io.github.nanunic9379.rideplan.route.RoutingAreas
 import io.github.nanunic9379.rideplan.route.RoutingMemory
@@ -98,6 +101,8 @@ class RouteService(context: Context) {
         val fuel = File(root, "fuel")
         /** Seasonal closures and speed cameras of this area (#13), from its Release. */
         val notes = File(root, RoadNotes.FILE)
+        /** Towns, passes, peaks and named places of this area for search (#90), from its Release. */
+        val places = File(root, PlaceIndex.FILE)
         /** The tiles of each pack (<pack id>.txt), so one pack can be removed alone (#418). */
         val packLists = File(root, "packs")
 
@@ -120,6 +125,9 @@ class RouteService(context: Context) {
 
     /** Road notes read from each area's file, by file and modification time. */
     private val notesCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, RoadNotes>>()
+
+    /** Areas whose place index was already looked for in this run of the app (#90). */
+    private val placesTried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     /** Areas whose road notes were already fetched in this run of the app. */
     private val notesTried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -342,6 +350,7 @@ class RouteService(context: Context) {
                 done += pack.bytes + (pack.fuel?.bytes ?: 0)
             }
             downloadRoadNotes(area, base, plan.cells)
+            plan.cells.places?.let { downloadPlaces(area, base, it) }
         } catch (e: IOException) {
             // A full phone (ENOSPC) while unpacking says so, not "network" (#111).
             throw RouteException(StorageFull.downloadError(e, dir.usableSpace), e.javaClass.simpleName)
@@ -484,6 +493,65 @@ class RouteService(context: Context) {
             cameras = all.flatMap { it.cameras }.distinctBy { it.id },
             ztl = all.mapNotNull { it.ztl }.takeIf { it.isNotEmpty() }?.flatten()?.distinctBy { it.id },
         )
+    }
+
+    /**
+     * The place index of one area (#90), checked with the SHA-256 of the manifest. Never fatal:
+     * without it the search says the area has no offline places and offers the online search.
+     */
+    private fun downloadPlaces(area: AreaFiles, base: String, listed: PlaceIndexFile) {
+        placesTried += area.id
+        val part = File(area.root, PlaceIndex.FILE + ".part")
+        try {
+            area.root.mkdirs()
+            val bytes = get(base + listed.file).use { it.readCapped(PlaceIndex.MAX_BYTES) }
+            val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+            if (!listed.accepts(bytes.size.toLong(), sha)) return
+            val first = GZIPInputStream(bytes.inputStream()).bufferedReader().use { it.readLine() }
+            if (!PlaceIndex.readable(first)) return
+            part.writeBytes(bytes)
+            area.places.delete()
+            part.renameTo(area.places)
+        } catch (e: IOException) {
+            // Not published for this area, or no network: the old file (if any) stays.
+        } finally {
+            part.delete()
+        }
+    }
+
+    /**
+     * Places named like [query] in the place index of every area on the phone (#90), offline,
+     * nearest to [near] first among equal matches. With [fetch], an area with road data but no
+     * index yet (data downloaded before #90) looks for one in its Release, once per app run.
+     */
+    fun searchPlaces(query: String, near: LatLon?, fetch: Boolean): OfflinePlaces {
+        val releases = areas().associate { it.id to it.release }
+        val found = ArrayList<List<PlaceIndex.Hit>>()
+        var indexed = false
+        for (local in localAreas()) {
+            val area = files(local.id)
+            val release = releases[local.id] ?: if (local.id == RoutingAreas.ITALY) RoutingAreas.ITALY_RELEASE else null
+            if (fetch && !area.places.isFile && local.id !in placesTried && release != null && RoutingAreas.RELEASE.matches(release)) {
+                placesTried += local.id
+                val base = releaseUrl(release)
+                // The local manifest may predate #90: the published one says where the index is.
+                val listed = local.cells?.places ?: runCatching {
+                    RoutingCells.parse(get(base + "cells.json").use { it.readCapped(MAX_INDEX_BYTES) }.decodeToString()).places
+                }.getOrNull()
+                listed?.let { downloadPlaces(area, base, it) }
+            }
+            if (!area.places.isFile) continue
+            val hits = try {
+                GZIPInputStream(area.places.inputStream(), 1 shl 16).bufferedReader().useLines { PlaceIndex.search(it, query, near) }
+            } catch (e: IOException) {
+                continue
+            } catch (e: IllegalArgumentException) {
+                continue // a format this version cannot read: as if there were none
+            }
+            indexed = true
+            found += hits
+        }
+        return OfflinePlaces(PlaceIndex.merge(found).map { it.toResult() }, indexed)
     }
 
     private fun readNotes(area: AreaFiles): RoadNotes? {

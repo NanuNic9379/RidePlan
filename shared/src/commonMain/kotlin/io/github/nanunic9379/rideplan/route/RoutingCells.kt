@@ -53,6 +53,8 @@ data class RoutingCells(
     val packs: List<RoutingPack>,
     /** Closures and speed cameras (#13), when the manifest lists them with a checksum. */
     val roadNotes: RoadNotesFile? = null,
+    /** The place index of the area (#90), when the build has one. */
+    val places: PlaceIndexFile? = null,
 ) {
     /**
      * The packs a ride needs: the cells near the straight line between consecutive stops, with a
@@ -121,6 +123,13 @@ data class RoutingCells(
                 put("sha256", n.sha256)
             })
         }
+        places?.let { p ->
+            put("places", buildJsonObject {
+                put("file", p.file)
+                put("bytes", p.bytes)
+                put("sha256", p.sha256)
+            })
+        }
     }.toString()
 
     companion object {
@@ -136,6 +145,7 @@ data class RoutingCells(
                 packs = root.getValue("packs").jsonArray.map { it.jsonObject.toPack() },
                 // Optional and never fatal, like the fuel lists.
                 roadNotes = runCatching { root["roadNotes"]?.jsonObject?.let(RoadNotesFile::of) }.getOrNull(),
+                places = runCatching { root["places"]?.jsonObject?.let(PlaceIndexFile::of) }.getOrNull(),
             )
         }
 

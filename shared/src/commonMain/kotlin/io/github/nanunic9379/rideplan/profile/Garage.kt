@@ -220,6 +220,11 @@ data class AppSettings(
     val routeDiffWarning: Boolean = true,
     /** "Go to" saved places (home, work) in the Explore row (#170): off hides the row. */
     val quickPlaces: Boolean = true,
+    /**
+     * "Search online" under the place search while planning (#90): the typed text goes to the
+     * phone's geocoder, only when the rider taps it. Off: the search stays on the phone.
+     */
+    val onlinePlaceSearch: Boolean = true,
     /** "Loop from here" while planning a ride (#168): loops of about the length or time asked. */
     val loopRides: Boolean = true,
     /**

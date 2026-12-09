@@ -370,6 +370,10 @@ class MainActivity : ComponentActivity() {
             },
             checkTrack = ::checkTrack,
             searchPlaces = ::searchPlaces,
+            // Offline place index of the road data on the phone (#90); fetched only when downloads are allowed now.
+            searchPlacesOffline = { query, near ->
+                withContext(Dispatchers.IO) { router.searchPlaces(query, near, fetch = !mustAskForMobile()) }
+            },
             selectAlternative = { candidate ->
                 rides.ride?.let { current ->
                     val choices = current.routeChoicesInStableOrder()

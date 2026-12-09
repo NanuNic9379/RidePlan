@@ -1864,4 +1864,21 @@
     <string name="ride_day_set">Tag wählen</string>
     <string name="ride_day_clear">Kein Datum</string>
     <string name="whats_new_521_ride_day">Der Tourtag und die Straßen, die du meiden willst, etwa ein im Winter gesperrter Pass, bleiben jetzt bei der Tour und reisen mit Link, QR-Code und GPX-Datei.</string>
+    <string name="plan_search_offline_none">Noch keine Offline-Orte für dieses Gebiet: Sie kommen mit seinen Straßendaten.</string>
+    <string name="plan_search_offline_empty">Nicht unter den Orten auf deinem Handy gefunden</string>
+    <string name="plan_search_online">Online suchen</string>
+    <string name="plan_search_online_off">Nicht anbieten</string>
+    <string name="plan_search_online_note">Sendet nur den eingegebenen Text an die Ortssuche deines Handys.</string>
+    <string name="place_search_online_switch">Online-Ortssuche</string>
+    <string name="place_search_online_help">Beim Planen sendet „Online suchen“ nur den eingegebenen Text an die Ortssuche deines Handys, und nur wenn du darauf tippst. Aus: Die Suche nutzt nur die Orte auf deinem Handy.</string>
+    <string name="place_kind_city">Stadt</string>
+    <string name="place_kind_town">Kleinstadt</string>
+    <string name="place_kind_village">Dorf</string>
+    <string name="place_kind_hamlet">Weiler</string>
+    <string name="place_kind_peak">Gipfel</string>
+    <string name="place_kind_pass">Pass</string>
+    <string name="place_kind_viewpoint">Aussichtspunkt</string>
+    <string name="place_kind_castle">Burg</string>
+    <string name="place_kind_lake">See</string>
+    <string name="whats_new_525_place_search">Orte offline suchen beim Planen: Tippe einen Ort, einen Pass oder einen Gipfel ein, etwa Passo Gavia oder Bormio, und er wird in den Straßendaten auf deinem Handy gefunden, auch ohne Empfang. Der Stopp kommt dorthin, wo er den kleinsten Umweg macht. Online-Suche nur, wenn du darauf tippst, und abschaltbar.</string>
 </resources>

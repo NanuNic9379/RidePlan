@@ -31,7 +31,7 @@ The diagram lists the main fields only; the code is the authority
 |---|---|
 | Nostr settings | Separate JSON (`SocialStore`): relays and followed rides. Not part of the backup. |
 | Ride groups | Separate local `RideGroups` store: ride id, nickname, creation time and group secret; not part of profile backup. Leaving a group removes its local key. |
-| Road data per area | `cells.json` manifest, packs, fuel lists, `road-notes.json`; see [Data flows](data-flows.md#road-data-pipeline). |
+| Road data per area | `cells.json` manifest, packs, fuel lists, `road-notes.json`, place index `places.tsv.gz` (#90); see [Data flows](data-flows.md#road-data-pipeline). |
 | Area index | `areas.json` from the `routing-index` Release: id, name, release tag, bbox, outline. |
 | Offline ride maps | MapLibre offline packs in `maplibre.db` with `RideMapInfo` metadata. |
 | Backup | The user saves and restores the profile file; a corrupt file is moved aside and a fresh profile starts. "Delete all data" overwrites it with a new profile. |

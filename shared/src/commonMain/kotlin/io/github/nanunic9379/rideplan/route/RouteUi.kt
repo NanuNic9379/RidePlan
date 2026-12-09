@@ -141,8 +141,13 @@ class RouteActions(
     val roadNotes: (suspend () -> RoadNotes?)? = null,
     /** Ban check of a track drawn as it is (#9), on the road data on the phone; null = not checked. */
     val checkTrack: (suspend (track: List<io.github.nanunic9379.rideplan.ride.LatLon>, noMotorways: Boolean) -> TrackBans?)? = null,
-    /** Search a place name or address on the device and return map coordinates. */
+    /** Search a place name or address with the platform geocoder (online) and return map coordinates. */
     val searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
+    /**
+     * Search a place name in the place index of the road data on the phone (#90), offline; the
+     * places nearest to the second argument come first among equal matches.
+     */
+    val searchPlacesOffline: (suspend (String, io.github.nanunic9379.rideplan.ride.LatLon?) -> OfflinePlaces)? = null,
     /** Select one of the alternatives returned by the local router. */
     val selectAlternative: (Ride) -> Unit = {},
     /**
