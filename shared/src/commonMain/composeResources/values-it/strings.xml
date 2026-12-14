@@ -344,7 +344,6 @@
     <string name="stats_compare_more_year">%1$s in più rispetto al %2$s.</string>
     <string name="stats_compare_less_to_date">%1$s in meno rispetto all’anno scorso a questo punto.</string>
     <string name="stats_compare_less_year">%1$s in meno rispetto al %2$s.</string>
-    <string name="stats_longest_sub">Il tuo giro più lungo · %1$s · %2$s</string>
     <string name="stats_typical">Di solito i tuoi giri sono di circa %1$s</string>
     <string name="stats_typical_sub">Metà dei tuoi giri sono più corti, metà più lunghi.</string>
     <string name="stats_time">%1$s in sella</string>
@@ -1365,18 +1364,6 @@
         <item quantity="one">Fatto %1$d volta · %2$s</item>
         <item quantity="other">Fatto %1$d volte · %2$s</item>
     </plurals>
-    <plurals name="stats_headline_this_year">
-        <item quantity="one">Quest’anno sei uscito una volta e hai fatto %2$s.</item>
-        <item quantity="other">Quest’anno sei uscito %1$d volte e hai fatto %2$s.</item>
-    </plurals>
-    <plurals name="stats_headline_year">
-        <item quantity="one">Nel %3$s sei uscito una volta e hai fatto %2$s.</item>
-        <item quantity="other">Nel %3$s sei uscito %1$d volte e hai fatto %2$s.</item>
-    </plurals>
-    <plurals name="stats_headline_always">
-        <item quantity="one">Da quando hai iniziato sei uscito una volta e hai fatto %2$s.</item>
-        <item quantity="other">Da quando hai iniziato sei uscito %1$d volte e hai fatto %2$s.</item>
-    </plurals>
     <plurals name="stats_time_sub_some">
         <item quantity="one">Tempo con la moto in movimento, dal %1$d giro registrato in navigazione.</item>
         <item quantity="other">Tempo con la moto in movimento, dai %1$d giri registrati in navigazione.</item>
@@ -1975,4 +1962,15 @@
     <string name="update_auto_title">Aggiornamenti automatici</string>
     <string name="toll_estimate_never">Non mostrare più</string>
     <string name="whats_new_529_settings_screens">Impostazioni più ordinate: un breve elenco di gruppi, ognuno nella sua schermata, con interruttori e valori allineati a destra. Ogni impostazione ora sta in un solo posto: i livelli della mappa nel pannello Livelli, pedaggi e avvisi sul percorso in Impostazioni, Pianificazione, e Info e aggiornamenti in Impostazioni, con un solo interruttore per gli aggiornamenti automatici.</string>
+    <plurals name="stats_in_outings">
+        <item quantity="one">in %1$d uscita</item>
+        <item quantity="other">in %1$d uscite</item>
+    </plurals>
+    <string name="stats_tile_time">in sella</string>
+    <string name="stats_tile_longest">giro più lungo</string>
+    <string name="stats_tile_typical">giro tipico</string>
+    <string name="outing_all_figures">Tutti i dati del giro</string>
+    <string name="lean_all_curves">Tutte le curve</string>
+    <string name="lean_max_short">max %1$d°</string>
+    <string name="whats_new_530_calmer_stats">Statistiche più calme: un solo numero grande per l’anno, tre riquadri e i km mese per mese. Giri preferiti, mese per mese e andamento della tecnica hanno pagine loro. Un’uscita mostra la strada e tre numeri; tutti i dati, curve e piega, il confronto e la qualità della registrazione sono a un tocco, e i file sono nel menu ⋮.</string>
 </resources>

@@ -34,7 +34,8 @@ private val UNDO_GRACE = 1.seconds
 
 /**
  * The personal area (#21): the Rides and You tabs with the bottom bar, and the pages opened
- * on top of them (two levels below a tab; three for the sheet of a curve of an outing). Back
+ * on top of them (two levels below a tab; up to four under an outing, its details and the sheet
+ * of one of its curves). Back
  * always goes one level up.
  */
 @Composable
@@ -96,6 +97,7 @@ fun PersonalArea(
                     is Dest.RideDetail -> RideDetailPage(store, rides, importActions, top.id, snackbar, platform, undoSnackbar, navigation)
                     Dest.EditProfile -> EditProfilePage(store, rides, platform?.pickPicture)
                     Dest.Stats -> StatsPage(store, rides)
+                    is Dest.StatsDetail -> StatsDetailPage(store, rides, top.section, top.period)
                     Dest.Trends -> RidingTrendsPage(store, rides)
                     Dest.Garage -> GaragePage(store, rides)
                     is Dest.BikePage -> BikePage(store, rides, top.id)
@@ -104,7 +106,8 @@ fun PersonalArea(
                     is Dest.Outing -> outings.SaveableStateProvider(outingKey(top)) {
                         OutingPage(store, rides, importActions, top.rideId, top.day, top.focus, undoSnackbar, platform?.rideReport)
                     }
-                    is Dest.Curve -> CurveSheetPage(store, rides, top.rideId, top.day, top.number)
+                    is Dest.OutingDetail -> OutingDetailPage(store, rides, top.rideId, top.day, top.section, platform?.rideReport)
+                    is Dest.Curve ->CurveSheetPage(store, rides, top.rideId, top.day, top.number)
                     Dest.Zones -> ZonesPage(store, rides)
                     Dest.Places -> PlacesPage(store, rides, navigation, searchPlaces)
                     Dest.PhotoSpots -> PhotoSpotsPage(store, rides, platform?.openUrl, platform?.nostr, importActions?.shareText)

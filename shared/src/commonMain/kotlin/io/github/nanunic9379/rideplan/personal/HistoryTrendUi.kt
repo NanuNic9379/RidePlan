@@ -47,7 +47,6 @@ import io.github.nanunic9379.rideplan.resources.history_outings
 import io.github.nanunic9379.rideplan.resources.history_partial
 import io.github.nanunic9379.rideplan.resources.history_scope
 import io.github.nanunic9379.rideplan.resources.history_time_missing
-import io.github.nanunic9379.rideplan.resources.history_title
 import io.github.nanunic9379.rideplan.resources.stats_time
 import io.github.nanunic9379.rideplan.resources.surface_title
 import io.github.nanunic9379.rideplan.resources.surface_unknown
@@ -71,7 +70,6 @@ import io.github.nanunic9379.rideplan.resources.trend_smooth_title
 import io.github.nanunic9379.rideplan.resources.trend_speed_text
 import io.github.nanunic9379.rideplan.resources.trend_speed_title
 import io.github.nanunic9379.rideplan.resources.trend_stable
-import io.github.nanunic9379.rideplan.resources.trend_title
 import io.github.nanunic9379.rideplan.resources.trend_unclear
 import io.github.nanunic9379.rideplan.resources.trend_verdict
 import io.github.nanunic9379.rideplan.resources.trend_worsening
@@ -116,7 +114,6 @@ internal fun HistoryFilters(bikes: List<String>, filter: HistoryFilter, onChange
  */
 @Composable
 internal fun HistorySection(months: List<MonthHistory>) {
-    SectionLabel(stringResource(Res.string.history_title))
     if (months.isEmpty()) {
         Note(stringResource(Res.string.history_none))
         return
@@ -169,7 +166,6 @@ internal fun TechniqueTrendSection(outings: List<Outing>, filter: HistoryFilter)
     val result by produceState<TechniqueTrendResult?>(null, outings, filter) {
         value = withContext(Dispatchers.Default) { TechniqueTrend.of(outings, filter) }
     }
-    SectionLabel(stringResource(Res.string.trend_title))
     Note(stringResource(Res.string.trend_intro))
     Note(stringResource(Res.string.trend_scope))
     val r = result ?: return

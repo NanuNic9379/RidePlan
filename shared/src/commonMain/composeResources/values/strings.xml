@@ -345,7 +345,6 @@
     <string name="stats_compare_more_year">%1$s more than in %2$s.</string>
     <string name="stats_compare_less_to_date">%1$s less than at this point last year.</string>
     <string name="stats_compare_less_year">%1$s less than in %2$s.</string>
-    <string name="stats_longest_sub">Your longest ride · %1$s · %2$s</string>
     <string name="stats_typical">Your rides are usually about %1$s</string>
     <string name="stats_typical_sub">Half of your rides are shorter than this, half longer.</string>
     <string name="stats_time">%1$s on the bike</string>
@@ -1366,18 +1365,6 @@
         <item quantity="one">Ridden %1$d time · %2$s</item>
         <item quantity="other">Ridden %1$d times · %2$s</item>
     </plurals>
-    <plurals name="stats_headline_this_year">
-        <item quantity="one">This year you went out once and rode %2$s.</item>
-        <item quantity="other">This year you went out %1$d times and rode %2$s.</item>
-    </plurals>
-    <plurals name="stats_headline_year">
-        <item quantity="one">In %3$s you went out once and rode %2$s.</item>
-        <item quantity="other">In %3$s you went out %1$d times and rode %2$s.</item>
-    </plurals>
-    <plurals name="stats_headline_always">
-        <item quantity="one">Since you started you went out once and rode %2$s.</item>
-        <item quantity="other">Since you started you went out %1$d times and rode %2$s.</item>
-    </plurals>
     <plurals name="stats_time_sub_some">
         <item quantity="one">Time with the bike moving, from the %1$d ride recorded during navigation.</item>
         <item quantity="other">Time with the bike moving, from the %1$d rides recorded during navigation.</item>
@@ -1976,4 +1963,15 @@
     <string name="update_auto_title">Automatic updates</string>
     <string name="toll_estimate_never">Don't show again</string>
     <string name="whats_new_529_settings_screens">Tidier settings: a short list of groups, each on its own screen, with every switch and value lined up on the right. Each setting now lives in one place: map layers in the Layers sheet, tolls and route warnings in Settings, Planning, and About and updates in Settings, with one switch for automatic updates.</string>
+    <plurals name="stats_in_outings">
+        <item quantity="one">in %1$d outing</item>
+        <item quantity="other">in %1$d outings</item>
+    </plurals>
+    <string name="stats_tile_time">on the bike</string>
+    <string name="stats_tile_longest">longest ride</string>
+    <string name="stats_tile_typical">usual ride</string>
+    <string name="outing_all_figures">All the figures of the ride</string>
+    <string name="lean_all_curves">All curves</string>
+    <string name="lean_max_short">max %1$d°</string>
+    <string name="whats_new_530_calmer_stats">Calmer statistics: one big number for the year, three tiles and the km month by month. Favourite rides, month by month and the technique trend have their own pages. An outing shows its road and three figures; all the data, curves and lean, the comparison and the recording quality are one tap away, and the files are in the ⋮ menu.</string>
 </resources>

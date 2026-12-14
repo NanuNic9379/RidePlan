@@ -345,7 +345,6 @@
     <string name="stats_compare_more_year">%1$s de plus qu’en %2$s.</string>
     <string name="stats_compare_less_to_date">%1$s de moins que l’an dernier à la même date.</string>
     <string name="stats_compare_less_year">%1$s de moins qu’en %2$s.</string>
-    <string name="stats_longest_sub">Ta plus longue balade · %1$s · %2$s</string>
     <string name="stats_typical">Tes balades font en général environ %1$s</string>
     <string name="stats_typical_sub">La moitié de tes balades sont plus courtes, la moitié plus longues.</string>
     <string name="stats_time">%1$s en selle</string>
@@ -1366,18 +1365,6 @@
         <item quantity="one">Faite %1$d fois · %2$s</item>
         <item quantity="other">Faite %1$d fois · %2$s</item>
     </plurals>
-    <plurals name="stats_headline_this_year">
-        <item quantity="one">Cette année tu es sorti une fois et tu as roulé %2$s.</item>
-        <item quantity="other">Cette année tu es sorti %1$d fois et tu as roulé %2$s.</item>
-    </plurals>
-    <plurals name="stats_headline_year">
-        <item quantity="one">En %3$s tu es sorti une fois et tu as roulé %2$s.</item>
-        <item quantity="other">En %3$s tu es sorti %1$d fois et tu as roulé %2$s.</item>
-    </plurals>
-    <plurals name="stats_headline_always">
-        <item quantity="one">Depuis tes débuts tu es sorti une fois et tu as roulé %2$s.</item>
-        <item quantity="other">Depuis tes débuts tu es sorti %1$d fois et tu as roulé %2$s.</item>
-    </plurals>
     <plurals name="stats_time_sub_some">
         <item quantity="one">Temps avec la moto en mouvement, d’après la %1$d balade enregistrée pendant la navigation.</item>
         <item quantity="other">Temps avec la moto en mouvement, d’après les %1$d balades enregistrées pendant la navigation.</item>
@@ -1982,4 +1969,15 @@
     <string name="update_auto_title">Mises à jour automatiques</string>
     <string name="toll_estimate_never">Ne plus afficher</string>
     <string name="whats_new_529_settings_screens">Des réglages mieux rangés : une courte liste de groupes, chacun sur son écran, avec interrupteurs et valeurs alignés à droite. Chaque réglage n’a plus qu’une place : les calques de la carte dans le panneau Calques, péages et avertissements d’itinéraire dans Réglages, Planification, et Infos et mises à jour dans Réglages, avec un seul interrupteur pour les mises à jour automatiques.</string>
+    <plurals name="stats_in_outings">
+        <item quantity="one">en %1$d sortie</item>
+        <item quantity="other">en %1$d sorties</item>
+    </plurals>
+    <string name="stats_tile_time">en selle</string>
+    <string name="stats_tile_longest">balade la plus longue</string>
+    <string name="stats_tile_typical">balade type</string>
+    <string name="outing_all_figures">Toutes les données de la balade</string>
+    <string name="lean_all_curves">Tous les virages</string>
+    <string name="lean_max_short">max %1$d°</string>
+    <string name="whats_new_530_calmer_stats">Des statistiques plus calmes : un seul grand chiffre pour l’année, trois tuiles et les km mois par mois. Balades préférées, mois par mois et évolution de la technique ont leurs propres pages. Une sortie montre sa route et trois chiffres ; toutes les données, virages et inclinaison, la comparaison et la qualité de l’enregistrement sont à un geste, et les fichiers dans le menu ⋮.</string>
 </resources>

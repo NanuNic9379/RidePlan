@@ -40,6 +40,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_526_settings
 import io.github.nanunic9379.rideplan.resources.whats_new_527_map_layers
 import io.github.nanunic9379.rideplan.resources.whats_new_528_simpler_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_529_settings_screens
+import io.github.nanunic9379.rideplan.resources.whats_new_530_calmer_stats
 import io.github.nanunic9379.rideplan.resources.whats_new_531_auto_weather
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
@@ -208,6 +209,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             529,
             listOf(Highlight(AppIcons.Settings, Res.string.whats_new_529_settings_screens)),
+        ),
+        // Calmer statistics and outing pages: the essentials first, the rest one tap deeper (#519).
+        WhatsNewRelease(
+            530,
+            listOf(Highlight(AppIcons.Chart, Res.string.whats_new_530_calmer_stats)),
         ),
         // The forecast along the route loads and refreshes by itself, no button (#520).
         WhatsNewRelease(
