@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan.ui
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
@@ -12,6 +13,17 @@ import androidx.compose.ui.unit.dp
  * The fill color is replaced by the Icon tint.
  */
 object AppIcons {
+    /** The map layers button (#500). */
+    val Layers = icon(
+        "Layers",
+        "M11.99,18.54l-7.37,-5.73L3,14.07l9,7 9,-7 -1.63,-1.27 -7.38,5.74zM12,16l7.36,-5.73L21,9l-9,-7 -9,7 1.63,1.27L12,16z",
+    )
+    /** Saved place icons (#501): home, and a garage with its shutter. */
+    val Home = icon("Home", "M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z")
+    val Garage = icon(
+        "Garage",
+        "M12,2L2,7v15h20V7L12,2zM18,20H6v-8h12v8zM8,14h8v1.5H8zM8,16.5h8V18H8z",
+    )
     val Back = icon("Back", "M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z")
     val Share = icon(
         "Share",
@@ -289,6 +301,21 @@ object AppIcons {
         pin = Color(0xFFD34E52),
         glyph = "M15,20 H18 L20,17 H28 L30,20 H32 C33.1,20 34,20.9 34,22 V29 C34,30.1 33.1,31 32,31 H16 C14.9,31 14,30.1 14,29 V22 C14,20.9 14.9,20 16,20 Z M25,25.5 C25,27.7 23.2,29.5 21,29.5 C18.8,29.5 17,27.7 17,25.5 C17,23.3 18.8,21.5 21,21.5 C23.2,21.5 25,23.3 25,25.5 Z M31,14 C34.3,14 37,16.7 37,20 H35 C35,17.8 33.2,16 31,16 Z M31,17 C32.7,17 34,18.3 34,20 H32 C32,19.4 31.6,19 31,19 Z",
     )
+
+    /** The pins of the saved places (#501): one colour, so they read as "mine" next to the coloured map points. */
+    private val PlacePinColor = Color(0xFF9C4400)
+
+    /** A map pin for a saved place: the 24 x 24 [glyph] in white, centred in the head of the brown pin. */
+    fun placeMarker(name: String, glyph: ImageVector): ImageVector {
+        val builder = ImageVector.Builder(name = name, defaultWidth = 40.dp, defaultHeight = 48.dp, viewportWidth = 48f, viewportHeight = 56f)
+            .addPath(
+                pathData = addPathNodes("M24,2 C12.4,2 3,11.4 3,23 C3,36.2 24,55 24,55 C24,55 45,36.2 45,23 C45,11.4 35.6,2 24,2 Z"),
+                fill = SolidColor(PlacePinColor),
+            )
+            .addGroup(name = "glyph", translationX = 12f, translationY = 11f)
+        glyph.root.filterIsInstance<VectorPath>().forEach { builder.addPath(pathData = it.pathData, fill = SolidColor(Color.White)) }
+        return builder.clearGroup().build()
+    }
 
     private fun icon(name: String, path: String): ImageVector =
         ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)

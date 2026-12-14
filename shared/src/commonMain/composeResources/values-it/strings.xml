@@ -962,8 +962,6 @@
     <string name="route_unpaved_prefer_desc">Avventura: sterrati e strade bianche vengono cercati dove ci sono. Controlla che siano adatti alla tua moto e al meteo.</string>
     <string name="route_curves_lowered">Il percorso più curvoso passava ancora su sterrato, quindi questo usa un livello di curve in meno.</string>
     <string name="offroad_toggle">Strade sterrate e chiuse</string>
-    <string name="offroad_on">Visibili</string>
-    <string name="offroad_off">Nascoste</string>
     <string name="offroad_legend_unpaved">Strada sterrata</string>
     <string name="offroad_legend_no_access">Chiusa al traffico</string>
     <string name="offroad_legend_note">Dati di OpenStreetMap, possono essere incompleti.</string>
@@ -1319,7 +1317,7 @@
     <string name="tour_search_title">Ritrova i tuoi giri</string>
     <string name="tour_search_text">Cerca per nome, luogo o nota, oppure ordina e filtra per moto e lunghezza.</string>
     <string name="tour_plan_title">Pianifica un giro sulla mappa</string>
-    <string name="tour_plan_text">Tocca la mappa o cerca un luogo per aggiungere tappe: il percorso segue le strade. Scegli una modalità di guida e la tua moto imposta le regole, per esempio niente autostrade sotto i 150 cc. Senza idee? “Anello da qui” trova un giro circolare della lunghezza che vuoi.</string>
+    <string name="tour_plan_text">Tocca la mappa o cerca un luogo per aggiungere tappe: il percorso segue le strade. Scegli una modalità di guida e la tua moto imposta le regole, per esempio niente autostrade sotto i 150 cc. Senza idee? “Anello da qui” trova un giro circolare della lunghezza che vuoi. Il pulsante dei livelli accende distributori, punti foto, strade sterrate e altro.</string>
     <string name="tour_navigate_title">Navigazione</string>
     <string name="tour_navigate_text">Guida vocale con l'orario di arrivo alla prossima tappa e un avviso quando l'autonomia è bassa. Alla fine, Segna come fatto salva l'uscita nel diario delle uscite. Se esci dall'app, una piccola finestra continua a mostrare la prossima svolta.</string>
     <string name="tour_offline_title">Pronto senza campo</string>
@@ -1670,7 +1668,6 @@
     <string name="detect_notice_notifications">Le notifiche sono spente: Android nasconde lo stato del rilevamento e il pulsante «Sto bene» dell’avviso di caduta.</string>
     <string name="detect_notice_restart">Dopo il riavvio del telefono il rilevamento aspetta un tocco sulla sua notifica. Consenti la posizione «Sempre» per farlo ripartire da solo.</string>
     <string name="detect_notice_fix">Consenti</string>
-    <string name="poi_toggle">Punti di interesse sulla mappa</string>
     <string name="poi_on">Visibili</string>
     <string name="poi_off">Nascosti</string>
     <string name="detail_take_me_there">Portami alla partenza</string>
@@ -1781,7 +1778,7 @@
     <string name="places_empty">Nessun luogo salvato. Aggiungine uno: compare sulla mappa Esplora, a un tocco dalla strada più veloce.</string>
     <string name="places_add">Aggiungi un luogo</string>
     <string name="places_switch">Vai ai luoghi salvati</string>
-    <string name="places_switch_help">Mostra i primi luoghi sulla mappa Esplora. Toccane uno e la navigazione parte sulla strada più veloce da dove sei, senza salvare un giro.</string>
+    <string name="places_switch_help">Mostra i tuoi luoghi come segnaposto sulla mappa Esplora, e i primi come pulsanti sotto la ricerca. Tocca un pulsante e la navigazione parte sulla strada più veloce da dove sei, senza salvare un giro.</string>
     <string name="places_move_up">Sposta su</string>
     <string name="places_here">La mia posizione</string>
     <string name="places_here_failed">La posizione non è disponibile ora. Scegli un’altra opzione.</string>
@@ -1906,4 +1903,22 @@
     <string name="auto_ride_fact_local">I dati di GPS e sensori restano su questo telefono</string>
     <string name="auto_ride_fact_notification">Una notifica resta visibile mentre è attivo</string>
     <string name="whats_new_526_settings">Impostazioni più ordinate: ogni voce è una riga, con il suo interruttore o il valore attuale. Tocca una riga, o la sua i, per leggere a cosa serve e cambiare le sue opzioni in un pannello.</string>
+    <string name="explore_search_hint">Dove andiamo?</string>
+    <string name="places_all">Tutti i posti</string>
+    <string name="layers_title">Livelli della mappa</string>
+    <string name="layers_fuel">Distributori e colonnine</string>
+    <string name="layers_viewpoints">Punti panoramici</string>
+    <string name="layers_ztl">Zone a traffico limitato (ZTL)</string>
+    <string name="pin_saved_place">Luogo salvato</string>
+    <string name="place_edit">Modifica</string>
+    <string name="place_edit_title">Modifica luogo</string>
+    <string name="place_icon_choose">Icona</string>
+    <string name="place_icon_pin">Segnaposto</string>
+    <string name="place_icon_home">Casa</string>
+    <string name="place_icon_work">Lavoro</string>
+    <string name="place_icon_garage">Garage</string>
+    <string name="place_icon_food">Cibo e bevande</string>
+    <string name="place_icon_viewpoint">Punto panoramico</string>
+    <string name="place_icon_star">Preferito</string>
+    <string name="whats_new_527_map_layers">Una mappa più calma: in alto cerchi “Dove andiamo?”, i tuoi luoghi salvati sono segnaposto con l’icona che scegli, e un solo pulsante Livelli della mappa per distributori, panorami, foto, strade sterrate e il resto.</string>
 </resources>

@@ -62,6 +62,7 @@ import io.github.nanunic9379.rideplan.personal.LocalUnits
 import io.github.nanunic9379.rideplan.resources.pin_fuel
 import io.github.nanunic9379.rideplan.resources.pin_charging
 import io.github.nanunic9379.rideplan.resources.pin_viewpoint
+import io.github.nanunic9379.rideplan.resources.pin_saved_place
 import io.github.nanunic9379.rideplan.resources.pin_distance_away
 import io.github.nanunic9379.rideplan.resources.pin_take_me_there
 import io.github.nanunic9379.rideplan.resources.speed_camera_marker_title
@@ -110,7 +111,7 @@ import io.github.nanunic9379.rideplan.ride.withStopMoved
 import io.github.nanunic9379.rideplan.ride.withStopRemoved
 import io.github.nanunic9379.rideplan.ride.withStopReordered
 import io.github.nanunic9379.rideplan.ride.fitRide
-import io.github.nanunic9379.rideplan.route.OffroadControls
+import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.route.OffroadLayers
 import io.github.nanunic9379.rideplan.route.offroadColors
 import io.github.nanunic9379.rideplan.route.optionsKeeping
@@ -539,6 +540,10 @@ private fun MapScreen(
     // Every mapped ZTL, ride or not (#287), and the one tapped.
     val allZtl = rememberAllZtl(routeActions?.roadNotes)
     var selectedZtl by remember { mutableStateOf<Ztl?>(null) }
+    // The ZTL lines are one layer of the Explore map (#500); a ride on screen always shows its own.
+    val showZtl = store?.data?.settings?.ztlOnMap != false || ride != null
+    // The map layers sheet (#500) behind the round button on the right.
+    var layersOpen by remember { mutableStateOf(false) }
     // Explore opens around the current position when the phone already has a fix, otherwise
     // where you looked last or around your rides. A fresh fix is requested by the locate action.
     // Use an already known fix to centre the map as soon as it opens. The explicit locate
@@ -597,12 +602,14 @@ private fun MapScreen(
             onClusterTap = { fuelClusterTap = it },
         )
         if (ride == null && offroad) OffroadLayers(roadColors)
-        ZtlZonesLayer(allZtl)
+        if (showZtl) ZtlZonesLayer(allZtl)
         if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes) }
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends, detailed = true) }
         store?.takeIf { it.data.settings.photoSpots }?.data?.photoSpots?.filter { it.enabled }?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it) }
+        // Saved places as fixed pins with the icon the rider chose (#501), on the Explore map only.
+        if (ride == null) store?.takeIf { it.data.settings.quickPlaces }?.let { SavedPlaceLayers(it.data.places) { pin -> selectedPin = pin } }
     }
     LaunchedEffect(state) {
         snapshotFlow { if (state.isCameraMoving) null else state.cameraPosition }
@@ -676,7 +683,7 @@ private fun MapScreen(
         pinAtTap(point, roadNotes?.cameras.orEmpty().map { it.camera }, { it.point }, DpSize(36.dp, 44.dp))
     fun ztlAtTap(point: LatLon): Ztl? {
         val zoom = state.cameraPosition.zoom
-        if (allZtl.isEmpty() || zoom < ZtlMap.MIN_ZOOM) return null
+        if (!showZtl || allZtl.isEmpty() || zoom < ZtlMap.MIN_ZOOM) return null
         return ZtlMap.at(allZtl, point, ZtlMap.TAP_SLOP_DP * ZtlMap.metresPerPoint(zoom, point.lat))
     }
     // Undo for the stop edits of a saved or imported ride (#104); planning has its own in the draft.
@@ -892,6 +899,34 @@ private fun MapScreen(
             },
         ) { _ ->
             val showFab = ride == null && importActions != null && !rides.busy
+            // While a photo spot is being picked, only the map and its hint answer touches (#300).
+            val picking = rides.choosingPhotoSpot
+            // The Explore top (#500): the "Where to?" pill, and under it the saved places.
+            val exploreChrome = showFab && !picking && store != null && routeActions != null
+            // The main action of the empty map: plan a ride from where the rider is.
+            fun startPlanning() {
+                val here = me ?: lastKnownPosition()
+                if (here != null) {
+                    rides.startPlan(here)
+                } else if (navigation != null && !exploreLocating) {
+                    exploreLocating = true
+                    exploreFailed = false
+                    scope.launch {
+                        val fix = navigation.currentPosition()
+                        exploreLocating = false
+                        if (fix == null) {
+                            exploreFailed = true
+                            rides.startPlan()
+                        } else {
+                            me = fix
+                            state.flyTo(fix)
+                            rides.startPlan(fix)
+                        }
+                    }
+                } else {
+                    rides.startPlan()
+                }
+            }
             Box(Modifier.fillMaxSize()) {
                 MaplibreMap(
                     modifier = Modifier.fillMaxSize(),
@@ -900,7 +935,11 @@ private fun MapScreen(
                     // Scale bar and attribution stay clear of the back button and of the sheet.
                     viewportInsets = PaddingValues(
                         // While planning the mode chips sit under the top bar: stops stay below both (#300).
-                        top = statusBar + if (plan != null) PlanTopHeight else TopBarHeight,
+                        top = statusBar + when {
+                            plan != null -> PlanTopHeight
+                            exploreChrome -> ExploreTopHeight
+                            else -> TopBarHeight
+                        },
                         bottom = when {
                             plan != null -> planSheet
                             ride != null -> peek
@@ -958,6 +997,34 @@ private fun MapScreen(
                         )
                     } else if (store != null && !tabs) {
                         HomeButton(onClick = { routeActions?.cancel?.invoke(); rides.goHome() })
+                    }
+                    if (exploreChrome && store != null) {
+                        ExploreSearchPill(store.data.profile.name, onClick = { startPlanning() })
+                        if (store.data.settings.quickPlaces && navigation != null) {
+                            // "Go to" a saved place (#170): the fastest road from here, started in one tap.
+                            QuickPlacesRow(
+                                QuickTrip.row(store.data.places, true),
+                                enabled = !exploreLocating,
+                                onGo = { place ->
+                                    scope.launch {
+                                        val here = me ?: lastKnownPosition() ?: run {
+                                            exploreLocating = true
+                                            exploreFailed = false
+                                            navigation.currentPosition().also { exploreLocating = false }
+                                        }
+                                        if (here == null) {
+                                            exploreFailed = true
+                                        } else {
+                                            me = here
+                                            pendingPinName = place.name
+                                            routeActions.editStops(rides.startQuickTrip(here, place).ride())
+                                        }
+                                    }
+                                },
+                                // The whole list, with its icons, is on the Saved places page.
+                                onAll = { rides.tab(Page.YOU); rides.open(Dest.Places) },
+                            )
+                        }
                     }
                     ImportStatus(rides)
                 }
@@ -1076,34 +1143,10 @@ private fun MapScreen(
                         )
                     }
                 }
-                // While a photo spot is being picked, only the map and its hint answer touches (#300).
-                val picking = rides.choosingPhotoSpot
                 if (showFab && !picking && store != null && routeActions != null) {
                     // Explore (#33): the main action on the empty map is planning a ride.
                     ExtendedFloatingActionButton(
-                        onClick = {
-                            val here = me ?: lastKnownPosition()
-                            if (here != null) {
-                                rides.startPlan(here)
-                            } else if (navigation != null && !exploreLocating) {
-                                exploreLocating = true
-                                exploreFailed = false
-                                scope.launch {
-                                    val fix = navigation.currentPosition()
-                                    exploreLocating = false
-                                    if (fix == null) {
-                                        exploreFailed = true
-                                        rides.startPlan()
-                                    } else {
-                                        me = fix
-                                        state.flyTo(fix)
-                                        rides.startPlan(fix)
-                                    }
-                                }
-                            } else {
-                                rides.startPlan()
-                            }
-                        },
+                        onClick = { startPlanning() },
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         icon = {
@@ -1145,44 +1188,26 @@ private fun MapScreen(
                         rides.photoSpotCoordinate = null
                     })
                 }
-                if (ride == null && !picking && store != null && navigation != null) {
-                    val st = store.data.settings
-                    val poiOn = st.fuelStationsOnMap || st.speedCameras || st.viewpointsOnMap
-                    // One button over the existing per-layer settings (#403), above the locate button.
-                    MapPoiToggle(
-                        poiOn,
-                        { store.update { it.copy(settings = it.settings.copy(fuelStationsOnMap = !poiOn, speedCameras = !poiOn, viewpointsOnMap = !poiOn)) } },
-                        Modifier.align(Alignment.BottomEnd).padding(bottom = navBar + (if (showFab) FabHeight else 0.dp) + Touch.Glove + 16.dp).padding(16.dp),
+                if (ride == null && !picking && store != null) {
+                    // The map layers (#500): one round button over the locate one, above the main action.
+                    MapLayersButton(
+                        onClick = { layersOpen = true },
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                            .padding(bottom = navBar + (if (showFab) FabHeight else 0.dp) + (if (navigation != null) Touch.Glove + 16.dp else 0.dp))
+                            .padding(16.dp),
                     )
                 }
-                if (ride == null && !picking && store != null && routeActions != null && navigation != null) {
-                    // "Go to" a saved place (#170): the fastest road from here, started in one tap. Off in Saved places.
-                    val quick = QuickTrip.row(store.data.places, store.data.settings.quickPlaces)
-                    if (quick.isNotEmpty()) {
-                        QuickPlacesRow(
-                            quick,
-                            enabled = !exploreLocating,
-                            onGo = { place ->
-                                scope.launch {
-                                    val here = me ?: lastKnownPosition() ?: run {
-                                        exploreLocating = true
-                                        exploreFailed = false
-                                        navigation.currentPosition().also { exploreLocating = false }
-                                    }
-                                    if (here == null) {
-                                        exploreFailed = true
-                                    } else {
-                                        me = here
-                                        pendingPinName = place.name
-                                        routeActions.editStops(rides.startQuickTrip(here, place).ride())
-                                    }
-                                }
-                            },
-                            modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 12.dp, top = 12.dp, end = 76.dp),
-                        )
-                    }
+                if (layersOpen && ride == null && store != null) {
+                    MapLayersSheet(
+                        settings = store.data.settings,
+                        onSettings = { change -> store.update { it.copy(settings = change(it.settings)) } },
+                        offroad = offroad,
+                        onOffroad = { offroad = it },
+                        offroadColors = roadColors,
+                        zoom = { state.cameraPosition.zoom },
+                        onDismiss = { layersOpen = false },
+                    )
                 }
-                if (ride == null && !picking) OffroadControls(offroad, { offroad = !offroad }, roadColors, { state.cameraPosition.zoom }, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp))
                 if (ride == null && !picking && navigation != null) {
                     // Explore (#40): back to where you are, above the main action.
                     SmallFloatingActionButton(
@@ -1226,6 +1251,7 @@ private fun MapScreen(
                 PinKind.CHARGING -> Res.string.pin_charging
                 PinKind.VIEWPOINT -> Res.string.pin_viewpoint
                 PinKind.SPEED_CAMERA -> Res.string.speed_camera_marker_title
+                PinKind.SAVED_PLACE -> Res.string.pin_saved_place
             },
         )
         val here = me ?: lastKnownPosition()
@@ -1344,6 +1370,9 @@ private val FabHeight: Dp = 88.dp
 
 /** Room taken at the top of the map by the back button (56 dp plus margins). */
 private val TopBarHeight: Dp = 80.dp
+
+/** Room taken at the top of the Explore map (#500) by the search pill and the saved places row. */
+private val ExploreTopHeight: Dp = 124.dp
 
 /** Starting values of the map. */
 object MapDefaults {

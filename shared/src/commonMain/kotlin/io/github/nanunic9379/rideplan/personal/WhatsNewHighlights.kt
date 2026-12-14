@@ -37,6 +37,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_521_ride_day
 import io.github.nanunic9379.rideplan.resources.whats_new_524_satnav_gpx
 import io.github.nanunic9379.rideplan.resources.whats_new_525_place_search
 import io.github.nanunic9379.rideplan.resources.whats_new_526_settings
+import io.github.nanunic9379.rideplan.resources.whats_new_527_map_layers
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -189,6 +190,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             526,
             listOf(Highlight(AppIcons.Tune, Res.string.whats_new_526_settings)),
+        ),
+        // A calmer Explore map (#500, #501): "Where to?" on top, saved places as pins with icons, one Map layers sheet.
+        WhatsNewRelease(
+            527,
+            listOf(Highlight(AppIcons.Layers, Res.string.whats_new_527_map_layers)),
         ),
     )
 
