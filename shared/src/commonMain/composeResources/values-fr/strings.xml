@@ -433,7 +433,6 @@
     <string name="log_empty_title">Pas encore de sortie</string>
     <string name="log_empty">Chaque fois que tu marques une balade comme faite, une ligne apparaît ici.</string>
     <string name="privacy_title">Données et confidentialité</string>
-    <string name="privacy_sub">Sauvegarde, export, suppression</string>
     <string name="privacy_leaves">Ce qui quitte le téléphone</string>
     <string name="privacy_never">Jamais</string>
     <string name="privacy_never_text">Profil, balades, notes, journal, motos, zones privées</string>
@@ -511,20 +510,14 @@
     <string name="mapdata_delete_title">Supprimer ces données routières ?</string>
     <string name="info_title">Infos et mises à jour</string>
     <string name="info_version">Version %1$s</string>
-    <string name="update_check_start">Vérifier automatiquement</string>
     <string name="update_check_text">À l’ouverture de l’app ou au retour, demande à GitHub s’il y a une nouvelle version</string>
     <string name="info_source">Code source</string>
-    <string name="info_source_text">Disponible, sur GitHub</string>
     <string name="info_licences">Licences</string>
-    <string name="info_licences_text">OpenStreetMap, OpenFreeMap, MapLibre, Valhalla</string>
     <string name="info_privacy">Politique de confidentialité</string>
     <string name="info_coffee">Offre-moi un café</string>
-    <string name="info_coffee_text">Si RidePlan t’est utile : s’ouvre dans le navigateur</string>
     <string name="info_facebook">Facebook</string>
     <string name="info_instagram">Instagram</string>
-    <string name="info_social_text">Actualités et versions : s’ouvre dans le navigateur</string>
     <string name="info_report">Signaler un problème</string>
-    <string name="info_report_text">Ouvre ton appli de messagerie avec un brouillon. Rien n’est envoyé tant que tu n’appuies pas sur envoyer.</string>
     <string name="crash_report_title">RidePlan s’est fermée de façon inattendue la dernière fois</string>
     <string name="crash_report_text">Partager le rapport pour aider à corriger ? Il contient l’erreur, la version de l’appli, la version d’Android et le modèle du téléphone, sans lieux ni sorties. Rien n’est envoyé sauf si tu choisis où le partager.</string>
     <string name="crash_report_share">Partager</string>
@@ -702,8 +695,6 @@
     <string name="fuel_unknown">Stations-service inconnues ici : les données routières du téléphone ne les contiennent pas.</string>
     <string name="fuel_hide">Masquer les stations</string>
     <string name="fuel_station">Station-service</string>
-    <string name="fuel_map_toggle">Afficher les stations-service sur la carte</string>
-    <string name="fuel_map_help">Afficher les stations-service (orange) et les bornes de recharge (bleu) pendant l’exploration ou la consultation d’un trajet. Elles ne sont ajoutées au trajet qu’avec « Faire le plein ici ».</string>
     <string name="fuel_refuel_here">Faire le plein ici</string>
     <plurals name="fuel_show">
         <item quantity="one">Afficher 1 station sur la balade</item>
@@ -927,7 +918,6 @@
     <string name="ztl_time_change">Changer l'heure</string>
     <string name="ztl_avoid">Itinéraire évitant cette zone</string>
     <string name="speed_cameras">Radars</string>
-    <string name="speed_cameras_text">Radars fixes d’OpenStreetMap, sur la carte de la balade et pendant la navigation. Seulement en Italie : dans d’autres pays ces alertes peuvent être interdites.</string>
     <string name="now_playing_title">Lecture pendant la navigation</string>
     <string name="now_playing_text">Afficher le titre en cours et les commandes multimédias sur la carte. Accès facultatif aux notifications requis. Touchez l’icône ronde pour ouvrir les commandes, la flèche pour les replier ; appuyez longuement sur l’icône pour la masquer jusqu’au titre suivant.</string>
     <string name="now_playing_access_hint">Autorisez l’accès de RidePlan aux notifications dans les paramètres Android pour utiliser cette fonction.</string>
@@ -1020,8 +1010,6 @@
     <string name="licences_libraries">Bibliothèques</string>
     <string name="licences_data">Données</string>
     <string name="photo_spots_title">Lieux photo</string>
-    <string name="photo_spots_map_toggle">Afficher les lieux photo sur la carte</string>
-    <string name="photo_spots_map_help">Afficher vos lieux photo actifs pendant l’exploration ou la consultation d’un trajet</string>
     <string name="photo_spots_manage">Gérer les lieux photo</string>
     <string name="photo_spots_count">%1$d lieux enregistrés</string>
     <string name="photo_spots_help">Enregistrez les lieux où vous prenez habituellement des photos. Ils restent sur cet appareil jusqu’à leur publication ; vous pouvez ajouter un lien vers votre galerie.</string>
@@ -1071,7 +1059,6 @@
     <string name="whats_new_201_map_markers">Les éléments de la carte sont plus faciles à distinguer : chaque type a désormais son propre repère.</string>
     <string name="whats_new_202_first_launch">Un bref résumé s’affiche après une mise à jour ou une installation. Vous pouvez le retrouver dans Infos et mises à jour.</string>
     <string name="whats_new_open">Nouveautés</string>
-    <string name="whats_new_open_sub">Voir les nouveautés de la dernière version</string>
     <string name="whats_new_done">Compris</string>
     <string name="whats_new_all_changes">Voir toutes les modifications</string>
     <string name="whats_new_take_tour">Faire la visite</string>
@@ -1302,9 +1289,8 @@
     </plurals>
     <!-- Guided tour (#295) -->
     <string name="tour_open">Visite guidée</string>
-    <string name="tour_open_sub">Un aperçu rapide de ce que fait RidePlan</string>
     <string name="tour_offer_title">Faire une visite rapide ?</string>
-    <string name="tour_offer_text">Une courte visite met en lumière les boutons principaux et montre ce que RidePlan enregistre de vos sorties. Vous pouvez la passer maintenant et la retrouver plus tard dans Moi, Infos et mises à jour.</string>
+    <string name="tour_offer_text">Une courte visite met en lumière les boutons principaux et montre ce que RidePlan enregistre de vos sorties. Vous pouvez la passer maintenant et la retrouver plus tard dans Réglages, Infos et mises à jour.</string>
     <string name="tour_offer_start">Commencer la visite</string>
     <string name="tour_offer_later">Pas maintenant</string>
     <string name="tour_progress">Étape %1$d sur %2$d</string>
@@ -1338,7 +1324,7 @@
     <string name="tour_report_text">À la fin d’une navigation, RidePlan peut créer un PDF avec la distance, les temps et chaque virage. Il est créé sur le téléphone et ne va nulle part si vous ne le partagez pas.</string>
     <string name="tour_crash_title">Alerte chute</string>
     <string name="tour_crash_text">Pendant la navigation, RidePlan peut prévenir les contacts de votre choix s’il détecte une chute. D’abord, un compte à rebours et un grand bouton Je vais bien vous laissent l’arrêter. Vous l’activez dans les Réglages.</string>
-    <string name="tour_reopen_hint">Vous pouvez rouvrir cette visite depuis Moi, Infos et mises à jour.</string>
+    <string name="tour_reopen_hint">Vous pouvez rouvrir cette visite depuis Réglages, Infos et mises à jour.</string>
     <string name="lean_how_button">Comment c’est calculé</string>
     <string name="lean_how_title">Comment ces chiffres sont calculés</string>
     <string name="lean_how_lean">Angle : le gyroscope et l’accéléromètre du téléphone, lus 20 fois par seconde, donnent l’angle entre la moto et la verticale, en degrés. Cela ne fonctionne qu’avec le téléphone bien fixé au guidon. C’est une estimation : quelques degrés d’écart sont normaux.</string>
@@ -1777,8 +1763,6 @@
     <string name="places_text">Maison, travail, tout endroit où vous allez souvent. Ils restent sur ce téléphone : ils ne sont jamais ajoutés à une sortie partagée, à un lien ni à un rapport. Contrairement aux zones privées, ils sont enregistrés avec la position exacte.</string>
     <string name="places_empty">Aucun lieu enregistré. Ajoutez-en un : il apparaît sur la carte Explorer, à un toucher de la route la plus rapide.</string>
     <string name="places_add">Ajouter un lieu</string>
-    <string name="places_switch">Aller aux lieux enregistrés</string>
-    <string name="places_switch_help">Affiche vos lieux comme repères sur la carte Explorer, et les premiers comme boutons sous la recherche. Touchez un bouton et la navigation démarre sur la route la plus rapide depuis votre position, sans enregistrer de trajet.</string>
     <string name="places_move_up">Monter</string>
     <string name="places_here">Ma position</string>
     <string name="places_here_failed">La position n’est pas disponible pour le moment. Choisissez une autre option.</string>
@@ -1947,8 +1931,6 @@
     <string name="know_clear_ztl">zones ZTL</string>
     <string name="know_clear_bans">interdictions aux motos</string>
     <string name="know_clear_borders">règles d'autres pays</string>
-    <string name="know_choose">Choisis les avertissements à voir</string>
-    <string name="know_choose_title">Avertissements</string>
     <string name="know_sunset_title">Tu arrives après le coucher du soleil</string>
     <string name="know_sunset_line">Coucher du soleil à %1$s, arrivée à %2$s</string>
     <string name="know_closure_closed">%1$s fermé %2$s</string>
@@ -1993,4 +1975,11 @@
         <item quantity="many">%1$d radars</item>
         <item quantity="other">%1$d radars</item>
     </plurals>
+    <string name="settings_riding_during">Pendant la sortie</string>
+    <string name="settings_riding_screen">Écran et sons</string>
+    <string name="settings_planning_routes">Itinéraires</string>
+    <string name="settings_planning_costs">Coûts et fiche de trajet</string>
+    <string name="update_auto_title">Mises à jour automatiques</string>
+    <string name="toll_estimate_never">Ne plus afficher</string>
+    <string name="whats_new_529_settings_screens">Des réglages mieux rangés : une courte liste de groupes, chacun sur son écran, avec interrupteurs et valeurs alignés à droite. Chaque réglage n’a plus qu’une place : les calques de la carte dans le panneau Calques, péages et avertissements d’itinéraire dans Réglages, Planification, et Infos et mises à jour dans Réglages, avec un seul interrupteur pour les mises à jour automatiques.</string>
 </resources>

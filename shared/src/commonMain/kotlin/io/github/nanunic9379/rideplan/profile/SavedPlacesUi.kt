@@ -48,7 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.nanunic9379.rideplan.personal.SwitchRow
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.places_add
 import io.github.nanunic9379.rideplan.resources.places_empty
@@ -56,8 +55,6 @@ import io.github.nanunic9379.rideplan.resources.places_full
 import io.github.nanunic9379.rideplan.resources.places_here
 import io.github.nanunic9379.rideplan.resources.places_here_failed
 import io.github.nanunic9379.rideplan.resources.places_move_up
-import io.github.nanunic9379.rideplan.resources.places_switch
-import io.github.nanunic9379.rideplan.resources.places_switch_help
 import io.github.nanunic9379.rideplan.resources.places_text
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.zones_candidate
@@ -73,13 +70,12 @@ import io.github.nanunic9379.rideplan.resources.zones_save
 import io.github.nanunic9379.rideplan.resources.zones_suggested
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PrivateZones
-import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Saved places (#170): the list, the switch for the Explore row, and adding one from where the
+ * Saved places (#170): the list, and adding one from where the
  * rides start and finish, from the current position or from coordinates. [locate] gives the
  * phone's position (null = no "My position" choice). Places stay on the phone.
  */
@@ -91,10 +87,7 @@ fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = n
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<SavedPlace?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // The switch lives with the places: off hides the row on the Explore map.
-        SwitchRow(AppIcons.Pin, stringResource(Res.string.places_switch), stringResource(Res.string.places_switch_help), store.data.settings.quickPlaces) { v ->
-            store.update { it.copy(settings = it.settings.copy(quickPlaces = v)) }
-        }
+        // Showing them on the Explore map is switched in the Map layers sheet only (#517).
         Text(stringResource(Res.string.places_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (places.isEmpty()) {
             Text(stringResource(Res.string.places_empty), style = MaterialTheme.typography.bodyMedium)

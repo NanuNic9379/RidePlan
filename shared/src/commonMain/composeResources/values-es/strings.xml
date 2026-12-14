@@ -433,7 +433,6 @@
     <string name="log_empty_title">Aún no hay salidas</string>
     <string name="log_empty">Cada vez que marcas una ruta como hecha, aparece aquí una línea.</string>
     <string name="privacy_title">Datos y privacidad</string>
-    <string name="privacy_sub">Copia de seguridad, exportar, eliminar</string>
     <string name="privacy_leaves">Qué sale del móvil</string>
     <string name="privacy_never">Nunca</string>
     <string name="privacy_never_text">Perfil, rutas, notas, diario, motos, zonas privadas</string>
@@ -511,20 +510,14 @@
     <string name="mapdata_delete_title">¿Eliminar estos datos de carreteras?</string>
     <string name="info_title">Información y actualizaciones</string>
     <string name="info_version">Versión %1$s</string>
-    <string name="update_check_start">Comprobar automáticamente</string>
     <string name="update_check_text">Al abrir la app o volver a ella, pregunta a GitHub si hay una versión nueva</string>
     <string name="info_source">Código fuente</string>
-    <string name="info_source_text">Disponible, en GitHub</string>
     <string name="info_licences">Licencias</string>
-    <string name="info_licences_text">OpenStreetMap, OpenFreeMap, MapLibre, Valhalla</string>
     <string name="info_privacy">Política de privacidad</string>
     <string name="info_coffee">Invítame a un café</string>
-    <string name="info_coffee_text">Si RidePlan te resulta útil: se abre en el navegador</string>
     <string name="info_facebook">Facebook</string>
     <string name="info_instagram">Instagram</string>
-    <string name="info_social_text">Novedades y versiones: se abre en el navegador</string>
     <string name="info_report">Informar de un problema</string>
-    <string name="info_report_text">Abre tu app de correo con un borrador. No se envía nada hasta que pulses enviar.</string>
     <string name="crash_report_title">RidePlan se cerró inesperadamente la última vez</string>
     <string name="crash_report_text">¿Compartir el informe para ayudar a solucionarlo? Incluye el error, la versión de la app, la versión de Android y el modelo del teléfono, sin lugares ni rutas. No se envía nada salvo que elijas dónde compartirlo.</string>
     <string name="crash_report_share">Compartir</string>
@@ -702,8 +695,6 @@
     <string name="fuel_unknown">Gasolineras desconocidas aquí: los datos de carreteras del teléfono no las incluyen.</string>
     <string name="fuel_hide">Ocultar gasolineras</string>
     <string name="fuel_station">Gasolinera</string>
-    <string name="fuel_map_toggle">Mostrar gasolineras en el mapa</string>
-    <string name="fuel_map_help">Mostrar gasolineras (naranja) y puntos de recarga (azul) al explorar o consultar una ruta. Solo se añaden a la ruta si eliges «Repostar aquí».</string>
     <string name="fuel_refuel_here">Repostar aquí</string>
     <plurals name="fuel_show">
         <item quantity="one">Mostrar 1 gasolinera en la ruta</item>
@@ -927,7 +918,6 @@
     <string name="ztl_time_change">Cambiar hora</string>
     <string name="ztl_avoid">Ruta que evita esta zona</string>
     <string name="speed_cameras">Radares</string>
-    <string name="speed_cameras_text">Radares fijos de OpenStreetMap, en el mapa de la ruta y durante la navegación. Solo en Italia: en otros países estos avisos pueden estar prohibidos.</string>
     <string name="now_playing_title">Reproducción durante la navegación</string>
     <string name="now_playing_text">Mostrar la pista actual y los controles multimedia en el mapa. Requiere acceso opcional a las notificaciones. Toca el icono redondo para abrir los controles y la flecha para plegarlos; mantén pulsado el icono para ocultarlo hasta la próxima pista.</string>
     <string name="now_playing_access_hint">Permite el acceso de RidePlan a las notificaciones en los ajustes de Android para usar esta función.</string>
@@ -1020,8 +1010,6 @@
     <string name="licences_libraries">Bibliotecas</string>
     <string name="licences_data">Datos</string>
     <string name="photo_spots_title">Puntos fotográficos</string>
-    <string name="photo_spots_map_toggle">Mostrar puntos fotográficos en el mapa</string>
-    <string name="photo_spots_map_help">Muestra tus lugares fotográficos activos al explorar o ver una ruta</string>
     <string name="photo_spots_manage">Gestionar puntos fotográficos</string>
     <string name="photo_spots_count">%1$d lugares guardados</string>
     <string name="photo_spots_help">Guarda los lugares donde sueles hacer fotos. Permanecen en este dispositivo hasta que publiques uno; puedes añadir un enlace a tu galería.</string>
@@ -1071,7 +1059,6 @@
     <string name="whats_new_201_map_markers">Ahora es más fácil distinguir los elementos del mapa: cada tipo tiene su propio marcador.</string>
     <string name="whats_new_202_first_launch">Tras instalar o actualizar, aparece un breve resumen. Puedes volver a abrirlo en Información y actualizaciones.</string>
     <string name="whats_new_open">Novedades</string>
-    <string name="whats_new_open_sub">Ver las novedades de la última versión</string>
     <string name="whats_new_done">Entendido</string>
     <string name="whats_new_all_changes">Ver todos los cambios</string>
     <string name="whats_new_take_tour">Hacer el recorrido</string>
@@ -1302,9 +1289,8 @@
     </plurals>
     <!-- Guided tour (#295) -->
     <string name="tour_open">Tour guiado</string>
-    <string name="tour_open_sub">Un vistazo rápido a lo que hace RidePlan</string>
     <string name="tour_offer_title">¿Hacemos un tour rápido?</string>
-    <string name="tour_offer_text">Un recorrido breve ilumina los botones principales y muestra lo que RidePlan registra de tus salidas. Puedes saltarlo ahora y encontrarlo después en Tú, Información y actualizaciones.</string>
+    <string name="tour_offer_text">Un recorrido breve ilumina los botones principales y muestra lo que RidePlan registra de tus salidas. Puedes saltarlo ahora y encontrarlo después en Ajustes, Información y actualizaciones.</string>
     <string name="tour_offer_start">Empezar el tour</string>
     <string name="tour_offer_later">Ahora no</string>
     <string name="tour_progress">Paso %1$d de %2$d</string>
@@ -1338,7 +1324,7 @@
     <string name="tour_report_text">Al final de una navegación RidePlan puede crear un PDF con distancia, tiempos y cada curva. Se crea en el teléfono y no va a ninguna parte si no lo compartes.</string>
     <string name="tour_crash_title">Alerta de caída</string>
     <string name="tour_crash_text">Mientras navegas, RidePlan puede avisar a los contactos que elijas si detecta una caída. Antes, una cuenta atrás y un gran botón Estoy bien te dejan pararla. La activas en Ajustes.</string>
-    <string name="tour_reopen_hint">Puedes volver a abrir este recorrido desde Tú, Información y actualizaciones.</string>
+    <string name="tour_reopen_hint">Puedes volver a abrir este recorrido desde Ajustes, Información y actualizaciones.</string>
     <string name="lean_how_button">Cómo se calcula</string>
     <string name="lean_how_title">Cómo se calculan estas cifras</string>
     <string name="lean_how_lean">Inclinación: el giroscopio y el acelerómetro del teléfono, leídos 20 veces por segundo, dan el ángulo entre la moto y la vertical, en grados. Solo funciona con el teléfono bien fijado al manillar. Es una estimación: unos grados de diferencia son normales.</string>
@@ -1777,8 +1763,6 @@
     <string name="places_text">Casa, trabajo, cualquier sitio al que vayas a menudo. Se quedan en este teléfono: nunca se añaden a una ruta compartida, a un enlace ni a un informe. A diferencia de las zonas privadas, se guardan con la posición exacta.</string>
     <string name="places_empty">Aún no hay lugares guardados. Añade uno y aparecerá en el mapa Explorar, a un toque de la carretera más rápida.</string>
     <string name="places_add">Añadir un lugar</string>
-    <string name="places_switch">Ir a lugares guardados</string>
-    <string name="places_switch_help">Muestra tus lugares como marcadores en el mapa Explorar, y los primeros como botones bajo la búsqueda. Toca un botón y la navegación empieza por la carretera más rápida desde donde estás, sin guardar una ruta.</string>
     <string name="places_move_up">Subir</string>
     <string name="places_here">Mi posición</string>
     <string name="places_here_failed">La posición no está disponible ahora. Elige otra opción.</string>
@@ -1947,8 +1931,6 @@
     <string name="know_clear_ztl">zonas ZTL</string>
     <string name="know_clear_bans">prohibiciones a motos</string>
     <string name="know_clear_borders">normas de otros países</string>
-    <string name="know_choose">Elige qué avisos ver</string>
-    <string name="know_choose_title">Avisos</string>
     <string name="know_sunset_title">Llegas después de la puesta de sol</string>
     <string name="know_sunset_line">Puesta de sol a las %1$s, llegada a las %2$s</string>
     <string name="know_closure_closed">%1$s cerrado %2$s</string>
@@ -1993,4 +1975,11 @@
         <item quantity="many">%1$d radares</item>
         <item quantity="other">%1$d radares</item>
     </plurals>
+    <string name="settings_riding_during">Durante la ruta</string>
+    <string name="settings_riding_screen">Pantalla y sonidos</string>
+    <string name="settings_planning_routes">Rutas</string>
+    <string name="settings_planning_costs">Costes y ficha de ruta</string>
+    <string name="update_auto_title">Actualizaciones automáticas</string>
+    <string name="toll_estimate_never">No mostrar más</string>
+    <string name="whats_new_529_settings_screens">Ajustes más ordenados: una lista corta de grupos, cada uno en su pantalla, con interruptores y valores alineados a la derecha. Cada ajuste está ahora en un solo sitio: las capas del mapa en el panel Capas, peajes y avisos de ruta en Ajustes, Planificación, e Información y actualizaciones en Ajustes, con un solo interruptor para las actualizaciones automáticas.</string>
 </resources>

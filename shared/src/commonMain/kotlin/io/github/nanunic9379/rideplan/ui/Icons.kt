@@ -24,7 +24,12 @@ object AppIcons {
         "Garage",
         "M12,2L2,7v15h20V7L12,2zM18,20H6v-8h12v8zM8,14h8v1.5H8zM8,16.5h8V18H8z",
     )
-    val Back = icon("Back", "M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z")
+    /** A link that opens outside the app, in the browser (#518). */
+    val OpenExternal = icon(
+        "OpenExternal",
+        "M19,19H5V5h7V3H5c-1.11,0 -2,0.9 -2,2v14c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2v-7h-2v7zM14,3v2h3.59l-9.83,9.83 1.41,1.41L19,6.41V10h2V3h-7z",
+    )
+    val Back = icon("Back","M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z")
     val Share = icon(
         "Share",
         "M18,16.08c-0.76,0 -1.44,0.3 -1.96,0.77L8.91,12.7c0.05,-0.23 0.09,-0.46 0.09,-0.7s-0.04,-0.47 -0.09,-0.7l7.05,-4.11" +

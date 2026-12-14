@@ -39,6 +39,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_525_place_search
 import io.github.nanunic9379.rideplan.resources.whats_new_526_settings
 import io.github.nanunic9379.rideplan.resources.whats_new_527_map_layers
 import io.github.nanunic9379.rideplan.resources.whats_new_528_simpler_sheet
+import io.github.nanunic9379.rideplan.resources.whats_new_529_settings_screens
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -201,6 +202,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             528,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_528_simpler_sheet)),
+        ),
+        // Settings as a list of groups, each on its own screen; every setting in one place (#516, #517, #518).
+        WhatsNewRelease(
+            529,
+            listOf(Highlight(AppIcons.Settings, Res.string.whats_new_529_settings_screens)),
         ),
     )
 
