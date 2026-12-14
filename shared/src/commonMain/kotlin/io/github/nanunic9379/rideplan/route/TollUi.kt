@@ -40,13 +40,7 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun TollEstimateSection(ride: Ride, enabled: Boolean, onEnabled: ((Boolean) -> Unit)?, rates: Map<String, TollRates.Rate> = TollRates.rates) {
-    val tolls = ride.tolls
-    val track = ride.track
-    var estimate by remember(tolls, track, rates) { mutableStateOf<TollEstimate?>(null) }
-    LaunchedEffect(tolls, track, rates) {
-        estimate = if (tolls.isEmpty) null else withContext(Dispatchers.Default) { TollEstimator.estimate(tolls, track, rates) }
-    }
-    val e = estimate ?: return
+    val e = rememberTollEstimate(ride, rates) ?: return
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (onEnabled != null) {
@@ -69,8 +63,20 @@ fun TollEstimateSection(ride: Ride, enabled: Boolean, onEnabled: ((Boolean) -> U
     }
 }
 
+/** The toll estimate of [ride] (#404), computed off the main thread; null while it runs and for a ride without priced tolls. */
 @Composable
-private fun moneyText(amount: String, currency: String): String =
+fun rememberTollEstimate(ride: Ride, rates: Map<String, TollRates.Rate> = TollRates.rates): TollEstimate? {
+    val tolls = ride.tolls
+    val track = ride.track
+    var estimate by remember(tolls, track, rates) { mutableStateOf<TollEstimate?>(null) }
+    LaunchedEffect(tolls, track, rates) {
+        estimate = if (tolls.isEmpty) null else withContext(Dispatchers.Default) { TollEstimator.estimate(tolls, track, rates) }
+    }
+    return estimate
+}
+
+@Composable
+internal fun moneyText(amount: String, currency: String): String =
     stringResource(Res.string.toll_money, amount, if (currency == "EUR") "€" else currency)
 
 /** The date of a price or rate (#436): "6 Dec 2026" for a day, "Dec 2026" for a month. */

@@ -187,10 +187,10 @@ internal fun CountryWarningsContent(warnings: CountryWarnings) {
 }
 
 @Composable
-private fun countryName(code: String): String = countryNames[code]?.let { stringResource(it) } ?: code
+internal fun countryName(code: String): String = countryNames[code]?.let { stringResource(it) } ?: code
 
 @Composable
-private fun noteText(note: CountryNote): String = when (note) {
+internal fun noteText(note: CountryNote): String = when (note) {
     CountryNote.Vignette -> stringResource(Res.string.country_note_vignette)
     CountryNote.VignetteUnclear -> stringResource(Res.string.country_note_vignette_unclear)
     CountryNote.TollMotorways -> stringResource(Res.string.country_note_toll_motorways)

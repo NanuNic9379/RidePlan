@@ -38,6 +38,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_524_satnav_gpx
 import io.github.nanunic9379.rideplan.resources.whats_new_525_place_search
 import io.github.nanunic9379.rideplan.resources.whats_new_526_settings
 import io.github.nanunic9379.rideplan.resources.whats_new_527_map_layers
+import io.github.nanunic9379.rideplan.resources.whats_new_528_simpler_sheet
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -195,6 +196,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             527,
             listOf(Highlight(AppIcons.Layers, Res.string.whats_new_527_map_layers)),
+        ),
+        // The ride sheet shows only the summary; options, things to know, days, fuel and tolls are one tap deeper (#498).
+        WhatsNewRelease(
+            528,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_528_simpler_sheet)),
         ),
     )
 

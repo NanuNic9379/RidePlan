@@ -3,11 +3,14 @@ package io.github.nanunic9379.rideplan.ride
 import io.github.nanunic9379.rideplan.personal.TourTarget
 import io.github.nanunic9379.rideplan.personal.tourTarget
 import io.github.nanunic9379.rideplan.social.RideGroups
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -54,6 +58,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -95,6 +100,9 @@ import io.github.nanunic9379.rideplan.resources.qr_hint
 import io.github.nanunic9379.rideplan.resources.qr_send_link
 import io.github.nanunic9379.rideplan.resources.qr_title
 import io.github.nanunic9379.rideplan.resources.ride_default_name
+import io.github.nanunic9379.rideplan.resources.ride_go
+import io.github.nanunic9379.rideplan.resources.ride_saved
+import io.github.nanunic9379.rideplan.resources.save
 import io.github.nanunic9379.rideplan.resources.ride_km
 import io.github.nanunic9379.rideplan.resources.ride_km_straight
 import io.github.nanunic9379.rideplan.resources.ride_sheet_label
@@ -123,21 +131,17 @@ import io.github.nanunic9379.rideplan.resources.share_qr_deviation
 import io.github.nanunic9379.rideplan.resources.share_qr_deviation_far
 import io.github.nanunic9379.rideplan.resources.share_title
 import io.github.nanunic9379.rideplan.resources.share_trim_ends
-import io.github.nanunic9379.rideplan.resources.stop_edit_hint
-import io.github.nanunic9379.rideplan.nav.NavigateButton
 import io.github.nanunic9379.rideplan.route.CurvesLoweredNote
 import io.github.nanunic9379.rideplan.route.DetourNote
 import io.github.nanunic9379.rideplan.route.RoughLayers
 import io.github.nanunic9379.rideplan.route.SurfaceNote
 import io.github.nanunic9379.rideplan.route.RouteActions
-import io.github.nanunic9379.rideplan.route.RidingModeRow
 import io.github.nanunic9379.rideplan.route.RidingMode
 import io.github.nanunic9379.rideplan.route.RoutePreset
-import io.github.nanunic9379.rideplan.route.RouteSettingsSheet
+import io.github.nanunic9379.rideplan.route.optionsKeeping
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.route.RouteSection
 import io.github.nanunic9379.rideplan.route.RouteState
-import io.github.nanunic9379.rideplan.route.StopKindsRow
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.route.ownOptions
 import io.github.nanunic9379.rideplan.route.routable
@@ -229,6 +233,8 @@ class RideScreenState {
     var savedId by mutableStateOf<String?>(null)
     /** Ride sheet expanded (settings) or collapsed to name and km, to see the route. */
     var panelOpen by mutableStateOf(true)
+    /** The page open over the ride sheet (#498): options, things to know, days, fuel and tolls...; null = none. */
+    var sheetPage by mutableStateOf<RidePage?>(null)
     /** The stops were edited on the map (#2): the camera stops re-framing the ride at every change. */
     var stopsEdited by mutableStateOf(false)
     /**
@@ -350,7 +356,7 @@ class RideScreenState {
         busy = false
         held = null
         groupInvite = result.getOrNull()?.invite
-        result.onSuccess { ride = it.copy(invite = null); trackOriginal = null; error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false; quickTrip = false }.onFailure { error = it }
+        result.onSuccess { ride = it.copy(invite = null); trackOriginal = null; sheetPage = null; error = null; route = RouteState.Idle; savedId = null; panelOpen = true; stopsEdited = false; navigating = false; plan = null; planLeaving = false; loop = null; approachTo = null; navigateWhenRouted = false; quickTrip = false }.onFailure { error = it }
     }
 
     /**
@@ -369,6 +375,7 @@ class RideScreenState {
         error = null
         route = RouteState.Idle
         savedId = null
+        sheetPage = null
         panelOpen = false
         // The camera stays where the rider taps: no re-framing after every stop.
         stopsEdited = true
@@ -437,6 +444,7 @@ class RideScreenState {
         ride = null
         route = RouteState.Idle
         savedId = null
+        sheetPage = null
         if (page == Page.MAP && !fromPlan) page = Page.HOME
         stopsEdited = false
         navigating = false
@@ -596,11 +604,14 @@ private fun ImportMenu(actions: ImportActions, onLink: () -> Unit, anchor: @Comp
 }
 
 /**
- * Content of the bottom sheet over the map.
- * Header (always visible, also collapsed): name, km/time/stops, Share, route progress.
- * Body (sheet dragged up): route state, notes, preferences, saved state, import another.
+ * Content of the bottom sheet over the map (#498): the ride at a glance and nothing else.
+ * Header (always visible, also collapsed): where, how long, how far, Share. Body: the route state
+ * (it blocks the ride), the riding mode chips and one card with two rows, "Options" (what the route
+ * avoids) and "Things to know" (how many warnings). Below, Save and Go. Everything else, the days,
+ * fuel and tolls, offline map, every warning and its switch, is one tap deeper in [RideSheetPages].
  * [onHeaderHeight] reports the header height: the collapsed sheet shows exactly the header.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RideSheet(
     state: RideScreenState,
@@ -620,6 +631,8 @@ fun RideSheet(
     fuelCost: FuelCostSettings? = null,
     /** The map of this ride for use without signal (#1). */
     offlineMap: @Composable (Ride) -> Unit = {},
+    /** One line on how ready the ride is without signal; null = the row is not offered. */
+    offlineSummary: (@Composable (Ride) -> String?)? = null,
     /** Ride groups (#197); null = "Ride together" is not offered. */
     groups: RideGroups? = null,
     /** The rider's name in a group they create: the profile name. */
@@ -635,33 +648,37 @@ fun RideSheet(
     /** Warn when a ride received by link computes differently from the sender's (#105); [onRouteDiffWarning] null = no "Don't warn again". */
     routeDiffWarning: Boolean = true,
     onRouteDiffWarning: ((Boolean) -> Unit)? = null,
+    /** "Arrives after sunset" (#231) is one of the things to know. */
+    sunsetWarnings: Boolean = false,
+    /** The switches behind "Choose which warnings to see"; empty = the row is not offered. */
+    warningSwitches: List<WarningSwitch> = emptyList(),
+    /** Keeps a ride received by link in "Your rides" (#48); null = nothing to keep. */
+    onKeep: (() -> Unit)? = null,
 ) {
     val ride = state.ride ?: return
     val route = state.route
     val title = ride.name ?: defaultName(ride) ?: stringResource(Res.string.ride_default_name)
     val density = LocalDensity.current
     val busy = route == RouteState.Checking || route == RouteState.Computing || route is RouteState.Downloading
+    val know = rememberKnow(
+        KnowInputs(
+            state, routeActions, bike, busy, tollEstimate, onTollEstimate, tollRates,
+            routeDiffWarning, onRouteDiffWarning, actions?.openFile, sunsetWarnings, fuelCost,
+        ),
+    )
     var linkDialog by remember { mutableStateOf(false) }
     if (linkDialog && actions != null) LinkDialog(actions, onDismiss = { linkDialog = false })
-    var settingsOpen by remember { mutableStateOf(false) }
-    if (settingsOpen && routeActions != null) {
-        RouteSettingsSheet(
-            ride = ride,
-            title = title,
-            applied = state.options,
-            presets = state.presets,
-            bike = bike,
-            bikes = bikes,
-            onApply = { options, bikeId, makeDefault ->
-                settingsOpen = false
-                routeActions.applyRideSettings(options, bikeId, makeDefault)
-            },
-            onSavePreset = routeActions.savePreset,
-            onDeletePreset = routeActions.deletePreset,
-            onDismiss = { settingsOpen = false },
-        )
-    }
+    RideSheetPages(
+        RideSheetEnv(
+            state, ride, title, busy, routeActions, bike, bikes, know, fuelCost, tollEstimate, onTollEstimate, tollRates,
+            warningSwitches, offlineMap, offlineSummary, title, actions?.shareFiles, saved,
+        ),
+    )
     val sheetLabel = stringResource(Res.string.ride_sheet_label)
+    val canGo = onNavigate != null && !ride.straightLines && route == RouteState.Idle
+    val canRoute = routeActions != null && ride.routable && route !is RouteState.NotCovered
+    val keeping = onKeep != null
+    val canSave = keeping || state.savedId != null
 
     Column(Modifier.fillMaxWidth().navigationBarsPadding().semantics { paneTitle = sheetLabel }) {
         Column(Modifier.onSizeChanged { onHeaderHeight(with(density) { it.height.toDp() }) }) {
@@ -675,14 +692,12 @@ fun RideSheet(
                         onClickLabel = stringResource(if (state.panelOpen) Res.string.card_collapse else Res.string.card_expand),
                         role = Role.Button,
                     ) { state.panelOpen = !state.panelOpen }.semantics(mergeDescendants = true) { heading() },
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(stats(ride), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                    // Each ride keeps its own riding mode (#101): shown even with the sheet collapsed.
-                    if (routeActions != null && ride.routable) {
-                        io.github.nanunic9379.rideplan.route.RidingModeLabel(state.options, Modifier.padding(top = 2.dp))
-                    }
+                    // Where: the name the rider gave the ride, else its stops in order.
+                    val stopNames = ride.stops.mapNotNull { it.name }
+                    val where = ride.name ?: stopNames.joinToString(" → ").ifEmpty { null } ?: title
+                    Text(where, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    RideFigures(ride)
                 }
                 actions?.shareGpx?.let { share ->
                     var asking by remember { mutableStateOf(false) }
@@ -703,55 +718,46 @@ fun RideSheet(
                     }
                     qr?.let { QrDialog(it, actions.shareText, onDismiss = { qr = null }) }
                 }
+                // With the sheet collapsed Go stays in reach: the main action, never behind a swipe (#5).
+                if (canGo && !state.panelOpen) {
+                    Button(onClick = onNavigate!!, modifier = Modifier.heightIn(min = Touch.Glove), shape = RoundedCornerShape(28.dp)) {
+                        Text(stringResource(Res.string.ride_go), style = MaterialTheme.typography.titleMedium)
+                    }
+                }
             }
             if (busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 12.dp))
             }
-            // Navigate (#5) is the main action of a ride with a road: in the header, so it is there
-            // even with the sheet collapsed.
-            if (onNavigate != null && !ride.straightLines && route == RouteState.Idle) {
-                NavigateButton(onNavigate, Modifier.padding(horizontal = 24.dp).padding(top = 12.dp).tourTarget(TourTarget.NAVIGATE))
-            }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
         }
-        // The divider is pinned under the header: content scrolls beneath a visible edge, not a bare cut (#300).
-        HorizontalDivider(Modifier.padding(horizontal = 24.dp))
         Column(
             Modifier.heightIn(max = maxBodyHeight).verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            // The state of the road comes first: a download, a failure or the alternatives block the ride.
             RouteSection(route, routeActions, ride)
-            RideNotes(ride, route)
-            RideDayRow(state)
-            RouteDifferenceSection(ride, routeDiffWarning, onRouteDiffWarning, actions?.openFile)
-            FuelSection(state, routeActions, bike, fuelCost)
-            RoadNotesSection(state, routeActions)
-            CountryWarningsSection(ride)
-            io.github.nanunic9379.rideplan.route.TollEstimateSection(ride, tollEstimate, onTollEstimate, tollRates)
-            TrackBansSection(
-                ride, bike?.avoidsMotorways == true, routeActions?.checkTrack,
-                onRecompute = routeActions?.takeIf { !busy }?.let { actions -> { bans -> actions.editStops(state.recomputeTrack(ride, bans.stretches)) } },
+            if (ride.straightLines && route == RouteState.Idle) {
+                Text(stringResource(Res.string.ride_straight_lines_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (canRoute && routeActions != null) {
+                RideModeChips(
+                    state.options,
+                    enabled = !busy,
+                    onPick = { mode -> routeActions.applyRideSettings(mode.optionsKeeping(state.options), ride.bikeId, false) },
+                    onCustom = { state.sheetPage = RidePage.OPTIONS },
+                )
+            }
+            RideSummaryCard(
+                optionsLine = if (canRoute) optionsSummary(state.options) else null,
+                knowCount = know.count,
+                onOptions = { state.sheetPage = RidePage.OPTIONS },
+                onKnow = { state.sheetPage = RidePage.KNOW },
             )
-            if (routeActions != null) TrackRecomputedSection(state.trackOriginal) {
-                state.undoTrackRecompute()?.let(routeActions.editStops)
-            }
-            MotorroadsSection(ride)
-            if (route == RouteState.Idle && !Stages.active(ride)) offlineMap(ride)
-            if (routeActions != null && ride.routable && route !is RouteState.NotCovered) {
-                RidingModeRow(state.options, enabled = !busy, onOpen = { settingsOpen = true })
-                StopKindsRow(ride.stops, enabled = !busy, onToggle = routeActions.toggleStop)
-                if (ride.stopsEditable) {
-                    Text(stringResource(Res.string.stop_edit_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            DaysSection(ride, enabled = !busy, fallbackName = title, onChange = { state.ride = it }, share = actions?.shareFiles, offlineDay = { if (route == RouteState.Idle) offlineMap(it) })
-            HorizontalDivider()
-            saved()
             // "Import another" belongs to imported rides, not to one planned on the map (#300).
             if (actions != null && ride.source != Ride.Source.PLANNED) {
                 ImportMenu(actions, onLink = { linkDialog = true }) { open ->
-                    OutlinedButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {
+                    TextButton(onClick = open, modifier = Modifier.heightIn(min = Touch.Min)) {
                         Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                         Text(stringResource(Res.string.import_another))
@@ -759,18 +765,61 @@ fun RideSheet(
                 }
             }
         }
+        if (canSave || canGo) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (canSave) {
+                    OutlinedButton(
+                        onClick = { if (onKeep != null) onKeep() else state.sheetPage = RidePage.SAVED },
+                        modifier = Modifier.weight(1f).heightIn(min = Touch.Glove),
+                        shape = RoundedCornerShape(28.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    ) {
+                        if (!keeping) {
+                            Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                        }
+                        Text(stringResource(if (keeping) Res.string.save else Res.string.ride_saved), style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+                if (canGo) {
+                    Button(
+                        onClick = onNavigate!!,
+                        modifier = Modifier.weight(1f).heightIn(min = Touch.Glove).tourTarget(TourTarget.NAVIGATE),
+                        shape = RoundedCornerShape(28.dp),
+                    ) { Text(stringResource(Res.string.ride_go), style = MaterialTheme.typography.titleMedium) }
+                }
+            }
+        }
     }
 }
 
-/** Stops in order, where the ride comes from, and what the line on the map means. */
+/** How long and how far, big: the two numbers the rider looks at first; the stops when there are some in between. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RideNotes(ride: Ride, route: RouteState) {
+private fun RideFigures(ride: Ride) {
+    val km = io.github.nanunic9379.rideplan.personal.distanceText(ride.lengthKm)
+    val distance = if (ride.straightLines) stringResource(Res.string.ride_km_straight, km) else km
+    val time = ride.route?.let { durationText(it.seconds) }
+    val stops = if (ride.stops.size > 2) pluralStringResource(Res.plurals.ride_stops, ride.stops.size, ride.stops.size) else null
+    FlowRow(itemVerticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(time ?: distance, style = MaterialTheme.typography.headlineMedium.merge(io.github.nanunic9379.rideplan.ui.TabularFigures), fontWeight = FontWeight.Bold)
+        Text(
+            listOfNotNull(distance.takeIf { time != null }, stops).joinToString(" · "),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 3.dp),
+        )
+    }
+}
+
+/** Where an imported ride comes from, which data the road used, and what its line on the map means. */
+@Composable
+internal fun RideNotes(ride: Ride, route: RouteState) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        val names = ride.stops.mapNotNull { it.name }
-        if (names.isNotEmpty()) {
-            Text(names.joinToString(" → "), style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        }
         // Where an imported ride comes from; a ride planned here needs no such line (#300).
         if (ride.source != Ride.Source.PLANNED) Text(sourceText(ride), style = MaterialTheme.typography.labelLarge, color = muted)
         val note = when {

@@ -590,7 +590,6 @@
     <!-- Route settings and riding modes (#30) -->
     <string name="route_mode_title">Comment veux-tu rouler ?</string>
     <string name="route_mode_section">Mode de conduite</string>
-    <string name="route_mode_change">Changer</string>
     <string name="route_mode_fast">Rapide</string>
     <string name="route_mode_fast_line">Arriver vite</string>
     <string name="route_mode_fast_desc">L’itinéraire le plus rapide. Pour les liaisons, quand la route sert juste à arriver.</string>
@@ -1322,7 +1321,7 @@
     <string name="tour_navigate_title">Naviguer</string>
     <string name="tour_navigate_text">Guidage vocal avec votre heure d’arrivée à la prochaine étape et une alerte quand l’autonomie baisse. À la fin, Marquer comme faite enregistre la sortie dans le journal des sorties. Si vous quittez l’app, une petite fenêtre continue d’afficher la prochaine indication.</string>
     <string name="tour_offline_title">Prêt sans réseau</string>
-    <string name="tour_offline_text">Téléchargez la carte et les données routières d’une balade avant de partir : l’itinéraire, et même un nouvel itinéraire, fonctionnent sans réseau.</string>
+    <string name="tour_offline_text">Télécharge la carte et les données routières d'un trajet avant de partir : l'itinéraire, et tout nouvel itinéraire, fonctionnent alors sans réseau. Tu le trouves dans Options, sous Pour les longs trajets.</string>
     <string name="tour_share_title">Partage et zones privées</string>
     <string name="tour_share_text">Partagez une balade en fichier GPX, en code QR ou par lien. Ajoutez votre domicile comme zone privée et il est retiré de tout ce que vous partagez.</string>
     <string name="tour_group_title">Rouler en groupe</string>
@@ -1922,4 +1921,76 @@
     <string name="place_icon_viewpoint">Point de vue</string>
     <string name="place_icon_star">Favori</string>
     <string name="whats_new_527_map_layers">Une carte plus calme : en haut, vous cherchez « On va où ? », vos lieux enregistrés sont des repères avec l’icône de votre choix, et un seul bouton Couches de la carte gère les stations-service, points de vue, spots photo, routes non goudronnées et le reste.</string>
+    <!-- Ride sheet reduced to its summary (#498) -->
+    <string name="ride_go">Partir</string>
+    <string name="ride_saved">Enregistré</string>
+    <string name="ride_options_row">Options</string>
+    <string name="ride_options_title">Options de l'itinéraire</string>
+    <string name="ride_options_done">OK</string>
+    <string name="ride_options_none">Aucune restriction</string>
+    <string name="ride_how_to_ride">Comment veux-tu rouler</string>
+    <string name="ride_long_rides">Pour les longs trajets</string>
+    <string name="ride_days_stops">Jours et étapes</string>
+    <string name="ride_fuel_tolls">Carburant et péages</string>
+    <string name="ride_offline_row">Sans réseau</string>
+    <string name="ride_cost_about">≈ %1$s</string>
+    <string name="ride_summary_no_motorways">sans autoroutes</string>
+    <string name="ride_summary_no_tolls">sans péages</string>
+    <string name="ride_summary_no_unpaved">sans routes non goudronnées</string>
+    <string name="ride_summary_no_ferries">sans ferries</string>
+    <string name="ride_summary_no_towns">sans traverser les villages</string>
+    <string name="know_row">À savoir</string>
+    <string name="know_title">À savoir sur ce trajet</string>
+    <string name="know_none">Rien de particulier à savoir sur ce trajet.</string>
+    <string name="know_clear">Rien trouvé sur l'itinéraire : %1$s.</string>
+    <string name="know_clear_closures">fermetures saisonnières</string>
+    <string name="know_clear_ztl">zones ZTL</string>
+    <string name="know_clear_bans">interdictions aux motos</string>
+    <string name="know_clear_borders">règles d'autres pays</string>
+    <string name="know_choose">Choisis les avertissements à voir</string>
+    <string name="know_choose_title">Avertissements</string>
+    <string name="know_sunset_title">Tu arrives après le coucher du soleil</string>
+    <string name="know_sunset_line">Coucher du soleil à %1$s, arrivée à %2$s</string>
+    <string name="know_closure_closed">%1$s fermé %2$s</string>
+    <string name="know_closure_partly">%1$s en partie fermé %2$s</string>
+    <string name="know_closure_unknown">%1$s peut être fermé par moments</string>
+    <string name="know_closure_line">Vérifie qu'il est ouvert avant de partir</string>
+    <string name="know_avoided_line">Ouvre pour les voir ou les autoriser de nouveau</string>
+    <string name="know_ztl_line">Vérifie les panneaux avant d'entrer</string>
+    <string name="know_fuel_long_title">Un long tronçon sans carburant</string>
+    <string name="know_toll_title">Péages environ %1$s</string>
+    <string name="know_toll_line">%1$s d'autoroute à péage</string>
+    <string name="know_cameras_line">Radars fixes issus de OpenStreetMap</string>
+    <string name="know_recomputed_title">Trace recalculée sur les routes</string>
+    <string name="whats_new_528_simpler_sheet">Une fiche de trajet plus calme : d'abord la durée et la distance, puis ton mode de conduite, Options et À savoir, avec Enregistrer et Partir en dessous. Jours, carburant et péages, carte hors ligne, fermetures et tous les autres avertissements sont un appui plus loin, et chaque avertissement peut toujours être désactivé.</string>
+    <plurals name="ride_days_count">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="know_closures_title">
+        <item quantity="one">%1$d fermeture saisonnière</item>
+        <item quantity="many">%1$d fermetures saisonnières</item>
+        <item quantity="other">%1$d fermetures saisonnières</item>
+    </plurals>
+    <plurals name="know_avoided_title">
+        <item quantity="one">%1$d route évitée</item>
+        <item quantity="many">%1$d routes évitées</item>
+        <item quantity="other">%1$d routes évitées</item>
+    </plurals>
+    <plurals name="know_ztl_title">
+        <item quantity="one">%1$d zone restreinte possible (ZTL)</item>
+        <item quantity="many">%1$d zones restreintes possibles (ZTL)</item>
+        <item quantity="other">%1$d zones restreintes possibles (ZTL)</item>
+    </plurals>
+    <plurals name="know_country_line">
+        <item quantity="one">Règles à connaître dans %1$d pays</item>
+        <item quantity="many">Règles à connaître dans %1$d pays</item>
+        <item quantity="other">Règles à connaître dans %1$d pays</item>
+    </plurals>
+    <plurals name="know_cameras_title">
+        <item quantity="one">%1$d radar</item>
+        <item quantity="many">%1$d radars</item>
+        <item quantity="other">%1$d radars</item>
+    </plurals>
 </resources>

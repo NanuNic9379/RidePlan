@@ -49,6 +49,8 @@ fun RouteDifferenceSection(
     enabled: Boolean,
     onEnabled: ((Boolean) -> Unit)?,
     openFile: (() -> Unit)?,
+    /** The rider hid the warning for this ride: the "things to know" list drops its card. */
+    onHidden: () -> Unit = {},
 ) {
     if (!enabled) return
     var hidden by remember(ride.sent) { mutableStateOf(false) }
@@ -69,14 +71,7 @@ fun RouteDifferenceSection(
             )
         }
         Text(stringResource(Res.string.route_diff_detail, distanceText(diff.ownKm), distanceText(diff.senderKm)), style = MaterialTheme.typography.bodyMedium)
-        val reason = when (diff.reason) {
-            RouteDifference.Reason.OWN_SMALL_BIKE -> Res.string.route_diff_reason_own_bike
-            RouteDifference.Reason.SENDER_SMALL_BIKE -> Res.string.route_diff_reason_sender_bike
-            RouteDifference.Reason.SETTINGS -> Res.string.route_diff_reason_settings
-            RouteDifference.Reason.ROAD_DATA -> Res.string.route_diff_reason_data
-            RouteDifference.Reason.UNKNOWN -> Res.string.route_diff_reason_unknown
-        }
-        Text(stringResource(reason), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(diff.reason.text), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(Res.string.route_diff_gpx), style = MaterialTheme.typography.bodySmall, color = muted)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (openFile != null) {
@@ -84,7 +79,7 @@ fun RouteDifferenceSection(
                     Text(stringResource(Res.string.route_diff_open_gpx))
                 }
             }
-            TextButton(onClick = { hidden = true }, modifier = Modifier.heightIn(min = Touch.Min)) {
+            TextButton(onClick = { hidden = true; onHidden() }, modifier = Modifier.heightIn(min = Touch.Min)) {
                 Text(stringResource(Res.string.route_diff_hide))
             }
             if (onEnabled != null) {
@@ -95,3 +90,13 @@ fun RouteDifferenceSection(
         }
     }
 }
+
+/** What to tell the rider about why the route differs from the sender's. */
+internal val RouteDifference.Reason.text: org.jetbrains.compose.resources.StringResource
+    get() = when (this) {
+        RouteDifference.Reason.OWN_SMALL_BIKE -> Res.string.route_diff_reason_own_bike
+        RouteDifference.Reason.SENDER_SMALL_BIKE -> Res.string.route_diff_reason_sender_bike
+        RouteDifference.Reason.SETTINGS -> Res.string.route_diff_reason_settings
+        RouteDifference.Reason.ROAD_DATA -> Res.string.route_diff_reason_data
+        RouteDifference.Reason.UNKNOWN -> Res.string.route_diff_reason_unknown
+    }

@@ -73,7 +73,6 @@ import io.github.nanunic9379.rideplan.resources.route_mode_balanced
 import io.github.nanunic9379.rideplan.resources.route_mode_balanced_desc
 import io.github.nanunic9379.rideplan.resources.route_mode_balanced_does
 import io.github.nanunic9379.rideplan.resources.route_mode_balanced_line
-import io.github.nanunic9379.rideplan.resources.route_mode_change
 import io.github.nanunic9379.rideplan.resources.route_mode_curvy
 import io.github.nanunic9379.rideplan.resources.route_mode_curvy_desc
 import io.github.nanunic9379.rideplan.resources.route_mode_curvy_does
@@ -140,64 +139,6 @@ private fun ComingMode.look(): ModeLook = when (this) {
 }
 
 /**
- * The riding mode in the ride sheet (#30): one 56 dp row that opens [RouteSettingsSheet].
- * "Custom" when the switches were changed by hand.
- */
-@Composable
-fun RidingModeRow(options: RouteOptions, enabled: Boolean, onOpen: () -> Unit) {
-    val look = options.mode?.look()
-    Surface(
-        onClick = onOpen,
-        enabled = enabled,
-        shape = Radius.Card,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
-    ) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            RowIcon(look?.icon ?: AppIcons.Tune)
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.route_mode_section), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (look != null) Text(stringResource(look.name), style = MaterialTheme.typography.titleMedium)
-                    if (options.custom) CustomBadge()
-                }
-            }
-            Text(stringResource(Res.string.route_mode_change), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        }
-    }
-}
-
-/**
- * The ride's riding mode in the ride sheet header (#101): each ride keeps its own mode, so the
- * rider sees which one this ride uses even with the sheet collapsed. "Custom" when the switches
- * were changed by hand.
- */
-@Composable
-fun RidingModeLabel(options: RouteOptions, modifier: Modifier = Modifier) {
-    val look = options.mode?.look()
-    val name = look?.let { stringResource(it.name) }
-    val custom = stringResource(Res.string.route_custom)
-    val text = when {
-        name == null -> custom
-        options.custom -> "$name · $custom"
-        else -> name
-    }
-    val section = stringResource(Res.string.route_mode_section)
-    Row(
-        modifier.semantics(mergeDescendants = true) { contentDescription = "$section: $text" },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Icon(look?.icon ?: AppIcons.Tune, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/**
  * The riding modes as one row of chips (#33): planning a new ride, the mode is chosen before the
  * first tap. The last chip opens the full route settings. No chip is on when the switches were
  * changed by hand ("Custom").
@@ -253,6 +194,11 @@ fun RouteSettingsSheet(
     onSavePreset: (String, RouteOptions) -> Unit,
     onDeletePreset: (String) -> Unit,
     onDismiss: () -> Unit,
+    /**
+     * Only the fine tuning, presets and bike (#498): the riding mode is chosen on the tiles of the
+     * ride sheet's options, so the mode cards are left out.
+     */
+    fineTuning: Boolean = false,
 ) {
     var draft by remember(applied) { mutableStateOf(applied.withInferredMode()) }
     var selectedBikeId by remember(ride, bikes) { mutableStateOf(ride.bikeId) }
@@ -278,9 +224,11 @@ fun RouteSettingsSheet(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Section(stringResource(Res.string.route_mode_section))
-                ModeGrid(draft.mode, onPick = { draft = it.optionsKeeping(draft) })
-                draft.mode?.let { ModeDescription(it) }
+                if (!fineTuning) {
+                    Section(stringResource(Res.string.route_mode_section))
+                    ModeGrid(draft.mode, onPick = { draft = it.optionsKeeping(draft) })
+                    draft.mode?.let { ModeDescription(it) }
+                }
 
                 Section(stringResource(Res.string.route_presets))
                 ChoiceGrid(
