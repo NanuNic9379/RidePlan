@@ -44,7 +44,8 @@ data class RideForecast(
 
 /**
  * Weather along the ride (#167) and the cold warning (#231), from Open-Meteo's free forecast
- * (CC BY 4.0, no key, no account). Only on the rider's tap, and only coarse points: each stop of
+ * (CC BY 4.0, no key, no account). Fetched by itself when the ride sheet shows (#520), and only
+ * coarse points: each stop of
  * the sheet is rounded to a grid ([FINE_STEP], the start and finish to [COARSE_STEP]) so the
  * request never carries the exact place someone leaves from or goes to. Nothing else is sent:
  * no name, no ride, no identifier. Pure functions: the platform only does the GET.
@@ -165,6 +166,25 @@ object RideWeather {
     /** What the forecast was asked for, to see later whether the ride still matches it. */
     fun key(day: Int, samples: List<Sample>): String =
         "$day|" + samples.joinToString(";") { "${it.stop}:${coord(it.lat)},${coord(it.lon)}@${it.at / HOUR_MILLIS}" }
+
+    /**
+     * A kept forecast older than this is fetched again (#520): forecasts change through the day,
+     * and three hours keeps the ride sheet fresh without asking every time it is opened.
+     */
+    const val REFRESH_AFTER_MILLIS = 3 * HOUR_MILLIS
+
+    /**
+     * Whether the ride sheet should ask for the forecast by itself (#520): there is something to
+     * ask ([hasSamples]) and the kept forecast is missing, was asked for another ride, day or
+     * times ([key]), is at least [REFRESH_AFTER_MILLIS] old, or is dated after [now] (the clock
+     * moved back).
+     */
+    fun shouldFetch(kept: RideForecast?, key: String, now: Long, hasSamples: Boolean): Boolean {
+        if (!hasSamples) return false
+        if (kept == null || kept.key != key) return true
+        val age = now - kept.fetchedAt
+        return age < 0 || age >= REFRESH_AFTER_MILLIS
+    }
 
     /**
      * The one GET for [samples]: rounded points, the hourly values used and the UTC days

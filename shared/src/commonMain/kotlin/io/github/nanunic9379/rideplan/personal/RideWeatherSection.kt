@@ -5,30 +5,29 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.ProfileStore
@@ -38,7 +37,6 @@ import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.weather_cold
 import io.github.nanunic9379.rideplan.resources.weather_day
 import io.github.nanunic9379.rideplan.resources.weather_default_start
-import io.github.nanunic9379.rideplan.resources.weather_fetch
 import io.github.nanunic9379.rideplan.resources.weather_fetched
 import io.github.nanunic9379.rideplan.resources.weather_gusts
 import io.github.nanunic9379.rideplan.resources.weather_height
@@ -49,11 +47,11 @@ import io.github.nanunic9379.rideplan.resources.weather_none
 import io.github.nanunic9379.rideplan.resources.weather_prev_day
 import io.github.nanunic9379.rideplan.resources.weather_privacy
 import io.github.nanunic9379.rideplan.resources.weather_rain
+import io.github.nanunic9379.rideplan.resources.weather_retry
 import io.github.nanunic9379.rideplan.resources.weather_stale
 import io.github.nanunic9379.rideplan.resources.weather_title
 import io.github.nanunic9379.rideplan.resources.weather_turn_off
 import io.github.nanunic9379.rideplan.resources.weather_unavailable
-import io.github.nanunic9379.rideplan.resources.weather_update
 import io.github.nanunic9379.rideplan.resources.weather_wind
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideForecast
@@ -63,10 +61,8 @@ import io.github.nanunic9379.rideplan.ride.StopWeather
 import io.github.nanunic9379.rideplan.ride.SunsetWatch
 import io.github.nanunic9379.rideplan.ride.Timetable
 import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -140,9 +136,10 @@ internal fun ColdWarningLine(plan: WeatherPlan, ride: Ride, forecast: RideForeca
 }
 
 /**
- * Weather along the ride (#167) on the ride sheet: the ride day, "Get forecast" and the
- * forecast at each stop at the time the sheet expects the group there. Nothing goes online
- * until the rider taps; the last forecast stays with the ride for reading it without signal.
+ * Weather along the ride (#167) on the ride sheet: the ride day and the forecast at each stop at
+ * the time the sheet expects the group there. It loads by itself when shown and refreshes when
+ * [RideWeather.shouldFetch] says it is stale (#520); the rider turns it off in Settings. The last
+ * forecast stays with the ride for reading it without signal.
  */
 @Composable
 internal fun RideWeatherSection(
@@ -152,16 +149,46 @@ internal fun RideWeatherSection(
     plan: WeatherPlan,
     fetch: suspend (String) -> String,
 ) {
-    val scope = rememberCoroutineScope()
-    var loading by remember(saved.id) { mutableStateOf(false) }
-    var failed by remember(saved.id) { mutableStateOf(false) }
+    // The request being loaded ("key#attempt"), and the key whose last try failed: tagged so a
+    // cancelled request cannot clear the state of the one that replaced it.
+    var loading by remember(saved.id) { mutableStateOf<String?>(null) }
+    var failedKey by remember(saved.id) { mutableStateOf<String?>(null) }
+    var attempt by remember(saved.id) { mutableStateOf(0) }
+    val request = "${plan.key}#$attempt"
+    val latestForecast by rememberUpdatedState(saved.forecast)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val h24 = is24HourClock()
+
+    // One request at a time: a new ride, day or times (the day arrows included) or a retry
+    // cancels the one under way, and leaving the sheet cancels it too.
+    LaunchedEffect(saved.id, plan.key, attempt) {
+        if (!RideWeather.shouldFetch(latestForecast, plan.key, store.time(), plan.samples.isNotEmpty())) return@LaunchedEffect
+        val samples = plan.samples
+        val url = RideWeather.url(samples) ?: return@LaunchedEffect
+        val tag = "${plan.key}#$attempt"
+        loading = tag
+        try {
+            val series = RideWeather.parse(fetch(url))
+            val stops = series?.let { RideWeather.pick(samples, it) }.orEmpty()
+            if (stops.isEmpty()) failedKey = plan.key
+            else {
+                failedKey = null
+                store.update { it.setForecast(saved.id, RideForecast(store.time(), plan.day, plan.key, stops)) }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Offline, a timeout or an odd answer: one quiet line, keep the last forecast.
+            failedKey = plan.key
+        } finally {
+            if (loading == tag) loading = null
+        }
+    }
 
     SectionLabel(stringResource(Res.string.weather_title))
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(
-            onClick = { failed = false; store.update { it.setRideDate(saved.id, plan.day - 1, store.time()) } },
+            onClick = { store.update { it.setRideDate(saved.id, plan.day - 1, store.time()) } },
             enabled = plan.day > plan.today,
         ) { Icon(AppIcons.Back, contentDescription = stringResource(Res.string.weather_prev_day)) }
         Text(
@@ -170,7 +197,7 @@ internal fun RideWeatherSection(
             modifier = Modifier.weight(1f),
         )
         IconButton(
-            onClick = { failed = false; store.update { it.setRideDate(saved.id, plan.day + 1, store.time()) } },
+            onClick = { store.update { it.setRideDate(saved.id, plan.day + 1, store.time()) } },
             enabled = plan.day < plan.today + RideWeather.HORIZON_DAYS - 1,
         ) { Icon(AppIcons.Back, contentDescription = stringResource(Res.string.weather_next_day), modifier = Modifier.rotate(180f)) }
     }
@@ -181,56 +208,44 @@ internal fun RideWeatherSection(
             color = muted,
         )
     }
-    val kept = saved.forecast
-    val current = plan.current(kept)
     if (plan.samples.isEmpty()) {
         Text(stringResource(Res.string.weather_none), style = MaterialTheme.typography.bodyMedium, color = muted)
     } else {
-        OutlinedButton(
-            onClick = {
-                if (loading) return@OutlinedButton
-                val samples = plan.samples
-                val url = RideWeather.url(samples) ?: return@OutlinedButton
-                loading = true
-                failed = false
-                scope.launch {
-                    try {
-                        val series = RideWeather.parse(fetch(url))
-                        val stops = series?.let { RideWeather.pick(samples, it) }.orEmpty()
-                        if (stops.isEmpty()) failed = true
-                        else store.update { it.setForecast(saved.id, RideForecast(store.time(), plan.day, plan.key, stops)) }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        // Offline, a timeout or an odd answer: say so, keep the last forecast.
-                        failed = true
-                    } finally {
-                        loading = false
-                    }
-                }
-            },
-            enabled = !loading,
-            modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
-            shape = Radius.Control,
-        ) {
-            if (loading) CircularProgressIndicator(Modifier.size(ButtonDefaults.IconSize), strokeWidth = 2.dp)
-            else Icon(AppIcons.Cloud, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Text(stringResource(if (loading) Res.string.weather_loading else if (kept != null) Res.string.weather_update else Res.string.weather_fetch))
+        if (loading == request) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Text(stringResource(Res.string.weather_loading), style = MaterialTheme.typography.bodyMedium, color = muted)
+            }
+        } else if (failedKey == plan.key) {
+            // One quiet line and a small retry: the forecast never retries by itself in a loop.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(AppIcons.Cloud, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))
+                Text(
+                    stringResource(Res.string.weather_unavailable),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(start = 8.dp),
+                )
+                TextButton(
+                    onClick = { failedKey = null; attempt++ },
+                    modifier = Modifier.heightIn(min = Touch.Min),
+                ) { Text(stringResource(Res.string.weather_retry)) }
+            }
         }
         Text(stringResource(Res.string.weather_privacy), style = MaterialTheme.typography.bodySmall, color = muted)
     }
-    if (failed) {
-        Text(stringResource(Res.string.weather_unavailable), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-    }
+    val kept = saved.forecast
     if (kept != null) {
+        val current = plan.current(kept)
         val fetched = StopPlan.timeText(SunsetWatch.clockMinutes(kept.fetchedAt, plan.offsetMinutes), h24)
         Text(
             stringResource(Res.string.weather_fetched, dateText(kept.fetchedAt + plan.offsetMinutes * 60_000L), fetched),
             style = MaterialTheme.typography.bodySmall,
             color = muted,
         )
-        if (current == null) {
+        if (current == null && loading != request) {
             Text(stringResource(Res.string.weather_stale), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
         Column {
