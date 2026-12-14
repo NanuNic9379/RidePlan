@@ -101,6 +101,7 @@ import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.RevealOf
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.resources.outing_replay_title
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.nanunic9379.rideplan.ui.scaledByText
 import io.github.nanunic9379.rideplan.ui.largeText
@@ -280,7 +281,7 @@ fun OutingPage(
             }
             OutingLinks(store, rides, report, rideId, day, track, points, replay.available, replaying) {
                 replaying = !replaying
-                if (!replaying) replay.playing = false
+                if (!replaying) replay.pause()
             }
         }
     }
