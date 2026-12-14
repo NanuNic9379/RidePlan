@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Where the ban check of a track stands (#9). */
-private sealed interface BanCheck {
+internal sealed interface BanCheck {
     data object Running : BanCheck
 
     /** No road data on the phone for this track, or no part of it could be matched. */
@@ -67,15 +67,27 @@ fun TrackBansSection(
     check: (suspend (track: List<LatLon>, noMotorways: Boolean) -> TrackBans?)?,
     onRecompute: ((TrackBans) -> Unit)? = null,
 ) {
-    if (!ride.unroutedTrack || ride.track.size < 2) return
+    val state = rememberBanCheck(ride, noMotorways, check) ?: return
+    TrackBansContent(state, onRecompute = onRecompute)
+}
+
+/** The ban check of [ride]'s track as it stands; null for a ride that is not a track drawn as it is. */
+@Composable
+internal fun rememberBanCheck(
+    ride: Ride,
+    noMotorways: Boolean,
+    check: (suspend (track: List<LatLon>, noMotorways: Boolean) -> TrackBans?)?,
+): BanCheck? {
+    val applies = ride.unroutedTrack && ride.track.size >= 2
     val track = ride.track
     var state by remember(track, noMotorways) { mutableStateOf<BanCheck>(BanCheck.Running) }
-    LaunchedEffect(track, noMotorways, check) {
+    LaunchedEffect(track, noMotorways, check, applies) {
+        if (!applies) return@LaunchedEffect
         state = BanCheck.Running
         val result = check?.let { runCatching { it(track, noMotorways) }.getOrNull() }
         state = if (result == null) BanCheck.Unchecked else BanCheck.Done(result)
     }
-    TrackBansContent(state, onRecompute = onRecompute)
+    return if (applies) state else null
 }
 
 /**
@@ -105,7 +117,7 @@ fun MotorroadsSection(ride: Ride) {
 }
 
 @Composable
-private fun TrackBansContent(
+internal fun TrackBansContent(
     state: BanCheck,
     title: StringResource = Res.string.track_bans_title,
     onRecompute: ((TrackBans) -> Unit)? = null,

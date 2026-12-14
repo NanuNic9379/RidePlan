@@ -102,6 +102,17 @@ import io.github.nanunic9379.rideplan.personal.updateNotice
 import io.github.nanunic9379.rideplan.ride.StopToolbar
 import io.github.nanunic9379.rideplan.ride.StopUndoStack
 import io.github.nanunic9379.rideplan.ride.withStopsRestored
+import io.github.nanunic9379.rideplan.resources.ready_title_ok
+import io.github.nanunic9379.rideplan.resources.ready_title_missing
+import io.github.nanunic9379.rideplan.resources.sunset_switch
+import io.github.nanunic9379.rideplan.resources.sunset_help
+import io.github.nanunic9379.rideplan.resources.toll_estimate_switch
+import io.github.nanunic9379.rideplan.resources.toll_estimate_help
+import io.github.nanunic9379.rideplan.resources.route_diff_switch
+import io.github.nanunic9379.rideplan.resources.route_diff_help
+import io.github.nanunic9379.rideplan.resources.speed_cameras
+import io.github.nanunic9379.rideplan.resources.speed_cameras_text
+import io.github.nanunic9379.rideplan.ride.WarningSwitch
 import io.github.nanunic9379.rideplan.resources.snack_undo
 import io.github.nanunic9379.rideplan.resources.stop_removed
 import io.github.nanunic9379.rideplan.ride.rememberStopInteractions
@@ -809,7 +820,7 @@ private fun MapScreen(
     }
 
     // Navigate checks first that the ride works without signal (#68).
-    val navigate = io.github.nanunic9379.rideplan.route.rememberNavigateCheck(ride, rideMap?.ready, onDownload = { rides.panelOpen = true }) { rides.navigating = true }
+    val navigate = io.github.nanunic9379.rideplan.route.rememberNavigateCheck(ride, rideMap?.ready, onDownload = { rides.panelOpen = true; rides.sheetPage = io.github.nanunic9379.rideplan.ride.RidePage.OFFLINE }) { rides.navigating = true }
     // "Take me there" (#401): once the road to the pin is ready, keep it as a ride and navigate.
     LaunchedEffect(ride, rides.route, rides.plan) {
         val name = pendingPinName ?: return@LaunchedEffect
@@ -878,15 +889,36 @@ private fun MapScreen(
                             rideMap?.ready?.let { Box(Modifier.tourTarget(TourTarget.READY_OFFLINE)) { io.github.nanunic9379.rideplan.route.ReadyOfflineSection(r, it) } }
                             rideMap?.let { io.github.nanunic9379.rideplan.route.RideMapSection(r, it) }
                         },
+                        offlineSummary = rideMap?.ready?.let { ready ->
+                            { r: io.github.nanunic9379.rideplan.ride.Ride ->
+                                io.github.nanunic9379.rideplan.route.rememberOfflineReadiness(r, ready)?.let {
+                                    stringResource(if (it.ready) Res.string.ready_title_ok else Res.string.ready_title_missing)
+                                }
+                            }
+                        },
+                        sunsetWarnings = store?.data?.settings?.sunsetWarnings == true,
+                        warningSwitches = store?.let { st ->
+                            val cfg = st.data.settings
+                            listOf(
+                                WarningSwitch(Res.string.sunset_switch, Res.string.sunset_help, cfg.sunsetWarnings) { v ->
+                                    st.update { it.copy(settings = it.settings.copy(sunsetWarnings = v)) }
+                                },
+                                WarningSwitch(Res.string.toll_estimate_switch, Res.string.toll_estimate_help, cfg.tollEstimate) { v ->
+                                    st.update { it.copy(settings = it.settings.copy(tollEstimate = v)) }
+                                },
+                                WarningSwitch(Res.string.route_diff_switch, Res.string.route_diff_help, cfg.routeDiffWarning) { v ->
+                                    st.update { it.copy(settings = it.settings.copy(routeDiffWarning = v)) }
+                                },
+                                WarningSwitch(Res.string.speed_cameras, Res.string.speed_cameras_text, cfg.speedCameras) { v ->
+                                    st.update { it.copy(settings = it.settings.copy(speedCameras = v)) }
+                                },
+                            )
+                        }.orEmpty(),
+                        onKeep = store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.takeIf { it.received != null }
+                            ?.let { saved -> { store.update { d -> d.keep(saved.id) } } },
                         saved = {
                             if (store != null) {
-                                SavedRow(
-                                    store,
-                                    rides.savedId,
-                                    rides.ride?.name,
-                                    onSave = store.data.rides.firstOrNull { it.id == rides.savedId }?.takeIf { it.received != null }
-                                        ?.let { saved -> { store.update { d -> d.keep(saved.id) } } },
-                                ) { name ->
+                                SavedRow(store, rides.savedId, rides.ride?.name) { name ->
                                     rides.ride = rides.ride?.copy(name = name.trim().ifEmpty { null })
                                 }
                             }

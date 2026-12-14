@@ -590,7 +590,6 @@
     <!-- Route settings and riding modes (#30) -->
     <string name="route_mode_title">How do you want to ride?</string>
     <string name="route_mode_section">Riding mode</string>
-    <string name="route_mode_change">Change</string>
     <string name="route_mode_fast">Fast</string>
     <string name="route_mode_fast_line">Get there quickly</string>
     <string name="route_mode_fast_desc">The quickest route. For transfers, when the road only has to get you there.</string>
@@ -1322,7 +1321,7 @@
     <string name="tour_navigate_title">Navigate</string>
     <string name="tour_navigate_text">Voice guidance with your arrival time at the next stop and a warning when fuel range is low. At the end, Mark as done saves the outing in the ride log. Leave the app and a small window keeps showing the next turn.</string>
     <string name="tour_offline_title">Ready without signal</string>
-    <string name="tour_offline_text">Download the map and road data of a ride before you leave: the route, and any new route, then work with no signal.</string>
+    <string name="tour_offline_text">Download the map and road data of a ride before you leave: the route, and any new route, then work with no signal. Find it in Options, under For long rides.</string>
     <string name="tour_share_title">Share and private zones</string>
     <string name="tour_share_text">Share a ride as a GPX file, a QR code or a link. Add home as a private zone and it is cut out of everything you share.</string>
     <string name="tour_group_title">Riding in a group</string>
@@ -1922,4 +1921,70 @@
     <string name="place_icon_viewpoint">Viewpoint</string>
     <string name="place_icon_star">Favourite</string>
     <string name="whats_new_527_map_layers">A calmer map: search “Where to?” at the top, your saved places as pins with an icon you choose, and one Map layers button for fuel, viewpoints, photo spots, unpaved roads and the rest.</string>
+    <!-- Ride sheet reduced to its summary (#498) -->
+    <string name="ride_go">Go</string>
+    <string name="ride_saved">Saved</string>
+    <string name="ride_options_row">Options</string>
+    <string name="ride_options_title">Route options</string>
+    <string name="ride_options_done">Done</string>
+    <string name="ride_options_none">No restrictions</string>
+    <string name="ride_how_to_ride">How do you want to ride</string>
+    <string name="ride_long_rides">For long rides</string>
+    <string name="ride_days_stops">Days and stops</string>
+    <string name="ride_fuel_tolls">Fuel and tolls</string>
+    <string name="ride_offline_row">Without signal</string>
+    <string name="ride_cost_about">≈ %1$s</string>
+    <string name="ride_summary_no_motorways">no motorways</string>
+    <string name="ride_summary_no_tolls">no tolls</string>
+    <string name="ride_summary_no_unpaved">no unpaved roads</string>
+    <string name="ride_summary_no_ferries">no ferries</string>
+    <string name="ride_summary_no_towns">no towns</string>
+    <string name="know_row">Things to know</string>
+    <string name="know_title">Things to know about this ride</string>
+    <string name="know_none">Nothing special to know about this ride.</string>
+    <string name="know_clear">Nothing found on the route: %1$s.</string>
+    <string name="know_clear_closures">seasonal closures</string>
+    <string name="know_clear_ztl">ZTL zones</string>
+    <string name="know_clear_bans">roads closed to motorcycles</string>
+    <string name="know_clear_borders">country rules</string>
+    <string name="know_choose">Choose which warnings to see</string>
+    <string name="know_choose_title">Warnings</string>
+    <string name="know_sunset_title">You arrive after sunset</string>
+    <string name="know_sunset_line">Sunset at %1$s, arrival at %2$s</string>
+    <string name="know_closure_closed">%1$s closed %2$s</string>
+    <string name="know_closure_partly">%1$s partly closed %2$s</string>
+    <string name="know_closure_unknown">%1$s may be closed at times</string>
+    <string name="know_closure_line">Check it is open before you leave</string>
+    <string name="know_avoided_line">Open to see them or allow them again</string>
+    <string name="know_ztl_line">Check the signs before you enter</string>
+    <string name="know_fuel_long_title">A long stretch without fuel</string>
+    <string name="know_toll_title">Tolls about %1$s</string>
+    <string name="know_toll_line">%1$s of toll motorway</string>
+    <string name="know_cameras_line">Fixed cameras from OpenStreetMap</string>
+    <string name="know_recomputed_title">Track routed on roads</string>
+    <string name="whats_new_528_simpler_sheet">A calmer ride sheet: time and distance first, then your riding mode, Options and Things to know, with Save and Go below. Days, fuel and tolls, the offline map, closures and every other warning are one tap deeper, and each warning can still be switched off.</string>
+    <plurals name="ride_days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="know_closures_title">
+        <item quantity="one">%1$d seasonal closure</item>
+        <item quantity="other">%1$d seasonal closures</item>
+    </plurals>
+    <plurals name="know_avoided_title">
+        <item quantity="one">%1$d road avoided</item>
+        <item quantity="other">%1$d roads avoided</item>
+    </plurals>
+    <plurals name="know_ztl_title">
+        <item quantity="one">%1$d possible restricted zone (ZTL)</item>
+        <item quantity="other">%1$d possible restricted zones (ZTL)</item>
+    </plurals>
+    <plurals name="know_country_line">
+        <item quantity="one">Rules to know in %1$d country</item>
+        <item quantity="other">Rules to know in %1$d countries</item>
+    </plurals>
+    <plurals name="know_cameras_title">
+        <item quantity="one">%1$d speed camera</item>
+        <item quantity="other">%1$d speed cameras</item>
+    </plurals>
 </resources>

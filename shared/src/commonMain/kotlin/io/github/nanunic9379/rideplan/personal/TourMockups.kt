@@ -243,7 +243,7 @@ private fun DrawScope.drawPlan(t: Float, p: MockPalette) {
 // ---- ride sheet ----------------------------------------------------------------------------
 
 private fun DrawScope.drawRideSheet(t: Float, p: MockPalette, focus: TourTarget?) {
-    val mapH = size.height * 0.34f
+    val mapH = size.height * 0.30f
     mapBackground(p, Rect(0f, 0f, size.width, mapH))
     val route = Path().apply {
         moveTo(size.width * 0.1f, mapH * 0.75f)
@@ -256,10 +256,11 @@ private fun DrawScope.drawRideSheet(t: Float, p: MockPalette, focus: TourTarget?
     val left = px(16)
     val right = size.width - px(16)
     fun alpha(target: TourTarget) = if (focus == null || focus == target) 1f else 0.45f
-    // Header: name, km and time, the share button.
-    textLine(left, top + px(20), size.width * 0.45f, p.line.copy(alpha = 0.9f * alpha(TourTarget.SHARE).coerceAtLeast(0.6f)), px(7))
-    textLine(left, top + px(36), size.width * 0.3f, p.primary.copy(alpha = 0.8f), px(5))
-    val share = Offset(right - px(18), top + px(28))
+    // Header: where, the time big, the distance, the share button.
+    textLine(left, top + px(16), size.width * 0.4f, p.line.copy(alpha = 0.6f), px(4))
+    textLine(left, top + px(32), size.width * 0.26f, p.line.copy(alpha = 0.95f), px(9))
+    textLine(left + size.width * 0.3f, top + px(34), size.width * 0.12f, p.line.copy(alpha = 0.6f), px(4))
+    val share = Offset(right - px(18), top + px(26))
     drawCircle(p.raised.copy(alpha = alpha(TourTarget.SHARE)), px(17), share)
     // Share glyph: three dots joined.
     val g = px(6)
@@ -267,35 +268,36 @@ private fun DrawScope.drawRideSheet(t: Float, p: MockPalette, focus: TourTarget?
     drawLine(p.line.copy(alpha = alpha(TourTarget.SHARE)), dots[0], dots[1], px(1.5f))
     drawLine(p.line.copy(alpha = alpha(TourTarget.SHARE)), dots[1], dots[2], px(1.5f))
     dots.forEach { drawCircle(p.line.copy(alpha = alpha(TourTarget.SHARE)), px(2.5f), it) }
-    // Navigate: the main action.
-    val nav = Rect(Offset(left, top + px(52)), Size(right - left, px(30)))
-    pill(nav, p.primary.copy(alpha = alpha(TourTarget.NAVIGATE)))
-    textLine(nav.center.x - px(30), nav.center.y, px(60), p.onPrimary.copy(alpha = 0.9f * alpha(TourTarget.NAVIGATE)), px(5))
-    // Ready without signal: a download arrow and a bar that fills.
-    val rowY = nav.bottom + px(22)
-    val a = alpha(TourTarget.READY_OFFLINE)
-    val arrowX = left + px(10)
-    drawLine(p.primary.copy(alpha = a), Offset(arrowX, rowY - px(8)), Offset(arrowX, rowY + px(4)), px(2.5f), StrokeCap.Round)
-    drawLine(p.primary.copy(alpha = a), Offset(arrowX - px(5), rowY - px(1)), Offset(arrowX, rowY + px(4)), px(2.5f), StrokeCap.Round)
-    drawLine(p.primary.copy(alpha = a), Offset(arrowX + px(5), rowY - px(1)), Offset(arrowX, rowY + px(4)), px(2.5f), StrokeCap.Round)
-    drawLine(p.primary.copy(alpha = a), Offset(arrowX - px(7), rowY + px(9)), Offset(arrowX + px(7), rowY + px(9)), px(2.5f), StrokeCap.Round)
-    val barLeft = left + px(30)
-    textLine(barLeft, rowY - px(5), size.width * 0.35f, p.line.copy(alpha = 0.7f * a), px(5))
-    val barW = right - barLeft
-    val filled = if (focus == TourTarget.READY_OFFLINE || focus == null) ease(phase(t, 0.1f, 0.8f)) else 1f
-    drawRoundRect(p.faint.copy(alpha = a), Offset(barLeft, rowY + px(6)), Size(barW, px(4)), CornerRadius(px(2), px(2)))
-    drawRoundRect(p.ok.copy(alpha = a), Offset(barLeft, rowY + px(6)), Size(barW * filled, px(4)), CornerRadius(px(2), px(2)))
-    // Riding mode row.
-    val modeY = rowY + px(26)
+    // The riding mode chips.
+    val chipsY = top + px(52)
     for (i in 0 until 3) {
         val w = size.width * 0.22f
-        val r = Rect(Offset(left + i * (w + px(8)), modeY), Size(w, px(18)))
-        pill(r, if (i == 1) p.primary.copy(alpha = 0.3f) else p.raised.copy(alpha = 0.6f))
+        val r = Rect(Offset(left + i * (w + px(8)), chipsY), Size(w, px(18)))
+        pill(r, if (i == 0) p.primary.copy(alpha = 0.55f) else p.raised.copy(alpha = 0.6f))
     }
+    // The card with two rows: Options (what the road avoids) and Things to know (a count).
+    val card = Rect(Offset(left, chipsY + px(28)), Size(right - left, px(58)))
+    val offline = alpha(TourTarget.READY_OFFLINE)
+    drawRoundRect(p.raised.copy(alpha = 0.6f * offline), card.topLeft, card.size, CornerRadius(px(10), px(10)))
+    val rowH = card.height / 2
+    textLine(card.left + px(14), card.top + rowH * 0.38f, size.width * 0.22f, p.line.copy(alpha = 0.9f * offline), px(5))
+    textLine(card.left + px(14), card.top + rowH * 0.72f, size.width * 0.4f, p.line.copy(alpha = 0.5f * offline), px(3.5f))
+    textLine(card.left + px(14), card.top + rowH * 1.5f, size.width * 0.28f, p.line.copy(alpha = 0.9f * offline), px(5))
+    drawCircle(p.primary.copy(alpha = 0.5f * offline), px(7), Offset(card.right - px(34), card.top + rowH * 1.5f))
+    // Save and Go: Go is the main action.
+    val buttonsY = card.bottom + px(14)
+    val half = (card.width - px(10)) / 2
+    val saveRect = Rect(Offset(left, buttonsY), Size(half, px(30)))
+    drawRoundRect(p.line.copy(alpha = 0.6f), saveRect.topLeft, saveRect.size, CornerRadius(px(15), px(15)), style = Stroke(px(1.2f)))
+    textLine(saveRect.center.x - px(14), saveRect.center.y, px(28), p.line.copy(alpha = 0.8f), px(5))
+    val nav = Rect(Offset(left + half + px(10), buttonsY), Size(half, px(30)))
+    pill(nav, p.primary.copy(alpha = alpha(TourTarget.NAVIGATE)))
+    textLine(nav.center.x - px(10), nav.center.y, px(20), p.onPrimary.copy(alpha = 0.9f * alpha(TourTarget.NAVIGATE)), px(5))
     when (focus) {
         TourTarget.NAVIGATE -> ringAround(nav, p)
         TourTarget.SHARE -> ringAround(Rect(share, px(17)), p)
-        TourTarget.READY_OFFLINE -> ringAround(Rect(left, rowY - px(12), right, rowY + px(12)), p)
+        // The offline map is in Options, under "For long rides".
+        TourTarget.READY_OFFLINE -> ringAround(Rect(card.left, card.top, card.right, card.top + rowH), p)
         else -> Unit
     }
 }

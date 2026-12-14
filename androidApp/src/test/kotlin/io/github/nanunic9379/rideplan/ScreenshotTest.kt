@@ -24,6 +24,9 @@ import io.github.nanunic9379.rideplan.nav.TurnBanner
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PlanDraft
 import io.github.nanunic9379.rideplan.ride.PlanTopBar
+import io.github.nanunic9379.rideplan.ride.RideKnowPreview
+import io.github.nanunic9379.rideplan.ride.RideOptionsPreview
+import io.github.nanunic9379.rideplan.ride.RideSheetSummaryPreview
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.SharePreview
 import io.github.nanunic9379.rideplan.ride.SharePreviewText
@@ -77,6 +80,16 @@ abstract class ScreenshotCases {
             Column(Modifier.fillMaxWidth().padding(16.dp)) { SharePreviewText(SharePreview.of(ride, emptyList(), trimEnds = false)) }
         }
     }
+
+    // The ride sheet and its two pages (#498), without a map.
+    @Test
+    fun rideSheetSummary() = variants("ride-sheet-summary") { RideSheetSummaryPreview() }
+
+    @Test
+    fun rideOptions() = variants("ride-options") { RideOptionsPreview() }
+
+    @Test
+    fun rideKnow() = variants("ride-know") { RideKnowPreview() }
 
     @Test
     fun planTopBarIconButtonsAreLabelled() {

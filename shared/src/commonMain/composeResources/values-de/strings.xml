@@ -589,7 +589,6 @@
     <!-- Route settings and riding modes (#30) -->
     <string name="route_mode_title">Wie willst du fahren?</string>
     <string name="route_mode_section">Fahrmodus</string>
-    <string name="route_mode_change">Ändern</string>
     <string name="route_mode_fast">Schnell</string>
     <string name="route_mode_fast_line">Schnell ankommen</string>
     <string name="route_mode_fast_desc">Die schnellste Route. Für Überführungen, wenn die Straße dich nur ans Ziel bringen soll.</string>
@@ -1321,7 +1320,7 @@
     <string name="tour_navigate_title">Navigieren</string>
     <string name="tour_navigate_text">Sprachführung mit deiner Ankunftszeit am nächsten Stopp und einer Warnung, wenn die Reichweite knapp wird. Am Ende speichert Als gefahren markieren die Ausfahrt im Fahrtenbuch. Verlässt du die App, zeigt ein kleines Fenster weiter die nächste Abbiegung.</string>
     <string name="tour_offline_title">Bereit ohne Empfang</string>
-    <string name="tour_offline_text">Lade Karte und Straßendaten einer Tour vor der Abfahrt herunter: Die Route, und auch eine neue Route, funktionieren dann ohne Empfang.</string>
+    <string name="tour_offline_text">Lade die Karte und die Straßendaten einer Tour vor der Abfahrt herunter: Die Route und auch jede neue Route funktionieren dann ohne Empfang. Du findest es unter Optionen, bei Für lange Touren.</string>
     <string name="tour_share_title">Teilen und private Zonen</string>
     <string name="tour_share_text">Teile eine Tour als GPX-Datei, QR-Code oder Link. Lege dein Zuhause als private Zone an, dann wird es aus allem herausgeschnitten, was du teilst.</string>
     <string name="tour_group_title">In der Gruppe fahren</string>
@@ -1921,4 +1920,70 @@
     <string name="place_icon_viewpoint">Aussichtspunkt</string>
     <string name="place_icon_star">Favorit</string>
     <string name="whats_new_527_map_layers">Eine ruhigere Karte: Oben suchst du „Wohin soll es gehen?“, deine gespeicherten Orte erscheinen als Markierungen mit einem Symbol deiner Wahl, und eine Schaltfläche Kartenebenen steuert Tankstellen, Aussichtspunkte, Fotospots, unbefestigte Straßen und den Rest.</string>
+    <!-- Ride sheet reduced to its summary (#498) -->
+    <string name="ride_go">Los</string>
+    <string name="ride_saved">Gespeichert</string>
+    <string name="ride_options_row">Optionen</string>
+    <string name="ride_options_title">Routenoptionen</string>
+    <string name="ride_options_done">Fertig</string>
+    <string name="ride_options_none">Keine Einschränkungen</string>
+    <string name="ride_how_to_ride">Wie möchtest du fahren</string>
+    <string name="ride_long_rides">Für lange Touren</string>
+    <string name="ride_days_stops">Tage und Stopps</string>
+    <string name="ride_fuel_tolls">Kraftstoff und Maut</string>
+    <string name="ride_offline_row">Ohne Empfang</string>
+    <string name="ride_cost_about">≈ %1$s</string>
+    <string name="ride_summary_no_motorways">keine Autobahnen</string>
+    <string name="ride_summary_no_tolls">keine Maut</string>
+    <string name="ride_summary_no_unpaved">keine unbefestigten Wege</string>
+    <string name="ride_summary_no_ferries">keine Fähren</string>
+    <string name="ride_summary_no_towns">nicht durch Ortschaften</string>
+    <string name="know_row">Gut zu wissen</string>
+    <string name="know_title">Gut zu wissen für diese Tour</string>
+    <string name="know_none">Zu dieser Tour gibt es nichts Besonderes zu wissen.</string>
+    <string name="know_clear">Nichts gefunden auf der Strecke: %1$s.</string>
+    <string name="know_clear_closures">saisonale Sperrungen</string>
+    <string name="know_clear_ztl">ZTL-Zonen</string>
+    <string name="know_clear_bans">Verbote für Motorräder</string>
+    <string name="know_clear_borders">Regeln anderer Länder</string>
+    <string name="know_choose">Wähle, welche Hinweise du sehen willst</string>
+    <string name="know_choose_title">Hinweise</string>
+    <string name="know_sunset_title">Du kommst nach Sonnenuntergang an</string>
+    <string name="know_sunset_line">Sonnenuntergang um %1$s, Ankunft um %2$s</string>
+    <string name="know_closure_closed">%1$s gesperrt %2$s</string>
+    <string name="know_closure_partly">%1$s teilweise gesperrt %2$s</string>
+    <string name="know_closure_unknown">%1$s kann zeitweise gesperrt sein</string>
+    <string name="know_closure_line">Prüfe vor der Abfahrt, ob er offen ist</string>
+    <string name="know_avoided_line">Öffnen, um sie zu sehen oder wieder zuzulassen</string>
+    <string name="know_ztl_line">Prüfe vor der Einfahrt die Schilder</string>
+    <string name="know_fuel_long_title">Ein langer Abschnitt ohne Tankstelle</string>
+    <string name="know_toll_title">Maut etwa %1$s</string>
+    <string name="know_toll_line">%1$s mautpflichtige Autobahn</string>
+    <string name="know_cameras_line">Feste Blitzer aus OpenStreetMap</string>
+    <string name="know_recomputed_title">Spur auf Straßen neu berechnet</string>
+    <string name="whats_new_528_simpler_sheet">Eine ruhigere Tourkarte: zuerst Zeit und Strecke, dann dein Fahrmodus, Optionen und Gut zu wissen, darunter Speichern und Los. Tage, Kraftstoff und Maut, die Offline-Karte, Sperrungen und alle anderen Hinweise sind einen Tipp tiefer, und jeder Hinweis lässt sich weiterhin ausschalten.</string>
+    <plurals name="ride_days_count">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="know_closures_title">
+        <item quantity="one">%1$d saisonale Sperrung</item>
+        <item quantity="other">%1$d saisonale Sperrungen</item>
+    </plurals>
+    <plurals name="know_avoided_title">
+        <item quantity="one">%1$d Straße umfahren</item>
+        <item quantity="other">%1$d Straßen umfahren</item>
+    </plurals>
+    <plurals name="know_ztl_title">
+        <item quantity="one">%1$d mögliche Verkehrsbeschränkung (ZTL)</item>
+        <item quantity="other">%1$d mögliche Verkehrsbeschränkungen (ZTL)</item>
+    </plurals>
+    <plurals name="know_country_line">
+        <item quantity="one">Regeln in %1$d Land</item>
+        <item quantity="other">Regeln in %1$d Ländern</item>
+    </plurals>
+    <plurals name="know_cameras_title">
+        <item quantity="one">%1$d Blitzer</item>
+        <item quantity="other">%1$d Blitzer</item>
+    </plurals>
 </resources>

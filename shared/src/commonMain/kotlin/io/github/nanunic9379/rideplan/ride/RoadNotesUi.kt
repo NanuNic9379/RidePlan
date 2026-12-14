@@ -159,6 +159,9 @@ internal fun rememberNotesOnRide(line: List<LatLon>, totalKm: Double?, load: (su
     return notes
 }
 
+/** The parts of the road notes: the "things to know" cards show each one in its own card. */
+internal enum class RoadPart { CLOSURES, ZTL, CAMERAS }
+
 /**
  * Seasonal closures and speed cameras in the ride sheet (#13): "According to OpenStreetMap,
  * Passo X is closed from November to May", checked against the ride date (today unless the
@@ -166,15 +169,17 @@ internal fun rememberNotesOnRide(line: List<LatLon>, totalKm: Double?, load: (su
  * cameras (only where warnings are allowed).
  */
 @Composable
-internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?) {
+internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, parts: Set<RoadPart> = RoadPart.entries.toSet()) {
     val ride = state.ride ?: return
     val load = actions?.roadNotes ?: return
     if (state.plan != null) return
     val notes = if (ride.straightLines) null else rememberNotesOnRide(ride.line, ride.lengthKm, load)
-    val closures = notes?.closures.orEmpty()
-    val cameras = notes?.cameras.orEmpty()
-    val ztl = notes?.ztl.orEmpty()
-    if (closures.isEmpty() && cameras.isEmpty() && ztl.isEmpty() && ride.avoid.isEmpty()) return
+    val closures = notes?.closures.orEmpty().takeIf { RoadPart.CLOSURES in parts }.orEmpty()
+    val cameras = notes?.cameras.orEmpty().takeIf { RoadPart.CAMERAS in parts }.orEmpty()
+    val ztl = notes?.ztl.orEmpty().takeIf { RoadPart.ZTL in parts }.orEmpty()
+    // The roads the route avoids belong with the closures that made the rider avoid them.
+    val avoided = ride.avoid.takeIf { RoadPart.CLOSURES in parts }.orEmpty()
+    if (closures.isEmpty() && cameras.isEmpty() && ztl.isEmpty() && avoided.isEmpty()) return
     val canRoute = ride.routable && state.route == RouteState.Idle
     val language = Locale.current.language
     val reroute = { fresh: Ride ->
@@ -183,7 +188,7 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?) {
     }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (closures.isNotEmpty() || ride.avoid.isNotEmpty()) {
+        if (closures.isNotEmpty() || avoided.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(AppIcons.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
                 Text(stringResource(Res.string.closure_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
@@ -228,7 +233,7 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?) {
                 ZtlRow(z, language, at, date, clock, onAvoid = if (canRoute && z.avoidable) ({ reroute(ride.copy(avoid = ride.avoid + z.avoided(language))) }) else null)
             }
         }
-        ride.avoid.forEach { a ->
+        avoided.forEach { a ->
             AvoidedRow(a, onAllow = if (canRoute || ride.straightLines) ({ reroute(ride.copy(avoid = ride.avoid - a)) }) else null)
         }
         if (cameras.isNotEmpty()) {
@@ -370,7 +375,7 @@ private fun AvoidedRow(a: AvoidedRoad, onAllow: (() -> Unit)?) {
 
 /** "from November to May", "from 15 November to 31 May"; several periods joined by commas. */
 @Composable
-private fun periodsText(ranges: List<DayRange>): String = ranges.map { r ->
+internal fun periodsText(ranges: List<DayRange>): String = ranges.map { r ->
     if (r.wholeMonths) stringResource(Res.string.closure_period, monthLong(r.from.month), monthLong(r.to.month))
     else stringResource(Res.string.closure_period, dayText(r.from), dayText(r.to))
 }.joinToString(", ")

@@ -75,7 +75,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What the ride sheet knows about fuel along the ride. */
-private sealed interface FuelView {
+internal sealed interface FuelView {
     data object Loading : FuelView
 
     /** No station list on the phone for part of the ride: nothing is said about fuel. */
@@ -96,17 +96,7 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
     if (ride.straightLines || state.plan != null) return
     val line = ride.line
     val totalKm = ride.lengthKm
-    val view by produceState<FuelView>(FuelView.Loading, line, totalKm) {
-        value = try {
-            val stations = load(line)
-            if (stations == null) FuelView.Unknown
-            else FuelView.Ready(withContext(Dispatchers.Default) { FuelAlong.report(line, stations, totalKm) })
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            FuelView.Unknown
-        }
-    }
+    val view = rememberFuelView(ride, load)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     // The fuel section opens in place once it is known instead of pushing the sheet at once (#463).
     RevealOf(view.takeIf { it != FuelView.Loading }) { v -> when (v) {
@@ -160,6 +150,25 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
             }
         }
     } }
+}
+
+/** The fuel report of [ride]'s road, read off the main thread; [FuelView.Loading] until it is known. */
+@Composable
+internal fun rememberFuelView(ride: Ride, load: suspend (List<LatLon>) -> List<io.github.nanunic9379.rideplan.route.FuelStation>?): FuelView {
+    val line = ride.line
+    val totalKm = ride.lengthKm
+    val view by produceState<FuelView>(FuelView.Loading, line, totalKm) {
+        value = try {
+            val stations = load(line)
+            if (stations == null) FuelView.Unknown
+            else FuelView.Ready(withContext(Dispatchers.Default) { FuelAlong.report(line, stations, totalKm) })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            FuelView.Unknown
+        }
+    }
+    return view
 }
 
 /** Switch and price of the fuel estimate (#405), shown with the estimate itself. */
