@@ -722,7 +722,7 @@
     <string name="sheet_after_sunset">Arrivi dopo il tramonto (%1$s)</string>
     <string name="nav_sunset">Di questo passo arrivi dopo il tramonto (%1$s)</string>
     <string name="weather_switch">Meteo lungo il giro</string>
-    <string name="weather_help">Nella scheda del giro, le previsioni a ogni sosta all\'ora in cui ci arrivi, e un avviso quando fa freddo. Si caricano da sole quando apri un giro con un giorno: solo le soste, arrotondate a circa 5-10 km, vanno a Open-Meteo.</string>
+    <string name="weather_help">Nella scheda del giro, le previsioni a ogni sosta all'ora in cui ci arrivi, e un avviso quando fa freddo. Si caricano da sole quando apri un giro con un giorno: solo le soste, arrotondate a circa 5-10 km, vanno a Open-Meteo.</string>
     <string name="weather_title">Meteo</string>
     <string name="weather_day">Giorno del giro: %1$s</string>
     <string name="weather_prev_day">Giorno prima</string>
