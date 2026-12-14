@@ -865,6 +865,8 @@
     <string name="nostr_relay_hint_deny">No conectar</string>
     <string name="nostr_add_relay">Añadir un relay</string>
     <string name="nostr_relay_invalid">Usa una dirección como wss://relay.example.org (como máximo 8 relays)</string>
+    <string name="nostr_publish_relay_list">Publicar lista de rel?s</string>
+    <string name="nostr_relay_list_published">Lista publicada: %1$d de %2$d rel?s la aceptaron</string>
     <string name="nostr_relays_reset">Restaurar los relays predeterminados</string>
     <string name="nostr_follow_title">Seguir una ruta</string>
     <string name="nostr_follow_hint">Pega la dirección de RidePlan que empieza por nostr:naddr y que te haya enviado quien publicó la ruta.</string>

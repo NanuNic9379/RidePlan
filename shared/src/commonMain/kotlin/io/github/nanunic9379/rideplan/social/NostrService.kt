@@ -28,6 +28,11 @@ interface NostrSigner {
 /** Why publishing stopped. */
 enum class PublishError { DISABLED, NO_SIGNER, CANCELLED, BAD_SIGNATURE, NOTHING_TO_SHARE, TOO_BIG, NO_RELAYS, NOBODY_ACCEPTED }
 
+sealed interface RelayListOutcome {
+    data class Published(val accepted: Int, val total: Int) : RelayListOutcome
+    data class Failed(val error: PublishError) : RelayListOutcome
+}
+
 sealed interface PublishOutcome {
     data class Done(val accepted: Int, val total: Int, val naddr: String) : PublishOutcome
     data class Failed(val error: PublishError) : PublishOutcome
@@ -83,6 +88,26 @@ class NostrService(
     }
 
     fun disconnectSigner() = store.update { it.copy(signer = null) }
+
+    /** Publishes the configured relays as this account's NIP-65 read and write list. */
+    suspend fun publishRelayList(): RelayListOutcome {
+        if (!data.enabled) return RelayListOutcome.Failed(PublishError.DISABLED)
+        val info = data.signer ?: return RelayListOutcome.Failed(PublishError.NO_SIGNER)
+        val s = signer ?: return RelayListOutcome.Failed(PublishError.NO_SIGNER)
+        val relays = data.relays.mapNotNull(Relays::normalize).distinct()
+        if (relays.isEmpty()) return RelayListOutcome.Failed(PublishError.NO_RELAYS)
+        val draft = Nip65.draft(relays)
+        val createdAt = profile.time() / 1000
+        val id = NostrEvent.idOf(draft, info.pubkey, createdAt)
+        val answer = s.sign(draft.toUnsignedJson(createdAt, info.pubkey), id, info)
+            ?: return RelayListOutcome.Failed(PublishError.CANCELLED)
+        val event = Signing.signedEvent(answer, draft, info.pubkey, createdAt, verifier)
+            ?: return RelayListOutcome.Failed(PublishError.BAD_SIGNATURE)
+        val results = pool.publish(event, relays)
+        val accepted = results.values.count { it == PublishResult.ACCEPTED }
+        return if (accepted > 0) RelayListOutcome.Published(accepted, relays.size)
+        else RelayListOutcome.Failed(PublishError.NOBODY_ACCEPTED)
+    }
 
     /**
      * Publishes saved ride [savedId] as it would be shared ([preview]: private zones and
@@ -176,7 +201,20 @@ class NostrService(
         if (pendingHint != null) return FollowOutcome.NeedsRelayApproval(pendingHint)
         val relays = Relays.forReading(data.relays, address.relays, data.approvedRelayHints)
         if (relays.isEmpty()) return FollowOutcome.NoAnswer
-        val fetched = pool.fetch(NostrFilter.of(address), relays)
+        val authorList = pool.fetch(
+            NostrFilter(kinds = listOf(Nip65.KIND), authors = listOf(address.pubkey), limit = 5),
+            relays,
+        ).events.asSequence()
+            .filter { it.kind == Nip65.KIND && it.pubkey == address.pubkey }
+            .sortedByDescending { it.createdAt }
+            .mapNotNull { Nip65.writeRelays(it, verifier) }
+            .firstOrNull()
+        if (authorList != null) {
+            val pendingAuthorRelay = Relays.firstUnapprovedHint(relays, authorList, data.approvedRelayHints)
+            if (pendingAuthorRelay != null) return FollowOutcome.NeedsRelayApproval(pendingAuthorRelay)
+        }
+        val readRelays = (relays + authorList.orEmpty()).distinct().take(Relays.MAX * 2)
+        val fetched = pool.fetch(NostrFilter.of(address), readRelays)
         val current = savedId?.let { id -> profile.data.rides.firstOrNull { it.id == id }?.version }
         val now = profile.time()
         return when (val outcome = RideUpdates.pick(address, fetched.events, fetched.answered > 0, current, verifier)) {
