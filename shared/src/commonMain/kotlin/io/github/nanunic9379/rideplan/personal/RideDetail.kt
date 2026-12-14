@@ -12,22 +12,28 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,10 +45,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.Bike
+import io.github.nanunic9379.rideplan.profile.DayPicker
 import io.github.nanunic9379.rideplan.profile.MenuItem
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.RenameDialog
-import io.github.nanunic9379.rideplan.profile.DayPicker
 import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.profile.StopDistances
 import io.github.nanunic9379.rideplan.profile.TonalAction
@@ -51,45 +57,49 @@ import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.detail_discard
 import io.github.nanunic9379.rideplan.resources.detail_done_times
 import io.github.nanunic9379.rideplan.resources.detail_footer
+import io.github.nanunic9379.rideplan.resources.detail_last_done
 import io.github.nanunic9379.rideplan.resources.detail_not_done
 import io.github.nanunic9379.rideplan.resources.detail_notes
 import io.github.nanunic9379.rideplan.resources.detail_notes_help
 import io.github.nanunic9379.rideplan.resources.detail_notes_hint
 import io.github.nanunic9379.rideplan.resources.detail_open_map
 import io.github.nanunic9379.rideplan.resources.detail_received
+import io.github.nanunic9379.rideplan.resources.detail_sheet_row_sub
 import io.github.nanunic9379.rideplan.resources.detail_stop_finish
 import io.github.nanunic9379.rideplan.resources.detail_stop_from_start
 import io.github.nanunic9379.rideplan.resources.detail_stop_n
 import io.github.nanunic9379.rideplan.resources.detail_stop_start
-import io.github.nanunic9379.rideplan.resources.detail_view_map
 import io.github.nanunic9379.rideplan.resources.detail_take_me_locating
 import io.github.nanunic9379.rideplan.resources.detail_take_me_there
-import io.github.nanunic9379.rideplan.resources.take_me_failed
-import io.github.nanunic9379.rideplan.resources.take_me_ride_name
-import io.github.nanunic9379.rideplan.ride.Ride
-import io.github.nanunic9379.rideplan.ride.Stop
-import io.github.nanunic9379.rideplan.ride.currentPosition
+import io.github.nanunic9379.rideplan.resources.detail_view_map
 import io.github.nanunic9379.rideplan.resources.menu_add_home_screen
 import io.github.nanunic9379.rideplan.resources.menu_delete
 import io.github.nanunic9379.rideplan.resources.menu_done
 import io.github.nanunic9379.rideplan.resources.menu_more
 import io.github.nanunic9379.rideplan.resources.menu_rename
 import io.github.nanunic9379.rideplan.resources.menu_undo_done
+import io.github.nanunic9379.rideplan.resources.nostr_section
 import io.github.nanunic9379.rideplan.resources.preview_save
 import io.github.nanunic9379.rideplan.resources.ride_stops
 import io.github.nanunic9379.rideplan.resources.route_stops_title
 import io.github.nanunic9379.rideplan.resources.share_gpx
+import io.github.nanunic9379.rideplan.resources.sheet_title
 import io.github.nanunic9379.rideplan.resources.snack_deleted
 import io.github.nanunic9379.rideplan.resources.snack_done
 import io.github.nanunic9379.rideplan.resources.snack_ride_removed
+import io.github.nanunic9379.rideplan.resources.take_me_failed
+import io.github.nanunic9379.rideplan.resources.take_me_ride_name
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.QrDialog
+import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideGroupCard
 import io.github.nanunic9379.rideplan.ride.RideLink
-import io.github.nanunic9379.rideplan.ride.groupKeyToShare
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.ShareDialog
+import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.currentPosition
+import io.github.nanunic9379.rideplan.ride.groupKeyToShare
 import io.github.nanunic9379.rideplan.ride.sourceText
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.route.ownOptions
@@ -113,6 +123,60 @@ fun openOnMap(store: ProfileStore, rides: RideScreenState, actions: ImportAction
 }
 
 /**
+ * Deletes [saved] with its recorded tracks; the snackbar's Undo puts both back where they were.
+ * Shared by the ride page and the actions sheet of the list (#526).
+ */
+internal fun deleteRide(store: ProfileStore, saved: SavedRide, message: String, undoSnackbar: (String, () -> Unit) -> Unit) {
+    val index = store.data.rides.indexOfFirst { it.id == saved.id }
+    val tracks = store.data.tracks.filter { it.rideId == saved.id }
+    store.update { it.delete(saved.id) }
+    undoSnackbar(message) {
+        store.update { d -> d.restoreDeletedRide(saved, index, tracks) }
+    }
+}
+
+/**
+ * The share dialog of a saved ride (GPX, link or QR), for the ride page and the rides list.
+ * [saved] null = nothing to share now; the QR stays up after the dialog closes.
+ */
+@Composable
+internal fun RideShareHost(
+    store: ProfileStore,
+    rides: RideScreenState,
+    actions: ImportActions?,
+    platform: PlatformActions?,
+    saved: SavedRide?,
+    onDismiss: () -> Unit,
+) {
+    var qr by remember { mutableStateOf<String?>(null) }
+    val share = actions?.shareGpx
+    val groups = platform?.nostr?.groups
+    if (saved != null && share != null) {
+        val id = saved.id
+        val ride = remember(saved) { saved.toRide() }
+        val name = title(saved)
+        ShareDialog(
+            ride, store.data.privateZones, onDismiss = onDismiss,
+            canRideTogether = groups != null,
+            inGroup = groups?.groupFor(id) != null,
+            gpxMode = store.data.settings.gpxMode,
+        ) { out, asLink, together, mode ->
+            onDismiss()
+            // The saved km of a computed road go with the stops (#105), unless the ends were cut.
+            val sender = if (saved.routeShape != null && out.stops == ride.stops && out.straightLines) {
+                RideLink.SenderRoute(saved.km, noMotorways = store.data.bikeFor(saved)?.avoidsMotorways == true)
+            } else null
+            if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: rides.options, groupKeyToShare(groups, id, together, store.data.profile.name), sender)
+            else {
+                store.update { it.copy(settings = it.settings.copy(gpxMode = mode)) }
+                share(out, name, mode)
+            }
+        }
+    }
+    qr?.let { QrDialog(it, actions?.shareText, onDismiss = { qr = null }) }
+}
+
+/**
  * "Take me to the start" (#402): a two-stop ride from [here] to the first stop of [saved] is opened
  * and routed with the rider's settings; navigation starts as soon as its road is ready.
  */
@@ -131,11 +195,15 @@ private fun takeMeToStart(rides: RideScreenState, actions: ImportActions, saved:
     rides.navigateWhenRouted = true
 }
 
+/** What a row of the ride page opens in a sheet (#526). */
+private enum class DetailSheet { STOPS, RIDE_SHEET, NOTES, HISTORY, NOSTR }
+
 /**
- * The page of a ride (#21): its shape, numbers, the map button, stops, your private notes and
- * when you rode it. A ride received by link first asks whether to keep it.
+ * The page of a ride (#21, #526): its shape and numbers, one button for the map, then one card
+ * of rows (stops, ride sheet, notes, history, Nostr) that open in a sheet. Rename, I rode it,
+ * home screen and delete live in the ⋮. A ride received by link first asks whether to keep it.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun RideDetailPage(
     store: ProfileStore,
@@ -157,11 +225,12 @@ fun RideDetailPage(
     val deletedMessage = stringResource(Res.string.snack_deleted)
     val removedOutingMessage = stringResource(Res.string.snack_ride_removed)
     val name = title(saved)
+    val received = saved.received
     var menu by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
     var pickDay by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
-    var qr by remember { mutableStateOf<String?>(null) }
+    var sheet by remember { mutableStateOf<DetailSheet?>(null) }
     if (rename) RenameDialog(saved.name.orEmpty(), onDismiss = { rename = false }, onSave = { n -> rename = false; store.update { it.rename(id, n) } })
     if (pickDay) DayPicker(onDismiss = { pickDay = false }, onPick = { day ->
         pickDay = false
@@ -170,35 +239,18 @@ fun RideDetailPage(
     })
     val share = actions?.shareGpx
     val groups = platform?.nostr?.groups
-    if (sharing && share != null) {
-        val ride = saved.toRide()
-        ShareDialog(
-            ride, store.data.privateZones, onDismiss = { sharing = false },
-            canRideTogether = groups != null,
-            inGroup = groups?.groupFor(id) != null,
-            gpxMode = store.data.settings.gpxMode,
-        ) { out, asLink, together, mode ->
-            sharing = false
-            // The saved km of a computed road go with the stops (#105), unless the ends were cut.
-            val sender = if (saved.routeShape != null && out.stops == ride.stops && out.straightLines) {
-                RideLink.SenderRoute(saved.km, noMotorways = store.data.bikeFor(saved)?.avoidsMotorways == true)
-            } else null
-            if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: rides.options, groupKeyToShare(groups, id, together, store.data.profile.name), sender)
-            else {
-                store.update { it.copy(settings = it.settings.copy(gpxMode = mode)) }
-                share(out, name, mode)
-            }
-        }
+    RideShareHost(store, rides, actions, platform, saved.takeIf { sharing }, onDismiss = { sharing = false })
+
+    val nostr = platform?.nostr?.takeIf { it.data.enabled }
+    // A followed ride still looks for a newer version once when its page opens, as before the
+    // Nostr section moved into its own sheet: a newer one shows up in the update card.
+    if (nostr != null && nostr.data.followedFor(id) != null) {
+        LaunchedEffect(id) { nostr.checkUpdate(id) }
     }
-    qr?.let { QrDialog(it, actions?.shareText, onDismiss = { qr = null }) }
 
     fun delete() {
-        val index = store.data.rides.indexOf(saved)
-        store.update { it.delete(id) }
         rides.back()
-        undoSnackbar(deletedMessage) {
-            store.update { d -> d.restoreDeletedRide(saved, index) }
-        }
+        deleteRide(store, saved, deletedMessage, undoSnackbar)
     }
 
     fun removeLastOuting() {
@@ -210,6 +262,26 @@ fun RideDetailPage(
         store.update { it.undoRidden(id) }
         undoSnackbar(removedOutingMessage) {
             store.update { it.restoreRidden(id, day, bike, note, bikeId = bikeId, surface = surface) }
+        }
+    }
+
+    sheet?.let { open ->
+        ModalBottomSheet(onDismissRequest = { sheet = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            Column(
+                Modifier.navigationBarsPadding().imePadding().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp).padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                when (open) {
+                    DetailSheet.STOPS -> Stops(saved)
+                    DetailSheet.RIDE_SHEET -> RideSheetSection(store, saved, actions?.shareText, platform?.fetchWeather)
+                    DetailSheet.NOTES -> Notes(store, saved)
+                    DetailSheet.HISTORY -> History(saved, store.data.bikes, onUndo = ::removeLastOuting)
+                    DetailSheet.NOSTR -> nostr?.let {
+                        io.github.nanunic9379.rideplan.social.NostrRideSection(it, store, saved, saved.toRide().ownOptions ?: rides.options, actions?.shareText)
+                    }
+                }
+            }
         }
     }
 
@@ -228,15 +300,18 @@ fun RideDetailPage(
                     Icon(AppIcons.More, contentDescription = stringResource(Res.string.menu_more))
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    platform?.rideShortcut?.takeIf { saved.received == null }?.let { shortcut ->
-                        MenuItem(AppIcons.Phone, stringResource(Res.string.menu_add_home_screen)) { menu = false; shortcut.pin(id, name) }
+                    if (received == null) {
+                        MenuItem(AppIcons.Edit, stringResource(Res.string.menu_rename)) { menu = false; rename = true }
+                        MenuItem(AppIcons.Check, stringResource(Res.string.menu_done)) { menu = false; pickDay = true }
+                        platform?.rideShortcut?.let { shortcut ->
+                            MenuItem(AppIcons.Phone, stringResource(Res.string.menu_add_home_screen)) { menu = false; shortcut.pin(id, name) }
+                        }
                     }
-                    MenuItem(AppIcons.Delete, stringResource(Res.string.menu_delete)) { menu = false; delete() }
+                    DeleteMenuItem { menu = false; delete() }
                 }
             }
         },
     ) {
-        val received = saved.received
         if (received != null) {
             NoteCard(
                 AppIcons.Inbox,
@@ -306,10 +381,8 @@ fun RideDetailPage(
                 val failed = stringResource(Res.string.take_me_failed)
                 val approachName = stringResource(Res.string.take_me_ride_name, name)
                 var locating by remember { mutableStateOf(false) }
-                TonalAction(
-                    AppIcons.MyLocation,
-                    stringResource(if (locating) Res.string.detail_take_me_locating else Res.string.detail_take_me_there),
-                    {
+                TextButton(
+                    onClick = {
                         if (!locating) {
                             locating = true
                             scope.launch {
@@ -324,30 +397,70 @@ fun RideDetailPage(
                             }
                         }
                     },
-                    Modifier.fillMaxWidth(),
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TonalAction(AppIcons.Check, stringResource(Res.string.menu_done), { pickDay = true }, Modifier.weight(1f))
-                TonalAction(AppIcons.Edit, stringResource(Res.string.menu_rename), { rename = true }, Modifier.weight(1f))
-            }
-        }
-        if (saved.stops.isNotEmpty()) {
-            SectionLabel(stringResource(Res.string.route_stops_title))
-            // Distance from the start only along a real road: the track or the calculated shape.
-            val alongKm = remember(saved.id, saved.track, saved.routeShape, saved.stops) {
-                if (saved.track.size >= 4 || saved.routeShape != null) StopDistances.along(saved.shape, saved.stops.map { LatLon(it.lat, it.lon) })
-                else saved.stops.map { null }
-            }
-            Column {
-                saved.stops.forEachIndexed { i, stop -> StopRow(i, saved.stops.size, stop.name, stop.lat, stop.lon, alongKm[i]) }
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min),
+                ) {
+                    Icon(AppIcons.MyLocation, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(stringResource(if (locating) Res.string.detail_take_me_locating else Res.string.detail_take_me_there))
+                }
             }
         }
-        if (saved.stops.size >= 2) RideSheetSection(store, saved, actions?.shareText, platform?.fetchWeather)
-        platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrRideSection(it, store, saved, saved.toRide().ownOptions ?: rides.options, actions?.shareText) }
-        if (received == null) {
-            Notes(store, saved)
-            History(saved, store.data.bikes, onUndo = ::removeLastOuting)
+        val rows = buildList {
+            if (saved.stops.isNotEmpty()) add(DetailSheet.STOPS)
+            if (saved.stops.size >= 2) add(DetailSheet.RIDE_SHEET)
+            if (received == null) {
+                add(DetailSheet.NOTES)
+                add(DetailSheet.HISTORY)
+            }
+            if (nostr != null) add(DetailSheet.NOSTR)
+        }
+        if (rows.isNotEmpty()) {
+            RowGroup {
+                rows.forEachIndexed { i, row ->
+                    if (i > 0) GroupDivider()
+                    when (row) {
+                        DetailSheet.STOPS -> {
+                            val names = saved.stops.mapNotNull { it.name }
+                            NavRow(
+                                AppIcons.Pin,
+                                stringResource(Res.string.route_stops_title),
+                                subtitle = if (names.size >= 2) names.joinToString(" → ")
+                                else pluralStringResource(Res.plurals.ride_stops, saved.stops.size, saved.stops.size),
+                                onClick = { sheet = row },
+                            )
+                        }
+                        DetailSheet.RIDE_SHEET -> NavRow(
+                            AppIcons.Document,
+                            stringResource(Res.string.sheet_title),
+                            subtitle = stringResource(Res.string.detail_sheet_row_sub),
+                            onClick = { sheet = row },
+                        )
+                        DetailSheet.NOTES -> NavRow(
+                            AppIcons.Notes,
+                            stringResource(Res.string.detail_notes),
+                            subtitle = saved.notes.lineSequence().firstOrNull { it.isNotBlank() }?.take(80)
+                                ?: stringResource(Res.string.detail_notes_hint),
+                            onClick = { sheet = row },
+                        )
+                        DetailSheet.HISTORY -> {
+                            val n = saved.ridden.size
+                            val last = saved.ridden.maxOrNull()
+                            NavRow(
+                                AppIcons.History,
+                                if (n == 0) stringResource(Res.string.detail_not_done) else pluralStringResource(Res.plurals.detail_done_times, n, n),
+                                subtitle = last?.let { stringResource(Res.string.detail_last_done, dateText(it)) },
+                                // Nothing to list yet: the row says so, and "I rode it" is in the ⋮.
+                                onClick = if (n > 0) ({ sheet = row }) else null,
+                            )
+                        }
+                        DetailSheet.NOSTR -> NavRow(
+                            AppIcons.Group,
+                            stringResource(Res.string.nostr_section),
+                            onClick = { sheet = row },
+                        )
+                    }
+                }
+            }
         }
         Text(
             stringResource(Res.string.detail_footer, sourceText(saved.toRide()), dateText(saved.savedAt)),
@@ -356,6 +469,17 @@ fun RideDetailPage(
             modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
         )
     }
+}
+
+/** "Delete" in a ⋮ menu: in the error colour, so it is never tapped by mistake for another item. */
+@Composable
+internal fun DeleteMenuItem(onClick: () -> Unit) {
+    androidx.compose.material3.DropdownMenuItem(
+        text = { Text(stringResource(Res.string.menu_delete), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error) },
+        onClick = onClick,
+        leadingIcon = { Icon(AppIcons.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        modifier = Modifier.heightIn(min = Touch.Glove),
+    )
 }
 
 private fun fmt(v: Double): String = ((v * 10_000).toLong() / 10_000.0).toString()
@@ -368,6 +492,20 @@ private fun RideFigure(value: String, unit: String?) {
         if (unit != null) {
             Text(unit, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
         }
+    }
+}
+
+/** The stops of the ride, with how far each one is from the start along the road. */
+@Composable
+private fun Stops(saved: SavedRide) {
+    SectionLabel(stringResource(Res.string.route_stops_title))
+    // Distance from the start only along a real road: the track or the calculated shape.
+    val alongKm = remember(saved.id, saved.track, saved.routeShape, saved.stops) {
+        if (saved.track.size >= 4 || saved.routeShape != null) StopDistances.along(saved.shape, saved.stops.map { LatLon(it.lat, it.lon) })
+        else saved.stops.map { null }
+    }
+    Column {
+        saved.stops.forEachIndexed { i, stop -> StopRow(i, saved.stops.size, stop.name, stop.lat, stop.lon, alongKm[i]) }
     }
 }
 

@@ -247,6 +247,15 @@ internal fun RideSummaryCard(optionsLine: String?, knowCount: Int, onOptions: ()
     }
 }
 
+/** The card of a recorded ride (#526): only "Things to know", its count as a badge. */
+@Composable
+internal fun KnowCard(knowCount: Int, onKnow: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = Radius.Card, color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        SummaryRow(AppIcons.Warning, colors.primary, stringResource(Res.string.know_row), null, knowCount, onKnow)
+    }
+}
+
 @Composable
 private fun SummaryRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, title: String, line: String?, badge: Int?, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme

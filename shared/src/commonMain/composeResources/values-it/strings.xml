@@ -287,7 +287,6 @@
     <string name="months_short">gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic</string>
     <string name="months_long">gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre</string>
     <string name="ride_mi">%1$s mi</string>
-    <string name="chip_all">Tutti</string>
     <string name="chip_todo">Da fare</string>
     <string name="chip_done">Fatti</string>
     <string name="chip_favourites">Preferiti</string>
@@ -298,6 +297,7 @@
     <string name="filter_bike">Moto</string>
     <string name="filter_length">Lunghezza</string>
     <string name="filter_reset">Togli i filtri</string>
+    <string name="filter_favourites_only">Solo preferiti</string>
     <string name="len_up_100">Fino a %1$s</string>
     <string name="len_100_200">%1$s – %2$s</string>
     <string name="len_over_200">Oltre %1$s</string>
@@ -319,6 +319,8 @@
     <string name="detail_notes">Le tue note</string>
     <string name="detail_notes_hint">Benzina, dove mangiare, partire presto…</string>
     <string name="detail_notes_help">Restano sul telefono: non finiscono nel GPX né nel link</string>
+    <string name="detail_sheet_row_sub">Orari, soste, meteo, condividi la scheda</string>
+    <string name="detail_last_done">Ultima: %1$s</string>
     <string name="detail_not_done">Non ancora fatto</string>
     <string name="detail_footer">%1$s · salvato il %2$s</string>
     <string name="you_anon">Motociclista</string>
@@ -1892,6 +1894,7 @@
     <string name="whats_new_527_map_layers">Una mappa più calma: in alto cerchi “Dove andiamo?”, i tuoi luoghi salvati sono segnaposto con l’icona che scegli, e un solo pulsante Livelli della mappa per distributori, panorami, foto, strade sterrate e il resto.</string>
     <!-- Ride sheet reduced to its summary (#498) -->
     <string name="ride_go">Parti</string>
+    <string name="ride_again">Rifallo</string>
     <string name="ride_saved">Salvato</string>
     <string name="ride_options_row">Opzioni</string>
     <string name="ride_options_title">Opzioni percorso</string>
@@ -1973,4 +1976,5 @@
     <string name="lean_all_curves">Tutte le curve</string>
     <string name="lean_max_short">max %1$d°</string>
     <string name="whats_new_530_calmer_stats">Statistiche più calme: un solo numero grande per l’anno, tre riquadri e i km mese per mese. Giri preferiti, mese per mese e andamento della tecnica hanno pagine loro. Un’uscita mostra la strada e tre numeri; tutti i dati, curve e piega, il confronto e la qualità della registrazione sono a un tocco, e i file sono nel menu ⋮.</string>
+    <string name="whats_new_532_rides_list">Elenco dei giri più ordinato: i tuoi giri in tre gruppi, Ricevuti, Da fare e Fatti, con una riga più compatta e un ⋮ per condividi, rinomina, l'ho fatto, preferiti, schermata Home ed elimina (funziona anche la pressione prolungata). Ricerca e filtri compaiono quando i giri sono tanti. La pagina del giro tiene un solo pulsante per la mappa e raccoglie tappe, scheda del giro, note e storico in una scheda. Un giro registrato dal telefono si apre con distanza, tempo in movimento e media, Statistiche e Rifallo.</string>
 </resources>

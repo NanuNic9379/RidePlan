@@ -1,11 +1,13 @@
 package io.github.nanunic9379.rideplan.personal
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -24,10 +25,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +39,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -44,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,8 +58,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.profile.DayPicker
 import io.github.nanunic9379.rideplan.profile.LengthFilter
 import io.github.nanunic9379.rideplan.profile.ProfileStore
+import io.github.nanunic9379.rideplan.profile.RenameDialog
 import io.github.nanunic9379.rideplan.profile.RideChip
 import io.github.nanunic9379.rideplan.profile.RideFilter
 import io.github.nanunic9379.rideplan.profile.RideQuery
@@ -63,7 +70,6 @@ import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.profile.doneText
 import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.resources.Res
-import io.github.nanunic9379.rideplan.resources.chip_all
 import io.github.nanunic9379.rideplan.resources.chip_done
 import io.github.nanunic9379.rideplan.resources.chip_favourites
 import io.github.nanunic9379.rideplan.resources.chip_received
@@ -72,6 +78,7 @@ import io.github.nanunic9379.rideplan.resources.fav_add
 import io.github.nanunic9379.rideplan.resources.fav_remove
 import io.github.nanunic9379.rideplan.resources.filter_any
 import io.github.nanunic9379.rideplan.resources.filter_bike
+import io.github.nanunic9379.rideplan.resources.filter_favourites_only
 import io.github.nanunic9379.rideplan.resources.filter_length
 import io.github.nanunic9379.rideplan.resources.filter_reset
 import io.github.nanunic9379.rideplan.resources.filter_show
@@ -79,20 +86,28 @@ import io.github.nanunic9379.rideplan.resources.home_empty_text
 import io.github.nanunic9379.rideplan.resources.home_empty_title
 import io.github.nanunic9379.rideplan.resources.home_new_ride
 import io.github.nanunic9379.rideplan.resources.home_paste_link
-import io.github.nanunic9379.rideplan.resources.plan_on_map
 import io.github.nanunic9379.rideplan.resources.import_open_file
 import io.github.nanunic9379.rideplan.resources.len_100_200
 import io.github.nanunic9379.rideplan.resources.len_over_200
 import io.github.nanunic9379.rideplan.resources.len_up_100
+import io.github.nanunic9379.rideplan.resources.menu_add_home_screen
+import io.github.nanunic9379.rideplan.resources.menu_delete
+import io.github.nanunic9379.rideplan.resources.menu_done
+import io.github.nanunic9379.rideplan.resources.menu_more
+import io.github.nanunic9379.rideplan.resources.menu_rename
 import io.github.nanunic9379.rideplan.resources.nav_map
 import io.github.nanunic9379.rideplan.resources.nav_rides
 import io.github.nanunic9379.rideplan.resources.nav_you
 import io.github.nanunic9379.rideplan.resources.new_ride_explore
+import io.github.nanunic9379.rideplan.resources.plan_on_map
 import io.github.nanunic9379.rideplan.resources.ride_stops
 import io.github.nanunic9379.rideplan.resources.rides_empty_filter
 import io.github.nanunic9379.rideplan.resources.rides_search
 import io.github.nanunic9379.rideplan.resources.rides_search_clear
 import io.github.nanunic9379.rideplan.resources.rides_sort
+import io.github.nanunic9379.rideplan.resources.share_gpx
+import io.github.nanunic9379.rideplan.resources.snack_deleted
+import io.github.nanunic9379.rideplan.resources.snack_done
 import io.github.nanunic9379.rideplan.resources.sort_last_done
 import io.github.nanunic9379.rideplan.resources.sort_last_opened
 import io.github.nanunic9379.rideplan.resources.sort_longest
@@ -107,14 +122,12 @@ import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.Choice
-import io.github.nanunic9379.rideplan.ui.ChoiceBar
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.listItem
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
-import io.github.nanunic9379.rideplan.ui.pressable
 import io.github.nanunic9379.rideplan.ui.staggerIn
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -170,23 +183,64 @@ fun NewRideFab(actions: ImportActions, rides: RideScreenState, modifier: Modifie
     }
 }
 
+/** From how many rides the list shows its search and "Sort and filter" (#526): fewer fit on a screen or two. */
+private const val RIDES_TOOLS_FROM = 8
+
+/** The three parts of the list (#526), in this order. */
+private enum class RideSection { RECEIVED, TODO, DONE }
+
+private fun sectionOf(saved: SavedRide): RideSection = when {
+    saved.received != null -> RideSection.RECEIVED
+    saved.ridden.isEmpty() -> RideSection.TODO
+    else -> RideSection.DONE
+}
+
 /**
- * The Rides tab (#21): search, quick chips with counts, then your rides. Each row opens the
- * ride page; the star is a 48 dp target of its own.
+ * The Rides tab (#21, #526): your rides in three parts with their counts (received, to do,
+ * done). Search and "Sort and filter" show up in the header only once there are many rides.
+ * A row opens the ride page; its ⋮ or a long press opens the ride's actions.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RidesTab(store: ProfileStore, rides: RideScreenState, padding: PaddingValues) {
+fun RidesTab(
+    store: ProfileStore,
+    rides: RideScreenState,
+    padding: PaddingValues,
+    actions: ImportActions? = null,
+    platform: PlatformActions? = null,
+    snackbar: SnackbarHostState? = null,
+    undoSnackbar: (String, () -> Unit) -> Unit = { _, _ -> },
+) {
     val data = store.data
     val q = rides.query
     var sortSheet by remember { mutableStateOf(false) }
+    var searching by remember { mutableStateOf(q.text.isNotEmpty()) }
+    var actionsFor by remember { mutableStateOf<String?>(null) }
+    var shareFor by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val titles = data.rides.associate { it.id to title(it) }
-    val counts = RideFilter.counts(data.rides)
     val shown = RideFilter.apply(data.rides, q, data.bikes) { titles[it.id].orEmpty() }
+    val sections = RideSection.entries.associateWith { s -> shown.filter { sectionOf(it) == s } }.filterValues { it.isNotEmpty() }
+    // A narrowed list always keeps its tools, so the filter can be cleared again.
+    val tools = data.rides.size > RIDES_TOOLS_FROM || q != RideQuery()
 
     if (sortSheet) SortSheet(store, q, onChange = { rides.query = it }, onDismiss = { sortSheet = false }) { candidate ->
         RideFilter.apply(data.rides, candidate, data.bikes) { titles[it.id].orEmpty() }.size
     }
+    actionsFor?.let { id ->
+        val saved = data.rides.firstOrNull { it.id == id }
+        // The ride went away meanwhile (deleted on another page): the sheet goes with it.
+        if (saved == null) LaunchedEffect(id) { actionsFor = null }
+        else RideActionsSheet(
+            store, platform, undoSnackbar, saved,
+            canShare = actions?.shareGpx != null,
+            onShare = { shareFor = id },
+            onMessage = { message -> snackbar?.let { scope.launch { it.showSnackbar(message) } } },
+            onDismiss = { actionsFor = null },
+        )
+    }
+    // Here, not in the actions sheet: the QR of a shared link stays up after that sheet is gone.
+    RideShareHost(store, rides, actions, platform, shareFor?.let { id -> data.rides.firstOrNull { it.id == id } }, onDismiss = { shareFor = null })
 
     // The rows rise in one after the other only the first time the list appears.
     val stagger = remember { !listShown }
@@ -206,74 +260,118 @@ fun RidesTab(store: ProfileStore, rides: RideScreenState, padding: PaddingValues
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                val filtered = q.bike != null || q.length != LengthFilter.ANY || q.sort != RideSort.LAST_OPENED
-                IconButton(onClick = { sortSheet = true }, modifier = Modifier.size(Touch.Glove)) {
-                    Box {
-                        Icon(AppIcons.Sort, contentDescription = stringResource(Res.string.rides_sort), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (filtered) Box(Modifier.size(8.dp).align(Alignment.TopEnd).background(MaterialTheme.colorScheme.primary, CircleShape))
+                if (tools) {
+                    IconButton(
+                        onClick = { searching = true },
+                        modifier = Modifier.size(Touch.Glove).tourTarget(TourTarget.RIDES_SEARCH),
+                    ) {
+                        Icon(AppIcons.Search, contentDescription = stringResource(Res.string.rides_search), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    val filtered = q.bike != null || q.length != LengthFilter.ANY || q.sort != RideSort.LAST_OPENED || q.chip != RideChip.ALL
+                    IconButton(onClick = { sortSheet = true }, modifier = Modifier.size(Touch.Glove)) {
+                        Box {
+                            Icon(AppIcons.Sort, contentDescription = stringResource(Res.string.rides_sort), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (filtered) Box(Modifier.size(8.dp).align(Alignment.TopEnd).background(MaterialTheme.colorScheme.primary, CircleShape))
+                        }
                     }
                 }
             }
         }
-        item {
-            OutlinedTextField(
-                value = q.text,
-                onValueChange = { rides.query = q.copy(text = it.take(60)) },
-                placeholder = { Text(stringResource(Res.string.rides_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
-                trailingIcon = if (q.text.isNotEmpty()) ({
-                    IconButton(onClick = { rides.query = q.copy(text = "") }, modifier = Modifier.size(Touch.Glove)) {
-                        Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_search_clear))
-                    }
-                }) else null,
-                singleLine = true,
-                shape = Radius.Control,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).tourTarget(TourTarget.RIDES_SEARCH),
-            )
-        }
-        item {
-            ChoiceBar(
-                RideChip.entries.map { chip ->
-                    Choice("${chipLabel(chip)}  ${counts[chip] ?: 0}", q.chip == chip, { rides.query = q.copy(chip = chip) })
-                },
-                contentPadding = PaddingValues(horizontal = 16.dp),
-            )
+        if (searching || q.text.isNotEmpty()) {
+            item {
+                OutlinedTextField(
+                    value = q.text,
+                    onValueChange = { rides.query = q.copy(text = it.take(60)) },
+                    placeholder = { Text(stringResource(Res.string.rides_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
+                    trailingIcon = {
+                        IconButton(onClick = { rides.query = q.copy(text = ""); searching = false }, modifier = Modifier.size(Touch.Glove)) {
+                            Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_search_clear))
+                        }
+                    },
+                    singleLine = true,
+                    shape = Radius.Control,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                )
+            }
         }
         item { Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { ImportStatus(rides) } }
         if (data.rides.isEmpty()) {
-            item { EmptyState(stringResource(Res.string.home_empty_title), stringResource(Res.string.home_empty_text)) }
+            item { NoRidesYet(rides, actions) }
         } else if (shown.isEmpty()) {
             item {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(Res.string.rides_empty_filter), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = { rides.query = RideQuery() }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                    TextButton(onClick = { rides.query = RideQuery(); searching = false }, modifier = Modifier.heightIn(min = Touch.Min)) {
                         Text(stringResource(Res.string.filter_reset))
                     }
                 }
             }
         }
-        itemsIndexed(shown, key = { _, it -> it.id }) { i, saved ->
-            RideRow(
-                saved,
-                titles[saved.id].orEmpty(),
-                onOpen = { rides.open(Dest.RideDetail(saved.id)) },
-                onStar = { store.update { it.setFavourite(saved.id, !saved.favourite) } },
-                modifier = listItem(Modifier.padding(horizontal = 16.dp).staggerIn(i, stagger)),
-            )
+        var index = 0
+        for ((section, list) in sections) {
+            item(key = "section-$section") {
+                val label = stringResource(
+                    when (section) {
+                        RideSection.RECEIVED -> Res.string.chip_received
+                        RideSection.TODO -> Res.string.chip_todo
+                        RideSection.DONE -> Res.string.chip_done
+                    },
+                )
+                SectionLabel("$label · ${list.size}", listItem(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)))
+            }
+            val first = index
+            itemsIndexed(list, key = { _, it -> it.id }) { i, saved ->
+                RideRow(
+                    saved,
+                    titles[saved.id].orEmpty(),
+                    onOpen = { rides.open(Dest.RideDetail(saved.id)) },
+                    onActions = { actionsFor = saved.id },
+                    modifier = listItem(Modifier.padding(horizontal = 16.dp).staggerIn(first + i, stagger)),
+                )
+            }
+            index += list.size
         }
     }
 }
 
+/**
+ * No rides yet (#526): no search, no filters, just the ways to start one, the same as the
+ * "New ride" sheet. Planning on the map comes first.
+ */
 @Composable
-private fun chipLabel(chip: RideChip): String = stringResource(
-    when (chip) {
-        RideChip.ALL -> Res.string.chip_all
-        RideChip.TODO -> Res.string.chip_todo
-        RideChip.DONE -> Res.string.chip_done
-        RideChip.FAVOURITES -> Res.string.chip_favourites
-        RideChip.RECEIVED -> Res.string.chip_received
-    },
-)
+private fun NoRidesYet(rides: RideScreenState, actions: ImportActions?) {
+    var link by remember { mutableStateOf(false) }
+    if (link && actions != null) LinkDialog(actions, onDismiss = { link = false })
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        EmptyState(stringResource(Res.string.home_empty_title), stringResource(Res.string.home_empty_text))
+        Button(
+            onClick = { rides.startPlan() },
+            modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+            shape = Radius.Control,
+        ) {
+            Icon(AppIcons.Route, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+            Text(stringResource(Res.string.plan_on_map), style = MaterialTheme.typography.titleMedium)
+        }
+        if (actions != null) {
+            TextButton(onClick = { link = true }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                Icon(AppIcons.Link, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(stringResource(Res.string.home_paste_link))
+            }
+            TextButton(onClick = { actions.openFile() }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                Icon(AppIcons.File, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text(stringResource(Res.string.import_open_file))
+            }
+        }
+    }
+}
 
 @Composable
 fun EmptyState(title: String, text: String) {
@@ -288,26 +386,39 @@ fun EmptyState(title: String, text: String) {
     }
 }
 
-/** One ride of the list: its shape, name, km · time · stops, when you did it, the star. */
+/** km · time (· stops) of a ride, the line under its name. */
 @Composable
-fun RideRow(saved: SavedRide, title: String, onOpen: () -> Unit, onStar: (() -> Unit)?, modifier: Modifier = Modifier) {
+private fun rideLine(saved: SavedRide, withStops: Boolean): String = buildList {
+    add(distanceText(saved.km))
+    saved.seconds?.let { add(durationText(it.toDouble())) }
+    if (withStops && saved.stops.isNotEmpty()) add(pluralStringResource(Res.plurals.ride_stops, saved.stops.size, saved.stops.size))
+}.joinToString(" · ")
+
+/**
+ * One ride of the list (#526): its shape, the name with a small star for a favourite,
+ * km · time · stops, when you did it (done rides only), the received tag, and a ⋮.
+ * A long press opens the same actions as the ⋮.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun RideRow(saved: SavedRide, title: String, onOpen: () -> Unit, onActions: () -> Unit, modifier: Modifier = Modifier) {
     Card(
-        modifier.fillMaxWidth().clip(Radius.Card).pressable(onOpen),
+        modifier.fillMaxWidth().clip(Radius.Card).combinedClickable(role = Role.Button, onLongClick = onActions, onClick = onOpen),
         shape = Radius.Card,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 88.dp).padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+            Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Card corner 16 minus the 12 of padding: the thumbnail corner follows the card's.
+            // Card corner 16 minus the 8 of padding: the thumbnail corner follows the card's.
             RideSketch(
                 listOf(saved.shape),
-                Modifier.size(64.dp).clip(RoundedCornerShape(4.dp)),
-                strokeWidth = 2.5.dp,
+                Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)),
+                strokeWidth = 2.dp,
                 background = MaterialTheme.colorScheme.surfaceContainer,
-                grid = 16.dp,
+                grid = 14.dp,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (saved.received != null) {
@@ -318,21 +429,131 @@ fun RideRow(saved: SavedRide, title: String, onOpen: () -> Unit, onStar: (() -> 
                         modifier = Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, Radius.Tag).padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                 }
-                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val parts = buildList {
-                    add(distanceText(saved.km))
-                    saved.seconds?.let { add(durationText(it.toDouble())) }
-                    if (saved.stops.isNotEmpty()) add(pluralStringResource(Res.plurals.ride_stops, saved.stops.size, saved.stops.size))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    if (saved.favourite) {
+                        Icon(
+                            AppIcons.Star,
+                            contentDescription = stringResource(Res.string.chip_favourites),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
                 }
-                Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    doneText(saved),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (saved.ridden.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Text(rideLine(saved, withStops = true), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (saved.ridden.isNotEmpty()) {
+                    Text(doneText(saved), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
             }
-            if (onStar != null) StarButton(saved.favourite, onStar)
+            IconButton(onClick = onActions, modifier = Modifier.size(Touch.Min)) {
+                Icon(AppIcons.More, contentDescription = stringResource(Res.string.menu_more), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
+    }
+}
+
+/**
+ * What you can do with a ride of the list (#526), from its ⋮ or a long press: share, rename,
+ * I rode it, favourite, home screen, delete (with undo). A received ride is not yours yet:
+ * only share, favourite and delete.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RideActionsSheet(
+    store: ProfileStore,
+    platform: PlatformActions?,
+    undoSnackbar: (String, () -> Unit) -> Unit,
+    saved: SavedRide,
+    canShare: Boolean,
+    onShare: () -> Unit,
+    onMessage: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val id = saved.id
+    val name = title(saved)
+    val deletedMessage = stringResource(Res.string.snack_deleted)
+    val doneMessage = stringResource(Res.string.snack_done)
+    var rename by remember { mutableStateOf(false) }
+    var pickDay by remember { mutableStateOf(false) }
+    // The dialogs outlive the sheet: it closes first, they close it for good.
+    if (rename) RenameDialog(saved.name.orEmpty(), onDismiss = { rename = false; onDismiss() }, onSave = { n ->
+        rename = false
+        store.update { it.rename(id, n) }
+        onDismiss()
+    })
+    if (pickDay) DayPicker(onDismiss = { pickDay = false; onDismiss() }, onPick = { day ->
+        pickDay = false
+        store.update { it.markRidden(id, day) }
+        onMessage(doneMessage)
+        onDismiss()
+    })
+    if (rename || pickDay) return
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                RideSketch(
+                    listOf(saved.shape),
+                    Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
+                    strokeWidth = 2.dp,
+                    background = MaterialTheme.colorScheme.surfaceContainer,
+                    grid = 12.dp,
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(rideLine(saved, withStops = false), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            if (canShare) {
+                NavRow(AppIcons.Share, stringResource(Res.string.share_gpx), onClick = { onShare(); onDismiss() }, end = {})
+            }
+            if (saved.received == null) {
+                NavRow(AppIcons.Edit, stringResource(Res.string.menu_rename), onClick = { rename = true }, end = {})
+                NavRow(AppIcons.Check, stringResource(Res.string.menu_done), onClick = { pickDay = true }, end = {})
+            }
+            NavRow(
+                if (saved.favourite) AppIcons.Star else AppIcons.StarOutline,
+                stringResource(if (saved.favourite) Res.string.fav_remove else Res.string.fav_add),
+                onClick = { store.update { it.setFavourite(id, !saved.favourite) }; onDismiss() },
+                end = {},
+            )
+            platform?.rideShortcut?.takeIf { saved.received == null }?.let { shortcut ->
+                NavRow(AppIcons.Phone, stringResource(Res.string.menu_add_home_screen), onClick = { shortcut.pin(id, name); onDismiss() }, end = {})
+            }
+            DeleteRow {
+                onDismiss()
+                deleteRide(store, saved, deletedMessage, undoSnackbar)
+            }
+        }
+    }
+}
+
+/** "Delete" as a sheet row: in the error colour, last, apart from the rest. */
+@Composable
+private fun DeleteRow(onClick: () -> Unit) {
+    val error = MaterialTheme.colorScheme.error
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(AppIcons.Delete, contentDescription = null, tint = error, modifier = Modifier.size(24.dp))
+        Text(stringResource(Res.string.menu_delete), style = MaterialTheme.typography.bodyLarge, color = error)
     }
 }
 
@@ -347,7 +568,7 @@ fun StarButton(on: Boolean, onToggle: () -> Unit) {
     }
 }
 
-/** Sort & filter (#21): order, bike and length; the button says how many rides you will see. */
+/** Sort & filter (#21, #526): order, favourites only, bike and length; the button says how many rides you will see. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun SortSheet(store: ProfileStore, current: RideQuery, onChange: (RideQuery) -> Unit, onDismiss: () -> Unit, count: (RideQuery) -> Int) {
@@ -379,6 +600,13 @@ private fun SortSheet(store: ProfileStore, current: RideQuery, onChange: (RideQu
                     )
                 }
             }
+            // The favourites were a chip above the list; now they are one switch here (#526).
+            SwitchRow(
+                AppIcons.Star,
+                stringResource(Res.string.filter_favourites_only),
+                subtitle = null,
+                checked = q.chip == RideChip.FAVOURITES,
+            ) { on -> q = q.copy(chip = if (on) RideChip.FAVOURITES else RideChip.ALL) }
             val bikes = RideFilter.bikes(store.data)
             if (bikes.isNotEmpty()) {
                 SectionLabel(stringResource(Res.string.filter_bike))
@@ -406,7 +634,7 @@ private fun SortSheet(store: ProfileStore, current: RideQuery, onChange: (RideQu
                 Text(pluralStringResource(Res.plurals.filter_show, n, n), style = MaterialTheme.typography.titleMedium)
             }
             TextButton(
-                onClick = { q = q.copy(sort = RideSort.LAST_OPENED, bike = null, length = LengthFilter.ANY) },
+                onClick = { q = q.copy(chip = RideChip.ALL, sort = RideSort.LAST_OPENED, bike = null, length = LengthFilter.ANY) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min),
             ) { Text(stringResource(Res.string.filter_reset)) }
         }

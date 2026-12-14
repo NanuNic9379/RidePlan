@@ -890,6 +890,26 @@ private fun MapScreen(
                         sunsetWarnings = store?.data?.settings?.sunsetWarnings == true,
                         onKeep = store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.takeIf { it.received != null }
                             ?.let { saved -> { store.update { d -> d.keep(saved.id) } } },
+                        // A ride the phone recorded (#391) is a GPX of two unnamed ends, born with its
+                        // outing: its first outing carries the track (#526). savedAt moves on a
+                        // rename, so the first outing is the mark, not the save time.
+                        recorded = store?.let { st ->
+                            val saved = st.data.rides.firstOrNull { it.id == rides.savedId }
+                                ?.takeIf { s -> ride.source == io.github.nanunic9379.rideplan.ride.Ride.Source.GPX && s.stops.size == 2 && s.stops.all { it.name == null } }
+                            val track = saved?.ridden?.minOrNull()?.let { first -> st.data.track(saved.id, first) }
+                            if (saved == null || track == null) null
+                            else io.github.nanunic9379.rideplan.ride.RecordedRide(
+                                km = track.summary.km,
+                                movingS = track.summary.movingS,
+                                averageKmh = track.summary.averageKmh,
+                                onStats = {
+                                    rides.goHome()
+                                    rides.open(Dest.Outing(saved.id, track.day))
+                                },
+                                onRename = { name -> rides.ride = rides.ride?.copy(name = name.trim().ifEmpty { null }) },
+                                onRidden = { day -> st.update { it.markRidden(saved.id, day) } },
+                            )
+                        },
                         saved = {
                             if (store != null) {
                                 SavedRow(store, rides.savedId, rides.ride?.name) { name ->
