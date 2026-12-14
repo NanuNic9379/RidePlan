@@ -288,7 +288,6 @@
     <string name="months_short">ene|feb|mar|abr|may|jun|jul|ago|sept|oct|nov|dic</string>
     <string name="months_long">enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre</string>
     <string name="ride_mi">%1$s mi</string>
-    <string name="chip_all">Todas</string>
     <string name="chip_todo">Por hacer</string>
     <string name="chip_done">Hechas</string>
     <string name="chip_favourites">Favoritas</string>
@@ -299,6 +298,7 @@
     <string name="filter_bike">Moto</string>
     <string name="filter_length">Longitud</string>
     <string name="filter_reset">Quitar filtros</string>
+    <string name="filter_favourites_only">Solo favoritas</string>
     <string name="len_up_100">Hasta %1$s</string>
     <string name="len_100_200">%1$s – %2$s</string>
     <string name="len_over_200">Más de %1$s</string>
@@ -320,6 +320,8 @@
     <string name="detail_notes">Tus notas</string>
     <string name="detail_notes_hint">Gasolina, dónde comer, salir temprano…</string>
     <string name="detail_notes_help">Se quedan en el móvil: ni en el GPX ni en el enlace</string>
+    <string name="detail_sheet_row_sub">Horarios, paradas, tiempo, compartir la hoja</string>
+    <string name="detail_last_done">Última: %1$s</string>
     <string name="detail_not_done">Aún no hecha</string>
     <string name="detail_footer">%1$s · guardada el %2$s</string>
     <string name="you_anon">Motorista</string>
@@ -1893,6 +1895,7 @@
     <string name="whats_new_527_map_layers">Un mapa más tranquilo: arriba buscas «¿A dónde vamos?», tus lugares guardados aparecen como marcadores con el icono que elijas, y un solo botón Capas del mapa controla gasolineras, miradores, puntos de foto, carreteras sin asfaltar y lo demás.</string>
     <!-- Ride sheet reduced to its summary (#498) -->
     <string name="ride_go">Ir</string>
+    <string name="ride_again">Repetirla</string>
     <string name="ride_saved">Guardado</string>
     <string name="ride_options_row">Opciones</string>
     <string name="ride_options_title">Opciones de la ruta</string>
@@ -1980,4 +1983,5 @@
     <string name="lean_all_curves">Todas las curvas</string>
     <string name="lean_max_short">máx. %1$d°</string>
     <string name="whats_new_530_calmer_stats">Estadísticas más tranquilas: un solo número grande para el año, tres recuadros y los km mes a mes. Rutas favoritas, mes a mes y la evolución de la técnica tienen sus propias páginas. Una salida muestra su carretera y tres cifras; todos los datos, curvas e inclinación, la comparación y la calidad de la grabación están a un toque, y los archivos en el menú ⋮.</string>
+    <string name="whats_new_532_rides_list">Una lista de rutas más ordenada: tus rutas en tres grupos, Recibidas, Por hacer y Hechas, con una fila más compacta y un ⋮ para compartir, renombrar, la hice, favoritas, pantalla de inicio y eliminar (también con una pulsación larga). La búsqueda y los filtros aparecen cuando tienes muchas rutas. La página de la ruta deja un solo botón para el mapa y reúne paradas, hoja de ruta, notas e historial en una tarjeta. Una ruta grabada por el móvil se abre con distancia, tiempo en movimiento y media, Estadísticas y Repetirla.</string>
 </resources>

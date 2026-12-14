@@ -97,7 +97,9 @@ import io.github.nanunic9379.rideplan.resources.qr_hint
 import io.github.nanunic9379.rideplan.resources.qr_send_link
 import io.github.nanunic9379.rideplan.resources.qr_title
 import io.github.nanunic9379.rideplan.resources.ride_default_name
+import io.github.nanunic9379.rideplan.resources.ride_again
 import io.github.nanunic9379.rideplan.resources.ride_go
+import io.github.nanunic9379.rideplan.resources.stats_title
 import io.github.nanunic9379.rideplan.resources.ride_saved
 import io.github.nanunic9379.rideplan.resources.save
 import io.github.nanunic9379.rideplan.resources.ride_km_straight
@@ -663,6 +665,8 @@ fun RideSheet(
     sunsetWarnings: Boolean = false,
     /** Keeps a ride received by link in "Your rides" (#48); null = nothing to keep. */
     onKeep: (() -> Unit)? = null,
+    /** A ride the phone recorded (#526): its outing figures, Statistics and Ride it again; null = a planned ride. */
+    recorded: RecordedRide? = null,
 ) {
     val ride = state.ride ?: return
     val route = state.route
@@ -702,11 +706,17 @@ fun RideSheet(
                         role = Role.Button,
                     ) { state.panelOpen = !state.panelOpen }.semantics(mergeDescendants = true) { heading() },
                 ) {
-                    // Where: the name the rider gave the ride, else its stops in order.
-                    val stopNames = ride.stops.mapNotNull { it.name }
-                    val where = ride.name ?: stopNames.joinToString(" → ").ifEmpty { null } ?: title
-                    Text(where, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    RideFigures(ride)
+                    if (recorded != null) {
+                        // A recorded ride: its name, then what the outing was.
+                        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        RecordedFigures(recorded, Modifier.padding(top = 6.dp))
+                    } else {
+                        // Where: the name the rider gave the ride, else its stops in order.
+                        val stopNames = ride.stops.mapNotNull { it.name }
+                        val where = ride.name ?: stopNames.joinToString(" → ").ifEmpty { null } ?: title
+                        Text(where, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        RideFigures(ride)
+                    }
                 }
                 actions?.shareGpx?.let { share ->
                     var asking by remember { mutableStateOf(false) }
@@ -727,10 +737,13 @@ fun RideSheet(
                     }
                     qr?.let { QrDialog(it, actions.shareText, onDismiss = { qr = null }) }
                 }
+                if (recorded != null) {
+                    RecordedMenu(ride.name, recorded, onOptions = if (canRoute) ({ state.sheetPage = RidePage.OPTIONS }) else null)
+                }
                 // With the sheet collapsed Go stays in reach: the main action, never behind a swipe (#5).
                 if (canGo && !state.panelOpen) {
                     Button(onClick = onNavigate!!, modifier = Modifier.heightIn(min = Touch.Glove), shape = RoundedCornerShape(28.dp)) {
-                        Text(stringResource(Res.string.ride_go), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(if (recorded != null) Res.string.ride_again else Res.string.ride_go), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -749,7 +762,11 @@ fun RideSheet(
             if (ride.straightLines && route == RouteState.Idle) {
                 Text(stringResource(Res.string.ride_straight_lines_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (canRoute && routeActions != null) {
+            if (recorded != null) {
+                // A recorded ride is about what happened: no riding modes, no options card, no import.
+                KnowCard(know.count, onKnow = { state.sheetPage = RidePage.KNOW })
+            }
+            if (recorded == null && canRoute && routeActions != null) {
                 RideModeChips(
                     state.options,
                     enabled = !busy,
@@ -757,14 +774,16 @@ fun RideSheet(
                     onCustom = { state.sheetPage = RidePage.OPTIONS },
                 )
             }
-            RideSummaryCard(
-                optionsLine = if (canRoute) optionsSummary(state.options) else null,
-                knowCount = know.count,
-                onOptions = { state.sheetPage = RidePage.OPTIONS },
-                onKnow = { state.sheetPage = RidePage.KNOW },
-            )
-            // "Import another" belongs to imported rides, not to one planned on the map (#300).
-            if (actions != null && ride.source != Ride.Source.PLANNED) {
+            if (recorded == null) {
+                RideSummaryCard(
+                    optionsLine = if (canRoute) optionsSummary(state.options) else null,
+                    knowCount = know.count,
+                    onOptions = { state.sheetPage = RidePage.OPTIONS },
+                    onKnow = { state.sheetPage = RidePage.KNOW },
+                )
+            }
+            // "Import another" belongs to imported rides, not to one planned on the map (#300), nor to a recorded one.
+            if (recorded == null && actions != null && ride.source != Ride.Source.PLANNED) {
                 ImportMenu(actions, onLink = { linkDialog = true }) { open ->
                     TextButton(onClick = open, modifier = Modifier.heightIn(min = Touch.Min)) {
                         Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
@@ -774,7 +793,31 @@ fun RideSheet(
                 }
             }
         }
-        if (canSave || canGo) {
+        if (recorded != null) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedButton(
+                    onClick = recorded.onStats,
+                    modifier = Modifier.weight(1f).heightIn(min = Touch.Glove),
+                    shape = RoundedCornerShape(28.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                ) {
+                    Icon(AppIcons.Chart, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(stringResource(Res.string.stats_title), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (onNavigate != null) {
+                    Button(
+                        onClick = onNavigate,
+                        enabled = canGo,
+                        modifier = Modifier.weight(1f).heightIn(min = Touch.Glove).tourTarget(TourTarget.NAVIGATE),
+                        shape = RoundedCornerShape(28.dp),
+                    ) { Text(stringResource(Res.string.ride_again), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+            }
+        } else if (canSave || canGo) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

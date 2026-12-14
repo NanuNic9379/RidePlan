@@ -287,7 +287,6 @@
     <string name="months_short">Jan.|Feb.|März|Apr.|Mai|Juni|Juli|Aug.|Sep.|Okt.|Nov.|Dez.</string>
     <string name="months_long">Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember</string>
     <string name="ride_mi">%1$s mi</string>
-    <string name="chip_all">Alle</string>
     <string name="chip_todo">Geplant</string>
     <string name="chip_done">Gefahren</string>
     <string name="chip_favourites">Favoriten</string>
@@ -298,6 +297,7 @@
     <string name="filter_bike">Motorrad</string>
     <string name="filter_length">Länge</string>
     <string name="filter_reset">Filter zurücksetzen</string>
+    <string name="filter_favourites_only">Nur Favoriten</string>
     <string name="len_up_100">Bis %1$s</string>
     <string name="len_100_200">%1$s – %2$s</string>
     <string name="len_over_200">Über %1$s</string>
@@ -319,6 +319,8 @@
     <string name="detail_notes">Deine Notizen</string>
     <string name="detail_notes_hint">Tanken, Essen, früh losfahren…</string>
     <string name="detail_notes_help">Bleiben auf dem Handy: nicht im GPX und nicht im Link</string>
+    <string name="detail_sheet_row_sub">Zeiten, Pausen, Wetter, Blatt teilen</string>
+    <string name="detail_last_done">Zuletzt: %1$s</string>
     <string name="detail_not_done">Noch nicht gefahren</string>
     <string name="detail_footer">%1$s · gespeichert am %2$s</string>
     <string name="you_anon">Fahrer</string>
@@ -1892,6 +1894,7 @@
     <string name="whats_new_527_map_layers">Eine ruhigere Karte: Oben suchst du „Wohin soll es gehen?“, deine gespeicherten Orte erscheinen als Markierungen mit einem Symbol deiner Wahl, und eine Schaltfläche Kartenebenen steuert Tankstellen, Aussichtspunkte, Fotospots, unbefestigte Straßen und den Rest.</string>
     <!-- Ride sheet reduced to its summary (#498) -->
     <string name="ride_go">Los</string>
+    <string name="ride_again">Nochmal fahren</string>
     <string name="ride_saved">Gespeichert</string>
     <string name="ride_options_row">Optionen</string>
     <string name="ride_options_title">Routenoptionen</string>
@@ -1973,4 +1976,5 @@
     <string name="lean_all_curves">Alle Kurven</string>
     <string name="lean_max_short">max. %1$d°</string>
     <string name="whats_new_530_calmer_stats">Ruhigere Statistiken: eine große Zahl für das Jahr, drei Kacheln und die km Monat für Monat. Lieblingstouren, Monat für Monat und der Technikverlauf haben eigene Seiten. Eine Ausfahrt zeigt ihre Strecke und drei Werte; alle Daten, Kurven und Schräglage, der Vergleich und die Aufzeichnungsqualität sind einen Tipp entfernt, die Dateien stehen im ⋮-Menü.</string>
+    <string name="whats_new_532_rides_list">Aufgeräumte Tourenliste: deine Touren in drei Gruppen, Empfangen, Offen und Gefahren, mit einer kompakteren Zeile und einem ⋮ für Teilen, Umbenennen, Gefahren, Favoriten, Startbildschirm und Löschen (langes Drücken geht auch). Suche und Filter erscheinen, sobald du viele Touren hast. Die Tourenseite hat einen Knopf für die Karte und fasst Stopps, Tourenblatt, Notizen und Verlauf in einer Karte zusammen. Eine vom Handy aufgezeichnete Tour öffnet sich mit Distanz, Fahrzeit und Schnitt, Statistik und Nochmal fahren.</string>
 </resources>

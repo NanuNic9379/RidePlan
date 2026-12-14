@@ -42,6 +42,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_528_simpler_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_529_settings_screens
 import io.github.nanunic9379.rideplan.resources.whats_new_530_calmer_stats
 import io.github.nanunic9379.rideplan.resources.whats_new_531_auto_weather
+import io.github.nanunic9379.rideplan.resources.whats_new_532_rides_list
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -219,6 +220,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             531,
             listOf(Highlight(AppIcons.Cloud, Res.string.whats_new_531_auto_weather)),
+        ),
+        // The rides list in three groups with a ⋮ per ride, a calmer ride page, recorded rides with their figures (#526).
+        WhatsNewRelease(
+            532,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_532_rides_list)),
         ),
     )
 

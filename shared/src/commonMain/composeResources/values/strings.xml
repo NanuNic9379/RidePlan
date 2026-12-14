@@ -288,7 +288,6 @@
     <string name="months_short">Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec</string>
     <string name="months_long">January|February|March|April|May|June|July|August|September|October|November|December</string>
     <string name="ride_mi">%1$s mi</string>
-    <string name="chip_all">All</string>
     <string name="chip_todo">To do</string>
     <string name="chip_done">Done</string>
     <string name="chip_favourites">Favourites</string>
@@ -299,6 +298,7 @@
     <string name="filter_bike">Bike</string>
     <string name="filter_length">Length</string>
     <string name="filter_reset">Clear filters</string>
+    <string name="filter_favourites_only">Only favourites</string>
     <string name="len_up_100">Up to %1$s</string>
     <string name="len_100_200">%1$s – %2$s</string>
     <string name="len_over_200">Over %1$s</string>
@@ -320,6 +320,8 @@
     <string name="detail_notes">Your notes</string>
     <string name="detail_notes_hint">Fuel, places to eat, start early…</string>
     <string name="detail_notes_help">Stays on the phone: not in the GPX or the link</string>
+    <string name="detail_sheet_row_sub">Times, stops, weather, share the sheet</string>
+    <string name="detail_last_done">Last: %1$s</string>
     <string name="detail_not_done">Not done yet</string>
     <string name="detail_footer">%1$s · saved on %2$s</string>
     <string name="you_anon">Rider</string>
@@ -1893,6 +1895,7 @@
     <string name="whats_new_527_map_layers">A calmer map: search “Where to?” at the top, your saved places as pins with an icon you choose, and one Map layers button for fuel, viewpoints, photo spots, unpaved roads and the rest.</string>
     <!-- Ride sheet reduced to its summary (#498) -->
     <string name="ride_go">Go</string>
+    <string name="ride_again">Ride it again</string>
     <string name="ride_saved">Saved</string>
     <string name="ride_options_row">Options</string>
     <string name="ride_options_title">Route options</string>
@@ -1974,4 +1977,5 @@
     <string name="lean_all_curves">All curves</string>
     <string name="lean_max_short">max %1$d°</string>
     <string name="whats_new_530_calmer_stats">Calmer statistics: one big number for the year, three tiles and the km month by month. Favourite rides, month by month and the technique trend have their own pages. An outing shows its road and three figures; all the data, curves and lean, the comparison and the recording quality are one tap away, and the files are in the ⋮ menu.</string>
+    <string name="whats_new_532_rides_list">A tidier rides list: your rides in three groups, Received, To do and Done, with a smaller row and a ⋮ for share, rename, I rode it, favourites, home screen and delete (a long press works too). Search and filters show up once you have many rides. The ride page keeps one button for the map and puts stops, ride sheet, notes and history in one card. A ride the phone recorded opens with its distance, moving time and average, Statistics and Ride it again.</string>
 </resources>

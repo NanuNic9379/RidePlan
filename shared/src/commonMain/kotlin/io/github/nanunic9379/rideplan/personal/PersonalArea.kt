@@ -128,14 +128,15 @@ fun PersonalArea(
             Scaffold(
                 bottomBar = { MainNavBar(rides) },
                 floatingActionButton = {
-                    if (at.page == Page.HOME && importActions != null && !rides.busy) NewRideFab(importActions, rides)
+                    // With no rides yet the empty state offers the same ways to start one (#526).
+                    if (at.page == Page.HOME && importActions != null && !rides.busy && store.data.rides.isNotEmpty()) NewRideFab(importActions, rides)
                 },
             ) { padding ->
                 // The bar stays; only the body of the tab fades through.
                 AnimatedContent(at.page, Modifier.fillMaxSize(), transitionSpec = { Motion.fadeThrough }, label = "tab") { page ->
                     when (page) {
                         Page.YOU -> YouTab(store, rides, platform, padding)
-                        else -> RidesTab(store, rides, padding)
+                        else -> RidesTab(store, rides, padding, importActions, platform, snackbar, undoSnackbar)
                     }
                 }
             }
