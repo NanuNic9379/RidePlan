@@ -11,6 +11,8 @@ internal enum class PinKind(val layerId: String) {
     CHARGING("poi-charging-markers"),
     VIEWPOINT("poi-viewpoint-markers"),
     SPEED_CAMERA("poi-speed-camera-markers"),
+    /** A saved place of the rider (#501); one layer per icon, so its layer ids add the icon key. */
+    SAVED_PLACE("saved-place-markers"),
 }
 
 /** A tapped pin: where it is and what the tile says about it. */

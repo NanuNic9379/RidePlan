@@ -963,8 +963,6 @@
     <string name="route_unpaved_prefer_desc">Aventure : les pistes et chemins de terre sont recherchés là où ils existent. Vérifiez qu’ils conviennent à votre moto et à la météo.</string>
     <string name="route_curves_lowered">L’itinéraire le plus sinueux passait encore par des routes non goudronnées, celui-ci utilise donc un niveau de virages en moins.</string>
     <string name="offroad_toggle">Routes non goudronnées et fermées</string>
-    <string name="offroad_on">Affichées</string>
-    <string name="offroad_off">Masquées</string>
     <string name="offroad_legend_unpaved">Route non goudronnée</string>
     <string name="offroad_legend_no_access">Fermée à la circulation</string>
     <string name="offroad_legend_note">Données OpenStreetMap, parfois incomplètes.</string>
@@ -1320,7 +1318,7 @@
     <string name="tour_search_title">Retrouver vos balades</string>
     <string name="tour_search_text">Cherchez par nom, lieu ou note, ou triez et filtrez par moto et longueur.</string>
     <string name="tour_plan_title">Planifier une balade sur la carte</string>
-    <string name="tour_plan_text">Touchez la carte ou cherchez un lieu pour ajouter des étapes : l’itinéraire suit les routes. Choisissez un mode de conduite et votre moto fixe les règles, par exemple pas d’autoroute sous 150 cm³. En panne d’idées ? « Boucle d’ici » trouve une boucle de la longueur voulue.</string>
+    <string name="tour_plan_text">Touchez la carte ou cherchez un lieu pour ajouter des étapes : l’itinéraire suit les routes. Choisissez un mode de conduite et votre moto fixe les règles, par exemple pas d’autoroute sous 150 cm³. En panne d’idées ? « Boucle d’ici » trouve une boucle de la longueur voulue. Le bouton des couches active stations-service, spots photo, routes non goudronnées et plus.</string>
     <string name="tour_navigate_title">Naviguer</string>
     <string name="tour_navigate_text">Guidage vocal avec votre heure d’arrivée à la prochaine étape et une alerte quand l’autonomie baisse. À la fin, Marquer comme faite enregistre la sortie dans le journal des sorties. Si vous quittez l’app, une petite fenêtre continue d’afficher la prochaine indication.</string>
     <string name="tour_offline_title">Prêt sans réseau</string>
@@ -1671,7 +1669,6 @@
     <string name="detect_notice_notifications">Les notifications sont désactivées : Android masque l’état de la détection et le bouton « Je vais bien » de l’alerte de chute.</string>
     <string name="detect_notice_restart">Après un redémarrage du téléphone, la détection attend un appui sur sa notification. Autorisez la localisation « Toujours » pour qu’elle redémarre seule.</string>
     <string name="detect_notice_fix">Autoriser</string>
-    <string name="poi_toggle">Points d'intérêt sur la carte</string>
     <string name="poi_on">Affichés</string>
     <string name="poi_off">Masqués</string>
     <string name="detail_take_me_there">Emmène-moi au départ</string>
@@ -1782,7 +1779,7 @@
     <string name="places_empty">Aucun lieu enregistré. Ajoutez-en un : il apparaît sur la carte Explorer, à un toucher de la route la plus rapide.</string>
     <string name="places_add">Ajouter un lieu</string>
     <string name="places_switch">Aller aux lieux enregistrés</string>
-    <string name="places_switch_help">Affiche vos premiers lieux sur la carte Explorer. Touchez-en un et la navigation démarre sur la route la plus rapide depuis votre position, sans enregistrer de sortie.</string>
+    <string name="places_switch_help">Affiche vos lieux comme repères sur la carte Explorer, et les premiers comme boutons sous la recherche. Touchez un bouton et la navigation démarre sur la route la plus rapide depuis votre position, sans enregistrer de trajet.</string>
     <string name="places_move_up">Monter</string>
     <string name="places_here">Ma position</string>
     <string name="places_here_failed">La position n’est pas disponible pour le moment. Choisissez une autre option.</string>
@@ -1907,4 +1904,22 @@
     <string name="auto_ride_fact_local">Les données GPS et des capteurs restent sur ce téléphone</string>
     <string name="auto_ride_fact_notification">Une notification s’affiche tant qu’il fonctionne</string>
     <string name="whats_new_526_settings">Réglages mieux rangés : chaque réglage tient sur une ligne, avec son interrupteur ou sa valeur actuelle. Touchez une ligne, ou son i, pour lire à quoi il sert et changer ses options dans un panneau.</string>
+    <string name="explore_search_hint">On va où ?</string>
+    <string name="places_all">Tous les lieux</string>
+    <string name="layers_title">Couches de la carte</string>
+    <string name="layers_fuel">Stations-service et bornes</string>
+    <string name="layers_viewpoints">Points de vue</string>
+    <string name="layers_ztl">Zones à circulation limitée (ZTL)</string>
+    <string name="pin_saved_place">Lieu enregistré</string>
+    <string name="place_edit">Modifier</string>
+    <string name="place_edit_title">Modifier le lieu</string>
+    <string name="place_icon_choose">Icône</string>
+    <string name="place_icon_pin">Repère</string>
+    <string name="place_icon_home">Maison</string>
+    <string name="place_icon_work">Travail</string>
+    <string name="place_icon_garage">Garage</string>
+    <string name="place_icon_food">Restauration</string>
+    <string name="place_icon_viewpoint">Point de vue</string>
+    <string name="place_icon_star">Favori</string>
+    <string name="whats_new_527_map_layers">Une carte plus calme : en haut, vous cherchez « On va où ? », vos lieux enregistrés sont des repères avec l’icône de votre choix, et un seul bouton Couches de la carte gère les stations-service, points de vue, spots photo, routes non goudronnées et le reste.</string>
 </resources>

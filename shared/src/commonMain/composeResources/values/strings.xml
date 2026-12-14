@@ -963,8 +963,6 @@
     <string name="route_unpaved_prefer_desc">Adventure: gravel and dirt roads are sought out where they exist. Check they suit your bike and the weather.</string>
     <string name="route_curves_lowered">The most curvy route kept using unpaved roads, so this one uses one curves level lower.</string>
     <string name="offroad_toggle">Unpaved and closed roads</string>
-    <string name="offroad_on">Shown</string>
-    <string name="offroad_off">Hidden</string>
     <string name="offroad_legend_unpaved">Unpaved road</string>
     <string name="offroad_legend_no_access">Closed to traffic</string>
     <string name="offroad_legend_note">Data from OpenStreetMap, may be incomplete.</string>
@@ -1320,7 +1318,7 @@
     <string name="tour_search_title">Find your rides</string>
     <string name="tour_search_text">Search by name, place or note, or sort and filter by bike and length.</string>
     <string name="tour_plan_title">Plan a ride on the map</string>
-    <string name="tour_plan_text">Tap the map or search a place to add stops: the route follows the roads. Pick a riding mode and your bike sets the rules, for example no motorways under 150 cc. Short of ideas? “Loop from here” finds a round ride of the length you want.</string>
+    <string name="tour_plan_text">Tap the map or search a place to add stops: the route follows the roads. Pick a riding mode and your bike sets the rules, for example no motorways under 150 cc. Short of ideas? “Loop from here” finds a round ride of the length you want. The layers button switches fuel stops, photo spots, unpaved roads and more.</string>
     <string name="tour_navigate_title">Navigate</string>
     <string name="tour_navigate_text">Voice guidance with your arrival time at the next stop and a warning when fuel range is low. At the end, Mark as done saves the outing in the ride log. Leave the app and a small window keeps showing the next turn.</string>
     <string name="tour_offline_title">Ready without signal</string>
@@ -1671,7 +1669,6 @@
     <string name="detect_notice_notifications">Notifications are off: Android hides the detection status and the crash alert’s “I am OK” button.</string>
     <string name="detect_notice_restart">After the phone restarts, detection waits for one tap on its notification. Allow location “All the time” to let it restart by itself.</string>
     <string name="detect_notice_fix">Allow</string>
-    <string name="poi_toggle">Map points of interest</string>
     <string name="poi_on">Shown</string>
     <string name="poi_off">Hidden</string>
     <string name="detail_take_me_there">Take me to the start</string>
@@ -1782,7 +1779,7 @@
     <string name="places_empty">No saved places yet. Add one and it shows up on the Explore map, one tap from the fastest road there.</string>
     <string name="places_add">Add a place</string>
     <string name="places_switch">Go to saved places</string>
-    <string name="places_switch_help">Shows your first places on the Explore map. Tap one and navigation starts on the fastest road from where you are, without saving a ride.</string>
+    <string name="places_switch_help">Shows your places as pins on the Explore map, and the first ones as buttons under the search. Tap a button and navigation starts on the fastest road from where you are, without saving a ride.</string>
     <string name="places_move_up">Move up</string>
     <string name="places_here">My position</string>
     <string name="places_here_failed">The position is not available now. Choose another option.</string>
@@ -1907,4 +1904,22 @@
     <string name="auto_ride_fact_local">GPS and sensor data stay on this phone</string>
     <string name="auto_ride_fact_notification">A notification shows while it runs</string>
     <string name="whats_new_526_settings">Tidier settings: every setting is one line, with its switch or its current value. Tap a row, or its i, to read what it does and change its options in a panel.</string>
+    <string name="explore_search_hint">Where to?</string>
+    <string name="places_all">All places</string>
+    <string name="layers_title">Map layers</string>
+    <string name="layers_fuel">Fuel and chargers</string>
+    <string name="layers_viewpoints">Viewpoints</string>
+    <string name="layers_ztl">Restricted zones (ZTL)</string>
+    <string name="pin_saved_place">Saved place</string>
+    <string name="place_edit">Edit</string>
+    <string name="place_edit_title">Edit place</string>
+    <string name="place_icon_choose">Icon</string>
+    <string name="place_icon_pin">Pin</string>
+    <string name="place_icon_home">Home</string>
+    <string name="place_icon_work">Work</string>
+    <string name="place_icon_garage">Garage</string>
+    <string name="place_icon_food">Food and drinks</string>
+    <string name="place_icon_viewpoint">Viewpoint</string>
+    <string name="place_icon_star">Favourite</string>
+    <string name="whats_new_527_map_layers">A calmer map: search “Where to?” at the top, your saved places as pins with an icon you choose, and one Map layers button for fuel, viewpoints, photo spots, unpaved roads and the rest.</string>
 </resources>

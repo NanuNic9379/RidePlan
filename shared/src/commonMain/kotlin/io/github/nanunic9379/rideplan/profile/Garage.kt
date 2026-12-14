@@ -210,6 +210,8 @@ data class AppSettings(
     val fuelStationsOnMap: Boolean = true,
     /** Show viewpoint pins on the map; the map's POI button turns it with the fuel and camera pins. */
     val viewpointsOnMap: Boolean = true,
+    /** Draw the possible restricted zones (ZTL) on the Explore map; one switch of the map layers (#500). */
+    val ztlOnMap: Boolean = true,
     /** Show the estimated fuel and cost in the ride sheet (#405). */
     val fuelEstimate: Boolean = true,
     /** Fuel price per litre typed by the rider (#405); null = no cost shown, only the litres. */
@@ -218,7 +220,7 @@ data class AppSettings(
     val tollEstimate: Boolean = true,
     /** Warn on the ride sheet when a ride received by link computes differently from the sender's (#105). */
     val routeDiffWarning: Boolean = true,
-    /** "Go to" saved places (home, work) in the Explore row (#170): off hides the row. */
+    /** Saved places (home, work) on the Explore map (#170): the "Go to" pills and, since #501, their pins. Off hides both. */
     val quickPlaces: Boolean = true,
     /**
      * "Search online" under the place search while planning (#90): the typed text goes to the

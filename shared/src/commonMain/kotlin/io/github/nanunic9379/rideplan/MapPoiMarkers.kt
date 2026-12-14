@@ -1,22 +1,8 @@
 package io.github.nanunic9379.rideplan
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import io.github.nanunic9379.rideplan.resources.Res
-import io.github.nanunic9379.rideplan.resources.poi_off
-import io.github.nanunic9379.rideplan.resources.poi_on
-import io.github.nanunic9379.rideplan.resources.poi_toggle
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -186,26 +172,12 @@ private fun MarkerLayer(
     )
 }
 
-private fun pinClick(kind: PinKind, features: List<Feature<*, JsonObject?>>, onPinTap: (MapPin) -> Unit): ClickResult {
+internal fun pinClick(kind: PinKind, features: List<Feature<*, JsonObject?>>, onPinTap: (MapPin) -> Unit): ClickResult {
     val f = features.firstOrNull()
     val p = (f?.geometry as? Point)?.coordinates
     return if (f == null || p == null) ClickResult.Pass else {
         fun text(key: String) = f.properties?.get(key)?.jsonPrimitive?.contentOrNull
         onPinTap(MapPin(kind, LatLon(p.latitude, p.longitude), text("name"), text("brand")))
         ClickResult.Consume
-    }
-}
-
-/** Map button (#403): hides or shows the fuel, charger, viewpoint and speed camera pins together. */
-@Composable
-internal fun MapPoiToggle(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    val state = stringResource(if (on) Res.string.poi_on else Res.string.poi_off)
-    SmallFloatingActionButton(
-        onClick = onToggle,
-        modifier = modifier.size(io.github.nanunic9379.rideplan.ui.Touch.Glove).semantics { role = Role.Switch; stateDescription = state },
-        containerColor = if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-    ) {
-        Icon(AppIcons.Pin, contentDescription = stringResource(Res.string.poi_toggle))
     }
 }

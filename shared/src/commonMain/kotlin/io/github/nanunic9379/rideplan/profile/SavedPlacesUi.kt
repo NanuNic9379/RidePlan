@@ -1,7 +1,10 @@
 package io.github.nanunic9379.rideplan.profile
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -9,6 +12,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import io.github.nanunic9379.rideplan.ui.Touch
+import io.github.nanunic9379.rideplan.resources.place_edit
+import io.github.nanunic9379.rideplan.resources.place_edit_title
+import io.github.nanunic9379.rideplan.resources.place_icon_choose
 import androidx.compose.runtime.LaunchedEffect
 import io.github.nanunic9379.rideplan.ride.PlaceResult
 import kotlinx.coroutines.CancellationException
@@ -75,6 +89,7 @@ fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = n
 ) {
     val places = store.data.places
     var adding by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<SavedPlace?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // The switch lives with the places: off hides the row on the Explore map.
         SwitchRow(AppIcons.Pin, stringResource(Res.string.places_switch), stringResource(Res.string.places_switch_help), store.data.settings.quickPlaces) { v ->
@@ -86,7 +101,11 @@ fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = n
         }
         places.forEachIndexed { i, p ->
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(p.pin.vector, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 12.dp))
                 Text(p.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextButton(onClick = { editing = p }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(Res.string.place_edit))
+                }
                 if (i > 0) {
                     TextButton(onClick = { store.update { it.movePlaceUp(p.id) } }, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(stringResource(Res.string.places_move_up))
@@ -110,11 +129,72 @@ fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = n
         val candidates = remember(store.data) {
             PrivateZones.candidates(store.data.rides, emptyList()).filter { c -> places.none { distanceM(it.point, c.point) <= 100 } }.take(5)
         }
-        AddPlaceDialog(candidates, locate, searchPlaces, onDismiss = { adding = false }) { place, name ->
+        AddPlaceDialog(candidates, locate, searchPlaces, onDismiss = { adding = false }) { place, name, icon ->
             adding = false
-            store.update { it.savePlace(SavedPlace.of(ProfileData.newId(), name, place, name)) }
+            store.update { it.savePlace(SavedPlace.of(ProfileData.newId(), name, place, name, icon)) }
         }
     }
+    editing?.let { place ->
+        EditPlaceDialog(place, onDismiss = { editing = null }) { name, icon ->
+            editing = null
+            // Same id: the place keeps its position in the list and on the map.
+            store.update { it.savePlace(place.copy(name = name.trim().take(SavedPlace.MAX_NAME).ifBlank { place.name }, icon = icon.key)) }
+        }
+    }
+}
+
+/**
+ * The pins a place can wear (#501), one round 48 dp button each: icon on a tinted disc when
+ * picked. TalkBack reads the icon's name and whether it is the selected one.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun PlaceIconPicker(selected: PlaceIcon, onSelect: (PlaceIcon) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(Res.string.place_icon_choose), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PlaceIcon.entries.forEach { icon ->
+                val on = icon == selected
+                val label = stringResource(icon.label)
+                Surface(
+                    shape = CircleShape,
+                    color = if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(Touch.Min).selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(icon) })
+                        .semantics { contentDescription = label },
+                ) {
+                    Box(contentAlignment = Alignment.Center) { Icon(icon.vector, contentDescription = null) }
+                }
+            }
+        }
+    }
+}
+
+/** Renames a saved place and changes its pin (#501). */
+@Composable
+private fun EditPlaceDialog(place: SavedPlace, onDismiss: () -> Unit, onSave: (name: String, icon: PlaceIcon) -> Unit) {
+    var name by remember { mutableStateOf(place.name) }
+    var icon by remember { mutableStateOf(place.pin) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.place_edit_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(SavedPlace.MAX_NAME) },
+                    label = { Text(stringResource(Res.string.zones_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                PlaceIconPicker(icon, onSelect = { icon = it })
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onSave(name, icon) }, enabled = name.isNotBlank(), shape = Radius.Control) { Text(stringResource(Res.string.zones_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.route_cancel)) } },
+    )
 }
 
 private fun distanceM(a: LatLon, b: LatLon): Double = io.github.nanunic9379.rideplan.ride.distanceKm(a, b) * 1000
@@ -125,8 +205,9 @@ private fun AddPlaceDialog(
     locate: (suspend () -> LatLon?)?,
     searchPlaces: (suspend (String) -> List<PlaceResult>)?,
     onDismiss: () -> Unit,
-    onSave: (place: LatLon, name: String) -> Unit,
+    onSave: (place: LatLon, name: String, icon: PlaceIcon) -> Unit,
 ) {
+    var icon by remember { mutableStateOf(PlaceIcon.PIN) }
     // Index in candidates; HERE = the phone's position; OTHER = coordinates typed by hand.
     var picked by remember { mutableStateOf(if (candidates.isEmpty() && locate == null && searchPlaces == null) OTHER else if (candidates.isEmpty()) HERE else 0) }
     var coords by remember { mutableStateOf("") }
@@ -253,10 +334,11 @@ private fun AddPlaceDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                PlaceIconPicker(icon, onSelect = { icon = it })
             }
         },
         confirmButton = {
-            Button(onClick = { place?.let { onSave(it, name.ifBlank { defaultName }) } }, enabled = place != null, shape = Radius.Control) {
+            Button(onClick = { place?.let { onSave(it, name.ifBlank { defaultName }, icon) } }, enabled = place != null, shape = Radius.Control) {
                 Text(stringResource(Res.string.zones_save))
             }
         },

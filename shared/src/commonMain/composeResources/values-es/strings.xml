@@ -963,8 +963,6 @@
     <string name="route_unpaved_prefer_desc">Aventura: se buscan pistas de grava y tierra donde las haya. Comprueba que sean aptas para tu moto y el tiempo.</string>
     <string name="route_curves_lowered">La ruta más curvada seguía pasando por caminos sin asfaltar, así que esta usa un nivel de curvas menos.</string>
     <string name="offroad_toggle">Caminos sin asfaltar y cerrados</string>
-    <string name="offroad_on">Visibles</string>
-    <string name="offroad_off">Ocultos</string>
     <string name="offroad_legend_unpaved">Camino sin asfaltar</string>
     <string name="offroad_legend_no_access">Cerrado al tráfico</string>
     <string name="offroad_legend_note">Datos de OpenStreetMap, pueden estar incompletos.</string>
@@ -1320,7 +1318,7 @@
     <string name="tour_search_title">Encuentra tus rutas</string>
     <string name="tour_search_text">Busca por nombre, lugar o nota, u ordena y filtra por moto y longitud.</string>
     <string name="tour_plan_title">Planifica una ruta en el mapa</string>
-    <string name="tour_plan_text">Toca el mapa o busca un lugar para añadir paradas: la ruta sigue las carreteras. Elige un modo de conducción y tu moto pone las reglas, por ejemplo nada de autopistas por debajo de 150 cc. ¿Sin ideas? «Ruta circular desde aquí» encuentra una vuelta de la longitud que quieras.</string>
+    <string name="tour_plan_text">Toca el mapa o busca un lugar para añadir paradas: la ruta sigue las carreteras. Elige un modo de conducción y tu moto pone las reglas, por ejemplo nada de autopistas por debajo de 150 cc. ¿Sin ideas? «Ruta circular desde aquí» encuentra una vuelta de la longitud que quieras. El botón de capas activa gasolineras, puntos de foto, carreteras sin asfaltar y más.</string>
     <string name="tour_navigate_title">Navegar</string>
     <string name="tour_navigate_text">Guía por voz con tu hora de llegada a la próxima parada y un aviso cuando queda poca autonomía. Al final, Marcar como hecha guarda la salida en el diario de salidas. Si sales de la app, una pequeña ventana sigue mostrando el próximo giro.</string>
     <string name="tour_offline_title">Listo sin cobertura</string>
@@ -1671,7 +1669,6 @@
     <string name="detect_notice_notifications">Las notificaciones están desactivadas: Android oculta el estado de la detección y el botón «Estoy bien» de la alerta de caída.</string>
     <string name="detect_notice_restart">Tras reiniciar el teléfono, la detección espera un toque en su notificación. Permite la ubicación «Todo el tiempo» para que se reactive sola.</string>
     <string name="detect_notice_fix">Permitir</string>
-    <string name="poi_toggle">Puntos de interés en el mapa</string>
     <string name="poi_on">Visibles</string>
     <string name="poi_off">Ocultos</string>
     <string name="detail_take_me_there">Llévame al inicio</string>
@@ -1782,7 +1779,7 @@
     <string name="places_empty">Aún no hay lugares guardados. Añade uno y aparecerá en el mapa Explorar, a un toque de la carretera más rápida.</string>
     <string name="places_add">Añadir un lugar</string>
     <string name="places_switch">Ir a lugares guardados</string>
-    <string name="places_switch_help">Muestra tus primeros lugares en el mapa Explorar. Toca uno y la navegación empieza por la carretera más rápida desde donde estás, sin guardar una ruta.</string>
+    <string name="places_switch_help">Muestra tus lugares como marcadores en el mapa Explorar, y los primeros como botones bajo la búsqueda. Toca un botón y la navegación empieza por la carretera más rápida desde donde estás, sin guardar una ruta.</string>
     <string name="places_move_up">Subir</string>
     <string name="places_here">Mi posición</string>
     <string name="places_here_failed">La posición no está disponible ahora. Elige otra opción.</string>
@@ -1907,4 +1904,22 @@
     <string name="auto_ride_fact_local">Los datos de GPS y sensores se quedan en este teléfono</string>
     <string name="auto_ride_fact_notification">Se muestra una notificación mientras funciona</string>
     <string name="whats_new_526_settings">Ajustes más ordenados: cada ajuste es una línea, con su interruptor o su valor actual. Toca una fila, o su i, para leer qué hace y cambiar sus opciones en un panel.</string>
+    <string name="explore_search_hint">¿A dónde vamos?</string>
+    <string name="places_all">Todos los sitios</string>
+    <string name="layers_title">Capas del mapa</string>
+    <string name="layers_fuel">Gasolineras y cargadores</string>
+    <string name="layers_viewpoints">Miradores</string>
+    <string name="layers_ztl">Zonas restringidas (ZTL)</string>
+    <string name="pin_saved_place">Lugar guardado</string>
+    <string name="place_edit">Editar</string>
+    <string name="place_edit_title">Editar lugar</string>
+    <string name="place_icon_choose">Icono</string>
+    <string name="place_icon_pin">Marcador</string>
+    <string name="place_icon_home">Casa</string>
+    <string name="place_icon_work">Trabajo</string>
+    <string name="place_icon_garage">Garaje</string>
+    <string name="place_icon_food">Comida y bebida</string>
+    <string name="place_icon_viewpoint">Mirador</string>
+    <string name="place_icon_star">Favorito</string>
+    <string name="whats_new_527_map_layers">Un mapa más tranquilo: arriba buscas «¿A dónde vamos?», tus lugares guardados aparecen como marcadores con el icono que elijas, y un solo botón Capas del mapa controla gasolineras, miradores, puntos de foto, carreteras sin asfaltar y lo demás.</string>
 </resources>

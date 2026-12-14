@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,23 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.offroad_legend_no_access
 import io.github.nanunic9379.rideplan.resources.offroad_legend_note
 import io.github.nanunic9379.rideplan.resources.offroad_legend_unpaved
 import io.github.nanunic9379.rideplan.resources.offroad_legend_zoom
-import io.github.nanunic9379.rideplan.resources.offroad_off
-import io.github.nanunic9379.rideplan.resources.offroad_on
-import io.github.nanunic9379.rideplan.resources.offroad_toggle
-import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.scaledByText
-import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.stringResource
 import org.maplibre.compose.expressions.dsl.all
 import org.maplibre.compose.expressions.dsl.any
@@ -105,22 +94,8 @@ fun OffroadLayers(colors: OffroadColors) {
     )
 }
 
-/** The Explore map's switch for the overlay: a 56 dp button, highlighted when on. */
-@Composable
-fun OffroadToggle(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    val state = stringResource(if (on) Res.string.offroad_on else Res.string.offroad_off)
-    SmallFloatingActionButton(
-        onClick = onToggle,
-        modifier = modifier.size(Touch.Glove).semantics { role = Role.Switch; stateDescription = state },
-        containerColor = if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-    ) {
-        Icon(AppIcons.Landscape, contentDescription = stringResource(Res.string.offroad_toggle))
-    }
-}
-
 /**
- * The small legend shown while the overlay is on. "Zoom in" only while the map is zoomed out
+ * The small legend of the overlay, shown in the map layers sheet under its switch. "Zoom in" only while the map is zoomed out
  * below the overlay ([zoom] read on each camera move, #222).
  */
 @Composable
@@ -164,14 +139,5 @@ private fun LegendRow(color: Color, dash: Float, label: String) {
             )
         }
         Text(label, style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
-/** The toggle, with the legend under it while the overlay is on (top right of Explore). */
-@Composable
-fun OffroadControls(on: Boolean, onToggle: () -> Unit, colors: OffroadColors, zoom: () -> Double, modifier: Modifier = Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OffroadToggle(on, onToggle)
-        if (on) OffroadLegend(colors, zoom)
     }
 }

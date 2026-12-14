@@ -15,8 +15,16 @@ data class SavedPlace(
     val name: String,
     val lat: Double,
     val lon: Double,
+    /**
+     * The pin the rider picked (#501), as the [PlaceIcon.key]. A text key, not an enum, so a place
+     * saved before icons existed (no key: [PlaceIcon.PIN]) or by a newer version still loads.
+     */
+    val icon: String = PlaceIcon.PIN.key,
 ) {
     val point: LatLon get() = LatLon(lat, lon)
+
+    /** The icon of the pin; an unknown key reads as the plain pin. */
+    val pin: PlaceIcon get() = PlaceIcon.of(icon)
 
     companion object {
         const val MAX_NAME = 30
@@ -28,8 +36,27 @@ data class SavedPlace(
         const val QUICK = 4
 
         /** A place with a clean name; a blank one falls back to [defaultName]. */
-        fun of(id: String, name: String, point: LatLon, defaultName: String): SavedPlace =
-            SavedPlace(id, name.trim().take(MAX_NAME).ifBlank { defaultName }, point.lat, point.lon)
+        fun of(id: String, name: String, point: LatLon, defaultName: String, icon: PlaceIcon = PlaceIcon.PIN): SavedPlace =
+            SavedPlace(id, name.trim().take(MAX_NAME).ifBlank { defaultName }, point.lat, point.lon, icon.key)
+    }
+}
+
+/**
+ * The small set of pins a saved place can wear (#501): on the map and in the list the rider
+ * knows a place by its icon before reading its name. [key] is what the profile stores.
+ */
+enum class PlaceIcon(val key: String) {
+    PIN("pin"),
+    HOME("home"),
+    WORK("work"),
+    GARAGE("garage"),
+    FOOD("food"),
+    VIEWPOINT("viewpoint"),
+    STAR("star");
+
+    companion object {
+        /** The icon stored under [key]; the plain pin when the key is unknown or missing. */
+        fun of(key: String?): PlaceIcon = entries.firstOrNull { it.key == key } ?: PIN
     }
 }
 

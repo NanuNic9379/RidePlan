@@ -962,8 +962,6 @@
     <string name="route_unpaved_prefer_desc">Abenteuer: Schotter- und Feldwege werden gesucht, wo es sie gibt. Prüfe, ob sie zu deinem Motorrad und dem Wetter passen.</string>
     <string name="route_curves_lowered">Die kurvigste Route führte weiter über unbefestigte Straßen, daher nutzt diese eine Kurvenstufe weniger.</string>
     <string name="offroad_toggle">Unbefestigte und gesperrte Straßen</string>
-    <string name="offroad_on">Angezeigt</string>
-    <string name="offroad_off">Ausgeblendet</string>
     <string name="offroad_legend_unpaved">Unbefestigte Straße</string>
     <string name="offroad_legend_no_access">Für den Verkehr gesperrt</string>
     <string name="offroad_legend_note">Daten von OpenStreetMap, eventuell unvollständig.</string>
@@ -1319,7 +1317,7 @@
     <string name="tour_search_title">Deine Touren finden</string>
     <string name="tour_search_text">Suche nach Name, Ort oder Notiz, oder sortiere und filtere nach Motorrad und Länge.</string>
     <string name="tour_plan_title">Tour auf der Karte planen</string>
-    <string name="tour_plan_text">Tippe auf die Karte oder suche einen Ort, um Stopps hinzuzufügen: Die Route folgt den Straßen. Wähle einen Fahrmodus, und dein Motorrad bestimmt die Regeln, zum Beispiel keine Autobahn unter 150 cm³. Keine Idee? „Rundtour von hier“ findet eine Runde in der gewünschten Länge.</string>
+    <string name="tour_plan_text">Tippe auf die Karte oder suche einen Ort, um Stopps hinzuzufügen: Die Route folgt den Straßen. Wähle einen Fahrmodus, und dein Motorrad bestimmt die Regeln, zum Beispiel keine Autobahn unter 150 cm³. Keine Idee? „Rundtour von hier“ findet eine Runde in der gewünschten Länge. Mit der Ebenen-Schaltfläche schaltest du Tankstellen, Fotospots, unbefestigte Straßen und mehr ein oder aus.</string>
     <string name="tour_navigate_title">Navigieren</string>
     <string name="tour_navigate_text">Sprachführung mit deiner Ankunftszeit am nächsten Stopp und einer Warnung, wenn die Reichweite knapp wird. Am Ende speichert Als gefahren markieren die Ausfahrt im Fahrtenbuch. Verlässt du die App, zeigt ein kleines Fenster weiter die nächste Abbiegung.</string>
     <string name="tour_offline_title">Bereit ohne Empfang</string>
@@ -1670,7 +1668,6 @@
     <string name="detect_notice_notifications">Benachrichtigungen sind aus: Android blendet den Status der Erkennung und die Taste „Mir geht es gut“ des Sturzalarms aus.</string>
     <string name="detect_notice_restart">Nach einem Neustart des Telefons wartet die Erkennung auf einen Tipp auf ihre Benachrichtigung. Erlaube den Standort „Immer“, damit sie von selbst wieder startet.</string>
     <string name="detect_notice_fix">Erlauben</string>
-    <string name="poi_toggle">Interessante Orte auf der Karte</string>
     <string name="poi_on">Angezeigt</string>
     <string name="poi_off">Ausgeblendet</string>
     <string name="detail_take_me_there">Bring mich zum Start</string>
@@ -1781,7 +1778,7 @@
     <string name="places_empty">Noch keine gespeicherten Orte. Füge einen hinzu, und er erscheint auf der Entdecken-Karte, einen Tipp von der schnellsten Straße entfernt.</string>
     <string name="places_add">Ort hinzufügen</string>
     <string name="places_switch">Zu gespeicherten Orten fahren</string>
-    <string name="places_switch_help">Zeigt deine ersten Orte auf der Entdecken-Karte. Tippe auf einen, und die Navigation startet auf der schnellsten Straße von deinem Standort, ohne eine Tour zu speichern.</string>
+    <string name="places_switch_help">Zeigt deine Orte als Markierungen auf der Erkunden-Karte und die ersten als Schaltflächen unter der Suche. Tippe eine Schaltfläche an, und die Navigation startet auf der schnellsten Straße von deinem Standort, ohne eine Fahrt zu speichern.</string>
     <string name="places_move_up">Nach oben</string>
     <string name="places_here">Meine Position</string>
     <string name="places_here_failed">Die Position ist gerade nicht verfügbar. Wähle eine andere Option.</string>
@@ -1906,4 +1903,22 @@
     <string name="auto_ride_fact_local">GPS- und Sensordaten bleiben auf diesem Telefon</string>
     <string name="auto_ride_fact_notification">Eine Benachrichtigung ist sichtbar, solange es läuft</string>
     <string name="whats_new_526_settings">Aufgeräumtere Einstellungen: Jede Einstellung ist eine Zeile mit Schalter oder aktuellem Wert. Tippe auf eine Zeile oder ihr i, um zu lesen, was sie tut, und ihre Optionen in einem Fenster zu ändern.</string>
+    <string name="explore_search_hint">Wohin soll es gehen?</string>
+    <string name="places_all">Alle Orte</string>
+    <string name="layers_title">Kartenebenen</string>
+    <string name="layers_fuel">Tankstellen und Ladesäulen</string>
+    <string name="layers_viewpoints">Aussichtspunkte</string>
+    <string name="layers_ztl">Verkehrsbeschränkte Zonen (ZTL)</string>
+    <string name="pin_saved_place">Gespeicherter Ort</string>
+    <string name="place_edit">Ändern</string>
+    <string name="place_edit_title">Ort bearbeiten</string>
+    <string name="place_icon_choose">Symbol</string>
+    <string name="place_icon_pin">Markierung</string>
+    <string name="place_icon_home">Zuhause</string>
+    <string name="place_icon_work">Arbeit</string>
+    <string name="place_icon_garage">Garage</string>
+    <string name="place_icon_food">Essen und Trinken</string>
+    <string name="place_icon_viewpoint">Aussichtspunkt</string>
+    <string name="place_icon_star">Favorit</string>
+    <string name="whats_new_527_map_layers">Eine ruhigere Karte: Oben suchst du „Wohin soll es gehen?“, deine gespeicherten Orte erscheinen als Markierungen mit einem Symbol deiner Wahl, und eine Schaltfläche Kartenebenen steuert Tankstellen, Aussichtspunkte, Fotospots, unbefestigte Straßen und den Rest.</string>
 </resources>

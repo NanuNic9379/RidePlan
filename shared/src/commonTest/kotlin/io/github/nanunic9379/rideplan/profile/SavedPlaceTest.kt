@@ -100,4 +100,34 @@ class SavedPlaceTest {
         assertFalse(rides.quickTrip)
         assertNull(rides.ride)
     }
+
+    @Test
+    fun aPlaceSavedBeforeIconsKeepsTheDefaultPin() {
+        val json = """{"version":1,"profile":{"id":"abc","name":"Nico","bike":"","welcomed":true,"createdAt":1000},"places":[{"id":"a","name":"Home","lat":45.0,"lon":9.0}]}"""
+        val d = ProfileStore.decode(json)!!
+        assertEquals(PlaceIcon.PIN, d.places.single().pin)
+    }
+
+    @Test
+    fun theChosenIconSurvivesTheFileAndAnUnknownKeyReadsAsThePin() {
+        val d = data().savePlace(SavedPlace.of("a", "Garage", here, "Place", PlaceIcon.GARAGE)).savePlace(SavedPlace("b", "Odd", 1.0, 2.0, "from-the-future"))
+        val back = ProfileStore.decode(ProfileStore.encode(d))!!
+        assertEquals(PlaceIcon.GARAGE, back.places[0].pin)
+        assertEquals(PlaceIcon.PIN, back.places[1].pin)
+        assertEquals("from-the-future", back.places[1].icon)
+    }
+
+    @Test
+    fun editingAPlaceKeepsItsIdAndPosition() {
+        val d = data().savePlace(place("a")).savePlace(place("b"))
+        val edited = d.savePlace(place("a").copy(name = "Work", icon = PlaceIcon.WORK.key))
+        assertEquals(listOf("a", "b"), edited.places.map { it.id })
+        assertEquals(PlaceIcon.WORK, edited.places.first().pin)
+    }
+
+    @Test
+    fun everyIconHasItsOwnKey() {
+        assertEquals(PlaceIcon.entries.size, PlaceIcon.entries.map { it.key }.toSet().size)
+        PlaceIcon.entries.forEach { assertEquals(it, PlaceIcon.of(it.key)) }
+    }
 }
