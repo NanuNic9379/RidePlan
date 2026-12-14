@@ -69,6 +69,8 @@ Flows in detail: [Data flows](data-flows.md).
 
 Stored in the profile file ([Data model](data-model.md)); defaults are those in code.
 
+In the app every setting is one line (`SettingRow`): its name and a switch or its current value. Tapping the row or its "i" opens a sheet with the explanation, a few key facts, the sub-options and the same switch. Rows are grouped into cards: Riding, Planning, Map and data, Ride statistics, Look and language, People and privacy, then the app itself.
+
 | Setting | Default | Meaning |
 |---|---|---|
 | Units | Automatic | Km or miles, from the phone country when automatic |

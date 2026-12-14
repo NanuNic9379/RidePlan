@@ -1894,4 +1894,16 @@
     <string name="place_kind_castle">Burg</string>
     <string name="place_kind_lake">See</string>
     <string name="whats_new_525_place_search">Orte offline suchen beim Planen: Tippe einen Ort, einen Pass oder einen Gipfel ein, etwa Passo Gavia oder Bormio, und er wird in den Straßendaten auf deinem Handy gefunden, auch ohne Empfang. Der Stopp kommt dorthin, wo er den kleinsten Umweg macht. Online-Suche nur, wenn du darauf tippst, und abschaltbar.</string>
+    <string name="setting_done">Fertig</string>
+    <string name="setting_details">Details</string>
+    <string name="settings_group_riding">Unterwegs</string>
+    <string name="settings_group_planning">Planung</string>
+    <string name="settings_group_maps">Karte und Daten</string>
+    <string name="settings_group_stats">Fahrstatistik</string>
+    <string name="settings_group_look">Aussehen und Sprache</string>
+    <string name="settings_group_people">Menschen und Datenschutz</string>
+    <string name="auto_ride_fact_stays">Bleibt an, auch nach einem Neustart, bis du es ausschaltest</string>
+    <string name="auto_ride_fact_local">GPS- und Sensordaten bleiben auf diesem Telefon</string>
+    <string name="auto_ride_fact_notification">Eine Benachrichtigung ist sichtbar, solange es läuft</string>
+    <string name="whats_new_526_settings">Aufgeräumtere Einstellungen: Jede Einstellung ist eine Zeile mit Schalter oder aktuellem Wert. Tippe auf eine Zeile oder ihr i, um zu lesen, was sie tut, und ihre Optionen in einem Fenster zu ändern.</string>
 </resources>
