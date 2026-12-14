@@ -219,4 +219,31 @@ class RideWeatherTest {
         val f = RideForecast(0, day, key, emptyList())
         assertEquals(key, f.key)
     }
+
+    @Test
+    fun shouldFetchByItself() {
+        val samples = RideWeather.samples(table, ride.stops, midnight)
+        val key = RideWeather.key(day, samples)
+        val now = utc("2026-12-12T10:00:00Z")
+        val fresh = RideForecast(now - 3_600_000L, day, key, emptyList())
+        // Nothing kept yet: ask.
+        assertTrue(RideWeather.shouldFetch(null, key, now, hasSamples = true))
+        // Nothing to ask (no stop within the forecast's reach): never, kept or not.
+        assertFalse(RideWeather.shouldFetch(null, key, now, hasSamples = false))
+        assertFalse(RideWeather.shouldFetch(fresh.copy(key = "other"), key, now, hasSamples = false))
+        // Kept for this ride, day and times, and recent: no request.
+        assertFalse(RideWeather.shouldFetch(fresh, key, now, hasSamples = true))
+        // Another day (the day arrows) or other times or stops: ask again.
+        assertTrue(RideWeather.shouldFetch(fresh, RideWeather.key(day + 1, samples), now, hasSamples = true))
+        val later = RideWeather.samples(table, ride.stops, midnight + 2 * 3_600_000L)
+        assertTrue(RideWeather.shouldFetch(fresh, RideWeather.key(day, later), now, hasSamples = true))
+        // Old: just before the threshold it is kept, from the threshold it is asked again.
+        val at = now - RideWeather.REFRESH_AFTER_MILLIS
+        assertFalse(RideWeather.shouldFetch(fresh.copy(fetchedAt = at + 1), key, now, hasSamples = true))
+        assertTrue(RideWeather.shouldFetch(fresh.copy(fetchedAt = at), key, now, hasSamples = true))
+        // Dated in the future (the clock moved back): ask again.
+        assertTrue(RideWeather.shouldFetch(fresh.copy(fetchedAt = now + 60_000L), key, now, hasSamples = true))
+        // Right after a fetch: no loop.
+        assertFalse(RideWeather.shouldFetch(fresh.copy(fetchedAt = now), key, now, hasSamples = true))
+    }
 }

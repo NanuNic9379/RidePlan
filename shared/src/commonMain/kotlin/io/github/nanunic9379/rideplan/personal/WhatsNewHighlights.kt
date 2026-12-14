@@ -40,6 +40,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_526_settings
 import io.github.nanunic9379.rideplan.resources.whats_new_527_map_layers
 import io.github.nanunic9379.rideplan.resources.whats_new_528_simpler_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_529_settings_screens
+import io.github.nanunic9379.rideplan.resources.whats_new_531_auto_weather
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -207,6 +208,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             529,
             listOf(Highlight(AppIcons.Settings, Res.string.whats_new_529_settings_screens)),
+        ),
+        // The forecast along the route loads and refreshes by itself, no button (#520).
+        WhatsNewRelease(
+            531,
+            listOf(Highlight(AppIcons.Cloud, Res.string.whats_new_531_auto_weather)),
         ),
     )
 
