@@ -433,7 +433,6 @@
     <string name="log_empty_title">No outings yet</string>
     <string name="log_empty">Each time you mark a ride as done, a line appears here.</string>
     <string name="privacy_title">Data and privacy</string>
-    <string name="privacy_sub">Backup, export, delete</string>
     <string name="privacy_leaves">What leaves the phone</string>
     <string name="privacy_never">Never</string>
     <string name="privacy_never_text">Profile, rides, notes, ride log, bikes, private zones</string>
@@ -511,20 +510,14 @@
     <string name="mapdata_delete_title">Delete this road data?</string>
     <string name="info_title">About and updates</string>
     <string name="info_version">Version %1$s</string>
-    <string name="update_check_start">Check automatically</string>
     <string name="update_check_text">When you open the app or come back to it, asks GitHub whether there is a new version</string>
     <string name="info_source">Source code</string>
-    <string name="info_source_text">Source available, on GitHub</string>
     <string name="info_licences">Licences</string>
-    <string name="info_licences_text">OpenStreetMap, OpenFreeMap, MapLibre, Valhalla</string>
     <string name="info_privacy">Privacy policy</string>
     <string name="info_coffee">Buy me a coffee</string>
-    <string name="info_coffee_text">If RidePlan is useful to you: it opens in the browser</string>
     <string name="info_facebook">Facebook</string>
     <string name="info_instagram">Instagram</string>
-    <string name="info_social_text">News and releases: it opens in the browser</string>
     <string name="info_report">Report a problem</string>
-    <string name="info_report_text">Opens your mail app with a draft. Nothing is sent until you press send.</string>
     <string name="crash_report_title">RidePlan closed unexpectedly last time</string>
     <string name="crash_report_text">Share the report to help fix it? It has the error, app version, Android version and phone model, no places or rides. Nothing is sent unless you choose where to share it.</string>
     <string name="crash_report_share">Share</string>
@@ -702,8 +695,6 @@
     <string name="fuel_unknown">Fuel stations unknown here: the road data on the phone does not list them.</string>
     <string name="fuel_hide">Hide stations</string>
     <string name="fuel_station">Fuel station</string>
-    <string name="fuel_map_toggle">Show fuel stations on the map</string>
-    <string name="fuel_map_help">Show fuel station pins (orange) and EV chargers (blue) while exploring or viewing a ride. Add one to the ride only when you choose “Refuel here”.</string>
     <string name="fuel_refuel_here">Refuel here</string>
     <plurals name="fuel_show">
         <item quantity="one">Show 1 station along the ride</item>
@@ -927,7 +918,6 @@
     <string name="ztl_time_change">Change time</string>
     <string name="ztl_avoid">Route avoiding this zone</string>
     <string name="speed_cameras">Speed cameras</string>
-    <string name="speed_cameras_text">Fixed cameras from OpenStreetMap, on the ride map and while navigating. Only in Italy: in other countries these warnings may be illegal.</string>
     <string name="now_playing_title">Now playing during navigation</string>
     <string name="now_playing_text">Show the current track and media controls on the map. Requires optional notification access. Tap the round icon to open the controls, the arrow to fold them back; long-press the icon to hide it until the next track.</string>
     <string name="now_playing_access_hint">Allow RidePlan notification access in Android settings to use this feature.</string>
@@ -1020,8 +1010,6 @@
     <string name="licences_libraries">Libraries</string>
     <string name="licences_data">Data</string>
     <string name="photo_spots_title">Photo spots</string>
-    <string name="photo_spots_map_toggle">Show photo spots on the map</string>
-    <string name="photo_spots_map_help">Show your enabled photographer places while exploring or viewing a ride</string>
     <string name="photo_spots_manage">Manage photo spots</string>
     <string name="photo_spots_count">%1$d saved places</string>
     <string name="photo_spots_help">Save places where you usually take photos. Spots stay on this device until you publish one; add an optional link to your photo gallery.</string>
@@ -1071,7 +1059,6 @@
     <string name="whats_new_201_map_markers">Map features are easier to tell apart: each type now has its own pin.</string>
     <string name="whats_new_202_first_launch">A short summary now appears after an update or installation. You can open it again from Info &amp; updates.</string>
     <string name="whats_new_open">What’s new</string>
-    <string name="whats_new_open_sub">See the latest release highlights</string>
     <string name="whats_new_done">Got it</string>
     <string name="whats_new_all_changes">See all changes</string>
     <string name="whats_new_take_tour">Take the tour</string>
@@ -1302,9 +1289,8 @@
     </plurals>
     <!-- Guided tour (#295) -->
     <string name="tour_open">Guided tour</string>
-    <string name="tour_open_sub">A quick look at what RidePlan can do</string>
     <string name="tour_offer_title">Take a quick tour?</string>
-    <string name="tour_offer_text">A short tour lights up the main buttons and shows what RidePlan records on your rides. You can skip it now and find it later in You, About and updates.</string>
+    <string name="tour_offer_text">A short tour lights up the main buttons and shows what RidePlan records on your rides. You can skip it now and find it later in Settings, About and updates.</string>
     <string name="tour_offer_start">Start the tour</string>
     <string name="tour_offer_later">Not now</string>
     <string name="tour_progress">Step %1$d of %2$d</string>
@@ -1338,7 +1324,7 @@
     <string name="tour_report_text">At the end of a navigation RidePlan can make a PDF with distance, times and every curve. It is made on the phone and goes nowhere unless you share it.</string>
     <string name="tour_crash_title">Crash alert</string>
     <string name="tour_crash_text">While you navigate, RidePlan can warn the contacts you choose if it detects a crash. First a countdown and a big I'm OK button let you stop it. You turn it on in Settings.</string>
-    <string name="tour_reopen_hint">You can open this tour again from You, About and updates.</string>
+    <string name="tour_reopen_hint">You can open this tour again from Settings, About and updates.</string>
     <string name="lean_how_button">How is this calculated</string>
     <string name="lean_how_title">How these figures are calculated</string>
     <string name="lean_how_lean">Lean: the phone’s gyroscope and accelerometer, read 20 times a second, give the angle between the bike and the vertical, in degrees. It works only with the phone fixed firmly to the handlebars. It is an estimate: a few degrees off is normal.</string>
@@ -1777,8 +1763,6 @@
     <string name="places_text">Home, work, anywhere you go often. They stay on this phone: they are never added to a shared ride, a link or a report. Unlike private zones, they are saved with the exact position.</string>
     <string name="places_empty">No saved places yet. Add one and it shows up on the Explore map, one tap from the fastest road there.</string>
     <string name="places_add">Add a place</string>
-    <string name="places_switch">Go to saved places</string>
-    <string name="places_switch_help">Shows your places as pins on the Explore map, and the first ones as buttons under the search. Tap a button and navigation starts on the fastest road from where you are, without saving a ride.</string>
     <string name="places_move_up">Move up</string>
     <string name="places_here">My position</string>
     <string name="places_here_failed">The position is not available now. Choose another option.</string>
@@ -1947,8 +1931,6 @@
     <string name="know_clear_ztl">ZTL zones</string>
     <string name="know_clear_bans">roads closed to motorcycles</string>
     <string name="know_clear_borders">country rules</string>
-    <string name="know_choose">Choose which warnings to see</string>
-    <string name="know_choose_title">Warnings</string>
     <string name="know_sunset_title">You arrive after sunset</string>
     <string name="know_sunset_line">Sunset at %1$s, arrival at %2$s</string>
     <string name="know_closure_closed">%1$s closed %2$s</string>
@@ -1987,4 +1969,11 @@
         <item quantity="one">%1$d speed camera</item>
         <item quantity="other">%1$d speed cameras</item>
     </plurals>
+    <string name="settings_riding_during">While riding</string>
+    <string name="settings_riding_screen">Screen and sounds</string>
+    <string name="settings_planning_routes">Routes</string>
+    <string name="settings_planning_costs">Costs and the ride sheet</string>
+    <string name="update_auto_title">Automatic updates</string>
+    <string name="toll_estimate_never">Don't show again</string>
+    <string name="whats_new_529_settings_screens">Tidier settings: a short list of groups, each on its own screen, with every switch and value lined up on the right. Each setting now lives in one place: map layers in the Layers sheet, tolls and route warnings in Settings, Planning, and About and updates in Settings, with one switch for automatic updates.</string>
 </resources>

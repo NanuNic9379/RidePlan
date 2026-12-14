@@ -104,7 +104,8 @@ fun SettingRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (icon != null) RowIcon(icon, alpha)
-                Text(title, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge, color = titleColor)
+                // The "i" sits on the right, next to the switch, so every row ends in the same column (#516).
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = titleColor)
                 Icon(
                     AppIcons.Info,
                     contentDescription = null,

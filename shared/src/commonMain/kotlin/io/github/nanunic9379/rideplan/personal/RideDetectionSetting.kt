@@ -28,8 +28,9 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * "Automatic ride detection" (#391) as a setting row (#499): the switch on the row, the
- * explanation, the facts, the home-screen shortcut and what keeps it from working in its sheet,
- * and the consent the first time it is turned on. Used by the You tab and by Settings.
+ * explanation, the facts and the home-screen shortcut in its sheet,
+ * and the consent the first time it is turned on. Lives in Settings, Riding (#517), apart from the
+ * crash detection of Emergency, which has its own switch.
  */
 @Composable
 fun RideDetectionSetting(detection: RideDetectionActions, icon: ImageVector? = null) {
@@ -56,7 +57,6 @@ fun RideDetectionSetting(detection: RideDetectionActions, icon: ImageVector? = n
         explanation = stringResource(Res.string.auto_ride_body),
         facts = facts,
         options = {
-            if (detection.active) DetectionNoticeCard(detection)
             SettingRow(
                 stringResource(Res.string.auto_ride_shortcut),
                 // Already allowed and running: just pin it; otherwise ask first (#398).

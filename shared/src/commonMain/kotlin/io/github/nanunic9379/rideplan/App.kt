@@ -104,15 +104,6 @@ import io.github.nanunic9379.rideplan.ride.StopUndoStack
 import io.github.nanunic9379.rideplan.ride.withStopsRestored
 import io.github.nanunic9379.rideplan.resources.ready_title_ok
 import io.github.nanunic9379.rideplan.resources.ready_title_missing
-import io.github.nanunic9379.rideplan.resources.sunset_switch
-import io.github.nanunic9379.rideplan.resources.sunset_help
-import io.github.nanunic9379.rideplan.resources.toll_estimate_switch
-import io.github.nanunic9379.rideplan.resources.toll_estimate_help
-import io.github.nanunic9379.rideplan.resources.route_diff_switch
-import io.github.nanunic9379.rideplan.resources.route_diff_help
-import io.github.nanunic9379.rideplan.resources.speed_cameras
-import io.github.nanunic9379.rideplan.resources.speed_cameras_text
-import io.github.nanunic9379.rideplan.ride.WarningSwitch
 import io.github.nanunic9379.rideplan.resources.snack_undo
 import io.github.nanunic9379.rideplan.resources.stop_removed
 import io.github.nanunic9379.rideplan.ride.rememberStopInteractions
@@ -897,23 +888,6 @@ private fun MapScreen(
                             }
                         },
                         sunsetWarnings = store?.data?.settings?.sunsetWarnings == true,
-                        warningSwitches = store?.let { st ->
-                            val cfg = st.data.settings
-                            listOf(
-                                WarningSwitch(Res.string.sunset_switch, Res.string.sunset_help, cfg.sunsetWarnings) { v ->
-                                    st.update { it.copy(settings = it.settings.copy(sunsetWarnings = v)) }
-                                },
-                                WarningSwitch(Res.string.toll_estimate_switch, Res.string.toll_estimate_help, cfg.tollEstimate) { v ->
-                                    st.update { it.copy(settings = it.settings.copy(tollEstimate = v)) }
-                                },
-                                WarningSwitch(Res.string.route_diff_switch, Res.string.route_diff_help, cfg.routeDiffWarning) { v ->
-                                    st.update { it.copy(settings = it.settings.copy(routeDiffWarning = v)) }
-                                },
-                                WarningSwitch(Res.string.speed_cameras, Res.string.speed_cameras_text, cfg.speedCameras) { v ->
-                                    st.update { it.copy(settings = it.settings.copy(speedCameras = v)) }
-                                },
-                            )
-                        }.orEmpty(),
                         onKeep = store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.takeIf { it.received != null }
                             ?.let { saved -> { store.update { d -> d.keep(saved.id) } } },
                         saved = {

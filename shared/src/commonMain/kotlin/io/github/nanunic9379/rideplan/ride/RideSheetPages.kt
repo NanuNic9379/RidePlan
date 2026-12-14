@@ -59,14 +59,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.nanunic9379.rideplan.personal.SwitchRow
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.card_collapse
 import io.github.nanunic9379.rideplan.resources.card_expand
 import io.github.nanunic9379.rideplan.resources.card_saved
-import io.github.nanunic9379.rideplan.resources.know_choose
-import io.github.nanunic9379.rideplan.resources.know_choose_title
 import io.github.nanunic9379.rideplan.resources.know_clear
 import io.github.nanunic9379.rideplan.resources.know_none
 import io.github.nanunic9379.rideplan.resources.know_title
@@ -98,7 +95,6 @@ import io.github.nanunic9379.rideplan.resources.route_custom
 import io.github.nanunic9379.rideplan.resources.route_mode_balanced
 import io.github.nanunic9379.rideplan.resources.route_mode_curvy
 import io.github.nanunic9379.rideplan.resources.route_mode_fast
-import io.github.nanunic9379.rideplan.resources.route_mode_section
 import io.github.nanunic9379.rideplan.resources.stop_edit_hint
 import io.github.nanunic9379.rideplan.route.RidingMode
 import io.github.nanunic9379.rideplan.route.RouteActions
@@ -126,12 +122,11 @@ import kotlin.math.max
  * The pages behind the two rows of the ride sheet (#498). "Options" opens [OPTIONS]; "Things to
  * know" opens [KNOW]; the rest are reached from those two, one tap deeper, in the same sheet.
  */
-enum class RidePage { OPTIONS, KNOW, KNOW_SWITCHES, DAYS, FUEL_TOLLS, OFFLINE, SAVED }
+enum class RidePage { OPTIONS, KNOW, DAYS, FUEL_TOLLS, OFFLINE, SAVED }
 
 private val RidePage.parent: RidePage?
     get() = when (this) {
         RidePage.DAYS, RidePage.FUEL_TOLLS, RidePage.OFFLINE -> RidePage.OPTIONS
-        RidePage.KNOW_SWITCHES -> RidePage.KNOW
         else -> null
     }
 
@@ -139,15 +134,11 @@ private val RidePage.title: StringResource
     get() = when (this) {
         RidePage.OPTIONS -> Res.string.ride_options_title
         RidePage.KNOW -> Res.string.know_title
-        RidePage.KNOW_SWITCHES -> Res.string.know_choose_title
         RidePage.DAYS -> Res.string.ride_days_stops
         RidePage.FUEL_TOLLS -> Res.string.ride_fuel_tolls
         RidePage.OFFLINE -> Res.string.ride_offline_row
         RidePage.SAVED -> Res.string.card_saved
     }
-
-/** A switch of the warnings the rider can turn off, with its explanation, as in the settings. */
-class WarningSwitch(val label: StringResource, val help: StringResource, val checked: Boolean, val onChange: (Boolean) -> Unit)
 
 /** Everything the pages of the ride sheet need from the screen. */
 internal class RideSheetEnv(
@@ -163,7 +154,6 @@ internal class RideSheetEnv(
     val tollEstimate: Boolean,
     val onTollEstimate: ((Boolean) -> Unit)?,
     val tollRates: Map<String, TollRates.Rate>,
-    val warningSwitches: List<WarningSwitch>,
     val offlineMap: @Composable (Ride) -> Unit,
     val offlineSummary: (@Composable (Ride) -> String?)?,
     val fallbackName: String,
@@ -323,9 +313,6 @@ internal fun RideSheetPages(env: RideSheetEnv) {
                     when (page) {
                         RidePage.OPTIONS -> OptionsPage(env) { fineOpen = true }
                         RidePage.KNOW -> KnowPage(env)
-                        RidePage.KNOW_SWITCHES -> env.warningSwitches.forEach { w ->
-                            SwitchRow(null, stringResource(w.label), stringResource(w.help), w.checked, onChange = w.onChange)
-                        }
                         RidePage.DAYS -> DaysPage(env)
                         RidePage.FUEL_TOLLS -> {
                             FuelSection(state, env.routeActions, env.bike, env.fuelCost)
@@ -655,16 +642,6 @@ private fun KnowPage(env: RideSheetEnv) {
     }
     // Where the road data came from, the detour the options cost, the surface: facts, not warnings.
     RideNotes(env.ride, env.state.route)
-    if (env.warningSwitches.isNotEmpty()) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = Touch.Glove).clickable(role = Role.Button) { env.state.sheetPage = RidePage.KNOW_SWITCHES },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(Res.string.know_choose), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-        }
-    }
 }
 
 /** One warning: icon, one bold line, one muted line; a tap opens the full section under it. */

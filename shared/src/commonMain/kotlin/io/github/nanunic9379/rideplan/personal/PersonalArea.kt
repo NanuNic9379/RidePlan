@@ -111,6 +111,7 @@ fun PersonalArea(
                     Dest.Privacy -> PrivacyPage(store, rides, backup, platform)
                     Dest.DeleteAll -> DeleteAllPage(store, rides, backup, platform)
                     Dest.Settings -> SettingsPage(store, rides, platform)
+                    is Dest.SettingsGroup -> SettingsGroupPage(top.section, store, rides, platform)
                     Dest.Emergency -> EmergencyPage(store, rides, platform?.emergency, platform?.rideDetection)
                     Dest.Language -> LanguagePage(rides, platform)
                     Dest.MapData -> MapDataPage(rides, platform, store)

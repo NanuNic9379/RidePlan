@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,13 +48,9 @@ import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.garage_add
 import io.github.nanunic9379.rideplan.resources.garage_count
 import io.github.nanunic9379.rideplan.resources.garage_title
-import io.github.nanunic9379.rideplan.resources.info_title
-import io.github.nanunic9379.rideplan.resources.info_version
 import io.github.nanunic9379.rideplan.resources.log_title
 import io.github.nanunic9379.rideplan.resources.nav_you
 import io.github.nanunic9379.rideplan.resources.outings_count
-import io.github.nanunic9379.rideplan.resources.privacy_sub
-import io.github.nanunic9379.rideplan.resources.privacy_title
 import io.github.nanunic9379.rideplan.resources.profile_color
 import io.github.nanunic9379.rideplan.resources.profile_edit
 import io.github.nanunic9379.rideplan.resources.profile_local
@@ -81,29 +76,13 @@ import io.github.nanunic9379.rideplan.resources.you_anon
 import io.github.nanunic9379.rideplan.resources.you_privacy
 import io.github.nanunic9379.rideplan.resources.you_since
 import io.github.nanunic9379.rideplan.resources.you_things
-import io.github.nanunic9379.rideplan.resources.track_mode_title
-import io.github.nanunic9379.rideplan.resources.track_mode_switch_sub
 import io.github.nanunic9379.rideplan.resources.track_sessions_title
 import io.github.nanunic9379.rideplan.resources.track_session_running
 import io.github.nanunic9379.rideplan.resources.track_circuits_count
-import io.github.nanunic9379.rideplan.resources.auto_ride_title
-import io.github.nanunic9379.rideplan.resources.auto_ride_body
-import io.github.nanunic9379.rideplan.resources.auto_ride_consent_title
-import io.github.nanunic9379.rideplan.resources.auto_ride_consent_text
-import io.github.nanunic9379.rideplan.resources.auto_ride_start
-import io.github.nanunic9379.rideplan.resources.auto_ride_stop
-import io.github.nanunic9379.rideplan.resources.auto_ride_shortcut
-import io.github.nanunic9379.rideplan.resources.auto_ride_shortcut_hint
-import io.github.nanunic9379.rideplan.resources.auto_ride_status_off
-import io.github.nanunic9379.rideplan.resources.auto_ride_status_waiting
-import io.github.nanunic9379.rideplan.resources.auto_ride_status_recording
-import io.github.nanunic9379.rideplan.resources.auto_ride_status_navigation
-import io.github.nanunic9379.rideplan.resources.nav_not_now
 import io.github.nanunic9379.rideplan.resources.detect_notice_fix
 import io.github.nanunic9379.rideplan.resources.detect_notice_location
 import io.github.nanunic9379.rideplan.resources.detect_notice_notifications
 import io.github.nanunic9379.rideplan.resources.detect_notice_restart
-import io.github.nanunic9379.rideplan.personal.RideDetectionStatus
 import io.github.nanunic9379.rideplan.resources.places_count
 import io.github.nanunic9379.rideplan.resources.places_title
 import io.github.nanunic9379.rideplan.resources.zones_count
@@ -122,7 +101,6 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?, padding: PaddingValues) {
-    val detection = platform?.rideDetection
     val data = store.data
     val p = data.profile
     val all = RideStats.of(data, Period.ALL, store.time())
@@ -182,20 +160,8 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
             }
             GroupDivider()
             NavRow(AppIcons.History, stringResource(Res.string.log_title), pluralStringResource(Res.plurals.outings_count, all.outings, all.outings), onClick = { rides.open(Dest.Log) })
-            GroupDivider()
-            // Track mode (#476): off by default, its own switch; its page only while it is on.
-            val trackMode = data.settings.trackMode
-            SettingRow(
-                stringResource(Res.string.track_mode_title),
-                icon = AppIcons.Loop,
-                checked = trackMode,
-                onChecked = { on ->
-                    if (!on) rides.circuitSession?.finish()
-                    store.update { it.copy(settings = it.settings.copy(trackMode = on)) }
-                },
-                explanation = stringResource(Res.string.track_mode_switch_sub),
-            )
-            if (trackMode) {
+            // Track mode (#476) is switched in Settings, Riding (#517); its sessions are here while it is on.
+            if (data.settings.trackMode) {
                 GroupDivider()
                 val running = rides.circuitSession?.active == true
                 NavRow(
@@ -206,14 +172,7 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
                     onClick = { rides.open(Dest.TrackMode) },
                 )
             }
-            if (detection != null) {
-                GroupDivider()
-                // A setting (#391, #499): its explanation, shortcut and consent are in its sheet.
-                RideDetectionSetting(detection, icon = AppIcons.Chart)
-            }
         }
-
-        if (detection != null && detection.active) DetectionNoticeCard(detection)
 
         SectionLabel(stringResource(Res.string.you_privacy))
         RowGroup {
@@ -231,21 +190,11 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
                 onClick = { rides.open(Dest.Zones) },
             )
             GroupDivider()
-            NavRow(AppIcons.Shield, stringResource(Res.string.privacy_title), stringResource(Res.string.privacy_sub), onClick = { rides.open(Dest.Privacy) })
-            GroupDivider()
             NavRow(AppIcons.Settings, stringResource(Res.string.settings_title), stringResource(Res.string.settings_sub), onClick = { rides.open(Dest.Settings) })
         }
 
         ComingSoon()
 
-        RowGroup {
-            NavRow(
-                AppIcons.Info,
-                stringResource(Res.string.info_title),
-                trailing = platform?.let { stringResource(Res.string.info_version, it.versionName) },
-                onClick = { rides.open(Dest.Info) },
-            )
-        }
         Row(
             Modifier.padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

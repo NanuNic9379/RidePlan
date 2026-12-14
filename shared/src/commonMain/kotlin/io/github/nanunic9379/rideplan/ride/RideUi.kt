@@ -23,19 +23,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -103,7 +100,6 @@ import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.ride_go
 import io.github.nanunic9379.rideplan.resources.ride_saved
 import io.github.nanunic9379.rideplan.resources.save
-import io.github.nanunic9379.rideplan.resources.ride_km
 import io.github.nanunic9379.rideplan.resources.ride_km_straight
 import io.github.nanunic9379.rideplan.resources.ride_sheet_label
 import io.github.nanunic9379.rideplan.resources.ride_source_google
@@ -174,6 +170,9 @@ import kotlin.math.roundToInt
 /** Where the user is in the app (#41, #21): the three tabs. The map is also shown when a ride is open. */
 enum class Page { HOME, MAP, YOU }
 
+/** The groups of the settings (#516): each is its own screen. */
+enum class SettingsSection { RIDING, PLANNING, MAPS, STATS, LOOK, PEOPLE }
+
 /** A page opened on top of a tab (#21); back closes it. */
 sealed interface Dest {
     data class RideDetail(val id: String) : Dest
@@ -199,6 +198,8 @@ sealed interface Dest {
     data object Privacy : Dest
     data object DeleteAll : Dest
     data object Settings : Dest
+    /** One group of the settings (#516), opened from the list of groups. */
+    data class SettingsGroup(val section: SettingsSection) : Dest
     data object Emergency : Dest
     data object Language : Dest
     data object MapData : Dest
@@ -650,8 +651,6 @@ fun RideSheet(
     onRouteDiffWarning: ((Boolean) -> Unit)? = null,
     /** "Arrives after sunset" (#231) is one of the things to know. */
     sunsetWarnings: Boolean = false,
-    /** The switches behind "Choose which warnings to see"; empty = the row is not offered. */
-    warningSwitches: List<WarningSwitch> = emptyList(),
     /** Keeps a ride received by link in "Your rides" (#48); null = nothing to keep. */
     onKeep: (() -> Unit)? = null,
 ) {
@@ -671,7 +670,7 @@ fun RideSheet(
     RideSheetPages(
         RideSheetEnv(
             state, ride, title, busy, routeActions, bike, bikes, know, fuelCost, tollEstimate, onTollEstimate, tollRates,
-            warningSwitches, offlineMap, offlineSummary, title, actions?.shareFiles, saved,
+            offlineMap, offlineSummary, title, actions?.shareFiles, saved,
         ),
     )
     val sheetLabel = stringResource(Res.string.ride_sheet_label)
