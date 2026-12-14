@@ -865,6 +865,8 @@
     <string name="nostr_relay_hint_deny">Do not contact</string>
     <string name="nostr_add_relay">Add a relay</string>
     <string name="nostr_relay_invalid">Use an address like wss://relay.example.org (at most 8 relays)</string>
+    <string name="nostr_publish_relay_list">Publish relay list</string>
+    <string name="nostr_relay_list_published">Relay list published: %1$d of %2$d relays accepted</string>
     <string name="nostr_relays_reset">Restore the default relays</string>
     <string name="nostr_follow_title">Follow a ride</string>
     <string name="nostr_follow_hint">Paste a RidePlan ride address starting with nostr:naddr, shared by the ride’s author.</string>

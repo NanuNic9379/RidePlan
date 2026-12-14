@@ -75,6 +75,8 @@ import io.github.nanunic9379.rideplan.resources.nostr_publish_again
 import io.github.nanunic9379.rideplan.resources.nostr_published
 import io.github.nanunic9379.rideplan.resources.nostr_published_on
 import io.github.nanunic9379.rideplan.resources.nostr_publishing
+import io.github.nanunic9379.rideplan.resources.nostr_publish_relay_list
+import io.github.nanunic9379.rideplan.resources.nostr_relay_list_published
 import io.github.nanunic9379.rideplan.resources.nostr_relay_invalid
 import io.github.nanunic9379.rideplan.resources.nostr_relay_remove
 import io.github.nanunic9379.rideplan.resources.nostr_relay_hint_title
@@ -168,6 +170,30 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
 
         SectionLabel(stringResource(Res.string.nostr_relays))
         Text(stringResource(Res.string.nostr_relays_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        var relayListBusy by remember { mutableStateOf(false) }
+        var relayListOutcome by remember { mutableStateOf<RelayListOutcome?>(null) }
+        TextButton(
+            onClick = {
+                relayListBusy = true
+                scope.launch {
+                    relayListOutcome = nostr.publishRelayList()
+                    relayListBusy = false
+                }
+            },
+            enabled = data.enabled && data.signer != null && data.relays.isNotEmpty() && !relayListBusy,
+            modifier = Modifier.heightIn(min = Touch.Min),
+        ) {
+            Text(stringResource(if (relayListBusy) Res.string.nostr_publishing else Res.string.nostr_publish_relay_list))
+        }
+        relayListOutcome?.let { outcome ->
+            when (outcome) {
+                is RelayListOutcome.Published -> Text(
+                    stringResource(Res.string.nostr_relay_list_published, outcome.accepted, outcome.total),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                is RelayListOutcome.Failed -> Text(stringResource(errorText(outcome.error)), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         RowGroup {
             data.relays.forEachIndexed { i, url ->
                 if (i > 0) GroupDivider()

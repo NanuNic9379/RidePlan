@@ -864,6 +864,8 @@
     <string name="nostr_relay_hint_deny">Nicht kontaktieren</string>
     <string name="nostr_add_relay">Relay hinzufügen</string>
     <string name="nostr_relay_invalid">Nutze eine Adresse wie wss://relay.example.org (höchstens 8 Relays)</string>
+    <string name="nostr_publish_relay_list">Relay-Liste ver?ffentlichen</string>
+    <string name="nostr_relay_list_published">Relay-Liste ver?ffentlicht: %1$d von %2$d Relays haben sie angenommen</string>
     <string name="nostr_relays_reset">Standard-Relays wiederherstellen</string>
     <string name="nostr_follow_title">Einer Tour folgen</string>
     <string name="nostr_follow_hint">Füge die RidePlan-Adresse ein, die mit nostr:naddr beginnt und von der Person geteilt wurde, die die Tour veröffentlicht hat.</string>

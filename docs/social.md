@@ -214,7 +214,7 @@ Left out: `nostr.mom` (same operator as `nos.lol`, so no extra safety if one clo
 `relay.nostr.band` (did not answer when checked). A ride event is at most 12 KB, far below every limit.
 
 - Reading a ride: the user's relays first, then the relay hints inside its `naddr` (at most 8 in all).
-- Not done yet: publishing the user's relay list (NIP-65, kind 10002) and reading the author's list.
+- NIP-65 (kind 10002): Settings can publish the configured relays as both read and write relays. Following a ride checks the author's signed relay list, asks before contacting any new relay, and searches the relays the author writes to plus the user's own relays. Lists are fetched from the user's relays and the ride address hints.
 - Risk: free relays may delete old events or close. Publishing to four operators mitigates it; the
   ride also stays on the author's phone and can be published again with one tap.
 
