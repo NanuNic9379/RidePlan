@@ -24,6 +24,7 @@ import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -779,7 +780,7 @@ private fun MapScreen(
         val token = editCount
         scope.launch {
             scaffold.snackbarHostState.currentSnackbarData?.dismiss()
-            if (scaffold.snackbarHostState.showSnackbar(stopRemovedMessage, undoLabel, withDismissAction = false) == SnackbarResult.ActionPerformed && editCount == token) undoStopEdit()
+            if (scaffold.snackbarHostState.showSnackbar(stopRemovedMessage, undoLabel, withDismissAction = false, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed && editCount == token) undoStopEdit()
         }
     }
     val density = LocalDensity.current

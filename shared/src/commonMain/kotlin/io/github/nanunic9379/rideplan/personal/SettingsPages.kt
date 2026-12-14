@@ -109,6 +109,9 @@ import io.github.nanunic9379.rideplan.resources.ztl_warning_off
 import io.github.nanunic9379.rideplan.resources.ztl_warning_title
 import io.github.nanunic9379.rideplan.resources.info_coffee
 import io.github.nanunic9379.rideplan.resources.info_coffee_text
+import io.github.nanunic9379.rideplan.resources.info_facebook
+import io.github.nanunic9379.rideplan.resources.info_instagram
+import io.github.nanunic9379.rideplan.resources.info_social_text
 import io.github.nanunic9379.rideplan.resources.info_licences
 import io.github.nanunic9379.rideplan.resources.info_report
 import io.github.nanunic9379.rideplan.resources.crash_report_switch
@@ -977,6 +980,10 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
         val open = platform?.openUrl
         RowGroup {
             NavRow(AppIcons.Code, stringResource(Res.string.info_source), stringResource(Res.string.info_source_text), onClick = open?.let { { it(Links.SOURCE) } })
+            GroupDivider()
+            NavRow(AppIcons.Group, stringResource(Res.string.info_facebook), stringResource(Res.string.info_social_text), onClick = open?.let { { it(Links.FACEBOOK) } })
+            GroupDivider()
+            NavRow(AppIcons.Group, stringResource(Res.string.info_instagram), stringResource(Res.string.info_social_text), onClick = open?.let { { it(Links.INSTAGRAM) } })
             GroupDivider()
             NavRow(AppIcons.Document, stringResource(Res.string.info_licences), stringResource(Res.string.info_licences_text), onClick = { rides.open(Dest.Licences) })
             GroupDivider()

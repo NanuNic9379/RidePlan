@@ -519,6 +519,9 @@
     <string name="info_privacy">Informativa privacy</string>
     <string name="info_coffee">Offrimi un caffè</string>
     <string name="info_coffee_text">Se RidePlan ti è utile: si apre nel browser</string>
+    <string name="info_facebook">Facebook</string>
+    <string name="info_instagram">Instagram</string>
+    <string name="info_social_text">Novità e nuove versioni: si apre nel browser</string>
     <string name="info_report">Segnala un problema</string>
     <string name="info_report_text">Apre la tua app di posta con una bozza. Non viene inviato nulla finché non premi invia.</string>
     <string name="crash_report_title">RidePlan si è chiusa all’improvviso l’ultima volta</string>

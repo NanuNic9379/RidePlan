@@ -520,6 +520,9 @@
     <string name="info_privacy">Politique de confidentialité</string>
     <string name="info_coffee">Offre-moi un café</string>
     <string name="info_coffee_text">Si RidePlan t’est utile : s’ouvre dans le navigateur</string>
+    <string name="info_facebook">Facebook</string>
+    <string name="info_instagram">Instagram</string>
+    <string name="info_social_text">Actualités et versions : s’ouvre dans le navigateur</string>
     <string name="info_report">Signaler un problème</string>
     <string name="info_report_text">Ouvre ton appli de messagerie avec un brouillon. Rien n’est envoyé tant que tu n’appuies pas sur envoyer.</string>
     <string name="crash_report_title">RidePlan s’est fermée de façon inattendue la dernière fois</string>
