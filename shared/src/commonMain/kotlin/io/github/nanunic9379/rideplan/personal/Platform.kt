@@ -273,6 +273,8 @@ object Links {
     const val RELEASES = "https://github.com/NanuNic9379/RidePlan/releases"
     const val LICENCES = "https://github.com/NanuNic9379/RidePlan/blob/main/LICENSE"
     const val PRIVACY = "https://github.com/NanuNic9379/RidePlan/blob/main/docs/PRIVACY.md"
+    const val FACEBOOK = "https://www.facebook.com/profile.php?id=61597039382819"
+    const val INSTAGRAM = "https://www.instagram.com/rideplan.app/"
     const val COFFEE = "https://buymeacoffee.com/nanunic9379"
     const val SUPPORT_EMAIL = "rideplan.app.assistance@gmail.com"
 }

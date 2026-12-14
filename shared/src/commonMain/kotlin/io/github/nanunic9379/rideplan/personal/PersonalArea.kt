@@ -3,17 +3,24 @@ package io.github.nanunic9379.rideplan.personal
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.snack_undo
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import org.jetbrains.compose.resources.getString
 import io.github.nanunic9379.rideplan.profile.BackupActions
 import io.github.nanunic9379.rideplan.profile.ProfileStore
@@ -22,6 +29,8 @@ import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ui.Motion
+
+private val UNDO_GRACE = 1.seconds
 
 /**
  * The personal area (#21): the Rides and You tabs with the bottom bar, and the pages opened
@@ -40,9 +49,14 @@ fun PersonalArea(
     searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
 ) {
     val scope = rememberCoroutineScope()
+    // A snackbar with an action never leaves by itself unless it is given a duration (#506).
+    var undoShownAt by remember { mutableStateOf<TimeMark?>(null) }
     val undoSnackbar: (String, () -> Unit) -> Unit = { message, onUndo ->
+        undoShownAt = TimeSource.Monotonic.markNow()
         scope.launch {
-            if (snackbar.showSnackbar(message, getString(Res.string.snack_undo)) == androidx.compose.material3.SnackbarResult.ActionPerformed) onUndo()
+            snackbar.currentSnackbarData?.dismiss()
+            val result = snackbar.showSnackbar(message, getString(Res.string.snack_undo), duration = SnackbarDuration.Long)
+            if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) onUndo()
         }
     }
     val outings = rememberSaveableStateHolder()
@@ -56,6 +70,12 @@ fun PersonalArea(
     // A page opened on top comes from the right, back goes the other way; tabs fade through (#463).
     // The content draws [shown], the page it stands for while it moves, not the live stack.
     val shown = Shown(rides.stack.size, rides.stack.lastOrNull(), rides.page)
+    // Going to another page or tab takes the undo with it; the page the delete itself closes does
+    // not (that happens in the first moments after the snackbar appears).
+    LaunchedEffect(shown) {
+        val at = undoShownAt
+        if (at != null && at.elapsedNow() > UNDO_GRACE) snackbar.currentSnackbarData?.dismiss()
+    }
     AnimatedContent(
         shown,
         Modifier.fillMaxSize(),

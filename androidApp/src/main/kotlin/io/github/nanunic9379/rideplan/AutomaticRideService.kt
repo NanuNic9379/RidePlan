@@ -481,7 +481,8 @@ class AutomaticRideService : Service() {
 
     /** A possible ride begins: the recorder when rides are recorded, the sensors when something needs them. */
     private fun prepareMovement() {
-        val s = settings ?: RideDetectionRuntime.store(this).data.settings.also { settings = it }
+        // Read again at every movement: a lean setting changed while the service runs counts at once.
+        val s = RideDetectionRuntime.store(this).data.settings.also { settings = it }
         if (plan.recordRides) {
             recorder = TrackRecorder()
             motion = if (s.leanStats) MotionSamples() else null
