@@ -15,7 +15,7 @@ kotlinx-coroutines = "1.11.0"
 maplibre-compose = "0.21.0"
 qrose = "1.3.1"
 # Nostr (#3): Schnorr signature check (Bitcoin Core libsecp256k1, Apache-2.0) and relay websockets (Apache-2.0)
-secp256k1 = "0.25.0"
+secp256k1 = "0.26.0"
 okhttp = "4.12.1"
 work = "2.12.0"
 # Routing engine on the phone (Valhalla 3.9.2): the routing-data.yml data uses the same version
@@ -24,10 +24,10 @@ valhalla-engine = "3.9.2"
 valhalla-models = "0.6.0"
 # Offline voice commands (#227): Vosk speech recognizer (Apache-2.0) and its JNA bridge (LGPL-2.1 or Apache-2.0)
 vosk = "0.3.75"
-jna = "5.18.1"
+jna = "5.19.1"
 # Screenshot tests (#188), JVM only: they never reach the APK
-roborazzi = "1.78.0"
-robolectric = "4.18"
+roborazzi = "1.81.0"
+robolectric = "4.18.1"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
