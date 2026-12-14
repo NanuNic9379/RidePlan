@@ -44,6 +44,9 @@ import io.github.nanunic9379.rideplan.personal.DetectionNotice
 import io.github.nanunic9379.rideplan.personal.DetectionPlan
 import io.github.nanunic9379.rideplan.personal.DetectionPower
 import io.github.nanunic9379.rideplan.personal.DetectionRestart
+import io.github.nanunic9379.rideplan.personal.MovementEvent
+import io.github.nanunic9379.rideplan.personal.RideMovement
+import io.github.nanunic9379.rideplan.personal.groundSpeedMps
 import io.github.nanunic9379.rideplan.personal.RideDetectionStatus
 import io.github.nanunic9379.rideplan.personal.SensingMode
 import io.github.nanunic9379.rideplan.profile.emergencyPlace
@@ -188,17 +191,19 @@ class AutomaticRideService : Service() {
     private var emergencyActions: EmergencyActions? = null
     private var crashJob: Job? = null
     private var lastFix: Fix? = null
-    private var candidateAt: Long? = null
-    private var candidatePoint: io.github.nanunic9379.rideplan.ride.LatLon? = null
-    private var lastMovingAt: Long? = null
+    /**
+     * The life of the current movement (#502, #503): confirmed as a ride only at motorcycle-like
+     * speed, ended and saved after a long stop, with the service armed again for the next ride.
+     */
+    private val movement = RideMovement()
     /** The movement was confirmed as riding: a ride is being recorded and/or watched for crashes. */
-    private var confirmed = false
+    private val confirmed get() = movement.phase == RideMovement.Phase.RIDING
     private var navigationPaused = false
     private var noSensors = false
     private var settings: io.github.nanunic9379.rideplan.profile.AppSettings? = null
     private var status = RideDetectionStatus.OFF
     private var started = false
-    private val moving get() = candidateAt != null || confirmed
+    private val moving get() = movement.phase != RideMovement.Phase.STILL
     private val tick = object : Runnable {
         override fun run() {
             if (!started) return
@@ -209,9 +214,7 @@ class AutomaticRideService : Service() {
             }
             syncNavigationState()
             val now = SystemClock.elapsedRealtime()
-            if (!navigationPaused && moving && lastMovingAt?.let { now - it >= plan.restAfterMs } == true) {
-                scope.launch { endMovement() }
-            }
+            if (!navigationPaused) handle(movement.onTick(now))
             if (!navigationPaused) applySensing(sensing.onTick(now, busy = moving || crashJob?.isActive == true))
             mainHandler.postDelayed(this, STATUS_TICK_MS)
         }
@@ -322,6 +325,7 @@ class AutomaticRideService : Service() {
     private fun applyPlan(next: DetectionPlan) {
         val previous = plan
         plan = next
+        movement.endAfterMs = next.restAfterMs
         settings = RideDetectionRuntime.store(this).data.settings
         crash = if (next.detectCrashes) crash ?: CrashDetector() else null
         if (!next.running) {
@@ -442,40 +446,27 @@ class AutomaticRideService : Service() {
     }
 
     private fun onFix(fix: Fix) {
-        val previous = lastFix
-        val elapsed = (fix.timeMs - (previous?.timeMs ?: fix.timeMs)) / 1000.0
-        val derived = if (previous != null && elapsed > 0) {
-            io.github.nanunic9379.rideplan.ride.distanceKm(previous.point, fix.point) * 1000 / elapsed
-        } else 0.0
-        val speed = maxOf(fix.speedMps ?: 0.0, derived)
+        val speed = groundSpeedMps(lastFix, fix)
         lastFix = fix
         crash?.onFix(fix)
         applySensing(sensing.onSpeed(fix.timeMs, speed))
-        if (speed >= MOVING_MPS) {
-            lastMovingAt = fix.timeMs
-            if (!confirmed) {
-                if (candidateAt == null) {
-                    candidateAt = fix.timeMs
-                    candidatePoint = fix.point
-                    prepareMovement()
-                }
-                recorder?.add(fix)
-                raw?.addFix(fix)
-                val elapsedMoving = fix.timeMs - (candidateAt ?: fix.timeMs)
-                val distance = candidatePoint?.let { io.github.nanunic9379.rideplan.ride.distanceKm(it, fix.point) } ?: 0.0
-                if (elapsedMoving >= START_CONFIRM_MS && distance >= START_DISTANCE_KM) {
-                    confirmed = true
-                    if (recorder != null) setStatus(RideDetectionStatus.RECORDING)
-                }
-            } else {
-                recorder?.add(fix)
-                raw?.addFix(fix)
-            }
-        } else if (confirmed) {
+        val event = movement.onFix(fix)
+        if (event == MovementEvent.STARTED) prepareMovement()
+        // The fix that ends or drops a movement belongs to no ride.
+        if (event != MovementEvent.ENDED && event != MovementEvent.DISCARDED && moving) {
             recorder?.add(fix)
             raw?.addFix(fix)
-        } else if (candidateAt != null) {
-            discardMovement()
+        }
+        handle(event)
+    }
+
+    /** Acts on what [RideMovement] decided: show the ride, drop what never became one, or save it. */
+    private fun handle(event: MovementEvent) {
+        when (event) {
+            MovementEvent.CONFIRMED -> if (recorder != null) setStatus(RideDetectionStatus.RECORDING)
+            MovementEvent.DISCARDED -> discardMovement()
+            MovementEvent.ENDED -> scope.launch { endMovement(wasRide = true) }
+            MovementEvent.NONE, MovementEvent.STARTED -> Unit
         }
     }
 
@@ -489,7 +480,6 @@ class AutomaticRideService : Service() {
         }
         noSensors = false
         if (plan.needsSensors(s.leanStats) && !startMotion()) noSensors = s.leanStats
-        lastMovingAt = SystemClock.elapsedRealtime()
     }
 
     private fun discardMovement() {
@@ -498,10 +488,7 @@ class AutomaticRideService : Service() {
         recorder = null
         motion = null
         raw = null
-        confirmed = false
-        candidateAt = null
-        candidatePoint = null
-        lastMovingAt = null
+        movement.reset()
     }
 
     private fun setStatus(next: RideDetectionStatus) {
@@ -531,21 +518,17 @@ class AutomaticRideService : Service() {
     }
 
     /** The movement is over: a confirmed recorded ride is saved, everything else is let go. */
-    private suspend fun endMovement() {
+    private suspend fun endMovement(wasRide: Boolean = confirmed) {
         stopMotion()
         val currentRecorder = recorder
         val currentMotion = motion
         val currentRaw = raw
-        val wasConfirmed = confirmed
         recorder = null
         motion = null
         raw = null
-        confirmed = false
-        candidateAt = null
-        candidatePoint = null
-        lastMovingAt = null
+        movement.reset()
         var stored: OutingTrack? = null
-        if (wasConfirmed && currentRecorder != null) {
+        if (wasRide && currentRecorder != null) {
             val sealed = currentRaw?.seal() == true
             val data = if (sealed) RideRecording.load(files) else null
             val leanMotion = if (settings?.leanStats == true) data?.motion?.takeIf { it.size > 0 } ?: currentMotion else null
@@ -646,9 +629,6 @@ class AutomaticRideService : Service() {
         private const val ACTION_START = "io.github.nanunic9379.rideplan.START_AUTOMATIC_RIDE"
         private const val ACTION_STOP = "io.github.nanunic9379.rideplan.STOP_AUTOMATIC_RIDE"
         private const val ACTION_CRASH_CANCEL = "io.github.nanunic9379.rideplan.CANCEL_AUTOMATIC_CRASH"
-        private const val START_CONFIRM_MS = 12_000L
-        private const val START_DISTANCE_KM = 0.10
-        private const val MOVING_MPS = DetectionPower.MOVING_MPS
         private const val STATUS_TICK_MS = 30_000L
         private const val MAX_ACCURACY_M = 40f
         @Volatile private var instance: AutomaticRideService? = null
