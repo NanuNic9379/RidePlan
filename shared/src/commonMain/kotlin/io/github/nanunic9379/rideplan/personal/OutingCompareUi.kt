@@ -62,7 +62,6 @@ import io.github.nanunic9379.rideplan.resources.compare_other
 import io.github.nanunic9379.rideplan.resources.compare_pick
 import io.github.nanunic9379.rideplan.resources.compare_sketch_description
 import io.github.nanunic9379.rideplan.resources.compare_this
-import io.github.nanunic9379.rideplan.resources.compare_title
 import io.github.nanunic9379.rideplan.resources.outing_average
 import io.github.nanunic9379.rideplan.resources.outing_curve_number
 import io.github.nanunic9379.rideplan.resources.outing_distance
@@ -101,7 +100,7 @@ internal fun OutingCompareSection(store: ProfileStore, rideId: String, day: Long
     var otherDay by rememberSaveable(rideId, day) { mutableStateOf<Long?>(null) }
     val other = candidates.firstOrNull { it.day == otherDay }
 
-    SectionLabel(stringResource(Res.string.compare_title))
+    // The page title (#519) names the comparison already.
     Muted(stringResource(Res.string.compare_pick))
     ChoiceBar(candidates.map { o -> Choice(dateText(o.day), o.day == otherDay, { otherDay = if (otherDay == o.day) null else o.day }) })
     if (other == null) return

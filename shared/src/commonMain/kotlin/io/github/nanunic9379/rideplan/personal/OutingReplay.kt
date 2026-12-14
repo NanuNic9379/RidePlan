@@ -78,6 +78,10 @@ internal class ReplayState(private val points: List<TrackPoint>, private val lea
         private set
     var playing by mutableStateOf(false)
         private set
+
+    fun pause() {
+        playing = false
+    }
     var speed by mutableIntStateOf(TrackReplay.speeds.first())
 
     /** The marker shows once the rider has played or moved the replay, not before. */

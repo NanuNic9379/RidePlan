@@ -121,11 +121,16 @@ internal fun InfoButton(label: String, onClick: () -> Unit) {
 @Composable
 internal fun QualitySection(q: RecordingQuality, totalS: Int, status: LeanStatus?) {
     var info by remember { mutableStateOf(false) }
+    // On its own page (#519) the page title names it already: the (i) goes next to the intro.
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) { SectionLabel(stringResource(Res.string.quality_title)) }
+        Text(
+            stringResource(Res.string.quality_intro),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
         InfoButton(stringResource(Res.string.quality_title)) { info = true }
     }
-    Text(stringResource(Res.string.quality_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     RowGroup {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Heading(stringResource(Res.string.quality_gps), q.gpsLevel(totalS))

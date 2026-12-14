@@ -155,8 +155,9 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
         }
         if (hasRoad) {
             TonalAction(AppIcons.Map, stringResource(Res.string.outing_show_on_track), {
-                // Back to the outing, which frames this curve on its map once.
-                rides.stack = rides.stack.dropLast(1).map {
+                // Back to the outing, past its curves and lean pages (#519), which frames this curve on its map once.
+                val at = rides.stack.indexOfLast { it is Dest.Outing && it.rideId == rideId && it.day == day }
+                rides.stack = (if (at >= 0) rides.stack.take(at + 1) else rides.stack.dropLast(1)).map {
                     if (it is Dest.Outing && it.rideId == rideId && it.day == day) it.copy(focus = number) else it
                 }
             }, Modifier.fillMaxWidth())

@@ -345,7 +345,6 @@
     <string name="stats_compare_more_year">%1$s más que en %2$s.</string>
     <string name="stats_compare_less_to_date">%1$s menos que el año pasado a estas alturas.</string>
     <string name="stats_compare_less_year">%1$s menos que en %2$s.</string>
-    <string name="stats_longest_sub">Tu ruta más larga · %1$s · %2$s</string>
     <string name="stats_typical">Tus rutas suelen ser de unos %1$s</string>
     <string name="stats_typical_sub">La mitad de tus rutas son más cortas y la mitad más largas.</string>
     <string name="stats_time">%1$s sobre la moto</string>
@@ -1366,18 +1365,6 @@
         <item quantity="one">Hecha %1$d vez · %2$s</item>
         <item quantity="other">Hecha %1$d veces · %2$s</item>
     </plurals>
-    <plurals name="stats_headline_this_year">
-        <item quantity="one">Este año saliste una vez y recorriste %2$s.</item>
-        <item quantity="other">Este año saliste %1$d veces y recorriste %2$s.</item>
-    </plurals>
-    <plurals name="stats_headline_year">
-        <item quantity="one">En %3$s saliste una vez y recorriste %2$s.</item>
-        <item quantity="other">En %3$s saliste %1$d veces y recorriste %2$s.</item>
-    </plurals>
-    <plurals name="stats_headline_always">
-        <item quantity="one">Desde que empezaste saliste una vez y recorriste %2$s.</item>
-        <item quantity="other">Desde que empezaste saliste %1$d veces y recorriste %2$s.</item>
-    </plurals>
     <plurals name="stats_time_sub_some">
         <item quantity="one">Tiempo con la moto en movimiento, de la %1$d ruta grabada durante la navegación.</item>
         <item quantity="other">Tiempo con la moto en movimiento, de las %1$d rutas grabadas durante la navegación.</item>
@@ -1982,4 +1969,15 @@
     <string name="update_auto_title">Actualizaciones automáticas</string>
     <string name="toll_estimate_never">No mostrar más</string>
     <string name="whats_new_529_settings_screens">Ajustes más ordenados: una lista corta de grupos, cada uno en su pantalla, con interruptores y valores alineados a la derecha. Cada ajuste está ahora en un solo sitio: las capas del mapa en el panel Capas, peajes y avisos de ruta en Ajustes, Planificación, e Información y actualizaciones en Ajustes, con un solo interruptor para las actualizaciones automáticas.</string>
+    <plurals name="stats_in_outings">
+        <item quantity="one">en %1$d salida</item>
+        <item quantity="other">en %1$d salidas</item>
+    </plurals>
+    <string name="stats_tile_time">sobre la moto</string>
+    <string name="stats_tile_longest">ruta más larga</string>
+    <string name="stats_tile_typical">ruta típica</string>
+    <string name="outing_all_figures">Todos los datos de la ruta</string>
+    <string name="lean_all_curves">Todas las curvas</string>
+    <string name="lean_max_short">máx. %1$d°</string>
+    <string name="whats_new_530_calmer_stats">Estadísticas más tranquilas: un solo número grande para el año, tres recuadros y los km mes a mes. Rutas favoritas, mes a mes y la evolución de la técnica tienen sus propias páginas. Una salida muestra su carretera y tres cifras; todos los datos, curvas e inclinación, la comparación y la calidad de la grabación están a un toque, y los archivos en el menú ⋮.</string>
 </resources>

@@ -178,6 +178,8 @@ sealed interface Dest {
     data class RideDetail(val id: String) : Dest
     data object EditProfile : Dest
     data object Stats : Dest
+    /** A detail of the statistics, one tap below them (#519), for the [period] chosen there. */
+    data class StatsDetail(val section: StatsSection, val period: io.github.nanunic9379.rideplan.profile.Period) : Dest
     /** Riding trends over weeks and months (#296): lean, slowing down while leaned, lean changes. */
     data object Trends : Dest
     data object Garage : Dest
@@ -189,6 +191,8 @@ sealed interface Dest {
      * show that curve (its number) on the road, from its sheet (#296 B4).
      */
     data class Outing(val rideId: String, val day: Long, val focus: Int? = null) : Dest
+    /** A detail of one outing, one tap below its page (#519): all its figures, curves and lean... */
+    data class OutingDetail(val rideId: String, val day: Long, val section: OutingSection) : Dest
     /** The sheet of one curve of an outing (#296 C1-C2), by its number in time order. */
     data class Curve(val rideId: String, val day: Long, val number: Int) : Dest
     data object Zones : Dest
@@ -210,6 +214,12 @@ sealed interface Dest {
     /** Track mode (#476): circuits and the track session. */
     data object TrackMode : Dest
 }
+
+/** The pages one tap below the statistics (#519). */
+enum class StatsSection { FAVOURITES, MONTHS, TECHNIQUE }
+
+/** The pages one tap below an outing (#519). */
+enum class OutingSection { FIGURES, LEAN, CURVES, COMPARE, QUALITY }
 
 /** State of the ride on screen. The platform (file, link) changes it and [App] reads it. */
 @Stable

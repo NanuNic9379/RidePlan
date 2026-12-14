@@ -344,7 +344,6 @@
     <string name="stats_compare_more_year">%1$s mehr als %2$s.</string>
     <string name="stats_compare_less_to_date">%1$s weniger als letztes Jahr um diese Zeit.</string>
     <string name="stats_compare_less_year">%1$s weniger als %2$s.</string>
-    <string name="stats_longest_sub">Deine längste Tour · %1$s · %2$s</string>
     <string name="stats_typical">Deine Touren sind meist etwa %1$s lang</string>
     <string name="stats_typical_sub">Die Hälfte deiner Touren ist kürzer, die Hälfte länger.</string>
     <string name="stats_time">%1$s im Sattel</string>
@@ -1365,18 +1364,6 @@
         <item quantity="one">%1$d-mal gefahren · %2$s</item>
         <item quantity="other">%1$d-mal gefahren · %2$s</item>
     </plurals>
-    <plurals name="stats_headline_this_year">
-        <item quantity="one">Dieses Jahr warst du einmal unterwegs und bist %2$s gefahren.</item>
-        <item quantity="other">Dieses Jahr warst du %1$d-mal unterwegs und bist %2$s gefahren.</item>
-    </plurals>
-    <plurals name="stats_headline_year">
-        <item quantity="one">%3$s warst du einmal unterwegs und bist %2$s gefahren.</item>
-        <item quantity="other">%3$s warst du %1$d-mal unterwegs und bist %2$s gefahren.</item>
-    </plurals>
-    <plurals name="stats_headline_always">
-        <item quantity="one">Seit du angefangen hast, warst du einmal unterwegs und bist %2$s gefahren.</item>
-        <item quantity="other">Seit du angefangen hast, warst du %1$d-mal unterwegs und bist %2$s gefahren.</item>
-    </plurals>
     <plurals name="stats_time_sub_some">
         <item quantity="one">Zeit in Bewegung, aus der %1$d Tour, die bei der Navigation aufgezeichnet wurde.</item>
         <item quantity="other">Zeit in Bewegung, aus den %1$d Touren, die bei der Navigation aufgezeichnet wurden.</item>
@@ -1975,4 +1962,15 @@
     <string name="update_auto_title">Automatische Updates</string>
     <string name="toll_estimate_never">Nicht mehr anzeigen</string>
     <string name="whats_new_529_settings_screens">Aufgeräumte Einstellungen: eine kurze Liste von Gruppen, jede auf eigenem Bildschirm, alle Schalter und Werte rechts ausgerichtet. Jede Einstellung hat jetzt nur noch einen Platz: Kartenebenen im Ebenen-Menü, Maut und Routenhinweise unter Einstellungen, Planung, und Info und Updates in den Einstellungen, mit einem Schalter für automatische Updates.</string>
+    <plurals name="stats_in_outings">
+        <item quantity="one">bei %1$d Ausfahrt</item>
+        <item quantity="other">bei %1$d Ausfahrten</item>
+    </plurals>
+    <string name="stats_tile_time">im Sattel</string>
+    <string name="stats_tile_longest">längste Tour</string>
+    <string name="stats_tile_typical">typische Tour</string>
+    <string name="outing_all_figures">Alle Daten der Tour</string>
+    <string name="lean_all_curves">Alle Kurven</string>
+    <string name="lean_max_short">max. %1$d°</string>
+    <string name="whats_new_530_calmer_stats">Ruhigere Statistiken: eine große Zahl für das Jahr, drei Kacheln und die km Monat für Monat. Lieblingstouren, Monat für Monat und der Technikverlauf haben eigene Seiten. Eine Ausfahrt zeigt ihre Strecke und drei Werte; alle Daten, Kurven und Schräglage, der Vergleich und die Aufzeichnungsqualität sind einen Tipp entfernt, die Dateien stehen im ⋮-Menü.</string>
 </resources>

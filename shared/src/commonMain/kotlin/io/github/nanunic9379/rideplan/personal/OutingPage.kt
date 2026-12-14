@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,7 +47,6 @@ import io.github.nanunic9379.rideplan.log.TrackPoint
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.SavedRide
-import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.profile.showRidingTrends
@@ -104,19 +101,34 @@ import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.RevealOf
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.resources.outing_replay_title
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.nanunic9379.rideplan.ui.scaledByText
 import io.github.nanunic9379.rideplan.ui.largeText
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.IconButton
+import io.github.nanunic9379.rideplan.log.OutingCompare
+import io.github.nanunic9379.rideplan.profile.MenuItem
+import io.github.nanunic9379.rideplan.ride.OutingSection
+import io.github.nanunic9379.rideplan.resources.menu_more
+import io.github.nanunic9379.rideplan.resources.outing_all_figures
+import io.github.nanunic9379.rideplan.resources.lean_max_short
+import io.github.nanunic9379.rideplan.resources.lean_all_curves
+import io.github.nanunic9379.rideplan.resources.compare_title
+import io.github.nanunic9379.rideplan.resources.quality_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * One outing of the log (#299): the road really ridden over the planned one, its figures and,
- * when the sensors were on, curves and lean (#296). Everything here stays on the phone.
+ * One outing of the log (#299, #519): the road really ridden over the planned one and three
+ * figures. Everything else (all the figures, curves and lean, the comparison, the recording
+ * quality) is one tap away, and the files are in the menu. Everything here stays on the phone.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OutingPage(
     store: ProfileStore,
@@ -137,17 +149,65 @@ fun OutingPage(
     val points = remember(track) { track?.decoded().orEmpty() }
     val deletedMessage = stringResource(Res.string.outing_track_deleted)
     val rideTitle = title(saved)
-    SubPage(rideTitle, onBack = { rides.back() }) {
+    val leanAt = remember(track) { track?.lean?.leanPoints(points) }
+    val lean = track?.lean
+    var menu by remember { mutableStateOf(false) }
+    var reporting by remember { mutableStateOf(false) }
+    val share = actions?.shareFiles
+    SubPage(rideTitle, onBack = { rides.back() }, actions = {
+        Box {
+            IconButton(onClick = { menu = true }, modifier = Modifier.size(Touch.Min)) {
+                Icon(AppIcons.More, contentDescription = stringResource(Res.string.menu_more))
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                if (track != null && share != null) {
+                    MenuItem(AppIcons.Share, stringResource(Res.string.outing_export_gpx)) {
+                        menu = false
+                        val name = "$rideTitle ${isoDate(day)}"
+                        OutingFacts.exportRide(name, points, store.data.privateZones)?.let { ride ->
+                            share(listOf(GpxExport.fileName(ride, name) to GpxExport.write(ride, name)))
+                        }
+                    }
+                    // Per point (#296 E7): seconds from the start, speed, lean, distance; no positions or clock times.
+                    if (points.isNotEmpty()) {
+                        MenuItem(AppIcons.Document, stringResource(Res.string.outing_export_points_csv)) {
+                            menu = false
+                            share(listOf(fileSafe("$rideTitle ${isoDate(day)} points.csv") to OutingFacts.pointsCsv(points, leanAt)))
+                        }
+                    }
+                    if (lean != null && lean.status == LeanStatus.OK && lean.curves.isNotEmpty()) {
+                        MenuItem(AppIcons.Document, stringResource(Res.string.lean_export_csv)) {
+                            menu = false
+                            share(listOf(fileSafe("$rideTitle ${isoDate(day)} curves.csv") to OutingFacts.curvesCsv(lean)))
+                        }
+                    }
+                }
+                // The PDF report (#344): only with the curves kept, made on the phone.
+                if (track != null && report != null && track.hasReport()) {
+                    MenuItem(AppIcons.Document, stringResource(Res.string.report_outing_button)) { menu = false; reporting = true }
+                }
+                MenuItem(AppIcons.Route, stringResource(Res.string.outing_open_ride)) { menu = false; rides.open(Dest.RideDetail(rideId)) }
+                if (track != null) {
+                    MenuItem(AppIcons.Delete, stringResource(Res.string.outing_delete_track)) {
+                        menu = false
+                        store.update { it.deleteTrack(rideId, day) }
+                        undoSnackbar(deletedMessage) { store.update { it.attachTrack(rideId, day, track) } }
+                    }
+                }
+            }
+        }
+    }) {
+        if (reporting && report != null && track != null) OutingReportDialog(store, report, rideId, day, track) { reporting = false }
         Text(
-            listOfNotNull(dateText(day), saved.bikeName(day, store.data.bikes), saved.riddenNotes[day]).joinToString(" · "),
+            listOfNotNull(
+                dateText(day),
+                saved.bikeName(day, store.data.bikes),
+                saved.surface(day)?.let { stringResource(surfaceText(it)) },
+                saved.riddenNotes[day],
+            ).joinToString(" · "),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        // Editable later (#296 D1): the rider may not have answered at the end of the ride.
-        RoadSurfacePicker(saved.surface(day)) { s -> store.update { it.setOutingSurface(rideId, day, s) } }
-        OutingTyres(store.data.bikes, saved.bikeName(day, store.data.bikes), day)
-        val leanAt = remember(track) { track?.lean?.leanPoints(points) }
-        val lean = track?.lean
         // In the order they were ridden: "Curve 12" is the twelfth.
         val curves = remember(lean) { TrackLayout.numbered(lean?.curves.orEmpty()) }
         val number: (CurveStat) -> Int = { c -> curves.indexOf(c) + 1 }
@@ -155,22 +215,22 @@ fun OutingPage(
         val replay = rememberReplayState(points, leanAt)
         // Saved, so they are still there when a curve sheet (#296 C1) closes.
         var showPlanned by rememberSaveable { mutableStateOf(true) }
+        var replaying by rememberSaveable(track?.startedAt) { mutableStateOf(false) }
         var selected by rememberSaveable(track?.startedAt) { mutableStateOf<Int?>(null) }
         var focusNumber by rememberSaveable(track?.startedAt) { mutableStateOf<Int?>(null) }
         val focus = focusNumber?.let { curves.getOrNull(it - 1) }
         val focusRange = remember(focus, points) { focus?.let { TrackLayout.curveRange(points, it) } }
         val sketchView = remember { BringIntoViewRequester() }
         val scope = rememberCoroutineScope()
-        val showOnTrack: ((CurveStat) -> Unit)? = if (points.size >= 2) { c ->
-            focusNumber = number(c)
-            sketch.frameAgain()
-            scope.launch { sketchView.bringIntoView() }
-        } else null
         val openCurve: (CurveStat) -> Unit = { c -> rides.open(Dest.Curve(rideId, day, number(c))) }
         // "Show on the road" from a curve sheet: once, then the request is cleared.
         LaunchedEffect(focusRequest) {
             val n = focusRequest ?: return@LaunchedEffect
-            curves.getOrNull(n - 1)?.let { showOnTrack?.invoke(it) }
+            if (points.size >= 2 && curves.getOrNull(n - 1) != null) {
+                focusNumber = n
+                sketch.frameAgain()
+                scope.launch { sketchView.bringIntoView() }
+            }
             rides.stack = rides.stack.map { if (it is Dest.Outing && it.rideId == rideId && it.day == day) it.copy(focus = null) else it }
         }
         TrackSketch(
@@ -185,7 +245,7 @@ fun OutingPage(
             onSelect = { selected = it },
             onWhole = { focusNumber = null },
             modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).bringIntoViewRequester(sketchView),
-            replay = replay.takeIf { it.available },
+            replay = replay.takeIf { it.available && replaying },
         )
         if (track == null) {
             NoteCard(
@@ -202,7 +262,7 @@ fun OutingPage(
                 showPlanned = showPlanned,
                 onPlanned = { showPlanned = !showPlanned },
             )
-            if (replay.available) ReplayPanel(replay)
+            RevealOf(replay.takeIf { replaying && it.available }) { ReplayPanel(it) }
             // The point and the curve shown on the road open and close in place (#463).
             RevealOf(selected?.let { i -> points.getOrNull(i)?.let { i to it } }) { (i, p) ->
                 val inCurve = TrackLayout.curveAt(p.t, curves)
@@ -215,64 +275,157 @@ fun OutingPage(
                 )
             }
             RevealOf(focus) { c -> RowGroup { CurveRow(c, number(c)) { openCurve(c) } } }
-            Figures(saved, track, points)
-            // Track mode (#476): the laps, only while the rider keeps track mode on.
-            track.circuit?.takeIf { store.data.settings.trackMode }?.let { io.github.nanunic9379.rideplan.track.LapsSection(it) }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val share = actions?.shareFiles
-                if (share != null) {
-                    TonalAction(AppIcons.Share, stringResource(Res.string.outing_export_gpx), {
-                        val name = "$rideTitle ${isoDate(day)}"
-                        OutingFacts.exportRide(name, points, store.data.privateZones)?.let { ride ->
-                            share(listOf(GpxExport.fileName(ride, name) to GpxExport.write(ride, name)))
-                        }
-                    }, Modifier.weight(1f))
-                }
-                TonalAction(AppIcons.Delete, stringResource(Res.string.outing_delete_track), {
-                    store.update { it.deleteTrack(rideId, day) }
-                    undoSnackbar(deletedMessage) { store.update { it.attachTrack(rideId, day, track) } }
-                }, Modifier.weight(1f))
+            OutingTiles(track)
+            if (lean == null && !store.data.settings.leanStats) {
+                Text(stringResource(Res.string.lean_off_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            // Per point (#296 E7): seconds from the start, speed, lean, distance; no positions or clock times.
-            actions?.shareFiles?.takeIf { points.isNotEmpty() }?.let { share ->
-                TonalAction(AppIcons.Document, stringResource(Res.string.outing_export_points_csv), {
-                    share(listOf("$rideTitle ${isoDate(day)} points.csv".replace(Regex("""[\\/:*?"<>|]"""), " ") to OutingFacts.pointsCsv(points, leanAt)))
-                }, Modifier.fillMaxWidth())
+            OutingLinks(store, rides, report, rideId, day, track, points, replay.available, replaying) {
+                replaying = !replaying
+                if (!replaying) replay.pause()
             }
-            // The PDF report (#344): only with the curves kept, made on the phone.
-            var reporting by remember { mutableStateOf(false) }
-            if (report != null && track.hasReport()) {
-                TonalAction(AppIcons.Document, stringResource(Res.string.report_outing_button), { reporting = true }, Modifier.fillMaxWidth())
-            }
-            if (reporting && report != null) OutingReportDialog(store, report, rideId, day, track) { reporting = false }
-            Text(
-                stringResource(Res.string.outing_track_size, points.size, maxOf(1, (track.points.length + 999) / 1000)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            // Another outing of the same ride next to this one (#296 E3).
-            OutingCompareSection(store, rideId, day, track, points)
-            report?.let { RideReportCompareSection(it, rideId) }
-        }
-        if (lean != null) {
-            LeanSection(
-                lean, number, openCurve,
-                csv = actions?.shareFiles?.let { share ->
-                    { share(listOf("$rideTitle ${isoDate(day)} curves.csv".replace(Regex("""[\\/:*?"<>|]"""), " ") to OutingFacts.curvesCsv(lean))) }
-                },
-                // The trends over many outings (#296), unless the rider turned them off.
-                trends = { rides.open(Dest.Trends) }.takeIf { store.data.settings.showRidingTrends },
-            )
-        } else if (track != null && !store.data.settings.leanStats) {
-            Text(stringResource(Res.string.lean_off_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        // How far the figures can be trusted (#296 A4): outings recorded before it have none.
-        track?.quality?.let { QualitySection(it, track.summary.totalS, lean?.status) }
-        TextButton(onClick = { rides.open(Dest.RideDetail(rideId)) }, modifier = Modifier.heightIn(min = Touch.Min)) {
-            Text(stringResource(Res.string.outing_open_ride))
         }
     }
 }
+
+/** Distance, time moving and average: the three figures a rider looks for first. */
+@Composable
+private fun OutingTiles(track: OutingTrack) {
+    val s = track.summary
+    val units = LocalUnits.current
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val cell = Modifier.weight(1f).fillMaxHeight()
+        StatTile(distanceNumber(s.km), stringResource(Res.string.outing_distance), cell, unit = distanceUnit())
+        StatTile(durationText(s.movingS.toDouble()), stringResource(Res.string.outing_moving), cell)
+        StatTile("${Measures.speed(s.averageKmh, units)}", stringResource(Res.string.outing_average), cell, unit = if (units == Units.MILES) "mph" else "km/h")
+    }
+}
+
+/** The rest of the outing, one row each, so the page stays short. */
+@Composable
+private fun OutingLinks(
+    store: ProfileStore,
+    rides: RideScreenState,
+    report: RideReportActions?,
+    rideId: String,
+    day: Long,
+    track: OutingTrack,
+    points: List<TrackPoint>,
+    canReplay: Boolean,
+    replaying: Boolean,
+    onReplay: () -> Unit,
+) {
+    val lean = track.lean
+    val candidates = remember(store.data.tracks, rideId, day) { OutingCompare.candidates(store.data.tracks, rideId, day) }
+    var hasReports by remember(rideId) { mutableStateOf(false) }
+    LaunchedEffect(report, rideId) {
+        val actions = report ?: return@LaunchedEffect
+        hasReports = withContext(Dispatchers.Default) { runCatching { actions.reportsForRide(rideId) }.getOrDefault(emptyList()) }.isNotEmpty()
+    }
+    val open: (OutingSection) -> Unit = { rides.open(Dest.OutingDetail(rideId, day, it)) }
+    RowGroup {
+        NavRow(AppIcons.Document, stringResource(Res.string.outing_all_figures), onClick = { open(OutingSection.FIGURES) })
+        if (lean != null) {
+            GroupDivider()
+            val max = lean.curves.maxOfOrNull { it.absLean }?.takeIf { lean.status == LeanStatus.OK }
+            NavRow(
+                AppIcons.Moto,
+                stringResource(Res.string.lean_title),
+                trailing = max?.let { stringResource(Res.string.lean_max_short, it) },
+                onClick = { open(OutingSection.LEAN) },
+            )
+        }
+        if (canReplay) {
+            GroupDivider()
+            NavRow(if (replaying) AppIcons.Pause else AppIcons.Play, stringResource(Res.string.outing_replay_title), onClick = onReplay)
+        }
+        if ((points.size >= 2 && candidates.isNotEmpty()) || hasReports) {
+            GroupDivider()
+            NavRow(AppIcons.Loop, stringResource(Res.string.compare_title), onClick = { open(OutingSection.COMPARE) })
+        }
+        // How far the figures can be trusted (#296 A4): outings recorded before it have none.
+        track.quality?.let { q ->
+            GroupDivider()
+            NavRow(
+                AppIcons.Info,
+                stringResource(Res.string.quality_title),
+                trailing = q.gpsLevel(track.summary.totalS)?.let { stringResource(it.label()) },
+                onClick = { open(OutingSection.QUALITY) },
+            )
+        }
+    }
+}
+
+/**
+ * A part of an outing on its own page (#519): all the figures, curves and lean, every curve, the
+ * comparison or the recording quality. Nothing here is new: it moved behind a row of the outing.
+ */
+@Composable
+fun OutingDetailPage(
+    store: ProfileStore,
+    rides: RideScreenState,
+    rideId: String,
+    day: Long,
+    section: OutingSection,
+    report: RideReportActions? = null,
+) {
+    val saved = store.data.rides.firstOrNull { it.id == rideId && day in it.ridden }
+    val track = store.data.track(rideId, day)
+    if (saved == null || track == null) {
+        LaunchedEffect(Unit) { rides.back() }
+        return
+    }
+    val points = remember(track) { track.decoded() }
+    val lean = track.lean
+    val curves = remember(lean) { TrackLayout.numbered(lean?.curves.orEmpty()) }
+    val number: (CurveStat) -> Int = { c -> curves.indexOf(c) + 1 }
+    val openCurve: (CurveStat) -> Unit = { c -> rides.open(Dest.Curve(rideId, day, number(c))) }
+    var explain by remember { mutableStateOf<Explain?>(null) }
+    explain?.let { ExplainDialog(it) { explain = null } }
+    val title = stringResource(
+        when (section) {
+            OutingSection.FIGURES -> Res.string.outing_all_figures
+            OutingSection.LEAN -> Res.string.lean_title
+            OutingSection.CURVES -> Res.string.lean_all_curves
+            OutingSection.COMPARE -> Res.string.compare_title
+            OutingSection.QUALITY -> Res.string.quality_title
+        },
+    )
+    SubPage(title, onBack = { rides.back() }, actions = {
+        if (section == OutingSection.LEAN && lean?.status == LeanStatus.OK) InfoButton(stringResource(Res.string.lean_how_button)) { explain = Explain.HOW }
+    }) {
+        when (section) {
+            OutingSection.FIGURES -> {
+                Figures(saved, track, points)
+                // Editable later (#296 D1): the rider may not have answered at the end of the ride.
+                RoadSurfacePicker(saved.surface(day)) { s -> store.update { it.setOutingSurface(rideId, day, s) } }
+                OutingTyres(store.data.bikes, saved.bikeName(day, store.data.bikes), day)
+                // Track mode (#476): the laps, only while the rider keeps track mode on.
+                track.circuit?.takeIf { store.data.settings.trackMode }?.let { io.github.nanunic9379.rideplan.track.LapsSection(it) }
+                Text(
+                    stringResource(Res.string.outing_track_size, points.size, maxOf(1, (track.points.length + 999) / 1000)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            OutingSection.LEAN -> if (lean != null) LeanSection(
+                lean, number, openCurve,
+                all = { rides.open(Dest.OutingDetail(rideId, day, OutingSection.CURVES)) },
+                // The trends over many outings (#296), unless the rider turned them off.
+                trends = { rides.open(Dest.Trends) }.takeIf { store.data.settings.showRidingTrends },
+            )
+            OutingSection.CURVES -> AllCurves(curves, openCurve)
+            OutingSection.COMPARE -> {
+                // Another outing of the same ride next to this one (#296 E3).
+                OutingCompareSection(store, rideId, day, track, points)
+                report?.let { RideReportCompareSection(it, rideId) }
+            }
+            OutingSection.QUALITY -> track.quality?.let { QualitySection(it, track.summary.totalS, lean?.status) }
+        }
+    }
+}
+
+/** A file name without the characters some systems refuse. */
+private fun fileSafe(name: String) = name.replace(Regex("""[\\/:*?"<>|]"""), " ")
 
 private fun isoDate(millis: Long): String {
     val (d, m, y) = io.github.nanunic9379.rideplan.profile.civilDate(millis)
@@ -325,12 +478,9 @@ private fun LeanSection(
     lean: LeanSummary,
     number: (CurveStat) -> Int,
     openCurve: (CurveStat) -> Unit,
-    csv: (() -> Unit)?,
+    all: () -> Unit,
     trends: (() -> Unit)? = null,
 ) {
-    var explain by remember { mutableStateOf<Explain?>(null) }
-    explain?.let { ExplainDialog(it) { explain = null } }
-    SectionLabel(stringResource(Res.string.lean_title))
     when (lean.status) {
         LeanStatus.NOT_MOUNTED -> { Muted(stringResource(Res.string.lean_not_mounted)); return }
         LeanStatus.TOO_SHORT -> { Muted(stringResource(Res.string.lean_too_short)); return }
@@ -344,11 +494,6 @@ private fun LeanSection(
         container = MaterialTheme.colorScheme.surfaceContainerHigh,
         content = MaterialTheme.colorScheme.onSurface,
     )
-    TextButton(onClick = { explain = Explain.HOW }, modifier = Modifier.heightIn(min = Touch.Min)) {
-        Icon(AppIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(Res.string.lean_how_button))
-    }
     // The phone moved during part of the ride: say that the figures cover only the steady stretches (#399).
     if (lean.isPartial) Muted(stringResource(Res.string.lean_partial, distanceText(lean.steadyKm!!), distanceText(lean.rideKm!!)))
     // The sensors keep at most 6 hours: say so rather than let the rest look like a straight road.
@@ -366,31 +511,51 @@ private fun LeanSection(
     // With a handful of curves on a side, a difference between the sides means little (#296 C3).
     if (!left.enough || !right.enough) Muted(stringResource(Res.string.curve_compare_few, CurveSheet.MIN_SIDE_CURVES))
     if (lean.bucketsS.sum() > 0) {
-        SectionLabel(stringResource(Res.string.lean_distribution))
-        Distribution(lean.bucketsS)
+        RowGroup {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(Res.string.lean_distribution), style = MaterialTheme.typography.titleSmall)
+                Distribution(lean.bucketsS)
+            }
+        }
     }
     SectionLabel(stringResource(Res.string.lean_most))
     RowGroup {
-        lean.curves.sortedByDescending { it.absLean }.take(5).forEachIndexed { i, c ->
-            if (i > 0) GroupDivider()
+        lean.curves.sortedByDescending { it.absLean }.take(3).forEach { c ->
             CurveRow(c, number(c)) { openCurve(c) }
+            GroupDivider()
         }
-    }
-    // A count, not a judgement: curves where the lean came off and went in again at least twice.
-    val changing = lean.curves.filter { it.corrections >= 2 }.sortedByDescending { it.corrections }.take(3)
-    if (changing.isNotEmpty()) {
-        SectionLabel(stringResource(Res.string.lean_more_changes))
-        RowGroup {
-            changing.forEachIndexed { i, c ->
-                if (i > 0) GroupDivider()
-                CurveRow(c, number(c)) { openCurve(c) }
-            }
-        }
+        NavRow(AppIcons.Route, stringResource(Res.string.lean_all_curves), trailing = "${lean.curves.size}", onClick = all)
     }
     if (trends != null) {
         RowGroup { NavRow(AppIcons.Chart, stringResource(Res.string.trends_open), stringResource(Res.string.trends_open_text), onClick = trends) }
     }
-    if (csv != null) TonalAction(AppIcons.Document, stringResource(Res.string.lean_export_csv), csv, Modifier.fillMaxWidth())
+}
+
+/** Every curve in the order it was ridden, then those where the lean changed more often. */
+@Composable
+private fun AllCurves(curves: List<CurveStat>, openCurve: (CurveStat) -> Unit) {
+    if (curves.isEmpty()) {
+        Muted(stringResource(Res.string.lean_no_curves))
+        return
+    }
+    // A count, not a judgement: curves where the lean came off and went in again at least twice.
+    val changing = curves.withIndex().filter { it.value.corrections >= 2 }.sortedByDescending { it.value.corrections }.take(3)
+    if (changing.isNotEmpty()) {
+        SectionLabel(stringResource(Res.string.lean_more_changes))
+        RowGroup {
+            changing.forEachIndexed { i, (n, c) ->
+                if (i > 0) GroupDivider()
+                CurveRow(c, n + 1) { openCurve(c) }
+            }
+        }
+        SectionLabel(stringResource(Res.string.lean_all_curves))
+    }
+    RowGroup {
+        curves.forEachIndexed { i, c ->
+            if (i > 0) GroupDivider()
+            CurveRow(c, i + 1) { openCurve(c) }
+        }
+    }
 }
 
 @Composable
