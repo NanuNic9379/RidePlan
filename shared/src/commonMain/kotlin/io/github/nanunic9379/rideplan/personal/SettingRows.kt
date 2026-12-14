@@ -1,0 +1,291 @@
+package io.github.nanunic9379.rideplan.personal
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.setting_details
+import io.github.nanunic9379.rideplan.resources.setting_done
+import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
+import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * One line of a settings page (#499): the name of the setting and, at the end, a switch or the
+ * current value with a chevron. Nothing else shows on the row: the explanation, a check-list of
+ * key facts and any further options live in the bottom sheet that tapping the row (or its "i")
+ * opens, where the same switch is repeated.
+ *
+ * - [checked] set: the row has a switch. With details, tapping the label opens the sheet and the
+ *   switch toggles on its own; without any, the whole row toggles.
+ * - [value] set (or neither): the row shows the current value; with details a tap opens the sheet,
+ *   otherwise [onClick] goes to another page.
+ * - [explanation], [facts], [options]: the sheet. [options] are the sub-options, in a grouped card.
+ */
+@Composable
+fun SettingRow(
+    title: String,
+    icon: ImageVector? = null,
+    checked: Boolean? = null,
+    onChecked: (Boolean) -> Unit = {},
+    value: String? = null,
+    enabled: Boolean = true,
+    explanation: String? = null,
+    facts: List<String> = emptyList(),
+    onClick: (() -> Unit)? = null,
+    options: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    val hasDetails = explanation != null || facts.isNotEmpty() || options != null
+    var open by remember { mutableStateOf(false) }
+    val alpha = if (enabled || hasDetails) 1f else 0.5f
+    val titleColor = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
+    if (checked != null && !hasDetails) {
+        // Nothing to explain: the whole row is the switch.
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
+                .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChecked)
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (icon != null) RowIcon(icon, alpha)
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = titleColor)
+            Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        }
+        return
+    }
+    if (checked != null) {
+        Row(Modifier.fillMaxWidth().heightIn(min = Touch.Glove), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.weight(1f).heightIn(min = Touch.Glove)
+                    .clickable(onClickLabel = stringResource(Res.string.setting_details), role = Role.Button) { open = true }
+                    .padding(start = 16.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (icon != null) RowIcon(icon, alpha)
+                Text(title, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge, color = titleColor)
+                Icon(
+                    AppIcons.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Box(
+                Modifier.heightIn(min = Touch.Glove).widthIn(min = 72.dp)
+                    .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChecked)
+                    .semantics { contentDescription = title },
+                contentAlignment = Alignment.Center,
+            ) { Switch(checked = checked, onCheckedChange = null, enabled = enabled) }
+        }
+    } else {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
+                .then(
+                    when {
+                        hasDetails -> Modifier.clickable(onClickLabel = stringResource(Res.string.setting_details), role = Role.Button) { open = true }
+                        onClick != null && enabled -> Modifier.clickable(role = Role.Button, onClick = onClick)
+                        else -> Modifier
+                    },
+                )
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (icon != null) RowIcon(icon, alpha)
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = titleColor)
+            if (value != null) {
+                Text(
+                    value,
+                    Modifier.weight(0.6f, fill = false),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
+                )
+            }
+            if (hasDetails || (onClick != null && enabled)) {
+                Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+    if (open && hasDetails) {
+        SettingSheet(title, checked, onChecked, enabled, explanation, facts, options) { open = false }
+    }
+}
+
+/** The thin line between two rows of a [SettingGroup]. */
+@Composable
+fun SettingDivider() = HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+/** A group of setting rows on one card, with an optional [title] above it. */
+@Composable
+fun SettingGroup(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (title != null) SectionLabel(title, Modifier.padding(start = 4.dp))
+        RowGroup(content = content)
+    }
+}
+
+/** A sub-option of a setting's sheet: its name and a switch, nothing more. */
+@Composable
+fun SettingOptionSwitch(title: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    val alpha = if (enabled) 1f else 0.5f
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+/** A sub-option of a setting's sheet that is one of several [options], in a segmented grid. */
+@Composable
+fun SettingChoices(
+    options: List<String>,
+    selected: Int,
+    columns: Int? = null,
+    enabled: Boolean = true,
+    onSelect: (Int) -> Unit,
+) {
+    Column(Modifier.padding(12.dp)) { ChoiceGrid(options, selected, columns = columns, enabled = enabled, onSelect = onSelect) }
+}
+
+/**
+ * A setting with several choices: one row showing the current one; the sheet has the choices
+ * ([note] explains them).
+ */
+@Composable
+fun ChoiceSettingRow(
+    title: String,
+    options: List<String>,
+    selected: Int,
+    note: String? = null,
+    facts: List<String> = emptyList(),
+    columns: Int? = null,
+    enabled: Boolean = true,
+    onSelect: (Int) -> Unit,
+) {
+    SettingRow(
+        title,
+        value = options.getOrNull(selected),
+        enabled = enabled,
+        explanation = note,
+        facts = facts,
+        options = { SettingChoices(options, selected, columns, enabled, onSelect) },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingSheet(
+    title: String,
+    checked: Boolean?,
+    onChecked: (Boolean) -> Unit,
+    enabled: Boolean,
+    explanation: String?,
+    facts: List<String>,
+    options: (@Composable ColumnScope.() -> Unit)?,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
+            // Scrolls on its own, so a large font never pushes "Done" off the screen.
+            Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        title,
+                        Modifier.weight(1f).semantics { heading() },
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    if (checked != null) {
+                        Box(
+                            Modifier.heightIn(min = Touch.Glove).widthIn(min = 64.dp)
+                                .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChecked)
+                                .semantics { contentDescription = title },
+                            contentAlignment = Alignment.Center,
+                        ) { Switch(checked = checked, onCheckedChange = null, enabled = enabled) }
+                    }
+                }
+                if (explanation != null) {
+                    Text(explanation, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (facts.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        facts.forEach { fact ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Icon(
+                                    AppIcons.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(top = 2.dp).size(20.dp),
+                                )
+                                Text(fact, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
+                if (options != null) {
+                    Card(
+                        Modifier.fillMaxWidth(),
+                        shape = Radius.Card,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    ) { Column(content = options) }
+                }
+            }
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp).heightIn(min = Touch.Glove),
+            ) { Text(stringResource(Res.string.setting_done)) }
+        }
+    }
+}

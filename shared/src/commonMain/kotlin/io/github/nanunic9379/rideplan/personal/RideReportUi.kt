@@ -449,13 +449,13 @@ private fun ReportActionColumn(content: @Composable () -> Unit) {
 
 /** A ride whose report can be made: curves and lean were recorded. */
 fun OutingTrack.hasReport(): Boolean = lean?.status == LeanStatus.OK
-
 /**
- * "Ride report" in the settings (#344): ask, always or never, the folder for "Always" and whether
- * the summary stays in the app. Only with the lean statistics on, as the report needs the curves.
+ * "Ride report" in the settings (#344, #499): a row with the current mode (ask, always or never);
+ * its sheet has the modes, the folder for "Always" and whether the summary stays in the app. Only
+ * with the lean statistics on, as the report needs the curves.
  */
 @Composable
-internal fun RideReportSettings(store: ProfileStore, actions: RideReportActions, leanOn: Boolean) {
+internal fun RideReportSettingRow(store: ProfileStore, actions: RideReportActions, leanOn: Boolean) {
     val s = store.data.settings
     var folder by remember { mutableStateOf(actions.folder()) }
     fun set(mode: RideReportMode) = store.update { it.copy(settings = it.settings.copy(rideReport = mode)) }
@@ -464,41 +464,44 @@ internal fun RideReportSettings(store: ProfileStore, actions: RideReportActions,
         folder = actions.folder()
         if (chosen && folder != null) set(RideReportMode.ALWAYS)
     }
-    SectionLabel(stringResource(Res.string.report_settings_title))
     val modes = RideReportMode.entries
-    ChoiceGrid(
-        listOf(
-            stringResource(Res.string.report_mode_ask),
-            stringResource(Res.string.report_mode_always),
-            stringResource(Res.string.report_mode_never),
-        ),
-        modes.indexOf(s.rideReport).coerceAtLeast(0),
+    val labels = listOf(
+        stringResource(Res.string.report_mode_ask),
+        stringResource(Res.string.report_mode_always),
+        stringResource(Res.string.report_mode_never),
+    )
+    val selected = modes.indexOf(s.rideReport).coerceAtLeast(0)
+    SettingRow(
+        stringResource(Res.string.report_settings_title),
+        value = labels[selected],
         enabled = leanOn,
-    ) { i ->
-        val mode = modes[i]
-        when {
-            mode == RideReportMode.ALWAYS && folder == null -> choose()
-            else -> {
-                // Leaving "Always" gives the folder permission back: nothing is written there any more.
-                if (mode != RideReportMode.ALWAYS && s.rideReport == RideReportMode.ALWAYS) { actions.forgetFolder(); folder = null }
-                set(mode)
+        explanation = stringResource(Res.string.report_settings_note),
+        facts = listOf(stringResource(Res.string.report_keep_text)),
+        options = {
+            SettingChoices(labels, selected, enabled = leanOn) { i ->
+                val mode = modes[i]
+                when {
+                    mode == RideReportMode.ALWAYS && folder == null -> choose()
+                    else -> {
+                        // Leaving "Always" gives the folder permission back: nothing is written there any more.
+                        if (mode != RideReportMode.ALWAYS && s.rideReport == RideReportMode.ALWAYS) { actions.forgetFolder(); folder = null }
+                        set(mode)
+                    }
+                }
             }
-        }
-    }
-    RowGroup {
-        Reveal(s.rideReport == RideReportMode.ALWAYS) { Column {
-            NavRow(
-                AppIcons.File,
-                stringResource(Res.string.report_folder),
-                folder ?: stringResource(Res.string.report_folder_none),
-                enabled = leanOn,
-                onClick = { choose() },
-            )
-            GroupDivider()
-        } }
-        SwitchRow(AppIcons.Chart, stringResource(Res.string.report_keep_toggle), stringResource(Res.string.report_keep_text), s.keepRideSummary && leanOn, enabled = leanOn) { v ->
-            store.update { it.copy(settings = it.settings.copy(keepRideSummary = v)) }
-        }
-    }
-    Text(stringResource(Res.string.report_settings_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Reveal(s.rideReport == RideReportMode.ALWAYS) { Column {
+                SettingDivider()
+                SettingRow(
+                    stringResource(Res.string.report_folder),
+                    value = folder ?: stringResource(Res.string.report_folder_none),
+                    enabled = leanOn,
+                    onClick = { choose() },
+                )
+            } }
+            SettingDivider()
+            SettingOptionSwitch(stringResource(Res.string.report_keep_toggle), s.keepRideSummary && leanOn, enabled = leanOn) { v ->
+                store.update { it.copy(settings = it.settings.copy(keepRideSummary = v)) }
+            }
+        },
+    )
 }

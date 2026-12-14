@@ -100,6 +100,9 @@ import io.github.nanunic9379.rideplan.resources.nostr_up_to_date
 import io.github.nanunic9379.rideplan.resources.nostr_updated
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.share_trim_ends
+import io.github.nanunic9379.rideplan.personal.SettingRow
+import io.github.nanunic9379.rideplan.resources.emergency_state_off
+import io.github.nanunic9379.rideplan.resources.emergency_state_on
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.HideZonesOption
 import io.github.nanunic9379.rideplan.ride.RideScreenState
@@ -120,14 +123,11 @@ const val SIGNER_URL = "https://github.com/greenart7c3/Amber"
 /** The row of Settings that opens [NostrSettingsPage]; it says whether sharing is on. */
 @Composable
 fun NostrSettingsRow(nostr: NostrService, rides: RideScreenState) {
-    RowGroup {
-        NavRow(
-            AppIcons.Explore,
-            stringResource(Res.string.nostr_title),
-            stringResource(if (nostr.data.enabled) Res.string.nostr_settings_on else Res.string.nostr_settings_sub),
-            onClick = { rides.open(Dest.Nostr) },
-        )
-    }
+    SettingRow(
+        stringResource(Res.string.nostr_title),
+        value = stringResource(if (nostr.data.enabled) Res.string.emergency_state_on else Res.string.emergency_state_off),
+        onClick = { rides.open(Dest.Nostr) },
+    )
 }
 
 /**

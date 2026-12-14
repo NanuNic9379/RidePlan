@@ -123,8 +123,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?, padding: PaddingValues) {
     val detection = platform?.rideDetection
-    var consentOpen by remember { mutableStateOf(false) }
-    var pinAfterConsent by remember { mutableStateOf(false) }
     val data = store.data
     val p = data.profile
     val all = RideStats.of(data, Period.ALL, store.time())
@@ -187,15 +185,16 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
             GroupDivider()
             // Track mode (#476): off by default, its own switch; its page only while it is on.
             val trackMode = data.settings.trackMode
-            SwitchRow(
-                AppIcons.Loop,
+            SettingRow(
                 stringResource(Res.string.track_mode_title),
-                stringResource(Res.string.track_mode_switch_sub),
+                icon = AppIcons.Loop,
                 checked = trackMode,
-            ) { on ->
-                if (!on) rides.circuitSession?.finish()
-                store.update { it.copy(settings = it.settings.copy(trackMode = on)) }
-            }
+                onChecked = { on ->
+                    if (!on) rides.circuitSession?.finish()
+                    store.update { it.copy(settings = it.settings.copy(trackMode = on)) }
+                },
+                explanation = stringResource(Res.string.track_mode_switch_sub),
+            )
             if (trackMode) {
                 GroupDivider()
                 val running = rides.circuitSession?.active == true
@@ -209,52 +208,12 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
             }
             if (detection != null) {
                 GroupDivider()
-                val status = when (detection.status) {
-                    RideDetectionStatus.OFF -> stringResource(Res.string.auto_ride_status_off)
-                    RideDetectionStatus.WAITING -> stringResource(Res.string.auto_ride_status_waiting)
-                    RideDetectionStatus.RECORDING -> stringResource(Res.string.auto_ride_status_recording)
-                    RideDetectionStatus.NAVIGATION -> stringResource(Res.string.auto_ride_status_navigation)
-                }
-                // A setting (#391): once on it stays on in the background, also after a restart.
-                SwitchRow(
-                    AppIcons.Chart,
-                    stringResource(Res.string.auto_ride_title),
-                    if (detection.active) status else stringResource(Res.string.auto_ride_body),
-                    checked = detection.active,
-                ) { on -> if (on) consentOpen = true else detection.stop() }
-                GroupDivider()
-                NavRow(
-                    AppIcons.Route,
-                    stringResource(Res.string.auto_ride_shortcut),
-                    stringResource(Res.string.auto_ride_shortcut_hint),
-                    // Already allowed and running: just pin it; otherwise ask first (#398).
-                    onClick = { if (detection.active) detection.addShortcut() else { pinAfterConsent = true; consentOpen = true } },
-                )
+                // A setting (#391, #499): its explanation, shortcut and consent are in its sheet.
+                RideDetectionSetting(detection, icon = AppIcons.Chart)
             }
         }
 
         if (detection != null && detection.active) DetectionNoticeCard(detection)
-
-        if (consentOpen && detection != null) {
-            AlertDialog(
-                onDismissRequest = { consentOpen = false; pinAfterConsent = false },
-                title = { Text(stringResource(Res.string.auto_ride_consent_title)) },
-                text = { Text(stringResource(Res.string.auto_ride_consent_text)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        consentOpen = false
-                        detection.start()
-                        if (pinAfterConsent) detection.addShortcut()
-                        pinAfterConsent = false
-                    }) { Text(stringResource(Res.string.auto_ride_start)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { consentOpen = false; pinAfterConsent = false }) {
-                        Text(stringResource(Res.string.nav_not_now))
-                    }
-                },
-            )
-        }
 
         SectionLabel(stringResource(Res.string.you_privacy))
         RowGroup {

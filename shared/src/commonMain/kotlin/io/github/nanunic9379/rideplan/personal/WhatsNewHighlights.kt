@@ -36,6 +36,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_520_recompute
 import io.github.nanunic9379.rideplan.resources.whats_new_521_ride_day
 import io.github.nanunic9379.rideplan.resources.whats_new_524_satnav_gpx
 import io.github.nanunic9379.rideplan.resources.whats_new_525_place_search
+import io.github.nanunic9379.rideplan.resources.whats_new_526_settings
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -183,6 +184,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             525,
             listOf(Highlight(AppIcons.Search, Res.string.whats_new_525_place_search)),
+        ),
+        // Settings as one-line rows, with the explanation and the options in a sheet (#499).
+        WhatsNewRelease(
+            526,
+            listOf(Highlight(AppIcons.Tune, Res.string.whats_new_526_settings)),
         ),
     )
 
