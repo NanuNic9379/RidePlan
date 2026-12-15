@@ -1096,7 +1096,7 @@
     <string name="lean_after">tras %1$s</string>
     <string name="lean_chart_lean">Inclinación</string>
     <string name="lean_chart_speed">Velocidad</string>
-    <string name="lean_physics">Inclinación que pide la velocidad</string>
+    <string name="lean_physics">Inclinación requerida</string>
     <string name="lean_mean">Inclinación media</string>
     <string name="lean_brake">Mayor reducción de velocidad (según el GPS)</string>
     <string name="lean_brake_value">%1$s m/s², %2$s</string>
@@ -1434,6 +1434,7 @@
     <string name="report_pdf_legend_estimates">Todos los valores son estimaciones para repasar una salida, no medidas exactas ni una puntuación. Los colores de la carretera y de los números de las curvas solo indican tramos de inclinación, nunca bien o mal.</string>
     <string name="report_pdf_legend_missing">Los datos que faltan siguen faltando: la línea se corta o aparece un guion (–). Nunca se dibujan como 0.</string>
     <string name="compare_title">Comparar con otra salida de esta ruta</string>
+    <string name="compare_page_title">Comparar salidas</string>
     <string name="compare_pick">Elige una salida para dibujarla junto a esta.</string>
     <string name="compare_legend_this">Esta salida, %1$s</string>
     <string name="compare_legend_other">Otra salida, %1$s</string>

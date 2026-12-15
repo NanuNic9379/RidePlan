@@ -32,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.log.CurveSheet
@@ -124,6 +125,7 @@ import io.github.nanunic9379.rideplan.resources.curve_count_town
 import io.github.nanunic9379.rideplan.resources.curve_count_town_text
 import io.github.nanunic9379.rideplan.resources.curve_in_town
 import io.github.nanunic9379.rideplan.resources.lean_all_curves
+import io.github.nanunic9379.rideplan.resources.compare_page_title
 import io.github.nanunic9379.rideplan.resources.compare_title
 import io.github.nanunic9379.rideplan.resources.quality_title
 import org.jetbrains.compose.resources.pluralStringResource
@@ -391,7 +393,7 @@ fun OutingDetailPage(
             OutingSection.FIGURES -> Res.string.outing_all_figures
             OutingSection.LEAN -> Res.string.lean_title
             OutingSection.CURVES -> Res.string.lean_all_curves
-            OutingSection.COMPARE -> Res.string.compare_title
+            OutingSection.COMPARE -> Res.string.compare_page_title
             OutingSection.QUALITY -> Res.string.quality_title
         },
     )
@@ -424,6 +426,7 @@ fun OutingDetailPage(
             }
             OutingSection.COMPARE -> {
                 // Another outing of the same ride next to this one (#296 E3).
+                Text(stringResource(Res.string.compare_title), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutingCompareSection(store, rideId, day, track, points)
                 report?.let { RideReportCompareSection(it, rideId) }
             }
@@ -649,8 +652,11 @@ private fun CurveRow(c: CurveStat, number: Int, onClick: () -> Unit) {
 @Composable
 internal fun Detail(label: String, value: String, info: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.bodyMedium)
-        if (info != null) InfoButton(label, info)
+        // The (i) sits right after the label, so the values stay in one right-aligned column.
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
+            if (info != null) InfoButton(label, info)
+        }
+        Text(value, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End)
     }
 }

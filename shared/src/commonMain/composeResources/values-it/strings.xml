@@ -1095,7 +1095,7 @@
     <string name="lean_after">dopo %1$s</string>
     <string name="lean_chart_lean">Piega</string>
     <string name="lean_chart_speed">Velocità</string>
-    <string name="lean_physics">Piega che la velocità richiede</string>
+    <string name="lean_physics">Piega richiesta</string>
     <string name="lean_mean">Piega media</string>
     <string name="lean_brake">Rallentamento più forte (da GPS)</string>
     <string name="lean_brake_value">%1$s m/s², %2$s</string>
@@ -1433,6 +1433,7 @@
     <string name="report_pdf_legend_estimates">Tutti i valori sono stime per riguardare un’uscita, non misure esatte e non un punteggio. I colori della strada e dei numeri delle curve indicano solo fasce di piega, mai bene o male.</string>
     <string name="report_pdf_legend_missing">I dati mancanti restano mancanti: la linea si interrompe o compare un trattino (–). Non vengono mai disegnati come 0.</string>
     <string name="compare_title">Confronta con un'altra uscita di questo giro</string>
+    <string name="compare_page_title">Confronta uscite</string>
     <string name="compare_pick">Scegli un'uscita da disegnare accanto a questa.</string>
     <string name="compare_legend_this">Questa uscita, %1$s</string>
     <string name="compare_legend_other">Altra uscita, %1$s</string>
