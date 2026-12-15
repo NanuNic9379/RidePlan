@@ -21,7 +21,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +30,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -125,6 +125,7 @@ import io.github.nanunic9379.rideplan.resources.crash_report_switch_text
 import io.github.nanunic9379.rideplan.resources.crash_report_share_row
 import io.github.nanunic9379.rideplan.resources.info_privacy
 import io.github.nanunic9379.rideplan.resources.info_source
+import io.github.nanunic9379.rideplan.resources.app_logo
 import io.github.nanunic9379.rideplan.resources.info_title
 import io.github.nanunic9379.rideplan.resources.info_version
 import io.github.nanunic9379.rideplan.resources.language_help
@@ -263,6 +264,7 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -1104,11 +1106,7 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Surface(shape = Radius.Card, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(64.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(AppIcons.Route, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(36.dp))
-                }
-            }
+            Image(painterResource(Res.drawable.app_logo), contentDescription = null, modifier = Modifier.size(64.dp).clip(Radius.Card))
             Text("RidePlan", style = MaterialTheme.typography.headlineSmall)
             platform?.let {
                 Text(stringResource(Res.string.info_version, it.versionName), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
