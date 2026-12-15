@@ -1591,6 +1591,46 @@ def flow_ig_outings(dev, rep):
     attempt(dev, rep, f, "ig11_curve", curve)
 
 
+def flow_ig_history(dev, rep):
+    """ig21: a ride's "Done N times" sheet opens an outing and the comparison of the ride's outings."""
+    f = "ig21"
+    ig_start(dev, tab="rides")
+    done = re.compile(r"(Fatto|Done|Erledigt|Hecho|Fait)\D{0,3}8\b|8 (volte|times|Mal|veces|fois)", re.I)
+
+    def sheet():
+        ig_ride(dev, "Giro dei passi")
+        hit, nodes = dev.scroll_to(done, mode="search", tries=8)
+        if not hit:
+            raise LookupError("done row not found")
+        dev.tap_node(hit, count=False)
+        dev.pause(2.0)
+        snap(dev, "ig21_1_history_sheet")
+    if not attempt(dev, rep, f, "ig21_sheet", sheet):
+        return
+
+    def outing():
+        row = find(dev.dump(), re.compile(r"\d{1,2} \w+.*Yamaha Tracer 9"), "search")
+        if not row:
+            raise LookupError("no outing row")
+        dev.tap_node(row, count=False)
+        dev.pause(2.5)
+        snap(dev, "ig21_2_outing", 2.0)
+    attempt(dev, rep, f, "ig21_outing", outing)
+
+    def compare():
+        dev.back()
+        dev.pause(2.0)
+        hit = find(dev.dump(), done, "search")
+        if hit:
+            dev.tap_node(hit, count=False)
+            dev.pause(2.0)
+        snap(dev, "ig21_3_sheet_again")
+        dev.tap_label(T("compare_page_title"), 12, count=False)
+        dev.pause(2.5)
+        snap(dev, "ig21_4_compare", 2.0)
+    attempt(dev, rep, f, "ig21_compare", compare)
+
+
 def flow_ig_group(dev, rep):
     """ig15: the group menu with its riders list. The debug build fakes Anna, Luca and Marco (DebugFriends) when
     started with rideplan.fakeFriends, the only way to see riders without a real group."""
@@ -1832,12 +1872,13 @@ FLOWS = [
     ("nostr", flow_nostr),
     ("ig09", flow_ig_sheet),
     ("ig10", flow_ig_outings),
+    ("ig21", flow_ig_history),
     ("ig06", flow_ig_trends),
     ("ig15", flow_ig_group),
     ("ig18", flow_ig_about),
     ("ig20", flow_ig_lean),
 ]
-IG_FLOWS = {"ig03", "ig04", "ig05", "ig_settings", "ig09", "ig10", "ig06", "ig15", "ig18", "ig20"}
+IG_FLOWS = {"ig03", "ig04", "ig05", "ig_settings", "ig09", "ig10", "ig21", "ig06", "ig15", "ig18", "ig20"}
 
 
 def main():
