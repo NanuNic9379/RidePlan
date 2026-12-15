@@ -34,4 +34,11 @@ internal object MapPinInfo {
     /** "450 m" or "12 km": null when the rider's position is not known. */
     fun distanceText(from: LatLon?, to: LatLon, units: Units, comma: Boolean): String? =
         distanceM(from, to)?.let { Measures.shortDistance(it, units, comma) }
+
+    /** Under this distance "x m away" only looks broken: the place sheet leaves the line out (#589). */
+    const val NEAR_M = 50.0
+
+    /** Like [distanceText], but null when the rider is closer than [NEAR_M]. */
+    fun awayText(from: LatLon?, to: LatLon, units: Units, comma: Boolean): String? =
+        distanceM(from, to)?.takeIf { it >= NEAR_M }?.let { Measures.shortDistance(it, units, comma) }
 }

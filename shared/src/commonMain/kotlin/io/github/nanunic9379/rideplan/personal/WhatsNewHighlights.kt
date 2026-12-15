@@ -55,6 +55,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_544_ride_weather
 import io.github.nanunic9379.rideplan.resources.whats_new_545_tour_more
 import io.github.nanunic9379.rideplan.resources.whats_new_627_logbook
 import io.github.nanunic9379.rideplan.resources.whats_new_628_profile
+import io.github.nanunic9379.rideplan.resources.whats_new_629_place_sheet
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -298,6 +299,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             628,
             listOf(Highlight(AppIcons.Person, Res.string.whats_new_628_profile)),
+        ),
+        // The place sheet of a photo spot or viewpoint (OpenStreetMap details, Commons photo); calmer planning (#589).
+        WhatsNewRelease(
+            629,
+            listOf(Highlight(AppIcons.Map, Res.string.whats_new_629_place_sheet)),
         ),
     )
 

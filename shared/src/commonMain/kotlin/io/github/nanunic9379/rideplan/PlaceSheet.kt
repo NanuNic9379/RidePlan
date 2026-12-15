@@ -60,6 +60,8 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 
+private const val LOOKUP_TIMEOUT_MS = 40_000L
+
 /**
  * The sheet of a tapped viewpoint (#589): what the tile says (name, distance), then what OpenStreetMap
  * knows (description, elevation, direction, hours, links) and, when the element names a Wikimedia
@@ -96,14 +98,22 @@ internal fun PlaceSheet(
         image = null
         if (!asks || fetch == null) return@LaunchedEffect
         loading = true
-        val got = PlaceCache.info(pin.point, fetch)
-        info = got
-        loading = false
-        if (got != null) {
-            // The photo only after the text is there: the sheet is useful before the image arrives.
-            val p = PlaceCache.photo(got, fetch)
-            photo = p
-            if (p != null) image = PlaceCache.image(p, fetch)?.let { runCatching { it.decodeToImageBitmap() }.getOrNull() }
+        // The pin's own info is on screen already; the online part arrives piece by piece, and
+        // gives up after a while: no spinner forever (Overpass is often slow).
+        try {
+            kotlinx.coroutines.withTimeoutOrNull(LOOKUP_TIMEOUT_MS) {
+                val got = PlaceCache.info(pin.point, fetch)
+                info = got
+                loading = false
+                if (got != null) {
+                    // The photo only after the text is there: the sheet is useful before the image arrives.
+                    val p = PlaceCache.photo(got, fetch)
+                    photo = p
+                    if (p != null) image = PlaceCache.image(p, fetch)?.let { runCatching { it.decodeToImageBitmap() }.getOrNull() }
+                }
+            }
+        } finally {
+            loading = false
         }
     }
     val uri = LocalUriHandler.current

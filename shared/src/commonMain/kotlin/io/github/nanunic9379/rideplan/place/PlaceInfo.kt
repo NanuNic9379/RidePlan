@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.place
 
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -57,25 +58,39 @@ object PlaceLookup {
     const val WIKIDATA = "https://www.wikidata.org/w/api.php"
     const val THUMB_WIDTH = 640
 
-    /** The pin sits on the OSM node: a few metres around it are enough. */
-    const val RADIUS_M = 30
+    /** A saved spot is placed by hand, so a few tens of metres around it are searched; the nearest element wins. */
+    const val RADIUS_M = 80
 
     /** The request for the tags of the viewpoint (or attraction) at [at], position rounded to about a metre. */
     fun url(at: LatLon): String {
         val p = "${coord(at.lat)},${coord(at.lon)}"
-        val query = "[out:json][timeout:15];" +
-            "nwr(around:$RADIUS_M,$p)[tourism~\"^(viewpoint|attraction|picnic_site)\$\"];out tags 8;"
+        val query = "[out:json][timeout:25];" +
+            "nwr(around:$RADIUS_M,$p)[tourism~\"^(viewpoint|attraction|picnic_site)\$\"];out tags center 12;"
         return "$OVERPASS?data=${encode(query)}"
     }
 
-    /** The richest element of the answer, or null when there is none or the answer is malformed. */
-    fun parse(body: String): PlaceInfo? = runCatching {
+    /**
+     * The element of the answer nearest to [at] (the richest when no position is given or known),
+     * or null when there is none or the answer is malformed.
+     */
+    fun parse(body: String, at: LatLon? = null): PlaceInfo? = runCatching {
         val elements = Json.parseToJsonElement(body).jsonObject["elements"] as? JsonArray ?: return null
-        val tags = elements.mapNotNull { (it as? JsonObject)?.get("tags") as? JsonObject }
-            .map { t -> t.mapValues { it.value.jsonPrimitive.contentOrNull.orEmpty() } }
-            .maxByOrNull { it.size } ?: return null
-        fromTags(tags)
+        val found = elements.mapNotNull { it as? JsonObject }.mapNotNull { e ->
+            val tags = (e["tags"] as? JsonObject)?.mapValues { it.value.jsonPrimitive.contentOrNull.orEmpty() } ?: return@mapNotNull null
+            tags to distanceM(at, e)
+        }
+        val best = found.minWithOrNull(compareBy<Pair<Map<String, String>, Double>>({ it.second }, { -it.first.size })) ?: return null
+        fromTags(best.first)
     }.getOrNull()
+
+    /** Metres from [at] to a node or to the centre of a way or relation; huge when either is unknown. */
+    private fun distanceM(at: LatLon?, e: JsonObject): Double {
+        if (at == null) return 0.0
+        val pos = (e["center"] as? JsonObject) ?: e
+        val lat = pos["lat"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()
+        val lon = pos["lon"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()
+        return if (lat == null || lon == null) Double.MAX_VALUE else distanceKm(at, LatLon(lat, lon)) * 1000.0
+    }
 
     fun fromTags(tags: Map<String, String>): PlaceInfo {
         fun tag(vararg keys: String) = keys.firstNotNullOfOrNull { k -> tags[k]?.trim()?.takeIf { it.isNotEmpty() } }
@@ -241,7 +256,7 @@ object PlaceCache {
         val key = PlaceLookup.coord(at.lat) + "," + PlaceLookup.coord(at.lon)
         if (infos.containsKey(key)) return infos[key]
         val got = try {
-            PlaceLookup.parse(fetch.text(PlaceLookup.url(at)))
+            PlaceLookup.parse(fetch.text(PlaceLookup.url(at)), at)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (_: Exception) {

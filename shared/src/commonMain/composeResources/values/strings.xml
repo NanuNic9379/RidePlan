@@ -639,7 +639,6 @@
     <string name="plan_leave_text">The points you placed on the map will be lost.</string>
     <string name="plan_leave_discard">Discard</string>
     <string name="plan_leave_keep">Keep planning</string>
-    <string name="route_mode_more">More</string>
     <string name="ride_source_planned">planned on the map</string>
     <string name="units_auto">Auto</string>
     <string name="units_note">Automatic follows the country of the phone: miles in the US and the UK, kilometres elsewhere.</string>
@@ -1660,7 +1659,7 @@
     <string name="place_photo_open">Photo of the place. Opens the full image.</string>
     <string name="place_online_switch">Load details and photo online</string>
     <string name="place_loading">Looking up details…</string>
-    <string name="place_no_more">No more details to show.</string>
+    <string name="place_no_more">Details not available.</string>
     <string name="toll_title">Estimated tolls</string>
     <string name="toll_estimate">Tolls: about %1$s for %2$s of toll motorway (motorcycle).</string>
     <string name="toll_estimate_other">Toll roads in countries without a rate (%1$s) are not included.</string>
@@ -2161,4 +2160,5 @@
     <string name="nostr_profile_authors_text">On rides you follow, show the author's nickname, bike and links. Turned off, no profile is read.</string>
     <string name="nostr_author_open">Open %1$s</string>
     <string name="whats_new_628_profile">You can now add a nickname, your bike and, only if you want, links to your Instagram, Facebook or website to your public profile. Rides you follow show who made them. Find it in Nostr settings; you can turn it off there.</string>
+    <string name="whats_new_629_place_sheet">Tap a photo spot or a viewpoint and a sheet opens with what OpenStreetMap knows: description, elevation, direction of view, opening hours and links, and a photo with its author and licence when there is one. It loads only when you open it, and there is a switch in the sheet to turn it off. Planning is calmer too: the riding style is chosen once, after the stops, and fuel and viewpoint pins stay off the map until you switch them on in the map layers.</string>
 </resources>

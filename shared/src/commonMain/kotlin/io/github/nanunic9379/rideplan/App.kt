@@ -1276,7 +1276,7 @@ private fun MapScreen(
                 )
             }
             PlaceSheet(
-                pin, kindName, away, fromRoute,
+                pin, kindName, MapPinInfo.awayText(here, pin.point, LocalUnits.current, decimalComma()), fromRoute,
                 fetch = placeFetch,
                 onlineOn = store?.data?.settings?.placeDetailsOnline != false,
                 onOnlineChange = { on -> store?.update { it.copy(settings = it.settings.copy(placeDetailsOnline = on)) } },
@@ -1323,7 +1323,7 @@ private fun MapScreen(
         PlaceSheet(
             MapPin(PinKind.VIEWPOINT, point, spot.name, null),
             stringResource(Res.string.pin_viewpoint),
-            MapPinInfo.distanceText(here, point, LocalUnits.current, decimalComma()),
+            MapPinInfo.awayText(here, point, LocalUnits.current, decimalComma()),
             ride?.line?.takeIf { it.size > 1 }?.let {
                 io.github.nanunic9379.rideplan.profile.Measures.shortDistance(
                     io.github.nanunic9379.rideplan.log.OutingFacts.distanceToLineM(point, it), LocalUnits.current, decimalComma(),

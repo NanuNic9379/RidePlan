@@ -72,7 +72,6 @@ import io.github.nanunic9379.rideplan.resources.route_mode_balanced_does
 import io.github.nanunic9379.rideplan.resources.route_mode_curvy_desc
 import io.github.nanunic9379.rideplan.resources.route_mode_curvy_does
 import io.github.nanunic9379.rideplan.resources.route_mode_fast_desc
-import io.github.nanunic9379.rideplan.resources.route_mode_more
 import io.github.nanunic9379.rideplan.resources.route_mode_fast_does
 import io.github.nanunic9379.rideplan.resources.route_motorroads
 import io.github.nanunic9379.rideplan.resources.route_motorroads_sub
@@ -106,38 +105,6 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
-
-/**
- * The riding modes of the planner as one row of small picture tiles (#33, #497): the same drawn
- * roads as the ride sheet's options, 56 dp tall so they fit four across a phone. Planning a new
- * ride, the mode is chosen before the first tap. The last tile opens the full route settings;
- * it reads "Custom" and is the chosen one when the switches were changed by hand.
- */
-@Composable
-fun RidingModeTiles(options: RouteOptions, onPick: (RidingMode) -> Unit, onMore: () -> Unit, modifier: Modifier = Modifier) {
-    val tiles = listOf(RideModeTile.FAST, RideModeTile.BALANCED, RideModeTile.CURVES, RideModeTile.CUSTOM)
-    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        tiles.forEach { tile ->
-            val mode = tile.mode
-            val selected = if (mode != null) options.mode == mode && !options.custom else options.custom
-            ModeTile(
-                tile,
-                label = stringResource(
-                    when {
-                        mode != null -> modeName(mode)
-                        options.custom -> Res.string.route_custom
-                        else -> Res.string.route_mode_more
-                    },
-                ),
-                selected = selected,
-                enabled = true,
-                modifier = Modifier.weight(1f),
-                compact = true,
-                role = if (mode != null || options.custom) Role.RadioButton else Role.Button,
-            ) { if (mode != null) onPick(mode) else onMore() }
-        }
-    }
-}
 
 @Composable
 private fun CustomBadge() {

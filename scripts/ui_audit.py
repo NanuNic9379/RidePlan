@@ -528,7 +528,7 @@ def demo_profile(tour_pending=False, welcomed=True, weather=True):
             {"id": "p-work", "name": "Work", "lat": 45.4781, "lon": 9.2270, "icon": "work"},
             {"id": "p-bar", "name": "Bar Sport", "lat": 45.5000, "lon": 9.2000, "icon": "food"},
         ],
-        "photoSpots": [{"id": "spot-1", "name": "Test spot", "lat": 45.825, "lon": 9.1, "enabled": True}],
+        "photoSpots": [{"id": "spot-1", "name": "Test spot", "lat": 45.82608, "lon": 9.10039, "enabled": True}],
         "bikes": [{"id": "bike-1", "name": "Yamaha Tracer 9", "type": "TOURING", "engine": "OVER_150", "tankLitres": 18.0,
                    "kmPerLitre": 18.0, "odometerKm": 12400, "tyres": "Michelin Road 6"}],
         "defaultBikeId": "bike-1",
@@ -768,7 +768,9 @@ def flow_photo_spot(dev, rep):
     name = "photo_spot"
     dev.seed(demo_profile())
     # The phone is at the demo photo spot, so "Show my position" centres the map on its pin.
-    dev.adb("emu", "geo", "fix", "9.1", "45.825")
+    # The demo spot sits on the Faro Voltiano in Brunate (OSM way 111415210: tourism=attraction, ele,
+    # wikidata Q28375375 whose P18 is a Commons photo), so the sheet has OSM details and a photo.
+    dev.adb("emu", "geo", "fix", "9.10039", "45.82608")
     with record(dev, name, limit=60):
         dev.launch()
         dev.wait_for(T("nav_map"), 60)
@@ -790,12 +792,28 @@ def flow_photo_spot(dev, rep):
             if sheet:
                 break
         dev.shot("photo_spot_02_sheet")
-        dev.pause(6.0)  # OpenStreetMap and the photo, when the emulator is online
+        # OpenStreetMap, Wikidata and Commons answer one after the other (Overpass is often slow):
+        # wait up to 45 s for the photo, or for the calm "not available" line.
+        photo = unavailable = None
+        end = time.time() + 45
+        while sheet and time.time() < end:
+            nodes = dev.dump("photo_spot_wait")
+            photo = find(nodes, T("place_photo_open"), "search")
+            unavailable = find(nodes, T("place_no_more"), "search")
+            if photo or unavailable:
+                break
+            time.sleep(3)
+        dev.pause(1.0)
         dev.shot("photo_spot_03_sheet_loaded")
         dev.dump("photo_spot_sheet")
     rep.criterion("P1", "Tapping a photo spot opens the place sheet", "PASS" if sheet else "FAIL",
                   "place sheet with the online switch shown" if sheet else "no place sheet after tapping the pin",
                   "photo_spot_02_sheet.png, photo_spot_03_sheet_loaded.png")
+    rep.criterion("P2", "The place sheet shows OpenStreetMap details and a photo with author and licence",
+                  "PASS" if photo else ("UNKNOWN" if unavailable else "FAIL"),
+                  "photo preview shown" if photo else ("details not available (Overpass or network down)" if unavailable
+                                                       else "still loading after 45 s"),
+                  "photo_spot_03_sheet_loaded.png")
 
 
 def flow_plan(dev, rep):

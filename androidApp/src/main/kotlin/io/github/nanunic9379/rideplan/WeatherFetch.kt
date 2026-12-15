@@ -38,7 +38,7 @@ object WeatherFetch {
      * Wikimedia Commons (API and thumbnails).
      */
     val place = io.github.nanunic9379.rideplan.place.PlaceFetch(
-        text = { url -> requirePlaceUrl(url); plainGet(url, 256 * 1024, readMs = 20_000) },
+        text = { url -> requirePlaceUrl(url); plainGet(url, 256 * 1024, readMs = 30_000) },
         bytes = { url -> requirePlaceUrl(url); getBytes(url, 4 * 1024 * 1024, readMs = 20_000) },
     )
 

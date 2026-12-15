@@ -64,6 +64,13 @@ class PlaceLookupTest {
         assertEquals("Q42", info.wikidata)
     }
 
+    @Test fun nearestElementWinsWhenThePositionIsKnown() {
+        val body = """{"elements":[
+            {"type":"node","id":1,"lat":46.0001,"lon":11.0,"tags":{"tourism":"viewpoint","name":"Far","description":"d","ele":"1"}},
+            {"type":"way","id":2,"center":{"lat":46.00001,"lon":11.0},"tags":{"tourism":"attraction","name":"Near"}}]}"""
+        assertEquals("Near", PlaceLookup.parse(body, LatLon(46.0, 11.0))?.name)
+    }
+
     @Test fun emptyOrBrokenAnswerIsNull() {
         assertNull(PlaceLookup.parse("""{"elements":[]}"""))
         assertNull(PlaceLookup.parse("not json"))
