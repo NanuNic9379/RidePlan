@@ -824,7 +824,7 @@
     <string name="nostr_signer_text">Your key stays in the signer app: RidePlan never sees it</string>
     <string name="nostr_disconnect">Disconnect</string>
     <string name="nostr_get_signer">Get a signer app</string>
-    <string name="nostr_signer_none">Publishing needs a signer app such as Amber, which keeps your key</string>
+    <string name="nostr_signer_none">An app such as Amber keeps your key apart from RidePlan</string>
     <string name="nostr_local_create">Create a key on this phone</string>
     <string name="nostr_local_create_text">No other app needed: the key is kept on this phone</string>
     <string name="nostr_local_create_title">Create a key on this phone?</string>

@@ -823,7 +823,7 @@
     <string name="nostr_signer_text">Dein Schlüssel bleibt in der Signier-App: RidePlan sieht ihn nie</string>
     <string name="nostr_disconnect">Trennen</string>
     <string name="nostr_get_signer">Signier-App holen</string>
-    <string name="nostr_signer_none">Zum Veröffentlichen brauchst du eine Signier-App wie Amber, die deinen Schlüssel verwahrt</string>
+    <string name="nostr_signer_none">Eine App wie Amber verwahrt deinen Schlüssel getrennt von RidePlan</string>
     <string name="nostr_local_create">Schlüssel auf diesem Handy erstellen</string>
     <string name="nostr_local_create_text">Keine andere App nötig: Der Schlüssel bleibt auf diesem Handy</string>
     <string name="nostr_local_create_title">Schlüssel auf diesem Handy erstellen?</string>

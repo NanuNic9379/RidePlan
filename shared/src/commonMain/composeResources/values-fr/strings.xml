@@ -824,7 +824,7 @@
     <string name="nostr_signer_text">Votre clé reste dans l’app de signature : RidePlan ne la voit jamais</string>
     <string name="nostr_disconnect">Déconnecter</string>
     <string name="nostr_get_signer">Obtenir une app de signature</string>
-    <string name="nostr_signer_none">Pour publier, il faut une app de signature comme Amber, qui garde votre clé</string>
+    <string name="nostr_signer_none">Une app comme Amber garde votre clé à part de RidePlan</string>
     <string name="nostr_local_create">Créer une clé sur ce téléphone</string>
     <string name="nostr_local_create_text">Aucune autre app nécessaire : la clé reste sur ce téléphone</string>
     <string name="nostr_local_create_title">Créer une clé sur ce téléphone ?</string>

@@ -823,7 +823,7 @@
     <string name="nostr_signer_text">La chiave resta nell’app di firma: RidePlan non la vede mai</string>
     <string name="nostr_disconnect">Scollega</string>
     <string name="nostr_get_signer">Scarica un’app di firma</string>
-    <string name="nostr_signer_none">Per pubblicare serve un’app di firma come Amber, che custodisce la tua chiave</string>
+    <string name="nostr_signer_none">Un’app come Amber custodisce la tua chiave fuori da RidePlan</string>
     <string name="nostr_local_create">Crea una chiave su questo telefono</string>
     <string name="nostr_local_create_text">Non serve nessun’altra app: la chiave resta su questo telefono</string>
     <string name="nostr_local_create_title">Creare una chiave su questo telefono?</string>
