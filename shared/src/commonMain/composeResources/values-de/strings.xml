@@ -332,7 +332,6 @@
     <string name="profile_your_bike">Dein Motorrad</string>
     <string name="stat_outings">Ausfahrten</string>
     <string name="stats_title">Statistik</string>
-    <string name="stats_sub">Deine Kilometer, deine längste Tour und die Touren, die du wiederholst</string>
     <string name="stats_always">Immer</string>
     <string name="stats_none_title">Keine Ausfahrten in diesem Zeitraum</string>
     <string name="stats_per_month">Strecke pro Monat</string>
@@ -442,7 +441,6 @@
     <string name="privacy_needed_text">Die Karte lädt die Bilder des Gebiets, das du ansiehst; Straßendaten und Updates kommen von GitHub</string>
     <string name="privacy_promise">Kein Konto, keine Werbung, kein Tracking.</string>
     <string name="backup_last">Letzte Sicherung: %1$s</string>
-    <string name="export_title">Exportieren</string>
     <string name="export_all">Alle Touren exportieren</string>
     <string name="export_done">Touren exportiert.</string>
     <string name="export_failed">Die Touren konnten nicht exportiert werden.</string>
@@ -454,7 +452,6 @@
     <string name="wipe_understood">Verstanden, alles löschen</string>
     <string name="wipe_confirm">Alles löschen</string>
     <string name="settings_title">Einstellungen</string>
-    <string name="settings_sub">Sprache, Einheiten, Design, Karten</string>
     <string name="settings_maps">Karten und Routen</string>
     <string name="settings_app">App</string>
     <string name="language_title">Sprache</string>
@@ -847,6 +844,7 @@
     <string name="nostr_disconnect">Trennen</string>
     <string name="nostr_get_signer">Signier-App holen</string>
     <string name="nostr_signer_none">Zum Veröffentlichen brauchst du eine Signier-App wie Amber, die deinen Schlüssel verwahrt</string>
+    <string name="nostr_advanced">Erweitert</string>
     <string name="nostr_relays">Relays</string>
     <string name="nostr_relays_note">Öffentliche Server, die Touren speichern und weitergeben. Sie sehen deine IP-Adresse und was du veröffentlichst.</string>
     <string name="nostr_relay_remove">%1$s entfernen</string>
@@ -887,7 +885,6 @@
     <string name="nostr_err_too_big">Diese Tour ist zu groß für ein Relay.</string>
     <string name="nostr_err_no_relays">Füge mindestens ein Relay hinzu.</string>
     <string name="nostr_err_nobody">Kein Relay hat die Tour angenommen. Prüfe die Verbindung und versuche es erneut.</string>
-    <string name="closure_title">Saisonale Sperrungen</string>
     <string name="closure_closed">Laut OpenStreetMap ist %1$s %2$s gesperrt: vor der Abfahrt prüfen.</string>
     <string name="closure_partly_period">Laut OpenStreetMap ist %1$s %2$s zeitweise gesperrt: vor der Abfahrt prüfen.</string>
     <string name="closure_partly">Laut OpenStreetMap ist %1$s zeitweise gesperrt: vor der Abfahrt prüfen.</string>
@@ -905,7 +902,6 @@
     <string name="closure_allow">Wieder darüber fahren</string>
     <string name="closure_date">Fahrtdatum: %1$s</string>
     <string name="closure_date_change">Datum ändern</string>
-    <string name="ztl_title">Mögliche Sperrzonen (ZTL)</string>
     <string name="ztl_note">Aus OpenStreetMap, das unvollständig ist: Zeiten, Genehmigungen und Ausnahmen ändern sich, und eine Zone kann auch dort gesperrt sein, wo keine angezeigt wird. Beachte die Schilder.</string>
     <string name="ztl_unnamed">Zone mit eingeschränktem Verkehr</string>
     <string name="ztl_map_title">Mögliche Sperrzone (ZTL)</string>
@@ -1583,6 +1579,7 @@
     <string name="live_share_stopped_time">Standortfreigabe nach 8 Stunden beendet.</string>
     <string name="live_share_dismiss">OK</string>
     <string name="live_menu_label">Gruppe</string>
+    <string name="live_options">Gruppenoptionen</string>
     <string name="live_menu_title">Gruppenausfahrt</string>
     <string name="friend_speed_now">jetzt %1$s</string>
     <string name="friend_speed_cruise">Reisetempo %1$s</string>
@@ -1747,7 +1744,7 @@
         <item quantity="one">%1$d Ort</item>
         <item quantity="other">%1$d Orte</item>
     </plurals>
-    <string name="places_text">Zuhause, Arbeit, jeder Ort, den du oft ansteuerst. Sie bleiben auf diesem Handy: Sie werden nie zu einer geteilten Tour, einem Link oder einem Bericht hinzugefügt. Anders als private Zonen werden sie mit der genauen Position gespeichert.</string>
+    <string name="places_text">Zuhause, Arbeit, jeder Ort, den du oft ansteuerst. Sie bleiben auf diesem Handy und werden nie zu einer geteilten Tour hinzugefügt.</string>
     <string name="places_empty">Noch keine gespeicherten Orte. Füge einen hinzu, und er erscheint auf der Entdecken-Karte, einen Tipp von der schnellsten Straße entfernt.</string>
     <string name="places_add">Ort hinzufügen</string>
     <string name="places_move_up">Nach oben</string>
@@ -1982,4 +1979,5 @@
     <string name="report_options">Optionen</string>
     <string name="report_preview">Im Bericht</string>
     <string name="whats_new_534_calmer_trends">Ruhigere Kurvenseite, Fahrtrends, Technik-Trend, Streckenmodus und Fahrtbericht: zuerst das Wesentliche, Diagramm, Erklärungen und Optionen einen Tipp entfernt.</string>
+    <string name="whats_new_535_calmer_screens">Ruhigere Seiten: Das Motorrad ist in Details, Reifen und Wartung geteilt, der Sturzalarm zeigt zuerst Schalter und Kontakte, Daten und Datenschutz hat je eine Zeile für Backup und Export, und das Live-Teilen hält Start und Stopp oben, die Schalter einen Tipp entfernt. Nostr versteckt die Relays unter Erweitert, und die Einstellungen sind jetzt ein Knopf in Du. Nichts wurde entfernt.</string>
 </resources>

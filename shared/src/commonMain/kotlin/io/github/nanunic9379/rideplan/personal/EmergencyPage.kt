@@ -96,7 +96,6 @@ fun EmergencyPage(store: ProfileStore, rides: RideScreenState, access: Emergency
             NoteCard(AppIcons.Info, stringResource(Res.string.emergency_unavailable), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
             return@SubPage
         }
-        Text(stringResource(Res.string.emergency_intro), style = MaterialTheme.typography.bodyLarge)
         RowGroup {
             SwitchRow(
                 AppIcons.Phone,
@@ -128,7 +127,6 @@ fun EmergencyPage(store: ProfileStore, rides: RideScreenState, access: Emergency
             }
             if (detection.crashActive && e.active) DetectionNoticeCard(detection)
         }
-        NoteCard(AppIcons.Warning, stringResource(Res.string.emergency_disclaimer), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
 
         SectionLabel(stringResource(Res.string.emergency_contacts))
         if (e.contacts.isNotEmpty()) RowGroup {
@@ -186,7 +184,9 @@ fun EmergencyPage(store: ProfileStore, rides: RideScreenState, access: Emergency
             supportingText = { Text(stringResource(Res.string.emergency_note_text)) },
             modifier = Modifier.fillMaxWidth(),
         )
+        Hint(stringResource(Res.string.emergency_intro))
         Hint(stringResource(Res.string.emergency_privacy))
+        NoteCard(AppIcons.Warning, stringResource(Res.string.emergency_disclaimer), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
     }
     if (crashConsentOpen && detection != null) AlertDialog(
         onDismissRequest = { crashConsentOpen = false },

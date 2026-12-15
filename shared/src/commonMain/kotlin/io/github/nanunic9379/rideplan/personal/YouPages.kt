@@ -151,6 +151,7 @@ import io.github.nanunic9379.rideplan.resources.maintenance_tires
 import io.github.nanunic9379.rideplan.resources.maintenance_title
 import io.github.nanunic9379.rideplan.resources.maintenance_unknown
 import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.resources.setting_details
 import io.github.nanunic9379.rideplan.resources.save
 import io.github.nanunic9379.rideplan.resources.zones_delete
 import io.github.nanunic9379.rideplan.resources.zones_title
@@ -376,6 +377,8 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
     var electric by remember(id) { mutableStateOf(electric0) }
     var isDefault by remember(id) { mutableStateOf(old == null && data.bikes.isEmpty() || old != null && data.defaultBike?.id == old.id) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var tab by remember(id) { mutableStateOf(0) }
+    var lastDone by remember(id) { mutableStateOf<DoneUndo?>(null) }
     val draft = Bike(
         id = old?.id ?: "",
         name = name.trim(),
@@ -401,227 +404,239 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        SectionLabel(stringResource(Res.string.bike_type))
-        ChoiceBar(BikeType.entries.map { bikeTypeText(it) }, BikeType.entries.indexOf(type)) { type = BikeType.entries[it] }
-        SectionLabel(stringResource(Res.string.bike_engine))
-        ChoiceBar(Engine.entries.map { engineText(it) }, Engine.entries.indexOf(engine)) { index ->
-            engine = Engine.entries[index]
-            if (engine == Engine.ELECTRIC) {
-                finalDrive = FinalDrive.ELECTRIC
-                cooling = Cooling.ELECTRIC
-            } else if (finalDrive == FinalDrive.ELECTRIC) {
-                finalDrive = FinalDrive.UNKNOWN
-                cooling = Cooling.UNKNOWN
-            }
-        }
-        if (engine != Engine.ELECTRIC) {
-            SectionLabel(stringResource(Res.string.bike_cylinders))
-            val unknown = stringResource(Res.string.bike_unknown)
-            ChoiceBar(CylinderChoices.map { it?.toString() ?: unknown }, CylinderChoices.indexOf(cylinders)) { i ->
-                cylinders = CylinderChoices[i]
-                if ((cylinders ?: 0) < 2) layout = EngineLayout.UNKNOWN
-            }
-            if ((cylinders ?: 0) >= 2) {
-                SectionLabel(stringResource(Res.string.bike_layout))
-                ChoiceBar(EngineLayout.entries.map { engineLayoutText(it) }, EngineLayout.entries.indexOf(layout)) { layout = EngineLayout.entries[it] }
-            }
-        }
-        if (engine == Engine.UP_TO_150) {
-            NoteCard(
-                AppIcons.Block,
-                stringResource(Res.string.bike_small_rule),
-                MaterialTheme.colorScheme.tertiaryContainer,
-                MaterialTheme.colorScheme.onTertiaryContainer,
-                title = stringResource(Res.string.bike_no_motorways),
-            )
-        }
-        // Tyres (#296): what the rider writes, and when they went on from the maintenance log.
-        SectionLabel(stringResource(Res.string.bike_tyres))
-        OutlinedTextField(
-            value = tyres,
-            onValueChange = { tyres = it.take(TYRES_MAX_LENGTH) },
-            label = { Text(stringResource(Res.string.bike_tyres_hint)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        val fitting = draft.tyreFitting()
-        Text(
-            if (fitting != null) tyreFittingText(fitting, withKm = true) else stringResource(Res.string.bike_tyres_source),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        SectionLabel(stringResource(Res.string.maintenance_title))
-        Text(stringResource(Res.string.maintenance_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FieldLabel(stringResource(Res.string.maintenance_drive))
-        val drives = if (engine == Engine.ELECTRIC) listOf(FinalDrive.ELECTRIC) else listOf(FinalDrive.CHAIN, FinalDrive.SHAFT, FinalDrive.BELT, FinalDrive.UNKNOWN)
+        // Details, Tyres and Maintenance (#522): one at a time, everything still on this page.
         ChoiceBar(
-            drives.map { stringResource(when (it) { FinalDrive.CHAIN -> Res.string.maintenance_chain; FinalDrive.SHAFT -> Res.string.maintenance_shaft; FinalDrive.BELT -> Res.string.maintenance_belt; else -> Res.string.maintenance_unknown }) },
-            drives.indexOf(finalDrive),
-        ) { i ->
-            val drive = drives[i]
-            finalDrive = drive
-            maintenanceRules = defaultMaintenanceRules(drive, cooling).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n }
-        }
-        FieldLabel(stringResource(Res.string.maintenance_cooling))
-        val systems = if (engine == Engine.ELECTRIC) listOf(Cooling.ELECTRIC) else listOf(Cooling.AIR, Cooling.LIQUID, Cooling.UNKNOWN)
-        ChoiceBar(
-            systems.map { stringResource(when (it) { Cooling.AIR -> Res.string.maintenance_air; Cooling.LIQUID -> Res.string.maintenance_liquid; else -> Res.string.maintenance_unknown }) },
-            systems.indexOf(cooling),
-        ) { i ->
-            val system = systems[i]
-            cooling = system
-            maintenanceRules = defaultMaintenanceRules(finalDrive, system).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n }
-        }
-        OutlinedTextField(
-            value = odometer,
-            onValueChange = { odometer = it.filter(Char::isDigit).take(8) },
-            label = { Text(stringResource(Res.string.maintenance_odometer)) },
-            suffix = { Text(units.symbol) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        var lastDone by remember(id) { mutableStateOf<DoneUndo?>(null) }
-        val now = store.time()
-        val applicableRules = maintenanceRules.filter { it.task.appliesTo(finalDrive, cooling) }
-        // Why "Done" cannot be pressed yet (#300): it records the service at the current odometer.
-        when {
-            old == null -> Res.string.maintenance_done_needs_bike
-            draft.odometerKm <= 0 -> Res.string.maintenance_done_needs_odometer
-            else -> null
-        }?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        applicableRules.forEach { rule ->
-            val due = rule.isDue(draft.odometerKm, now)
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.weight(1f)) {
-                        Text(maintenanceTaskName(rule.task), style = MaterialTheme.typography.titleSmall)
-                        if (due) Text(stringResource(Res.string.maintenance_due), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
-                        // The feedback of "Done": the last time it was recorded.
-                        rule.lastKm?.let { km ->
-                            Text(
-                                stringResource(Res.string.maintenance_last, "${units.of(km.toDouble()).roundToInt()} ${units.symbol}"),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        }
-                        // Undo for a mis-tap on "Done": puts the rule, the odometer and the log back.
-                        lastDone?.takeIf { it.rule.task == rule.task && old != null && it.bikeId == old.id }?.let { undo ->
-                            TextButton(
-                                onClick = {
-                                    store.update { data ->
-                                        data.copy(bikes = data.bikes.map { b -> if (b.id != undo.bikeId) b else b.copy(
-                                            odometerKm = undo.odometerKm,
-                                            maintenance = if (undo.hadRule) b.maintenance.map { r -> if (r.task == undo.rule.task) undo.rule else r }
-                                            else b.maintenance.filterNot { it.task == undo.rule.task },
-                                            maintenanceLog = if (b.maintenanceLog.lastOrNull()?.task == undo.rule.task) b.maintenanceLog.dropLast(1) else b.maintenanceLog,
-                                        ) })
-                                    }
-                                    maintenanceRules = maintenanceRules.map { if (it.task == undo.rule.task) undo.rule else it }
-                                    lastDone = null
-                                },
-                                modifier = Modifier.heightIn(min = Touch.Min),
-                            ) { Text(stringResource(Res.string.snack_undo)) }
-                        }
-                    }
-                    // Tonal, not outlined: still readable while disabled (no odometer yet), and
-                    // with the corners of the other buttons.
-                    FilledTonalButton(
-                        onClick = {
-                            // Records only this service and the odometer: other edits in the form stay unsaved
-                            // until "Save", as everywhere else.
-                            if (draft.odometerKm > 0 && old != null) store.update { data ->
-                                val before = data.bikes.firstOrNull { it.id == old.id }
-                                if (before != null) lastDone = DoneUndo(old.id, rule, before.odometerKm, before.maintenance.any { it.task == rule.task })
-                                val done = rule.copy(lastKm = draft.odometerKm, lastAt = now)
-                                data.copy(bikes = data.bikes.map { b -> if (b.id != old.id) b else b.copy(
-                                    odometerKm = draft.odometerKm,
-                                    maintenance = if (b.maintenance.any { it.task == rule.task }) {
-                                        b.maintenance.map { r -> if (r.task == rule.task) r.copy(lastKm = done.lastKm, lastAt = done.lastAt) else r }
-                                    } else b.maintenance + done,
-                                    maintenanceLog = b.maintenanceLog + io.github.nanunic9379.rideplan.profile.MaintenanceRecord(ProfileData.newId(), rule.task, draft.odometerKm, now),
-                                ) })
-                            }
-                            maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(lastKm = draft.odometerKm, lastAt = now) else it }
-                        },
-                        enabled = old != null && draft.odometerKm > 0,
-                        shape = Radius.Control,
-                        modifier = Modifier.heightIn(min = Touch.Min),
-                    ) { Text(stringResource(Res.string.maintenance_done)) }
-                }
-                // Interval in km (or rounded miles) and in months side by side, under their task.
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    var kmText by remember(id, rule.task, units) { mutableStateOf(rule.everyKm?.let { intervalShown(it, units).toString() }.orEmpty()) }
-                    OutlinedTextField(
-                        value = kmText,
-                        onValueChange = { input ->
-                            kmText = input.filter(Char::isDigit).take(6)
-                            val km = kmText.toIntOrNull()?.takeIf { n -> n > 0 }?.let { units.toKm(it.toDouble()).roundToInt() }
-                            maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(everyKm = km) else it }
-                        },
-                        label = { Text(stringResource(Res.string.maintenance_km_interval)) }, suffix = { Text(units.symbol) }, singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
-                    )
-                    if (rule.everyMonths != null || rule.task in setOf(MaintenanceTask.ENGINE_OIL, MaintenanceTask.BRAKE_FLUID, MaintenanceTask.COOLANT, MaintenanceTask.GENERAL_SERVICE)) {
-                        OutlinedTextField(
-                            value = rule.everyMonths?.toString().orEmpty(),
-                            onValueChange = { input -> maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(everyMonths = input.toIntOrNull()?.takeIf { n -> n > 0 }) else it } },
-                            label = { Text(stringResource(Res.string.maintenance_month_interval)) }, singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
-                        )
-                    }
+            listOf(stringResource(Res.string.setting_details), stringResource(Res.string.bike_tyres), stringResource(Res.string.maintenance_title)),
+            tab,
+        ) { tab = it }
+        if (tab == 0) {
+            SectionLabel(stringResource(Res.string.bike_type))
+            ChoiceBar(BikeType.entries.map { bikeTypeText(it) }, BikeType.entries.indexOf(type)) { type = BikeType.entries[it] }
+            SectionLabel(stringResource(Res.string.bike_engine))
+            ChoiceBar(Engine.entries.map { engineText(it) }, Engine.entries.indexOf(engine)) { index ->
+                engine = Engine.entries[index]
+                if (engine == Engine.ELECTRIC) {
+                    finalDrive = FinalDrive.ELECTRIC
+                    cooling = Cooling.ELECTRIC
+                } else if (finalDrive == FinalDrive.ELECTRIC) {
+                    finalDrive = FinalDrive.UNKNOWN
+                    cooling = Cooling.UNKNOWN
                 }
             }
-        }
-        if (!old?.maintenanceLog.isNullOrEmpty()) {
-            SectionLabel(stringResource(Res.string.maintenance_log))
-            old?.maintenanceLog?.takeLast(5)?.reversed()?.forEach { entry ->
-                Text("${maintenanceTaskName(entry.task)} · ${units.of(entry.odometerKm.toDouble()).roundToInt()} ${units.symbol}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (engine != Engine.ELECTRIC) {
+                SectionLabel(stringResource(Res.string.bike_cylinders))
+                val unknown = stringResource(Res.string.bike_unknown)
+                ChoiceBar(CylinderChoices.map { it?.toString() ?: unknown }, CylinderChoices.indexOf(cylinders)) { i ->
+                    cylinders = CylinderChoices[i]
+                    if ((cylinders ?: 0) < 2) layout = EngineLayout.UNKNOWN
+                }
+                if ((cylinders ?: 0) >= 2) {
+                    SectionLabel(stringResource(Res.string.bike_layout))
+                    ChoiceBar(EngineLayout.entries.map { engineLayoutText(it) }, EngineLayout.entries.indexOf(layout)) { layout = EngineLayout.entries[it] }
+                }
+            }
+            if (engine == Engine.UP_TO_150) {
+                NoteCard(
+                    AppIcons.Block,
+                    stringResource(Res.string.bike_small_rule),
+                    MaterialTheme.colorScheme.tertiaryContainer,
+                    MaterialTheme.colorScheme.onTertiaryContainer,
+                    title = stringResource(Res.string.bike_no_motorways),
+                )
             }
         }
-        SectionLabel(stringResource(Res.string.bike_range))
-        if (engine == Engine.ELECTRIC) {
+        if (tab == 1) {
+            // Tyres (#296): what the rider writes, and when they went on from the maintenance log.
+            SectionLabel(stringResource(Res.string.bike_tyres))
             OutlinedTextField(
-                value = electric,
-                onValueChange = { electric = it.take(8) },
-                label = { Text(stringResource(Res.string.bike_electric_range)) },
-                suffix = { Text(units.symbol) },
+                value = tyres,
+                onValueChange = { tyres = it.take(TYRES_MAX_LENGTH) },
+                label = { Text(stringResource(Res.string.bike_tyres_hint)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = tank,
-                    onValueChange = { tank = it.take(6) },
-                    label = { Text(stringResource(Res.string.bike_tank)) },
-                    suffix = { Text(fuel.tankSymbol) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f),
-                )
-                OutlinedTextField(
-                    value = use,
-                    onValueChange = { use = it.take(6) },
-                    label = { Text(stringResource(Res.string.bike_use)) },
-                    suffix = { Text(fuel.economySymbol) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        draft.rangeKm?.let { r ->
-            NoteCard(
-                AppIcons.Fuel,
-                stringResource(Res.string.bike_range_text, distanceText(r.toDouble())),
-                MaterialTheme.colorScheme.secondaryContainer,
-                MaterialTheme.colorScheme.onSecondaryContainer,
+            val fitting = draft.tyreFitting()
+            Text(
+                if (fitting != null) tyreFittingText(fitting, withKm = true) else stringResource(Res.string.bike_tyres_source),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        RowGroup {
-            SwitchRow(null, stringResource(Res.string.bike_default), stringResource(Res.string.bike_default_text), isDefault) { isDefault = it }
+        if (tab == 2) {
+            SectionLabel(stringResource(Res.string.maintenance_title))
+            Text(stringResource(Res.string.maintenance_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FieldLabel(stringResource(Res.string.maintenance_drive))
+            val drives = if (engine == Engine.ELECTRIC) listOf(FinalDrive.ELECTRIC) else listOf(FinalDrive.CHAIN, FinalDrive.SHAFT, FinalDrive.BELT, FinalDrive.UNKNOWN)
+            ChoiceBar(
+                drives.map { stringResource(when (it) { FinalDrive.CHAIN -> Res.string.maintenance_chain; FinalDrive.SHAFT -> Res.string.maintenance_shaft; FinalDrive.BELT -> Res.string.maintenance_belt; else -> Res.string.maintenance_unknown }) },
+                drives.indexOf(finalDrive),
+            ) { i ->
+                val drive = drives[i]
+                finalDrive = drive
+                maintenanceRules = defaultMaintenanceRules(drive, cooling).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n }
+            }
+            FieldLabel(stringResource(Res.string.maintenance_cooling))
+            val systems = if (engine == Engine.ELECTRIC) listOf(Cooling.ELECTRIC) else listOf(Cooling.AIR, Cooling.LIQUID, Cooling.UNKNOWN)
+            ChoiceBar(
+                systems.map { stringResource(when (it) { Cooling.AIR -> Res.string.maintenance_air; Cooling.LIQUID -> Res.string.maintenance_liquid; else -> Res.string.maintenance_unknown }) },
+                systems.indexOf(cooling),
+            ) { i ->
+                val system = systems[i]
+                cooling = system
+                maintenanceRules = defaultMaintenanceRules(finalDrive, system).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n }
+            }
+            OutlinedTextField(
+                value = odometer,
+                onValueChange = { odometer = it.filter(Char::isDigit).take(8) },
+                label = { Text(stringResource(Res.string.maintenance_odometer)) },
+                suffix = { Text(units.symbol) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            val now = store.time()
+            val applicableRules = maintenanceRules.filter { it.task.appliesTo(finalDrive, cooling) }
+            // Why "Done" cannot be pressed yet (#300): it records the service at the current odometer.
+            when {
+                old == null -> Res.string.maintenance_done_needs_bike
+                draft.odometerKm <= 0 -> Res.string.maintenance_done_needs_odometer
+                else -> null
+            }?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            applicableRules.forEach { rule ->
+                val due = rule.isDue(draft.odometerKm, now)
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.weight(1f)) {
+                            Text(maintenanceTaskName(rule.task), style = MaterialTheme.typography.titleSmall)
+                            if (due) Text(stringResource(Res.string.maintenance_due), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+                            // The feedback of "Done": the last time it was recorded.
+                            rule.lastKm?.let { km ->
+                                Text(
+                                    stringResource(Res.string.maintenance_last, "${units.of(km.toDouble()).roundToInt()} ${units.symbol}"),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
+                            // Undo for a mis-tap on "Done": puts the rule, the odometer and the log back.
+                            lastDone?.takeIf { it.rule.task == rule.task && old != null && it.bikeId == old.id }?.let { undo ->
+                                TextButton(
+                                    onClick = {
+                                        store.update { data ->
+                                            data.copy(bikes = data.bikes.map { b -> if (b.id != undo.bikeId) b else b.copy(
+                                                odometerKm = undo.odometerKm,
+                                                maintenance = if (undo.hadRule) b.maintenance.map { r -> if (r.task == undo.rule.task) undo.rule else r }
+                                                else b.maintenance.filterNot { it.task == undo.rule.task },
+                                                maintenanceLog = if (b.maintenanceLog.lastOrNull()?.task == undo.rule.task) b.maintenanceLog.dropLast(1) else b.maintenanceLog,
+                                            ) })
+                                        }
+                                        maintenanceRules = maintenanceRules.map { if (it.task == undo.rule.task) undo.rule else it }
+                                        lastDone = null
+                                    },
+                                    modifier = Modifier.heightIn(min = Touch.Min),
+                                ) { Text(stringResource(Res.string.snack_undo)) }
+                            }
+                        }
+                        // Tonal, not outlined: still readable while disabled (no odometer yet), and
+                        // with the corners of the other buttons.
+                        FilledTonalButton(
+                            onClick = {
+                                // Records only this service and the odometer: other edits in the form stay unsaved
+                                // until "Save", as everywhere else.
+                                if (draft.odometerKm > 0 && old != null) store.update { data ->
+                                    val before = data.bikes.firstOrNull { it.id == old.id }
+                                    if (before != null) lastDone = DoneUndo(old.id, rule, before.odometerKm, before.maintenance.any { it.task == rule.task })
+                                    val done = rule.copy(lastKm = draft.odometerKm, lastAt = now)
+                                    data.copy(bikes = data.bikes.map { b -> if (b.id != old.id) b else b.copy(
+                                        odometerKm = draft.odometerKm,
+                                        maintenance = if (b.maintenance.any { it.task == rule.task }) {
+                                            b.maintenance.map { r -> if (r.task == rule.task) r.copy(lastKm = done.lastKm, lastAt = done.lastAt) else r }
+                                        } else b.maintenance + done,
+                                        maintenanceLog = b.maintenanceLog + io.github.nanunic9379.rideplan.profile.MaintenanceRecord(ProfileData.newId(), rule.task, draft.odometerKm, now),
+                                    ) })
+                                }
+                                maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(lastKm = draft.odometerKm, lastAt = now) else it }
+                            },
+                            enabled = old != null && draft.odometerKm > 0,
+                            shape = Radius.Control,
+                            modifier = Modifier.heightIn(min = Touch.Min),
+                        ) { Text(stringResource(Res.string.maintenance_done)) }
+                    }
+                    // Interval in km (or rounded miles) and in months side by side, under their task.
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        var kmText by remember(id, rule.task, units) { mutableStateOf(rule.everyKm?.let { intervalShown(it, units).toString() }.orEmpty()) }
+                        OutlinedTextField(
+                            value = kmText,
+                            onValueChange = { input ->
+                                kmText = input.filter(Char::isDigit).take(6)
+                                val km = kmText.toIntOrNull()?.takeIf { n -> n > 0 }?.let { units.toKm(it.toDouble()).roundToInt() }
+                                maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(everyKm = km) else it }
+                            },
+                            label = { Text(stringResource(Res.string.maintenance_km_interval)) }, suffix = { Text(units.symbol) }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
+                        )
+                        if (rule.everyMonths != null || rule.task in setOf(MaintenanceTask.ENGINE_OIL, MaintenanceTask.BRAKE_FLUID, MaintenanceTask.COOLANT, MaintenanceTask.GENERAL_SERVICE)) {
+                            OutlinedTextField(
+                                value = rule.everyMonths?.toString().orEmpty(),
+                                onValueChange = { input -> maintenanceRules = maintenanceRules.map { if (it.task == rule.task) it.copy(everyMonths = input.toIntOrNull()?.takeIf { n -> n > 0 }) else it } },
+                                label = { Text(stringResource(Res.string.maintenance_month_interval)) }, singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+            if (!old?.maintenanceLog.isNullOrEmpty()) {
+                SectionLabel(stringResource(Res.string.maintenance_log))
+                old?.maintenanceLog?.takeLast(5)?.reversed()?.forEach { entry ->
+                    Text("${maintenanceTaskName(entry.task)} · ${units.of(entry.odometerKm.toDouble()).roundToInt()} ${units.symbol}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        if (tab == 0) {
+            SectionLabel(stringResource(Res.string.bike_range))
+            if (engine == Engine.ELECTRIC) {
+                OutlinedTextField(
+                    value = electric,
+                    onValueChange = { electric = it.take(8) },
+                    label = { Text(stringResource(Res.string.bike_electric_range)) },
+                    suffix = { Text(units.symbol) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = tank,
+                        onValueChange = { tank = it.take(6) },
+                        label = { Text(stringResource(Res.string.bike_tank)) },
+                        suffix = { Text(fuel.tankSymbol) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.weight(1f),
+                    )
+                    OutlinedTextField(
+                        value = use,
+                        onValueChange = { use = it.take(6) },
+                        label = { Text(stringResource(Res.string.bike_use)) },
+                        suffix = { Text(fuel.economySymbol) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            draft.rangeKm?.let { r ->
+                NoteCard(
+                    AppIcons.Fuel,
+                    stringResource(Res.string.bike_range_text, distanceText(r.toDouble())),
+                    MaterialTheme.colorScheme.secondaryContainer,
+                    MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+            RowGroup {
+                SwitchRow(null, stringResource(Res.string.bike_default), stringResource(Res.string.bike_default_text), isDefault) { isDefault = it }
+            }
         }
         Button(
             onClick = {

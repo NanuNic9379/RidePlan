@@ -333,7 +333,6 @@
     <string name="profile_your_bike">Your bike</string>
     <string name="stat_outings">Outings</string>
     <string name="stats_title">Statistics</string>
-    <string name="stats_sub">Your km, your longest ride and the rides you repeat</string>
     <string name="stats_always">All time</string>
     <string name="stats_none_title">No outings in this period</string>
     <string name="stats_per_month">Distance per month</string>
@@ -443,7 +442,6 @@
     <string name="privacy_needed_text">The map downloads the images of the area you look at; road data and updates come from GitHub</string>
     <string name="privacy_promise">No account, no ads, no tracking.</string>
     <string name="backup_last">Last backup: %1$s</string>
-    <string name="export_title">Export</string>
     <string name="export_all">Export all rides</string>
     <string name="export_done">Rides exported.</string>
     <string name="export_failed">Could not export the rides.</string>
@@ -455,7 +453,6 @@
     <string name="wipe_understood">I understand, delete everything</string>
     <string name="wipe_confirm">Delete everything</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_sub">Language, units, theme, maps</string>
     <string name="settings_maps">Maps and routes</string>
     <string name="settings_app">App</string>
     <string name="language_title">Language</string>
@@ -848,6 +845,7 @@
     <string name="nostr_disconnect">Disconnect</string>
     <string name="nostr_get_signer">Get a signer app</string>
     <string name="nostr_signer_none">Publishing needs a signer app such as Amber, which keeps your key</string>
+    <string name="nostr_advanced">Advanced</string>
     <string name="nostr_relays">Relays</string>
     <string name="nostr_relays_note">Public servers that keep and pass on rides. They see your IP address and what you publish.</string>
     <string name="nostr_relay_remove">Remove %1$s</string>
@@ -888,7 +886,6 @@
     <string name="nostr_err_too_big">This ride is too big for a relay.</string>
     <string name="nostr_err_no_relays">Add at least one relay.</string>
     <string name="nostr_err_nobody">No relay accepted the ride. Check the connection and try again.</string>
-    <string name="closure_title">Seasonal closures</string>
     <string name="closure_closed">According to OpenStreetMap, %1$s is closed %2$s: check before leaving.</string>
     <string name="closure_partly_period">According to OpenStreetMap, %1$s is closed at certain times %2$s: check before leaving.</string>
     <string name="closure_partly">According to OpenStreetMap, %1$s is closed at certain times: check before leaving.</string>
@@ -906,7 +903,6 @@
     <string name="closure_allow">Ride over it again</string>
     <string name="closure_date">Ride date: %1$s</string>
     <string name="closure_date_change">Change date</string>
-    <string name="ztl_title">Possible restricted zones (ZTL)</string>
     <string name="ztl_note">From OpenStreetMap, which is incomplete: hours, permits and exemptions change, and a zone may be restricted even where none is shown. Check the signs.</string>
     <string name="ztl_unnamed">Limited traffic zone</string>
     <string name="ztl_map_title">Possible restricted zone (ZTL)</string>
@@ -1584,6 +1580,7 @@
     <string name="live_share_stopped_time">Position sharing stopped after 8 hours.</string>
     <string name="live_share_dismiss">OK</string>
     <string name="live_menu_label">Group</string>
+    <string name="live_options">Group options</string>
     <string name="live_menu_title">Group ride</string>
     <string name="friend_speed_now">%1$s now</string>
     <string name="friend_speed_cruise">cruising %1$s</string>
@@ -1748,7 +1745,7 @@
         <item quantity="one">%1$d place</item>
         <item quantity="other">%1$d places</item>
     </plurals>
-    <string name="places_text">Home, work, anywhere you go often. They stay on this phone: they are never added to a shared ride, a link or a report. Unlike private zones, they are saved with the exact position.</string>
+    <string name="places_text">Home, work, anywhere you go often. They stay on this phone and are never added to a shared ride.</string>
     <string name="places_empty">No saved places yet. Add one and it shows up on the Explore map, one tap from the fastest road there.</string>
     <string name="places_add">Add a place</string>
     <string name="places_move_up">Move up</string>
@@ -1983,4 +1980,5 @@
     <string name="report_options">Options</string>
     <string name="report_preview">In the report</string>
     <string name="whats_new_534_calmer_trends">Calmer curve sheet, riding trends, technique trend, track mode and ride report: the essentials first, the chart, the explanations and the options one tap away.</string>
+    <string name="whats_new_535_calmer_screens">Calmer screens: the bike is split into Details, Tyres and Maintenance, the crash alert shows its switch and contacts first, Data and privacy has one row each for backup and export, and live sharing keeps start and stop on top with its switches one tap away. Nostr hides its relays under Advanced, and Settings is now a button in You. Nothing was removed.</string>
 </resources>

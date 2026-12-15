@@ -332,7 +332,6 @@
     <string name="profile_your_bike">La tua moto</string>
     <string name="stat_outings">Uscite</string>
     <string name="stats_title">Statistiche</string>
-    <string name="stats_sub">I tuoi km, il giro più lungo e quelli che rifai</string>
     <string name="stats_always">Sempre</string>
     <string name="stats_none_title">Nessuna uscita in questo periodo</string>
     <string name="stats_per_month">Km per mese</string>
@@ -442,7 +441,6 @@
     <string name="privacy_needed_text">La mappa scarica le immagini della zona che guardi; i dati stradali e gli aggiornamenti arrivano da GitHub</string>
     <string name="privacy_promise">Nessun account, nessuna pubblicità, nessun tracciamento.</string>
     <string name="backup_last">Ultima copia: %1$s</string>
-    <string name="export_title">Esporta</string>
     <string name="export_all">Esporta tutti i giri</string>
     <string name="export_done">Giri esportati.</string>
     <string name="export_failed">Non sono riuscito a esportare i giri.</string>
@@ -454,7 +452,6 @@
     <string name="wipe_understood">Ho capito, elimina tutto</string>
     <string name="wipe_confirm">Elimina tutto</string>
     <string name="settings_title">Impostazioni</string>
-    <string name="settings_sub">Lingua, unità, tema, mappe</string>
     <string name="settings_maps">Mappe e percorsi</string>
     <string name="settings_app">App</string>
     <string name="language_title">Lingua</string>
@@ -847,6 +844,7 @@
     <string name="nostr_disconnect">Scollega</string>
     <string name="nostr_get_signer">Scarica un’app di firma</string>
     <string name="nostr_signer_none">Per pubblicare serve un’app di firma come Amber, che custodisce la tua chiave</string>
+    <string name="nostr_advanced">Avanzate</string>
     <string name="nostr_relays">Relay</string>
     <string name="nostr_relays_note">Server pubblici che conservano e passano i giri. Vedono il tuo indirizzo IP e quello che pubblichi.</string>
     <string name="nostr_relay_remove">Togli %1$s</string>
@@ -887,7 +885,6 @@
     <string name="nostr_err_too_big">Questo giro è troppo grande per un relay.</string>
     <string name="nostr_err_no_relays">Aggiungi almeno un relay.</string>
     <string name="nostr_err_nobody">Nessun relay ha accettato il giro. Controlla la connessione e riprova.</string>
-    <string name="closure_title">Chiusure stagionali</string>
     <string name="closure_closed">Secondo OpenStreetMap, %1$s è chiuso %2$s: controlla prima di partire.</string>
     <string name="closure_partly_period">Secondo OpenStreetMap, %1$s è chiuso in certi orari %2$s: controlla prima di partire.</string>
     <string name="closure_partly">Secondo OpenStreetMap, %1$s è chiuso in certi orari: controlla prima di partire.</string>
@@ -905,7 +902,6 @@
     <string name="closure_allow">Passaci di nuovo</string>
     <string name="closure_date">Data del giro: %1$s</string>
     <string name="closure_date_change">Cambia data</string>
-    <string name="ztl_title">Possibili zone a traffico limitato (ZTL)</string>
     <string name="ztl_note">Da OpenStreetMap, che è incompleto: orari, permessi ed esenzioni cambiano e una zona può essere limitata anche dove non è indicata. Controlla i cartelli.</string>
     <string name="ztl_unnamed">Zona a traffico limitato</string>
     <string name="ztl_map_title">Possibile zona a traffico limitato (ZTL)</string>
@@ -1583,6 +1579,7 @@
     <string name="live_share_stopped_time">Condivisione della posizione fermata dopo 8 ore.</string>
     <string name="live_share_dismiss">OK</string>
     <string name="live_menu_label">Gruppo</string>
+    <string name="live_options">Opzioni del gruppo</string>
     <string name="live_menu_title">Giro di gruppo</string>
     <string name="friend_speed_now">ora %1$s</string>
     <string name="friend_speed_cruise">andatura %1$s</string>
@@ -1747,7 +1744,7 @@
         <item quantity="one">%1$d luogo</item>
         <item quantity="other">%1$d luoghi</item>
     </plurals>
-    <string name="places_text">Casa, lavoro, ovunque vai spesso. Restano su questo telefono: non vengono mai aggiunti a un giro condiviso, a un link o a un rapporto. A differenza delle zone private, sono salvati con la posizione esatta.</string>
+    <string name="places_text">Casa, lavoro, ovunque vai spesso. Restano su questo telefono e non vengono mai aggiunti a un giro condiviso.</string>
     <string name="places_empty">Nessun luogo salvato. Aggiungine uno: compare sulla mappa Esplora, a un tocco dalla strada più veloce.</string>
     <string name="places_add">Aggiungi un luogo</string>
     <string name="places_move_up">Sposta su</string>
@@ -1982,4 +1979,5 @@
     <string name="report_options">Opzioni</string>
     <string name="report_preview">Nel rapporto</string>
     <string name="whats_new_534_calmer_trends">Scheda curva, andamento della guida, tendenza della tecnica, modalità pista e rapporto del giro più calmi: prima l'essenziale, il grafico, le spiegazioni e le opzioni a un tocco.</string>
+    <string name="whats_new_535_calmer_screens">Schermate più calme: la moto è divisa in Dettagli, Gomme e Manutenzione, l'avviso di caduta mostra prima interruttore e contatti, Dati e privacy ha una riga per backup ed esportazione, e la condivisione dal vivo tiene avvio e stop in alto con gli interruttori a un tocco. Nostr nasconde i relay sotto Avanzate e le Impostazioni sono ora un pulsante in Tu. Non è stato tolto nulla.</string>
 </resources>
