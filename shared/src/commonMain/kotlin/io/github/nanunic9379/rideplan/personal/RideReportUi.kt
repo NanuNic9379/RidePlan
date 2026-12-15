@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,30 +27,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.log.HeadlineFacts
 import io.github.nanunic9379.rideplan.log.LeanStatus
+import io.github.nanunic9379.rideplan.log.OutingCompare
 import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.log.ReportWords
 import io.github.nanunic9379.rideplan.log.RideReport
 import io.github.nanunic9379.rideplan.log.RideReportDoc
+import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.RideReportMode
 import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.resources.Res
-import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.ChoiceGrid
-import io.github.nanunic9379.rideplan.ui.Reveal
-import io.github.nanunic9379.rideplan.resources.surface_value
-import io.github.nanunic9379.rideplan.resources.report_settings_title
-import io.github.nanunic9379.rideplan.resources.report_mode_ask
-import io.github.nanunic9379.rideplan.resources.report_mode_always
-import io.github.nanunic9379.rideplan.resources.report_mode_never
-import io.github.nanunic9379.rideplan.resources.report_folder
-import io.github.nanunic9379.rideplan.resources.report_folder_none
-import io.github.nanunic9379.rideplan.resources.report_keep_toggle
-import io.github.nanunic9379.rideplan.resources.report_keep_text
-import io.github.nanunic9379.rideplan.resources.report_settings_note
+import io.github.nanunic9379.rideplan.resources.compare_average
+import io.github.nanunic9379.rideplan.resources.compare_curves
+import io.github.nanunic9379.rideplan.resources.compare_duration
+import io.github.nanunic9379.rideplan.resources.compare_max_lean
 import io.github.nanunic9379.rideplan.resources.curve_decel_none
 import io.github.nanunic9379.rideplan.resources.curve_duration
 import io.github.nanunic9379.rideplan.resources.curve_entry
@@ -86,13 +82,29 @@ import io.github.nanunic9379.rideplan.resources.outing_moving
 import io.github.nanunic9379.rideplan.resources.outing_total
 import io.github.nanunic9379.rideplan.resources.report_close
 import io.github.nanunic9379.rideplan.resources.report_create
+import io.github.nanunic9379.rideplan.resources.report_existing_open
+import io.github.nanunic9379.rideplan.resources.report_existing_regenerate
+import io.github.nanunic9379.rideplan.resources.report_existing_text
+import io.github.nanunic9379.rideplan.resources.report_existing_title
 import io.github.nanunic9379.rideplan.resources.report_failed
+import io.github.nanunic9379.rideplan.resources.report_folder
+import io.github.nanunic9379.rideplan.resources.report_folder_none
 import io.github.nanunic9379.rideplan.resources.report_keep_summary
+import io.github.nanunic9379.rideplan.resources.report_keep_text
+import io.github.nanunic9379.rideplan.resources.report_keep_toggle
 import io.github.nanunic9379.rideplan.resources.report_making
+import io.github.nanunic9379.rideplan.resources.report_mode_always
+import io.github.nanunic9379.rideplan.resources.report_mode_ask
+import io.github.nanunic9379.rideplan.resources.report_mode_never
 import io.github.nanunic9379.rideplan.resources.report_no
+import io.github.nanunic9379.rideplan.resources.report_options
 import io.github.nanunic9379.rideplan.resources.report_pdf_chart_decel
+import io.github.nanunic9379.rideplan.resources.report_pdf_curve_coordinates
+import io.github.nanunic9379.rideplan.resources.report_pdf_curve_coordinates_none
 import io.github.nanunic9379.rideplan.resources.report_pdf_curves
 import io.github.nanunic9379.rideplan.resources.report_pdf_decel_value
+import io.github.nanunic9379.rideplan.resources.report_pdf_end
+import io.github.nanunic9379.rideplan.resources.report_pdf_footer
 import io.github.nanunic9379.rideplan.resources.report_pdf_legend_decel
 import io.github.nanunic9379.rideplan.resources.report_pdf_legend_estimates
 import io.github.nanunic9379.rideplan.resources.report_pdf_legend_lean
@@ -100,14 +112,6 @@ import io.github.nanunic9379.rideplan.resources.report_pdf_legend_missing
 import io.github.nanunic9379.rideplan.resources.report_pdf_legend_speed
 import io.github.nanunic9379.rideplan.resources.report_pdf_legend_time
 import io.github.nanunic9379.rideplan.resources.report_pdf_legend_title
-import io.github.nanunic9379.rideplan.resources.report_pdf_end
-import io.github.nanunic9379.rideplan.resources.report_pdf_footer
-import io.github.nanunic9379.rideplan.resources.report_pdf_curve_coordinates
-import io.github.nanunic9379.rideplan.resources.report_pdf_curve_coordinates_none
-import io.github.nanunic9379.rideplan.resources.report_existing_title
-import io.github.nanunic9379.rideplan.resources.report_existing_text
-import io.github.nanunic9379.rideplan.resources.report_existing_open
-import io.github.nanunic9379.rideplan.resources.report_existing_regenerate
 import io.github.nanunic9379.rideplan.resources.report_pdf_no_lean
 import io.github.nanunic9379.rideplan.resources.report_pdf_page
 import io.github.nanunic9379.rideplan.resources.report_pdf_planned
@@ -115,16 +119,24 @@ import io.github.nanunic9379.rideplan.resources.report_pdf_side_value
 import io.github.nanunic9379.rideplan.resources.report_pdf_start
 import io.github.nanunic9379.rideplan.resources.report_pdf_summary
 import io.github.nanunic9379.rideplan.resources.report_pdf_track
+import io.github.nanunic9379.rideplan.resources.report_preview
 import io.github.nanunic9379.rideplan.resources.report_question_detail
 import io.github.nanunic9379.rideplan.resources.report_question_text
 import io.github.nanunic9379.rideplan.resources.report_question_title
 import io.github.nanunic9379.rideplan.resources.report_ready_text
 import io.github.nanunic9379.rideplan.resources.report_ready_title
 import io.github.nanunic9379.rideplan.resources.report_save
+import io.github.nanunic9379.rideplan.resources.report_settings_note
+import io.github.nanunic9379.rideplan.resources.report_settings_title
 import io.github.nanunic9379.rideplan.resources.report_share
 import io.github.nanunic9379.rideplan.resources.ride_duration
 import io.github.nanunic9379.rideplan.resources.ride_duration_min
+import io.github.nanunic9379.rideplan.resources.surface_value
+import io.github.nanunic9379.rideplan.route.durationText
+import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Reveal
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -290,6 +302,7 @@ fun RideReportHost(store: ProfileStore, actions: RideReportActions, pending: Pen
         rideId = pending.rideId,
         day = pending.day,
         keepDefault = settings.keepRideSummary,
+        preview = remember(pending) { OutingCompare.facts(pending.track) },
         onKeep = { keep ->
             store.update { it.attachTrack(pending.rideId, pending.day, RideReport.stored(pending.track, keep)) }
         },
@@ -302,7 +315,10 @@ fun RideReportHost(store: ProfileStore, actions: RideReportActions, pending: Pen
 fun OutingReportDialog(store: ProfileStore, actions: RideReportActions, rideId: String, day: Long, track: OutingTrack, onDone: () -> Unit) {
     val build = rememberReport(store, rideId, day, track)
     if (build == null) { LaunchedEffect(Unit) { onDone() }; return }
-    ReportDialog(actions, build, reportName(store, rideId, day), rideId, day, keepDefault = null, onKeep = {}, onDone = onDone)
+    ReportDialog(
+        actions, build, reportName(store, rideId, day), rideId, day,
+        keepDefault = null, preview = remember(track) { OutingCompare.facts(track) }, onKeep = {}, onDone = onDone,
+    )
 }
 
 /**
@@ -317,9 +333,11 @@ private fun ReportDialog(
     rideId: String,
     day: Long,
     keepDefault: Boolean?,
+    preview: HeadlineFacts?,
     onKeep: (Boolean) -> Unit,
     onDone: () -> Unit,
 ) {
+    var options by remember { mutableStateOf(false) }
     var step by remember { mutableStateOf<ReportStep>(ReportStep.Checking) }
     var keep by remember { mutableStateOf(keepDefault ?: false) }
     val scope = rememberCoroutineScope()
@@ -360,14 +378,22 @@ private fun ReportDialog(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(Res.string.report_question_text), style = MaterialTheme.typography.bodyLarge)
+                    // A preview of what goes in the report; the options stay one tap away (#522).
+                    if (preview != null) ReportPreview(preview)
                     Text(stringResource(Res.string.report_question_detail), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = Touch.Min)
-                            .toggleable(value = keep, role = Role.Checkbox, onValueChange = { keep = it }),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(checked = keep, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
-                        Text(stringResource(Res.string.report_keep_summary), style = MaterialTheme.typography.bodyMedium)
+                    if (keepDefault != null) {
+                        if (!options) {
+                            TextButton(onClick = { options = true }, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_options)) }
+                        } else {
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = Touch.Min)
+                                    .toggleable(value = keep, role = Role.Checkbox, onValueChange = { keep = it }),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(checked = keep, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
+                                Text(stringResource(Res.string.report_keep_summary), style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
                     }
                 }
             },
@@ -397,11 +423,11 @@ private fun ReportDialog(
             text = { Text(stringResource(Res.string.report_ready_text)) },
             confirmButton = {
                 ReportActionColumn {
-                    Button(onClick = { actions.save(s.file); onDone() }, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
-                        Text(stringResource(Res.string.report_save))
-                    }
-                    OutlinedButton(onClick = { actions.share(s.file); onDone() }, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
+                    Button(onClick = { actions.share(s.file); onDone() }, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
                         Text(stringResource(Res.string.report_share))
+                    }
+                    OutlinedButton(onClick = { actions.save(s.file); onDone() }, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
+                        Text(stringResource(Res.string.report_save))
                     }
                     TextButton(onClick = onDone, Modifier.fillMaxWidth().heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_close)) }
                 }
@@ -415,6 +441,31 @@ private fun ReportDialog(
                 TextButton(onClick = onDone, Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_close)) }
             },
         )
+    }
+}
+
+/** What the report will hold, from the outing's headline figures; a missing one is left out, never shown as 0. */
+@Composable
+private fun ReportPreview(f: HeadlineFacts) {
+    val units = LocalUnits.current
+    val lines = listOfNotNull(
+        f.durationS?.let { stringResource(Res.string.compare_duration) to durationText(it.toDouble()) },
+        f.averageMovingKmh?.let { stringResource(Res.string.compare_average) to Measures.speedText(it, units) },
+        f.maxLean?.let { stringResource(Res.string.compare_max_lean) to "$it°" },
+        f.curveCount?.let { stringResource(Res.string.compare_curves) to "$it" },
+    )
+    if (lines.isEmpty()) return
+    Column(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.medium).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(stringResource(Res.string.report_preview), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        lines.forEach { (label, value) ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            }
+        }
     }
 }
 

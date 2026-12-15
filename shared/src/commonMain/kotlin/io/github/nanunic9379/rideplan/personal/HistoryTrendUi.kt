@@ -3,14 +3,21 @@ package io.github.nanunic9379.rideplan.personal
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -71,6 +78,7 @@ import io.github.nanunic9379.rideplan.resources.trend_speed_text
 import io.github.nanunic9379.rideplan.resources.trend_speed_title
 import io.github.nanunic9379.rideplan.resources.trend_stable
 import io.github.nanunic9379.rideplan.resources.trend_unclear
+import io.github.nanunic9379.rideplan.resources.close
 import io.github.nanunic9379.rideplan.resources.trend_verdict
 import io.github.nanunic9379.rideplan.resources.trend_worsening
 import io.github.nanunic9379.rideplan.route.durationText
@@ -166,9 +174,13 @@ internal fun TechniqueTrendSection(outings: List<Outing>, filter: HistoryFilter)
     val result by produceState<TechniqueTrendResult?>(null, outings, filter) {
         value = withContext(Dispatchers.Default) { TechniqueTrend.of(outings, filter) }
     }
-    Note(stringResource(Res.string.trend_intro))
-    Note(stringResource(Res.string.trend_scope))
-    val r = result ?: return
+    val r = result
+    // The verdicts come first (#522); what the trend is and what it uses follow them.
+    if (r == null || r.needed > 0) {
+        Note(stringResource(Res.string.trend_intro))
+        Note(stringResource(Res.string.trend_scope))
+    }
+    if (r == null) return
     if (r.needed > 0) {
         Text(
             pluralStringResource(Res.plurals.trend_needed, r.needed, r.needed, r.qualifying, TechniqueTrend.MIN_OUTINGS),
@@ -191,6 +203,8 @@ internal fun TechniqueTrendSection(outings: List<Outing>, filter: HistoryFilter)
             MetricBlock(m)
         }
     }
+    Note(stringResource(Res.string.trend_intro))
+    Note(stringResource(Res.string.trend_scope))
     Note(stringResource(Res.string.trend_chart_ends))
     Note(stringResource(Res.string.trend_rule))
 }
@@ -198,9 +212,21 @@ internal fun TechniqueTrendSection(outings: List<Outing>, filter: HistoryFilter)
 @Composable
 private fun MetricBlock(m: MetricTrend) {
     val title = stringResource(metricTitle(m.metric))
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Note(stringResource(metricText(m.metric)))
+    // What the figure means is behind the (i) (#522): the title, the verdict and the chart come first.
+    var info by remember { mutableStateOf(false) }
+    if (info) {
+        AlertDialog(
+            onDismissRequest = { info = false },
+            title = { Text(title) },
+            text = { Text(stringResource(metricText(m.metric)), style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = { TextButton(onClick = { info = false }) { Text(stringResource(Res.string.close)) } },
+        )
+    }
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            InfoButton(title) { info = true }
+        }
         val fit = m.fit
         val verdict = m.verdict
         if (fit == null || verdict == null) {
@@ -214,8 +240,8 @@ private fun MetricBlock(m: MetricTrend) {
             Res.string.trend_chart_description, title,
             label(fit.at(0)), label(fit.at(m.points.size - 1)), verdictLine,
         )
-        TrendChart(m.points.map { it.value }, fit::at, label, Modifier.semantics { contentDescription = description })
-        Text(verdictLine, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        Text(verdictLine, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.padding(end = 12.dp))
+        TrendChart(m.points.map { it.value }, fit::at, label, Modifier.padding(end = 12.dp).semantics { contentDescription = description })
     }
 }
 

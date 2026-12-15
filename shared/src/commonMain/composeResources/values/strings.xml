@@ -1978,4 +1978,9 @@
     <string name="lean_max_short">max %1$d°</string>
     <string name="whats_new_530_calmer_stats">Calmer statistics: one big number for the year, three tiles and the km month by month. Favourite rides, month by month and the technique trend have their own pages. An outing shows its road and three figures; all the data, curves and lean, the comparison and the recording quality are one tap away, and the files are in the ⋮ menu.</string>
     <string name="whats_new_532_rides_list">A tidier rides list: your rides in three groups, Received, To do and Done, with a smaller row and a ⋮ for share, rename, I rode it, favourites, home screen and delete (a long press works too). Search and filters show up once you have many rides. The ride page keeps one button for the map and puts stops, ride sheet, notes and history in one card. A ride the phone recorded opens with its distance, moving time and average, Statistics and Ride it again.</string>
+    <string name="curve_show_details">Chart and where the data comes from</string>
+    <string name="curve_hide_details">Hide chart and sources</string>
+    <string name="report_options">Options</string>
+    <string name="report_preview">In the report</string>
+    <string name="whats_new_534_calmer_trends">Calmer curve sheet, riding trends, technique trend, track mode and ride report: the essentials first, the chart, the explanations and the options one tap away.</string>
 </resources>

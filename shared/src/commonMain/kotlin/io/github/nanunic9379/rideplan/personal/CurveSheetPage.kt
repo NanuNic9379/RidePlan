@@ -56,6 +56,8 @@ import io.github.nanunic9379.rideplan.resources.curve_chart_description
 import io.github.nanunic9379.rideplan.resources.curve_chart_note
 import io.github.nanunic9379.rideplan.resources.curve_decel_none
 import io.github.nanunic9379.rideplan.resources.curve_duration
+import io.github.nanunic9379.rideplan.resources.curve_hide_details
+import io.github.nanunic9379.rideplan.resources.curve_show_details
 import io.github.nanunic9379.rideplan.resources.curve_entry
 import io.github.nanunic9379.rideplan.resources.curve_exit
 import io.github.nanunic9379.rideplan.resources.curve_key_decel
@@ -135,6 +137,8 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
     }
     val units = LocalUnits.current
     var explain by remember { mutableStateOf<Explain?>(null) }
+    // Lean and speed first (#522): the chart, the sources and the other passages are one tap away.
+    var details by remember(rideId, day, number) { mutableStateOf(false) }
     explain?.let { ExplainDialog(it) { explain = null } }
     val hasRoad = remember(track) { track.decoded().size >= 2 }
     // Previous and next replace this sheet, so back still goes to the outing.
@@ -162,30 +166,29 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
                 }
             }, Modifier.fillMaxWidth())
         }
-        Text(stringResource(Res.string.curve_origins), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         SectionLabel(stringResource(Res.string.curve_section_curve))
         RowGroup {
-            Figure(stringResource(Res.string.curve_side), stringResource(if (c.right) Res.string.lean_right else Res.string.lean_left), Origin.ESTIMATED)
+            Figure(stringResource(Res.string.curve_side), stringResource(if (c.right) Res.string.lean_right else Res.string.lean_left), Origin.ESTIMATED.takeIf { details })
             GroupDivider()
-            Figure(stringResource(Res.string.curve_duration), stringResource(Res.string.curve_seconds, "${c.durS}"), Origin.ESTIMATED)
+            Figure(stringResource(Res.string.curve_duration), stringResource(Res.string.curve_seconds, "${c.durS}"), Origin.ESTIMATED.takeIf { details })
             GroupDivider()
-            Figure(stringResource(Res.string.curve_max_lean), "${c.absLean}°", Origin.ESTIMATED)
+            Figure(stringResource(Res.string.curve_max_lean), "${c.absLean}°", Origin.ESTIMATED.takeIf { details })
             GroupDivider()
-            Figure(stringResource(Res.string.lean_mean), "${abs(c.meanLean)}°", Origin.ESTIMATED)
+            Figure(stringResource(Res.string.lean_mean), "${abs(c.meanLean)}°", Origin.ESTIMATED.takeIf { details })
             GroupDivider()
-            Figure(stringResource(Res.string.lean_physics), "${abs(c.physicsLean)}°", Origin.CALCULATED) { explain = Explain.PHYSICS }
+            Figure(stringResource(Res.string.lean_physics), "${abs(c.physicsLean)}°", Origin.CALCULATED.takeIf { details }) { explain = Explain.PHYSICS }
             GroupDivider()
-            Figure(stringResource(Res.string.lean_corrections), "${c.corrections}", Origin.ESTIMATED) { explain = Explain.CORRECTIONS }
+            Figure(stringResource(Res.string.lean_corrections), "${c.corrections}", Origin.ESTIMATED.takeIf { details }) { explain = Explain.CORRECTIONS }
         }
 
         SectionLabel(stringResource(Res.string.curve_section_speed))
         RowGroup {
-            Figure(stringResource(Res.string.curve_entry), Measures.speedText(c.entryKmh.toDouble(), units), Origin.MEASURED)
+            Figure(stringResource(Res.string.curve_entry), Measures.speedText(c.entryKmh.toDouble(), units), Origin.MEASURED.takeIf { details })
             GroupDivider()
-            Figure(stringResource(Res.string.curve_slowest), Measures.speedText(c.apexKmh.toDouble(), units), Origin.MEASURED)
+            Figure(stringResource(Res.string.curve_slowest), Measures.speedText(c.apexKmh.toDouble(), units), Origin.MEASURED.takeIf { details })
             GroupDivider()
-            Figure(stringResource(Res.string.curve_exit), Measures.speedText(c.exitKmh.toDouble(), units), Origin.MEASURED)
+            Figure(stringResource(Res.string.curve_exit), Measures.speedText(c.exitKmh.toDouble(), units), Origin.MEASURED.takeIf { details })
             GroupDivider()
             val brake = if (c.brake >= CurveSheet.MIN_BRAKE) {
                 val at = c.brakeAt ?: 0.0
@@ -195,32 +198,36 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
                     if (at < 0) stringResource(Res.string.lean_before, "${-at}") else stringResource(Res.string.lean_inside, "$at"),
                 )
             } else stringResource(Res.string.curve_decel_none, "${CurveSheet.MIN_BRAKE}")
-            Figure(stringResource(Res.string.lean_brake), brake, Origin.CALCULATED) { explain = Explain.BRAKE }
+            Figure(stringResource(Res.string.lean_brake), brake, Origin.CALCULATED.takeIf { details }) { explain = Explain.BRAKE }
             GroupDivider()
             val lateral = c.lateral
             Figure(
                 stringResource(Res.string.curve_lateral),
                 lateral?.let { stringResource(Res.string.curve_lateral_value, "$it", "${CurveSheet.inG(it)}") } ?: "–",
-                Origin.CALCULATED,
+                Origin.CALCULATED.takeIf { details },
                 note = if (lateral == null) stringResource(Res.string.curve_not_saved) else null,
             ) { explain = Explain.LATERAL }
             GroupDivider()
-            Figure(stringResource(Res.string.lean_trail), stringResource(if (c.trailBraking) Res.string.lean_yes else Res.string.lean_no), Origin.CALCULATED) { explain = Explain.TRAIL }
+            Figure(stringResource(Res.string.lean_trail), stringResource(if (c.trailBraking) Res.string.lean_yes else Res.string.lean_no), Origin.CALCULATED.takeIf { details }) { explain = Explain.TRAIL }
             GroupDivider()
             Figure(
                 stringResource(Res.string.lean_reopen),
                 c.reopenS?.let { stringResource(Res.string.lean_reopen_value, "$it") } ?: stringResource(Res.string.lean_reopen_never),
-                Origin.CALCULATED,
+                Origin.CALCULATED.takeIf { details },
             ) { explain = Explain.REOPEN }
         }
 
-        SectionLabel(stringResource(Res.string.curve_section_chart))
-        CurveCharts(c, units)
+        DetailsToggle(stringResource(if (details) Res.string.curve_hide_details else Res.string.curve_show_details)) { details = !details }
+        if (details) {
+            Text(stringResource(Res.string.curve_origins), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionLabel(stringResource(Res.string.curve_section_chart))
+            CurveCharts(c, units)
 
-        RecordingOfCurve(c, track) { explain = Explain.CURVE_QUALITY }
+            RecordingOfCurve(c, track) { explain = Explain.CURVE_QUALITY }
 
-        // Every passage through this curve on the ride's recorded outings (#296 E4).
-        CurveHistorySection(c, track, store.data.tracks)
+            // Every passage through this curve on the ride's recorded outings (#296 E4).
+            CurveHistorySection(c, track, store.data.tracks)
+        }
     }
 }
 
