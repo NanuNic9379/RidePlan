@@ -62,7 +62,6 @@ import io.github.nanunic9379.rideplan.resources.profile_picture_share
 import io.github.nanunic9379.rideplan.resources.profile_picture_share_sub
 import io.github.nanunic9379.rideplan.resources.profile_picture_title
 import io.github.nanunic9379.rideplan.resources.profile_your_bike
-import io.github.nanunic9379.rideplan.resources.settings_sub
 import io.github.nanunic9379.rideplan.resources.settings_title
 import io.github.nanunic9379.rideplan.resources.soon_friends
 import io.github.nanunic9379.rideplan.resources.soon_friends_text
@@ -70,8 +69,6 @@ import io.github.nanunic9379.rideplan.resources.soon_title
 import io.github.nanunic9379.rideplan.resources.stat_km
 import io.github.nanunic9379.rideplan.resources.stat_longest
 import io.github.nanunic9379.rideplan.resources.stat_outings
-import io.github.nanunic9379.rideplan.resources.stats_sub
-import io.github.nanunic9379.rideplan.resources.stats_title
 import io.github.nanunic9379.rideplan.resources.you_anon
 import io.github.nanunic9379.rideplan.resources.you_privacy
 import io.github.nanunic9379.rideplan.resources.you_since
@@ -131,6 +128,10 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
             FilledTonalIconButton(onClick = { rides.open(Dest.EditProfile) }, modifier = Modifier.size(Touch.Glove)) {
                 Icon(AppIcons.Edit, contentDescription = stringResource(Res.string.profile_edit))
             }
+            // Settings (#522): one button up here instead of a row down there; the statistics are the three tiles below.
+            FilledTonalIconButton(onClick = { rides.open(Dest.Settings) }, modifier = Modifier.size(Touch.Glove)) {
+                Icon(AppIcons.Settings, contentDescription = stringResource(Res.string.settings_title))
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val open = { rides.open(Dest.Stats) }
@@ -148,8 +149,6 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
 
         SectionLabel(stringResource(Res.string.you_things))
         RowGroup {
-            NavRow(AppIcons.Chart, stringResource(Res.string.stats_title), stringResource(Res.string.stats_sub), onClick = { rides.open(Dest.Stats) })
-            GroupDivider()
             Box(Modifier.tourTarget(TourTarget.GARAGE)) {
                 NavRow(
                     AppIcons.Moto,
@@ -189,8 +188,6 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
                 pluralStringResource(Res.plurals.zones_count, data.privateZones.size, data.privateZones.size),
                 onClick = { rides.open(Dest.Zones) },
             )
-            GroupDivider()
-            NavRow(AppIcons.Settings, stringResource(Res.string.settings_title), stringResource(Res.string.settings_sub), onClick = { rides.open(Dest.Settings) })
         }
 
         ComingSoon()

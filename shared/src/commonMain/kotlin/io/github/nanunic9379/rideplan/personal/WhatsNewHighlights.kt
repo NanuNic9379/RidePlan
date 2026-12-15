@@ -44,6 +44,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_530_calmer_stats
 import io.github.nanunic9379.rideplan.resources.whats_new_531_auto_weather
 import io.github.nanunic9379.rideplan.resources.whats_new_532_rides_list
 import io.github.nanunic9379.rideplan.resources.whats_new_534_calmer_trends
+import io.github.nanunic9379.rideplan.resources.whats_new_535_calmer_screens
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -231,6 +232,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             534,
             listOf(Highlight(AppIcons.Chart, Res.string.whats_new_534_calmer_trends)),
+        ),
+        // The bike in three parts, crash alert, data and privacy, live sharing, Nostr and You calmer (#522).
+        WhatsNewRelease(
+            535,
+            listOf(Highlight(AppIcons.Tune, Res.string.whats_new_535_calmer_screens)),
         ),
     )
 

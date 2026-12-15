@@ -83,12 +83,6 @@ fun PhotoSpotsPage(store: ProfileStore, rides: RideScreenState, openUrl: ((Strin
     var publishOutcome by remember { mutableStateOf<PublishOutcome?>(null) }
     val scope = rememberCoroutineScope()
     SubPage(stringResource(Res.string.photo_spots_title), onBack = { rides.back() }) {
-        Text(stringResource(Res.string.photo_spots_help), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(
-            onClick = { rides.stack = emptyList(); rides.page = io.github.nanunic9379.rideplan.ride.Page.MAP; rides.choosingPhotoSpot = true },
-            modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min),
-            shape = Radius.Control,
-        ) { Text(stringResource(Res.string.photo_spots_add)) }
         if (store.data.photoSpots.isEmpty()) {
             Text(stringResource(Res.string.photo_spots_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -121,6 +115,12 @@ fun PhotoSpotsPage(store: ProfileStore, rides: RideScreenState, openUrl: ((Strin
                 NavRow(AppIcons.Delete, stringResource(Res.string.photo_spots_delete), onClick = { confirmDelete = spot })
             }
         }
+        Button(
+            onClick = { rides.stack = emptyList(); rides.page = io.github.nanunic9379.rideplan.ride.Page.MAP; rides.choosingPhotoSpot = true },
+            modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min),
+            shape = Radius.Control,
+        ) { Text(stringResource(Res.string.photo_spots_add)) }
+        Text(stringResource(Res.string.photo_spots_help), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         publishOutcome?.let { result ->
             Text(
                 stringResource(if (result is PublishOutcome.Done) Res.string.photo_spots_published else Res.string.photo_spots_publish_failed),

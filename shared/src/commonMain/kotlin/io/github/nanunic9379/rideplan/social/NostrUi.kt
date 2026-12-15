@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.personal.GroupDivider
@@ -87,6 +88,7 @@ import io.github.nanunic9379.rideplan.resources.nostr_trusted_hints
 import io.github.nanunic9379.rideplan.resources.nostr_relays
 import io.github.nanunic9379.rideplan.resources.nostr_relays_note
 import io.github.nanunic9379.rideplan.resources.nostr_relays_reset
+import io.github.nanunic9379.rideplan.resources.nostr_advanced
 import io.github.nanunic9379.rideplan.resources.nostr_section
 import io.github.nanunic9379.rideplan.resources.nostr_settings_on
 import io.github.nanunic9379.rideplan.resources.nostr_settings_sub
@@ -168,88 +170,100 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
             }
         }
 
-        SectionLabel(stringResource(Res.string.nostr_relays))
-        Text(stringResource(Res.string.nostr_relays_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        var relayListBusy by remember { mutableStateOf(false) }
-        var relayListOutcome by remember { mutableStateOf<RelayListOutcome?>(null) }
-        TextButton(
-            onClick = {
-                relayListBusy = true
-                scope.launch {
-                    relayListOutcome = nostr.publishRelayList()
-                    relayListBusy = false
-                }
-            },
-            enabled = data.enabled && data.signer != null && data.relays.isNotEmpty() && !relayListBusy,
-            modifier = Modifier.heightIn(min = Touch.Min),
-        ) {
-            Text(stringResource(if (relayListBusy) Res.string.nostr_publishing else Res.string.nostr_publish_relay_list))
-        }
-        relayListOutcome?.let { outcome ->
-            when (outcome) {
-                is RelayListOutcome.Published -> Text(
-                    stringResource(Res.string.nostr_relay_list_published, outcome.accepted, outcome.total),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                is RelayListOutcome.Failed -> Text(stringResource(errorText(outcome.error)), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+        SectionLabel(stringResource(Res.string.nostr_follow_title))
+        FollowBox(nostr, rides, enabled = data.enabled)
+        // The technical options, one tap away (#522): the relays and the relay list.
+        var advanced by remember { mutableStateOf(false) }
         RowGroup {
-            data.relays.forEachIndexed { i, url ->
-                if (i > 0) GroupDivider()
-                NavRow(
-                    AppIcons.Storage,
-                    url.removePrefix("wss://"),
-                    onClick = null,
-                    end = {
-                        IconButton(onClick = { nostr.removeRelay(url) }, modifier = Modifier.size(Touch.Min)) {
-                            Icon(AppIcons.Close, contentDescription = stringResource(Res.string.nostr_relay_remove, url))
-                        }
-                    },
-                )
-            }
+            NavRow(
+                AppIcons.Settings,
+                stringResource(Res.string.nostr_advanced),
+                stringResource(Res.string.nostr_relays),
+                onClick = { advanced = !advanced },
+                end = { Icon(AppIcons.Chevron, contentDescription = null, modifier = Modifier.rotate(if (advanced) -90f else 90f)) },
+            )
         }
-        if (data.approvedRelayHints.isNotEmpty()) {
-            SectionLabel(stringResource(Res.string.nostr_trusted_hints))
+        if (advanced) {
+            SectionLabel(stringResource(Res.string.nostr_relays))
+            Text(stringResource(Res.string.nostr_relays_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            var relayListBusy by remember { mutableStateOf(false) }
+            var relayListOutcome by remember { mutableStateOf<RelayListOutcome?>(null) }
+            TextButton(
+                onClick = {
+                    relayListBusy = true
+                    scope.launch {
+                        relayListOutcome = nostr.publishRelayList()
+                        relayListBusy = false
+                    }
+                },
+                enabled = data.enabled && data.signer != null && data.relays.isNotEmpty() && !relayListBusy,
+                modifier = Modifier.heightIn(min = Touch.Min),
+            ) {
+                Text(stringResource(if (relayListBusy) Res.string.nostr_publishing else Res.string.nostr_publish_relay_list))
+            }
+            relayListOutcome?.let { outcome ->
+                when (outcome) {
+                    is RelayListOutcome.Published -> Text(
+                        stringResource(Res.string.nostr_relay_list_published, outcome.accepted, outcome.total),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    is RelayListOutcome.Failed -> Text(stringResource(errorText(outcome.error)), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
             RowGroup {
-                data.approvedRelayHints.forEachIndexed { i, origin ->
+                data.relays.forEachIndexed { i, url ->
                     if (i > 0) GroupDivider()
                     NavRow(
                         AppIcons.Storage,
-                        origin.removePrefix("wss://"),
+                        url.removePrefix("wss://"),
                         onClick = null,
                         end = {
-                            IconButton(onClick = { nostr.removeApprovedRelayHint(origin) }, modifier = Modifier.size(Touch.Min)) {
-                                Icon(AppIcons.Close, contentDescription = stringResource(Res.string.nostr_relay_remove, origin))
+                            IconButton(onClick = { nostr.removeRelay(url) }, modifier = Modifier.size(Touch.Min)) {
+                                Icon(AppIcons.Close, contentDescription = stringResource(Res.string.nostr_relay_remove, url))
                             }
                         },
                     )
                 }
             }
+            if (data.approvedRelayHints.isNotEmpty()) {
+                SectionLabel(stringResource(Res.string.nostr_trusted_hints))
+                RowGroup {
+                    data.approvedRelayHints.forEachIndexed { i, origin ->
+                        if (i > 0) GroupDivider()
+                        NavRow(
+                            AppIcons.Storage,
+                            origin.removePrefix("wss://"),
+                            onClick = null,
+                            end = {
+                                IconButton(onClick = { nostr.removeApprovedRelayHint(origin) }, modifier = Modifier.size(Touch.Min)) {
+                                    Icon(AppIcons.Close, contentDescription = stringResource(Res.string.nostr_relay_remove, origin))
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+            var relayText by remember { mutableStateOf("") }
+            var relayError by remember { mutableStateOf(false) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = relayText,
+                    onValueChange = { relayText = it; relayError = false },
+                    label = { Text(stringResource(Res.string.nostr_add_relay)) },
+                    placeholder = { Text("wss://") },
+                    singleLine = true,
+                    isError = relayError,
+                    supportingText = if (relayError) ({ Text(stringResource(Res.string.nostr_relay_invalid)) }) else null,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(
+                    onClick = { if (nostr.addRelay(relayText)) relayText = "" else relayError = true },
+                    enabled = relayText.isNotBlank(),
+                    modifier = Modifier.size(Touch.Glove),
+                ) { Icon(AppIcons.Add, contentDescription = stringResource(Res.string.nostr_add_relay)) }
+            }
+            TextButton(onClick = { nostr.resetRelays() }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.nostr_relays_reset)) }
         }
-        var relayText by remember { mutableStateOf("") }
-        var relayError by remember { mutableStateOf(false) }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = relayText,
-                onValueChange = { relayText = it; relayError = false },
-                label = { Text(stringResource(Res.string.nostr_add_relay)) },
-                placeholder = { Text("wss://") },
-                singleLine = true,
-                isError = relayError,
-                supportingText = if (relayError) ({ Text(stringResource(Res.string.nostr_relay_invalid)) }) else null,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(
-                onClick = { if (nostr.addRelay(relayText)) relayText = "" else relayError = true },
-                enabled = relayText.isNotBlank(),
-                modifier = Modifier.size(Touch.Glove),
-            ) { Icon(AppIcons.Add, contentDescription = stringResource(Res.string.nostr_add_relay)) }
-        }
-        TextButton(onClick = { nostr.resetRelays() }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.nostr_relays_reset)) }
-
-        SectionLabel(stringResource(Res.string.nostr_follow_title))
-        FollowBox(nostr, rides, enabled = data.enabled)
     }
 }
 

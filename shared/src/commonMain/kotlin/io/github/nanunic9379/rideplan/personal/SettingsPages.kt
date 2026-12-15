@@ -85,7 +85,6 @@ import io.github.nanunic9379.rideplan.resources.export_all
 import io.github.nanunic9379.rideplan.resources.export_done
 import io.github.nanunic9379.rideplan.resources.export_failed
 import io.github.nanunic9379.rideplan.resources.export_sub
-import io.github.nanunic9379.rideplan.resources.export_title
 import io.github.nanunic9379.rideplan.resources.toll_estimate_help
 import io.github.nanunic9379.rideplan.resources.toll_estimate_switch
 import io.github.nanunic9379.rideplan.resources.sheet_roads_help
@@ -273,55 +272,68 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PrivacyPage(store: ProfileStore, rides: RideScreenState, backup: BackupActions?, platform: PlatformActions?) {
     val data = store.data
+    var savingBackup by remember { mutableStateOf(false) }
+    if (backup != null) {
+        if (savingBackup) BackupSaveDialog(onDismiss = { savingBackup = false }, onSave = { savingBackup = false; backup.save(it) })
+        BackupPasswordDialog(store)
+    }
     SubPage(stringResource(Res.string.privacy_title), onBack = { rides.back() }) {
-        SectionLabel(stringResource(Res.string.privacy_leaves))
-        RowGroup {
-            NavRow(AppIcons.Lock, stringResource(Res.string.privacy_never), stringResource(Res.string.privacy_never_text), onClick = null)
-            GroupDivider()
-            NavRow(AppIcons.Share, stringResource(Res.string.privacy_asked), stringResource(Res.string.privacy_asked_text), onClick = null)
-            GroupDivider()
-            NavRow(AppIcons.Map, stringResource(Res.string.privacy_needed), stringResource(Res.string.privacy_needed_text), onClick = null)
-        }
-        Text(stringResource(Res.string.privacy_promise), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-        if (backup != null) {
-            var savingBackup by remember { mutableStateOf(false) }
-            if (savingBackup) BackupSaveDialog(onDismiss = { savingBackup = false }, onSave = { savingBackup = false; backup.save(it) })
-            BackupPasswordDialog(store)
-            SectionLabel(stringResource(Res.string.backup_title))
-            Text(stringResource(Res.string.backup_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TonalAction(AppIcons.Upload, stringResource(Res.string.backup_save), { savingBackup = true }, Modifier.weight(1f))
-                TonalAction(AppIcons.Download, stringResource(Res.string.backup_restore), backup.restore, Modifier.weight(1f))
+        // Summary rows (#522): one line each, the details in the sheet they open.
+        SettingGroup {
+            SettingRow(
+                stringResource(Res.string.privacy_leaves),
+                icon = AppIcons.Lock,
+                value = stringResource(Res.string.privacy_promise),
+                facts = listOf(
+                    "${stringResource(Res.string.privacy_never)}: ${stringResource(Res.string.privacy_never_text)}",
+                    "${stringResource(Res.string.privacy_asked)}: ${stringResource(Res.string.privacy_asked_text)}",
+                    "${stringResource(Res.string.privacy_needed)}: ${stringResource(Res.string.privacy_needed_text)}",
+                ),
+            )
+            if (backup != null) {
+                SettingDivider()
+                SettingRow(
+                    stringResource(Res.string.backup_title),
+                    icon = AppIcons.Upload,
+                    value = data.settings.lastBackupAt?.let { stringResource(Res.string.backup_last, dateText(it)) },
+                    explanation = stringResource(Res.string.backup_text),
+                    options = {
+                        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            TonalAction(AppIcons.Upload, stringResource(Res.string.backup_save), { savingBackup = true }, Modifier.weight(1f))
+                            TonalAction(AppIcons.Download, stringResource(Res.string.backup_restore), backup.restore, Modifier.weight(1f))
+                        }
+                    },
+                )
             }
+            val export = platform?.exportAll
+            if (export != null) {
+                SettingDivider()
+                SettingRow(
+                    stringResource(Res.string.export_all),
+                    icon = AppIcons.Document,
+                    explanation = pluralStringResource(Res.plurals.export_sub, data.rides.size, data.rides.size),
+                    options = {
+                        Box(Modifier.padding(12.dp)) {
+                            TonalAction(AppIcons.Document, stringResource(Res.string.export_all), export, Modifier.fillMaxWidth())
+                        }
+                    },
+                    enabled = data.rides.isNotEmpty(),
+                )
+            }
+        }
+        if (backup != null) {
             when (val n = store.backupNotice) {
-                null -> data.settings.lastBackupAt?.let {
-                    Text(stringResource(Res.string.backup_last, dateText(it)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                null -> {}
                 BackupNotice.Saved -> Text(stringResource(Res.string.backup_saved), style = MaterialTheme.typography.bodyMedium)
                 is BackupNotice.Restored -> Text(stringResource(Res.string.backup_restored, n.added), style = MaterialTheme.typography.bodyMedium)
                 BackupNotice.Failed -> Text(stringResource(Res.string.backup_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 BackupNotice.WrongPassword -> Text(stringResource(Res.string.backup_wrong_password), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
         }
-
-        val export = platform?.exportAll
-        if (export != null) {
-            SectionLabel(stringResource(Res.string.export_title))
-            RowGroup {
-                NavRow(
-                    AppIcons.Document,
-                    stringResource(Res.string.export_all),
-                    pluralStringResource(Res.plurals.export_sub, data.rides.size, data.rides.size),
-                    enabled = data.rides.isNotEmpty(),
-                    onClick = export,
-                )
-            }
-            when (platform.exportNotice) {
-                true -> Text(stringResource(Res.string.export_done), style = MaterialTheme.typography.bodyMedium)
-                false -> Text(stringResource(Res.string.export_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                null -> {}
-            }
+        when (platform?.exportNotice) {
+            true -> Text(stringResource(Res.string.export_done), style = MaterialTheme.typography.bodyMedium)
+            false -> Text(stringResource(Res.string.export_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            null -> {}
         }
 
         SectionLabel(stringResource(Res.string.danger_title))

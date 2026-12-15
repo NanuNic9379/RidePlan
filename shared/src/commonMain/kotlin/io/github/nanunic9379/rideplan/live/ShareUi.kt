@@ -53,6 +53,7 @@ import io.github.nanunic9379.rideplan.resources.friends_empty
 import io.github.nanunic9379.rideplan.resources.live_menu_desc
 import io.github.nanunic9379.rideplan.resources.live_menu_label
 import io.github.nanunic9379.rideplan.resources.live_menu_title
+import io.github.nanunic9379.rideplan.resources.live_options
 import io.github.nanunic9379.rideplan.resources.live_riders_list
 import io.github.nanunic9379.rideplan.resources.live_show_everyone
 import io.github.nanunic9379.rideplan.resources.live_share_dismiss
@@ -264,6 +265,22 @@ fun GroupMenuSheet(
     nearby: NearbyMenuActions? = null,
 ) {
     var confirmFollow by remember { mutableStateOf(false) }
+    // The switches of the group (#522) are in a sheet of their own: the menu keeps sharing, "Show everyone" and the riders.
+    var options by remember { mutableStateOf(false) }
+    val hasOptions = nearby != null || detours != null || follow != null || friends != null
+    if (options) GroupOptionsSheet(
+        nearby = nearby,
+        detours = detours,
+        follow = follow,
+        showWarnings = friends != null,
+        warnings = warnings,
+        onWarnings = onWarnings,
+        showSpeedsSwitch = !friends.isNullOrEmpty(),
+        showSpeeds = showSpeeds,
+        onShowSpeeds = onShowSpeeds,
+        onShare = { confirmFollow = true },
+        onDismiss = { options = false },
+    )
     if (confirmFollow && follow != null) {
         AlertDialog(
             onDismissRequest = { confirmFollow = false },
@@ -290,7 +307,16 @@ fun GroupMenuSheet(
                 Text(stringResource(Res.string.live_menu_title), style = MaterialTheme.typography.titleLarge)
             }
             if (hub != null && savedId != null) item(key = "share") { ShareControl(hub, savedId, Modifier.fillMaxWidth()) }
-            if (nearby != null) item(key = "nearby") { NearbyControl(nearby, Modifier.fillMaxWidth()) }
+            if (hasOptions) item(key = "options") {
+                FilledTonalButton(
+                    onClick = { options = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                    shape = Radius.Control,
+                ) {
+                    Text(stringResource(Res.string.live_options), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Icon(AppIcons.Chevron, contentDescription = null)
+                }
+            }
             if (!friends.isNullOrEmpty()) item(key = "everyone") {
                 val mod = Modifier.fillMaxWidth().heightIn(min = 64.dp)
                 val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
@@ -303,68 +329,19 @@ fun GroupMenuSheet(
                 if (detours.active != null) item(key = "resume") {
                     ResumeGroupRouteButton(detours.onResume, Modifier.fillMaxWidth())
                 }
-                item(key = "detours") {
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                            .toggleable(value = detours.enabled, role = Role.Switch, onValueChange = detours.onEnabled),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(stringResource(Res.string.detour_switch), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
-                        Switch(checked = detours.enabled, onCheckedChange = null)
-                    }
-                }
                 if (detours.enabled && detours.active != Detour.Fastest) item(key = "fastest") {
                     FastestWayButton(detours.onFastest, Modifier.fillMaxWidth())
-                }
-            }
-            if (follow != null) {
-                item(key = "follow-switch") {
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                            .toggleable(value = follow.enabled, role = Role.Switch, onValueChange = follow.onEnabled),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(stringResource(Res.string.follow_switch), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
-                        Switch(checked = follow.enabled, onCheckedChange = null)
-                    }
-                }
-                if (follow.enabled) item(key = "follow-share") {
-                    FilledTonalButton(
-                        onClick = { confirmFollow = true },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-                        shape = Radius.Control,
-                    ) {
-                        Icon(AppIcons.Share, contentDescription = null, modifier = Modifier.size(24.dp))
-                        Text(stringResource(Res.string.follow_share), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 8.dp))
-                    }
                 }
             }
             if (friends != null) {
                 item(key = "riders") {
                     Text(stringResource(Res.string.live_riders_list), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
                 }
-                // The warnings are about the riders (#200): their switches sit above the list.
-                item(key = "warnings") {
-                    MenuSwitch(stringResource(Res.string.friend_warnings_switch), warnings.shown) { onWarnings(warnings.copy(shown = it)) }
-                }
-                if (warnings.shown) item(key = "warnings-voice") {
-                    MenuSwitch(stringResource(Res.string.friend_warnings_voice_switch), warnings.spoken) { onWarnings(warnings.copy(spoken = it)) }
-                }
                 if (friends.isEmpty()) {
                     item(key = "empty") {
                         Text(stringResource(Res.string.friends_empty), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 8.dp))
                     }
                 } else {
-                    item(key = "speeds") {
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                                .toggleable(value = showSpeeds, role = Role.Switch, onValueChange = onShowSpeeds),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(stringResource(Res.string.friend_speeds_switch), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
-                            Switch(checked = showSpeeds, onCheckedChange = null)
-                        }
-                    }
                     items(friends, key = { "f:" + it.id }) { f ->
                         val goTo = detours?.takeIf { it.enabled }?.let { d -> { d.onGoTo(f) } }
                         Box(listItem()) { FriendRow(f, showSpeeds, onGoTo = goTo) { onShow(f) } }
@@ -390,5 +367,61 @@ private fun MenuSwitch(label: String, checked: Boolean, onChange: (Boolean) -> U
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(end = 12.dp))
         Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** The switches of the group (#522): bluetooth, detours, the follow link, the rider warnings and the speeds. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GroupOptionsSheet(
+    nearby: NearbyMenuActions?,
+    detours: GroupDetourActions?,
+    follow: FollowLinkActions?,
+    showWarnings: Boolean,
+    warnings: GroupWarningPrefs,
+    onWarnings: (GroupWarningPrefs) -> Unit,
+    showSpeedsSwitch: Boolean,
+    showSpeeds: Boolean,
+    onShowSpeeds: (Boolean) -> Unit,
+    onShare: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        LazyColumn(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(key = "title") { Text(stringResource(Res.string.live_options), style = MaterialTheme.typography.titleLarge) }
+            if (nearby != null) item(key = "nearby") { NearbyControl(nearby, Modifier.fillMaxWidth()) }
+            if (detours != null) item(key = "detours") { MenuSwitch(stringResource(Res.string.detour_switch), detours.enabled, detours.onEnabled) }
+            if (follow != null) {
+                item(key = "follow-switch") { MenuSwitch(stringResource(Res.string.follow_switch), follow.enabled, follow.onEnabled) }
+                if (follow.enabled) item(key = "follow-share") {
+                    FilledTonalButton(
+                        onClick = onShare,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                        shape = Radius.Control,
+                    ) {
+                        Icon(AppIcons.Share, contentDescription = null, modifier = Modifier.size(24.dp))
+                        Text(stringResource(Res.string.follow_share), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+            // The warnings are about the riders (#200).
+            if (showWarnings) {
+                item(key = "warnings") {
+                    MenuSwitch(stringResource(Res.string.friend_warnings_switch), warnings.shown) { onWarnings(warnings.copy(shown = it)) }
+                }
+                if (warnings.shown) item(key = "warnings-voice") {
+                    MenuSwitch(stringResource(Res.string.friend_warnings_voice_switch), warnings.spoken) { onWarnings(warnings.copy(spoken = it)) }
+                }
+            }
+            if (showSpeedsSwitch) item(key = "speeds") { MenuSwitch(stringResource(Res.string.friend_speeds_switch), showSpeeds, onShowSpeeds) }
+            item(key = "close") {
+                Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 64.dp), shape = Radius.Control) {
+                    Text(stringResource(Res.string.close), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
     }
 }

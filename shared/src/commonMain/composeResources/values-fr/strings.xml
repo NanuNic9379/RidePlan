@@ -333,7 +333,6 @@
     <string name="profile_your_bike">Ta moto</string>
     <string name="stat_outings">Sorties</string>
     <string name="stats_title">Statistiques</string>
-    <string name="stats_sub">Tes km, ta plus longue balade et celles que tu refais</string>
     <string name="stats_always">Toujours</string>
     <string name="stats_none_title">Aucune sortie sur cette période</string>
     <string name="stats_per_month">Distance par mois</string>
@@ -443,7 +442,6 @@
     <string name="privacy_needed_text">La carte télécharge les images de la zone que tu regardes ; les données routières et les mises à jour viennent de GitHub</string>
     <string name="privacy_promise">Pas de compte, pas de pub, pas de pistage.</string>
     <string name="backup_last">Dernière sauvegarde : %1$s</string>
-    <string name="export_title">Exporter</string>
     <string name="export_all">Exporter toutes les balades</string>
     <string name="export_done">Balades exportées.</string>
     <string name="export_failed">Impossible d’exporter les balades.</string>
@@ -455,7 +453,6 @@
     <string name="wipe_understood">J’ai compris, tout supprimer</string>
     <string name="wipe_confirm">Tout supprimer</string>
     <string name="settings_title">Réglages</string>
-    <string name="settings_sub">Langue, unités, thème, cartes</string>
     <string name="settings_maps">Cartes et itinéraires</string>
     <string name="settings_app">Appli</string>
     <string name="language_title">Langue</string>
@@ -848,6 +845,7 @@
     <string name="nostr_disconnect">Déconnecter</string>
     <string name="nostr_get_signer">Obtenir une app de signature</string>
     <string name="nostr_signer_none">Pour publier, il faut une app de signature comme Amber, qui garde votre clé</string>
+    <string name="nostr_advanced">Avancé</string>
     <string name="nostr_relays">Relais</string>
     <string name="nostr_relays_note">Serveurs publics qui gardent et transmettent les balades. Ils voient votre adresse IP et ce que vous publiez.</string>
     <string name="nostr_relay_remove">Retirer %1$s</string>
@@ -888,7 +886,6 @@
     <string name="nostr_err_too_big">Cette balade est trop grande pour un relais.</string>
     <string name="nostr_err_no_relays">Ajoutez au moins un relais.</string>
     <string name="nostr_err_nobody">Aucun relais n’a accepté la balade. Vérifiez la connexion et réessayez.</string>
-    <string name="closure_title">Fermetures saisonnières</string>
     <string name="closure_closed">Selon OpenStreetMap, %1$s est fermé %2$s : vérifiez avant de partir.</string>
     <string name="closure_partly_period">Selon OpenStreetMap, %1$s est fermé à certaines heures %2$s : vérifiez avant de partir.</string>
     <string name="closure_partly">Selon OpenStreetMap, %1$s est fermé à certaines heures : vérifiez avant de partir.</string>
@@ -906,7 +903,6 @@
     <string name="closure_allow">Y passer à nouveau</string>
     <string name="closure_date">Date de la balade : %1$s</string>
     <string name="closure_date_change">Changer la date</string>
-    <string name="ztl_title">Zones restreintes possibles (ZTL)</string>
     <string name="ztl_note">Données OpenStreetMap, incomplètes : horaires, autorisations et exemptions changent, et une zone peut être restreinte même là où aucune n'est indiquée. Vérifie les panneaux.</string>
     <string name="ztl_unnamed">Zone à trafic limité</string>
     <string name="ztl_map_title">Zone restreinte possible (ZTL)</string>
@@ -1584,6 +1580,7 @@
     <string name="live_share_stopped_time">Partage de position arrêté après 8 heures.</string>
     <string name="live_share_dismiss">OK</string>
     <string name="live_menu_label">Groupe</string>
+    <string name="live_options">Options du groupe</string>
     <string name="live_menu_title">Balade en groupe</string>
     <string name="friend_speed_now">%1$s maintenant</string>
     <string name="friend_speed_cruise">croisière %1$s</string>
@@ -1748,7 +1745,7 @@
         <item quantity="one">%1$d lieu</item>
         <item quantity="other">%1$d lieux</item>
     </plurals>
-    <string name="places_text">Maison, travail, tout endroit où vous allez souvent. Ils restent sur ce téléphone : ils ne sont jamais ajoutés à une sortie partagée, à un lien ni à un rapport. Contrairement aux zones privées, ils sont enregistrés avec la position exacte.</string>
+    <string name="places_text">Maison, travail, tout endroit où vous allez souvent. Ils restent sur ce téléphone et ne sont jamais ajoutés à une sortie partagée.</string>
     <string name="places_empty">Aucun lieu enregistré. Ajoutez-en un : il apparaît sur la carte Explorer, à un toucher de la route la plus rapide.</string>
     <string name="places_add">Ajouter un lieu</string>
     <string name="places_move_up">Monter</string>
@@ -1989,4 +1986,5 @@
     <string name="report_options">Options</string>
     <string name="report_preview">Dans le rapport</string>
     <string name="whats_new_534_calmer_trends">Fiche de virage, tendances de conduite, tendance de technique, mode circuit et rapport de sortie plus calmes : d'abord l'essentiel, le graphique, les explications et les options à un toucher.</string>
+    <string name="whats_new_535_calmer_screens">Des écrans plus calmes : la moto se divise en Détails, Pneus et Entretien, l'alerte de chute montre d'abord son interrupteur et ses contacts, Données et confidentialité a une ligne pour la sauvegarde et l'export, et le partage en direct garde démarrer et arrêter en haut avec ses interrupteurs à un appui. Nostr range les relais sous Avancé et les Réglages sont maintenant un bouton dans Vous. Rien n'a été retiré.</string>
 </resources>

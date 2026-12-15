@@ -45,6 +45,7 @@ import io.github.nanunic9379.rideplan.personal.distanceText
 import io.github.nanunic9379.rideplan.personal.monthLong
 import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.setting_details
 import io.github.nanunic9379.rideplan.resources.cameras_on_ride
 import io.github.nanunic9379.rideplan.resources.closure_allow
 import io.github.nanunic9379.rideplan.resources.closure_avoid
@@ -59,7 +60,6 @@ import io.github.nanunic9379.rideplan.resources.closure_on_partly
 import io.github.nanunic9379.rideplan.resources.closure_osm
 import io.github.nanunic9379.rideplan.resources.closure_partly_period
 import io.github.nanunic9379.rideplan.resources.closure_period
-import io.github.nanunic9379.rideplan.resources.closure_title
 import io.github.nanunic9379.rideplan.resources.closure_unknown
 import io.github.nanunic9379.rideplan.resources.closure_unnamed
 import io.github.nanunic9379.rideplan.resources.ztl_active
@@ -70,7 +70,6 @@ import io.github.nanunic9379.rideplan.resources.ztl_note
 import io.github.nanunic9379.rideplan.resources.ztl_outside
 import io.github.nanunic9379.rideplan.resources.ztl_time
 import io.github.nanunic9379.rideplan.resources.ztl_time_change
-import io.github.nanunic9379.rideplan.resources.ztl_title
 import io.github.nanunic9379.rideplan.resources.ztl_unknown
 import io.github.nanunic9379.rideplan.resources.ztl_unnamed
 import io.github.nanunic9379.rideplan.resources.closure_where
@@ -188,16 +187,12 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, pa
     }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (closures.isNotEmpty() || avoided.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(AppIcons.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
-                Text(stringResource(Res.string.closure_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-            }
-        }
         // The ride's day (#79), chosen in the ride day row above; today until the rider picks one.
         val dayMillis = ride.date?.let { it * DAY_MILLIS } ?: today()
         var minute by remember(ride.stops) { mutableStateOf(localMinutesOfDay()) }
         var pickingTime by remember { mutableStateOf(false) }
+        // One status line per zone or closure (#522); the long notes and the OpenStreetMap text are one tap away.
+        var more by remember(ride.stops) { mutableStateOf(false) }
         val h24 = is24HourClock()
         val date = dateText(dayMillis)
         if (pickingTime) RideTimePicker(minute, h24, onDismiss = { pickingTime = false }) { minute = it; pickingTime = false }
@@ -208,21 +203,13 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, pa
             val (d, m, _) = civilDate(dayMillis)
             val day = MonthDay(m, d)
             closures.forEach { c ->
-                ClosureRow(c, language, day, date, onAvoid = if (canRoute) ({ reroute(ride.copy(avoid = ride.avoid + c.avoided(language))) }) else null)
+                ClosureRow(c, language, day, date, more, onAvoid = if (canRoute) ({ reroute(ride.copy(avoid = ride.avoid + c.avoided(language))) }) else null)
             }
         }
         if (ztl.isNotEmpty()) {
             val clock = StopPlan.timeText(minute, h24)
             val at = ZtlTime.of(dayMillis, minute)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(AppIcons.Warning, contentDescription = null, tint = ZtlColor, modifier = Modifier.size(20.dp))
-                Text(
-                    stringResource(Res.string.ztl_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(start = 8.dp).semantics { heading() },
-                )
-            }
-            Text(stringResource(Res.string.ztl_note), style = MaterialTheme.typography.bodySmall, color = muted)
+            if (more) Text(stringResource(Res.string.ztl_note), style = MaterialTheme.typography.bodySmall, color = muted)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.ztl_time, clock), style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.weight(1f))
                 TextButton(onClick = { pickingTime = true }, modifier = Modifier.heightIn(min = Touch.Min)) {
@@ -230,7 +217,7 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, pa
                 }
             }
             ztl.forEach { z ->
-                ZtlRow(z, language, at, date, clock, onAvoid = if (canRoute && z.avoidable) ({ reroute(ride.copy(avoid = ride.avoid + z.avoided(language))) }) else null)
+                ZtlRow(z, language, at, date, clock, more, onAvoid = if (canRoute && z.avoidable) ({ reroute(ride.copy(avoid = ride.avoid + z.avoided(language))) }) else null)
             }
         }
         avoided.forEach { a ->
@@ -238,6 +225,9 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, pa
         }
         if (cameras.isNotEmpty()) {
             CameraSummary(cameras)
+        }
+        if (!more && (closures.isNotEmpty() || ztl.isNotEmpty())) {
+            TextButton(onClick = { more = true }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.setting_details)) }
         }
     }
 }
@@ -280,7 +270,7 @@ private fun CameraSummary(cameras: List<CameraOnRide>) {
 }
 
 @Composable
-private fun ClosureRow(c: ClosureOnRide, language: String, day: MonthDay, date: String, onAvoid: (() -> Unit)?) {
+private fun ClosureRow(c: ClosureOnRide, language: String, day: MonthDay, date: String, more: Boolean, onAvoid: (() -> Unit)?) {
     val name = c.closure.name(language) ?: stringResource(Res.string.closure_unnamed)
     val rule = c.rule
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -304,7 +294,7 @@ private fun ClosureRow(c: ClosureOnRide, language: String, day: MonthDay, date: 
             is ClosureRule.Unreadable -> rule.raw
             ClosureRule.Never -> ""
         }
-        if (raw.isNotEmpty()) Text(stringResource(Res.string.closure_osm, raw), style = MaterialTheme.typography.bodySmall, color = muted)
+        if (more && raw.isNotEmpty()) Text(stringResource(Res.string.closure_osm, raw), style = MaterialTheme.typography.bodySmall, color = muted)
         if (onAvoid != null) {
             OutlinedButton(onClick = onAvoid, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
                 Text(stringResource(Res.string.closure_avoid))
@@ -318,7 +308,7 @@ internal val ZtlColor = androidx.compose.ui.graphics.Color(0xFFB45F06)
 
 /** One ZTL on the ride: what the map data says at the chosen time, always with "check the signs". */
 @Composable
-private fun ZtlRow(z: ZtlOnRide, language: String, at: ZtlTime, date: String, clock: String, onAvoid: (() -> Unit)?) {
+private fun ZtlRow(z: ZtlOnRide, language: String, at: ZtlTime, date: String, clock: String, more: Boolean, onAvoid: (() -> Unit)?) {
     val name = z.zone.name(language) ?: stringResource(Res.string.ztl_unnamed)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val verdict = z.check(ZtlVehicle.MOTORCYCLE, at)
@@ -333,7 +323,7 @@ private fun ZtlRow(z: ZtlOnRide, language: String, at: ZtlTime, date: String, cl
         Text(text, style = MaterialTheme.typography.bodyLarge, color = if (warn) ZtlColor else MaterialTheme.colorScheme.onSurface)
         Text(stringResource(Res.string.closure_where, distanceText(z.fromKm), distanceText(z.toKm)), style = MaterialTheme.typography.bodyMedium, color = muted)
         val raw = z.zone.raw
-        if (raw.isNotEmpty()) Text(stringResource(Res.string.closure_osm, raw), style = MaterialTheme.typography.bodySmall, color = muted)
+        if (more && raw.isNotEmpty()) Text(stringResource(Res.string.closure_osm, raw), style = MaterialTheme.typography.bodySmall, color = muted)
         if (onAvoid != null) {
             OutlinedButton(onClick = onAvoid, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
                 Text(stringResource(Res.string.ztl_avoid))
