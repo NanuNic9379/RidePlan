@@ -54,6 +54,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_543_accent_colour
 import io.github.nanunic9379.rideplan.resources.whats_new_544_ride_weather
 import io.github.nanunic9379.rideplan.resources.whats_new_545_tour_more
 import io.github.nanunic9379.rideplan.resources.whats_new_627_logbook
+import io.github.nanunic9379.rideplan.resources.whats_new_628_profile
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -292,6 +293,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             627,
             listOf(Highlight(AppIcons.Document, Res.string.whats_new_627_logbook)),
+        ),
+        // A Nostr profile with nickname, bike and optional social links; followed rides show their author (#193).
+        WhatsNewRelease(
+            628,
+            listOf(Highlight(AppIcons.Person, Res.string.whats_new_628_profile)),
         ),
     )
 

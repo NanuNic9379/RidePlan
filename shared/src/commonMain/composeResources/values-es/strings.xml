@@ -2110,4 +2110,22 @@
     <string name="maintenance_details">Pedir los detalles de la intervención</string>
     <string name="maintenance_details_text">Al pulsar Hecho se abre el formulario del libro, para anotar qué hiciste, cuándo y a cuántos km. Desactivado, Hecho registra el recordatorio al instante, sin formulario.</string>
     <string name="whats_new_627_logbook">Un libro de mantenimiento para cada moto: toca lo que hiciste (un servicio completo, neumáticos, cadena o un solo trabajo) y añade la fecha, los km, quién lo hizo y el coste. Los recordatorios se actualizan solos y cada intervención se puede editar o eliminar. Puedes desactivar el formulario en la sección Mantenimiento de la moto.</string>
+    <string name="nostr_profile_title">Tu perfil</string>
+    <string name="nostr_profile_intro">Los demás ven un apodo y tu moto junto a tus rutas. Todo está vacío hasta que lo rellenes, y solo se publica lo que añadas.</string>
+    <string name="nostr_profile_nickname">Apodo</string>
+    <string name="nostr_profile_bike">Tu moto</string>
+    <string name="nostr_profile_instagram">Mostrar mi Instagram</string>
+    <string name="nostr_profile_facebook">Mostrar mi Facebook</string>
+    <string name="nostr_profile_website">Mostrar mi web</string>
+    <string name="nostr_profile_link_hint">Usuario o enlace</string>
+    <string name="nostr_profile_link_invalid">No parece un usuario o enlace válido</string>
+    <string name="nostr_profile_privacy_title">Piénsalo antes de añadir enlaces</string>
+    <string name="nostr_profile_privacy">Un enlace une tu identidad real con rutas que pueden mostrar dónde vives. La zona privada se aplica siempre a cada ruta, pero tu perfil es público y no se puede borrar de verdad.</string>
+    <string name="nostr_profile_publish">Publicar mi perfil</string>
+    <string name="nostr_profile_publishing">Publicando…</string>
+    <string name="nostr_profile_published">Perfil publicado: %1$d de %2$d relays lo aceptaron</string>
+    <string name="nostr_profile_authors">Mostrar perfiles de otros moteros</string>
+    <string name="nostr_profile_authors_text">En las rutas que sigues, muestra el apodo, la moto y los enlaces del autor. Si está apagado, no se lee ningún perfil.</string>
+    <string name="nostr_author_open">Abrir %1$s</string>
+    <string name="whats_new_628_profile">Ahora puedes añadir a tu perfil público un apodo, tu moto y, solo si quieres, enlaces a tu Instagram, Facebook o web. Las rutas que sigues muestran quién las hizo. Está en los ajustes de Nostr, donde también puedes apagarlo.</string>
 </resources>

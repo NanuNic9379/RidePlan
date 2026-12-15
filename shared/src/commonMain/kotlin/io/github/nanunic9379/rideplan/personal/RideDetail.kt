@@ -278,7 +278,7 @@ fun RideDetailPage(
                     DetailSheet.NOTES -> Notes(store, saved)
                     DetailSheet.HISTORY -> History(saved, store.data.bikes, onUndo = ::removeLastOuting)
                     DetailSheet.NOSTR -> nostr?.let {
-                        io.github.nanunic9379.rideplan.social.NostrRideSection(it, store, saved, saved.toRide().ownOptions ?: rides.options, actions?.shareText)
+                        io.github.nanunic9379.rideplan.social.NostrRideSection(it, store, saved, saved.toRide().ownOptions ?: rides.options, actions?.shareText, platform?.openUrl)
                     }
                 }
             }

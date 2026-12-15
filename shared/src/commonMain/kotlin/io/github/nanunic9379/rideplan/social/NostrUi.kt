@@ -178,6 +178,8 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
             }
         }
 
+        NostrProfileSection(nostr)
+
         SectionLabel(stringResource(Res.string.nostr_follow_title))
         FollowBox(nostr, rides, enabled = data.enabled)
         // The technical options, one tap away (#522): the relays and the relay list.
@@ -359,7 +361,7 @@ private fun outcomeText(o: FollowOutcome): String = when (o) {
  * for a ride followed from Nostr, look for a newer version. Shown only when Nostr is on.
  */
 @Composable
-fun NostrRideSection(nostr: NostrService, store: ProfileStore, saved: SavedRide, options: RouteOptions?, shareText: ((String) -> Unit)?) {
+fun NostrRideSection(nostr: NostrService, store: ProfileStore, saved: SavedRide, options: RouteOptions?, shareText: ((String) -> Unit)?, openUrl: ((String) -> Unit)? = null) {
     val data = nostr.data
     if (!data.enabled) return
     val scope = rememberCoroutineScope()
@@ -380,6 +382,7 @@ fun NostrRideSection(nostr: NostrService, store: ProfileStore, saved: SavedRide,
             checkOutcome = nostr.checkUpdate(saved.id)
             busy = false
         }
+        AuthorProfileLine(nostr, followed.pubkey, openUrl)
         val checked = followed.checkedAt.takeIf { it > 0 }?.let { dateText(it) }
         Text(stringResource(Res.string.nostr_followed_from, shortKey(Nip19.npub(followed.pubkey)), followed.lastVersion, checked ?: "–"), style = MaterialTheme.typography.bodyMedium)
         checkOutcome?.takeUnless { it is FollowOutcome.NeedsRelayApproval }?.let {
@@ -537,7 +540,7 @@ private fun PublishDialog(
     )
 }
 
-private fun errorText(e: PublishError): StringResource = when (e) {
+internal fun errorText(e: PublishError): StringResource = when (e) {
     PublishError.DISABLED -> Res.string.photo_spots_nostr_disabled
     PublishError.NO_SIGNER -> Res.string.nostr_err_no_signer
     PublishError.CANCELLED -> Res.string.nostr_err_cancelled
