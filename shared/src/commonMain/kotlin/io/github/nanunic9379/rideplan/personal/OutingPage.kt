@@ -187,10 +187,6 @@ fun OutingPage(
                         }
                     }
                 }
-                // The PDF report (#344): only with the curves kept, made on the phone.
-                if (track != null && report != null && track.hasReport()) {
-                    MenuItem(AppIcons.Document, stringResource(Res.string.report_outing_button)) { menu = false; reporting = true }
-                }
                 MenuItem(AppIcons.Route, stringResource(Res.string.outing_open_ride)) { menu = false; rides.open(Dest.RideDetail(rideId)) }
                 if (track != null) {
                     MenuItem(AppIcons.Delete, stringResource(Res.string.outing_delete_track)) {
@@ -288,7 +284,7 @@ fun OutingPage(
                 replaying = !replaying
                 if (!replaying) replay.pause()
             }
-            // The PDF report (#344) stays in sight as well as in the menu: riders looked for it here.
+            // The PDF report (#344): only with the curves kept, made on the phone. A button, not a menu entry: riders looked for it here.
             if (report != null && track.hasReport()) {
                 TonalAction(AppIcons.Document, stringResource(Res.string.report_outing_button), { reporting = true }, Modifier.fillMaxWidth())
             }
