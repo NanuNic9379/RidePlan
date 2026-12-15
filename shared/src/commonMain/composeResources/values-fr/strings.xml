@@ -1096,7 +1096,7 @@
     <string name="lean_after">après %1$s</string>
     <string name="lean_chart_lean">Angle</string>
     <string name="lean_chart_speed">Vitesse</string>
-    <string name="lean_physics">Angle que demande la vitesse</string>
+    <string name="lean_physics">Angle requis</string>
     <string name="lean_mean">Angle moyen</string>
     <string name="lean_brake">Ralentissement le plus fort (d’après le GPS)</string>
     <string name="lean_brake_value">%1$s m/s², %2$s</string>
@@ -1434,6 +1434,7 @@
     <string name="report_pdf_legend_estimates">Toutes les valeurs sont des estimations pour revoir une sortie, pas des mesures exactes ni une note. Les couleurs de la route et des numéros de virage indiquent seulement des plages d’angle, jamais bien ou mal.</string>
     <string name="report_pdf_legend_missing">Les données manquantes restent manquantes : la ligne s’interrompt ou un tiret (–) s’affiche. Elles ne sont jamais dessinées comme 0.</string>
     <string name="compare_title">Comparer avec une autre sortie de ce parcours</string>
+    <string name="compare_page_title">Comparer les sorties</string>
     <string name="compare_pick">Choisis une sortie à dessiner à côté de celle-ci.</string>
     <string name="compare_legend_this">Cette sortie, %1$s</string>
     <string name="compare_legend_other">Autre sortie, %1$s</string>

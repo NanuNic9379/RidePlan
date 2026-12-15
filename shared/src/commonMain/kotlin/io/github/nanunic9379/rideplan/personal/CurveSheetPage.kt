@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +48,7 @@ import io.github.nanunic9379.rideplan.log.Origin
 import io.github.nanunic9379.rideplan.log.TrackCodec
 import io.github.nanunic9379.rideplan.log.TrackLayout
 import io.github.nanunic9379.rideplan.profile.Measures
+import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
@@ -171,13 +173,13 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
         RowGroup {
             Figure(stringResource(Res.string.curve_side), stringResource(if (c.right) Res.string.lean_right else Res.string.lean_left), Origin.ESTIMATED.takeIf { details })
             GroupDivider()
-            Figure(stringResource(Res.string.curve_duration), stringResource(Res.string.curve_seconds, "${c.durS}"), Origin.ESTIMATED.takeIf { details })
+            Figure(stringResource(Res.string.curve_duration), stringResource(Res.string.curve_seconds, "${c.durS}".dec()), Origin.ESTIMATED.takeIf { details })
             GroupDivider()
             Figure(stringResource(Res.string.curve_max_lean), "${c.absLean}°", Origin.ESTIMATED.takeIf { details })
             GroupDivider()
-            Figure(stringResource(Res.string.lean_mean), "${abs(c.meanLean)}°", Origin.ESTIMATED.takeIf { details })
+            Figure(stringResource(Res.string.lean_mean), "${abs(c.meanLean)}°".dec(), Origin.ESTIMATED.takeIf { details })
             GroupDivider()
-            Figure(stringResource(Res.string.lean_physics), "${abs(c.physicsLean)}°", Origin.CALCULATED.takeIf { details }) { explain = Explain.PHYSICS }
+            Figure(stringResource(Res.string.lean_physics), "${abs(c.physicsLean)}°".dec(), Origin.CALCULATED.takeIf { details }) { explain = Explain.PHYSICS }
             GroupDivider()
             Figure(stringResource(Res.string.lean_corrections), "${c.corrections}", Origin.ESTIMATED.takeIf { details }) { explain = Explain.CORRECTIONS }
         }
@@ -194,16 +196,16 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
                 val at = c.brakeAt ?: 0.0
                 stringResource(
                     Res.string.lean_brake_value,
-                    "${c.brake}",
-                    if (at < 0) stringResource(Res.string.lean_before, "${-at}") else stringResource(Res.string.lean_inside, "$at"),
+                    "${c.brake}".dec(),
+                    if (at < 0) stringResource(Res.string.lean_before, "${-at}".dec()) else stringResource(Res.string.lean_inside, "$at".dec()),
                 )
-            } else stringResource(Res.string.curve_decel_none, "${CurveSheet.MIN_BRAKE}")
+            } else stringResource(Res.string.curve_decel_none, "${CurveSheet.MIN_BRAKE}".dec())
             Figure(stringResource(Res.string.lean_brake), brake, Origin.CALCULATED.takeIf { details }) { explain = Explain.BRAKE }
             GroupDivider()
             val lateral = c.lateral
             Figure(
                 stringResource(Res.string.curve_lateral),
-                lateral?.let { stringResource(Res.string.curve_lateral_value, "$it", "${CurveSheet.inG(it)}") } ?: "–",
+                lateral?.let { stringResource(Res.string.curve_lateral_value, "$it".dec(), "${CurveSheet.inG(it)}".dec()) } ?: "–",
                 Origin.CALCULATED.takeIf { details },
                 note = if (lateral == null) stringResource(Res.string.curve_not_saved) else null,
             ) { explain = Explain.LATERAL }
@@ -212,7 +214,7 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
             GroupDivider()
             Figure(
                 stringResource(Res.string.lean_reopen),
-                c.reopenS?.let { stringResource(Res.string.lean_reopen_value, "$it") } ?: stringResource(Res.string.lean_reopen_never),
+                c.reopenS?.let { stringResource(Res.string.lean_reopen_value, "$it".dec()) } ?: stringResource(Res.string.lean_reopen_never),
                 Origin.CALCULATED.takeIf { details },
             ) { explain = Explain.REOPEN }
         }
@@ -231,11 +233,15 @@ fun CurveSheetPage(store: ProfileStore, rides: RideScreenState, rideId: String, 
     }
 }
 
+/** A decimal written with the language's separator (5,5 in it/de/es/fr). */
+@Composable
+private fun String.dec(): String = if (decimalComma()) replace('.', ',') else this
+
 /** One figure: its name, where it comes from, its value with the unit, and an (i) when it has one. */
 @Composable
 private fun Figure(label: String, value: String, origin: Origin?, note: String? = null, info: (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = if (info != null) 4.dp else 16.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -245,7 +251,8 @@ private fun Figure(label: String, value: String, origin: Origin?, note: String? 
             if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(value, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
-        if (info != null) InfoButton(label, info)
+        // Rows without an (i) keep its width, so every value sits in the same column.
+        if (info != null) InfoButton(label, info) else Spacer(Modifier.width(Touch.Min))
     }
 }
 
@@ -328,7 +335,7 @@ private fun CurveCharts(c: CurveStat, units: Units) {
             val label = "${i + 1} · $name"
             val at = "${(CurveSheet.secondsFromEntry(index, entry) * 10).roundToInt() / 10.0}"
             val line = if (index == shown.brake) {
-                stringResource(Res.string.curve_key_decel, label, at, "${c.brake}")
+                stringResource(Res.string.curve_key_decel, label, at.dec(), "${c.brake}".dec())
             } else {
                 val l = lean[index]
                 val leanText = when {
@@ -476,7 +483,7 @@ private fun RecordingOfCurve(c: CurveStat, track: OutingTrack, info: () -> Unit)
             }
             q.notes.forEach { note ->
                 val text = when (note) {
-                    CurveNote.GPS_GAP -> stringResource(Res.string.curve_note_gps_gap, "${c.gpsGapS}")
+                    CurveNote.GPS_GAP -> stringResource(Res.string.curve_note_gps_gap, "${c.gpsGapS}".dec())
                     CurveNote.SHORT -> stringResource(Res.string.curve_note_short)
                     CurveNote.GPS -> stringResource(Res.string.curve_note_gps)
                     CurveNote.SENSORS -> stringResource(Res.string.curve_note_sensors)

@@ -124,6 +124,7 @@ import io.github.nanunic9379.rideplan.resources.curve_count_town
 import io.github.nanunic9379.rideplan.resources.curve_count_town_text
 import io.github.nanunic9379.rideplan.resources.curve_in_town
 import io.github.nanunic9379.rideplan.resources.lean_all_curves
+import io.github.nanunic9379.rideplan.resources.compare_page_title
 import io.github.nanunic9379.rideplan.resources.compare_title
 import io.github.nanunic9379.rideplan.resources.quality_title
 import org.jetbrains.compose.resources.pluralStringResource
@@ -391,7 +392,7 @@ fun OutingDetailPage(
             OutingSection.FIGURES -> Res.string.outing_all_figures
             OutingSection.LEAN -> Res.string.lean_title
             OutingSection.CURVES -> Res.string.lean_all_curves
-            OutingSection.COMPARE -> Res.string.compare_title
+            OutingSection.COMPARE -> Res.string.compare_page_title
             OutingSection.QUALITY -> Res.string.quality_title
         },
     )
@@ -424,6 +425,7 @@ fun OutingDetailPage(
             }
             OutingSection.COMPARE -> {
                 // Another outing of the same ride next to this one (#296 E3).
+                Text(stringResource(Res.string.compare_title), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutingCompareSection(store, rideId, day, track, points)
                 report?.let { RideReportCompareSection(it, rideId) }
             }

@@ -1095,7 +1095,7 @@
     <string name="lean_after">nach %1$s</string>
     <string name="lean_chart_lean">Schräglage</string>
     <string name="lean_chart_speed">Tempo</string>
-    <string name="lean_physics">Schräglage, die das Tempo verlangt</string>
+    <string name="lean_physics">Geforderte Schräglage</string>
     <string name="lean_mean">Mittlere Schräglage</string>
     <string name="lean_brake">Stärkstes Verlangsamen (aus GPS)</string>
     <string name="lean_brake_value">%1$s m/s², %2$s</string>
@@ -1433,6 +1433,7 @@
     <string name="report_pdf_legend_estimates">Alle Werte sind Schätzungen zum Zurückblicken auf eine Fahrt, keine genauen Messungen und keine Wertung. Die Farben der Strecke und der Kurvennummern zeigen nur Schräglagenbereiche, nie gut oder schlecht.</string>
     <string name="report_pdf_legend_missing">Fehlende Daten bleiben fehlend: Die Linie bricht ab oder es steht ein Strich (–). Sie werden nie als 0 gezeichnet.</string>
     <string name="compare_title">Mit einer anderen Ausfahrt dieser Tour vergleichen</string>
+    <string name="compare_page_title">Ausfahrten vergleichen</string>
     <string name="compare_pick">Wähle eine Ausfahrt, die neben dieser gezeichnet wird.</string>
     <string name="compare_legend_this">Diese Ausfahrt, %1$s</string>
     <string name="compare_legend_other">Andere Ausfahrt, %1$s</string>
