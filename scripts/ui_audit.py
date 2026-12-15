@@ -1538,8 +1538,6 @@ def flow_ig_outings(dev, rep):
             dev.tap_node(hit, count=False)
             dev.pause(5.0)
             snap(dev, "ig10_2b_replay_playing", 0.5)
-        dev.back()
-        dev.pause(1.5)
         for k in range(1, 5):
             dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.35))
             snap(dev, f"ig13_2_outing_scroll{k}", 1.0)
