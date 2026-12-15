@@ -140,8 +140,6 @@ import io.github.nanunic9379.rideplan.resources.plan_locating
 import io.github.nanunic9379.rideplan.resources.explore_locate
 import io.github.nanunic9379.rideplan.resources.explore_locate_failed
 import io.github.nanunic9379.rideplan.resources.photo_spots_tap_map
-import io.github.nanunic9379.rideplan.resources.photo_spots_no_details
-import io.github.nanunic9379.rideplan.resources.photo_spots_open_link
 import io.github.nanunic9379.rideplan.resources.stop_edit_done
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.personal.NewPhotoSpotSheet
@@ -445,10 +443,10 @@ fun App(
                             }
                         } } else null,
                     )
-                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces)
@@ -528,6 +526,8 @@ private fun MapScreen(
     prices: io.github.nanunic9379.rideplan.route.PriceBook = io.github.nanunic9379.rideplan.route.PriceBooks.BUILT_IN,
     /** Whether the phone has signal (#99); null = unknown, no notice. */
     online: kotlinx.coroutines.flow.Flow<Boolean>? = null,
+    /** Details and photo of a tapped viewpoint (#589); null = the sheet shows only what the map holds. */
+    placeFetch: io.github.nanunic9379.rideplan.place.PlaceFetch? = null,
 ) {
     val ride = rides.ride
     val plan = rides.plan
@@ -1258,7 +1258,32 @@ private fun MapScreen(
         )
         val here = me ?: lastKnownPosition()
         val away = MapPinInfo.distanceText(here, pin.point, LocalUnits.current, decimalComma())
-        androidx.compose.material3.AlertDialog(
+        if (pin.kind == PinKind.VIEWPOINT) {
+            // A viewpoint opens the place sheet (#589): what OpenStreetMap knows, and a photo when it has one.
+            val fromRoute = ride?.line?.takeIf { it.size > 1 }?.let {
+                io.github.nanunic9379.rideplan.profile.Measures.shortDistance(
+                    io.github.nanunic9379.rideplan.log.OutingFacts.distanceToLineM(pin.point, it), LocalUnits.current, decimalComma(),
+                )
+            }
+            PlaceSheet(
+                pin, kindName, away, fromRoute,
+                fetch = placeFetch,
+                onlineOn = store?.data?.settings?.placeDetailsOnline != false,
+                onOnlineChange = { on -> store?.update { it.copy(settings = it.settings.copy(placeDetailsOnline = on)) } },
+                onAddStop = if (plan != null) ({
+                    selectedPin = null
+                    selected = null
+                    replan { it.withTap(pin.point) }
+                }) else null,
+                onTakeMeThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
+                    selectedPin = null
+                    pendingPinName = pin.title ?: kindName
+                    rides.startPlan(here)
+                    replan { it.withTap(pin.point) }
+                }) else null,
+                onDismiss = { selectedPin = null },
+            )
+        } else androidx.compose.material3.AlertDialog(
             onDismissRequest = { selectedPin = null },
             title = { Text(pin.title ?: kindName) },
             text = {
@@ -1282,17 +1307,30 @@ private fun MapScreen(
         )
     }
     selectedPhotoSpot?.let { spot ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { selectedPhotoSpot = null },
-            title = { Text(spot.name) },
-            text = { Text(spot.details.ifBlank { stringResource(Res.string.photo_spots_no_details) }) },
-            confirmButton = {
-                if (spot.photoUrl != null) androidx.compose.material3.TextButton(onClick = {
-                    openPhotoUrl?.invoke(spot.photoUrl)
-                    selectedPhotoSpot = null
-                }) { Text(stringResource(Res.string.photo_spots_open_link)) }
+        // A photo spot opens the same place sheet as a viewpoint (#589): its own notes, then OpenStreetMap's.
+        val point = LatLon(spot.lat, spot.lon)
+        val here = me ?: lastKnownPosition()
+        PlaceSheet(
+            MapPin(PinKind.VIEWPOINT, point, spot.name, null),
+            stringResource(Res.string.pin_viewpoint),
+            MapPinInfo.distanceText(here, point, LocalUnits.current, decimalComma()),
+            ride?.line?.takeIf { it.size > 1 }?.let {
+                io.github.nanunic9379.rideplan.profile.Measures.shortDistance(
+                    io.github.nanunic9379.rideplan.log.OutingFacts.distanceToLineM(point, it), LocalUnits.current, decimalComma(),
+                )
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { selectedPhotoSpot = null }) { Text(stringResource(Res.string.stop_edit_done)) } },
+            fetch = placeFetch,
+            onlineOn = store?.data?.settings?.placeDetailsOnline != false,
+            onOnlineChange = { on -> store?.update { it.copy(settings = it.settings.copy(placeDetailsOnline = on)) } },
+            onAddStop = if (plan != null) ({
+                selectedPhotoSpot = null
+                selected = null
+                replan { it.withTap(point) }
+            }) else null,
+            onTakeMeThere = null,
+            onDismiss = { selectedPhotoSpot = null },
+            note = spot.details.ifBlank { null },
+            onOpenLink = spot.photoUrl?.let { url -> { openPhotoUrl?.invoke(url); selectedPhotoSpot = null } },
         )
     }
 }

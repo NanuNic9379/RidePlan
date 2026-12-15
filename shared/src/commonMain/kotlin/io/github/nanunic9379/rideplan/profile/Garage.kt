@@ -251,6 +251,12 @@ data class AppSettings(
      * phone's geocoder, only when the rider taps it. Off: the search stays on the phone.
      */
     val onlinePlaceSearch: Boolean = true,
+    /**
+     * Details and a photo for a tapped viewpoint (#589): when its sheet opens, the pin's rounded
+     * position goes to OpenStreetMap (Overpass) and, for a photo, Wikimedia. Off: the sheet shows
+     * only what the map holds. The switch is in the place sheet itself.
+     */
+    val placeDetailsOnline: Boolean = true,
     /** "Loop from here" while planning a ride (#168): loops of about the length or time asked. */
     val loopRides: Boolean = true,
     /**

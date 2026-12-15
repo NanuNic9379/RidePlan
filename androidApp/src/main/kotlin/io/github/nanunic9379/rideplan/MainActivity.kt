@@ -544,6 +544,7 @@ class MainActivity : ComponentActivity() {
             resolveRideName = ::resolveRideName,
             fetchWeather = WeatherFetch::get,
             fetchCircuit = WeatherFetch::circuit,
+            placeFetch = WeatherFetch.place,
             nearby = nearbyAccess(),
             pickPicture = ::pickPicture,
             prices = session.prices.updates,

@@ -1,0 +1,281 @@
+package io.github.nanunic9379.rideplan.place
+
+import io.github.nanunic9379.rideplan.ride.LatLon
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlin.math.abs
+import kotlin.math.roundToLong
+
+/** What OpenStreetMap says about a place, from its tags (#589). Every field may be missing. */
+data class PlaceInfo(
+    val name: String? = null,
+    /** The OSM `tourism` value: viewpoint, attraction, picnic_site... */
+    val kind: String? = null,
+    val description: String? = null,
+    /** Elevation in metres, as tagged (`ele`). */
+    val elevationM: Double? = null,
+    /** Direction of view: degrees (`direction`, `camera:direction`) or a compass word, as tagged. */
+    val direction: String? = null,
+    val openingHours: String? = null,
+    /** An http(s) link only. */
+    val website: String? = null,
+    /** `wikipedia=lang:Title` as a link. */
+    val wikipediaUrl: String? = null,
+    /** The Wikimedia Commons file (without "File:") a photo can be shown from; null when none. */
+    val commonsFile: String? = null,
+    val wikidata: String? = null,
+) {
+    /** True when OpenStreetMap had nothing worth a line besides the pin itself. */
+    val isEmpty: Boolean
+        get() = description == null && elevationM == null && direction == null && openingHours == null &&
+            website == null && wikipediaUrl == null && commonsFile == null && wikidata == null
+}
+
+/** A photo from Wikimedia Commons with what its licence requires to be shown (#589). */
+data class PlacePhoto(
+    val thumbUrl: String,
+    /** The file's page on Commons: the full image, its author and licence. */
+    val pageUrl: String,
+    val author: String?,
+    val license: String?,
+)
+
+/**
+ * Details of a tapped viewpoint (#589): one Overpass request around the pin when the sheet opens,
+ * then, only if the element names a Commons file or a Wikidata item, the Commons and Wikidata APIs
+ * for the preview. Only the rounded pin position is sent. Parsing is kept apart from the network,
+ * which the platform provides as plain GETs.
+ */
+object PlaceLookup {
+    const val OVERPASS = "https://overpass-api.de/api/interpreter"
+    const val COMMONS = "https://commons.wikimedia.org/w/api.php"
+    const val WIKIDATA = "https://www.wikidata.org/w/api.php"
+    const val THUMB_WIDTH = 640
+
+    /** The pin sits on the OSM node: a few metres around it are enough. */
+    const val RADIUS_M = 30
+
+    /** The request for the tags of the viewpoint (or attraction) at [at], position rounded to about a metre. */
+    fun url(at: LatLon): String {
+        val p = "${coord(at.lat)},${coord(at.lon)}"
+        val query = "[out:json][timeout:15];" +
+            "nwr(around:$RADIUS_M,$p)[tourism~\"^(viewpoint|attraction|picnic_site)\$\"];out tags 8;"
+        return "$OVERPASS?data=${encode(query)}"
+    }
+
+    /** The richest element of the answer, or null when there is none or the answer is malformed. */
+    fun parse(body: String): PlaceInfo? = runCatching {
+        val elements = Json.parseToJsonElement(body).jsonObject["elements"] as? JsonArray ?: return null
+        val tags = elements.mapNotNull { (it as? JsonObject)?.get("tags") as? JsonObject }
+            .map { t -> t.mapValues { it.value.jsonPrimitive.contentOrNull.orEmpty() } }
+            .maxByOrNull { it.size } ?: return null
+        fromTags(tags)
+    }.getOrNull()
+
+    fun fromTags(tags: Map<String, String>): PlaceInfo {
+        fun tag(vararg keys: String) = keys.firstNotNullOfOrNull { k -> tags[k]?.trim()?.takeIf { it.isNotEmpty() } }
+        val commons = commonsFileOf(tag("wikimedia_commons"), tag("image"))
+        return PlaceInfo(
+            name = tag("name"),
+            kind = tag("tourism"),
+            description = tag("description"),
+            elevationM = tag("ele")?.let(::leadingNumber),
+            direction = tag("direction", "camera:direction"),
+            openingHours = tag("opening_hours"),
+            website = tag("website", "contact:website")?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
+            wikipediaUrl = tag("wikipedia")?.let(::wikipediaUrl),
+            commonsFile = commons,
+            wikidata = tag("wikidata")?.takeIf { WIKIDATA_ID.matches(it) },
+        )
+    }
+
+    /**
+     * The Commons file a photo comes from: `wikimedia_commons=File:X.jpg`, or an `image` that is a
+     * Commons link (a file page or Special:FilePath). A category or any other site gives none: the
+     * author and licence cannot be known there.
+     */
+    fun commonsFileOf(commonsTag: String?, imageTag: String?): String? {
+        commonsTag?.trim()?.let { t ->
+            if (t.startsWith("File:", ignoreCase = true)) return t.substring(5).trim().takeIf { it.isNotEmpty() }
+        }
+        val img = imageTag?.trim() ?: return null
+        val marker = listOf("commons.wikimedia.org/wiki/File:", "commons.wikimedia.org/wiki/Special:FilePath/")
+            .firstOrNull { img.contains(it, ignoreCase = true) } ?: return null
+        val at = img.indexOf(marker, ignoreCase = true) + marker.length
+        return decode(img.substring(at).substringBefore('?').substringBefore('#')).replace('_', ' ').takeIf { it.isNotBlank() }
+    }
+
+    /** `it:Passo dello Stelvio` as https://it.wikipedia.org/wiki/Passo_dello_Stelvio; null without a language. */
+    fun wikipediaUrl(tag: String): String? {
+        val lang = tag.substringBefore(':', "")
+        val title = tag.substringAfter(':', "").trim()
+        if (title.isEmpty() || !LANG.matches(lang)) return null
+        return "https://$lang.wikipedia.org/wiki/" + encode(title.replace(' ', '_'))
+    }
+
+    /** The Wikidata image property (P18) of [id], to look the file up. */
+    fun wikidataUrl(id: String): String =
+        "$WIKIDATA?action=wbgetclaims&format=json&entity=${encode(id)}&property=P18"
+
+    /** The file name of the first P18 claim, without "File:". */
+    fun parseWikidata(body: String): String? = runCatching {
+        val claims = Json.parseToJsonElement(body).jsonObject["claims"]?.jsonObject?.get("P18")?.jsonArray ?: return null
+        claims.firstNotNullOfOrNull { c ->
+            c.jsonObject["mainsnak"]?.jsonObject?.get("datavalue")?.jsonObject?.get("value")?.jsonPrimitive?.contentOrNull
+        }?.trim()?.takeIf { it.isNotEmpty() }
+    }.getOrNull()
+
+    /** Asks Commons for the thumbnail, the file page, the author and the licence of [file]. */
+    fun commonsUrl(file: String): String =
+        "$COMMONS?action=query&format=json&prop=imageinfo&iiprop=${encode("url|extmetadata")}" +
+            "&iiurlwidth=$THUMB_WIDTH&titles=${encode("File:$file")}"
+
+    fun parseCommons(body: String): PlacePhoto? = runCatching {
+        val pages = Json.parseToJsonElement(body).jsonObject["query"]?.jsonObject?.get("pages")?.jsonObject ?: return null
+        val info = pages.values.firstNotNullOfOrNull { (it as? JsonObject)?.get("imageinfo")?.jsonArray?.firstOrNull() as? JsonObject }
+            ?: return null
+        fun meta(key: String): String? =
+            info["extmetadata"]?.jsonObject?.get(key)?.jsonObject?.get("value")?.jsonPrimitive?.contentOrNull
+        val thumb = (info["thumburl"] ?: info["url"])?.jsonPrimitive?.contentOrNull ?: return null
+        val page = info["descriptionurl"]?.jsonPrimitive?.contentOrNull ?: return null
+        PlacePhoto(
+            thumbUrl = thumb,
+            pageUrl = page,
+            author = meta("Artist")?.let(::plainText)?.takeIf { it.isNotEmpty() },
+            license = meta("LicenseShortName")?.let(::plainText)?.takeIf { it.isNotEmpty() },
+        )
+    }.getOrNull()
+
+    /** The author field of Commons is HTML: tags removed, the usual entities decoded, spaces folded. */
+    fun plainText(html: String): String {
+        val sb = StringBuilder()
+        var inTag = false
+        for (ch in html) {
+            when {
+                ch == '<' -> inTag = true
+                ch == '>' && inTag -> { inTag = false; sb.append(' ') }
+                !inTag -> sb.append(ch)
+            }
+        }
+        return sb.toString()
+            .replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+            .replace("&quot;", "\"").replace("&#039;", "'").replace("&nbsp;", " ")
+            .split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+    }
+
+    /** "1234", "1234 m", "1,234.5 m" -> the number; null when the tag does not start with one. */
+    internal fun leadingNumber(s: String): Double? {
+        val m = NUMBER.find(s.trim()) ?: return null
+        return m.value.replace(",", "").toDoubleOrNull()
+    }
+
+    private val NUMBER = Regex("^-?[0-9][0-9,]*(\\.[0-9]+)?")
+    private val WIKIDATA_ID = Regex("^Q[0-9]+$")
+    private val LANG = Regex("^[a-z]{2,3}(-[a-z]+)?$")
+
+    /** "45.12345": five decimals, without float noise or locale. */
+    internal fun coord(x: Double): String {
+        val k = (x * 100_000).roundToLong()
+        val sign = if (k < 0) "-" else ""
+        val a = abs(k)
+        return sign + (a / 100_000) + "." + (a % 100_000).toString().padStart(5, '0')
+    }
+
+    internal fun encode(s: String): String = buildString {
+        for (b in s.encodeToByteArray()) {
+            val c = b.toInt() and 0xff
+            val ch = c.toChar()
+            if (c < 0x80 && ch.isLetterOrDigit() || ch in "-._~") append(ch)
+            else append('%').append(HEX[c shr 4]).append(HEX[c and 0xf])
+        }
+    }
+
+    internal fun decode(s: String): String {
+        val out = ArrayList<Byte>()
+        var i = 0
+        while (i < s.length) {
+            val ch = s[i]
+            if (ch == '%' && i + 2 < s.length && s.substring(i + 1, i + 3).all { it in HEX_DIGITS }) {
+                out.add(s.substring(i + 1, i + 3).toInt(16).toByte())
+                i += 3
+            } else {
+                out.addAll(ch.toString().encodeToByteArray().toList())
+                i++
+            }
+        }
+        return out.toByteArray().decodeToString()
+    }
+
+    private const val HEX = "0123456789ABCDEF"
+    private const val HEX_DIGITS = "0123456789abcdefABCDEF"
+}
+
+/** The platform's network for [PlaceLookup]: plain GETs to the few hosts it builds URLs for. */
+class PlaceFetch(
+    val text: suspend (String) -> String,
+    val bytes: suspend (String) -> ByteArray,
+)
+
+/** What the sheet shows, step by step as the answers come in. */
+class PlaceDetails(val info: PlaceInfo?, val photo: PlacePhoto?, val image: ByteArray?)
+
+/** Kept for the session: a pin opened twice does not ask again, and works offline the second time. */
+object PlaceCache {
+    private const val MAX = 24
+    private val infos = LinkedHashMap<String, PlaceInfo?>()
+    private val photos = LinkedHashMap<String, PlacePhoto?>()
+    private val images = LinkedHashMap<String, ByteArray>()
+
+    private fun <V> LinkedHashMap<String, V>.keep(key: String, value: V) {
+        remove(key)
+        put(key, value)
+        while (size > MAX) remove(keys.first())
+    }
+
+    suspend fun info(at: LatLon, fetch: PlaceFetch): PlaceInfo? {
+        val key = PlaceLookup.coord(at.lat) + "," + PlaceLookup.coord(at.lon)
+        if (infos.containsKey(key)) return infos[key]
+        val got = try {
+            PlaceLookup.parse(fetch.text(PlaceLookup.url(at)))
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null // offline: not remembered, the next tap tries again
+        }
+        infos.keep(key, got)
+        return got
+    }
+
+    /** The Commons file of the place: the tagged one, or the Wikidata image. Null when there is none or offline. */
+    suspend fun photo(info: PlaceInfo, fetch: PlaceFetch): PlacePhoto? {
+        val key = info.commonsFile ?: info.wikidata ?: return null
+        if (photos.containsKey(key)) return photos[key]
+        val got = try {
+            val file = info.commonsFile
+                ?: info.wikidata?.let { PlaceLookup.parseWikidata(fetch.text(PlaceLookup.wikidataUrl(it))) }
+            file?.let { PlaceLookup.parseCommons(fetch.text(PlaceLookup.commonsUrl(it))) }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null
+        }
+        photos.keep(key, got)
+        return got
+    }
+
+    suspend fun image(photo: PlacePhoto, fetch: PlaceFetch): ByteArray? {
+        images[photo.thumbUrl]?.let { return it }
+        return try {
+            fetch.bytes(photo.thumbUrl).also { images.keep(photo.thumbUrl, it) }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    }
+}

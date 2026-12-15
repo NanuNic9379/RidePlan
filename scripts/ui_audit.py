@@ -763,6 +763,41 @@ def flow_main_map(dev, rep):
              f"map credits (not counted): {c['credits']}; bottom bar: {c['navbar']}")
 
 
+def flow_photo_spot(dev, rep):
+    """A photo spot opens the place sheet (#589): its name, distance and the online switch."""
+    name = "photo_spot"
+    dev.seed(demo_profile())
+    # The phone is at the demo photo spot, so "Show my position" centres the map on its pin.
+    dev.adb("emu", "geo", "fix", "9.1", "45.825")
+    with record(dev, name, limit=60):
+        dev.launch()
+        dev.wait_for(T("nav_map"), 60)
+        dev.clear_overlays()
+        dev.open_map()
+        dev.pause(4.0)
+        locate = find(dev.dump("photo_spot_map"), T("explore_locate"))
+        if locate:
+            dev.tap_node(locate, count=False)
+        dev.pause(5.0)  # fly to the spot, tiles
+        dev.shot("photo_spot_01_map")
+        sheet = None
+        # The pin stands on the centre of the map, its picture above it: try a few heights.
+        for dy in (70, 110, 40, 150):
+            dev.tap(dev.w // 2, dev.h // 2 - dy, count=False)
+            dev.pause(2.5)
+            nodes = dev.dump("photo_spot_tap")
+            sheet = find(nodes, T("place_online_switch"))
+            if sheet:
+                break
+        dev.shot("photo_spot_02_sheet")
+        dev.pause(6.0)  # OpenStreetMap and the photo, when the emulator is online
+        dev.shot("photo_spot_03_sheet_loaded")
+        dev.dump("photo_spot_sheet")
+    rep.criterion("P1", "Tapping a photo spot opens the place sheet", "PASS" if sheet else "FAIL",
+                  "place sheet with the online switch shown" if sheet else "no place sheet after tapping the pin",
+                  "photo_spot_02_sheet.png, photo_spot_03_sheet_loaded.png")
+
+
 def flow_plan(dev, rep):
     name = "plan_ride"
     dev.seed(demo_profile())
@@ -2094,6 +2129,7 @@ FLOWS = [
     ("tour", flow_tour),
     ("main_map", flow_main_map),
     ("plan_ride", flow_plan),
+    ("photo_spot", flow_photo_spot),
     ("ride_link", flow_ride_link),
     ("weather", flow_weather),
     ("settings", flow_settings),
