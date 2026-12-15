@@ -252,12 +252,12 @@ object TechniqueTrend {
     fun consistency(tracks: List<OutingTrack>): List<Double?> {
         // A cheap box around each outing's curves so far-away outings are skipped.
         val boxes = tracks.map { t ->
-            val c = t.lean?.curves.orEmpty()
+            val c = t.lean?.curves.orEmpty().filter { it.hasPlace }
             if (c.isEmpty()) null else doubleArrayOf(c.minOf { it.lat }, c.maxOf { it.lat }, c.minOf { it.lon }, c.maxOf { it.lon })
         }
         val margin = 0.001
         return tracks.mapIndexed { i, t ->
-            val deviations = t.lean?.curves.orEmpty().mapNotNull { curve ->
+            val deviations = t.lean?.curves.orEmpty().filter { it.hasPlace }.mapNotNull { curve ->
                 val others = tracks.filterIndexed { j, _ ->
                     j != i && boxes[j]?.let { b ->
                         curve.lat in b[0] - margin..b[1] + margin && curve.lon in b[2] - margin..b[3] + margin

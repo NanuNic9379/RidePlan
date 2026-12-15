@@ -458,7 +458,7 @@ object RideReport {
             planned = planned,
             real = points.map { it.point },
             leanAt = track.lean?.leanPoints(points)?.takeIf { it.size == points.size },
-            markers = curves.mapIndexed { i, c -> (i + 1) to LatLon(c.lat, c.lon) },
+            markers = curves.mapIndexedNotNull { i, c -> if (c.hasPlace) (i + 1) to LatLon(c.lat, c.lon) else null },
             legendStart = w.start,
             legendEnd = w.end,
             legendPlanned = w.planned,

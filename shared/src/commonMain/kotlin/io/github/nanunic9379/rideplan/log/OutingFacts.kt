@@ -53,7 +53,7 @@ object OutingFacts {
     fun sameCurve(curve: CurveStat, others: List<OutingTrack>): List<Pair<Long, CurveStat>> =
         others.sortedBy { it.day }.mapNotNull { o ->
             o.lean?.curves
-                ?.filter { it.right == curve.right && distanceKm(LatLon(it.lat, it.lon), LatLon(curve.lat, curve.lon)) * 1000 <= SAME_CURVE_M }
+                ?.filter { it.hasPlace && curve.hasPlace && it.right == curve.right && distanceKm(LatLon(it.lat, it.lon), LatLon(curve.lat, curve.lon)) * 1000 <= SAME_CURVE_M }
                 ?.maxByOrNull { it.absLean }
                 ?.let { o.day to it }
         }
