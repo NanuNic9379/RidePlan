@@ -504,28 +504,46 @@ def demo_profile(tour_pending=False, welcomed=True, weather=True):
 # ---------------------------------------------------------------- analysis
 
 
+def plan_fab(dev, nodes):
+    """The main 'Plan a ride' action: found by its label, else by where it is (bottom right, wide).
+
+    uiautomator shows this extended button without any text (an unlabeled Button, NAF), so the
+    label alone does not find it.
+    """
+    hit = find(nodes, T("plan_title", "plan_locating"))
+    if hit and (hit.clickable_self_or_parent()):
+        return hit.clickable_self_or_parent(), True
+    for n in nodes:
+        if n.clickable and n.w >= 250 and n.h >= 100 and n.l > dev.w * 0.4 and dev.h * 0.6 < n.b < dev.h * 0.92 and n.r > dev.w * 0.9:
+            return n, False
+    return None, False
+
+
 def floating_controls(dev, nodes):
-    """Clickable things drawn over the map, split into planning, places, bottom bar and the rest."""
-    nav_labels = re.compile(r"^(Rides|Map|You)$", re.I)
-    plan_rx = re.compile("|".join([T("plan_title").pattern, T("plan_locating").pattern, T("explore_search_hint").pattern]), re.I)
-    places_rx = T("places_all")
+    """Clickable things drawn over the map, split into planning, saved places, credits, bottom bar and the rest."""
     saved = {p["name"] for p in demo_profile()["places"]}
-    out = {"planning": [], "places": [], "navbar": [], "controls": []}
+    places_rx = T("places_all")
+    search_rx = T("explore_search_hint")
+    fab, _ = plan_fab(dev, nodes)
+    out = {"planning": [], "places": [], "credits": [], "navbar": [], "controls": []}
     for n in nodes:
         if not n.clickable or n.w <= 0 or n.h <= 0 or n.has_clickable_ancestor():
             continue
-        labels = n.labels()
-        text = ", ".join(labels) or n.rid or n.cls.split(".")[-1]
-        if any(nav_labels.fullmatch(x.strip()) for x in labels) and n.t > dev.h * 0.85:
+        labels = [x.strip() for x in n.labels()]
+        text = ", ".join(labels) or n.cls.split(".")[-1]
+        where = f"@({n.l},{n.t},{n.r},{n.b})"
+        if n.t > dev.h * 0.88:
             out["navbar"].append(text)
-        elif any(plan_rx.fullmatch(x.strip()) for x in labels) or any(plan_rx.search(x) and len(x) < 30 for x in labels):
-            out["planning"].append(text)
-        elif any(x in saved or places_rx.fullmatch(x.strip()) for x in labels):
+        elif n is fab or any(search_rx.fullmatch(x) for x in labels):
+            out["planning"].append((text if labels else "Plan a ride (no text in the accessibility tree)") + " " + where)
+        elif any(x in saved or places_rx.fullmatch(x) for x in labels):
             out["places"].append(text)
         elif n.l <= 4 and n.r >= dev.w - 4 and n.h > dev.h * 0.5:
             continue  # the map itself
+        elif "MapLibre" in labels or (not labels and n.w <= 140 and n.h <= 140):
+            out["credits"].append(f"{text or 'attribution'} {where}")
         else:
-            out["controls"].append(f"{text} @({n.l},{n.t},{n.r},{n.b})")
+            out["controls"].append(f"{text} {where}")
     return out
 
 
@@ -687,9 +705,9 @@ def flow_main_map(dev, rep):
         dev.wait_for(re.compile(r"Map"), 60)
         dev.clear_overlays()
         dev.open_map()
-        hit, nodes = dev.wait_for(T("plan_title"), 30)
-        dev.pause(4.0)  # tiles
+        dev.pause(6.0)  # tiles
         nodes = dev.dump("main_map")
+        hit, _ = plan_fab(dev, nodes)
         dev.shot("main_map")
         dev.pause(2.0)
     c = floating_controls(dev, nodes)
@@ -699,9 +717,10 @@ def flow_main_map(dev, rep):
     if not hit:
         status = "UNKNOWN"
     rep.criterion("C1", "Main map: at most 3 floating controls besides the planning action", status,
-                  f"{n_extra} control(s): " + "; ".join(extra) if extra else "0 controls",
+                  (f"{n_extra} control(s): " + "; ".join(extra)) if extra else "0 controls",
                   "main_map.png, dumps/*_main_map.xml")
-    rep.note(name, f"planning action(s): {c['planning']}; saved-place pills (separate, #501): {c['places']}; bottom bar: {c['navbar']}")
+    rep.note(name, f"planning action(s): {c['planning']}; saved-place pills (#501, not counted): {c['places']}; "
+             f"map credits (not counted): {c['credits']}; bottom bar: {c['navbar']}")
 
 
 def flow_plan(dev, rep):
@@ -713,14 +732,15 @@ def flow_plan(dev, rep):
         dev.wait_for(re.compile(r"Map"), 60)
         dev.clear_overlays()
         dev.open_map()
-        hit, nodes = dev.wait_for(T("plan_title"), 30)
-        dev.pause(2.5)
+        dev.pause(5.0)
+        nodes = dev.dump("plan_map")
+        fab, labelled = plan_fab(dev, nodes)
         dev.taps = 0
         steps = []
-        if not hit:
+        if not fab:
             rep.criterion("B1", "Plan A to B and start navigation in at most 4 taps", "UNKNOWN", "'Plan a ride' not found", "")
             return
-        dev.tap_label(T("plan_title"), 10)
+        dev.tap_node(fab)
         steps.append("Plan a ride")
         dev.pause(3.5)
         dev.shot("plan_01_started")
@@ -1003,7 +1023,8 @@ def flow_weather(dev, rep):
         rep.criterion("E1", "Ride sheet has a Weather section (#548)", "PASS" if state == "forecast shown" else "UNKNOWN",
                       f"Weather card found; {state}", "weather_01_card.png")
         # A stop's detail sheet.
-        cards = [n for n in nodes if n.clickable and any(l.startswith("~") for l in n.labels())]
+        w_start, w_stop = find(nodes, T("weather_title")), find(nodes, T("weather_turn_off"))
+        cards = [n for n in nodes if w_start and w_stop and w_start.t < n.t < w_stop.t and n.label.startswith("~")]
         if cards:
             dev.tap_node(cards[0], count=False)
             dev.pause(2.0)
