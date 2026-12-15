@@ -103,6 +103,7 @@ import io.github.nanunic9379.rideplan.resources.nostr_updated
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.share_trim_ends
 import io.github.nanunic9379.rideplan.personal.SettingRow
+import io.github.nanunic9379.rideplan.personal.SettingEntries
 import io.github.nanunic9379.rideplan.resources.emergency_state_off
 import io.github.nanunic9379.rideplan.resources.emergency_state_on
 import io.github.nanunic9379.rideplan.ride.Dest
@@ -126,7 +127,7 @@ const val SIGNER_URL = "https://github.com/greenart7c3/Amber"
 @Composable
 fun NostrSettingsRow(nostr: NostrService, rides: RideScreenState) {
     SettingRow(
-        stringResource(Res.string.nostr_title),
+        SettingEntries.Nostr,
         value = stringResource(if (nostr.data.enabled) Res.string.emergency_state_on else Res.string.emergency_state_off),
         onClick = { rides.open(Dest.Nostr) },
     )

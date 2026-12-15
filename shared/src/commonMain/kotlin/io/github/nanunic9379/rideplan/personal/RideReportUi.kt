@@ -523,10 +523,9 @@ internal fun RideReportSettingRow(store: ProfileStore, actions: RideReportAction
     )
     val selected = modes.indexOf(s.rideReport).coerceAtLeast(0)
     SettingRow(
-        stringResource(Res.string.report_settings_title),
+        SettingEntries.Report,
         value = labels[selected],
         enabled = leanOn,
-        explanation = stringResource(Res.string.report_settings_note),
         facts = listOf(stringResource(Res.string.report_keep_text)),
         options = {
             SettingChoices(labels, selected, enabled = leanOn) { i ->

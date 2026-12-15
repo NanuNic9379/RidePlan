@@ -1,0 +1,362 @@
+package io.github.nanunic9379.rideplan.personal
+
+import io.github.nanunic9379.rideplan.profile.AppSettings
+import io.github.nanunic9379.rideplan.profile.showRidingTrends
+import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.auto_data_text
+import io.github.nanunic9379.rideplan.resources.auto_data_title
+import io.github.nanunic9379.rideplan.resources.auto_recenter_text
+import io.github.nanunic9379.rideplan.resources.auto_recenter_title
+import io.github.nanunic9379.rideplan.resources.auto_ride_body
+import io.github.nanunic9379.rideplan.resources.auto_ride_title
+import io.github.nanunic9379.rideplan.resources.background_data_text
+import io.github.nanunic9379.rideplan.resources.background_data_title
+import io.github.nanunic9379.rideplan.resources.battery_saver_note
+import io.github.nanunic9379.rideplan.resources.battery_saver_title
+import io.github.nanunic9379.rideplan.resources.break_reminder_note
+import io.github.nanunic9379.rideplan.resources.break_reminder_title
+import io.github.nanunic9379.rideplan.resources.emergency_title
+import io.github.nanunic9379.rideplan.resources.hairpin_warnings_note
+import io.github.nanunic9379.rideplan.resources.hairpin_warnings_title
+import io.github.nanunic9379.rideplan.resources.language_title
+import io.github.nanunic9379.rideplan.resources.lean_settings_text
+import io.github.nanunic9379.rideplan.resources.lean_settings_toggle
+import io.github.nanunic9379.rideplan.resources.loop_switch
+import io.github.nanunic9379.rideplan.resources.loop_switch_help
+import io.github.nanunic9379.rideplan.resources.map_colors_note
+import io.github.nanunic9379.rideplan.resources.map_colors_title
+import io.github.nanunic9379.rideplan.resources.mapdata_title
+import io.github.nanunic9379.rideplan.resources.nostr_title
+import io.github.nanunic9379.rideplan.resources.now_playing_text
+import io.github.nanunic9379.rideplan.resources.now_playing_title
+import io.github.nanunic9379.rideplan.resources.photo_spots_manage
+import io.github.nanunic9379.rideplan.resources.pip_text
+import io.github.nanunic9379.rideplan.resources.pip_title
+import io.github.nanunic9379.rideplan.resources.place_search_online_help
+import io.github.nanunic9379.rideplan.resources.place_search_online_switch
+import io.github.nanunic9379.rideplan.resources.prices_auto_help
+import io.github.nanunic9379.rideplan.resources.prices_auto_switch
+import io.github.nanunic9379.rideplan.resources.privacy_title
+import io.github.nanunic9379.rideplan.resources.raw_ride_text
+import io.github.nanunic9379.rideplan.resources.raw_ride_toggle
+import io.github.nanunic9379.rideplan.resources.reduce_motion_text
+import io.github.nanunic9379.rideplan.resources.reduce_motion_title
+import io.github.nanunic9379.rideplan.resources.report_settings_note
+import io.github.nanunic9379.rideplan.resources.report_settings_title
+import io.github.nanunic9379.rideplan.resources.route_diff_help
+import io.github.nanunic9379.rideplan.resources.route_diff_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_auto_data
+import io.github.nanunic9379.rideplan.resources.settings_syn_auto_recenter
+import io.github.nanunic9379.rideplan.resources.settings_syn_auto_ride
+import io.github.nanunic9379.rideplan.resources.settings_syn_background_data
+import io.github.nanunic9379.rideplan.resources.settings_syn_battery_saver
+import io.github.nanunic9379.rideplan.resources.settings_syn_break_reminder
+import io.github.nanunic9379.rideplan.resources.settings_syn_emergency
+import io.github.nanunic9379.rideplan.resources.settings_syn_hairpin
+import io.github.nanunic9379.rideplan.resources.settings_syn_language
+import io.github.nanunic9379.rideplan.resources.settings_syn_lean
+import io.github.nanunic9379.rideplan.resources.settings_syn_loop
+import io.github.nanunic9379.rideplan.resources.settings_syn_map_colors
+import io.github.nanunic9379.rideplan.resources.settings_syn_mapdata
+import io.github.nanunic9379.rideplan.resources.settings_syn_nostr
+import io.github.nanunic9379.rideplan.resources.settings_syn_now_playing
+import io.github.nanunic9379.rideplan.resources.settings_syn_photo_spots
+import io.github.nanunic9379.rideplan.resources.settings_syn_pip
+import io.github.nanunic9379.rideplan.resources.settings_syn_place_search
+import io.github.nanunic9379.rideplan.resources.settings_syn_prices
+import io.github.nanunic9379.rideplan.resources.settings_syn_privacy
+import io.github.nanunic9379.rideplan.resources.settings_syn_raw_ride
+import io.github.nanunic9379.rideplan.resources.settings_syn_reduce_motion
+import io.github.nanunic9379.rideplan.resources.settings_syn_report
+import io.github.nanunic9379.rideplan.resources.settings_syn_route_diff
+import io.github.nanunic9379.rideplan.resources.settings_syn_sheet_roads
+import io.github.nanunic9379.rideplan.resources.settings_syn_sunset
+import io.github.nanunic9379.rideplan.resources.settings_syn_theme
+import io.github.nanunic9379.rideplan.resources.settings_syn_toll
+import io.github.nanunic9379.rideplan.resources.settings_syn_track_mode
+import io.github.nanunic9379.rideplan.resources.settings_syn_trends
+import io.github.nanunic9379.rideplan.resources.settings_syn_units
+import io.github.nanunic9379.rideplan.resources.settings_syn_voice
+import io.github.nanunic9379.rideplan.resources.settings_syn_weather
+import io.github.nanunic9379.rideplan.resources.settings_syn_wifi_only
+import io.github.nanunic9379.rideplan.resources.sheet_roads_help
+import io.github.nanunic9379.rideplan.resources.sheet_roads_switch
+import io.github.nanunic9379.rideplan.resources.sunset_help
+import io.github.nanunic9379.rideplan.resources.sunset_switch
+import io.github.nanunic9379.rideplan.resources.theme_note
+import io.github.nanunic9379.rideplan.resources.theme_title
+import io.github.nanunic9379.rideplan.resources.toll_estimate_help
+import io.github.nanunic9379.rideplan.resources.toll_estimate_switch
+import io.github.nanunic9379.rideplan.resources.track_mode_switch_sub
+import io.github.nanunic9379.rideplan.resources.track_mode_title
+import io.github.nanunic9379.rideplan.resources.trends_switch
+import io.github.nanunic9379.rideplan.resources.trends_switch_text
+import io.github.nanunic9379.rideplan.resources.units_note
+import io.github.nanunic9379.rideplan.resources.units_title
+import io.github.nanunic9379.rideplan.resources.voice_commands_text
+import io.github.nanunic9379.rideplan.resources.voice_commands_title
+import io.github.nanunic9379.rideplan.resources.weather_help
+import io.github.nanunic9379.rideplan.resources.weather_switch
+import io.github.nanunic9379.rideplan.resources.wifi_only
+import io.github.nanunic9379.rideplan.resources.wifi_only_text
+import io.github.nanunic9379.rideplan.resources.ztl_warning_note
+import io.github.nanunic9379.rideplan.resources.ztl_warning_title
+import io.github.nanunic9379.rideplan.ride.Dest
+import io.github.nanunic9379.rideplan.ride.SettingsSection
+import org.jetbrains.compose.resources.StringResource
+
+/** A switch that the search results can flip without opening the page (#559). */
+class SettingToggle(val read: (AppSettings) -> Boolean, val write: (AppSettings, Boolean) -> AppSettings)
+
+/**
+ * One row of the settings, as data (#559): the pages draw their rows from it (title and help come
+ * from here) and the search indexes it, so a setting added here is searchable and the two cannot
+ * drift apart.
+ *
+ * - [toggle] set: a plain switch the results can flip. Switches with side effects (a dialog, a
+ *   running session to end) have none and open their page instead.
+ * - [page] set: the page of the row itself (Emergency, Map data...); null: the row sits on the
+ *   page of its [section], which scrolls to it.
+ * - [available]: false where the phone does not offer the setting, so it is not found either.
+ */
+class SettingEntry(
+    val key: String,
+    val section: SettingsSection,
+    val title: StringResource,
+    val help: StringResource? = null,
+    val synonyms: StringResource? = null,
+    val toggle: SettingToggle? = null,
+    val page: Dest? = null,
+    val available: (PlatformActions?) -> Boolean = { true },
+)
+
+private fun switchOf(read: (AppSettings) -> Boolean, write: AppSettings.(Boolean) -> AppSettings) = SettingToggle(read) { s, v -> s.write(v) }
+
+/** Every row of the settings pages that can be found by search, in the order the pages show them. */
+object SettingEntries {
+    val AutoRide = SettingEntry("auto_ride", SettingsSection.RIDING, Res.string.auto_ride_title, Res.string.auto_ride_body, Res.string.settings_syn_auto_ride) { it?.rideDetection != null }
+    val Emergency = SettingEntry("emergency", SettingsSection.RIDING, Res.string.emergency_title, null, Res.string.settings_syn_emergency, page = Dest.Emergency)
+    val BreakReminder = SettingEntry("break_reminder", SettingsSection.RIDING, Res.string.break_reminder_title, Res.string.break_reminder_note, Res.string.settings_syn_break_reminder)
+    val Hairpin = SettingEntry("hairpin", SettingsSection.RIDING, Res.string.hairpin_warnings_title, Res.string.hairpin_warnings_note, Res.string.settings_syn_hairpin)
+    val Ztl = SettingEntry("ztl", SettingsSection.RIDING, Res.string.ztl_warning_title, Res.string.ztl_warning_note)
+    val TrackMode = SettingEntry("track_mode", SettingsSection.RIDING, Res.string.track_mode_title, Res.string.track_mode_switch_sub, Res.string.settings_syn_track_mode)
+    val AutoRecenter = SettingEntry(
+        "auto_recenter", SettingsSection.RIDING, Res.string.auto_recenter_title, Res.string.auto_recenter_text, Res.string.settings_syn_auto_recenter,
+        toggle = switchOf({ it.autoRecenter }) { copy(autoRecenter = it) },
+    )
+    val BatterySaver = SettingEntry("battery_saver", SettingsSection.RIDING, Res.string.battery_saver_title, Res.string.battery_saver_note, Res.string.settings_syn_battery_saver)
+    val Pip = SettingEntry(
+        "pip", SettingsSection.RIDING, Res.string.pip_title, Res.string.pip_text, Res.string.settings_syn_pip,
+        toggle = switchOf({ it.pictureInPicture }) { copy(pictureInPicture = it) },
+        available = { it?.pictureInPictureAvailable == true },
+    )
+    val Voice = SettingEntry("voice", SettingsSection.RIDING, Res.string.voice_commands_title, Res.string.voice_commands_text, Res.string.settings_syn_voice) { it != null }
+    val NowPlaying = SettingEntry("now_playing", SettingsSection.RIDING, Res.string.now_playing_title, Res.string.now_playing_text, Res.string.settings_syn_now_playing) { it?.mediaAccess != null }
+
+    val Loop = SettingEntry(
+        "loop", SettingsSection.PLANNING, Res.string.loop_switch, Res.string.loop_switch_help, Res.string.settings_syn_loop,
+        toggle = switchOf({ it.loopRides }) { copy(loopRides = it) },
+    )
+    val PlaceSearch = SettingEntry(
+        "place_search", SettingsSection.PLANNING, Res.string.place_search_online_switch, Res.string.place_search_online_help, Res.string.settings_syn_place_search,
+        toggle = switchOf({ it.onlinePlaceSearch }) { copy(onlinePlaceSearch = it) },
+    )
+    val Weather = SettingEntry(
+        "weather", SettingsSection.PLANNING, Res.string.weather_switch, Res.string.weather_help, Res.string.settings_syn_weather,
+        toggle = switchOf({ it.weatherForecast }) { copy(weatherForecast = it) },
+    )
+    val Sunset = SettingEntry(
+        "sunset", SettingsSection.PLANNING, Res.string.sunset_switch, Res.string.sunset_help, Res.string.settings_syn_sunset,
+        toggle = switchOf({ it.sunsetWarnings }) { copy(sunsetWarnings = it) },
+    )
+    val Toll = SettingEntry(
+        "toll", SettingsSection.PLANNING, Res.string.toll_estimate_switch, Res.string.toll_estimate_help, Res.string.settings_syn_toll,
+        toggle = switchOf({ it.tollEstimate }) { copy(tollEstimate = it) },
+    )
+    val Prices = SettingEntry(
+        "prices", SettingsSection.PLANNING, Res.string.prices_auto_switch, Res.string.prices_auto_help, Res.string.settings_syn_prices,
+        toggle = switchOf({ it.autoPrices }) { copy(autoPrices = it) },
+    )
+    val SheetRoads = SettingEntry(
+        "sheet_roads", SettingsSection.PLANNING, Res.string.sheet_roads_switch, Res.string.sheet_roads_help, Res.string.settings_syn_sheet_roads,
+        toggle = switchOf({ it.roadMixOnSheet }) { copy(roadMixOnSheet = it) },
+    )
+    val RouteDiff = SettingEntry(
+        "route_diff", SettingsSection.PLANNING, Res.string.route_diff_switch, Res.string.route_diff_help, Res.string.settings_syn_route_diff,
+        toggle = switchOf({ it.routeDiffWarning }) { copy(routeDiffWarning = it) },
+    )
+
+    val MapData = SettingEntry("map_data", SettingsSection.MAPS, Res.string.mapdata_title, null, Res.string.settings_syn_mapdata, page = Dest.MapData) { it?.mapData != null }
+    val WifiOnly = SettingEntry(
+        "wifi_only", SettingsSection.MAPS, Res.string.wifi_only, Res.string.wifi_only_text, Res.string.settings_syn_wifi_only,
+        toggle = switchOf({ it.wifiOnly }) { copy(wifiOnly = it) },
+    )
+    val AutoData = SettingEntry("auto_data", SettingsSection.MAPS, Res.string.auto_data_title, Res.string.auto_data_text, Res.string.settings_syn_auto_data)
+    val BackgroundData = SettingEntry(
+        "background_data", SettingsSection.MAPS, Res.string.background_data_title, Res.string.background_data_text, Res.string.settings_syn_background_data,
+        toggle = switchOf({ it.backgroundOnMobile }) { copy(backgroundOnMobile = it) },
+    )
+    val PhotoSpots = SettingEntry("photo_spots", SettingsSection.MAPS, Res.string.photo_spots_manage, null, Res.string.settings_syn_photo_spots, page = Dest.PhotoSpots)
+
+    val Lean = SettingEntry("lean", SettingsSection.STATS, Res.string.lean_settings_toggle, Res.string.lean_settings_text, Res.string.settings_syn_lean)
+    val RawRide = SettingEntry("raw_ride", SettingsSection.STATS, Res.string.raw_ride_toggle, Res.string.raw_ride_text, Res.string.settings_syn_raw_ride) { it?.rawRide != null }
+    val Trends = SettingEntry(
+        "trends", SettingsSection.STATS, Res.string.trends_switch, Res.string.trends_switch_text, Res.string.settings_syn_trends,
+        toggle = SettingToggle({ it.showRidingTrends }) { s, v -> s.copy(ridingTrends = v) },
+    )
+    val Report = SettingEntry("report", SettingsSection.STATS, Res.string.report_settings_title, Res.string.report_settings_note, Res.string.settings_syn_report) { it?.rideReport != null }
+
+    val Language = SettingEntry("language", SettingsSection.LOOK, Res.string.language_title, null, Res.string.settings_syn_language, page = Dest.Language) { it?.language != null }
+    val Units = SettingEntry("units", SettingsSection.LOOK, Res.string.units_title, Res.string.units_note, Res.string.settings_syn_units)
+    val Theme = SettingEntry("theme", SettingsSection.LOOK, Res.string.theme_title, Res.string.theme_note, Res.string.settings_syn_theme)
+    val MapColors = SettingEntry("map_colors", SettingsSection.LOOK, Res.string.map_colors_title, Res.string.map_colors_note, Res.string.settings_syn_map_colors)
+    val ReduceMotion = SettingEntry(
+        "reduce_motion", SettingsSection.LOOK, Res.string.reduce_motion_title, Res.string.reduce_motion_text, Res.string.settings_syn_reduce_motion,
+        toggle = switchOf({ it.reduceMotion }) { copy(reduceMotion = it) },
+    )
+
+    val Privacy = SettingEntry("privacy", SettingsSection.PEOPLE, Res.string.privacy_title, null, Res.string.settings_syn_privacy, page = Dest.Privacy)
+    val Nostr = SettingEntry("nostr", SettingsSection.PEOPLE, Res.string.nostr_title, null, Res.string.settings_syn_nostr, page = Dest.Nostr) { it?.nostr != null }
+
+    val all: List<SettingEntry> = listOf(
+        AutoRide, Emergency, BreakReminder, Hairpin, Ztl, TrackMode, AutoRecenter, BatterySaver, Pip, Voice, NowPlaying,
+        Loop, PlaceSearch, Weather, Sunset, Toll, Prices, SheetRoads, RouteDiff,
+        MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
+        Lean, RawRide, Trends, Report,
+        Language, Units, Theme, MapColors, ReduceMotion,
+        Privacy, Nostr,
+    )
+}
+
+/** The text of a [SettingEntry] in the app language, ready to be searched. */
+class SearchableRow(
+    val key: String,
+    val title: String,
+    val group: String,
+    val help: String? = null,
+    val synonyms: List<String> = emptyList(),
+)
+
+/** A character range of a text to highlight. */
+class Mark(val start: Int, val end: Int)
+
+/** A found row, with what to highlight in its title and, when only the help matched, an excerpt of it. */
+class SettingHit(
+    val row: SearchableRow,
+    val titleMarks: List<Mark>,
+    val snippet: String?,
+    val snippetMarks: List<Mark>,
+)
+
+/**
+ * Search over the settings (#559). Pure and local: nothing is stored or sent. Matching ignores
+ * case and accents; every word of the query must be found in the title, the help text or the
+ * synonyms of a row, and rows whose words are in the title come first.
+ */
+object SettingsSearch {
+    private const val FROM = "àáâãäåāăąçćčďèéêëēėęěìíîïīįłñńňòóôõöøōőŕřśšßťùúûüūůűųýÿźżž"
+    private const val TO = "aaaaaaaaaccc" + "d" + "eeeeeeee" + "iiiiii" + "l" + "nnn" + "oooooooo" + "rrsss" + "t" + "uuuuuuuu" + "yyzzz"
+
+    /**
+     * Lower case without accents, one character for each character in, so a position in the
+     * folded text is the same position in the original.
+     */
+    fun fold(text: String): String {
+        val out = StringBuilder(text.length)
+        for (c in text) {
+            val l = c.lowercaseChar()
+            val i = FROM.indexOf(l)
+            out.append(if (i >= 0 && i < TO.length) TO[i] else l)
+        }
+        return out.toString()
+    }
+
+    fun rowOf(entry: SettingEntry, title: String, group: String, help: String?, synonyms: String?) = SearchableRow(
+        entry.key,
+        title,
+        group,
+        help,
+        synonyms.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() },
+    )
+
+    private const val TITLE = 0
+    private const val SYNONYM = 1
+    private const val HELP = 2
+
+    /** The best place a [word] is found in a row: the title, a synonym or the help; null when nowhere. */
+    private fun place(word: String, title: String, synonyms: List<String>, help: String?): Int? = when {
+        word in title -> TITLE
+        synonyms.any { word in it } -> SYNONYM
+        help != null && word in help -> HELP
+        else -> null
+    }
+
+    /** The rows that match [query], best first; blank query: none. */
+    fun search(rows: List<SearchableRow>, query: String): List<SettingHit> {
+        val words = fold(query).split(' ', '\t', '\n').filter { it.isNotEmpty() }
+        if (words.isEmpty()) return emptyList()
+        val found = ArrayList<Pair<Int, SettingHit>>()
+        for (row in rows) {
+            val title = fold(row.title)
+            val synonyms = row.synonyms.map(::fold)
+            val help = row.help?.let(::fold)
+            var worst = TITLE
+            var matched = true
+            for (w in words) {
+                val p = place(w, title, synonyms, help)
+                if (p == null) { matched = false; break }
+                if (p > worst) worst = p
+            }
+            if (!matched) continue
+            val titleMarks = marks(title, words)
+            val snippet = if (worst == HELP && help != null) excerpt(row.help!!, help, words) else null
+            found += worst to SettingHit(row, titleMarks, snippet?.first, snippet?.second.orEmpty())
+        }
+        // sortedBy is stable: within a rank the order of the pages stays.
+        return found.sortedBy { it.first }.map { it.second }
+    }
+
+    /** Where the [words] are in the folded [text], merged and in order. */
+    private fun marks(text: String, words: List<String>): List<Mark> {
+        val spans = ArrayList<Mark>()
+        for (w in words) {
+            var from = 0
+            while (true) {
+                val i = text.indexOf(w, from)
+                if (i < 0) break
+                spans += Mark(i, i + w.length)
+                from = i + w.length
+            }
+        }
+        spans.sortBy { it.start }
+        val merged = ArrayList<Mark>()
+        for (m in spans) {
+            val last = merged.lastOrNull()
+            if (last != null && m.start <= last.end) merged[merged.lastIndex] = Mark(last.start, maxOf(last.end, m.end)) else merged += m
+        }
+        return merged
+    }
+
+    /** A short piece of [original] around the first match in [folded], with the marks inside it. */
+    private fun excerpt(original: String, folded: String, words: List<String>): Pair<String, List<Mark>> {
+        val all = marks(folded, words)
+        val first = all.firstOrNull() ?: return original.take(40) to emptyList()
+        var start = maxOf(0, first.start - 24)
+        var end = minOf(original.length, first.end + 40)
+        // Start and end on a word edge, not in the middle of a word.
+        if (start > 0) {
+            val space = original.indexOf(' ', start)
+            if (space in 0 until first.start) start = space + 1
+        }
+        if (end < original.length) {
+            val space = original.lastIndexOf(' ', end)
+            if (space > first.end) end = space
+        }
+        val lead = if (start > 0) "…" else ""
+        val tail = if (end < original.length) "…" else ""
+        val text = lead + original.substring(start, end) + tail
+        val shift = lead.length - start
+        val inside = all.filter { it.start >= start && it.end <= end }.map { Mark(it.start + shift, it.end + shift) }
+        return text to inside
+    }
+}

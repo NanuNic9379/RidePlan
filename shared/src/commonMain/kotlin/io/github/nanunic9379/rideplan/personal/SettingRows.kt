@@ -1,6 +1,14 @@
 package io.github.nanunic9379.rideplan.personal
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.draw.drawBehind
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -76,6 +84,45 @@ fun SettingRow(
     facts: List<String> = emptyList(),
     onClick: (() -> Unit)? = null,
     options: (@Composable ColumnScope.() -> Unit)? = null,
+    key: String? = null,
+) {
+    // [key]: the search (#559) can send the rider here; the row then scrolls into view and flashes.
+    Box(Modifier.settingFocus(key)) {
+        SettingRowContent(title, icon, checked, onChecked, value, enabled, explanation, facts, onClick, options)
+    }
+}
+
+/**
+ * A row drawn from its [SettingEntry] (#559): the title and the explanation come from the entry,
+ * the same text the search finds. [explanation] can be replaced when the row says something else
+ * in some state.
+ */
+@Composable
+fun SettingRow(
+    entry: SettingEntry,
+    icon: ImageVector? = null,
+    checked: Boolean? = null,
+    onChecked: (Boolean) -> Unit = {},
+    value: String? = null,
+    enabled: Boolean = true,
+    explanation: String? = entry.help?.let { stringResource(it) },
+    facts: List<String> = emptyList(),
+    onClick: (() -> Unit)? = null,
+    options: (@Composable ColumnScope.() -> Unit)? = null,
+) = SettingRow(stringResource(entry.title), icon, checked, onChecked, value, enabled, explanation, facts, onClick, options, entry.key)
+
+@Composable
+private fun SettingRowContent(
+    title: String,
+    icon: ImageVector?,
+    checked: Boolean?,
+    onChecked: (Boolean) -> Unit,
+    value: String?,
+    enabled: Boolean,
+    explanation: String?,
+    facts: List<String>,
+    onClick: (() -> Unit)?,
+    options: (@Composable ColumnScope.() -> Unit)?,
 ) {
     val hasDetails = explanation != null || facts.isNotEmpty() || options != null
     var open by remember { mutableStateOf(false) }
@@ -226,6 +273,51 @@ fun ChoiceSettingRow(
         facts = facts,
         options = { SettingChoices(options, selected, columns, enabled, onSelect) },
     )
+}
+
+/** [ChoiceSettingRow] drawn from its [SettingEntry] (#559): the note is the entry's help. */
+@Composable
+fun ChoiceSettingRow(
+    entry: SettingEntry,
+    options: List<String>,
+    selected: Int,
+    facts: List<String> = emptyList(),
+    columns: Int? = null,
+    enabled: Boolean = true,
+    onSelect: (Int) -> Unit,
+) {
+    SettingRow(
+        entry,
+        value = options.getOrNull(selected),
+        enabled = enabled,
+        facts = facts,
+        options = { SettingChoices(options, selected, columns, enabled, onSelect) },
+    )
+}
+
+/** The row the search sent the rider to (#559): the key to find and what to do once it was shown. */
+class SettingFocus(val key: String, val done: () -> Unit)
+
+val LocalSettingFocus = compositionLocalOf<SettingFocus?> { null }
+
+/** The row with the search's [key] scrolls into view and flashes twice; other rows are left alone. */
+@Composable
+private fun Modifier.settingFocus(key: String?): Modifier {
+    val focus = LocalSettingFocus.current
+    if (key == null || focus == null || focus.key != key) return this
+    val requester = remember { BringIntoViewRequester() }
+    val flash = remember { Animatable(0f) }
+    LaunchedEffect(key) {
+        delay(200) // the page has been laid out
+        requester.bringIntoView()
+        repeat(2) {
+            flash.animateTo(1f, tween(280))
+            flash.animateTo(0f, tween(280))
+        }
+        focus.done()
+    }
+    val color = MaterialTheme.colorScheme.primaryContainer
+    return this.bringIntoViewRequester(requester).drawBehind { drawRect(color.copy(alpha = flash.value)) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -334,9 +334,16 @@ class RideScreenState {
 
     fun open(dest: Dest) { stack = stack + dest }
 
+    /** What is typed in the settings search (#559): only in memory, cleared when Settings closes. */
+    var settingsQuery by mutableStateOf("")
+
+    /** The row the search sends the rider to: its settings page scrolls to it and flashes it, once. */
+    var settingFocus by mutableStateOf<String?>(null)
+
     /** Closes the page on top; false when there is none. */
     fun back(): Boolean {
         if (stack.isEmpty()) return false
+        if (stack.last() == Dest.Settings) settingsQuery = ""
         stack = stack.dropLast(1)
         return true
     }
@@ -344,6 +351,7 @@ class RideScreenState {
     /** A tab of the bottom bar: it opens on its first page. */
     fun tab(to: Page) {
         stack = emptyList()
+        settingsQuery = ""
         choosingPhotoSpot = false
         photoSpotCoordinate = null
         page = to
