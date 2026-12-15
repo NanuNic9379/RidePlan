@@ -538,11 +538,7 @@ internal fun ModeTile(
             .clip(shape)
             .selectable(selected = selected, enabled = enabled, role = role, onClick = onClick),
     ) {
-        Canvas(Modifier.matchParentSize()) {
-            drawRect(look.background)
-            // The sliders sit on the right of the drawing: a narrow tile keeps them in view.
-            sliced(170f, 92f, anchorX = if (compact && tile == RideModeTile.CUSTOM) 0.85f else 0.5f) { tile.draw(this, look) }
-        }
+        Canvas(Modifier.matchParentSize()) { drawModeTileArt(tile, look, compact) }
         val align = Modifier.align(if (tile == RideModeTile.BALANCED) Alignment.TopStart else Alignment.BottomStart)
         if (compact) {
             ShrinkingLabel(label, look.label, selected, align.padding(horizontal = 8.dp, vertical = 6.dp))
@@ -560,6 +556,16 @@ internal fun ModeTile(
         // The selection ring is drawn over the art: a 3 dp border in the accent colour.
         Box(Modifier.matchParentSize().border(if (selected) BorderStroke(3.dp, colors.primary) else BorderStroke(1.dp, colors.outlineVariant), shape))
     }
+}
+
+/**
+ * The picture of [tile] on the whole canvas: background and drawn road. Shared with the tour
+ * mock-ups, which draw the same tiles in miniature.
+ */
+internal fun DrawScope.drawModeTileArt(tile: RideModeTile, look: TileLook, compact: Boolean) {
+    drawRect(look.background)
+    // The sliders sit on the right of the drawing: a narrow tile keeps them in view.
+    sliced(170f, 92f, anchorX = if (compact && tile == RideModeTile.CUSTOM) 0.85f else 0.5f) { tile.draw(this, look) }
 }
 
 /** One line that gets smaller (down to 9 sp) instead of being cut when the tile is narrow. */
@@ -598,9 +604,9 @@ internal enum class RideModeTile(val mode: RidingMode?) {
     CUSTOM(null),
 }
 
-private class TileLook(val background: Color, val road: Color, val mark: Color, val accent: Color, val label: Color)
+internal class TileLook(val background: Color, val road: Color, val mark: Color, val accent: Color, val label: Color)
 
-private fun RideModeTile.look(colors: androidx.compose.material3.ColorScheme, dark: Boolean): TileLook = when (this) {
+internal fun RideModeTile.look(colors: androidx.compose.material3.ColorScheme, dark: Boolean): TileLook = when (this) {
     RideModeTile.CURVES -> TileLook(colors.primaryContainer, if (dark) Color(0xFF6B4A33) else Color.White, if (dark) Color(0xFFB07A55) else Color(0xFFE2A57A), colors.primary, colors.onPrimaryContainer)
     RideModeTile.FAST -> TileLook(colors.tertiaryContainer, if (dark) Color(0xFF3B4D56) else Color.White, if (dark) Color(0xFF6E8794) else Color(0xFFB9C7CF), colors.tertiary, colors.onTertiaryContainer)
     RideModeTile.BALANCED -> TileLook(if (dark) Color(0xFF2B3224) else Color(0xFFE6EBDF), if (dark) Color(0xFF4A5640) else Color.White, if (dark) Color(0xFF8FA578) else Color(0xFFA9BE92), if (dark) Color(0xFF3A4630) else Color(0xFFCFDABF), if (dark) Color(0xFFDDE8CF) else Color(0xFF1F2A14))

@@ -454,14 +454,10 @@
     <string name="wipe_understood">J’ai compris, tout supprimer</string>
     <string name="wipe_confirm">Tout supprimer</string>
     <string name="settings_title">Réglages</string>
-    <string name="settings_maps">Cartes et itinéraires</string>
-    <string name="settings_app">Appli</string>
     <string name="language_title">Langue</string>
     <string name="language_phone">Comme le téléphone</string>
     <string name="language_help">Des mots manquent ou il y a des erreurs ? Les traductions sont ouvertes à tous sur le site du projet.</string>
     <string name="units_title">Unités</string>
-    <string name="units_km">Kilomètres</string>
-    <string name="units_mi">Miles</string>
     <string name="theme_title">Thème</string>
     <string name="theme_system">Système</string>
     <string name="theme_light">Clair</string>
@@ -527,7 +523,6 @@
     <string name="crash_report_switch">Enregistrer les rapports de plantage</string>
     <string name="crash_report_switch_text">Garde le dernier plantage uniquement sur ton téléphone pour que tu puisses le partager. Jamais envoyé automatiquement.</string>
     <string name="crash_report_share_row">Partager le dernier rapport de plantage</string>
-    <string name="crash_report_share_row_text">Choisis où l’envoyer, par exemple par mail</string>
     <string name="soon_title">Bientôt</string>
     <string name="soon_friends">Amis et groupes</string>
     <string name="soon_friends_text">Où sont les autres pendant la balade</string>
@@ -574,10 +569,6 @@
     <plurals name="wipe_zones">
         <item quantity="one">%1$d zone privée et le profil</item>
         <item quantity="other">%1$d zones privées et le profil</item>
-    </plurals>
-    <plurals name="mapdata_sub">
-        <item quantity="one">%1$d zone · %2$s</item>
-        <item quantity="other">%1$d zones · %2$s</item>
     </plurals>
     <string name="update_check_now">Rechercher des mises à jour</string>
     <string name="update_checking">Vérification…</string>
@@ -1083,7 +1074,6 @@
     <string name="outing_stops">Arrêts</string>
     <string name="outing_reached">Étapes atteintes</string>
     <string name="outing_reached_value">%1$d sur %2$d</string>
-    <string name="lean_settings_title">Virages et angle</string>
     <string name="lean_settings_toggle">Enregistrer virages et angle</string>
     <string name="lean_settings_text">Pendant la navigation, lit les capteurs de mouvement du téléphone pour estimer l’angle dans chaque virage.</string>
     <string name="lean_settings_note">Ne fonctionne qu’avec le téléphone bien fixé sur un support de guidon. Les capteurs ne sont actifs que pendant la navigation ; les données restent sur ce téléphone.</string>
@@ -1124,7 +1114,6 @@
         <item quantity="other">%1$d virages</item>
     </plurals>
     <string name="emergency_title">Alerte chute</string>
-    <string name="emergency_row_text">En cas de chute, prévient les personnes que vous choisissez</string>
     <string name="emergency_state_on">Activée</string>
     <string name="emergency_state_off">Désactivée</string>
     <string name="emergency_intro">Pendant la navigation, RidePlan détecte une chute : un choc violent, puis le téléphone immobile et renversé, moto à l'arrêt. Une alarme sonore lance un compte à rebours ; si vous ne touchez pas Je vais bien, il envoie votre position par SMS et appelle vos contacts dans l'ordre, sur l'intercom Bluetooth s'il est connecté, sinon en haut-parleur.</string>
@@ -1605,9 +1594,7 @@
     <string name="auto_ride_consent_title">Activer la détection automatique ?</string>
     <string name="auto_ride_consent_text">RidePlan utilise le GPS dans un service de premier plan pour détecter et enregistrer les trajets en arrière-plan. Le GPS et les capteurs activés restent sur ce téléphone. Une notification permanente s’affiche. Cela reste actif, même après un redémarrage du téléphone, jusqu’à ce que vous le coupiez ici ou dans la notification. L’écoute ralentit quand le téléphone est immobile, mais la consommation de batterie peut augmenter.</string>
     <string name="auto_ride_start">Démarrer la détection</string>
-    <string name="auto_ride_stop">Arrêter la détection</string>
     <string name="auto_ride_shortcut">Ajouter un raccourci à l’écran d’accueil</string>
-    <string name="auto_ride_shortcut_hint">Lancer la détection RidePlan depuis le launcher</string>
     <string name="auto_ride_status_off">Désactivée</string>
     <string name="auto_ride_status_waiting">En attente de mouvement</string>
     <string name="auto_ride_status_recording">Trajet en cours d’enregistrement</string>

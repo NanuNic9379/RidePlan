@@ -453,14 +453,10 @@
     <string name="wipe_understood">Verstanden, alles löschen</string>
     <string name="wipe_confirm">Alles löschen</string>
     <string name="settings_title">Einstellungen</string>
-    <string name="settings_maps">Karten und Routen</string>
-    <string name="settings_app">App</string>
     <string name="language_title">Sprache</string>
     <string name="language_phone">Wie das Handy</string>
     <string name="language_help">Fehlen Wörter oder gibt es Fehler? Die Übersetzungen sind auf der Projektseite für alle offen.</string>
     <string name="units_title">Einheiten</string>
-    <string name="units_km">Kilometer</string>
-    <string name="units_mi">Meilen</string>
     <string name="theme_title">Design</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Hell</string>
@@ -526,7 +522,6 @@
     <string name="crash_report_switch">Absturzberichte speichern</string>
     <string name="crash_report_switch_text">Behält den letzten Absturz nur auf deinem Handy, damit du ihn teilen kannst. Nie automatisch gesendet.</string>
     <string name="crash_report_share_row">Letzten Absturzbericht teilen</string>
-    <string name="crash_report_share_row_text">Wähle, wohin er geht, zum Beispiel per Mail</string>
     <string name="soon_title">Demnächst</string>
     <string name="soon_friends">Freunde und Gruppen</string>
     <string name="soon_friends_text">Wo die anderen während der Tour sind</string>
@@ -573,10 +568,6 @@
     <plurals name="wipe_zones">
         <item quantity="one">%1$d private Zone und das Profil</item>
         <item quantity="other">%1$d private Zonen und das Profil</item>
-    </plurals>
-    <plurals name="mapdata_sub">
-        <item quantity="one">%1$d Gebiet · %2$s</item>
-        <item quantity="other">%1$d Gebiete · %2$s</item>
     </plurals>
     <string name="update_check_now">Nach Updates suchen</string>
     <string name="update_checking">Wird geprüft…</string>
@@ -1082,7 +1073,6 @@
     <string name="outing_stops">Stopps</string>
     <string name="outing_reached">Erreichte Stopps</string>
     <string name="outing_reached_value">%1$d von %2$d</string>
-    <string name="lean_settings_title">Kurven und Schräglage</string>
     <string name="lean_settings_toggle">Kurven und Schräglage aufzeichnen</string>
     <string name="lean_settings_text">Liest während der Navigation die Bewegungssensoren des Telefons, um die Schräglage in jeder Kurve zu schätzen.</string>
     <string name="lean_settings_note">Funktioniert nur, wenn das Telefon fest in einer Lenkerhalterung sitzt. Die Sensoren laufen nur während der Navigation; die Daten bleiben auf diesem Telefon.</string>
@@ -1125,7 +1115,6 @@
     <string name="lean_no_sensors">Dieses Telefon hat kein Gyroskop: Die Schräglage lässt sich nicht schätzen.</string>
     <string name="lean_no_data">Die Sensoren haben bei dieser Ausfahrt keine Daten geliefert. Lass RidePlan während der Navigation mit eingeschaltetem Bildschirm offen: Manche Telefone pausieren die Sensoren bei ausgeschaltetem Bildschirm.</string>
     <string name="emergency_title">Sturzalarm</string>
-    <string name="emergency_row_text">Warnt bei einem Sturz die Personen, die du auswählst</string>
     <string name="emergency_state_on">An</string>
     <string name="emergency_state_off">Aus</string>
     <string name="emergency_intro">Während der Navigation erkennt RidePlan einen Sturz: ein harter Schlag, danach liegt das Telefon still und gekippt, das Motorrad steht. Ein lauter Alarm zählt herunter; tippst du nicht auf Mir geht's gut, schickt es deine Position per SMS und ruft deine Kontakte der Reihe nach an, über die Bluetooth-Gegensprechanlage, falls verbunden, sonst mit Lautsprecher.</string>
@@ -1604,9 +1593,7 @@
     <string name="auto_ride_consent_title">Automatische Fahrterkennung aktivieren?</string>
     <string name="auto_ride_consent_text">RidePlan verwendet GPS in einem Vordergrunddienst, um Fahrten zu erkennen und im Hintergrund aufzuzeichnen. GPS- und aktivierte Sensordaten bleiben auf diesem Telefon. Eine dauerhafte Benachrichtigung wird angezeigt. Es bleibt an, auch nach einem Neustart des Telefons, bis du es hier oder in der Benachrichtigung ausschaltest. Solange das Telefon still liegt, lauscht es nur selten, der Akkuverbrauch kann aber steigen.</string>
     <string name="auto_ride_start">Erkennung starten</string>
-    <string name="auto_ride_stop">Erkennung beenden</string>
     <string name="auto_ride_shortcut">Startverknüpfung zum Startbildschirm</string>
-    <string name="auto_ride_shortcut_hint">RidePlan-Erkennung über den Launcher starten</string>
     <string name="auto_ride_status_off">Aus</string>
     <string name="auto_ride_status_waiting">Wartet auf Bewegung</string>
     <string name="auto_ride_status_recording">Fahrt wird aufgezeichnet</string>
