@@ -726,7 +726,7 @@ fun LogbookEntryPage(
                         Text(jobName(item.job), style = MaterialTheme.typography.bodyLarge)
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            item.actions.joinToString(", ") { actionName(it) },
+                            item.actions.map { actionName(it) }.joinToString(", "),
                             style = MaterialTheme.typography.bodyLarge,
                             color = if (replaced) colors.primary else colors.onSurfaceVariant,
                             textAlign = TextAlign.End,
@@ -747,7 +747,7 @@ fun LogbookEntryPage(
         val resets = entry.resets
         if (resets.isNotEmpty()) {
             Text(
-                stringResource(Res.string.logbook_reminders, MaintenanceTask.entries.filter { it in resets }.joinToString(", ") { maintenanceTaskName(it) }),
+                stringResource(Res.string.logbook_reminders, MaintenanceTask.entries.filter { it in resets }.map { maintenanceTaskName(it) }.joinToString(", ")),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp),
