@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.content.pm.PackageInstaller
 import android.os.Build
 import io.github.nanunic9379.rideplan.BuildConfig
-import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -45,16 +44,9 @@ object GithubUpdater {
         }
         try {
             if (conn.responseCode != HttpURLConnection.HTTP_OK) throw IOException("GitHub update manifest HTTP ${conn.responseCode}")
-            val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-            val tag = json.getString("tag_name")
-            if (!UpdateRules.isNewer(tag, BuildConfig.VERSION_CODE)) return null
-            val assets = json.getJSONArray("assets")
-            val byName = (0 until assets.length()).map { assets.getJSONObject(it) }.associateBy { it.getString("name") }
-            val name = UpdateRules.pickApk(byName.keys.toList(), Build.SUPPORTED_ABIS.toList()) ?: return null
-            val asset = byName.getValue(name)
-            // No install without a checksum: it is the only guarantee that the file is the published one.
-            val sha = UpdateRules.sha256FromDigest(asset.optString("digest").ifEmpty { null }) ?: return null
-            return ReleaseInfo(tag, name, asset.getString("browser_download_url"), sha, asset.optLong("size", -1))
+            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            val found = UpdateManifest.parse(text, BuildConfig.VERSION_CODE, Build.SUPPORTED_ABIS.toList()) ?: return null
+            return ReleaseInfo(found.tag, found.apkName, found.apkUrl, found.sha256, found.size)
         } finally {
             conn.disconnect()
         }
@@ -69,32 +61,22 @@ object GithubUpdater {
         val partial = File(dir, "${release.apkName}.part")
         // One update at a time: older APKs and interrupted downloads are dropped.
         dir.listFiles()?.forEach { if (it != file) it.delete() }
-        val digest = MessageDigest.getInstance("SHA-256")
         val conn = open(release.apkUrl)
+        val actual: String
         try {
             if (conn.responseCode != HttpURLConnection.HTTP_OK) throw UpdateException(UpdateError.DOWNLOAD_HTTP, "HTTP ${conn.responseCode}")
             val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.size
-            var done = 0L
-            conn.inputStream.use { input ->
-                partial.outputStream().use { output ->
-                    val buf = ByteArray(64 * 1024)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        output.write(buf, 0, n)
-                        digest.update(buf, 0, n)
-                        done += n
-                        onProgress(if (total > 0) (done * 100 / total).toInt() else null)
-                    }
-                }
+            actual = conn.inputStream.use { input ->
+                partial.outputStream().use { output -> ApkStream.copyHashed(input, output, total, onProgress) }
             }
         } finally {
             conn.disconnect()
         }
-        val actual = digest.digest().joinToString("") { "%02x".format(it) }
-        if (actual != release.sha256) {
+        try {
+            ApkStream.requireChecksum(actual, release.sha256)
+        } catch (e: UpdateException) {
             partial.delete()
-            throw UpdateException(UpdateError.CHECKSUM)
+            throw e
         }
         if (file.exists() && !file.delete()) {
             partial.delete()

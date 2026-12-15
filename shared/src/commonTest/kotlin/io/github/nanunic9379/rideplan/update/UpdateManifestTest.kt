@@ -1,0 +1,79 @@
+package io.github.nanunic9379.rideplan.update
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFails
+import kotlin.test.assertNull
+
+/** #129: the release manifest read by the GitHub updater, including the "no install without a checksum" rule. */
+class UpdateManifestTest {
+    private val hash = "a".repeat(64)
+
+    private fun manifest(tag: String = "v0.1.200", assets: String) = """{"tag_name":"$tag","assets":[$assets]}"""
+
+    private fun asset(name: String, digest: String? = "\"sha256:$hash\"", size: String = "1234"): String {
+        val digestField = if (digest == null) "" else ",\"digest\":$digest"
+        return "{\"name\":\"$name\",\"browser_download_url\":\"https://example.org/$name\",\"size\":$size$digestField}"
+    }
+
+    @Test
+    fun `a newer release gives the apk for the first matching abi`() {
+        val text = manifest(assets = asset("RidePlan-0.1.200-x86_64.apk") + "," + asset("RidePlan-0.1.200-arm64-v8a.apk"))
+        val r = UpdateManifest.parse(text, 150, listOf("arm64-v8a", "x86_64"))!!
+        assertEquals("RidePlan-0.1.200-arm64-v8a.apk", r.apkName)
+        assertEquals("v0.1.200", r.tag)
+        assertEquals(hash, r.sha256)
+        assertEquals(1234L, r.size)
+        assertEquals("https://example.org/RidePlan-0.1.200-arm64-v8a.apk", r.apkUrl)
+    }
+
+    @Test
+    fun `the same or an older release offers nothing`() {
+        val text = manifest(assets = asset("RidePlan-0.1.200-arm64-v8a.apk"))
+        assertNull(UpdateManifest.parse(text, 200, listOf("arm64-v8a")))
+        assertNull(UpdateManifest.parse(text, 300, listOf("arm64-v8a")))
+    }
+
+    @Test
+    fun `a tag in the wrong format offers nothing`() {
+        assertNull(UpdateManifest.parse(manifest(tag = "nightly", assets = asset("RidePlan-x-arm64-v8a.apk")), 1, listOf("arm64-v8a")))
+    }
+
+    @Test
+    fun `no apk for this phone offers nothing`() {
+        val text = manifest(assets = asset("RidePlan-0.1.200-x86_64.apk"))
+        assertNull(UpdateManifest.parse(text, 1, listOf("arm64-v8a")))
+    }
+
+    @Test
+    fun `an asset without digest offers nothing`() {
+        assertNull(UpdateManifest.parse(manifest(assets = asset("RidePlan-0.1.200-arm64-v8a.apk", digest = null)), 1, listOf("arm64-v8a")))
+    }
+
+    @Test
+    fun `a null, empty or malformed digest offers nothing`() {
+        for (digest in listOf("null", "\"\"", "\"sha256:abc\"", "\"md5:$hash\"")) {
+            val text = manifest(assets = asset("RidePlan-0.1.200-arm64-v8a.apk", digest = digest))
+            assertNull(UpdateManifest.parse(text, 1, listOf("arm64-v8a")), digest)
+        }
+    }
+
+    @Test
+    fun `a missing size is minus one`() {
+        val text = """{"tag_name":"v0.1.200","assets":[{"name":"RidePlan-0.1.200-arm64-v8a.apk","browser_download_url":"u","digest":"sha256:$hash"}]}"""
+        assertEquals(-1L, UpdateManifest.parse(text, 1, listOf("arm64-v8a"))!!.size)
+    }
+
+    @Test
+    fun `an uppercase digest is lowercased`() {
+        val text = manifest(assets = asset("RidePlan-0.1.200-arm64-v8a.apk", digest = "\"sha256:${hash.uppercase()}\""))
+        assertEquals(hash, UpdateManifest.parse(text, 1, listOf("arm64-v8a"))!!.sha256)
+    }
+
+    @Test
+    fun `broken manifests fail instead of offering something`() {
+        assertFails { UpdateManifest.parse("not json", 1, listOf("arm64-v8a")) }
+        assertFails { UpdateManifest.parse("{}", 1, listOf("arm64-v8a")) }
+        assertFails { UpdateManifest.parse("""{"tag_name":"v0.1.200"}""", 1, listOf("arm64-v8a")) }
+    }
+}
