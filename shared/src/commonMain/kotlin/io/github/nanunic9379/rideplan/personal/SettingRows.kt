@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan.personal
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -120,7 +121,10 @@ fun SettingRow(
                 contentAlignment = Alignment.Center,
             ) { Switch(checked = checked, onCheckedChange = null, enabled = enabled) }
         }
-    } else {
+    } else BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // The value is capped at a share of the row instead of taking a weight: a weight left
+        // the unused part of its share empty, so the chevron stopped short of the end.
+        val valueMax = maxWidth * 0.4f
         Row(
             Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
                 .then(
@@ -139,7 +143,7 @@ fun SettingRow(
             if (value != null) {
                 Text(
                     value,
-                    Modifier.weight(0.6f, fill = false),
+                    Modifier.widthIn(max = valueMax),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
