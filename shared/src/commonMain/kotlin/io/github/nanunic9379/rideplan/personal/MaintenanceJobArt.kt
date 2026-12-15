@@ -32,12 +32,15 @@ internal class JobLook(val background: Color, val fill: Color, val ink: Color, v
 
 @Composable
 internal fun jobLook(job: MaintenanceJob): JobLook {
-    val colors = MaterialTheme.colorScheme
-    val dark = colors.background.luminance() < 0.5f
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    // One tint per group, background, drawing and label from the same family.
     return when (job.group) {
-        JobGroup.ENGINE -> JobLook(colors.primaryContainer, if (dark) Color(0xFF4A3A2E) else Color.White, if (dark) Color(0xFFB07A55) else Color(0xFFC98A5C), colors.onPrimaryContainer)
-        JobGroup.CHASSIS -> JobLook(colors.tertiaryContainer, if (dark) Color(0xFF3B4D56) else Color.White, if (dark) Color(0xFF6E8794) else Color(0xFF7F97A4), colors.onTertiaryContainer)
-        JobGroup.OTHER -> JobLook(if (dark) Color(0xFF2B3224) else Color(0xFFE6EBDF), if (dark) Color(0xFF3F4A35) else Color.White, if (dark) Color(0xFF8FA578) else Color(0xFF93AA7C), if (dark) Color(0xFFDDE8CF) else Color(0xFF1F2A14))
+        JobGroup.ENGINE -> if (dark) JobLook(Color(0xFF3A2C22), Color(0xFF4A3A2E), Color(0xFFB07A55), Color(0xFFF5DCC8))
+        else JobLook(Color(0xFFF5E1CF), Color.White, Color(0xFFC98A5C), Color(0xFF5A2A00))
+        JobGroup.CHASSIS -> if (dark) JobLook(Color(0xFF2A3840), Color(0xFF3B4D56), Color(0xFF6E8794), Color(0xFFD3E1E9))
+        else JobLook(Color(0xFFDDE5EA), Color.White, Color(0xFF7F97A4), Color(0xFF1D3440))
+        JobGroup.OTHER -> if (dark) JobLook(Color(0xFF2B3224), Color(0xFF3F4A35), Color(0xFF8FA578), Color(0xFFDDE8CF))
+        else JobLook(Color(0xFFE6EBDF), Color.White, Color(0xFF93AA7C), Color(0xFF1F2A14))
     }
 }
 
