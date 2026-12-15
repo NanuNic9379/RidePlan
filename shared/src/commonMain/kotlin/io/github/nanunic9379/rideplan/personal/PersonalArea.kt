@@ -101,6 +101,9 @@ fun PersonalArea(
                     Dest.Trends -> RidingTrendsPage(store, rides)
                     Dest.Garage -> GaragePage(store, rides)
                     is Dest.BikePage -> BikePage(store, rides, top.id)
+                    is Dest.Logbook -> LogbookPage(store, rides, top.bikeId)
+                    is Dest.LogbookForm -> LogbookFormPage(store, rides, top.bikeId, top.entryId, top.task)
+                    is Dest.LogbookEntry -> LogbookEntryPage(store, rides, top.bikeId, top.entryId, undoSnackbar)
                     Dest.Log -> LogPage(store, rides)
                     // Its zoom, selection and scroll stay while a curve sheet is open on top of it.
                     is Dest.Outing -> outings.SaveableStateProvider(outingKey(top)) {

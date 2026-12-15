@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -131,6 +132,8 @@ import io.github.nanunic9379.rideplan.resources.maintenance_chain_lube
 import io.github.nanunic9379.rideplan.resources.maintenance_chain_tension
 import io.github.nanunic9379.rideplan.resources.maintenance_coolant
 import io.github.nanunic9379.rideplan.resources.maintenance_cooling
+import io.github.nanunic9379.rideplan.resources.maintenance_details
+import io.github.nanunic9379.rideplan.resources.maintenance_details_text
 import io.github.nanunic9379.rideplan.resources.maintenance_done
 import io.github.nanunic9379.rideplan.resources.snack_undo
 import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_bike
@@ -412,6 +415,13 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
         kmPerLitre = if (use == use0) old?.kmPerLitre else parseDecimal(use)?.let(fuel::economyToKmPerLitre),
         electricRangeKm = if (electric == electric0) old?.electricRangeKm else parseDecimal(electric)?.let(units::toKm),
     )
+    // The logbook changes the reminders and the odometer from its own pages: take them over without
+    // touching the intervals typed here.
+    LaunchedEffect(old?.maintenance, old?.odometerKm) {
+        val saved = old?.maintenance.orEmpty().associateBy { it.task }
+        maintenanceRules = maintenanceRules.map { r -> saved[r.task]?.let { r.copy(lastKm = it.lastKm, lastAt = it.lastAt) } ?: r }
+        old?.odometerKm?.takeIf { it > 0 }?.let { odometer = units.of(it.toDouble()).roundToInt().toString() }
+    }
     SubPage(old?.name ?: stringResource(Res.string.bike_new), onBack = { rides.back() }) {
         OutlinedTextField(
             value = name,
@@ -531,8 +541,15 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             )
         }
 
+        // The logbook is a page of its own and this form is rebuilt when it comes back: what was
+        // edited here is saved before leaving, so nothing typed is lost (an existing bike only).
+        val commitDraft: () -> Unit = {
+            if (old != null && name.isNotBlank()) store.update { it.saveBike(draft.copy(id = old.id), isDefault) }
+        }
         MaintenanceGroup(
             store = store,
+            rides = rides,
+            commitDraft = commitDraft,
             id = id,
             old = old,
             draft = draft,
@@ -605,6 +622,8 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
 @Composable
 private fun MaintenanceGroup(
     store: ProfileStore,
+    rides: RideScreenState,
+    commitDraft: () -> Unit,
     id: String?,
     old: Bike?,
     draft: Bike,
@@ -652,6 +671,14 @@ private fun MaintenanceGroup(
                 else -> null
             }?.let { stringResource(it) },
         )
+        SettingDivider()
+        // Off: "Done" records the reminder at once, as before the logbook.
+        SettingRow(
+            stringResource(Res.string.maintenance_details),
+            checked = store.data.settings.maintenanceDetails,
+            onChecked = { on -> store.editSettings { copy(maintenanceDetails = on) } },
+            explanation = stringResource(Res.string.maintenance_details_text),
+        )
     }
     val applicableRules = rules.filter { it.task.appliesTo(finalDrive, cooling) }
     SettingGroup {
@@ -663,18 +690,21 @@ private fun MaintenanceGroup(
                 maintenanceTaskName(rule.task),
                 value = if (due) stringResource(Res.string.maintenance_due) else last,
                 options = {
-                    MaintenanceRuleSheet(store, id, old, draft, rule, rules, lastDone, now, onRules, onLastDone)
+                    MaintenanceRuleSheet(store, rides, commitDraft, id, old, draft, rule, rules, lastDone, now, onRules, onLastDone)
                 },
             )
         }
     }
-    val log = old?.maintenanceLog?.takeLast(5)?.reversed().orEmpty()
-    if (log.isNotEmpty()) {
+    // The service logbook: one page with every entry, newest first.
+    if (old != null) {
         SettingGroup {
             SettingRow(
                 stringResource(Res.string.maintenance_log),
-                value = log.size.toString(),
-                facts = log.map { entry -> "${maintenanceTaskName(entry.task)} · ${units.of(entry.odometerKm.toDouble()).roundToInt()} ${units.symbol}" },
+                value = old.maintenanceLog.size.toString(),
+                onClick = {
+                    commitDraft()
+                    rides.open(Dest.Logbook(old.id))
+                },
             )
         }
     }
@@ -684,6 +714,8 @@ private fun MaintenanceGroup(
 @Composable
 private fun MaintenanceRuleSheet(
     store: ProfileStore,
+    rides: RideScreenState,
+    commitDraft: () -> Unit,
     id: String?,
     old: Bike?,
     draft: Bike,
@@ -729,6 +761,12 @@ private fun MaintenanceRuleSheet(
             // with the corners of the other buttons.
             FilledTonalButton(
                 onClick = {
+                    if (old != null && store.data.settings.maintenanceDetails) {
+                        // The logbook form records it, with what was done, when and by whom.
+                        commitDraft()
+                        rides.open(Dest.LogbookForm(old.id, null, rule.task))
+                        return@FilledTonalButton
+                    }
                     // Records only this service and the odometer: other edits in the form stay unsaved
                     // until "Save", as everywhere else.
                     if (draft.odometerKm > 0 && old != null) store.update { data ->
@@ -804,7 +842,7 @@ internal fun OutingTyres(bikes: List<Bike>, bikeName: String?, day: Long) {
 internal fun decimalText(v: Double): String = if (v == v.roundToInt().toDouble()) "${v.roundToInt()}" else "${(v * 100).roundToInt() / 100.0}"
 
 @Composable
-private fun maintenanceTaskName(task: MaintenanceTask): String = stringResource(when (task) {
+internal fun maintenanceTaskName(task: MaintenanceTask): String = stringResource(when (task) {
     MaintenanceTask.CHAIN_LUBE -> Res.string.maintenance_chain_lube
     MaintenanceTask.CHAIN_TENSION -> Res.string.maintenance_chain_tension
     MaintenanceTask.SHAFT_OIL -> Res.string.maintenance_shaft_oil

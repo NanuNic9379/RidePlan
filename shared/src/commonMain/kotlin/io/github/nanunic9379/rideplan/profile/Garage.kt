@@ -47,13 +47,23 @@ data class MaintenanceRule(
     val lastAt: Long? = null,
 )
 
+/**
+ * One entry of the bike's logbook (see MaintenanceLogbook.kt). An old record marked one reminder
+ * "Done" and has only [task]; it reads as an entry of one job (entryItems) and still loads, shows
+ * and can be edited. A new entry has [items] and no [task].
+ */
 @Serializable
 data class MaintenanceRecord(
     val id: String,
-    val task: MaintenanceTask,
+    val task: MaintenanceTask? = null,
     val odometerKm: Int,
     val completedAt: Long,
     val note: String = "",
+    val items: List<MaintenanceItem> = emptyList(),
+    val preset: MaintenancePreset? = null,
+    val doneBy: DoneBy = DoneBy.SELF,
+    val shopName: String = "",
+    val cost: Double? = null,
 )
 
 fun MaintenanceTask.appliesTo(drive: FinalDrive, cooling: Cooling): Boolean = when (this) {
@@ -159,7 +169,7 @@ data class TyreFitting(val at: Long, val odometerKm: Int, val kmSince: Int?)
  * (now by default), with the km ridden since when the odometer allows it. Null with no record.
  */
 fun Bike.tyreFitting(at: Long = Long.MAX_VALUE): TyreFitting? {
-    val record = maintenanceLog.filter { it.task == MaintenanceTask.TIRES && it.completedAt <= at }
+    val record = maintenanceLog.filter { it.covers(MaintenanceTask.TIRES) && it.completedAt <= at }
         .maxWithOrNull(compareBy<MaintenanceRecord>({ it.completedAt }, { it.odometerKm })) ?: return null
     val since = (odometerKm - record.odometerKm).takeIf { record.odometerKm > 0 && it >= 0 }
     return TyreFitting(record.completedAt, record.odometerKm, since)
@@ -170,7 +180,7 @@ fun Bike.tyreFitting(at: Long = Long.MAX_VALUE): TyreFitting? {
  * after that day, when the text may name the new ones.
  */
 fun Bike.tyresValidOn(day: Long): Boolean =
-    tyres.isNotBlank() && maintenanceLog.none { it.task == MaintenanceTask.TIRES && it.completedAt > day }
+    tyres.isNotBlank() && maintenanceLog.none { it.covers(MaintenanceTask.TIRES) && it.completedAt > day }
 
 /**
  * The route options a ride really uses with [bike]: the bike's rules win over preferences.
@@ -214,6 +224,11 @@ data class AppSettings(
     val ztlOnMap: Boolean = true,
     /** Draw the unpaved and closed roads over the Explore map (#9); one switch of the map layers (#143). Off by default. */
     val offroadOnMap: Boolean = false,
+    /**
+     * Ask what was done when a reminder is marked "Done": the two-step logbook form. Off: "Done"
+     * records the service at once, without the form.
+     */
+    val maintenanceDetails: Boolean = true,
     /** Show the estimated fuel and cost in the ride sheet (#405). */
     val fuelEstimate: Boolean = true,
     /** Fuel price per litre typed by the rider (#405); null = no cost shown, only the litres. */

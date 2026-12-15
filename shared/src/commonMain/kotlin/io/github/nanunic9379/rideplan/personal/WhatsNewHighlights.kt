@@ -53,6 +53,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_542_background_figures
 import io.github.nanunic9379.rideplan.resources.whats_new_543_accent_colour
 import io.github.nanunic9379.rideplan.resources.whats_new_544_ride_weather
 import io.github.nanunic9379.rideplan.resources.whats_new_545_tour_more
+import io.github.nanunic9379.rideplan.resources.whats_new_627_logbook
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -286,6 +287,11 @@ object WhatsNewHighlights {
             545,
             listOf(Highlight(AppIcons.Explore, Res.string.whats_new_545_tour_more)),
             offersTour = true,
+        ),
+        // A service logbook for each bike: what was done, when, at what km and by whom; reminders follow it.
+        WhatsNewRelease(
+            627,
+            listOf(Highlight(AppIcons.Document, Res.string.whats_new_627_logbook)),
         ),
     )
 
