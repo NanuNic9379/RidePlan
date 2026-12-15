@@ -20,8 +20,9 @@ import javax.crypto.spec.GCMParameterSpec
  * files exclude. Nothing here logs or returns key material other than [load].
  */
 class AndroidKeyVault(context: Context) : KeyVault {
-    private val dir = File(context.applicationContext.filesDir, DIR)
-    private val blob = File(dir, FILE)
+    // Lazy: MainActivity builds this before attachBaseContext, when applicationContext is still null.
+    private val dir by lazy { File(context.applicationContext.filesDir, DIR) }
+    private val blob by lazy { File(dir, FILE) }
 
     override fun exists(): Boolean = blob.isFile
 
