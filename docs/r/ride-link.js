@@ -177,7 +177,17 @@
     return o.join('\n') + '\n';
   }
 
-  var api = { polyline: polyline, parseText: parseText, decode: decode, toGpx: toGpx, clock: clock, stopLabel: stopLabel, haversineKm: haversineKm };
+  /** Stops per day: an overnight ends a day with its plan and starts the next as a plain start (no plan). */
+  function itinerary(ride) {
+    var days = [[]];
+    ride.stops.forEach(function (s, i) {
+      days[days.length - 1].push({ index: i, asStart: false });
+      if (s.overnight) days.push([{ index: i, asStart: true }]);
+    });
+    return days;
+  }
+
+  var api = { itinerary: itinerary, polyline: polyline, parseText: parseText, decode: decode, toGpx: toGpx, clock: clock, stopLabel: stopLabel, haversineKm: haversineKm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RideLink = api;
 })(typeof window !== 'undefined' ? window : globalThis);

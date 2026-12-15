@@ -92,3 +92,10 @@ test('a track link produces a track and XML is escaped', () => {
   assert.match(gpx, /A &amp; &lt;B&gt;/);
   assert.equal((gpx.match(/<trkpt /g) || []).length, 3);
 });
+
+test('the overnight stop keeps its plan on its own day and only starts the next', () => {
+  const f = fields.slice();
+  const ride = RideLink.parseText(f.join('\n'));
+  const days = RideLink.itinerary(ride);
+  assert.deepEqual(days.map((d) => d.map((e) => e.index + (e.asStart ? 's' : ''))), [['0', '1', '2'], ['2s', '3']]);
+});

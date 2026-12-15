@@ -46,6 +46,7 @@
 var TEXTS = {
   en: {
     title: 'RidePlan ride', open: 'Open in RidePlan', openIntent: 'If nothing happens, try the alternative app link',
+    overnight: 'Overnight', dayStart: 'Day starts here',
     google: 'Open the stops in Google Maps', googleNote: 'Google Maps uses only the first stops of a long ride.',
     gpx: 'Download GPX',
     noApp: "Don't have RidePlan? It's free for personal and non-commercial use:", download: 'download it from GitHub',
@@ -58,6 +59,7 @@ var TEXTS = {
   },
   it: {
     title: 'Giro RidePlan', open: 'Apri in RidePlan', openIntent: 'Se non succede nulla, prova il link alternativo',
+    overnight: 'Notte', dayStart: 'Il giorno parte da qui',
     google: 'Apri le tappe in Google Maps', googleNote: 'Google Maps usa solo le prime tappe di un giro lungo.',
     gpx: 'Scarica GPX',
     noApp: 'Non hai RidePlan? È gratis per uso personale e non commerciale:', download: 'scaricalo da GitHub',
@@ -70,6 +72,7 @@ var TEXTS = {
   },
   de: {
     title: 'RidePlan-Tour', open: 'In RidePlan öffnen', openIntent: 'Passiert nichts? Probiere den alternativen App-Link',
+    overnight: 'Übernachtung', dayStart: 'Hier beginnt der Tag',
     google: 'Stopps in Google Maps öffnen', googleNote: 'Google Maps nutzt bei einer langen Tour nur die ersten Stopps.',
     gpx: 'GPX herunterladen',
     noApp: 'Du hast RidePlan nicht? Es ist kostenlos für private, nicht kommerzielle Nutzung:', download: 'bei GitHub herunterladen',
@@ -82,6 +85,7 @@ var TEXTS = {
   },
   fr: {
     title: 'Sortie RidePlan', open: 'Ouvrir dans RidePlan', openIntent: "Rien ne se passe ? Essayez le lien alternatif de l'appli",
+    overnight: 'Nuit', dayStart: 'La journée commence ici',
     google: 'Ouvrir les étapes dans Google Maps', googleNote: "Google Maps n'utilise que les premières étapes d'une longue sortie.",
     gpx: 'Télécharger le GPX',
     noApp: "Vous n'avez pas RidePlan ? Il est gratuit pour un usage personnel et non commercial :", download: 'téléchargez-le sur GitHub',
@@ -94,6 +98,7 @@ var TEXTS = {
   },
   es: {
     title: 'Ruta RidePlan', open: 'Abrir en RidePlan', openIntent: 'Si no pasa nada, prueba el enlace alternativo de la app',
+    overnight: 'Noche', dayStart: 'El día empieza aquí',
     google: 'Abrir las paradas en Google Maps', googleNote: 'Google Maps solo usa las primeras paradas de una ruta larga.',
     gpx: 'Descargar GPX',
     noApp: '¿No tienes RidePlan? Es gratis para uso personal y no comercial:', download: 'descárgalo de GitHub',
@@ -153,19 +158,26 @@ if (LANG !== 'en') {
       ol.start = startIndex + 1;
       $('stops').appendChild(ol);
     }
-    function add(i) {
+    function add(i, asStart) {
       var s = ride.stops[i], li = document.createElement('li'), title = [];
+      if (asStart) {
+        // The day starts at the overnight stop; its plan belongs to the day before.
+        li.textContent = T.dayStart + ' · ' + RideLink.stopLabel(ride, i, T);
+        ol.appendChild(li);
+        return;
+      }
       if (s.plan && s.plan.time !== null) title.push(RideLink.clock(s.plan.time));
       if (s.plan && s.plan.purpose) title.push(T['purpose_' + s.plan.purpose]);
       title.push(RideLink.stopLabel(ride, i, T));
-      li.textContent = title.join(' · ') + (s.plan && s.plan.pause && i !== ride.stops.length - 1 ? ' (' + fill(T.pause, s.plan.pause) + ')' : '');
+      li.textContent = title.join(' · ') + (s.plan && s.plan.pause && i !== ride.stops.length - 1 ? ' (' + fill(T.pause, s.plan.pause) + ')' : '') +
+        (s.overnight ? ' · ' + T.overnight : '');
       if (s.plan && s.plan.note) { var n = document.createElement('small'); n.textContent = s.plan.note; li.appendChild(n); }
       ol.appendChild(li);
     }
-    newDay(0);
-    ride.stops.forEach(function (s, i) {
-      add(i);
-      if (s.overnight) { day++; newDay(i); add(i); }
+    RideLink.itinerary(ride).forEach(function (stops, d) {
+      day = d + 1;
+      newDay(stops[0].index);
+      stops.forEach(function (e) { add(e.index, e.asStart); });
     });
 
     if (ios) { $('open').style.display = $('openIntent').style.display = 'none'; }
