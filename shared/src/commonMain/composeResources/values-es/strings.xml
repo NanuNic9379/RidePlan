@@ -454,14 +454,10 @@
     <string name="wipe_understood">Entendido, eliminar todo</string>
     <string name="wipe_confirm">Eliminar todo</string>
     <string name="settings_title">Ajustes</string>
-    <string name="settings_maps">Mapas y rutas</string>
-    <string name="settings_app">App</string>
     <string name="language_title">Idioma</string>
     <string name="language_phone">Como el móvil</string>
     <string name="language_help">¿Faltan palabras o hay errores? Las traducciones están abiertas a todos en la web del proyecto.</string>
     <string name="units_title">Unidades</string>
-    <string name="units_km">Kilómetros</string>
-    <string name="units_mi">Millas</string>
     <string name="theme_title">Tema</string>
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>
@@ -527,7 +523,6 @@
     <string name="crash_report_switch">Guardar informes de fallos</string>
     <string name="crash_report_switch_text">Guarda el último fallo solo en tu teléfono para que puedas compartirlo. Nunca se envía automáticamente.</string>
     <string name="crash_report_share_row">Compartir el último informe de fallo</string>
-    <string name="crash_report_share_row_text">Elige dónde enviarlo, por ejemplo por correo</string>
     <string name="soon_title">Próximamente</string>
     <string name="soon_friends">Amigos y grupos</string>
     <string name="soon_friends_text">Dónde están los demás durante la ruta</string>
@@ -574,10 +569,6 @@
     <plurals name="wipe_zones">
         <item quantity="one">%1$d zona privada y el perfil</item>
         <item quantity="other">%1$d zonas privadas y el perfil</item>
-    </plurals>
-    <plurals name="mapdata_sub">
-        <item quantity="one">%1$d zona · %2$s</item>
-        <item quantity="other">%1$d zonas · %2$s</item>
     </plurals>
     <string name="update_check_now">Buscar actualizaciones</string>
     <string name="update_checking">Comprobando…</string>
@@ -1083,7 +1074,6 @@
     <string name="outing_stops">Paradas</string>
     <string name="outing_reached">Paradas alcanzadas</string>
     <string name="outing_reached_value">%1$d de %2$d</string>
-    <string name="lean_settings_title">Curvas e inclinación</string>
     <string name="lean_settings_toggle">Grabar curvas e inclinación</string>
     <string name="lean_settings_text">Durante la navegación, lee los sensores de movimiento del teléfono para estimar la inclinación en cada curva.</string>
     <string name="lean_settings_note">Solo funciona con el teléfono bien sujeto a un soporte en el manillar. Los sensores solo están activos durante la navegación; los datos se quedan en este teléfono.</string>
@@ -1126,7 +1116,6 @@
     <string name="lean_no_sensors">Este teléfono no tiene giroscopio: no se puede estimar la inclinación.</string>
     <string name="lean_no_data">Los sensores no enviaron datos durante esta salida. Mantén RidePlan abierta con la pantalla encendida durante la navegación: algunos teléfonos pausan los sensores con la pantalla apagada.</string>
     <string name="emergency_title">Alerta de caída</string>
-    <string name="emergency_row_text">Si te caes, avisa a las personas que elijas</string>
     <string name="emergency_state_on">Activada</string>
     <string name="emergency_state_off">Desactivada</string>
     <string name="emergency_intro">Durante la navegación, RidePlan detecta una caída: un golpe fuerte y después el teléfono quieto y volcado con la moto parada. Una alarma hace una cuenta atrás; si no tocas Estoy bien, envía tu posición por SMS y llama a tus contactos en orden, por el intercomunicador Bluetooth si está conectado, si no con el altavoz.</string>
@@ -1605,9 +1594,7 @@
     <string name="auto_ride_consent_title">¿Activar la detección automática?</string>
     <string name="auto_ride_consent_text">RidePlan usa el GPS en un servicio en primer plano para detectar rutas y grabarlas en segundo plano. El GPS y los sensores activados permanecen en este teléfono. Verás una notificación permanente. Sigue activo, también después de reiniciar el teléfono, hasta que lo apagues aquí o desde la notificación. Escucha poco mientras el teléfono está quieto, pero el consumo de batería puede aumentar.</string>
     <string name="auto_ride_start">Iniciar detección</string>
-    <string name="auto_ride_stop">Detener detección</string>
     <string name="auto_ride_shortcut">Añadir acceso directo a la pantalla de inicio</string>
-    <string name="auto_ride_shortcut_hint">Inicia la detección de RidePlan desde el launcher</string>
     <string name="auto_ride_status_off">Desactivada</string>
     <string name="auto_ride_status_waiting">Esperando movimiento</string>
     <string name="auto_ride_status_recording">Grabando una ruta</string>

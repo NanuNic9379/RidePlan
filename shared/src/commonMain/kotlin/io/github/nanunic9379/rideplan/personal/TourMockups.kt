@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -19,6 +20,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -27,6 +29,8 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
@@ -39,6 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
 import io.github.nanunic9379.rideplan.log.LeanScale
+import io.github.nanunic9379.rideplan.ride.RideModeTile
+import io.github.nanunic9379.rideplan.ride.drawModeTileArt
+import io.github.nanunic9379.rideplan.ride.look
 import io.github.nanunic9379.rideplan.ui.Brand
 import io.github.nanunic9379.rideplan.ui.reducedMotion
 import kotlin.math.PI
@@ -81,6 +88,7 @@ private class MockPalette(
     val ring: Color,
     val error: Color,
     val ok: Color,
+    val scheme: ColorScheme,
 ) {
     fun lean(band: Int) = Color(LeanScale.argb(band, dark))
 }
@@ -104,6 +112,7 @@ private fun mockPalette(): MockPalette {
         ring = Brand.Orange,
         error = c.error,
         ok = if (dark) Color(0xFF3DAA55) else Color(0xFF1E7A36),
+        scheme = c,
     )
 }
 
@@ -227,18 +236,25 @@ private fun DrawScope.drawPlan(t: Float, p: MockPalette) {
         drawPath(trimmed(path, shown), p.accent, style = Stroke(px(5), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
     stops.forEachIndexed { i, s -> pin(s, p.primary, ease(phase(t, i * 0.24f, i * 0.24f + 0.08f)), p) }
-    // Riding mode chips over the map, the middle one chosen.
-    val chipW = size.width * 0.2f
-    val chipH = px(22)
-    for (i in 0 until 3) {
-        val r = Rect(Offset(px(10) + i * (chipW + px(8)), px(10)), Size(chipW, chipH))
-        if (i == 2) {
-            pill(r, p.primary)
-            textLine(r.left + px(10), r.center.y, chipW - px(20), p.onPrimary.copy(alpha = 0.85f), px(3))
-        } else {
-            pill(r, p.surface)
-            textLine(r.left + px(10), r.center.y, chipW - px(20), p.line.copy(alpha = 0.6f), px(3))
+    // The riding mode tiles over the map (Fast, Balanced, Curvy, More), Curvy chosen: the real tile drawing.
+    val gap = px(6)
+    val tileW = (size.width - 2 * px(10) - 3 * gap) / 4
+    val tiles = listOf(RideModeTile.FAST, RideModeTile.BALANCED, RideModeTile.CURVES, RideModeTile.CUSTOM)
+    tiles.forEachIndexed { i, tile ->
+        val r = Rect(Offset(px(10) + i * (tileW + gap), px(10)), Size(tileW, px(56)))
+        val corner = CornerRadius(px(12), px(12))
+        val look = tile.look(p.scheme, p.dark)
+        val shape = Path().apply { addRoundRect(RoundRect(r, corner)) }
+        clipPath(shape) {
+            inset(r.left, r.top, size.width - r.right, size.height - r.bottom) { drawModeTileArt(tile, look, compact = true) }
         }
+        val selected = i == 2
+        drawRoundRect(
+            if (selected) p.scheme.primary else p.scheme.outlineVariant,
+            r.topLeft, r.size, corner, style = Stroke(if (selected) px(3) else px(1)),
+        )
+        val y = if (tile == RideModeTile.BALANCED) r.top + px(12) else r.bottom - px(12)
+        textLine(r.left + px(8), y, tileW * 0.5f, look.label.copy(alpha = 0.85f), px(3))
     }
 }
 

@@ -453,14 +453,10 @@
     <string name="wipe_understood">Ho capito, elimina tutto</string>
     <string name="wipe_confirm">Elimina tutto</string>
     <string name="settings_title">Impostazioni</string>
-    <string name="settings_maps">Mappe e percorsi</string>
-    <string name="settings_app">App</string>
     <string name="language_title">Lingua</string>
     <string name="language_phone">Come il telefono</string>
     <string name="language_help">Mancano parole o ci sono errori? Le traduzioni sono aperte a tutti sul sito del progetto.</string>
     <string name="units_title">Unità</string>
-    <string name="units_km">Chilometri</string>
-    <string name="units_mi">Miglia</string>
     <string name="theme_title">Tema</string>
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Chiaro</string>
@@ -526,7 +522,6 @@
     <string name="crash_report_switch">Salva i rapporti di errore</string>
     <string name="crash_report_switch_text">Tiene l’ultimo errore solo sul telefono, così puoi condividerlo. Mai inviato in automatico.</string>
     <string name="crash_report_share_row">Condividi l’ultimo rapporto di errore</string>
-    <string name="crash_report_share_row_text">Scegli dove inviarlo, per esempio per email</string>
     <string name="soon_title">In arrivo</string>
     <string name="soon_friends">Amici e gruppi</string>
     <string name="soon_friends_text">Dove sono gli altri durante il giro</string>
@@ -573,10 +568,6 @@
     <plurals name="wipe_zones">
         <item quantity="one">%1$d zona privata e il profilo</item>
         <item quantity="other">%1$d zone private e il profilo</item>
-    </plurals>
-    <plurals name="mapdata_sub">
-        <item quantity="one">%1$d zona · %2$s</item>
-        <item quantity="other">%1$d zone · %2$s</item>
     </plurals>
     <string name="update_check_now">Controlla gli aggiornamenti</string>
     <string name="update_checking">Controllo in corso…</string>
@@ -1082,7 +1073,6 @@
     <string name="outing_stops">Soste</string>
     <string name="outing_reached">Tappe raggiunte</string>
     <string name="outing_reached_value">%1$d su %2$d</string>
-    <string name="lean_settings_title">Curve e piega</string>
     <string name="lean_settings_toggle">Registra curve e piega</string>
     <string name="lean_settings_text">Durante la navigazione legge i sensori di movimento del telefono per stimare la piega in ogni curva.</string>
     <string name="lean_settings_note">Funziona solo con il telefono fissato bene a un supporto sul manubrio. I sensori restano accesi solo durante la navigazione; i dati restano su questo telefono.</string>
@@ -1125,7 +1115,6 @@
     <string name="lean_no_sensors">Questo telefono non ha il giroscopio: non si può stimare la piega.</string>
     <string name="lean_no_data">I sensori non hanno inviato dati durante questa uscita. Tieni RidePlan aperta con lo schermo acceso durante la navigazione: alcuni telefoni mettono in pausa i sensori a schermo spento.</string>
     <string name="emergency_title">Allarme caduta</string>
-    <string name="emergency_row_text">Se cadi, avvisa le persone che scegli</string>
     <string name="emergency_state_on">Attivo</string>
     <string name="emergency_state_off">Spento</string>
     <string name="emergency_intro">Durante la navigazione RidePlan riconosce una caduta: un urto forte, poi il telefono fermo e ribaltato con la moto ferma. Parte un allarme con conto alla rovescia; se non tocchi Sto bene, manda la tua posizione per SMS e chiama i tuoi contatti in ordine, sull'interfono Bluetooth se è collegato, altrimenti in vivavoce.</string>
@@ -1604,9 +1593,7 @@
     <string name="auto_ride_consent_title">Attivare il rilevamento automatico?</string>
     <string name="auto_ride_consent_text">RidePlan usa il GPS con un servizio in primo piano per rilevare un giro e registrarlo in background. GPS e sensori abilitati restano su questo telefono. Vedrai una notifica permanente. Resta attivo, anche dopo il riavvio del telefono, finché non lo spegni qui o dalla notifica. Ascolta piano quando il telefono è fermo, ma il consumo della batteria può aumentare.</string>
     <string name="auto_ride_start">Avvia rilevamento</string>
-    <string name="auto_ride_stop">Ferma rilevamento</string>
     <string name="auto_ride_shortcut">Aggiungi scorciatoia alla schermata Home</string>
-    <string name="auto_ride_shortcut_hint">Avvia il rilevamento RidePlan dal launcher</string>
     <string name="auto_ride_status_off">Disattivato</string>
     <string name="auto_ride_status_waiting">In attesa di movimento</string>
     <string name="auto_ride_status_recording">Registrazione in corso</string>
