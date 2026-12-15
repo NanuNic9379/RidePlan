@@ -1853,6 +1853,45 @@ def flow_nostr(dev, rep):
 # ---------------------------------------------------------------- main
 
 
+def flow_rides_sort(dev, rep):
+    """The ride list sort sheet with "Done" / "Not done yet" (#576) and the recognise-rides switch (#577)."""
+    f = "rides_sort"
+    ig_start(dev, tab="rides")
+
+    def sort_sheet():
+        dev.to_top()
+        dev.tap_label(T("nav_rides"), 15, count=False)
+        dev.pause(1.5)
+        dev.tap_label(T("rides_sort"), 15, mode="search", count=False)
+        snap(dev, "rides_sort_1_sheet", 1.5)
+        # The radio of "Done" is the lowest node with that text (the list behind has a chip of the same name).
+        hits = find_all(dev.dump(), T("sort_done"))
+        if hits:
+            dev.tap_node(max(hits, key=lambda n: n.t), count=False)
+            dev.pause(1.0)
+            snap(dev, "rides_sort_2_done_selected", 1.0)
+        dev.back()
+        snap(dev, "rides_sort_3_list_done_first", 1.5)
+
+    def recognise_switch():
+        dev.to_top()
+        nav_settings(dev)
+        dev.tap_label(T("settings_group_riding"), 10, count=False)
+        dev.pause(1.5)
+        hit, _ = dev.scroll_to(T("auto_ride_title"), mode="search", tries=8)
+        if not hit:
+            raise LookupError("automatic ride detection row not found")
+        dev.tap_node(hit, count=False)
+        dev.pause(1.5)
+        hit, _ = dev.scroll_to(T("auto_ride_recognise"), mode="search", tries=4, top=200, bottom=dev.h - 100)
+        snap(dev, "rides_sort_4_recognise_switch", 1.0)
+        if not hit:
+            raise LookupError("recognise switch not found")
+
+    attempt(dev, rep, f, "rides_sort_sheet", sort_sheet)
+    attempt(dev, rep, f, "rides_sort_recognise_switch", recognise_switch)
+
+
 FLOWS = [
     ("first_launch", flow_first_launch),
     ("tour", flow_tour),
@@ -1868,6 +1907,7 @@ FLOWS = [
     ("ig05", flow_ig_navigation),
     ("ig_settings", flow_ig_settings),
     ("settings_search", flow_settings_search),
+    ("rides_sort", flow_rides_sort),
     ("maintenance", flow_maintenance),
     ("nostr", flow_nostr),
     ("ig09", flow_ig_sheet),

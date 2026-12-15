@@ -310,6 +310,8 @@
     <string name="sort_title">Trier par</string>
     <string name="sort_last_opened">Dernières ouvertes</string>
     <string name="sort_last_done">Faites récemment</string>
+    <string name="sort_done">Faits</string>
+    <string name="sort_not_done">Pas encore faits</string>
     <string name="sort_longest">Plus longues</string>
     <string name="sort_name">Nom, de A à Z</string>
     <string name="tag_received">Reçue · à garder</string>
@@ -1851,6 +1853,10 @@
     <string name="auto_ride_fact_notification">Une notification s’affiche tant qu’il fonctionne</string>
     <string name="auto_ride_keep_route">Garder le trac\u00e9</string>
     <string name="auto_ride_keep_route_text">D\u00e9sactiv\u00e9 : les trajets enregistr\u00e9s en arri\u00e8re-plan gardent distance, temps, vitesse et inclinaison, mais pas la route parcourue. Activez pour garder aussi le trac\u00e9. Les trajets que vous planifiez ou enregistrez vous-m\u00eame le gardent toujours.</string>
+    <string name="auto_ride_recognise">Reconnaître les parcours déjà faits</string>
+    <string name="auto_ride_recognise_text">Activé : un trajet enregistré en arrière-plan qui suit la même route qu'un parcours enregistré (ou un trajet enregistré avant) lui est ajouté comme une fois de plus, au lieu de devenir un nouveau parcours. La route n'est comparée qu'à l'enregistrement. Une association erronée s'annule depuis la page de la sortie.</string>
+    <string name="outing_unlink">Pas ce parcours</string>
+    <string name="outing_unlinked">Déplacé dans son propre parcours</string>
     <string name="whats_new_526_settings">Réglages mieux rangés : chaque réglage tient sur une ligne, avec son interrupteur ou sa valeur actuelle. Touchez une ligne, ou son i, pour lire à quoi il sert et changer ses options dans un panneau.</string>
     <string name="explore_search_hint">On va où ?</string>
     <string name="places_all">Tous les lieux</string>
