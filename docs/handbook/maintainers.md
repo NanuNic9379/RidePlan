@@ -63,12 +63,13 @@ build plus a release build and an emulator launch test.
 1. Merge to `main`. If the change affects the app, `release.yml` builds signed APKs for each ABI and
    publishes Release `v0.1.N` with `rideplan-update.json` (N = commits on `main` + 100).
    Documentation, `data/` and `routing-*` workflow changes do not trigger it.
-2. If the release brings something riders should notice, add its highlights to What's New: one entry
+2. If the release brings a change riders notice (a new feature, a visible redesign, changed
+   behaviour), add its highlights to What's New; fixes get no entry. One entry
    in `WhatsNewHighlights` (`shared/.../personal/WhatsNewHighlights.kt`) keyed by the release code
-   `N`, with its `whats_new_<N>_*` strings in all five languages. `WhatsNewCoverageTest` fails when
-   the newest entry is more than 120 releases behind the version being built. What's New opens at every
-   update (never on a fresh install, which gets the tour offer): it lists the highlights of every release
-   since the last one seen, newest first, or a single "Fixes and improvements" line when there are none.
+   `N`, with its `whats_new_<N>_*` strings in all five languages. What's New opens after an
+   update only when it brings at least one entry newer than the last release seen (never on a fresh
+   install, which gets the tour offer): it lists those highlights, newest first. An update without
+   entries opens nothing and just records the new version.
    The dialog links to all changes on GitHub Releases and can offer the guided tour.
 3. Planned releases (v0.2 ... v1.4) are GitHub milestones: [RELEASES.md](../RELEASES.md).
 4. Before calling a build stable follow the checklist in [MAINTAINING.md](../MAINTAINING.md#before-calling-a-build-stable).

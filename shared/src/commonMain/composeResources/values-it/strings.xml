@@ -1022,7 +1022,6 @@
     <string name="whats_new_418_surface">Annota il fondo di ogni uscita e il giorno in cui hai montato le gomme.</string>
     <string name="whats_new_418_csv">Esporta i punti di un'uscita in CSV, senza posizioni.</string>
     <string name="whats_new_418_tour">Un nuovo tour guidato indica i pulsanti veri: avvialo da qui o da Info e aggiornamenti.</string>
-    <string name="whats_new_generic">Correzioni e miglioramenti.</string>
     <string name="whats_new_493_group">Giri in gruppo: il pulsante Gruppo mostra ogni motociclista con la sua velocità. Raggiungi un motociclista o prendi la strada più veloce, poi torna al percorso del gruppo.</string>
     <string name="whats_new_493_pip">Se esci dall'app mentre navighi, una piccola finestra mobile continua a mostrare la prossima svolta. Dati stradali e mappa del tratto davanti a te vengono scaricati da soli mentre guidi e rimossi alla fine.</string>
     <string name="whats_new_493_prices">Le stime di carburante e pedaggi usano prezzi aggiornati ogni giorno. Un prezzo scritto da te non viene mai cambiato.</string>

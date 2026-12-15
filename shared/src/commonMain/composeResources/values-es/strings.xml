@@ -1023,7 +1023,6 @@
     <string name="whats_new_418_surface">Anota el firme de cada salida y el día en que montaste los neumáticos.</string>
     <string name="whats_new_418_csv">Exporta los puntos de una salida en CSV, sin posiciones.</string>
     <string name="whats_new_418_tour">Un nuevo recorrido guiado señala los botones reales: empiézalo aquí o desde Información y actualizaciones.</string>
-    <string name="whats_new_generic">Correcciones y mejoras.</string>
     <string name="whats_new_493_group">Salidas en grupo: el botón Grupo muestra a cada motorista con su velocidad. Ve hasta un motorista o toma el camino más rápido, y luego vuelve a la ruta del grupo.</string>
     <string name="whats_new_493_pip">Si sales de la app mientras navegas, una pequeña ventana flotante sigue mostrando el próximo giro. Los datos de carreteras y el mapa del tramo que viene se descargan solos mientras conduces y se borran al terminar.</string>
     <string name="whats_new_493_prices">Las estimaciones de combustible y peajes usan precios actualizados cada día. Un precio que escribiste tú nunca se cambia.</string>

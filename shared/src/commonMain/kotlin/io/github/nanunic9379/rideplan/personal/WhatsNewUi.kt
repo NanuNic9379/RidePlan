@@ -23,17 +23,14 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.whats_new_all_changes
 import io.github.nanunic9379.rideplan.resources.whats_new_done
-import io.github.nanunic9379.rideplan.resources.whats_new_generic
 import io.github.nanunic9379.rideplan.resources.whats_new_intro
 import io.github.nanunic9379.rideplan.resources.whats_new_take_tour
 import io.github.nanunic9379.rideplan.resources.whats_new_title
-import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The highlights of [releases] (newest first, from [WhatsNewCatalog.releasesSince]); with none, a
- * single generic "Fixes and improvements" line, so every update says something. [onOpenReleases]
+ * The highlights of [releases] (newest first, from [WhatsNewCatalog.releasesSince]). [onOpenReleases]
  * opens the full list of changes on GitHub; [onTour] (when one of the releases offers it) closes the
  * dialog and starts the guided tour.
  */
@@ -44,7 +41,7 @@ fun WhatsNewDialog(
     onOpenReleases: (() -> Unit)? = null,
     onTour: (() -> Unit)? = null,
 ) {
-    val items = releases.flatMap { it.items }.ifEmpty { listOf(Highlight(AppIcons.Check, Res.string.whats_new_generic)) }
+    val items = releases.flatMap { it.items }
     val tour = onTour?.takeIf { releases.any { it.offersTour } }
 
     AlertDialog(

@@ -1022,7 +1022,6 @@
     <string name="whats_new_418_surface">Notiere die Fahrbahn jeder Ausfahrt und den Tag, an dem du deine Reifen montiert hast.</string>
     <string name="whats_new_418_csv">Exportiere die Punkte einer Ausfahrt als CSV, ohne Positionen.</string>
     <string name="whats_new_418_tour">Eine neue geführte Tour zeigt auf die echten Schaltflächen: Starte sie hier oder unter Info und Updates.</string>
-    <string name="whats_new_generic">Fehlerbehebungen und Verbesserungen.</string>
     <string name="whats_new_493_group">Gruppenfahrten: Die Schaltfläche Gruppe zeigt jeden Fahrer mit seinem Tempo. Fahre zu einem Fahrer oder nimm den schnellsten Weg, danach zurück zur Gruppenroute.</string>
     <string name="whats_new_493_pip">Verlässt du die App beim Navigieren, zeigt ein kleines schwebendes Fenster weiter die nächste Abbiegung.</string>
     <string name="whats_new_493_prices">Sprit- und Mautschätzungen nutzen jetzt täglich aktualisierte Preise. Ein selbst eingegebener Preis wird nie geändert.</string>
