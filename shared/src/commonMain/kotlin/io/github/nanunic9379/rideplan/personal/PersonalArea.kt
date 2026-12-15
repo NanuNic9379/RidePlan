@@ -118,7 +118,7 @@ fun PersonalArea(
                     Dest.Emergency -> EmergencyPage(store, rides, platform?.emergency, platform?.rideDetection)
                     Dest.Language -> LanguagePage(rides, platform)
                     Dest.MapData -> MapDataPage(rides, platform, store)
-                    Dest.Info -> InfoPage(store, rides, platform)
+                    Dest.Info -> InfoPage(store, rides, platform, snackbar)
                     Dest.Licences -> LicencesPage(rides, platform)
                     Dest.Nostr -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrSettingsPage(it, rides, platform.openUrl) }
                     Dest.TrackMode -> io.github.nanunic9379.rideplan.track.TrackModePage(store, rides, navigation, platform?.fetchCircuit)
