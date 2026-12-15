@@ -1640,7 +1640,8 @@ def flow_maintenance(dev, rep):
     attempt(dev, rep, f, "open_logbook", open_logbook)
 
     def form():
-        tap_text(dev, T("logbook_add"), mode="search")
+        # The extended button has no text of its own in the dump: it is at the bottom right.
+        dev.tap(int(dev.w * 0.72), int(dev.h * 0.925), count=False)
         snap(dev, "maint_2_step1", 2.0)
         tap_text(dev, T("maint_preset_service"), mode="full")
         snap(dev, "maint_3_step1_service", 1.5)
