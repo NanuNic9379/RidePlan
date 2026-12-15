@@ -8,7 +8,7 @@ MP4 clips and report.md into the output directory. Standard library only.
     python3 scripts/ui_audit.py --apk-dir android-apks --out ui-audit
 
 The labels the script looks for are read from the app's own strings.xml (all five
-languages), so a reworded string does not break it; the emulator is forced to English.
+languages), so a reworded string does not break it; the app language is set with --lang (default English; Italian also sets metric units).
 A flow that fails is recorded in the report and the next one still runs.
 """
 import argparse
@@ -26,6 +26,8 @@ import xml.etree.ElementTree as ET
 
 PKG = "io.github.nanunic9379.rideplan"
 RIDE_LINK = "rideplan://r/?d=MQoKCnN7cXZHb21tdkB7ckVveEUKHwo"
+LANG = "en"  # app language of the capture: en or it (set from --lang)
+LOCALES = {"en": "en-US", "it": "it-IT"}
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(REPO, "shared", "src", "commonMain", "composeResources")
 LANG_DIRS = ["values", "values-it", "values-de", "values-es", "values-fr"]
@@ -58,6 +60,17 @@ def T(*keys):
                 options.append(re.escape(s.strip()))
     if not options:
         raise KeyError(f"no plain string for {keys}")
+    return re.compile("|".join(dict.fromkeys(options)), re.I)
+
+
+def prefix(*keys):
+    """A regex for the start of strings like 'Dry, %1$s' in every language."""
+    options = []
+    for key in keys:
+        for s in _strings.get(key, []):
+            head = s.split("%")[0].strip()
+            if head:
+                options.append(re.escape(head))
     return re.compile("|".join(dict.fromkeys(options)), re.I)
 
 
@@ -319,6 +332,7 @@ class Device:
         self.launch()
 
     def grant(self):
+        self.sh(f"cmd locale set-app-locales {PKG} --locales {LOCALES[LANG]}")
         for p in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS", "RECORD_AUDIO"):
             self.sh(f"pm grant {PKG} android.permission.{p}")
 
@@ -366,7 +380,7 @@ class Device:
                 nodes = self.dump()
             except RuntimeError:
                 nodes = []
-            if find(nodes, re.compile(r"You")) and find(nodes, re.compile(r"Rides")) and find(nodes, re.compile(r"Map")):
+            if find(nodes, T("nav_you")) and find(nodes, T("nav_rides")) and find(nodes, T("nav_map")):
                 return nodes
             self.back()
             time.sleep(1.2)
@@ -375,7 +389,7 @@ class Device:
     def open_map(self):
         """The app opens on the Rides tab; the map (Explore) is one tab away."""
         self.to_top()
-        self.tap_label(re.compile(r"Map"), 15, count=False)
+        self.tap_label(T("nav_map"), 15, count=False)
         self.pause(2.0)
 
 
@@ -454,8 +468,22 @@ def md(s):
 
 # ---------------------------------------------------------------- demo data
 
+# Real roads of the demo rides, from the public OSRM demo (driving) between the stops, thinned to one
+# point every ~60 m and encoded like TrackCodec.encodeLatLon (1e-5 degrees, zigzag varint deltas).
+# km and seconds are the figures OSRM gave for the same road; legs = seconds from each stop to the next.
+ROADS = {
+    "como": {"km": 59.1, "seconds": 5409, "legs": [3484, 1925],
+           "shape": "o{qvGemmv@qB`BrAtC~BsB|AsAlApEjAhEoDzC|@nCtG}DpB[`BvDcH|OiAzBaB|AqDjDyEpEcDxC{CnCoBf@qD@wCAFvGFzERfEc@dDeBfAqBdAaBdAsAvBkA`EkAlCkBpAuBdAqCbCsAdByAjB{CrCoBOyAmB}@yD{AoGwAuBeBy@iE}BmEa@qBs@eCu@}BEyB]eBwAeCsBoBgA{BMmCyC}BaC_CqAiDU_CPwDk@iEkAkB[iBdBaAnDs@vDk@vCe@pC_A|BqAjBwC?yDTqJ}@mCiAsCgDuBiCyS}ZyFqHqBkE}A}EiAcEaB}F[yD@cD@aGYaFkAmGkAiD{CuEiFoD}C{BqBwA{DeCgE{CkBcAaCgAuF_CeBaAmAoCaAkDmAcDwAcB{DaEgAuCqAqBkEk@{Bs@aAkCD{GFoIOwDgBoEgAqCeAeC{A_D}AeB_E_IkAaCaAsEyA_DkAqBkA}EgA}DyB}AsBi@sAcB[iDR{Ca@eDmAqC}@wCGoEk@oCmAsBgBqEaAkCaCeEgAsB}@aCuCyJwAmFmAgEkAmCyC}FqAqCcCuFuDmImAmC_BkAmD}AkLgFkCqCiBeCcEgFoBeCwBs@sCRqBK}BsCyAmCgBoAgCWgCc@cBiA}BwAwBm@mBf@wCvB{BrAqB|@_C`B}AvBoAlCiB|DqClDeCxBmBdCwBvAmB\\yCxAuEhDwB~AyDlCiCtAmC~ByBlBiCjCqBvA}Bh@kBb@yBZmBRqBn@iBbBaEbAen@qJ_CKyCXqCp@_DDuBr@aDMuC[yCp@_C~@yBQyBCqCTyCzAqCz@aD`A{Bl@uAbBkBbBiCb@eCZ{B[aC_@_Dd@oBb@}CBoBSoD]sDr@cCXkBNiCLeB_AmCKaDZoBKcCBqBs@gCp@oBrAuC{BeB{B{AiC{BaFaAqCi@iEa@{Cw@qCoBsEwA{DkAsDeC}DsBmDgAwBgAyBqBuDmAyCaAcD{AeFgAkC}@sCsAcDaA{B{@iDcA}CgA}Dk@qCeAkCgAeDmAkE_AaDy@cD_@aDiA_C}A{Ac@oD]cDy@mCy@iFiBiC{@qCgCoD{AqBsAqBmAyEs@{CoIoIqBkBsAeBuAoBaBuBsAaBw@iDo@}C_AeDsByBaBeCaAkD_A}CaA}BX_Ex@yCvA{Cj@yCb@yCb@iENaELuDIeD@{Cr@iC}AsD{@cEs@oEo@uDu@oEu@kEm@mD}@}EaBiC_C{AcCcBkFiDsCsCiCiDwD{EeBwCiB_DkByCeBeFuAyBcC}DqAuBoCsB_BkB_BkCsAqD_A{CcA_EAeEj@cDIqDLsIYyCu@{DgAsCmAuC{@aC?iDj@kG^aD`AyDVwCF}Eo@{CkAqByAsCOwDcA}EiA{CeAwDiBmCmBaDqAwCm@yCcAsCuAcCwCcG_BcEoAyDsAeBiEuCsByAaE{B`DcA|CkCbBwB~@_Eh@iEhKegBJwFl@oDnBQr@qCnBnAbAaC}@iCaBgA~BDbBdAtBSzB`@jB@hCj@zBs@fCcA`EyCxC]~BXlBXfDZvEj@`BvAlBrA|ApAm@tCnAwBlBeApBxBPgFB}DbAqC`B}C|@sDxBm@fAcCrBUzBy@lBN~AiChDiBzBPhCtA`CVrAjBzF`BjCXpCHnCQpEqAjBE\\qEpAmCl@kCjCaDpG}AzBe@dAyCpAiBXyCvBuG`AkC|AoBnCuAbC}@rCoApCmA`BcAbCeAjBS|BoAzCCpBaAzBAbB}ApBg@tCu@|BQnCS|DqEzBiA`DmCdBkB`BeA~He@rBQbDAjE@fEQhCc@bB}@lB{BvBq@dCQdCVrBQhBm@fBmAjFg@`DcBlB{@fCLbE^pB_@|AcBfBeArBgAxB_CfBgA~CIjBs@`BsAvCkClCo@fCi@nB}AjCaCjAoCtF_FxDiBrBCpDEjBm@nCwApDs@hCm@xB{A~AeDhAeD|BaCbBsA`ByAtBiB|AwAdB}ArB}AnCeAlC}CtB{@hBc@vCoFbA{C~B}EpBaFbCoDbDsHhAaFZwDfAyCrCOvBeA~AsA`BmAjEwDhB_@dBw@|BgCdD_EbEe@x@qFbAoE~AuArBuArBmEhBiAlBwA~A_Dz@cC`BaCnBaEdDeCrAsBj@aEXwCh@oH^iKA}CV}ChBkFxMs_@lIiRvNc\\nNs[pCsOfAySr@sCnAoBtBsAhH{CxJkIhW}S|EmCfBs@jBW`KYjBa@dBw@pBgAbCu@jB?`CGL_D{@mDs@sDNuDLaDy@wEnCmGlAeDhAoCxAuA|BTjDOzBArB}@vBmAxAwA~@kCrAcCv@qChGwQp@oCl@kCp@oCv@wCn@eGb@aDxAkCx@eCgBe@yF}AeCu@mDaAaCq@kBc@TwDdAmIf@yCfBaDzAaBbDqDk@mEgBqCsA{BuAaByE_FmA_CZwCtBaCfBaAv@gChCsBtBu@dGqEhCwBhD_B_D\\_CvAoCnB}DpDsDtCqBnCqCdDsB~@mBQ{Bt@mDrE_DbCyB`@"},
+    "stelvio": {"km": 43.9, "seconds": 3502, "legs": [1800, 1703],
+           "shape": "_srzGanh~@v@oCcCwAmBw@qBV}A|AeAjDQfDc@xC}AfCsAtBcBhCoB|AsDxAl@yIkC?cBrAcD~@kRwA|CyCkAcCoBg@mAoBiDjA}BzAkBx@wBJcCUsBl@aB~ByAxBeCjAkAlB{AvAiB[}BeAqCFmBbBqBtAmBdA_CJaCf@mBNuBb@cB|@uBrDoA|BwBLwA~Bu@dCc@|CqBlAeBtA_BrBoBp@_BhBoBM_BfAyBKuBLcCLqBrAeBnAiBf@{BKsBKkB`@{Br@uAkBoDyJsB{EqAqB_BcCnBvArAbB}AuEkAgC{@iDsAsFiAwCkAmCqBwEpCfDyCeJG{Eo@sC@kD_@{CeBq@qBkAmAqBe@kEQyC}A}Ek@uCOwC`AnDQ{CjA~BW_DEuDIaD~@qC\\cDNsFLuDl@kDJwDIcEDwECyEc@oC]iEIuDt@aGeA}Ce@{D}@mEy@mCYeESwCyAkBgA_C_A{CyA}AmB_Fu@oCk@{CsBqCkAmBtCf@}@cCaAmCeB_ArBLtAxByA{DiA}BgA_CoBg@uA_BbByCoCMqBz@x@iCpBoAkD?cBbBgA|Bb@{Ch@uCfBsAhC}A{BPyBZiBfCkBtAaBtA]cDbAgCdBq@_DAqCz@sBL_Cs@qFg@sBeA{Br@oBzAoB}@uCb@yB`@oCf@oBBsBoB}FcB{Bd@iBf@}COqCOoBQaD{AkB_AsBaAoAwBeAsBuBe@cCHsCaDeBu@yBK}FkJqDoG{@mCYkE{@uTkAa[FiEZaGhAkG`BsEzE}FdBgAuFhA~C{ErBaCuBc@}BbAf@_DpD}BvBmAfAaDfAyBzEgEhAuChEy@jCMrEgBbB{@uAoEmBoESyChAaCrCsA|AqAt@mCiBq@gBd@kBJB_DhAmClAmCDaDrAoB`Cb@bBzATwCjBuApBM\\kFi@mEQaDvA_B~A{ABcDkAwB}B}@kB[mBqB}AuAw@aCv@`C|AtAvA`BlBd@jBd@`B|B`@pCiBzB{AzAmAxBvBnE\\vCaCnCsBN`@zDmBCeBw@uB_@aAbCQfDaCtFe@rChBXlBm@lB?e@|D}ApA{B`AqAjBIbDjArCtA`Ds@bEuCvAsCVaFv@oBXqBtGyBfAsAlE{ChCgBbA}A|AgAjCnBy@rCg@oArDeCxCxBByCbFuBvDyApF}@lKKzCnAn\\z@tTP`Dr@xC`ElHnDpG~A|AnCN`DnDxBVvBD|AzArAnCnC~AjB~@jB~@lBb@bCPtEVvBg@zBe@~CXpC`CdB`AxBY`Eu@pCi@dBr@rBc@pAgBrBr@|H|@~Br@nBItC_AnCe@sBtBi@pCo@nCrCmAnBeA`AyBlBeAhC]uCpCcArD_AfDbBiCbBcBpCYwAhBuA|BhBg@zBYpBc@_C`CkBvA|CKqAdBpBDdBdA`CbFpAbCcBmAn@nCvAnC{Bu@p@jDxAhBdAbEt@nCxA`ElBzBx@jC|@~B|AbB\\zCPdDp@pCt@|Db@~C|A~Ek@vDEvDTlDp@bFLnDS~DPxCAbGa@vCc@rGInDQhEiA~B@pEDtDn@tCuAgCVdDaAaC?~CdB`Fn@tE@`DtArCpAjBbD`A^zCAjDn@rCEdDtCpIwBwBhBpFjAlCbAbCxAfGz@hDjAfCfAdC}B}A`BzDvAtCzEpL|@vCzBChB}@pBAxBV~B_@|B{AzAqAxCOtBMxBJ~AgAnBL~AiBnBq@~AsB~AqAvBqAb@}Ct@eClAuBnBApAwBnA{BxAuBxBq@hCUhBi@lCA~BeAdBeApCcChBi@`BpA|Bf@jBOhAqCzBeA|AoAlAwCbBmAhDBxBM|Bg@nCkB`BiAnBr@lC|ApB\\oBdDgBl@nPfCbDSrB_AvCsCi@|IjFInB}AbBiCrAuB|AgCb@yCPgDv@sCtA_BfCm@lBv@dB~@n@hCiA\\"},
+    "langhe": {"km": 56.8, "seconds": 3214, "legs": [1074, 2140],
+           "shape": "yuyoGel`p@_Ce@yBDmBjCbB|@q@jFpAvBt@rC|C`DxBvAbEpBzBf@zApD^`DhBz@zAlClAfDfAzCbAnGr@vF^xCp@xCp@~Dv@|Dn@xChAnEt@pDh@dED|CcAbC}Cf@uCZyBzAsAjCs@`Dy@vEc@pDSnEN~C|@dDjBpBnCvB`B~A~[la@rAhBtChEjBzClBtErBxFtAtC`BpAzBj@rBb@dBjA|BhClFvGvDzEtE|FfFpGfBdCrBzCfBbCrA~BlAnCbCIfB{@rBSrIvA~Cl@dPtCbHrApBl@nB|@lDrBfCzAtBjArB~A`CdArFhDpBjAtB`AfCl@vFv@|Dn@xRbCdMnBtOnBxEl@tB\\lG~@fEl@xBX|OlB~Dn@lGdBvB|AfBrAjCnBfCnBbBnAlJbHlHrFrHvFzIxGbBdBrAfEV~FIpGz@hDlBlB`GvFlG`GnBlB|AxAxAfBjCjAhPbJxF~CzL|GhEdCrC~AjCrDnC|EvAlCvAzC~C|F|BXvC`AxAnBL`EpAdBnBzBDfDhBp@tA~A~@iCAgDg@uCpB?~ApCeBrA_AzBmBrAoBw@[kDcAqCiB_A]kDm@yCyBgByCI_FgHwA{CwAmCoC}EuAsBuDsC}EqC{L}GyF_DcNuHeDoB}AqAeCyBoBmBiF_FeHyGmBmB{@iDFmE?wDk@yEgBoDuKiIsHwFoF_EkLwIcBoAeCmBeBsAoBwAeBsAkFuBsGcAsNcBcDc@gEm@mG_AuB]_CWoPyByL_BqSuCqFy@wFw@gCm@uBaAqBkAiDwBqBkBuCgAmDoBgC{AgC}AuCsAqBm@cHsA}LyBgGiA}FaAmCe@wCa@_Ci@qBiB}E{FgFgG}EgGyEaGsDwE{CyDoHiJcEiFwAeBoCoDwCsDeDaEaC{Cu]mc@uE_G_EcFgDgEiFuGoMeP_B}BuA_CeA{BiBoE}CiIiC_HaDaIwAeE}@iDk@gDaAsH{D_[qAmKeB}N}@yFu@wC_AkCcBgDoBkCaC_CkVmT}FiFoHuGcD_DaCqCwGuI{QsUmHmIkKsLoHeImG{GuGeHwA}AaEmEmLmMeJcKcHyHsHeIoKoLaDkDsEyEmCwCmCuC_D_DeHaH}G{GgFaFiEkE}CaDiBoBeCwCsBgCqC{DiCuDqAqBwBmD}CcF_C}DkCmEeDoFcCyDuB_DkBmCsAeBaCsCeCqCqCwC}CyCcDiDkBsBkD}E_BeBiByAcB}@kEwDsCsC}C}CwBwBqDmDeDeDeDgDoCkCyC{CwCsCgCgCoDoDgBiByEoFqBiCyBgDoBgDiBmDuBwEcBcEiBuEyByFcCaGgCsFgAyBiCmEwFmIqDqDoEwDoD{BiEyBuEaBiD}@aK{BiJiBwKaC{MoCoFiAqB_@oE_AqIoByF}AwEyAiF}BuE_CiDuB}EgDsEyDiDgD{CeDaBqBwAiBiDiEqGsImHkKcD{EoDiGgCwEgHmNqEyImA_CaCmEwGkMsK_T}DcI{GsN}H{PiEeJkD_IwCoGwCmGgAmCaDeHaA{CsBiJqAuHaAoGcA_Fs@sCmA}D{AkDoAaCoAsBiAsBeCyDgCiDmCyCkCsCsCkC_EsDcDyBwFkEmk@mc@qQ_NqG}EaJeHaDcCiB_AmBq@iBYmBWwIeAmFs@gFaAmC{@eCeAaFiD}ByBoBaC{DwGiAkCeAkCy@aCeAkDaBuFcA_E_GnCkBj@wHtBgJjCiG~A_FbA}Dl@cH`AkCh@iBT{Dn@_Dd@cC^aC^kCd@uB\\cDh@cEh@{B\\mDf@_Dd@kCb@oBHcAgC_AaCoCd@{BnA]xDN`DmCQ{Bn@sAfCmA`CWjC"},
+}
+
+
 
 def demo_profile(tour_pending=False, welcomed=True, weather=True):
+    units = None if LANG == "en" else "KM"
     now = int(time.time() * 1000)
     day = 86_400_000
     today = int(time.time() // 86400)
@@ -465,20 +493,23 @@ def demo_profile(tour_pending=False, welcomed=True, weather=True):
 
     rides = [
         {
-            "id": "demo-como", "name": "Lake Como loop", "savedAt": now - 2 * day, "km": 62.0, "seconds": 6000,
+            "id": "demo-como", "name": "Lake Como loop", "savedAt": now - 2 * day, "km": ROADS["como"]["km"], "seconds": ROADS["como"]["seconds"],
+            "legSeconds": ROADS["como"]["legs"], "routeShape": ROADS["como"]["shape"],
             "source": "PLANNED", "favourite": True, "date": today + 1,
             "stops": [stop("Como", 45.8081, 9.0852, time=540), stop("Bellagio", 45.9866, 9.2573, purpose="LUNCH", pause=45),
                       stop("Lecco", 45.8566, 9.3977)],
             "version": {"rideId": "demo-como-id", "number": 1, "note": "", "updatedAt": now - 2 * day},
         },
         {
-            "id": "demo-stelvio", "name": "Stelvio day", "savedAt": now - 9 * day, "km": 118.0, "seconds": 9000,
+            "id": "demo-stelvio", "name": "Stelvio day", "savedAt": now - 9 * day, "km": ROADS["stelvio"]["km"], "seconds": ROADS["stelvio"]["seconds"],
+            "legSeconds": ROADS["stelvio"]["legs"], "routeShape": ROADS["stelvio"]["shape"],
             "source": "PLANNED", "ridden": [now - 30 * day, now - 9 * day],
             "stops": [stop("Bormio", 46.4672, 10.3704), stop("Passo dello Stelvio", 46.5286, 10.4532),
                       stop("Bormio", 46.4672, 10.3704)],
         },
         {
-            "id": "demo-langhe", "name": "Langhe weekend", "savedAt": now - 20 * day, "km": 84.0, "seconds": 7200,
+            "id": "demo-langhe", "name": "Langhe weekend", "savedAt": now - 20 * day, "km": ROADS["langhe"]["km"], "seconds": ROADS["langhe"]["seconds"],
+            "legSeconds": ROADS["langhe"]["legs"], "routeShape": ROADS["langhe"]["shape"],
             "source": "PLANNED", "ridden": [now - 40 * day],
             "stops": [stop("Alba", 44.7008, 8.0357), stop("Barolo", 44.6103, 7.9440), stop("Asti", 44.9009, 8.2064)],
         },
@@ -497,7 +528,8 @@ def demo_profile(tour_pending=False, welcomed=True, weather=True):
         "bikes": [{"id": "bike-1", "name": "Yamaha Tracer 9", "type": "TOURING", "engine": "OVER_150", "tankLitres": 18.0,
                    "kmPerLitre": 18.0, "odometerKm": 12400, "tyres": "Michelin Road 6"}],
         "defaultBikeId": "bike-1",
-        "settings": {"photoSpots": True, "tourPending": tour_pending, "weatherForecast": weather},
+        "settings": {"photoSpots": True, "tourPending": tour_pending, "weatherForecast": weather,
+                     **({"units": units} if units else {})},
     }
 
 
@@ -608,8 +640,7 @@ def setup(dev, apk_dir, rep):
     dev.sh("settings put global hide_error_dialogs 1")
     dev.sh("settings put system accelerometer_rotation 0")
     # Stable English strings: the app follows the phone's language by default.
-    out = dev.sh(f"cmd locale set-app-locales {PKG} --locales en-US")
-    dev.sh("setprop persist.sys.locale en-US")
+    out = dev.sh(f"cmd locale set-app-locales {PKG} --locales {LOCALES[LANG]}")
     dev.adb("emu", "geo", "fix", str(HOME_LON), str(HOME_LAT))
     ver = dev.sh(f"dumpsys package {PKG}")
     m = re.search(r"versionName=(\S+)", ver)
@@ -678,7 +709,7 @@ def flow_tour(dev, rep):
         dev.pause(2.0)
         for step in (1, 2, 3):
             nodes = dev.dump(f"tour_step{step}")
-            progress = [n.label for n in nodes if re.search(r"Step \d+ of \d+", n.label)]
+            progress = [n.label for n in nodes if re.search(r"\d+ (of|di|von|de|sur) \d+", n.label)]
             dev.shot(f"tour_02_step{step}")
             rep.note(name, f"step {step}: " + (progress[0] if progress else "no progress label") + " | " +
                      " / ".join(n.label for n in nodes if n.label and len(n.label) > 12)[:160])
@@ -702,7 +733,7 @@ def flow_main_map(dev, rep):
     dev.seed(demo_profile())
     with record(dev, name, limit=60):
         dev.launch()
-        dev.wait_for(re.compile(r"Map"), 60)
+        dev.wait_for(T("nav_map"), 60)
         dev.clear_overlays()
         dev.open_map()
         dev.pause(6.0)  # tiles
@@ -729,7 +760,7 @@ def flow_plan(dev, rep):
     dev.adb("emu", "geo", "fix", str(HOME_LON), str(HOME_LAT))
     with record(dev, name):
         dev.launch()
-        dev.wait_for(re.compile(r"Map"), 60)
+        dev.wait_for(T("nav_map"), 60)
         dev.clear_overlays()
         dev.open_map()
         dev.pause(5.0)
@@ -794,7 +825,7 @@ def flow_plan(dev, rep):
             texts = [n.label for n in nodes if re.search(r"road data|Calculating|straight lines|No road|Downloading|Network|space", n.label, re.I)]
             if texts:
                 status_line = texts[0]
-            if find(nodes, re.compile(r"No road data|not covered|straight lines|Network error|not enough free space|No road found", re.I), "search"):
+            if find(nodes, re.compile(r"No road data|not covered|straight lines|Network error|not enough free space|No road found|Nessun dato|non copert|linee rette|Errore di rete|spazio|Nessuna strada", re.I), "search"):
                 break
             time.sleep(4)
         dev.shot("plan_05_route")
@@ -869,7 +900,7 @@ def flow_ride_link(dev, rep):
 
 
 def nav_settings(dev):
-    dev.tap_label(re.compile(r"You", re.I), 15, count=False)
+    dev.tap_label(T("nav_you"), 15, count=False)
     dev.pause(1.2)
     dev.tap_label(T("settings_title"), 10, count=False)
     dev.pause(1.5)
@@ -884,7 +915,7 @@ def flow_settings(dev, rep):
     bad_total, results = [], []
     with record(dev, name):
         dev.launch()
-        dev.wait_for(re.compile(r"You"), 60)
+        dev.wait_for(T("nav_you"), 60)
         dev.clear_overlays()
         dev.pause(1.5)
         nav_settings(dev)
@@ -956,7 +987,7 @@ def nav_back_to_settings(dev):
 
 def open_saved_ride(dev, title_rx):
     dev.to_top()
-    dev.tap_label(re.compile(r"Rides", re.I), 15, count=False)
+    dev.tap_label(T("nav_rides"), 15, count=False)
     dev.pause(1.5)
     dev.tap_label(title_rx, 15, mode="search", count=False)
     dev.pause(2.5)
@@ -1016,7 +1047,7 @@ def flow_weather(dev, rep):
             state = "still loading after 20 s"
         elif find(nodes, T("weather_none")):
             state = "no forecast for these times"
-        elif find(nodes, re.compile(r"Dry,|Rain likely|Wind up to", re.I), "search"):
+        elif find(nodes, prefix("weather_sum_dry", "weather_sum_rain", "weather_sum_wind"), "search"):
             state = "forecast shown"
         else:
             state = "section shown, no forecast line"
@@ -1047,7 +1078,7 @@ def flow_weather(dev, rep):
                 time.sleep(1.5)
             nodes3 = dev.dump("weather_next_day")
             dev.shot("weather_03_next_day")
-            day = [n.label for n in nodes3 if re.match(r"Ride day", n.label)]
+            day = [n.label for n in nodes3 if re.match(r"(Ride day|Giorno)", n.label)]
             rep.note(name, "after next day: " + (day[0] if day else "?"))
             prev = find(nodes3, T("weather_prev_day"))
             if prev:
@@ -1102,7 +1133,7 @@ def flow_showcase(dev, rep):
     dev.seed(demo_profile())
     with record(dev, name, limit=120):
         dev.launch()
-        dev.wait_for(re.compile(r"Map"), 60)
+        dev.wait_for(T("nav_map"), 60)
         dev.clear_overlays()
         dev.open_map()
         dev.pause(4.0)
@@ -1117,7 +1148,7 @@ def flow_showcase(dev, rep):
         except LookupError:
             rep.note(name, "layers button not found")
         try:
-            dev.tap_label(re.compile(r"Rides", re.I), 10, count=False)
+            dev.tap_label(T("nav_rides"), 10, count=False)
             dev.pause(2.0)
             dev.shot("showcase_03_rides")
             dev.tap_label(re.compile(r"Stelvio day", re.I), 10, mode="search", count=False)
@@ -1131,7 +1162,7 @@ def flow_showcase(dev, rep):
         except LookupError as e:
             rep.note(name, f"rides part skipped: {e}")
         try:
-            dev.tap_label(re.compile(r"You", re.I), 10, count=False)
+            dev.tap_label(T("nav_you"), 10, count=False)
             dev.pause(2.0)
             dev.shot("showcase_06_you")
             dev.pause(1.5)
@@ -1160,10 +1191,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apk-dir", default="android-apks")
     ap.add_argument("--out", default="ui-audit")
+    ap.add_argument("--lang", default="en", choices=sorted(LOCALES), help="app language; anything but en also sets metric units")
     ap.add_argument("--only", default="", help="comma separated flow names")
     args = ap.parse_args()
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
+    global LANG
+    LANG = args.lang
     load_strings()
     dev = Device(out)
     rep = Report()
@@ -1189,7 +1223,7 @@ def main():
                    if os.path.isfile(p) and not p.endswith(".xml"))
     header = [f"- Date: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
               f"- App: {rep.version} ({rep.apk})",
-              f"- Screen: {dev.w}x{dev.h}, {int(dev.density * 160)} dpi, language forced to English",
+              f"- Screen: {dev.w}x{dev.h}, {int(dev.density * 160)} dpi, app language {LANG}, units {'automatic' if LANG == 'en' else 'metric'}",
               "- PASS / FAIL / UNKNOWN: UNKNOWN means the audit could not measure it on the emulator (see Evidence and Notes)."]
     rep.write(os.path.join(out, "report.md"), header, files)
     print(open(os.path.join(out, "report.md"), encoding="utf-8").read())

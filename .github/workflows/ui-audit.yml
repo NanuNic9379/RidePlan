@@ -4,12 +4,20 @@ name: UI audit
 # UI redesign epic (#497) and records screenshots and clips (usable for social reels).
 # Result: the `ui-audit` artifact (screenshots, clips, report.md) and the report in the run summary.
 on:
+  pull_request:
+    paths: [".github/workflows/ui-audit.yml", "scripts/ui_audit.py"]
   workflow_dispatch:
     inputs:
       ci_run_id:
         description: "Reuse the debug APK of this CI run (its rideplan-android-debug artifact) instead of building it; empty = build this ref"
         required: false
         default: ""
+      lang:
+        description: "App language of the capture: en (default) or it (Italian, metric units: km, C, km/h)"
+        required: false
+        default: "en"
+        type: choice
+        options: [en, it]
       flows:
         description: "Only these flows, comma separated (first_launch,tour,main_map,plan_ride,ride_link,weather,settings,showcase); empty = all"
         required: false
@@ -36,26 +44,26 @@ jobs:
           # Full history: the version code is the commit count.
           fetch-depth: 0
       - name: Debug APK from an earlier CI run
-        if: inputs.ci_run_id != ''
+        if: inputs.ci_run_id != '' || github.event_name == 'pull_request' # TEMP-ITERATE
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.ci_run_id }}
+          RUN_ID: ${{ inputs.ci_run_id || '49494888582' }} # TEMP-ITERATE
         run: gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name rideplan-android-debug --dir android-apks
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: inputs.ci_run_id == ''
+        if: inputs.ci_run_id == '' && github.event_name != 'pull_request' # TEMP-ITERATE
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        if: inputs.ci_run_id == ''
+        if: inputs.ci_run_id == '' && github.event_name != 'pull_request' # TEMP-ITERATE
       - name: NDK to strip debug symbols from native libraries
-        if: inputs.ci_run_id == ''
+        if: inputs.ci_run_id == '' && github.event_name != 'pull_request' # TEMP-ITERATE
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" > /dev/null
       - name: Build the debug APK
-        if: inputs.ci_run_id == ''
+        if: inputs.ci_run_id == '' && github.event_name != 'pull_request' # TEMP-ITERATE
         run: bash scripts/gradle-retry.sh --console=plain :androidApp:assembleDebug
       - name: Collect the APK
-        if: inputs.ci_run_id == ''
+        if: inputs.ci_run_id == '' && github.event_name != 'pull_request' # TEMP-ITERATE
         run: |
           mkdir -p android-apks
           cp androidApp/build/outputs/apk/github/debug/*.apk android-apks/
@@ -68,6 +76,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           FLOWS: ${{ inputs.flows }}
+          AUDIT_LANG: ${{ inputs.lang || 'it' }} # TEMP-ITERATE
         with:
           api-level: 35
           target: google_apis
@@ -76,7 +85,7 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: python3 scripts/ui_audit.py --apk-dir android-apks --out ui-audit --only "$FLOWS"
+          script: python3 scripts/ui_audit.py --apk-dir android-apks --out ui-audit --lang "$AUDIT_LANG" --only "$FLOWS"
       - name: Report in the run summary
         if: always()
         run: |
