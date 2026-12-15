@@ -43,6 +43,7 @@ import io.github.nanunic9379.rideplan.personal.BackgroundRestart
 import io.github.nanunic9379.rideplan.personal.BackgroundRideRecord
 import io.github.nanunic9379.rideplan.personal.DetectionNotice
 import io.github.nanunic9379.rideplan.personal.DetectionPlan
+import io.github.nanunic9379.rideplan.profile.countOdometer
 import io.github.nanunic9379.rideplan.personal.DetectionPower
 import io.github.nanunic9379.rideplan.personal.DetectionRestart
 import io.github.nanunic9379.rideplan.personal.MovementEvent
@@ -104,7 +105,9 @@ object RideDetectionRuntime {
 
     /** What the background service has to do now: each setting on its own, crashes only with a contact to warn. */
     fun plan(context: Context): DetectionPlan =
-        DetectionPlan.of(enabled(context), crashEnabled(context), store(context).data.settings.emergency)
+        store(context).data.settings.let { s ->
+            DetectionPlan.of(enabled(context), crashEnabled(context), s.emergency, odometerOnly = s.detectionOdometerOnly)
+        }
 
     fun hasLocation(context: Context): Boolean =
         listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -335,7 +338,7 @@ class AutomaticRideService : Service() {
             return
         }
         // Stats turned off during a ride: what was recorded is saved, the movement starts over.
-        if (previous.recordRides && !next.recordRides && recorder != null) {
+        if (previous.followsRides && !next.followsRides && recorder != null) {
             scope.launch { endMovement() }
         } else if (moving && !navigationPaused) {
             val wanted = next.needsSensors(settings?.leanStats == true)
@@ -367,16 +370,16 @@ class AutomaticRideService : Service() {
     }
 
     private fun publish() {
-        RideDetectionRuntime.publish(RideDetectionRuntime.enabled(this), if (plan.recordRides) status else RideDetectionStatus.OFF)
+        RideDetectionRuntime.publish(RideDetectionRuntime.enabled(this), if (plan.followsRides) status else RideDetectionStatus.OFF)
         if (started) getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification())
     }
 
     private fun notification(): Notification {
         val text = when {
             status == RideDetectionStatus.NAVIGATION ->
-                getString(if (plan.recordRides) R.string.auto_ride_notification_navigation else R.string.detect_notification_navigation_crash)
+                getString(if (plan.followsRides) R.string.auto_ride_notification_navigation else R.string.detect_notification_navigation_crash)
             status == RideDetectionStatus.RECORDING -> getString(R.string.auto_ride_notification_recording)
-            plan.recordRides && plan.detectCrashes -> getString(R.string.detect_notification_both)
+            plan.followsRides && plan.detectCrashes -> getString(R.string.detect_notification_both)
             plan.detectCrashes -> getString(R.string.detect_notification_crash)
             else -> getString(R.string.auto_ride_notification_waiting)
         }
@@ -476,10 +479,13 @@ class AutomaticRideService : Service() {
     private fun prepareMovement() {
         // Read again at every movement: a lean setting changed while the service runs counts at once.
         val s = RideDetectionRuntime.store(this).data.settings.also { settings = it }
-        if (plan.recordRides) {
+        if (plan.followsRides) {
             recorder = TrackRecorder()
-            motion = if (s.leanStats) MotionSamples() else null
-            raw = if (s.leanStats || s.keepRawRide) RideRecording(files).also { it.begin() } else null
+            // Counting km for the odometer needs the GPS only: no lean statistics, no raw recording.
+            if (plan.recordRides) {
+                motion = if (s.leanStats) MotionSamples() else null
+                raw = if (s.leanStats || s.keepRawRide) RideRecording(files).also { it.begin() } else null
+            }
         }
         noSensors = false
         if (plan.needsSensors(s.leanStats) && !startMotion()) noSensors = s.leanStats
@@ -551,6 +557,11 @@ class AutomaticRideService : Service() {
         val now = System.currentTimeMillis()
         val points = track.decoded().map { it.point }
         if (points.size < 2) return
+        // "Odometer only" (#573): the km count for the default bike, the ride itself is not kept.
+        if (plan.odometerOnly) {
+            RideDetectionRuntime.store(this).update { it.countOdometer(track, null) }
+            return
+        }
         // Only the figures by default: the road between planned rides is not kept unless the rider asks (#505).
         val keepRoute = RideDetectionRuntime.store(this).data.settings.keepBackgroundRoute
         val ride = Ride(

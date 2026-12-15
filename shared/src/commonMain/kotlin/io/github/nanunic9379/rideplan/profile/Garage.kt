@@ -142,6 +142,8 @@ data class Bike(
      * (#296). Kept in the profile and its backup, never in a shared ride.
      */
     val tyres: String = "",
+    /** Add the km of the rides recorded for this bike to its odometer (#573), see [RideOdometer]. */
+    val odometerFromRides: Boolean = false,
 ) {
     /** Kilometres on a full tank (or charge); null when it is not known. */
     val rangeKm: Int?
@@ -328,6 +330,11 @@ data class AppSettings(
      * (distance, time, speed, lean bands) are saved, not where the rider went between planned rides.
      */
     val keepBackgroundRoute: Boolean = false,
+    /**
+     * The background detection only counts km for the odometer (#573): rides are detected, added to
+     * the odometer of the default bike and not kept in the log. Needs the automatic detection on.
+     */
+    val detectionOdometerOnly: Boolean = false,
     /**
      * A ride recorded in the background that follows the road of a saved ride becomes another
      * time done of it instead of a new ride (#577).

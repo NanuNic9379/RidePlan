@@ -1837,6 +1837,50 @@ def flow_ride_updated(dev, rep):
         if find(dev.dump(), T("tag_updated")):
             raise LookupError("Updated badge still shown after Got it")
     attempt(dev, rep, f, "got_it", got_it)
+def flow_odometer(dev, rep):
+    """Rides feed the odometer (#573): the bike's switch under the odometer, and the detection's "Odometer only" option."""
+    f = "odometer"
+    dev.seed(maintenance_profile())
+    dev.launch()
+    dev.wait_for(T("nav_you"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+
+    def bike_switch():
+        dev.to_top()
+        tap_text(dev, T("nav_you"), mode="full")
+        dev.pause(1.5)
+        tap_text(dev, T("garage_title"), mode="search")
+        dev.pause(1.5)
+        tap_text(dev, re.compile("Yamaha Tracer 9", re.I), mode="search")
+        dev.pause(1.5)
+        hit, _ = dev.scroll_to(T("bike_odometer_from_rides"), mode="search", tries=10, top=700)
+        if not hit:
+            raise LookupError("odometer switch not found")
+        snap(dev, "odometer_1_bike", 1.0)
+    attempt(dev, rep, f, "bike_switch", bike_switch)
+
+    def detection_option():
+        dev.seed(demo_profile())
+        dev.launch()
+        dev.wait_for(T("nav_you"), 60)
+        dev.clear_overlays()
+        dev.pause(2.0)
+        nav_settings(dev)
+        dev.tap_label(T("settings_group_riding"), 10, count=False)
+        dev.pause(1.5)
+        # The title is also the switch's description: tap the row's text side, which opens its sheet.
+        hit, _ = dev.wait_for(T("auto_ride_title"), 10, "search")
+        if not hit:
+            raise LookupError("detection row not found")
+        dev.tap(int(dev.w * 0.15), (hit.t + hit.b) // 2, count=False)
+        dev.pause(1.5)
+        snap(dev, "odometer_2_detection_sheet", 1.0)
+        hit, _ = dev.scroll_to(T("auto_ride_odometer_only"), mode="search", tries=6, top=500)
+        if not hit:
+            raise LookupError("odometer only option not found")
+        snap(dev, "odometer_3_odometer_only", 1.0)
+    attempt(dev, rep, f, "detection_option", detection_option)
 def flow_nostr(dev, rep):
     """Unpublishing a ride from Nostr (#97): the Nostr sheet of a published ride, the confirmation, Cancel.
     nostr.json is seeded with a dummy signer key: nothing is signed or sent, the removal is never confirmed."""
@@ -2004,6 +2048,7 @@ FLOWS = [
     ("settings_search", flow_settings_search),
     ("rides_sort", flow_rides_sort),
     ("maintenance", flow_maintenance),
+    ("odometer", flow_odometer),
     ("ride_updated", flow_ride_updated),
     ("nostr", flow_nostr),
     ("nostr_profile", flow_nostr_profile),

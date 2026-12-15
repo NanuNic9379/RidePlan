@@ -2112,6 +2112,10 @@
     <string name="maintenance_details">Chiedi i dettagli dell'intervento</string>
     <string name="maintenance_details_text">Premendo Fatto si apre il libretto per scrivere cosa hai fatto, quando e a quanti km. Spento, Fatto registra subito il promemoria, senza modulo.</string>
     <string name="whats_new_627_logbook">Un libretto di manutenzione per ogni moto: tocca i lavori fatti (tagliando, gomme, catena o un singolo lavoro), poi aggiungi data, km, chi l'ha fatto e il costo. I promemoria si aggiornano da soli e ogni intervento si può modificare o eliminare. Il modulo si spegne dalla sezione Manutenzione della moto.</string>
+    <string name="auto_ride_odometer_only">Solo contachilometri</string>
+    <string name="auto_ride_odometer_only_text">I giri vengono rilevati solo per aggiungere i km al contachilometri della moto predefinita (se ha l\u2019interruttore dei giri acceso). Non restano nel registro e le statistiche di inclinazione non vengono registrate.</string>
+    <string name="bike_odometer_from_rides">Contachilometri dai giri</string>
+    <string name="bike_odometer_from_rides_text">Aggiunge al contachilometri di questa moto i km dei giri registrati: quelli rilevati in background e quelli che navighi o registri tu. Ogni giro conta una volta sola; eliminare un giro non toglie i suoi km.</string>
     <string name="nostr_profile_title">Il tuo profilo</string>
     <string name="nostr_profile_intro">Gli altri possono vedere un soprannome e la tua moto accanto ai tuoi giri. È tutto vuoto finché non lo compili, e viene pubblicato solo ciò che aggiungi.</string>
     <string name="nostr_profile_nickname">Soprannome</string>
