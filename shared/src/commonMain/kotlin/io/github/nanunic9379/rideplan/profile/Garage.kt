@@ -299,6 +299,8 @@ data class AppSettings(
     val ztlWarningM: Int = 500,
     /** Periodic GitHub update notifications; requires explicit opt-in and Android notification permission. */
     val backgroundUpdateChecks: Boolean = false,
+    /** "Updated" badge on the rides of the list that got a newer version, until "Got it" (#87). */
+    val updatedBadge: Boolean = true,
     /** Show locally saved photographer spots on the map (#254). */
     val photoSpots: Boolean = false,
     /** Show the current Android media session while navigating. Media text is never saved. */

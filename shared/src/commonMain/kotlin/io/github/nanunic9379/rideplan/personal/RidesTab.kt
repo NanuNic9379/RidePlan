@@ -115,7 +115,10 @@ import io.github.nanunic9379.rideplan.resources.sort_longest
 import io.github.nanunic9379.rideplan.resources.sort_name
 import io.github.nanunic9379.rideplan.resources.sort_not_done
 import io.github.nanunic9379.rideplan.resources.sort_title
+import io.github.nanunic9379.rideplan.resources.setting_updated_badge
+import io.github.nanunic9379.rideplan.resources.setting_updated_badge_sub
 import io.github.nanunic9379.rideplan.resources.tag_received
+import io.github.nanunic9379.rideplan.resources.tag_updated
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.ImportStatus
@@ -329,6 +332,7 @@ fun RidesTab(
                 RideRow(
                     saved,
                     titles[saved.id].orEmpty(),
+                    updated = RideFilter.showsUpdatedBadge(saved, data.settings.updatedBadge),
                     onOpen = { rides.open(Dest.RideDetail(saved.id)) },
                     onActions = { actionsFor = saved.id },
                     modifier = listItem(Modifier.padding(horizontal = 16.dp).staggerIn(first + i, stagger)),
@@ -405,7 +409,7 @@ private fun rideLine(saved: SavedRide, withStops: Boolean): String = buildList {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RideRow(saved: SavedRide, title: String, onOpen: () -> Unit, onActions: () -> Unit, modifier: Modifier = Modifier) {
+private fun RideRow(saved: SavedRide, title: String, updated: Boolean, onOpen: () -> Unit, onActions: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         modifier.fillMaxWidth().clip(Radius.Card).combinedClickable(role = Role.Button, onLongClick = onActions, onClick = onOpen),
         shape = Radius.Card,
@@ -425,13 +429,26 @@ private fun RideRow(saved: SavedRide, title: String, onOpen: () -> Unit, onActio
                 grid = 14.dp,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (saved.received != null) {
-                    Text(
-                        stringResource(Res.string.tag_received),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                        modifier = Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, Radius.Tag).padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
+                // Both tags share one line, so the badge never makes the row taller than a received ride.
+                if (saved.received != null || updated) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (saved.received != null) {
+                            Text(
+                                stringResource(Res.string.tag_received),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, Radius.Tag).padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                        if (updated) {
+                            Text(
+                                stringResource(Res.string.tag_updated),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.background(MaterialTheme.colorScheme.secondaryContainer, Radius.Tag).padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
@@ -519,6 +536,8 @@ private fun RideActionsSheet(
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            // The switch is here too, next to the badge it turns off, for lists too short to have "Sort and filter".
+            if (saved.update != null) UpdatedBadgeSwitch(store)
             if (canShare) {
                 NavRow(AppIcons.Share, stringResource(Res.string.share_gpx), onClick = { onShare(); onDismiss() }, end = {})
             }
@@ -541,6 +560,17 @@ private fun RideActionsSheet(
             }
         }
     }
+}
+
+/** The switch of the "Updated" badge (#87). */
+@Composable
+private fun UpdatedBadgeSwitch(store: ProfileStore) {
+    SwitchRow(
+        AppIcons.Refresh,
+        stringResource(Res.string.setting_updated_badge),
+        subtitle = stringResource(Res.string.setting_updated_badge_sub),
+        checked = store.data.settings.updatedBadge,
+    ) { on -> store.update { it.copy(settings = it.settings.copy(updatedBadge = on)) } }
 }
 
 /** "Delete" as a sheet row: in the error colour, last, apart from the rest. */
@@ -613,6 +643,7 @@ private fun SortSheet(store: ProfileStore, current: RideQuery, onChange: (RideQu
                 subtitle = null,
                 checked = q.chip == RideChip.FAVOURITES,
             ) { on -> q = q.copy(chip = if (on) RideChip.FAVOURITES else RideChip.ALL) }
+            UpdatedBadgeSwitch(store)
             val bikes = RideFilter.bikes(store.data)
             if (bikes.isNotEmpty()) {
                 SectionLabel(stringResource(Res.string.filter_bike))
