@@ -24,7 +24,7 @@ import kotlin.math.min
  * Real elements the guided tour (#295) can point at. Each one marks itself with
  * [Modifier.tourTarget]; when it is not on screen the step shows a card instead.
  */
-enum class TourTarget { NEW_RIDE, RIDES_SEARCH, PLAN, NAVIGATE, SHARE, GARAGE }
+enum class TourTarget { NEW_RIDE, PLAN, NAVIGATE, SHARE, GARAGE }
 
 /**
  * Where the tour targets are, in window coordinates. Elements report their bounds only while the

@@ -263,7 +263,7 @@ fun RidesTab(
                 if (tools) {
                     IconButton(
                         onClick = { searching = true },
-                        modifier = Modifier.size(Touch.Glove).tourTarget(TourTarget.RIDES_SEARCH),
+                        modifier = Modifier.size(Touch.Glove),
                     ) {
                         Icon(AppIcons.Search, contentDescription = stringResource(Res.string.rides_search), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -351,7 +351,7 @@ private fun NoRidesYet(rides: RideScreenState, actions: ImportActions?) {
         EmptyState(stringResource(Res.string.home_empty_title), stringResource(Res.string.home_empty_text))
         Button(
             onClick = { rides.startPlan() },
-            modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+            modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove).tourTarget(TourTarget.NEW_RIDE),
             shape = Radius.Control,
         ) {
             Icon(AppIcons.Route, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
