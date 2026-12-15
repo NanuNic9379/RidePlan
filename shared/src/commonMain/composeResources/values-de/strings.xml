@@ -127,6 +127,7 @@
     <string name="stop_edit_earlier">Früher</string>
     <string name="stop_edit_later">Später</string>
     <string name="stop_edit_remove">Entfernen</string>
+    <string name="map_add_stop_centre">Stopp in der Kartenmitte hinzufügen</string>
     <string name="stop_removed">Stopp entfernt</string>
     <string name="stop_edit_done">Fertig</string>
     <string name="route_cancel">Abbrechen</string>
