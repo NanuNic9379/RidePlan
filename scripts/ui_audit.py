@@ -252,11 +252,17 @@ class Device:
             if "dumped" in out.lower():
                 xml_text = self.adb("exec-out", "cat", "/sdcard/ui.xml")
                 if xml_text.strip().startswith("<?xml") or "<hierarchy" in xml_text:
+                    nodes = parse_dump(xml_text)
+                    anr = find(nodes, re.compile(r"Wait"), clickable=True) if find(nodes, re.compile(r".*isn't responding.*"), "search") else None
+                    if anr and tries > 0:
+                        self.tap_node(anr, count=False)
+                        time.sleep(2)
+                        continue
                     if tag:
                         self.n += 1
                         with open(os.path.join(self.dumps, f"{self.n:03d}_{tag}.xml"), "w", encoding="utf-8") as f:
                             f.write(xml_text)
-                    return parse_dump(xml_text)
+                    return nodes
             time.sleep(1.0)
         raise RuntimeError(f"uiautomator dump failed: {last.strip()[:200]}")
 
@@ -575,6 +581,8 @@ def setup(dev, apk_dir, rep):
     dev.sh("settings put global transition_animation_scale 0")
     dev.sh("settings put global animator_duration_scale 0")
     dev.sh("settings put secure show_ime_with_hard_keyboard 0")
+    # A slow software-rendered emulator can make the launcher or an app "not respond": no dialog over the audit.
+    dev.sh("settings put global hide_error_dialogs 1")
     dev.sh("settings put system accelerometer_rotation 0")
     # Stable English strings: the app follows the phone's language by default.
     out = dev.sh(f"cmd locale set-app-locales {PKG} --locales en-US")
