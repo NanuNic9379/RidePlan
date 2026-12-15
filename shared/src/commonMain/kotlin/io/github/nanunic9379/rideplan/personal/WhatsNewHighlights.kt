@@ -250,6 +250,7 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             536,
             listOf(Highlight(AppIcons.Tune, Res.string.whats_new_536_calmer_navigation)),
+        ),
         // Corners in town are tagged in the curve list and can be left out of the counts (#508).
         WhatsNewRelease(
             539,
