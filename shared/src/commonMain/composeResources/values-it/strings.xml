@@ -1977,4 +1977,9 @@
     <string name="lean_max_short">max %1$d°</string>
     <string name="whats_new_530_calmer_stats">Statistiche più calme: un solo numero grande per l’anno, tre riquadri e i km mese per mese. Giri preferiti, mese per mese e andamento della tecnica hanno pagine loro. Un’uscita mostra la strada e tre numeri; tutti i dati, curve e piega, il confronto e la qualità della registrazione sono a un tocco, e i file sono nel menu ⋮.</string>
     <string name="whats_new_532_rides_list">Elenco dei giri più ordinato: i tuoi giri in tre gruppi, Ricevuti, Da fare e Fatti, con una riga più compatta e un ⋮ per condividi, rinomina, l'ho fatto, preferiti, schermata Home ed elimina (funziona anche la pressione prolungata). Ricerca e filtri compaiono quando i giri sono tanti. La pagina del giro tiene un solo pulsante per la mappa e raccoglie tappe, scheda del giro, note e storico in una scheda. Un giro registrato dal telefono si apre con distanza, tempo in movimento e media, Statistiche e Rifallo.</string>
+    <string name="curve_show_details">Grafico e provenienza dei dati</string>
+    <string name="curve_hide_details">Nascondi grafico e fonti</string>
+    <string name="report_options">Opzioni</string>
+    <string name="report_preview">Nel rapporto</string>
+    <string name="whats_new_534_calmer_trends">Scheda curva, andamento della guida, tendenza della tecnica, modalità pista e rapporto del giro più calmi: prima l'essenziale, il grafico, le spiegazioni e le opzioni a un tocco.</string>
 </resources>

@@ -1977,4 +1977,9 @@
     <string name="lean_max_short">max. %1$d°</string>
     <string name="whats_new_530_calmer_stats">Ruhigere Statistiken: eine große Zahl für das Jahr, drei Kacheln und die km Monat für Monat. Lieblingstouren, Monat für Monat und der Technikverlauf haben eigene Seiten. Eine Ausfahrt zeigt ihre Strecke und drei Werte; alle Daten, Kurven und Schräglage, der Vergleich und die Aufzeichnungsqualität sind einen Tipp entfernt, die Dateien stehen im ⋮-Menü.</string>
     <string name="whats_new_532_rides_list">Aufgeräumte Tourenliste: deine Touren in drei Gruppen, Empfangen, Offen und Gefahren, mit einer kompakteren Zeile und einem ⋮ für Teilen, Umbenennen, Gefahren, Favoriten, Startbildschirm und Löschen (langes Drücken geht auch). Suche und Filter erscheinen, sobald du viele Touren hast. Die Tourenseite hat einen Knopf für die Karte und fasst Stopps, Tourenblatt, Notizen und Verlauf in einer Karte zusammen. Eine vom Handy aufgezeichnete Tour öffnet sich mit Distanz, Fahrzeit und Schnitt, Statistik und Nochmal fahren.</string>
+    <string name="curve_show_details">Diagramm und Herkunft der Daten</string>
+    <string name="curve_hide_details">Diagramm und Quellen ausblenden</string>
+    <string name="report_options">Optionen</string>
+    <string name="report_preview">Im Bericht</string>
+    <string name="whats_new_534_calmer_trends">Ruhigere Kurvenseite, Fahrtrends, Technik-Trend, Streckenmodus und Fahrtbericht: zuerst das Wesentliche, Diagramm, Erklärungen und Optionen einen Tipp entfernt.</string>
 </resources>

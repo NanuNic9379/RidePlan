@@ -130,8 +130,23 @@ fun TrackModePage(
     val session = rides.circuitSession
     SubPage(stringResource(Res.string.track_mode_title), onBack = { rides.back() }) {
         session?.let { SessionCard(it, rides) }
-        NoteCard(AppIcons.Info, stringResource(Res.string.track_intro), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
-        NoteCard(AppIcons.Warning, stringResource(Res.string.track_only_circuit), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
+        // The start button comes first (#522): with one circuit it is right here, with more each row has its own.
+        val only = data.circuits.singleOrNull()
+        if (only != null) {
+            val busy = session?.active == true || navigation == null || rides.navigating
+            Button(
+                onClick = {
+                    val nav = navigation ?: return@Button
+                    scope.launch { startSession(store, rides, nav, only) }
+                },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+                shape = Radius.Control,
+            ) {
+                Icon(AppIcons.Play, contentDescription = null)
+                Text(stringResource(Res.string.track_start_session), Modifier.padding(start = 8.dp))
+            }
+        }
 
         SectionLabel(stringResource(Res.string.track_circuits))
         if (data.circuits.isEmpty()) {
@@ -185,6 +200,9 @@ fun TrackModePage(
                 Text(stringResource(Res.string.track_add_circuit), Modifier.padding(start = 8.dp))
             }
         }
+        // What track mode is, where it works and how precise it is: below what you do with it.
+        NoteCard(AppIcons.Info, stringResource(Res.string.track_intro), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
+        NoteCard(AppIcons.Warning, stringResource(Res.string.track_only_circuit), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
         NoteCard(AppIcons.Info, stringResource(Res.string.track_precision), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
     }
     deleting?.let { c ->

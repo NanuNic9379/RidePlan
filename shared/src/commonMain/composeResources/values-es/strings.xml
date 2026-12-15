@@ -1984,4 +1984,9 @@
     <string name="lean_max_short">máx. %1$d°</string>
     <string name="whats_new_530_calmer_stats">Estadísticas más tranquilas: un solo número grande para el año, tres recuadros y los km mes a mes. Rutas favoritas, mes a mes y la evolución de la técnica tienen sus propias páginas. Una salida muestra su carretera y tres cifras; todos los datos, curvas e inclinación, la comparación y la calidad de la grabación están a un toque, y los archivos en el menú ⋮.</string>
     <string name="whats_new_532_rides_list">Una lista de rutas más ordenada: tus rutas en tres grupos, Recibidas, Por hacer y Hechas, con una fila más compacta y un ⋮ para compartir, renombrar, la hice, favoritas, pantalla de inicio y eliminar (también con una pulsación larga). La búsqueda y los filtros aparecen cuando tienes muchas rutas. La página de la ruta deja un solo botón para el mapa y reúne paradas, hoja de ruta, notas e historial en una tarjeta. Una ruta grabada por el móvil se abre con distancia, tiempo en movimiento y media, Estadísticas y Repetirla.</string>
+    <string name="curve_show_details">Gráfico y origen de los datos</string>
+    <string name="curve_hide_details">Ocultar gráfico y fuentes</string>
+    <string name="report_options">Opciones</string>
+    <string name="report_preview">En el informe</string>
+    <string name="whats_new_534_calmer_trends">Ficha de curva, tendencias de conducción, tendencia de técnica, modo circuito e informe del recorrido más tranquilos: primero lo esencial, el gráfico, las explicaciones y las opciones a un toque.</string>
 </resources>
