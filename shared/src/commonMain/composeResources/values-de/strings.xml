@@ -1263,8 +1263,6 @@
     <string name="tour_garage_text">Lege deine Motorräder unter Du, Garage an, mit den Reifen und dem Tag der Montage. Trage den Kilometerstand ein, und RidePlan erinnert dich, wenn Kette, Öl, Reifen oder Bremsen fällig sind.</string>
     <string name="tour_outing_title">Jede Ausfahrt, Kurve für Kurve</string>
     <string name="tour_outing_text">Schalte Kurven und Schräglage unter Einstellungen, Fahrstatistik, ein, und jede navigierte Ausfahrt bekommt eine eigene Seite: die Straße nach Schräglage eingefärbt, eine Wiedergabe zum Durchspulen und die Fahrbahn. Tippe auf eine Kurvennummer und sieh Schräglage, Tempo und Bremsen auf einer Zeitlinie. Schätzungen des Handys zum Zurückschauen, keine Note.</string>
-    <string name="tour_track_title">Rennstreckenmodus</string>
-    <string name="tour_track_text">Starte auf einer Rennstrecke eine Session, und RidePlan teilt die Runden von selbst, wenn du die Startlinie überquerst. Zum Lernen, nicht zum Wettkampf. Du schaltest ihn unter Einstellungen, Unterwegs, ein.</string>
     <string name="tour_stats_title">Statistik und Verlauf</string>
     <string name="tour_stats_text">Unter Du öffnen die drei Kacheln deine Statistik: km Monat für Monat und wie sich dein Fahren von Ausfahrt zu Ausfahrt verändert. Filtere nach Motorrad oder Fahrbahn.</string>
     <string name="tour_report_title">PDF-Fahrtbericht</string>

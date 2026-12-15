@@ -1264,8 +1264,6 @@
     <string name="tour_garage_text">Add your bikes in You, Garage, with the tires and the day you fitted them. Set the odometer and RidePlan reminds you when chain, oil, tires or brakes are due.</string>
     <string name="tour_outing_title">Each outing, curve by curve</string>
     <string name="tour_outing_text">Turn on Curves and lean in Settings, Ride statistics, and every navigated outing gets its own page: the road coloured by lean, a replay you can scrub and the road surface. Tap a curve number to see lean, speed and braking on one time line. Phone estimates for looking back, not a score.</string>
-    <string name="tour_track_title">Track mode</string>
-    <string name="tour_track_text">On a circuit, start a track session and RidePlan splits the laps by itself when you cross the start line. It is for learning, not to compete. You turn it on in Settings, Riding.</string>
     <string name="tour_stats_title">Statistics and trend</string>
     <string name="tour_stats_text">In You, the three tiles open your statistics: km month by month and how your riding changes from one outing to the next. Filter by bike or road surface.</string>
     <string name="tour_report_title">PDF ride report</string>

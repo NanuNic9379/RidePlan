@@ -1264,8 +1264,6 @@
     <string name="tour_garage_text">Ajoutez vos motos dans Moi, Garage, avec les pneus et le jour où vous les avez montés. Indiquez le compteur et RidePlan vous rappelle quand chaîne, huile, pneus ou freins sont à faire.</string>
     <string name="tour_outing_title">Chaque sortie, virage par virage</string>
     <string name="tour_outing_text">Activez Virages et angle dans Réglages, Statistiques de conduite, et chaque sortie naviguée a sa propre page : la route colorée selon l'angle, un replay à parcourir et la chaussée. Touchez le numéro d'un virage pour voir angle, vitesse et freinage sur une seule ligne de temps. Estimations du téléphone pour revenir dessus, pas une note.</string>
-    <string name="tour_track_title">Mode circuit</string>
-    <string name="tour_track_text">Sur un circuit, lancez une session et RidePlan découpe les tours tout seul quand vous passez la ligne de départ. C'est pour apprendre, pas pour faire la course. Vous l'activez dans Réglages, En selle.</string>
     <string name="tour_stats_title">Statistiques et tendance</string>
     <string name="tour_stats_text">Dans Moi, les trois tuiles ouvrent vos statistiques : km mois par mois et comment votre conduite évolue d'une sortie à l'autre. Filtrez par moto ou chaussée.</string>
     <string name="tour_report_title">Rapport PDF de la balade</string>

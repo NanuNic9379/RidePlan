@@ -1264,8 +1264,6 @@
     <string name="tour_garage_text">Añade tus motos en Tú, Garaje, con los neumáticos y el día en que los montaste. Indica el cuentakilómetros y RidePlan te avisa cuando tocan cadena, aceite, neumáticos o frenos.</string>
     <string name="tour_outing_title">Cada salida, curva a curva</string>
     <string name="tour_outing_text">Activa Curvas e inclinación en Ajustes, Estadísticas de conducción, y cada salida navegada tiene su propia página: la carretera coloreada según la inclinación, una repetición que puedes recorrer y el firme. Toca el número de una curva para ver inclinación, velocidad y frenada en una sola línea de tiempo. Estimaciones del móvil para mirar atrás, no una nota.</string>
-    <string name="tour_track_title">Modo circuito</string>
-    <string name="tour_track_text">En un circuito, inicia una sesión y RidePlan separa las vueltas solo cuando cruzas la línea de meta. Es para aprender, no para competir. Lo activas en Ajustes, En ruta.</string>
     <string name="tour_stats_title">Estadísticas y tendencia</string>
     <string name="tour_stats_text">En Tú, los tres recuadros abren tus estadísticas: km mes a mes y cómo cambia tu conducción de una salida a otra. Filtra por moto o por firme.</string>
     <string name="tour_report_title">Informe PDF de la ruta</string>

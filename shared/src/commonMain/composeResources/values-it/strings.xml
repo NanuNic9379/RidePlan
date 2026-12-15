@@ -1263,8 +1263,6 @@
     <string name="tour_garage_text">Aggiungi le tue moto in Tu, Garage, con le gomme e il giorno in cui le hai montate. Indica il contachilometri e RidePlan ti ricorda quando sono in scadenza catena, olio, gomme o freni.</string>
     <string name="tour_outing_title">Ogni uscita, curva per curva</string>
     <string name="tour_outing_text">Attiva Curve e piega in Impostazioni, Statistiche di guida, e ogni uscita navigata ha la sua pagina: la strada colorata secondo la piega, un replay da scorrere e il fondo. Tocca il numero di una curva per vedere piega, velocità e frenata su un'unica linea del tempo. Stime del telefono per ripensarci, non un punteggio.</string>
-    <string name="tour_track_title">Modalità pista</string>
-    <string name="tour_track_text">In circuito, avvia una sessione in pista e RidePlan divide i giri da solo quando passi dal traguardo. Serve a imparare, non a gareggiare. La attivi in Impostazioni, In sella.</string>
     <string name="tour_stats_title">Statistiche e andamento</string>
     <string name="tour_stats_text">In Tu, i tre riquadri aprono le tue statistiche: km mese per mese e come cambia la tua guida da un'uscita all'altra. Filtra per moto o fondo.</string>
     <string name="tour_report_title">Resoconto PDF del giro</string>
