@@ -57,8 +57,11 @@ import io.github.nanunic9379.rideplan.profile.VoiceButton
 import io.github.nanunic9379.rideplan.profile.WipeSummary
 import io.github.nanunic9379.rideplan.profile.symbol
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.track_circuits_count
 import io.github.nanunic9379.rideplan.resources.track_mode_switch_sub
 import io.github.nanunic9379.rideplan.resources.track_mode_title
+import io.github.nanunic9379.rideplan.resources.track_session_running
+import io.github.nanunic9379.rideplan.resources.track_sessions_title
 import io.github.nanunic9379.rideplan.resources.update_auto_title
 import io.github.nanunic9379.rideplan.resources.settings_planning_costs
 import io.github.nanunic9379.rideplan.resources.settings_planning_routes
@@ -557,6 +560,19 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
             },
             explanation = stringResource(Res.string.track_mode_switch_sub),
         )
+        // While it is on, its own page (circuits and sessions) opens from right under the switch.
+        if (s.trackMode) {
+            SettingDivider()
+            val running = rides.circuitSession?.active == true
+            val circuits = store.data.circuits.size
+            SettingRow(
+                stringResource(Res.string.track_sessions_title),
+                icon = AppIcons.Timer,
+                value = if (running) stringResource(Res.string.track_session_running)
+                else pluralStringResource(Res.plurals.track_circuits_count, circuits, circuits),
+                onClick = { rides.open(Dest.TrackMode) },
+            )
+        }
     }
     // What keeps the ride detection from working, once, under its switch, only when there is a problem.
     platform?.rideDetection?.takeIf { it.active }?.let { DetectionNoticeCard(it) }
