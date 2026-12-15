@@ -253,9 +253,10 @@ fun buildRecordedTrack(
     now: Long,
     motion: MotionSamples?,
     noSensors: Boolean,
+    trimStillTail: Boolean = false,
 ): io.github.nanunic9379.rideplan.log.OutingTrack? {
     val fixes = recorder.all.toList()
-    return recorder.build(rideId, day, now, leanOf(motion, noSensors, fixes))
+    return recorder.build(rideId, day, now, leanOf(motion, noSensors, fixes), trimStillTail)
 }
 
 fun interface RecordedRide {
