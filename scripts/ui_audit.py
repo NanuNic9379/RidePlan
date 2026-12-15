@@ -1486,6 +1486,25 @@ def open_outing(dev):
     dev.pause(3.0)
 
 
+def open_first_curve(dev, shot_lean=None, shot_list=None):
+    """Outing page > Curve e piega > all curves > the first curve; lands on its detail."""
+    tap_text(dev, T("lean_title"), mode="search")
+    dev.pause(2.0)
+    if shot_lean:
+        snap(dev, shot_lean, 1.0)
+    hit, nodes = dev.scroll_to(T("lean_all_curves"), mode="search", tries=8)
+    if hit:
+        dev.tap_node(hit, count=False)
+        dev.pause(2.0)
+    if shot_list:
+        snap(dev, shot_list, 1.0)
+    row = find_all(dev.dump(), re.compile(r"\u00b0"), "search")
+    if not row:
+        raise LookupError("no curve row")
+    dev.tap_node(row[0], count=False)
+    dev.pause(2.5)
+
+
 def flow_ig_outings(dev, rep):
     f = "ig10"
     ig_start(dev, tab="rides")
@@ -1522,11 +1541,9 @@ def flow_ig_outings(dev, rep):
     attempt(dev, rep, f, "ig11_compare", compare)
 
     def curve():
-        hit, nodes = dev.scroll_to(T("outing_open_curve"), mode="search", tries=8)
-        if not hit:
-            raise LookupError("no curve row")
-        dev.tap_node(hit, count=False)
-        dev.pause(2.5)
+        dev.back()
+        dev.pause(1.5)
+        open_first_curve(dev, shot_lean="ig11_2_lean")
         snap(dev, "ig11_2_curve")
         for k in range(1, 4):
             dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.3))
@@ -1590,15 +1607,10 @@ def flow_ig_lean(dev, rep):
     def lean():
         open_outing(dev)
         snap(dev, "ig20_1_outing_lean_road", 2.0)
-        hit, nodes = dev.scroll_to(T("outing_open_curve"), mode="search", tries=8)
-        if not hit:
-            raise LookupError("no curve row")
-        snap(dev, "ig20_2_curves_list", 1.0)
-        dev.tap_node(hit, count=False)
-        dev.pause(2.5)
-        snap(dev, "ig20_3_curve_detail")
+        open_first_curve(dev, shot_lean="ig20_2_lean_section", shot_list="ig20_3_curves_list")
+        snap(dev, "ig20_4_curve_detail")
         dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.3))
-        snap(dev, "ig20_4_curve_detail_scrolled", 1.0)
+        snap(dev, "ig20_5_curve_detail_scrolled", 1.0)
     attempt(dev, rep, f, "ig20_lean", lean)
 
 
