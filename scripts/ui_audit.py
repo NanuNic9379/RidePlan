@@ -1801,6 +1801,42 @@ def flow_maintenance(dev, rep):
     attempt(dev, rep, f, "save_and_detail", save_and_detail)
 
 
+def flow_ride_updated(dev, rep):
+    """A followed ride that got a newer version: the "Updated" badge in the list until "Got it" (#87)."""
+    f = "ride_updated"
+    prof = demo_profile()
+    now = int(time.time() * 1000)
+    como = prof["rides"][0]
+    como["version"] = {"rideId": "demo-como-id", "number": 2, "note": "", "updatedAt": now - 3_600_000}
+    como["update"] = {"from": 1, "to": 2, "note": "Landslide on the lake road, new lunch stop",
+                      "at": now - 3_600_000, "added": ["Bellagio"], "replanned": 1}
+    dev.seed(prof)
+    dev.launch()
+    dev.wait_for(T("nav_you"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+
+    def list_with_badge():
+        dev.to_top()
+        dev.tap_label(T("nav_rides"), 15, count=False)
+        snap(dev, "updated_0_list_badge", 2.0)
+        if not find(dev.dump(), T("tag_updated")):
+            raise LookupError("Updated badge not found in the list")
+    attempt(dev, rep, f, "list_with_badge", list_with_badge)
+
+    def got_it():
+        dev.tap_label(re.compile("Lake Como", re.I), 15, mode="search", count=False)
+        snap(dev, "updated_1_detail", 2.5)
+        hit, _ = dev.scroll_to(T("update_ok"), mode="search", tries=8)
+        if not hit:
+            raise LookupError("Got it not found")
+        dev.tap_node(hit, count=False)
+        dev.pause(1.0)
+        dev.back()
+        snap(dev, "updated_2_list_cleared", 2.0)
+        if find(dev.dump(), T("tag_updated")):
+            raise LookupError("Updated badge still shown after Got it")
+    attempt(dev, rep, f, "got_it", got_it)
 def flow_nostr(dev, rep):
     """Unpublishing a ride from Nostr (#97): the Nostr sheet of a published ride, the confirmation, Cancel.
     nostr.json is seeded with a dummy signer key: nothing is signed or sent, the removal is never confirmed."""
@@ -1909,6 +1945,7 @@ FLOWS = [
     ("settings_search", flow_settings_search),
     ("rides_sort", flow_rides_sort),
     ("maintenance", flow_maintenance),
+    ("ride_updated", flow_ride_updated),
     ("nostr", flow_nostr),
     ("ig09", flow_ig_sheet),
     ("ig10", flow_ig_outings),

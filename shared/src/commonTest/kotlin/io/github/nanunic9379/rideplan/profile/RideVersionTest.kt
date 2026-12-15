@@ -9,6 +9,7 @@ import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ride.withStopAdded
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -158,6 +159,33 @@ class RideVersionTest {
         assertEquals(2000, u.at)
         // Seen: the note goes away.
         assertNull(after.dismissUpdate(id).ride(id).update)
+    }
+
+    @Test
+    fun updatedBadgeShowsUntilGotItAndWhenTheSwitchIsOn() {
+        var (leader, lid, riderPair) = leaderAndRider()
+        val (rider, rid) = riderPair
+        // Nothing newer received yet: no badge.
+        assertFalse(RideFilter.showsUpdatedBadge(rider.ride(rid), enabled = true))
+
+        leader = leader.opened(lid, 1000)
+        leader = leader.save(ride.copy(stops = listOf(stops[0], stops[2])), lid, 1100).first
+        val link = RideLink.encode(leader.ride(lid).toRide())
+        val (updated, id) = rider.receive(RideLink.decode(link).ride, 2000)
+        assertTrue(RideFilter.showsUpdatedBadge(updated.ride(id), enabled = true))
+        // The switch off hides it without losing the note: it is back when switched on again.
+        assertFalse(RideFilter.showsUpdatedBadge(updated.ride(id), enabled = false))
+        assertNotNull(updated.ride(id).update)
+
+        // Receiving the same version again keeps the badge; "Got it" clears it.
+        val (again, _) = updated.receive(RideLink.decode(link).ride, 2100)
+        assertTrue(RideFilter.showsUpdatedBadge(again.ride(id), enabled = true))
+        assertFalse(RideFilter.showsUpdatedBadge(again.dismissUpdate(id).ride(id), enabled = true))
+    }
+
+    @Test
+    fun theBadgeIsOnByDefault() {
+        assertTrue(AppSettings().updatedBadge)
     }
 
     @Test
