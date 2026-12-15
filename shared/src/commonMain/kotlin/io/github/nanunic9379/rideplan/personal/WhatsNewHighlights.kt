@@ -48,7 +48,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_534_calmer_trends
 import io.github.nanunic9379.rideplan.resources.whats_new_535_calmer_screens
 import io.github.nanunic9379.rideplan.resources.whats_new_536_calmer_navigation
 import io.github.nanunic9379.rideplan.resources.whats_new_539_town_corners
-import io.github.nanunic9379.rideplan.resources.whats_new_538_auto_prices
+import io.github.nanunic9379.rideplan.resources.whats_new_541_auto_prices
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -259,8 +259,8 @@ object WhatsNewHighlights {
         ),
         // Fuel prices and toll rates really refresh by themselves every day (#436).
         WhatsNewRelease(
-            538,
-            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_538_auto_prices)),
+            541,
+            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_541_auto_prices)),
         ),
     )
 

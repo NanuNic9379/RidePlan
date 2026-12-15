@@ -1936,5 +1936,5 @@
     <string name="curve_count_town">Stadtkurven mitzählen</string>
     <string name="curve_count_town_text">Kurven auf Straßen mit Tempolimit 50 km/h oder weniger sind als In der Stadt markiert. Ausschalten, um sie aus den Kurvenzahlen und der Liste der schrägsten Kurven zu nehmen. Markiert werden nur Kurven, die mit Navigation auf einer Route mit bekanntem Limit gefahren wurden; die anderen bleiben ohne Markierung.</string>
     <string name="whats_new_539_town_corners">Stadtkurven: Kurven auf Straßen mit Limit 50 km/h oder weniger sind in der Kurvenliste jetzt als In der Stadt markiert, ein Schalter nimmt sie aus den Zahlen. Gilt für Fahrten, die ab dieser Version mit Navigation aufgezeichnet werden.</string>
-    <string name="whats_new_538_auto_prices">Sprit- und Mautschätzungen aktualisieren sich jetzt täglich von selbst, und das Fahrtblatt zeigt das Datum der Preise. In den Einstellungen lässt sich das abschalten, und ein selbst eingegebener Preis wird nie geändert.</string>
+    <string name="whats_new_541_auto_prices">Sprit- und Mautschätzungen aktualisieren sich jetzt täglich von selbst, und das Fahrtblatt zeigt das Datum der Preise. In den Einstellungen lässt sich das abschalten, und ein selbst eingegebener Preis wird nie geändert.</string>
 </resources>

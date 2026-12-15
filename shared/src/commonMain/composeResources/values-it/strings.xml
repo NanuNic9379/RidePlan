@@ -1936,5 +1936,5 @@
     <string name="curve_count_town">Conta le curve in città</string>
     <string name="curve_count_town_text">Le curve su strade con limite di 50 km/h o meno sono segnate In città. Disattiva per escluderle dal conteggio delle curve e dall'elenco delle più inclinate. Sono segnate solo le curve percorse in navigazione su un percorso con limite noto; le altre restano senza segno.</string>
     <string name="whats_new_539_town_corners">Curve in città: quelle su strade con limite di 50 km/h o meno sono ora segnate In città nell'elenco delle curve, e un interruttore le esclude dai conteggi. Vale per i giri registrati in navigazione da questa versione.</string>
-    <string name="whats_new_538_auto_prices">Le stime di carburante e pedaggi si aggiornano da sole ogni giorno e il foglio del giro mostra la data dei prezzi. Dalle impostazioni si può spegnere, e un prezzo scritto da te non viene mai cambiato.</string>
+    <string name="whats_new_541_auto_prices">Le stime di carburante e pedaggi si aggiornano da sole ogni giorno e il foglio del giro mostra la data dei prezzi. Dalle impostazioni si può spegnere, e un prezzo scritto da te non viene mai cambiato.</string>
 </resources>
