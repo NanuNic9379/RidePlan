@@ -235,6 +235,7 @@ import io.github.nanunic9379.rideplan.ui.CalmOf
 import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
+import io.github.nanunic9379.rideplan.ui.FitLabel
 import io.github.nanunic9379.rideplan.ui.TextScale
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
@@ -962,7 +963,7 @@ fun NavigationScreen(
             onDismissRequest = { session.continueAfterBatteryPrompt(openSettings = false) },
             title = { Text(stringResource(Res.string.nav_battery_title)) },
             text = {
-                Column {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(stringResource(Res.string.nav_battery_text))
                     TextButton(onClick = session::openBatteryHelp, Modifier.heightIn(min = ButtonHeight)) {
                         Text(stringResource(Res.string.nav_battery_help))
@@ -971,7 +972,7 @@ fun NavigationScreen(
             },
             confirmButton = {
                 Button(onClick = { session.continueAfterBatteryPrompt(openSettings = true) }, Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
-                    Text(stringResource(Res.string.nav_battery_settings))
+                    FitLabel(stringResource(Res.string.nav_battery_settings))
                 }
             },
             dismissButton = {

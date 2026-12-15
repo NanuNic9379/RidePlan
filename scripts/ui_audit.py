@@ -27,7 +27,7 @@ import xml.etree.ElementTree as ET
 PKG = "io.github.nanunic9379.rideplan"
 RIDE_LINK = "rideplan://r/?d=MQoKCnN7cXZHb21tdkB7ckVveEUKHwo"
 LANG = "en"  # app language of the capture: en or it (set from --lang)
-LOCALES = {"en": "en-US", "it": "it-IT"}
+LOCALES = {"en": "en-US", "it": "it-IT", "de": "de-DE", "fr": "fr-FR", "es": "es-ES"}
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(REPO, "shared", "src", "commonMain", "composeResources")
 LANG_DIRS = ["values", "values-it", "values-de", "values-es", "values-fr"]
@@ -2128,6 +2128,7 @@ def main():
     ap.add_argument("--out", default="ui-audit")
     ap.add_argument("--lang", default="en", choices=sorted(LOCALES), help="app language; anything but en also sets metric units")
     ap.add_argument("--only", default="", help="comma separated flow names")
+    ap.add_argument("--font-scale", default="", help="system font scale to capture at (e.g. 1.3, 2.0); empty = leave the default")
     args = ap.parse_args()
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
@@ -2138,6 +2139,8 @@ def main():
     rep = Report()
     rep.version = rep.apk = "?"
     setup(dev, args.apk_dir, rep)
+    if args.font_scale:
+        dev.sh(f"settings put system font_scale {args.font_scale}")
     only = {x for x in args.only.split(",") if x}
     for name, fn in FLOWS:
         if only and name not in only and not ("ig" in only and name in IG_FLOWS):
@@ -2160,7 +2163,7 @@ def main():
                    if os.path.isfile(p) and not p.endswith(".xml"))
     header = [f"- Date: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
               f"- App: {rep.version} ({rep.apk})",
-              f"- Screen: {dev.w}x{dev.h}, {int(dev.density * 160)} dpi, app language {LANG}, units {'automatic' if LANG == 'en' else 'metric'}",
+              f"- Screen: {dev.w}x{dev.h}, {int(dev.density * 160)} dpi, app language {LANG}, units {'automatic' if LANG == 'en' else 'metric'}, font scale {args.font_scale or '1.0'}",
               "- PASS / FAIL / UNKNOWN: UNKNOWN means the audit could not measure it on the emulator (see Evidence and Notes)."]
     rep.write(os.path.join(out, "report.md"), header, files)
     print(open(os.path.join(out, "report.md"), encoding="utf-8").read())
