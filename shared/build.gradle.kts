@@ -46,10 +46,10 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.secp256k1.jni.jvm)
-            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }
