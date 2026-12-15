@@ -30,6 +30,37 @@ data class Variant(
             return Variant(id, v.label.trim().take(MAX_LABEL), v.fromStop, v.toStop, stops)
         }
 
+        /**
+         * The variants after the stops of the ride were renumbered (#88): [newIndex] gives the new
+         * index of an old stop, null when the stop is gone. A variant whose anchor is gone, or
+         * whose anchors no longer follow each other, is dropped.
+         */
+        fun remap(variants: List<Variant>, newIndex: (Int) -> Int?): List<Variant> =
+            variants.mapNotNull { v ->
+                val from = newIndex(v.fromStop) ?: return@mapNotNull null
+                val to = newIndex(v.toStop) ?: return@mapNotNull null
+                if (to > from) v.copy(fromStop = from, toStop = to) else null
+            }
+
+        /** A stop was inserted at [at]: later stops move one place on. */
+        fun afterInsert(variants: List<Variant>, at: Int): List<Variant> =
+            remap(variants) { if (it >= at) it + 1 else it }
+
+        /** Stop [removed] is gone: its variants too when it was an anchor. */
+        fun afterRemove(variants: List<Variant>, removed: Int): List<Variant> =
+            remap(variants) { if (it == removed) null else if (it > removed) it - 1 else it }
+
+        /** Stop [from] was moved to position [to] in the order of the ride. */
+        fun afterReorder(variants: List<Variant>, from: Int, to: Int): List<Variant> =
+            remap(variants) {
+                when {
+                    it == from -> to
+                    from < to && it in from + 1..to -> it - 1
+                    from > to && it in to until from -> it + 1
+                    else -> it
+                }
+            }
+
         /** Valid variants only, unique ids, at most [MAX]: what a ride of [stopCount] stops can carry. */
         fun sanitize(variants: List<Variant>, stopCount: Int): List<Variant> =
             variants.mapNotNull { normalized(it, stopCount) }.distinctBy { it.id }.take(MAX)

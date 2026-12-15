@@ -80,32 +80,33 @@ object PrivateZones {
         val ride = if (safe.size == whole.variants.size) whole else whole.copy(variants = safe)
         val line = ride.line
         if (line.none(::inside) && ride.stops.none { inside(it.point) }) return ride
-        // Stops may disappear below: the variants' stop indices would point elsewhere.
-
         val track = if (ride.straightLines) emptyList() else ride.track.filterNot(::inside)
         val firstOut = line.firstOrNull { !inside(it) }
         val lastOut = line.lastOrNull { !inside(it) }
         if (firstOut == null || lastOut == null) return ride.copy(track = emptyList(), stops = emptyList(), route = null, variants = emptyList())
 
-        val stops = ride.stops.mapIndexedNotNull { i, s ->
+        val kept = ride.stops.mapIndexedNotNull { i, s ->
             when {
-                !inside(s.point) -> s
-                i == 0 -> Stop(null, firstOut)
-                i == ride.stops.lastIndex -> Stop(null, lastOut)
+                !inside(s.point) -> i to s
+                i == 0 -> i to Stop(null, firstOut)
+                i == ride.stops.lastIndex -> i to Stop(null, lastOut)
                 else -> null
             }
         }
         // A snapped end can land on the next stop: one stop is enough, the one with a name.
-        val distinct = stops.fold(listOf<Stop>()) { acc, s ->
-            val prev = acc.lastOrNull()
+        // [newIndex] follows every old stop to its place in the result, for the variants (#88).
+        val distinct = mutableListOf<Stop>()
+        val newIndex = HashMap<Int, Int>()
+        for ((i, s) in kept) {
+            val prev = distinct.lastOrNull()
             when {
-                prev == null || prev.point != s.point -> acc + s
-                prev.name == null -> acc.dropLast(1) + s
-                else -> acc
+                prev == null || prev.point != s.point -> distinct += s
+                prev.name == null -> distinct[distinct.lastIndex] = s
             }
+            newIndex[i] = distinct.lastIndex
         }
         // The road calculated on the phone went through the zone: what goes out is this track.
-        return ride.copy(track = track, stops = distinct, route = null, variants = emptyList())
+        return ride.copy(track = track, stops = distinct, route = null, variants = Variant.remap(ride.variants) { newIndex[it] })
     }
 
     /**

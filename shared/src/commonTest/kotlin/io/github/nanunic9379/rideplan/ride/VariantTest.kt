@@ -157,4 +157,71 @@ class VariantTest {
         val out = PrivateZones.apply(ride, listOf(zone))
         assertEquals(listOf("a2"), out.variants.map { it.id })
     }
+
+    // ---- Editing the stops keeps the variants on their stops (#88) ----
+
+    /** Main stops 0..3 and one variant leaving at 1 and rejoining at 3. */
+    private val one = ride.copy(variants = listOf(short))
+
+    private fun span(r: Ride) = r.variants.map { it.fromStop to it.toStop }
+
+    @Test
+    fun insertBeforeInsideAndAfter() {
+        assertEquals(listOf(2 to 4), span(one.copy(variants = Variant.afterInsert(one.variants, 0))))
+        assertEquals(listOf(2 to 4), span(one.copy(variants = Variant.afterInsert(one.variants, 1))))
+        assertEquals(listOf(1 to 4), span(one.copy(variants = Variant.afterInsert(one.variants, 2))))
+        assertEquals(listOf(1 to 3), span(one.copy(variants = Variant.afterInsert(one.variants, 4))))
+    }
+
+    @Test
+    fun addingAStopOnTheMapKeepsTheVariantOnItsStops() {
+        val added = one.withStopAdded(LatLon(45.9, 9.2))
+        assertEquals(5, added.stops.size)
+        val v = added.variants.single()
+        assertEquals("Bormio", added.stops[v.fromStop].name)
+        assertEquals("Merano", added.stops[v.toStop].name)
+    }
+
+    @Test
+    fun removeAnAnchorDropsTheVariant() {
+        assertTrue(one.withStopRemoved(1).variants.isEmpty())
+        assertTrue(one.withStopRemoved(3).variants.isEmpty())
+    }
+
+    @Test
+    fun removeANonAnchorShifts() {
+        assertEquals(listOf(1 to 2), span(one.withStopRemoved(2)))
+        assertEquals(listOf(0 to 2), span(one.withStopRemoved(0)))
+    }
+
+    @Test
+    fun moveAStopInTheOrder() {
+        assertEquals(listOf(2 to 3), span(one.withStopReordered(2, 0)))
+        assertEquals(listOf(0 to 2), span(one.withStopReordered(0, 3)))
+        assertEquals(listOf(1 to 2), span(one.withStopReordered(2, 3)))
+        // The leaving anchor goes behind the rejoining one: it no longer makes sense.
+        assertTrue(one.withStopReordered(1, 3).variants.isEmpty())
+    }
+
+    @Test
+    fun draggingAStopOnTheMapKeepsTheVariant() {
+        assertEquals(listOf(1 to 3), span(one.withStopMoved(2, LatLon(46.0, 10.5))))
+    }
+
+    @Test
+    fun privateZoneOnAMainStopShiftsTheVariants() {
+        // The hotel (stop 2) is cut out: the short variant (1..3) now rejoins at 2, the long one (0..2) lost its anchor.
+        val out = PrivateZones.apply(ride, listOf(PrivateZone("z", "hotel", 46.5, 10.6, 500)))
+        assertEquals(3, out.stops.size)
+        assertEquals(listOf("a1"), out.variants.map { it.id })
+        assertEquals(1 to 2, out.variants.single().let { it.fromStop to it.toStop })
+    }
+
+    @Test
+    fun privateZoneOnTheStartMergesStopsAndKeepsVariants() {
+        // The start is snapped onto Bormio, which is merged with it: both variants follow.
+        val out = PrivateZones.apply(ride, listOf(PrivateZone("z", "home", 45.81, 9.08, 500)))
+        assertEquals(3, out.stops.size)
+        assertEquals(listOf(0 to 2, 0 to 1), out.variants.map { it.fromStop to it.toStop })
+    }
 }
