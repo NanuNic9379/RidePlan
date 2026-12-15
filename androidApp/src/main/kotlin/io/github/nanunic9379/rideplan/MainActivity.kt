@@ -108,6 +108,8 @@ import io.github.nanunic9379.rideplan.update.updateActions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -519,6 +521,7 @@ class MainActivity : ComponentActivity() {
             nostr = nostr,
             emergency = emergencyAccess(),
             voiceCommandsAvailable = AndroidVoiceInput.phoneAvailable(this),
+            online = onlineFlow,
             offlineVoice = io.github.nanunic9379.rideplan.nav.OfflineVoiceActions(
                 phoneRecognizer = AndroidVoiceInput.phoneAvailable(this),
                 states = VoskModels.states,
@@ -1068,6 +1071,26 @@ class MainActivity : ComponentActivity() {
         if (!store.data.settings.wifiOnly) return false
         val cm = getSystemService(ConnectivityManager::class.java) ?: return false
         return cm.isActiveNetworkMetered
+    }
+
+    /** Whether the phone has a working internet connection, as it changes (#99): for the Explore map notice. */
+    private val onlineFlow: kotlinx.coroutines.flow.Flow<Boolean> by lazy {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        if (cm == null) kotlinx.coroutines.flow.flowOf(true) else kotlinx.coroutines.flow.callbackFlow {
+            // The callback only reports changes: the state now comes first.
+            val now = cm.getNetworkCapabilities(cm.activeNetwork)
+            trySend(now != null && now.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                now.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+            val callback = object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities) {
+                    trySend(caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+                }
+                override fun onLost(network: android.net.Network) { trySend(false) }
+            }
+            runCatching { cm.registerDefaultNetworkCallback(callback) }.onFailure { trySend(true) }
+            awaitClose { runCatching { cm.unregisterNetworkCallback(callback) } }
+        }.distinctUntilChanged()
     }
 
     private fun load(block: () -> Ride) {

@@ -222,6 +222,8 @@ data class AppSettings(
     val viewpointsOnMap: Boolean = true,
     /** Draw the possible restricted zones (ZTL) on the Explore map; one switch of the map layers (#500). */
     val ztlOnMap: Boolean = true,
+    /** Say so over the Explore and planning map when the phone has no signal (#99); one switch of the map layers. */
+    val offlineMapNotice: Boolean = true,
     /** Draw the unpaved and closed roads over the Explore map (#9); one switch of the map layers (#143). Off by default. */
     val offroadOnMap: Boolean = false,
     /**

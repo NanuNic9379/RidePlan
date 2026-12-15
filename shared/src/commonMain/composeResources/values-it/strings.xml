@@ -1848,6 +1848,8 @@
     <string name="places_all">Tutti i posti</string>
     <string name="layers_title">Livelli della mappa</string>
     <string name="layers_fuel">Distributori e colonnine</string>
+    <string name="layers_offline_notice">Avviso senza segnale</string>
+    <string name="explore_offline_notice">Nessun segnale: la mappa mostra solo le zone già viste o scaricate per un giro.</string>
     <string name="layers_viewpoints">Punti panoramici</string>
     <string name="layers_ztl">Zone a traffico limitato (ZTL)</string>
     <string name="pin_saved_place">Luogo salvato</string>

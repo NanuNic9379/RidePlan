@@ -1849,6 +1849,8 @@
     <string name="places_all">Todos los sitios</string>
     <string name="layers_title">Capas del mapa</string>
     <string name="layers_fuel">Gasolineras y cargadores</string>
+    <string name="layers_offline_notice">Aviso sin señal</string>
+    <string name="explore_offline_notice">Sin señal: el mapa solo muestra zonas ya vistas o descargadas para una ruta.</string>
     <string name="layers_viewpoints">Miradores</string>
     <string name="layers_ztl">Zonas restringidas (ZTL)</string>
     <string name="pin_saved_place">Lugar guardado</string>
