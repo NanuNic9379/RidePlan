@@ -87,6 +87,8 @@ import io.github.nanunic9379.rideplan.resources.outing_export_gpx
 import io.github.nanunic9379.rideplan.resources.outing_max
 import io.github.nanunic9379.rideplan.resources.outing_moving
 import io.github.nanunic9379.rideplan.resources.outing_open_ride
+import io.github.nanunic9379.rideplan.resources.outing_unlink
+import io.github.nanunic9379.rideplan.resources.outing_unlinked
 import io.github.nanunic9379.rideplan.resources.outing_planned_only
 import io.github.nanunic9379.rideplan.resources.outing_reached
 import io.github.nanunic9379.rideplan.resources.outing_reached_value
@@ -155,6 +157,7 @@ fun OutingPage(
     val track = store.data.track(rideId, day)
     val points = remember(track) { track?.decoded().orEmpty() }
     val deletedMessage = stringResource(Res.string.outing_track_deleted)
+    val unlinkedMessage = stringResource(Res.string.outing_unlinked)
     val rideTitle = title(saved)
     val leanAt = remember(track) { track?.lean?.leanPoints(points) }
     val lean = track?.lean
@@ -190,6 +193,15 @@ fun OutingPage(
                     }
                 }
                 MenuItem(AppIcons.Route, stringResource(Res.string.outing_open_ride)) { menu = false; rides.open(Dest.RideDetail(rideId)) }
+                // Recognised by its road as another time done of this ride (#577): a wrong match goes back to a ride of its own.
+                if (day in saved.riddenAuto) {
+                    MenuItem(AppIcons.Route, stringResource(Res.string.outing_unlink)) {
+                        menu = false
+                        val before = store.data
+                        store.update { d -> d.unlinkOuting(rideId, day)?.first ?: d }
+                        undoSnackbar(unlinkedMessage) { store.update { it.copy(rides = before.rides, tracks = before.tracks) } }
+                    }
+                }
                 if (track != null) {
                     MenuItem(AppIcons.Delete, stringResource(Res.string.outing_delete_track)) {
                         menu = false

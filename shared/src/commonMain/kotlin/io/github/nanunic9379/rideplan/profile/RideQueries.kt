@@ -6,7 +6,7 @@ import io.github.nanunic9379.rideplan.ride.GpxExport
 /** The quick filters above the ride list (#21). */
 enum class RideChip { ALL, TODO, DONE, FAVOURITES, RECEIVED }
 
-enum class RideSort { LAST_OPENED, LAST_DONE, LONGEST, NAME }
+enum class RideSort { LAST_OPENED, LAST_DONE, DONE, NOT_DONE, LONGEST, NAME }
 
 enum class LengthFilter(val minKm: Double, val maxKm: Double) {
     ANY(0.0, Double.MAX_VALUE),
@@ -59,6 +59,9 @@ object RideFilter {
         return when (q.sort) {
             RideSort.LAST_OPENED -> shown.sortedByDescending { it.lastOpened }
             RideSort.LAST_DONE -> shown.sortedWith(compareByDescending<SavedRide> { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
+            // Ridden at least once first (latest outing first), then the never ridden by last opened; and the other way round.
+            RideSort.DONE -> shown.sortedWith(compareByDescending<SavedRide> { it.ridden.isNotEmpty() }.thenByDescending { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
+            RideSort.NOT_DONE -> shown.sortedWith(compareBy<SavedRide> { it.ridden.isNotEmpty() }.thenByDescending { it.lastRidden ?: Long.MIN_VALUE }.thenByDescending { it.lastOpened })
             RideSort.LONGEST -> shown.sortedByDescending { it.km }
             RideSort.NAME -> shown.sortedBy { title(it).lowercase() }
         }

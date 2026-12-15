@@ -309,6 +309,8 @@
     <string name="sort_title">Sortieren nach</string>
     <string name="sort_last_opened">Zuletzt geöffnet</string>
     <string name="sort_last_done">Zuletzt gefahren</string>
+    <string name="sort_done">Gefahren</string>
+    <string name="sort_not_done">Noch nicht gefahren</string>
     <string name="sort_longest">Längste</string>
     <string name="sort_name">Name, A bis Z</string>
     <string name="tag_received">Erhalten · noch speichern</string>
@@ -1850,6 +1852,10 @@
     <string name="auto_ride_fact_notification">Eine Benachrichtigung ist sichtbar, solange es läuft</string>
     <string name="auto_ride_keep_route">Strecke behalten</string>
     <string name="auto_ride_keep_route_text">Aus: Im Hintergrund aufgezeichnete Fahrten behalten Strecke in km, Zeit, Tempo und Schr\u00e4glage, aber nicht den gefahrenen Weg. Einschalten, um auch den Weg zu behalten. Selbst geplante oder aufgezeichnete Fahrten behalten ihn immer.</string>
+    <string name="auto_ride_recognise">Bereits gefahrene Strecken erkennen</string>
+    <string name="auto_ride_recognise_text">An: Eine im Hintergrund aufgezeichnete Fahrt, die derselben Strecke wie eine gespeicherte Tour (oder eine frühere aufgezeichnete Fahrt) folgt, wird dieser als weitere Fahrt zugeordnet, statt eine neue Tour zu werden. Die Strecke wird nur beim Speichern verglichen. Eine falsche Zuordnung lässt sich auf der Fahrtseite rückgängig machen.</string>
+    <string name="outing_unlink">Nicht diese Tour</string>
+    <string name="outing_unlinked">In eigene Tour verschoben</string>
     <string name="whats_new_526_settings">Aufgeräumtere Einstellungen: Jede Einstellung ist eine Zeile mit Schalter oder aktuellem Wert. Tippe auf eine Zeile oder ihr i, um zu lesen, was sie tut, und ihre Optionen in einem Fenster zu ändern.</string>
     <string name="explore_search_hint">Wohin soll es gehen?</string>
     <string name="places_all">Alle Orte</string>

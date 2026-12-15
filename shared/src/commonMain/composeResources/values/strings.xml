@@ -310,6 +310,8 @@
     <string name="sort_title">Sort by</string>
     <string name="sort_last_opened">Last opened</string>
     <string name="sort_last_done">Most recently ridden</string>
+    <string name="sort_done">Done</string>
+    <string name="sort_not_done">Not done yet</string>
     <string name="sort_longest">Longest</string>
     <string name="sort_name">Name, A to Z</string>
     <string name="tag_received">Received · to save</string>
@@ -1851,6 +1853,10 @@
     <string name="auto_ride_fact_notification">A notification shows while it runs</string>
     <string name="auto_ride_keep_route">Keep the road</string>
     <string name="auto_ride_keep_route_text">Off: rides recorded in the background keep distance, time, speed and lean, but not the road you drove. Turn on to keep the road too. Rides you plan or record yourself always keep it.</string>
+    <string name="auto_ride_recognise">Recognise rides already done</string>
+    <string name="auto_ride_recognise_text">On: a ride recorded in the background that follows the same road as one of your saved rides (or an earlier recorded ride) is added to it as another time done, instead of becoming a new ride. The road is compared only when the ride is saved. A wrong match can be undone from the outing page.</string>
+    <string name="outing_unlink">Not this ride</string>
+    <string name="outing_unlinked">Moved to its own ride</string>
     <string name="whats_new_526_settings">Tidier settings: every setting is one line, with its switch or its current value. Tap a row, or its i, to read what it does and change its options in a panel.</string>
     <string name="explore_search_hint">Where to?</string>
     <string name="places_all">All places</string>

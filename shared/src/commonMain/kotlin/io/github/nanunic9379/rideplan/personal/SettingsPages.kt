@@ -527,6 +527,9 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
                     store.editSettings { copy(detectionOdometerOnly = v) }
                     detection.settingsChanged()
                 },
+                recogniseRides = s.recogniseRides,
+                // Turned back on: the rides recorded meanwhile are looked at again (#577).
+                onRecogniseRides = { v -> store.editSettings { copy(recogniseRides = v, outingsRecognised = if (v) false else outingsRecognised) } },
             )
             SettingDivider()
         }

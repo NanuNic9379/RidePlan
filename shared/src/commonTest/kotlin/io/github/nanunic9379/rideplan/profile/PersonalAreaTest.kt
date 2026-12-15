@@ -293,6 +293,8 @@ class PersonalAreaTest {
         assertEquals(listOf("b", "a", "c"), RideFilter.apply(rides, RideQuery(sort = RideSort.LAST_OPENED)).map { it.id })
         assertEquals(listOf("c", "a", "b"), RideFilter.apply(rides, RideQuery(sort = RideSort.LAST_DONE)).map { it.id })
         assertEquals(listOf("b", "c", "a"), RideFilter.apply(rides, RideQuery(sort = RideSort.LONGEST)).map { it.id })
+        assertEquals(listOf("c", "a", "b"), RideFilter.apply(rides, RideQuery(sort = RideSort.DONE)).map { it.id })
+        assertEquals(listOf("b", "c", "a"), RideFilter.apply(rides, RideQuery(sort = RideSort.NOT_DONE)).map { it.id })
     }
 
     @Test

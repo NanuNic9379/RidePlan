@@ -20,6 +20,8 @@ import io.github.nanunic9379.rideplan.resources.auto_ride_odometer_only
 import io.github.nanunic9379.rideplan.resources.auto_ride_odometer_only_text
 import io.github.nanunic9379.rideplan.resources.auto_ride_keep_route
 import io.github.nanunic9379.rideplan.resources.auto_ride_keep_route_text
+import io.github.nanunic9379.rideplan.resources.auto_ride_recognise
+import io.github.nanunic9379.rideplan.resources.auto_ride_recognise_text
 import io.github.nanunic9379.rideplan.resources.auto_ride_shortcut
 import io.github.nanunic9379.rideplan.resources.auto_ride_start
 import io.github.nanunic9379.rideplan.resources.auto_ride_status_navigation
@@ -44,6 +46,8 @@ fun RideDetectionSetting(
     onKeepRoute: (Boolean) -> Unit = {},
     odometerOnly: Boolean = false,
     onOdometerOnly: (Boolean) -> Unit = {},
+    recogniseRides: Boolean = true,
+    onRecogniseRides: (Boolean) -> Unit = {},
 ) {
     var consentOpen by remember { mutableStateOf(false) }
     var pinAfterConsent by remember { mutableStateOf(false) }
@@ -81,6 +85,14 @@ fun RideDetectionSetting(
                 checked = odometerOnly,
                 onChecked = onOdometerOnly,
                 explanation = stringResource(Res.string.auto_ride_odometer_only_text),
+            )
+            SettingDivider()
+            // A recorded ride on a road you already have counts as another time done of it (#577).
+            SettingRow(
+                stringResource(Res.string.auto_ride_recognise),
+                checked = recogniseRides,
+                onChecked = onRecogniseRides,
+                explanation = stringResource(Res.string.auto_ride_recognise_text),
             )
             SettingDivider()
             SettingRow(

@@ -108,10 +108,12 @@ import io.github.nanunic9379.rideplan.resources.rides_sort
 import io.github.nanunic9379.rideplan.resources.share_gpx
 import io.github.nanunic9379.rideplan.resources.snack_deleted
 import io.github.nanunic9379.rideplan.resources.snack_done
+import io.github.nanunic9379.rideplan.resources.sort_done
 import io.github.nanunic9379.rideplan.resources.sort_last_done
 import io.github.nanunic9379.rideplan.resources.sort_last_opened
 import io.github.nanunic9379.rideplan.resources.sort_longest
 import io.github.nanunic9379.rideplan.resources.sort_name
+import io.github.nanunic9379.rideplan.resources.sort_not_done
 import io.github.nanunic9379.rideplan.resources.sort_title
 import io.github.nanunic9379.rideplan.resources.tag_received
 import io.github.nanunic9379.rideplan.ride.Dest
@@ -220,7 +222,9 @@ fun RidesTab(
     val scope = rememberCoroutineScope()
     val titles = data.rides.associate { it.id to title(it) }
     val shown = RideFilter.apply(data.rides, q, data.bikes) { titles[it.id].orEmpty() }
-    val sections = RideSection.entries.associateWith { s -> shown.filter { sectionOf(it) == s } }.filterValues { it.isNotEmpty() }
+    // The parts come as "Not done yet" first; "Done" puts the rides you have ridden on top.
+    val order = if (q.sort == RideSort.DONE) listOf(RideSection.RECEIVED, RideSection.DONE, RideSection.TODO) else RideSection.entries
+    val sections = order.associateWith { s -> shown.filter { sectionOf(it) == s } }.filterValues { it.isNotEmpty() }
     // A narrowed list always keeps its tools, so the filter can be cleared again.
     val tools = data.rides.size > RIDES_TOOLS_FROM || q != RideQuery()
 
@@ -592,6 +596,8 @@ private fun SortSheet(store: ProfileStore, current: RideQuery, onChange: (RideQu
                             when (sort) {
                                 RideSort.LAST_OPENED -> Res.string.sort_last_opened
                                 RideSort.LAST_DONE -> Res.string.sort_last_done
+                                RideSort.DONE -> Res.string.sort_done
+                                RideSort.NOT_DONE -> Res.string.sort_not_done
                                 RideSort.LONGEST -> Res.string.sort_longest
                                 RideSort.NAME -> Res.string.sort_name
                             },

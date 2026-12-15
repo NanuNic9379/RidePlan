@@ -49,6 +49,7 @@ import io.github.nanunic9379.rideplan.personal.DetectionRestart
 import io.github.nanunic9379.rideplan.personal.MovementEvent
 import io.github.nanunic9379.rideplan.personal.RideMovement
 import io.github.nanunic9379.rideplan.personal.groundSpeedMps
+import io.github.nanunic9379.rideplan.personal.saveBackgroundOuting
 import io.github.nanunic9379.rideplan.personal.RideDetectionStatus
 import io.github.nanunic9379.rideplan.personal.SensingMode
 import io.github.nanunic9379.rideplan.profile.emergencyPlace
@@ -570,9 +571,8 @@ class AutomaticRideService : Service() {
             source = Ride.Source.GPX,
         )
         RideDetectionRuntime.store(this).update { data ->
-            val (saved, id) = data.save(ride, null, now)
-            val outing = BackgroundRideRecord.outing(track, keepRoute).copy(rideId = id, day = now)
-            saved.markRidden(id, now, data.defaultBike?.name, track = outing, bikeId = data.defaultBikeId)
+            // A road a saved ride already has is another time done of it, unless the rider turned that off (#577).
+            data.saveBackgroundOuting(ride, track, keepRoute, now)
         }
     }
 

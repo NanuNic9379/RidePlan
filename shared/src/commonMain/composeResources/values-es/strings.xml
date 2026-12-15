@@ -310,6 +310,8 @@
     <string name="sort_title">Ordenar por</string>
     <string name="sort_last_opened">Últimas abiertas</string>
     <string name="sort_last_done">Hechas más recientemente</string>
+    <string name="sort_done">Hechas</string>
+    <string name="sort_not_done">Aún por hacer</string>
     <string name="sort_longest">Más largas</string>
     <string name="sort_name">Nombre, de la A a la Z</string>
     <string name="tag_received">Recibida · por guardar</string>
@@ -1851,6 +1853,10 @@
     <string name="auto_ride_fact_notification">Se muestra una notificación mientras funciona</string>
     <string name="auto_ride_keep_route">Guardar el recorrido</string>
     <string name="auto_ride_keep_route_text">Apagado: los viajes grabados en segundo plano guardan distancia, tiempo, velocidad e inclinaci\u00f3n, pero no el camino recorrido. Enci\u00e9ndelo para guardar tambi\u00e9n el camino. Los viajes que planeas o grabas t\u00fa siempre lo guardan.</string>
+    <string name="auto_ride_recognise">Reconocer recorridos ya hechos</string>
+    <string name="auto_ride_recognise_text">Activado: un viaje grabado en segundo plano que sigue la misma carretera que un recorrido guardado (o un viaje grabado antes) se añade a él como una vez más hecho, en lugar de crear un recorrido nuevo. La carretera se compara solo al guardar. Una coincidencia errónea se deshace desde la página de la salida.</string>
+    <string name="outing_unlink">No es este recorrido</string>
+    <string name="outing_unlinked">Movido a un recorrido propio</string>
     <string name="whats_new_526_settings">Ajustes más ordenados: cada ajuste es una línea, con su interruptor o su valor actual. Toca una fila, o su i, para leer qué hace y cambiar sus opciones en un panel.</string>
     <string name="explore_search_hint">¿A dónde vamos?</string>
     <string name="places_all">Todos los sitios</string>

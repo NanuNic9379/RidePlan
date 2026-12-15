@@ -333,6 +333,13 @@ data class AppSettings(
      * the odometer of the default bike and not kept in the log. Needs the automatic detection on.
      */
     val detectionOdometerOnly: Boolean = false,
+    /**
+     * A ride recorded in the background that follows the road of a saved ride becomes another
+     * time done of it instead of a new ride (#577).
+     */
+    val recogniseRides: Boolean = true,
+    /** The pass over the rides recorded before [recogniseRides] existed has been made (#577). */
+    val outingsRecognised: Boolean = false,
     /** The PDF report at the end of a ride with the lean statistics on (#344): ask, always or never. */
     val rideReport: RideReportMode = RideReportMode.ASK,
     /**
