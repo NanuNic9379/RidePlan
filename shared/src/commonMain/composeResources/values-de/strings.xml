@@ -479,7 +479,7 @@
     <string name="auto_mobile_small">Bis 50 MB</string>
     <string name="auto_mobile_always">Immer</string>
     <string name="auto_mobile_note">Größere Downloads warten auf dich: das Tourblatt zeigt die Größe und einen Knopf.</string>
-    <string name="background_data_title">Mit mobilen Daten vorab laden</string>
+    <string name="background_data_title">Vorab mit mobilen Daten</string>
     <string name="background_data_text">Während der Navigation werden Straßendaten und Karte der Strecken vor dir automatisch geladen, die nächste zuerst, und am Ende entfernt. Mit mobilen Daten nur einige Strecken im Voraus; aus: nur im WLAN.</string>
     <string name="route_mobile_ask">Du bist im Mobilfunknetz. Straßendaten trotzdem herunterladen? Das verbraucht etwa %1$s deines Datenvolumens.</string>
     <string name="route_mobile_confirm">Über Mobilfunk laden</string>
@@ -693,7 +693,7 @@
     <string name="sheet_updated_note">Geändert: %1$s</string>
     <string name="sheet_toll">Mautstraßen %1$s</string>
     <string name="sheet_unpaved">Unbefestigt %1$s (%2$s %)</string>
-    <string name="sheet_roads_switch">Maut- und Schotterkilometer in der Tourübersicht</string>
+    <string name="sheet_roads_switch">Maut- und Schotterkm</string>
     <string name="sheet_roads_help">Wie viele Kilometer der berechneten Route mautpflichtig und unbefestigt sind, in der Tourübersicht und im geteilten Text.</string>
     <string name="sunset_switch">Sonnenuntergangswarnung</string>
     <string name="sunset_help">Die Tourübersicht zeigt, wenn du nach Sonnenuntergang ankommst, und die Navigation warnt dich einmal, wenn sich deine Ankunft über den Sonnenuntergang hinaus verschiebt. Die Sonne wird auf deinem Handy berechnet, ohne Netz.</string>
@@ -888,7 +888,7 @@
     <string name="ztl_time_change">Zeit ändern</string>
     <string name="ztl_avoid">Route ohne diese Zone</string>
     <string name="speed_cameras">Blitzer</string>
-    <string name="now_playing_title">Wiedergabe während der Navigation</string>
+    <string name="now_playing_title">Wiedergabe</string>
     <string name="now_playing_text">Aktuellen Titel und Mediensteuerung auf der Karte anzeigen. Benötigt optionalen Benachrichtigungszugriff. Tippe auf das runde Symbol, um die Steuerung zu öffnen, und auf den Pfeil, um sie wieder einzuklappen; halte das Symbol gedrückt, um es bis zum nächsten Titel auszublenden.</string>
     <string name="now_playing_access_hint">Erlaube RidePlan den Benachrichtigungszugriff in den Android-Einstellungen, um diese Funktion zu nutzen.</string>
     <string name="now_playing_privacy_title">Zugriff auf aktuelle Medien erlauben?</string>
@@ -995,7 +995,7 @@
     <string name="ztl_warning_note">Vor einer Zone mit eingeschränktem Verkehr (ZTL), wie sie in OpenStreetMap eingetragen ist, auch nach einem Umweg. Die Daten können fehlen oder veraltet sein: Beachte immer die Schilder.</string>
     <string name="auto_recenter_title">Karte automatisch zentrieren</string>
     <string name="auto_recenter_text">Wenige Sekunden nachdem du die Karte loslässt, springt sie zurück zu deiner Position.</string>
-    <string name="pip_title">Kleines Fenster beim Verlassen der App</string>
+    <string name="pip_title">Fenster beim Verlassen</string>
     <string name="pip_text">Wenn du RidePlan während der Navigation verlässt, bleibt die nächste Abbiegung in einem kleinen schwebenden Fenster sichtbar. Tippe darauf, um zurückzukehren.</string>
     <string name="ztl_warning_off">Aus</string>
     <string name="nav_hairpin_ahead">Enge Kehre voraus</string>
@@ -1326,7 +1326,7 @@
     <string name="quality_forward_yes">Erkannt</string>
     <string name="quality_forward_no">Nicht erkannt: links und rechts ergeben sich aus der Drehung</string>
     <string name="quality_info">Gut, Mittel und Eingeschränkt beschreiben nur die Aufzeichnung. GPS: Gut bei typischer Genauigkeit bis 8 m und kaum Lücken; Eingeschränkt über 15 m, bei mehr als einem Zehntel der Zeit ohne Position oder wenn der Track gekürzt wurde. Positionen ungenauer als 30 m oder mit Sprüngen, die kein Motorrad schafft, werden verworfen. Sensoren: Gut, wenn sie mindestens 97% der Ausfahrt mit voller Rate bei festem Handy abgedeckt haben; Eingeschränkt unter 80% oder wenn sich das Handy in der Halterung bewegt hat. Handy, Halterung, Tunnel und Bäume beeinflussen das.</string>
-    <string name="raw_ride_toggle">Rohdaten der letzten Fahrt behalten</string>
+    <string name="raw_ride_toggle">Rohdaten der letzten Fahrt</string>
     <string name="raw_ride_text">Zum Prüfen der Schräglagen-Schätzung oder für einen Fehlerbericht: jede GPS-Position und jede Sensormessung der letzten als gefahren markierten Fahrt. Eine Datei, bei jeder Fahrt ersetzt, nur auf diesem Handy und nie im Backup.</string>
     <string name="raw_ride_share">Rohdaten der letzten Fahrt teilen</string>
     <string name="raw_ride_delete">Rohdaten löschen</string>
@@ -1578,7 +1578,7 @@
     <string name="detour_resume">Zurück zur Gruppenroute</string>
     <string name="detour_failed">Von hier aus kein Weg gefunden: Auf dem Handy fehlen die Straßendaten für dieses Gebiet. Folge weiter der Gruppenroute.</string>
     <string name="detour_dismiss">OK</string>
-    <string name="battery_saver_title">Energiesparen beim Navigieren</string>
+    <string name="battery_saver_title">Energiesparen</string>
     <string name="battery_saver_off">Aus</string>
     <string name="battery_saver_auto">Automatisch</string>
     <string name="battery_saver_on">Immer</string>
@@ -1639,9 +1639,9 @@
     <string name="route_diff_open_gpx">GPX des Organisators öffnen</string>
     <string name="route_diff_hide">Ausblenden</string>
     <string name="route_diff_never">Nicht mehr warnen</string>
-    <string name="route_diff_switch">Warnen, wenn eine empfangene Tour abweicht</string>
+    <string name="route_diff_switch">Warnen bei Abweichung</string>
     <string name="route_diff_help">Wenn eine per Link oder QR empfangene Tour auf deinem Telefon mit einer anderen Länge berechnet wird als beim Organisator, sagt es die Tourübersicht und nennt den wahrscheinlichen Grund.</string>
-    <string name="prices_auto_switch">Kraftstoffpreise und Mauttarife aktualisieren</string>
+    <string name="prices_auto_switch">Preise aktualisieren</string>
     <string name="prices_auto_help">Einmal am Tag lädt die App eine kleine öffentliche Datei mit durchschnittlichen Benzinpreisen (Weekly Oil Bulletin der EU, MIMIT für Italien) und Mauttarifen für Motorräder. Es wird nichts über dich gesendet. Mit Straßendaten nur über WLAN wartet sie auf WLAN. Aus: Es gelten die Werte der App. Ein selbst eingegebener Preis wird nie ersetzt.</string>
     <string name="toll_money">%1$s %2$s</string>
 

@@ -694,7 +694,7 @@
     <string name="sheet_updated_note">What changed: %1$s</string>
     <string name="sheet_toll">Toll roads %1$s</string>
     <string name="sheet_unpaved">Unpaved %1$s (%2$s%)</string>
-    <string name="sheet_roads_switch">Toll and unpaved km on the ride sheet</string>
+    <string name="sheet_roads_switch">Toll and unpaved km</string>
     <string name="sheet_roads_help">How many km of the computed route are on toll roads and unpaved, on the ride sheet and in the shared text.</string>
     <string name="sunset_switch">Sunset warnings</string>
     <string name="sunset_help">The ride sheet tells you when you arrive after sunset, and navigation warns you once if your arrival moves past it. The sun is computed on your phone, no network needed.</string>
@@ -889,7 +889,7 @@
     <string name="ztl_time_change">Change time</string>
     <string name="ztl_avoid">Route avoiding this zone</string>
     <string name="speed_cameras">Speed cameras</string>
-    <string name="now_playing_title">Now playing during navigation</string>
+    <string name="now_playing_title">Now playing</string>
     <string name="now_playing_text">Show the current track and media controls on the map. Requires optional notification access. Tap the round icon to open the controls, the arrow to fold them back; long-press the icon to hide it until the next track.</string>
     <string name="now_playing_access_hint">Allow RidePlan notification access in Android settings to use this feature.</string>
     <string name="now_playing_privacy_title">Allow current media access?</string>
@@ -996,7 +996,7 @@
     <string name="ztl_warning_note">Before a zone with limited traffic (ZTL) as mapped on OpenStreetMap, also after a detour. Map data can be missing or out of date: always check the signs.</string>
     <string name="auto_recenter_title">Recenter map automatically</string>
     <string name="auto_recenter_text">A few seconds after you stop moving the map, it goes back to your position.</string>
-    <string name="pip_title">Small window when leaving the app</string>
+    <string name="pip_title">Small window on exit</string>
     <string name="pip_text">While navigating, leaving RidePlan keeps the next turn in a small floating window. Tap it to come back.</string>
     <string name="ztl_warning_off">Off</string>
     <string name="nav_hairpin_ahead">Tight hairpin ahead</string>
@@ -1327,7 +1327,7 @@
     <string name="quality_forward_yes">Found</string>
     <string name="quality_forward_no">Not found: left and right come from the turn</string>
     <string name="quality_info">Good, Fair and Limited describe the recording only. GPS: Good with a typical accuracy within 8 m and almost no gaps; Limited above 15 m, with more than a tenth of the time without position, or when the track was cut. Positions less accurate than 30 m, or jumping further than a motorcycle can go, are left out. Sensors: Good when they covered at least 97% of the outing at full rate with the phone steady; Limited under 80% or when the phone moved on its mount. The phone, the mount, tunnels and trees all change it.</string>
-    <string name="raw_ride_toggle">Keep raw data of the last ride</string>
+    <string name="raw_ride_toggle">Keep last ride's raw data</string>
     <string name="raw_ride_text">For checking the lean estimate or a bug report: every GPS position and sensor reading of the last ride marked as done. One file, replaced every ride, only on this phone and never in a backup.</string>
     <string name="raw_ride_share">Share raw data of the last ride</string>
     <string name="raw_ride_delete">Delete raw data</string>
@@ -1579,7 +1579,7 @@
     <string name="detour_resume">Back to group route</string>
     <string name="detour_failed">No way found from here: the phone has no road data for this area. Keep following the group route.</string>
     <string name="detour_dismiss">OK</string>
-    <string name="battery_saver_title">Battery saver while navigating</string>
+    <string name="battery_saver_title">Battery saver</string>
     <string name="battery_saver_off">Off</string>
     <string name="battery_saver_auto">Automatic</string>
     <string name="battery_saver_on">Always</string>
@@ -1640,9 +1640,9 @@
     <string name="route_diff_open_gpx">Open the organiser's GPX</string>
     <string name="route_diff_hide">Hide</string>
     <string name="route_diff_never">Don't warn again</string>
-    <string name="route_diff_switch">Warn when a received ride differs</string>
+    <string name="route_diff_switch">Warn on changed ride</string>
     <string name="route_diff_help">When a ride received by link or QR computes on your phone with a different length from the organiser's, the ride sheet says so and gives the likely reason.</string>
-    <string name="prices_auto_switch">Update fuel prices and toll rates</string>
+    <string name="prices_auto_switch">Update prices</string>
     <string name="prices_auto_help">Once a day, the app downloads a small public file with average petrol prices (EU Weekly Oil Bulletin, MIMIT for Italy) and motorcycle toll rates. Nothing about you is sent. With road data only on Wi-Fi, it waits for Wi-Fi. Off: the values built into the app are used. A price you type is never replaced.</string>
     <string name="toll_money">%2$s%1$s</string>
 
