@@ -1428,6 +1428,26 @@ def flow_ig_settings(dev, rep):
             lambda: settings_sheet(dev, "settings_group_planning", T("sunset_switch"), "ig09_2_sunset_setting"))
 
 
+def flow_settings_search(dev, rep):
+    """The search of Settings (#559): the field, results for a word, and a word that finds nothing."""
+    f = "settings_search"
+    ig_start(dev, tab="rides")
+
+    def run():
+        dev.to_top()
+        nav_settings(dev)
+        snap(dev, "search_0_settings")
+        dev.tap_label(T("settings_search_hint"), 10, count=False)
+        dev.pause(0.8)
+        dev.type_text("batteria")
+        snap(dev, "search_1_results", 1.5)
+        for _ in range(8):
+            dev.key(67)
+        dev.type_text("zzzz")
+        snap(dev, "search_2_empty", 1.5)
+    attempt(dev, rep, f, "search", run)
+
+
 def flow_ig_sheet(dev, rep):
     f = "ig09"
     ig_start(dev, tab="rides")
@@ -1584,6 +1604,7 @@ FLOWS = [
     ("ig04", flow_ig_shortcut),
     ("ig05", flow_ig_navigation),
     ("ig_settings", flow_ig_settings),
+    ("settings_search", flow_settings_search),
     ("ig09", flow_ig_sheet),
     ("ig10", flow_ig_outings),
     ("ig06", flow_ig_trends),

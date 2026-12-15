@@ -20,6 +20,19 @@ object ProblemReport {
         appendLine()
     }
 
+    fun suggestionSubject(version: String): String = "RidePlan $version - feature suggestion"
+
+    /** The email of "Suggest this feature" (#559): the words the rider searched for, nothing else. */
+    fun suggestionBody(version: String, wanted: String): String = buildString {
+        appendLine("App version: $version")
+        appendLine()
+        appendLine("I looked for this setting and did not find it:")
+        appendLine(wanted)
+        appendLine()
+        appendLine("What would you like RidePlan to do?")
+        appendLine()
+    }
+
     /** "Google Pixel 8": the model, with the maker in front unless the model already starts with it. */
     fun model(manufacturer: String, model: String): String {
         val maker = manufacturer.trim()

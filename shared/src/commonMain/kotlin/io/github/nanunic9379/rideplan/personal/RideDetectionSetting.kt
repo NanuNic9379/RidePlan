@@ -57,11 +57,10 @@ fun RideDetectionSetting(
     }
     // A setting (#391): once on it stays on in the background, also after a restart.
     SettingRow(
-        stringResource(Res.string.auto_ride_title),
+        SettingEntries.AutoRide,
         icon = icon,
         checked = detection.active,
         onChecked = { on -> if (on) consentOpen = true else detection.stop() },
-        explanation = stringResource(Res.string.auto_ride_body),
         facts = facts,
         options = {
             // Off by default (#505): the rides it records keep their figures, not the road driven.
