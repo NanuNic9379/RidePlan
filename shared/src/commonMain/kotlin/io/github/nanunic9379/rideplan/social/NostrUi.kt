@@ -55,6 +55,7 @@ import io.github.nanunic9379.rideplan.resources.nostr_err_bad_signature
 import io.github.nanunic9379.rideplan.resources.nostr_err_cancelled
 import io.github.nanunic9379.rideplan.resources.nostr_err_no_relays
 import io.github.nanunic9379.rideplan.resources.nostr_err_no_signer
+import io.github.nanunic9379.rideplan.resources.nostr_err_signer_gone
 import io.github.nanunic9379.rideplan.resources.nostr_err_nobody
 import io.github.nanunic9379.rideplan.resources.nostr_err_nothing
 import io.github.nanunic9379.rideplan.resources.nostr_err_too_big
@@ -164,12 +165,14 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
         SectionLabel(stringResource(Res.string.nostr_signer))
         val signer = data.signer
         val installed = remember { nostr.signer?.installed() == true }
+        var signerGone by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { signerGone = nostr.checkSigner() }
         RowGroup {
             when {
                 signer != null -> NavRow(
                     AppIcons.Lock,
                     shortKey(signer.npub),
-                    signer.packageName,
+                    signer.name ?: signer.packageName,
                     onClick = null,
                     end = { TextButton(onClick = { nostr.disconnectSigner() }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.nostr_disconnect)) } },
                 )
@@ -177,6 +180,7 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
                 else -> NavRow(AppIcons.Download, stringResource(Res.string.nostr_get_signer), stringResource(Res.string.nostr_signer_none), onClick = { openUrl(SIGNER_URL) })
             }
         }
+        if (signerGone && signer == null) Text(stringResource(Res.string.nostr_err_signer_gone), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
 
         NostrProfileSection(nostr)
 
@@ -549,11 +553,13 @@ internal fun errorText(e: PublishError): StringResource = when (e) {
     PublishError.TOO_BIG -> Res.string.nostr_err_too_big
     PublishError.NO_RELAYS -> Res.string.nostr_err_no_relays
     PublishError.NOBODY_ACCEPTED -> Res.string.nostr_err_nobody
+    PublishError.SIGNER_GONE -> Res.string.nostr_err_signer_gone
 }
 
 private fun unpublishErrorText(e: PublishError): StringResource = when (e) {
     PublishError.CANCELLED -> Res.string.nostr_unpublish_err_cancelled
     PublishError.NOBODY_ACCEPTED -> Res.string.nostr_unpublish_err_nobody
+    PublishError.SIGNER_GONE -> Res.string.nostr_err_signer_gone
     else -> errorText(e)
 }
 

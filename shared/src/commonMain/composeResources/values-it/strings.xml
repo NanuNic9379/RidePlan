@@ -866,6 +866,7 @@
     <string name="nostr_summary">Una riga per gli altri motociclisti (facoltativa)</string>
     <string name="nostr_publishing">Pubblico…</string>
     <string name="nostr_err_no_signer">Collega un’app di firma in Impostazioni, Pubblica su Nostr.</string>
+    <string name="nostr_err_signer_gone">L’app di firma è stata disinstallata, quindi è stata scollegata. Collegane una di nuovo per pubblicare.</string>
     <string name="nostr_err_cancelled">Non firmato: non è stato pubblicato nulla.</string>
     <string name="nostr_err_bad_signature">L’app di firma ha dato una firma sbagliata: non è stato pubblicato nulla.</string>
     <string name="nostr_err_nothing">Niente da pubblicare: il giro è dentro le tue zone private.</string>

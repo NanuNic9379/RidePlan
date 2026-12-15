@@ -70,6 +70,36 @@ class NostrCryptoTest {
         assertNull(Signing.signedEvent(alice.event(draft, at + 1).toJson(), draft, alice.pubkey, at, Secp256k1Verifier))
     }
 
+    @Test
+    fun wrongPubkeyResultIsRejected() {
+        val draft = NostrDraft(RideEvent.KIND, listOf(listOf("d", "x")), "content")
+        val at = 1_700_000_000L
+        // A well-formed, validly signed event for the same content, but by another key.
+        val byMallory = mallory.event(draft, at)
+        assertTrue(byMallory.verify())
+        assertNull(Signing.signedEvent(byMallory.toJson(), draft, alice.pubkey, at, Secp256k1Verifier))
+        // Same when the connected key is Mallory's and the signer answers with Alice's event.
+        assertNull(Signing.signedEvent(alice.event(draft, at).toJson(), draft, mallory.pubkey, at, Secp256k1Verifier))
+    }
+
+    @Test
+    fun uninstalledSignerIsForgotten() = runBlocking {
+        var installed = true
+        val signer = object : NostrSigner {
+            override fun installed() = installed
+            override fun isInstalled(packageName: String) = installed
+            override suspend fun connect() = SignerInfo(alice.pubkey, "com.example.signer", "Example")
+            override suspend fun sign(unsignedJson: String, id: String, signer: SignerInfo): String? = alice.sign(id)
+        }
+        val s = service(FakeRelays(), signer).also { it.connectSigner() }
+        assertEquals("Example", s.data.signer?.name)
+        assertEquals(false, s.checkSigner())
+        installed = false
+        assertEquals(RelayListOutcome.Failed(PublishError.SIGNER_GONE), s.publishRelayList())
+        assertNull(s.data.signer)
+        assertEquals(false, s.checkSigner())
+    }
+
     // --- Fake relays ---
 
     private enum class Mode { UP, DOWN, SILENT, REJECT }

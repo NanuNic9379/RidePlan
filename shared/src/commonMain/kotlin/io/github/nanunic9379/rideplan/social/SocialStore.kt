@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
 
 /** The signer app (NIP-55) that holds the user's key: RidePlan only knows the public key. */
 @Serializable
-data class SignerInfo(val pubkey: String, val packageName: String) {
+data class SignerInfo(val pubkey: String, val packageName: String, val name: String? = null) {
     val npub: String get() = Nip19.npub(pubkey)
 }
 
