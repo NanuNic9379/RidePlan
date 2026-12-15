@@ -228,7 +228,15 @@ data class CurveStat(
      * the speeds of the curve are interpolated across it. Null on outings saved before it existed.
      */
     val gpsGapS: Double? = null,
+    /**
+     * The speed limit of the road at the curve, km/h, from the navigation route (#508). Null when
+     * the curve was ridden without a route, off it, or where the road has no readable limit.
+     */
+    val limitKmh: Int? = null,
 ) {
+    /** In town: the limit of the road is 50 km/h or less ([UrbanCorners]). */
+    val urban: Boolean get() = UrbanCorners.isUrban(limitKmh)
+
     val absLean: Int get() = abs(maxLean)
 }
 
