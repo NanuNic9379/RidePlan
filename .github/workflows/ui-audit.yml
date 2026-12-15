@@ -17,7 +17,7 @@ on:
         type: choice
         options: [en, it]
       flows:
-        description: "Only these flows, comma separated (first_launch,tour,main_map,plan_ride,ride_link,weather,settings,showcase); empty = all"
+        description: "Only these flows, comma separated (first_launch,tour,main_map,plan_ride,ride_link,weather,settings,showcase,maintenance); empty = all"
         required: false
         default: ""
 

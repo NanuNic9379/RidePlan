@@ -1587,6 +1587,79 @@ def flow_ig_trends(dev, rep):
     attempt(dev, rep, f, "ig06_trends", trends)
 
 
+def maintenance_profile():
+    """Demo profile for the service logbook: a chain bike with liquid cooling and three entries."""
+    prof = demo_profile()
+    now = int(time.time() * 1000)
+    day = 86_400_000
+
+    def item(job, *actions):
+        return {"job": job, "actions": list(actions)}
+
+    prof["bikes"] = [{
+        "id": "bike-1", "name": "Yamaha Tracer 9", "type": "TOURING", "engine": "OVER_150", "tankLitres": 18.0,
+        "kmPerLitre": 18.0, "odometerKm": 18420, "finalDrive": "CHAIN", "cooling": "LIQUID", "tyres": "Michelin Road 6",
+        "maintenanceLog": [
+            {"id": "m-service", "odometerKm": 18200, "completedAt": now - 12 * day, "preset": "SERVICE", "doneBy": "SHOP",
+             "shopName": "Moto Rossi, Trento", "cost": 285.0, "note": "Olio 10W-40, 3,4 l.",
+             "items": [item("OIL", "CHANGED"), item("OIL_FILTER", "CHANGED"), item("AIR_FILTER", "CHANGED"),
+                       item("BRAKE_PADS", "CHECKED_PL"), item("BATTERY", "CHECKED_F"), item("SPARK_PLUGS", "CHECKED_PL"),
+                       item("COOLANT", "TOPPED_UP")]},
+            {"id": "m-chain", "odometerKm": 17950, "completedAt": now - 25 * day, "doneBy": "SELF",
+             "items": [item("CHAIN", "GREASED", "TENSIONED")]},
+            {"id": "m-tyres", "odometerKm": 15100, "completedAt": now - 90 * day, "preset": "TYRES", "doneBy": "SHOP",
+             "shopName": "Gommista", "cost": 340.0, "items": [item("TYRES", "FRONT", "REAR")]},
+        ],
+    }]
+    return prof
+
+
+def flow_maintenance(dev, rep):
+    """The service logbook of a bike: the list, the two-step form with the service preset, saving, the entry."""
+    f = "maintenance"
+    dev.seed(maintenance_profile())
+    dev.launch()
+    dev.wait_for(T("nav_you"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+
+    def open_logbook():
+        dev.to_top()
+        tap_text(dev, T("nav_you"), mode="full")
+        dev.pause(1.5)
+        tap_text(dev, T("garage_title"), mode="search")
+        dev.pause(1.5)
+        tap_text(dev, re.compile("Yamaha Tracer 9", re.I), mode="search")
+        dev.pause(1.5)
+        snap(dev, "maint_0_bike")
+        hit, _ = dev.scroll_to(T("maintenance_log"), mode="search", tries=10)
+        if not hit:
+            raise LookupError("logbook row not found")
+        dev.tap_node(hit, count=False)
+        snap(dev, "maint_1_logbook", 2.0)
+    attempt(dev, rep, f, "open_logbook", open_logbook)
+
+    def form():
+        tap_text(dev, T("logbook_add"), mode="search")
+        snap(dev, "maint_2_step1", 2.0)
+        tap_text(dev, T("maint_preset_service"), mode="full")
+        snap(dev, "maint_3_step1_service", 1.5)
+        dev.swipe(dev.w // 2, int(dev.h * 0.72), dev.w // 2, int(dev.h * 0.30))
+        snap(dev, "maint_3_step1_service_more", 1.0)
+        tap_text(dev, prefix("logbook_next_many"), mode="search")
+        snap(dev, "maint_4_step2", 2.0)
+        dev.swipe(dev.w // 2, int(dev.h * 0.72), dev.w // 2, int(dev.h * 0.30))
+        snap(dev, "maint_4_step2_more", 1.0)
+    attempt(dev, rep, f, "form", form)
+
+    def save_and_detail():
+        tap_text(dev, T("save"), mode="full")
+        snap(dev, "maint_5_saved", 2.0)
+        tap_text(dev, T("maint_preset_service"), mode="search")
+        snap(dev, "maint_6_detail", 2.0)
+    attempt(dev, rep, f, "save_and_detail", save_and_detail)
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -1605,6 +1678,7 @@ FLOWS = [
     ("ig05", flow_ig_navigation),
     ("ig_settings", flow_ig_settings),
     ("settings_search", flow_settings_search),
+    ("maintenance", flow_maintenance),
     ("ig09", flow_ig_sheet),
     ("ig10", flow_ig_outings),
     ("ig06", flow_ig_trends),

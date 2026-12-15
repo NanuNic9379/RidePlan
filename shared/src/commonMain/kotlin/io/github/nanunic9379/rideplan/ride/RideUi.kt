@@ -188,6 +188,15 @@ sealed interface Dest {
     data object Garage : Dest
     /** A bike of the garage; null id = a new one. */
     data class BikePage(val id: String?) : Dest
+    /** The service logbook of a bike. */
+    data class Logbook(val bikeId: String) : Dest
+    /**
+     * The two-step form of a logbook entry: [entryId] null = a new one, [task] = the reminder whose
+     * "Done" opened it, so its job is already chosen.
+     */
+    data class LogbookForm(val bikeId: String, val entryId: String? = null, val task: io.github.nanunic9379.rideplan.profile.MaintenanceTask? = null) : Dest
+    /** One entry of a bike's logbook. */
+    data class LogbookEntry(val bikeId: String, val entryId: String) : Dest
     data object Log : Dest
     /**
      * One outing of the log (#299): the recorded road, figures and curves. [focus] asks once to
