@@ -1,32 +1,28 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.profile.MobileDownloads
-import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.ride.LatLon
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.math.floor
 
 /**
- * Road data fetched by itself (#418): the rider never downloads it by hand. When a ride needs
- * cells that are not on the phone they are fetched while the route is computed, and they are
- * temporary: once the ride is closed they go, unless a saved ride still to be ridden or the home
- * area needs them.
+ * Road data fetched by itself (#418, #521): the rider never downloads it by hand. When a ride
+ * needs cells that are not on the phone they are fetched while the route is computed, and along
+ * the road while navigating ([BackgroundData]). They are temporary: nothing stays on the phone
+ * for a ride that is not open, so saved rides keep no road data.
  */
 object AutoData {
     /** Largest automatic download on mobile data with [MobileDownloads.SMALL]. */
     const val SMALL_BYTES = 50_000_000L
 
-    /** A saved ride not opened for this long no longer keeps its road data. */
-    const val KEEP_DAYS = 60
-
     /** At most this many points of a drawn track are used to find its cells. */
     private const val MAX_TRACK_POINTS = 60
 
-    private const val DAY_MS = 24L * 60 * 60 * 1000
-
-    /** The holder of the packs fetched for the ride on screen (planning, viewing, navigating). */
+    /** The holder of the packs fetched for the ride on screen (planning, viewing). */
     const val OPEN_RIDE = "open"
+
+    /** The holder of the packs fetched along the road while navigating: they go when it ends (#521). */
+    const val NAVIGATION = "navigation"
 
     /** How a download that the route needs goes ahead. */
     enum class Decision {
@@ -49,24 +45,6 @@ object AutoData {
         else -> Decision.ASK
     }
 
-    /**
-     * The routes whose road data stays on the phone after a ride is closed: the saved rides still
-     * to be ridden that were saved or opened in the last [KEEP_DAYS] days (stops, or the drawn
-     * track when there are none), and the ride on screen, if any.
-     */
-    fun keptRoutes(saved: List<SavedRide>, open: List<LatLon>?, now: Long): List<List<LatLon>> {
-        val since = now - KEEP_DAYS * DAY_MS
-        val upcoming = saved.filter { it.ridden.isEmpty() && it.lastOpened >= since }.map(::routePoints)
-        return (upcoming + listOfNotNull(open)).filter { it.isNotEmpty() }
-    }
-
-    /**
-     * The points that tell which cells a saved ride needs: the stops, as for routing; a drawn track
-     * (GPX) is followed as it is, so its points.
-     */
-    fun routePoints(ride: SavedRide): List<LatLon> =
-        if (ride.track.size >= 4 || ride.stops.isEmpty()) sample(ride.shape) else ride.stops.map { LatLon(it.lat, it.lon) }
-
     /** At most [max] points of [line], evenly spread, first and last included. */
     fun sample(line: List<LatLon>, max: Int = MAX_TRACK_POINTS): List<LatLon> {
         if (line.size <= max) return line
@@ -75,26 +53,14 @@ object AutoData {
     }
 
     /**
-     * The rider's usual area: the 1-degree square where most of [starts] fall, at its centre of
-     * gravity; null with fewer than two starts there (nothing "usual" yet).
+     * The installed packs that [routes] (the ride on screen) need, area by area: the same
+     * corridor as for routing ([RoutingCells.touched]), even where a route leaves the area.
      */
-    fun home(starts: List<LatLon>): LatLon? {
-        val groups = starts.groupBy { floor(it.lat).toInt() to floor(it.lon).toInt() }
-        val best = groups.values.maxByOrNull { it.size } ?: return null
-        if (best.size < 2) return null
-        return LatLon(best.sumOf { it.lat } / best.size, best.sumOf { it.lon } / best.size)
-    }
-
-    /**
-     * The installed packs that [routes] and [home] need, area by area: the same corridor as for
-     * routing ([RoutingCells.touched]), even where a route leaves the area.
-     */
-    fun keep(local: List<LocalArea>, routes: List<List<LatLon>>, home: LatLon?): Set<PackRef> {
-        val all = routes + listOfNotNull(home?.let(::listOf))
+    fun keep(local: List<LocalArea>, routes: List<List<LatLon>>): Set<PackRef> {
         val out = HashSet<PackRef>()
         for (area in local) {
             val cells = area.cells ?: continue
-            for (route in all) cells.touched(route).forEach { if (it.id in area.installed) out += PackRef(area.id, it.id) }
+            for (route in routes) cells.touched(route).forEach { if (it.id in area.installed) out += PackRef(area.id, it.id) }
         }
         return out
     }
@@ -135,7 +101,7 @@ object AutoData {
 data class PackRef(val area: String, val pack: String)
 
 /**
- * A pack fetched by itself (#418) and who still needs it: the ride on screen, a navigation...
+ * A pack fetched by itself (#418) and who still needs it: the ride on screen, a navigation.
  * The pack is temporary: once [holders] is empty it may go (see [AutoData.removable]).
  */
 @Serializable
@@ -167,7 +133,7 @@ data class AutoDataLedger(val packs: List<AutoPack> = emptyList()) {
     fun releaseAll(): AutoDataLedger = copy(packs = packs.map { it.copy(holders = emptySet()) })
 
     /**
-     * The rider asked for this data on purpose (a download button, "Ready without signal"): it is
+     * The rider asked for this data on purpose (a download button): it is
      * no longer temporary, so it leaves the ledger and no automatic cleanup removes it.
      */
     fun adopt(refs: Collection<PackRef>): AutoDataLedger = forget(refs)

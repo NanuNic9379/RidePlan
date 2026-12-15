@@ -1,17 +1,18 @@
 # Offline map of a region (#1)
 
-Status as of November 2026. Step 1 (the map along a ride) is delivered; Step 2 (whole
-regions) is still open, so #1 stays open.
+Status as of December 2026. Step 1 (the map along a ride) is delivered and, since #521, is
+fetched by itself while navigating instead of being saved by hand; Step 2 (whole regions) is
+still open, so #1 stays open.
 
 ## What already works
 
 | #1 criterion | State | Evidence |
 |---|---|---|
 | MapLibre on Android and iOS, OSM vector tiles | Done | `maplibre-compose` 0.20.0 (`gradle/libs.versions.toml`), style `MapDefaults.STYLE` = OpenFreeMap Liberty (OpenMapTiles schema, OSM data) in `App.kt` and `NavigationScreen.kt` |
-| © OpenStreetMap attribution visible | Done | MapLibre's attribution button stays on the map (`viewportInsets` in `App.kt`); the ride map section shows "Map © OpenStreetMap contributors, OpenFreeMap"; licences page lists OpenStreetMap, OpenFreeMap, MapLibre, Valhalla (`info_licences_text`) |
-| Map along a ride, usable without network | **Done (Android, Step 1)** | "Download map for this ride" in the ride sheet (`RideMapUi.kt`, `RideMapDownloads.kt`), MapLibre offline packs. Checked on the emulator in airplane mode: zoom 14 detail drawn along the ride. |
+| © OpenStreetMap attribution visible | Done | MapLibre's attribution button stays on the map (`viewportInsets` in `App.kt`); licences page lists OpenStreetMap, OpenFreeMap, MapLibre, Valhalla (`info_licences_text`) |
+| Map along a ride, usable without network | **Done (Android, Step 1)** | Fetched in the background while navigating, stretch by stretch, and deleted at the end (`BackgroundData.kt`, `RideMapDownloads.kt`, `Session.kt`), MapLibre offline packs. Checked on the emulator in airplane mode: zoom 14 detail drawn along the ride. |
 | Download a whole region | **Not done (Step 2)** | Needs a file we publish ourselves, see below. |
-| iOS | Not done | The shared UI is ready (`PlatformActions.rideMap`); iOS has no `RideMapActions` yet, so the section is hidden there. |
+| iOS | Not done | The fetching lives in the Android app (`Session.kt`, `RideMapDownloads.kt`); iOS has nothing yet. |
 
 The **road data for routing and navigation** (#3, #45) is offline as before: Valhalla tiles
 in 1-degree cells (`RoutingCells.kt`, `RouteService.kt`, `.github/workflows/routing-data.yml`).
@@ -37,34 +38,35 @@ in 1-degree cells (`RoutingCells.kt`, `RouteService.kt`, `.github/workflows/rout
 
 ### What the rider sees
 
-In the sheet of a saved ride (road calculated, not straight lines) a section **Map without
-signal** shows, before anything is downloaded:
+Nothing to do. When navigation starts, the map along the road is fetched in the background,
+the stretch nearest to the rider first and the rest in order (about 40 km each), so it stays
+ahead of the rider while there is signal. Each stretch shows on the map as soon as it has
+arrived. When navigation ends the packs are removed (after a short grace so the map does not
+go white, #300), and the packs of a killed navigation (and the saved maps of older versions)
+go at the next start of the app.
 
-* "The map along the road, 5 km on each side: N tiles, about X MB", and a 56 dp button
-  **Download map for this ride**.
-* If full detail is over the limit: the full size, and the same corridor with less detail
-  (some small streets missing when zoomed in close), button **Download with less detail**.
-* If even the lowest detail is over the limit: the ride is too long for one download,
-  split it into stages.
-* On mobile data with "Wi-Fi only" on (#44): the same question as for road data, with the
-  size; "wait for Wi-Fi" cancels.
-* While downloading: progress bar, tiles done of total, MB, **Cancel** (cancel removes the
-  partial download).
-* Once saved: "Map saved, it works without signal. X MB on the phone" and **Delete map**.
-  An interrupted download offers **Resume**; an outdated one (see below) **Update map**.
-* The saved maps are also listed, with size, in *Downloaded map data* (#21) and removed by
-  "delete all data on this device".
+* The "Without signal" row in Route options and the "Download map for this ride" card are gone.
+* On mobile data a switch in Settings, Maps and routes, "Fetch ahead on mobile data", allows or
+  forbids it; allowed, only the stretches within 120 km ahead are fetched, and the next one
+  when the rider has moved on. On Wi-Fi the whole road is fetched.
+* If the signal is lost before a stretch has arrived the navigation does not stop: the next try
+  comes after 15 s, then 30 s, up to every 2 minutes, and a new route there follows the planned
+  line.
 
 ### How it works
 
-* `route/RideMap.kt` (pure, tested in `RideMapTest`): the corridor is the set of zoom 14
+* `route/BackgroundData.kt` (pure, tested in `BackgroundDataTest`): cuts the road into stretches,
+  finds the rider's progress along it, picks the next stretch to fetch (nearest first, never one
+  already ridden, a few ahead on mobile data), the retry delay, and what may be removed.
+* `route/RideMap.kt` (pure, tested in `RideMapTest`): the corridor of one stretch is the set of zoom 14
   tiles within 5 km of the track, plus all their parents down to zoom 5. It estimates bytes
   per zoom and picks the highest max zoom (14, else 13, 12, 11) that stays within 3,000
   tiles and 50 MB. The corridor is turned into rectangles (`areas`) that become one
   MultiPolygon for `OfflinePackDefinition.Shape`.
-* `androidApp/.../RideMapDownloads.kt`: creates/resumes/deletes the MapLibre offline pack,
-  stores a small JSON (`RideMapInfo`) as pack metadata, watches progress and stops (and
-  deletes) a pack that would pass the limit while downloading.
+* `androidApp/.../RideMapDownloads.kt`: creates/resumes/deletes the MapLibre offline pack of
+  one stretch, stores a small JSON (`RideMapInfo`, `temporary`) as pack metadata, watches
+  progress and stops (and deletes) a pack that would pass the limit while downloading.
+  `Session.kt` runs the loop over the stretches while navigating, together with the road data.
 * `RideMapNetwork` replaces MapLibre's network for `tiles.openfreemap.org` during a ride map
   download: **at most 4 requests at a time**, `User-Agent: RidePlan/<version> (+repo url)`,
   ETag / Range support. Normal map browsing is untouched.
@@ -98,16 +100,17 @@ MB at zoom 14" was too optimistic. With the measured numbers:
   online. Latin, Greek, Cyrillic, Arabic etc. are kept.
 * **Weekly data:** OpenFreeMap publishes new tiles every week under a new address
   (`.../planet/20261122_124456_pt/...`). The app remembers the newest version it has seen;
-  a saved map from an older version is marked outdated with **Update map**, because the
-  style then points to tiles that are not stored. Until the rider updates, an older map can
-  still show where the old style is cached, but this is not guaranteed.
+  a map fetched with an older version is no longer used. Maps are temporary now, so this only
+  matters within one navigation, and the next navigation fetches the current tiles.
 * **Size check during the download:** the estimate is calibrated on one ride; dense cities
   can be heavier. The download is stopped and deleted if it passes 3,000 tiles or 50 MB.
 
 ### Limits of this slice
 
-* No automatic split into several parts: rides over about 1,200 km must be saved as stages.
-* Android only (iOS needs its own `RideMapActions`).
+* Each stretch is its own download, within the OpenFreeMap limits (3,000 tiles, 50 MB) and with
+  at most 4 requests at a time, one stretch after the other. They are started by the app when the
+  rider starts navigating, not by a tap per download: see the owner decisions.
+* Android only.
 * The estimate is calibrated on one rural ride; dense cities can come out larger (the
   runtime check protects the limit).
 
@@ -127,6 +130,8 @@ MB at zoom 14" was too optimistic. With the measured numbers:
 
 1. **OpenFreeMap** is used under its offline terms (free, compliant, no server). It lives on
    donations: consider sponsoring it if usage grows.
-2. **Very long tours:** add a split into several parts (one button per part, each started by
-   the rider, as the terms require), or keep "split the ride into stages".
+2. **Automatic downloads (#521):** the OpenFreeMap terms ask that each larger download is
+   started by the user. Navigation fetches stretch by stretch, each within the limits, when
+   the rider presses Go. If that is judged too far from the terms, the fallback is to fetch only
+   the stretch the rider is on, or to ask OpenFreeMap.
 3. **Step 2 hosting**: GitHub Releases (free) or a mirror (see `WORLDWIDE-COVERAGE.md`).

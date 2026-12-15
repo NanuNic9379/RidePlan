@@ -642,10 +642,6 @@ fun RideSheet(
     bikes: List<Bike> = emptyList(),
     /** Fuel estimate switch and price (#405); null = not offered. */
     fuelCost: FuelCostSettings? = null,
-    /** The map of this ride for use without signal (#1). */
-    offlineMap: @Composable (Ride) -> Unit = {},
-    /** One line on how ready the ride is without signal; null = the row is not offered. */
-    offlineSummary: (@Composable (Ride) -> String?)? = null,
     /** Ride groups (#197); null = "Ride together" is not offered. */
     groups: RideGroups? = null,
     /** The rider's name in a group they create: the profile name. */
@@ -684,7 +680,7 @@ fun RideSheet(
     RideSheetPages(
         RideSheetEnv(
             state, ride, title, busy, routeActions, bike, bikes, know, fuelCost, tollEstimate, onTollEstimate, tollRates,
-            offlineMap, offlineSummary, title, actions?.shareFiles, saved,
+            title, actions?.shareFiles, saved,
         ),
     )
     val sheetLabel = stringResource(Res.string.ride_sheet_label)

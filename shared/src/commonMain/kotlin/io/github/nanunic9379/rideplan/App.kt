@@ -102,8 +102,6 @@ import io.github.nanunic9379.rideplan.personal.updateNotice
 import io.github.nanunic9379.rideplan.ride.StopToolbar
 import io.github.nanunic9379.rideplan.ride.StopUndoStack
 import io.github.nanunic9379.rideplan.ride.withStopsRestored
-import io.github.nanunic9379.rideplan.resources.ready_title_ok
-import io.github.nanunic9379.rideplan.resources.ready_title_missing
 import io.github.nanunic9379.rideplan.resources.snack_undo
 import io.github.nanunic9379.rideplan.resources.stop_removed
 import io.github.nanunic9379.rideplan.ride.rememberStopInteractions
@@ -297,11 +295,8 @@ fun App(
         }
         // The ride report waiting for the end-of-ride question (#344).
         var pendingReport by remember { mutableStateOf<io.github.nanunic9379.rideplan.personal.PendingReport?>(null) }
-        LaunchedEffect(rides.navigating, ride, platform?.rideMap?.ready) {
+        LaunchedEffect(rides.navigating) {
             platform?.rideDetection?.navigationChanged(rides.navigating)
-            val offline = platform?.rideMap?.ready
-            if (rides.navigating && ride != null) offline?.navigationStarted(ride)
-            else if (!rides.navigating) offline?.navigationEnded()
         }
         LaunchedEffect(ride, rides.plan == null) {
             // The way to the start of a ride (#402) is not a ride of its own: it is not kept.
@@ -441,7 +436,7 @@ fun App(
                             }
                         } } else null,
                     )
-                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, rideMap = platform?.rideMap, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices) }
@@ -508,7 +503,6 @@ private fun MapScreen(
     navigation: NavigationPlatform? = null,
     /** Explore with the bottom bar under the map: it already keeps clear of the system bar. */
     tabs: Boolean,
-    rideMap: io.github.nanunic9379.rideplan.route.RideMapActions? = null,
     openPhotoUrl: ((String) -> Unit)? = null,
     resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
     /** The app theme: the map uses it only when it cannot tell day from night. */
@@ -810,8 +804,8 @@ private fun MapScreen(
         snapshotFlow { sheet.currentValue }.collect { if (rides.ride != null && rides.plan == null) rides.panelOpen = it == SheetValue.Expanded }
     }
 
-    // Navigate checks first that the ride works without signal (#68).
-    val navigate = io.github.nanunic9379.rideplan.route.rememberNavigateCheck(ride, rideMap?.ready, onDownload = { rides.panelOpen = true; rides.sheetPage = io.github.nanunic9379.rideplan.ride.RidePage.OFFLINE }) { rides.navigating = true }
+    // What the road needs without signal is fetched by itself once navigation starts (#521).
+    val navigate = { rides.navigating = true }
     // "Take me there" (#401): once the road to the pin is ready, keep it as a ride and navigate.
     LaunchedEffect(ride, rides.route, rides.plan) {
         val name = pendingPinName ?: return@LaunchedEffect
@@ -876,17 +870,6 @@ private fun MapScreen(
                         routeDiffWarning = store?.data?.settings?.routeDiffWarning != false,
                         onRouteDiffWarning = store?.let { s -> { on: Boolean -> s.update { it.copy(settings = it.settings.copy(routeDiffWarning = on)) } } },
                         tollRates = prices.tolls,
-                        offlineMap = { r ->
-                            rideMap?.ready?.let { Box(Modifier.tourTarget(TourTarget.READY_OFFLINE)) { io.github.nanunic9379.rideplan.route.ReadyOfflineSection(r, it) } }
-                            rideMap?.let { io.github.nanunic9379.rideplan.route.RideMapSection(r, it) }
-                        },
-                        offlineSummary = rideMap?.ready?.let { ready ->
-                            { r: io.github.nanunic9379.rideplan.ride.Ride ->
-                                io.github.nanunic9379.rideplan.route.rememberOfflineReadiness(r, ready)?.let {
-                                    stringResource(if (it.ready) Res.string.ready_title_ok else Res.string.ready_title_missing)
-                                }
-                            }
-                        },
                         sunsetWarnings = store?.data?.settings?.sunsetWarnings == true,
                         onKeep = store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.takeIf { it.received != null }
                             ?.let { saved -> { store.update { d -> d.keep(saved.id) } } },

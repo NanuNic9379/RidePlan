@@ -477,12 +477,14 @@
     <string name="wifi_only_text">Les données routières peuvent peser des dizaines de Mo : en données mobiles, l’app demande d’abord</string>
     <string name="route_auto_fetching">Récupération des données routières pour %1$s… %2$s sur %3$s</string>
     <string name="auto_data_title">Données routières automatiques</string>
-    <string name="auto_data_text">Ce dont la balade a besoin est téléchargé pendant le calcul de l’itinéraire, et supprimé à la fermeture de la balade sauf si une balade enregistrée encore à faire en a besoin</string>
+    <string name="auto_data_text">Ce dont la balade a besoin est téléchargé pendant le calcul de l’itinéraire, et supprimé à la fermeture de la balade</string>
     <string name="auto_mobile_title">Téléchargements automatiques en données mobiles</string>
     <string name="auto_mobile_never">Jamais</string>
     <string name="auto_mobile_small">Jusqu’à 50 Mo</string>
     <string name="auto_mobile_always">Toujours</string>
     <string name="auto_mobile_note">Les téléchargements plus gros vous attendent : la fiche de la balade montre la taille et un bouton.</string>
+    <string name="background_data_title">Télécharger à l’avance en données mobiles</string>
+    <string name="background_data_text">Pendant la navigation, les données routières et la carte des tronçons à venir sont téléchargées toutes seules, le plus proche d’abord, et supprimées à la fin. En données mobiles, seulement quelques tronçons à l’avance ; désactivé : uniquement en Wi-Fi.</string>
     <string name="route_mobile_ask">Vous êtes en données mobiles. Télécharger quand même les données routières ? Cela consomme environ %1$s de votre forfait.</string>
     <string name="route_mobile_confirm">Télécharger en données mobiles</string>
     <string name="route_mobile_wait">Attendre le Wi-Fi</string>
@@ -492,7 +494,7 @@
     <string name="mapdata_none_text">RidePlan télécharge uniquement les routes autour de tes balades, quand il en calcule une.</string>
     <string name="mapdata_used">Utilisés</string>
     <string name="mapdata_auto">%1$s téléchargés automatiquement</string>
-    <string name="mapdata_auto_note">%1$s ont été téléchargés automatiquement pour tes balades. Ils partent dès qu’aucune balade à venir n’en a besoin ; les données que tu as téléchargées toi-même restent.</string>
+    <string name="mapdata_auto_note">%1$s ont été téléchargés automatiquement pour tes balades. Ils partent quand tu fermes la balade ou termines la navigation ; les données que tu as téléchargées toi-même restent.</string>
     <string name="mapdata_date">Données du %1$s</string>
     <string name="mapdata_stale">Plus anciennes que 90 jours</string>
     <string name="mapdata_update">Mettre à jour les données routières (%1$s)</string>
@@ -809,27 +811,6 @@
     <string name="country_xk">Kosovo</string>
     <string name="country_cy">Chypre</string>
     <string name="country_tr">Turquie</string>
-    <string name="ridemap_title">Carte sans réseau</string>
-    <string name="ridemap_size">La carte le long de la route, %3$s de chaque côté : %1$s tuiles, environ %2$s. Elle fonctionne sans réseau.</string>
-    <string name="ridemap_reduced">Avec tout le détail, cette carte ferait %1$s, plus qu’un téléchargement ne le permet. Avec moins de détail (quelques petites rues manquent en zoomant de près) : %2$s tuiles, environ %3$s.</string>
-    <string name="ridemap_too_long">Cette balade est trop longue pour un seul téléchargement de carte : même avec moins de détail, elle fait environ %1$s et la limite est de %2$s. Divisez-la en étapes pour enregistrer la carte.</string>
-    <string name="ridemap_download">Télécharger la carte de cette balade</string>
-    <string name="ridemap_download_less">Télécharger avec moins de détail</string>
-    <string name="ridemap_mobile_ask">Vous êtes en données mobiles. Télécharger quand même la carte ? Cela consomme environ %1$s de votre forfait.</string>
-    <string name="ridemap_downloading">Téléchargement de la carte : %1$s sur %2$s tuiles, %3$s</string>
-    <string name="ridemap_saved">Carte enregistrée, elle fonctionne sans réseau. %1$s sur le téléphone.</string>
-    <string name="ridemap_saved_less">Carte enregistrée avec moins de détail, elle fonctionne sans réseau. %1$s sur le téléphone.</string>
-    <string name="ridemap_stale">Les données de la carte ont été mises à jour depuis l’enregistrement : sans réseau, elle risque de ne pas s’afficher. Téléchargez-la à nouveau par sécurité.</string>
-    <string name="ridemap_update">Mettre à jour la carte</string>
-    <string name="ridemap_interrupted">Le téléchargement de la carte s’est arrêté avant la fin.</string>
-    <string name="ridemap_resume">Reprendre le téléchargement</string>
-    <string name="ridemap_err_network">La carte n’a pas pu être téléchargée. Vérifiez la connexion et réessayez.</string>
-    <string name="ridemap_err_limit">La carte est devenue plus grande qu’un téléchargement ne le permet et a été arrêtée. Divisez la balade en étapes.</string>
-    <string name="ridemap_err_other">La carte n’a pas pu être téléchargée : %1$s</string>
-    <string name="ridemap_busy">Une autre carte est en cours de téléchargement. Attendez la fin.</string>
-    <string name="ridemap_delete">Supprimer la carte</string>
-    <string name="ridemap_attribution">Carte © contributeurs OpenStreetMap, OpenFreeMap</string>
-    <string name="mapdata_ride_map">Carte sans réseau : %1$s</string>
     <!-- Nostr, partage public (#3, #11) -->
     <string name="nostr_title">Publier sur Nostr</string>
     <string name="nostr_settings_sub">Balades publiques, désactivé</string>
@@ -971,31 +952,6 @@
     <string name="nav_resume">Reprendre</string>
     <string name="nav_notice_channel">Navigation</string>
     <string name="nav_notice_stop">Arrêter la navigation</string>
-    <string name="ready_title_ok">Prêt sans réseau</string>
-    <string name="ready_ok_text">Carte, données routières pour un nouvel itinéraire, stations-service et fermetures sont sur le téléphone.</string>
-    <string name="ready_title_missing">Pas prêt sans réseau</string>
-    <string name="ready_missing">Il manque : %1$s.</string>
-    <string name="ready_part_road">données routières</string>
-    <string name="ready_part_map">carte</string>
-    <string name="ready_part_map_update">mise à jour de la carte</string>
-    <string name="ready_why">Les données routières permettent à l’app de trouver un nouvel itinéraire si vous quittez celui-ci sans réseau. La carte garde les routes à l’écran.</string>
-    <string name="ready_map_size">La carte pèse environ %1$s.</string>
-    <string name="ready_get_all">Télécharger ce qui manque</string>
-    <string name="ready_checking">Vérification de ce qui est sur le téléphone…</string>
-    <string name="ready_looking_up">Recherche de ce qu’il faut télécharger…</string>
-    <string name="ready_mobile_ask">Vous êtes en données mobiles. Télécharger ce qui manque ? Cela utilise environ %1$s de votre forfait.</string>
-    <string name="ready_downloading_road">Téléchargement des données routières : %1$s sur %2$s</string>
-    <string name="ready_downloading_map">Téléchargement de la carte…</string>
-    <string name="ready_err_network">Le téléchargement a échoué. Vérifiez la connexion et réessayez.</string>
-    <string name="ready_err_space">Pas assez d’espace libre sur le téléphone pour les données routières.</string>
-    <string name="ready_err_other">Le téléchargement a échoué : %1$s</string>
-    <string name="ready_not_covered">Aucune donnée routière n’est encore publiée pour cette zone : sans réseau, l’app ne peut pas trouver de nouvel itinéraire.</string>
-    <string name="ready_map_too_long">La balade est trop longue pour un seul téléchargement de carte : découpez-la en étapes.</string>
-    <string name="nav_offline_title">Pas prêt sans réseau</string>
-    <string name="nav_offline_text">Manque : %1$s. Les données routières permettent à l’app de trouver un nouvel itinéraire si vous quittez celui-ci sans réseau. Téléchargez-les maintenant : elles restent sur le téléphone. Si vous naviguez quand même, la carte peut rester vide sans réseau.</string>
-    <string name="nav_offline_download">Télécharger maintenant</string>
-    <string name="nav_offline_download_size">Télécharger maintenant (%1$s)</string>
-    <string name="nav_offline_anyway">Naviguer quand même</string>
     <string name="offroad_legend_zoom">Zoomez pour les voir.</string>
     <string name="share_qr_deviation">Le QR simplifie cette trace : elle peut s’écarter jusqu’à %1$s de l’originale.</string>
     <string name="share_qr_deviation_far">Pour la trace exacte, envoyez le fichier GPX.</string>
@@ -1067,7 +1023,7 @@
     <string name="whats_new_418_tour">Une nouvelle visite guidée montre les vrais boutons : lancez-la ici ou depuis Infos et mises à jour.</string>
     <string name="whats_new_generic">Corrections et améliorations.</string>
     <string name="whats_new_493_group">Sorties en groupe : le bouton Groupe montre chaque motard avec sa vitesse. Rejoignez un motard ou prenez le plus rapide, puis revenez à l’itinéraire du groupe.</string>
-    <string name="whats_new_493_pip">Si vous quittez l’app pendant la navigation, une petite fenêtre flottante continue d’afficher la prochaine indication.</string>
+    <string name="whats_new_493_pip">Si vous quittez l’app pendant la navigation, une petite fenêtre flottante continue d’afficher la prochaine indication. Les données routières et la carte du tronçon à venir sont téléchargées toutes seules pendant la route et supprimées à la fin.</string>
     <string name="whats_new_493_prices">Les estimations de carburant et de péages utilisent des prix mis à jour chaque jour. Un prix que vous avez saisi n’est jamais modifié.</string>
     <string name="whats_new_493_coverage">Données routières pour les Balkans et la Turquie, et l’app nomme les pays d’une balade qui n’ont pas encore de données routières.</string>
     <string name="whats_new_493_fuel">Les stations-service des données routières téléchargées s’affichent sur la carte, regroupées en bulles quand vous dézoomez.</string>
@@ -1266,7 +1222,7 @@
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Supprimer les données de carte inutilisées</string>
     <string name="mapdata_cleanup_never">Jamais</string>
-    <string name="mapdata_cleanup_off_note">Les cartes et données routières téléchargées restent sur le téléphone jusqu’à ce que tu les supprimes.</string>
+    <string name="mapdata_cleanup_off_note">Les données routières téléchargées restent sur le téléphone jusqu’à ce que tu les supprimes.</string>
     <string name="mapdata_cleanup_reclaim">%1$s seront supprimés au prochain démarrage de RidePlan.</string>
     <string name="mapdata_cleanup_nothing">Rien n’est encore à supprimer.</string>
     <string name="mapdata_cleanup_due">Sera supprimé au prochain démarrage</string>
@@ -1276,8 +1232,8 @@
         <item quantity="other">%1$d jours</item>
     </plurals>
     <plurals name="mapdata_cleanup_note">
-        <item quantity="one">Au démarrage, RidePlan supprime les cartes et données routières non utilisées depuis %1$d jour. Seules les données qui peuvent être retéléchargées sont supprimées : tes balades, réglages et autres données sont conservés, ainsi que tout ce dont a besoin la balade ouverte ou en navigation.</item>
-        <item quantity="other">Au démarrage, RidePlan supprime les cartes et données routières non utilisées depuis %1$d jours. Seules les données qui peuvent être retéléchargées sont supprimées : tes balades, réglages et autres données sont conservés, ainsi que tout ce dont a besoin la balade ouverte ou en navigation.</item>
+        <item quantity="one">Au démarrage, RidePlan supprime les données routières non utilisées depuis %1$d jour. Seules les données qui peuvent être retéléchargées sont supprimées : tes balades, réglages et autres données sont conservés, ainsi que tout ce dont a besoin la balade ouverte ou en navigation.</item>
+        <item quantity="other">Au démarrage, RidePlan supprime les données routières non utilisées depuis %1$d jours. Seules les données qui peuvent être retéléchargées sont supprimées : tes balades, réglages et autres données sont conservés, ainsi que tout ce dont a besoin la balade ouverte ou en navigation.</item>
     </plurals>
     <plurals name="mapdata_unused_days">
         <item quantity="one">Inutilisé depuis %1$d jour</item>
@@ -1301,9 +1257,7 @@
     <string name="tour_plan_title">Planifier une balade sur la carte</string>
     <string name="tour_plan_text">Touchez la carte ou cherchez un lieu pour ajouter des étapes : l’itinéraire suit les routes. Choisissez un mode de conduite et votre moto fixe les règles, par exemple pas d’autoroute sous 150 cm³. En panne d’idées ? « Boucle d’ici » trouve une boucle de la longueur voulue. Le bouton des couches active stations-service, spots photo, routes non goudronnées et plus.</string>
     <string name="tour_navigate_title">Naviguer</string>
-    <string name="tour_navigate_text">Guidage vocal avec votre heure d’arrivée à la prochaine étape et une alerte quand l’autonomie baisse. À la fin, Marquer comme faite enregistre la sortie dans le journal des sorties. Si vous quittez l’app, une petite fenêtre continue d’afficher la prochaine indication.</string>
-    <string name="tour_offline_title">Prêt sans réseau</string>
-    <string name="tour_offline_text">Télécharge la carte et les données routières d'un trajet avant de partir : l'itinéraire, et tout nouvel itinéraire, fonctionnent alors sans réseau. Tu le trouves dans Options, sous Pour les longs trajets.</string>
+    <string name="tour_navigate_text">Guidage vocal avec votre heure d’arrivée à la prochaine étape et une alerte quand l’autonomie baisse. À la fin, Marquer comme faite enregistre la sortie dans le journal des sorties. Si vous quittez l’app, une petite fenêtre continue d’afficher la prochaine indication. Les données routières et la carte du tronçon à venir sont téléchargées toutes seules pendant la route et supprimées à la fin.</string>
     <string name="tour_share_title">Partage et zones privées</string>
     <string name="tour_share_text">Partagez une balade en fichier GPX, en code QR ou par lien. Ajoutez votre domicile comme zone privée et il est retiré de tout ce que vous partagez.</string>
     <string name="tour_group_title">Rouler en groupe</string>
@@ -1902,7 +1856,6 @@
     <string name="ride_long_rides">Pour les longs trajets</string>
     <string name="ride_days_stops">Jours et étapes</string>
     <string name="ride_fuel_tolls">Carburant et péages</string>
-    <string name="ride_offline_row">Sans réseau</string>
     <string name="ride_cost_about">≈ %1$s</string>
     <string name="ride_summary_no_motorways">sans autoroutes</string>
     <string name="ride_summary_no_tolls">sans péages</string>
@@ -1981,6 +1934,7 @@
     <string name="lean_max_short">max %1$d°</string>
     <string name="whats_new_530_calmer_stats">Des statistiques plus calmes : un seul grand chiffre pour l’année, trois tuiles et les km mois par mois. Balades préférées, mois par mois et évolution de la technique ont leurs propres pages. Une sortie montre sa route et trois chiffres ; toutes les données, virages et inclinaison, la comparaison et la qualité de l’enregistrement sont à un geste, et les fichiers dans le menu ⋮.</string>
     <string name="whats_new_532_rides_list">Une liste de balades mieux rangée : vos balades en trois groupes, Reçues, À faire et Faites, avec une ligne plus compacte et un ⋮ pour partager, renommer, je l’ai faite, favoris, écran d’accueil et supprimer (un appui long marche aussi). La recherche et les filtres apparaissent quand vous avez beaucoup de balades. La page de la balade garde un seul bouton pour la carte et réunit étapes, fiche de la balade, notes et historique dans une carte. Une balade enregistrée par le téléphone s’ouvre avec distance, temps en mouvement et moyenne, Statistiques et La refaire.</string>
+    <string name="whats_new_533_background_data">Plus de téléchargement à la main : au démarrage de la navigation, RidePlan télécharge tout seul les données routières et la carte devant toi, le tronçon le plus proche d’abord, et les supprime à la fin. La ligne Sans réseau dans les options de l’itinéraire a disparu. Si le signal tombe avant qu’un tronçon arrive, un nouvel itinéraire là suit la ligne prévue. Un interrupteur dans Réglages, Cartes et itinéraires, règle le téléchargement en données mobiles.</string>
     <string name="curve_show_details">Graphique et origine des données</string>
     <string name="curve_hide_details">Masquer le graphique et les sources</string>
     <string name="report_options">Options</string>

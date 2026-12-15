@@ -477,12 +477,14 @@
     <string name="wifi_only_text">Road data can weigh tens of MB: on mobile data the app asks first</string>
     <string name="route_auto_fetching">Getting road data for %1$s… %2$s of %3$s</string>
     <string name="auto_data_title">Get road data automatically</string>
-    <string name="auto_data_text">What a ride needs is fetched while the route is calculated, and removed when you close the ride unless a saved ride still to ride needs it</string>
+    <string name="auto_data_text">What a ride needs is fetched while the route is calculated, and removed when you close the ride</string>
     <string name="auto_mobile_title">Automatic downloads on mobile data</string>
     <string name="auto_mobile_never">Never</string>
     <string name="auto_mobile_small">Up to 50 MB</string>
     <string name="auto_mobile_always">Always</string>
     <string name="auto_mobile_note">Larger downloads wait for you: the ride sheet shows the size and a button.</string>
+    <string name="background_data_title">Fetch ahead on mobile data</string>
+    <string name="background_data_text">While you navigate, the road data and the map of the stretches ahead are fetched by themselves, nearest first, and removed when you finish. On mobile data only a few stretches ahead are fetched; off: only on Wi-Fi.</string>
     <string name="route_mobile_ask">You are on mobile data. Download the road data anyway? It uses about %1$s of your data plan.</string>
     <string name="route_mobile_confirm">Download on mobile data</string>
     <string name="route_mobile_wait">Wait for Wi-Fi</string>
@@ -492,7 +494,7 @@
     <string name="mapdata_none_text">RidePlan downloads only the roads around your rides, when it calculates one.</string>
     <string name="mapdata_used">Used</string>
     <string name="mapdata_auto">%1$s fetched automatically</string>
-    <string name="mapdata_auto_note">%1$s was fetched automatically for your rides. It goes once no ride still to ride needs it; data you downloaded yourself stays.</string>
+    <string name="mapdata_auto_note">%1$s was fetched automatically for your rides. It goes when you close the ride or finish navigating; data you downloaded yourself stays.</string>
     <string name="mapdata_date">Data from %1$s</string>
     <string name="mapdata_stale">Older than 90 days</string>
     <string name="mapdata_update">Update road data (%1$s)</string>
@@ -809,27 +811,6 @@
     <string name="country_xk">Kosovo</string>
     <string name="country_cy">Cyprus</string>
     <string name="country_tr">Turkey</string>
-    <string name="ridemap_title">Map without signal</string>
-    <string name="ridemap_size">The map along the road, %3$s each side: %1$s tiles, about %2$s. It works with no signal.</string>
-    <string name="ridemap_reduced">At full detail this map would be %1$s, more than one download allows. With less detail (some small streets missing when you zoom in close): %2$s tiles, about %3$s.</string>
-    <string name="ridemap_too_long">This ride is too long for one map download: even with less detail it is about %1$s, the limit is %2$s. Split it into stages to save the map.</string>
-    <string name="ridemap_download">Download map for this ride</string>
-    <string name="ridemap_download_less">Download with less detail</string>
-    <string name="ridemap_mobile_ask">You are on mobile data. Download the map anyway? It uses about %1$s of your data plan.</string>
-    <string name="ridemap_downloading">Downloading the map: %1$s of %2$s tiles, %3$s</string>
-    <string name="ridemap_saved">Map saved, it works with no signal. %1$s on the phone.</string>
-    <string name="ridemap_saved_less">Map saved with less detail, it works with no signal. %1$s on the phone.</string>
-    <string name="ridemap_stale">The map data has been updated since you saved this map: with no signal it may not show. Download it again to be sure.</string>
-    <string name="ridemap_update">Update map</string>
-    <string name="ridemap_interrupted">The map download stopped before the end.</string>
-    <string name="ridemap_resume">Resume download</string>
-    <string name="ridemap_err_network">The map could not be downloaded. Check the connection and try again.</string>
-    <string name="ridemap_err_limit">The map turned out bigger than one download allows, so it was stopped. Split the ride into stages.</string>
-    <string name="ridemap_err_other">The map could not be downloaded: %1$s</string>
-    <string name="ridemap_busy">Another map is downloading. Wait for it to finish.</string>
-    <string name="ridemap_delete">Delete map</string>
-    <string name="ridemap_attribution">Map © OpenStreetMap contributors, OpenFreeMap</string>
-    <string name="mapdata_ride_map">Map without signal: %1$s</string>
     <!-- Nostr, public sharing (#3, #11) -->
     <string name="nostr_title">Publish on Nostr</string>
     <string name="nostr_settings_sub">Public rides, off</string>
@@ -971,31 +952,6 @@
     <string name="nav_resume">Resume</string>
     <string name="nav_notice_channel">Navigation</string>
     <string name="nav_notice_stop">Stop navigation</string>
-    <string name="ready_title_ok">Ready without signal</string>
-    <string name="ready_ok_text">Map, road data for a new route, fuel stations and closures are on the phone.</string>
-    <string name="ready_title_missing">Not ready without signal</string>
-    <string name="ready_missing">Missing: %1$s.</string>
-    <string name="ready_part_road">road data</string>
-    <string name="ready_part_map">map</string>
-    <string name="ready_part_map_update">map update</string>
-    <string name="ready_why">Road data lets the app find a new route when you leave this one with no signal. The map keeps the roads on screen.</string>
-    <string name="ready_map_size">The map is about %1$s.</string>
-    <string name="ready_get_all">Download what is missing</string>
-    <string name="ready_checking">Checking what is on the phone…</string>
-    <string name="ready_looking_up">Looking up what to download…</string>
-    <string name="ready_mobile_ask">You are on mobile data. Download what is missing anyway? It uses about %1$s of your data plan.</string>
-    <string name="ready_downloading_road">Downloading road data: %1$s of %2$s</string>
-    <string name="ready_downloading_map">Downloading the map…</string>
-    <string name="ready_err_network">The download did not work. Check the connection and try again.</string>
-    <string name="ready_err_space">Not enough free space on the phone for the road data.</string>
-    <string name="ready_err_other">The download did not work: %1$s</string>
-    <string name="ready_not_covered">No road data is published for this area yet: without signal the app cannot find a new route.</string>
-    <string name="ready_map_too_long">The ride is too long for one map download: split it into stages.</string>
-    <string name="nav_offline_title">Not ready without signal</string>
-    <string name="nav_offline_text">Missing: %1$s. Road data is what lets the app find a new route if you leave this one with no signal. Download it now: it stays on the phone. If you navigate anyway, the map may stay blank without signal.</string>
-    <string name="nav_offline_download">Download now</string>
-    <string name="nav_offline_download_size">Download now (%1$s)</string>
-    <string name="nav_offline_anyway">Navigate anyway</string>
     <string name="offroad_legend_zoom">Zoom in to see them.</string>
     <string name="share_qr_deviation">The QR simplifies this track: it can stray up to %1$s from the original.</string>
     <string name="share_qr_deviation_far">For the exact track, send the GPX file.</string>
@@ -1266,7 +1222,7 @@
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Remove unused map data</string>
     <string name="mapdata_cleanup_never">Never</string>
-    <string name="mapdata_cleanup_off_note">Downloaded maps and road data stay on the phone until you delete them.</string>
+    <string name="mapdata_cleanup_off_note">Downloaded road data stays on the phone until you delete it.</string>
     <string name="mapdata_cleanup_reclaim">%1$s will be removed the next time RidePlan starts.</string>
     <string name="mapdata_cleanup_nothing">Nothing is due for removal yet.</string>
     <string name="mapdata_cleanup_due">Will be removed at next start</string>
@@ -1276,8 +1232,8 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <plurals name="mapdata_cleanup_note">
-        <item quantity="one">When RidePlan starts, it removes map and road data not used for %1$d day. Only data that can be downloaded again is removed: your rides, settings and other data are kept, as is anything needed by the ride you have open or are navigating.</item>
-        <item quantity="other">When RidePlan starts, it removes map and road data not used for %1$d days. Only data that can be downloaded again is removed: your rides, settings and other data are kept, as is anything needed by the ride you have open or are navigating.</item>
+        <item quantity="one">When RidePlan starts, it removes road data not used for %1$d day. Only data that can be downloaded again is removed: your rides, settings and other data are kept, as is anything needed by the ride you have open or are navigating.</item>
+        <item quantity="other">When RidePlan starts, it removes road data not used for %1$d days. Only data that can be downloaded again is removed: your rides, settings and other data are kept, as is anything needed by the ride you have open or are navigating.</item>
     </plurals>
     <plurals name="mapdata_unused_days">
         <item quantity="one">Unused for %1$d day</item>
@@ -1301,9 +1257,7 @@
     <string name="tour_plan_title">Plan a ride on the map</string>
     <string name="tour_plan_text">Tap the map or search a place to add stops: the route follows the roads. Pick a riding mode and your bike sets the rules, for example no motorways under 150 cc. Short of ideas? “Loop from here” finds a round ride of the length you want. The layers button switches fuel stops, photo spots, unpaved roads and more.</string>
     <string name="tour_navigate_title">Navigate</string>
-    <string name="tour_navigate_text">Voice guidance with your arrival time at the next stop and a warning when fuel range is low. At the end, Mark as done saves the outing in the ride log. Leave the app and a small window keeps showing the next turn.</string>
-    <string name="tour_offline_title">Ready without signal</string>
-    <string name="tour_offline_text">Download the map and road data of a ride before you leave: the route, and any new route, then work with no signal. Find it in Options, under For long rides.</string>
+    <string name="tour_navigate_text">Voice guidance with your arrival time at the next stop and a warning when fuel range is low. At the end, Mark as done saves the outing in the ride log. Leave the app and a small window keeps showing the next turn. Road data and map ahead are fetched by themselves while you ride and removed at the end.</string>
     <string name="tour_share_title">Share and private zones</string>
     <string name="tour_share_text">Share a ride as a GPX file, a QR code or a link. Add home as a private zone and it is cut out of everything you share.</string>
     <string name="tour_group_title">Riding in a group</string>
@@ -1902,7 +1856,6 @@
     <string name="ride_long_rides">For long rides</string>
     <string name="ride_days_stops">Days and stops</string>
     <string name="ride_fuel_tolls">Fuel and tolls</string>
-    <string name="ride_offline_row">Without signal</string>
     <string name="ride_cost_about">≈ %1$s</string>
     <string name="ride_summary_no_motorways">no motorways</string>
     <string name="ride_summary_no_tolls">no tolls</string>
@@ -1975,6 +1928,7 @@
     <string name="lean_max_short">max %1$d°</string>
     <string name="whats_new_530_calmer_stats">Calmer statistics: one big number for the year, three tiles and the km month by month. Favourite rides, month by month and the technique trend have their own pages. An outing shows its road and three figures; all the data, curves and lean, the comparison and the recording quality are one tap away, and the files are in the ⋮ menu.</string>
     <string name="whats_new_532_rides_list">A tidier rides list: your rides in three groups, Received, To do and Done, with a smaller row and a ⋮ for share, rename, I rode it, favourites, home screen and delete (a long press works too). Search and filters show up once you have many rides. The ride page keeps one button for the map and puts stops, ride sheet, notes and history in one card. A ride the phone recorded opens with its distance, moving time and average, Statistics and Ride it again.</string>
+    <string name="whats_new_533_background_data">No more downloads by hand: when you start navigating, RidePlan fetches the road data and the map ahead of you by itself, nearest stretch first, and removes them when you finish. The Without signal row in Route options is gone. If the signal drops before a stretch arrives, a new route there follows the planned line. A switch in Settings, Maps and routes, controls fetching on mobile data.</string>
     <string name="curve_show_details">Chart and where the data comes from</string>
     <string name="curve_hide_details">Hide chart and sources</string>
     <string name="report_options">Options</string>

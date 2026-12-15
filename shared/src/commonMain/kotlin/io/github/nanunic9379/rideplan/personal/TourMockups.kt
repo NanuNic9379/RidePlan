@@ -277,13 +277,14 @@ private fun DrawScope.drawRideSheet(t: Float, p: MockPalette, focus: TourTarget?
     }
     // The card with two rows: Options (what the road avoids) and Things to know (a count).
     val card = Rect(Offset(left, chipsY + px(28)), Size(right - left, px(58)))
-    val offline = alpha(TourTarget.READY_OFFLINE)
-    drawRoundRect(p.raised.copy(alpha = 0.6f * offline), card.topLeft, card.size, CornerRadius(px(10), px(10)))
+    // The card with the rows stays dim while a button is lit up.
+    val dim = if (focus == null) 1f else 0.45f
+    drawRoundRect(p.raised.copy(alpha = 0.6f * dim), card.topLeft, card.size, CornerRadius(px(10), px(10)))
     val rowH = card.height / 2
-    textLine(card.left + px(14), card.top + rowH * 0.38f, size.width * 0.22f, p.line.copy(alpha = 0.9f * offline), px(5))
-    textLine(card.left + px(14), card.top + rowH * 0.72f, size.width * 0.4f, p.line.copy(alpha = 0.5f * offline), px(3.5f))
-    textLine(card.left + px(14), card.top + rowH * 1.5f, size.width * 0.28f, p.line.copy(alpha = 0.9f * offline), px(5))
-    drawCircle(p.primary.copy(alpha = 0.5f * offline), px(7), Offset(card.right - px(34), card.top + rowH * 1.5f))
+    textLine(card.left + px(14), card.top + rowH * 0.38f, size.width * 0.22f, p.line.copy(alpha = 0.9f * dim), px(5))
+    textLine(card.left + px(14), card.top + rowH * 0.72f, size.width * 0.4f, p.line.copy(alpha = 0.5f * dim), px(3.5f))
+    textLine(card.left + px(14), card.top + rowH * 1.5f, size.width * 0.28f, p.line.copy(alpha = 0.9f * dim), px(5))
+    drawCircle(p.primary.copy(alpha = 0.5f * dim), px(7), Offset(card.right - px(34), card.top + rowH * 1.5f))
     // Save and Go: Go is the main action.
     val buttonsY = card.bottom + px(14)
     val half = (card.width - px(10)) / 2
@@ -296,8 +297,6 @@ private fun DrawScope.drawRideSheet(t: Float, p: MockPalette, focus: TourTarget?
     when (focus) {
         TourTarget.NAVIGATE -> ringAround(nav, p)
         TourTarget.SHARE -> ringAround(Rect(share, px(17)), p)
-        // The offline map is in Options, under "For long rides".
-        TourTarget.READY_OFFLINE -> ringAround(Rect(card.left, card.top, card.right, card.top + rowH), p)
         else -> Unit
     }
 }

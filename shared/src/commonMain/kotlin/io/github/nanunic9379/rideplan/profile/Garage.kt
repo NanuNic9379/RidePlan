@@ -326,6 +326,11 @@ data class AppSettings(
     val autoRoadData: Boolean = true,
     /** Automatic road data on mobile data (#418): never, small downloads only, or always. */
     val autoOnMobile: MobileDownloads = MobileDownloads.SMALL,
+    /**
+     * Road data and map for the stretches ahead are fetched in the background while navigating
+     * (#521); on mobile data only when this is on, and then only a few stretches ahead.
+     */
+    val backgroundOnMobile: Boolean = true,
     /** Crash detection and emergency contacts (#229, #310): off until the rider sets it up. */
     val emergency: EmergencySettings = EmergencySettings(),
     /** Battery saver during navigation (#172): by default on by itself when the battery is low. */

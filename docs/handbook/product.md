@@ -26,8 +26,8 @@ rider with no servers of ours, offline first, open formats (GPX), no data collec
    (restricted traffic) zones, stops with
    duration and meeting times, and a ride sheet for the group. Long rides can be split into days with
    overnight stops.
-4. **Get ready without signal.** One button downloads the road data around the ride and a map
-   corridor along it, and reports what is still missing.
+4. **Without signal.** Nothing to download: once you start navigating, the road data and the map
+   ahead of you are fetched by themselves, nearest first, and removed when you finish.
 5. **Ride.** Turn-by-turn navigation with voice, speed limit, re-routing when you leave the route,
    arrival time at the next stop, a low fuel range warning, an overview of the whole route, break
    reminders, hairpin warnings and, if turned on, voice commands and crash alert. With a GPX track the
@@ -50,7 +50,7 @@ Flows in detail: [Data flows](data-flows.md).
 |---|---|---|
 | Routing | On-phone Valhalla, curves level, riding modes, motorways, tolls, ferries and unpaved roads avoidable, access restrictions never ignored | [ROUTING.md](../ROUTING.md) |
 | Road data | Italy and the Alps, built monthly, downloaded per grid cell with the size shown first | [WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md) |
-| Offline | Road data cells, fuel stations, road notes, and a MapLibre offline map per ride; optional automatic removal of unused data | [OFFLINE-MAP.md](../OFFLINE-MAP.md), [ready-without-signal.md](../ready-without-signal.md) |
+| Offline | Road data cells, fuel stations, road notes, and temporary MapLibre maps along the ride while navigating; optional automatic removal of unused road data | [OFFLINE-MAP.md](../OFFLINE-MAP.md), [ready-without-signal.md](../ready-without-signal.md) |
 | Navigation | Offline guidance, voice (phone text-to-speech), speed limit, re-route, guidance along a GPX track, foreground service so it continues with the screen off | [Architecture](architecture.md) |
 | Automatic ride detection | Opt-in foreground service and optional home-screen shortcut; detects rides without starting navigation, pauses while navigation is active, and saves outings for history, statistics and reports | [Riding telemetry](riding-telemetry.md#automatic-recording-without-navigation-391), [Privacy](../PRIVACY.md) |
 | Voice commands | Repeat, next stop, how far, nearest fuel, skip the stop, mute, unmute, end navigation, share my position / stop sharing (group rides); recognized on the phone only, microphone (the intercom's when connected) opened only after a tap or a headset button press | [PRIVACY.md](../PRIVACY.md) |
@@ -119,9 +119,11 @@ more, the use per hour.
 ## Offline behavior
 
 - Without signal the app needs two things on the phone: the **road data** for the area of the ride
-  (routing, re-routing, fuel stations, road notes) and the **map** of the ride. The ride screen says
-  which of them is missing, and whether the saved map is older than the published tiles.
-- Normal map browsing needs the network (OpenFreeMap). A saved ride map is used without network.
+  (routing, re-routing, fuel stations, road notes) and the **map** of the ride. While you navigate
+  both are fetched ahead of you, stretch by stretch, and removed when you finish. Where a stretch has
+  not arrived, a new route follows the planned line.
+- Normal map browsing needs the network (OpenFreeMap). The map fetched for a navigation is used
+  without network until the navigation ends.
 - Navigation uses the position on the phone; with a ride group, receiving friends' positions requires
   relay access and sending yours requires the per-navigation sharing opt-in.
 - Import of a Google Maps short link and Nostr features need the network; everything else is local.
