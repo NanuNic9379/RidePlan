@@ -329,7 +329,8 @@
     <string name="you_things">Tes affaires</string>
     <string name="you_privacy">Confidentialité et données</string>
     <string name="profile_edit">Ton profil</string>
-    <string name="profile_color">Couleur</string>
+    <string name="profile_color">Ta couleur</string>
+    <string name="profile_color_help">Colore l'appli : boutons, interrupteurs et éléments sélectionnés, ainsi que ton avatar. Les alertes de sécurité gardent leurs couleurs.</string>
     <string name="profile_your_bike">Ta moto</string>
     <string name="stat_outings">Sorties</string>
     <string name="stats_title">Statistiques</string>
@@ -1947,4 +1948,5 @@
     <string name="whats_new_539_town_corners">Virages en ville : ceux sur des routes limitées à 50 km/h ou moins sont marqués En ville dans la liste des virages, et un interrupteur les exclut du décompte. Valable pour les sorties enregistrées en navigation à partir de cette version.</string>
     <string name="whats_new_541_auto_prices">Les estimations de carburant et de péages se mettent à jour toutes seules chaque jour, et la fiche de la sortie montre la date des prix. Les réglages permettent de le désactiver, et un prix que vous avez saisi n'est jamais modifié.</string>
     <string name="whats_new_542_background_figures">Les trajets enregistr\u00e9s en arri\u00e8re-plan ne gardent plus que les chiffres (distance, temps, vitesse, inclinaison), pas la route parcourue, et comptent dans vos totaux. Un nouvel interrupteur sous la d\u00e9tection automatique des trajets garde aussi le trac\u00e9.</string>
+    <string name="whats_new_543_accent_colour">Ta couleur, ton appli : la couleur choisie dans ton profil colore désormais aussi boutons, interrupteurs et éléments sélectionnés, en plus de ton avatar. Par défaut, l'orange RidePlan reste. Avertissements, alerte de chute et radars gardent leurs couleurs.</string>
 </resources>

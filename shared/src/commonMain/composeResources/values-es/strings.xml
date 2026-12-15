@@ -329,7 +329,8 @@
     <string name="you_things">Tus cosas</string>
     <string name="you_privacy">Privacidad y datos</string>
     <string name="profile_edit">Tu perfil</string>
-    <string name="profile_color">Color</string>
+    <string name="profile_color">Tu color</string>
+    <string name="profile_color_help">Colorea la app: botones, interruptores y elementos seleccionados, y tu avatar. Las alertas de seguridad mantienen sus colores.</string>
     <string name="profile_your_bike">Tu moto</string>
     <string name="stat_outings">Salidas</string>
     <string name="stats_title">Estadísticas</string>
@@ -1947,4 +1948,5 @@
     <string name="whats_new_539_town_corners">Curvas en ciudad: las de vías limitadas a 50 km/h o menos aparecen marcadas En ciudad en la lista de curvas y un interruptor las excluye del recuento. Vale para las salidas grabadas con navegación desde esta versión.</string>
     <string name="whats_new_541_auto_prices">Las estimaciones de combustible y peajes se actualizan solas cada día y la hoja del viaje muestra la fecha de los precios. Se puede desactivar en Ajustes, y un precio que escribiste tú nunca se cambia.</string>
     <string name="whats_new_542_background_figures">Los viajes grabados en segundo plano guardan ahora solo las cifras (distancia, tiempo, velocidad, inclinaci\u00f3n), no el camino recorrido, y cuentan en tus totales. Un nuevo interruptor bajo la detecci\u00f3n autom\u00e1tica de viajes guarda tambi\u00e9n el camino.</string>
+    <string name="whats_new_543_accent_colour">Tu color, tu app: el color que eliges en el perfil ahora también colorea botones, interruptores y elementos seleccionados, además de tu avatar. Por defecto sigue el naranja de RidePlan. Avisos, alerta de caída y radares mantienen sus colores.</string>
 </resources>

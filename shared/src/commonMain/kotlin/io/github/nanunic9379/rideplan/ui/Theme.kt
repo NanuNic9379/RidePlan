@@ -199,8 +199,11 @@ internal fun contrastPairs(scheme: ColorScheme): List<ContrastPair> = buildList 
 }
 
 @Composable
-fun RidePlanTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (dark) Dark else Light, motionScheme = RidePlanMotion, typography = Type, shapes = Shape, content = content)
+fun RidePlanTheme(dark: Boolean = isSystemInDarkTheme(), accent: Color? = null, content: @Composable () -> Unit) {
+    // The rider's colour (#539) replaces the orange roles; null keeps the RidePlan orange untouched.
+    val base = if (dark) Dark else Light
+    val scheme = if (accent == null) base else androidx.compose.runtime.remember(base, accent) { base.withAccent(accent, dark) }
+    MaterialTheme(colorScheme = scheme, motionScheme = RidePlanMotion, typography = Type, shapes = Shape, content = content)
 }
 
 /**

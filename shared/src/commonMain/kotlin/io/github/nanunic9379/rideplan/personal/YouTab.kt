@@ -52,6 +52,7 @@ import io.github.nanunic9379.rideplan.resources.log_title
 import io.github.nanunic9379.rideplan.resources.nav_you
 import io.github.nanunic9379.rideplan.resources.outings_count
 import io.github.nanunic9379.rideplan.resources.profile_color
+import io.github.nanunic9379.rideplan.resources.profile_color_help
 import io.github.nanunic9379.rideplan.resources.profile_edit
 import io.github.nanunic9379.rideplan.resources.profile_local
 import io.github.nanunic9379.rideplan.resources.profile_name
@@ -309,6 +310,11 @@ fun EditProfilePage(store: ProfileStore, rides: RideScreenState, pickPicture: (s
         }
         ProfilePictureSection(store, pickPicture)
         SectionLabel(stringResource(Res.string.profile_color))
+        Text(
+            stringResource(Res.string.profile_color_help),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             AvatarColors.forEachIndexed { i, c ->
                 val selected = p.color == i

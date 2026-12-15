@@ -255,7 +255,10 @@ fun App(
     // Reduce motion (#463): the switch in Settings or animations removed on the phone.
     val reduceMotion = settings?.reduceMotion == true || reducedMotion()
     SideEffect { Motion.reduced = reduceMotion }
-    RidePlanTheme(dark = dark) {
+    // The profile colour (#539) is the accent of the app; the first one is RidePlan orange, unchanged.
+    val accent = store?.data?.profile?.color?.takeIf { it > 0 }
+        ?.let { io.github.nanunic9379.rideplan.personal.AvatarColors.getOrNull(it) }
+    RidePlanTheme(dark = dark, accent = accent) {
       val region = platform?.region ?: androidx.compose.ui.text.intl.Locale.current.region
       val units = (settings ?: io.github.nanunic9379.rideplan.profile.AppSettings()).unitsFor(region)
       CompositionLocalProvider(

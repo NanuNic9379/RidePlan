@@ -328,7 +328,8 @@
     <string name="you_things">Deine Sachen</string>
     <string name="you_privacy">Privatsphäre und Daten</string>
     <string name="profile_edit">Dein Profil</string>
-    <string name="profile_color">Farbe</string>
+    <string name="profile_color">Deine Farbe</string>
+    <string name="profile_color_help">Färbt die App: Schaltflächen, Schalter und ausgewählte Elemente, dazu dein Avatar. Sicherheitswarnungen behalten ihre Farben.</string>
     <string name="profile_your_bike">Dein Motorrad</string>
     <string name="stat_outings">Ausfahrten</string>
     <string name="stats_title">Statistik</string>
@@ -1940,4 +1941,5 @@
     <string name="whats_new_539_town_corners">Stadtkurven: Kurven auf Straßen mit Limit 50 km/h oder weniger sind in der Kurvenliste jetzt als In der Stadt markiert, ein Schalter nimmt sie aus den Zahlen. Gilt für Fahrten, die ab dieser Version mit Navigation aufgezeichnet werden.</string>
     <string name="whats_new_541_auto_prices">Sprit- und Mautschätzungen aktualisieren sich jetzt täglich von selbst, und das Fahrtblatt zeigt das Datum der Preise. In den Einstellungen lässt sich das abschalten, und ein selbst eingegebener Preis wird nie geändert.</string>
     <string name="whats_new_542_background_figures">Im Hintergrund aufgezeichnete Fahrten behalten jetzt nur die Zahlen (Strecke, Zeit, Tempo, Schr\u00e4glage), nicht den gefahrenen Weg, und z\u00e4hlen in deinen Summen. Ein neuer Schalter unter der automatischen Fahrterkennung beh\u00e4lt auch den Weg.</string>
+    <string name="whats_new_543_accent_colour">Deine Farbe, deine App: Die Farbe aus deinem Profil färbt jetzt auch Schaltflächen, Schalter und ausgewählte Elemente, nicht nur deinen Avatar. Standard bleibt das RidePlan-Orange. Warnungen, Sturzalarm und Blitzer behalten ihre eigenen Farben.</string>
 </resources>

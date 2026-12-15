@@ -328,7 +328,8 @@
     <string name="you_things">Le tue cose</string>
     <string name="you_privacy">Privacy e dati</string>
     <string name="profile_edit">Il tuo profilo</string>
-    <string name="profile_color">Colore</string>
+    <string name="profile_color">Il tuo colore</string>
+    <string name="profile_color_help">Colora l'app: pulsanti, interruttori ed elementi selezionati, e il tuo avatar. Gli avvisi di sicurezza mantengono i loro colori.</string>
     <string name="profile_your_bike">La tua moto</string>
     <string name="stat_outings">Uscite</string>
     <string name="stats_title">Statistiche</string>
@@ -1940,4 +1941,5 @@
     <string name="whats_new_539_town_corners">Curve in città: quelle su strade con limite di 50 km/h o meno sono ora segnate In città nell'elenco delle curve, e un interruttore le esclude dai conteggi. Vale per i giri registrati in navigazione da questa versione.</string>
     <string name="whats_new_541_auto_prices">Le stime di carburante e pedaggi si aggiornano da sole ogni giorno e il foglio del giro mostra la data dei prezzi. Dalle impostazioni si può spegnere, e un prezzo scritto da te non viene mai cambiato.</string>
     <string name="whats_new_542_background_figures">I giri registrati in background tengono ora solo i numeri (distanza, tempo, velocit\u00e0, inclinazione), non la strada percorsa, e contano nei totali. Un nuovo interruttore sotto il rilevamento automatico dei giri conserva anche il percorso.</string>
+    <string name="whats_new_543_accent_colour">Il tuo colore, la tua app: il colore scelto nel profilo ora colora anche pulsanti, interruttori ed elementi selezionati, oltre al tuo avatar. Di base resta l'arancione RidePlan. Avvisi, allarmi di caduta e autovelox mantengono i loro colori.</string>
 </resources>
