@@ -1369,7 +1369,7 @@ def flow_ig_navigation(dev, rep):
     snap(dev, "ig05_0_navigation", 2.0)
 
     def group():
-        tap_text(dev, T("live_menu_label"), mode="full")
+        tap_text(dev, T("live_menu_label"), mode="search")
         dev.pause(2.0)
         snap(dev, "ig05_1_group_menu")
         tap_text(dev, T("live_options"), mode="full")
@@ -1472,13 +1472,18 @@ OUTING_ROW = re.compile(r"\b20\d\d \u00b7 ")
 
 
 def open_outing(dev):
-    """Giro dei passi > its history row."""
-    ig_ride(dev, "Giro dei passi")
-    hit, nodes = dev.scroll_to(re.compile(r"(\d+ (times|volte|mal|veces|fois))", re.I), mode="search", tries=4)
+    """You > Diario delle uscite > the newest outing: lands on its outing page."""
+    dev.to_top()
+    tap_text(dev, T("nav_you"), mode="full")
+    dev.pause(1.5)
+    hit, nodes = dev.scroll_to(T("log_title"), mode="search", tries=6)
     if not hit:
-        raise LookupError("history row not found")
+        raise LookupError("log row not found")
     dev.tap_node(hit, count=False)
     dev.pause(2.0)
+    snap(dev, "ig10_0_history_list", 0.5)
+    tap_text(dev, re.compile("Giro dei passi", re.I), mode="search")
+    dev.pause(3.0)
 
 
 def flow_ig_outings(dev, rep):
@@ -1487,12 +1492,6 @@ def flow_ig_outings(dev, rep):
 
     def list_and_outing():
         open_outing(dev)
-        snap(dev, "ig10_0_history_list")
-        row = find(dev.dump(), OUTING_ROW, "search")
-        if not row:
-            raise LookupError("no outing rows")
-        dev.tap_node(row, count=False)
-        dev.pause(3.0)
         snap(dev, "ig10_1_outing_map", 2.0)
         dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.35))
         snap(dev, "ig10_1b_outing_scrolled", 1.0)
@@ -1553,7 +1552,7 @@ def flow_ig_group(dev, rep):
     def group():
         dev.pause(20.0)  # the fake riders spread along the road
         snap(dev, "ig15_0_navigation", 1.0)
-        tap_text(dev, T("live_menu_label"), mode="full")
+        tap_text(dev, T("live_menu_label"), mode="search")
         dev.pause(2.5)
         snap(dev, "ig15_1_group_menu")
         dev.swipe(dev.w // 2, int(dev.h * 0.85), dev.w // 2, int(dev.h * 0.40))
@@ -1590,11 +1589,6 @@ def flow_ig_lean(dev, rep):
 
     def lean():
         open_outing(dev)
-        row = find(dev.dump(), OUTING_ROW, "search")
-        if not row:
-            raise LookupError("no outing rows")
-        dev.tap_node(row, count=False)
-        dev.pause(3.0)
         snap(dev, "ig20_1_outing_lean_road", 2.0)
         hit, nodes = dev.scroll_to(T("outing_open_curve"), mode="search", tries=8)
         if not hit:
