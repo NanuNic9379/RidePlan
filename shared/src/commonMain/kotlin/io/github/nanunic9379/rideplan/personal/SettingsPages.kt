@@ -168,6 +168,7 @@ import io.github.nanunic9379.rideplan.resources.mapdata_none
 import io.github.nanunic9379.rideplan.resources.mapdata_none_text
 import io.github.nanunic9379.rideplan.resources.mapdata_note
 import io.github.nanunic9379.rideplan.resources.mapdata_stale
+import io.github.nanunic9379.rideplan.resources.mapdata_details
 import io.github.nanunic9379.rideplan.resources.mapdata_title
 import io.github.nanunic9379.rideplan.resources.mapdata_update
 import io.github.nanunic9379.rideplan.resources.mapdata_update_failed
@@ -256,6 +257,7 @@ import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.SettingsSection
 import io.github.nanunic9379.rideplan.ui.BrandIcons
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.Reveal
 import io.github.nanunic9379.rideplan.ui.StateSwap
 import io.github.nanunic9379.rideplan.ui.motionSize
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
@@ -964,6 +966,9 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
     var confirmMobile by remember { mutableStateOf<MapDataItem?>(null) }
     var updating by remember { mutableStateOf<String?>(null) }
     var updateFailed by remember { mutableStateOf<RouteError?>(null) }
+    // Space used and status first (#522): one row opens its details, the notes and the clean-up open under "Details".
+    var openItem by remember { mutableStateOf<String?>(null) }
+    var detailsOpen by remember { mutableStateOf(false) }
     LaunchedEffect(md, version) {
         val snapshot = withContext(Dispatchers.Default) {
             (md?.list().orEmpty()) to (md?.freeBytes() ?: 0L)
@@ -985,10 +990,6 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
             StatTile(if (loaded == null) "…" else sizeText(items.sumOf { it.bytes }), stringResource(Res.string.mapdata_used), Modifier.weight(1f))
             StatTile(free?.let(::sizeText) ?: "…", stringResource(Res.string.mapdata_free), Modifier.weight(1f))
         }
-        // Road data fetched by itself for rides (#418): how much, and that it does not stay.
-        items.sumOf { it.autoBytes }.takeIf { it > 0 }?.let { auto ->
-            Text(stringResource(Res.string.mapdata_auto_note, sizeText(auto)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         // Loading, nothing, or the list: one fades into the other (#463).
         StateSwap(if (loaded == null) 0 else if (items.isEmpty()) 1 else 2) { shown -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (shown == 0) {
@@ -1002,11 +1003,16 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
             RowGroup(Modifier.motionSize()) {
                 items.forEachIndexed { i, item ->
                     if (i > 0) GroupDivider()
-                    val details = buildList {
+                    // The status: how much space, and what needs attention.
+                    val status = buildList {
                         add(sizeText(item.bytes))
+                        if (item.isStale) add(stringResource(Res.string.mapdata_stale))
+                        item.updateBytes?.takeIf { it > 0 }?.let { add(stringResource(Res.string.mapdata_update, sizeText(it))) }
+                    }.joinToString(" · ")
+                    // The rest, one tap away.
+                    val more = buildList {
                         if (item.autoBytes > 0) add(stringResource(Res.string.mapdata_auto, sizeText(item.autoBytes)))
                         item.osmDate?.takeIf(String::isNotBlank)?.let { add(stringResource(Res.string.mapdata_date, osmDateText(it))) }
-                        if (item.isStale) add(stringResource(Res.string.mapdata_stale))
                         if (days > 0) item.lastUsed?.let { used ->
                             add(
                                 when {
@@ -1016,13 +1022,13 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
                                 },
                             )
                         }
-                        item.updateBytes?.takeIf { it > 0 }?.let { add(stringResource(Res.string.mapdata_update, sizeText(it))) }
-                    }.joinToString(" · ")
+                    }
+                    val details = if (openItem == item.id) (listOf(status) + more).joinToString("\n") else status
                     NavRow(
                         AppIcons.Map,
                         if (item.isCells) io.github.nanunic9379.rideplan.route.cellsLabel(item.area) else regionLabel(item.id),
                         details,
-                        onClick = null,
+                        onClick = if (item.id == openItem) ({ openItem = null }) else ({ openItem = item.id }),
                         end = {
                             Row {
                                 if (item.updateData != null && item.updateBytes != null && updating == null) {
@@ -1043,8 +1049,19 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
             }
         }
         } }
-        Text(stringResource(Res.string.mapdata_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (md != null) CleanupSection(rides, store, items, loaded != null)
+        TextButton(onClick = { detailsOpen = !detailsOpen }, modifier = Modifier.heightIn(min = Touch.Min)) {
+            Text(stringResource(Res.string.mapdata_details))
+        }
+        Reveal(detailsOpen) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Road data fetched by itself for rides (#418): how much, and that it does not stay.
+                items.sumOf { it.autoBytes }.takeIf { it > 0 }?.let { auto ->
+                    Text(stringResource(Res.string.mapdata_auto_note, sizeText(auto)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(stringResource(Res.string.mapdata_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (md != null) CleanupSection(rides, store, items, loaded != null)
+            }
+        }
         updateFailed?.let { error ->
             val message = if (error == RouteError.NO_SPACE) Res.string.mapdata_update_no_space else Res.string.mapdata_update_failed
             Text(stringResource(message), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)

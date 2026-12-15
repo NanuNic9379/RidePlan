@@ -496,6 +496,7 @@
     <string name="mapdata_auto_note">%1$s wurden automatisch für deine Touren geladen. Sie werden entfernt, wenn du die Tour schließt oder die Navigation beendest; selbst geladene Daten bleiben.</string>
     <string name="mapdata_date">Daten vom %1$s</string>
     <string name="mapdata_stale">Älter als 90 Tage</string>
+    <string name="mapdata_details">Details</string>
     <string name="mapdata_update">Straßendaten aktualisieren (%1$s)</string>
     <string name="mapdata_update_failed">Straßendaten konnten nicht aktualisiert werden. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="mapdata_update_no_space">Nicht genug freier Speicher auf dem Handy, um die Straßendaten zu aktualisieren. Lösche in dieser Liste Daten, die du nicht mehr brauchst, und versuche es erneut.</string>
@@ -907,6 +908,7 @@
     <string name="now_playing_controls_show">Mediensteuerung anzeigen</string>
     <string name="now_playing_controls_reduce">Mediensteuerung einklappen</string>
     <string name="nav_camera">Blitzer in %1$s</string>
+    <string name="nav_warnings_more">%1$d weitere Warnungen: tippen für die nächste</string>
     <string name="nav_say_camera">Blitzer voraus</string>
     <string name="nav_say_camera_limit">Blitzer voraus, Limit %1$d</string>
     <string name="nav_ztl">Mögliche ZTL in %1$s: Beachte die Schilder</string>
@@ -1934,4 +1936,5 @@
     <string name="report_preview">Im Bericht</string>
     <string name="whats_new_534_calmer_trends">Ruhigere Kurvenseite, Fahrtrends, Technik-Trend, Streckenmodus und Fahrtbericht: zuerst das Wesentliche, Diagramm, Erklärungen und Optionen einen Tipp entfernt.</string>
     <string name="whats_new_535_calmer_screens">Ruhigere Seiten: Das Motorrad ist in Details, Reifen und Wartung geteilt, der Sturzalarm zeigt zuerst Schalter und Kontakte, Daten und Datenschutz hat je eine Zeile für Backup und Export, und das Live-Teilen hält Start und Stopp oben, die Schalter einen Tipp entfernt. Nostr versteckt die Relays unter Erweitert, und die Einstellungen sind jetzt ein Knopf in Du. Nichts wurde entfernt.</string>
+    <string name="whats_new_536_calmer_navigation">Ruhigere Navigation und Fahrtblatt: Die Karte zeigt eine Warnung nach der anderen, die dringendste zuerst (Blitzer und wenig Kraftstoff werden nie verdeckt), mit einem kleinen +N für die übrigen. Im Fahrtblatt stehen Maut, Wetter und Warnungen zusammen unter Gut zu wissen, und die heruntergeladenen Kartendaten zeigen Platzbedarf und Status, die Details einen Tipp entfernt. Nichts wurde entfernt.</string>
 </resources>

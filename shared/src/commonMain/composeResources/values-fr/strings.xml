@@ -497,6 +497,7 @@
     <string name="mapdata_auto_note">%1$s ont été téléchargés automatiquement pour tes balades. Ils partent quand tu fermes la balade ou termines la navigation ; les données que tu as téléchargées toi-même restent.</string>
     <string name="mapdata_date">Données du %1$s</string>
     <string name="mapdata_stale">Plus anciennes que 90 jours</string>
+    <string name="mapdata_details">Détails</string>
     <string name="mapdata_update">Mettre à jour les données routières (%1$s)</string>
     <string name="mapdata_update_failed">Impossible de mettre à jour les données routières. Vérifiez la connexion et réessayez.</string>
     <string name="mapdata_update_no_space">Pas assez d’espace libre sur le téléphone pour mettre à jour les données routières. Supprimez de cette liste les données dont vous n’avez plus besoin et réessayez.</string>
@@ -908,6 +909,7 @@
     <string name="now_playing_controls_show">Afficher les commandes multimédias</string>
     <string name="now_playing_controls_reduce">Replier les commandes multimédias</string>
     <string name="nav_camera">Radar dans %1$s</string>
+    <string name="nav_warnings_more">%1$d avertissements de plus : touchez pour voir le suivant</string>
     <string name="nav_say_camera">Radar devant</string>
     <string name="nav_say_camera_limit">Radar devant, limite %1$d</string>
     <string name="nav_ztl">ZTL possible dans %1$s : vérifie les panneaux</string>
@@ -1941,4 +1943,5 @@
     <string name="report_preview">Dans le rapport</string>
     <string name="whats_new_534_calmer_trends">Fiche de virage, tendances de conduite, tendance de technique, mode circuit et rapport de sortie plus calmes : d'abord l'essentiel, le graphique, les explications et les options à un toucher.</string>
     <string name="whats_new_535_calmer_screens">Des écrans plus calmes : la moto se divise en Détails, Pneus et Entretien, l'alerte de chute montre d'abord son interrupteur et ses contacts, Données et confidentialité a une ligne pour la sauvegarde et l'export, et le partage en direct garde démarrer et arrêter en haut avec ses interrupteurs à un appui. Nostr range les relais sous Avancé et les Réglages sont maintenant un bouton dans Vous. Rien n'a été retiré.</string>
+    <string name="whats_new_536_calmer_navigation">Navigation et fiche de sortie plus calmes : la carte montre un avertissement à la fois, le plus urgent d'abord (le radar et le manque de carburant ne sont jamais masqués), avec un petit +N pour les autres. Dans la fiche de sortie, péages, météo et avertissements sont réunis sous À savoir, et les Données de carte téléchargées montrent l'espace utilisé et l'état, les détails à un appui. Rien n'a été retiré.</string>
 </resources>

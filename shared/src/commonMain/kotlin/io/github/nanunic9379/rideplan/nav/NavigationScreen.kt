@@ -49,6 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.SideEffect
@@ -726,22 +727,26 @@ fun NavigationScreen(
             var barHeight by remember { mutableStateOf(0.dp) }
             val bannerRoom = (maxHeight - barHeight - 8.dp).coerceAtLeast(maxHeight * 0.4f)
             val bannerFit = if (shareHeight) Modifier.heightIn(max = bannerRoom).verticalScroll(rememberScrollState()) else Modifier
+            val navWarnings = remember { NavWarnings() }
+            CompositionLocalProvider(LocalNavWarnings provides navWarnings) {
             Column(Modifier.align(Alignment.TopStart).then(panel).then(bannerFit)) {
                 Banner(session, onExit, maneuverExpanded, { maneuverExpanded = !maneuverExpanded })
                 // While riding only calm fades (#463): nothing slides or grows under the rider's eye.
                 AnimatedVisibility(session.breakReminderDue, enter = Motion.calmIn, exit = Motion.calmOut) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.padding(top = 6.dp),
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Text(stringResource(Res.string.nav_break_reminder_title), style = MaterialTheme.typography.titleMedium)
-                            val placeName = nextFuel?.station?.name ?: nextFuel?.station?.brand
-                            Text(placeName ?: if (nextFuel != null) stringResource(Res.string.fuel_station) else stringResource(Res.string.nav_break_reminder_no_place), style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = session::dismissBreakReminder, Modifier.align(Alignment.End).heightIn(min = ButtonHeight)) {
-                                Text(stringResource(Res.string.nav_break_reminder_dismiss))
+                    NavWarningSlot(NavWarning.BREAK) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            shape = MaterialTheme.shapes.large,
+                            modifier = Modifier.padding(top = 6.dp),
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                Text(stringResource(Res.string.nav_break_reminder_title), style = MaterialTheme.typography.titleMedium)
+                                val placeName = nextFuel?.station?.name ?: nextFuel?.station?.brand
+                                Text(placeName ?: if (nextFuel != null) stringResource(Res.string.fuel_station) else stringResource(Res.string.nav_break_reminder_no_place), style = MaterialTheme.typography.bodyMedium)
+                                TextButton(onClick = session::dismissBreakReminder, Modifier.align(Alignment.End).heightIn(min = ButtonHeight)) {
+                                    Text(stringResource(Res.string.nav_break_reminder_dismiss))
+                                }
                             }
                         }
                     }
@@ -750,27 +755,29 @@ fun NavigationScreen(
                     val gap = Measures.shortDistance(w.gapKm * 1000, units, comma)
                     val toStation = Measures.shortDistance(w.toStationKm * 1000, units, comma)
                     val isStop = navRide.stops.any { distanceKm(it.point, w.station.station.point) < 0.03 }
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.padding(top = 6.dp),
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Text(stringResource(Res.string.nav_low_range_title), style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                if (w.toFinish) stringResource(Res.string.nav_low_range_say_finish, toStation)
-                                else stringResource(Res.string.nav_low_range_say, gap, toStation),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            w.station.station.label?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                            FlowRow(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.End) {
-                                TextButton(onClick = { session.refueled(); announcedRange.clear() }, Modifier.heightIn(min = ButtonHeight)) {
-                                    Text(stringResource(Res.string.nav_low_range_refueled))
-                                }
-                                if (!isStop && session.navigator.route.canReroute) {
-                                    TextButton(onClick = { session.addFuelStop(w.station) }, Modifier.heightIn(min = ButtonHeight)) {
-                                        Text(stringResource(Res.string.nav_low_range_add))
+                    NavWarningSlot(NavWarning.LOW_RANGE) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            shape = MaterialTheme.shapes.large,
+                            modifier = Modifier.padding(top = 6.dp),
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                Text(stringResource(Res.string.nav_low_range_title), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    if (w.toFinish) stringResource(Res.string.nav_low_range_say_finish, toStation)
+                                    else stringResource(Res.string.nav_low_range_say, gap, toStation),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                w.station.station.label?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                                FlowRow(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.End) {
+                                    TextButton(onClick = { session.refueled(); announcedRange.clear() }, Modifier.heightIn(min = ButtonHeight)) {
+                                        Text(stringResource(Res.string.nav_low_range_refueled))
+                                    }
+                                    if (!isStop && session.navigator.route.canReroute) {
+                                        TextButton(onClick = { session.addFuelStop(w.station) }, Modifier.heightIn(min = ButtonHeight)) {
+                                            Text(stringResource(Res.string.nav_low_range_add))
+                                        }
                                     }
                                 }
                             }
@@ -783,7 +790,9 @@ fun NavigationScreen(
                 friends?.let { FriendWarningBanners(it) }
                 io.github.nanunic9379.rideplan.live.DetourBanner(session, Modifier.padding(top = 6.dp))
                 shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }
+                NavWarningsMore(navWarnings)
                 AnimatedVisibility(session.saving, enter = Motion.calmIn, exit = Motion.calmOut) { BatterySaverChip(session::declineSaver, Modifier.padding(top = 6.dp)) }
+            }
             }
             if (nowPlayingEnabled && nowPlaying != null && nowPlayingHide.shows(nowPlaying)) {
                 NowPlayingBubble(

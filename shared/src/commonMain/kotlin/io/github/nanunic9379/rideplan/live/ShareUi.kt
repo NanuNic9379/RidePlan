@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.live
 
+import io.github.nanunic9379.rideplan.nav.NavWarning
+import io.github.nanunic9379.rideplan.nav.NavWarningSlot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -135,18 +137,20 @@ fun ShareStoppedBanner(hub: LiveShareHub, modifier: Modifier = Modifier) {
         ShareStop.MAX_TIME -> Res.string.live_share_stopped_time
         else -> return
     }
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = MaterialTheme.shapes.large,
-        modifier = modifier,
-    ) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
-            TextButton(onClick = { hub.lastStop = null }, Modifier.align(Alignment.End).heightIn(min = 48.dp)) {
-                Text(stringResource(Res.string.live_share_dismiss))
+    NavWarningSlot(NavWarning.SHARE_STOPPED) {
+        Surface(
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            shape = MaterialTheme.shapes.large,
+            modifier = modifier,
+        ) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
+                TextButton(onClick = { hub.lastStop = null }, Modifier.align(Alignment.End).heightIn(min = 48.dp)) {
+                    Text(stringResource(Res.string.live_share_dismiss))
+                }
             }
-        }
+    }
     }
 }
 

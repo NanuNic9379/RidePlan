@@ -46,6 +46,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_532_rides_list
 import io.github.nanunic9379.rideplan.resources.whats_new_533_background_data
 import io.github.nanunic9379.rideplan.resources.whats_new_534_calmer_trends
 import io.github.nanunic9379.rideplan.resources.whats_new_535_calmer_screens
+import io.github.nanunic9379.rideplan.resources.whats_new_536_calmer_navigation
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -243,6 +244,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             535,
             listOf(Highlight(AppIcons.Tune, Res.string.whats_new_535_calmer_screens)),
+        ),
+        // One warning at a time on the map, "Things to know" on the ride sheet, calmer map data (#522).
+        WhatsNewRelease(
+            536,
+            listOf(Highlight(AppIcons.Tune, Res.string.whats_new_536_calmer_navigation)),
         ),
     )
 
