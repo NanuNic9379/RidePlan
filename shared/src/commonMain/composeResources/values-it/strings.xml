@@ -2118,7 +2118,7 @@
     <string name="nostr_profile_publishing">Pubblicazione…</string>
     <string name="nostr_profile_published">Profilo pubblicato: %1$d relay su %2$d lo hanno accettato</string>
     <string name="nostr_profile_authors">Mostra i profili dei motociclisti</string>
-    <string name="nostr_profile_authors_text">Nei giri che segui, mostra soprannome, moto e link dell\'autore. Se è spento, nessun profilo viene letto.</string>
+    <string name="nostr_profile_authors_text">Nei giri che segui, mostra soprannome, moto e link dell'autore. Se è spento, nessun profilo viene letto.</string>
     <string name="nostr_author_open">Apri %1$s</string>
     <string name="whats_new_628_profile">Ora puoi aggiungere al tuo profilo pubblico un soprannome, la tua moto e, solo se vuoi, i link a Instagram, Facebook o al tuo sito. I giri che segui mostrano chi li ha fatti. Lo trovi nelle impostazioni di Nostr, dove puoi anche spegnerlo.</string>
 </resources>

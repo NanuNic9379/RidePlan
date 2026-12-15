@@ -2118,8 +2118,8 @@
     <string name="nostr_profile_publish">Publish my profile</string>
     <string name="nostr_profile_publishing">Publishing…</string>
     <string name="nostr_profile_published">Profile published: %1$d of %2$d relays accepted it</string>
-    <string name="nostr_profile_authors">Show riders\' profiles</string>
-    <string name="nostr_profile_authors_text">On rides you follow, show the author\'s nickname, bike and links. Turned off, no profile is read.</string>
+    <string name="nostr_profile_authors">Show riders' profiles</string>
+    <string name="nostr_profile_authors_text">On rides you follow, show the author's nickname, bike and links. Turned off, no profile is read.</string>
     <string name="nostr_author_open">Open %1$s</string>
     <string name="whats_new_628_profile">You can now add a nickname, your bike and, only if you want, links to your Instagram, Facebook or website to your public profile. Rides you follow show who made them. Find it in Nostr settings; you can turn it off there.</string>
 </resources>

@@ -1810,6 +1810,65 @@ def flow_nostr(dev, rep):
     attempt(dev, rep, f, "nostr_3_after_cancel", cancel)
 
 
+def flow_nostr_profile(dev, rep):
+    """The Nostr profile (#193): the "Your profile" section in the Nostr settings with a link switched on
+    (privacy note), and a followed ride whose author's profile is already cached (nothing is sent)."""
+    f = "nostr_profile"
+    dev.seed(ig_profile())
+    pub = "11" * 32
+    author = "22" * 32
+    social = {
+        "enabled": True,
+        "signer": {"pubkey": pub, "packageName": "com.example.signer"},
+        "profile": {"nickname": "Nico", "bike": "Tuono 660", "instagram": "nico_rides", "shareInstagram": True},
+        "followed": [{"savedId": "ig-passi", "kind": 30455, "pubkey": author, "d": "ig-passi-id", "lastVersion": 1,
+                      "checkedAt": int(time.time() * 1000)}],
+        "authors": [{"pubkey": author, "nickname": "Marta", "bike": "Africa Twin 1100",
+                     "links": [{"kind": "instagram", "value": "marta.rides", "url": "https://www.instagram.com/marta.rides"}],
+                     "fetchedAt": int(time.time() * 1000)}],
+    }
+    local = os.path.join(dev.out, "nostr.json")
+    with open(local, "w", encoding="utf-8") as fh:
+        json.dump(social, fh)
+    dev.adb("push", local, "/data/local/tmp/rideplan-nostr.json", check=True)
+    dev.sh(f"run-as {PKG} cp /data/local/tmp/rideplan-nostr.json files/nostr.json")
+    os.remove(local)
+    dev.launch()
+    dev.wait_for(T("nav_map"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+
+    def settings():
+        nav_settings(dev)
+        tap_text(dev, T("settings_group_people"), mode="search")
+        dev.pause(1.0)
+        hit, _ = dev.scroll_to(T("nostr_title"), tries=8)
+        if not hit:
+            raise LookupError("Nostr row not found in settings")
+        dev.tap_node(hit, count=False)
+        dev.pause(1.5)
+        hit, _ = dev.scroll_to(T("nostr_profile_title"), tries=8)
+        if not hit:
+            raise LookupError("Your profile section not found")
+        snap(dev, "nostr_profile_1_settings", 1.0)
+        dev.scroll_to(T("nostr_profile_publish"), tries=8)
+        snap(dev, "nostr_profile_2_publish", 1.0)
+    attempt(dev, rep, f, "nostr_profile_1_settings", settings)
+
+    def author_line():
+        dev.launch()
+        dev.wait_for(T("nav_map"), 60)
+        dev.clear_overlays()
+        open_saved_ride(dev, re.compile("Giro dei passi", re.I))
+        hit, _ = dev.scroll_to(re.compile(r"^Nostr$"), tries=10)
+        if not hit:
+            raise LookupError("Nostr row not found on the ride page")
+        dev.tap_node(hit, count=False)
+        dev.pause(2.5)
+        snap(dev, "nostr_profile_3_author", 1.0)
+    attempt(dev, rep, f, "nostr_profile_3_author", author_line)
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -1830,6 +1889,7 @@ FLOWS = [
     ("settings_search", flow_settings_search),
     ("maintenance", flow_maintenance),
     ("nostr", flow_nostr),
+    ("nostr_profile", flow_nostr_profile),
     ("ig09", flow_ig_sheet),
     ("ig10", flow_ig_outings),
     ("ig06", flow_ig_trends),
