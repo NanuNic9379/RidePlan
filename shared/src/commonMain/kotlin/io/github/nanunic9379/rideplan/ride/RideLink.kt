@@ -90,6 +90,8 @@ object RideLink {
             avoidCode(ride.avoid),
             // #105: the sender's km, road data and bike rule, to tell the receiver when its road differs.
             sender?.takeIf { stopsOnly && ride.stops.size >= 2 }?.let(::senderCode).orEmpty(),
+            // #88: the short or long variants, from their stops; older apps ignore them.
+            variantsCode(ride.variants, ride.stops.size),
         ).map { it.replace('\n', ' ') }.trimOptional()
         return PREFIX + Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(fields.joinToString("\n").encodeToByteArray())
     }
@@ -135,6 +137,7 @@ object RideLink {
             date = f.getOrNull(DATE_FIELD)?.let(RideDate::parse),
             avoid = parseAvoid(f.getOrNull(AVOID_FIELD).orEmpty()),
             sent = sender?.let { Ride.Sent(it, stops.map { s -> s.point to s.kind }, options) },
+            variants = parseVariants(f.getOrNull(VARIANTS_FIELD).orEmpty(), stops.size),
         )
         return Shared(ride, options, group)
     }
@@ -160,6 +163,48 @@ object RideLink {
 
     /** Position of the sender's route check value (#105). */
     internal const val SENDER_FIELD = 14
+
+    /** Position of the variants (#88), see [variantsCode]. (Field 11 of the design is the group's key since #197.) */
+    internal const val VARIANTS_FIELD = 15
+
+    private const val NAMES_SEP = "\u001d"
+
+    /**
+     * The variants (#88), one entry per variant separated like the stop names:
+     * "id<SUB>from<SUB>to<SUB>label<SUB>polyline of the stops<SUB>names", the names separated by
+     * a group separator. Only stops are sent: the road is computed again, like the main one.
+     */
+    internal fun variantsCode(variants: List<Variant>, stopCount: Int): String =
+        Variant.sanitize(variants, stopCount).joinToString(SEP) { v ->
+            listOf(
+                clean(v.id),
+                v.fromStop.toString(),
+                v.toStop.toString(),
+                clean(v.label),
+                Polyline.encode(v.stops.map { it.point }, 5),
+                v.stops.joinToString(NAMES_SEP) { clean(it.name.orEmpty()).replace(NAMES_SEP, " ") },
+            ).joinToString(SUB)
+        }
+
+    internal fun parseVariants(code: String, stopCount: Int): List<Variant> {
+        if (code.isEmpty()) return emptyList()
+        return code.split(SEP).take(Variant.MAX * 2).mapNotNull { entry ->
+            val p = entry.split(SUB)
+            if (p.size < 5) return@mapNotNull null
+            val points = runCatching { Polyline.decode(p[4], 5) }.getOrNull() ?: return@mapNotNull null
+            val names = p.getOrNull(5).orEmpty().split(NAMES_SEP)
+            Variant.normalized(
+                Variant(
+                    id = p[0],
+                    label = p[3],
+                    fromStop = p[1].toIntOrNull() ?: return@mapNotNull null,
+                    toStop = p[2].toIntOrNull() ?: return@mapNotNull null,
+                    stops = points.mapIndexed { i, pt -> Stop(names.getOrNull(i)?.ifEmpty { null }, pt) },
+                ),
+                stopCount,
+            )
+        }.distinctBy { it.id }.take(Variant.MAX)
+    }
 
     /** Longer rides in a link are nonsense (or tampering). */
     private const val MAX_SENDER_KM = 50_000.0

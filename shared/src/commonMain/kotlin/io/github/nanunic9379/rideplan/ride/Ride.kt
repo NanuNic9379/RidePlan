@@ -154,6 +154,11 @@ data class Ride(
      * Transient: never saved, exported or shared again.
      */
     val sent: Sent? = null,
+    /**
+     * Short or long options of a stretch of the ride (#88), at most [Variant.MAX]. Saved, and
+     * carried by links, QR and GPX files; their road is computed like the main one, never saved.
+     */
+    val variants: List<Variant> = emptyList(),
 ) {
     /**
      * The sender's [route] with the [stops] (point and kind) and [options] the link came with:

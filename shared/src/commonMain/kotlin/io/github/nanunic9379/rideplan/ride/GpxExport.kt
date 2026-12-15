@@ -67,7 +67,10 @@ object GpxExport {
             tags.extension?.let { sb.append("<extensions>").append(it).append("</extensions>") }
             sb.append("</wpt>\n")
         }
-        if (withRoute) writeRoute(sb, ride, name)
+        if (withRoute) {
+            writeRoute(sb, ride, name)
+            Variant.sanitize(ride.variants, ride.stops.size).forEach { writeVariant(sb, it, name) }
+        }
         if (withTrack) {
             sb.append("  <trk>\n    <name>").append(escape(name)).append("</name>\n    <trkseg>\n")
             ride.track.forEach { p -> sb.append("      <trkpt ").append(attrs(p)).append("/>\n") }
@@ -136,6 +139,22 @@ object GpxExport {
             }
             tags.extension?.let { sb.append(it) }
             sb.append("</extensions></rtept>\n")
+        }
+        sb.append("  </rte>\n")
+    }
+
+    /**
+     * A variant (#88) as a second route, "Ride name - Short": other apps show it as one, and the
+     * `rideplan:variant` extension, before the points, lets RidePlan put it back as a variant.
+     */
+    private fun writeVariant(sb: StringBuilder, v: Variant, rideName: String) {
+        sb.append("  <rte>\n    <name>").append(escape("$rideName - ${v.label.ifBlank { v.id }}")).append("</name>\n")
+        sb.append("    <extensions><rideplan:variant id=\"").append(escape(v.id)).append("\" from=\"").append(v.fromStop)
+            .append("\" to=\"").append(v.toStop).append("\" label=\"").append(escape(v.label)).append("\"/></extensions>\n")
+        v.stops.forEach { s ->
+            sb.append("    <rtept ").append(attrs(s.point)).append('>')
+            s.name?.let { sb.append("<name>").append(escape(it)).append("</name>") }
+            sb.append("</rtept>\n")
         }
         sb.append("  </rte>\n")
     }

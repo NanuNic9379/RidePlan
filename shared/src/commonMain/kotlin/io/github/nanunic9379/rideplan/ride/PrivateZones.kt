@@ -72,16 +72,20 @@ data class PrivateZone(
  * was sampled, which makes it harder to rebuild the circle from many rides.
  */
 object PrivateZones {
-    fun apply(ride: Ride, zones: List<PrivateZone>): Ride {
-        if (zones.isEmpty()) return ride
+    fun apply(whole: Ride, zones: List<PrivateZone>): Ride {
+        if (zones.isEmpty()) return whole
         fun inside(p: LatLon) = zones.any { it.contains(p) }
+        // A variant (#88) with a stop in a zone goes out whole.
+        val safe = whole.variants.filter { v -> v.stops.none { inside(it.point) } }
+        val ride = if (safe.size == whole.variants.size) whole else whole.copy(variants = safe)
         val line = ride.line
         if (line.none(::inside) && ride.stops.none { inside(it.point) }) return ride
+        // Stops may disappear below: the variants' stop indices would point elsewhere.
 
         val track = if (ride.straightLines) emptyList() else ride.track.filterNot(::inside)
         val firstOut = line.firstOrNull { !inside(it) }
         val lastOut = line.lastOrNull { !inside(it) }
-        if (firstOut == null || lastOut == null) return ride.copy(track = emptyList(), stops = emptyList(), route = null)
+        if (firstOut == null || lastOut == null) return ride.copy(track = emptyList(), stops = emptyList(), route = null, variants = emptyList())
 
         val stops = ride.stops.mapIndexedNotNull { i, s ->
             when {
@@ -101,7 +105,7 @@ object PrivateZones {
             }
         }
         // The road calculated on the phone went through the zone: what goes out is this track.
-        return ride.copy(track = track, stops = distinct, route = null)
+        return ride.copy(track = track, stops = distinct, route = null, variants = emptyList())
     }
 
     /**
