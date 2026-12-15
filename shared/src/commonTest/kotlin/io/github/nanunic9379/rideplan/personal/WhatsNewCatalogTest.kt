@@ -11,13 +11,13 @@ class WhatsNewCatalogTest {
         WhatsNewCatalog.releasesSince(version, debug, lastSeen).map { it.code }
 
     @Test
-    fun showsOnceAtEveryUpdate() {
+    fun showsAfterAnUpdateThatBringsHighlights() {
         assertTrue(WhatsNewCatalog.shouldShow(240, isDebugBuild = false, lastSeenVersionCode = 239))
-        assertFalse(WhatsNewCatalog.shouldShow(240, isDebugBuild = false, lastSeenVersionCode = 240))
-        // Also an update that brings no highlights of its own.
-        assertTrue(WhatsNewCatalog.shouldShow(246, isDebugBuild = false, lastSeenVersionCode = 245))
         assertTrue(WhatsNewCatalog.shouldShow(500, isDebugBuild = false, lastSeenVersionCode = 499))
+        // Updating over a highlighted release also counts.
+        assertTrue(WhatsNewCatalog.shouldShow(510, isDebugBuild = false, lastSeenVersionCode = 495))
         // Same build again or an older one put back: nothing new.
+        assertFalse(WhatsNewCatalog.shouldShow(240, isDebugBuild = false, lastSeenVersionCode = 240))
         assertFalse(WhatsNewCatalog.shouldShow(500, isDebugBuild = false, lastSeenVersionCode = 500))
         assertFalse(WhatsNewCatalog.shouldShow(499, isDebugBuild = false, lastSeenVersionCode = 500))
     }
@@ -34,9 +34,11 @@ class WhatsNewCatalogTest {
     }
 
     @Test
-    fun updateWithoutHighlightsFallsBackToTheGenericLine() {
-        // Nothing new since 493: the dialog still opens, with "Fixes and improvements" only.
-        assertTrue(WhatsNewCatalog.shouldShow(495, isDebugBuild = false, lastSeenVersionCode = 494))
+    fun updateWithoutHighlightsDoesNotOpenIt() {
+        // Nothing new since 493: fixes only, the dialog stays closed.
+        assertFalse(WhatsNewCatalog.shouldShow(495, isDebugBuild = false, lastSeenVersionCode = 494))
+        assertFalse(WhatsNewCatalog.shouldShow(246, isDebugBuild = false, lastSeenVersionCode = 245))
+        assertFalse(WhatsNewCatalog.shouldShow(499, isDebugBuild = false, lastSeenVersionCode = 497))
         assertTrue(codesSince(495, lastSeen = 494).isEmpty())
         assertTrue(codesSince(495, lastSeen = 493).isEmpty())
     }
@@ -56,6 +58,7 @@ class WhatsNewCatalogTest {
         assertFalse(WhatsNewCatalog.shouldShow(500, isDebugBuild = false, lastSeenVersionCode = null, freshInstall = true))
         // An update from a version that never stored what it showed still gets the newest highlights only.
         assertTrue(WhatsNewCatalog.shouldShow(240, isDebugBuild = false, lastSeenVersionCode = null, freshInstall = false))
+        assertFalse(WhatsNewCatalog.shouldShow(239, isDebugBuild = false, lastSeenVersionCode = null, freshInstall = false))
         assertEquals(listOf(500), codesSince(500, lastSeen = null))
         assertEquals(listOf(496), codesSince(499, lastSeen = null))
         // The first update after a fresh install (which stored its own code) shows as usual.

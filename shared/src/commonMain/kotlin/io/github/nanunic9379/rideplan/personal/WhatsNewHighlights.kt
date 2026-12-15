@@ -59,11 +59,11 @@ class WhatsNewRelease(val code: Int, val items: List<Highlight>, val offersTour:
 
 /**
  * Every release with highlights, keyed by its official version code (v0.1.<code>), oldest first.
- * What's New opens at every update anyway (see [WhatsNewCatalog]): a release with no entry here
- * shows a single "Fixes and improvements" line.
- * The one table to touch when a release brings something riders should know about: add a release
- * here and its strings in every language. `WhatsNewCoverageTest` fails when the newest entry falls
- * too far behind the version being built (see docs/handbook/maintainers.md, Releases).
+ * What's New opens after an update only when a release here is newer than the one last seen (see
+ * [WhatsNewCatalog]); an update with no entry here opens nothing.
+ * The one table to touch when a release brings a change riders notice (a new feature, a visible
+ * redesign, changed behaviour): add a release here and its strings in every language. Fixes get no
+ * entry (see docs/handbook/maintainers.md, Releases).
  */
 object WhatsNewHighlights {
     val releases: List<WhatsNewRelease> = listOf(

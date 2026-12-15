@@ -173,7 +173,7 @@ class WhatsNewActions(
     var isOpen by mutableStateOf(showAtStartup)
         private set
 
-    /** What the open dialog lists, newest first; empty = the generic "Fixes and improvements" line. */
+    /** What the open dialog lists, newest first. */
     var releases by mutableStateOf(WhatsNewCatalog.releasesSince(versionCode, isDebugBuild, lastSeenVersionCode))
         private set
 
@@ -194,9 +194,10 @@ class WhatsNewActions(
 
 /**
  * Release codes are the official version codes (v0.1.<code>). Debug builds use the same code without +100.
- * What's New opens once at every update, never on a fresh install (the guided tour is offered there).
- * It lists the highlights of every release since the one last seen, so riders who skip versions still
- * see them; an update with no highlights shows a single "Fixes and improvements" line.
+ * What's New opens after an update only when it brings something riders should know about: at least
+ * one release with highlights newer than the one last seen. An update of fixes alone records the new
+ * version silently. Never on a fresh install (the guided tour is offered there). It lists the
+ * highlights of every release since the one last seen, so riders who skip versions still see them.
  */
 object WhatsNewCatalog {
     private val releasesWithHighlights get() = WhatsNewHighlights.codes
@@ -217,8 +218,8 @@ object WhatsNewCatalog {
      * screen and the tour offer, not a list of changes to an app they have never used.
      */
     fun shouldShow(versionCode: Int, isDebugBuild: Boolean, lastSeenVersionCode: Int?, freshInstall: Boolean = false): Boolean {
-        if (lastSeenVersionCode == null) return !freshInstall
-        return officialCode(versionCode, isDebugBuild) > officialCode(lastSeenVersionCode, isDebugBuild)
+        if (lastSeenVersionCode == null && freshInstall) return false
+        return releasesSince(versionCode, isDebugBuild, lastSeenVersionCode).isNotEmpty()
     }
 
     /**

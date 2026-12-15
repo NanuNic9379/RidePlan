@@ -419,15 +419,20 @@ class MainActivity : ComponentActivity() {
         if (freshInstall && lastSeenVersionCode == null) {
             whatsNewPreferences.edit().putInt("last_seen_version_code", BuildConfig.VERSION_CODE).apply()
         }
+        val showWhatsNew = WhatsNewCatalog.shouldShow(
+            versionCode = BuildConfig.VERSION_CODE,
+            isDebugBuild = BuildConfig.DEBUG,
+            lastSeenVersionCode = lastSeenVersionCode,
+            freshInstall = freshInstall,
+        )
+        // An update with nothing to tell riders is recorded silently.
+        if (!showWhatsNew && lastSeenVersionCode != BuildConfig.VERSION_CODE) {
+            whatsNewPreferences.edit().putInt("last_seen_version_code", BuildConfig.VERSION_CODE).apply()
+        }
         val whatsNewActions = WhatsNewActions(
             versionCode = BuildConfig.VERSION_CODE,
             isDebugBuild = BuildConfig.DEBUG,
-            showAtStartup = WhatsNewCatalog.shouldShow(
-                versionCode = BuildConfig.VERSION_CODE,
-                isDebugBuild = BuildConfig.DEBUG,
-                lastSeenVersionCode = lastSeenVersionCode,
-                freshInstall = freshInstall,
-            ),
+            showAtStartup = showWhatsNew,
             markSeen = { versionCode ->
                 whatsNewPreferences.edit().putInt("last_seen_version_code", versionCode).apply()
             },

@@ -1023,7 +1023,6 @@
     <string name="whats_new_418_surface">Notez la chaussée de chaque sortie et le jour où vous avez monté vos pneus.</string>
     <string name="whats_new_418_csv">Exportez les points d’une sortie en CSV, sans positions.</string>
     <string name="whats_new_418_tour">Une nouvelle visite guidée montre les vrais boutons : lancez-la ici ou depuis Infos et mises à jour.</string>
-    <string name="whats_new_generic">Corrections et améliorations.</string>
     <string name="whats_new_493_group">Sorties en groupe : le bouton Groupe montre chaque motard avec sa vitesse. Rejoignez un motard ou prenez le plus rapide, puis revenez à l’itinéraire du groupe.</string>
     <string name="whats_new_493_pip">Si vous quittez l’app pendant la navigation, une petite fenêtre flottante continue d’afficher la prochaine indication. Les données routières et la carte du tronçon à venir sont téléchargées toutes seules pendant la route et supprimées à la fin.</string>
     <string name="whats_new_493_prices">Les estimations de carburant et de péages utilisent des prix mis à jour chaque jour. Un prix que vous avez saisi n’est jamais modifié.</string>
