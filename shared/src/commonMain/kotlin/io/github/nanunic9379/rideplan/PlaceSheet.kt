@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -148,7 +149,7 @@ internal fun PlaceSheet(
             }
             if (loading) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CircularProgressIndicator(Modifier.padding(4.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                     Text(stringResource(Res.string.place_loading), style = MaterialTheme.typography.bodyMedium)
                 }
             } else if (asks && (info?.isEmpty ?: true)) {
