@@ -2,7 +2,7 @@
 
     python3 data/prices.py build OUT.json [--previous PREVIOUS.json] [--mimit FILE] [--bulletin FILE]
 
-Builds the small prices.json the app downloads at most once a day from the "prices" Release:
+Builds the small prices.json the app downloads at most once a day from the "prices-data" branch:
 - Petrol (Euro-super 95) per litre, in EUR, for each EU country from the EU Weekly Oil Bulletin
   (European Commission, CC BY 4.0), the average price with taxes of the bulletin's Monday.
 - Italy from the MIMIT open data "prezzi carburanti" (IODL 2.0): the median self-service petrol

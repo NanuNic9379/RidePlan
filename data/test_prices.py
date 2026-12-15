@@ -116,6 +116,19 @@ class BuildTest(unittest.TestCase):
         self.assertIn("IT", doc["tolls"])
         self.assertEqual([], prices.validate(doc))
 
+    def test_app_downloads_from_the_branch_the_workflow_publishes(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+        with open(os.path.join(root, ".github", "workflows", "prices.yml"), encoding="utf-8") as f:
+            workflow = f.read()
+        kotlin = os.path.join(root, "androidApp", "src", "main", "kotlin", "io", "github", "nanunic9379", "rideplan", "PriceDownloads.kt")
+        with open(kotlin, encoding="utf-8") as f:
+            app = f.read()
+        url = "https://raw.githubusercontent.com/NanuNic9379/RidePlan/prices-data/prices.json"
+        self.assertIn(url, app)
+        self.assertIn("prices-data", workflow)
+        # Releases are immutable here: nothing may upload prices.json to one again.
+        self.assertNotIn("gh release upload", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
