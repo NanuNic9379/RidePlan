@@ -2116,4 +2116,22 @@
     <string name="auto_ride_odometer_only_text">Fahrten werden nur erkannt, um ihre km zum Kilometerstand deines Standardmotorrads zu addieren (wenn dessen Schalter f\u00fcr Fahrten an ist). Sie bleiben nicht im Logbuch, und die Schr\u00e4glagen-Statistik wird nicht aufgezeichnet.</string>
     <string name="bike_odometer_from_rides">Kilometerstand aus Fahrten</string>
     <string name="bike_odometer_from_rides_text">Addiert die km der f\u00fcr dieses Motorrad aufgezeichneten Fahrten zum Kilometerstand: im Hintergrund erkannte sowie navigierte oder selbst aufgezeichnete Fahrten. Jede Fahrt z\u00e4hlt nur einmal; das L\u00f6schen einer Fahrt nimmt ihre km nicht zur\u00fcck.</string>
+    <string name="nostr_profile_title">Dein Profil</string>
+    <string name="nostr_profile_intro">Andere sehen neben deinen Touren einen Spitznamen und dein Motorrad. Alles ist leer, bis du es ausfüllst, und nur was du einträgst, wird veröffentlicht.</string>
+    <string name="nostr_profile_nickname">Spitzname</string>
+    <string name="nostr_profile_bike">Dein Motorrad</string>
+    <string name="nostr_profile_instagram">Mein Instagram zeigen</string>
+    <string name="nostr_profile_facebook">Mein Facebook zeigen</string>
+    <string name="nostr_profile_website">Meine Website zeigen</string>
+    <string name="nostr_profile_link_hint">Benutzername oder Link</string>
+    <string name="nostr_profile_link_invalid">Das sieht nicht nach einem gültigen Benutzernamen oder Link aus</string>
+    <string name="nostr_profile_privacy_title">Überlege vor dem Hinzufügen von Links</string>
+    <string name="nostr_profile_privacy">Ein Link verbindet deine echte Identität mit Touren, die zeigen können, wo du wohnst. Die private Zone gilt weiterhin für jede Tour, aber dein Profil ist öffentlich und lässt sich nicht wirklich löschen.</string>
+    <string name="nostr_profile_publish">Mein Profil veröffentlichen</string>
+    <string name="nostr_profile_publishing">Wird veröffentlicht…</string>
+    <string name="nostr_profile_published">Profil veröffentlicht: %1$d von %2$d Relays haben es angenommen</string>
+    <string name="nostr_profile_authors">Profile anderer Fahrer zeigen</string>
+    <string name="nostr_profile_authors_text">Zeigt bei Touren, denen du folgst, Spitzname, Motorrad und Links des Autors. Wenn ausgeschaltet, wird kein Profil gelesen.</string>
+    <string name="nostr_author_open">%1$s öffnen</string>
+    <string name="whats_new_628_profile">Du kannst deinem öffentlichen Profil jetzt einen Spitznamen, dein Motorrad und, nur wenn du willst, Links zu Instagram, Facebook oder deiner Website hinzufügen. Touren, denen du folgst, zeigen, von wem sie sind. Du findest es in den Nostr-Einstellungen, dort lässt es sich auch ausschalten.</string>
 </resources>

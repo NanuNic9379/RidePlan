@@ -81,7 +81,16 @@ data class SocialData(
      * stays off the backup; never part of a published ride.
      */
     val groups: List<RideGroup> = emptyList(),
+    /** What the rider chose to show on Nostr (#193); nothing leaves the phone until Publish profile. */
+    val profile: OwnProfile = OwnProfile(),
+    /** Show the author's nickname, bike and links on followed rides. Turning it off stops reading profiles. */
+    val showAuthors: Boolean = true,
+    /** Profiles of ride authors, read from relays, newest first. */
+    val authors: List<AuthorProfile> = emptyList(),
 ) {
+    fun authorFor(pubkey: String): AuthorProfile? = authors.firstOrNull { it.pubkey == pubkey }
+    fun withAuthor(a: AuthorProfile) = copy(authors = (listOf(a) + authors.filter { it.pubkey != a.pubkey }).take(MAX_AUTHORS))
+
     fun groupFor(savedId: String): RideGroup? = groups.firstOrNull { it.savedId == savedId }
     fun withGroup(g: RideGroup) = copy(groups = listOf(g) + groups.filter { it.savedId != g.savedId })
     fun withoutGroup(savedId: String) = copy(groups = groups.filter { it.savedId != savedId })
@@ -102,6 +111,8 @@ data class SocialData(
         groups = groups.filter { it.savedId in savedIds },
     )
 }
+
+private const val MAX_AUTHORS = 100
 
 /** [SocialData] in its own file (nostr.json), next to the profile, never in the backup. */
 @Stable
