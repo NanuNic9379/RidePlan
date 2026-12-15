@@ -737,6 +737,42 @@ def flow_tour(dev, rep):
         dev.pause(1.0)
 
 
+def flow_tour_more(dev, rep):
+    """The 'More features' tour chapter, opened from Settings, About and updates: its first steps with their mock-ups."""
+    name = "tour_more"
+    dev.seed(demo_profile())
+    with record(dev, name):
+        dev.launch()
+        dev.pause(3.0)
+        dev.clear_overlays(2)
+        nav_settings(dev)
+        dev.scroll_to(T("info_title"))
+        dev.tap_label(T("info_title"), 10, count=False)
+        dev.pause(1.5)
+        dev.scroll_to(T("tour_open"))
+        dev.tap_label(T("tour_open"), 10, count=False)
+        dev.pause(1.5)
+        dev.shot("tour_more_01_chooser")
+        dev.tap_label(T("tour_chapter_more"), 10, count=False)
+        dev.pause(2.0)
+        for step in (1, 2, 3):
+            nodes = dev.dump(f"tour_more_step{step}")
+            dev.shot(f"tour_more_02_step{step}")
+            rep.note(name, f"step {step}: " + " / ".join(n.label for n in nodes if n.label and len(n.label) > 12)[:160])
+            if step < 3:
+                try:
+                    dev.tap_label(T("tour_next"), 8, count=False)
+                except LookupError:
+                    rep.note(name, f"no Next button at step {step}")
+                    break
+                dev.pause(1.5)
+        try:
+            dev.tap_label(T("tour_skip", "tour_done"), 6, count=False)
+        except LookupError:
+            dev.back()
+        dev.pause(1.0)
+
+
 def flow_main_map(dev, rep):
     name = "main_map"
     dev.seed(demo_profile())
@@ -1573,6 +1609,7 @@ def flow_ig_trends(dev, rep):
 FLOWS = [
     ("first_launch", flow_first_launch),
     ("tour", flow_tour),
+    ("tour_more", flow_tour_more),
     ("main_map", flow_main_map),
     ("plan_ride", flow_plan),
     ("ride_link", flow_ride_link),
