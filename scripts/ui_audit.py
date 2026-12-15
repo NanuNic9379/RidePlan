@@ -1423,7 +1423,16 @@ def settings_sheet(dev, group_key, row_rx, shot, toggle=False):
     if not hit:
         raise LookupError(f"row not found: {row_rx.pattern[:60]}")
     if toggle:
-        dev.tap_node(hit, count=False)
+        def is_on():
+            nodes = dev.dump()
+            row = find(nodes, row_rx, "search")
+            return bool(row and any(n.checked and abs(n.center[1] - row.center[1]) < 120 for n in nodes))
+        if not is_on():
+            dev.tap_node(hit, count=False)
+            dev.pause(1.0)
+            if not is_on():
+                dev.tap_node(hit, count=False)
+                dev.pause(1.0)
     snap(dev, shot, 1.5)
 
 
@@ -1431,7 +1440,7 @@ def flow_ig_settings(dev, rep):
     f = "ig_settings"
     ig_start(dev, tab="rides")
     attempt(dev, rep, f, "ig14_2_pip_setting",
-            lambda: settings_sheet(dev, "settings_group_riding", T("pip_title"), "ig14_2_pip_setting", toggle=True))
+            lambda: settings_sheet(dev, "settings_group_riding", re.compile(T("pip_title").pattern + r"|Finestra piccola", re.I), "ig14_2_pip_setting", toggle=True))
     attempt(dev, rep, f, "ig09_2_sunset_setting",
             lambda: settings_sheet(dev, "settings_group_planning", T("sunset_switch"), "ig09_2_sunset_setting"))
 
@@ -1454,21 +1463,21 @@ def flow_ig_sheet(dev, rep):
     attempt(dev, rep, f, "ig09_1_sheet_sunset", sheet)
 
     def fuel():
-        fuel_rx = re.compile(r"Circa .* di carburante|Approx.* fuel|Prezzo per|Price per|carburante", re.I)
-        hit, nodes = dev.scroll_to(fuel_rx, mode="search", tries=4)
-        if not hit:  # the "good to know" section is still closed
-            hit, nodes = dev.scroll_to(T("know_row"), tries=6)
-            if hit:
-                dev.tap_node(hit, count=False)
-                dev.pause(1.5)
-            hit, nodes = dev.scroll_to(fuel_rx, mode="search", tries=8)
-        snap(dev, "ig12_1_fuel", 1.5)
-        if not hit:
-            raise LookupError("fuel estimate not found")
-        hit = find(dev.dump(), re.compile(r"distributor|stations|Mostra \d|Show \d", re.I), "search")
-        if hit:
-            dev.tap_node(hit, count=False)
-            snap(dev, "ig12_2_stations", 2.0)
+        dev.back()  # the ride detail
+        dev.pause(1.0)
+        dev.to_top()
+        ig_ride(dev, "Giro dei passi")
+        tap_text(dev, T("detail_open_map"), mode="full")
+        dev.wait_for(T("ride_go"), 240, enabled=True, interval=3.0)
+        dev.pause(1.5)
+        tap_text(dev, T("ride_options_row"), mode="search")
+        dev.pause(2.0)
+        snap(dev, "ig12_0_options", 1.0)
+        tap_text(dev, T("ride_fuel_tolls"), mode="search")
+        dev.pause(4.0)
+        snap(dev, "ig12_1_fuel", 1.0)
+        dev.swipe(dev.w // 2, int(dev.h * 0.80), dev.w // 2, int(dev.h * 0.40))
+        snap(dev, "ig12_2_fuel_scrolled", 1.0)
     attempt(dev, rep, f, "ig12_fuel", fuel)
 
 
@@ -1518,11 +1527,19 @@ def flow_ig_outings(dev, rep):
         snap(dev, "ig10_1_outing_map", 2.0)
         dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.35))
         snap(dev, "ig10_1b_outing_scrolled", 1.0)
+        hit, nodes = dev.scroll_to(T("outing_replay_title"), mode="search", tries=4)
+        if not hit:
+            raise LookupError("replay row not found")
+        dev.tap_node(hit, count=False)
+        dev.pause(2.5)
+        snap(dev, "ig10_2_replay", 1.0)
         hit = find(dev.dump(), T("outing_replay_play"))
         if hit:
             dev.tap_node(hit, count=False)
-            dev.pause(4.0)
-        snap(dev, "ig10_2_replay", 1.0)
+            dev.pause(5.0)
+            snap(dev, "ig10_2b_replay_playing", 0.5)
+        dev.back()
+        dev.pause(1.5)
         for k in range(1, 5):
             dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.35))
             snap(dev, f"ig13_2_outing_scroll{k}", 1.0)
@@ -1535,10 +1552,11 @@ def flow_ig_outings(dev, rep):
         dev.tap_node(hit, count=False)
         dev.pause(2.0)
         snap(dev, "ig11_0_compare_pick")
-        row = find(dev.dump(), OUTING_ROW, "search")
-        if row:
-            dev.tap_node(row, count=False)
-            dev.pause(3.0)
+        chip = find(dev.dump(), re.compile(r"^\d{1,2} \w{3} 20\d\d$"), "search")
+        if not chip:
+            raise LookupError("no date chip")
+        dev.tap_node(chip, count=False)
+        dev.pause(3.0)
         snap(dev, "ig11_1_compare", 1.5)
         dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.35))
         snap(dev, "ig11_1b_compare_scrolled", 1.0)
