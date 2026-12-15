@@ -1930,6 +1930,64 @@ def flow_nostr(dev, rep):
     attempt(dev, rep, f, "nostr_3_after_cancel", cancel)
 
 
+def flow_nostr_key(dev, rep):
+    """The key on this phone (#95): the "Your key" section of the Nostr settings with both options,
+    the confirmation to create it, the npub after creating it, and the confirmation to delete it.
+    The key is made for real in the emulator's Keystore; nothing is signed or sent."""
+    f = "nostr_key"
+    dev.seed(ig_profile())
+    local = os.path.join(dev.out, "nostr.json")
+    with open(local, "w", encoding="utf-8") as fh:
+        json.dump({"enabled": True}, fh)
+    dev.adb("push", local, "/data/local/tmp/rideplan-nostr.json", check=True)
+    dev.sh(f"run-as {PKG} cp /data/local/tmp/rideplan-nostr.json files/nostr.json")
+    os.remove(local)
+    dev.launch()
+    dev.wait_for(T("nav_map"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+
+    def options():
+        nav_settings(dev)
+        tap_text(dev, T("settings_group_people"), mode="search")
+        dev.pause(1.0)
+        hit, _ = dev.scroll_to(T("nostr_title"), tries=8)
+        if not hit:
+            raise LookupError("Nostr row not found in settings")
+        dev.tap_node(hit, count=False)
+        dev.pause(1.5)
+        hit, _ = dev.scroll_to(T("nostr_local_create"), tries=8)
+        if not hit:
+            raise LookupError("Create a key on this phone not found")
+        snap(dev, "nostr_key_1_options", 1.0)
+    if not attempt(dev, rep, f, "nostr_key_1_options", options):
+        return
+
+    def confirm_create():
+        tap_text(dev, T("nostr_local_create"), mode="search")
+        snap(dev, "nostr_key_2_confirm_create", 1.5)
+    attempt(dev, rep, f, "nostr_key_2_confirm_create", confirm_create)
+
+    def created():
+        tap_text(dev, T("nostr_local_create_confirm"), mode="search")
+        dev.pause(2.0)
+        hit, _ = dev.scroll_to(T("nostr_local_delete"), tries=6)
+        if not hit:
+            raise LookupError("Key row with Delete key not found after creating")
+        snap(dev, "nostr_key_3_created", 1.0)
+    attempt(dev, rep, f, "nostr_key_3_created", created)
+
+    def confirm_delete():
+        tap_text(dev, T("nostr_local_delete"), mode="search")
+        snap(dev, "nostr_key_4_confirm_delete", 1.5)
+    attempt(dev, rep, f, "nostr_key_4_confirm_delete", confirm_delete)
+
+    def cancel():
+        tap_text(dev, T("route_cancel"), mode="search")
+        snap(dev, "nostr_key_5_after_cancel", 1.0)
+    attempt(dev, rep, f, "nostr_key_5_after_cancel", cancel)
+
+
 def flow_nostr_profile(dev, rep):
     """The Nostr profile (#193): the "Your profile" section in the Nostr settings with a link switched on
     (privacy note), and a followed ride whose author's profile is already cached (nothing is sent)."""
@@ -2052,6 +2110,7 @@ FLOWS = [
     ("ride_updated", flow_ride_updated),
     ("nostr", flow_nostr),
     ("nostr_profile", flow_nostr_profile),
+    ("nostr_key", flow_nostr_key),
     ("ig09", flow_ig_sheet),
     ("ig10", flow_ig_outings),
     ("ig21", flow_ig_history),

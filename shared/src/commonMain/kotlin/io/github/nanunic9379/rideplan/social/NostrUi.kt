@@ -102,6 +102,17 @@ import io.github.nanunic9379.rideplan.resources.nostr_unpublish_text
 import io.github.nanunic9379.rideplan.resources.nostr_unpublish_title
 import io.github.nanunic9379.rideplan.resources.nostr_unpublished
 import io.github.nanunic9379.rideplan.resources.nostr_signer
+import io.github.nanunic9379.rideplan.resources.nostr_local_create
+import io.github.nanunic9379.rideplan.resources.nostr_local_create_body
+import io.github.nanunic9379.rideplan.resources.nostr_local_create_confirm
+import io.github.nanunic9379.rideplan.resources.nostr_local_create_text
+import io.github.nanunic9379.rideplan.resources.nostr_local_create_title
+import io.github.nanunic9379.rideplan.resources.nostr_local_delete
+import io.github.nanunic9379.rideplan.resources.nostr_local_delete_body
+import io.github.nanunic9379.rideplan.resources.nostr_local_delete_confirm
+import io.github.nanunic9379.rideplan.resources.nostr_local_delete_title
+import io.github.nanunic9379.rideplan.resources.nostr_local_failed
+import io.github.nanunic9379.rideplan.resources.nostr_local_name
 import io.github.nanunic9379.rideplan.resources.nostr_signer_none
 import io.github.nanunic9379.rideplan.resources.nostr_signer_text
 import io.github.nanunic9379.rideplan.resources.nostr_summary
@@ -167,18 +178,73 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
         val installed = remember { nostr.signer?.installed() == true }
         var signerGone by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) { signerGone = nostr.checkSigner() }
+        var confirmCreate by remember { mutableStateOf(false) }
+        var confirmDelete by remember { mutableStateOf(false) }
+        var createFailed by remember { mutableStateOf(false) }
         RowGroup {
             when {
                 signer != null -> NavRow(
                     AppIcons.Lock,
                     shortKey(signer.npub),
-                    signer.name ?: signer.packageName,
+                    if (signer.isLocal) stringResource(Res.string.nostr_local_name) else signer.name ?: signer.packageName,
                     onClick = null,
-                    end = { TextButton(onClick = { nostr.disconnectSigner() }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.nostr_disconnect)) } },
+                    end = {
+                        TextButton(
+                            onClick = { if (signer.isLocal) confirmDelete = true else nostr.disconnectSigner() },
+                            modifier = Modifier.heightIn(min = Touch.Min),
+                        ) { Text(stringResource(if (signer.isLocal) Res.string.nostr_local_delete else Res.string.nostr_disconnect)) }
+                    },
                 )
                 installed -> NavRow(AppIcons.Lock, stringResource(Res.string.nostr_connect), stringResource(Res.string.nostr_signer_text), onClick = { scope.launch { nostr.connectSigner() } })
                 else -> NavRow(AppIcons.Download, stringResource(Res.string.nostr_get_signer), stringResource(Res.string.nostr_signer_none), onClick = { openUrl(SIGNER_URL) })
             }
+            if (signer == null && nostr.canCreateLocalKey) {
+                GroupDivider()
+                NavRow(AppIcons.Lock, stringResource(Res.string.nostr_local_create), stringResource(Res.string.nostr_local_create_text), onClick = { confirmCreate = true })
+            }
+        }
+        if (createFailed) Text(stringResource(Res.string.nostr_local_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        if (confirmCreate) {
+            AlertDialog(
+                onDismissRequest = { confirmCreate = false },
+                icon = { Icon(AppIcons.Lock, contentDescription = null) },
+                title = { Text(stringResource(Res.string.nostr_local_create_title)) },
+                text = { Text(stringResource(Res.string.nostr_local_create_body), style = MaterialTheme.typography.bodyMedium) },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            confirmCreate = false
+                            scope.launch { createFailed = !nostr.createLocalKey() }
+                        },
+                        modifier = Modifier.heightIn(min = Touch.Min),
+                        shape = Radius.Control,
+                    ) { Text(stringResource(Res.string.nostr_local_create_confirm)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmCreate = false }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) }
+                },
+            )
+        }
+        if (confirmDelete) {
+            AlertDialog(
+                onDismissRequest = { confirmDelete = false },
+                icon = { Icon(AppIcons.Delete, contentDescription = null) },
+                title = { Text(stringResource(Res.string.nostr_local_delete_title)) },
+                text = { Text(stringResource(Res.string.nostr_local_delete_body), style = MaterialTheme.typography.bodyMedium) },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            confirmDelete = false
+                            nostr.deleteLocalKey()
+                        },
+                        modifier = Modifier.heightIn(min = Touch.Min),
+                        shape = Radius.Control,
+                    ) { Text(stringResource(Res.string.nostr_local_delete_confirm)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmDelete = false }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) }
+                },
+            )
         }
         if (signerGone && signer == null) Text(stringResource(Res.string.nostr_err_signer_gone), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
 
