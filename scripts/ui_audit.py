@@ -1372,25 +1372,30 @@ def flow_ig_navigation(dev, rep):
         tap_text(dev, T("live_menu_label"), mode="full")
         dev.pause(2.0)
         snap(dev, "ig05_1_group_menu")
+        tap_text(dev, T("live_options"), mode="full")
+        dev.pause(2.0)
+        snap(dev, "ig05_1b_group_options", 1.0)
         for k in range(1, 4):
             dev.swipe(dev.w // 2, int(dev.h * 0.80), dev.w // 2, int(dev.h * 0.40))
-            snap(dev, f"ig05_2_group_menu_scroll{k}", 1.2)
+            snap(dev, f"ig05_2_group_options_scroll{k}", 1.2)
     attempt(dev, rep, f, "ig05_group_menu", group)
 
-    def follow():
-        nodes = dev.dump()
-        hit = find(nodes, T("follow_switch", "follow_share"))
+    def nearby():
+        hit, nodes = dev.scroll_to(T("nearby_switch"), mode="search", tries=5)
         if not hit:
-            dev.swipe(dev.w // 2, int(dev.h * 0.80), dev.w // 2, int(dev.h * 0.35))
-            hit = find(dev.dump(), T("follow_switch", "follow_share"))
-        snap(dev, "ig08_1_follow_row")
-        if hit:
-            dev.tap_node(hit, count=False)
-            dev.pause(1.5)
-            sh = find(dev.dump(), T("follow_share"))
-            if sh:
-                dev.tap_node(sh, count=False)
-                snap(dev, "ig08_2_follow_dialog", 1.5)
+            raise LookupError("nearby row not found")
+        snap(dev, "ig07_1_nearby_row", 1.0)
+    attempt(dev, rep, f, "ig07_nearby", nearby)
+
+    def follow():
+        hit, nodes = dev.scroll_to(T("follow_switch", "follow_share"), mode="search", tries=5)
+        if not hit:
+            raise LookupError("follow row not found")
+        snap(dev, "ig08_1_follow_row", 1.0)
+        dev.tap_node(hit, count=False)
+        dev.pause(1.5)
+        snap(dev, "ig08_2_follow_dialog", 1.5)
+        dev.back()
     attempt(dev, rep, f, "ig08_follow", follow)
     dev.back()
     dev.pause(1.5)
@@ -1407,7 +1412,7 @@ def flow_ig_navigation(dev, rep):
     attempt(dev, rep, f, "ig14_1_pip", pip)
 
 
-def settings_sheet(dev, group_key, row_rx, shot):
+def settings_sheet(dev, group_key, row_rx, shot, toggle=False):
     dev.to_top()
     nav_settings(dev)
     dev.tap_label(T(group_key), 10, count=False)
@@ -1415,7 +1420,8 @@ def settings_sheet(dev, group_key, row_rx, shot):
     hit, nodes = dev.scroll_to(row_rx, mode="search", tries=8)
     if not hit:
         raise LookupError(f"row not found: {row_rx.pattern[:60]}")
-    dev.tap_node(hit, count=False)
+    if toggle:
+        dev.tap_node(hit, count=False)
     snap(dev, shot, 1.5)
 
 
@@ -1423,7 +1429,7 @@ def flow_ig_settings(dev, rep):
     f = "ig_settings"
     ig_start(dev, tab="rides")
     attempt(dev, rep, f, "ig14_2_pip_setting",
-            lambda: settings_sheet(dev, "settings_group_riding", T("pip_title"), "ig14_2_pip_setting"))
+            lambda: settings_sheet(dev, "settings_group_riding", T("pip_title"), "ig14_2_pip_setting", toggle=True))
     attempt(dev, rep, f, "ig09_2_sunset_setting",
             lambda: settings_sheet(dev, "settings_group_planning", T("sunset_switch"), "ig09_2_sunset_setting"))
 
@@ -1446,26 +1452,23 @@ def flow_ig_sheet(dev, rep):
     attempt(dev, rep, f, "ig09_1_sheet_sunset", sheet)
 
     def fuel():
-        dev.back()
-        dev.pause(1.5)
-        dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.4))
-        snap(dev, "ig12_0_ride_page")
-        for rx in (T("fuel_title"), re.compile(r"Carburante|Fuel", re.I)):
-            hit = find(dev.dump(), rx, "search")
-            if hit:
-                dev.tap_node(hit, count=False)
-                break
-        dev.pause(2.0)
-        snap(dev, "ig12_1_fuel")
-        dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.4))
-        snap(dev, "ig12_1_fuel_scrolled", 1.0)
+        hit, nodes = dev.scroll_to(T("know_row"), tries=4)
+        if hit:
+            dev.tap_node(hit, count=False)
+            dev.pause(1.5)
+        hit, nodes = dev.scroll_to(re.compile(r"Circa .* di carburante|Approx.* fuel|Prezzo per|Price per", re.I),
+                                   mode="search", tries=8)
+        snap(dev, "ig12_1_fuel", 1.5)
+        if not hit:
+            raise LookupError("fuel estimate not found")
         hit = find(dev.dump(), re.compile(r"distributor|stations|Mostra \d|Show \d", re.I), "search")
         if hit:
             dev.tap_node(hit, count=False)
             snap(dev, "ig12_2_stations", 2.0)
-            dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.4))
-            snap(dev, "ig12_2_stations_scrolled", 1.0)
     attempt(dev, rep, f, "ig12_fuel", fuel)
+
+
+OUTING_ROW = re.compile(r"\b20\d\d \u00b7 ")
 
 
 def open_outing(dev):
@@ -1485,11 +1488,10 @@ def flow_ig_outings(dev, rep):
     def list_and_outing():
         open_outing(dev)
         snap(dev, "ig10_0_history_list")
-        nodes = dev.dump()
-        rows = [n for n in nodes if n.clickable and dev.h * 0.15 < n.t < dev.h * 0.9 and n.w > dev.w * 0.5]
-        if not rows:
+        row = find(dev.dump(), OUTING_ROW, "search")
+        if not row:
             raise LookupError("no outing rows")
-        dev.tap_node(rows[0], count=False)
+        dev.tap_node(row, count=False)
         dev.pause(3.0)
         snap(dev, "ig10_1_outing_map", 2.0)
         dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.35))
@@ -1511,10 +1513,9 @@ def flow_ig_outings(dev, rep):
         dev.tap_node(hit, count=False)
         dev.pause(2.0)
         snap(dev, "ig11_0_compare_pick")
-        nodes = dev.dump()
-        rows = [n for n in nodes if n.clickable and n.t > dev.h * 0.3 and n.w > dev.w * 0.4]
-        if rows:
-            dev.tap_node(rows[0], count=False)
+        row = find(dev.dump(), OUTING_ROW, "search")
+        if row:
+            dev.tap_node(row, count=False)
             dev.pause(3.0)
         snap(dev, "ig11_1_compare", 1.5)
         dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.35))
