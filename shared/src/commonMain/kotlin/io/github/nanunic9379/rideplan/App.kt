@@ -548,8 +548,8 @@ private fun MapScreen(
     // Use an already known fix to centre the map as soon as it opens. The explicit locate
     // action below requests a fresh fix when the phone has no cached position.
     var me by remember { mutableStateOf(lastKnownPosition()) }
-    // Unpaved and closed roads over the map (#9), off by default.
-    var offroad by remember { mutableStateOf(false) }
+    // Unpaved and closed roads over the map (#9), off by default; the switch is kept in the settings (#143).
+    val offroad = store?.data?.settings?.offroadOnMap == true
     val roadColors = offroadColors()
     val start = remember { MapStart.of(mapViews?.load(), store?.data?.rides.orEmpty()) }
     val initialMap = me?.let { MapView(it.lat, it.lon, maxOf(start.zoom, 13.0)) } ?: start
@@ -1214,7 +1214,7 @@ private fun MapScreen(
                         settings = store.data.settings,
                         onSettings = { change -> store.update { it.copy(settings = change(it.settings)) } },
                         offroad = offroad,
-                        onOffroad = { offroad = it },
+                        onOffroad = { v -> store.update { it.copy(settings = it.settings.copy(offroadOnMap = v)) } },
                         offroadColors = roadColors,
                         zoom = { state.cameraPosition.zoom },
                         onDismiss = { layersOpen = false },

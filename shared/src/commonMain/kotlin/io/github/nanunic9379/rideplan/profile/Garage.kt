@@ -212,6 +212,8 @@ data class AppSettings(
     val viewpointsOnMap: Boolean = true,
     /** Draw the possible restricted zones (ZTL) on the Explore map; one switch of the map layers (#500). */
     val ztlOnMap: Boolean = true,
+    /** Draw the unpaved and closed roads over the Explore map (#9); one switch of the map layers (#143). Off by default. */
+    val offroadOnMap: Boolean = false,
     /** Show the estimated fuel and cost in the ride sheet (#405). */
     val fuelEstimate: Boolean = true,
     /** Fuel price per litre typed by the rider (#405); null = no cost shown, only the litres. */
