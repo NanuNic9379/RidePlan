@@ -466,7 +466,7 @@ fun App(
                                     actions.dismiss()
                                     // Taking the tour from here answers the first-launch offer too.
                                     if (store.data.settings.tourPending) store.update { it.copy(settings = it.settings.copy(tourPending = false)) }
-                                    rides.tourOpen = true
+                                    rides.openTour()
                                 }
                             } else null,
                         )
@@ -476,7 +476,7 @@ fun App(
                     val whatsNewOpen = platform?.whatsNew?.isOpen == true
                     val answerTour = { open: Boolean ->
                         store.update { it.copy(settings = it.settings.copy(tourPending = false)) }
-                        rides.tourOpen = open
+                        if (open) rides.openTour() else rides.tourOpen = false
                     }
                     if (TourCatalog.shouldOffer(store.data.settings.tourPending, whatsNewOpen, rides.navigating, rides.tourOpen)) {
                         TourOfferDialog(onStart = { answerTour(true) }, onLater = { answerTour(false) })
@@ -1206,7 +1206,7 @@ private fun MapScreen(
                         onClick = { layersOpen = true },
                         modifier = Modifier.align(Alignment.BottomEnd)
                             .padding(bottom = navBar + (if (showFab) FabHeight else 0.dp) + (if (navigation != null) Touch.Glove + 16.dp else 0.dp))
-                            .padding(16.dp),
+                            .padding(16.dp).tourTarget(TourTarget.LAYERS),
                     )
                 }
                 if (layersOpen && ride == null && store != null) {

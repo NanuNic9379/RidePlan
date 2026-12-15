@@ -70,22 +70,44 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.tour_back
+import io.github.nanunic9379.rideplan.resources.tour_chapter_basics
+import io.github.nanunic9379.rideplan.resources.tour_chapter_more
+import io.github.nanunic9379.rideplan.resources.tour_chapter_pick
 import io.github.nanunic9379.rideplan.resources.tour_crash_text
 import io.github.nanunic9379.rideplan.resources.tour_crash_title
+import io.github.nanunic9379.rideplan.resources.tour_days_text
+import io.github.nanunic9379.rideplan.resources.tour_days_title
 import io.github.nanunic9379.rideplan.resources.tour_done
+import io.github.nanunic9379.rideplan.resources.tour_fuel_text
+import io.github.nanunic9379.rideplan.resources.tour_fuel_title
 import io.github.nanunic9379.rideplan.resources.tour_garage_text
 import io.github.nanunic9379.rideplan.resources.tour_garage_title
 import io.github.nanunic9379.rideplan.resources.tour_group_text
 import io.github.nanunic9379.rideplan.resources.tour_group_title
+import io.github.nanunic9379.rideplan.resources.tour_know_text
+import io.github.nanunic9379.rideplan.resources.tour_know_title
+import io.github.nanunic9379.rideplan.resources.tour_layers_text
+import io.github.nanunic9379.rideplan.resources.tour_layers_title
+import io.github.nanunic9379.rideplan.resources.tour_live_share_text
+import io.github.nanunic9379.rideplan.resources.tour_live_share_title
 import io.github.nanunic9379.rideplan.resources.tour_navigate_text
 import io.github.nanunic9379.rideplan.resources.tour_navigate_title
 import io.github.nanunic9379.rideplan.resources.tour_new_ride_text
 import io.github.nanunic9379.rideplan.resources.tour_new_ride_title
 import io.github.nanunic9379.rideplan.resources.tour_next
+import io.github.nanunic9379.rideplan.resources.tour_nostr_key_text
+import io.github.nanunic9379.rideplan.resources.tour_nostr_key_title
+import io.github.nanunic9379.rideplan.resources.tour_nostr_relays_text
+import io.github.nanunic9379.rideplan.resources.tour_nostr_relays_title
+import io.github.nanunic9379.rideplan.resources.tour_nostr_what_text
+import io.github.nanunic9379.rideplan.resources.tour_nostr_what_title
 import io.github.nanunic9379.rideplan.resources.tour_offer_later
 import io.github.nanunic9379.rideplan.resources.tour_offer_start
 import io.github.nanunic9379.rideplan.resources.tour_offer_text
 import io.github.nanunic9379.rideplan.resources.tour_offer_title
+import io.github.nanunic9379.rideplan.resources.tour_offline_text
+import io.github.nanunic9379.rideplan.resources.tour_offline_title
+import io.github.nanunic9379.rideplan.resources.tour_open
 import io.github.nanunic9379.rideplan.resources.tour_outing_text
 import io.github.nanunic9379.rideplan.resources.tour_outing_title
 import io.github.nanunic9379.rideplan.resources.tour_plan_text
@@ -94,43 +116,71 @@ import io.github.nanunic9379.rideplan.resources.tour_progress
 import io.github.nanunic9379.rideplan.resources.tour_reopen_hint
 import io.github.nanunic9379.rideplan.resources.tour_report_text
 import io.github.nanunic9379.rideplan.resources.tour_report_title
+import io.github.nanunic9379.rideplan.resources.tour_route_options_text
+import io.github.nanunic9379.rideplan.resources.tour_route_options_title
 import io.github.nanunic9379.rideplan.resources.tour_share_text
 import io.github.nanunic9379.rideplan.resources.tour_share_title
+import io.github.nanunic9379.rideplan.resources.tour_show_more
 import io.github.nanunic9379.rideplan.resources.tour_skip
 import io.github.nanunic9379.rideplan.resources.tour_stats_text
 import io.github.nanunic9379.rideplan.resources.tour_stats_title
-import io.github.nanunic9379.rideplan.resources.tour_open
+import io.github.nanunic9379.rideplan.resources.tour_voice_text
+import io.github.nanunic9379.rideplan.resources.tour_voice_title
+import io.github.nanunic9379.rideplan.resources.tour_warnings_text
+import io.github.nanunic9379.rideplan.resources.tour_warnings_title
+import io.github.nanunic9379.rideplan.resources.tour_weather_text
+import io.github.nanunic9379.rideplan.resources.tour_weather_title
 import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.nanunic9379.rideplan.ui.reducedMotion
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /**
- * The steps of the guided tour (#295), in order. [key] is the middle part of its strings
- * (`tour_<key>_title`, `tour_<key>_text`), checked in every language by a test.
+ * The two chapters of the guided tour: the basics every rider sees first, and the "More features"
+ * chapter (planning, safety, fuel, weather, sharing) that the basics offer at their end and that
+ * About and updates can start directly.
+ */
+enum class TourChapter { BASICS, MORE }
+
+/**
+ * The steps of the guided tour (#295), in order, basics first. [key] is the middle part of its
+ * strings (`tour_<key>_title`, `tour_<key>_text`), checked in every language by a test.
  *
  * A step with a [target] lights up that element on the real screen, after switching to [page] when
  * one is given; when the element is not on screen it shows a card instead, with [mock] (or the
  * icon) in place of the real thing. Steps without a target always show the card: the features they
  * explain live deeper in the app (an outing, its curves) and the tour must not open or change them.
  */
-enum class TourStep(val key: String, val target: TourTarget?, val page: Page?, val mock: TourMock?) {
-    NEW_RIDE("new_ride", TourTarget.NEW_RIDE, Page.HOME, null),
-    PLAN("plan", TourTarget.PLAN, Page.MAP, TourMock.PLAN),
-    NAVIGATE("navigate", TourTarget.NAVIGATE, null, TourMock.RIDE_SHEET),
-    SHARE("share", TourTarget.SHARE, null, TourMock.RIDE_SHEET),
-    GROUP("group", null, null, TourMock.GROUP),
-    GARAGE("garage", TourTarget.GARAGE, Page.YOU, null),
-    OUTING("outing", null, null, TourMock.OUTING),
-    STATS("stats", null, null, TourMock.STATS),
-    REPORT("report", null, null, TourMock.REPORT),
-    CRASH("crash", null, null, TourMock.CRASH),
+enum class TourStep(val key: String, val chapter: TourChapter, val target: TourTarget?, val page: Page?, val mock: TourMock?) {
+    NEW_RIDE("new_ride", TourChapter.BASICS, TourTarget.NEW_RIDE, Page.HOME, null),
+    PLAN("plan", TourChapter.BASICS, TourTarget.PLAN, Page.MAP, TourMock.PLAN),
+    NAVIGATE("navigate", TourChapter.BASICS, TourTarget.NAVIGATE, null, TourMock.RIDE_SHEET),
+    SHARE("share", TourChapter.BASICS, TourTarget.SHARE, null, TourMock.RIDE_SHEET),
+    GROUP("group", TourChapter.BASICS, null, null, TourMock.GROUP),
+    GARAGE("garage", TourChapter.BASICS, TourTarget.GARAGE, Page.YOU, null),
+    OUTING("outing", TourChapter.BASICS, null, null, TourMock.OUTING),
+    STATS("stats", TourChapter.BASICS, null, null, TourMock.STATS),
+    REPORT("report", TourChapter.BASICS, null, null, TourMock.REPORT),
+    CRASH("crash", TourChapter.BASICS, null, null, TourMock.CRASH),
+
+    LAYERS("layers", TourChapter.MORE, TourTarget.LAYERS, Page.MAP, null),
+    ROUTE_OPTIONS("route_options", TourChapter.MORE, null, null, TourMock.PLAN),
+    KNOW("know", TourChapter.MORE, null, null, TourMock.RIDE_SHEET),
+    WARNINGS("warnings", TourChapter.MORE, null, null, null),
+    FUEL("fuel", TourChapter.MORE, null, null, null),
+    WEATHER("weather", TourChapter.MORE, null, null, null),
+    DAYS("days", TourChapter.MORE, null, null, null),
+    OFFLINE("offline", TourChapter.MORE, null, null, null),
+    VOICE("voice", TourChapter.MORE, null, null, null),
+    NOSTR_WHAT("nostr_what", TourChapter.MORE, null, null, TourMock.RELAYS),
+    LIVE_SHARE("live_share", TourChapter.MORE, null, null, TourMock.GROUP),
+    NOSTR_KEY("nostr_key", TourChapter.MORE, null, null, null),
+    NOSTR_RELAYS("nostr_relays", TourChapter.MORE, null, null, TourMock.RELAYS),
 }
 
 /** When the guided tour is offered and how each step shows. */
@@ -141,6 +191,18 @@ object TourCatalog {
      */
     fun shouldOffer(pending: Boolean, whatsNewOpen: Boolean, navigating: Boolean, tourOpen: Boolean): Boolean =
         pending && !whatsNewOpen && !navigating && !tourOpen
+
+    /** The steps of [chapter], in order. */
+    fun steps(chapter: TourChapter): List<TourStep> = TourStep.entries.filter { it.chapter == chapter }
+
+    /** Where [chapter] starts in [TourStep.entries]. */
+    fun firstIndex(chapter: TourChapter): Int = TourStep.entries.indexOfFirst { it.chapter == chapter }.coerceAtLeast(0)
+
+    /** The last step of its chapter: the one that ends the tour, or offers the next chapter. */
+    fun endsChapter(step: TourStep): Boolean = steps(step.chapter).last() == step
+
+    /** The end of the basics offers the second chapter, which a rider starting there is already in. */
+    fun offersMore(step: TourStep): Boolean = step.chapter == TourChapter.BASICS && endsChapter(step)
 
     /** How a step shows. */
     sealed interface View {
@@ -164,6 +226,24 @@ object TourCatalog {
     fun visible(bounds: Rect?, screen: IntSize, minSide: Float): Boolean =
         bounds != null && bounds.width >= minSide && bounds.height >= minSide &&
             bounds.right > 0f && bounds.bottom > 0f && bounds.left < screen.width && bounds.top < screen.height
+
+    /**
+     * Whether a step has to wait before it can show. A card shows at once. A target waits when the
+     * tour has just switched page to reach it ([pageSwitch]) or when it is not fully on screen yet
+     * ([bounds]) and its page is one the tour can reach. A step with no page of its own (the ride
+     * sheet buttons) never waits: it lights its target if it happens to be there, else shows a card.
+     */
+    fun needsSettling(step: TourStep, pageSwitch: Boolean, bounds: Rect?, screen: IntSize): Boolean {
+        if (step.target == null) return false
+        if (pageSwitch) return true
+        if (step.page == null) return false
+        return !fullyOnScreen(bounds, screen)
+    }
+
+    /** Whether [bounds] lies completely inside the overlay of size [screen]. */
+    fun fullyOnScreen(bounds: Rect?, screen: IntSize): Boolean =
+        bounds != null && bounds.width > 0f && bounds.height > 0f &&
+            bounds.left >= 0f && bounds.top >= 0f && bounds.right <= screen.width && bounds.bottom <= screen.height
 }
 
 private val TourStep.title: StringResource
@@ -178,6 +258,19 @@ private val TourStep.title: StringResource
         TourStep.STATS -> Res.string.tour_stats_title
         TourStep.REPORT -> Res.string.tour_report_title
         TourStep.CRASH -> Res.string.tour_crash_title
+        TourStep.LAYERS -> Res.string.tour_layers_title
+        TourStep.ROUTE_OPTIONS -> Res.string.tour_route_options_title
+        TourStep.KNOW -> Res.string.tour_know_title
+        TourStep.WARNINGS -> Res.string.tour_warnings_title
+        TourStep.FUEL -> Res.string.tour_fuel_title
+        TourStep.WEATHER -> Res.string.tour_weather_title
+        TourStep.DAYS -> Res.string.tour_days_title
+        TourStep.OFFLINE -> Res.string.tour_offline_title
+        TourStep.VOICE -> Res.string.tour_voice_title
+        TourStep.NOSTR_WHAT -> Res.string.tour_nostr_what_title
+        TourStep.LIVE_SHARE -> Res.string.tour_live_share_title
+        TourStep.NOSTR_KEY -> Res.string.tour_nostr_key_title
+        TourStep.NOSTR_RELAYS -> Res.string.tour_nostr_relays_title
     }
 
 private val TourStep.text: StringResource
@@ -192,6 +285,19 @@ private val TourStep.text: StringResource
         TourStep.STATS -> Res.string.tour_stats_text
         TourStep.REPORT -> Res.string.tour_report_text
         TourStep.CRASH -> Res.string.tour_crash_text
+        TourStep.LAYERS -> Res.string.tour_layers_text
+        TourStep.ROUTE_OPTIONS -> Res.string.tour_route_options_text
+        TourStep.KNOW -> Res.string.tour_know_text
+        TourStep.WARNINGS -> Res.string.tour_warnings_text
+        TourStep.FUEL -> Res.string.tour_fuel_text
+        TourStep.WEATHER -> Res.string.tour_weather_text
+        TourStep.DAYS -> Res.string.tour_days_text
+        TourStep.OFFLINE -> Res.string.tour_offline_text
+        TourStep.VOICE -> Res.string.tour_voice_text
+        TourStep.NOSTR_WHAT -> Res.string.tour_nostr_what_text
+        TourStep.LIVE_SHARE -> Res.string.tour_live_share_text
+        TourStep.NOSTR_KEY -> Res.string.tour_nostr_key_text
+        TourStep.NOSTR_RELAYS -> Res.string.tour_nostr_relays_text
     }
 
 private val TourStep.icon: ImageVector
@@ -206,6 +312,19 @@ private val TourStep.icon: ImageVector
         TourStep.STATS -> AppIcons.Chart
         TourStep.REPORT -> AppIcons.Document
         TourStep.CRASH -> AppIcons.Warning
+        TourStep.LAYERS -> AppIcons.Layers
+        TourStep.ROUTE_OPTIONS -> AppIcons.Tune
+        TourStep.KNOW -> AppIcons.Info
+        TourStep.WARNINGS -> AppIcons.Shield
+        TourStep.FUEL -> AppIcons.Fuel
+        TourStep.WEATHER -> AppIcons.Cloud
+        TourStep.DAYS -> AppIcons.Calendar
+        TourStep.OFFLINE -> AppIcons.Download
+        TourStep.VOICE -> AppIcons.Mic
+        TourStep.NOSTR_WHAT -> AppIcons.Share
+        TourStep.LIVE_SHARE -> AppIcons.Group
+        TourStep.NOSTR_KEY -> AppIcons.Lock
+        TourStep.NOSTR_RELAYS -> AppIcons.Storage
     }
 
 /** The first-launch question: start the tour or leave it for later. Not blocking. */
@@ -224,19 +343,53 @@ fun TourOfferDialog(onStart: () -> Unit, onLater: () -> Unit) {
     )
 }
 
+/** The question of Settings, About and updates: start the tour from the basics or from "More features". */
+@Composable
+fun TourChapterDialog(onPick: (TourChapter) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.tour_open)) },
+        text = { Text(stringResource(Res.string.tour_chapter_pick)) },
+        confirmButton = {
+            TextButton(onClick = { onPick(TourChapter.BASICS) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.tour_chapter_basics))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onPick(TourChapter.MORE) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.tour_chapter_more))
+            }
+        },
+    )
+}
+
+/** What the overlay shows: kept while the next step settles, so a tap on Next never blanks the screen. */
+private class ShownStep {
+    var step: TourStep? = null
+    var view: TourCatalog.View? = null
+    var spot: Rect? = null
+}
+
 /**
  * The guided tour over the app (#295): the screen dims, the element a step talks about stays lit
  * and a callout beside it explains it; deeper features get a card with a small animated drawing.
+ * It has two chapters ([TourChapter]): it starts at the chapter [RideScreenState.tourChapter] says,
+ * and the end of the basics can go on into "More features".
  *
  * It only looks: it may switch the bottom tab to reach an element, and on close it puts back the
  * tab and the pages that were open. It never creates or changes rides, stops or settings. Every
  * touch outside its buttons is swallowed, and the app under it is hidden from TalkBack by [App].
+ *
+ * Next is instant: a card shows at once, and a step that points at something keeps the previous
+ * step on screen until its target is in place (a few frames, longer only when the page changes or
+ * the target has to scroll into view), never a blank screen in between.
  */
 @Composable
 fun TourOverlay(rides: RideScreenState, targets: TourTargets, onClose: () -> Unit) {
-    val steps = TourStep.entries
-    var index by rememberSaveable { mutableIntStateOf(0) }
-    val step = steps[index.coerceIn(0, steps.lastIndex)]
+    val all = TourStep.entries
+    val startIndex = remember { TourCatalog.firstIndex(rides.tourChapter) }
+    var index by rememberSaveable { mutableIntStateOf(startIndex) }
+    val step = all[index.coerceIn(0, all.lastIndex)]
     // Where the rider was: the tour gives it back when it ends, however it ends.
     val origin = remember { Pair(rides.page, rides.stack) }
     DisposableEffect(targets) {
@@ -249,28 +402,42 @@ fun TourOverlay(rides: RideScreenState, targets: TourTargets, onClose: () -> Uni
             }
         }
     }
-    // A new step waits for its screen to settle before it decides between spotlight and card.
-    var settled by remember { mutableStateOf<TourStep?>(null) }
-    LaunchedEffect(step) {
-        settled = null
-        val page = step.page
-        if (page != null && rides.ride == null && (rides.page != page || rides.stack.isNotEmpty())) {
-            rides.tab(page)
-            delay(150)
-        }
-        step.target?.let { targets.bringIntoView(it) }
-        delay(250)
-        settled = step
-    }
     var origin0 by remember { mutableStateOf(Offset.Zero) }
     var size by remember { mutableStateOf(IntSize.Zero) }
+    // A step that points at something waits for its target; a card does not wait at all.
+    var settled by remember { mutableStateOf<TourStep?>(null) }
+    LaunchedEffect(step) {
+        val target = step.target
+        val page = step.page
+        val switching = page != null && rides.ride == null && (rides.page != page || rides.stack.isNotEmpty())
+        if (switching && page != null) rides.tab(page)
+        val now = target?.let { targets.bounds(it)?.translate(-origin0) }
+        if (target != null && TourCatalog.needsSettling(step, switching, now, size)) {
+            // The target appears once its page is up and stops moving when the page has settled;
+            // a target in a scrolling page is scrolled into view, then the bounds settle again.
+            targets.awaitStable(target, APPEAR_MS)
+            targets.bringIntoView(target)
+            targets.awaitStable(target, SCROLL_MS)
+        }
+        settled = step
+    }
     val density = LocalDensity.current
     val minSide = with(density) { 8.dp.toPx() }
+    val shown = remember { ShownStep() }
     val bounds = step.target?.let { targets.bounds(it) }?.translate(-origin0)
-    val view = if (settled != step) null else TourCatalog.view(step, TourCatalog.visible(bounds, size, minSide))
+    if (step.target == null || settled == step) {
+        val view = TourCatalog.view(step, TourCatalog.visible(bounds, size, minSide))
+        shown.step = step
+        shown.view = view
+        shown.spot = if (view is TourCatalog.View.Spotlight) bounds else null
+    }
+    val current = shown.step
+    val view = shown.view
+    val spot = shown.spot
     val close = onClose
-    val back: () -> Unit = { if (index > 0) index-- }
-    val next: () -> Unit = { if (index == steps.lastIndex) close() else index++ }
+    val back: () -> Unit = { if (current != null && current.ordinal > startIndex) index = current.ordinal - 1 }
+    val next: () -> Unit = { if (current != null) { if (TourCatalog.endsChapter(current)) close() else index = current.ordinal + 1 } }
+    val more: () -> Unit = { index = TourCatalog.firstIndex(TourChapter.MORE) }
     Box(
         Modifier
             .fillMaxSize()
@@ -281,17 +448,35 @@ fun TourOverlay(rides: RideScreenState, targets: TourTargets, onClose: () -> Uni
             // Touches never reach the app under the tour.
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
     ) {
-        val spot = (view as? TourCatalog.View.Spotlight)?.let { bounds }
         Dim(spot)
-        when (view) {
-            null -> Unit
-            is TourCatalog.View.Spotlight -> if (spot != null) {
-                Callout(spot) { StepContent(step, index, steps.size, compact = true, back, next, close) }
+        if (current != null && view != null) {
+            val chapterSteps = TourCatalog.steps(current.chapter)
+            val content: @Composable (Boolean) -> Unit = { compact ->
+                StepContent(
+                    step = current,
+                    position = chapterSteps.indexOf(current) + 1,
+                    count = chapterSteps.size,
+                    compact = compact,
+                    canBack = current.ordinal > startIndex,
+                    last = TourCatalog.endsChapter(current),
+                    offersMore = TourCatalog.offersMore(current),
+                    onBack = back,
+                    onNext = next,
+                    onMore = more,
+                    onClose = close,
+                )
             }
-            is TourCatalog.View.Card -> CardStep(step, view.mock) { StepContent(step, index, steps.size, compact = false, back, next, close) }
+            when (view) {
+                is TourCatalog.View.Spotlight -> if (spot != null) Callout(spot) { content(true) }
+                is TourCatalog.View.Card -> CardStep(current, view.mock) { content(false) }
+            }
         }
     }
 }
+
+/** How long a target may take to show up after its page was switched, and to settle after scrolling. */
+private const val APPEAR_MS = 450L
+private const val SCROLL_MS = 350L
 
 /** The dim layer: black at 72 %, with a rounded hole and an orange ring around [hole]. */
 @Composable
@@ -409,19 +594,23 @@ private fun Picture(step: TourStep, mock: TourMock?, modifier: Modifier) {
 
 /**
  * Progress, Skip, title, text and Back/Next. The whole block is a pane announced politely, so
- * TalkBack reads each new step; the buttons are at least [Touch.Min] tall.
+ * TalkBack reads each new step; the buttons are at least [Touch.Min] tall. At the end of the
+ * basics ([offersMore]) a first button goes on into "More features" and Done ends the tour.
  */
 @Composable
 private fun StepContent(
     step: TourStep,
-    index: Int,
+    position: Int,
     count: Int,
     compact: Boolean,
+    canBack: Boolean,
+    last: Boolean,
+    offersMore: Boolean,
     onBack: () -> Unit,
     onNext: () -> Unit,
+    onMore: () -> Unit,
     onClose: () -> Unit,
 ) {
-    val last = index == count - 1
     val tourName = stringResource(Res.string.tour_open)
     Column(
         Modifier
@@ -435,7 +624,7 @@ private fun StepContent(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(Res.string.tour_progress, index + 1, count),
+                stringResource(Res.string.tour_progress, position, count),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
@@ -464,18 +653,30 @@ private fun StepContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (offersMore) {
+            Button(
+                onClick = onMore,
+                modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min).padding(top = 4.dp),
+                shape = Radius.Control,
+            ) { Text(stringResource(Res.string.tour_show_more), textAlign = TextAlign.Center) }
+        }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(
                 onClick = onBack,
-                enabled = index > 0,
+                enabled = canBack,
                 modifier = Modifier.weight(1f).heightIn(min = Touch.Min),
                 shape = Radius.Control,
             ) { Text(stringResource(Res.string.tour_back), textAlign = TextAlign.Center) }
-            Button(
-                onClick = onNext,
-                modifier = Modifier.weight(1f).heightIn(min = Touch.Min),
-                shape = Radius.Control,
-            ) { Text(stringResource(if (last) Res.string.tour_done else Res.string.tour_next), textAlign = TextAlign.Center) }
+            val doneLabel = stringResource(if (last) Res.string.tour_done else Res.string.tour_next)
+            if (offersMore) {
+                OutlinedButton(onClick = onNext, modifier = Modifier.weight(1f).heightIn(min = Touch.Min), shape = Radius.Control) {
+                    Text(doneLabel, textAlign = TextAlign.Center)
+                }
+            } else {
+                Button(onClick = onNext, modifier = Modifier.weight(1f).heightIn(min = Touch.Min), shape = Radius.Control) {
+                    Text(doneLabel, textAlign = TextAlign.Center)
+                }
+            }
         }
     }
 }

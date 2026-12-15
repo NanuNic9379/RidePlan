@@ -52,6 +52,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_541_auto_prices
 import io.github.nanunic9379.rideplan.resources.whats_new_542_background_figures
 import io.github.nanunic9379.rideplan.resources.whats_new_543_accent_colour
 import io.github.nanunic9379.rideplan.resources.whats_new_544_ride_weather
+import io.github.nanunic9379.rideplan.resources.whats_new_545_tour_more
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -279,6 +280,12 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             544,
             listOf(Highlight(AppIcons.Cloud, Res.string.whats_new_544_ride_weather)),
+        ),
+        // The guided tour has a second chapter, More features, with a step on how sharing over Nostr works.
+        WhatsNewRelease(
+            545,
+            listOf(Highlight(AppIcons.Explore, Res.string.whats_new_545_tour_more)),
+            offersTour = true,
         ),
     )
 

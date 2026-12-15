@@ -1140,6 +1140,11 @@ private fun regionLabel(id: String): String = io.github.nanunic9379.rideplan.rou
 @Composable
 fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?, snackbar: SnackbarHostState) {
     val s = store.data.settings
+    // The guided tour starts from the basics or straight from "More features".
+    var choosingTour by remember { mutableStateOf(false) }
+    if (choosingTour) {
+        TourChapterDialog(onPick = { chapter -> choosingTour = false; rides.openTour(chapter) }, onDismiss = { choosingTour = false })
+    }
     SubPage(stringResource(Res.string.info_title), onBack = { rides.back() }) {
         Column(
             Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -1204,7 +1209,7 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
                 )
                 SettingDivider()
             }
-            SettingRow(stringResource(Res.string.tour_open), icon = AppIcons.Explore, onClick = { rides.tourOpen = true })
+            SettingRow(stringResource(Res.string.tour_open), icon = AppIcons.Explore, onClick = { choosingTour = true })
             platform?.whatsNew?.takeIf { it.canOpenLatest }?.let { whatsNew ->
                 SettingDivider()
                 SettingRow(stringResource(Res.string.whats_new_open), icon = AppIcons.Star, onClick = whatsNew::openLatest)
