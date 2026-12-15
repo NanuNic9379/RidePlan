@@ -115,6 +115,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.IconButton
 import io.github.nanunic9379.rideplan.log.OutingCompare
 import io.github.nanunic9379.rideplan.profile.MenuItem
+import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.ride.OutingSection
 import io.github.nanunic9379.rideplan.resources.menu_more
 import io.github.nanunic9379.rideplan.resources.outing_all_figures
@@ -185,10 +186,6 @@ fun OutingPage(
                             share(listOf(fileSafe("$rideTitle ${isoDate(day)} curves.csv") to OutingFacts.curvesCsv(lean)))
                         }
                     }
-                }
-                // The PDF report (#344): only with the curves kept, made on the phone.
-                if (track != null && report != null && track.hasReport()) {
-                    MenuItem(AppIcons.Document, stringResource(Res.string.report_outing_button)) { menu = false; reporting = true }
                 }
                 MenuItem(AppIcons.Route, stringResource(Res.string.outing_open_ride)) { menu = false; rides.open(Dest.RideDetail(rideId)) }
                 if (track != null) {
@@ -286,6 +283,10 @@ fun OutingPage(
             OutingLinks(store, rides, report, rideId, day, track, points, replay.available, replaying) {
                 replaying = !replaying
                 if (!replaying) replay.pause()
+            }
+            // The PDF report (#344): only with the curves kept, made on the phone. A button, not a menu entry: riders looked for it here.
+            if (report != null && track.hasReport()) {
+                TonalAction(AppIcons.Document, stringResource(Res.string.report_outing_button), { reporting = true }, Modifier.fillMaxWidth())
             }
         }
     }
