@@ -24,6 +24,8 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -1132,7 +1134,7 @@ private fun regionLabel(id: String): String = io.github.nanunic9379.rideplan.rou
  * have no description under them.
  */
 @Composable
-fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
+fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?, snackbar: SnackbarHostState) {
     val s = store.data.settings
     SubPage(stringResource(Res.string.info_title), onBack = { rides.back() }) {
         Column(
@@ -1148,19 +1150,34 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
         }
         SettingGroup {
             platform?.updates?.let { up ->
+                // The outcome of a check the rider asked for shows in a snackbar, not on the row.
+                var asked by remember { mutableStateOf(false) }
+                val latestText = stringResource(Res.string.update_latest)
+                val failedText = stringResource(Res.string.update_err_network)
+                LaunchedEffect(up.status) {
+                    if (!asked) return@LaunchedEffect
+                    val message = when (up.status) {
+                        UpdateCheck.LATEST -> latestText
+                        UpdateCheck.FAILED -> failedText
+                        else -> null
+                    }
+                    if (message != null) {
+                        asked = false
+                        snackbar.currentSnackbarData?.dismiss()
+                        snackbar.showSnackbar(message, duration = SnackbarDuration.Short)
+                    }
+                }
                 val status = when (up.status) {
-                    UpdateCheck.IDLE -> null
                     UpdateCheck.CHECKING -> stringResource(Res.string.update_checking)
-                    UpdateCheck.LATEST -> stringResource(Res.string.update_latest)
                     UpdateCheck.AVAILABLE -> stringResource(Res.string.update_available_title, up.available.orEmpty())
-                    UpdateCheck.FAILED -> stringResource(Res.string.update_err_network)
+                    else -> null
                 }
                 SettingRow(
                     stringResource(Res.string.update_check_now),
                     icon = AppIcons.Refresh,
                     value = status,
                     enabled = up.status != UpdateCheck.CHECKING,
-                    onClick = { up.check() },
+                    onClick = { asked = true; up.check() },
                 )
                 SettingDivider()
                 // One switch for automatic updates (#517): the check when the app opens; the check in
