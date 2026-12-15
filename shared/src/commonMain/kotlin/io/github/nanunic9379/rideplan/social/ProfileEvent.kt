@@ -133,7 +133,7 @@ object ProfileEvent {
         fun str(key: String) = (obj[key] as? JsonPrimitive)?.takeIf { it !is JsonNull && it.isString }?.content
         val nickname = cleanText(str("name") ?: str("display_name") ?: "", MAX_NAME)
         val bike = cleanText(str("bike") ?: "", MAX_BIKE)
-        val links = buildList {
+        val links = buildList<ProfileLink> {
             for (tag in event.tags) {
                 if (tag.size < 2 || tag[0] != "i") continue
                 val kind = tag[1].substringBefore(':', "")
