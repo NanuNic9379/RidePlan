@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.log.HeadlineFacts
 import io.github.nanunic9379.rideplan.log.OutingCompare
@@ -236,11 +237,16 @@ private fun FactsTable(a: HeadlineFacts, b: HeadlineFacts, aDate: String, bDate:
 
 @Composable
 private fun TableRow(label: String, a: String, b: String, header: Boolean = false) {
-    val style = if (header) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyLarge
+    val style = if (header) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium
     val weight = if (header) FontWeight.Medium else null
-    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1.2f))
-        Text(a, style = style, fontWeight = weight, modifier = Modifier.weight(1f))
-        Text(b, style = style, fontWeight = weight, modifier = Modifier.weight(1f))
+    // The label takes the width that is left; the two values are fixed columns, right-aligned at the row end.
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(a, style = style, fontWeight = weight, textAlign = TextAlign.End, modifier = Modifier.width(92.dp))
+        Text(b, style = style, fontWeight = weight, textAlign = TextAlign.End, modifier = Modifier.width(92.dp))
     }
 }
