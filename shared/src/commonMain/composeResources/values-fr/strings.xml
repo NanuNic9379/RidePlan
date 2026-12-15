@@ -867,6 +867,7 @@
     <string name="nostr_summary">Une ligne pour les autres motards (facultatif)</string>
     <string name="nostr_publishing">Publication…</string>
     <string name="nostr_err_no_signer">Connectez une app de signature dans Réglages, Publier sur Nostr.</string>
+    <string name="nostr_err_signer_gone">L’app de signature a été désinstallée et a donc été déconnectée. Connectez-en une à nouveau pour publier.</string>
     <string name="nostr_err_cancelled">Non signé : rien n’a été publié.</string>
     <string name="nostr_err_bad_signature">L’app de signature a donné une signature incorrecte : rien n’a été publié.</string>
     <string name="nostr_err_nothing">Rien à publier : la balade est dans vos zones privées.</string>

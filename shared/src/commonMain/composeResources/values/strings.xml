@@ -867,6 +867,7 @@
     <string name="nostr_summary">A line for other riders (optional)</string>
     <string name="nostr_publishing">Publishing…</string>
     <string name="nostr_err_no_signer">Connect a signer app in Settings, Publish on Nostr.</string>
+    <string name="nostr_err_signer_gone">The signer app was uninstalled, so it was disconnected. Connect a signer app again to publish.</string>
     <string name="nostr_err_cancelled">Not signed: nothing was published.</string>
     <string name="nostr_err_bad_signature">The signer app gave a wrong signature: nothing was published.</string>
     <string name="nostr_err_nothing">Nothing to publish: the ride is inside your private zones.</string>

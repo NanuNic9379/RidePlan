@@ -23,10 +23,13 @@ interface NostrSigner {
      * 64-byte signature in hex, as signers answer; null if refused or cancelled.
      */
     suspend fun sign(unsignedJson: String, id: String, signer: SignerInfo): String?
+
+    /** The signer app [packageName] is still on the phone (it may have been uninstalled). */
+    fun isInstalled(packageName: String): Boolean = true
 }
 
 /** Why publishing stopped. */
-enum class PublishError { DISABLED, NO_SIGNER, CANCELLED, BAD_SIGNATURE, NOTHING_TO_SHARE, TOO_BIG, NO_RELAYS, NOBODY_ACCEPTED }
+enum class PublishError { DISABLED, NO_SIGNER, CANCELLED, BAD_SIGNATURE, NOTHING_TO_SHARE, TOO_BIG, NO_RELAYS, NOBODY_ACCEPTED, SIGNER_GONE }
 
 sealed interface RelayListOutcome {
     data class Published(val accepted: Int, val total: Int) : RelayListOutcome
@@ -89,15 +92,25 @@ class NostrService(
 
     suspend fun connectSigner(): Boolean {
         val info = signer?.connect() ?: return false
+        if (signer?.isInstalled(info.packageName) == false) return false
         store.update { it.copy(signer = info) }
         return true
     }
 
     fun disconnectSigner() = store.update { it.copy(signer = null) }
 
+    /** True, after forgetting it, when the connected signer app was uninstalled. */
+    fun checkSigner(): Boolean {
+        val info = data.signer ?: return false
+        if (signer?.isInstalled(info.packageName) != false) return false
+        disconnectSigner()
+        return true
+    }
+
     /** Publishes the configured relays as this account's NIP-65 read and write list. */
     suspend fun publishRelayList(): RelayListOutcome {
         if (!data.enabled) return RelayListOutcome.Failed(PublishError.DISABLED)
+        if (checkSigner()) return RelayListOutcome.Failed(PublishError.SIGNER_GONE)
         val info = data.signer ?: return RelayListOutcome.Failed(PublishError.NO_SIGNER)
         val s = signer ?: return RelayListOutcome.Failed(PublishError.NO_SIGNER)
         val relays = data.relays.mapNotNull(Relays::normalize).distinct()
@@ -126,6 +139,7 @@ class NostrService(
      */
     suspend fun publishProfile(): RelayListOutcome {
         if (!data.enabled) return RelayListOutcome.Failed(PublishError.DISABLED)
+        if (checkSigner()) return RelayListOutcome.Failed(PublishError.SIGNER_GONE)
         val info = data.signer ?: return RelayListOutcome.Failed(PublishError.NO_SIGNER)
         val s = signer ?: return RelayListOutcome.Failed(PublishError.NO_SIGNER)
         if (!data.profile.hasAnything) return RelayListOutcome.Failed(PublishError.NOTHING_TO_SHARE)
@@ -176,6 +190,7 @@ class NostrService(
      * relays (same address), so followers get the new version.
      */
     suspend fun publish(savedId: String, preview: SharePreview, options: RouteOptions?, summary: String): PublishOutcome {
+        if (checkSigner()) return PublishOutcome.Failed(PublishError.SIGNER_GONE)
         val info = data.signer ?: return PublishOutcome.Failed(PublishError.NO_SIGNER)
         val s = signer ?: return PublishOutcome.Failed(PublishError.NO_SIGNER)
         if (preview.empty) return PublishOutcome.Failed(PublishError.NOTHING_TO_SHARE)
@@ -209,6 +224,7 @@ class NostrService(
      */
     suspend fun unpublish(savedId: String): UnpublishOutcome {
         val published = data.publishedFor(savedId) ?: return UnpublishOutcome.Failed(PublishError.NOTHING_TO_SHARE)
+        if (checkSigner()) return UnpublishOutcome.Failed(PublishError.SIGNER_GONE)
         val info = data.signer?.takeIf { it.pubkey == published.pubkey } ?: return UnpublishOutcome.Failed(PublishError.NO_SIGNER)
         val s = signer ?: return UnpublishOutcome.Failed(PublishError.NO_SIGNER)
         val relays = (published.relays + data.relays).distinct()
@@ -230,6 +246,7 @@ class NostrService(
     /** Publishes only the spot fields the photographer selected; its exact coordinates are public. */
     suspend fun publishPhotoSpot(spot: PhotoSpot): PublishOutcome {
         if (!data.enabled) return PublishOutcome.Failed(PublishError.DISABLED)
+        if (checkSigner()) return PublishOutcome.Failed(PublishError.SIGNER_GONE)
         val info = data.signer ?: return PublishOutcome.Failed(PublishError.NO_SIGNER)
         val s = signer ?: return PublishOutcome.Failed(PublishError.NO_SIGNER)
         val relays = data.relays

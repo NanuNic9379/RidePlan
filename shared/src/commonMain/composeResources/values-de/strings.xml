@@ -866,6 +866,7 @@
     <string name="nostr_summary">Eine Zeile für andere Fahrer (optional)</string>
     <string name="nostr_publishing">Veröffentliche…</string>
     <string name="nostr_err_no_signer">Verbinde eine Signier-App unter Einstellungen, Auf Nostr veröffentlichen.</string>
+    <string name="nostr_err_signer_gone">Die Signier-App wurde deinstalliert und daher getrennt. Verbinde wieder eine Signier-App, um zu veröffentlichen.</string>
     <string name="nostr_err_cancelled">Nicht signiert: nichts wurde veröffentlicht.</string>
     <string name="nostr_err_bad_signature">Die Signier-App lieferte eine falsche Signatur: nichts wurde veröffentlicht.</string>
     <string name="nostr_err_nothing">Nichts zu veröffentlichen: die Tour liegt in deinen privaten Zonen.</string>

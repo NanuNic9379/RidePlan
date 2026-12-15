@@ -867,6 +867,7 @@
     <string name="nostr_summary">Una línea para otros moteros (opcional)</string>
     <string name="nostr_publishing">Publicando…</string>
     <string name="nostr_err_no_signer">Conecta una app de firma en Ajustes, Publicar en Nostr.</string>
+    <string name="nostr_err_signer_gone">La app de firma se desinstaló, así que se desconectó. Conecta una app de firma de nuevo para publicar.</string>
     <string name="nostr_err_cancelled">Sin firmar: no se publicó nada.</string>
     <string name="nostr_err_bad_signature">La app de firma dio una firma incorrecta: no se publicó nada.</string>
     <string name="nostr_err_nothing">Nada que publicar: la ruta está dentro de tus zonas privadas.</string>
