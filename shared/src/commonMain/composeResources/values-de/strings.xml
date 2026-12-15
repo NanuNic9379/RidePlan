@@ -1848,6 +1848,8 @@
     <string name="places_all">Alle Orte</string>
     <string name="layers_title">Kartenebenen</string>
     <string name="layers_fuel">Tankstellen und Ladesäulen</string>
+    <string name="layers_offline_notice">Hinweis ohne Empfang</string>
+    <string name="explore_offline_notice">Kein Empfang: Die Karte zeigt nur Gebiete, die bereits angesehen oder für eine Fahrt geladen wurden.</string>
     <string name="layers_viewpoints">Aussichtspunkte</string>
     <string name="layers_ztl">Verkehrsbeschränkte Zonen (ZTL)</string>
     <string name="pin_saved_place">Gespeicherter Ort</string>

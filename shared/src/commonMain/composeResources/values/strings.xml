@@ -1849,6 +1849,8 @@
     <string name="places_all">All places</string>
     <string name="layers_title">Map layers</string>
     <string name="layers_fuel">Fuel and chargers</string>
+    <string name="layers_offline_notice">No-signal notice</string>
+    <string name="explore_offline_notice">No signal: the map shows only areas already seen or fetched for a ride.</string>
     <string name="layers_viewpoints">Viewpoints</string>
     <string name="layers_ztl">Restricted zones (ZTL)</string>
     <string name="pin_saved_place">Saved place</string>

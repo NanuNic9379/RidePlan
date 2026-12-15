@@ -41,6 +41,8 @@ class PlatformActions(
     /** Language of the app; null hides the choice (Android before 13 follows the phone). */
     val language: LanguageActions? = null,
     val mapData: MapDataActions? = null,
+    /** Whether the phone has a working internet connection, updated as it changes (#99); null = unknown. */
+    val online: kotlinx.coroutines.flow.Flow<Boolean>? = null,
     /** "Delete all data": what lives outside the profile file (map view, road data, shared files). */
     val wipeDevice: () -> Unit = {},
     /** The update card of Info & updates; null where the store handles updates (F-Droid). */
