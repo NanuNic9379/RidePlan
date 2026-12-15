@@ -31,3 +31,5 @@ jobs:
       # test runner and WebCrypto, nothing installed.
       - name: Follow page decrypts the app's test vector
         run: node --test docs/follow/test/follow-crypto.test.mjs
+      - name: Ride page reads the link and builds the GPX
+        run: node --test docs/r/test/ride-link.test.mjs
