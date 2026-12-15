@@ -853,6 +853,13 @@
     <string name="nostr_publish">Pubblica</string>
     <string name="nostr_publish_again">Pubblica questa versione</string>
     <string name="nostr_share_address">Invia l’indirizzo Nostr</string>
+    <string name="nostr_unpublish">Rimuovi da Nostr</string>
+    <string name="nostr_unpublish_title">Rimuovere questo giro da Nostr?</string>
+    <string name="nostr_unpublish_text">RidePlan chiederà ai relay di cancellarlo. È solo una richiesta: relay e altri client possono tenerne una copia, quindi il giro potrebbe restare visibile da qualche parte. Qui verrà segnato come non pubblicato.</string>
+    <string name="nostr_unpublish_confirm">Rimuovi</string>
+    <string name="nostr_unpublished">Rimozione richiesta: %1$d relay su %2$d hanno accettato la richiesta. Altrove potrebbero restare delle copie.</string>
+    <string name="nostr_unpublish_err_cancelled">Non firmato: il giro resta segnato come pubblicato.</string>
+    <string name="nostr_unpublish_err_nobody">Nessun relay ha accettato la richiesta di rimozione. Il giro resta segnato come pubblicato: controlla la connessione e riprova.</string>
     <string name="nostr_published">Pubblicato: l’hanno accettato %1$d relay su %2$d</string>
     <string name="nostr_summary">Una riga per gli altri motociclisti (facoltativa)</string>
     <string name="nostr_publishing">Pubblico…</string>

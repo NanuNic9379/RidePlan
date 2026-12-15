@@ -39,8 +39,8 @@ class TrackRecorder {
     internal fun counters() = GpsCounters(inaccurate, jumps, cut)
 
     /** The outing to save, or null when too little was recorded. [now] is the wall clock. */
-    fun build(rideId: String, day: Long, now: Long, lean: LeanResult? = null): OutingTrack? =
-        build(fixes, rideId, day, now, lean, counters())
+    fun build(rideId: String, day: Long, now: Long, lean: LeanResult? = null, trimStillTail: Boolean = false): OutingTrack? =
+        build(fixes, rideId, day, now, lean, counters(), trimStillTail)
 
     companion object {
         /** Coarser fixes are noise for a track. */
@@ -60,8 +60,11 @@ class TrackRecorder {
          * Null leaves it without one (as outings saved before it existed).
          */
         internal fun build(
-            fixes: List<Fix>, rideId: String, day: Long, now: Long, lean: LeanResult? = null, counters: GpsCounters? = null,
+            allFixes: List<Fix>, rideId: String, day: Long, now: Long, lean: LeanResult? = null, counters: GpsCounters? = null,
+            trimStillTail: Boolean = false,
         ): OutingTrack? {
+            if (allFixes.size < 2) return null
+            val fixes = if (trimStillTail) withoutStillTail(allFixes) else allFixes
             if (fixes.size < 2) return null
             val t0 = fixes.first().timeMs
             val sampled = sample(fixes)
@@ -72,12 +75,29 @@ class TrackRecorder {
             return OutingTrack(
                 rideId = rideId,
                 day = day,
-                startedAt = now - (fixes.last().timeMs - t0),
+                // The start stays where it was even when the still tail was cut off the end.
+                startedAt = now - (allFixes.last().timeMs - t0),
                 points = TrackCodec.encodePoints(points),
                 summary = summary(fixes, km, totalS),
                 storedLean = lean?.withLeanAt(points, t0),
                 quality = counters?.let { RecordingQuality.of(fixes, it, lean?.sensor) },
             )
+        }
+
+        /**
+         * The fixes up to the last one that was moving. A detected ride is only saved after a long
+         * wait at the end (fuel, a coffee, or just arriving); that wait is not part of the ride and
+         * would otherwise count as total time.
+         */
+        internal fun withoutStillTail(fixes: List<Fix>): List<Fix> {
+            for (i in fixes.lastIndex downTo 1) {
+                val a = fixes[i - 1]
+                val b = fixes[i]
+                val dt = (b.timeMs - a.timeMs) / 1000.0
+                val speed = b.speedMps ?: if (dt > 0) distanceKm(a.point, b.point) * 1000 / dt else 0.0
+                if (speed >= MOVING_MPS) return fixes.subList(0, i + 1)
+            }
+            return fixes
         }
 
         /**

@@ -33,6 +33,12 @@ sealed interface RelayListOutcome {
     data class Failed(val error: PublishError) : RelayListOutcome
 }
 
+/** Result of asking relays to delete a published ride (NIP-09). */
+sealed interface UnpublishOutcome {
+    data class Done(val accepted: Int, val total: Int) : UnpublishOutcome
+    data class Failed(val error: PublishError) : UnpublishOutcome
+}
+
 sealed interface PublishOutcome {
     data class Done(val accepted: Int, val total: Int, val naddr: String) : PublishOutcome
     data class Failed(val error: PublishError) : PublishOutcome
@@ -136,9 +142,34 @@ class NostrService(
         val results = pool.publish(event, relays)
         val accepted = results.filterValues { it == PublishResult.ACCEPTED }.keys.toList()
         if (accepted.isEmpty()) return PublishOutcome.Failed(PublishError.NOBODY_ACCEPTED)
-        val published = PublishedRide(savedId, info.pubkey, version.rideId, createdAt, version.number, accepted)
+        val published = PublishedRide(savedId, info.pubkey, version.rideId, createdAt, version.number, accepted, id)
         store.update { it.withPublished(published) }
         return PublishOutcome.Done(accepted.size, relays.size, Nip19.naddr(published.address.copy(relays = accepted.take(2))))
+    }
+
+    /**
+     * Asks the relays that accepted ride [savedId] to delete it (NIP-09 kind 5 with `e` and `a`
+     * tags). Best effort: relays and other clients may keep copies. The ride is marked as not
+     * published only when at least one relay took the request; otherwise nothing changes.
+     */
+    suspend fun unpublish(savedId: String): UnpublishOutcome {
+        val published = data.publishedFor(savedId) ?: return UnpublishOutcome.Failed(PublishError.NOTHING_TO_SHARE)
+        val info = data.signer?.takeIf { it.pubkey == published.pubkey } ?: return UnpublishOutcome.Failed(PublishError.NO_SIGNER)
+        val s = signer ?: return UnpublishOutcome.Failed(PublishError.NO_SIGNER)
+        val relays = (published.relays + data.relays).distinct()
+        if (relays.isEmpty()) return UnpublishOutcome.Failed(PublishError.NO_RELAYS)
+        val draft = Nip09.draft(published.address, published.eventId)
+        val createdAt = profile.time() / 1000
+        val id = NostrEvent.idOf(draft, info.pubkey, createdAt)
+        val answer = s.sign(draft.toUnsignedJson(createdAt, info.pubkey), id, info)
+            ?: return UnpublishOutcome.Failed(PublishError.CANCELLED)
+        val event = Signing.signedEvent(answer, draft, info.pubkey, createdAt, verifier)
+            ?: return UnpublishOutcome.Failed(PublishError.BAD_SIGNATURE)
+        val results = pool.publish(event, relays)
+        val accepted = results.values.count { it == PublishResult.ACCEPTED }
+        if (accepted == 0) return UnpublishOutcome.Failed(PublishError.NOBODY_ACCEPTED)
+        store.update { it.withoutPublished(savedId) }
+        return UnpublishOutcome.Done(accepted, relays.size)
     }
 
     /** Publishes only the spot fields the photographer selected; its exact coordinates are public. */

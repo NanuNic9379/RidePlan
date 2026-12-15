@@ -854,6 +854,13 @@
     <string name="nostr_publish">Publish</string>
     <string name="nostr_publish_again">Publish this version</string>
     <string name="nostr_share_address">Send the Nostr address</string>
+    <string name="nostr_unpublish">Remove from Nostr</string>
+    <string name="nostr_unpublish_title">Remove this ride from Nostr?</string>
+    <string name="nostr_unpublish_text">RidePlan will ask the relays to delete it. This is only a request: relays and other clients may keep copies, so the ride may stay visible somewhere. It will be marked as not published here.</string>
+    <string name="nostr_unpublish_confirm">Remove</string>
+    <string name="nostr_unpublished">Removal requested: %1$d of %2$d relays accepted the request. Copies may remain elsewhere.</string>
+    <string name="nostr_unpublish_err_cancelled">Not signed: the ride is still marked as published.</string>
+    <string name="nostr_unpublish_err_nobody">No relay accepted the removal request. The ride is still marked as published: check the connection and try again.</string>
     <string name="nostr_published">Published: %1$d of %2$d relays accepted it</string>
     <string name="nostr_summary">A line for other riders (optional)</string>
     <string name="nostr_publishing">Publishing…</string>

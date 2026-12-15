@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan.personal
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +55,7 @@ import io.github.nanunic9379.rideplan.profile.StopDistances
 import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.compare_page_title
 import io.github.nanunic9379.rideplan.resources.detail_discard
 import io.github.nanunic9379.rideplan.resources.detail_done_times
 import io.github.nanunic9379.rideplan.resources.detail_footer
@@ -92,6 +94,8 @@ import io.github.nanunic9379.rideplan.resources.take_me_ride_name
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.QrDialog
+import io.github.nanunic9379.rideplan.ride.Dest
+import io.github.nanunic9379.rideplan.ride.OutingSection
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideGroupCard
 import io.github.nanunic9379.rideplan.ride.RideLink
@@ -276,7 +280,17 @@ fun RideDetailPage(
                     DetailSheet.STOPS -> Stops(saved)
                     DetailSheet.RIDE_SHEET -> RideSheetSection(store, saved, actions?.shareText, platform?.fetchWeather)
                     DetailSheet.NOTES -> Notes(store, saved)
-                    DetailSheet.HISTORY -> History(saved, store.data.bikes, onUndo = ::removeLastOuting)
+                    DetailSheet.HISTORY -> {
+                        val recorded = store.data.recordedDays(id)
+                        History(
+                            saved, store.data.bikes, recorded,
+                            onOpen = { day -> sheet = null; rides.open(Dest.Outing(id, day)) },
+                            onCompare = recorded.firstOrNull()?.takeIf { recorded.size >= 2 }?.let { day ->
+                                { sheet = null; rides.open(Dest.OutingDetail(id, day, OutingSection.COMPARE)) }
+                            },
+                            onUndo = ::removeLastOuting,
+                        )
+                    }
                     DetailSheet.NOSTR -> nostr?.let {
                         io.github.nanunic9379.rideplan.social.NostrRideSection(it, store, saved, saved.toRide().ownOptions ?: rides.options, actions?.shareText)
                     }
@@ -579,17 +593,35 @@ private fun Notes(store: ProfileStore, saved: SavedRide) {
 }
 
 @Composable
-private fun History(saved: SavedRide, bikes: List<Bike>, onUndo: () -> Unit) {
+private fun History(
+    saved: SavedRide,
+    bikes: List<Bike>,
+    recorded: List<Long>,
+    onOpen: (Long) -> Unit,
+    onCompare: (() -> Unit)?,
+    onUndo: () -> Unit,
+) {
     val n = saved.ridden.size
     SectionLabel(if (n == 0) stringResource(Res.string.detail_not_done) else pluralStringResource(Res.plurals.detail_done_times, n, n))
     for (day in saved.ridden.sortedDescending()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.heightIn(min = 40.dp)) {
+        val open = day in recorded
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = if (open) Touch.Min else 40.dp)
+                .then(if (open) Modifier.clickable { onOpen(day) } else Modifier),
+        ) {
             Icon(AppIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Text(
                 listOfNotNull(dateText(day), saved.bikeName(day, bikes), saved.riddenNotes[day]).joinToString(" · "),
                 style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
             )
+            if (open) Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+    if (onCompare != null) {
+        RowGroup { NavRow(AppIcons.Loop, stringResource(Res.string.compare_page_title), onClick = onCompare) }
     }
     if (n > 0) {
         TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.menu_undo_done)) }

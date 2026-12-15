@@ -854,6 +854,13 @@
     <string name="nostr_publish">Publicar</string>
     <string name="nostr_publish_again">Publicar esta versión</string>
     <string name="nostr_share_address">Enviar la dirección Nostr</string>
+    <string name="nostr_unpublish">Quitar de Nostr</string>
+    <string name="nostr_unpublish_title">¿Quitar esta ruta de Nostr?</string>
+    <string name="nostr_unpublish_text">RidePlan pedirá a los relays que la borren. Es solo una petición: los relays y otros clientes pueden conservar copias, así que la ruta puede seguir visible en algún sitio. Aquí se marcará como no publicada.</string>
+    <string name="nostr_unpublish_confirm">Quitar</string>
+    <string name="nostr_unpublished">Retirada solicitada: %1$d de %2$d relays aceptaron la petición. Pueden quedar copias en otros sitios.</string>
+    <string name="nostr_unpublish_err_cancelled">Sin firmar: la ruta sigue marcada como publicada.</string>
+    <string name="nostr_unpublish_err_nobody">Ningún relay aceptó la petición de retirada. La ruta sigue marcada como publicada: comprueba la conexión e inténtalo de nuevo.</string>
     <string name="nostr_published">Publicada: la aceptaron %1$d de %2$d relays</string>
     <string name="nostr_summary">Una línea para otros moteros (opcional)</string>
     <string name="nostr_publishing">Publicando…</string>

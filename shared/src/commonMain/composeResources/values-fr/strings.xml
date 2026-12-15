@@ -854,6 +854,13 @@
     <string name="nostr_publish">Publier</string>
     <string name="nostr_publish_again">Publier cette version</string>
     <string name="nostr_share_address">Envoyer l’adresse Nostr</string>
+    <string name="nostr_unpublish">Retirer de Nostr</string>
+    <string name="nostr_unpublish_title">Retirer cette balade de Nostr ?</string>
+    <string name="nostr_unpublish_text">RidePlan demandera aux relais de la supprimer. Ce n’est qu’une demande : les relais et d’autres clients peuvent garder des copies, la balade peut donc rester visible quelque part. Ici, elle sera marquée comme non publiée.</string>
+    <string name="nostr_unpublish_confirm">Retirer</string>
+    <string name="nostr_unpublished">Retrait demandé : %1$d relais sur %2$d ont accepté la demande. Des copies peuvent rester ailleurs.</string>
+    <string name="nostr_unpublish_err_cancelled">Non signé : la balade reste marquée comme publiée.</string>
+    <string name="nostr_unpublish_err_nobody">Aucun relais n’a accepté la demande de retrait. La balade reste marquée comme publiée : vérifiez la connexion et réessayez.</string>
     <string name="nostr_published">Publiée : %1$d relais sur %2$d l’ont acceptée</string>
     <string name="nostr_summary">Une ligne pour les autres motards (facultatif)</string>
     <string name="nostr_publishing">Publication…</string>
