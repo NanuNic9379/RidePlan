@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan
 
 import android.content.Context
 import io.github.nanunic9379.rideplan.profile.AppSettings
+import io.github.nanunic9379.rideplan.ride.BoundedRead
 import io.github.nanunic9379.rideplan.route.PriceBook
 import io.github.nanunic9379.rideplan.route.PriceBooks
 import io.github.nanunic9379.rideplan.route.PriceUpdates
@@ -87,17 +88,7 @@ class PriceDownloads(
         }
         try {
             if (conn.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${conn.responseCode}")
-            val bytes = conn.inputStream.use { input ->
-                val buf = java.io.ByteArrayOutputStream()
-                val chunk = ByteArray(8192)
-                while (true) {
-                    val n = input.read(chunk)
-                    if (n < 0) break
-                    buf.write(chunk, 0, n)
-                    if (buf.size() > PriceBooks.MAX_BYTES) throw IOException("prices file too big")
-                }
-                buf.toByteArray()
-            }
+            val bytes = conn.inputStream.use { input -> BoundedRead.capped(input, PriceBooks.MAX_BYTES, "prices file too big") }
             return bytes.decodeToString()
         } finally {
             conn.disconnect()
