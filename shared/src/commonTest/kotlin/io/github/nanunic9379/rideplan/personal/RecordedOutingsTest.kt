@@ -19,8 +19,8 @@ class RecordedOutingsTest {
     private fun road(lat: Double = 45.0): List<LatLon> =
         (0 until 60).map { i -> LatLon(lat + i * 0.0007, 9.0 + i * 0.0006 + 0.002 * sin(i / 6.0)) }
 
-    private fun ride(name: String, track: List<LatLon>) =
-        Ride(name, track, listOf(Stop(null, track.first()), Stop(null, track.last())), Ride.Source.GPX)
+    private fun ride(name: String, track: List<LatLon>, ends: List<LatLon> = track) =
+        Ride(name, track, listOf(Stop(null, ends.first()), Stop(null, ends.last())), Ride.Source.GPX)
 
     private fun outing(track: List<LatLon>) = OutingTrack(
         rideId = "", day = 0, startedAt = 0,
@@ -33,7 +33,7 @@ class RecordedOutingsTest {
     @Test
     fun recordedOutingOnASavedRoadIsAnotherTimeDone() {
         val (data, id) = withSaved()
-        val after = data.saveBackgroundOuting(ride("Auto", emptyList()), outing(road().reversed()), keepRoute = false, now = 5000)
+        val after = data.saveBackgroundOuting(ride("Auto", emptyList(), road()), outing(road().reversed()), keepRoute = false, now = 5000)
         assertEquals(1, after.rides.size)
         val r = after.rides.single()
         assertEquals(listOf(5000L), r.ridden)
@@ -44,7 +44,7 @@ class RecordedOutingsTest {
     @Test
     fun anotherRoadStaysARideOfItsOwn() {
         val (data, _) = withSaved()
-        val after = data.saveBackgroundOuting(ride("Auto", emptyList()), outing(road(lat = 46.0)), keepRoute = false, now = 5000)
+        val after = data.saveBackgroundOuting(ride("Auto", emptyList(), road()), outing(road(lat = 46.0)), keepRoute = false, now = 5000)
         assertEquals(2, after.rides.size)
         assertTrue(after.rides.all { it.riddenAuto.isEmpty() })
     }
@@ -53,14 +53,14 @@ class RecordedOutingsTest {
     fun switchedOffNeverLinks() {
         val (data, _) = withSaved()
         val off = data.copy(settings = data.settings.copy(recogniseRides = false))
-        val after = off.saveBackgroundOuting(ride("Auto", emptyList()), outing(road()), keepRoute = false, now = 5000)
+        val after = off.saveBackgroundOuting(ride("Auto", emptyList(), road()), outing(road()), keepRoute = false, now = 5000)
         assertEquals(2, after.rides.size)
     }
 
     @Test
     fun unlinkMakesARideOfItsOwnAgain() {
         val (data, id) = withSaved()
-        val linked = data.saveBackgroundOuting(ride("Auto", emptyList()), outing(road()), keepRoute = false, now = 5000)
+        val linked = data.saveBackgroundOuting(ride("Auto", emptyList(), road()), outing(road()), keepRoute = false, now = 5000)
         val (after, newId) = assertNotNull(linked.unlinkOuting(id, 5000))
         assertEquals(2, after.rides.size)
         assertTrue(after.rides.first { it.id == id }.ridden.isEmpty())
