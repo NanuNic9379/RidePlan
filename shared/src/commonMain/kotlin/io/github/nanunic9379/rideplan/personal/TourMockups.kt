@@ -62,6 +62,7 @@ enum class TourMock(internal val loopMs: Int, internal val stillFrame: Float) {
     STATS(5600, 1f),
     REPORT(5200, 1f),
     CRASH(6000, 0.12f),
+    RELAYS(5400, 0.3f),
 }
 
 @Immutable
@@ -135,6 +136,7 @@ fun TourMockup(mock: TourMock, modifier: Modifier = Modifier, focus: TourTarget?
             TourMock.STATS -> drawStats(t, palette)
             TourMock.REPORT -> drawReport(t, palette)
             TourMock.CRASH -> drawCrash(t, palette, text)
+            TourMock.RELAYS -> drawRelays(t, palette)
         }
     }
 }
@@ -594,4 +596,61 @@ private fun DrawScope.drawCrash(t: Float, p: MockPalette, text: TextMeasurer) {
         lineTo(button.center.x + px(9), button.center.y - px(6))
     }
     drawPath(check, Color.White, style = Stroke(px(3), cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+// ---- relays --------------------------------------------------------------------------------
+
+/**
+ * Two phones with three independent relays between them: sealed messages (a padlock) go from one
+ * phone through the relays to the other. No server of ours in the picture, and no words.
+ */
+private fun DrawScope.drawRelays(t: Float, p: MockPalette) {
+    val w = size.width
+    val h = size.height
+    val ink = p.line.copy(alpha = 0.8f)
+    fun phone(cx: Float): Rect {
+        val r = Rect(Offset(cx - px(18), h / 2f - px(30)), Size(px(36), px(60)))
+        drawRoundRect(p.surface, r.topLeft, r.size, CornerRadius(px(6), px(6)))
+        drawRoundRect(ink, r.topLeft, r.size, CornerRadius(px(6), px(6)), style = Stroke(px(2)))
+        drawCircle(p.faint, px(2.5f), Offset(r.center.x, r.bottom - px(6)))
+        return r
+    }
+    val from = phone(w * 0.13f)
+    val to = phone(w * 0.87f)
+    val relayX = w * 0.5f
+    val relayHalf = Offset(px(22), px(12))
+    val ys = listOf(0.2f, 0.5f, 0.8f).map { h * it }
+    val start = Offset(from.right, from.center.y)
+    val end = Offset(to.left, to.center.y)
+    for (y in ys) {
+        drawLine(p.faint, start, Offset(relayX - relayHalf.x, y), px(2))
+        drawLine(p.faint, Offset(relayX + relayHalf.x, y), end, px(2))
+    }
+    for (y in ys) {
+        val box = Rect(Offset(relayX - relayHalf.x, y - relayHalf.y), Size(relayHalf.x * 2, relayHalf.y * 2))
+        drawRoundRect(p.raised, box.topLeft, box.size, CornerRadius(px(5), px(5)))
+        drawRoundRect(p.faint, box.topLeft, box.size, CornerRadius(px(5), px(5)), style = Stroke(px(1.5f)))
+        textLine(box.left + px(8), y - px(3), box.width - px(22), p.line.copy(alpha = 0.6f), px(2.4f))
+        textLine(box.left + px(8), y + px(4), box.width - px(22), p.line.copy(alpha = 0.35f), px(2.4f))
+        drawCircle(p.ok, px(2.5f), Offset(box.right - px(6), y - px(3)))
+    }
+    // Sealed messages, one per relay, each leaving a moment after the one before.
+    ys.forEachIndexed { i, y ->
+        val s = (t + i / 3f) % 1f
+        val at = if (s < 0.5f) lerpOffset(start, Offset(relayX - relayHalf.x, y), s * 2f)
+        else lerpOffset(Offset(relayX + relayHalf.x, y), end, (s - 0.5f) * 2f)
+        val pack = Rect(at - Offset(px(9), px(7)), Size(px(18), px(14)))
+        drawRoundRect(p.surface, pack.topLeft, pack.size, CornerRadius(px(4), px(4)))
+        drawRoundRect(p.accent, pack.topLeft, pack.size, CornerRadius(px(4), px(4)), style = Stroke(px(1.5f)))
+        padlock(pack.center, p.accent)
+    }
+}
+
+private fun lerpOffset(a: Offset, b: Offset, f: Float): Offset = Offset(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f)
+
+private fun DrawScope.padlock(c: Offset, color: Color) {
+    val bodyW = px(8)
+    val bodyH = px(5.5f)
+    drawArc(color, 180f, 180f, false, Offset(c.x - px(2.5f), c.y - bodyH / 2f - px(3.5f)), Size(px(5), px(6)), style = Stroke(px(1.4f)))
+    drawRoundRect(color, Offset(c.x - bodyW / 2f, c.y - bodyH / 2f + px(1)), Size(bodyW, bodyH), CornerRadius(px(1.5f), px(1.5f)))
 }

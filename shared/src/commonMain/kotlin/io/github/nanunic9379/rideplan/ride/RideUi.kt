@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.ride
 
+import io.github.nanunic9379.rideplan.personal.TourChapter
 import io.github.nanunic9379.rideplan.personal.TourTarget
 import io.github.nanunic9379.rideplan.personal.tourTarget
 import io.github.nanunic9379.rideplan.social.RideGroups
@@ -295,6 +296,15 @@ class RideScreenState {
     var quickTrip by mutableStateOf(false)
     /** The guided tour (#295) is on screen: from the first-launch offer or from About and updates. */
     var tourOpen by mutableStateOf(false)
+    /** The chapter the tour on screen starts at: the basics, or "More features" from About and updates. */
+    var tourChapter by mutableStateOf(TourChapter.BASICS)
+        private set
+
+    /** Opens the guided tour at [chapter]. */
+    fun openTour(chapter: TourChapter = TourChapter.BASICS) {
+        tourChapter = chapter
+        tourOpen = true
+    }
     /** "End navigation?" is on screen (#66): Exit and Back ask before ending. */
     var endNavigationAsked by mutableStateOf(false)
     /**

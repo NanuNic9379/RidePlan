@@ -47,7 +47,10 @@ class StringsTest {
                     assertTrue(!tr[key].isNullOrBlank(), "Missing $key in ${folder.name}")
                 }
             }
-            for (key in listOf("tour_reopen_hint", "tour_progress", "tour_next", "tour_back", "tour_skip", "tour_done", "tour_open")) {
+            for (key in listOf(
+                "tour_reopen_hint", "tour_progress", "tour_next", "tour_back", "tour_skip", "tour_done", "tour_open",
+                "tour_show_more", "tour_chapter_pick", "tour_chapter_basics", "tour_chapter_more",
+            )) {
                 assertTrue(!tr[key].isNullOrBlank(), "Missing $key in ${folder.name}")
             }
             // Only the steps of the tour: no strings left from removed steps.

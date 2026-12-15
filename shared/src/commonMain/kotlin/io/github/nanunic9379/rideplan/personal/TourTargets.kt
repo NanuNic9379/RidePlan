@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Rect
@@ -17,6 +18,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.max
 import kotlin.math.min
 
@@ -24,7 +26,7 @@ import kotlin.math.min
  * Real elements the guided tour (#295) can point at. Each one marks itself with
  * [Modifier.tourTarget]; when it is not on screen the step shows a card instead.
  */
-enum class TourTarget { NEW_RIDE, PLAN, NAVIGATE, SHARE, GARAGE }
+enum class TourTarget { NEW_RIDE, PLAN, NAVIGATE, SHARE, GARAGE, LAYERS }
 
 /**
  * Where the tour targets are, in window coordinates. Elements report their bounds only while the
@@ -49,6 +51,25 @@ class TourTargets {
 
     /** Bounds in the window, clipped by the parents (a row scrolled away has none), or null. */
     fun bounds(target: TourTarget): Rect? = entries[target]?.bounds
+
+    /**
+     * Waits until [target] has bounds and they stay the same for [frames] frames in a row (its page
+     * is up and no longer moving), for [timeoutMs] at most. Frame by frame, never a fixed delay:
+     * a target already in place costs a couple of frames. Returns the bounds, or null if it never showed.
+     */
+    suspend fun awaitStable(target: TourTarget, timeoutMs: Long, frames: Int = 2): Rect? {
+        withTimeoutOrNull(timeoutMs) {
+            var last: Rect? = null
+            var same = 0
+            while (same < frames) {
+                withFrameNanos { }
+                val now = bounds(target)
+                same = if (now != null && now == last) same + 1 else 0
+                last = now
+            }
+        }
+        return bounds(target)
+    }
 
     /** Scrolls the target into view when it sits in a scrolling list or page. */
     suspend fun bringIntoView(target: TourTarget) {
