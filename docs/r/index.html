@@ -11,11 +11,15 @@
   body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
   main { max-width: 560px; margin: 0 auto; padding: 24px 16px; }
   h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 20px 0 8px; }
   p { color: var(--muted); }
   .btn { display: block; text-align: center; padding: 14px; border-radius: 24px; text-decoration: none; font-weight: 600; margin: 12px 0; }
   .primary { background: var(--accent); color: var(--bg); }
   .secondary { border: 1px solid var(--accent); color: var(--accent); }
   ol { background: var(--card); border-radius: 16px; padding: 16px 16px 16px 40px; }
+  li small { display: block; color: var(--muted); }
+  .note { margin: -4px 0 12px; }
+  .meta { margin: 0 0 12px; }
   .error { color: #b3261e; }
 </style>
 </head>
@@ -23,95 +27,168 @@
 <main>
   <h1 id="name" data-t="title">RidePlan ride</h1>
   <p id="summary"></p>
+  <p id="meta" class="meta"></p>
   <a class="btn primary" id="open" href="#" data-t="open">Open in RidePlan</a>
   <a class="btn secondary" id="openIntent" href="#" data-t="openIntent">If nothing happens, try the alternative app link</a>
+  <a class="btn secondary" id="gpx" href="#" data-t="gpx">Download GPX</a>
   <a class="btn secondary" id="google" href="#" rel="noreferrer" data-t="google">Open the stops in Google Maps</a>
-  <ol id="stops"></ol>
+  <p class="note" id="googleNote"><small data-t="googleNote">Google Maps uses only the first stops of a long ride.</small></p>
+  <div id="stops"></div>
   <p><span data-t="noApp">Don't have RidePlan? It's free for personal and non-commercial use:</span>
     <a href="https://github.com/NanuNic9379/RidePlan/releases/latest" data-t="download">download it from GitHub</a>.</p>
   <p><small><span data-t="osm">Road data</span> ©
     <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">OpenStreetMap contributors</a>, ODbL.</small></p>
   <p><small data-t="privacy">The whole ride is in the link, after the "#" sign: the browser does not send it to any server.</small></p>
 </main>
+<script src="ride-link.js"></script>
 <script>
-// English by default, Italian when the browser is Italian.
-var T = {
-  title: 'RidePlan ride',
-  open: 'Open in RidePlan',
-  openIntent: 'If nothing happens, try the alternative app link',
-  google: 'Open the stops in Google Maps',
-  noApp: "Don't have RidePlan? It's free for personal and non-commercial use:",
-  download: 'download it from GitHub',
-  osm: 'Road data',
-  privacy: 'The whole ride is in the link, after the "#" sign: the browser does not send it to any server.',
-  broken: 'This link is incomplete or damaged. Ask for it to be sent again.',
-  stops: ' stops',
-  gpsTrack: 'GPS track'
-};
-if ((navigator.language || '').toLowerCase().indexOf('it') === 0) {
-  T = {
-    title: 'Giro RidePlan',
-    open: 'Apri in RidePlan',
-    openIntent: 'Se non succede nulla, prova il link alternativo',
-    google: 'Apri le tappe in Google Maps',
-    noApp: 'Non hai RidePlan? È gratis per uso personale e non commerciale:',
-    download: 'scaricalo da GitHub',
-    osm: 'Dati stradali',
-    privacy: 'Il giro è tutto nel link, dopo il simbolo "#": il browser non lo manda a nessun server.',
+// English by default; Italian, German, French and Spanish by the browser's language.
+var TEXTS = {
+  en: {
+    title: 'RidePlan ride', open: 'Open in RidePlan', openIntent: 'If nothing happens, try the alternative app link',
+    google: 'Open the stops in Google Maps', googleNote: 'Google Maps uses only the first stops of a long ride.',
+    gpx: 'Download GPX',
+    noApp: "Don't have RidePlan? It's free for personal and non-commercial use:", download: 'download it from GitHub',
+    osm: 'Road data', privacy: 'The whole ride is in the link, after the "#" sign: the browser does not send it to any server.',
+    broken: 'This link is incomplete or damaged. Ask for it to be sent again.',
+    stops: ' stops', gpsTrack: 'GPS track', day: 'Day %1', daysN: ' days', start: 'Start', finish: 'Finish', stopN: 'Stop %1',
+    pause: '%1 min stop', version: 'Version %1 · updated %2', updatedNote: 'What changed: %1',
+    capKm: '%1 km a day', capH: '%1 h a day',
+    purpose_meeting: 'Meeting point', purpose_fuel: 'Fuel', purpose_coffee: 'Coffee', purpose_lunch: 'Lunch', purpose_photo: 'Photo stop'
+  },
+  it: {
+    title: 'Giro RidePlan', open: 'Apri in RidePlan', openIntent: 'Se non succede nulla, prova il link alternativo',
+    google: 'Apri le tappe in Google Maps', googleNote: 'Google Maps usa solo le prime tappe di un giro lungo.',
+    gpx: 'Scarica GPX',
+    noApp: 'Non hai RidePlan? È gratis per uso personale e non commerciale:', download: 'scaricalo da GitHub',
+    osm: 'Dati stradali', privacy: 'Il giro è tutto nel link, dopo il simbolo "#": il browser non lo manda a nessun server.',
     broken: 'Questo link è incompleto o rovinato. Fattelo mandare di nuovo.',
-    stops: ' tappe',
-    gpsTrack: 'Traccia GPS'
-  };
-  document.documentElement.lang = 'it';
+    stops: ' tappe', gpsTrack: 'Traccia GPS', day: 'Giorno %1', daysN: ' giorni', start: 'Partenza', finish: 'Arrivo', stopN: 'Tappa %1',
+    pause: 'sosta di %1 min', version: 'Versione %1 · aggiornata il %2', updatedNote: 'Cosa è cambiato: %1',
+    capKm: '%1 km al giorno', capH: '%1 h al giorno',
+    purpose_meeting: 'Ritrovo', purpose_fuel: 'Benzina', purpose_coffee: 'Caffè', purpose_lunch: 'Pranzo', purpose_photo: 'Sosta foto'
+  },
+  de: {
+    title: 'RidePlan-Tour', open: 'In RidePlan öffnen', openIntent: 'Passiert nichts? Probiere den alternativen App-Link',
+    google: 'Stopps in Google Maps öffnen', googleNote: 'Google Maps nutzt bei einer langen Tour nur die ersten Stopps.',
+    gpx: 'GPX herunterladen',
+    noApp: 'Du hast RidePlan nicht? Es ist kostenlos für private, nicht kommerzielle Nutzung:', download: 'bei GitHub herunterladen',
+    osm: 'Straßendaten', privacy: 'Die ganze Tour steckt im Link, hinter dem „#“: Der Browser schickt sie an keinen Server.',
+    broken: 'Dieser Link ist unvollständig oder beschädigt. Lass ihn dir erneut schicken.',
+    stops: ' Stopps', gpsTrack: 'GPS-Spur', day: 'Tag %1', daysN: ' Tage', start: 'Start', finish: 'Ziel', stopN: 'Stopp %1',
+    pause: '%1 Min. Pause', version: 'Version %1 · aktualisiert am %2', updatedNote: 'Was sich geändert hat: %1',
+    capKm: '%1 km pro Tag', capH: '%1 Std. pro Tag',
+    purpose_meeting: 'Treffpunkt', purpose_fuel: 'Tanken', purpose_coffee: 'Kaffee', purpose_lunch: 'Mittagessen', purpose_photo: 'Fotostopp'
+  },
+  fr: {
+    title: 'Sortie RidePlan', open: 'Ouvrir dans RidePlan', openIntent: "Rien ne se passe ? Essayez le lien alternatif de l'appli",
+    google: 'Ouvrir les étapes dans Google Maps', googleNote: "Google Maps n'utilise que les premières étapes d'une longue sortie.",
+    gpx: 'Télécharger le GPX',
+    noApp: "Vous n'avez pas RidePlan ? Il est gratuit pour un usage personnel et non commercial :", download: 'téléchargez-le sur GitHub',
+    osm: 'Données routières', privacy: "Toute la sortie est dans le lien, après le « # » : le navigateur ne l'envoie à aucun serveur.",
+    broken: "Ce lien est incomplet ou abîmé. Demandez qu'on vous l'envoie à nouveau.",
+    stops: ' étapes', gpsTrack: 'Trace GPS', day: 'Jour %1', daysN: ' jours', start: 'Départ', finish: 'Arrivée', stopN: 'Étape %1',
+    pause: 'arrêt de %1 min', version: 'Version %1 · mise à jour le %2', updatedNote: 'Ce qui a changé : %1',
+    capKm: '%1 km par jour', capH: '%1 h par jour',
+    purpose_meeting: 'Rendez-vous', purpose_fuel: 'Essence', purpose_coffee: 'Café', purpose_lunch: 'Déjeuner', purpose_photo: 'Arrêt photo'
+  },
+  es: {
+    title: 'Ruta RidePlan', open: 'Abrir en RidePlan', openIntent: 'Si no pasa nada, prueba el enlace alternativo de la app',
+    google: 'Abrir las paradas en Google Maps', googleNote: 'Google Maps solo usa las primeras paradas de una ruta larga.',
+    gpx: 'Descargar GPX',
+    noApp: '¿No tienes RidePlan? Es gratis para uso personal y no comercial:', download: 'descárgalo de GitHub',
+    osm: 'Datos de carreteras', privacy: 'Toda la ruta está en el enlace, después del símbolo «#»: el navegador no la envía a ningún servidor.',
+    broken: 'Este enlace está incompleto o dañado. Pide que te lo envíen de nuevo.',
+    stops: ' paradas', gpsTrack: 'Track GPS', day: 'Día %1', daysN: ' días', start: 'Salida', finish: 'Llegada', stopN: 'Parada %1',
+    pause: 'parada de %1 min', version: 'Versión %1 · actualizada el %2', updatedNote: 'Qué ha cambiado: %1',
+    capKm: '%1 km al día', capH: '%1 h al día',
+    purpose_meeting: 'Punto de encuentro', purpose_fuel: 'Gasolina', purpose_coffee: 'Café', purpose_lunch: 'Comida', purpose_photo: 'Parada para fotos'
+  }
+};
+var LANG = (navigator.language || '').toLowerCase().slice(0, 2);
+if (!TEXTS[LANG]) LANG = 'en';
+var T = TEXTS[LANG];
+if (LANG !== 'en') {
+  document.documentElement.lang = LANG;
   document.title = T.title;
   [].forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = T[el.getAttribute('data-t')]; });
 }
-// Same format as RideLink.kt (#6): base64url of text lines.
+// Same format as RideLink.kt (#6): base64url of text lines; parsing lives in ride-link.js.
 (function () {
   var data = location.hash.slice(1);
   var $ = function (id) { return document.getElementById(id); };
+  var fill = function (s) { var a = [].slice.call(arguments, 1); return s.replace(/%(\d)/g, function (m, n) { return a[n - 1]; }); };
   function fail() {
     $('summary').textContent = T.broken;
     $('summary').className = 'error';
-    $('open').style.display = $('google').style.display = 'none';
-  }
-  function polyline(s) {
-    var out = [], i = 0, lat = 0, lon = 0;
-    while (i < s.length) {
-      for (var k = 0; k < 2; k++) {
-        var shift = 0, result = 0, b;
-        do { b = s.charCodeAt(i++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
-        var d = (result & 1) ? ~(result >> 1) : (result >> 1);
-        if (k === 0) lat += d; else lon += d;
-      }
-      out.push([lat / 1e5, lon / 1e5]);
-    }
-    return out;
+    $('open').style.display = $('openIntent').style.display = $('google').style.display = $('gpx').style.display = $('googleNote').style.display = 'none';
   }
   try {
-    var b64 = data.replace(/-/g, '+').replace(/_/g, '/');
-    var bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
-    var text = new TextDecoder().decode(Uint8Array.from(bin, function (c) { return c.charCodeAt(0); }));
-    var f = text.split('\n');
-    if (f.length < 6 || f[0] !== '1') return fail();
-    var points = polyline(f[3]);
-    var names = f[4].split('\u001f');
-    var track = polyline(f[5]);
-    if (f[1]) { $('name').textContent = f[1]; document.title = f[1] + ' · RidePlan'; }
-    var list = points.length >= 2 ? points : [track[0], track[track.length - 1]];
-    list.forEach(function (p, i) {
-      var li = document.createElement('li');
-      li.textContent = names[i] || (p[0].toFixed(5) + ', ' + p[1].toFixed(5));
-      $('stops').appendChild(li);
+    var ride = RideLink.decode(data);
+    if (!ride) return fail();
+    var ua = navigator.userAgent || '';
+    // The app and intent:// are Android only; iPadOS says "Macintosh" but has a touch screen.
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ride.name) { $('name').textContent = ride.name; document.title = ride.name + ' · RidePlan'; }
+    $('summary').textContent = [
+      ride.hasStops ? ride.stops.length + T.stops : T.gpsTrack,
+      ride.km ? Math.round(ride.km) + ' km' : '',
+      ride.days > 1 ? ride.days + T.daysN : ''
+    ].filter(Boolean).join(' · ');
+    var meta = [];
+    if (ride.date) meta.push(ride.date.toLocaleDateString(LANG, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }));
+    if (ride.dayCap) meta.push(fill(ride.dayCap.unit === 'km' ? T.capKm : T.capH, ride.dayCap.value));
+    if (ride.version) {
+      meta.push(fill(T.version, ride.version.number, ride.version.updatedAt ? new Date(ride.version.updatedAt).toLocaleDateString(LANG) : ''));
+      if (ride.version.note) meta.push(fill(T.updatedNote, ride.version.note));
+    }
+    $('meta').textContent = meta.join(' · ');
+    if (!meta.length) $('meta').style.display = 'none';
+
+    // One list per day; an overnight stop ends a day and starts the next.
+    var ol = null, day = 1, multi = ride.days > 1;
+    function newDay(startIndex) {
+      if (multi) { var h = document.createElement('h2'); h.textContent = fill(T.day, day); $('stops').appendChild(h); }
+      ol = document.createElement('ol');
+      ol.start = startIndex + 1;
+      $('stops').appendChild(ol);
+    }
+    function add(i) {
+      var s = ride.stops[i], li = document.createElement('li'), title = [];
+      if (s.plan && s.plan.time !== null) title.push(RideLink.clock(s.plan.time));
+      if (s.plan && s.plan.purpose) title.push(T['purpose_' + s.plan.purpose]);
+      title.push(RideLink.stopLabel(ride, i, T));
+      li.textContent = title.join(' · ') + (s.plan && s.plan.pause && i !== ride.stops.length - 1 ? ' (' + fill(T.pause, s.plan.pause) + ')' : '');
+      if (s.plan && s.plan.note) { var n = document.createElement('small'); n.textContent = s.plan.note; li.appendChild(n); }
+      ol.appendChild(li);
+    }
+    newDay(0);
+    ride.stops.forEach(function (s, i) {
+      add(i);
+      if (s.overnight) { day++; newDay(i); add(i); }
     });
-    $('summary').textContent = points.length >= 2 ? points.length + T.stops : T.gpsTrack;
-    var appLink = 'rideplan://r?d=' + data;
-    // Prefer the standard custom URI scheme: unlike intent://, it is not Chromium-specific.
-    $('open').href = appLink;
-    $('openIntent').href = 'intent://r?d=' + data + '#Intent;scheme=rideplan;package=io.github.nanunic9379.rideplan;' +
-      'S.browser_fallback_url=' + encodeURIComponent('https://github.com/NanuNic9379/RidePlan/releases/latest') + ';end';
-    // Keep an intent:// alternative for browsers that only handle that form; it has a download fallback.
-    $('google').href = 'https://www.google.com/maps/dir/' + list.map(function (p) { return p[0] + ',' + p[1]; }).join('/') + '/';
+
+    if (ios) { $('open').style.display = $('openIntent').style.display = 'none'; }
+    else {
+      // Prefer the standard custom URI scheme: unlike intent://, it is not Chromium-specific.
+      $('open').href = 'rideplan://r?d=' + data;
+      $('openIntent').href = 'intent://r?d=' + data + '#Intent;scheme=rideplan;package=io.github.nanunic9379.rideplan;' +
+        'S.browser_fallback_url=' + encodeURIComponent('https://github.com/NanuNic9379/RidePlan/releases/latest') + ';end';
+    }
+    // A Google Maps link takes few waypoints: only the first stops are passed.
+    $('google').href = 'https://www.google.com/maps/dir/' +
+      ride.stops.slice(0, 10).map(function (p) { return p.lat + ',' + p.lon; }).join('/') + '/';
+    $('gpx').addEventListener('click', function (e) {
+      e.preventDefault();
+      var url = URL.createObjectURL(new Blob([RideLink.toGpx(ride, T)], { type: 'application/gpx+xml' }));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = ((ride.name || 'ride').replace(/[^\w\- ]+/g, '').trim().replace(/ +/g, '-') || 'ride') + '.gpx';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    });
   } catch (e) { fail(); }
 })();
 </script>
