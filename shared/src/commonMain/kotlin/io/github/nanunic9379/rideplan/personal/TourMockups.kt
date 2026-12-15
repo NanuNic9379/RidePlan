@@ -261,7 +261,7 @@ private fun DrawScope.drawPlan(t: Float, p: MockPalette) {
 // ---- ride sheet ----------------------------------------------------------------------------
 
 private fun DrawScope.drawRideSheet(t: Float, p: MockPalette, focus: TourTarget?) {
-    val mapH = size.height * 0.30f
+    val mapH = size.height * 0.24f
     mapBackground(p, Rect(0f, 0f, size.width, mapH))
     val route = Path().apply {
         moveTo(size.width * 0.1f, mapH * 0.75f)
@@ -270,15 +270,19 @@ private fun DrawScope.drawRideSheet(t: Float, p: MockPalette, focus: TourTarget?
     drawPath(route, p.accent, style = Stroke(px(4), cap = StrokeCap.Round))
     // The sheet.
     val top = mapH - px(8)
-    drawRoundRect(p.surface, Offset(0f, top), Size(size.width, size.height - top + px(16)), CornerRadius(px(16), px(16)))
+    // The sheet content is 186 dp tall (focus ring included); squeeze its vertical gaps if the
+    // illustration is shorter, so the button row is never cut off.
+    val fit = ((size.height - top - px(10)) / px(186)).coerceIn(0.5f, 1f)
+    fun dy(v: Number) = px(v) * fit
+    drawRoundRect(p.surface, Offset(0f, top), Size(size.width, size.height - top + dy(16)), CornerRadius(px(16), px(16)))
     val left = px(16)
     val right = size.width - px(16)
     fun alpha(target: TourTarget) = if (focus == null || focus == target) 1f else 0.45f
     // Header: where, the time big, the distance, the share button.
-    textLine(left, top + px(16), size.width * 0.4f, p.line.copy(alpha = 0.6f), px(4))
-    textLine(left, top + px(32), size.width * 0.26f, p.line.copy(alpha = 0.95f), px(9))
-    textLine(left + size.width * 0.3f, top + px(34), size.width * 0.12f, p.line.copy(alpha = 0.6f), px(4))
-    val share = Offset(right - px(18), top + px(26))
+    textLine(left, top + dy(16), size.width * 0.4f, p.line.copy(alpha = 0.6f), px(4))
+    textLine(left, top + dy(32), size.width * 0.26f, p.line.copy(alpha = 0.95f), px(9))
+    textLine(left + size.width * 0.3f, top + dy(34), size.width * 0.12f, p.line.copy(alpha = 0.6f), px(4))
+    val share = Offset(right - px(18), top + dy(26))
     drawCircle(p.raised.copy(alpha = alpha(TourTarget.SHARE)), px(17), share)
     // Share glyph: three dots joined.
     val g = px(6)
@@ -287,14 +291,14 @@ private fun DrawScope.drawRideSheet(t: Float, p: MockPalette, focus: TourTarget?
     drawLine(p.line.copy(alpha = alpha(TourTarget.SHARE)), dots[1], dots[2], px(1.5f))
     dots.forEach { drawCircle(p.line.copy(alpha = alpha(TourTarget.SHARE)), px(2.5f), it) }
     // The riding mode chips.
-    val chipsY = top + px(52)
+    val chipsY = top + dy(52)
     for (i in 0 until 3) {
         val w = size.width * 0.22f
         val r = Rect(Offset(left + i * (w + px(8)), chipsY), Size(w, px(18)))
         pill(r, if (i == 0) p.primary.copy(alpha = 0.55f) else p.raised.copy(alpha = 0.6f))
     }
     // The card with two rows: Options (what the road avoids) and Things to know (a count).
-    val card = Rect(Offset(left, chipsY + px(28)), Size(right - left, px(58)))
+    val card = Rect(Offset(left, chipsY + dy(28)), Size(right - left, dy(58)))
     // The card with the rows stays dim while a button is lit up.
     val dim = if (focus == null) 1f else 0.45f
     drawRoundRect(p.raised.copy(alpha = 0.6f * dim), card.topLeft, card.size, CornerRadius(px(10), px(10)))
@@ -304,12 +308,12 @@ private fun DrawScope.drawRideSheet(t: Float, p: MockPalette, focus: TourTarget?
     textLine(card.left + px(14), card.top + rowH * 1.5f, size.width * 0.28f, p.line.copy(alpha = 0.9f * dim), px(5))
     drawCircle(p.primary.copy(alpha = 0.5f * dim), px(7), Offset(card.right - px(34), card.top + rowH * 1.5f))
     // Save and Go: Go is the main action.
-    val buttonsY = card.bottom + px(14)
+    val buttonsY = card.bottom + dy(14)
     val half = (card.width - px(10)) / 2
-    val saveRect = Rect(Offset(left, buttonsY), Size(half, px(30)))
-    drawRoundRect(p.line.copy(alpha = 0.6f), saveRect.topLeft, saveRect.size, CornerRadius(px(15), px(15)), style = Stroke(px(1.2f)))
+    val saveRect = Rect(Offset(left, buttonsY), Size(half, dy(30)))
+    drawRoundRect(p.line.copy(alpha = 0.6f), saveRect.topLeft, saveRect.size, CornerRadius(dy(15), dy(15)), style = Stroke(px(1.2f)))
     textLine(saveRect.center.x - px(14), saveRect.center.y, px(28), p.line.copy(alpha = 0.8f), px(5))
-    val nav = Rect(Offset(left + half + px(10), buttonsY), Size(half, px(30)))
+    val nav = Rect(Offset(left + half + px(10), buttonsY), Size(half, dy(30)))
     pill(nav, p.primary.copy(alpha = alpha(TourTarget.NAVIGATE)))
     textLine(nav.center.x - px(10), nav.center.y, px(20), p.onPrimary.copy(alpha = 0.9f * alpha(TourTarget.NAVIGATE)), px(5))
     when (focus) {
