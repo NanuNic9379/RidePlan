@@ -1397,7 +1397,9 @@ def flow_ig_navigation(dev, rep):
         snap(dev, "ig08_2_follow_dialog", 1.5)
         dev.back()
     attempt(dev, rep, f, "ig08_follow", follow)
-    dev.back()
+    dev.back()  # the options sheet
+    dev.pause(1.2)
+    dev.back()  # the group menu
     dev.pause(1.5)
 
     def end_dialog():
@@ -1452,12 +1454,14 @@ def flow_ig_sheet(dev, rep):
     attempt(dev, rep, f, "ig09_1_sheet_sunset", sheet)
 
     def fuel():
-        hit, nodes = dev.scroll_to(T("know_row"), tries=4)
-        if hit:
-            dev.tap_node(hit, count=False)
-            dev.pause(1.5)
-        hit, nodes = dev.scroll_to(re.compile(r"Circa .* di carburante|Approx.* fuel|Prezzo per|Price per", re.I),
-                                   mode="search", tries=8)
+        fuel_rx = re.compile(r"Circa .* di carburante|Approx.* fuel|Prezzo per|Price per|carburante", re.I)
+        hit, nodes = dev.scroll_to(fuel_rx, mode="search", tries=4)
+        if not hit:  # the "good to know" section is still closed
+            hit, nodes = dev.scroll_to(T("know_row"), tries=6)
+            if hit:
+                dev.tap_node(hit, count=False)
+                dev.pause(1.5)
+            hit, nodes = dev.scroll_to(fuel_rx, mode="search", tries=8)
         snap(dev, "ig12_1_fuel", 1.5)
         if not hit:
             raise LookupError("fuel estimate not found")
