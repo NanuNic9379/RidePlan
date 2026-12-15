@@ -75,6 +75,14 @@ data class SavedStop(
     }
 }
 
+/**
+ * An outing the background recording made a ride of its own and that was then recognised as
+ * another time done of a ride you have (#577): its [name] and where it started and ended
+ * (lat, lon, lat, lon), enough to make that ride again if the rider unlinks it.
+ */
+@Serializable
+data class AutoOuting(val name: String? = null, val ends: List<Double> = emptyList())
+
 /** A ride that arrived from someone else (#21): it waits in "Received" until you keep or discard it. */
 @Serializable
 data class Received(val at: Long, val via: String = "link")
@@ -156,6 +164,11 @@ data class SavedRide(
     val forecast: io.github.nanunic9379.rideplan.ride.RideForecast? = null,
     /** Roads the route keeps away from (#13, #79), e.g. a pass closed in winter. */
     val avoid: List<SavedAvoid> = emptyList(),
+    /**
+     * Outings added to this ride because the recording followed its road (#577), by [ridden] time:
+     * what the outing was before, so the rider can take it back out. Phone and backup only.
+     */
+    val riddenAuto: Map<Long, AutoOuting> = emptyMap(),
 ) {
     val lastOpened: Long get() = openedAt ?: savedAt
     val lastRidden: Long? get() = ridden.maxOrNull()
@@ -489,6 +502,7 @@ data class ProfileData(
             riddenNotes = r.riddenNotes - last,
             riddenBikeIds = r.riddenBikeIds - last,
             riddenSurface = r.riddenSurface - last,
+            riddenAuto = r.riddenAuto - last,
         )
     }
 

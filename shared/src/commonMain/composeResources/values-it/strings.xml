@@ -309,6 +309,8 @@
     <string name="sort_title">Ordina per</string>
     <string name="sort_last_opened">Ultimi aperti</string>
     <string name="sort_last_done">Fatti più di recente</string>
+    <string name="sort_done">Fatti</string>
+    <string name="sort_not_done">Ancora da fare</string>
     <string name="sort_longest">Più lunghi</string>
     <string name="sort_name">Nome, dalla A alla Z</string>
     <string name="tag_received">Ricevuto · da salvare</string>
@@ -1850,6 +1852,10 @@
     <string name="auto_ride_fact_notification">Una notifica resta visibile mentre è attivo</string>
     <string name="auto_ride_keep_route">Conserva il percorso</string>
     <string name="auto_ride_keep_route_text">Spento: i giri registrati in background tengono distanza, tempo, velocit\u00e0 e inclinazione, ma non la strada percorsa. Accendi per tenere anche il percorso. I giri pianificati o registrati da te lo tengono sempre.</string>
+    <string name="auto_ride_recognise">Riconosci percorsi già fatti</string>
+    <string name="auto_ride_recognise_text">Acceso: un giro registrato in background che segue la stessa strada di un percorso salvato (o di un giro registrato prima) viene aggiunto a quel percorso come un\'altra volta fatto, invece di diventare un percorso nuovo. La strada viene confrontata solo al salvataggio. Un abbinamento sbagliato si annulla dalla pagina dell\'uscita.</string>
+    <string name="outing_unlink">Non è questo percorso</string>
+    <string name="outing_unlinked">Spostato in un percorso a sé</string>
     <string name="whats_new_526_settings">Impostazioni più ordinate: ogni voce è una riga, con il suo interruttore o il valore attuale. Tocca una riga, o la sua i, per leggere a cosa serve e cambiare le sue opzioni in un pannello.</string>
     <string name="explore_search_hint">Dove andiamo?</string>
     <string name="places_all">Tutti i posti</string>

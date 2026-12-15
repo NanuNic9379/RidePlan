@@ -108,10 +108,12 @@ import io.github.nanunic9379.rideplan.resources.rides_sort
 import io.github.nanunic9379.rideplan.resources.share_gpx
 import io.github.nanunic9379.rideplan.resources.snack_deleted
 import io.github.nanunic9379.rideplan.resources.snack_done
+import io.github.nanunic9379.rideplan.resources.sort_done
 import io.github.nanunic9379.rideplan.resources.sort_last_done
 import io.github.nanunic9379.rideplan.resources.sort_last_opened
 import io.github.nanunic9379.rideplan.resources.sort_longest
 import io.github.nanunic9379.rideplan.resources.sort_name
+import io.github.nanunic9379.rideplan.resources.sort_not_done
 import io.github.nanunic9379.rideplan.resources.sort_title
 import io.github.nanunic9379.rideplan.resources.tag_received
 import io.github.nanunic9379.rideplan.ride.Dest
@@ -592,6 +594,8 @@ private fun SortSheet(store: ProfileStore, current: RideQuery, onChange: (RideQu
                             when (sort) {
                                 RideSort.LAST_OPENED -> Res.string.sort_last_opened
                                 RideSort.LAST_DONE -> Res.string.sort_last_done
+                                RideSort.DONE -> Res.string.sort_done
+                                RideSort.NOT_DONE -> Res.string.sort_not_done
                                 RideSort.LONGEST -> Res.string.sort_longest
                                 RideSort.NAME -> Res.string.sort_name
                             },

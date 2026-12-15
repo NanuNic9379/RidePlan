@@ -71,6 +71,7 @@ import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.profile.unitsFor
 import io.github.nanunic9379.rideplan.personal.MainNavBar
 import io.github.nanunic9379.rideplan.personal.PersonalArea
+import io.github.nanunic9379.rideplan.personal.recogniseOutings
 import io.github.nanunic9379.rideplan.personal.PlatformActions
 import io.github.nanunic9379.rideplan.personal.TourCatalog
 import io.github.nanunic9379.rideplan.personal.LocalTourTargets
@@ -321,6 +322,13 @@ fun App(
         LaunchedEffect(rides.savedId, savedDay) {
             val shown = rides.ride
             if (rides.savedId != null && shown != null && shown.date != savedDay) rides.ride = shown.copy(date = savedDay)
+        }
+        // Rides recorded in the background on a road already saved become another time done of it, once (#577).
+        val recognise = settings?.recogniseRides == true && !settings.outingsRecognised
+        LaunchedEffect(recognise) {
+            if (recognise && store != null) store.update { d ->
+                d.recogniseOutings().let { it.copy(settings = it.settings.copy(outingsRecognised = true)) }
+            }
         }
         // A link with a ride group (#197): once the ride is saved (in "Received" or "Your rides"),
         // ask whether to join. Without somewhere to keep groups the invitation is just dropped.
