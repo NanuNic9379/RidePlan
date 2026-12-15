@@ -323,6 +323,7 @@ class NostrCryptoTest {
         s.disconnectSigner()
         assertEquals(UnpublishOutcome.Failed(PublishError.NO_SIGNER), s.unpublish(saved.id))
         assertNotNull(s.data.publishedFor(saved.id))
+        Unit
     }
 
     @Test
