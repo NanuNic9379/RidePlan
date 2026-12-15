@@ -4,6 +4,8 @@
   allowBackup="false" already; this keeps the same rule if that ever changes.
 -->
 <full-backup-content>
+    <!-- The Nostr key (#95) is never backed up. -->
+    <exclude domain="file" path="keys" />
     <exclude domain="root" path="." />
     <exclude domain="file" path="." />
     <exclude domain="database" path="." />

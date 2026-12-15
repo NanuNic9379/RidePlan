@@ -825,6 +825,17 @@
     <string name="nostr_disconnect">Disconnect</string>
     <string name="nostr_get_signer">Get a signer app</string>
     <string name="nostr_signer_none">Publishing needs a signer app such as Amber, which keeps your key</string>
+    <string name="nostr_local_create">Create a key on this phone</string>
+    <string name="nostr_local_create_text">No other app needed: the key is kept on this phone</string>
+    <string name="nostr_local_create_title">Create a key on this phone?</string>
+    <string name="nostr_local_create_body">RidePlan makes a key and keeps it locked on this phone, in its security chip when the phone has one. The key is not in any backup. If you lose or reset the phone, the key is gone and you start again with a new one.</string>
+    <string name="nostr_local_create_confirm">Create key</string>
+    <string name="nostr_local_name">Key on this phone</string>
+    <string name="nostr_local_delete">Delete key</string>
+    <string name="nostr_local_delete_title">Delete the key?</string>
+    <string name="nostr_local_delete_body">The key will be erased from this phone and cannot be recovered. Rides you already published stay online, but you will not be able to change or remove them. A new key is a new name.</string>
+    <string name="nostr_local_delete_confirm">Delete for good</string>
+    <string name="nostr_local_failed">The key could not be created on this phone</string>
     <string name="nostr_advanced">Advanced</string>
     <string name="nostr_relays">Relays</string>
     <string name="nostr_relays_note">Public servers that keep and pass on rides. They see your IP address and what you publish.</string>

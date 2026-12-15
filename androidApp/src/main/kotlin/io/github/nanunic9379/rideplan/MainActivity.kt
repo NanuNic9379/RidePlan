@@ -224,7 +224,12 @@ class MainActivity : ComponentActivity() {
         }.getOrNull()
     }
     /** Public sharing on Nostr (#3): the key stays in the signer app. */
-    private val nostrSigner = AndroidNostrSigner(this)
+    private val nostrSigner = io.github.nanunic9379.rideplan.social.SignerRouter(
+        AndroidNostrSigner(this),
+        io.github.nanunic9379.rideplan.social.LocalNostrSigner(AndroidKeyVault(this)) { n ->
+            ByteArray(n).also { java.security.SecureRandom().nextBytes(it) }
+        },
+    )
     private lateinit var nostr: io.github.nanunic9379.rideplan.social.NostrService
 
     /** The ride report PDF (#344): save, share and the folder for "Always". */

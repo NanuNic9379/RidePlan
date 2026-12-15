@@ -825,6 +825,17 @@
     <string name="nostr_disconnect">Desconectar</string>
     <string name="nostr_get_signer">Conseguir una app de firma</string>
     <string name="nostr_signer_none">Para publicar hace falta una app de firma como Amber, que guarda tu clave</string>
+    <string name="nostr_local_create">Crear una clave en este teléfono</string>
+    <string name="nostr_local_create_text">No hace falta otra app: la clave se queda en este teléfono</string>
+    <string name="nostr_local_create_title">¿Crear una clave en este teléfono?</string>
+    <string name="nostr_local_create_body">RidePlan crea una clave y la guarda bajo llave en este teléfono, en su chip de seguridad si lo tiene. La clave no está en ninguna copia de seguridad. Si pierdes o restableces el teléfono, la clave desaparece y empiezas con una nueva.</string>
+    <string name="nostr_local_create_confirm">Crear clave</string>
+    <string name="nostr_local_name">Clave en este teléfono</string>
+    <string name="nostr_local_delete">Borrar la clave</string>
+    <string name="nostr_local_delete_title">¿Borrar la clave?</string>
+    <string name="nostr_local_delete_body">La clave se borrará de este teléfono y no se puede recuperar. Las rutas ya publicadas siguen en línea, pero no podrás cambiarlas ni quitarlas. Una clave nueva es un nombre nuevo.</string>
+    <string name="nostr_local_delete_confirm">Borrar para siempre</string>
+    <string name="nostr_local_failed">No se pudo crear la clave en este teléfono</string>
     <string name="nostr_advanced">Avanzado</string>
     <string name="nostr_relays">Relays</string>
     <string name="nostr_relays_note">Servidores públicos que guardan y reenvían las rutas. Ven tu dirección IP y lo que publicas.</string>

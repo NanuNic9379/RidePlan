@@ -90,7 +90,27 @@ class NostrService(
     /** Ride groups (#197): local join/leave state, in the same never-backed-up file. */
     val groups: RideGroups = RideGroups(store, profile::time)
 
+    /** The key kept on this phone (#95), when this build can hold one. */
+    private val local: LocalNostrSigner? get() = (signer as? SignerRouter)?.local
+
+    val canCreateLocalKey: Boolean get() = local != null
+
+    /** Uses the key on this phone, making it first if there is none. Only one signer is active. */
+    suspend fun createLocalKey(): Boolean {
+        if (data.signer != null) return false
+        val info = local?.connect() ?: return false
+        store.update { it.copy(signer = info) }
+        return true
+    }
+
+    /** Deletes the key on this phone for good and stops using it. */
+    fun deleteLocalKey() {
+        local?.delete()
+        if (data.signer?.isLocal == true) disconnectSigner()
+    }
+
     suspend fun connectSigner(): Boolean {
+        if (data.signer != null) return false
         val info = signer?.connect() ?: return false
         if (signer?.isInstalled(info.packageName) == false) return false
         store.update { it.copy(signer = info) }
