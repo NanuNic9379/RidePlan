@@ -63,6 +63,12 @@
         44.9,
         42.2
       ]
+    },
+    {
+      "id": "planet",
+      "name": "World",
+      "release": "routing-planet",
+      "bbox": [-180.0, -90.0, 180.0, 90.0]
     }
   ]
 }

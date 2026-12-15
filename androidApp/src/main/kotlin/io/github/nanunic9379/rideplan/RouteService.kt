@@ -306,7 +306,7 @@ class RouteService(context: Context) {
                 staging.deleteRecursively()
                 staging.mkdirs()
                 val digest = MessageDigest.getInstance("SHA-256")
-                get(base + pack.file).use { raw ->
+                get((pack.release?.let(::releaseUrl) ?: base) + pack.file).use { raw ->
                     val start = done
                     val hashed = DigestInputStream(CountingStream(raw) { progress(start + it) }, digest)
                     // Do not close the zip stream: it would close the source before the hash is complete.
@@ -341,7 +341,7 @@ class RouteService(context: Context) {
                     target.delete()
                     if (!File(staging, rel).renameTo(target)) throw IOException("rename")
                 }
-                pack.fuel?.let { downloadFuel(area, base, pack, it) }
+                pack.fuel?.let { downloadFuel(area, pack.release?.let(::releaseUrl) ?: base, pack, it) }
                 synchronized(packLock) {
                     area.installed.appendText(pack.id + "\n")
                     // Asked for by the rider: theirs now, even if an earlier automatic try left it listed.

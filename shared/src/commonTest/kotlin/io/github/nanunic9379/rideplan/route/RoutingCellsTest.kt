@@ -183,4 +183,20 @@ class RoutingCellsTest {
         assertEquals("cells-100", RoutingData.Cells(cells).dataId)
         assertEquals("2026-11-22T21:00:00Z", RoutingData.Cells(cells).osmDate)
     }
+
+    @Test
+    fun packsInOtherReleasesKeepTheirTag() {
+        val spread = cells.copy(packs = cells.packs.mapIndexed { i, p -> if (i % 2 == 0) p.copy(release = "routing-planet-2") else p })
+        val back = RoutingCells.parse(spread.toJson())
+        assertEquals(spread.packs, back.packs)
+        assertEquals("routing-planet-2", back.packs[0].release)
+        // Without the field the pack lives in the Release of cells.json, as before.
+        assertNull(RoutingCells.parse(cells.toJson()).packs[0].release)
+    }
+
+    @Test
+    fun packReleaseCannotLeaveTheReleases() {
+        val bad = cells.copy(packs = listOf(pack(1, 12, 41).copy(release = "../evil"))).toJson()
+        assertFailsWith<IllegalArgumentException> { RoutingCells.parse(bad) }
+    }
 }
