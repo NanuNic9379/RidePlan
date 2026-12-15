@@ -36,6 +36,11 @@ data class RoutingPack(
     val sha256: String,
     /** The fuel stations of the cell (#7): only level 1, only builds made after #7. */
     val fuel: FuelFile? = null,
+    /**
+     * Release tag holding this pack and its fuel list, when it is not the one of cells.json (#14):
+     * the planet does not fit one Release, so its packs are spread over several. Null: same Release.
+     */
+    val release: String? = null,
 ) {
     fun contains(p: LatLon): Boolean = p.lon >= bbox[0] && p.lat >= bbox[1] && p.lon <= bbox[2] && p.lat <= bbox[3]
 
@@ -106,6 +111,7 @@ data class RoutingCells(
                     put("bytes", p.bytes)
                     put("tileBytes", p.tileBytes)
                     put("sha256", p.sha256)
+                    p.release?.let { put("release", it) }
                     p.fuel?.let { f ->
                         put("fuel", buildJsonObject {
                             put("file", f.file)
@@ -159,7 +165,12 @@ data class RoutingCells(
             sha256 = str("sha256"),
             // Optional and never fatal: a manifest without it, or with a broken one, still routes.
             fuel = runCatching { get("fuel")?.jsonObject?.toFuelFile() }.getOrNull(),
-        ).also { require(Regex("""l[01]-\d+""").matches(it.id)) { "Invalid pack" } }
+            // Optional: a tag that could build a URL outside the Releases makes the manifest invalid.
+            release = get("release")?.jsonPrimitive?.content,
+        ).also {
+            require(Regex("""l[01]-\d+""").matches(it.id)) { "Invalid pack" }
+            require(it.release == null || RoutingAreas.RELEASE.matches(it.release)) { "Invalid pack release" }
+        }
 
         private fun JsonObject.toFuelFile() = FuelFile(
             file = str("file"),

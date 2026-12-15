@@ -237,6 +237,44 @@ and the index job still runs. What is published does not change.
 * **Check after two runs**: the build id of every `cells.json` changes and the app marks the
   downloaded cells as outdated; this is verified on the first real monthly runs.
 
+## Publishing the planet build (local)
+
+The planet is built on the owner's PC (`data/build_local.sh WORK_DIR URL`, with
+`SKIP_RELEASE_CHECK=1`) because it is too big for a free runner, and it is too big for one
+Release (~15,000 packs plus ~14,500 fuel lists, ~32 GB; limits 2 GiB per file and 1000 files per
+Release). `data/publish_planet.py` splits it:
+
+* `routing-planet`: `cells.json`, `road-notes.json`, `places.tsv.gz`. This is the Release of the
+  area `planet` in `data/routing-areas.json` (bbox only, no source: no workflow builds it, the
+  monthly run skips it, the index job lists it as soon as its Release has a `cells.json`).
+* `routing-planet-<build>-<n>`: the packs and fuel lists, at most 950 files each, a pack always
+  with its fuel list. About 30-34 Releases (estimate: ~29,500 files / 950). A new build gets
+  new tags, so it never shares a Release with the old one and nothing needs the "twice the packs"
+  room of `release_problems`.
+* The published `cells.json` has `"release": "<tag>"` on every pack (the app reads it:
+  `RoutingPack.release`, also for the fuel list of the pack). Packs without it are in the Release
+  of `cells.json`, as before, so every other area is unchanged.
+
+Steps:
+
+1. Merge this change and let the app version with `RoutingPack.release` reach the riders
+   (an older app would look for the packs in `routing-planet` and get a 404).
+2. Build: `SKIP_RELEASE_CHECK=1 data/build_local.sh WORK_DIR https://planet.openstreetmap.org/pbf/planet-latest.osm.pbf`.
+3. Plan, offline: `python3 data/publish_planet.py WORK_DIR --dry-run` (checks every file and
+   size of `out/`, prints the Releases with files, GB and pack range). Notes come from
+   `WORK_DIR/notes/road-notes.json`, or `--notes=FILE`; `--places=FILE` if `cells.json` lists
+   places.
+4. Publish (needs `gh auth login` with write access): `python3 data/publish_planet.py WORK_DIR`.
+   It creates each pack Release, uploads in batches of 40 files and skips assets already there
+   with the same size, so after an interruption (network, rate limit) just run it again. Only
+   when every Release holds every asset it uploads the notes, then `cells.json` (the switch: the
+   old build stays live until then), then asks `routing-areas.yml` to refresh the index
+   (`--no-index` to skip). Expect many hours for ~32 GB.
+5. After the next build: `--cleanup-old` deletes the pack Releases of older builds (and their
+   tags) after the switch.
+
+The rewritten manifest is kept in `WORK_DIR/publish/cells.json`.
+
 ## Owner decisions
 
 1. **Order of areas** after Italy: recommended Alps (cross-border, most requested by riders),
