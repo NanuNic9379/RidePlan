@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.live
 
+import io.github.nanunic9379.rideplan.nav.NavWarning
+import io.github.nanunic9379.rideplan.nav.NavWarningSlot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -86,33 +88,37 @@ internal fun FastestWayButton(onClick: () -> Unit, modifier: Modifier = Modifier
 fun DetourBanner(session: NavigationSession, modifier: Modifier = Modifier) {
     val d = session.detour
     if (d != null) {
-        Surface(
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            shape = MaterialTheme.shapes.large,
-            modifier = modifier,
-        ) {
-            Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                val title = when (d) {
-                    is Detour.ToRider -> stringResource(Res.string.detour_to_rider, d.nickname)
-                    Detour.Fastest -> stringResource(Res.string.detour_to_finish)
+        NavWarningSlot(NavWarning.DETOUR) {
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                shape = MaterialTheme.shapes.large,
+                modifier = modifier,
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    val title = when (d) {
+                        is Detour.ToRider -> stringResource(Res.string.detour_to_rider, d.nickname)
+                        Detour.Fastest -> stringResource(Res.string.detour_to_finish)
+                    }
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(Res.string.detour_on_hold), style = MaterialTheme.typography.bodyMedium)
+                    ResumeGroupRouteButton(session::resumeGroupRoute, Modifier.align(Alignment.End).padding(top = 4.dp))
                 }
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(Res.string.detour_on_hold), style = MaterialTheme.typography.bodyMedium)
-                ResumeGroupRouteButton(session::resumeGroupRoute, Modifier.align(Alignment.End).padding(top = 4.dp))
             }
         }
     } else if (session.detourFailed) {
-        Surface(
-            color = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            shape = MaterialTheme.shapes.large,
-            modifier = modifier,
-        ) {
-            Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                Text(stringResource(Res.string.detour_failed), style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = session::dismissDetourFailed, Modifier.align(Alignment.End).heightIn(min = Touch.Glove)) {
-                    Text(stringResource(Res.string.detour_dismiss))
+        NavWarningSlot(NavWarning.DETOUR) {
+            Surface(
+                color = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                shape = MaterialTheme.shapes.large,
+                modifier = modifier,
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text(stringResource(Res.string.detour_failed), style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = session::dismissDetourFailed, Modifier.align(Alignment.End).heightIn(min = Touch.Glove)) {
+                        Text(stringResource(Res.string.detour_dismiss))
+                    }
                 }
             }
         }

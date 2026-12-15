@@ -497,6 +497,7 @@
     <string name="mapdata_auto_note">%1$s was fetched automatically for your rides. It goes when you close the ride or finish navigating; data you downloaded yourself stays.</string>
     <string name="mapdata_date">Data from %1$s</string>
     <string name="mapdata_stale">Older than 90 days</string>
+    <string name="mapdata_details">Details</string>
     <string name="mapdata_update">Update road data (%1$s)</string>
     <string name="mapdata_update_failed">Road data could not be updated. Check your connection and try again.</string>
     <string name="mapdata_update_no_space">Not enough free space on the phone to update the road data. Delete data you no longer need from this list and try again.</string>
@@ -908,6 +909,7 @@
     <string name="now_playing_controls_show">Show media controls</string>
     <string name="now_playing_controls_reduce">Fold media controls</string>
     <string name="nav_camera">Speed camera in %1$s</string>
+    <string name="nav_warnings_more">%1$d more warnings: tap to see the next</string>
     <string name="nav_say_camera">Speed camera ahead</string>
     <string name="nav_say_camera_limit">Speed camera ahead, limit %1$d</string>
     <string name="nav_ztl">Possible ZTL in %1$s: check the signs</string>
@@ -1935,4 +1937,5 @@
     <string name="report_preview">In the report</string>
     <string name="whats_new_534_calmer_trends">Calmer curve sheet, riding trends, technique trend, track mode and ride report: the essentials first, the chart, the explanations and the options one tap away.</string>
     <string name="whats_new_535_calmer_screens">Calmer screens: the bike is split into Details, Tyres and Maintenance, the crash alert shows its switch and contacts first, Data and privacy has one row each for backup and export, and live sharing keeps start and stop on top with its switches one tap away. Nostr hides its relays under Advanced, and Settings is now a button in You. Nothing was removed.</string>
+    <string name="whats_new_536_calmer_navigation">Calmer navigation and ride sheet: the map shows one warning at a time, the most urgent first (speed camera and low fuel are never hidden), with a small +N for the others. On the ride sheet, tolls, weather and warnings sit together under Things to know, and Downloaded map data shows the space used and the status, with the details one tap away. Nothing was removed.</string>
 </resources>

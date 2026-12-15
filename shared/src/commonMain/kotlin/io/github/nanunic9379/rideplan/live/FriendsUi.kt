@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.live
 
+import io.github.nanunic9379.rideplan.nav.NavWarning
+import io.github.nanunic9379.rideplan.nav.NavWarningSlot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -372,18 +374,21 @@ fun FriendWarningBanners(live: LiveFriends) {
             delay(WARNING_SHOWN_MS)
             live.dismiss(w)
         }
-        val scheme = MaterialTheme.colorScheme
-        Surface(
-            color = scheme.secondaryContainer,
-            contentColor = scheme.onSecondaryContainer,
-            shape = MaterialTheme.shapes.large,
-            modifier = Modifier.padding(top = 6.dp),
-        ) {
-            Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(AppIcons.Group, contentDescription = null, modifier = Modifier.size(24.dp))
-                Text(friendWarningText(w), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp))
-                IconButton(onClick = { live.dismiss(w) }, modifier = Modifier.size(64.dp)) {
-                    Icon(AppIcons.Close, contentDescription = stringResource(Res.string.close))
+        // One at a time: the next waits until this one is closed or has run out.
+        if (w == live.warnings.firstOrNull()) NavWarningSlot(NavWarning.FRIEND) {
+            val scheme = MaterialTheme.colorScheme
+            Surface(
+                color = scheme.secondaryContainer,
+                contentColor = scheme.onSecondaryContainer,
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier.padding(top = 6.dp),
+            ) {
+                Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(AppIcons.Group, contentDescription = null, modifier = Modifier.size(24.dp))
+                    Text(friendWarningText(w), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp))
+                    IconButton(onClick = { live.dismiss(w) }, modifier = Modifier.size(64.dp)) {
+                        Icon(AppIcons.Close, contentDescription = stringResource(Res.string.close))
+                    }
                 }
             }
         }

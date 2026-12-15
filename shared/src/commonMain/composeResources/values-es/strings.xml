@@ -497,6 +497,7 @@
     <string name="mapdata_auto_note">%1$s se descargaron automáticamente para tus rutas. Se borran cuando cierras la ruta o terminas la navegación; los datos que descargaste tú se quedan.</string>
     <string name="mapdata_date">Datos del %1$s</string>
     <string name="mapdata_stale">Más antiguos de 90 días</string>
+    <string name="mapdata_details">Detalles</string>
     <string name="mapdata_update">Actualizar datos de carreteras (%1$s)</string>
     <string name="mapdata_update_failed">No se pudieron actualizar los datos de carreteras. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="mapdata_update_no_space">No hay espacio libre suficiente en el teléfono para actualizar los datos de carreteras. Borra de esta lista los datos que ya no necesites e inténtalo de nuevo.</string>
@@ -908,6 +909,7 @@
     <string name="now_playing_controls_show">Mostrar controles multimedia</string>
     <string name="now_playing_controls_reduce">Plegar controles multimedia</string>
     <string name="nav_camera">Radar a %1$s</string>
+    <string name="nav_warnings_more">%1$d avisos más: toca para ver el siguiente</string>
     <string name="nav_say_camera">Radar más adelante</string>
     <string name="nav_say_camera_limit">Radar más adelante, límite %1$d</string>
     <string name="nav_ztl">Posible ZTL en %1$s: comprueba las señales</string>
@@ -1941,4 +1943,5 @@
     <string name="report_preview">En el informe</string>
     <string name="whats_new_534_calmer_trends">Ficha de curva, tendencias de conducción, tendencia de técnica, modo circuito e informe del recorrido más tranquilos: primero lo esencial, el gráfico, las explicaciones y las opciones a un toque.</string>
     <string name="whats_new_535_calmer_screens">Pantallas más tranquilas: la moto se divide en Detalles, Neumáticos y Mantenimiento, la alerta de caída muestra primero el interruptor y los contactos, Datos y privacidad tiene una fila para la copia y otra para exportar, y compartir en directo deja iniciar y parar arriba con sus interruptores a un toque. Nostr esconde los relays en Avanzado y los Ajustes son ahora un botón en Tú. No se ha quitado nada.</string>
+    <string name="whats_new_536_calmer_navigation">Navegación y hoja de ruta más tranquilas: el mapa muestra un aviso cada vez, el más urgente primero (el radar y el poco combustible nunca se ocultan), con un pequeño +N para los demás. En la hoja de ruta, peajes, tiempo y avisos están juntos en Conviene saber, y los Datos de mapa descargados muestran el espacio usado y el estado, con los detalles a un toque. No se ha quitado nada.</string>
 </resources>

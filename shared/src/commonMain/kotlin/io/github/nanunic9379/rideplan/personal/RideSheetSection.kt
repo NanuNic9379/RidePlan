@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -84,7 +85,9 @@ import io.github.nanunic9379.rideplan.resources.update_unnamed
 import io.github.nanunic9379.rideplan.resources.version_note_add
 import io.github.nanunic9379.rideplan.resources.version_note_hint
 import io.github.nanunic9379.rideplan.resources.version_note_title
+import io.github.nanunic9379.rideplan.ride.KnowCard
 import io.github.nanunic9379.rideplan.ride.RideSheet
+import io.github.nanunic9379.rideplan.ride.RideWeather
 import io.github.nanunic9379.rideplan.ride.RideUpdate
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.StopPlan
@@ -195,22 +198,38 @@ fun RideSheetSection(
         listOfNotNull(totals, table.finish?.let { stringResource(Res.string.sheet_finish, "~" + StopPlan.timeText(it, is24HourClock())) }).joinToString(" · "),
         style = MaterialTheme.typography.bodyMedium,
     )
-    // Arrival after sunset (#231): only when the rider asks for it and some stop has a time.
-    if (store.data.settings.sunsetWarnings) {
+    // Tolls, weather and warnings in one place (#522): "Things to know" with how many warnings
+    // there are; the sunset and cold warnings, the roads and the forecast open under it. The
+    // forecast keeps loading while the group is closed, so the cold warning stays current.
+    val sunsetClock = if (store.data.settings.sunsetWarnings) {
         val offset = localUtcOffsetMinutes(now)
         SunsetWatch.forSheet(table, ride.stops, SunsetWatch.localMidnight(now, offset))?.let {
-            val sunset = StopPlan.timeText(SunsetWatch.clockMinutes(it.sunsetMillis, offset), is24HourClock())
-            SheetWarningLine(AppIcons.Moon, stringResource(Res.string.sheet_after_sunset, sunset))
+            StopPlan.timeText(SunsetWatch.clockMinutes(it.sunsetMillis, offset), is24HourClock())
         }
-    }
+    } else null
     // Weather along the ride (#167) and the cold warning from it (#231): only where the phone can
     // fetch a forecast and the rider has not turned it off.
     val weather = fetchWeather.takeIf { store.data.settings.weatherForecast }
     val weatherPlan = if (weather != null) rememberWeatherPlan(saved, ride, table, now) else null
-    if (weatherPlan != null) ColdWarningLine(weatherPlan, ride, saved.forecast)
+    val cold = weatherPlan?.let { RideWeather.cold(it.current(saved.forecast)?.stops.orEmpty()) }
     val labels = sheetLabels()
-    RideSheet.roadsLine(labels, saved.km, tollKm, unpavedKm)?.let {
-        Text(it, style = MaterialTheme.typography.bodyMedium)
+    val roadsLine = RideSheet.roadsLine(labels, saved.km, tollKm, unpavedKm)
+    val knowCount = (if (sunsetClock != null) 1 else 0) + (if (cold != null) 1 else 0)
+    if (sunsetClock != null || weatherPlan != null || roadsLine != null) {
+        var knowOpen by remember(saved.id) { mutableStateOf(false) }
+        KnowCard(knowCount, onKnow = { knowOpen = !knowOpen })
+        Column(
+            Modifier.then(if (knowOpen) Modifier else Modifier.layout { measurable, constraints ->
+                measurable.measure(constraints)
+                layout(0, 0) {}
+            }),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (sunsetClock != null) SheetWarningLine(AppIcons.Moon, stringResource(Res.string.sheet_after_sunset, sunsetClock))
+            if (weatherPlan != null) ColdWarningLine(weatherPlan, ride, saved.forecast)
+            roadsLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            if (weather != null && weatherPlan != null) RideWeatherSection(store, saved, ride, weatherPlan, weather)
+        }
     }
     if (table.roughSpeed && table.hasTimes) {
         Text(stringResource(Res.string.sheet_rough, Measures.speedText(Timetable.ROUGH_KMH, LocalUnits.current)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -236,7 +255,6 @@ fun RideSheetSection(
             Text(stringResource(Res.string.sheet_share))
         }
     }
-    if (weather != null && weatherPlan != null) RideWeatherSection(store, saved, ride, weatherPlan, weather)
 }
 
 @Composable

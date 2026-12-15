@@ -89,13 +89,15 @@ internal fun ZtlBanner(session: NavigationSession, zones: List<ZtlOnRide>, allZo
         if (a.announce && !session.muted) platform.speak(say)
     }
     val scheme = MaterialTheme.colorScheme
-    Surface(color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(top = 6.dp)) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(AppIcons.Warning, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(
-                if (a.inside) stringResource(Res.string.nav_ztl_inside) else stringResource(Res.string.nav_ztl, distanceText(a.distanceM / 1000)),
-                style = MaterialTheme.typography.titleSmall,
-            )
+    NavWarningSlot(NavWarning.ZTL) {
+        Surface(color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(top = 6.dp)) {
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(AppIcons.Warning, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(
+                    if (a.inside) stringResource(Res.string.nav_ztl_inside) else stringResource(Res.string.nav_ztl, distanceText(a.distanceM / 1000)),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
         }
     }
 }

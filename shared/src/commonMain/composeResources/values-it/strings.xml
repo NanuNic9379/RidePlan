@@ -496,6 +496,7 @@
     <string name="mapdata_auto_note">%1$s sono stati scaricati in automatico per i tuoi giri. Vengono rimossi quando chiudi il giro o finisci la navigazione; i dati che hai scaricato tu restano.</string>
     <string name="mapdata_date">Dati del %1$s</string>
     <string name="mapdata_stale">Più vecchi di 90 giorni</string>
+    <string name="mapdata_details">Dettagli</string>
     <string name="mapdata_update">Aggiorna dati stradali (%1$s)</string>
     <string name="mapdata_update_failed">Impossibile aggiornare i dati stradali. Controlla la connessione e riprova.</string>
     <string name="mapdata_update_no_space">Spazio libero insufficiente sul telefono per aggiornare i dati stradali. Elimina da questo elenco i dati che non ti servono più e riprova.</string>
@@ -907,6 +908,7 @@
     <string name="now_playing_controls_show">Mostra controlli multimediali</string>
     <string name="now_playing_controls_reduce">Riduci controlli multimediali</string>
     <string name="nav_camera">Autovelox tra %1$s</string>
+    <string name="nav_warnings_more">Altri %1$d avvisi: tocca per vedere il prossimo</string>
     <string name="nav_say_camera">Autovelox più avanti</string>
     <string name="nav_say_camera_limit">Autovelox più avanti, limite %1$d</string>
     <string name="nav_ztl">Possibile ZTL tra %1$s: controlla i cartelli</string>
@@ -1934,4 +1936,5 @@
     <string name="report_preview">Nel rapporto</string>
     <string name="whats_new_534_calmer_trends">Scheda curva, andamento della guida, tendenza della tecnica, modalità pista e rapporto del giro più calmi: prima l'essenziale, il grafico, le spiegazioni e le opzioni a un tocco.</string>
     <string name="whats_new_535_calmer_screens">Schermate più calme: la moto è divisa in Dettagli, Gomme e Manutenzione, l'avviso di caduta mostra prima interruttore e contatti, Dati e privacy ha una riga per backup ed esportazione, e la condivisione dal vivo tiene avvio e stop in alto con gli interruttori a un tocco. Nostr nasconde i relay sotto Avanzate e le Impostazioni sono ora un pulsante in Tu. Non è stato tolto nulla.</string>
+    <string name="whats_new_536_calmer_navigation">Navigazione e foglio del giro più calmi: la mappa mostra un avviso alla volta, il più urgente per primo (autovelox e poco carburante non vengono mai nascosti), con un piccolo +N per gli altri. Nel foglio del giro pedaggi, meteo e avvisi stanno insieme sotto Da sapere, e i Dati mappa scaricati mostrano lo spazio usato e lo stato, con i dettagli a un tocco. Non è stato tolto nulla.</string>
 </resources>
