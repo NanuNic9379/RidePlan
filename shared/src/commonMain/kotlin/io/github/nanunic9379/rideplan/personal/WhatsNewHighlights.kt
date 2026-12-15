@@ -47,6 +47,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_533_background_data
 import io.github.nanunic9379.rideplan.resources.whats_new_534_calmer_trends
 import io.github.nanunic9379.rideplan.resources.whats_new_535_calmer_screens
 import io.github.nanunic9379.rideplan.resources.whats_new_536_calmer_navigation
+import io.github.nanunic9379.rideplan.resources.whats_new_539_town_corners
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -249,6 +250,10 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             536,
             listOf(Highlight(AppIcons.Tune, Res.string.whats_new_536_calmer_navigation)),
+        // Corners in town are tagged in the curve list and can be left out of the counts (#508).
+        WhatsNewRelease(
+            539,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_539_town_corners)),
         ),
     )
 

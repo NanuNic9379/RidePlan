@@ -43,6 +43,7 @@ import io.github.nanunic9379.rideplan.log.OutingFacts
 import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.log.SideStats
 import io.github.nanunic9379.rideplan.log.TrackLayout
+import io.github.nanunic9379.rideplan.log.UrbanCorners
 import io.github.nanunic9379.rideplan.log.TrackPoint
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.ProfileStore
@@ -118,6 +119,9 @@ import io.github.nanunic9379.rideplan.ride.OutingSection
 import io.github.nanunic9379.rideplan.resources.menu_more
 import io.github.nanunic9379.rideplan.resources.outing_all_figures
 import io.github.nanunic9379.rideplan.resources.lean_max_short
+import io.github.nanunic9379.rideplan.resources.curve_count_town
+import io.github.nanunic9379.rideplan.resources.curve_count_town_text
+import io.github.nanunic9379.rideplan.resources.curve_in_town
 import io.github.nanunic9379.rideplan.resources.lean_all_curves
 import io.github.nanunic9379.rideplan.resources.compare_title
 import io.github.nanunic9379.rideplan.resources.quality_title
@@ -410,10 +414,13 @@ fun OutingDetailPage(
             OutingSection.LEAN -> if (lean != null) LeanSection(
                 lean, number, openCurve,
                 all = { rides.open(Dest.OutingDetail(rideId, day, OutingSection.CURVES)) },
+                countTown = store.data.settings.countTownCorners,
                 // The trends over many outings (#296), unless the rider turned them off.
                 trends = { rides.open(Dest.Trends) }.takeIf { store.data.settings.showRidingTrends },
             )
-            OutingSection.CURVES -> AllCurves(curves, openCurve)
+            OutingSection.CURVES -> AllCurves(curves, openCurve, store.data.settings.countTownCorners) { v ->
+                store.editSettings { copy(countTownCorners = v) }
+            }
             OutingSection.COMPARE -> {
                 // Another outing of the same ride next to this one (#296 E3).
                 OutingCompareSection(store, rideId, day, track, points)
@@ -479,6 +486,7 @@ private fun LeanSection(
     number: (CurveStat) -> Int,
     openCurve: (CurveStat) -> Unit,
     all: () -> Unit,
+    countTown: Boolean = true,
     trends: (() -> Unit)? = null,
 ) {
     when (lean.status) {
@@ -520,11 +528,11 @@ private fun LeanSection(
     }
     SectionLabel(stringResource(Res.string.lean_most))
     RowGroup {
-        lean.curves.sortedByDescending { it.absLean }.take(3).forEach { c ->
+        UrbanCorners.counted(lean.curves, countTown).sortedByDescending { it.absLean }.take(3).forEach { c ->
             CurveRow(c, number(c)) { openCurve(c) }
             GroupDivider()
         }
-        NavRow(AppIcons.Route, stringResource(Res.string.lean_all_curves), trailing = "${lean.curves.size}", onClick = all)
+        NavRow(AppIcons.Route, stringResource(Res.string.lean_all_curves), trailing = "${UrbanCorners.counted(lean.curves, countTown).size}", onClick = all)
     }
     if (trends != null) {
         RowGroup { NavRow(AppIcons.Chart, stringResource(Res.string.trends_open), stringResource(Res.string.trends_open_text), onClick = trends) }
@@ -533,13 +541,24 @@ private fun LeanSection(
 
 /** Every curve in the order it was ridden, then those where the lean changed more often. */
 @Composable
-private fun AllCurves(curves: List<CurveStat>, openCurve: (CurveStat) -> Unit) {
+private fun AllCurves(curves: List<CurveStat>, openCurve: (CurveStat) -> Unit, countTown: Boolean, onCountTown: (Boolean) -> Unit) {
     if (curves.isEmpty()) {
         Muted(stringResource(Res.string.lean_no_curves))
         return
     }
     // A count, not a judgement: curves where the lean came off and went in again at least twice.
-    val changing = curves.withIndex().filter { it.value.corrections >= 2 }.sortedByDescending { it.value.corrections }.take(3)
+    // Corners in town (#508) are tagged where the route knew the limit; the switch counts them or not.
+    if (curves.any { it.limitKmh != null }) {
+        SettingGroup {
+            SettingRow(
+                stringResource(Res.string.curve_count_town),
+                checked = countTown,
+                onChecked = onCountTown,
+                explanation = stringResource(Res.string.curve_count_town_text),
+            )
+        }
+    }
+    val changing = curves.withIndex().filter { (countTown || !it.value.urban) && it.value.corrections >= 2 }.sortedByDescending { it.value.corrections }.take(3)
     if (changing.isNotEmpty()) {
         SectionLabel(stringResource(Res.string.lean_more_changes))
         RowGroup {
@@ -610,7 +629,8 @@ private fun CurveRow(c: CurveStat, number: Int, onClick: () -> Unit) {
         Box(Modifier.size(24.dp).background(bandColor(LeanScale.band(c.absLean)), RoundedCornerShape(12.dp)))
         Column(Modifier.weight(1f)) {
             Text(
-                "${stringResource(if (c.right) Res.string.lean_right else Res.string.lean_left)} · ${c.absLean}°",
+                "${stringResource(if (c.right) Res.string.lean_right else Res.string.lean_left)} · ${c.absLean}°" +
+                    if (c.urban) " · " + stringResource(Res.string.curve_in_town) else "",
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(

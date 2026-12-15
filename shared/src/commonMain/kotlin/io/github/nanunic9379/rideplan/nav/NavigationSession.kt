@@ -317,6 +317,8 @@ class NavigationSession(
 ) {
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
+    /** The speed limit of the road along the ride, noted when it changes (#508); null = unknown or off the route. */
+    private val limitsRidden = ArrayList<io.github.nanunic9379.rideplan.log.UrbanCorners.Limit>()
     private val motion: MotionSamples? = if (recordLean) MotionSamples() else null
     /** The temporary recording file (#296 A6, #344): only with the lean statistics on. */
     private val recording: RideRecording? = if (recordLean) platform.recordings?.let(::RideRecording) else null
@@ -564,6 +566,9 @@ class NavigationSession(
         idle.onFix(fix, clock())
         val u = navigator.update(fix)
         update = u
+        if (limitsRidden.lastOrNull()?.kmh != u.speedLimitKmh || limitsRidden.isEmpty()) {
+            limitsRidden += io.github.nanunic9379.rideplan.log.UrbanCorners.Limit(fix.timeMs, u.speedLimitKmh)
+        }
         if (u.onRoute) rerouteFailed = false
         var finished = false
         // On the way to a rider (#407) their place is not the finish: reaching them brings the group route back.
@@ -706,6 +711,7 @@ class NavigationSession(
         val sealed = recording?.seal() == true && files != null
         val cut = recording?.truncated == true
         val fixes = recorder.all.toList()
+        val limits = limitsRidden.toList()
         val counters = recorder.counters()
         val memory = motion
         val missing = noSensors
@@ -719,7 +725,9 @@ class NavigationSession(
                     RideRecording.settle(files, keep)
                     fromFile?.takeIf { it.size > 0 } ?: memory
                 } else memory
-                val lean = leanOf(samples, missing, fixes)
+                val lean = io.github.nanunic9379.rideplan.log.UrbanCorners.tag(
+                    leanOf(samples, missing, fixes), limits, fixes.firstOrNull()?.timeMs ?: 0L,
+                )
                 TrackRecorder.build(fixes, rideId = "", day = now, now = now, lean = lean, counters = counters)
             }
         }

@@ -1938,4 +1938,8 @@
     <string name="whats_new_534_calmer_trends">Calmer curve sheet, riding trends, technique trend, track mode and ride report: the essentials first, the chart, the explanations and the options one tap away.</string>
     <string name="whats_new_535_calmer_screens">Calmer screens: the bike is split into Details, Tyres and Maintenance, the crash alert shows its switch and contacts first, Data and privacy has one row each for backup and export, and live sharing keeps start and stop on top with its switches one tap away. Nostr hides its relays under Advanced, and Settings is now a button in You. Nothing was removed.</string>
     <string name="whats_new_536_calmer_navigation">Calmer navigation and ride sheet: the map shows one warning at a time, the most urgent first (speed camera and low fuel are never hidden), with a small +N for the others. On the ride sheet, tolls, weather and warnings sit together under Things to know, and Downloaded map data shows the space used and the status, with the details one tap away. Nothing was removed.</string>
+    <string name="curve_in_town">In town</string>
+    <string name="curve_count_town">Count town corners</string>
+    <string name="curve_count_town_text">Corners on roads limited to 50 km/h or less are tagged In town. Turn this off to leave them out of the curve counts and the most leaned list. Only curves ridden with navigation on a route whose road has a known limit are tagged; the others stay untagged.</string>
+    <string name="whats_new_539_town_corners">Corners in town: curves on roads limited to 50 km/h or less are now tagged In town in the curve list, and a switch leaves them out of the counts. Works for rides recorded with navigation from this version on.</string>
 </resources>

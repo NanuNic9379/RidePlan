@@ -300,6 +300,8 @@ data class AppSettings(
      * lean estimate or a bug report: one file, replaced every ride, outside the profile and every backup.
      */
     val keepRawRide: Boolean = false,
+    /** Count the corners ridden in town (limit 50 km/h or less) in the curve counts and the most leaned list (#508). */
+    val countTownCorners: Boolean = true,
     /** The PDF report at the end of a ride with the lean statistics on (#344): ask, always or never. */
     val rideReport: RideReportMode = RideReportMode.ASK,
     /**
