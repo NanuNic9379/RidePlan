@@ -45,7 +45,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -105,6 +108,7 @@ import io.github.nanunic9379.rideplan.ride.StopToolbar
 import io.github.nanunic9379.rideplan.ride.StopUndoStack
 import io.github.nanunic9379.rideplan.ride.withStopsRestored
 import io.github.nanunic9379.rideplan.resources.snack_undo
+import io.github.nanunic9379.rideplan.resources.map_add_stop_centre
 import io.github.nanunic9379.rideplan.resources.stop_removed
 import io.github.nanunic9379.rideplan.ride.rememberStopInteractions
 import io.github.nanunic9379.rideplan.ride.stopsEditable
@@ -714,14 +718,15 @@ private fun MapScreen(
         rides.plan = fresh
         if (fresh.points != old.points) routeActions?.editStops?.invoke(fresh.ride())
     }
-    val interactions = rememberStopInteractions(
-        onAdd = when {
+    val addStop: ((LatLon) -> Unit)? = when {
             rides.choosingPhotoSpot -> null
             !editable -> null
             plan != null && rides.loop != null -> ({ point -> selected = null; if (rides.loop?.searching != true) replan { it.withStart(point) } })
             plan != null -> ({ point -> selected = null; replan { it.withTap(point) } })
             else -> ({ point -> selected = null; edit { it.withStopAdded(point) } })
-        },
+    }
+    val interactions = rememberStopInteractions(
+        onAdd = addStop,
         onTapMap = { point ->
             val tappedCamera = cameraAtTap(point)
             when {
@@ -947,8 +952,13 @@ private fun MapScreen(
                 }
             }
             Box(Modifier.fillMaxSize()) {
+                // A long press is not available to TalkBack: the same add is offered as an action at the map centre (#117).
+                val addAtCentreLabel = stringResource(Res.string.map_add_stop_centre)
                 MaplibreMap(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().then(
+                        if (addStop == null) Modifier
+                        else Modifier.semantics { customActions = listOf(CustomAccessibilityAction(addAtCentreLabel) { addStop(LatLon(centre.lat, centre.lon)); true }) },
+                    ),
                     state = state,
                     interactions = interactions,
                     // Scale bar and attribution stay clear of the back button and of the sheet.

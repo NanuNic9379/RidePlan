@@ -127,6 +127,7 @@
     <string name="stop_edit_earlier">Antes</string>
     <string name="stop_edit_later">Después</string>
     <string name="stop_edit_remove">Quitar</string>
+    <string name="map_add_stop_centre">Añadir una parada en el centro del mapa</string>
     <string name="stop_removed">Parada quitada</string>
     <string name="stop_edit_done">Listo</string>
     <string name="route_cancel">Cancelar</string>

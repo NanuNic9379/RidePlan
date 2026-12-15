@@ -11,13 +11,17 @@ on:
         required: false
         default: ""
       lang:
-        description: "App language of the capture: en (default) or it (Italian, metric units: km, C, km/h)"
+        description: "App language of the capture: en (default), it, de, fr or es (anything but en also sets metric units: km, C, km/h)"
         required: false
         default: "en"
         type: choice
-        options: [en, it]
+        options: [en, it, de, fr, es]
       flows:
         description: "Only these flows, comma separated (first_launch,tour,main_map,plan_ride,ride_link,weather,settings,showcase,maintenance,nostr,rides_sort,odometer); empty = all"
+        required: false
+        default: ""
+      font_scale:
+        description: "System font scale of the capture (e.g. 1.3, 1.5, 2.0); empty = the default 1.0"
         required: false
         default: ""
 
@@ -75,6 +79,7 @@ jobs:
         env:
           FLOWS: ${{ inputs.flows }}
           AUDIT_LANG: ${{ inputs.lang || 'en' }}
+          FONT_SCALE: ${{ inputs.font_scale }}
         with:
           api-level: 35
           target: google_apis
@@ -83,7 +88,7 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: python3 scripts/ui_audit.py --apk-dir android-apks --out ui-audit --lang "$AUDIT_LANG" --only "$FLOWS"
+          script: python3 scripts/ui_audit.py --apk-dir android-apks --out ui-audit --lang "$AUDIT_LANG" --only "$FLOWS" --font-scale "$FONT_SCALE"
       - name: Report in the run summary
         if: always()
         run: |

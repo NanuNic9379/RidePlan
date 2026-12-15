@@ -127,6 +127,7 @@
     <string name="stop_edit_earlier">Prima</string>
     <string name="stop_edit_later">Dopo</string>
     <string name="stop_edit_remove">Togli</string>
+    <string name="map_add_stop_centre">Aggiungi una tappa al centro della mappa</string>
     <string name="stop_removed">Tappa rimossa</string>
     <string name="stop_edit_done">Fatto</string>
     <string name="route_cancel">Annulla</string>
