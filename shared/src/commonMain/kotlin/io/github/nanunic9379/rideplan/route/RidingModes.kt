@@ -48,8 +48,8 @@ enum class RidingMode {
 }
 
 /**
- * Modes shown in the grid but not selectable yet (#30): they need routing data that is not
- * verified (scenic road tags, road width and surface, the ride log matched to roads).
+ * Modes that are not available yet (#30) and so are not shown anywhere (#497): they need routing
+ * data that is not verified (scenic road tags, road width and surface, the ride log matched to roads).
  */
 enum class ComingMode { SCENIC, TOURING, NEW_ROADS, DIRT }
 

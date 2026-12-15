@@ -582,29 +582,15 @@
     <string name="update_checking">Controllo in corso…</string>
     <string name="update_latest">Hai l’ultima versione</string>
     <!-- Route settings and riding modes (#30) -->
-    <string name="route_mode_title">Come vuoi guidare?</string>
-    <string name="route_mode_section">Modalità di guida</string>
     <string name="route_mode_fast">Veloce</string>
-    <string name="route_mode_fast_line">Arrivare presto</string>
     <string name="route_mode_fast_desc">Il percorso più rapido. Per i trasferimenti, quando la strada serve solo ad arrivare.</string>
     <string name="route_mode_fast_does">Curve: normali · Autostrade e pedaggi: sì</string>
     <string name="route_mode_balanced">Equilibrato</string>
-    <string name="route_mode_balanced_line">Gusto senza perdere tempo</string>
     <string name="route_mode_balanced_desc">Statali scorrevoli con qualche curva. Evita l’autostrada quando fa risparmiare poco tempo.</string>
     <string name="route_mode_balanced_does">Curve: più del normale · Autostrade: solo se fanno risparmiare molto · Pedaggi: evitati</string>
     <string name="route_mode_curvy">Curve</string>
-    <string name="route_mode_curvy_line">Più curve possibili</string>
     <string name="route_mode_curvy_desc">Cerca passi, provinciali e strade tortuose. Il giro si allunga: è proprio quello che vuoi.</string>
     <string name="route_mode_curvy_does">Curve: massimo · Autostrade e pedaggi: evitati · Centri abitati: evitati se possibile</string>
-    <string name="route_mode_scenic">Panoramico</string>
-    <string name="route_mode_scenic_line">Laghi, coste e passi</string>
-    <string name="route_mode_touring">Turismo</string>
-    <string name="route_mode_touring_line">Comodo, in due e con le borse</string>
-    <string name="route_mode_new_roads">Strade nuove</string>
-    <string name="route_mode_new_roads_line">Mai fatte da te</string>
-    <string name="route_mode_dirt">Sterrato</string>
-    <string name="route_mode_dirt_line">Serve sapere il fondo di ogni strada</string>
-    <string name="route_mode_soon">In arrivo</string>
     <string name="route_custom">Personalizzato</string>
     <string name="route_fine_title">Regola di fino</string>
     <string name="route_avoid">Evita</string>
@@ -633,7 +619,6 @@
     <string name="route_preview_vs_fast">rispetto al percorso più veloce</string>
     <string name="route_preview_fastest">È già il percorso più rapido</string>
     <string name="route_preview_pending">Il percorso esatto si calcola con «Applica»</string>
-    <string name="route_preview_none">Non ancora calcolato</string>
 
     <!-- Plan a new ride on the map (#33) -->
     <string name="plan_title">Pianifica un giro</string>

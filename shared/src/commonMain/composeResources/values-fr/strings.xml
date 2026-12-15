@@ -583,29 +583,15 @@
     <string name="update_checking">Vérification…</string>
     <string name="update_latest">Tu as la dernière version</string>
     <!-- Route settings and riding modes (#30) -->
-    <string name="route_mode_title">Comment veux-tu rouler ?</string>
-    <string name="route_mode_section">Mode de conduite</string>
     <string name="route_mode_fast">Rapide</string>
-    <string name="route_mode_fast_line">Arriver vite</string>
     <string name="route_mode_fast_desc">L’itinéraire le plus rapide. Pour les liaisons, quand la route sert juste à arriver.</string>
     <string name="route_mode_fast_does">Virages : normaux · Autoroutes et péages : oui</string>
     <string name="route_mode_balanced">Équilibré</string>
-    <string name="route_mode_balanced_line">Du plaisir sans perdre de temps</string>
     <string name="route_mode_balanced_desc">Des routes fluides avec quelques virages. Évite l’autoroute quand elle fait gagner peu de temps.</string>
     <string name="route_mode_balanced_does">Virages : plus que la normale · Autoroutes : seulement si elles font gagner beaucoup de temps · Péages : évités</string>
     <string name="route_mode_curvy">Virages</string>
-    <string name="route_mode_curvy_line">Un max de virages</string>
     <string name="route_mode_curvy_desc">Cherche les cols, les petites routes et les routes sinueuses. La balade s’allonge : c’est le but.</string>
     <string name="route_mode_curvy_does">Virages : au maximum · Autoroutes et péages : évités · Agglomérations : évitées si possible</string>
-    <string name="route_mode_scenic">Panoramique</string>
-    <string name="route_mode_scenic_line">Lacs, côtes et cols</string>
-    <string name="route_mode_touring">Tourisme</string>
-    <string name="route_mode_touring_line">Confortable, en duo avec bagages</string>
-    <string name="route_mode_new_roads">Routes nouvelles</string>
-    <string name="route_mode_new_roads_line">Jamais faites par toi</string>
-    <string name="route_mode_dirt">Piste</string>
-    <string name="route_mode_dirt_line">Il faut connaître le revêtement de chaque route</string>
-    <string name="route_mode_soon">Bientôt</string>
     <string name="route_custom">Personnalisé</string>
     <string name="route_fine_title">Réglages fins</string>
     <string name="route_avoid">Éviter</string>
@@ -634,7 +620,6 @@
     <string name="route_preview_vs_fast">par rapport à l’itinéraire le plus rapide</string>
     <string name="route_preview_fastest">C’est déjà l’itinéraire le plus rapide</string>
     <string name="route_preview_pending">L’itinéraire exact est calculé avec « Appliquer »</string>
-    <string name="route_preview_none">Pas encore calculé</string>
 
     <!-- Plan a new ride on the map (#33) -->
     <string name="plan_title">Planifier une balade</string>
