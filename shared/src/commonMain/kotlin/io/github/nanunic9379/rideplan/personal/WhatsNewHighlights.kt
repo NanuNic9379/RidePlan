@@ -50,6 +50,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_536_calmer_navigation
 import io.github.nanunic9379.rideplan.resources.whats_new_539_town_corners
 import io.github.nanunic9379.rideplan.resources.whats_new_541_auto_prices
 import io.github.nanunic9379.rideplan.resources.whats_new_542_background_figures
+import io.github.nanunic9379.rideplan.resources.whats_new_543_accent_colour
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -267,6 +268,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             542,
             listOf(Highlight(AppIcons.Shield, Res.string.whats_new_542_background_figures)),
+        ),
+        // The colour you pick in your profile is now the colour of the app (#539).
+        WhatsNewRelease(
+            543,
+            listOf(Highlight(AppIcons.Tune, Res.string.whats_new_543_accent_colour)),
         ),
     )
 

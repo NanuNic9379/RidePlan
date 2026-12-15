@@ -329,7 +329,8 @@
     <string name="you_things">Your things</string>
     <string name="you_privacy">Privacy and data</string>
     <string name="profile_edit">Your profile</string>
-    <string name="profile_color">Colour</string>
+    <string name="profile_color">Your colour</string>
+    <string name="profile_color_help">Colours the app: buttons, switches and selected items, and your avatar. Safety alerts keep their colours.</string>
     <string name="profile_your_bike">Your bike</string>
     <string name="stat_outings">Outings</string>
     <string name="stats_title">Statistics</string>
@@ -1941,4 +1942,5 @@
     <string name="whats_new_539_town_corners">Corners in town: curves on roads limited to 50 km/h or less are now tagged In town in the curve list, and a switch leaves them out of the counts. Works for rides recorded with navigation from this version on.</string>
     <string name="whats_new_541_auto_prices">Fuel and toll estimates now refresh by themselves every day, and the ride sheet shows the date of the prices. Settings can turn it off, and a price you typed is never changed.</string>
     <string name="whats_new_542_background_figures">Rides recorded in the background now keep only the figures (distance, time, speed, lean), not the road you drove, and they count in your totals. A new switch under automatic ride detection keeps the road too.</string>
+    <string name="whats_new_543_accent_colour">Your colour, your app: the colour you pick in your profile now also colours buttons, switches and selected items, and still your avatar. The default stays RidePlan orange. Warnings, crash alerts and speed cameras keep their own colours.</string>
 </resources>
