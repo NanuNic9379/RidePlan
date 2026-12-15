@@ -2113,4 +2113,22 @@
     <string name="maintenance_details">Ask for the service details</string>
     <string name="maintenance_details_text">Pressing Done opens the logbook form, to write what you did, when and at what km. Off, Done records the reminder at once, without the form.</string>
     <string name="whats_new_627_logbook">A service logbook for each bike: tap what you did (a full service, tires, chain or any single job), then add the date, km, who did it and the cost. Reminders update by themselves, and every entry can be edited or deleted. You can turn the form off in the bike's Maintenance section.</string>
+    <string name="nostr_profile_title">Your profile</string>
+    <string name="nostr_profile_intro">Others can see a nickname and your bike next to your rides. Everything is empty until you fill it in, and only what you add is published.</string>
+    <string name="nostr_profile_nickname">Nickname</string>
+    <string name="nostr_profile_bike">Your bike</string>
+    <string name="nostr_profile_instagram">Show my Instagram</string>
+    <string name="nostr_profile_facebook">Show my Facebook</string>
+    <string name="nostr_profile_website">Show my website</string>
+    <string name="nostr_profile_link_hint">Username or link</string>
+    <string name="nostr_profile_link_invalid">This does not look like a valid username or link</string>
+    <string name="nostr_profile_privacy_title">Think before adding links</string>
+    <string name="nostr_profile_privacy">A link ties your real identity to rides that may show where you live. The private zone still applies to every ride, but your profile is public and cannot be really deleted.</string>
+    <string name="nostr_profile_publish">Publish my profile</string>
+    <string name="nostr_profile_publishing">Publishing…</string>
+    <string name="nostr_profile_published">Profile published: %1$d of %2$d relays accepted it</string>
+    <string name="nostr_profile_authors">Show riders' profiles</string>
+    <string name="nostr_profile_authors_text">On rides you follow, show the author's nickname, bike and links. Turned off, no profile is read.</string>
+    <string name="nostr_author_open">Open %1$s</string>
+    <string name="whats_new_628_profile">You can now add a nickname, your bike and, only if you want, links to your Instagram, Facebook or website to your public profile. Rides you follow show who made them. Find it in Nostr settings; you can turn it off there.</string>
 </resources>

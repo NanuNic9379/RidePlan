@@ -115,6 +115,61 @@ class NostrService(
         else RelayListOutcome.Failed(PublishError.NOBODY_ACCEPTED)
     }
 
+    fun updateProfile(change: (OwnProfile) -> OwnProfile) = store.update { it.copy(profile = change(it.profile)) }
+
+    fun setShowAuthors(on: Boolean) = store.update { it.copy(showAuthors = on) }
+
+    /**
+     * Publishes the rider's profile (kind 0). It replaces the one on relays, so the current one is
+     * read first and the fields RidePlan does not own (picture, bio) are kept. Only what the
+     * rider filled in, and the links they switched on, go out.
+     */
+    suspend fun publishProfile(): RelayListOutcome {
+        if (!data.enabled) return RelayListOutcome.Failed(PublishError.DISABLED)
+        val info = data.signer ?: return RelayListOutcome.Failed(PublishError.NO_SIGNER)
+        val s = signer ?: return RelayListOutcome.Failed(PublishError.NO_SIGNER)
+        if (!data.profile.hasAnything) return RelayListOutcome.Failed(PublishError.NOTHING_TO_SHARE)
+        val relays = data.relays
+        if (relays.isEmpty()) return RelayListOutcome.Failed(PublishError.NO_RELAYS)
+        val previous = pool.fetch(NostrFilter(kinds = listOf(ProfileEvent.KIND), authors = listOf(info.pubkey), limit = 3), relays).events
+            .filter { ProfileEvent.content(it, info.pubkey, verifier) != null }
+            .maxByOrNull { it.createdAt }?.content
+        val draft = ProfileEvent.draft(data.profile, previous)
+        val createdAt = profile.time() / 1000
+        val id = NostrEvent.idOf(draft, info.pubkey, createdAt)
+        val answer = s.sign(draft.toUnsignedJson(createdAt, info.pubkey), id, info)
+            ?: return RelayListOutcome.Failed(PublishError.CANCELLED)
+        val event = Signing.signedEvent(answer, draft, info.pubkey, createdAt, verifier)
+            ?: return RelayListOutcome.Failed(PublishError.BAD_SIGNATURE)
+        val results = pool.publish(event, relays)
+        val accepted = results.values.count { it == PublishResult.ACCEPTED }
+        return if (accepted > 0) RelayListOutcome.Published(accepted, relays.size)
+        else RelayListOutcome.Failed(PublishError.NOBODY_ACCEPTED)
+    }
+
+    /**
+     * The profile of ride author [pubkey]: the cached one if it is less than a day old, else read
+     * from relays (and cached). Null when profiles are off, nothing is known or no relay answers;
+     * the cached one is kept then.
+     */
+    suspend fun authorProfile(pubkey: String): AuthorProfile? {
+        if (!data.enabled || !data.showAuthors) return null
+        val cached = data.authorFor(pubkey)
+        val now = profile.time()
+        if (cached != null && now - cached.fetchedAt < AUTHOR_TTL_MS) return cached
+        val relays = data.relays
+        if (relays.isEmpty()) return cached
+        val fetched = pool.fetch(NostrFilter(kinds = listOf(ProfileEvent.KIND), authors = listOf(pubkey), limit = 3), relays)
+        if (fetched.answered == 0) return cached
+        val fresh = fetched.events.asSequence()
+            .filter { it.pubkey == pubkey && it.kind == ProfileEvent.KIND }
+            .sortedByDescending { it.createdAt }
+            .mapNotNull { ProfileEvent.parse(it, now, verifier) }
+            .firstOrNull() ?: return cached
+        store.update { it.withAuthor(fresh) }
+        return fresh
+    }
+
     /**
      * Publishes saved ride [savedId] as it would be shared ([preview]: private zones and
      * trimmed ends already applied). A new publish of the same ride replaces the old one on
@@ -315,6 +370,8 @@ class NostrService(
 
     fun unfollow(savedId: String) = store.update { it.copy(followed = it.followed.filter { f -> f.savedId != savedId }) }
 }
+
+private const val AUTHOR_TTL_MS = 24L * 60 * 60 * 1000
 
 /** What the signer answers, turned into an event that is checked before it leaves the phone. */
 object Signing {

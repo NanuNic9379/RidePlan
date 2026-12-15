@@ -2112,4 +2112,22 @@
     <string name="maintenance_details">Chiedi i dettagli dell'intervento</string>
     <string name="maintenance_details_text">Premendo Fatto si apre il libretto per scrivere cosa hai fatto, quando e a quanti km. Spento, Fatto registra subito il promemoria, senza modulo.</string>
     <string name="whats_new_627_logbook">Un libretto di manutenzione per ogni moto: tocca i lavori fatti (tagliando, gomme, catena o un singolo lavoro), poi aggiungi data, km, chi l'ha fatto e il costo. I promemoria si aggiornano da soli e ogni intervento si può modificare o eliminare. Il modulo si spegne dalla sezione Manutenzione della moto.</string>
+    <string name="nostr_profile_title">Il tuo profilo</string>
+    <string name="nostr_profile_intro">Gli altri possono vedere un soprannome e la tua moto accanto ai tuoi giri. È tutto vuoto finché non lo compili, e viene pubblicato solo ciò che aggiungi.</string>
+    <string name="nostr_profile_nickname">Soprannome</string>
+    <string name="nostr_profile_bike">La tua moto</string>
+    <string name="nostr_profile_instagram">Mostra il mio Instagram</string>
+    <string name="nostr_profile_facebook">Mostra il mio Facebook</string>
+    <string name="nostr_profile_website">Mostra il mio sito</string>
+    <string name="nostr_profile_link_hint">Nome utente o link</string>
+    <string name="nostr_profile_link_invalid">Non sembra un nome utente o un link valido</string>
+    <string name="nostr_profile_privacy_title">Pensaci prima di aggiungere link</string>
+    <string name="nostr_profile_privacy">Un link collega la tua identità reale a giri che possono mostrare dove abiti. La zona privata vale comunque per ogni giro, ma il profilo è pubblico e non si può davvero cancellare.</string>
+    <string name="nostr_profile_publish">Pubblica il mio profilo</string>
+    <string name="nostr_profile_publishing">Pubblicazione…</string>
+    <string name="nostr_profile_published">Profilo pubblicato: %1$d relay su %2$d lo hanno accettato</string>
+    <string name="nostr_profile_authors">Mostra i profili dei motociclisti</string>
+    <string name="nostr_profile_authors_text">Nei giri che segui, mostra soprannome, moto e link dell'autore. Se è spento, nessun profilo viene letto.</string>
+    <string name="nostr_author_open">Apri %1$s</string>
+    <string name="whats_new_628_profile">Ora puoi aggiungere al tuo profilo pubblico un soprannome, la tua moto e, solo se vuoi, i link a Instagram, Facebook o al tuo sito. I giri che segui mostrano chi li ha fatti. Lo trovi nelle impostazioni di Nostr, dove puoi anche spegnerlo.</string>
 </resources>

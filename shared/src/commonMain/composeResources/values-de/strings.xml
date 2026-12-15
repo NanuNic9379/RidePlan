@@ -2112,4 +2112,22 @@
     <string name="maintenance_details">Wartungsdetails abfragen</string>
     <string name="maintenance_details_text">Erledigt öffnet das Formular des Wartungshefts: was du gemacht hast, wann und bei welchem Kilometerstand. Aus: Erledigt trägt die Erinnerung sofort ein, ohne Formular.</string>
     <string name="whats_new_627_logbook">Ein Wartungsheft für jedes Motorrad: Tippe auf das, was du gemacht hast (Inspektion, Reifen, Kette oder eine einzelne Arbeit), und ergänze Datum, Kilometerstand, wer es gemacht hat und die Kosten. Die Erinnerungen aktualisieren sich von selbst, und jeder Eintrag lässt sich bearbeiten oder löschen. Das Formular kannst du im Bereich Wartung des Motorrads ausschalten.</string>
+    <string name="nostr_profile_title">Dein Profil</string>
+    <string name="nostr_profile_intro">Andere sehen neben deinen Touren einen Spitznamen und dein Motorrad. Alles ist leer, bis du es ausfüllst, und nur was du einträgst, wird veröffentlicht.</string>
+    <string name="nostr_profile_nickname">Spitzname</string>
+    <string name="nostr_profile_bike">Dein Motorrad</string>
+    <string name="nostr_profile_instagram">Mein Instagram zeigen</string>
+    <string name="nostr_profile_facebook">Mein Facebook zeigen</string>
+    <string name="nostr_profile_website">Meine Website zeigen</string>
+    <string name="nostr_profile_link_hint">Benutzername oder Link</string>
+    <string name="nostr_profile_link_invalid">Das sieht nicht nach einem gültigen Benutzernamen oder Link aus</string>
+    <string name="nostr_profile_privacy_title">Überlege vor dem Hinzufügen von Links</string>
+    <string name="nostr_profile_privacy">Ein Link verbindet deine echte Identität mit Touren, die zeigen können, wo du wohnst. Die private Zone gilt weiterhin für jede Tour, aber dein Profil ist öffentlich und lässt sich nicht wirklich löschen.</string>
+    <string name="nostr_profile_publish">Mein Profil veröffentlichen</string>
+    <string name="nostr_profile_publishing">Wird veröffentlicht…</string>
+    <string name="nostr_profile_published">Profil veröffentlicht: %1$d von %2$d Relays haben es angenommen</string>
+    <string name="nostr_profile_authors">Profile anderer Fahrer zeigen</string>
+    <string name="nostr_profile_authors_text">Zeigt bei Touren, denen du folgst, Spitzname, Motorrad und Links des Autors. Wenn ausgeschaltet, wird kein Profil gelesen.</string>
+    <string name="nostr_author_open">%1$s öffnen</string>
+    <string name="whats_new_628_profile">Du kannst deinem öffentlichen Profil jetzt einen Spitznamen, dein Motorrad und, nur wenn du willst, Links zu Instagram, Facebook oder deiner Website hinzufügen. Touren, denen du folgst, zeigen, von wem sie sind. Du findest es in den Nostr-Einstellungen, dort lässt es sich auch ausschalten.</string>
 </resources>
