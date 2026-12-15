@@ -16,8 +16,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Fuel prices and toll rates (#436): a plain GET of the public prices.json of the "prices"
- * Release, at most once a day, never with anything about the rider. The last good copy stays in
+ * Fuel prices and toll rates (#436): a plain GET of the public prices.json of the "prices-data"
+ * branch, at most once a day, never with anything about the rider. The last good copy stays in
  * the app's files; a file that does not pass [PriceBooks.parse] is never kept. With "road data only
  * on Wi-Fi" it waits for an unmetered network.
  */
@@ -117,6 +117,7 @@ class PriceDownloads(
         const val PREFS = "prices"
         const val KEY_OK = "ok"
         const val KEY_TRIED = "tried"
-        const val URL_PRICES = BuildConfig.ROUTING_RELEASES_URL + "prices/prices.json"
+        // A branch, not a Release: Releases of this repository are immutable, a daily file cannot replace itself there.
+        const val URL_PRICES = "https://raw.githubusercontent.com/NanuNic9379/RidePlan/prices-data/prices.json"
     }
 }

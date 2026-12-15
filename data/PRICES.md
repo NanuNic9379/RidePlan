@@ -2,9 +2,14 @@
 
 The ride sheet estimates the fuel cost (#405) and the motorway tolls for a motorcycle (#404). The
 prices and rates behind these estimates come from a small public file, `prices.json`. The app
-downloads it at most once a day from the `prices` Release of this repository:
+downloads it at most once a day from the `prices-data` branch of this repository:
 
-    https://github.com/NanuNic9379/RidePlan/releases/download/prices/prices.json
+    https://raw.githubusercontent.com/NanuNic9379/RidePlan/prices-data/prices.json
+
+It is a branch and not a Release because Releases of this repository are immutable: a file
+uploaded to a Release can never be replaced, so a daily file cannot live there (the first
+`prices` Release stayed empty for that reason). The branch holds one commit with `prices.json`,
+force-pushed by the workflow on every run; the branch rules protect only `main`.
 
 The **Prices** workflow (`.github/workflows/prices.yml`) rebuilds the file every day with
 `data/prices.py`. The script uses only the Python standard library. Its tests are in
@@ -81,4 +86,5 @@ If an open source turns up for a country, add a parser to `prices.py` with its l
     python3 -m unittest data/test_prices.py
 
 If the schedule stops (GitHub turns schedules off after 60 days without activity in the
-repository), turn it back on in Actions > Prices. The app keeps working with its last copy.
+repository), turn it back on in Actions > Prices. The app keeps working with its last copy. A
+failed scheduled run opens (or comments on) one "Prices build failed" issue.

@@ -1943,4 +1943,5 @@
     <string name="curve_count_town">Contar curvas en ciudad</string>
     <string name="curve_count_town_text">Las curvas en vías limitadas a 50 km/h o menos se marcan como En ciudad. Desactívalo para excluirlas del recuento de curvas y de la lista de las más inclinadas. Solo se marcan las curvas recorridas con navegación en una ruta cuyo límite se conoce; las demás quedan sin marca.</string>
     <string name="whats_new_539_town_corners">Curvas en ciudad: las de vías limitadas a 50 km/h o menos aparecen marcadas En ciudad en la lista de curvas y un interruptor las excluye del recuento. Vale para las salidas grabadas con navegación desde esta versión.</string>
+    <string name="whats_new_541_auto_prices">Las estimaciones de combustible y peajes se actualizan solas cada día y la hoja del viaje muestra la fecha de los precios. Se puede desactivar en Ajustes, y un precio que escribiste tú nunca se cambia.</string>
 </resources>

@@ -2,8 +2,10 @@ name: Prices
 
 # Fuel prices and motorcycle toll rates for the ride estimates (#436): data/prices.py builds a
 # small prices.json from official open data (EU Weekly Oil Bulletin, MIMIT prezzi carburanti) and
-# the hand-kept data/toll-rates.json, and publishes it in the "prices" Release. The app downloads
-# it at most once a day with a plain GET, no data sent. Sources and licences: data/PRICES.md.
+# the hand-kept data/toll-rates.json, and publishes it on the "prices-data" branch (one commit,
+# replaced each run). Not a Release: the repository makes Releases immutable, so a file in a
+# Release can never be replaced (the first "prices" Release stayed empty for that reason). The app
+# downloads it at most once a day with a plain GET, no data sent. Sources and licences: data/PRICES.md.
 # GitHub turns a schedule off after 60 days without activity in the repository: if that happens,
 # turn it back on in Actions > Prices. The app keeps working with its last copy or built-in values.
 
@@ -43,22 +45,42 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # The file published last time: a source that is down today keeps its countries from it.
-          gh release download prices --pattern prices.json --dir previous 2>/dev/null || true
+          mkdir previous
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/prices-data/prices.json" \
+            -o previous/prices.json || rm -f previous/prices.json
           python3 data/prices.py build prices.json --previous=previous/prices.json
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view prices >/dev/null 2>&1; then
-            {
-              echo "Fuel prices and motorcycle toll rates for the ride estimates of the app (#436)."
-              echo "The app downloads prices.json by itself, at most once a day."
-              echo
-              echo "Petrol prices: European Commission, Weekly Oil Bulletin (CC BY 4.0), converted to EUR per litre;"
-              echo "Italy: MIMIT open data \"prezzi carburanti\" (IODL 2.0), median self-service price."
-              echo "Toll rates: approximate values kept by hand in data/toll-rates.json. Details: data/PRICES.md."
-            } > notes.md
-            gh release create prices --target main --prerelease --latest=false \
-              --title "Prices" --notes-file notes.md
-          fi
-          gh release upload prices prices.json --clobber
+          # An orphan branch holding only prices.json, force-pushed: it has no history to grow, and
+          # the branch rules of this repository protect only the default branch.
+          mkdir publish
+          cp prices.json publish/prices.json
+          cd publish
+          git init -q -b prices-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json
+          git commit -q -m "Prices of $(date -u +%F)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" prices-data
+
+  # A scheduled run that fails opens (or comments on) one "Prices build failed" issue.
+  report:
+    name: Report a failed scheduled build
+    permissions:
+      issues: write
+    needs: [publish]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Prices build failed"
+          n=$(gh issue list --state open --search "in:title $title" --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -n1)
+          body="Scheduled run of ${{ github.workflow }} failed: $RUN"
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
