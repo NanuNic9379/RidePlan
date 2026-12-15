@@ -25,6 +25,8 @@ data class PublishedRide(
     val versionNumber: Int,
     /** Relays that accepted it. */
     val relays: List<String> = emptyList(),
+    /** Id of the last event sent, for the `e` tag of a deletion request; null if published by an older app. */
+    val eventId: String? = null,
 ) {
     val address: NostrAddress get() = NostrAddress(RideEvent.KIND, pubkey, d, relays)
 }
@@ -89,6 +91,7 @@ data class SocialData(
     fun followedFor(savedId: String): FollowedRide? = followed.firstOrNull { it.savedId == savedId }
 
     fun withPublished(p: PublishedRide) = copy(published = listOf(p) + published.filter { it.savedId != p.savedId })
+    fun withoutPublished(savedId: String) = copy(published = published.filter { it.savedId != savedId })
     fun withPublishedPhotoSpot(p: PublishedPhotoSpot) = copy(publishedPhotoSpots = listOf(p) + publishedPhotoSpots.filter { it.savedId != p.savedId })
     fun withFollowed(f: FollowedRide) = copy(followed = listOf(f) + followed.filter { it.savedId != f.savedId && it.address.coordinate != f.address.coordinate })
 

@@ -93,6 +93,13 @@ import io.github.nanunic9379.rideplan.resources.nostr_section
 import io.github.nanunic9379.rideplan.resources.nostr_settings_on
 import io.github.nanunic9379.rideplan.resources.nostr_settings_sub
 import io.github.nanunic9379.rideplan.resources.nostr_share_address
+import io.github.nanunic9379.rideplan.resources.nostr_unpublish
+import io.github.nanunic9379.rideplan.resources.nostr_unpublish_confirm
+import io.github.nanunic9379.rideplan.resources.nostr_unpublish_err_cancelled
+import io.github.nanunic9379.rideplan.resources.nostr_unpublish_err_nobody
+import io.github.nanunic9379.rideplan.resources.nostr_unpublish_text
+import io.github.nanunic9379.rideplan.resources.nostr_unpublish_title
+import io.github.nanunic9379.rideplan.resources.nostr_unpublished
 import io.github.nanunic9379.rideplan.resources.nostr_signer
 import io.github.nanunic9379.rideplan.resources.nostr_signer_none
 import io.github.nanunic9379.rideplan.resources.nostr_signer_text
@@ -359,6 +366,8 @@ fun NostrRideSection(nostr: NostrService, store: ProfileStore, saved: SavedRide,
     val followed = data.followedFor(saved.id)
     val published = data.publishedFor(saved.id)
     var publishing by remember { mutableStateOf(false) }
+    var unpublishing by remember { mutableStateOf(false) }
+    var unpublishOutcome by remember(saved.id) { mutableStateOf<UnpublishOutcome?>(null) }
     var busy by remember { mutableStateOf(false) }
     var publishOutcome by remember(saved.id) { mutableStateOf<PublishOutcome?>(null) }
     var checkOutcome by remember(saved.id) { mutableStateOf<FollowOutcome?>(null) }
@@ -414,11 +423,48 @@ fun NostrRideSection(nostr: NostrService, store: ProfileStore, saved: SavedRide,
             val naddr = remember(published) { Nip19.naddr(published.address.copy(relays = published.relays.take(2))) }
             WideButton(stringResource(Res.string.nostr_share_address), AppIcons.Share, outlined = true) { shareText("nostr:$naddr") }
         }
+        if (published != null) {
+            WideButton(stringResource(Res.string.nostr_unpublish), AppIcons.Delete, enabled = !busy, outlined = true) { unpublishing = true; unpublishOutcome = null }
+        }
+    }
+    when (val o = unpublishOutcome) {
+        is UnpublishOutcome.Done -> Text(stringResource(Res.string.nostr_unpublished, o.accepted, o.total), style = MaterialTheme.typography.bodyMedium)
+        is UnpublishOutcome.Failed -> Text(stringResource(unpublishErrorText(o.error)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        null -> {}
     }
     when (val o = publishOutcome) {
         is PublishOutcome.Done -> Text(stringResource(Res.string.nostr_published, o.accepted, o.total), style = MaterialTheme.typography.bodyMedium)
         is PublishOutcome.Failed -> Text(stringResource(errorText(o.error)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         null -> {}
+    }
+
+    if (unpublishing) {
+        AlertDialog(
+            onDismissRequest = { if (!busy) unpublishing = false },
+            icon = { Icon(AppIcons.Delete, contentDescription = null) },
+            title = { Text(stringResource(Res.string.nostr_unpublish_title)) },
+            text = { Text(stringResource(Res.string.nostr_unpublish_text), style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            unpublishOutcome = nostr.unpublish(saved.id)
+                            busy = false
+                            unpublishing = false
+                        }
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.heightIn(min = Touch.Min),
+                    shape = Radius.Control,
+                ) { Text(stringResource(Res.string.nostr_unpublish_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { unpublishing = false }, enabled = !busy, modifier = Modifier.heightIn(min = Touch.Min)) {
+                    Text(stringResource(Res.string.route_cancel))
+                }
+            },
+        )
     }
 
     if (publishing) {
@@ -500,6 +546,12 @@ private fun errorText(e: PublishError): StringResource = when (e) {
     PublishError.TOO_BIG -> Res.string.nostr_err_too_big
     PublishError.NO_RELAYS -> Res.string.nostr_err_no_relays
     PublishError.NOBODY_ACCEPTED -> Res.string.nostr_err_nobody
+}
+
+private fun unpublishErrorText(e: PublishError): StringResource = when (e) {
+    PublishError.CANCELLED -> Res.string.nostr_unpublish_err_cancelled
+    PublishError.NOBODY_ACCEPTED -> Res.string.nostr_unpublish_err_nobody
+    else -> errorText(e)
 }
 
 /** `npub1abcd…wxyz`: enough to recognize a key. */

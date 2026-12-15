@@ -11,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -251,6 +252,78 @@ class NostrCryptoTest {
 
         down.store.update { it.copy(relays = emptyList()) }
         assertEquals(PublishOutcome.Failed(PublishError.NO_RELAYS), down.publish(saved.id, preview, null, ""))
+    }
+
+    @Test
+    fun deletionRequestHasEventAndAddressTags() {
+        val address = NostrAddress(RideEvent.KIND, alice.pubkey, "ride-1", listOf("wss://one.example.org"))
+        val eventId = "ab".repeat(32)
+        val d = Nip09.draft(address, eventId)
+        assertEquals(5, d.kind)
+        assertEquals("", d.content)
+        assertEquals(listOf(eventId), d.tagValues("e"))
+        assertEquals(listOf("${RideEvent.KIND}:${alice.pubkey}:ride-1"), d.tagValues("a"))
+        assertEquals(listOf("${RideEvent.KIND}"), d.tagValues("k"))
+        // Published by an older app (id unknown) or a malformed id: only the address.
+        assertTrue(Nip09.draft(address, null).tagValues("e").isEmpty())
+        assertTrue(Nip09.draft(address, "nothex").tagValues("e").isEmpty())
+        assertEquals(1, Nip09.draft(address, null).tagValues("a").size)
+        assertFailsWith<IllegalArgumentException> { Nip09.draft(address.copy(d = " ")) }
+        // It signs and verifies like any event.
+        assertTrue(alice.event(d, 1_700_000_000).verify())
+    }
+
+    @Test
+    fun unpublishSendsDeletionAndMarksTheRideAsNotPublished() = runBlocking {
+        val net = FakeRelays()
+        net.mode[relays[2]] = Mode.REJECT
+        val p = profile()
+        p.update { it.save(ride, null, clock).first }
+        val saved = p.data.rides.single()
+        val s = service(net, FakeSigner(alice), p).also { it.connectSigner() }
+        assertIs<PublishOutcome.Done>(s.publish(saved.id, SharePreview.of(saved.toRide(), emptyList(), trimEnds = false), null, ""))
+        val published = assertNotNull(s.data.publishedFor(saved.id))
+        val publishedId = assertNotNull(published.eventId)
+
+        clock += 60_000
+        val done = assertIs<UnpublishOutcome.Done>(s.unpublish(saved.id))
+        assertEquals(2, done.accepted)
+        assertNull(s.data.publishedFor(saved.id))
+        val deletion = net.stored.getValue(relays[0]).single { it.kind == Nip09.KIND }
+        assertTrue(deletion.verify())
+        assertEquals(listOf(publishedId), deletion.draft.tagValues("e"))
+        assertEquals(listOf(published.address.coordinate), deletion.draft.tagValues("a"))
+        // Nothing left to unpublish.
+        assertEquals(UnpublishOutcome.Failed(PublishError.NOTHING_TO_SHARE), s.unpublish(saved.id))
+    }
+
+    @Test
+    fun unpublishFailuresKeepTheRidePublished() = runBlocking {
+        val net = FakeRelays()
+        val p = profile()
+        p.update { it.save(ride, null, clock).first }
+        val saved = p.data.rides.single()
+        val signer = FakeSigner(alice)
+        val s = service(net, signer, p).also { it.connectSigner() }
+        assertIs<PublishOutcome.Done>(s.publish(saved.id, SharePreview.of(saved.toRide(), emptyList(), trimEnds = false), null, ""))
+
+        signer.refuse = true
+        assertEquals(UnpublishOutcome.Failed(PublishError.CANCELLED), s.unpublish(saved.id))
+        assertNotNull(s.data.publishedFor(saved.id))
+        signer.refuse = false
+
+        relays.forEach { net.mode[it] = Mode.DOWN }
+        assertEquals(UnpublishOutcome.Failed(PublishError.NOBODY_ACCEPTED), s.unpublish(saved.id))
+        assertNotNull(s.data.publishedFor(saved.id))
+
+        // Signer disconnected, or connected with another key: no request is made.
+        relays.forEach { net.mode[it] = Mode.UP }
+        s.store.update { it.copy(signer = SignerInfo(mallory.pubkey, "x")) }
+        assertEquals(UnpublishOutcome.Failed(PublishError.NO_SIGNER), s.unpublish(saved.id))
+        s.disconnectSigner()
+        assertEquals(UnpublishOutcome.Failed(PublishError.NO_SIGNER), s.unpublish(saved.id))
+        assertNotNull(s.data.publishedFor(saved.id))
+        Unit
     }
 
     @Test

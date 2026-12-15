@@ -1761,6 +1761,55 @@ def flow_maintenance(dev, rep):
     attempt(dev, rep, f, "save_and_detail", save_and_detail)
 
 
+def flow_nostr(dev, rep):
+    """Unpublishing a ride from Nostr (#97): the Nostr sheet of a published ride, the confirmation, Cancel.
+    nostr.json is seeded with a dummy signer key: nothing is signed or sent, the removal is never confirmed."""
+    f = "nostr"
+    dev.seed(ig_profile())
+    pub = "11" * 32
+    now_s = int(time.time())
+    social = {
+        "enabled": True,
+        "signer": {"pubkey": pub, "packageName": "com.example.signer"},
+        "published": [{"savedId": "ig-passi", "pubkey": pub, "d": "ig-passi-id", "createdAt": now_s - 3 * 86400, "versionNumber": 1,
+                       "relays": ["wss://relay.damus.io", "wss://nos.lol"], "eventId": "ab" * 32}],
+    }
+    local = os.path.join(dev.out, "nostr.json")
+    with open(local, "w", encoding="utf-8") as fh:
+        json.dump(social, fh)
+    dev.adb("push", local, "/data/local/tmp/rideplan-nostr.json", check=True)
+    dev.sh(f"run-as {PKG} cp /data/local/tmp/rideplan-nostr.json files/nostr.json")
+    os.remove(local)
+    dev.launch()
+    dev.wait_for(T("nav_map"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+
+    def sheet():
+        open_saved_ride(dev, re.compile("Giro dei passi", re.I))
+        hit, _ = dev.scroll_to(re.compile(r"^Nostr$"), tries=10)
+        if not hit:
+            raise LookupError("Nostr row not found on the ride page")
+        dev.tap_node(hit, count=False)
+        dev.pause(2.0)
+        hit, _ = dev.scroll_to(T("nostr_unpublish"), tries=6)
+        if not hit:
+            raise LookupError("Remove from Nostr button not found")
+        snap(dev, "nostr_1_sheet", 1.0)
+    if not attempt(dev, rep, f, "nostr_1_sheet", sheet):
+        return
+
+    def confirm():
+        tap_text(dev, T("nostr_unpublish"), mode="search")
+        snap(dev, "nostr_2_confirm", 1.5)
+    attempt(dev, rep, f, "nostr_2_confirm", confirm)
+
+    def cancel():
+        tap_text(dev, T("route_cancel"), mode="search")
+        snap(dev, "nostr_3_after_cancel", 1.5)
+    attempt(dev, rep, f, "nostr_3_after_cancel", cancel)
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -1780,6 +1829,7 @@ FLOWS = [
     ("ig_settings", flow_ig_settings),
     ("settings_search", flow_settings_search),
     ("maintenance", flow_maintenance),
+    ("nostr", flow_nostr),
     ("ig09", flow_ig_sheet),
     ("ig10", flow_ig_outings),
     ("ig06", flow_ig_trends),
