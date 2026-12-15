@@ -72,8 +72,6 @@ import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.tour_back
 import io.github.nanunic9379.rideplan.resources.tour_crash_text
 import io.github.nanunic9379.rideplan.resources.tour_crash_title
-import io.github.nanunic9379.rideplan.resources.tour_curve_text
-import io.github.nanunic9379.rideplan.resources.tour_curve_title
 import io.github.nanunic9379.rideplan.resources.tour_done
 import io.github.nanunic9379.rideplan.resources.tour_garage_text
 import io.github.nanunic9379.rideplan.resources.tour_garage_title
@@ -96,13 +94,13 @@ import io.github.nanunic9379.rideplan.resources.tour_progress
 import io.github.nanunic9379.rideplan.resources.tour_reopen_hint
 import io.github.nanunic9379.rideplan.resources.tour_report_text
 import io.github.nanunic9379.rideplan.resources.tour_report_title
-import io.github.nanunic9379.rideplan.resources.tour_search_text
-import io.github.nanunic9379.rideplan.resources.tour_search_title
 import io.github.nanunic9379.rideplan.resources.tour_share_text
 import io.github.nanunic9379.rideplan.resources.tour_share_title
 import io.github.nanunic9379.rideplan.resources.tour_skip
 import io.github.nanunic9379.rideplan.resources.tour_stats_text
 import io.github.nanunic9379.rideplan.resources.tour_stats_title
+import io.github.nanunic9379.rideplan.resources.tour_track_text
+import io.github.nanunic9379.rideplan.resources.tour_track_title
 import io.github.nanunic9379.rideplan.resources.tour_open
 import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.RideScreenState
@@ -126,14 +124,13 @@ import kotlin.math.roundToInt
  */
 enum class TourStep(val key: String, val target: TourTarget?, val page: Page?, val mock: TourMock?) {
     NEW_RIDE("new_ride", TourTarget.NEW_RIDE, Page.HOME, null),
-    SEARCH("search", TourTarget.RIDES_SEARCH, Page.HOME, null),
     PLAN("plan", TourTarget.PLAN, Page.MAP, TourMock.PLAN),
     NAVIGATE("navigate", TourTarget.NAVIGATE, null, TourMock.RIDE_SHEET),
     SHARE("share", TourTarget.SHARE, null, TourMock.RIDE_SHEET),
     GROUP("group", null, null, TourMock.GROUP),
     GARAGE("garage", TourTarget.GARAGE, Page.YOU, null),
     OUTING("outing", null, null, TourMock.OUTING),
-    CURVE("curve", null, null, TourMock.CURVE),
+    TRACK("track", null, null, TourMock.CURVE),
     STATS("stats", null, null, TourMock.STATS),
     REPORT("report", null, null, TourMock.REPORT),
     CRASH("crash", null, null, TourMock.CRASH),
@@ -175,14 +172,13 @@ object TourCatalog {
 private val TourStep.title: StringResource
     get() = when (this) {
         TourStep.NEW_RIDE -> Res.string.tour_new_ride_title
-        TourStep.SEARCH -> Res.string.tour_search_title
         TourStep.PLAN -> Res.string.tour_plan_title
         TourStep.NAVIGATE -> Res.string.tour_navigate_title
         TourStep.SHARE -> Res.string.tour_share_title
         TourStep.GROUP -> Res.string.tour_group_title
         TourStep.GARAGE -> Res.string.tour_garage_title
         TourStep.OUTING -> Res.string.tour_outing_title
-        TourStep.CURVE -> Res.string.tour_curve_title
+        TourStep.TRACK -> Res.string.tour_track_title
         TourStep.STATS -> Res.string.tour_stats_title
         TourStep.REPORT -> Res.string.tour_report_title
         TourStep.CRASH -> Res.string.tour_crash_title
@@ -191,14 +187,13 @@ private val TourStep.title: StringResource
 private val TourStep.text: StringResource
     get() = when (this) {
         TourStep.NEW_RIDE -> Res.string.tour_new_ride_text
-        TourStep.SEARCH -> Res.string.tour_search_text
         TourStep.PLAN -> Res.string.tour_plan_text
         TourStep.NAVIGATE -> Res.string.tour_navigate_text
         TourStep.SHARE -> Res.string.tour_share_text
         TourStep.GROUP -> Res.string.tour_group_text
         TourStep.GARAGE -> Res.string.tour_garage_text
         TourStep.OUTING -> Res.string.tour_outing_text
-        TourStep.CURVE -> Res.string.tour_curve_text
+        TourStep.TRACK -> Res.string.tour_track_text
         TourStep.STATS -> Res.string.tour_stats_text
         TourStep.REPORT -> Res.string.tour_report_text
         TourStep.CRASH -> Res.string.tour_crash_text
@@ -207,14 +202,13 @@ private val TourStep.text: StringResource
 private val TourStep.icon: ImageVector
     get() = when (this) {
         TourStep.NEW_RIDE -> AppIcons.Add
-        TourStep.SEARCH -> AppIcons.Search
         TourStep.PLAN -> AppIcons.Map
         TourStep.NAVIGATE -> AppIcons.Route
         TourStep.SHARE -> AppIcons.Share
         TourStep.GROUP -> AppIcons.Group
         TourStep.GARAGE -> AppIcons.Moto
         TourStep.OUTING -> AppIcons.History
-        TourStep.CURVE -> AppIcons.Chart
+        TourStep.TRACK -> AppIcons.Chart
         TourStep.STATS -> AppIcons.Chart
         TourStep.REPORT -> AppIcons.Document
         TourStep.CRASH -> AppIcons.Warning
