@@ -1,14 +1,11 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.profile.MobileDownloads
-import io.github.nanunic9379.rideplan.profile.SavedRide
-import io.github.nanunic9379.rideplan.profile.SavedStop
 import io.github.nanunic9379.rideplan.ride.LatLon
 import kotlin.math.floor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -72,14 +69,12 @@ class AutoDataTest {
     fun keepPerAreaOnlyInstalled() {
         val installed = italy.touched(listOf(bari, taranto)).map { it.id }.toSet()
         val local = listOf(LocalArea("it", italy, installed - cell(17, 40)))
-        val keep = AutoData.keep(local, listOf(listOf(bari, taranto)), home = null)
+        val keep = AutoData.keep(local, listOf(listOf(bari, taranto)))
         assertTrue(PackRef("it", cell(16, 41)) in keep)
         // Not on the phone: nothing to keep.
         assertFalse(PackRef("it", cell(17, 40)) in keep)
-        // The home area keeps its cells even with no ride there.
-        val withHome = AutoData.keep(listOf(LocalArea("it", italy, italy.packs.map { it.id }.toSet())), emptyList(), naples)
-        assertTrue(PackRef("it", cell(14, 40)) in withHome)
-        assertFalse(PackRef("it", cell(17, 37)) in withHome)
+        // No ride open: nothing is kept, not even a usual area (#521).
+        assertTrue(AutoData.keep(listOf(LocalArea("it", italy, italy.packs.map { it.id }.toSet())), emptyList()).isEmpty())
     }
 
     // --- Network rules ---
@@ -142,7 +137,7 @@ class AutoDataTest {
     }
 
     @Test
-    fun keptRoutesAndHomeProtectReleasedPacks() {
+    fun theOpenRidesPacksProtectReleasedPacks() {
         val ledger = AutoDataLedger().fetched("it", listOf("l1-1", "l1-2"), "rideA").fetched("alps", listOf("l1-3"), "rideA").release("rideA")
         assertEquals(listOf(a, c), AutoData.removable(ledger, keep = setOf(b), installed))
     }
@@ -215,69 +210,42 @@ class AutoDataTest {
 
     @Test
     fun adoptedPacksAreNeverCleaned() {
-        // The rider pressed "Ready without signal": the packs are theirs now.
+        // The rider pressed the download button: the packs are theirs now.
         val ledger = AutoDataLedger().fetched("it", listOf("l1-1", "l1-2"), "open").adopt(listOf(a)).releaseAll()
         assertEquals(listOf(b), AutoData.cleanup(ledger, emptySet(), installed).delete)
         assertEquals(0, ledger.count(a))
     }
 
     @Test
-    fun deletingASavedRideFreesItsDataButNotAnotherRidesOrTheRidersOwn() {
-        val bariTaranto = saved("bt", now - day, emptyList(), bari, taranto)
-        val napoli = saved("na", now - day, emptyList(), naples, LatLon(40.9, 14.5))
+    fun closingARideFreesWhatNothingNeedsButNotTheRidersOwn() {
         val btCells = italy.touched(listOf(bari, taranto)).map { it.id }
-        val naCells = italy.touched(napoli.stops.map { LatLon(it.lat, it.lon) }).map { it.id }
+        val naCells = italy.touched(listOf(naples, LatLon(40.9, 14.5))).map { it.id }
         // The rider downloaded one more cell by hand (l1 at 12,37): never in the ledger.
         val own = cell(12, 37)
         val local = listOf(LocalArea("it", italy, (btCells + naCells + own).toSet()))
         val ledger = AutoDataLedger().fetched("it", btCells, "open").fetched("it", naCells, "open").releaseAll()
         val inst = mapOf("it" to local.single().installed)
-        fun pass(saved: List<SavedRide>) =
-            AutoData.cleanup(ledger, AutoData.keep(local, AutoData.keptRoutes(saved, null, now), null), inst)
+        fun pass(open: List<LatLon>?) = AutoData.cleanup(ledger, AutoData.keep(local, listOfNotNull(open)), inst)
 
-        // Both rides saved and still to ride: nothing goes.
-        assertTrue(pass(listOf(bariTaranto, napoli)).isEmpty)
-        // Bari-Taranto deleted: only what Naples does not share goes, and never the rider's own cell.
-        val gone = pass(listOf(napoli)).delete.map { it.pack }.toSet()
-        assertEquals((btCells - naCells.toSet()).toSet(), gone)
-        assertFalse(own in gone)
-        // Bari-Taranto ridden: the same as deleted.
-        assertEquals(gone, pass(listOf(bariTaranto.copy(ridden = listOf(now)), napoli)).delete.map { it.pack }.toSet())
-    }
-
-    // --- What stays after a ride is closed ---
-
-    private val day = 24L * 60 * 60 * 1000
-    private val now = 1_800_000_000_000L
-
-    private fun saved(id: String, savedAt: Long, ridden: List<Long> = emptyList(), vararg stops: LatLon) = SavedRide(
-        id = id,
-        name = id,
-        savedAt = savedAt,
-        km = 10.0,
-        source = "PLANNED",
-        stops = stops.map { SavedStop(null, it.lat, it.lon) },
-        ridden = ridden,
-    )
-
-    @Test
-    fun upcomingRidesKeepTheirData() {
-        val upcoming = saved("next", now - 3 * day, emptyList(), bari, taranto)
-        val done = saved("done", now - 3 * day, listOf(now - day), naples, bari)
-        val forgotten = saved("old", now - (AutoData.KEEP_DAYS + 1) * day, emptyList(), naples, taranto)
-        val routes = AutoData.keptRoutes(listOf(upcoming, done, forgotten), open = null, now = now)
-        assertEquals(listOf(listOf(bari, taranto)), routes)
-        // The ride still on screen keeps its data too.
-        assertEquals(2, AutoData.keptRoutes(listOf(upcoming), open = listOf(naples, bari), now = now).size)
+        // Bari-Taranto still on screen: what it needs stays, the rest goes.
+        val gone = pass(listOf(bari, taranto)).delete.map { it.pack }.toSet()
+        assertEquals((naCells - btCells.toSet()).toSet(), gone)
+        // Nothing open, and saved rides keep nothing (#521): everything fetched by itself goes.
+        val all = pass(null).delete.map { it.pack }.toSet()
+        assertEquals((btCells + naCells).toSet(), all)
+        assertFalse(own in all)
     }
 
     @Test
-    fun homeIsWhereMostRidesStart() {
-        assertNull(AutoData.home(listOf(bari)))
-        assertNull(AutoData.home(listOf(bari, naples)))
-        val home = assertNotNull(AutoData.home(listOf(bari, LatLon(41.2, 16.6), naples)))
-        assertEquals(41, floor(home.lat).toInt())
-        assertEquals(16, floor(home.lon).toInt())
+    fun navigationPacksGoWhenItEndsEvenIfTheRideStaysOpen() {
+        // Fetched ahead for the navigation only: released at its end, nothing of the open ride needs them.
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1"), AutoData.NAVIGATION).fetched("it", listOf("l1-2"), AutoData.OPEN_RIDE)
+        val ended = ledger.release(AutoData.NAVIGATION)
+        assertEquals(listOf(a), AutoData.removable(ended, emptySet(), installed))
+        // A pack both used: it stays for the open ride.
+        val shared = ledger.hold(AutoData.NAVIGATION, listOf(b)).release(AutoData.NAVIGATION)
+        assertEquals(listOf(a), AutoData.removable(shared, emptySet(), installed))
+        assertEquals(1, shared.count(b))
     }
 
     @Test

@@ -25,7 +25,7 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 - **Route computed on the phone** (Valhalla, motorcycle profile), offline once the area is downloaded:
   riding modes (Fast, Balanced, Curvy), curve level, avoid motorways, tolls and ferries, unpaved roads
   avoided, allowed or preferred; the bike in your garage adds its rules (under 150 cc no motorways).
-- **Ready without signal**: one button downloads the road data and a map corridor along the ride.
+- **Without signal**: the road data and the map ahead of you are fetched by themselves while you navigate, and removed when you finish.
 - **Turn-by-turn navigation**, offline, with voice, speed limit, re-route, arrival time at the next stop,
   low fuel warning, hairpin warnings, break reminders, guidance along a GPX track, an overview of the
   whole route, optional voice commands and crash alert.

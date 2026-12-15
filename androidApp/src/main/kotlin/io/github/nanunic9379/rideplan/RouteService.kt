@@ -886,37 +886,37 @@ class RouteService(context: Context) {
      */
     fun hold(holder: String, points: List<LatLon>) {
         if (!ledgerFile.isFile) return
-        val refs = AutoData.keep(localAreas(), listOf(points), null)
+        val refs = AutoData.keep(localAreas(), listOf(points))
         if (refs.isNotEmpty()) changeLedger { it.hold(holder, refs) }
     }
 
     /**
-     * The rider asked on purpose for the road data of the ride along [points] ("Ready without
-     * signal", the download button): the packs fetched by themselves for it become theirs and no
+     * The rider asked on purpose for the road data of the ride along [points] (the download
+     * button): the packs fetched by themselves for it become theirs and no
      * automatic cleanup removes them (#418).
      */
     fun adopt(points: List<LatLon>) {
         if (!ledgerFile.isFile || points.isEmpty()) return
-        val refs = AutoData.keep(localAreas(), listOf(points), null)
+        val refs = AutoData.keep(localAreas(), listOf(points))
         if (refs.isNotEmpty()) changeLedger { it.adopt(refs) }
     }
 
     /**
      * Cleanup of road data fetched by itself (#418). First [release] drops the holders that are
-     * gone (the ride closed: [AutoDataLedger.release]; app start: [AutoDataLedger.releaseAll];
-     * a saved ride deleted: nothing). Then the packs that no holder, no route in [keepRoutes] and
-     * not the [home] area need are deleted, one by one, and leftovers of downloads killed midway
+     * gone (the ride closed: [AutoDataLedger.release]; the navigation ended, #521; app start:
+     * [AutoDataLedger.releaseAll]). Then the packs that no holder and no route in [keepRoutes] (the
+     * ride on screen) need are deleted, one by one, and leftovers of downloads killed midway
      * go too (see [AutoData.cleanup]). Packs the rider downloaded by hand are never touched.
      * Idempotent: a second run, or a run after a killed one, finishes the job. Returns the bytes freed.
      */
     @Synchronized
-    fun releaseAndClean(release: (AutoDataLedger) -> AutoDataLedger, keepRoutes: List<List<LatLon>>, home: LatLon?): Long {
+    fun releaseAndClean(release: (AutoDataLedger) -> AutoDataLedger, keepRoutes: List<List<LatLon>>): Long {
         if (!ledgerFile.isFile) return 0
         changeLedger(release)
         val local = localAreas()
         return synchronized(packLock) {
             val installed = local.associate { it.id to it.installed }
-            val plan = AutoData.cleanup(ledger(), AutoData.keep(local, keepRoutes, home), installed, installing.toSet())
+            val plan = AutoData.cleanup(ledger(), AutoData.keep(local, keepRoutes), installed, installing.toSet())
             if (plan.isEmpty) return@synchronized 0L
             closeEngine()
             var freed = 0L

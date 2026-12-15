@@ -88,8 +88,6 @@ import io.github.nanunic9379.rideplan.resources.tour_offer_later
 import io.github.nanunic9379.rideplan.resources.tour_offer_start
 import io.github.nanunic9379.rideplan.resources.tour_offer_text
 import io.github.nanunic9379.rideplan.resources.tour_offer_title
-import io.github.nanunic9379.rideplan.resources.tour_offline_text
-import io.github.nanunic9379.rideplan.resources.tour_offline_title
 import io.github.nanunic9379.rideplan.resources.tour_outing_text
 import io.github.nanunic9379.rideplan.resources.tour_outing_title
 import io.github.nanunic9379.rideplan.resources.tour_plan_text
@@ -131,7 +129,6 @@ enum class TourStep(val key: String, val target: TourTarget?, val page: Page?, v
     SEARCH("search", TourTarget.RIDES_SEARCH, Page.HOME, null),
     PLAN("plan", TourTarget.PLAN, Page.MAP, TourMock.PLAN),
     NAVIGATE("navigate", TourTarget.NAVIGATE, null, TourMock.RIDE_SHEET),
-    OFFLINE("offline", TourTarget.READY_OFFLINE, null, TourMock.RIDE_SHEET),
     SHARE("share", TourTarget.SHARE, null, TourMock.RIDE_SHEET),
     GROUP("group", null, null, TourMock.GROUP),
     GARAGE("garage", TourTarget.GARAGE, Page.YOU, null),
@@ -181,7 +178,6 @@ private val TourStep.title: StringResource
         TourStep.SEARCH -> Res.string.tour_search_title
         TourStep.PLAN -> Res.string.tour_plan_title
         TourStep.NAVIGATE -> Res.string.tour_navigate_title
-        TourStep.OFFLINE -> Res.string.tour_offline_title
         TourStep.SHARE -> Res.string.tour_share_title
         TourStep.GROUP -> Res.string.tour_group_title
         TourStep.GARAGE -> Res.string.tour_garage_title
@@ -198,7 +194,6 @@ private val TourStep.text: StringResource
         TourStep.SEARCH -> Res.string.tour_search_text
         TourStep.PLAN -> Res.string.tour_plan_text
         TourStep.NAVIGATE -> Res.string.tour_navigate_text
-        TourStep.OFFLINE -> Res.string.tour_offline_text
         TourStep.SHARE -> Res.string.tour_share_text
         TourStep.GROUP -> Res.string.tour_group_text
         TourStep.GARAGE -> Res.string.tour_garage_text
@@ -215,7 +210,6 @@ private val TourStep.icon: ImageVector
         TourStep.SEARCH -> AppIcons.Search
         TourStep.PLAN -> AppIcons.Map
         TourStep.NAVIGATE -> AppIcons.Route
-        TourStep.OFFLINE -> AppIcons.Download
         TourStep.SHARE -> AppIcons.Share
         TourStep.GROUP -> AppIcons.Group
         TourStep.GARAGE -> AppIcons.Moto

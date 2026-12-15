@@ -73,7 +73,6 @@ import io.github.nanunic9379.rideplan.resources.ride_days_stops
 import io.github.nanunic9379.rideplan.resources.ride_fuel_tolls
 import io.github.nanunic9379.rideplan.resources.ride_how_to_ride
 import io.github.nanunic9379.rideplan.resources.ride_long_rides
-import io.github.nanunic9379.rideplan.resources.ride_offline_row
 import io.github.nanunic9379.rideplan.resources.ride_options_done
 import io.github.nanunic9379.rideplan.resources.ride_options_none
 import io.github.nanunic9379.rideplan.resources.ride_options_row
@@ -122,11 +121,11 @@ import kotlin.math.max
  * The pages behind the two rows of the ride sheet (#498). "Options" opens [OPTIONS]; "Things to
  * know" opens [KNOW]; the rest are reached from those two, one tap deeper, in the same sheet.
  */
-enum class RidePage { OPTIONS, KNOW, DAYS, FUEL_TOLLS, OFFLINE, SAVED }
+enum class RidePage { OPTIONS, KNOW, DAYS, FUEL_TOLLS, SAVED }
 
 private val RidePage.parent: RidePage?
     get() = when (this) {
-        RidePage.DAYS, RidePage.FUEL_TOLLS, RidePage.OFFLINE -> RidePage.OPTIONS
+        RidePage.DAYS, RidePage.FUEL_TOLLS -> RidePage.OPTIONS
         else -> null
     }
 
@@ -136,7 +135,6 @@ private val RidePage.title: StringResource
         RidePage.KNOW -> Res.string.know_title
         RidePage.DAYS -> Res.string.ride_days_stops
         RidePage.FUEL_TOLLS -> Res.string.ride_fuel_tolls
-        RidePage.OFFLINE -> Res.string.ride_offline_row
         RidePage.SAVED -> Res.string.card_saved
     }
 
@@ -154,8 +152,6 @@ internal class RideSheetEnv(
     val tollEstimate: Boolean,
     val onTollEstimate: ((Boolean) -> Unit)?,
     val tollRates: Map<String, TollRates.Rate>,
-    val offlineMap: @Composable (Ride) -> Unit,
-    val offlineSummary: (@Composable (Ride) -> String?)?,
     val fallbackName: String,
     val shareFiles: ((List<Pair<String, String>>) -> Unit)?,
     val saved: @Composable () -> Unit,
@@ -327,7 +323,6 @@ internal fun RideSheetPages(env: RideSheetEnv) {
                             FuelSection(state, env.routeActions, env.bike, env.fuelCost)
                             io.github.nanunic9379.rideplan.route.TollEstimateSection(ride, env.tollEstimate, env.onTollEstimate, env.tollRates)
                         }
-                        RidePage.OFFLINE -> if (state.route == RouteState.Idle && !Stages.active(ride)) env.offlineMap(ride)
                         RidePage.SAVED -> env.saved()
                     }
                 }
@@ -407,24 +402,21 @@ private fun OptionsPage(env: RideSheetEnv, onCustom: () -> Unit) {
     }
     val days = remember(ride) { if (Stages.active(ride)) Stages.split(ride).size.coerceAtLeast(1) else 1 }
     val toll = rememberTollEstimate(ride, env.tollRates)
-    val offline = env.offlineSummary?.invoke(ride)
     val showDays = ride.line.size >= 2
     val showFuel = actions != null && !ride.straightLines
-    val showOffline = env.offlineSummary != null && !ride.straightLines
-    if (showDays || showFuel || showOffline) {
+    if (showDays || showFuel) {
         Column {
             SectionTitle(stringResource(Res.string.ride_long_rides))
             if (showDays) LinkRow(
                 stringResource(Res.string.ride_days_stops),
                 pluralStringResource(Res.plurals.ride_days_count, days, days),
-                last = !showFuel && !showOffline,
+                last = !showFuel,
             ) { state.sheetPage = RidePage.DAYS }
             if (showFuel) LinkRow(
                 stringResource(Res.string.ride_fuel_tolls),
                 toll?.takeIf { env.tollEstimate }?.let { stringResource(Res.string.ride_cost_about, moneyText(it.roundedCost.toString(), it.currency)) },
-                last = !showOffline,
+                last = true,
             ) { state.sheetPage = RidePage.FUEL_TOLLS }
-            if (showOffline) LinkRow(stringResource(Res.string.ride_offline_row), offline, last = true) { state.sheetPage = RidePage.OFFLINE }
         }
     }
 }
@@ -491,7 +483,6 @@ private fun DaysPage(env: RideSheetEnv) {
         fallbackName = env.fallbackName,
         onChange = { state.ride = it },
         share = env.shareFiles,
-        offlineDay = { if (state.route == RouteState.Idle) env.offlineMap(it) },
     )
 }
 

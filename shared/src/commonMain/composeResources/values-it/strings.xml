@@ -476,12 +476,14 @@
     <string name="wifi_only_text">I dati stradali possono pesare decine di MB: sulla rete mobile l’app chiede prima</string>
     <string name="route_auto_fetching">Prendo i dati stradali per %1$s… %2$s di %3$s</string>
     <string name="auto_data_title">Dati stradali automatici</string>
-    <string name="auto_data_text">Quello che serve al giro viene scaricato mentre si calcola il percorso e rimosso quando chiudi il giro, se nessun giro salvato da fare ne ha ancora bisogno</string>
+    <string name="auto_data_text">Quello che serve al giro viene scaricato mentre si calcola il percorso e rimosso quando chiudi il giro</string>
     <string name="auto_mobile_title">Download automatici sulla rete mobile</string>
     <string name="auto_mobile_never">Mai</string>
     <string name="auto_mobile_small">Fino a 50 MB</string>
     <string name="auto_mobile_always">Sempre</string>
     <string name="auto_mobile_note">I download più grandi aspettano te: la scheda del giro mostra la dimensione e un pulsante.</string>
+    <string name="background_data_title">Scarica in anticipo con i dati mobili</string>
+    <string name="background_data_text">Durante la navigazione dati stradali e mappa dei tratti davanti a te vengono scaricati da soli, dal più vicino, e rimossi quando finisci. Con i dati mobili si scaricano solo pochi tratti avanti; se disattivato: solo con il Wi-Fi.</string>
     <string name="route_mobile_ask">Sei sulla rete mobile. Scarico lo stesso i dati stradali? Usano circa %1$s del tuo traffico dati.</string>
     <string name="route_mobile_confirm">Scarica con la rete mobile</string>
     <string name="route_mobile_wait">Aspetto il Wi-Fi</string>
@@ -491,7 +493,7 @@
     <string name="mapdata_none_text">RidePlan scarica solo le strade intorno ai tuoi giri, quando ne calcola uno.</string>
     <string name="mapdata_used">Usati</string>
     <string name="mapdata_auto">%1$s scaricati in automatico</string>
-    <string name="mapdata_auto_note">%1$s sono stati scaricati in automatico per i tuoi giri. Vengono rimossi quando nessun giro ancora da fare li usa; i dati che hai scaricato tu restano.</string>
+    <string name="mapdata_auto_note">%1$s sono stati scaricati in automatico per i tuoi giri. Vengono rimossi quando chiudi il giro o finisci la navigazione; i dati che hai scaricato tu restano.</string>
     <string name="mapdata_date">Dati del %1$s</string>
     <string name="mapdata_stale">Più vecchi di 90 giorni</string>
     <string name="mapdata_update">Aggiorna dati stradali (%1$s)</string>
@@ -808,27 +810,6 @@
     <string name="country_xk">Kosovo</string>
     <string name="country_cy">Cipro</string>
     <string name="country_tr">Turchia</string>
-    <string name="ridemap_title">Mappa senza segnale</string>
-    <string name="ridemap_size">La mappa lungo la strada, %3$s per lato: %1$s riquadri, circa %2$s. Funziona senza segnale.</string>
-    <string name="ridemap_reduced">Con il massimo dettaglio questa mappa sarebbe %1$s, più di quanto permette un download. Con meno dettaglio (nello zoom più vicino mancano alcune stradine): %2$s riquadri, circa %3$s.</string>
-    <string name="ridemap_too_long">Questo giro è troppo lungo per un solo download della mappa: anche con meno dettaglio sono circa %1$s, il limite è %2$s. Dividilo in tappe per salvare la mappa.</string>
-    <string name="ridemap_download">Scarica la mappa di questo giro</string>
-    <string name="ridemap_download_less">Scarica con meno dettaglio</string>
-    <string name="ridemap_mobile_ask">Sei sulla rete mobile. Scarico lo stesso la mappa? Usa circa %1$s del tuo traffico dati.</string>
-    <string name="ridemap_downloading">Download della mappa: %1$s di %2$s riquadri, %3$s</string>
-    <string name="ridemap_saved">Mappa salvata, funziona senza segnale. %1$s sul telefono.</string>
-    <string name="ridemap_saved_less">Mappa salvata con meno dettaglio, funziona senza segnale. %1$s sul telefono.</string>
-    <string name="ridemap_stale">I dati della mappa sono stati aggiornati dopo il salvataggio: senza segnale potrebbe non comparire. Scaricala di nuovo per sicurezza.</string>
-    <string name="ridemap_update">Aggiorna la mappa</string>
-    <string name="ridemap_interrupted">Il download della mappa si è fermato prima della fine.</string>
-    <string name="ridemap_resume">Riprendi il download</string>
-    <string name="ridemap_err_network">Non è stato possibile scaricare la mappa. Controlla la connessione e riprova.</string>
-    <string name="ridemap_err_limit">La mappa è risultata più grande di quanto permette un download ed è stata fermata. Dividi il giro in tappe.</string>
-    <string name="ridemap_err_other">Non è stato possibile scaricare la mappa: %1$s</string>
-    <string name="ridemap_busy">Un’altra mappa è in download. Aspetta che finisca.</string>
-    <string name="ridemap_delete">Elimina la mappa</string>
-    <string name="ridemap_attribution">Mappa © contributori di OpenStreetMap, OpenFreeMap</string>
-    <string name="mapdata_ride_map">Mappa senza segnale: %1$s</string>
     <!-- Nostr, condivisione pubblica (#3, #11) -->
     <string name="nostr_title">Pubblica su Nostr</string>
     <string name="nostr_settings_sub">Giri pubblici, spento</string>
@@ -970,31 +951,6 @@
     <string name="nav_resume">Riprendi</string>
     <string name="nav_notice_channel">Navigazione</string>
     <string name="nav_notice_stop">Ferma navigazione</string>
-    <string name="ready_title_ok">Pronto senza campo</string>
-    <string name="ready_ok_text">Mappa, dati stradali per ricalcolare il percorso, distributori e chiusure sono sul telefono.</string>
-    <string name="ready_title_missing">Non pronto senza campo</string>
-    <string name="ready_missing">Manca: %1$s.</string>
-    <string name="ready_part_road">dati stradali</string>
-    <string name="ready_part_map">mappa</string>
-    <string name="ready_part_map_update">aggiornamento mappa</string>
-    <string name="ready_why">I dati stradali permettono all’app di trovare un nuovo percorso se esci da questo senza segnale. La mappa tiene le strade sullo schermo.</string>
-    <string name="ready_map_size">La mappa pesa circa %1$s.</string>
-    <string name="ready_get_all">Scarica ciò che manca</string>
-    <string name="ready_checking">Controllo cosa c’è sul telefono…</string>
-    <string name="ready_looking_up">Cerco cosa scaricare…</string>
-    <string name="ready_mobile_ask">Sei su rete mobile. Scaricare ciò che manca? Usa circa %1$s del tuo piano dati.</string>
-    <string name="ready_downloading_road">Scarico i dati stradali: %1$s di %2$s</string>
-    <string name="ready_downloading_map">Scarico la mappa…</string>
-    <string name="ready_err_network">Il download non è riuscito. Controlla la connessione e riprova.</string>
-    <string name="ready_err_space">Spazio libero insufficiente sul telefono per i dati stradali.</string>
-    <string name="ready_err_other">Il download non è riuscito: %1$s</string>
-    <string name="ready_not_covered">Per questa zona non ci sono ancora dati stradali: senza campo l’app non può trovare un nuovo percorso.</string>
-    <string name="ready_map_too_long">Il giro è troppo lungo per un solo download della mappa: dividilo in tappe.</string>
-    <string name="nav_offline_title">Non pronto senza campo</string>
-    <string name="nav_offline_text">Manca: %1$s. I dati stradali permettono all’app di trovare un nuovo percorso se esci da questo senza segnale. Scaricali ora: restano sul telefono. Se navighi comunque, senza segnale la mappa può restare vuota.</string>
-    <string name="nav_offline_download">Scarica ora</string>
-    <string name="nav_offline_download_size">Scarica ora (%1$s)</string>
-    <string name="nav_offline_anyway">Naviga comunque</string>
     <string name="offroad_legend_zoom">Avvicina la mappa per vederle.</string>
     <string name="share_qr_deviation">Il QR semplifica questa traccia: può scostarsi fino a %1$s dall’originale.</string>
     <string name="share_qr_deviation_far">Per la traccia esatta invia il file GPX.</string>
@@ -1066,7 +1022,7 @@
     <string name="whats_new_418_tour">Un nuovo tour guidato indica i pulsanti veri: avvialo da qui o da Info e aggiornamenti.</string>
     <string name="whats_new_generic">Correzioni e miglioramenti.</string>
     <string name="whats_new_493_group">Giri in gruppo: il pulsante Gruppo mostra ogni motociclista con la sua velocità. Raggiungi un motociclista o prendi la strada più veloce, poi torna al percorso del gruppo.</string>
-    <string name="whats_new_493_pip">Se esci dall'app mentre navighi, una piccola finestra mobile continua a mostrare la prossima svolta.</string>
+    <string name="whats_new_493_pip">Se esci dall'app mentre navighi, una piccola finestra mobile continua a mostrare la prossima svolta. Dati stradali e mappa del tratto davanti a te vengono scaricati da soli mentre guidi e rimossi alla fine.</string>
     <string name="whats_new_493_prices">Le stime di carburante e pedaggi usano prezzi aggiornati ogni giorno. Un prezzo scritto da te non viene mai cambiato.</string>
     <string name="whats_new_493_coverage">Dati stradali per Balcani e Turchia, e l'app indica i paesi di un giro che non hanno ancora dati stradali.</string>
     <string name="whats_new_493_fuel">I distributori dei dati stradali scaricati compaiono sulla mappa, raggruppati in bolle quando allontani lo zoom.</string>
@@ -1265,7 +1221,7 @@
     <!-- Automatic cleanup of unused map data (#266) -->
     <string name="mapdata_cleanup_title">Rimuovi i dati mappa inutilizzati</string>
     <string name="mapdata_cleanup_never">Mai</string>
-    <string name="mapdata_cleanup_off_note">Mappe e dati stradali scaricati restano sul telefono finché non li elimini.</string>
+    <string name="mapdata_cleanup_off_note">I dati stradali scaricati restano sul telefono finché non li elimini.</string>
     <string name="mapdata_cleanup_reclaim">%1$s verranno rimossi al prossimo avvio di RidePlan.</string>
     <string name="mapdata_cleanup_nothing">Per ora non c’è nulla da rimuovere.</string>
     <string name="mapdata_cleanup_due">Verrà rimosso al prossimo avvio</string>
@@ -1275,8 +1231,8 @@
         <item quantity="other">%1$d giorni</item>
     </plurals>
     <plurals name="mapdata_cleanup_note">
-        <item quantity="one">All’avvio RidePlan rimuove mappe e dati stradali non usati da %1$d giorno. Vengono rimossi solo dati che si possono riscaricare: giri, impostazioni e altri dati restano, come tutto ciò che serve al giro aperto o in navigazione.</item>
-        <item quantity="other">All’avvio RidePlan rimuove mappe e dati stradali non usati da %1$d giorni. Vengono rimossi solo dati che si possono riscaricare: giri, impostazioni e altri dati restano, come tutto ciò che serve al giro aperto o in navigazione.</item>
+        <item quantity="one">All’avvio RidePlan rimuove i dati stradali non usati da %1$d giorno. Vengono rimossi solo dati che si possono riscaricare: giri, impostazioni e altri dati restano, come tutto ciò che serve al giro aperto o in navigazione.</item>
+        <item quantity="other">All’avvio RidePlan rimuove i dati stradali non usati da %1$d giorni. Vengono rimossi solo dati che si possono riscaricare: giri, impostazioni e altri dati restano, come tutto ciò che serve al giro aperto o in navigazione.</item>
     </plurals>
     <plurals name="mapdata_unused_days">
         <item quantity="one">Inutilizzato da %1$d giorno</item>
@@ -1300,9 +1256,7 @@
     <string name="tour_plan_title">Pianifica un giro sulla mappa</string>
     <string name="tour_plan_text">Tocca la mappa o cerca un luogo per aggiungere tappe: il percorso segue le strade. Scegli una modalità di guida e la tua moto imposta le regole, per esempio niente autostrade sotto i 150 cc. Senza idee? “Anello da qui” trova un giro circolare della lunghezza che vuoi. Il pulsante dei livelli accende distributori, punti foto, strade sterrate e altro.</string>
     <string name="tour_navigate_title">Navigazione</string>
-    <string name="tour_navigate_text">Guida vocale con l'orario di arrivo alla prossima tappa e un avviso quando l'autonomia è bassa. Alla fine, Segna come fatto salva l'uscita nel diario delle uscite. Se esci dall'app, una piccola finestra continua a mostrare la prossima svolta.</string>
-    <string name="tour_offline_title">Pronto senza campo</string>
-    <string name="tour_offline_text">Scarica la mappa e i dati stradali di un giro prima di partire: il percorso, e anche un nuovo percorso, funzionano senza campo. La trovi in Opzioni, sotto Per giri lunghi.</string>
+    <string name="tour_navigate_text">Guida vocale con l'orario di arrivo alla prossima tappa e un avviso quando l'autonomia è bassa. Alla fine, Segna come fatto salva l'uscita nel diario delle uscite. Se esci dall'app, una piccola finestra continua a mostrare la prossima svolta. Dati stradali e mappa del tratto davanti a te vengono scaricati da soli mentre guidi e rimossi alla fine.</string>
     <string name="tour_share_title">Condivisione e zone private</string>
     <string name="tour_share_text">Condividi un giro come file GPX, codice QR o link. Aggiungi casa come zona privata e viene esclusa da tutto ciò che condividi.</string>
     <string name="tour_group_title">In gruppo</string>
@@ -1901,7 +1855,6 @@
     <string name="ride_long_rides">Per giri lunghi</string>
     <string name="ride_days_stops">Giorni e soste</string>
     <string name="ride_fuel_tolls">Carburante e pedaggi</string>
-    <string name="ride_offline_row">Senza campo</string>
     <string name="ride_cost_about">≈ %1$s</string>
     <string name="ride_summary_no_motorways">niente autostrade</string>
     <string name="ride_summary_no_tolls">niente pedaggi</string>
@@ -1974,6 +1927,7 @@
     <string name="lean_max_short">max %1$d°</string>
     <string name="whats_new_530_calmer_stats">Statistiche più calme: un solo numero grande per l’anno, tre riquadri e i km mese per mese. Giri preferiti, mese per mese e andamento della tecnica hanno pagine loro. Un’uscita mostra la strada e tre numeri; tutti i dati, curve e piega, il confronto e la qualità della registrazione sono a un tocco, e i file sono nel menu ⋮.</string>
     <string name="whats_new_532_rides_list">Elenco dei giri più ordinato: i tuoi giri in tre gruppi, Ricevuti, Da fare e Fatti, con una riga più compatta e un ⋮ per condividi, rinomina, l'ho fatto, preferiti, schermata Home ed elimina (funziona anche la pressione prolungata). Ricerca e filtri compaiono quando i giri sono tanti. La pagina del giro tiene un solo pulsante per la mappa e raccoglie tappe, scheda del giro, note e storico in una scheda. Un giro registrato dal telefono si apre con distanza, tempo in movimento e media, Statistiche e Rifallo.</string>
+    <string name="whats_new_533_background_data">Niente più download a mano: quando avvii la navigazione, RidePlan scarica da solo dati stradali e mappa davanti a te, dal tratto più vicino, e li rimuove quando finisci. La riga Senza campo nelle Opzioni percorso non c’è più. Se il segnale cade prima che un tratto arrivi, un nuovo percorso lì segue la linea pianificata. Un interruttore in Impostazioni, Mappe e percorsi, controlla lo scarico con i dati mobili.</string>
     <string name="curve_show_details">Grafico e provenienza dei dati</string>
     <string name="curve_hide_details">Nascondi grafico e fonti</string>
     <string name="report_options">Opzioni</string>

@@ -76,7 +76,6 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.routeChoicesInStableOrder
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.Stop
-import io.github.nanunic9379.rideplan.route.RideMap
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
@@ -403,7 +402,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         cleanUnusedMapData()
-        session.watchAutoData()
+        session.watchAutoData { navigation.lastKnownPosition() }
         val backupActions = BackupActions(
             save = { password ->
                 pendingBackupPassword = password
@@ -480,8 +479,8 @@ class MainActivity : ComponentActivity() {
             exportAll = { exportRides.launch("rideplan-rides.zip") },
             language = if (Build.VERSION.SDK_INT >= 33) languageActions() else null,
             mapData = MapDataActions(
-                list = { router.mapData() + session.rideMaps.items(openRideMapKeys()) },
-                delete = { item -> if (session.rideMaps.isRideMap(item)) session.rideMaps.delete(item) else { cancelRoute(); router.delete(item) } },
+                list = { router.mapData() },
+                delete = { item -> cancelRoute(); router.delete(item) },
                 freeBytes = router::freeBytes,
                 mustAskForMobile = ::mustAskForMobile,
                 update = { item, mobileConfirmed, finished ->
@@ -512,7 +511,6 @@ class MainActivity : ComponentActivity() {
             updates = updateActions(lifecycleScope),
             backgroundUpdateChecksAvailable = BuildConfig.FLAVOR == "github" && !BuildConfig.DEBUG,
             region = android.content.res.Resources.getSystem().configuration.locales[0].country.ifEmpty { null },
-            rideMap = session.rideMaps.actions.also { session.rideMaps.mustAskForMobile = ::mustAskForMobile },
             nostr = nostr,
             emergency = emergencyAccess(),
             voiceCommandsAvailable = AndroidVoiceInput.phoneAvailable(this),
@@ -1022,10 +1020,6 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    /** Keys of the saved maps needed by the ride on screen or being navigated (#266). */
-    private fun openRideMapKeys(): Set<String> =
-        rides.ride?.takeIf { !it.straightLines && it.track.isNotEmpty() }?.let { setOf(RideMap.rideKey(it.track)) }.orEmpty()
-
     /**
      * Automatic cleanup of unused map and road data (#266), once per run of the app, when the
      * app starts: the rider chose the period in Downloaded map data. It waits (and tries again at
@@ -1038,8 +1032,7 @@ class MainActivity : ComponentActivity() {
         session.mapCleanupDone = true
         lifecycleScope.launch {
             val roads = withContext(Dispatchers.IO) { runCatching { router.removeUnused(days) }.getOrDefault(0L) }
-            val maps = runCatching { session.rideMaps.removeUnused(days, emptySet()) }.getOrDefault(0L)
-            if (BuildConfig.DEBUG) android.util.Log.i("MapCleanup", "removed ${roads + maps} bytes after $days days")
+            if (BuildConfig.DEBUG) android.util.Log.i("MapCleanup", "removed $roads bytes after $days days")
         }
     }
 

@@ -13,15 +13,20 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.route.AreasDownload
 import io.github.nanunic9379.rideplan.route.AutoData
 import io.github.nanunic9379.rideplan.route.AutoDataLedger
-import io.github.nanunic9379.rideplan.route.DataDownload
+import io.github.nanunic9379.rideplan.route.BackgroundData
 import io.github.nanunic9379.rideplan.route.CellsDownload
-import io.github.nanunic9379.rideplan.route.ReadyOfflineActions
+import io.github.nanunic9379.rideplan.route.DataDownload
+import io.github.nanunic9379.rideplan.route.PublishedArea
 import io.github.nanunic9379.rideplan.route.RegionDownload
-import io.github.nanunic9379.rideplan.route.RoutingRegion
+import io.github.nanunic9379.rideplan.route.RideMap
+import io.github.nanunic9379.rideplan.route.RouteError
+import io.github.nanunic9379.rideplan.route.RouteException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,16 +70,19 @@ class Session(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Automatic road data (#418), once per run of the app: when the ride on screen is closed, the
-     * packs fetched by themselves for it go, except those a saved ride still to ride or the home
-     * area needs; the same when a saved ride is deleted or ridden; when a navigation starts, the
-     * road data along the ride is fetched if missing, so re-routing works without signal. The
-     * cleanup runs even with "Get road data automatically" off: it only touches what was fetched
-     * by itself earlier.
+     * Automatic road data (#418, #521), once per run of the app. When the ride on screen is closed,
+     * the packs fetched by themselves for it go (nothing else keeps road data: saved rides do not).
+     * While navigating, the road data and the map along the road are fetched in the background,
+     * the stretch nearest to the rider first and the rest in order ([startNavigationData]); when
+     * the navigation ends they go, and so after a crash at the next start. The cleanup runs even
+     * with "Get road data automatically" off: it only touches what was fetched by itself earlier.
+     * [position]: where the rider is now, without asking for it.
      */
-    fun watchAutoData() {
+    fun watchAutoData(position: () -> LatLon?) {
         if (autoDataWatched) return
         autoDataWatched = true
+        // Whatever a killed navigation left: the maps now, the road data with the first cleanup below.
+        rideMaps.sweepLeftovers()
         viewModelScope.launch {
             var first = true
             snapshotFlow { rides.ride == null }.distinctUntilChanged().collect { closed ->
@@ -86,27 +94,18 @@ class Session(app: Application) : AndroidViewModel(app) {
             }
         }
         viewModelScope.launch {
-            // A saved ride deleted, or ridden: its data may go now, not only when a ride closes.
-            snapshotFlow { store?.data?.rides?.map { it.id to it.ridden.isEmpty() }?.toSet() }
-                .distinctUntilChanged().drop(1).collect {
-                    // Never in the middle of a navigation: the ride on screen keeps its data anyway,
-                    // and the cleanup closes the routing engine.
-                    if (!rides.navigating) cleanAutoData { it }
-                }
-        }
-        viewModelScope.launch {
+            var wasNavigating = false
             snapshotFlow { rides.navigating }.distinctUntilChanged().collect { navigating ->
-                if (navigating) rides.ride?.let { prefetch(it) }
+                if (navigating) rides.ride?.let { startNavigationData(it, position) }
+                else if (wasNavigating) endNavigationData()
+                wasNavigating = navigating
             }
         }
     }
 
     private suspend fun cleanAutoData(release: (AutoDataLedger) -> AutoDataLedger) {
-        val data = store?.data ?: return
         val open = rides.ride?.let(::ridePoints)
-        val routes = AutoData.keptRoutes(data.rides, open, System.currentTimeMillis())
-        val home = AutoData.home(data.rides.mapNotNull { r -> r.stops.firstOrNull()?.let { LatLon(it.lat, it.lon) } })
-        val freed = withContext(Dispatchers.IO) { runCatching { router.releaseAndClean(release, routes, home) }.getOrDefault(0L) }
+        val freed = withContext(Dispatchers.IO) { runCatching { router.releaseAndClean(release, listOfNotNull(open)) }.getOrDefault(0L) }
         if (BuildConfig.DEBUG && freed > 0) android.util.Log.i("AutoData", "removed $freed bytes")
     }
 
@@ -114,53 +113,116 @@ class Session(app: Application) : AndroidViewModel(app) {
     private fun ridePoints(ride: Ride): List<LatLon> =
         if (ride.route == null && ride.track.size >= 2) AutoData.sample(ride.track) else ride.stops.map { it.point }
 
-    /** Silent, never in the way of the navigation: any failure only leaves the data missing. */
-    private suspend fun prefetch(ride: Ride) {
-        val points = ridePoints(ride)
-        if (points.isEmpty()) return
-        withContext(Dispatchers.IO) {
-            runCatching {
-                if (router.localData(points, strict = false) != null) return@runCatching
-                val published = router.publishedAreas(points) ?: return@runCatching
-                val plan = router.plan(published, points) ?: return@runCatching
-                if (autoDecision(plan) != AutoData.Decision.AUTO) return@runCatching
-                when (plan) {
-                    is CellsDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.OPEN_RIDE)
-                    is AreasDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.OPEN_RIDE)
-                    is RegionDownload -> Unit
-                }
+    /** Fetching along the road while navigating; null when it is not running. */
+    private var navigationData: Job? = null
+
+    /** The rider allows background fetching on mobile data (#521). */
+    private fun onMobile(): Boolean = store?.data?.settings?.backgroundOnMobile != false
+
+    /**
+     * Navigation started (#521): the road data and the map of each stretch of the road are fetched
+     * in the background, nearest first, never in the way of the navigation. Where the signal goes
+     * before a stretch arrives, rerouting there follows the planned line (no data, no new route).
+     */
+    private fun startNavigationData(ride: Ride, position: () -> LatLon?) {
+        navigationData?.cancel()
+        navigationData = null
+        if (ride.straightLines || ride.track.size < 2) return
+        val stretches = BackgroundData.stretches(ride.track)
+        rideMaps.keepTemporary()
+        navigationData = viewModelScope.launch(Dispatchers.IO) {
+            if (store?.data?.settings?.autoRoadData != false) launch { along(stretches, position, roadData(ride)) }
+            launch { along(stretches, position, map(ride)) }
+        }
+    }
+
+    /** Navigation ended: what was fetched for it goes (the maps after a short while, see [RideMapDownloads.clearTemporary]). */
+    private fun endNavigationData() {
+        val running = navigationData
+        navigationData = null
+        rideMaps.clearTemporary()
+        viewModelScope.launch {
+            running?.cancelAndJoin()
+            cleanAutoData { it.release(AutoData.NAVIGATION) }
+        }
+    }
+
+    /**
+     * Calls [fetch] for the next stretch until none is left (see [BackgroundData.next]): true = the
+     * stretch is done (or there is nothing to get there), false = try again later, e.g. no signal.
+     */
+    private suspend fun along(stretches: List<BackgroundData.Stretch>, position: () -> LatLon?, fetch: suspend (BackgroundData.Stretch) -> Boolean) {
+        val done = HashSet<Int>()
+        var progress = 0.0
+        var failures = 0
+        while (true) {
+            progress = BackgroundData.progressKm(stretches, position(), progress)
+            if (BackgroundData.finished(stretches, done, progress)) return
+            val stretch = BackgroundData.next(stretches, done, progress, metered(), onMobile())
+            if (stretch == null) {
+                delay(BackgroundData.IDLE_MS)
+                continue
+            }
+            val ok = try {
+                fetch(stretch)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A full phone: nothing more can be fetched. Anything else (no signal): later.
+                if ((e as? RouteException)?.error == RouteError.NO_SPACE) return
+                false
+            }
+            if (ok) {
+                done += stretch.index
+                failures = 0
+            } else {
+                delay(BackgroundData.retryMs(++failures))
             }
         }
     }
 
-    /** Maps saved for rides, for use without signal (#1). */
-    val rideMaps by lazy { RideMapDownloads(app, viewModelScope).also { it.actions.ready = readyOffline(it) } }
-
-    /** "Ready without signal" (#67): the road data of the ride, then its map, behind one button. */
-    private fun readyOffline(maps: RideMapDownloads) = ReadyOfflineActions(
-        rideMap = maps.actions,
-        scope = viewModelScope,
-        hasRoadData = { points -> withContext(Dispatchers.IO) { router.localData(points, strict = false) != null } },
-        planRoadData = { points ->
+    /** The road data of a stretch, within the rider's network rules ([autoDecision], [onMobile]). */
+    private fun roadData(ride: Ride): suspend (BackgroundData.Stretch) -> Boolean {
+        var published: List<PublishedArea>? = null
+        val whole = AutoData.sample(ride.track)
+        return { stretch ->
             withContext(Dispatchers.IO) {
-                // Only on the rider's button: the road data already fetched for this ride is theirs now (#418).
-                runCatching { router.adopt(points) }
-                val published = router.publishedAreas(points)
-                if (published != null) router.plan(published, points)
-                else RoutingRegion.bestFor(router.published(), points)?.let(::RegionDownload)
-            }
-        },
-        downloadRoadData = { data, progress ->
-            withContext(Dispatchers.IO) {
-                when (data) {
-                    is RegionDownload -> router.download(data.region, isActive = { isActive }, progress)
-                    is CellsDownload -> router.download(data, isActive = { isActive }, progress)
-                    is AreasDownload -> router.download(data, isActive = { isActive }, progress)
+                val points = AutoData.sample(stretch.points, STRETCH_POINTS)
+                if (router.localData(points, strict = false) != null) return@withContext true
+                // Where the cells are published: read once, online; no signal throws and tries again later.
+                val areas = published ?: router.publishedAreas(whole)?.also { published = it } ?: return@withContext true
+                val plan = router.plan(areas, points) ?: return@withContext true
+                if ((plan is CellsDownload && plan.packs.isEmpty()) || (plan is AreasDownload && plan.ready)) return@withContext true
+                if (plan is RegionDownload || autoDecision(plan) != AutoData.Decision.AUTO) return@withContext false
+                when (plan) {
+                    is CellsDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION)
+                    is AreasDownload -> router.download(plan, isActive = { isActive }, progress = {}, holder = AutoData.NAVIGATION)
+                    is RegionDownload -> Unit
                 }
+                true
             }
-        },
-        mustAskForMobile = { maps.mustAskForMobile() },
-    )
+        }
+    }
+
+    /** The map tiles of a stretch: a temporary pack, used by the map as soon as it is there. */
+    private fun map(ride: Ride): suspend (BackgroundData.Stretch) -> Boolean = { stretch ->
+        val offer = withContext(Dispatchers.Default) { RideMap.offer(stretch.points) }
+        val plan = when (offer) {
+            is RideMap.Offer.Full -> offer.plan
+            is RideMap.Offer.Reduced -> offer.plan
+            else -> null
+        }
+        // Nothing to fetch for a stretch that fits no download: the map comes from the network.
+        plan == null || rideMaps.fetch(RideMap.rideKey(stretch.points), ride.name, plan)
+    }
+
+    /** Maps along the road while navigating (#521): temporary, removed when it ends. */
+    val rideMaps by lazy { RideMapDownloads(app, viewModelScope) }
+
+    private companion object {
+        /** At most this many points of a stretch are used to find its road data cells. */
+        const val STRETCH_POINTS = 12
+    }
 }
 
 /** The last viewed map area (Explore): a small preference file, never in the backup. */

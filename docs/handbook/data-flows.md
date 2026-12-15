@@ -21,16 +21,17 @@ Source: [`seq-route-planning.mmd`](https://github.com/NanuNic9379/RidePlan/blob/
   fixed safety settings are always sent ([ROUTING.md](../ROUTING.md)). Very long rides are split to
   stay under Valhalla's distance limit.
 
-## Offline download: ready without signal
+## Without signal: data fetched while navigating
 
-![Sequence: road data then ride map download](../assets/diagrams/seq-offline-download.svg)
-
-Source: [`seq-offline-download.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/seq-offline-download.mmd).
-
-- `ReadyOffline` reports what a ride lacks: `ROAD_DATA`, `MAP` (not saved or half downloaded) or
-  `MAP_UPDATE` (OpenFreeMap has published newer tiles).
-- The map corridor is the set of zoom-14 tiles within 5 km of the track plus their parents down to
-  zoom 5, with the highest max zoom that stays within 3,000 tiles and 50 MB
+- While navigating, `Session` cuts the calculated road into stretches (`BackgroundData`) and, for
+  each one, nearest to the rider first, fetches its road data (`RouteService`, packs from the GitHub
+  Release of the area) and its map (`RideMapDownloads`, a temporary MapLibre pack from OpenFreeMap).
+  A stretch that fails for lack of signal is tried again later.
+- When navigation ends, the road data packs fetched for it (the `navigation` holder in the
+  `AutoData` ledger) and the temporary maps are deleted; at the next start of the app whatever a
+  killed navigation left goes too. See [the page on data while you ride](../ready-without-signal.md).
+- The map of one stretch is the set of zoom-14 tiles within 5 km of the road plus their parents down
+  to zoom 5, with the highest max zoom that stays within 3,000 tiles and 50 MB
   ([OFFLINE-MAP.md](../OFFLINE-MAP.md)). Requests to OpenFreeMap are limited to four at a time and carry a
   `RidePlan/<version>` user agent.
 - Road-data files come from the GitHub Release of the area; the manifest lists the packs and the app

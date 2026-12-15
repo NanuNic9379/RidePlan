@@ -34,16 +34,18 @@ the Alps. Write the results as a comment on #63 and open one issue per blocker f
 - [ ] Fixed speed cameras show (Italy only) and the alert fires while navigating; turning them
       off in Settings hides them.
 
-## 5. Ready without signal (#67, #68)
+## 5. Without signal (#521)
 
-- [ ] A ride with road data but no saved map shows "Not ready without signal - Missing: map";
-      "Get everything for this ride" downloads it; the sheet then shows "Ready without signal".
-- [ ] A ride with nothing on the phone: one tap gets road data and map, with one mobile-data
-      question if on mobile data.
-- [ ] Tap Navigate on a ride that is not ready: the warning shows with "Download now" and
-      "Navigate anyway". On a ready ride navigation starts at once.
-- [ ] Airplane mode: the saved map shows along the whole ride; leave the route on purpose and
-      check that a new route is found without signal.
+- [ ] Route options has no "Without signal" row, and pressing Go never asks about downloads.
+- [ ] Start navigating a long ride on Wi-Fi: the map along the road is saved stretch by stretch
+      (Settings > Downloaded map data lists road data only, never maps).
+- [ ] Airplane mode in the middle of the ride: the map shows along the stretches already fetched;
+      leave the route on purpose where no road data was fetched: the planned line stays, no crash,
+      no dialog. Where the data was fetched, a new route is found.
+- [ ] Mobile data with "Fetch ahead on mobile data" off: nothing is fetched until Wi-Fi.
+- [ ] End the navigation: after a couple of minutes the temporary maps and road data are gone
+      (storage use in the phone settings goes back down). Kill the app during a navigation:
+      the next start removes them.
 
 ## 6. Navigation with the screen off
 

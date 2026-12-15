@@ -17,8 +17,8 @@ Decisioni di architettura e lacune note sono nei [riferimenti in inglese](../han
 | Valhalla | Motore di calcolo dei percorsi open source, eseguito sul telefono con il profilo per moto. |
 | MapLibre | Motore di visualizzazione della mappa open source; salva anche le mappe offline dei giri. |
 | OpenFreeMap | Servizio gratuito di tile vettoriali usato per la mappa. |
-| Mappa del giro (*ride map*) | La striscia di mappa offline salvata lungo un giro. |
-| Pronto senza campo (*ready without signal*) | Lo stato del giro quando dati stradali e mappa sono entrambi sul telefono. |
+| Mappa del giro (*ride map*) | La mappa offline temporanea di un tratto della strada, scaricata durante la navigazione. |
+| Tratto (*stretch*) | Circa 40 km del percorso calcolato: l'unità scaricata in background durante la navigazione. |
 | Modalità di guida (*riding mode*) | Veloce, Equilibrato o Curve: un tocco imposta tutte le opzioni del percorso. |
 | Zona privata (*private zone*) | Un cerchio intorno a un luogo (casa, garage) tolto da tutto ciò che condividi. |
 | Tipo di tappa (*stop kind*) | Quanto conta il punto esatto di una tappa: fermarsi lì, passare esattamente da un punto trascinato sulla mappa, o solo attraversare un paese. |

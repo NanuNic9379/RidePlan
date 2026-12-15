@@ -12,8 +12,8 @@
 | Valhalla | Open-source routing engine run on the phone with the motorcycle profile. |
 | MapLibre | Open-source map renderer; also stores the offline ride maps. |
 | OpenFreeMap | Free hosted vector tiles used for the map. |
-| Ride map | The offline map corridor saved along one ride. |
-| Ready without signal | The ride screen state when road data and map are both on the phone. |
+| Ride map | The temporary offline map of one stretch of the road, fetched while navigating. |
+| Stretch | About 40 km of the calculated road: the unit fetched in the background while navigating. |
 | Riding mode | Fast, Balanced or Curvy: one tap sets every route switch. |
 | Private zone | A circle around a place (home, garage) cut out of everything the rider shares. |
 | Stop kind | How much the exact point of a stop matters (stop, via point, pass-around...). |
@@ -34,7 +34,7 @@
 | No servers of ours, no accounts | Privacy and no running cost; routes travel rider to rider | [PROJECT.md](../PROJECT.md) |
 | Valhalla on the phone | Only engine of the candidates that runs offline on both platforms and has a curvature cost | [ROUTING.md](../ROUTING.md) |
 | Road data per area in GitHub Releases | Whole-country data is too large; per-cell download with size shown first; no hosting cost | [WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md) |
-| Map from OpenFreeMap, saved per ride | Free, open tiles; bounded download | [OFFLINE-MAP.md](../OFFLINE-MAP.md) |
+| Map from OpenFreeMap, fetched per stretch while navigating | Free, open tiles; bounded download | [OFFLINE-MAP.md](../OFFLINE-MAP.md) |
 | Ride data after `#` in share links | Never sent to a web server | [Data flows](data-flows.md#sharing-and-importing-a-ride) |
 | Nostr relays for public sharing, external signer | No server of ours; the app never holds the key | [social.md](../social.md) |
 | Version code from commit count | Monotonic, so each Release is newer for the updater | [MAINTAINING.md](../MAINTAINING.md) |

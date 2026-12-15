@@ -12,13 +12,11 @@ import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.route.DataDownload
 
 /** A piece of road data on the phone (#21): a region, or all the cells around your rides. */
-/** [rideMap]: a map saved for one ride (#1), with the ride name ("" if it has none). */
 /** [area]: name of the road-data area (#14), only when the phone has cells of more than one. */
 data class MapDataItem(
     val id: String,
     val bytes: Long,
     val isCells: Boolean,
-    val rideMap: String? = null,
     val area: String? = null,
     val osmDate: String? = null,
     val isStale: Boolean = false,
@@ -51,8 +49,6 @@ class PlatformActions(
     val backgroundUpdateChecksAvailable: Boolean = false,
     /** Country of the phone (ISO code, "US"), for the automatic units (#15); null = from the locale. */
     val region: String? = null,
-    /** The map of a ride for use without signal (#1); null = not offered. */
-    val rideMap: io.github.nanunic9379.rideplan.route.RideMapActions? = null,
     /** Public sharing on Nostr (#3, #11); null = not offered. */
     val nostr: io.github.nanunic9379.rideplan.social.NostrService? = null,
     /** Android notification-listener access used only by the opt-in now-playing bubble. */

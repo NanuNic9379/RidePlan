@@ -30,7 +30,7 @@ Source: [`components.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
    screens, theme and motion. Text only through `stringResource`.
 2. **Domain** (`shared`: `ride/`, `route/`, `nav/`, `profile/`, `log/`): pure Kotlin, covered by
    tests in `:shared:testAndroidHostTest`. Examples: `Ride`, `RideLink`, `RideImport`, `PrivateZones`,
-   `RoutingAreas`, `ReadyOffline`, `RideMap` (tile corridor), `Navigator`, `ProfileData`.
+   `RoutingAreas`, `BackgroundData` (what to fetch next while navigating), `RideMap` (tile corridor), `Navigator`, `ProfileData`.
 3. **Platform interfaces** (`shared`): `NavigationPlatform`, `PlatformActions`, relay transport. The
    shared code asks, the platform answers (location, text-to-speech, files, URLs).
 4. **Platform implementations** (`androidApp`): `RouteService`, `NavigationService`,

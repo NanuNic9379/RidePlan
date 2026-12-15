@@ -43,6 +43,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_529_settings_screens
 import io.github.nanunic9379.rideplan.resources.whats_new_530_calmer_stats
 import io.github.nanunic9379.rideplan.resources.whats_new_531_auto_weather
 import io.github.nanunic9379.rideplan.resources.whats_new_532_rides_list
+import io.github.nanunic9379.rideplan.resources.whats_new_533_background_data
 import io.github.nanunic9379.rideplan.resources.whats_new_534_calmer_trends
 import io.github.nanunic9379.rideplan.resources.whats_new_535_calmer_screens
 import io.github.nanunic9379.rideplan.ui.AppIcons
@@ -227,6 +228,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             532,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_532_rides_list)),
+        ),
+        // Road data and map along the road fetched by themselves while navigating, deleted at the end; no manual download (#521).
+        WhatsNewRelease(
+            533,
+            listOf(Highlight(AppIcons.Map, Res.string.whats_new_533_background_data)),
         ),
         // Calmer curve sheet, riding trends, technique trend, track mode and ride report (#522).
         WhatsNewRelease(

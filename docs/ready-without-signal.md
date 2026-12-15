@@ -1,34 +1,56 @@
-# Ready without signal (#67, #68)
+# Without signal: data fetched while you ride (#521, replaces #67, #68)
 
-## What ships
+The rider never downloads anything by hand and the phone does not fill up: what the stretches
+without signal need arrives by itself while navigating and goes away when it ends.
 
-- **Status in the ride sheet** (`route/ReadyOfflineUi.kt`): one line, either "Ready without
-  signal" or "Not ready without signal - Missing: road data, map". Shown above the "Map without
-  signal" section, which keeps the details (size, detail level, delete).
-- **One button**, "Get everything for this ride": asks online which road data cells the ride
-  needs, downloads them, then starts the ride map download. With "Download only on Wi-Fi" on
-  and a metered network it asks **once**, with the total size, and the map does not ask again.
-- **Navigate check** (#68): if the ride is not ready, a dialog says what is missing with
-  "Download now" (with the size when only the map is missing) and "Navigate anyway". A ready
-  ride starts at once; while the check is still running navigation is not held back.
+## What the rider sees
 
-## What "ready" means
+- No "Without signal" row in Route options, no download card, no "Download now / Navigate anyway"
+  question when pressing Go.
+- When navigation starts, the road data (routing cells, which also carry fuel stations and
+  closures) and the map tiles along the road are fetched in the background, in stretches of about
+  40 km: the stretch the rider is on first, then the ones ahead, while there is signal. Each stretch
+  shows on the map as it arrives.
+- When navigation ends, what was fetched for it is deleted. After a crash or a killed app it is
+  deleted at the next start. Saved rides keep no road data on the phone either: opening one
+  fetches what it needs again (at the first route calculation), and closing it removes it.
+- If the signal is lost before a stretch has arrived, the navigation goes on. A new route from
+  there is not possible without road data, so the planned line is followed, as it always was in
+  an area with no data. The app tries the stretch again after 15 s, 30 s, up to every 2 minutes.
 
-Decided in `route/ReadyOffline.kt` (pure code, tested in `ReadyOfflineTest`):
+## Network rules
 
-- **Road data**: the routing cells on the phone cover the ride's stops (a GPX track without
-  stops: its two ends), the same check the app uses to re-route on the move. The cells also
-  carry fuel stations and pass closures / speed cameras, so they are not listed separately.
-- **Map**: a complete saved ride map for this road. A map saved with older OpenFreeMap tiles
-  counts as "map update" missing, since without signal it may not show.
-- A ride too long for one map download stays "not ready"; the button still gets the road data
-  and the map section explains how to split the ride.
+- Road data follows `AutoData.decide`: "Get road data automatically" and, on mobile data, the
+  choice Never / Up to 50 MB / Always, applied to the size of each stretch.
+- Everything in this page has one more switch, "Fetch ahead on mobile data" (Settings, Maps and
+  routes, next to the two above). On: on mobile data only the stretches within 120 km ahead of the
+  rider are fetched, the next ones when the rider has moved on; Wi-Fi fetches the whole road.
+  Off: only on Wi-Fi.
+
+## How it works
+
+Decided in `route/BackgroundData.kt` (pure code, tested in `BackgroundDataTest`):
+
+- `stretches`: the calculated road cut into stretches of about 40 km, each starting where the one
+  before ends; a short rest at the end joins the last stretch.
+- `progressKm`: where the rider is along the road (the nearest point within 50 km of the last
+  progress, so a loop that comes back to its start is not taken for finished).
+- `next`: the first stretch not done that the rider has not passed yet; none when the mobile data
+  rules say wait.
+- `retryMs`: 15 s, doubling to 2 minutes, for a stretch that failed (no signal).
+- `removableMap`: which map packs go (the temporary ones at the end; all of them at app start).
+
+The phone does the rest (`androidApp/.../Session.kt`): one loop for road data and one for the map,
+each over the stretches. Road data of a stretch is planned with the same corridor as for routing
+(`RoutingCells.touched`) and fetched into the ledger of `AutoData` with the holder `navigation`;
+the maps are temporary MapLibre packs, one per stretch (`RideMapDownloads`). When navigation ends
+the holder is released and `AutoData.cleanup` deletes the packs nothing else needs: the ones the
+open ride needs for its own route stay until that ride is closed. Packs the rider downloaded on
+purpose before this change (the download button of the route card) are never in the ledger and
+stay until deleted in Downloaded map data.
 
 ## Left for later
 
-- **Per-day status for multi-day rides.** Today the map is one download per ride; a long trip is
-  often too long for one download. Per-day status needs one saved map per day (keyed by the day's
-  part of the track) and a list of days in the status. Recommendation: do it together with
-  per-day map downloads, once the stages work (#12) is merged, so the days are stable.
-- The road-data size is only known online, so the Navigate dialog shows a size only when the map
-  alone is missing.
+- Prefetching when the route is computed while the ride sheet is open (it would also be
+  temporary).
+- iOS has no navigation fetching yet.

@@ -18,7 +18,7 @@ as with any web page, the phone's IP address and the time of the request.
 |---|---|---|
 | You show the map | OpenFreeMap (`tiles.openfreemap.org`) | The map area to draw; a current location is read only after you request map centering/planning |
 | You import a Google Maps link | Google (`maps.app.goo.gl`, `google.com`) | The link you pasted or shared |
-| You download the map of a ride for use without signal | OpenFreeMap (`tiles.openfreemap.org`) | The map tiles along the ride |
+| You navigate: the map ahead of you is fetched for use without signal | OpenFreeMap (`tiles.openfreemap.org`) | The map tiles along the ride |
 | You download the road data of an area (roads, fuel stations, road notes) | GitHub (Releases of this repository) | The file name of the area |
 | Fuel prices and toll rates update (on by default, at most once a day, only on Wi-Fi when "road data only on Wi-Fi" is on; Settings > "Update fuel prices and toll rates" turns it off) | GitHub (Releases of this repository, `prices/prices.json`) | Nothing: a plain download of the same public file for everyone, with no identifier, location or ride |
 | You tap "Get forecast" on a ride sheet (Settings > "Weather along the ride" hides it) | Open-Meteo (`api.open-meteo.com`) | The ride's stops rounded to a grid (start and finish to 0.1 degrees, about 11 km; stops in between to 0.05 degrees, about 5 km), the days the ride covers and the list of weather values asked: no ride name, no route, no identifier. Open-Meteo keeps web server logs, which may include these coordinates, for up to 90 days |

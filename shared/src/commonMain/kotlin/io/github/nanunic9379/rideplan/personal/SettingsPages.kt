@@ -140,6 +140,8 @@ import io.github.nanunic9379.rideplan.resources.reduce_motion_title
 import io.github.nanunic9379.rideplan.resources.lean_settings_text
 import io.github.nanunic9379.rideplan.resources.lean_settings_toggle
 import io.github.nanunic9379.rideplan.resources.auto_data_text
+import io.github.nanunic9379.rideplan.resources.background_data_text
+import io.github.nanunic9379.rideplan.resources.background_data_title
 import io.github.nanunic9379.rideplan.resources.auto_data_title
 import io.github.nanunic9379.rideplan.resources.auto_mobile_always
 import io.github.nanunic9379.rideplan.resources.auto_mobile_never
@@ -165,7 +167,6 @@ import io.github.nanunic9379.rideplan.resources.mapdata_list
 import io.github.nanunic9379.rideplan.resources.mapdata_none
 import io.github.nanunic9379.rideplan.resources.mapdata_none_text
 import io.github.nanunic9379.rideplan.resources.mapdata_note
-import io.github.nanunic9379.rideplan.resources.mapdata_ride_map
 import io.github.nanunic9379.rideplan.resources.mapdata_stale
 import io.github.nanunic9379.rideplan.resources.mapdata_title
 import io.github.nanunic9379.rideplan.resources.mapdata_update
@@ -770,6 +771,14 @@ private fun MapSettings(store: ProfileStore, rides: RideScreenState, platform: P
             } else null,
         )
         SettingDivider()
+        // Fetched while navigating (#521): the switch for mobile data is next to the choices above.
+        SettingRow(
+            stringResource(Res.string.background_data_title),
+            checked = s.backgroundOnMobile,
+            onChecked = { v -> store.editSettings { copy(backgroundOnMobile = v) } },
+            explanation = stringResource(Res.string.background_data_text),
+        )
+        SettingDivider()
         // The rider's own photo spots (#292): their page; showing them on the map is a layer.
         SettingRow(
             stringResource(Res.string.photo_spots_manage),
@@ -1011,7 +1020,7 @@ fun MapDataPage(rides: RideScreenState, platform: PlatformActions?, store: Profi
                     }.joinToString(" · ")
                     NavRow(
                         AppIcons.Map,
-                        item.rideMap?.let { rideMapLabel(it) } ?: if (item.isCells) io.github.nanunic9379.rideplan.route.cellsLabel(item.area) else regionLabel(item.id),
+                        if (item.isCells) io.github.nanunic9379.rideplan.route.cellsLabel(item.area) else regionLabel(item.id),
                         details,
                         onClick = null,
                         end = {
@@ -1099,10 +1108,6 @@ private fun CleanupSection(rides: RideScreenState, store: ProfileStore, items: L
 /** A region id ("italy-nord-ovest") read as words. */
 @Composable
 private fun regionLabel(id: String): String = io.github.nanunic9379.rideplan.route.regionName(id)
-
-@Composable
-private fun rideMapLabel(name: String): String =
-    stringResource(Res.string.mapdata_ride_map, name.ifEmpty { stringResource(Res.string.ride_default_name) })
 
 /**
  * About and updates (#21, #30, #518): the app and its version, the updates, the tour and what is
