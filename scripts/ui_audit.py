@@ -1793,7 +1793,11 @@ def flow_odometer(dev, rep):
         nav_settings(dev)
         dev.tap_label(T("settings_group_riding"), 10, count=False)
         dev.pause(1.5)
-        tap_text(dev, T("auto_ride_title"), mode="search")
+        # The title is also the switch's description: tap the row's text side, which opens its sheet.
+        hit, _ = dev.wait_for(T("auto_ride_title"), 10, "search")
+        if not hit:
+            raise LookupError("detection row not found")
+        dev.tap(int(dev.w * 0.15), (hit.t + hit.b) // 2, count=False)
         dev.pause(1.5)
         snap(dev, "odometer_2_detection_sheet", 1.0)
         hit, _ = dev.scroll_to(T("auto_ride_odometer_only"), mode="search", tries=6, top=500)

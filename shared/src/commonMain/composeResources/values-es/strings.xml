@@ -2105,6 +2105,6 @@
     <string name="whats_new_627_logbook">Un libro de mantenimiento para cada moto: toca lo que hiciste (un servicio completo, neumáticos, cadena o un solo trabajo) y añade la fecha, los km, quién lo hizo y el coste. Los recordatorios se actualizan solos y cada intervención se puede editar o eliminar. Puedes desactivar el formulario en la sección Mantenimiento de la moto.</string>
     <string name="auto_ride_odometer_only">Solo od\u00f3metro</string>
     <string name="auto_ride_odometer_only_text">Los viajes se detectan solo para sumar sus km al od\u00f3metro de tu moto predeterminada (si su interruptor de viajes est\u00e1 activado). No se guardan en el registro y no se graban las estad\u00edsticas de inclinaci\u00f3n.</string>
-    <string name="bike_odometer_from_rides">Actualizar el od\u00f3metro con los viajes</string>
+    <string name="bike_odometer_from_rides">Od\u00f3metro desde los viajes</string>
     <string name="bike_odometer_from_rides_text">Suma al od\u00f3metro de esta moto los km de los viajes grabados: los detectados en segundo plano y los que navegas o grabas t\u00fa. Cada viaje cuenta una sola vez; borrar un viaje no le quita sus km.</string>
 </resources>

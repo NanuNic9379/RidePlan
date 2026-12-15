@@ -2105,6 +2105,6 @@
     <string name="whats_new_627_logbook">Un carnet d'entretien pour chaque moto : touchez ce que vous avez fait (un entretien complet, les pneus, la chaîne ou un seul travail), puis ajoutez la date, les km, qui l'a fait et le coût. Les rappels se mettent à jour tout seuls et chaque intervention peut être modifiée ou supprimée. Vous pouvez désactiver le formulaire dans la section Entretien de la moto.</string>
     <string name="auto_ride_odometer_only">Compteur seulement</string>
     <string name="auto_ride_odometer_only_text">Les trajets sont d\u00e9tect\u00e9s uniquement pour ajouter leurs km au compteur de votre moto par d\u00e9faut (si son interrupteur des trajets est activ\u00e9). Ils ne sont pas gard\u00e9s dans le journal et les statistiques d\u2019inclinaison ne sont pas enregistr\u00e9es.</string>
-    <string name="bike_odometer_from_rides">Mettre \u00e0 jour le compteur avec les trajets</string>
+    <string name="bike_odometer_from_rides">Compteur depuis les trajets</string>
     <string name="bike_odometer_from_rides_text">Ajoute au compteur de cette moto les km des trajets enregistr\u00e9s : ceux d\u00e9tect\u00e9s en arri\u00e8re-plan et ceux que vous naviguez ou enregistrez. Chaque trajet compte une seule fois ; supprimer un trajet ne retire pas ses km.</string>
 </resources>
