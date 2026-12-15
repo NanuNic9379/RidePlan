@@ -272,8 +272,9 @@ class LivePositionsTest {
             assertTrue(forged.verify())
             assertNull(bob.open(forged, now, ReplayGuard(), Secp256k1Verifier), "tampered $what")
         }
-        // A relay changing the content without re-signing breaks the event signature.
-        val unsigned = e.copy(content = Base64.Default.encode(raw.copyOf().also { it[50] = 0 }))
+        // A relay changing the content without re-signing breaks the event signature. Flip a bit:
+        // writing 0 left the content unchanged whenever that byte was already 0 (1 run in 256).
+        val unsigned = e.copy(content = Base64.Default.encode(raw.copyOf().also { it[50] = (it[50].toInt() xor 0x01).toByte() }))
         assertNull(bob.open(unsigned, now, ReplayGuard(), Secp256k1Verifier))
         assertNotNull(bob.open(e, now, ReplayGuard(), Secp256k1Verifier))
     }
