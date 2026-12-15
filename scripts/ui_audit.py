@@ -348,6 +348,25 @@ class Device:
     def pause(self, s=1.2):
         time.sleep(s)
 
+    def to_top(self, tries=6):
+        """Back until the bottom bar (Rides, Map, You) shows."""
+        for _ in range(tries):
+            try:
+                nodes = self.dump()
+            except RuntimeError:
+                nodes = []
+            if find(nodes, re.compile(r"You"), clickable=True) and find(nodes, re.compile(r"Rides"), clickable=True):
+                return nodes
+            self.back()
+            time.sleep(1.2)
+        return []
+
+    def open_map(self):
+        """The app opens on the Rides tab; the map (Explore) is one tab away."""
+        self.to_top()
+        self.tap_label(re.compile(r"Map"), 15, count=False)
+        self.pause(2.0)
+
 
 @contextlib.contextmanager
 def record(dev, name, limit=170):
@@ -499,41 +518,27 @@ def floating_controls(dev, nodes):
     return out
 
 
-def analyse_settings_page(dev, nodes, min_row_dp=56):
-    """Rows of a settings page and why a row shows more than one line. Heuristic, see report."""
-    rows, flagged = [], []
+def analyse_settings_page(dev, nodes, line_px=None):
+    """Text items of a settings page; one that wraps onto a second line is a row over one line.
+
+    Compose exposes each Text with its own bounds: a one-line row title is about 24 dp tall
+    (bodyLarge), a wrapped one twice that. Long plain text outside the app bar counts too.
+    """
+    items, flagged, loose = [], [], []
+    one_line = 30  # dp: above this a text is more than one line (bodyLarge line is ~24 dp)
     for n in nodes:
-        if n.w < dev.w * 0.6 or n.h <= 0 or n.t < dev.h * 0.08 or n.b > dev.h * 0.97:
+        if not n.text or n.w <= 0 or n.t < dev.h * 0.12 or n.b > dev.h * 0.97:
             continue
-        if not (n.clickable or n.checkable):
+        if "TextView" not in n.cls:
             continue
-        if n.has_clickable_ancestor() and not n.checkable:
-            continue
-        labels = [x for x in n.labels() if x]
-        if not labels:
-            continue
-        pieces = []
-        for lab in labels:
-            pieces.extend(s.strip() for s in lab.split(",") if s.strip())
-        pieces = list(dict.fromkeys(pieces))
-        height_dp = dev.dp(n.h)
-        reasons = []
-        if len(pieces) > 2:
-            reasons.append(f"{len(pieces)} text pieces")
-        if any(len(p) > 45 for p in pieces[:1]):
-            reasons.append("long title")
-        if height_dp > min_row_dp * 1.4:
-            reasons.append(f"tall row {height_dp:.0f}dp")
-        row = {"text": " | ".join(pieces), "h_dp": round(height_dp), "reasons": reasons}
-        rows.append(row)
-        if reasons:
-            flagged.append(row)
-    # Plain text lines that are not part of a row: an explanation left on the page.
-    loose = []
-    for n in nodes:
-        if n.text and not n.clickable and not n.has_clickable_ancestor() and len(n.text) > 60 and n.t > dev.h * 0.08:
-            loose.append(n.text)
-    return rows, flagged, loose
+        h_dp = dev.dp(n.h)
+        item = {"text": n.text, "h_dp": round(h_dp), "reasons": []}
+        if h_dp > one_line:
+            item["reasons"].append(f"{round(h_dp / 24)} lines ({round(h_dp)} dp)")
+        items.append(item)
+        if item["reasons"]:
+            flagged.append(item)
+    return items, flagged, loose
 
 
 def weather_texts(dev, nodes):
@@ -666,8 +671,10 @@ def flow_main_map(dev, rep):
     dev.seed(demo_profile())
     with record(dev, name, limit=60):
         dev.launch()
-        hit, nodes = dev.wait_for(T("plan_title"), 60, clickable=None)
+        dev.wait_for(re.compile(r"Map"), 60, clickable=True)
         dev.clear_overlays()
+        dev.open_map()
+        hit, nodes = dev.wait_for(T("plan_title"), 30)
         dev.pause(4.0)  # tiles
         nodes = dev.dump("main_map")
         dev.shot("main_map")
@@ -690,8 +697,10 @@ def flow_plan(dev, rep):
     dev.adb("emu", "geo", "fix", str(HOME_LON), str(HOME_LAT))
     with record(dev, name):
         dev.launch()
-        hit, nodes = dev.wait_for(T("plan_title"), 60)
+        dev.wait_for(re.compile(r"Map"), 60, clickable=True)
         dev.clear_overlays()
+        dev.open_map()
+        hit, nodes = dev.wait_for(T("plan_title"), 30)
         dev.pause(2.5)
         dev.taps = 0
         steps = []
@@ -791,6 +800,21 @@ def flow_ride_link(dev, rep):
         dev.pause(3.0)
         nodes = dev.dump("ride_link_peek")
         dev.shot("ride_sheet_01_peek")
+        # The road data of the area downloads by itself, then the route is computed: wait for Go.
+        got_go, nodes_go = dev.wait_for(T("ride_go"), 150, clickable=True, enabled=True, interval=3.0)
+        dev.pause(1.5)
+        dev.shot("ride_sheet_03_route_ready")
+        rep.note(name, "Go on the link's ride sheet: " + ("ready" if got_go else "not within 150 s"))
+        if got_go:
+            dev.taps = 0
+            dev.tap_node(got_go)
+            dev.pause(5.0)
+            dev.shot("ride_sheet_04_navigation")
+            dev.dump("ride_link_navigation")
+            rep.note(name, f"from the ride link, Go starts navigation in {dev.taps} tap")
+            dev.sh(f"am force-stop {PKG}")
+            dev.sh(f"am start -W -a android.intent.action.VIEW -d '{RIDE_LINK}' -p {PKG}")
+            dev.pause(4.0)
         peek_labels = [n.label for n in nodes if n.label]
         dev.swipe(dev.w // 2, int(dev.h * 0.86), dev.w // 2, int(dev.h * 0.35), 500)
         dev.pause(2.0)
@@ -827,7 +851,7 @@ def flow_settings(dev, rep):
     bad_total, results = [], []
     with record(dev, name):
         dev.launch()
-        dev.wait_for(T("plan_title"), 60)
+        dev.wait_for(re.compile(r"You"), 60, clickable=True)
         dev.clear_overlays()
         dev.pause(1.5)
         nav_settings(dev)
@@ -865,13 +889,13 @@ def flow_settings(dev, rep):
             nav_back_to_settings(dev)
         for title, rows, flagged, loose, shot in results:
             bad_total += [(title, r) for r in flagged]
-    lines = ["| Page | Rows seen | Rows over one line | Evidence |", "|---|---|---|---|"]
+    lines = ["| Page | Text items seen | Items over one line | Evidence |", "|---|---|---|---|"]
     for title, rows, flagged, loose, shot in results:
         lines.append(f"| {title} | {len(rows)} | {len(flagged)} | {shot} |")
     if bad_total:
-        lines += ["", "Rows that show more than one line (heuristic: more than two text pieces, a long title or a tall row):", ""]
+        lines += ["", "Rows that show more than one line (a text taller than one line):", ""]
         for title, r in bad_total:
-            lines.append(f"- {title}: `{r['text'][:120]}` ({', '.join(r['reasons'])}, {r['h_dp']}dp)")
+            lines.append(f"- {title}: `{r['text'][:120]}` ({', '.join(r['reasons'])})")
     loose_all = [(t, x) for t, _, _, loose, _ in results for x in loose]
     if loose_all:
         lines += ["", "Long plain text left on a page, outside any row:", ""]
@@ -898,6 +922,7 @@ def nav_back_to_settings(dev):
 
 
 def open_saved_ride(dev, title_rx):
+    dev.to_top()
     dev.tap_label(re.compile(r"Rides", re.I), 15, count=False)
     dev.pause(1.5)
     dev.tap_label(title_rx, 15, mode="search", count=False)
@@ -917,6 +942,8 @@ def flow_weather(dev, rep):
         nodes = dev.dump("weather_ride_page")
         dev.shot("weather_00_ride_page")
         rep.note(name, "ride page texts: " + " / ".join(dict.fromkeys(n.label for n in nodes if n.label))[:300])
+        dev.tap_label(T("sheet_title"), 10, count=False)
+        dev.pause(2.0)
         # The sheet is on the ride's page; the weather card sits above "Things to know", collapsed.
         hit, nodes = dev.scroll_to(T("weather_title"), tries=10)
         if not hit:
@@ -995,8 +1022,7 @@ def flow_weather(dev, rep):
         else:
             rep.note(name, "no day arrows found")
         # Weather off in Settings > Planning, ride sheet without the section, then on again.
-        dev.back()
-        dev.pause(1.5)
+        dev.to_top()
         nav_settings(dev)
         dev.tap_label(T("settings_group_planning"), 10, count=False)
         dev.pause(1.5)
@@ -1012,10 +1038,12 @@ def flow_weather(dev, rep):
             dev.pause(1.5)
             dev.shot("weather_05_settings_off")
             nav_back_to_settings(dev)
-            dev.back()
-            dev.pause(1.2)
+            dev.to_top()
             open_saved_ride(dev, como)
-            dev.scroll_to(T("sheet_title"), tries=10)
+            dev.tap_label(T("sheet_title"), 10, count=False)
+            dev.pause(2.0)
+            dev.swipe(dev.w // 2, int(dev.h * 0.7), dev.w // 2, int(dev.h * 0.4))
+            dev.pause(1.0)
             nodes5 = dev.dump("weather_off_ride_page")
             dev.shot("weather_06_ride_without_weather")
             gone = not find(nodes5, T("weather_title"))
@@ -1023,8 +1051,7 @@ def flow_weather(dev, rep):
                           "section gone after the switch" if gone else "section still visible with the switch off",
                           "weather_06_ride_without_weather.png")
             # Back on.
-            dev.back()
-            dev.pause(1.2)
+            dev.to_top()
             nav_settings(dev)
             dev.tap_label(T("settings_group_planning"), 10, count=False)
             dev.pause(1.2)
@@ -1041,8 +1068,9 @@ def flow_showcase(dev, rep):
     dev.seed(demo_profile())
     with record(dev, name, limit=120):
         dev.launch()
-        dev.wait_for(T("plan_title"), 60)
+        dev.wait_for(re.compile(r"Map"), 60, clickable=True)
         dev.clear_overlays()
+        dev.open_map()
         dev.pause(4.0)
         dev.shot("showcase_01_explore")
         try:

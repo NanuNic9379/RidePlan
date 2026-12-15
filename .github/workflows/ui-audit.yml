@@ -38,26 +38,26 @@ jobs:
           # Full history: the version code is the commit count.
           fetch-depth: 0
       - name: Debug APK from an earlier CI run
-        if: inputs.ci_run_id != ''
+        if: inputs.ci_run_id != '' || github.event_name == 'pull_request' # TEMP-ITERATE
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.ci_run_id }}
+          RUN_ID: ${{ inputs.ci_run_id || '49482159314' }} # TEMP-ITERATE
         run: gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name rideplan-android-debug --dir android-apks
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: inputs.ci_run_id == ''
+        if: inputs.ci_run_id == '' && github.event_name != 'pull_request' # TEMP-ITERATE
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        if: inputs.ci_run_id == ''
+        if: inputs.ci_run_id == '' && github.event_name != 'pull_request' # TEMP-ITERATE
       - name: NDK to strip debug symbols from native libraries
-        if: inputs.ci_run_id == ''
+        if: inputs.ci_run_id == '' && github.event_name != 'pull_request' # TEMP-ITERATE
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" > /dev/null
       - name: Build the debug APK
-        if: inputs.ci_run_id == ''
+        if: inputs.ci_run_id == '' && github.event_name != 'pull_request' # TEMP-ITERATE
         run: bash scripts/gradle-retry.sh --console=plain :androidApp:assembleDebug
       - name: Collect the APK
-        if: inputs.ci_run_id == ''
+        if: inputs.ci_run_id == '' && github.event_name != 'pull_request' # TEMP-ITERATE
         run: |
           mkdir -p android-apks
           cp androidApp/build/outputs/apk/github/debug/*.apk android-apks/
