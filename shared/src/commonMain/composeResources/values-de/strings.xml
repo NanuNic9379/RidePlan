@@ -850,6 +850,13 @@
     <string name="nostr_publish">Veröffentlichen</string>
     <string name="nostr_publish_again">Diese Version veröffentlichen</string>
     <string name="nostr_share_address">Nostr-Adresse senden</string>
+    <string name="nostr_unpublish">Von Nostr entfernen</string>
+    <string name="nostr_unpublish_title">Diese Tour von Nostr entfernen?</string>
+    <string name="nostr_unpublish_text">RidePlan bittet die Relays, sie zu löschen. Das ist nur eine Anfrage: Relays und andere Clients können Kopien behalten, die Tour kann also irgendwo sichtbar bleiben. Hier wird sie als nicht veröffentlicht markiert.</string>
+    <string name="nostr_unpublish_confirm">Entfernen</string>
+    <string name="nostr_unpublished">Entfernung angefragt: %1$d von %2$d Relays haben die Anfrage angenommen. Anderswo können Kopien bleiben.</string>
+    <string name="nostr_unpublish_err_cancelled">Nicht signiert: die Tour bleibt als veröffentlicht markiert.</string>
+    <string name="nostr_unpublish_err_nobody">Kein Relay hat die Entfernungsanfrage angenommen. Die Tour bleibt als veröffentlicht markiert: Verbindung prüfen und erneut versuchen.</string>
     <string name="nostr_published">Veröffentlicht: %1$d von %2$d Relays haben sie angenommen</string>
     <string name="nostr_summary">Eine Zeile für andere Fahrer (optional)</string>
     <string name="nostr_publishing">Veröffentliche…</string>

@@ -543,7 +543,7 @@ class AutomaticRideService : Service() {
             if (data?.complete == false) leanMotion?.markTruncated()
             val now = System.currentTimeMillis()
             stored = withContext(Dispatchers.Default) {
-                buildRecordedTrack(currentRecorder, "", now, now, leanMotion, noSensors)
+                buildRecordedTrack(currentRecorder, "", now, now, leanMotion, noSensors, trimStillTail = true)
             }
             RideRecording.settle(files, settings?.keepRawRide == true)
         } else currentRaw?.discard()

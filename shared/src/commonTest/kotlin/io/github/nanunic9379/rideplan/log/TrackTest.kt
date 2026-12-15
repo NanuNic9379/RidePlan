@@ -90,6 +90,24 @@ class TrackTest {
         assertTrue(abs(sum.movingS - 760) <= 2, "moving ${sum.movingS}")
     }
 
+    /** A detected ride is saved after a 10-minute wait: that wait must not count as ride time. */
+    @Test
+    fun stillTailIsLeftOutOfADetectedRide() {
+        // 10 min at 20 m/s, then 10 min parked with a wandering GPS at speed 0.
+        val f = fixes(1200, 20.0, stillFrom = 601, stillFor = 600)
+        val kept = TrackRecorder.build(f, "r", 5, 10_000_000L, trimStillTail = false, counters = null)!!
+        assertEquals(1200, kept.summary.totalS)
+        val t = TrackRecorder.build(f, "r", 5, 10_000_000L, trimStillTail = true, counters = null)!!
+        assertEquals(600, t.summary.totalS)
+        assertEquals(600, t.summary.movingS)
+        assertTrue(abs(t.summary.averageKmh - 72.0) < 1.0)
+        // The ride still started when it did.
+        assertEquals(10_000_000L - 1_200_000L, t.startedAt)
+        // A ride that never stopped is left whole.
+        val moving = f.take(601)
+        assertEquals(moving, TrackRecorder.withoutStillTail(moving))
+    }
+
     @Test
     fun waitingBeforeTheStartIsNotAStop() {
         val f = fixes(400, 15.0, stillFrom = 0, stillFor = 200)

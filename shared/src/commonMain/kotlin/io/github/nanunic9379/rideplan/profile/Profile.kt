@@ -529,6 +529,15 @@ data class ProfileData(
     /** The recorded road of an outing (#299), if navigation recorded one. */
     fun track(rideId: String, day: Long): OutingTrack? = tracks.firstOrNull { it.rideId == rideId && it.day == day }
 
+    /**
+     * The days of this ride that have a recorded outing, newest first. A track whose day is no
+     * longer marked as ridden is not an outing page, so it is left out.
+     */
+    fun recordedDays(rideId: String): List<Long> {
+        val ridden = rides.firstOrNull { it.id == rideId }?.ridden?.toSet() ?: return emptyList()
+        return tracks.asSequence().filter { it.rideId == rideId && it.day in ridden }.map { it.day }.distinct().sortedDescending().toList()
+    }
+
     /** Forgets the recorded road and keeps the outing. */
     fun deleteTrack(rideId: String, day: Long): ProfileData =
         copy(tracks = tracks.filterNot { it.rideId == rideId && it.day == day })
