@@ -1761,6 +1761,48 @@ def flow_maintenance(dev, rep):
     attempt(dev, rep, f, "save_and_detail", save_and_detail)
 
 
+def flow_odometer(dev, rep):
+    """Rides feed the odometer (#573): the bike's switch under the odometer, and the detection's "Odometer only" option."""
+    f = "odometer"
+    dev.seed(maintenance_profile())
+    dev.launch()
+    dev.wait_for(T("nav_you"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+
+    def bike_switch():
+        dev.to_top()
+        tap_text(dev, T("nav_you"), mode="full")
+        dev.pause(1.5)
+        tap_text(dev, T("garage_title"), mode="search")
+        dev.pause(1.5)
+        tap_text(dev, re.compile("Yamaha Tracer 9", re.I), mode="search")
+        dev.pause(1.5)
+        hit, _ = dev.scroll_to(T("bike_odometer_from_rides"), mode="search", tries=10, top=700)
+        if not hit:
+            raise LookupError("odometer switch not found")
+        snap(dev, "odometer_1_bike", 1.0)
+    attempt(dev, rep, f, "bike_switch", bike_switch)
+
+    def detection_option():
+        dev.seed(demo_profile())
+        dev.launch()
+        dev.wait_for(T("nav_you"), 60)
+        dev.clear_overlays()
+        dev.pause(2.0)
+        nav_settings(dev)
+        dev.tap_label(T("settings_group_riding"), 10, count=False)
+        dev.pause(1.5)
+        tap_text(dev, T("auto_ride_title"), mode="search")
+        dev.pause(1.5)
+        snap(dev, "odometer_2_detection_sheet", 1.0)
+        hit, _ = dev.scroll_to(T("auto_ride_odometer_only"), mode="search", tries=6, top=500)
+        if not hit:
+            raise LookupError("odometer only option not found")
+        snap(dev, "odometer_3_odometer_only", 1.0)
+    attempt(dev, rep, f, "detection_option", detection_option)
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -1780,6 +1822,7 @@ FLOWS = [
     ("ig_settings", flow_ig_settings),
     ("settings_search", flow_settings_search),
     ("maintenance", flow_maintenance),
+    ("odometer", flow_odometer),
     ("ig09", flow_ig_sheet),
     ("ig10", flow_ig_outings),
     ("ig06", flow_ig_trends),
