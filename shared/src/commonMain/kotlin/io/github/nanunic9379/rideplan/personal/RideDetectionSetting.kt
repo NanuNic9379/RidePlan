@@ -16,6 +16,8 @@ import io.github.nanunic9379.rideplan.resources.auto_ride_consent_title
 import io.github.nanunic9379.rideplan.resources.auto_ride_fact_local
 import io.github.nanunic9379.rideplan.resources.auto_ride_fact_notification
 import io.github.nanunic9379.rideplan.resources.auto_ride_fact_stays
+import io.github.nanunic9379.rideplan.resources.auto_ride_odometer_only
+import io.github.nanunic9379.rideplan.resources.auto_ride_odometer_only_text
 import io.github.nanunic9379.rideplan.resources.auto_ride_keep_route
 import io.github.nanunic9379.rideplan.resources.auto_ride_keep_route_text
 import io.github.nanunic9379.rideplan.resources.auto_ride_shortcut
@@ -40,6 +42,8 @@ fun RideDetectionSetting(
     icon: ImageVector? = null,
     keepRoute: Boolean = false,
     onKeepRoute: (Boolean) -> Unit = {},
+    odometerOnly: Boolean = false,
+    onOdometerOnly: (Boolean) -> Unit = {},
 ) {
     var consentOpen by remember { mutableStateOf(false) }
     var pinAfterConsent by remember { mutableStateOf(false) }
@@ -69,6 +73,14 @@ fun RideDetectionSetting(
                 checked = keepRoute,
                 onChecked = onKeepRoute,
                 explanation = stringResource(Res.string.auto_ride_keep_route_text),
+            )
+            SettingDivider()
+            // Off by default (#573): the rides are detected only to add their km to the odometer, none is kept in the log.
+            SettingRow(
+                stringResource(Res.string.auto_ride_odometer_only),
+                checked = odometerOnly,
+                onChecked = onOdometerOnly,
+                explanation = stringResource(Res.string.auto_ride_odometer_only_text),
             )
             SettingDivider()
             SettingRow(

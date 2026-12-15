@@ -149,6 +149,8 @@ import io.github.nanunic9379.rideplan.resources.maintenance_last
 import io.github.nanunic9379.rideplan.resources.maintenance_liquid
 import io.github.nanunic9379.rideplan.resources.maintenance_log
 import io.github.nanunic9379.rideplan.resources.maintenance_month_interval
+import io.github.nanunic9379.rideplan.resources.bike_odometer_from_rides
+import io.github.nanunic9379.rideplan.resources.bike_odometer_from_rides_text
 import io.github.nanunic9379.rideplan.resources.maintenance_odometer
 import io.github.nanunic9379.rideplan.resources.maintenance_shaft
 import io.github.nanunic9379.rideplan.resources.maintenance_shaft_oil
@@ -380,6 +382,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
     var cylinders by remember(id) { mutableStateOf(old?.cylinders) }
     var layout by remember(id) { mutableStateOf(old?.layout ?: EngineLayout.UNKNOWN) }
     var tyres by remember(id) { mutableStateOf(old?.tyres.orEmpty()) }
+    var odometerFromRides by remember(id) { mutableStateOf(old?.odometerFromRides ?: false) }
     var odometer by remember(id) { mutableStateOf(old?.odometerKm?.takeIf { it > 0 }?.let { units.of(it.toDouble()).roundToInt().toString() }.orEmpty()) }
     val initialRules = remember(id) {
         val defaults = defaultMaintenanceRules(old?.finalDrive ?: FinalDrive.UNKNOWN, old?.cooling ?: Cooling.UNKNOWN)
@@ -411,6 +414,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
         maintenance = maintenanceRules.filter { it.task.appliesTo(finalDrive, cooling) },
         maintenanceLog = old?.maintenanceLog.orEmpty(),
         tyres = tyres.trim(),
+        odometerFromRides = odometerFromRides,
         tankLitres = if (tank == tank0) old?.tankLitres else parseDecimal(tank)?.let(fuel::tankToLitres),
         kmPerLitre = if (use == use0) old?.kmPerLitre else parseDecimal(use)?.let(fuel::economyToKmPerLitre),
         electricRangeKm = if (electric == electric0) old?.electricRangeKm else parseDecimal(electric)?.let(units::toKm),
@@ -568,6 +572,8 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
                 maintenanceRules = defaultMaintenanceRules(finalDrive, system).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n }
             },
             onOdometer = { odometer = it.filter(Char::isDigit).take(8) },
+            odometerFromRides = odometerFromRides,
+            onOdometerFromRides = { odometerFromRides = it },
             onRules = { maintenanceRules = it },
             onLastDone = { lastDone = it },
         )
@@ -636,6 +642,8 @@ private fun MaintenanceGroup(
     onFinalDrive: (FinalDrive) -> Unit,
     onCooling: (Cooling) -> Unit,
     onOdometer: (String) -> Unit,
+    odometerFromRides: Boolean,
+    onOdometerFromRides: (Boolean) -> Unit,
     onRules: (List<MaintenanceRule>) -> Unit,
     onLastDone: (DoneUndo?) -> Unit,
 ) {
@@ -670,6 +678,17 @@ private fun MaintenanceGroup(
                 draft.odometerKm <= 0 -> Res.string.maintenance_done_needs_odometer
                 else -> null
             }?.let { stringResource(it) },
+        )
+        SettingDivider()
+        // The km of the rides recorded for this bike are added to its odometer (#573); saved at once.
+        SettingRow(
+            stringResource(Res.string.bike_odometer_from_rides),
+            checked = odometerFromRides,
+            onChecked = { on ->
+                onOdometerFromRides(on)
+                if (old != null) store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == old.id) it.copy(odometerFromRides = on) else it }) }
+            },
+            explanation = stringResource(Res.string.bike_odometer_from_rides_text),
         )
         SettingDivider()
         // Off: "Done" records the reminder at once, as before the logbook.

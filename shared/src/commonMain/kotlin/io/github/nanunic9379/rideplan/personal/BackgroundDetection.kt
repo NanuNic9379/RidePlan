@@ -32,9 +32,12 @@ object BackgroundRideRecord {
  * swiped away or the phone restarts, until the rider turns it off. Both share one foreground
  * service, one GPS listener and one sensor pipeline, so having both costs no more than one.
  */
-data class DetectionPlan(val recordRides: Boolean, val detectCrashes: Boolean) {
+data class DetectionPlan(val recordRides: Boolean, val detectCrashes: Boolean, val odometerOnly: Boolean = false) {
     /** The background service has something to do. */
-    val running: Boolean get() = recordRides || detectCrashes
+    val running: Boolean get() = recordRides || detectCrashes || odometerOnly
+
+    /** Rides are followed from the GPS: kept in the log ([recordRides]) or only counted for the odometer. */
+    val followsRides: Boolean get() = recordRides || odometerOnly
 
     /**
      * Gyroscope and accelerometer while moving: crash detection always needs them, the ride
@@ -46,7 +49,7 @@ data class DetectionPlan(val recordRides: Boolean, val detectCrashes: Boolean) {
      * Stillness after which a movement is over. A recorded ride waits for a long stop (fuel, a
      * coffee) before it is saved; crash watching alone lets the sensors rest sooner.
      */
-    val restAfterMs: Long get() = if (recordRides) RIDE_END_AFTER_MS else SENSORS_REST_AFTER_MS
+    val restAfterMs: Long get() = if (followsRides) RIDE_END_AFTER_MS else SENSORS_REST_AFTER_MS
 
     /**
      * While navigating, the navigation records the ride and runs its own crash detector: the
@@ -60,8 +63,17 @@ data class DetectionPlan(val recordRides: Boolean, val detectCrashes: Boolean) {
         const val SENSORS_REST_AFTER_MS = 3 * 60_000L
 
         /** Crash watching needs someone to warn: the crash alert on and with at least one contact. */
-        fun of(rideDetection: Boolean, crashDetection: Boolean, emergency: EmergencySettings): DetectionPlan =
-            DetectionPlan(recordRides = rideDetection, detectCrashes = crashDetection && emergency.active)
+        fun of(
+            rideDetection: Boolean,
+            crashDetection: Boolean,
+            emergency: EmergencySettings,
+            odometerOnly: Boolean = false,
+        ): DetectionPlan = DetectionPlan(
+            // "Odometer only" turns the ride detection into a km counter: nothing is kept in the log.
+            recordRides = rideDetection && !odometerOnly,
+            detectCrashes = crashDetection && emergency.active,
+            odometerOnly = rideDetection && odometerOnly,
+        )
     }
 }
 

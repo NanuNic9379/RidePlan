@@ -522,6 +522,11 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
                 detection,
                 keepRoute = s.keepBackgroundRoute,
                 onKeepRoute = { v -> store.editSettings { copy(keepBackgroundRoute = v) } },
+                odometerOnly = s.detectionOdometerOnly,
+                onOdometerOnly = { v ->
+                    store.editSettings { copy(detectionOdometerOnly = v) }
+                    detection.settingsChanged()
+                },
             )
             SettingDivider()
         }

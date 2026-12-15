@@ -2097,4 +2097,8 @@
     <string name="maintenance_details">Ask for the service details</string>
     <string name="maintenance_details_text">Pressing Done opens the logbook form, to write what you did, when and at what km. Off, Done records the reminder at once, without the form.</string>
     <string name="whats_new_627_logbook">A service logbook for each bike: tap what you did (a full service, tires, chain or any single job), then add the date, km, who did it and the cost. Reminders update by themselves, and every entry can be edited or deleted. You can turn the form off in the bike's Maintenance section.</string>
+    <string name="auto_ride_odometer_only">Odometer only</string>
+    <string name="auto_ride_odometer_only_text">Rides are detected only to add their km to the odometer of your default bike (if its switch for rides is on). They are not kept in the log, and the lean statistics are not recorded.</string>
+    <string name="bike_odometer_from_rides">Update odometer from rides</string>
+    <string name="bike_odometer_from_rides_text">Adds the km of the rides recorded for this bike to its odometer: rides detected in the background, and rides you navigate or record. Each ride counts once; deleting a ride does not take its km back.</string>
 </resources>

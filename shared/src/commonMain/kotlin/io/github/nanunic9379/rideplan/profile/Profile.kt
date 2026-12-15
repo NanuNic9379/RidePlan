@@ -294,6 +294,8 @@ data class ProfileData(
     val tracks: List<OutingTrack> = emptyList(),
     /** Circuits of track mode (#476), with their start/finish lines. Phone and backup only. */
     val circuits: List<io.github.nanunic9379.rideplan.log.Circuit> = emptyList(),
+    /** Rides already added to a bike's odometer (#573), see [RideOdometer]: never counted twice, kept after the outing is deleted. */
+    val odometerCounted: List<String> = emptyList(),
 ) {
     val stats: Stats get() = Stats(
         saved = rides.size,
@@ -534,7 +536,9 @@ data class ProfileData(
     /** Puts the recorded road on an outing already marked; replaces an older one of the same outing. */
     fun attachTrack(rideId: String, day: Long, track: OutingTrack?): ProfileData {
         if (track == null || rides.none { it.id == rideId && day in it.ridden }) return this
+        val bikeId = rides.firstOrNull { it.id == rideId }?.riddenBikeIds?.get(day)
         return deleteTrack(rideId, day).let { it.copy(tracks = it.tracks + track.copy(rideId = rideId, day = day)) }
+            .countOdometer(track, bikeId)
     }
 
     fun addZone(zone: PrivateZone): ProfileData = copy(privateZones = privateZones + zone)
