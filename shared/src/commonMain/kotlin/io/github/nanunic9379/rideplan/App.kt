@@ -173,7 +173,7 @@ import io.github.nanunic9379.rideplan.ride.canRemoveStop
 import io.github.nanunic9379.rideplan.ride.currentPosition
 import io.github.nanunic9379.rideplan.ride.freshPositionIfAllowed
 import org.maplibre.compose.camera.CameraMoveReason
-import io.github.nanunic9379.rideplan.route.RidingModeChips
+import io.github.nanunic9379.rideplan.route.RidingModeTiles
 import io.github.nanunic9379.rideplan.route.RouteSettingsSheet
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -1002,7 +1002,7 @@ private fun MapScreen(
                                 { st.update { it.copy(settings = it.settings.copy(onlinePlaceSearch = false)) } }
                             },
                         )
-                        RidingModeChips(
+                        RidingModeTiles(
                             rides.options,
                             onPick = { mode -> routeActions?.changeOptions?.invoke(mode.optionsKeeping(rides.options)) },
                             onMore = { modesOpen = true },
@@ -1307,7 +1307,7 @@ private fun MapScreen(
     }
 }
 
-/** Room taken by the plan's top bar and mode chips (#33): the stop toolbar goes under them. */
+/** Room taken by the plan's top bar and mode tiles (#33): the stop toolbar goes under them. */
 private val PlanTopHeight: Dp = 148.dp
 
 /** Zoom when "Use my position" moves the map: a few villages around, enough to tap the next stop. */

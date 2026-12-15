@@ -583,29 +583,15 @@
     <string name="update_checking">Comprobando…</string>
     <string name="update_latest">Tienes la última versión</string>
     <!-- Route settings and riding modes (#30) -->
-    <string name="route_mode_title">¿Cómo quieres conducir?</string>
-    <string name="route_mode_section">Modo de conducción</string>
     <string name="route_mode_fast">Rápido</string>
-    <string name="route_mode_fast_line">Llegar pronto</string>
     <string name="route_mode_fast_desc">La ruta más rápida. Para traslados, cuando la carretera solo sirve para llegar.</string>
     <string name="route_mode_fast_does">Curvas: normales · Autopistas y peajes: sí</string>
     <string name="route_mode_balanced">Equilibrado</string>
-    <string name="route_mode_balanced_line">Disfrutar sin perder tiempo</string>
     <string name="route_mode_balanced_desc">Carreteras fluidas con algunas curvas. Evita la autopista cuando ahorra poco tiempo.</string>
     <string name="route_mode_balanced_does">Curvas: más de lo normal · Autopistas: solo si ahorran mucho tiempo · Peajes: evitados</string>
     <string name="route_mode_curvy">Curvas</string>
-    <string name="route_mode_curvy_line">Todas las curvas posibles</string>
     <string name="route_mode_curvy_desc">Busca puertos, carreteras secundarias y sinuosas. La ruta se alarga: es justo lo que quieres.</string>
     <string name="route_mode_curvy_does">Curvas: al máximo · Autopistas y peajes: evitados · Pueblos: evitados si es posible</string>
-    <string name="route_mode_scenic">Panorámico</string>
-    <string name="route_mode_scenic_line">Lagos, costas y puertos</string>
-    <string name="route_mode_touring">Turismo</string>
-    <string name="route_mode_touring_line">Cómodo, en pareja y con maletas</string>
-    <string name="route_mode_new_roads">Carreteras nuevas</string>
-    <string name="route_mode_new_roads_line">Nunca recorridas por ti</string>
-    <string name="route_mode_dirt">Tierra</string>
-    <string name="route_mode_dirt_line">Necesita el firme de cada carretera</string>
-    <string name="route_mode_soon">Próximamente</string>
     <string name="route_custom">Personalizado</string>
     <string name="route_fine_title">Ajuste fino</string>
     <string name="route_avoid">Evitar</string>
@@ -634,7 +620,6 @@
     <string name="route_preview_vs_fast">respecto a la ruta más rápida</string>
     <string name="route_preview_fastest">Ya es la ruta más rápida</string>
     <string name="route_preview_pending">La ruta exacta se calcula al pulsar Aplicar</string>
-    <string name="route_preview_none">Aún sin calcular</string>
 
     <!-- Plan a new ride on the map (#33) -->
     <string name="plan_title">Planificar una ruta</string>

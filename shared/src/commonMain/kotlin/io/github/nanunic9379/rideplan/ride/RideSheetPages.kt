@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.card_collapse
@@ -208,7 +209,7 @@ internal fun RideModeChips(options: RouteOptions, enabled: Boolean, onPick: (Rid
     }
 }
 
-private fun modeName(mode: RidingMode): StringResource = when (mode) {
+internal fun modeName(mode: RidingMode): StringResource = when (mode) {
     RidingMode.CURVY -> Res.string.route_mode_curvy
     RidingMode.FAST -> Res.string.route_mode_fast
     RidingMode.BALANCED -> Res.string.route_mode_balanced
@@ -351,7 +352,7 @@ internal fun RideSheetPages(env: RideSheetEnv) {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
@@ -512,40 +513,76 @@ internal fun ModeTiles(options: RouteOptions, enabled: Boolean, onPick: (RidingM
     }
 }
 
+/**
+ * One tile: the drawn road of [tile] with its [label] on it, a 3 dp accent ring when [selected].
+ * [compact]: the one-row version of the planner (56 dp), the same drawing cropped to fit.
+ */
 @Composable
-private fun ModeTile(tile: RideModeTile, label: String, selected: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun ModeTile(
+    tile: RideModeTile,
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    modifier: Modifier,
+    compact: Boolean = false,
+    role: Role = Role.RadioButton,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val dark = colors.background.luminance() < 0.5f
     val look = tile.look(colors, dark)
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(if (compact) 12.dp else 16.dp)
     Box(
         modifier
-            .heightIn(min = 92.dp)
+            .heightIn(min = if (compact) 56.dp else 92.dp)
             .clip(shape)
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
+            .selectable(selected = selected, enabled = enabled, role = role, onClick = onClick),
     ) {
         Canvas(Modifier.matchParentSize()) {
             drawRect(look.background)
-            sliced(170f, 92f) { tile.draw(this, look) }
+            // The sliders sit on the right of the drawing: a narrow tile keeps them in view.
+            sliced(170f, 92f, anchorX = if (compact && tile == RideModeTile.CUSTOM) 0.85f else 0.5f) { tile.draw(this, look) }
         }
-        Text(
-            label,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-            color = look.label,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(if (tile == RideModeTile.BALANCED) Alignment.TopStart else Alignment.BottomStart).padding(horizontal = 12.dp, vertical = 8.dp),
-        )
+        val align = Modifier.align(if (tile == RideModeTile.BALANCED) Alignment.TopStart else Alignment.BottomStart)
+        if (compact) {
+            ShrinkingLabel(label, look.label, selected, align.padding(horizontal = 8.dp, vertical = 6.dp))
+        } else {
+            Text(
+                label,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                color = look.label,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = align.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
         // The selection ring is drawn over the art: a 3 dp border in the accent colour.
         Box(Modifier.matchParentSize().border(if (selected) BorderStroke(3.dp, colors.primary) else BorderStroke(1.dp, colors.outlineVariant), shape))
     }
 }
 
-/** Scales a [w] x [h] drawing to cover the canvas, centred, like an SVG `slice`. */
-private fun DrawScope.sliced(w: Float, h: Float, block: DrawScope.() -> Unit) {
+/** One line that gets smaller (down to 9 sp) instead of being cut when the tile is narrow. */
+@Composable
+private fun ShrinkingLabel(label: String, color: Color, selected: Boolean, modifier: Modifier) {
+    var size by remember(label) { mutableStateOf(13f) }
+    Text(
+        label,
+        style = MaterialTheme.typography.labelLarge,
+        fontSize = size.sp,
+        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+        color = color,
+        maxLines = 1,
+        softWrap = false,
+        onTextLayout = { if (it.didOverflowWidth && size > 9f) size -= 0.5f },
+        modifier = modifier,
+    )
+}
+
+/** Scales a [w] x [h] drawing to cover the canvas, centred (or at [anchorX]), like an SVG `slice`. */
+private fun DrawScope.sliced(w: Float, h: Float, anchorX: Float = 0.5f, block: DrawScope.() -> Unit) {
     val factor = max(size.width / w, size.height / h)
-    val dx = (size.width - w * factor) / 2f
+    val dx = (size.width - w * factor) * anchorX
     val dy = (size.height - h * factor) / 2f
     withTransform({
         translate(dx, dy)

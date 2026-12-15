@@ -582,29 +582,15 @@
     <string name="update_checking">Wird geprüft…</string>
     <string name="update_latest">Du hast die neueste Version</string>
     <!-- Route settings and riding modes (#30) -->
-    <string name="route_mode_title">Wie willst du fahren?</string>
-    <string name="route_mode_section">Fahrmodus</string>
     <string name="route_mode_fast">Schnell</string>
-    <string name="route_mode_fast_line">Schnell ankommen</string>
     <string name="route_mode_fast_desc">Die schnellste Route. Für Überführungen, wenn die Straße dich nur ans Ziel bringen soll.</string>
     <string name="route_mode_fast_does">Kurven: normal · Autobahnen und Maut: ja</string>
     <string name="route_mode_balanced">Ausgewogen</string>
-    <string name="route_mode_balanced_line">Spaß ohne Zeitverlust</string>
     <string name="route_mode_balanced_desc">Flüssige Landstraßen mit einigen Kurven. Meidet die Autobahn, wenn sie wenig Zeit spart.</string>
     <string name="route_mode_balanced_does">Kurven: mehr als normal · Autobahnen: nur wenn sie viel Zeit sparen · Maut: vermieden</string>
     <string name="route_mode_curvy">Kurvig</string>
-    <string name="route_mode_curvy_line">So viele Kurven wie möglich</string>
     <string name="route_mode_curvy_desc">Sucht Pässe, Nebenstraßen und kurvige Strecken. Die Tour wird länger: genau das willst du.</string>
     <string name="route_mode_curvy_does">Kurven: maximal · Autobahnen und Maut: vermieden · Ortschaften: wenn möglich vermieden</string>
-    <string name="route_mode_scenic">Panorama</string>
-    <string name="route_mode_scenic_line">Seen, Küsten und Pässe</string>
-    <string name="route_mode_touring">Touring</string>
-    <string name="route_mode_touring_line">Bequem, zu zweit mit Gepäck</string>
-    <string name="route_mode_new_roads">Neue Straßen</string>
-    <string name="route_mode_new_roads_line">Nie von dir gefahren</string>
-    <string name="route_mode_dirt">Schotter</string>
-    <string name="route_mode_dirt_line">Braucht den Belag jeder Straße</string>
-    <string name="route_mode_soon">Demnächst</string>
     <string name="route_custom">Angepasst</string>
     <string name="route_fine_title">Feinabstimmung</string>
     <string name="route_avoid">Vermeiden</string>
@@ -633,7 +619,6 @@
     <string name="route_preview_vs_fast">gegenüber der schnellsten Route</string>
     <string name="route_preview_fastest">Das ist schon die schnellste Route</string>
     <string name="route_preview_pending">Die genaue Route wird mit „Übernehmen“ berechnet</string>
-    <string name="route_preview_none">Noch nicht berechnet</string>
 
     <!-- Plan a new ride on the map (#33) -->
     <string name="plan_title">Tour planen</string>

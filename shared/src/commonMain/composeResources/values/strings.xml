@@ -583,29 +583,15 @@
     <string name="update_checking">Checking…</string>
     <string name="update_latest">You have the latest version</string>
     <!-- Route settings and riding modes (#30) -->
-    <string name="route_mode_title">How do you want to ride?</string>
-    <string name="route_mode_section">Riding mode</string>
     <string name="route_mode_fast">Fast</string>
-    <string name="route_mode_fast_line">Get there quickly</string>
     <string name="route_mode_fast_desc">The quickest route. For transfers, when the road only has to get you there.</string>
     <string name="route_mode_fast_does">Bends: normal · Motorways and tolls: yes</string>
     <string name="route_mode_balanced">Balanced</string>
-    <string name="route_mode_balanced_line">Fun without wasting time</string>
     <string name="route_mode_balanced_desc">Flowing main roads with some bends. Skips the motorway when it saves little time.</string>
     <string name="route_mode_balanced_does">Bends: more than normal · Motorways: only when they save a lot of time · Tolls: avoided</string>
     <string name="route_mode_curvy">Curvy</string>
-    <string name="route_mode_curvy_line">As many bends as possible</string>
     <string name="route_mode_curvy_desc">Looks for passes, back roads and twisty roads. The ride gets longer: that is the point.</string>
     <string name="route_mode_curvy_does">Bends: maximum · Motorways and tolls: avoided · Towns: avoided where possible</string>
-    <string name="route_mode_scenic">Scenic</string>
-    <string name="route_mode_scenic_line">Lakes, coasts and passes</string>
-    <string name="route_mode_touring">Touring</string>
-    <string name="route_mode_touring_line">Comfortable, two-up with luggage</string>
-    <string name="route_mode_new_roads">New roads</string>
-    <string name="route_mode_new_roads_line">Roads you have never ridden</string>
-    <string name="route_mode_dirt">Dirt</string>
-    <string name="route_mode_dirt_line">Needs the surface of every road</string>
-    <string name="route_mode_soon">Coming soon</string>
     <string name="route_custom">Custom</string>
     <string name="route_fine_title">Fine tuning</string>
     <string name="route_avoid">Avoid</string>
@@ -634,7 +620,6 @@
     <string name="route_preview_vs_fast">compared with the fastest route</string>
     <string name="route_preview_fastest">This is already the fastest route</string>
     <string name="route_preview_pending">The exact route is computed when you tap Apply</string>
-    <string name="route_preview_none">Not computed yet</string>
 
     <!-- Plan a new ride on the map (#33) -->
     <string name="plan_title">Plan a ride</string>

@@ -1,27 +1,23 @@
 package io.github.nanunic9379.rideplan.route
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -37,19 +33,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.personal.RowIcon
-import io.github.nanunic9379.rideplan.personal.SwitchRow
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.forBike
 import io.github.nanunic9379.rideplan.resources.Res
@@ -69,33 +65,17 @@ import io.github.nanunic9379.rideplan.resources.route_bike_small
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.route_custom
 import io.github.nanunic9379.rideplan.resources.route_fine_title
-import io.github.nanunic9379.rideplan.resources.route_mode_balanced
-import io.github.nanunic9379.rideplan.resources.route_mode_balanced_desc
-import io.github.nanunic9379.rideplan.resources.route_mode_balanced_does
-import io.github.nanunic9379.rideplan.resources.route_mode_balanced_line
-import io.github.nanunic9379.rideplan.resources.route_mode_curvy
-import io.github.nanunic9379.rideplan.resources.route_mode_curvy_desc
-import io.github.nanunic9379.rideplan.resources.route_mode_curvy_does
-import io.github.nanunic9379.rideplan.resources.route_mode_curvy_line
-import io.github.nanunic9379.rideplan.resources.route_mode_dirt
-import io.github.nanunic9379.rideplan.resources.route_mode_dirt_line
-import io.github.nanunic9379.rideplan.resources.route_mode_fast
-import io.github.nanunic9379.rideplan.resources.route_mode_fast_desc
-import io.github.nanunic9379.rideplan.resources.route_mode_fast_does
-import io.github.nanunic9379.rideplan.resources.route_mode_fast_line
-import io.github.nanunic9379.rideplan.resources.route_mode_new_roads
-import io.github.nanunic9379.rideplan.resources.route_mode_new_roads_line
-import io.github.nanunic9379.rideplan.resources.route_mode_scenic
-import io.github.nanunic9379.rideplan.resources.route_mode_scenic_line
-import io.github.nanunic9379.rideplan.resources.route_mode_section
-import io.github.nanunic9379.rideplan.resources.route_mode_soon
-import io.github.nanunic9379.rideplan.resources.route_mode_title
 import io.github.nanunic9379.rideplan.resources.route_make_default
 import io.github.nanunic9379.rideplan.resources.route_make_default_sub
+import io.github.nanunic9379.rideplan.resources.route_mode_balanced_desc
+import io.github.nanunic9379.rideplan.resources.route_mode_balanced_does
+import io.github.nanunic9379.rideplan.resources.route_mode_curvy_desc
+import io.github.nanunic9379.rideplan.resources.route_mode_curvy_does
+import io.github.nanunic9379.rideplan.resources.route_mode_fast_desc
+import io.github.nanunic9379.rideplan.resources.route_mode_more
+import io.github.nanunic9379.rideplan.resources.route_mode_fast_does
 import io.github.nanunic9379.rideplan.resources.route_motorroads
 import io.github.nanunic9379.rideplan.resources.route_motorroads_sub
-import io.github.nanunic9379.rideplan.resources.route_mode_touring
-import io.github.nanunic9379.rideplan.resources.route_mode_touring_line
 import io.github.nanunic9379.rideplan.resources.route_opt_curves
 import io.github.nanunic9379.rideplan.resources.route_preset_delete_title
 import io.github.nanunic9379.rideplan.resources.route_preset_hint
@@ -104,63 +84,59 @@ import io.github.nanunic9379.rideplan.resources.route_preset_save
 import io.github.nanunic9379.rideplan.resources.route_preset_title
 import io.github.nanunic9379.rideplan.resources.route_presets
 import io.github.nanunic9379.rideplan.resources.route_preview_fastest
-import io.github.nanunic9379.rideplan.resources.route_preview_none
 import io.github.nanunic9379.rideplan.resources.route_preview_pending
 import io.github.nanunic9379.rideplan.resources.route_preview_vs_fast
 import io.github.nanunic9379.rideplan.resources.route_reset
+import io.github.nanunic9379.rideplan.resources.ride_how_to_ride
+import io.github.nanunic9379.rideplan.resources.ride_options_title
 import io.github.nanunic9379.rideplan.resources.save
+import io.github.nanunic9379.rideplan.ride.LinkRow
+import io.github.nanunic9379.rideplan.ride.ModeTile
+import io.github.nanunic9379.rideplan.ride.ModeTiles
+import io.github.nanunic9379.rideplan.ride.OptionSwitch
 import io.github.nanunic9379.rideplan.ride.Ride
-import io.github.nanunic9379.rideplan.resources.route_mode_more
+import io.github.nanunic9379.rideplan.ride.RideModeTile
+import io.github.nanunic9379.rideplan.ride.SectionTitle
+import io.github.nanunic9379.rideplan.ride.modeName
 import io.github.nanunic9379.rideplan.ui.AppIcons
-import io.github.nanunic9379.rideplan.ui.Choice
-import io.github.nanunic9379.rideplan.ui.ChoiceBar
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.TabularFigures
 import io.github.nanunic9379.rideplan.ui.Touch
-import org.jetbrains.compose.resources.StringResource
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
-/** Name, one line, icon of a mode: the tile in the grid. */
-private class ModeLook(val name: StringResource, val line: StringResource, val icon: ImageVector)
-
-private fun RidingMode.look(): ModeLook = when (this) {
-    RidingMode.FAST -> ModeLook(Res.string.route_mode_fast, Res.string.route_mode_fast_line, AppIcons.Bolt)
-    RidingMode.BALANCED -> ModeLook(Res.string.route_mode_balanced, Res.string.route_mode_balanced_line, AppIcons.Tune)
-    RidingMode.CURVY -> ModeLook(Res.string.route_mode_curvy, Res.string.route_mode_curvy_line, AppIcons.Route)
-}
-
-private fun ComingMode.look(): ModeLook = when (this) {
-    ComingMode.SCENIC -> ModeLook(Res.string.route_mode_scenic, Res.string.route_mode_scenic_line, AppIcons.Landscape)
-    ComingMode.TOURING -> ModeLook(Res.string.route_mode_touring, Res.string.route_mode_touring_line, AppIcons.Luggage)
-    ComingMode.NEW_ROADS -> ModeLook(Res.string.route_mode_new_roads, Res.string.route_mode_new_roads_line, AppIcons.Explore)
-    ComingMode.DIRT -> ModeLook(Res.string.route_mode_dirt, Res.string.route_mode_dirt_line, AppIcons.Moto)
-}
-
 /**
- * The riding modes as one row of chips (#33): planning a new ride, the mode is chosen before the
- * first tap. The last chip opens the full route settings. No chip is on when the switches were
- * changed by hand ("Custom").
+ * The riding modes of the planner as one row of small picture tiles (#33, #497): the same drawn
+ * roads as the ride sheet's options, 56 dp tall so they fit four across a phone. Planning a new
+ * ride, the mode is chosen before the first tap. The last tile opens the full route settings;
+ * it reads "Custom" and is the chosen one when the switches were changed by hand.
  */
 @Composable
-fun RidingModeChips(options: RouteOptions, onPick: (RidingMode) -> Unit, onMore: () -> Unit, modifier: Modifier = Modifier) {
-    // Over the map: the bar keeps a surface of its own so it stays readable.
-    ChoiceBar(
-        RidingMode.entries.map { mode ->
-            val look = mode.look()
-            Choice(stringResource(look.name), options.mode == mode && !options.custom, { onPick(mode) }, icon = look.icon)
-        } + Choice(
-            stringResource(if (options.custom) Res.string.route_custom else Res.string.route_mode_more),
-            options.custom,
-            onMore,
-            icon = AppIcons.Settings,
-            role = Role.Button,
-        ),
-        modifier = modifier,
-        container = MaterialTheme.colorScheme.surfaceContainerHigh,
-        minCellHeight = Touch.Glove,
-    )
+fun RidingModeTiles(options: RouteOptions, onPick: (RidingMode) -> Unit, onMore: () -> Unit, modifier: Modifier = Modifier) {
+    val tiles = listOf(RideModeTile.FAST, RideModeTile.BALANCED, RideModeTile.CURVES, RideModeTile.CUSTOM)
+    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        tiles.forEach { tile ->
+            val mode = tile.mode
+            val selected = if (mode != null) options.mode == mode && !options.custom else options.custom
+            ModeTile(
+                tile,
+                label = stringResource(
+                    when {
+                        mode != null -> modeName(mode)
+                        options.custom -> Res.string.route_custom
+                        else -> Res.string.route_mode_more
+                    },
+                ),
+                selected = selected,
+                enabled = true,
+                modifier = Modifier.weight(1f),
+                compact = true,
+                role = if (mode != null || options.custom) Role.RadioButton else Role.Button,
+            ) { if (mode != null) onPick(mode) else onMore() }
+        }
+    }
 }
 
 @Composable
@@ -177,11 +153,12 @@ private fun CustomBadge() {
 
 /**
  * Route settings (#30): a near full-height sheet. The rider picks a mode or tunes the switches
- * on a draft; nothing changes until "Apply and recalculate". The preview on top shows the ride
- * as it is now (km, time, difference against the fastest route).
+ * on a draft; nothing changes until "Apply and recalculate". The line on top shows the ride
+ * as it is now (km, time, difference against the fastest route). Laid out like the options page
+ * of the ride sheet (#497): picture tiles, then "Avoid" switches, then the rest in the same rows.
  * [bike]: the default bike; under 150 cc it locks "avoid motorways" on (#8).
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RouteSettingsSheet(
     ride: Ride,
@@ -196,7 +173,7 @@ fun RouteSettingsSheet(
     onDismiss: () -> Unit,
     /**
      * Only the fine tuning, presets and bike (#498): the riding mode is chosen on the tiles of the
-     * ride sheet's options, so the mode cards are left out.
+     * ride sheet's options, so the mode tiles are left out.
      */
     fineTuning: Boolean = false,
 ) {
@@ -207,78 +184,119 @@ fun RouteSettingsSheet(
     var deleting by remember { mutableStateOf<RoutePreset?>(null) }
     val selectedBike = bikes.firstOrNull { it.id == selectedBikeId } ?: bike
     val locked = selectedBike?.avoidsMotorways == true
+    val fineSection = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight().navigationBarsPadding()) {
             Row(Modifier.padding(start = 24.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
-                    Text(stringResource(Res.string.route_mode_title), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(Res.string.ride_options_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(Touch.Min)) {
                     Icon(AppIcons.Close, contentDescription = stringResource(Res.string.close))
                 }
             }
-            Preview(ride, applied, selectedBike, pending = draft != applied, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Preview(ride, applied, selectedBike, pending = draft != applied, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 if (!fineTuning) {
-                    Section(stringResource(Res.string.route_mode_section))
-                    ModeGrid(draft.mode, onPick = { draft = it.optionsKeeping(draft) })
-                    draft.mode?.let { ModeDescription(it) }
-                }
-
-                Section(stringResource(Res.string.route_presets))
-                ChoiceGrid(
-                    presets.map { p ->
-                        Choice(p.name, p.options == draft, { draft = p.options.withInferredMode() }, icon = AppIcons.Bookmark, onLongClick = { deleting = p })
-                    } + Choice(stringResource(Res.string.route_preset_save), false, { saving = true }, icon = AppIcons.Add, role = Role.Button),
-                    columns = 2,
-                )
-                if (presets.isNotEmpty()) {
-                    Text(stringResource(Res.string.route_preset_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Section(stringResource(Res.string.route_fine_title))
-                    if (draft.custom) Box(Modifier.padding(top = 16.dp)) { CustomBadge() }
-                }
-                BikePicker(bikes, selectedBikeId) { selectedBikeId = it }
-                BikeRow(selectedBike)
-                Label(stringResource(Res.string.route_opt_curves))
-                ChoiceGrid(Curves.entries.map { curvesLabel(it) }, Curves.entries.indexOf(draft.curves), onSelect = { draft = draft.copy(curves = Curves.entries[it]) })
-                Label(stringResource(Res.string.route_avoid))
-                Column {
-                    SwitchRow(
-                        null,
-                        stringResource(Res.string.route_avoid_motorways),
-                        null,
-                        checked = draft.avoidHighways || locked,
-                        enabled = !locked,
-                    ) { draft = draft.copy(avoidHighways = it) }
-                    // Only a bike under 150 cc has motorroads to keep off (#77): the switch is where the rule is.
-                    if (locked) SwitchRow(
-                        null,
-                        stringResource(Res.string.route_motorroads),
-                        stringResource(Res.string.route_motorroads_sub),
-                        draft.avoidMotorroads,
-                    ) { draft = draft.copy(avoidMotorroads = it) }
-                    SwitchRow(null, stringResource(Res.string.route_avoid_tolls), null, draft.avoidTolls) { draft = draft.copy(avoidTolls = it) }
-                    SwitchRow(null, stringResource(Res.string.route_avoid_ferries), null, draft.avoidFerries) { draft = draft.copy(avoidFerries = it) }
-                    SwitchRow(null, stringResource(Res.string.route_avoid_towns), stringResource(Res.string.route_avoid_towns_sub), draft.avoidTowns) {
-                        draft = draft.copy(avoidTowns = it)
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SectionTitle(stringResource(Res.string.ride_how_to_ride))
+                        // "Custom" is where the switches below are: it takes the rider there.
+                        ModeTiles(draft, enabled = true, onPick = { draft = it.optionsKeeping(draft) }, onCustom = { scope.launch { fineSection.bringIntoView() } })
+                        if (!draft.custom) draft.mode?.let { ModeDescription(it) }
                     }
                 }
-                UnpavedChoice(draft.unpaved) { draft = draft.copy(unpaved = it) }
-                SwitchRow(
-                    null,
+
+                Column {
+                    SectionTitle(stringResource(Res.string.route_avoid))
+                    OptionSwitch(
+                        stringResource(Res.string.route_avoid_motorways),
+                        checked = draft.avoidHighways || locked,
+                        enabled = !locked,
+                        // Under 150 cc the law keeps the rider off motorways: the switch is where the rule is.
+                        note = if (locked) stringResource(Res.string.route_bike_small) else null,
+                        last = false,
+                    ) { draft = draft.copy(avoidHighways = it) }
+                    // Only a bike under 150 cc has motorroads to keep off (#77).
+                    if (locked) OptionSwitch(
+                        stringResource(Res.string.route_motorroads),
+                        draft.avoidMotorroads,
+                        enabled = true,
+                        note = stringResource(Res.string.route_motorroads_sub),
+                        last = false,
+                    ) { draft = draft.copy(avoidMotorroads = it) }
+                    OptionSwitch(stringResource(Res.string.route_avoid_tolls), draft.avoidTolls, enabled = true, last = false) { draft = draft.copy(avoidTolls = it) }
+                    OptionSwitch(stringResource(Res.string.route_avoid_ferries), draft.avoidFerries, enabled = true, last = false) { draft = draft.copy(avoidFerries = it) }
+                    OptionSwitch(
+                        stringResource(Res.string.route_avoid_towns),
+                        draft.avoidTowns,
+                        enabled = true,
+                        note = stringResource(Res.string.route_avoid_towns_sub),
+                        last = true,
+                    ) { draft = draft.copy(avoidTowns = it) }
+                }
+
+                Column(Modifier.bringIntoViewRequester(fineSection), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionTitle(stringResource(Res.string.route_fine_title))
+                        if (draft.custom) CustomBadge()
+                    }
+                    Text(stringResource(Res.string.route_opt_curves), style = MaterialTheme.typography.bodyLarge)
+                    ChoiceGrid(Curves.entries.map { curvesLabel(it) }, Curves.entries.indexOf(draft.curves), onSelect = { draft = draft.copy(curves = Curves.entries[it]) })
+                    UnpavedChoice(draft.unpaved) { draft = draft.copy(unpaved = it) }
+                }
+
+                Column {
+                    SectionTitle(stringResource(Res.string.route_bike))
+                    if (bikes.isEmpty()) {
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            RowIcon(AppIcons.Moto)
+                            Text(
+                                bike?.name ?: stringResource(Res.string.route_bike_none),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (bike != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        PickRow(stringResource(Res.string.route_bike_default), selectedBikeId == null, last = false, AppIcons.Moto) { selectedBikeId = null }
+                        bikes.forEachIndexed { i, b ->
+                            PickRow(b.name, selectedBikeId == b.id, last = i == bikes.lastIndex, AppIcons.Moto) { selectedBikeId = b.id }
+                        }
+                    }
+                }
+
+                Column {
+                    SectionTitle(stringResource(Res.string.route_presets))
+                    presets.forEach { p ->
+                        PickRow(p.name, p.options == draft, last = false, AppIcons.Bookmark, onLongClick = { deleting = p }) { draft = p.options.withInferredMode() }
+                    }
+                    LinkRow(stringResource(Res.string.route_preset_save), null, last = true) { saving = true }
+                    if (presets.isNotEmpty()) {
+                        Text(
+                            stringResource(Res.string.route_preset_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
+
+                OptionSwitch(
                     stringResource(Res.string.route_make_default),
-                    stringResource(Res.string.route_make_default_sub),
                     makeDefault,
+                    enabled = true,
+                    note = stringResource(Res.string.route_make_default_sub),
+                    last = true,
                 ) { makeDefault = it }
-                Spacer(Modifier.size(8.dp))
             }
             HorizontalDivider()
             // Sticky: the main action never needs scrolling.
@@ -319,67 +337,67 @@ fun RouteSettingsSheet(
     }
 }
 
+/**
+ * One choice among several (a bike, a preset) as a plain row like the options page's: a check at
+ * the end when it is the chosen one. [onLongClick] is the preset's delete.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BikePicker(bikes: List<Bike>, selectedBikeId: String?, onSelect: (String?) -> Unit) {
-    Label(stringResource(Res.string.route_bike))
-    if (bikes.isEmpty()) return
-    ChoiceGrid(
-        listOf(Choice(stringResource(Res.string.route_bike_default), selectedBikeId == null, { onSelect(null) })) +
-            bikes.map { bike -> Choice(bike.name, selectedBikeId == bike.id, { onSelect(bike.id) }) },
-        columns = 2,
-        minCellHeight = Touch.Min,
-    )
+private fun PickRow(label: String, selected: Boolean, last: Boolean, icon: ImageVector, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+    Column {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
+                .semantics { this.selected = selected }
+                .combinedClickable(role = Role.RadioButton, onLongClick = onLongClick, onClick = onClick),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            RowIcon(icon)
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+            )
+            if (selected) Icon(AppIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        }
+        if (!last) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
 }
 
-@Composable
-private fun Section(text: String) = Text(
-    text,
-    style = MaterialTheme.typography.titleMedium,
-    modifier = Modifier.padding(top = 16.dp).semantics { heading() },
-)
-
-@Composable
-private fun Label(text: String) = Text(
-    text,
-    style = MaterialTheme.typography.labelLarge,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    modifier = Modifier.padding(top = 8.dp),
-)
-
-/** The ride as it is now: what Apply will change is measured against this. */
+/** The ride as it is now: what Apply will change is measured against this. Nothing while there is no route yet. */
 @Composable
 private fun Preview(ride: Ride, applied: RouteOptions, bike: Bike?, pending: Boolean, modifier: Modifier) {
-    Card(modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val info = ride.route
-            if (info == null) {
-                Text(stringResource(Res.string.route_preview_none), style = MaterialTheme.typography.titleMedium)
-            } else {
-                Text(
-                    "${io.github.nanunic9379.rideplan.personal.distanceText(info.km)} · ${durationText(info.seconds)}",
-                    style = MaterialTheme.typography.headlineSmall.merge(TabularFigures),
-                )
-                // Less than a kilometre and a minute apart: the same road, said in words.
-                val base = info.baseline?.takeIf { kotlin.math.abs(info.km - it.km) >= 1 || info.seconds - it.seconds >= 60 }
-                val fastest = applied.forBike(bike) == RidingMode.FAST.options.forBike(bike) || info.baseline != null
-                when {
-                    base != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Surface(shape = Radius.Tag, color = MaterialTheme.colorScheme.primaryContainer) {
-                            Text(
-                                deltaText(info.km - base.km, info.seconds - base.seconds),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                            )
-                        }
-                        Text(stringResource(Res.string.route_preview_vs_fast), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val info = ride.route
+    if (info == null && !pending) return
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (info != null) {
+            Text(
+                "${io.github.nanunic9379.rideplan.personal.distanceText(info.km)} · ${durationText(info.seconds)}",
+                style = MaterialTheme.typography.headlineSmall.merge(TabularFigures),
+            )
+            // Less than a kilometre and a minute apart: the same road, said in words.
+            val base = info.baseline?.takeIf { kotlin.math.abs(info.km - it.km) >= 1 || info.seconds - it.seconds >= 60 }
+            val fastest = applied.forBike(bike) == RidingMode.FAST.options.forBike(bike) || info.baseline != null
+            when {
+                base != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(shape = Radius.Tag, color = MaterialTheme.colorScheme.primaryContainer) {
+                        Text(
+                            deltaText(info.km - base.km, info.seconds - base.seconds),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
                     }
-                    fastest -> Text(stringResource(Res.string.route_preview_fastest), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(Res.string.route_preview_vs_fast), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                fastest -> Text(stringResource(Res.string.route_preview_fastest), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (pending) {
-                Text(stringResource(Res.string.route_preview_pending), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-            }
+        }
+        if (pending) {
+            Text(stringResource(Res.string.route_preview_pending), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -391,68 +409,7 @@ private fun deltaText(km: Double, seconds: Double): String {
     return "$sign${kotlin.math.abs(k)} km · +${durationText(seconds.coerceAtLeast(0.0))}"
 }
 
-/** Two tiles per row: the three modes, then the ones coming soon, greyed out. */
-@Composable
-private fun ModeGrid(selected: RidingMode?, onPick: (RidingMode) -> Unit) {
-    val tiles: List<Pair<ModeLook, RidingMode?>> =
-        RidingMode.entries.map { it.look() to it } + ComingMode.entries.map { it.look() to null }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        tiles.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { (look, mode) ->
-                    ModeTile(look, mode, selected = mode != null && mode == selected, onPick = onPick, modifier = Modifier.weight(1f))
-                }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ModeTile(look: ModeLook, mode: RidingMode?, selected: Boolean, onPick: (RidingMode) -> Unit, modifier: Modifier) {
-    val soon = mode == null
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = Radius.Card,
-        color = when {
-            selected -> colors.primaryContainer
-            soon -> colors.surface
-            else -> colors.surfaceContainerHigh
-        },
-        border = when {
-            selected -> BorderStroke(2.dp, colors.primary)
-            soon -> BorderStroke(1.dp, colors.outlineVariant)
-            else -> null
-        },
-        modifier = modifier
-            .heightIn(min = 104.dp)
-            .selectable(selected = selected, enabled = !soon, role = Role.RadioButton) { mode?.let(onPick) },
-    ) {
-        val alpha = if (soon) 0.6f else 1f
-        val content = if (selected) colors.onPrimaryContainer else colors.onSurface
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(look.icon, contentDescription = null, tint = (if (selected) colors.primary else colors.onSurfaceVariant).copy(alpha = alpha))
-                Spacer(Modifier.weight(1f))
-                when {
-                    selected -> Icon(AppIcons.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
-                    soon -> Surface(shape = Radius.Tag, color = colors.surfaceContainerHighest) {
-                        Text(
-                            stringResource(Res.string.route_mode_soon),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        )
-                    }
-                }
-            }
-            Text(stringResource(look.name), style = MaterialTheme.typography.titleMedium, color = content.copy(alpha = alpha), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(look.line), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant.copy(alpha = alpha), maxLines = 2)
-        }
-    }
-}
-
-/** In plain words, what the chosen mode does. */
+/** In plain words, what the chosen mode does: plain text under the tiles. */
 @Composable
 private fun ModeDescription(mode: RidingMode) {
     val (desc, does) = when (mode) {
@@ -460,35 +417,10 @@ private fun ModeDescription(mode: RidingMode) {
         RidingMode.BALANCED -> Res.string.route_mode_balanced_desc to Res.string.route_mode_balanced_does
         RidingMode.CURVY -> Res.string.route_mode_curvy_desc to Res.string.route_mode_curvy_does
     }
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(desc), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-            stringResource(does).split(" · ").forEach { line ->
-                Text("• $line", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-    }
-}
-
-/** The default bike; under 150 cc a warning explains why motorways are locked. */
-@Composable
-private fun BikeRow(bike: Bike?) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            RowIcon(AppIcons.Moto)
-            Text(
-                bike?.name ?: stringResource(Res.string.route_bike_none),
-                style = if (bike != null) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
-                color = if (bike != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (bike?.avoidsMotorways == true) {
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)) {
-                Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(AppIcons.Block, contentDescription = null)
-                    Text(stringResource(Res.string.route_bike_small), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(desc), style = MaterialTheme.typography.bodyMedium)
+        stringResource(does).split(" · ").forEach { line ->
+            Text("• $line", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
