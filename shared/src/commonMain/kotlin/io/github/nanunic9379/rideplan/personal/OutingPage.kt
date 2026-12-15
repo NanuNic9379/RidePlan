@@ -115,6 +115,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.IconButton
 import io.github.nanunic9379.rideplan.log.OutingCompare
 import io.github.nanunic9379.rideplan.profile.MenuItem
+import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.ride.OutingSection
 import io.github.nanunic9379.rideplan.resources.menu_more
 import io.github.nanunic9379.rideplan.resources.outing_all_figures
@@ -286,6 +287,10 @@ fun OutingPage(
             OutingLinks(store, rides, report, rideId, day, track, points, replay.available, replaying) {
                 replaying = !replaying
                 if (!replaying) replay.pause()
+            }
+            // The PDF report (#344) stays in sight as well as in the menu: riders looked for it here.
+            if (report != null && track.hasReport()) {
+                TonalAction(AppIcons.Document, stringResource(Res.string.report_outing_button), { reporting = true }, Modifier.fillMaxWidth())
             }
         }
     }
