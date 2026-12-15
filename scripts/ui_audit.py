@@ -1535,6 +1535,79 @@ def flow_ig_outings(dev, rep):
     attempt(dev, rep, f, "ig11_curve", curve)
 
 
+def flow_ig_group(dev, rep):
+    """ig15: the group menu with its riders list. The debug build fakes Anna, Luca and Marco (DebugFriends) when
+    started with rideplan.fakeFriends, the only way to see riders without a real group."""
+    f = "ig15"
+    dev.seed(ig_profile())
+    dev.adb("emu", "geo", "fix", str(IG_HOME_LON), str(IG_HOME_LAT))
+    dev.sh(f"am start -S -n {PKG}/.MainActivity --ez rideplan.fakeFriends true")
+    dev.wait_for(T("nav_map"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+    dev.tap_label(T("nav_rides"), 15, count=False)
+    dev.pause(1.5)
+    if not attempt(dev, rep, f, "ig15_nav_start", lambda: ig_navigate(dev, "Giro dei passi")):
+        return
+
+    def group():
+        dev.pause(20.0)  # the fake riders spread along the road
+        snap(dev, "ig15_0_navigation", 1.0)
+        tap_text(dev, T("live_menu_label"), mode="full")
+        dev.pause(2.5)
+        snap(dev, "ig15_1_group_menu")
+        dev.swipe(dev.w // 2, int(dev.h * 0.85), dev.w // 2, int(dev.h * 0.40))
+        snap(dev, "ig15_2_group_riders", 1.2)
+    attempt(dev, rep, f, "ig15_group", group)
+
+
+def flow_ig_about(dev, rep):
+    f = "ig18"
+    ig_start(dev, tab="rides")
+
+    def about():
+        dev.to_top()
+        nav_settings(dev)
+        dev.tap_label(T("info_title"), 10, count=False, mode="search")
+        dev.pause(2.0)
+        snap(dev, "ig18_1_about")
+        dev.swipe(dev.w // 2, int(dev.h * 0.80), dev.w // 2, int(dev.h * 0.35))
+        snap(dev, "ig19_1_about_report_row", 1.2)
+        hit, nodes = dev.scroll_to(T("info_licences"), mode="search", tries=4)
+        if not hit:
+            raise LookupError("licences row not found")
+        dev.tap_node(hit, count=False)
+        dev.pause(2.0)
+        snap(dev, "ig18_2_licences")
+        dev.swipe(dev.w // 2, int(dev.h * 0.80), dev.w // 2, int(dev.h * 0.30))
+        snap(dev, "ig18_3_licences_scrolled", 1.0)
+    attempt(dev, rep, f, "ig18_about", about)
+
+
+def flow_ig_lean(dev, rep):
+    f = "ig20"
+    ig_start(dev, tab="rides")
+
+    def lean():
+        open_outing(dev)
+        row = find(dev.dump(), OUTING_ROW, "search")
+        if not row:
+            raise LookupError("no outing rows")
+        dev.tap_node(row, count=False)
+        dev.pause(3.0)
+        snap(dev, "ig20_1_outing_lean_road", 2.0)
+        hit, nodes = dev.scroll_to(T("outing_open_curve"), mode="search", tries=8)
+        if not hit:
+            raise LookupError("no curve row")
+        snap(dev, "ig20_2_curves_list", 1.0)
+        dev.tap_node(hit, count=False)
+        dev.pause(2.5)
+        snap(dev, "ig20_3_curve_detail")
+        dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.3))
+        snap(dev, "ig20_4_curve_detail_scrolled", 1.0)
+    attempt(dev, rep, f, "ig20_lean", lean)
+
+
 def flow_ig_trends(dev, rep):
     f = "ig06"
     ig_start(dev, tab="rides")
@@ -1588,8 +1661,11 @@ FLOWS = [
     ("ig09", flow_ig_sheet),
     ("ig10", flow_ig_outings),
     ("ig06", flow_ig_trends),
+    ("ig15", flow_ig_group),
+    ("ig18", flow_ig_about),
+    ("ig20", flow_ig_lean),
 ]
-IG_FLOWS = {"ig03", "ig04", "ig05", "ig_settings", "ig09", "ig10", "ig06"}
+IG_FLOWS = {"ig03", "ig04", "ig05", "ig_settings", "ig09", "ig10", "ig06", "ig15", "ig18", "ig20"}
 
 
 def main():
