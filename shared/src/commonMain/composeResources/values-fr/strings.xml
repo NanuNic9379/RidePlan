@@ -1912,6 +1912,7 @@
     <string name="ride_summary_no_ferries">sans ferries</string>
     <string name="ride_summary_no_towns">sans traverser les villages</string>
     <string name="know_row">À savoir</string>
+    <string name="know_row_none">Rien à signaler</string>
     <string name="know_title">À savoir sur ce trajet</string>
     <string name="know_none">Rien de particulier à savoir sur ce trajet.</string>
     <string name="know_clear">Rien trouvé sur l'itinéraire : %1$s.</string>

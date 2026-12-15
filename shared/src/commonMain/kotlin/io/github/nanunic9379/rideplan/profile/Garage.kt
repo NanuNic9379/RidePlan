@@ -218,10 +218,13 @@ data class AppSettings(
     val lastBackupAt: Long? = null,
     /** Fixed speed cameras on the ride map and in navigation (#13), only where allowed (Italy). */
     val speedCameras: Boolean = true,
-    /** Show fuel station POI pins on the map. Adding a station to a ride stays a separate action. */
-    val fuelStationsOnMap: Boolean = true,
-    /** Show viewpoint pins on the map; the map's POI button turns it with the fuel and camera pins. */
-    val viewpointsOnMap: Boolean = true,
+    /**
+     * Show fuel station and charger pins on the map. Adding a station to a ride stays a separate
+     * action. Off until the rider turns it on in the map layers (#589).
+     */
+    val fuelStationsOnMap: Boolean = false,
+    /** Show viewpoint pins on the map; off until the rider turns it on in the map layers (#589). */
+    val viewpointsOnMap: Boolean = false,
     /** Draw the possible restricted zones (ZTL) on the Explore map; one switch of the map layers (#500). */
     val ztlOnMap: Boolean = true,
     /** Say so over the Explore and planning map when the phone has no signal (#99); one switch of the map layers. */

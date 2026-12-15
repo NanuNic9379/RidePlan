@@ -78,6 +78,7 @@ import io.github.nanunic9379.rideplan.resources.ride_options_done
 import io.github.nanunic9379.rideplan.resources.ride_options_none
 import io.github.nanunic9379.rideplan.resources.ride_options_row
 import io.github.nanunic9379.rideplan.resources.know_row
+import io.github.nanunic9379.rideplan.resources.know_row_none
 import io.github.nanunic9379.rideplan.resources.ride_options_title
 import io.github.nanunic9379.rideplan.resources.ride_cost_about
 import io.github.nanunic9379.rideplan.resources.ride_summary_no_ferries
@@ -239,7 +240,7 @@ internal fun RideSummaryCard(optionsLine: String?, knowCount: Int, onOptions: ()
         Column {
             SummaryRow(AppIcons.Tune, colors.onSurfaceVariant, stringResource(Res.string.ride_options_row), optionsLine, null, onOptions)
             HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.6f))
-            SummaryRow(AppIcons.Warning, colors.primary, stringResource(Res.string.know_row), null, knowCount, onKnow)
+            KnowRow(knowCount, onKnow)
         }
     }
 }
@@ -247,10 +248,22 @@ internal fun RideSummaryCard(optionsLine: String?, knowCount: Int, onOptions: ()
 /** The card of a recorded ride (#526): only "Things to know", its count as a badge. */
 @Composable
 internal fun KnowCard(knowCount: Int, onKnow: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Surface(shape = Radius.Card, color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
-        SummaryRow(AppIcons.Warning, colors.primary, stringResource(Res.string.know_row), null, knowCount, onKnow)
+    Surface(shape = Radius.Card, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        KnowRow(knowCount, onKnow)
     }
+}
+
+/** "Things to know": the count as a badge, or a calm line and no badge when there is nothing (#589). */
+@Composable
+private fun KnowRow(knowCount: Int, onKnow: () -> Unit) {
+    SummaryRow(
+        AppIcons.Warning,
+        MaterialTheme.colorScheme.primary,
+        stringResource(Res.string.know_row),
+        if (knowCount == 0) stringResource(Res.string.know_row_none) else null,
+        knowCount.takeIf { it > 0 },
+        onKnow,
+    )
 }
 
 @Composable

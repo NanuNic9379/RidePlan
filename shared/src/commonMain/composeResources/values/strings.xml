@@ -1912,6 +1912,7 @@
     <string name="ride_summary_no_ferries">no ferries</string>
     <string name="ride_summary_no_towns">no towns</string>
     <string name="know_row">Things to know</string>
+    <string name="know_row_none">Nothing to report</string>
     <string name="know_title">Things to know about this ride</string>
     <string name="know_none">Nothing special to know about this ride.</string>
     <string name="know_clear">Nothing found on the route: %1$s.</string>

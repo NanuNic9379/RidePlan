@@ -116,7 +116,6 @@ import io.github.nanunic9379.rideplan.ride.fitRide
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.route.OffroadLayers
 import io.github.nanunic9379.rideplan.route.offroadColors
-import io.github.nanunic9379.rideplan.route.optionsKeeping
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.FuelMap
 import io.github.nanunic9379.rideplan.route.FuelStation
@@ -175,8 +174,6 @@ import io.github.nanunic9379.rideplan.ride.canRemoveStop
 import io.github.nanunic9379.rideplan.ride.currentPosition
 import io.github.nanunic9379.rideplan.ride.freshPositionIfAllowed
 import org.maplibre.compose.camera.CameraMoveReason
-import io.github.nanunic9379.rideplan.route.RidingModeTiles
-import io.github.nanunic9379.rideplan.route.RouteSettingsSheet
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
 import androidx.compose.foundation.layout.Row
@@ -593,7 +590,7 @@ private fun MapScreen(
         )
     }
     // Fuel stations from further out (#403): the lists on the phone around the map, clustered.
-    val showFuel = store?.data?.settings?.fuelStationsOnMap != false
+    val showFuel = store?.data?.settings?.fuelStationsOnMap == true
     val offlineFuel = rememberOfflineFuel(if (showFuel) routeActions?.fuelStationsIn else null, centre)
     var fuelClusterTap by remember { mutableStateOf<LatLon?>(null) }
     val state = rememberMapState(
@@ -606,7 +603,7 @@ private fun MapScreen(
         MapPoiMarkerLayers(
             showFuelStations = showFuel,
             showSpeedCameras = store?.data?.settings?.speedCameras != false,
-            showViewpoints = store?.data?.settings?.viewpointsOnMap != false,
+            showViewpoints = store?.data?.settings?.viewpointsOnMap == true,
             offlineFuel = offlineFuel,
             onPinTap = { selectedPin = it },
             onClusterTap = { fuelClusterTap = it },
@@ -750,7 +747,6 @@ private fun MapScreen(
     var locating by remember { mutableStateOf(false) }
     var locateFailed by remember { mutableStateOf(false) }
     var exploreFailed by remember { mutableStateOf(false) }
-    var modesOpen by remember { mutableStateOf(false) }
     var planSheet by remember { mutableStateOf(0.dp) }
     var loopJob by remember { mutableStateOf<Job?>(null) }
     // Loops answer one start and one riding mode: a change sends the rider back to the form.
@@ -957,7 +953,7 @@ private fun MapScreen(
                     interactions = interactions,
                     // Scale bar and attribution stay clear of the back button and of the sheet.
                     viewportInsets = PaddingValues(
-                        // While planning the mode chips sit under the top bar: stops stay below both (#300).
+                        // While planning the top bar sits above the map: stops stay below it (#300).
                         top = statusBar + when {
                             plan != null -> PlanTopHeight
                             exploreChrome -> ExploreTopHeight
@@ -1012,11 +1008,6 @@ private fun MapScreen(
                             onTurnOffOnline = store?.let { st ->
                                 { st.update { it.copy(settings = it.settings.copy(onlinePlaceSearch = false)) } }
                             },
-                        )
-                        RidingModeTiles(
-                            rides.options,
-                            onPick = { mode -> routeActions?.changeOptions?.invoke(mode.optionsKeeping(rides.options)) },
-                            onMore = { modesOpen = true },
                         )
                     } else if (store != null && !tabs) {
                         HomeButton(onClick = { routeActions?.cancel?.invoke(); rides.goHome() })
@@ -1151,23 +1142,6 @@ private fun MapScreen(
                         PlanLeaveDialog(
                             onKeep = { rides.planLeaving = false },
                             onDiscard = { routeActions?.cancel?.invoke(); rides.goHome() },
-                        )
-                    }
-                    if (modesOpen && routeActions != null) {
-                        RouteSettingsSheet(
-                            ride = ride,
-                            title = plan.name.ifBlank { stringResource(Res.string.plan_title) },
-                            applied = rides.options,
-                            presets = rides.presets,
-                            bike = store?.data?.bikeFor(ride),
-                            bikes = store?.data?.bikes.orEmpty(),
-                            onApply = { options, bikeId, makeDefault ->
-                                modesOpen = false
-                                routeActions.applyRideSettings(options, bikeId, makeDefault)
-                            },
-                            onSavePreset = routeActions.savePreset,
-                            onDeletePreset = routeActions.deletePreset,
-                            onDismiss = { modesOpen = false },
                         )
                     }
                 }
@@ -1323,8 +1297,8 @@ private fun MapScreen(
     }
 }
 
-/** Room taken by the plan's top bar and mode tiles (#33): the stop toolbar goes under them. */
-private val PlanTopHeight: Dp = 148.dp
+/** Room taken by the plan's top bar (#33): the stop toolbar goes under it. The riding mode is chosen once, in the ride sheet (#589). */
+private val PlanTopHeight: Dp = 84.dp
 
 /** Zoom when "Use my position" moves the map: a few villages around, enough to tap the next stop. */
 private const val PLAN_ZOOM = 11.0

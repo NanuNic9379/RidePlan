@@ -452,26 +452,32 @@ fun PlanSheet(
                     Text(stringResource(Res.string.loop_from_here), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilledTonalButton(
-                    onClick = onRoundTrip,
-                    enabled = draft.canRoundTrip,
-                    modifier = Modifier.weight(1f).heightIn(min = Touch.Glove),
-                    shape = Radius.Control,
-                ) {
-                    Icon(AppIcons.Loop, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Text(stringResource(Res.string.plan_round_trip), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Button(
-                    onClick = onDone,
-                    enabled = draft.canFinish,
-                    modifier = Modifier.weight(1f).heightIn(min = Touch.Glove),
-                    shape = Radius.Control,
-                ) {
-                    Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Text(stringResource(Res.string.plan_done), maxLines = 1)
+            // One loop action and nothing disabled in view (#589): "Loop from here" with a single
+            // point, "Round trip" once there is a way back to close, "Done" when the ride can be done.
+            if (draft.canRoundTrip || draft.canFinish) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (draft.canRoundTrip) {
+                        FilledTonalButton(
+                            onClick = onRoundTrip,
+                            modifier = Modifier.weight(1f).heightIn(min = Touch.Glove),
+                            shape = Radius.Control,
+                        ) {
+                            Icon(AppIcons.Loop, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                            Text(stringResource(Res.string.plan_round_trip), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    if (draft.canFinish) {
+                        Button(
+                            onClick = onDone,
+                            modifier = Modifier.weight(1f).heightIn(min = Touch.Glove),
+                            shape = Radius.Control,
+                        ) {
+                            Icon(AppIcons.Check, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                            Text(stringResource(Res.string.plan_done), maxLines = 1)
+                        }
+                    }
                 }
             }
         }

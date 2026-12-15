@@ -1912,6 +1912,7 @@
     <string name="ride_summary_no_ferries">sin ferris</string>
     <string name="ride_summary_no_towns">sin pasar por pueblos</string>
     <string name="know_row">Conviene saber</string>
+    <string name="know_row_none">Nada que señalar</string>
     <string name="know_title">Lo que conviene saber de esta ruta</string>
     <string name="know_none">Nada especial que saber de esta ruta.</string>
     <string name="know_clear">No se ha encontrado nada en la ruta: %1$s.</string>

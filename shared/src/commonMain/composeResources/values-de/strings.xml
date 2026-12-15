@@ -1911,6 +1911,7 @@
     <string name="ride_summary_no_ferries">keine Fähren</string>
     <string name="ride_summary_no_towns">nicht durch Ortschaften</string>
     <string name="know_row">Gut zu wissen</string>
+    <string name="know_row_none">Nichts zu melden</string>
     <string name="know_title">Gut zu wissen für diese Tour</string>
     <string name="know_none">Zu dieser Tour gibt es nichts Besonderes zu wissen.</string>
     <string name="know_clear">Nichts gefunden auf der Strecke: %1$s.</string>
