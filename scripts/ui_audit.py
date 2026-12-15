@@ -166,8 +166,13 @@ def find_all(nodes, rx, mode="full", clickable=None, enabled=None):
             continue
         if clickable is not None and n.clickable != clickable:
             continue
-        if enabled is not None and n.enabled != enabled:
-            continue
+        if enabled is not None:
+            chain, p = n.enabled, n.parent
+            while p is not None:
+                chain = chain and p.enabled
+                p = p.parent
+            if chain != enabled:
+                continue
         if label_matches(n, rx, mode):
             out.append(n)
     return out
@@ -361,7 +366,7 @@ class Device:
                 nodes = self.dump()
             except RuntimeError:
                 nodes = []
-            if find(nodes, re.compile(r"You"), clickable=True) and find(nodes, re.compile(r"Rides"), clickable=True):
+            if find(nodes, re.compile(r"You")) and find(nodes, re.compile(r"Rides")) and find(nodes, re.compile(r"Map")):
                 return nodes
             self.back()
             time.sleep(1.2)
@@ -679,7 +684,7 @@ def flow_main_map(dev, rep):
     dev.seed(demo_profile())
     with record(dev, name, limit=60):
         dev.launch()
-        dev.wait_for(re.compile(r"Map"), 60, clickable=True)
+        dev.wait_for(re.compile(r"Map"), 60)
         dev.clear_overlays()
         dev.open_map()
         hit, nodes = dev.wait_for(T("plan_title"), 30)
@@ -705,7 +710,7 @@ def flow_plan(dev, rep):
     dev.adb("emu", "geo", "fix", str(HOME_LON), str(HOME_LAT))
     with record(dev, name):
         dev.launch()
-        dev.wait_for(re.compile(r"Map"), 60, clickable=True)
+        dev.wait_for(re.compile(r"Map"), 60)
         dev.clear_overlays()
         dev.open_map()
         hit, nodes = dev.wait_for(T("plan_title"), 30)
@@ -725,7 +730,7 @@ def flow_plan(dev, rep):
         target = [(int(dev.w * 0.68), int(dev.h * 0.30)), (int(dev.w * 0.30), int(dev.h * 0.33)), (int(dev.w * 0.55), int(dev.h * 0.27))]
         done = None
         while map_taps < 3:
-            done = find(nodes, T("plan_done"), clickable=True, enabled=True)
+            done = find(nodes, T("plan_done"), enabled=True)
             if done:
                 break
             dev.tap(*target[map_taps])
@@ -734,7 +739,7 @@ def flow_plan(dev, rep):
             dev.pause(2.5)
             nodes = dev.dump(f"plan_point{map_taps}")
             dev.shot(f"plan_02_point{map_taps}")
-        done = find(nodes, T("plan_done"), clickable=True, enabled=True)
+        done = find(nodes, T("plan_done"), enabled=True)
         if not done:
             rep.criterion("B1", "Plan A to B and start navigation in at most 4 taps", "UNKNOWN",
                           f"'Done' never enabled after {dev.taps} taps", "plan_01_started.png")
@@ -755,10 +760,10 @@ def flow_plan(dev, rep):
             except RuntimeError:
                 time.sleep(2)
                 continue
-            go = find(nodes, T("ride_go"), clickable=True, enabled=True)
+            go = find(nodes, T("ride_go"), enabled=True)
             if go:
                 break
-            dl = find(nodes, T("route_download", "route_mobile_confirm"), clickable=True)
+            dl = find(nodes, T("route_download", "route_mobile_confirm"))
             if dl and not download_tapped:
                 dev.shot("plan_04_needs_data")
                 rep.note(name, "road data download requested: " + " / ".join(n.label for n in nodes if "road data" in n.label.lower())[:200])
@@ -809,10 +814,10 @@ def flow_ride_link(dev, rep):
         nodes = dev.dump("ride_link_peek")
         dev.shot("ride_sheet_01_peek")
         # The road data of the area downloads by itself, then the route is computed: wait for Go.
-        got_go, nodes_go = dev.wait_for(T("ride_go"), 150, clickable=True, enabled=True, interval=3.0)
+        got_go, nodes_go = dev.wait_for(T("ride_go"), 240, enabled=True, interval=3.0)
         dev.pause(1.5)
         dev.shot("ride_sheet_03_route_ready")
-        rep.note(name, "Go on the link's ride sheet: " + ("ready" if got_go else "not within 150 s"))
+        rep.note(name, "Go on the link's ride sheet: " + ("ready" if got_go else "not within 240 s"))
         if got_go:
             dev.taps = 0
             dev.tap_node(got_go)
@@ -859,7 +864,7 @@ def flow_settings(dev, rep):
     bad_total, results = [], []
     with record(dev, name):
         dev.launch()
-        dev.wait_for(re.compile(r"You"), 60, clickable=True)
+        dev.wait_for(re.compile(r"You"), 60)
         dev.clear_overlays()
         dev.pause(1.5)
         nav_settings(dev)
@@ -1011,7 +1016,7 @@ def flow_weather(dev, rep):
             rep.note(name, "no per-stop card to tap (no forecast loaded)")
         # Day arrows.
         nodes = dev.dump()
-        nxt = find(nodes, T("weather_next_day"), clickable=True)
+        nxt = find(nodes, T("weather_next_day"))
         if nxt:
             dev.tap_node(nxt, count=False)
             dev.pause(1.5)
@@ -1023,7 +1028,7 @@ def flow_weather(dev, rep):
             dev.shot("weather_03_next_day")
             day = [n.label for n in nodes3 if re.match(r"Ride day", n.label)]
             rep.note(name, "after next day: " + (day[0] if day else "?"))
-            prev = find(nodes3, T("weather_prev_day"), clickable=True)
+            prev = find(nodes3, T("weather_prev_day"))
             if prev:
                 dev.tap_node(prev, count=False)
                 dev.pause(1.5)
@@ -1076,7 +1081,7 @@ def flow_showcase(dev, rep):
     dev.seed(demo_profile())
     with record(dev, name, limit=120):
         dev.launch()
-        dev.wait_for(re.compile(r"Map"), 60, clickable=True)
+        dev.wait_for(re.compile(r"Map"), 60)
         dev.clear_overlays()
         dev.open_map()
         dev.pause(4.0)
