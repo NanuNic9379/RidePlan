@@ -27,6 +27,8 @@ data class StopWeather(
     val windKmh: Double = 0.0,
     val gustKmh: Double? = null,
     val elevationM: Double? = null,
+    /** Open-Meteo's WMO `weather_code` of the hour, for the condition icon; null in older kept forecasts. */
+    val code: Int? = null,
 )
 
 /**
@@ -88,7 +90,7 @@ object RideWeather {
     const val RAIN_MM = 0.5
 
     /** Gusts from this speed, in km/h, are worth a warning on a motorcycle. */
-    const val GUST_KMH = 60.0
+    const val GUST_KMH = 50.0
 
     /** One stop to ask about: its index in the ride, the rounded point and the arrival time. */
     data class Sample(val stop: Int, val lat: Double, val lon: Double, val at: Long)
@@ -102,6 +104,7 @@ object RideWeather {
         val wind: DoubleArray,
         val gust: DoubleArray,
         val elevation: Double?,
+        val code: DoubleArray = DoubleArray(0),
     )
 
     /** The cold warning: the coldest stop at or below [COLD_C]. */
@@ -198,7 +201,7 @@ object RideWeather {
         return BASE_URL +
             "?latitude=" + pts.joinToString(",") { coord(it.first) } +
             "&longitude=" + pts.joinToString(",") { coord(it.second) } +
-            "&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m" +
+            "&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,weather_code" +
             "&timezone=GMT&timeformat=unixtime" +
             "&start_date=" + isoDate(from) + "&end_date=" + isoDate(to)
     }
@@ -244,6 +247,7 @@ object RideWeather {
             wind = values("wind_speed_10m"),
             gust = values("wind_gusts_10m"),
             elevation = number(o["elevation"]),
+            code = values("weather_code"),
         )
     }
 
@@ -273,6 +277,7 @@ object RideWeather {
                 windKmh = sr.wind[best].takeIf { !it.isNaN() } ?: 0.0,
                 gustKmh = sr.gust[best].takeIf { !it.isNaN() },
                 elevationM = sr.elevation,
+                code = sr.code.getOrNull(best)?.takeIf { !it.isNaN() }?.roundToLong()?.toInt(),
             )
         }
     }
