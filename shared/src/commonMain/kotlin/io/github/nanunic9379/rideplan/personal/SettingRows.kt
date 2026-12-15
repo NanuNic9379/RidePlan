@@ -1,5 +1,8 @@
 package io.github.nanunic9379.rideplan.personal
 
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import io.github.nanunic9379.rideplan.ui.largeText
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -111,6 +114,10 @@ fun SettingRow(
     options: (@Composable ColumnScope.() -> Unit)? = null,
 ) = SettingRow(stringResource(entry.title), icon, checked, onChecked, value, enabled, explanation, facts, onClick, options, entry.key)
 
+/** Row titles may break long compound words with a hyphen (de) instead of in the middle of a word at large text (#118). */
+@Composable
+private fun rowTitleStyle() = MaterialTheme.typography.bodyLarge.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
+
 @Composable
 private fun SettingRowContent(
     title: String,
@@ -138,7 +145,7 @@ private fun SettingRowContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (icon != null) RowIcon(icon, alpha)
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = titleColor)
+            Text(title, Modifier.weight(1f), style = rowTitleStyle(), color = titleColor)
             Switch(checked = checked, onCheckedChange = null, enabled = enabled)
         }
         return
@@ -154,7 +161,7 @@ private fun SettingRowContent(
             ) {
                 if (icon != null) RowIcon(icon, alpha)
                 // The "i" sits on the right, next to the switch, so every row ends in the same column (#516).
-                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = titleColor)
+                Text(title, Modifier.weight(1f), style = rowTitleStyle(), color = titleColor)
                 Icon(
                     AppIcons.Info,
                     contentDescription = null,
@@ -172,7 +179,7 @@ private fun SettingRowContent(
     } else BoxWithConstraints(Modifier.fillMaxWidth()) {
         // The value is capped at a share of the row instead of taking a weight: a weight left
         // the unused part of its share empty, so the chevron stopped short of the end.
-        val valueMax = maxWidth * 0.4f
+        val valueMax = maxWidth * (if (largeText()) 0.3f else 0.4f)
         Row(
             Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
                 .then(
@@ -187,7 +194,7 @@ private fun SettingRowContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (icon != null) RowIcon(icon, alpha)
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = titleColor)
+            Text(title, Modifier.weight(1f), style = rowTitleStyle(), color = titleColor)
             if (value != null) {
                 Text(
                     value,

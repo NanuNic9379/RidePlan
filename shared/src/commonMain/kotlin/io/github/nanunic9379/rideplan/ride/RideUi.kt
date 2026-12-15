@@ -841,9 +841,12 @@ fun RideSheet(
                 }
             }
         } else if (canSave || canGo) {
-            Row(
+            // Large text (#118): the two buttons stack instead of breaking their labels.
+            FlowRow(
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                maxItemsInEachRow = if (io.github.nanunic9379.rideplan.ui.largeText()) 1 else 2,
             ) {
                 if (canSave) {
                     OutlinedButton(

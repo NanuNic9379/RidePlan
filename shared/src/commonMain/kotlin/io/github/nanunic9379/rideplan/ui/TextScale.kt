@@ -1,10 +1,15 @@
 package io.github.nanunic9379.rideplan.ui
 
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 
 /**
  * Large system text (#118). Layouts must stay readable up to a 200 % font scale: rows of text and
@@ -49,4 +54,19 @@ fun CapFontScale(max: Float, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     if (density.fontScale <= max) content()
     else CompositionLocalProvider(LocalDensity provides Density(density.density, TextScale.capped(density.fontScale, max)), content = content)
+}
+
+/**
+ * A button label that shrinks (down to 60 % of [style]) before it breaks a long word in the middle,
+ * such as "Akku-Einstellungen" at 200 % text (#118); a label with several words still wraps first.
+ */
+@Composable
+fun FitLabel(text: String, style: TextStyle = MaterialTheme.typography.labelLarge, maxLines: Int = 2) {
+    val size = style.fontSize
+    Text(
+        text,
+        style = style,
+        maxLines = maxLines,
+        autoSize = if (size.isSp) TextAutoSize.StepBased(minFontSize = (size.value * 0.6f).sp, maxFontSize = size) else null,
+    )
 }
