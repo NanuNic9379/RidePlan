@@ -1821,6 +1821,8 @@
     <string name="auto_ride_fact_stays">Bleibt an, auch nach einem Neustart, bis du es ausschaltest</string>
     <string name="auto_ride_fact_local">GPS- und Sensordaten bleiben auf diesem Telefon</string>
     <string name="auto_ride_fact_notification">Eine Benachrichtigung ist sichtbar, solange es läuft</string>
+    <string name="auto_ride_keep_route">Strecke behalten</string>
+    <string name="auto_ride_keep_route_text">Aus: Im Hintergrund aufgezeichnete Fahrten behalten Strecke in km, Zeit, Tempo und Schr\u00e4glage, aber nicht den gefahrenen Weg. Einschalten, um auch den Weg zu behalten. Selbst geplante oder aufgezeichnete Fahrten behalten ihn immer.</string>
     <string name="whats_new_526_settings">Aufgeräumtere Einstellungen: Jede Einstellung ist eine Zeile mit Schalter oder aktuellem Wert. Tippe auf eine Zeile oder ihr i, um zu lesen, was sie tut, und ihre Optionen in einem Fenster zu ändern.</string>
     <string name="explore_search_hint">Wohin soll es gehen?</string>
     <string name="places_all">Alle Orte</string>
@@ -1937,4 +1939,5 @@
     <string name="curve_count_town_text">Kurven auf Straßen mit Tempolimit 50 km/h oder weniger sind als In der Stadt markiert. Ausschalten, um sie aus den Kurvenzahlen und der Liste der schrägsten Kurven zu nehmen. Markiert werden nur Kurven, die mit Navigation auf einer Route mit bekanntem Limit gefahren wurden; die anderen bleiben ohne Markierung.</string>
     <string name="whats_new_539_town_corners">Stadtkurven: Kurven auf Straßen mit Limit 50 km/h oder weniger sind in der Kurvenliste jetzt als In der Stadt markiert, ein Schalter nimmt sie aus den Zahlen. Gilt für Fahrten, die ab dieser Version mit Navigation aufgezeichnet werden.</string>
     <string name="whats_new_541_auto_prices">Sprit- und Mautschätzungen aktualisieren sich jetzt täglich von selbst, und das Fahrtblatt zeigt das Datum der Preise. In den Einstellungen lässt sich das abschalten, und ein selbst eingegebener Preis wird nie geändert.</string>
+    <string name="whats_new_542_background_figures">Im Hintergrund aufgezeichnete Fahrten behalten jetzt nur die Zahlen (Strecke, Zeit, Tempo, Schr\u00e4glage), nicht den gefahrenen Weg, und z\u00e4hlen in deinen Summen. Ein neuer Schalter unter der automatischen Fahrterkennung beh\u00e4lt auch den Weg.</string>
 </resources>

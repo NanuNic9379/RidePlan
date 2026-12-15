@@ -1821,6 +1821,8 @@
     <string name="auto_ride_fact_stays">Resta attivo, anche dopo un riavvio, finché non lo spegni</string>
     <string name="auto_ride_fact_local">I dati di GPS e sensori restano su questo telefono</string>
     <string name="auto_ride_fact_notification">Una notifica resta visibile mentre è attivo</string>
+    <string name="auto_ride_keep_route">Conserva il percorso</string>
+    <string name="auto_ride_keep_route_text">Spento: i giri registrati in background tengono distanza, tempo, velocit\u00e0 e inclinazione, ma non la strada percorsa. Accendi per tenere anche il percorso. I giri pianificati o registrati da te lo tengono sempre.</string>
     <string name="whats_new_526_settings">Impostazioni più ordinate: ogni voce è una riga, con il suo interruttore o il valore attuale. Tocca una riga, o la sua i, per leggere a cosa serve e cambiare le sue opzioni in un pannello.</string>
     <string name="explore_search_hint">Dove andiamo?</string>
     <string name="places_all">Tutti i posti</string>
@@ -1937,4 +1939,5 @@
     <string name="curve_count_town_text">Le curve su strade con limite di 50 km/h o meno sono segnate In città. Disattiva per escluderle dal conteggio delle curve e dall'elenco delle più inclinate. Sono segnate solo le curve percorse in navigazione su un percorso con limite noto; le altre restano senza segno.</string>
     <string name="whats_new_539_town_corners">Curve in città: quelle su strade con limite di 50 km/h o meno sono ora segnate In città nell'elenco delle curve, e un interruttore le esclude dai conteggi. Vale per i giri registrati in navigazione da questa versione.</string>
     <string name="whats_new_541_auto_prices">Le stime di carburante e pedaggi si aggiornano da sole ogni giorno e il foglio del giro mostra la data dei prezzi. Dalle impostazioni si può spegnere, e un prezzo scritto da te non viene mai cambiato.</string>
+    <string name="whats_new_542_background_figures">I giri registrati in background tengono ora solo i numeri (distanza, tempo, velocit\u00e0, inclinazione), non la strada percorsa, e contano nei totali. Un nuovo interruttore sotto il rilevamento automatico dei giri conserva anche il percorso.</string>
 </resources>

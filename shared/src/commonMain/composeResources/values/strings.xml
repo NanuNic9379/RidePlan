@@ -1822,6 +1822,8 @@
     <string name="auto_ride_fact_stays">Stays on, also after a restart, until you turn it off</string>
     <string name="auto_ride_fact_local">GPS and sensor data stay on this phone</string>
     <string name="auto_ride_fact_notification">A notification shows while it runs</string>
+    <string name="auto_ride_keep_route">Keep the road</string>
+    <string name="auto_ride_keep_route_text">Off: rides recorded in the background keep distance, time, speed and lean, but not the road you drove. Turn on to keep the road too. Rides you plan or record yourself always keep it.</string>
     <string name="whats_new_526_settings">Tidier settings: every setting is one line, with its switch or its current value. Tap a row, or its i, to read what it does and change its options in a panel.</string>
     <string name="explore_search_hint">Where to?</string>
     <string name="places_all">All places</string>
@@ -1938,4 +1940,5 @@
     <string name="curve_count_town_text">Corners on roads limited to 50 km/h or less are tagged In town. Turn this off to leave them out of the curve counts and the most leaned list. Only curves ridden with navigation on a route whose road has a known limit are tagged; the others stay untagged.</string>
     <string name="whats_new_539_town_corners">Corners in town: curves on roads limited to 50 km/h or less are now tagged In town in the curve list, and a switch leaves them out of the counts. Works for rides recorded with navigation from this version on.</string>
     <string name="whats_new_541_auto_prices">Fuel and toll estimates now refresh by themselves every day, and the ride sheet shows the date of the prices. Settings can turn it off, and a price you typed is never changed.</string>
+    <string name="whats_new_542_background_figures">Rides recorded in the background now keep only the figures (distance, time, speed, lean), not the road you drove, and they count in your totals. A new switch under automatic ride detection keeps the road too.</string>
 </resources>

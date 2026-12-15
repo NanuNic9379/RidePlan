@@ -1822,6 +1822,8 @@
     <string name="auto_ride_fact_stays">Sigue activo, también tras reiniciar, hasta que lo apagues</string>
     <string name="auto_ride_fact_local">Los datos de GPS y sensores se quedan en este teléfono</string>
     <string name="auto_ride_fact_notification">Se muestra una notificación mientras funciona</string>
+    <string name="auto_ride_keep_route">Guardar el recorrido</string>
+    <string name="auto_ride_keep_route_text">Apagado: los viajes grabados en segundo plano guardan distancia, tiempo, velocidad e inclinaci\u00f3n, pero no el camino recorrido. Enci\u00e9ndelo para guardar tambi\u00e9n el camino. Los viajes que planeas o grabas t\u00fa siempre lo guardan.</string>
     <string name="whats_new_526_settings">Ajustes más ordenados: cada ajuste es una línea, con su interruptor o su valor actual. Toca una fila, o su i, para leer qué hace y cambiar sus opciones en un panel.</string>
     <string name="explore_search_hint">¿A dónde vamos?</string>
     <string name="places_all">Todos los sitios</string>
@@ -1944,4 +1946,5 @@
     <string name="curve_count_town_text">Las curvas en vías limitadas a 50 km/h o menos se marcan como En ciudad. Desactívalo para excluirlas del recuento de curvas y de la lista de las más inclinadas. Solo se marcan las curvas recorridas con navegación en una ruta cuyo límite se conoce; las demás quedan sin marca.</string>
     <string name="whats_new_539_town_corners">Curvas en ciudad: las de vías limitadas a 50 km/h o menos aparecen marcadas En ciudad en la lista de curvas y un interruptor las excluye del recuento. Vale para las salidas grabadas con navegación desde esta versión.</string>
     <string name="whats_new_541_auto_prices">Las estimaciones de combustible y peajes se actualizan solas cada día y la hoja del viaje muestra la fecha de los precios. Se puede desactivar en Ajustes, y un precio que escribiste tú nunca se cambia.</string>
+    <string name="whats_new_542_background_figures">Los viajes grabados en segundo plano guardan ahora solo las cifras (distancia, tiempo, velocidad, inclinaci\u00f3n), no el camino recorrido, y cuentan en tus totales. Un nuevo interruptor bajo la detecci\u00f3n autom\u00e1tica de viajes guarda tambi\u00e9n el camino.</string>
 </resources>
