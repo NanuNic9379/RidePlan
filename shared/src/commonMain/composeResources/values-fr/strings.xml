@@ -480,7 +480,7 @@
     <string name="auto_mobile_small">Jusqu’à 50 Mo</string>
     <string name="auto_mobile_always">Toujours</string>
     <string name="auto_mobile_note">Les téléchargements plus gros vous attendent : la fiche de la balade montre la taille et un bouton.</string>
-    <string name="background_data_title">Télécharger à l’avance en données mobiles</string>
+    <string name="background_data_title">Préchargement mobile</string>
     <string name="background_data_text">Pendant la navigation, les données routières et la carte des tronçons à venir sont téléchargées toutes seules, le plus proche d’abord, et supprimées à la fin. En données mobiles, seulement quelques tronçons à l’avance ; désactivé : uniquement en Wi-Fi.</string>
     <string name="route_mobile_ask">Vous êtes en données mobiles. Télécharger quand même les données routières ? Cela consomme environ %1$s de votre forfait.</string>
     <string name="route_mobile_confirm">Télécharger en données mobiles</string>
@@ -694,7 +694,7 @@
     <string name="sheet_updated_note">Ce qui a changé : %1$s</string>
     <string name="sheet_toll">Routes à péage %1$s</string>
     <string name="sheet_unpaved">Non goudronné %1$s (%2$s %)</string>
-    <string name="sheet_roads_switch">Km à péage et non goudronnés dans la fiche du trajet</string>
+    <string name="sheet_roads_switch">Km péage et non goudronnés</string>
     <string name="sheet_roads_help">Combien de km de l’itinéraire calculé sont à péage et non goudronnés, dans la fiche du trajet et dans le texte partagé.</string>
     <string name="sunset_switch">Alerte coucher du soleil</string>
     <string name="sunset_help">La fiche du trajet indique quand tu arrives après le coucher du soleil, et la navigation te prévient une fois si l’arrivée dépasse le coucher du soleil. Le soleil est calculé sur ton téléphone, sans réseau.</string>
@@ -889,7 +889,7 @@
     <string name="ztl_time_change">Changer l'heure</string>
     <string name="ztl_avoid">Itinéraire évitant cette zone</string>
     <string name="speed_cameras">Radars</string>
-    <string name="now_playing_title">Lecture pendant la navigation</string>
+    <string name="now_playing_title">Lecture en cours</string>
     <string name="now_playing_text">Afficher le titre en cours et les commandes multimédias sur la carte. Accès facultatif aux notifications requis. Touchez l’icône ronde pour ouvrir les commandes, la flèche pour les replier ; appuyez longuement sur l’icône pour la masquer jusqu’au titre suivant.</string>
     <string name="now_playing_access_hint">Autorisez l’accès de RidePlan aux notifications dans les paramètres Android pour utiliser cette fonction.</string>
     <string name="now_playing_privacy_title">Autoriser l’accès au média en cours ?</string>
@@ -996,7 +996,7 @@
     <string name="ztl_warning_note">Avant une zone à trafic limité (ZTL) indiquée sur OpenStreetMap, même après un détour. Les données peuvent manquer ou être anciennes : vérifie toujours les panneaux.</string>
     <string name="auto_recenter_title">Recentrer la carte automatiquement</string>
     <string name="auto_recenter_text">Quelques secondes après avoir cessé de déplacer la carte, elle revient sur ta position.</string>
-    <string name="pip_title">Petite fenêtre en quittant l'app</string>
+    <string name="pip_title">Petite fenêtre hors app</string>
     <string name="pip_text">Quand tu quittes RidePlan pendant la navigation, le prochain virage reste dans une petite fenêtre flottante. Touche-la pour revenir.</string>
     <string name="ztl_warning_off">Désactivées</string>
     <string name="nav_hairpin_ahead">Virage très serré à venir</string>
@@ -1327,7 +1327,7 @@
     <string name="quality_forward_yes">Trouvé</string>
     <string name="quality_forward_no">Non trouvé : gauche et droite viennent de la rotation</string>
     <string name="quality_info">Bonne, Moyenne et Limitée décrivent seulement l’enregistrement. GPS : Bonne avec une précision habituelle de 8 m au plus et presque aucune coupure ; Limitée au-delà de 15 m, avec plus d’un dixième du temps sans position ou si la trace a été coupée. Les positions moins précises que 30 m, ou qui sautent plus loin que ce qu’une moto peut faire, sont écartées. Capteurs : Bonne quand ils ont couvert au moins 97% de la sortie à plein régime avec le téléphone stable ; Limitée sous 80% ou si le téléphone a bougé sur son support. Le téléphone, le support, les tunnels et les arbres la font varier.</string>
-    <string name="raw_ride_toggle">Garder les données brutes de la dernière sortie</string>
+    <string name="raw_ride_toggle">Données brutes de sortie</string>
     <string name="raw_ride_text">Pour vérifier l’estimation de l’angle ou signaler un problème : chaque position GPS et chaque mesure des capteurs de la dernière sortie marquée comme faite. Un seul fichier, remplacé à chaque sortie, uniquement sur ce téléphone et jamais dans une sauvegarde.</string>
     <string name="raw_ride_share">Partager les données brutes de la dernière sortie</string>
     <string name="raw_ride_delete">Supprimer les données brutes</string>
@@ -1579,7 +1579,7 @@
     <string name="detour_resume">Retour à l’itinéraire du groupe</string>
     <string name="detour_failed">Aucun chemin trouvé d’ici : le téléphone n’a pas les données routières de cette zone. Continuez à suivre l’itinéraire du groupe.</string>
     <string name="detour_dismiss">OK</string>
-    <string name="battery_saver_title">Économie de batterie en navigation</string>
+    <string name="battery_saver_title">Économie de batterie</string>
     <string name="battery_saver_off">Non</string>
     <string name="battery_saver_auto">Automatique</string>
     <string name="battery_saver_on">Toujours</string>
@@ -1640,9 +1640,9 @@
     <string name="route_diff_open_gpx">Ouvrir le GPX de l’organisateur</string>
     <string name="route_diff_hide">Masquer</string>
     <string name="route_diff_never">Ne plus avertir</string>
-    <string name="route_diff_switch">Avertir si un trajet reçu diffère</string>
+    <string name="route_diff_switch">Avertir si trajet modifié</string>
     <string name="route_diff_help">Quand un trajet reçu par lien ou QR est calculé sur ton téléphone avec une longueur différente de celle de l’organisateur, la fiche du trajet le signale avec la raison probable.</string>
-    <string name="prices_auto_switch">Mettre à jour les prix du carburant et des péages</string>
+    <string name="prices_auto_switch">Mettre à jour les prix</string>
     <string name="prices_auto_help">Une fois par jour, l'app télécharge un petit fichier public avec les prix moyens de l'essence (Weekly Oil Bulletin de l'UE, MIMIT pour l'Italie) et les tarifs de péage pour les motos. Rien vous concernant n'est envoyé. Avec les données routières en Wi-Fi uniquement, elle attend le Wi-Fi. Désactivé : les valeurs intégrées à l'app sont utilisées. Un prix que vous saisissez n'est jamais remplacé.</string>
     <string name="toll_money">%1$s %2$s</string>
 

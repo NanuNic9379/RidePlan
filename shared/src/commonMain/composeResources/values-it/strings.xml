@@ -479,7 +479,7 @@
     <string name="auto_mobile_small">Fino a 50 MB</string>
     <string name="auto_mobile_always">Sempre</string>
     <string name="auto_mobile_note">I download più grandi aspettano te: la scheda del giro mostra la dimensione e un pulsante.</string>
-    <string name="background_data_title">Scarica in anticipo con i dati mobili</string>
+    <string name="background_data_title">Precarica con dati mobili</string>
     <string name="background_data_text">Durante la navigazione dati stradali e mappa dei tratti davanti a te vengono scaricati da soli, dal più vicino, e rimossi quando finisci. Con i dati mobili si scaricano solo pochi tratti avanti; se disattivato: solo con il Wi-Fi.</string>
     <string name="route_mobile_ask">Sei sulla rete mobile. Scarico lo stesso i dati stradali? Usano circa %1$s del tuo traffico dati.</string>
     <string name="route_mobile_confirm">Scarica con la rete mobile</string>
@@ -693,7 +693,7 @@
     <string name="sheet_updated_note">Cosa è cambiato: %1$s</string>
     <string name="sheet_toll">Strade a pedaggio %1$s</string>
     <string name="sheet_unpaved">Sterrato %1$s (%2$s%)</string>
-    <string name="sheet_roads_switch">Km a pedaggio e sterrati nella scheda del giro</string>
+    <string name="sheet_roads_switch">Km a pedaggio e sterrati</string>
     <string name="sheet_roads_help">Quanti km del percorso calcolato sono su strade a pedaggio e sterrate, nella scheda del giro e nel testo condiviso.</string>
     <string name="sunset_switch">Avvisi al tramonto</string>
     <string name="sunset_help">La scheda del giro ti dice quando arrivi dopo il tramonto e la navigazione ti avvisa una volta se l’arrivo slitta oltre il tramonto. Il sole è calcolato sul telefono, senza rete.</string>
@@ -888,7 +888,7 @@
     <string name="ztl_time_change">Cambia ora</string>
     <string name="ztl_avoid">Percorso che evita questa zona</string>
     <string name="speed_cameras">Autovelox</string>
-    <string name="now_playing_title">In riproduzione durante la navigazione</string>
+    <string name="now_playing_title">In riproduzione</string>
     <string name="now_playing_text">Mostra il brano e i controlli multimediali sulla mappa. Richiede l’accesso facoltativo alle notifiche. Tocca l’icona rotonda per aprire i controlli, la freccia per richiuderli; tieni premuta l’icona per nasconderla fino al prossimo brano.</string>
     <string name="now_playing_access_hint">Consenti a RidePlan l’accesso alle notifiche nelle impostazioni Android per usare questa funzione.</string>
     <string name="now_playing_privacy_title">Consentire l’accesso ai media correnti?</string>
@@ -995,7 +995,7 @@
     <string name="ztl_warning_note">Prima di una zona a traffico limitato (ZTL) segnata su OpenStreetMap, anche dopo una deviazione. I dati possono mancare o essere vecchi: controlla sempre i cartelli.</string>
     <string name="auto_recenter_title">Ricentra la mappa in automatico</string>
     <string name="auto_recenter_text">Qualche secondo dopo che smetti di muovere la mappa, torna sulla tua posizione.</string>
-    <string name="pip_title">Finestra piccola quando esci dall'app</string>
+    <string name="pip_title">Finestra piccola in uscita</string>
     <string name="pip_text">Durante la navigazione, uscendo da RidePlan la prossima svolta resta in una piccola finestra mobile. Toccala per tornare.</string>
     <string name="ztl_warning_off">Disattivati</string>
     <string name="nav_hairpin_ahead">Tornante stretto in arrivo</string>
@@ -1326,7 +1326,7 @@
     <string name="quality_forward_yes">Trovata</string>
     <string name="quality_forward_no">Non trovata: sinistra e destra vengono dalla svolta</string>
     <string name="quality_info">Buona, Discreta e Limitata descrivono solo la registrazione. GPS: Buona con precisione tipica entro 8 m e quasi nessuna interruzione; Limitata oltre 15 m, con più di un decimo del tempo senza posizione o se la traccia è stata tagliata. Le posizioni meno precise di 30 m, o che saltano più lontano di quanto possa andare una moto, vengono scartate. Sensori: Buona quando hanno coperto almeno il 97% dell’uscita a piena frequenza con il telefono fermo; Limitata sotto l’80% o se il telefono si è mosso sul supporto. Telefono, supporto, gallerie e alberi la cambiano.</string>
-    <string name="raw_ride_toggle">Conserva i dati grezzi dell’ultimo giro</string>
+    <string name="raw_ride_toggle">Dati grezzi ultimo giro</string>
     <string name="raw_ride_text">Per verificare la stima della piega o segnalare un problema: ogni posizione GPS e ogni lettura dei sensori dell’ultimo giro segnato come fatto. Un solo file, sostituito a ogni giro, solo su questo telefono e mai nel backup.</string>
     <string name="raw_ride_share">Condividi i dati grezzi dell’ultimo giro</string>
     <string name="raw_ride_delete">Elimina i dati grezzi</string>
@@ -1578,7 +1578,7 @@
     <string name="detour_resume">Torna al percorso del gruppo</string>
     <string name="detour_failed">Nessuna strada trovata da qui: sul telefono mancano i dati stradali di questa zona. Continua a seguire il percorso del gruppo.</string>
     <string name="detour_dismiss">OK</string>
-    <string name="battery_saver_title">Risparmio batteria in navigazione</string>
+    <string name="battery_saver_title">Risparmio batteria</string>
     <string name="battery_saver_off">No</string>
     <string name="battery_saver_auto">Automatico</string>
     <string name="battery_saver_on">Sempre</string>
@@ -1639,9 +1639,9 @@
     <string name="route_diff_open_gpx">Apri il GPX dell'organizzatore</string>
     <string name="route_diff_hide">Nascondi</string>
     <string name="route_diff_never">Non avvisarmi più</string>
-    <string name="route_diff_switch">Avvisa se un giro ricevuto è diverso</string>
+    <string name="route_diff_switch">Avvisa se il giro cambia</string>
     <string name="route_diff_help">Quando un giro ricevuto con link o QR viene calcolato sul tuo telefono con una lunghezza diversa da quella dell'organizzatore, la scheda del giro lo dice e indica il motivo probabile.</string>
-    <string name="prices_auto_switch">Aggiorna prezzi carburante e pedaggi</string>
+    <string name="prices_auto_switch">Prezzi sempre aggiornati</string>
     <string name="prices_auto_help">Una volta al giorno l'app scarica un piccolo file pubblico con i prezzi medi della benzina (Weekly Oil Bulletin UE, MIMIT per l'Italia) e le tariffe dei pedaggi per le moto. Non viene inviato nulla su di te. Con i dati stradali solo in Wi-Fi, aspetta il Wi-Fi. Disattivato: si usano i valori inclusi nell'app. Un prezzo scritto da te non viene mai sostituito.</string>
     <string name="toll_money">%1$s %2$s</string>
 
