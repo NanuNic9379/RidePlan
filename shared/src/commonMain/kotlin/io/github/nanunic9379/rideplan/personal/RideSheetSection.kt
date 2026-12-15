@@ -87,7 +87,6 @@ import io.github.nanunic9379.rideplan.resources.version_note_hint
 import io.github.nanunic9379.rideplan.resources.version_note_title
 import io.github.nanunic9379.rideplan.ride.KnowCard
 import io.github.nanunic9379.rideplan.ride.RideSheet
-import io.github.nanunic9379.rideplan.ride.RideWeather
 import io.github.nanunic9379.rideplan.ride.RideUpdate
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.StopPlan
@@ -198,24 +197,22 @@ fun RideSheetSection(
         listOfNotNull(totals, table.finish?.let { stringResource(Res.string.sheet_finish, "~" + StopPlan.timeText(it, is24HourClock())) }).joinToString(" · "),
         style = MaterialTheme.typography.bodyMedium,
     )
-    // Tolls, weather and warnings in one place (#522): "Things to know" with how many warnings
-    // there are; the sunset and cold warnings, the roads and the forecast open under it. The
-    // forecast keeps loading while the group is closed, so the cold warning stays current.
+    // The weather has its own card (#167), just above "Things to know" (#522) and loading as soon
+    // as the sheet opens: only where the phone can fetch a forecast and the rider has not turned
+    // it off. "Things to know" keeps the sunset warning and the roads.
     val sunsetClock = if (store.data.settings.sunsetWarnings) {
         val offset = localUtcOffsetMinutes(now)
         SunsetWatch.forSheet(table, ride.stops, SunsetWatch.localMidnight(now, offset))?.let {
             StopPlan.timeText(SunsetWatch.clockMinutes(it.sunsetMillis, offset), is24HourClock())
         }
     } else null
-    // Weather along the ride (#167) and the cold warning from it (#231): only where the phone can
-    // fetch a forecast and the rider has not turned it off.
     val weather = fetchWeather.takeIf { store.data.settings.weatherForecast }
     val weatherPlan = if (weather != null) rememberWeatherPlan(saved, ride, table, now) else null
-    val cold = weatherPlan?.let { RideWeather.cold(it.current(saved.forecast)?.stops.orEmpty()) }
+    if (weather != null && weatherPlan != null) RideWeatherSection(store, saved, ride, weatherPlan, weather)
     val labels = sheetLabels()
     val roadsLine = RideSheet.roadsLine(labels, saved.km, tollKm, unpavedKm)
-    val knowCount = (if (sunsetClock != null) 1 else 0) + (if (cold != null) 1 else 0)
-    if (sunsetClock != null || weatherPlan != null || roadsLine != null) {
+    val knowCount = if (sunsetClock != null) 1 else 0
+    if (sunsetClock != null || roadsLine != null) {
         var knowOpen by remember(saved.id) { mutableStateOf(false) }
         KnowCard(knowCount, onKnow = { knowOpen = !knowOpen })
         Column(
@@ -226,9 +223,7 @@ fun RideSheetSection(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (sunsetClock != null) SheetWarningLine(AppIcons.Moon, stringResource(Res.string.sheet_after_sunset, sunsetClock))
-            if (weatherPlan != null) ColdWarningLine(weatherPlan, ride, saved.forecast)
             roadsLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            if (weather != null && weatherPlan != null) RideWeatherSection(store, saved, ride, weatherPlan, weather)
         }
     }
     if (table.roughSpeed && table.hasTimes) {

@@ -134,6 +134,7 @@ class RideWeatherTest {
          "precipitation_probability":[$rain],
          "precipitation":[0.0, 1.2, null],
          "wind_speed_10m":[10.0, 30.0, 12.0],
+         "weather_code":[0, 61, null],
          "wind_gusts_10m":[$gusts]}}
     """.trimIndent()
 
@@ -177,6 +178,8 @@ class RideWeatherTest {
         assertEquals(1.2, picked[1].rainMm)
         assertEquals(70.0, picked[1].gustKmh)
         assertEquals(2800.0, picked[1].elevationM)
+        assertEquals(0, picked[0].code)
+        assertEquals(61, picked[1].code)
         // A series count that does not match the points asked: nothing rather than a wrong stop.
         assertTrue(RideWeather.pick(samples, series.take(1)).isEmpty())
     }
@@ -190,8 +193,8 @@ class RideWeatherTest {
         assertTrue(RideWeather.isRainy(w(10.0, rain = 50)))
         assertTrue(RideWeather.isRainy(w(10.0, rain = null, mm = 0.5)))
         assertFalse(RideWeather.isRainy(w(10.0, rain = null, mm = 0.4)))
-        assertFalse(RideWeather.isWindy(w(10.0, gust = 59.9)))
-        assertTrue(RideWeather.isWindy(w(10.0, gust = 60.0)))
+        assertFalse(RideWeather.isWindy(w(10.0, gust = 49.9)))
+        assertTrue(RideWeather.isWindy(w(10.0, gust = 50.0)))
         assertTrue(RideWeather.isWindy(w(10.0, wind = 65.0, gust = null)))
     }
 

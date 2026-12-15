@@ -51,6 +51,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_539_town_corners
 import io.github.nanunic9379.rideplan.resources.whats_new_541_auto_prices
 import io.github.nanunic9379.rideplan.resources.whats_new_542_background_figures
 import io.github.nanunic9379.rideplan.resources.whats_new_543_accent_colour
+import io.github.nanunic9379.rideplan.resources.whats_new_544_ride_weather
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -273,6 +274,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             543,
             listOf(Highlight(AppIcons.Tune, Res.string.whats_new_543_accent_colour)),
+        ),
+        // Weather in its own section on the ride sheet, loaded right away (#544).
+        WhatsNewRelease(
+            544,
+            listOf(Highlight(AppIcons.Cloud, Res.string.whats_new_544_ride_weather)),
         ),
     )
 
