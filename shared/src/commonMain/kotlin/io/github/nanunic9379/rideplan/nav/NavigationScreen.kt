@@ -1328,7 +1328,7 @@ private fun OffTrack(session: NavigationSession, u: NavUpdate, onToggle: () -> U
                 // The camera is turned to the heading, so the arrow is relative to where the bike points.
                 Text("2191", Modifier.rotate(TrackGuide.relativeBearing(rejoin, u.bearing).toFloat()), style = MaterialTheme.typography.displaySmall)
             }
-            Text(text, style = MaterialTheme.typography.titleLarge)
+            Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
     }
 }
@@ -1427,6 +1427,8 @@ fun TurnBanner(
                         style = if (expanded) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                         maxLines = if (expanded) 3 else 2,
                         overflow = TextOverflow.Ellipsis,
+                        // TalkBack reads the next maneuver when it changes; the distance is left out as it changes every second (#117).
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
             }
@@ -1446,7 +1448,7 @@ fun TurnBanner(
 private fun Message(text: String, color: Color, content: Color, actions: (@Composable () -> Unit)? = null) {
     Surface(color = color, contentColor = content, shape = MaterialTheme.shapes.large, shadowElevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(text, style = MaterialTheme.typography.titleLarge)
+            Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             actions?.invoke()
         }
     }
