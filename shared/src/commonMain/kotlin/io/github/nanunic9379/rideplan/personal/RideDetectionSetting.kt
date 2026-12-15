@@ -16,6 +16,8 @@ import io.github.nanunic9379.rideplan.resources.auto_ride_consent_title
 import io.github.nanunic9379.rideplan.resources.auto_ride_fact_local
 import io.github.nanunic9379.rideplan.resources.auto_ride_fact_notification
 import io.github.nanunic9379.rideplan.resources.auto_ride_fact_stays
+import io.github.nanunic9379.rideplan.resources.auto_ride_keep_route
+import io.github.nanunic9379.rideplan.resources.auto_ride_keep_route_text
 import io.github.nanunic9379.rideplan.resources.auto_ride_shortcut
 import io.github.nanunic9379.rideplan.resources.auto_ride_start
 import io.github.nanunic9379.rideplan.resources.auto_ride_status_navigation
@@ -33,7 +35,12 @@ import org.jetbrains.compose.resources.stringResource
  * crash detection of Emergency, which has its own switch.
  */
 @Composable
-fun RideDetectionSetting(detection: RideDetectionActions, icon: ImageVector? = null) {
+fun RideDetectionSetting(
+    detection: RideDetectionActions,
+    icon: ImageVector? = null,
+    keepRoute: Boolean = false,
+    onKeepRoute: (Boolean) -> Unit = {},
+) {
     var consentOpen by remember { mutableStateOf(false) }
     var pinAfterConsent by remember { mutableStateOf(false) }
     val status = when (detection.status) {
@@ -57,6 +64,14 @@ fun RideDetectionSetting(detection: RideDetectionActions, icon: ImageVector? = n
         explanation = stringResource(Res.string.auto_ride_body),
         facts = facts,
         options = {
+            // Off by default (#505): the rides it records keep their figures, not the road driven.
+            SettingRow(
+                stringResource(Res.string.auto_ride_keep_route),
+                checked = keepRoute,
+                onChecked = onKeepRoute,
+                explanation = stringResource(Res.string.auto_ride_keep_route_text),
+            )
+            SettingDivider()
             SettingRow(
                 stringResource(Res.string.auto_ride_shortcut),
                 // Already allowed and running: just pin it; otherwise ask first (#398).

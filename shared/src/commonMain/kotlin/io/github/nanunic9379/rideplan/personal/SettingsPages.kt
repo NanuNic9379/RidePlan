@@ -501,7 +501,11 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
     SettingGroup(stringResource(Res.string.settings_riding_during)) {
         // Automatic ride detection (#391): its own switch, separate from the crash detection of Emergency.
         platform?.rideDetection?.let { detection ->
-            RideDetectionSetting(detection)
+            RideDetectionSetting(
+                detection,
+                keepRoute = s.keepBackgroundRoute,
+                onKeepRoute = { v -> store.editSettings { copy(keepBackgroundRoute = v) } },
+            )
             SettingDivider()
         }
         SettingRow(

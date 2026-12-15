@@ -40,6 +40,7 @@ import io.github.nanunic9379.rideplan.nav.Fix
 import io.github.nanunic9379.rideplan.nav.buildRecordedTrack
 import io.github.nanunic9379.rideplan.nav.emergencyTexts
 import io.github.nanunic9379.rideplan.personal.BackgroundRestart
+import io.github.nanunic9379.rideplan.personal.BackgroundRideRecord
 import io.github.nanunic9379.rideplan.personal.DetectionNotice
 import io.github.nanunic9379.rideplan.personal.DetectionPlan
 import io.github.nanunic9379.rideplan.personal.DetectionPower
@@ -549,15 +550,17 @@ class AutomaticRideService : Service() {
         val now = System.currentTimeMillis()
         val points = track.decoded().map { it.point }
         if (points.size < 2) return
+        // Only the figures by default: the road between planned rides is not kept unless the rider asks (#505).
+        val keepRoute = RideDetectionRuntime.store(this).data.settings.keepBackgroundRoute
         val ride = Ride(
             name = getString(R.string.auto_ride_name, java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(track.startedAt))),
-            track = points,
+            track = BackgroundRideRecord.rideTrack(points, keepRoute),
             stops = listOf(Stop(null, points.first()), Stop(null, points.last())),
             source = Ride.Source.GPX,
         )
         RideDetectionRuntime.store(this).update { data ->
             val (saved, id) = data.save(ride, null, now)
-            val outing = track.copy(rideId = id, day = now)
+            val outing = BackgroundRideRecord.outing(track, keepRoute).copy(rideId = id, day = now)
             saved.markRidden(id, now, data.defaultBike?.name, track = outing, bikeId = data.defaultBikeId)
         }
     }

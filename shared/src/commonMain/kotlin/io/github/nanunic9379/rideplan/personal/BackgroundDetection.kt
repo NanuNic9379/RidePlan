@@ -1,6 +1,25 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.profile.EmergencySettings
+import io.github.nanunic9379.rideplan.ride.LatLon
+
+/**
+ * What the background ride recording keeps of a ride between planned rides (#505): by default only
+ * the figures (distance, time, speed, lean bands), not the road driven; the rider can ask to keep it.
+ * Rides started from a plan or by hand are not touched by this.
+ */
+object BackgroundRideRecord {
+    fun outing(track: OutingTrack, keepRoute: Boolean): OutingTrack =
+        if (keepRoute) track else track.copy(
+            points = "",
+            // The curves carry the place they are in, and the lean series has one value per dropped point.
+            storedLean = track.storedLean?.copy(storedCurves = emptyList(), leanAt = "", leanGaps = ""),
+        )
+
+    /** The road of the saved ride: empty when only the figures are kept. */
+    fun rideTrack(points: List<LatLon>, keepRoute: Boolean): List<LatLon> = if (keepRoute) points else emptyList()
+}
 
 /**
  * What the always-on background detection does (#391): record rides for the statistics, watch for

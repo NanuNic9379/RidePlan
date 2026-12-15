@@ -302,6 +302,11 @@ data class AppSettings(
     val keepRawRide: Boolean = false,
     /** Count the corners ridden in town (limit 50 km/h or less) in the curve counts and the most leaned list (#508). */
     val countTownCorners: Boolean = true,
+    /**
+     * Keep the road of the rides the background detection records (#505). Off: only the figures
+     * (distance, time, speed, lean bands) are saved, not where the rider went between planned rides.
+     */
+    val keepBackgroundRoute: Boolean = false,
     /** The PDF report at the end of a ride with the lean statistics on (#344): ask, always or never. */
     val rideReport: RideReportMode = RideReportMode.ASK,
     /**

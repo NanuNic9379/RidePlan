@@ -1822,6 +1822,8 @@
     <string name="auto_ride_fact_stays">Reste actif, même après un redémarrage, jusqu’à ce que vous le coupiez</string>
     <string name="auto_ride_fact_local">Les données GPS et des capteurs restent sur ce téléphone</string>
     <string name="auto_ride_fact_notification">Une notification s’affiche tant qu’il fonctionne</string>
+    <string name="auto_ride_keep_route">Garder le trac\u00e9</string>
+    <string name="auto_ride_keep_route_text">D\u00e9sactiv\u00e9 : les trajets enregistr\u00e9s en arri\u00e8re-plan gardent distance, temps, vitesse et inclinaison, mais pas la route parcourue. Activez pour garder aussi le trac\u00e9. Les trajets que vous planifiez ou enregistrez vous-m\u00eame le gardent toujours.</string>
     <string name="whats_new_526_settings">Réglages mieux rangés : chaque réglage tient sur une ligne, avec son interrupteur ou sa valeur actuelle. Touchez une ligne, ou son i, pour lire à quoi il sert et changer ses options dans un panneau.</string>
     <string name="explore_search_hint">On va où ?</string>
     <string name="places_all">Tous les lieux</string>
@@ -1944,4 +1946,5 @@
     <string name="curve_count_town_text">Les virages sur des routes limitées à 50 km/h ou moins sont marqués En ville. Désactivez pour les exclure du décompte des virages et de la liste des plus inclinés. Seuls les virages faits en navigation sur un itinéraire dont la limite est connue sont marqués ; les autres restent sans marque.</string>
     <string name="whats_new_539_town_corners">Virages en ville : ceux sur des routes limitées à 50 km/h ou moins sont marqués En ville dans la liste des virages, et un interrupteur les exclut du décompte. Valable pour les sorties enregistrées en navigation à partir de cette version.</string>
     <string name="whats_new_541_auto_prices">Les estimations de carburant et de péages se mettent à jour toutes seules chaque jour, et la fiche de la sortie montre la date des prix. Les réglages permettent de le désactiver, et un prix que vous avez saisi n'est jamais modifié.</string>
+    <string name="whats_new_542_background_figures">Les trajets enregistr\u00e9s en arri\u00e8re-plan ne gardent plus que les chiffres (distance, temps, vitesse, inclinaison), pas la route parcourue, et comptent dans vos totaux. Un nouvel interrupteur sous la d\u00e9tection automatique des trajets garde aussi le trac\u00e9.</string>
 </resources>
