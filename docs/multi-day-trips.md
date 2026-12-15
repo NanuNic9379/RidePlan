@@ -69,8 +69,8 @@ then follows the chosen line until the rejoin point.
 
 ### Sharing
 
-- Link/QR: a new optional field (11), one entry per variant:
-  `from<SUB>to<SUB>label<SUB>polyline of the stops<SUB>names`. Older apps ignore it and show the
+- Link/QR: a new optional field (index 15: 11 is the ride group since #197), one entry per variant:
+  `id<SUB>from<SUB>to<SUB>label<SUB>polyline of the stops<SUB>names`. Older apps ignore it and show the
   main line, which is still a complete ride. The QR is the tight part: a variant with two or
   three stops adds about 30-60 characters, fine; a recorded GPX track for a variant is not sent
   (it is recalculated from its stops, like the main line).

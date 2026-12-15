@@ -24,7 +24,7 @@ fun Ride.withStopAdded(point: LatLon): Ride {
     if (!stopsEditable) return this
     val index = bestInsertIndex(stops.map { it.point }, point)
     val fresh = stops.toMutableList().also { it.add(index, Stop(null, point, Stop.Kind.VIA)) }
-    return copy(stops = fresh).unrouted()
+    return copy(stops = fresh, variants = Variant.afterInsert(variants, index)).unrouted()
 }
 
 /**
@@ -45,14 +45,14 @@ fun Ride.withStopMoved(index: Int, point: LatLon): Ride {
 /** Removes stop [index], as long as start and finish remain. */
 fun Ride.withStopRemoved(index: Int): Ride {
     if (!stopsEditable || !canRemoveStop || index !in stops.indices) return this
-    return copy(stops = stops.toMutableList().also { it.removeAt(index) }).unrouted()
+    return copy(stops = stops.toMutableList().also { it.removeAt(index) }, variants = Variant.afterRemove(variants, index)).unrouted()
 }
 
 /** Moves stop [from] to position [to] in the order of the ride. */
 fun Ride.withStopReordered(from: Int, to: Int): Ride {
     if (!stopsEditable || from !in stops.indices || to !in stops.indices || from == to) return this
     val fresh = stops.toMutableList().also { it.add(to, it.removeAt(from)) }
-    return copy(stops = fresh).unrouted()
+    return copy(stops = fresh, variants = Variant.afterReorder(variants, from, to)).unrouted()
 }
 
 /**

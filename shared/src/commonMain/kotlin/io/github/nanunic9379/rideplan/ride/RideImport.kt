@@ -112,6 +112,7 @@ internal object Gpx {
         return Ride(
             name, storedTrack, guessed, Ride.Source.GPX, dayCap = parsed.dayCap, version = parsed.version(),
             date = parsed.date, avoid = parsed.avoid,
+            variants = Variant.sanitize(parsed.variants.mapNotNull { it.variant() }, guessed.size),
         )
     }
 }
@@ -165,6 +166,21 @@ private data class GpxVersionData(val attributes: String, val description: Strin
     }
 }
 
+/** A route marked `rideplan:variant` (#88): its attributes and points, until it becomes a [Variant]. */
+private class GpxVariantData(val attributes: String, val points: MutableList<GpxPoint> = mutableListOf()) {
+    fun variant(): Variant? {
+        val from = xmlAttribute(attributes, "from")?.toIntOrNull() ?: return null
+        val to = xmlAttribute(attributes, "to")?.toIntOrNull() ?: return null
+        return Variant(
+            id = xmlAttribute(attributes, "id").orEmpty(),
+            label = xmlAttribute(attributes, "label").orEmpty(),
+            fromStop = from,
+            toStop = to,
+            stops = points.mapNotNull { p -> p.point?.let { Stop(p.name, it) } },
+        )
+    }
+}
+
 private data class GpxScanResult(
     val track: List<LatLon>,
     val routePoints: List<GpxPoint>,
@@ -176,6 +192,7 @@ private data class GpxScanResult(
     val versionData: GpxVersionData?,
     val date: Int? = null,
     val avoid: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList(),
+    val variants: List<GpxVariantData> = emptyList(),
 ) {
     fun version(): RideVersion? = versionData?.version()
 }
@@ -200,6 +217,9 @@ private class GpxScanner(private val xml: String) {
     private var date: Int? = null
     /** The roads to avoid (#79), each already in the link form of [RideLink.avoidCode]. */
     private val avoid = mutableListOf<String>()
+    /** The `rte` being read when it is a variant (#88); its points are not stops of the ride. */
+    private var variant: GpxVariantData? = null
+    private val variants = mutableListOf<GpxVariantData>()
     private var index = 0
 
     fun read(): GpxScanResult {
@@ -218,7 +238,7 @@ private class GpxScanner(private val xml: String) {
         }
         return GpxScanResult(track, routePoints, waypoints, metadataName, trackName, routeName, dayCap,
             versionAttributes?.let { GpxVersionData(it, metadataDescription) }, date,
-            RideLink.parseAvoid(avoid.joinToString("\u001f")))
+            RideLink.parseAvoid(avoid.joinToString("\u001f")), variants)
     }
 
     private fun appendLeafText(from: Int, to: Int) {
@@ -307,6 +327,11 @@ private class GpxScanner(private val xml: String) {
             if (name == "shapingpoint") p.shaping = true
             if (name == "rpt") coordinate(attrs)?.let(p.road::add)
         }
+        if (name == "variant" && activePoint == null && stack.lastOrNull() == "extensions" && stack.contains("rte") &&
+            variant == null && variants.size < Variant.MAX
+        ) {
+            variant = GpxVariantData(attrs)
+        }
         if (name == "days" && activePoint == null && stack.contains("metadata")) {
             if (dayCap == null) dayCap = xmlAttribute(attrs, "cap")?.let(RideLink::parseDayCap)
         }
@@ -342,6 +367,7 @@ private class GpxScanner(private val xml: String) {
             leafValue = StringBuilder()
         }
         if (activePoint != null && name == activePoint?.tag && pointDepth == found + 1) finishPoint()
+        if (name == "rte") variant?.let { variants += it; variant = null }
         while (stack.size > found) stack.removeAt(stack.lastIndex)
     }
 
@@ -359,7 +385,7 @@ private class GpxScanner(private val xml: String) {
                 "name" -> when {
                     stack.contains("metadata") && metadataName == null -> metadataName = text.take(256).ifEmpty { null }
                     stack.contains("trk") && trackName == null -> trackName = text.take(256).ifEmpty { null }
-                    stack.contains("rte") && routeName == null -> routeName = text.take(256).ifEmpty { null }
+                    stack.contains("rte") && variant == null && routeName == null -> routeName = text.take(256).ifEmpty { null }
                 }
                 "desc" -> if (stack.contains("metadata")) metadataDescription = text.take(512)
             }
@@ -370,7 +396,7 @@ private class GpxScanner(private val xml: String) {
         val point = activePoint ?: return
         when (point.tag) {
             "trkpt" -> point.point?.let(track::add)
-            "rtept" -> routePoints += point
+            "rtept" -> variant?.points?.add(point) ?: routePoints.add(point)
             "wpt" -> if (point.point != null) waypoints += point
         }
         activePoint = null

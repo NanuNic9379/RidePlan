@@ -11,6 +11,7 @@ import io.github.nanunic9379.rideplan.ride.RideUpdate
 import io.github.nanunic9379.rideplan.ride.RideVersion
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.StopPlan
+import io.github.nanunic9379.rideplan.ride.Variant
 import io.github.nanunic9379.rideplan.route.ownOptions
 import kotlinx.serialization.Serializable
 import kotlin.random.Random
@@ -169,6 +170,8 @@ data class SavedRide(
      * what the outing was before, so the rider can take it back out. Phone and backup only.
      */
     val riddenAuto: Map<Long, AutoOuting> = emptyMap(),
+    /** Short or long options of a stretch of the ride (#88); empty for rides saved before them. */
+    val variants: List<SavedVariant> = emptyList(),
 ) {
     val lastOpened: Long get() = openedAt ?: savedAt
     val lastRidden: Long? get() = ridden.maxOrNull()
@@ -207,6 +210,7 @@ data class SavedRide(
         bikeId = bikeId,
         date = date,
         avoid = avoid.mapNotNull(SavedAvoid::toAvoidedRoad),
+        variants = Variant.sanitize(variants.map(SavedVariant::toVariant), stops.size),
     )
 
     companion object {
@@ -233,6 +237,7 @@ data class SavedRide(
             unpavedKm = ride.route?.unpavedKm,
             date = ride.date,
             avoid = ride.avoid.map(SavedAvoid::of),
+            variants = Variant.sanitize(ride.variants, ride.stops.size).map(SavedVariant::of),
         )
     }
 
@@ -248,7 +253,7 @@ data class SavedRide(
      * new version of the ride for the group (#11).
      */
     internal fun samePlanAs(other: SavedRide): Boolean =
-        sameRouteAs(other) && date == other.date && avoid == other.avoid
+        sameRouteAs(other) && date == other.date && avoid == other.avoid && variants == other.variants
 
     /**
      * The calculated shape of [old] when this one has none yet (reopened, not routed again), and
@@ -260,6 +265,22 @@ data class SavedRide(
         } else {
             this
         }
+}
+
+/** A saved variant (#88): the same fields as [Variant], its stops as [SavedStop]. */
+@Serializable
+data class SavedVariant(
+    val id: String,
+    val label: String = "",
+    val fromStop: Int,
+    val toStop: Int,
+    val stops: List<SavedStop> = emptyList(),
+) {
+    fun toVariant() = Variant(id, label, fromStop, toStop, stops.map { it.toStop() })
+
+    companion object {
+        fun of(v: Variant) = SavedVariant(v.id, v.label, v.fromStop, v.toStop, v.stops.map(SavedStop::of))
+    }
 }
 
 /**
