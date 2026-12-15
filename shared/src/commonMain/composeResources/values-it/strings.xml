@@ -952,7 +952,7 @@
     <string name="plan_time_set">Imposta un orario</string>
     <string name="plan_time_clear">Nessun orario</string>
     <string name="licences_app">RidePlan</string>
-    <string name="licences_app_text">Codice aperto, gratis per uso personale e non commerciale (PolyForm Noncommercial 1.0.0). Testo completo su GitHub</string>
+    <string name="licences_app_text">Codice pubblico, gratis per uso personale e non commerciale (PolyForm Noncommercial 1.0.0). Testo completo su GitHub</string>
     <string name="licences_libraries">Librerie</string>
     <string name="licences_data">Dati</string>
     <string name="photo_spots_title">Punti fotografici</string>
