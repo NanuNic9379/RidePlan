@@ -419,7 +419,7 @@ fun OutingDetailPage(
                 trends = { rides.open(Dest.Trends) }.takeIf { store.data.settings.showRidingTrends },
             )
             OutingSection.CURVES -> AllCurves(curves, openCurve, store.data.settings.countTownCorners) { v ->
-                store.editSettings { copy(countTownCorners = v) }
+                store.update { it.copy(settings = it.settings.copy(countTownCorners = v)) }
             }
             OutingSection.COMPARE -> {
                 // Another outing of the same ride next to this one (#296 E3).
