@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,8 +74,6 @@ import io.github.nanunic9379.rideplan.resources.report_generated_on
 import io.github.nanunic9379.rideplan.resources.outing_point_none
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.Brand
-import io.github.nanunic9379.rideplan.ui.Choice
-import io.github.nanunic9379.rideplan.ui.ChoiceBar
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -103,7 +103,11 @@ internal fun OutingCompareSection(store: ProfileStore, rideId: String, day: Long
 
     // The page title (#519) names the comparison already.
     Muted(stringResource(Res.string.compare_pick))
-    ChoiceBar(candidates.map { o -> Choice(dateText(o.day), o.day == otherDay, { otherDay = if (otherDay == o.day) null else o.day }) })
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        candidates.forEach { o ->
+            FilterChip(selected = o.day == otherDay, onClick = { otherDay = if (otherDay == o.day) null else o.day }, label = { Text(dateText(o.day)) })
+        }
+    }
     if (other == null) return
 
     val otherPoints = remember(other) { other.decoded() }
