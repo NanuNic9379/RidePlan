@@ -753,6 +753,9 @@
     <string name="update_replanned">Plan bei %1$d Halten geändert</string>
     <string name="update_unnamed">Punkt auf der Karte</string>
     <string name="update_ok">Verstanden</string>
+    <string name="tag_updated">Aktualisiert</string>
+    <string name="setting_updated_badge">Abzeichen “Aktualisiert” anzeigen</string>
+    <string name="setting_updated_badge_sub">Bei Touren mit neuer Version, bis du “Verstanden” tippst</string>
     <string name="update_snack">Tour auf v%1$d aktualisiert</string>
     <string name="country_warnings_title">Länder auf dieser Tour</string>
     <string name="country_note_vignette">Autobahnvignette Pflicht, auch für Motorräder</string>

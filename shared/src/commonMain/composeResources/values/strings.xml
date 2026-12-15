@@ -754,6 +754,9 @@
     <string name="update_replanned">Plan changed at %1$d stops</string>
     <string name="update_unnamed">point on the map</string>
     <string name="update_ok">Got it</string>
+    <string name="tag_updated">Updated</string>
+    <string name="setting_updated_badge">Show the “Updated” badge</string>
+    <string name="setting_updated_badge_sub">On rides that got a newer version, until you tap “Got it”</string>
     <string name="update_snack">Ride updated to v%1$d</string>
     <string name="country_warnings_title">Countries on this ride</string>
     <string name="country_note_vignette">Motorway vignette required, also for motorcycles</string>

@@ -26,6 +26,12 @@ data class RideQuery(
 )
 
 object RideFilter {
+    /**
+     * Whether the row of [r] shows the "Updated" badge (#87): the switch is on and a newer version
+     * left a note ([SavedRide.update]) that the rider has not dismissed with "Got it" yet.
+     */
+    fun showsUpdatedBadge(r: SavedRide, enabled: Boolean): Boolean = enabled && r.update != null
+
     fun matchesChip(r: SavedRide, chip: RideChip): Boolean = when (chip) {
         RideChip.ALL -> true
         RideChip.TODO -> r.ridden.isEmpty()

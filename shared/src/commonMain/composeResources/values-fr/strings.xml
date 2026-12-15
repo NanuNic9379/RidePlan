@@ -754,6 +754,9 @@
     <string name="update_replanned">Plan modifié à %1$d étapes</string>
     <string name="update_unnamed">point sur la carte</string>
     <string name="update_ok">Compris</string>
+    <string name="tag_updated">Mise à jour</string>
+    <string name="setting_updated_badge">Afficher le badge “Mise à jour”</string>
+    <string name="setting_updated_badge_sub">Sur les parcours qui ont reçu une version plus récente, jusqu’à “Compris”</string>
     <string name="update_snack">Balade mise à jour en v%1$d</string>
     <string name="country_warnings_title">Pays traversés</string>
     <string name="country_note_vignette">Vignette autoroutière obligatoire, aussi pour les motos</string>

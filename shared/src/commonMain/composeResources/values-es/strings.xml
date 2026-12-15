@@ -754,6 +754,9 @@
     <string name="update_replanned">Plan cambiado en %1$d paradas</string>
     <string name="update_unnamed">punto en el mapa</string>
     <string name="update_ok">Entendido</string>
+    <string name="tag_updated">Actualizada</string>
+    <string name="setting_updated_badge">Mostrar la etiqueta “Actualizada”</string>
+    <string name="setting_updated_badge_sub">En las rutas con una versión más nueva, hasta que toques “Entendido”</string>
     <string name="update_snack">Ruta actualizada a v%1$d</string>
     <string name="country_warnings_title">Países de esta ruta</string>
     <string name="country_note_vignette">Viñeta de autopista obligatoria, también para motos</string>

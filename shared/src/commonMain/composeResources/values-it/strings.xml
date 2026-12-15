@@ -753,6 +753,9 @@
     <string name="update_replanned">Dettagli cambiati in %1$d tappe</string>
     <string name="update_unnamed">punto sulla mappa</string>
     <string name="update_ok">Ho capito</string>
+    <string name="tag_updated">Aggiornato</string>
+    <string name="setting_updated_badge">Mostra il badge “Aggiornato”</string>
+    <string name="setting_updated_badge_sub">Sui giri che hanno ricevuto una versione più recente, finché non tocchi “Ho capito”</string>
     <string name="update_snack">Giro aggiornato alla v%1$d</string>
     <string name="country_warnings_title">Paesi attraversati</string>
     <string name="country_note_vignette">Vignetta autostradale obbligatoria, anche per le moto</string>
