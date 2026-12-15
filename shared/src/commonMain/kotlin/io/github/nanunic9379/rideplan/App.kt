@@ -120,7 +120,6 @@ import io.github.nanunic9379.rideplan.ride.fitRide
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.route.OffroadLayers
 import io.github.nanunic9379.rideplan.route.offroadColors
-import io.github.nanunic9379.rideplan.route.optionsKeeping
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.FuelMap
 import io.github.nanunic9379.rideplan.route.FuelStation
@@ -145,8 +144,6 @@ import io.github.nanunic9379.rideplan.resources.plan_locating
 import io.github.nanunic9379.rideplan.resources.explore_locate
 import io.github.nanunic9379.rideplan.resources.explore_locate_failed
 import io.github.nanunic9379.rideplan.resources.photo_spots_tap_map
-import io.github.nanunic9379.rideplan.resources.photo_spots_no_details
-import io.github.nanunic9379.rideplan.resources.photo_spots_open_link
 import io.github.nanunic9379.rideplan.resources.stop_edit_done
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.personal.NewPhotoSpotSheet
@@ -179,8 +176,6 @@ import io.github.nanunic9379.rideplan.ride.canRemoveStop
 import io.github.nanunic9379.rideplan.ride.currentPosition
 import io.github.nanunic9379.rideplan.ride.freshPositionIfAllowed
 import org.maplibre.compose.camera.CameraMoveReason
-import io.github.nanunic9379.rideplan.route.RidingModeTiles
-import io.github.nanunic9379.rideplan.route.RouteSettingsSheet
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
 import androidx.compose.foundation.layout.Row
@@ -452,10 +447,10 @@ fun App(
                             }
                         } } else null,
                     )
-                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces)
@@ -535,6 +530,8 @@ private fun MapScreen(
     prices: io.github.nanunic9379.rideplan.route.PriceBook = io.github.nanunic9379.rideplan.route.PriceBooks.BUILT_IN,
     /** Whether the phone has signal (#99); null = unknown, no notice. */
     online: kotlinx.coroutines.flow.Flow<Boolean>? = null,
+    /** Details and photo of a tapped viewpoint (#589); null = the sheet shows only what the map holds. */
+    placeFetch: io.github.nanunic9379.rideplan.place.PlaceFetch? = null,
 ) {
     val ride = rides.ride
     val plan = rides.plan
@@ -597,7 +594,7 @@ private fun MapScreen(
         )
     }
     // Fuel stations from further out (#403): the lists on the phone around the map, clustered.
-    val showFuel = store?.data?.settings?.fuelStationsOnMap != false
+    val showFuel = store?.data?.settings?.fuelStationsOnMap == true
     val offlineFuel = rememberOfflineFuel(if (showFuel) routeActions?.fuelStationsIn else null, centre)
     var fuelClusterTap by remember { mutableStateOf<LatLon?>(null) }
     val state = rememberMapState(
@@ -610,7 +607,7 @@ private fun MapScreen(
         MapPoiMarkerLayers(
             showFuelStations = showFuel,
             showSpeedCameras = store?.data?.settings?.speedCameras != false,
-            showViewpoints = store?.data?.settings?.viewpointsOnMap != false,
+            showViewpoints = store?.data?.settings?.viewpointsOnMap == true,
             offlineFuel = offlineFuel,
             onPinTap = { selectedPin = it },
             onClusterTap = { fuelClusterTap = it },
@@ -755,7 +752,6 @@ private fun MapScreen(
     var locating by remember { mutableStateOf(false) }
     var locateFailed by remember { mutableStateOf(false) }
     var exploreFailed by remember { mutableStateOf(false) }
-    var modesOpen by remember { mutableStateOf(false) }
     var planSheet by remember { mutableStateOf(0.dp) }
     var loopJob by remember { mutableStateOf<Job?>(null) }
     // Loops answer one start and one riding mode: a change sends the rider back to the form.
@@ -967,7 +963,7 @@ private fun MapScreen(
                     interactions = interactions,
                     // Scale bar and attribution stay clear of the back button and of the sheet.
                     viewportInsets = PaddingValues(
-                        // While planning the mode chips sit under the top bar: stops stay below both (#300).
+                        // While planning the top bar sits above the map: stops stay below it (#300).
                         top = statusBar + when {
                             plan != null -> PlanTopHeight
                             exploreChrome -> ExploreTopHeight
@@ -1022,11 +1018,6 @@ private fun MapScreen(
                             onTurnOffOnline = store?.let { st ->
                                 { st.update { it.copy(settings = it.settings.copy(onlinePlaceSearch = false)) } }
                             },
-                        )
-                        RidingModeTiles(
-                            rides.options,
-                            onPick = { mode -> routeActions?.changeOptions?.invoke(mode.optionsKeeping(rides.options)) },
-                            onMore = { modesOpen = true },
                         )
                     } else if (store != null && !tabs) {
                         HomeButton(onClick = { routeActions?.cancel?.invoke(); rides.goHome() })
@@ -1163,23 +1154,6 @@ private fun MapScreen(
                             onDiscard = { routeActions?.cancel?.invoke(); rides.goHome() },
                         )
                     }
-                    if (modesOpen && routeActions != null) {
-                        RouteSettingsSheet(
-                            ride = ride,
-                            title = plan.name.ifBlank { stringResource(Res.string.plan_title) },
-                            applied = rides.options,
-                            presets = rides.presets,
-                            bike = store?.data?.bikeFor(ride),
-                            bikes = store?.data?.bikes.orEmpty(),
-                            onApply = { options, bikeId, makeDefault ->
-                                modesOpen = false
-                                routeActions.applyRideSettings(options, bikeId, makeDefault)
-                            },
-                            onSavePreset = routeActions.savePreset,
-                            onDeletePreset = routeActions.deletePreset,
-                            onDismiss = { modesOpen = false },
-                        )
-                    }
                 }
                 if (showFab && !picking && store != null && routeActions != null) {
                     // Explore (#33): the main action on the empty map is planning a ride.
@@ -1294,7 +1268,32 @@ private fun MapScreen(
         )
         val here = me ?: lastKnownPosition()
         val away = MapPinInfo.distanceText(here, pin.point, LocalUnits.current, decimalComma())
-        androidx.compose.material3.AlertDialog(
+        if (pin.kind == PinKind.VIEWPOINT) {
+            // A viewpoint opens the place sheet (#589): what OpenStreetMap knows, and a photo when it has one.
+            val fromRoute = ride?.line?.takeIf { it.size > 1 }?.let {
+                io.github.nanunic9379.rideplan.profile.Measures.shortDistance(
+                    io.github.nanunic9379.rideplan.log.OutingFacts.distanceToLineM(pin.point, it), LocalUnits.current, decimalComma(),
+                )
+            }
+            PlaceSheet(
+                pin, kindName, away, fromRoute,
+                fetch = placeFetch,
+                onlineOn = store?.data?.settings?.placeDetailsOnline != false,
+                onOnlineChange = { on -> store?.update { it.copy(settings = it.settings.copy(placeDetailsOnline = on)) } },
+                onAddStop = if (plan != null) ({
+                    selectedPin = null
+                    selected = null
+                    replan { it.withTap(pin.point) }
+                }) else null,
+                onTakeMeThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
+                    selectedPin = null
+                    pendingPinName = pin.title ?: kindName
+                    rides.startPlan(here)
+                    replan { it.withTap(pin.point) }
+                }) else null,
+                onDismiss = { selectedPin = null },
+            )
+        } else androidx.compose.material3.AlertDialog(
             onDismissRequest = { selectedPin = null },
             title = { Text(pin.title ?: kindName) },
             text = {
@@ -1318,23 +1317,36 @@ private fun MapScreen(
         )
     }
     selectedPhotoSpot?.let { spot ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { selectedPhotoSpot = null },
-            title = { Text(spot.name) },
-            text = { Text(spot.details.ifBlank { stringResource(Res.string.photo_spots_no_details) }) },
-            confirmButton = {
-                if (spot.photoUrl != null) androidx.compose.material3.TextButton(onClick = {
-                    openPhotoUrl?.invoke(spot.photoUrl)
-                    selectedPhotoSpot = null
-                }) { Text(stringResource(Res.string.photo_spots_open_link)) }
+        // A photo spot opens the same place sheet as a viewpoint (#589): its own notes, then OpenStreetMap's.
+        val point = LatLon(spot.lat, spot.lon)
+        val here = me ?: lastKnownPosition()
+        PlaceSheet(
+            MapPin(PinKind.VIEWPOINT, point, spot.name, null),
+            stringResource(Res.string.pin_viewpoint),
+            MapPinInfo.distanceText(here, point, LocalUnits.current, decimalComma()),
+            ride?.line?.takeIf { it.size > 1 }?.let {
+                io.github.nanunic9379.rideplan.profile.Measures.shortDistance(
+                    io.github.nanunic9379.rideplan.log.OutingFacts.distanceToLineM(point, it), LocalUnits.current, decimalComma(),
+                )
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { selectedPhotoSpot = null }) { Text(stringResource(Res.string.stop_edit_done)) } },
+            fetch = placeFetch,
+            onlineOn = store?.data?.settings?.placeDetailsOnline != false,
+            onOnlineChange = { on -> store?.update { it.copy(settings = it.settings.copy(placeDetailsOnline = on)) } },
+            onAddStop = if (plan != null) ({
+                selectedPhotoSpot = null
+                selected = null
+                replan { it.withTap(point) }
+            }) else null,
+            onTakeMeThere = null,
+            onDismiss = { selectedPhotoSpot = null },
+            note = spot.details.ifBlank { null },
+            onOpenLink = spot.photoUrl?.let { url -> { openPhotoUrl?.invoke(url); selectedPhotoSpot = null } },
         )
     }
 }
 
-/** Room taken by the plan's top bar and mode tiles (#33): the stop toolbar goes under them. */
-private val PlanTopHeight: Dp = 148.dp
+/** Room taken by the plan's top bar (#33): the stop toolbar goes under it. The riding mode is chosen once, in the ride sheet (#589). */
+private val PlanTopHeight: Dp = 84.dp
 
 /** Zoom when "Use my position" moves the map: a few villages around, enough to tap the next stop. */
 private const val PLAN_ZOOM = 11.0

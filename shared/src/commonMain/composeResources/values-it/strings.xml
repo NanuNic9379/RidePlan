@@ -1648,6 +1648,18 @@
     <string name="pin_viewpoint">Punto panoramico</string>
     <string name="pin_distance_away">a %1$s da te</string>
     <string name="pin_take_me_there">Portami lì</string>
+    <string name="place_elevation">Altitudine %1$s m</string>
+    <string name="place_direction">Guarda verso %1$s</string>
+    <string name="place_hours">Aperto: %1$s</string>
+    <string name="place_from_route">%1$s dal percorso</string>
+    <string name="place_add_stop">Aggiungi come tappa</string>
+    <string name="place_website">Sito web</string>
+    <string name="place_wikipedia">Wikipedia</string>
+    <string name="place_photo_credit">Foto: %1$s</string>
+    <string name="place_photo_open">Foto del luogo. Apre l’immagine intera.</string>
+    <string name="place_online_switch">Carica dettagli e foto online</string>
+    <string name="place_loading">Cerco i dettagli…</string>
+    <string name="place_no_more">Nessun altro dettaglio da mostrare.</string>
     <string name="toll_title">Pedaggi stimati</string>
     <string name="toll_estimate">Pedaggi: circa %1$s per %2$s di autostrada a pagamento (moto).</string>
     <string name="toll_estimate_other">I tratti a pedaggio nei Paesi senza tariffa (%1$s) non sono inclusi.</string>
@@ -1912,6 +1924,7 @@
     <string name="ride_summary_no_ferries">niente traghetti</string>
     <string name="ride_summary_no_towns">fuori dai paesi</string>
     <string name="know_row">Da sapere</string>
+    <string name="know_row_none">Niente da segnalare</string>
     <string name="know_title">Da sapere su questo giro</string>
     <string name="know_none">Niente di particolare da sapere su questo giro.</string>
     <string name="know_clear">Niente trovato sul percorso: %1$s.</string>

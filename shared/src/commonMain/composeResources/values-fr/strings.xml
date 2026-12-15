@@ -1649,6 +1649,18 @@
     <string name="pin_viewpoint">Point de vue</string>
     <string name="pin_distance_away">à %1$s de vous</string>
     <string name="pin_take_me_there">Emmène-moi là-bas</string>
+    <string name="place_elevation">Altitude %1$s m</string>
+    <string name="place_direction">Vue vers %1$s</string>
+    <string name="place_hours">Ouvert : %1$s</string>
+    <string name="place_from_route">%1$s du trajet</string>
+    <string name="place_add_stop">Ajouter comme étape</string>
+    <string name="place_website">Site web</string>
+    <string name="place_wikipedia">Wikipédia</string>
+    <string name="place_photo_credit">Photo : %1$s</string>
+    <string name="place_photo_open">Photo du lieu. Ouvre l’image entière.</string>
+    <string name="place_online_switch">Charger détails et photo en ligne</string>
+    <string name="place_loading">Recherche des détails…</string>
+    <string name="place_no_more">Pas d’autres détails à montrer.</string>
     <string name="toll_title">Péages estimés</string>
     <string name="toll_estimate">Péages : environ %1$s pour %2$s d’autoroute à péage (moto).</string>
     <string name="toll_estimate_other">Les tronçons à péage dans les pays sans tarif (%1$s) ne sont pas inclus.</string>
@@ -1913,6 +1925,7 @@
     <string name="ride_summary_no_ferries">sans ferries</string>
     <string name="ride_summary_no_towns">sans traverser les villages</string>
     <string name="know_row">À savoir</string>
+    <string name="know_row_none">Rien à signaler</string>
     <string name="know_title">À savoir sur ce trajet</string>
     <string name="know_none">Rien de particulier à savoir sur ce trajet.</string>
     <string name="know_clear">Rien trouvé sur l'itinéraire : %1$s.</string>

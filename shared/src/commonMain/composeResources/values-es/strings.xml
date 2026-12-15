@@ -1649,6 +1649,18 @@
     <string name="pin_viewpoint">Mirador</string>
     <string name="pin_distance_away">a %1$s de ti</string>
     <string name="pin_take_me_there">Llévame allí</string>
+    <string name="place_elevation">Altitud %1$s m</string>
+    <string name="place_direction">Mira hacia %1$s</string>
+    <string name="place_hours">Abierto: %1$s</string>
+    <string name="place_from_route">%1$s de la ruta</string>
+    <string name="place_add_stop">Añadir como parada</string>
+    <string name="place_website">Sitio web</string>
+    <string name="place_wikipedia">Wikipedia</string>
+    <string name="place_photo_credit">Foto: %1$s</string>
+    <string name="place_photo_open">Foto del lugar. Abre la imagen completa.</string>
+    <string name="place_online_switch">Cargar detalles y foto en línea</string>
+    <string name="place_loading">Buscando detalles…</string>
+    <string name="place_no_more">No hay más detalles que mostrar.</string>
     <string name="toll_title">Peajes estimados</string>
     <string name="toll_estimate">Peajes: unos %1$s por %2$s de autopista de peaje (moto).</string>
     <string name="toll_estimate_other">No se incluyen los tramos de peaje en países sin tarifa (%1$s).</string>
@@ -1913,6 +1925,7 @@
     <string name="ride_summary_no_ferries">sin ferris</string>
     <string name="ride_summary_no_towns">sin pasar por pueblos</string>
     <string name="know_row">Conviene saber</string>
+    <string name="know_row_none">Nada que señalar</string>
     <string name="know_title">Lo que conviene saber de esta ruta</string>
     <string name="know_none">Nada especial que saber de esta ruta.</string>
     <string name="know_clear">No se ha encontrado nada en la ruta: %1$s.</string>

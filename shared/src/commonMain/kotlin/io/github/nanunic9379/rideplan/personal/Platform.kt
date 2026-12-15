@@ -94,6 +94,12 @@ class PlatformActions(
      */
     val fetchCircuit: (suspend (String) -> String)? = null,
     /**
+     * Details and photo of a tapped viewpoint (#589): plain GETs of the Overpass, Wikidata and
+     * Wikimedia Commons URLs that [io.github.nanunic9379.rideplan.place.PlaceLookup] builds, only
+     * when the rider opens the place sheet. Throw when offline or on an error. Null = not offered.
+     */
+    val placeFetch: io.github.nanunic9379.rideplan.place.PlaceFetch? = null,
+    /**
      * Picks a photo with the system photo picker (no storage permission) and turns it into a
      * profile picture: centred square, [io.github.nanunic9379.rideplan.live.RiderPicture.SIZE_PX]
      * pixels, re-encoded so no EXIF or location is kept. Null when nothing was picked or the photo

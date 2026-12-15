@@ -218,10 +218,13 @@ data class AppSettings(
     val lastBackupAt: Long? = null,
     /** Fixed speed cameras on the ride map and in navigation (#13), only where allowed (Italy). */
     val speedCameras: Boolean = true,
-    /** Show fuel station POI pins on the map. Adding a station to a ride stays a separate action. */
-    val fuelStationsOnMap: Boolean = true,
-    /** Show viewpoint pins on the map; the map's POI button turns it with the fuel and camera pins. */
-    val viewpointsOnMap: Boolean = true,
+    /**
+     * Show fuel station and charger pins on the map. Adding a station to a ride stays a separate
+     * action. Off until the rider turns it on in the map layers (#589).
+     */
+    val fuelStationsOnMap: Boolean = false,
+    /** Show viewpoint pins on the map; off until the rider turns it on in the map layers (#589). */
+    val viewpointsOnMap: Boolean = false,
     /** Draw the possible restricted zones (ZTL) on the Explore map; one switch of the map layers (#500). */
     val ztlOnMap: Boolean = true,
     /** Say so over the Explore and planning map when the phone has no signal (#99); one switch of the map layers. */
@@ -248,6 +251,12 @@ data class AppSettings(
      * phone's geocoder, only when the rider taps it. Off: the search stays on the phone.
      */
     val onlinePlaceSearch: Boolean = true,
+    /**
+     * Details and a photo for a tapped viewpoint (#589): when its sheet opens, the pin's rounded
+     * position goes to OpenStreetMap (Overpass) and, for a photo, Wikimedia. Off: the sheet shows
+     * only what the map holds. The switch is in the place sheet itself.
+     */
+    val placeDetailsOnline: Boolean = true,
     /** "Loop from here" while planning a ride (#168): loops of about the length or time asked. */
     val loopRides: Boolean = true,
     /**

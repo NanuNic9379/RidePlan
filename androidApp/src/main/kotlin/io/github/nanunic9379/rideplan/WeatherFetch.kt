@@ -32,8 +32,28 @@ object WeatherFetch {
         return plainGet(url, 64 * 1024, readMs = 25_000)
     }
 
+    /**
+     * Place sheet (#589): details of a tapped viewpoint. Only https URLs on the hosts
+     * [io.github.nanunic9379.rideplan.place.PlaceLookup] builds for: Overpass, Wikidata and
+     * Wikimedia Commons (API and thumbnails).
+     */
+    val place = io.github.nanunic9379.rideplan.place.PlaceFetch(
+        text = { url -> requirePlaceUrl(url); plainGet(url, 256 * 1024, readMs = 20_000) },
+        bytes = { url -> requirePlaceUrl(url); getBytes(url, 4 * 1024 * 1024, readMs = 20_000) },
+    )
+
+    private val PLACE_HOSTS = setOf("overpass-api.de", "commons.wikimedia.org", "www.wikidata.org", "upload.wikimedia.org")
+
+    private fun requirePlaceUrl(url: String) {
+        val uri = java.net.URI(url)
+        require(uri.scheme == "https" && uri.host in PLACE_HOSTS) { "not a place URL" }
+    }
+
+    private suspend fun plainGet(url: String, maxBytes: Int, readMs: Int): String =
+        getBytes(url, maxBytes, readMs).decodeToString()
+
     /** One GET without cookies, key or version in the User-Agent; throws on any error. */
-    private suspend fun plainGet(url: String, maxBytes: Int, readMs: Int): String = withContext(Dispatchers.IO) {
+    private suspend fun getBytes(url: String, maxBytes: Int, readMs: Int): ByteArray = withContext(Dispatchers.IO) {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = readMs
@@ -52,7 +72,7 @@ object WeatherFetch {
                     buf.write(chunk, 0, n)
                     if (buf.size() > maxBytes) throw IOException("answer too big")
                 }
-                buf.toByteArray().decodeToString()
+                buf.toByteArray()
             }
         } finally {
             conn.disconnect()
