@@ -13,8 +13,13 @@ object BackgroundRideRecord {
     fun outing(track: OutingTrack, keepRoute: Boolean): OutingTrack =
         if (keepRoute) track else track.copy(
             points = "",
-            // The curves carry the place they are in, and the lean series has one value per dropped point.
-            storedLean = track.storedLean?.copy(storedCurves = emptyList(), leanAt = "", leanGaps = ""),
+            // The curves stay, so the rides still count in the riding trends (#504), but without the
+            // place they are in; the lean series has one value per dropped point.
+            storedLean = track.storedLean?.copy(
+                storedCurves = track.storedLean.storedCurves.map { it.copy(lat = 0.0, lon = 0.0) },
+                leanAt = "",
+                leanGaps = "",
+            ),
         )
 
     /** The road of the saved ride: empty when only the figures are kept. */

@@ -234,6 +234,9 @@ data class CurveStat(
      */
     val limitKmh: Int? = null,
 ) {
+    /** Whether the curve knows where it is: not when a background ride dropped the road (#504). */
+    val hasPlace: Boolean get() = lat != 0.0 || lon != 0.0
+
     /** In town: the limit of the road is 50 km/h or less ([UrbanCorners]). */
     val urban: Boolean get() = UrbanCorners.isUrban(limitKmh)
 

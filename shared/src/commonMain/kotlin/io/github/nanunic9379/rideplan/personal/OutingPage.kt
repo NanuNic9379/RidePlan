@@ -242,7 +242,7 @@ fun OutingPage(
             state = sketch,
             selected = selected,
             focus = focusRange,
-            marker = focus?.let { number(it) to LatLon(it.lat, it.lon) },
+            marker = focus?.takeIf { it.hasPlace }?.let { number(it) to LatLon(it.lat, it.lon) },
             onSelect = { selected = it },
             onWhole = { focusNumber = null },
             modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).bringIntoViewRequester(sketchView),
