@@ -222,7 +222,9 @@ fun RidesTab(
     val scope = rememberCoroutineScope()
     val titles = data.rides.associate { it.id to title(it) }
     val shown = RideFilter.apply(data.rides, q, data.bikes) { titles[it.id].orEmpty() }
-    val sections = RideSection.entries.associateWith { s -> shown.filter { sectionOf(it) == s } }.filterValues { it.isNotEmpty() }
+    // The parts come as "Not done yet" first; "Done" puts the rides you have ridden on top.
+    val order = if (q.sort == RideSort.DONE) listOf(RideSection.RECEIVED, RideSection.DONE, RideSection.TODO) else RideSection.entries
+    val sections = order.associateWith { s -> shown.filter { sectionOf(it) == s } }.filterValues { it.isNotEmpty() }
     // A narrowed list always keeps its tools, so the filter can be cleared again.
     val tools = data.rides.size > RIDES_TOOLS_FROM || q != RideQuery()
 
