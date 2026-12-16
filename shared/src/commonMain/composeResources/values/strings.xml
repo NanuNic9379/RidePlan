@@ -1488,15 +1488,13 @@
     </plurals>
     <!-- Personal history and technique trend (#296 E5) -->
     <string name="history_title">Month by month</string>
-    <string name="history_scope">The filters apply to the months below and to the technique trend.</string>
     <string name="history_none">No outings match these filters.</string>
     <string name="history_time_missing">Riding time not recorded</string>
     <string name="history_partial">from %1$d of %2$d outings</string>
     <string name="history_curves_missing">Curves: no lean data</string>
     <string name="history_lean_title">Greatest lean of each curve</string>
-    <string name="trend_title">Riding technique trend</string>
     <string name="trend_intro">How your riding changes from one outing to the next, according to the phone sensors. It is an estimate, not a judgement of how safely you ride.</string>
-    <string name="trend_scope">It uses all your outings, whatever year is chosen above, but only those with lean data and a good enough recording.</string>
+    <string name="trend_scope">It uses all your outings, whatever year is chosen in the statistics, but only those with lean data and a good enough recording.</string>
     <string name="trend_rule">A trend is named only when it stands out from the natural ups and downs (Mann-Kendall test, p &lt; 0.1); otherwise: no clear trend.</string>
     <string name="trend_bike_unknown">bike not set</string>
     <string name="trend_smooth_title">Smoothness</string>
@@ -1507,12 +1505,6 @@
     <string name="trend_speed_text">The slowest speed in the curve compared with the entry speed: higher means you slowed down before the curve rather than in it.</string>
     <string name="trend_braking_title">Braking before leaning in</string>
     <string name="trend_braking_text">Share of curves with no slowing down while leaned over: higher means braking was done before the curve.</string>
-    <string name="trend_improving">improving</string>
-    <string name="trend_stable">stable</string>
-    <string name="trend_worsening">worsening</string>
-    <string name="trend_unclear">no clear trend</string>
-    <string name="trend_verdict">Trend: %1$s</string>
-    <string name="trend_chart_ends">Each dot is an outing, oldest on the left. The dashed line is the trend.</string>
     <string name="trend_chart_description">%1$s, from %2$s to %3$s. %4$s</string>
     <plurals name="history_outings">
         <item quantity="one">%1$d outing</item>
@@ -1522,21 +1514,9 @@
         <item quantity="one">%1$d curve</item>
         <item quantity="other">%1$d curves</item>
     </plurals>
-    <plurals name="trend_based_on">
-        <item quantity="one">Based on %1$d outing · %2$s · %3$s</item>
-        <item quantity="other">Based on %1$d outings · %2$s · %3$s</item>
-    </plurals>
-    <plurals name="trend_needed">
-        <item quantity="one">%1$d more outing with lean data and a good recording is needed before a trend is shown (%2$d of %3$d so far).</item>
-        <item quantity="other">%1$d more outings with lean data and a good recording are needed before a trend is shown (%2$d of %3$d so far).</item>
-    </plurals>
     <plurals name="trend_left_out">
         <item quantity="one">%1$d outing on another bike or road surface is left out, so only similar rides are compared.</item>
         <item quantity="other">%1$d outings on another bike or road surface are left out, so only similar rides are compared.</item>
-    </plurals>
-    <plurals name="trend_metric_missing">
-        <item quantity="one">%1$d more outing with this figure is needed.</item>
-        <item quantity="other">%1$d more outings with this figure are needed.</item>
     </plurals>
     <!-- Ride groups (#197) -->
     <string name="group_ride_together">Ride together: share live positions</string>
@@ -1684,18 +1664,15 @@
     <string name="toll_money">%2$s%1$s</string>
 
     <!-- Riding trends over weeks and months (#296) -->
-    <string name="trends_title">Riding trends</string>
     <string name="trends_open">Trends over your outings</string>
     <string name="trends_open_text">Lean left and right, slowing down while leaned and lean changes, week by week or month by month.</string>
     <string name="trends_switch">Show riding trends</string>
     <string name="trends_switch_text">Worked out and kept on this phone only. Never sent with shared rides or on Nostr.</string>
-    <string name="trends_off">Riding trends are off. Turn them on above to see how your outings change over the weeks.</string>
+    <string name="trends_off">Riding trends are off. Turn them on below to see how your outings change over the weeks.</string>
     <string name="trends_disclaimer">Phone estimates to learn how you ride, not measurements and not a score. Never use them to push your limits: the road and the conditions decide, not a number.</string>
     <string name="trends_weeks">Weeks</string>
     <string name="trends_months">Months</string>
     <string name="trends_none">No outing with curves and lean yet. Turn on Record curves and lean in Settings and navigate a ride: its curves show up here.</string>
-    <string name="trends_one_week">Only one week with analysed curves so far. The charts appear from two.</string>
-    <string name="trends_one_month">Only one month with analysed curves so far. The charts appear from two.</string>
     <string name="trends_curves_title">Curves analysed</string>
     <string name="trends_curves_text">How many curves each period gives: with few curves the figures below are shaky.</string>
     <string name="trends_high_title">Greatest lean, left and right</string>
@@ -1707,17 +1684,12 @@
     <string name="trends_changes_title">Lean changes mid-curve</string>
     <string name="trends_changes_text">Usual number of times per curve the lean eased off and went in again. Fewer means a smoother line.</string>
     <string name="trends_latest">Latest: %1$s</string>
-    <string name="trends_latest_sides">Latest: left %1$s, right %2$s</string>
     <string name="trends_missing">Not enough curves in these periods for this figure.</string>
     <string name="trends_chart_description">%1$s, from %2$s to %3$s</string>
     <string name="whats_new_496_trends">Riding trends: from an outing's curves, see how lean left and right, slowing down while leaned and lean changes evolve week by week. Kept on your phone, and it can be turned off.</string>
     <string name="whats_new_500_follow">Follow from home: in the Group menu, share a link so family and friends see the group on a map in their browser while you share. Encrypted, no app needed, and it can be turned off.</string>
     <string name="whats_new_500_sunset">Sunset warnings: the ride sheet tells you when you arrive after dark, and navigation warns you once, by voice, if your arrival moves past sunset. Computed on your phone, and it can be turned off.</string>
     <string name="whats_new_504_motion">Smoother screens: pages, panels and lists move with short, calm transitions, so you see where things come from. While riding, only gentle fades. Turn it off in Settings with Reduce motion.</string>
-    <plurals name="trends_based_on">
-        <item quantity="one">From %1$d outing with lean data.</item>
-        <item quantity="other">From %1$d outings with lean data.</item>
-    </plurals>
     <plurals name="trends_left_out">
         <item quantity="one">%1$d outing left out: its recording was too poor to trust.</item>
         <item quantity="other">%1$d outings left out: their recording was too poor to trust.</item>
@@ -2161,4 +2133,59 @@
     <string name="nostr_author_open">Open %1$s</string>
     <string name="whats_new_628_profile">You can now add a nickname, your bike and, only if you want, links to your Instagram, Facebook or website to your public profile. Rides you follow show who made them. Find it in Nostr settings; you can turn it off there.</string>
     <string name="whats_new_629_place_sheet">Tap a photo spot or a viewpoint and a sheet opens with what OpenStreetMap knows: description, elevation, direction of view, opening hours and links, and a photo with its author and licence when there is one. It loads only when you open it, and there is a switch in the sheet to turn it off. Planning is calmer too: the riding style is chosen once, after the stops, and fuel and viewpoint pins stay off the map until you switch them on in the map layers.</string>
+    <!-- How you ride (#593) -->
+    <string name="how_title">How you ride</string>
+    <string name="how_tab_technique">Technique</string>
+    <string name="how_tab_lean">Lean</string>
+    <string name="how_all_bikes">All bikes</string>
+    <string name="how_all_surfaces">All surfaces</string>
+    <string name="how_filter_title">Filter outings</string>
+    <string name="how_info_title">About these figures</string>
+    <string name="how_estimate">Phone estimates, not a score</string>
+    <plurals name="how_excluded">
+        <item quantity="one">%1$d outing excluded</item>
+        <item quantity="other">%1$d outings excluded</item>
+    </plurals>
+    <string name="how_excluded_title">Why outings are excluded</string>
+    <plurals name="how_based_on">
+        <item quantity="one">Based on %1$d outing</item>
+        <item quantity="other">Based on %1$d outings</item>
+    </plurals>
+    <plurals name="how_more_outings">
+        <item quantity="one">%1$d more outing to see it</item>
+        <item quantity="other">%1$d more outings to see it</item>
+    </plurals>
+    <plurals name="how_more_weeks">
+        <item quantity="one">%1$d more week with curves to see it</item>
+        <item quantity="other">%1$d more weeks with curves to see it</item>
+    </plurals>
+    <plurals name="how_more_months">
+        <item quantity="one">%1$d more month with curves to see it</item>
+        <item quantity="other">%1$d more months with curves to see it</item>
+    </plurals>
+    <string name="trend_sentence_steady">Steady: the last %1$d outings are like the first %1$d</string>
+    <string name="trend_sentence_improving">Improving: the last %1$d outings are better than the first %1$d</string>
+    <string name="trend_sentence_dropping">Dropping: the last %1$d outings are worse than the first %1$d</string>
+    <string name="trend_sentence_unclear">No clear change over these outings yet</string>
+    <string name="trends_sentence_steady">Steady: recent periods are like the first ones</string>
+    <string name="trends_sentence_rising">Rising: recent periods are higher than the first ones</string>
+    <string name="trends_sentence_falling">Falling: recent periods are lower than the first ones</string>
+    <string name="trend_axis_smooth_good">smoother</string>
+    <string name="trend_axis_smooth_bad">jerky</string>
+    <string name="trend_axis_consistency_good">as usual</string>
+    <string name="trend_axis_consistency_bad">varies</string>
+    <string name="trend_axis_speed_good">slowed before</string>
+    <string name="trend_axis_speed_bad">slowed inside</string>
+    <string name="trend_axis_braking_good">braked before</string>
+    <string name="trend_axis_braking_bad">braked leaned</string>
+    <string name="trend_words_smooth">%1$s lean changes per curve</string>
+    <string name="trend_words_consistency">%1$s° from your usual lean</string>
+    <string name="trend_words_speed">%1$d out of 10 of the entry speed kept</string>
+    <string name="trend_words_braking">%1$d curves out of 10 with no braking while leaned</string>
+    <string name="trend_latest_words">Last outing: %1$s</string>
+    <string name="trend_worst">Worst outing: %1$s</string>
+    <string name="trend_band_legend">Grey band: your usual range</string>
+    <string name="trends_words_slowing">%1$d curves out of 10 slowed down while leaned</string>
+    <string name="trends_highest">Highest period: %1$s</string>
+    <string name="trends_latest_sides">Latest: left %1$s, right %2$s</string>
 </resources>

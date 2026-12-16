@@ -183,8 +183,6 @@ sealed interface Dest {
     data object Stats : Dest
     /** A detail of the statistics, one tap below them (#519), for the [period] chosen there. */
     data class StatsDetail(val section: StatsSection, val period: io.github.nanunic9379.rideplan.profile.Period) : Dest
-    /** Riding trends over weeks and months (#296): lean, slowing down while leaned, lean changes. */
-    data object Trends : Dest
     data object Garage : Dest
     /** A bike of the garage; null id = a new one. */
     data class BikePage(val id: String?) : Dest
@@ -228,7 +226,8 @@ sealed interface Dest {
 }
 
 /** The pages one tap below the statistics (#519). */
-enum class StatsSection { FAVOURITES, MONTHS, TECHNIQUE }
+/** [HOW_YOU_RIDE] opens on its Technique tab, [HOW_YOU_RIDE_LEAN] on its Lean one (#593). */
+enum class StatsSection { FAVOURITES, MONTHS, HOW_YOU_RIDE, HOW_YOU_RIDE_LEAN }
 
 /** The pages one tap below an outing (#519). */
 enum class OutingSection { FIGURES, LEAN, CURVES, COMPARE, QUALITY }
@@ -337,6 +336,9 @@ class RideScreenState {
 
     /** Search, chip, order and filters of the ride list (#21): they stay while you look at a ride. */
     var query by mutableStateOf(io.github.nanunic9379.rideplan.profile.RideQuery())
+
+    /** Bike and road surface of Month by month and How you ride (#593): one filter for both pages. */
+    var statsFilter by mutableStateOf(io.github.nanunic9379.rideplan.profile.HistoryFilter())
 
     /** Pages opened on top of the current tab, last = on screen (#21). */
     var stack by mutableStateOf<List<Dest>>(emptyList())

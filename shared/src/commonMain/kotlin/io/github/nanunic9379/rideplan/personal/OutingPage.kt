@@ -98,6 +98,8 @@ import io.github.nanunic9379.rideplan.resources.outing_track_deleted
 import io.github.nanunic9379.rideplan.resources.outing_track_size
 import io.github.nanunic9379.rideplan.resources.report_outing_button
 import io.github.nanunic9379.rideplan.ride.Dest
+import io.github.nanunic9379.rideplan.ride.StatsSection
+import io.github.nanunic9379.rideplan.profile.Period
 import io.github.nanunic9379.rideplan.ride.GpxExport
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.LatLon
@@ -431,7 +433,7 @@ fun OutingDetailPage(
                 all = { rides.open(Dest.OutingDetail(rideId, day, OutingSection.CURVES)) },
                 countTown = store.data.settings.countTownCorners,
                 // The trends over many outings (#296), unless the rider turned them off.
-                trends = { rides.open(Dest.Trends) }.takeIf { store.data.settings.showRidingTrends },
+                trends = { rides.open(Dest.StatsDetail(StatsSection.HOW_YOU_RIDE_LEAN, Period.ALL)) }.takeIf { store.data.settings.showRidingTrends },
             )
             OutingSection.CURVES -> AllCurves(curves, openCurve, store.data.settings.countTownCorners) { v ->
                 store.update { it.copy(settings = it.settings.copy(countTownCorners = v)) }

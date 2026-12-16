@@ -1487,15 +1487,13 @@
     </plurals>
     <!-- Personal history and technique trend (#296 E5) -->
     <string name="history_title">Mese per mese</string>
-    <string name="history_scope">I filtri valgono per i mesi qui sotto e per l'andamento della tecnica.</string>
     <string name="history_none">Nessuna uscita con questi filtri.</string>
     <string name="history_time_missing">Tempo in moto non registrato</string>
     <string name="history_partial">da %1$d uscite su %2$d</string>
     <string name="history_curves_missing">Curve: nessun dato di piega</string>
     <string name="history_lean_title">Piega massima di ogni curva</string>
-    <string name="trend_title">Andamento della tecnica</string>
     <string name="trend_intro">Come cambia la tua guida da un'uscita all'altra, secondo i sensori del telefono. È una stima, non un giudizio su quanto guidi in sicurezza.</string>
-    <string name="trend_scope">Usa tutte le tue uscite, qualunque anno sia scelto sopra, ma solo quelle con i dati di piega e una registrazione abbastanza buona.</string>
+    <string name="trend_scope">Usa tutte le tue uscite, qualunque anno sia scelto nelle statistiche, ma solo quelle con i dati di piega e una registrazione abbastanza buona.</string>
     <string name="trend_rule">Una tendenza viene indicata solo quando si distingue dagli alti e bassi naturali (test di Mann-Kendall, p &lt; 0,1); altrimenti: nessuna tendenza chiara.</string>
     <string name="trend_bike_unknown">moto non indicata</string>
     <string name="trend_smooth_title">Fluidità</string>
@@ -1506,12 +1504,6 @@
     <string name="trend_speed_text">La velocità più bassa in curva rispetto a quella d'ingresso: più è alta, più hai rallentato prima della curva invece che dentro.</string>
     <string name="trend_braking_title">Frenata prima di piegare</string>
     <string name="trend_braking_text">La quota di curve senza rallentare mentre eri in piega: più è alta, più la frenata era finita prima della curva.</string>
-    <string name="trend_improving">in miglioramento</string>
-    <string name="trend_stable">stabile</string>
-    <string name="trend_worsening">in peggioramento</string>
-    <string name="trend_unclear">nessuna tendenza chiara</string>
-    <string name="trend_verdict">Tendenza: %1$s</string>
-    <string name="trend_chart_ends">Ogni punto è un'uscita, la più vecchia a sinistra. La linea tratteggiata è la tendenza.</string>
     <string name="trend_chart_description">%1$s, da %2$s a %3$s. %4$s</string>
     <plurals name="history_outings">
         <item quantity="one">%1$d uscita</item>
@@ -1521,21 +1513,9 @@
         <item quantity="one">%1$d curva</item>
         <item quantity="other">%1$d curve</item>
     </plurals>
-    <plurals name="trend_based_on">
-        <item quantity="one">Basato su %1$d uscita · %2$s · %3$s</item>
-        <item quantity="other">Basato su %1$d uscite · %2$s · %3$s</item>
-    </plurals>
-    <plurals name="trend_needed">
-        <item quantity="one">Serve ancora %1$d uscita con i dati di piega e una buona registrazione per mostrare una tendenza (finora %2$d su %3$d).</item>
-        <item quantity="other">Servono ancora %1$d uscite con i dati di piega e una buona registrazione per mostrare una tendenza (finora %2$d su %3$d).</item>
-    </plurals>
     <plurals name="trend_left_out">
         <item quantity="one">%1$d uscita con un'altra moto o un altro fondo stradale è esclusa, per confrontare solo uscite simili.</item>
         <item quantity="other">%1$d uscite con un'altra moto o un altro fondo stradale sono escluse, per confrontare solo uscite simili.</item>
-    </plurals>
-    <plurals name="trend_metric_missing">
-        <item quantity="one">Serve ancora %1$d uscita con questo dato.</item>
-        <item quantity="other">Servono ancora %1$d uscite con questo dato.</item>
     </plurals>
     <!-- Ride groups (#197) -->
     <string name="group_ride_together">Giro insieme: condividi le posizioni dal vivo</string>
@@ -1683,18 +1663,15 @@
     <string name="toll_money">%1$s %2$s</string>
 
     <!-- Riding trends over weeks and months (#296) -->
-    <string name="trends_title">Andamento della guida</string>
     <string name="trends_open">Andamento nelle uscite</string>
     <string name="trends_open_text">Piega a sinistra e a destra, rallentamenti in piega e correzioni, settimana per settimana o mese per mese.</string>
     <string name="trends_switch">Mostra l'andamento della guida</string>
     <string name="trends_switch_text">Calcolato e conservato solo su questo telefono. Mai inviato con i giri condivisi o su Nostr.</string>
-    <string name="trends_off">L'andamento della guida è spento. Accendilo qui sopra per vedere come cambiano le tue uscite nelle settimane.</string>
+    <string name="trends_off">L'andamento della guida è spento. Accendilo qui sotto per vedere come cambiano le tue uscite nelle settimane.</string>
     <string name="trends_disclaimer">Stime del telefono per capire come guidi, non misure e non un punteggio. Non usarle mai per spingerti oltre i tuoi limiti: decidono la strada e le condizioni, non un numero.</string>
     <string name="trends_weeks">Settimane</string>
     <string name="trends_months">Mesi</string>
     <string name="trends_none">Ancora nessuna uscita con curve e piega. Attiva Registra curve e piega nelle Impostazioni e naviga un giro: le sue curve compariranno qui.</string>
-    <string name="trends_one_week">Per ora una sola settimana con curve analizzate. I grafici compaiono da due.</string>
-    <string name="trends_one_month">Per ora un solo mese con curve analizzate. I grafici compaiono da due.</string>
     <string name="trends_curves_title">Curve analizzate</string>
     <string name="trends_curves_text">Quante curve dà ogni periodo: con poche curve i valori qui sotto sono incerti.</string>
     <string name="trends_high_title">Piega massima, sinistra e destra</string>
@@ -1706,17 +1683,12 @@
     <string name="trends_changes_title">Correzioni a metà curva</string>
     <string name="trends_changes_text">Quante volte per curva, di solito, la piega è calata e poi è tornata. Meno vuol dire una linea più fluida.</string>
     <string name="trends_latest">Ultimo: %1$s</string>
-    <string name="trends_latest_sides">Ultimo: sinistra %1$s, destra %2$s</string>
     <string name="trends_missing">Non ci sono abbastanza curve in questi periodi per questo valore.</string>
     <string name="trends_chart_description">%1$s, da %2$s a %3$s</string>
     <string name="whats_new_496_trends">Andamento della guida: dalle curve di un'uscita vedi come cambiano settimana dopo settimana la piega a sinistra e a destra, i rallentamenti in piega e le correzioni. Resta sul telefono e si può spegnere.</string>
     <string name="whats_new_500_follow">Segui da casa: dal menu Gruppo condividi un link e famiglia e amici vedono il gruppo su una mappa nel browser mentre condividete. Cifrato, senza app, e si può spegnere.</string>
     <string name="whats_new_500_sunset">Avvisi al tramonto: la scheda del giro ti dice quando arrivi col buio e la navigazione ti avvisa una volta, a voce, se l'arrivo slitta oltre il tramonto. Calcolato sul telefono e si può spegnere.</string>
     <string name="whats_new_504_motion">Schermate più fluide: pagine, pannelli e liste si muovono con transizioni brevi e calme, così vedi da dove arrivano le cose. In navigazione solo dissolvenze leggere. Si spegne in Impostazioni con Riduci animazioni.</string>
-    <plurals name="trends_based_on">
-        <item quantity="one">Da %1$d uscita con dati di piega.</item>
-        <item quantity="other">Da %1$d uscite con dati di piega.</item>
-    </plurals>
     <plurals name="trends_left_out">
         <item quantity="one">%1$d uscita esclusa: la registrazione era troppo scarsa per fidarsi.</item>
         <item quantity="other">%1$d uscite escluse: la registrazione era troppo scarsa per fidarsi.</item>
@@ -2160,4 +2132,59 @@
     <string name="nostr_author_open">Apri %1$s</string>
     <string name="whats_new_628_profile">Ora puoi aggiungere al tuo profilo pubblico un soprannome, la tua moto e, solo se vuoi, i link a Instagram, Facebook o al tuo sito. I giri che segui mostrano chi li ha fatti. Lo trovi nelle impostazioni di Nostr, dove puoi anche spegnerlo.</string>
     <string name="whats_new_629_place_sheet">Tocca un punto foto o un belvedere e si apre una scheda con quello che sa OpenStreetMap: descrizione, altitudine, direzione della vista, orari e link, e una foto con autore e licenza quando c’è. Si carica solo quando la apri e nella scheda c’è un interruttore per spegnerla. Anche pianificare è più calmo: lo stile di guida si sceglie una volta sola, dopo le tappe, e i pin di carburante e belvedere restano fuori dalla mappa finché non li accendi nei livelli della mappa.</string>
+    <!-- How you ride (#593) -->
+    <string name="how_title">Come guidi</string>
+    <string name="how_tab_technique">Tecnica</string>
+    <string name="how_tab_lean">Piega</string>
+    <string name="how_all_bikes">Tutte le moto</string>
+    <string name="how_all_surfaces">Tutti i fondi</string>
+    <string name="how_filter_title">Filtra le uscite</string>
+    <string name="how_info_title">Su questi dati</string>
+    <string name="how_estimate">Stime del telefono, non un punteggio</string>
+    <plurals name="how_excluded">
+        <item quantity="one">%1$d uscita esclusa</item>
+        <item quantity="other">%1$d uscite escluse</item>
+    </plurals>
+    <string name="how_excluded_title">Perché alcune uscite sono escluse</string>
+    <plurals name="how_based_on">
+        <item quantity="one">Da %1$d uscita</item>
+        <item quantity="other">Da %1$d uscite</item>
+    </plurals>
+    <plurals name="how_more_outings">
+        <item quantity="one">Ancora %1$d uscita per vederlo</item>
+        <item quantity="other">Ancora %1$d uscite per vederlo</item>
+    </plurals>
+    <plurals name="how_more_weeks">
+        <item quantity="one">Ancora %1$d settimana con curve per vederlo</item>
+        <item quantity="other">Ancora %1$d settimane con curve per vederlo</item>
+    </plurals>
+    <plurals name="how_more_months">
+        <item quantity="one">Ancora %1$d mese con curve per vederlo</item>
+        <item quantity="other">Ancora %1$d mesi con curve per vederlo</item>
+    </plurals>
+    <string name="trend_sentence_steady">Stabile: le ultime %1$d uscite sono come le prime %1$d</string>
+    <string name="trend_sentence_improving">In miglioramento: le ultime %1$d uscite sono meglio delle prime %1$d</string>
+    <string name="trend_sentence_dropping">In calo: le ultime %1$d uscite sono peggio delle prime %1$d</string>
+    <string name="trend_sentence_unclear">Ancora nessun cambiamento chiaro in queste uscite</string>
+    <string name="trends_sentence_steady">Stabile: i periodi recenti sono come i primi</string>
+    <string name="trends_sentence_rising">In aumento: i periodi recenti sono più alti dei primi</string>
+    <string name="trends_sentence_falling">In calo: i periodi recenti sono più bassi dei primi</string>
+    <string name="trend_axis_smooth_good">più fluido</string>
+    <string name="trend_axis_smooth_bad">a scatti</string>
+    <string name="trend_axis_consistency_good">come al solito</string>
+    <string name="trend_axis_consistency_bad">varia</string>
+    <string name="trend_axis_speed_good">rallentato prima</string>
+    <string name="trend_axis_speed_bad">rallentato dentro</string>
+    <string name="trend_axis_braking_good">frenato prima</string>
+    <string name="trend_axis_braking_bad">frenato in piega</string>
+    <string name="trend_words_smooth">%1$s correzioni di piega per curva</string>
+    <string name="trend_words_consistency">%1$s° dalla tua piega abituale</string>
+    <string name="trend_words_speed">%1$d decimi della velocità di ingresso mantenuti</string>
+    <string name="trend_words_braking">%1$d curve su 10 senza frenare in piega</string>
+    <string name="trend_latest_words">Ultima uscita: %1$s</string>
+    <string name="trend_worst">Uscita peggiore: %1$s</string>
+    <string name="trend_band_legend">Fascia grigia: il tuo intervallo abituale</string>
+    <string name="trends_words_slowing">%1$d curve su 10 con rallentamento in piega</string>
+    <string name="trends_highest">Periodo più alto: %1$s</string>
+    <string name="trends_latest_sides">Ultimo: sinistra %1$s, destra %2$s</string>
 </resources>

@@ -136,8 +136,8 @@ object TrendStats {
     private fun Double.roundHalfUp(): Int = floor(this + 0.5).toInt()
 }
 
-/** A value of a metric on one outing. */
-data class TrendPoint(val day: Long, val value: Double)
+/** A value of a metric on one outing; [rideId] and [day] say which one, so a chart can open it. */
+data class TrendPoint(val day: Long, val value: Double, val rideId: String? = null)
 
 /** One metric over the outings: its values oldest first, the line and what it says. */
 data class MetricTrend(val metric: TechniqueMetric, val points: List<TrendPoint>, val fit: TrendFit?, val verdict: TrendVerdict?) {
@@ -217,7 +217,7 @@ object TechniqueTrend {
         val metrics = TechniqueMetric.entries.map { m ->
             val points = tracks.mapIndexedNotNull { i, t ->
                 val v = if (m == TechniqueMetric.CONSISTENCY) consistency[i] else value(m, t.lean!!.curves)
-                v?.let { TrendPoint(t.day, it) }
+                v?.let { TrendPoint(chosen[i].day, it, chosen[i].ride.id) }
             }
             metric(m, points)
         }

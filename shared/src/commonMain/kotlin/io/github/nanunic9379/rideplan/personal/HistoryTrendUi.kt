@@ -1,124 +1,223 @@
 package io.github.nanunic9379.rideplan.personal
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import io.github.nanunic9379.rideplan.log.LeanScale
 import io.github.nanunic9379.rideplan.profile.HistoryFigures
 import io.github.nanunic9379.rideplan.profile.HistoryFilter
 import io.github.nanunic9379.rideplan.profile.MetricTrend
 import io.github.nanunic9379.rideplan.profile.MonthHistory
-import io.github.nanunic9379.rideplan.profile.Outing
 import io.github.nanunic9379.rideplan.profile.SurfaceFilter
 import io.github.nanunic9379.rideplan.profile.TechniqueMetric
 import io.github.nanunic9379.rideplan.profile.TechniqueTrend
 import io.github.nanunic9379.rideplan.profile.TechniqueTrendResult
+import io.github.nanunic9379.rideplan.profile.TrendStats
 import io.github.nanunic9379.rideplan.profile.TrendVerdict
+import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.filter_any
 import io.github.nanunic9379.rideplan.resources.filter_bike
+import io.github.nanunic9379.rideplan.resources.filter_reset
 import io.github.nanunic9379.rideplan.resources.history_curves
 import io.github.nanunic9379.rideplan.resources.history_curves_missing
 import io.github.nanunic9379.rideplan.resources.history_lean_title
 import io.github.nanunic9379.rideplan.resources.history_none
 import io.github.nanunic9379.rideplan.resources.history_outings
 import io.github.nanunic9379.rideplan.resources.history_partial
-import io.github.nanunic9379.rideplan.resources.history_scope
 import io.github.nanunic9379.rideplan.resources.history_time_missing
+import io.github.nanunic9379.rideplan.resources.how_all_surfaces
+import io.github.nanunic9379.rideplan.resources.how_based_on
+import io.github.nanunic9379.rideplan.resources.how_excluded
+import io.github.nanunic9379.rideplan.resources.how_excluded_title
+import io.github.nanunic9379.rideplan.resources.how_filter_title
+import io.github.nanunic9379.rideplan.resources.how_info_title
+import io.github.nanunic9379.rideplan.resources.how_more_outings
 import io.github.nanunic9379.rideplan.resources.stats_time
 import io.github.nanunic9379.rideplan.resources.surface_title
 import io.github.nanunic9379.rideplan.resources.surface_unknown
-import io.github.nanunic9379.rideplan.resources.trend_based_on
-import io.github.nanunic9379.rideplan.resources.trend_bike_unknown
+import io.github.nanunic9379.rideplan.resources.trend_axis_braking_bad
+import io.github.nanunic9379.rideplan.resources.trend_axis_braking_good
+import io.github.nanunic9379.rideplan.resources.trend_axis_consistency_bad
+import io.github.nanunic9379.rideplan.resources.trend_axis_consistency_good
+import io.github.nanunic9379.rideplan.resources.trend_axis_smooth_bad
+import io.github.nanunic9379.rideplan.resources.trend_axis_smooth_good
+import io.github.nanunic9379.rideplan.resources.trend_axis_speed_bad
+import io.github.nanunic9379.rideplan.resources.trend_axis_speed_good
+import io.github.nanunic9379.rideplan.resources.trend_band_legend
 import io.github.nanunic9379.rideplan.resources.trend_braking_text
 import io.github.nanunic9379.rideplan.resources.trend_braking_title
 import io.github.nanunic9379.rideplan.resources.trend_chart_description
-import io.github.nanunic9379.rideplan.resources.trend_chart_ends
 import io.github.nanunic9379.rideplan.resources.trend_consistency_text
 import io.github.nanunic9379.rideplan.resources.trend_consistency_title
-import io.github.nanunic9379.rideplan.resources.trend_improving
 import io.github.nanunic9379.rideplan.resources.trend_intro
+import io.github.nanunic9379.rideplan.resources.trend_latest_words
 import io.github.nanunic9379.rideplan.resources.trend_left_out
-import io.github.nanunic9379.rideplan.resources.trend_metric_missing
-import io.github.nanunic9379.rideplan.resources.trend_needed
 import io.github.nanunic9379.rideplan.resources.trend_rule
 import io.github.nanunic9379.rideplan.resources.trend_scope
+import io.github.nanunic9379.rideplan.resources.trend_sentence_dropping
+import io.github.nanunic9379.rideplan.resources.trend_sentence_improving
+import io.github.nanunic9379.rideplan.resources.trend_sentence_steady
+import io.github.nanunic9379.rideplan.resources.trend_sentence_unclear
 import io.github.nanunic9379.rideplan.resources.trend_smooth_text
 import io.github.nanunic9379.rideplan.resources.trend_smooth_title
 import io.github.nanunic9379.rideplan.resources.trend_speed_text
 import io.github.nanunic9379.rideplan.resources.trend_speed_title
-import io.github.nanunic9379.rideplan.resources.trend_stable
-import io.github.nanunic9379.rideplan.resources.trend_unclear
-import io.github.nanunic9379.rideplan.resources.close
-import io.github.nanunic9379.rideplan.resources.trend_verdict
-import io.github.nanunic9379.rideplan.resources.trend_worsening
+import io.github.nanunic9379.rideplan.resources.trend_words_braking
+import io.github.nanunic9379.rideplan.resources.trend_words_consistency
+import io.github.nanunic9379.rideplan.resources.trend_words_smooth
+import io.github.nanunic9379.rideplan.resources.trend_words_speed
+import io.github.nanunic9379.rideplan.resources.trend_worst
 import io.github.nanunic9379.rideplan.route.durationText
+import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
+import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The bike and road surface filters shared by the month-by-month history and the technique trend (#296 E5). */
+/** The text of a surface filter on a chip: "All surfaces" when it keeps them all. */
 @Composable
-internal fun HistoryFilters(bikes: List<String>, filter: HistoryFilter, onChange: (HistoryFilter) -> Unit) {
-    Note(stringResource(Res.string.history_scope))
-    if (bikes.isNotEmpty()) {
-        FieldLabel(stringResource(Res.string.filter_bike))
-        val choices = listOf(null) + bikes
-        ChoiceGrid(
-            choices.map { it ?: stringResource(Res.string.filter_any) },
-            choices.indexOfFirst { if (it == null) filter.bike == null else filter.bike.equals(it, ignoreCase = true) },
-        ) { onChange(filter.copy(bike = choices[it])) }
-    }
-    FieldLabel(stringResource(Res.string.surface_title))
-    ChoiceGrid(
-        SurfaceFilter.entries.map { f ->
-            when (f) {
-                SurfaceFilter.ANY -> stringResource(Res.string.filter_any)
-                SurfaceFilter.UNSPECIFIED -> stringResource(Res.string.surface_unknown)
-                else -> stringResource(surfaceText(f.surface))
-            }
-        },
-        SurfaceFilter.entries.indexOf(filter.surface),
-    ) { onChange(filter.copy(surface = SurfaceFilter.entries[it])) }
+internal fun surfaceFilterText(f: SurfaceFilter): String = when (f) {
+    SurfaceFilter.ANY -> stringResource(Res.string.how_all_surfaces)
+    SurfaceFilter.UNSPECIFIED -> stringResource(Res.string.surface_unknown)
+    else -> stringResource(surfaceText(f.surface))
 }
 
 /**
- * Month by month (#296 E5): outings, distance, riding time, curves and the greatest lean of each
- * curve in the bands of the lean scale. A figure the recordings cannot give is said to be missing,
- * never shown as 0, and a partial one says how many outings it comes from.
+ * The bike and road surface filter of Month by month and How you ride (#593): two chips that open
+ * one bottom sheet, like the rides list. The chips say what is really applied ([bikeLabel],
+ * [surfaceLabel]); the bike chip is left out when there is only one bike. [extra] adds more chips
+ * after them. [count] says how many outings a filter would keep.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun StatsFilterBar(
+    bikes: List<String>,
+    filter: HistoryFilter,
+    bikeLabel: String,
+    surfaceLabel: String,
+    count: (HistoryFilter) -> Int,
+    onChange: (HistoryFilter) -> Unit,
+    extra: @Composable () -> Unit = {},
+) {
+    var sheet by remember { mutableStateOf(false) }
+    if (sheet) StatsFilterSheet(bikes, filter, count, onChange, onDismiss = { sheet = false })
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (bikes.size > 1) FilterChipWithArrow(bikeLabel, filter.bike != null) { sheet = true }
+        FilterChipWithArrow(surfaceLabel, filter.surface != SurfaceFilter.ANY) { sheet = true }
+        extra()
+    }
+}
+
+/** A chip that opens something: the little arrow says so. */
+@Composable
+internal fun FilterChipWithArrow(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label, maxLines = 1) },
+        trailingIcon = { Icon(AppIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp).rotate(90f)) },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StatsFilterSheet(
+    bikes: List<String>,
+    current: HistoryFilter,
+    count: (HistoryFilter) -> Int,
+    onChange: (HistoryFilter) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var q by remember { mutableStateOf(current) }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(
+            Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(Res.string.how_filter_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            if (bikes.size > 1) {
+                SectionLabel(stringResource(Res.string.filter_bike))
+                val choices = listOf(null) + bikes
+                ChoiceGrid(
+                    choices.map { it ?: stringResource(Res.string.filter_any) },
+                    choices.indexOfFirst { if (it == null) q.bike == null else q.bike.equals(it, ignoreCase = true) },
+                ) { q = q.copy(bike = choices[it]) }
+            }
+            SectionLabel(stringResource(Res.string.surface_title))
+            ChoiceGrid(
+                SurfaceFilter.entries.map { f ->
+                    when (f) {
+                        SurfaceFilter.ANY -> stringResource(Res.string.filter_any)
+                        SurfaceFilter.UNSPECIFIED -> stringResource(Res.string.surface_unknown)
+                        else -> stringResource(surfaceText(f.surface))
+                    }
+                },
+                SurfaceFilter.entries.indexOf(q.surface),
+            ) { q = q.copy(surface = SurfaceFilter.entries[it]) }
+            val n = count(q)
+            Button(
+                onClick = { onChange(q); onDismiss() },
+                modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+                shape = Radius.Control,
+            ) {
+                Text(pluralStringResource(Res.plurals.filter_show, n, n), style = MaterialTheme.typography.titleMedium)
+            }
+            TextButton(onClick = { q = HistoryFilter() }, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.filter_reset))
+            }
+        }
+    }
+}
+
+/**
+ * Month by month (#296 E5, #593): per month its outings and distance and one stacked bar with the
+ * bands of the lean scale that were ridden. A tap opens the month's details: riding time and
+ * curves, and from how many outings each comes. A figure the recordings cannot give is said to be
+ * missing, never shown as 0.
  */
 @Composable
 internal fun HistorySection(months: List<MonthHistory>) {
@@ -136,25 +235,37 @@ internal fun HistorySection(months: List<MonthHistory>) {
 
 @Composable
 private fun MonthBlock(m: MonthHistory) {
+    var open by remember(m.year, m.month) { mutableStateOf(false) }
     val f = m.figures
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("${monthLong(m.month)} ${m.year}", style = MaterialTheme.typography.titleMedium)
-        Text(
-            pluralStringResource(Res.plurals.history_outings, f.outings, f.outings) + " · " + distanceText(f.km),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Note(
-            f.ridingS?.let { stringResource(Res.string.stats_time, durationText(it.toDouble())) + partial(f.timedOutings, f) }
-                ?: stringResource(Res.string.history_time_missing),
-        )
-        Note(
-            f.curves?.let { pluralStringResource(Res.plurals.history_curves, it, it) + partial(f.leanOutings, f) }
-                ?: stringResource(Res.string.history_curves_missing),
-        )
+    Column(
+        Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("${monthLong(m.month)} ${m.year}", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    pluralStringResource(Res.plurals.history_outings, f.outings, f.outings) + " · " + distanceText(f.km),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Icon(
+                AppIcons.Chevron, contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp).rotate(if (open) -90f else 90f),
+            )
+        }
         val bands = f.leanBands
-        if (bands != null && bands.sum() > 0) {
-            FieldLabel(stringResource(Res.string.history_lean_title))
-            Distribution(bands)
+        if (bands != null && bands.sum() > 0) StackedBands(bands)
+        if (open) {
+            Note(
+                f.ridingS?.let { stringResource(Res.string.stats_time, durationText(it.toDouble())) + partial(f.timedOutings, f) }
+                    ?: stringResource(Res.string.history_time_missing),
+            )
+            Note(
+                f.curves?.let { pluralStringResource(Res.plurals.history_curves, it, it) + partial(f.leanOutings, f) }
+                    ?: stringResource(Res.string.history_curves_missing),
+            )
         }
     }
 }
@@ -165,84 +276,141 @@ private fun partial(from: Int, f: HistoryFigures): String =
     if (from < f.outings) " (" + stringResource(Res.string.history_partial, from, f.outings) + ")" else ""
 
 /**
- * The technique trend (#296): per metric, the value of each outing with its trend line and a
- * plain verdict. Only from good recordings, like with like, and only once there are enough.
- * Computed off the main thread: matching curves across outings takes a moment.
+ * The greatest lean of each curve in one stacked bar, with a legend of the bands that are in it
+ * (the same labels and colours as the track): a band with no curve is not listed.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StackedBands(bands: List<Int>) {
+    val total = bands.sum().coerceAtLeast(1)
+    val present = bands.indices.filter { bands[it] > 0 }
+    val title = stringResource(Res.string.history_lean_title)
+    val spoken = present.joinToString(", ") { "${LeanScale.label(it)} ${(bands[it] * 100f / total).roundToInt()}%" }
+    Column(Modifier.semantics(mergeDescendants = true) { contentDescription = "$title: $spoken" }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(4.dp))) {
+            present.forEach { i -> Box(Modifier.weight(bands[i].toFloat()).fillMaxHeight().background(bandColor(i))) }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            present.forEach { i ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Box(Modifier.size(8.dp).background(bandColor(i), CircleShape))
+                    Text(
+                        "${LeanScale.label(i)} ${(bands[i] * 100f / total).roundToInt()}%",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The technique trend (#296, #593): per metric a sentence on what happened, the value of each
+ * outing with the rider's usual range in grey, and the latest and worst outing in words. Only
+ * from good recordings, like with like, and only once there are enough; until then a bar shows
+ * how far it is. [openOuting] opens the outing of a tapped point.
  */
 @Composable
-internal fun TechniqueTrendSection(outings: List<Outing>, filter: HistoryFilter) {
-    val result by produceState<TechniqueTrendResult?>(null, outings, filter) {
-        value = withContext(Dispatchers.Default) { TechniqueTrend.of(outings, filter) }
-    }
-    val r = result
-    // The verdicts come first (#522); what the trend is and what it uses follow them.
-    if (r == null || r.needed > 0) {
-        Note(stringResource(Res.string.trend_intro))
-        Note(stringResource(Res.string.trend_scope))
-    }
+internal fun TechniqueTrendSection(r: TechniqueTrendResult?, openOuting: (rideId: String, day: Long) -> Unit) {
     if (r == null) return
+    var info by remember { mutableStateOf(false) }
+    var excluded by remember { mutableStateOf(false) }
+    val explanation = stringResource(Res.string.trend_intro) + "\n\n" + stringResource(Res.string.trend_scope) + "\n\n" + stringResource(Res.string.trend_rule)
+    if (info) InfoDialog(stringResource(Res.string.how_info_title), explanation) { info = false }
+    if (excluded) {
+        InfoDialog(
+            stringResource(Res.string.how_excluded_title),
+            pluralStringResource(Res.plurals.trend_left_out, r.leftOut, r.leftOut),
+        ) { excluded = false }
+    }
     if (r.needed > 0) {
-        Text(
-            pluralStringResource(Res.plurals.trend_needed, r.needed, r.needed, r.qualifying, TechniqueTrend.MIN_OUTINGS),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                pluralStringResource(Res.plurals.how_more_outings, r.needed, r.needed),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            InfoButton(stringResource(Res.string.how_info_title)) { info = true }
+        }
+        TrendProgress(r.qualifying, TechniqueTrend.MIN_OUTINGS, "${r.qualifying} / ${TechniqueTrend.MIN_OUTINGS}")
         return
     }
-    Text(
-        pluralStringResource(
-            Res.plurals.trend_based_on, r.qualifying, r.qualifying,
-            r.bike ?: stringResource(Res.string.trend_bike_unknown),
-            stringResource(surfaceText(r.surface)),
-        ),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    if (r.leftOut > 0) Note(pluralStringResource(Res.plurals.trend_left_out, r.leftOut, r.leftOut))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(pluralStringResource(Res.plurals.how_based_on, r.qualifying, r.qualifying), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        InfoButton(stringResource(Res.string.how_info_title)) { info = true }
+    }
+    if (r.leftOut > 0) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Note(pluralStringResource(Res.plurals.how_excluded, r.leftOut, r.leftOut), Modifier.weight(1f))
+            InfoButton(stringResource(Res.string.how_excluded_title)) { excluded = true }
+        }
+    }
     RowGroup {
         r.metrics.forEachIndexed { i, m ->
             if (i > 0) GroupDivider()
-            MetricBlock(m)
+            MetricBlock(m, openOuting)
         }
     }
-    Note(stringResource(Res.string.trend_intro))
-    Note(stringResource(Res.string.trend_scope))
-    Note(stringResource(Res.string.trend_chart_ends))
-    Note(stringResource(Res.string.trend_rule))
 }
 
 @Composable
-private fun MetricBlock(m: MetricTrend) {
+private fun MetricBlock(m: MetricTrend, openOuting: (String, Long) -> Unit) {
     val title = stringResource(metricTitle(m.metric))
-    // What the figure means is behind the (i) (#522): the title, the verdict and the chart come first.
-    var info by remember { mutableStateOf(false) }
-    if (info) {
-        AlertDialog(
-            onDismissRequest = { info = false },
-            title = { Text(title) },
-            text = { Text(stringResource(metricText(m.metric)), style = MaterialTheme.typography.bodyMedium) },
-            confirmButton = { TextButton(onClick = { info = false }) { Text(stringResource(Res.string.close)) } },
-        )
-    }
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            InfoButton(title) { info = true }
-        }
+    TrendFrame(title, stringResource(metricText(m.metric))) {
         val fit = m.fit
         val verdict = m.verdict
         if (fit == null || verdict == null) {
-            Note(pluralStringResource(Res.plurals.trend_metric_missing, m.missing, m.missing))
-            return@Column
+            TrendProgress(
+                m.points.size, TechniqueTrend.MIN_OUTINGS,
+                pluralStringResource(Res.plurals.how_more_outings, m.missing, m.missing),
+            )
+            return@TrendFrame
+        }
+        val values = m.points.map { it.value }
+        val k = minOf(3, values.size / 2)
+        val sentence = when (verdict) {
+            TrendVerdict.IMPROVING -> stringResource(Res.string.trend_sentence_improving, k)
+            TrendVerdict.STABLE -> stringResource(Res.string.trend_sentence_steady, k)
+            TrendVerdict.WORSENING -> stringResource(Res.string.trend_sentence_dropping, k)
+            TrendVerdict.UNCLEAR -> stringResource(Res.string.trend_sentence_unclear)
         }
         val comma = decimalComma()
-        val label = { v: Double -> metricValue(m.metric, v, comma) }
-        val verdictLine = stringResource(Res.string.trend_verdict, stringResource(verdictText(verdict)))
+        val worst = if (m.metric.higherIsBetter) values.min() else values.max()
+        val latestLine = stringResource(Res.string.trend_latest_words, metricWords(m.metric, values.last(), comma))
+        val worstLine = stringResource(Res.string.trend_worst, metricWords(m.metric, worst, comma))
+        val usual = TrendStats.median(values)!!
         val description = stringResource(
             Res.string.trend_chart_description, title,
-            label(fit.at(0)), label(fit.at(m.points.size - 1)), verdictLine,
+            metricValue(m.metric, fit.at(0), comma), metricValue(m.metric, fit.at(m.points.size - 1), comma), sentence,
         )
-        Text(verdictLine, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.padding(end = 12.dp))
-        TrendChart(m.points.map { it.value }, fit::at, label, Modifier.padding(end = 12.dp).semantics { contentDescription = description })
+        Text(sentence, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.padding(end = 12.dp))
+        TrendChart(
+            series = listOf(values),
+            labels = m.points.map { dayLabel(it.day) },
+            valueLabel = { metricValue(m.metric, it, comma) },
+            first = MaterialTheme.colorScheme.primary,
+            second = MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier.padding(end = 12.dp).semantics { contentDescription = description },
+            flip = !m.metric.higherIsBetter,
+            band = (usual - m.metric.tolerance)..(usual + m.metric.tolerance),
+            axisTop = stringResource(axisGood(m.metric)),
+            axisBottom = stringResource(axisBad(m.metric)),
+            onOpen = { i -> m.points[i].rideId?.let { openOuting(it, m.points[i].day) } },
+        )
+        Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(latestLine, style = MaterialTheme.typography.bodyMedium)
+            Note(worstLine)
+            Note(stringResource(Res.string.trend_band_legend))
+        }
     }
+}
+
+/** "9/11": the day of an outing, to put under its point. */
+internal fun dayLabel(day: Long): String {
+    val (d, m, _) = civilDate(day)
+    return "$d/$m"
 }
 
 private fun metricTitle(m: TechniqueMetric): StringResource = when (m) {
@@ -259,69 +427,43 @@ private fun metricText(m: TechniqueMetric): StringResource = when (m) {
     TechniqueMetric.BRAKING_BEFORE_LEAN -> Res.string.trend_braking_text
 }
 
-private fun verdictText(v: TrendVerdict): StringResource = when (v) {
-    TrendVerdict.IMPROVING -> Res.string.trend_improving
-    TrendVerdict.STABLE -> Res.string.trend_stable
-    TrendVerdict.WORSENING -> Res.string.trend_worsening
-    TrendVerdict.UNCLEAR -> Res.string.trend_unclear
+/** The top of the chart: what the better end of the figure looks like, in words. */
+private fun axisGood(m: TechniqueMetric): StringResource = when (m) {
+    TechniqueMetric.SMOOTHNESS -> Res.string.trend_axis_smooth_good
+    TechniqueMetric.CONSISTENCY -> Res.string.trend_axis_consistency_good
+    TechniqueMetric.SPEED_SET_BEFORE -> Res.string.trend_axis_speed_good
+    TechniqueMetric.BRAKING_BEFORE_LEAN -> Res.string.trend_axis_braking_good
+}
+
+/** The bottom of the chart, in words. */
+private fun axisBad(m: TechniqueMetric): StringResource = when (m) {
+    TechniqueMetric.SMOOTHNESS -> Res.string.trend_axis_smooth_bad
+    TechniqueMetric.CONSISTENCY -> Res.string.trend_axis_consistency_bad
+    TechniqueMetric.SPEED_SET_BEFORE -> Res.string.trend_axis_speed_bad
+    TechniqueMetric.BRAKING_BEFORE_LEAN -> Res.string.trend_axis_braking_bad
+}
+
+/** A value as a short sentence: shares as "9 out of 10", the others with their unit. */
+@Composable
+private fun metricWords(m: TechniqueMetric, v: Double, comma: Boolean): String = when (m) {
+    TechniqueMetric.SMOOTHNESS -> stringResource(Res.string.trend_words_smooth, oneDecimal(v, comma))
+    TechniqueMetric.CONSISTENCY -> stringResource(Res.string.trend_words_consistency, oneDecimal(v, comma))
+    TechniqueMetric.SPEED_SET_BEFORE -> stringResource(Res.string.trend_words_speed, (v * 10).roundToInt())
+    TechniqueMetric.BRAKING_BEFORE_LEAN -> stringResource(Res.string.trend_words_braking, (v * 10).roundToInt())
 }
 
 /** "1.5" corrections, "2.5°" from the usual lean, "92%" of the entry speed or of the curves. */
-internal fun metricValue(m: TechniqueMetric, v: Double, comma: Boolean): String {
-    fun oneDecimal(x: Double): String {
-        val text = "${(x * 10).roundToInt() / 10.0}"
-        return if (comma) text.replace('.', ',') else text
-    }
-    return when (m) {
-        TechniqueMetric.SMOOTHNESS -> oneDecimal(v)
-        TechniqueMetric.CONSISTENCY -> oneDecimal(v) + "°"
-        TechniqueMetric.SPEED_SET_BEFORE, TechniqueMetric.BRAKING_BEFORE_LEAN -> "${(v * 100).roundToInt()}%"
-    }
+internal fun metricValue(m: TechniqueMetric, v: Double, comma: Boolean): String = when (m) {
+    TechniqueMetric.SMOOTHNESS -> oneDecimal(v, comma)
+    TechniqueMetric.CONSISTENCY -> oneDecimal(v, comma) + "°"
+    TechniqueMetric.SPEED_SET_BEFORE, TechniqueMetric.BRAKING_BEFORE_LEAN -> "${(v * 100).roundToInt()}%"
 }
 
-/**
- * The value of each outing as a dot, evenly spaced from oldest (left) to newest (right), and the
- * trend line dashed across them. Neutral colours: the dots in the brand colour, the line in the
- * text colour and dashed, so the two differ by shape too. The lowest and highest value at the side.
- */
-@Composable
-private fun TrendChart(values: List<Double>, line: (Int) -> Double, label: (Double) -> String, modifier: Modifier = Modifier) {
-    val text = rememberTextMeasurer()
-    val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    val grid = MaterialTheme.colorScheme.outlineVariant
-    val dot = MaterialTheme.colorScheme.primary
-    Canvas(modifier.fillMaxWidth().height(96.dp)) {
-        val style = TextStyle(color = ink, fontSize = 11.sp)
-        val ends = listOf(line(0), line(values.size - 1))
-        val lo = (values + ends).min()
-        val hi = (values + ends).max()
-        val loText = text.measure(label(lo), style)
-        val hiText = text.measure(label(hi), style)
-        val gutter = maxOf(loText.size.width, hiText.size.width) + 8.dp.toPx()
-        val r = 3.5.dp.toPx()
-        val top = r * 2
-        val bottom = size.height - r * 2
-        val left = gutter + r * 2
-        val right = size.width - r * 2
-        fun y(v: Double) = if (hi == lo) (top + bottom) / 2 else (bottom - (v - lo) / (hi - lo) * (bottom - top)).toFloat()
-        fun x(i: Int) = if (values.size == 1) (left + right) / 2 else left + i * (right - left) / (values.size - 1)
-        drawText(hiText, topLeft = Offset(0f, y(hi) - hiText.size.height / 2f))
-        if (hi != lo) drawText(loText, topLeft = Offset(0f, y(lo) - loText.size.height / 2f))
-        for (v in listOf(lo, hi).distinct()) {
-            drawLine(grid, Offset(left, y(v)), Offset(right, y(v)), 1.dp.toPx())
-        }
-        val trend = Path().apply {
-            moveTo(x(0), y(ends[0]))
-            lineTo(x(values.size - 1), y(ends[1]))
-        }
-        drawPath(
-            trend, ink,
-            style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))),
-        )
-        values.forEachIndexed { i, v -> drawCircle(dot, r, Offset(x(i), y(v))) }
-    }
+internal fun oneDecimal(x: Double, comma: Boolean): String {
+    val text = "${(x * 10).roundToInt() / 10.0}"
+    return if (comma) text.replace('.', ',') else text
 }
 
 @Composable
-private fun Note(text: String) =
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+internal fun Note(text: String, modifier: Modifier = Modifier) =
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
