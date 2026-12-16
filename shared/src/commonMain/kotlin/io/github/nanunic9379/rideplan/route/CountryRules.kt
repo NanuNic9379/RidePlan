@@ -5,9 +5,10 @@ package io.github.nanunic9379.rideplan.route
  *
  * Hand-written and small on purpose: a wrong rule is worse than no rule. Every entry says when
  * it was compiled and whether a person has checked it against the official source
- * ([verified]). Today no entry is verified: they were compiled from the official sites listed
- * in [source] and from general knowledge, and must be checked by the owner or a rider who knows
- * the country before they are trusted. See docs/COUNTRY-RULES.md.
+ * ([verified]). The Alps countries (IT, CH, AT, FR, SI, DE) were checked by hand against
+ * official sources on 2026-12-16 (#78). The other entries were compiled from the official sites
+ * listed in [source] and from general knowledge, and must be checked before they are trusted.
+ * See docs/COUNTRY-RULES.md.
  *
  * General sources for every country:
  * - European Commission, "Going abroad": https://road-safety.transport.ec.europa.eu/going-abroad_en
@@ -51,27 +52,36 @@ data class CountryRules(
     companion object {
         const val COMPILED = "2026-11"
 
+        /** Month of the hand check of the Alps countries (#78). */
+        const val VERIFIED = "2026-12"
+
         private val table: List<CountryRules> = listOf(
-            // Italy: motorways forbidden to motorcycles under 150 cc (Codice della strada, art. 175).
-            // Tolls on most motorways. Speed-camera warnings are legal; fixed cameras must be signed.
+            // Italy: motorways forbidden to motorcycles under 150 cc (Codice della strada, art. 175
+            // c. 2 a); since 14.12.2024 (L. 177/2024, c. 2-bis) motorcycles from 120 cc are allowed,
+            // adult riders only. Tolls on most motorways. Speed-camera warnings are legal; fixed cameras must be signed.
             CountryRules(
-                "IT", tolls = Tolls.MOTORWAYS, motorwayMinCc = 150, speedCameraWarningsLegal = Answer.YES,
+                "IT", tolls = Tolls.MOTORWAYS, motorwayMinCc = 120, speedCameraWarningsLegal = Answer.YES,
                 source = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art175",
+                checked = VERIFIED, verified = true,
             ),
             // Switzerland: yearly vignette also for motorcycles (sticker or e-vignette). Motorways
             // only for vehicles faster than 80 km/h. Warning about speed cameras is forbidden (SVG art. 98a).
             CountryRules(
                 "CH", vignette = Answer.YES, tolls = Tolls.SOME, motorwayMinSpeedKmh = 80,
-                speedCameraWarningsLegal = Answer.NO, source = "https://via.admin.ch/shop/dashboard",
+                speedCameraWarningsLegal = Answer.NO, source = "https://www.ch.ch/de/autobahnvignette", checked = VERIFIED, verified = true,
             ),
-            // Austria: motorcycle vignette (10 days, 2 months, year), extra toll on some passes and
+            // Austria: motorcycle vignette (1 day and 10 days, 2 months, year; digital only from 2027), extra toll on some passes and
             // tunnels (Brenner, Tauern, Arlberg...). Motorways for vehicles faster than 60 km/h.
             CountryRules(
                 "AT", vignette = Answer.YES, tolls = Tolls.SOME, motorwayMinSpeedKmh = 60,
-                source = "https://www.asfinag.at/en/toll/vignette/",
+                source = "https://www.oesterreich.gv.at/en/themen/mobilitaet/kfz/10/Vignette-und-Maut/Vignette-fuer-Fahrzeuge-bis-3,5-t.html",
+                checked = VERIFIED, verified = true,
             ),
-            // Slovenia: e-vignette also for motorcycles (7 days, 6 months, year); Karawanken tunnel toll.
-            CountryRules("SI", vignette = Answer.YES, tolls = Tolls.SOME, source = "https://evinjeta.dars.si/en"),
+            // Slovenia: e-vignette also for motorcycles (toll class 1: week, 6 months, year); Karawanken tunnel toll.
+            CountryRules(
+                "SI", vignette = Answer.YES, tolls = Tolls.SOME, source = "https://evinjeta.dars.si/en",
+                checked = VERIFIED, verified = true,
+            ),
             // Hungary: e-matrica, category D1M for motorcycles.
             CountryRules("HU", vignette = Answer.YES, source = "https://ematrica.nemzetiutdij.hu/"),
             // Czechia, Slovakia, Bulgaria: motorcycles are reported exempt from the e-vignette;
@@ -88,12 +98,15 @@ data class CountryRules(
             CountryRules(
                 "DE", tolls = Tolls.SOME, motorwayMinSpeedKmh = 60, speedCameraWarningsLegal = Answer.NO,
                 source = "https://www.gesetze-im-internet.de/stvo_2013/__18.html",
+                checked = VERIFIED, verified = true,
             ),
-            // France: tolls on most autoroutes. Motorcycles under 80 cc unverified; detectors and
+            // France: no vignette, tolls on most autoroutes. Only mopeds (under 50 cc) are barred from
+            // autoroutes (Code de la route R421-2), so no cc rule for motorcycles; detectors and
             // camera-position warnings forbidden (only "danger zones").
             CountryRules(
-                "FR", tolls = Tolls.MOTORWAYS, motorwayMinCc = 80, speedCameraWarningsLegal = Answer.NO,
-                source = "https://www.autoroutes.fr/",
+                "FR", tolls = Tolls.MOTORWAYS, speedCameraWarningsLegal = Answer.NO,
+                source = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006842313",
+                checked = VERIFIED, verified = true,
             ),
             CountryRules("ES", tolls = Tolls.SOME, speedCameraWarningsLegal = Answer.YES, source = "https://www.dgt.es/"),
             CountryRules("PT", tolls = Tolls.MOTORWAYS, source = "https://www.portugaltolls.com/"),

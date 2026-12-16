@@ -24,14 +24,20 @@ class CountryRulesTest {
     }
 
     @Test
-    fun nothingIsMarkedVerifiedYet() {
-        // Flip an entry to verified only after a person checked it against its source.
-        assertTrue(CountryRules.all.values.none { it.verified })
+    fun onlyTheAlpsAreVerified() {
+        // Flip an entry to verified only after a person checked it against its source (#78).
+        val alps = setOf("IT", "CH", "AT", "FR", "SI", "DE")
+        assertEquals(alps, CountryRules.all.values.filter { it.verified }.map { it.country }.toSet())
+        for (code in alps) {
+            assertEquals(CountryRules.VERIFIED, CountryRules.of(code)?.checked, code)
+            assertTrue(CountryRules.of(code)?.source != null, code)
+        }
     }
 
     @Test
     fun knownRules() {
-        assertEquals(150, CountryRules.of("IT")?.motorwayMinCc)
+        assertEquals(120, CountryRules.of("IT")?.motorwayMinCc)
+        assertNull(CountryRules.of("FR")?.motorwayMinCc)
         assertEquals(CountryRules.Tolls.MOTORWAYS, CountryRules.of("IT")?.tolls)
         assertEquals(CountryRules.Answer.YES, CountryRules.of("CH")?.vignette)
         assertEquals(CountryRules.Answer.YES, CountryRules.of("AT")?.vignette)
@@ -81,7 +87,7 @@ class CountryRulesTest {
             listOf(CountryNote.Vignette, CountryNote.TollSome, CountryNote.MotorwayMinSpeed(80)),
             CountryWarnings.notes(CountryRules.of("CH")!!),
         )
-        assertEquals(listOf(CountryNote.TollMotorways, CountryNote.MotorwayMinCc(150)), CountryWarnings.notes(CountryRules.of("IT")!!))
+        assertEquals(listOf(CountryNote.TollMotorways, CountryNote.MotorwayMinCc(120)), CountryWarnings.notes(CountryRules.of("IT")!!))
         assertEquals(listOf(CountryNote.VignetteUnclear), CountryWarnings.notes(CountryRules.of("CZ")!!))
         assertEquals(emptyList(), CountryWarnings.notes(CountryRules.of("LU")!!))
         assertFalse(CountryRules.of("LU")!!.hasWarnings)
@@ -95,7 +101,8 @@ class CountryRulesTest {
         assertEquals(listOf("CH"), w.notices.map { it.country })
         assertTrue(CountryNote.Vignette in w.notices.single().notes)
         assertFalse(w.isEmpty)
-        assertTrue(w.unverified)
+        assertFalse(w.unverified) // CH is checked
+        assertTrue(CountryWarnings.of(listOf("CZ"), "IT").unverified) // CZ is not
     }
 
     @Test

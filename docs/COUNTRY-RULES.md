@@ -76,18 +76,19 @@ bridges or tunnels / most motorways), minimum cc on motorways, minimum design sp
 motorways, speed-camera warnings legal (yes / no / unclear), an official source link, the
 date (`checked`) and `verified`.
 
-**No entry is verified yet.** They were compiled in 2026-11 from the official sites linked in
-the code and general knowledge; the ride sheet says so under the warnings ("Rules as of 2026-11,
-not yet checked by a person"). Points known to be uncertain:
+**Only the Alps countries are verified** (IT, CH, AT, FR, SI, DE, checked by hand on
+2026-12-16 against official sources, #78). The others were compiled in 2026-11 from the official
+sites linked in the code and general knowledge; the ride sheet says so under their warnings
+("Rules as of 2026-11, not yet checked by a person"). Points known to be uncertain:
 - Vignette for motorcycles in Czechia, Slovakia, Bulgaria, Romania, Moldova: sources disagree,
   marked *unclear* ("check whether motorcycles need one").
-- France: motorways forbidden under 80 cc — to confirm in the Code de la route (R421-2).
-- Switzerland 80 km/h, Germany and Austria 60 km/h minimum design speed: to confirm.
+- Italy: motorways are open from 120 cc since 14.12.2024 (L. 177/2024), adults only; France only
+  bars mopeds (under 50 cc), so it has no cc rule.
 - Speed-camera warnings: *no* for FR, DE, CH, BE, SK; *yes* for IT, GB, ES, NL, PL; *unclear*
   elsewhere.
 
 To verify an entry: open its `source`, check every field, set `checked` to the month and
-`verified = true` (a test reminds that none is verified today, update it then).
+`verified = true` (a test lists the verified countries, update it then).
 
 ### Speed cameras: owner decision
 Speed-camera warnings are **Italy only**, off everywhere else, even where they may be legal.
