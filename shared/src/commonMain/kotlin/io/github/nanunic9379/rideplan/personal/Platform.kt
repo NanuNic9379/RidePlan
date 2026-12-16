@@ -53,6 +53,8 @@ class PlatformActions(
     val region: String? = null,
     /** Public sharing on Nostr (#3, #11); null = not offered. */
     val nostr: io.github.nanunic9379.rideplan.social.NostrService? = null,
+    /** Clipboard, share sheet and screenshot protection for the key backup (#96); null = no copy or share buttons. */
+    val keyBackup: io.github.nanunic9379.rideplan.social.KeyBackupActions? = null,
     /** Android notification-listener access used only by the opt-in now-playing bubble. */
     val mediaAccess: MediaAccessActions? = null,
     /** The phone can recognize speech on the device for the voice commands (#227); never a cloud recognizer. */

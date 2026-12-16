@@ -87,6 +87,8 @@ data class SocialData(
     val showAuthors: Boolean = true,
     /** Profiles of ride authors, read from relays, newest first. */
     val authors: List<AuthorProfile> = emptyList(),
+    /** Show the backup and restore entries of the key kept on this phone (#96). On by default. */
+    val keyBackup: Boolean = true,
 ) {
     fun authorFor(pubkey: String): AuthorProfile? = authors.firstOrNull { it.pubkey == pubkey }
     fun withAuthor(a: AuthorProfile) = copy(authors = (listOf(a) + authors.filter { it.pubkey != a.pubkey }).take(MAX_AUTHORS))

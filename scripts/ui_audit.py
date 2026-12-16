@@ -2073,6 +2073,120 @@ def flow_nostr_key(dev, rep):
     attempt(dev, rep, f, "nostr_key_5_after_cancel", cancel)
 
 
+def flow_key_backup(dev, rep):
+    """Backing up and restoring the Nostr key with a password (#96): the entries under the key, the password step,
+    the code, Advanced, the restore steps (damaged text, wrong password, confirmation) and the result.
+    The key is made for real in the emulator's Keystore; nothing is sent. The restore uses the NIP-49 spec vector
+    (password "nostr"), so it replaces the key just made with the spec key."""
+    f = "key_backup"
+    vector = "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r"
+    dev.seed(ig_profile())
+    local = os.path.join(dev.out, "nostr.json")
+    with open(local, "w", encoding="utf-8") as fh:
+        json.dump({"enabled": True}, fh)
+    dev.adb("push", local, "/data/local/tmp/rideplan-nostr.json", check=True)
+    dev.sh(f"run-as {PKG} cp /data/local/tmp/rideplan-nostr.json files/nostr.json")
+    os.remove(local)
+    dev.launch()
+    dev.wait_for(T("nav_map"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+
+    def tap_scrolled(rx, what):
+        hit, _ = dev.scroll_to(rx, mode="search", tries=8)
+        if not hit:
+            raise LookupError(what)
+        dev.tap_node(hit, count=False)
+        dev.pause(1.5)
+
+    def entries():
+        nav_settings(dev)
+        tap_text(dev, T("settings_group_people"), mode="search")
+        dev.pause(1.0)
+        hit, _ = dev.scroll_to(T("nostr_title"), tries=8)
+        if not hit:
+            raise LookupError("Nostr row not found in settings")
+        dev.tap_node(hit, count=False)
+        dev.pause(1.5)
+        tap_scrolled(T("nostr_local_create"), "Create a key on this phone not found")
+        tap_text(dev, T("nostr_local_create_confirm"), mode="search")
+        dev.pause(2.0)
+        hit, _ = dev.scroll_to(T("key_backup_save"), tries=8)
+        if not hit:
+            raise LookupError("Save your identity row not found")
+        snap(dev, "key_backup_1_entries", 1.0)
+    if not attempt(dev, rep, f, "key_backup_1_entries", entries):
+        return
+
+    def password():
+        tap_scrolled(T("key_backup_save"), "Save your identity row not found")
+        dev.tap_label(T("key_password"), 10, count=False)
+        dev.type_text("blu-moto-strada-26")
+        dev.tap_label(T("key_password_repeat"), 10, count=False)
+        dev.type_text("blu-moto-strada-26")
+        snap(dev, "key_backup_2_password", 1.0)
+    attempt(dev, rep, f, "key_backup_2_password", password)
+
+    def code():
+        tap_scrolled(T("key_save_create"), "Create the code button not found")
+        hit, _ = dev.wait_for(T("key_code_title"), 120)
+        if not hit:
+            raise LookupError("code page did not open")
+        snap(dev, "key_backup_3_code", 1.0)
+        dev.back()
+        dev.pause(1.5)
+    attempt(dev, rep, f, "key_backup_3_code", code)
+
+    def advanced():
+        tap_scrolled(T("key_backup_advanced_text"), "Advanced row not found")
+        snap(dev, "key_backup_4_advanced", 1.0)
+        dev.back()
+        dev.pause(1.5)
+    attempt(dev, rep, f, "key_backup_4_advanced", advanced)
+
+    def damaged():
+        tap_scrolled(T("key_backup_restore"), "Restore row not found")
+        snap(dev, "key_backup_5_restore", 1.0)
+        dev.tap_label(T("key_restore_code"), 10, count=False)
+        dev.type_text(vector[:-12])
+        snap(dev, "key_backup_6_damaged", 1.0)
+    attempt(dev, rep, f, "key_backup_6_damaged", damaged)
+
+    def wrong():
+        dev.type_text(vector[-12:])
+        dev.pause(1.0)
+        tap_scrolled(T("key_restore_continue"), "Continue button not found")
+        dev.tap_label(T("key_password"), 10, count=False)
+        dev.type_text("wrong-password")
+        snap(dev, "key_backup_7_password", 1.0)
+        tap_scrolled(T("key_restore_open"), "Open the code button not found")
+        hit, _ = dev.wait_for(T("key_restore_wrong"), 120)
+        if not hit:
+            raise LookupError("wrong password message not shown")
+        snap(dev, "key_backup_8_wrong", 1.0)
+    attempt(dev, rep, f, "key_backup_8_wrong", wrong)
+
+    def confirm():
+        dev.tap_label(T("key_restore_wrong"), 10, count=False)
+        dev.type_text("nostr")
+        tap_scrolled(T("key_restore_retry"), "Try again button not found")
+        hit, _ = dev.wait_for(T("key_confirm_go"), 120)
+        if not hit:
+            raise LookupError("confirmation step not shown")
+        dev.pause(6.0)  # the relays are not reachable here: the "no name found" text
+        snap(dev, "key_backup_9_confirm", 1.0)
+    attempt(dev, rep, f, "key_backup_9_confirm", confirm)
+
+    def done():
+        tap_scrolled(T("key_confirm_check"), "Confirmation box not found")
+        tap_scrolled(T("key_confirm_go"), "Restore button not found")
+        hit, _ = dev.wait_for(prefix("key_restored"), 20, mode="search")
+        if not hit:
+            raise LookupError("restored notice not shown")
+        snap(dev, "key_backup_10_done", 1.0)
+    attempt(dev, rep, f, "key_backup_10_done", done)
+
+
 def flow_nostr_profile(dev, rep):
     """The Nostr profile (#193): the "Your profile" section in the Nostr settings with a link switched on
     (privacy note), and a followed ride whose author's profile is already cached (nothing is sent)."""
@@ -2254,6 +2368,7 @@ FLOWS = [
     ("nostr", flow_nostr),
     ("nostr_profile", flow_nostr_profile),
     ("nostr_key", flow_nostr_key),
+    ("key_backup", flow_key_backup),
     ("ig09", flow_ig_sheet),
     ("ig10", flow_ig_outings),
     ("ig21", flow_ig_history),

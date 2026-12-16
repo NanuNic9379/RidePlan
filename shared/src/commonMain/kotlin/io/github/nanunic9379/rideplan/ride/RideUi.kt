@@ -221,6 +221,12 @@ sealed interface Dest {
     data object Licences : Dest
     /** Public sharing on Nostr (#3, #11). */
     data object Nostr : Dest
+    /** Back up the key kept on this phone with a password (#96). */
+    data object KeySave : Dest
+    /** Restore the identity from a saved code (#96). */
+    data object KeyRestore : Dest
+    /** The key without protection, behind a warning (#96). */
+    data object KeyAdvanced : Dest
     /** Track mode (#476): circuits and the track session. */
     data object TrackMode : Dest
 }

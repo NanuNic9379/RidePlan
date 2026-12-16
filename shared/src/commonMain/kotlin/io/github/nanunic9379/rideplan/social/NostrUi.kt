@@ -248,6 +248,9 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
         }
         if (signerGone && signer == null) Text(stringResource(Res.string.nostr_err_signer_gone), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
 
+        KeyRestoredNotice(nostr)
+        KeyBackupSection(nostr, rides)
+
         NostrProfileSection(nostr)
 
         SectionLabel(stringResource(Res.string.nostr_follow_title))

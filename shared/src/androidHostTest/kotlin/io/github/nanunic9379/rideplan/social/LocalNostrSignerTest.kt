@@ -85,11 +85,11 @@ class LocalNostrSignerTest {
         override suspend fun sign(unsignedJson: String, id: String, signer: SignerInfo): String? = "app"
     }
 
-    private fun service(vault: FakeVault): NostrService =
+    private fun service(vault: FakeVault, seed: Int = 7): NostrService =
         NostrService(
             SocialStore({ null }, {}),
             ProfileStore(read = { null }, write = {}, now = { 1_700_000_000_000L }),
-            SignerRouter(FakeApp(), signer(vault)),
+            SignerRouter(FakeApp(), signer(vault, seed)),
             RelayPool(RelayTransport { _, _ -> error("offline") }, timeoutMs = 300),
         )
 
@@ -140,5 +140,46 @@ class LocalNostrSignerTest {
         assertTrue(vault.contains("const val DIR = \"keys\""))
         val manifest = File("../androidApp/src/main/AndroidManifest.xml").readText()
         assertTrue(manifest.contains("android:allowBackup=\"false\""))
+    }
+
+    /** #96: a code made on phone A opens on phone B and gives the same npub; nothing changes before the confirmation. */
+    @Test
+    fun backupFromOnePhoneRestoresTheSameIdentityOnAnother() = runBlocking {
+        val phoneA = service(FakeVault())
+        assertTrue(phoneA.createLocalKey())
+        val npubA = phoneA.data.signer!!.npub
+        val code = assertNotNull(phoneA.exportEncryptedKey("blue-moto-road-26"))
+        assertTrue(code.startsWith("ncryptsec1"))
+
+        val vaultB = FakeVault()
+        val phoneB = service(vaultB, seed = 99)
+        assertTrue(phoneB.createLocalKey())
+        val before = phoneB.data.signer!!.npub
+        assertTrue(before != npubA)
+
+        assertTrue(phoneB.openKeyBackup(code, "wrong password") is NostrService.RestoreOutcome.WrongPassword)
+        assertTrue(phoneB.openKeyBackup("ncryptsec1abc", "blue-moto-road-26") is NostrService.RestoreOutcome.Invalid)
+        val ready = phoneB.openKeyBackup(code, "blue-moto-road-26") as NostrService.RestoreOutcome.Ready
+        assertEquals(npubA, ready.pending.npub)
+        // Opening the code changed nothing yet.
+        assertEquals(before, phoneB.data.signer!!.npub)
+
+        assertTrue(phoneB.restoreKey(ready.pending))
+        assertEquals(npubA, phoneB.data.signer!!.npub)
+        assertTrue(phoneB.data.signer!!.isLocal)
+        // And it signs as the restored identity.
+        val info = phoneB.data.signer!!
+        val id = NostrEvent.idOf(draft, info.pubkey, at)
+        val answer = assertNotNull(phoneB.signer!!.sign(draft.toUnsignedJson(at, info.pubkey), id, info))
+        assertTrue(assertNotNull(Signing.signedEvent(answer, draft, info.pubkey, at, Secp256k1Verifier)).verify())
+    }
+
+    @Test
+    fun plainKeyIsTheNsecOfTheSameKey() = runBlocking {
+        val s = service(FakeVault())
+        assertTrue(s.createLocalKey())
+        val nsec = assertNotNull(s.exportPlainKey())
+        assertTrue(nsec.startsWith("nsec1"))
+        assertEquals(s.data.signer!!.pubkey, publicKeyOf(assertNotNull(Nsec.decode(nsec))))
     }
 }

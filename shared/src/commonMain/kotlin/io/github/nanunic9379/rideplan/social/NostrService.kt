@@ -1,11 +1,17 @@
 package io.github.nanunic9379.rideplan.social
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.PhotoSpot
 import io.github.nanunic9379.rideplan.ride.RideVersion
 import io.github.nanunic9379.rideplan.ride.SharePreview
 import io.github.nanunic9379.rideplan.route.RouteOptions
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * A signer app on the phone (NIP-55, e.g. Amber). RidePlan never sees the secret key (#3).
@@ -107,6 +113,93 @@ class NostrService(
     fun deleteLocalKey() {
         local?.delete()
         if (data.signer?.isLocal == true) disconnectSigner()
+    }
+
+    /** The npub just restored, shown once on the Nostr settings (#96). */
+    var restoredNotice by mutableStateOf<String?>(null)
+
+    /** The key on this phone can be backed up: it is the active signer (#96). */
+    val hasLocalKey: Boolean get() = data.signer?.isLocal == true && local != null
+
+    fun setKeyBackup(on: Boolean) = store.update { it.copy(keyBackup = on) }
+
+    /** The `ncryptsec` of the key on this phone (#96), or null. Runs the slow scrypt off the main thread. */
+    suspend fun exportEncryptedKey(password: String): String? = withContext(Dispatchers.Default) {
+        try {
+            local?.encryptedBackup(password)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** The plain `nsec` of the key on this phone, for the Advanced page only (#96). */
+    fun exportPlainKey(): String? = local?.plainKey()
+
+    /** What opening a saved code gave (#96). */
+    sealed interface RestoreOutcome {
+        /** [secret] is held until [restoreKey] or [PendingRestore.discard]. */
+        class Ready(val pending: PendingRestore) : RestoreOutcome
+        data object WrongPassword : RestoreOutcome
+        data object Invalid : RestoreOutcome
+        data object TooHeavy : RestoreOutcome
+    }
+
+    /** A key opened from a backup that is not yet in use: nothing changes until the rider confirms. */
+    class PendingRestore(internal val secret: ByteArray, val pubkey: String) {
+        val npub: String get() = Nip19.npub(pubkey)
+        fun discard() = secret.fill(0)
+    }
+
+    /** Opens a saved code with its password, off the main thread. Nothing is stored or sent. */
+    suspend fun openKeyBackup(text: String, password: String): RestoreOutcome = withContext(Dispatchers.Default) {
+        try {
+            when (val opened = Nip49.decrypt(text, password)) {
+                is Nip49.Opened.Key -> {
+                    if (!isValidSecret(opened.secret)) {
+                        opened.secret.fill(0)
+                        RestoreOutcome.Invalid
+                    } else RestoreOutcome.Ready(PendingRestore(opened.secret, publicKeyOf(opened.secret)))
+                }
+                Nip49.Opened.WrongPassword -> RestoreOutcome.WrongPassword
+                Nip49.Opened.Invalid -> RestoreOutcome.Invalid
+                Nip49.Opened.TooHeavy -> RestoreOutcome.TooHeavy
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // Out of memory on a very costly code, or a library failure: say it is too heavy.
+            RestoreOutcome.TooHeavy
+        }
+    }
+
+    /**
+     * The nickname the relays know for [pubkey], to show before a restore (#96); null when none is
+     * found. Only a read of a public profile: the secret key never leaves the phone.
+     */
+    suspend fun profileNameOf(pubkey: String): String? {
+        val relays = data.relays
+        if (relays.isEmpty()) return null
+        val now = profile.time()
+        return try {
+            val fetched = pool.fetch(NostrFilter(kinds = listOf(ProfileEvent.KIND), authors = listOf(pubkey), limit = 3), relays)
+            fetched.events.asSequence()
+                .filter { it.pubkey == pubkey && it.kind == ProfileEvent.KIND }
+                .sortedByDescending { it.createdAt }
+                .mapNotNull { ProfileEvent.parse(it, now, verifier) }
+                .firstOrNull { it.nickname.isNotBlank() }?.nickname
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Makes [pending] the identity of this phone, replacing the current key for good. */
+    fun restoreKey(pending: PendingRestore): Boolean {
+        val info = local?.replaceKey(pending.secret) ?: return false
+        pending.discard()
+        store.update { it.copy(signer = info) }
+        return true
     }
 
     suspend fun connectSigner(): Boolean {
