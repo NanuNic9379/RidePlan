@@ -179,7 +179,7 @@ private fun SettingRowContent(
     } else BoxWithConstraints(Modifier.fillMaxWidth()) {
         // The value is capped at a share of the row instead of taking a weight: a weight left
         // the unused part of its share empty, so the chevron stopped short of the end.
-        val valueMax = maxWidth * (if (largeText()) 0.3f else 0.4f)
+        val valueMax = maxWidth * 0.4f
         Row(
             Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
                 .then(
@@ -194,17 +194,25 @@ private fun SettingRowContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (icon != null) RowIcon(icon, alpha)
-            Text(title, Modifier.weight(1f), style = rowTitleStyle(), color = titleColor)
-            if (value != null) {
-                Text(
-                    value,
-                    Modifier.widthIn(max = valueMax),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.End,
-                )
+            if (value != null && largeText()) {
+                // Large text (#118): the value goes under the title instead of squeezing it.
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = rowTitleStyle(), color = titleColor)
+                    Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else {
+                Text(title, Modifier.weight(1f), style = rowTitleStyle(), color = titleColor)
+                if (value != null) {
+                    Text(
+                        value,
+                        Modifier.widthIn(max = valueMax),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.End,
+                    )
+                }
             }
             if (hasDetails || (onClick != null && enabled)) {
                 Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
