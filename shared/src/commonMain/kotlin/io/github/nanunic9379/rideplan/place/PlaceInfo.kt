@@ -70,7 +70,7 @@ object PlaceLookup {
     /** The request for the tags of the viewpoint (or attraction) at [at], position rounded to about a metre. */
     fun url(at: LatLon, server: String = OVERPASS): String {
         val p = "${coord(at.lat)},${coord(at.lon)}"
-        val query = "[out:json][timeout:25];" +
+        val query = "[out:json][timeout:10];" +
             "nwr(around:$RADIUS_M,$p)[tourism~\"^(viewpoint|attraction|picnic_site)\$\"];out tags center 12;"
         return "$server?data=${encode(query)}"
     }
@@ -261,19 +261,25 @@ object PlaceCache {
     suspend fun info(at: LatLon, fetch: PlaceFetch): PlaceInfo? {
         val key = PlaceLookup.coord(at.lat) + "," + PlaceLookup.coord(at.lon)
         if (infos.containsKey(key)) return infos[key]
-        // The main Overpass server often answers "busy": the mirror is asked next.
         var got: PlaceInfo? = null
         var failed = true
-        for (server in PlaceLookup.OVERPASS_SERVERS) {
-            try {
-                got = PlaceLookup.parse(fetch.text(PlaceLookup.url(at, server)), at)
-                failed = false
-                break
-            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                println("PlaceLookup: ${server.substringAfter("//").substringBefore('/')} failed: $e")
+        // Public Overpass servers are often busy for a few seconds: each round asks every server,
+        // then waits a little longer before the next one. The sheet's own timeout ends it.
+        var pause = 2_000L
+        rounds@ for (round in 0 until 4) {
+            for (server in PlaceLookup.OVERPASS_SERVERS) {
+                try {
+                    got = PlaceLookup.parse(fetch.text(PlaceLookup.url(at, server)), at)
+                    failed = false
+                    break@rounds
+                } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    println("PlaceLookup: ${server.substringAfter("//").substringBefore('/')} failed: $e")
+                }
             }
+            kotlinx.coroutines.delay(pause)
+            pause *= 2
         }
         if (failed) return null // offline: not remembered, the next tap tries again
         infos.keep(key, got)

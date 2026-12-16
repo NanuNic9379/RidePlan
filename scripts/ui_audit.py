@@ -793,9 +793,9 @@ def flow_photo_spot(dev, rep):
                 break
         dev.shot("photo_spot_02_sheet")
         # OpenStreetMap, Wikidata and Commons answer one after the other (Overpass is often slow):
-        # wait up to 45 s for the photo, or for the calm "not available" line.
+        # wait up to 75 s for the photo, or for the calm "not available" line.
         photo = unavailable = None
-        end = time.time() + 45
+        end = time.time() + 75
         while sheet and time.time() < end:
             nodes = dev.dump("photo_spot_wait")
             photo = find(nodes, T("place_photo_open"), "search")

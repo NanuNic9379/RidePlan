@@ -60,7 +60,7 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 
-private const val LOOKUP_TIMEOUT_MS = 40_000L
+private const val LOOKUP_TIMEOUT_MS = 60_000L
 
 /**
  * The sheet of a tapped viewpoint (#589): what the tile says (name, distance), then what OpenStreetMap
