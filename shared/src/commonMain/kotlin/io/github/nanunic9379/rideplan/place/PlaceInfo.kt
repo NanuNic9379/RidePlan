@@ -10,6 +10,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.PI
 import kotlin.math.roundToLong
 
 /** What OpenStreetMap says about a place, from its tags (#589). Every field may be missing. */
@@ -60,6 +62,7 @@ object PlaceLookup {
      * (same software, full planet) is slower but answers. Tried in this order.
      */
     val OVERPASS_SERVERS = listOf(OVERPASS, "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
+    const val OSM_MAP = "https://api.openstreetmap.org/api/0.6/map.json"
     const val COMMONS = "https://commons.wikimedia.org/w/api.php"
     const val WIKIDATA = "https://www.wikidata.org/w/api.php"
     const val THUMB_WIDTH = 640
@@ -74,6 +77,55 @@ object PlaceLookup {
             "nwr(around:$RADIUS_M,$p)[tourism~\"^(viewpoint|attraction|picnic_site)\$\"];out tags center 12;"
         return "$server?data=${encode(query)}"
     }
+
+    /**
+     * Last resort when every Overpass server is busy: the main OSM API's map call for a small box
+     * of about [RADIUS_M] around [at]. Its answer is read by [parseMap]; an error or a box that is
+     * too big or heavy is a failure like any other.
+     */
+    fun mapUrl(at: LatLon): String {
+        val dLat = RADIUS_M / METRES_PER_DEGREE
+        val dLon = dLat / cos(at.lat * PI / 180.0).coerceAtLeast(0.01)
+        return "$OSM_MAP?bbox=${coord(at.lon - dLon)},${coord(at.lat - dLat)},${coord(at.lon + dLon)},${coord(at.lat + dLat)}"
+    }
+
+    /**
+     * The tourism element of an OSM API map answer nearest to [at] within [RADIUS_M], as [parse]
+     * would give it; a way sits at the centre of its nodes present in the answer. Null when there
+     * is none or the answer is malformed.
+     */
+    fun parseMap(body: String, at: LatLon): PlaceInfo? = runCatching {
+        val elements = (Json.parseToJsonElement(body).jsonObject["elements"] as? JsonArray ?: return null)
+            .mapNotNull { it as? JsonObject }
+        fun num(e: JsonObject, k: String) = e[k]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()
+        val nodes = HashMap<String, LatLon>()
+        for (e in elements) {
+            if (e["type"]?.jsonPrimitive?.contentOrNull != "node") continue
+            val id = e["id"]?.jsonPrimitive?.contentOrNull ?: continue
+            val lat = num(e, "lat") ?: continue
+            val lon = num(e, "lon") ?: continue
+            nodes[id] = LatLon(lat, lon)
+        }
+        val found = elements.mapNotNull { e ->
+            val tags = (e["tags"] as? JsonObject)?.mapValues { it.value.jsonPrimitive.contentOrNull.orEmpty() } ?: return@mapNotNull null
+            if (tags["tourism"] !in TOURISM) return@mapNotNull null
+            val pos = when (e["type"]?.jsonPrimitive?.contentOrNull) {
+                "node" -> num(e, "lat")?.let { la -> num(e, "lon")?.let { lo -> LatLon(la, lo) } }
+                "way" -> {
+                    val pts = (e["nodes"] as? JsonArray)?.mapNotNull { nodes[it.jsonPrimitive.contentOrNull] }.orEmpty()
+                    if (pts.isEmpty()) null else LatLon(pts.map { it.lat }.average(), pts.map { it.lon }.average())
+                }
+                else -> null
+            } ?: return@mapNotNull null
+            val d = distanceKm(at, pos) * 1000.0
+            if (d > RADIUS_M) null else Triple(tags, d, tags.size)
+        }
+        val best = found.minWithOrNull(compareBy<Triple<Map<String, String>, Double, Int>>({ it.second }, { -it.third })) ?: return null
+        fromTags(best.first)
+    }.getOrNull()
+
+    private val TOURISM = setOf("viewpoint", "attraction", "picnic_site")
+    private const val METRES_PER_DEGREE = 111_320.0
 
     /**
      * The element of the answer nearest to [at] (the richest when no position is given or known),
@@ -277,6 +329,16 @@ object PlaceCache {
                 } catch (e: Exception) {
                     println("PlaceLookup: ${server.substringAfter("//").substringBefore('/')} failed: $e")
                 }
+            }
+            // Every Overpass server failed: the main OSM API answers fast, for a small box around the pin.
+            try {
+                got = PlaceLookup.parseMap(fetch.text(PlaceLookup.mapUrl(at)), at)
+                failed = false
+                break@rounds
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                println("PlaceLookup: api.openstreetmap.org failed: $e")
             }
             kotlinx.coroutines.delay(pause)
             pause *= 2
