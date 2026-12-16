@@ -91,11 +91,14 @@ internal fun PlaceSheet(
     var photo by remember(pin) { mutableStateOf<PlacePhoto?>(null) }
     var image by remember(pin) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     var loading by remember(pin) { mutableStateOf(false) }
+    // The "not available" line waits for the lookup to end: not before it starts, not while it runs.
+    var finished by remember(pin) { mutableStateOf(false) }
     val asks = fetch != null && onlineOn
     LaunchedEffect(pin, asks) {
         info = null
         photo = null
         image = null
+        finished = false
         if (!asks || fetch == null) return@LaunchedEffect
         loading = true
         // The pin's own info is on screen already; the online part arrives piece by piece, and
@@ -114,6 +117,7 @@ internal fun PlaceSheet(
             }
         } finally {
             loading = false
+            finished = true
         }
     }
     val uri = LocalUriHandler.current
@@ -162,7 +166,7 @@ internal fun PlaceSheet(
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                     Text(stringResource(Res.string.place_loading), style = MaterialTheme.typography.bodyMedium)
                 }
-            } else if (asks && (info?.isEmpty ?: true)) {
+            } else if (asks && finished && (info?.isEmpty ?: true)) {
                 Text(stringResource(Res.string.place_no_more), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (onAddStop != null) {
