@@ -88,7 +88,7 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: python3 scripts/ui_audit.py --apk-dir android-apks --out ui-audit --lang "$AUDIT_LANG" --only "$FLOWS" --font-scale "$FONT_SCALE"
+          script: python3 scripts/ui_audit.py --apk-dir android-apks --out ui-audit --lang "$AUDIT_LANG" --only "$FLOWS" --font-scale "$FONT_SCALE"; s=$?; adb logcat -d -t 4000 > ui-audit/logcat.txt 2>/dev/null || true; exit $s
       - name: Report in the run summary
         if: always()
         run: |

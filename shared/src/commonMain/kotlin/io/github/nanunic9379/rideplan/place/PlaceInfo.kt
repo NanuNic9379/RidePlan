@@ -271,8 +271,8 @@ object PlaceCache {
                 break
             } catch (e: kotlin.coroutines.cancellation.CancellationException) {
                 throw e
-            } catch (_: Exception) {
-                // next server
+            } catch (e: Exception) {
+                println("PlaceLookup: ${server.substringAfter("//").substringBefore('/')} failed: $e")
             }
         }
         if (failed) return null // offline: not remembered, the next tap tries again
