@@ -2179,7 +2179,7 @@
     <string name="trend_axis_braking_bad">in Schräglage gebremst</string>
     <string name="trend_words_smooth">%1$s Schräglagenkorrekturen pro Kurve</string>
     <string name="trend_words_consistency">%1$s° von deiner üblichen Schräglage</string>
-    <string name="trend_words_speed">%1$d von 10 der Einfahrgeschwindigkeit gehalten</string>
+    <string name="trend_words_speed">%1$s der Einfahrgeschwindigkeit gehalten</string>
     <string name="trend_words_braking">%1$d von 10 Kurven ohne Bremsen in Schräglage</string>
     <string name="trend_latest_words">Letzte Ausfahrt: %1$s</string>
     <string name="trend_worst">Schwächste Ausfahrt: %1$s</string>

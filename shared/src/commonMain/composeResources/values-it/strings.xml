@@ -2179,7 +2179,7 @@
     <string name="trend_axis_braking_bad">frenato in piega</string>
     <string name="trend_words_smooth">%1$s correzioni di piega per curva</string>
     <string name="trend_words_consistency">%1$s° dalla tua piega abituale</string>
-    <string name="trend_words_speed">%1$d decimi della velocità di ingresso mantenuti</string>
+    <string name="trend_words_speed">hai tenuto il %1$s della velocità d'ingresso</string>
     <string name="trend_words_braking">%1$d curve su 10 senza frenare in piega</string>
     <string name="trend_latest_words">Ultima uscita: %1$s</string>
     <string name="trend_worst">Uscita peggiore: %1$s</string>

@@ -2180,7 +2180,7 @@
     <string name="trend_axis_braking_bad">braked leaned</string>
     <string name="trend_words_smooth">%1$s lean changes per curve</string>
     <string name="trend_words_consistency">%1$s° from your usual lean</string>
-    <string name="trend_words_speed">%1$d out of 10 of the entry speed kept</string>
+    <string name="trend_words_speed">kept %1$s of the entry speed</string>
     <string name="trend_words_braking">%1$d curves out of 10 with no braking while leaned</string>
     <string name="trend_latest_words">Last outing: %1$s</string>
     <string name="trend_worst">Worst outing: %1$s</string>

@@ -2186,7 +2186,7 @@
     <string name="trend_axis_braking_bad">freiné incliné</string>
     <string name="trend_words_smooth">%1$s corrections d'inclinaison par virage</string>
     <string name="trend_words_consistency">%1$s° de ton inclinaison habituelle</string>
-    <string name="trend_words_speed">%1$d dixièmes de la vitesse d'entrée gardés</string>
+    <string name="trend_words_speed">tu as gardé %1$s de la vitesse d'entrée</string>
     <string name="trend_words_braking">%1$d virages sur 10 sans freiner incliné</string>
     <string name="trend_latest_words">Dernière sortie : %1$s</string>
     <string name="trend_worst">Pire sortie : %1$s</string>

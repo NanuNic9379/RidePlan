@@ -31,12 +31,11 @@ import io.github.nanunic9379.rideplan.profile.TrendSpan
 import io.github.nanunic9379.rideplan.profile.showRidingTrends
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.how_all_bikes
-import io.github.nanunic9379.rideplan.resources.how_estimate
+import io.github.nanunic9379.rideplan.resources.how_info_title
 import io.github.nanunic9379.rideplan.resources.how_tab_lean
 import io.github.nanunic9379.rideplan.resources.how_tab_technique
 import io.github.nanunic9379.rideplan.resources.how_title
 import io.github.nanunic9379.rideplan.resources.trend_bike_unknown
-import io.github.nanunic9379.rideplan.resources.trends_disclaimer
 import io.github.nanunic9379.rideplan.resources.trends_months
 import io.github.nanunic9379.rideplan.resources.trends_switch
 import io.github.nanunic9379.rideplan.resources.trends_weeks
@@ -75,7 +74,9 @@ fun HowYouRidePage(store: ProfileStore, rides: RideScreenState, startOnLean: Boo
     val bikeLabel = if (applied) t?.bike ?: stringResource(Res.string.trend_bike_unknown) else filter.bike ?: stringResource(Res.string.how_all_bikes)
     val surfaceLabel = if (applied) stringResource(surfaceText(t?.surface)) else surfaceFilterText(filter.surface)
 
-    if (estimate) InfoDialog(stringResource(Res.string.how_estimate), stringResource(Res.string.trends_disclaimer)) { estimate = false }
+    // One muted line under the chips, one (i) for everything it mentions.
+    val summary = if (lean) leanSummary(leanResult) else techniqueSummary(t)
+    if (estimate) InfoDialog(stringResource(Res.string.how_info_title), summary.details) { estimate = false }
     SubPage(stringResource(Res.string.how_title), onBack = { rides.back() }) {
         PrimaryTabRow(selectedTabIndex = if (lean) 1 else 0) {
             Tab(selected = !lean, onClick = { lean = false }, text = { Text(stringResource(Res.string.how_tab_technique)) })
@@ -90,12 +91,12 @@ fun HowYouRidePage(store: ProfileStore, rides: RideScreenState, startOnLean: Boo
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(0.dp)) {
             Text(
-                stringResource(Res.string.how_estimate),
+                summary.line,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            InfoButton(stringResource(Res.string.how_estimate)) { estimate = true }
+            InfoButton(stringResource(Res.string.how_info_title)) { estimate = true }
         }
         if (lean) LeanTrendsSection(leanResult, span)
         else TechniqueTrendSection(technique) { id, day -> rides.open(Dest.Outing(id, day)) }
