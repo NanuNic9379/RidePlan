@@ -2169,8 +2169,10 @@ def flow_key_backup(dev, rep):
     def confirm():
         dev.tap_label(T("key_restore_wrong"), 10, count=False)
         dev.type_text("nostr")
-        tap_scrolled(T("key_restore_retry"), "Try again button not found")
-        hit, _ = dev.wait_for(T("key_confirm_go"), 120)
+        # Once the field has text the button reads "Open the code" again, not "Try again".
+        tap_scrolled(T("key_restore_open"), "Open the code button not found")
+        # Not key_confirm_go: it has the same text as the screen title.
+        hit, _ = dev.wait_for(T("key_confirm_check"), 120)
         if not hit:
             raise LookupError("confirmation step not shown")
         dev.pause(6.0)  # the relays are not reachable here: the "no name found" text
