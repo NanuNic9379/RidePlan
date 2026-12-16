@@ -276,6 +276,17 @@ class PersonalAreaTest {
     }
 
     @Test
+    fun lengthChipShowsWithTwoBandsOrWhenInUse() {
+        val one = listOf(ride("a", 10.0), ride("b", 40.0))
+        val two = listOf(ride("a", 10.0), ride("b", 150.0))
+        assertTrue(!RideFilter.showsLengthChip(emptyList(), RideQuery()))
+        assertTrue(!RideFilter.showsLengthChip(one, RideQuery()))
+        assertTrue(RideFilter.showsLengthChip(two, RideQuery()))
+        assertTrue(RideFilter.showsLengthChip(one, RideQuery(length = LengthFilter.OVER_100)))
+        assertTrue(RideFilter.showsLengthChip(one, RideQuery(chip = RideChip.FAVOURITES)))
+    }
+
+    @Test
     fun lengthBandsDoNotOverlapAndCustomRangeIsInclusive() {
         val at = { km: Double -> LengthFilter.bands.count { it.matches(km) } }
         assertEquals(1, at(0.0))
