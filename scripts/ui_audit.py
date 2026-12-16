@@ -2199,11 +2199,13 @@ def flow_rides_length(dev, rep):
 
     def custom():
         dev.tap_label(T("rides_length_custom"), 15, mode="search", count=False)
-        dev.pause(1.5)
-        dev.tap_label(T("rides_custom_from"), 10, mode="search", count=False)
+        dev.wait_for(T("rides_custom_title"), 10)
+        dev.pause(1.0)
+        # Full match: "Da"/"A" in search mode would hit "Da fare" above the sheet and close it.
+        dev.tap_label(T("rides_custom_from"), 10, count=False)
         # No back() here: the emulator shows no on-screen keyboard, so back would close the sheet.
         dev.type_text("30")
-        dev.tap_label(T("rides_custom_to"), 10, mode="search", count=False)
+        dev.tap_label(T("rides_custom_to"), 10, count=False)
         dev.type_text("80")
         snap(dev, "rides_length_3_custom", 1.0)
 
