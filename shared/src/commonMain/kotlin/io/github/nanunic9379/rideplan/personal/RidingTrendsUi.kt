@@ -25,6 +25,8 @@ import io.github.nanunic9379.rideplan.profile.TrendSpan
 import io.github.nanunic9379.rideplan.profile.TrendStats
 import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.trends_left_out
+import io.github.nanunic9379.rideplan.resources.trends_set_aside
 import io.github.nanunic9379.rideplan.resources.how_based_on
 import io.github.nanunic9379.rideplan.resources.how_excluded
 import io.github.nanunic9379.rideplan.resources.how_excluded_title

@@ -56,6 +56,7 @@ import io.github.nanunic9379.rideplan.profile.TrendStats
 import io.github.nanunic9379.rideplan.profile.TrendVerdict
 import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.filter_show
 import io.github.nanunic9379.rideplan.resources.filter_any
 import io.github.nanunic9379.rideplan.resources.filter_bike
 import io.github.nanunic9379.rideplan.resources.filter_reset
