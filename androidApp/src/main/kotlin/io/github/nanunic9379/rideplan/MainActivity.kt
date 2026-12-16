@@ -524,6 +524,12 @@ class MainActivity : ComponentActivity() {
             backgroundUpdateChecksAvailable = BuildConfig.FLAVOR == "github" && !BuildConfig.DEBUG,
             region = android.content.res.Resources.getSystem().configuration.locales[0].country.ifEmpty { null },
             nostr = nostr,
+            keyBackup = io.github.nanunic9379.rideplan.social.KeyBackupActions(
+                copy = ::copySensitiveText,
+                paste = ::clipboardText,
+                share = ::shareText,
+                secureScreen = ::setSecureScreen,
+            ),
             emergency = emergencyAccess(),
             voiceCommandsAvailable = AndroidVoiceInput.phoneAvailable(this),
             online = onlineFlow,
@@ -990,6 +996,39 @@ class MainActivity : ComponentActivity() {
         val clip = cm.primaryClip ?: return null
         if (clip.itemCount == 0) return null
         return clip.getItemAt(0).coerceToText(this)?.toString()
+    }
+
+    private val clipboardClear = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /**
+     * Copies [text] marked as sensitive (Android 13 hides it from the paste preview) and clears the
+     * clipboard after [clearAfterSeconds] (#96), unless something else was copied meanwhile.
+     */
+    private fun copySensitiveText(text: String, clearAfterSeconds: Int) {
+        val cm = getSystemService(ClipboardManager::class.java) ?: return
+        val clip = ClipData.newPlainText("RidePlan", text)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            clip.description.extras = android.os.PersistableBundle().apply { putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true) }
+        }
+        cm.setPrimaryClip(clip)
+        clipboardClear.removeCallbacksAndMessages(null)
+        clipboardClear.postDelayed({
+            // In the background the clipboard may not be readable: then it is cleared anyway.
+            val now = runCatching { cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString() }.getOrNull()
+            if (now == null || now == text) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) cm.clearPrimaryClip()
+                else cm.setPrimaryClip(ClipData.newPlainText("", ""))
+            }
+        }, clearAfterSeconds * 1000L)
+    }
+
+    /** Keeps the key and code screens out of screenshots and the recents view (#96). Debug builds stay capturable for the UI audit. */
+    private fun setSecureScreen(on: Boolean) {
+        if (BuildConfig.DEBUG) return
+        runOnUiThread {
+            if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     /** "Report a problem" (#308): a prefilled draft in the mail app, or the address on the clipboard. */

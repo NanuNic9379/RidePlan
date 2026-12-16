@@ -123,6 +123,9 @@ fun PersonalArea(
                     Dest.Info -> InfoPage(store, rides, platform, snackbar)
                     Dest.Licences -> LicencesPage(rides, platform)
                     Dest.Nostr -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrSettingsPage(it, rides, platform.openUrl) }
+                    Dest.KeySave -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeySavePage(it, rides, platform.keyBackup) }
+                    Dest.KeyRestore -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeyRestorePage(it, rides, platform.keyBackup) }
+                    Dest.KeyAdvanced -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeyAdvancedPage(it, rides, platform.keyBackup) }
                     Dest.TrackMode -> io.github.nanunic9379.rideplan.track.TrackModePage(store, rides, navigation, platform?.fetchCircuit)
                 }
             }

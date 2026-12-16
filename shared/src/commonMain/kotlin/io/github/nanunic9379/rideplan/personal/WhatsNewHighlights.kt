@@ -56,6 +56,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_545_tour_more
 import io.github.nanunic9379.rideplan.resources.whats_new_627_logbook
 import io.github.nanunic9379.rideplan.resources.whats_new_628_profile
 import io.github.nanunic9379.rideplan.resources.whats_new_629_place_sheet
+import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -304,6 +305,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             629,
             listOf(Highlight(AppIcons.Map, Res.string.whats_new_629_place_sheet)),
+        ),
+        // The Nostr identity can be saved with a password and restored on another phone (#96).
+        WhatsNewRelease(
+            730,
+            listOf(Highlight(AppIcons.Lock, Res.string.whats_new_730_key_backup)),
         ),
     )
 

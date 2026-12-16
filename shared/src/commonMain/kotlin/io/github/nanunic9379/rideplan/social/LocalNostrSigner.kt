@@ -70,6 +70,41 @@ class LocalNostrSigner(private val vault: KeyVault, private val random: (Int) ->
     /** Forgets the key for good: there is no copy to restore it from. */
     fun delete() = vault.delete()
 
+    /**
+     * The key as a password-protected `ncryptsec` (NIP-49, #96), or null when there is no key. Slow
+     * (scrypt, 64 MiB): call it off the main thread. The password is not kept.
+     */
+    fun encryptedBackup(password: String): String? {
+        val secret = vault.load() ?: return null
+        return try {
+            Nip49.encrypt(secret, password, random)
+        } finally {
+            secret.fill(0)
+        }
+    }
+
+    /** The key as plain `nsec` text, for the Advanced page only (#96). Never log or store it. */
+    fun plainKey(): String? {
+        val secret = vault.load() ?: return null
+        return try {
+            Nsec.encode(secret)
+        } finally {
+            secret.fill(0)
+        }
+    }
+
+    /** Stores [secret] instead of the current key (#96); null when it is not a valid key. */
+    fun replaceKey(secret: ByteArray): SignerInfo? {
+        if (secret.size != 32 || !Secp256k1.secKeyVerify(secret)) return null
+        return try {
+            val info = SignerInfo(publicKeyOf(secret), LOCAL_SIGNER)
+            vault.save(secret)
+            info
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private fun generate(): ByteArray? {
         val secret = generateSequence { random(32) }.take(16).firstOrNull { it.size == 32 && Secp256k1.secKeyVerify(it) } ?: return null
         return try {
@@ -82,9 +117,15 @@ class LocalNostrSigner(private val vault: KeyVault, private val random: (Int) ->
         }
     }
 
-    private fun publicKey(secret: ByteArray): String =
-        Secp256k1.pubKeyCompress(Secp256k1.pubkeyCreate(secret)).copyOfRange(1, 33).hex()
+    private fun publicKey(secret: ByteArray): String = publicKeyOf(secret)
 }
+
+/** The x-only public key, in hex, of a 32-byte secret key. */
+fun publicKeyOf(secret: ByteArray): String =
+    Secp256k1.pubKeyCompress(Secp256k1.pubkeyCreate(secret)).copyOfRange(1, 33).hex()
+
+/** True when [secret] is 32 bytes and a valid secp256k1 key. */
+fun isValidSecret(secret: ByteArray): Boolean = secret.size == 32 && Secp256k1.secKeyVerify(secret)
 
 /**
  * The two ways to hold the key, one active at a time: a signer app such as Amber (NIP-55)
