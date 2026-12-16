@@ -2201,11 +2201,10 @@ def flow_rides_length(dev, rep):
         dev.tap_label(T("rides_length_custom"), 15, mode="search", count=False)
         dev.pause(1.5)
         dev.tap_label(T("rides_custom_from"), 10, mode="search", count=False)
+        # No back() here: the emulator shows no on-screen keyboard, so back would close the sheet.
         dev.type_text("30")
-        dev.back()
         dev.tap_label(T("rides_custom_to"), 10, mode="search", count=False)
         dev.type_text("80")
-        dev.back()
         snap(dev, "rides_length_3_custom", 1.0)
 
     def active():
