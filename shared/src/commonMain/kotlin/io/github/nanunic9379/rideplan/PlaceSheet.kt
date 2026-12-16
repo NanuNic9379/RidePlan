@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -59,6 +60,8 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 
+private const val LOOKUP_TIMEOUT_MS = 60_000L
+
 /**
  * The sheet of a tapped viewpoint (#589): what the tile says (name, distance), then what OpenStreetMap
  * knows (description, elevation, direction, hours, links) and, when the element names a Wikimedia
@@ -88,21 +91,33 @@ internal fun PlaceSheet(
     var photo by remember(pin) { mutableStateOf<PlacePhoto?>(null) }
     var image by remember(pin) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     var loading by remember(pin) { mutableStateOf(false) }
+    // The "not available" line waits for the lookup to end: not before it starts, not while it runs.
+    var finished by remember(pin) { mutableStateOf(false) }
     val asks = fetch != null && onlineOn
     LaunchedEffect(pin, asks) {
         info = null
         photo = null
         image = null
+        finished = false
         if (!asks || fetch == null) return@LaunchedEffect
         loading = true
-        val got = PlaceCache.info(pin.point, fetch)
-        info = got
-        loading = false
-        if (got != null) {
-            // The photo only after the text is there: the sheet is useful before the image arrives.
-            val p = PlaceCache.photo(got, fetch)
-            photo = p
-            if (p != null) image = PlaceCache.image(p, fetch)?.let { runCatching { it.decodeToImageBitmap() }.getOrNull() }
+        // The pin's own info is on screen already; the online part arrives piece by piece, and
+        // gives up after a while: no spinner forever (Overpass is often slow).
+        try {
+            kotlinx.coroutines.withTimeoutOrNull(LOOKUP_TIMEOUT_MS) {
+                val got = PlaceCache.info(pin.point, fetch)
+                info = got
+                loading = false
+                if (got != null) {
+                    // The photo only after the text is there: the sheet is useful before the image arrives.
+                    val p = PlaceCache.photo(got, fetch)
+                    photo = p
+                    if (p != null) image = PlaceCache.image(p, fetch)?.let { runCatching { it.decodeToImageBitmap() }.getOrNull() }
+                }
+            }
+        } finally {
+            loading = false
+            finished = true
         }
     }
     val uri = LocalUriHandler.current
@@ -148,10 +163,10 @@ internal fun PlaceSheet(
             }
             if (loading) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CircularProgressIndicator(Modifier.padding(4.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                     Text(stringResource(Res.string.place_loading), style = MaterialTheme.typography.bodyMedium)
                 }
-            } else if (asks && (info?.isEmpty ?: true)) {
+            } else if (asks && finished && (info?.isEmpty ?: true)) {
                 Text(stringResource(Res.string.place_no_more), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (onAddStop != null) {

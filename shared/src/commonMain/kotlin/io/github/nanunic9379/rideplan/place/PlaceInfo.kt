@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.place
 
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -53,29 +54,49 @@ data class PlacePhoto(
  */
 object PlaceLookup {
     const val OVERPASS = "https://overpass-api.de/api/interpreter"
+
+    /**
+     * The main public Overpass server often answers "at capacity" in seconds; the VK Maps mirror
+     * (same software, full planet) is slower but answers. Tried in this order.
+     */
+    val OVERPASS_SERVERS = listOf(OVERPASS, "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
     const val COMMONS = "https://commons.wikimedia.org/w/api.php"
     const val WIKIDATA = "https://www.wikidata.org/w/api.php"
     const val THUMB_WIDTH = 640
 
-    /** The pin sits on the OSM node: a few metres around it are enough. */
-    const val RADIUS_M = 30
+    /** A saved spot is placed by hand, so a few tens of metres around it are searched; the nearest element wins. */
+    const val RADIUS_M = 80
 
     /** The request for the tags of the viewpoint (or attraction) at [at], position rounded to about a metre. */
-    fun url(at: LatLon): String {
+    fun url(at: LatLon, server: String = OVERPASS): String {
         val p = "${coord(at.lat)},${coord(at.lon)}"
-        val query = "[out:json][timeout:15];" +
-            "nwr(around:$RADIUS_M,$p)[tourism~\"^(viewpoint|attraction|picnic_site)\$\"];out tags 8;"
-        return "$OVERPASS?data=${encode(query)}"
+        val query = "[out:json][timeout:10];" +
+            "nwr(around:$RADIUS_M,$p)[tourism~\"^(viewpoint|attraction|picnic_site)\$\"];out tags center 12;"
+        return "$server?data=${encode(query)}"
     }
 
-    /** The richest element of the answer, or null when there is none or the answer is malformed. */
-    fun parse(body: String): PlaceInfo? = runCatching {
+    /**
+     * The element of the answer nearest to [at] (the richest when no position is given or known),
+     * or null when there is none or the answer is malformed.
+     */
+    fun parse(body: String, at: LatLon? = null): PlaceInfo? = runCatching {
         val elements = Json.parseToJsonElement(body).jsonObject["elements"] as? JsonArray ?: return null
-        val tags = elements.mapNotNull { (it as? JsonObject)?.get("tags") as? JsonObject }
-            .map { t -> t.mapValues { it.value.jsonPrimitive.contentOrNull.orEmpty() } }
-            .maxByOrNull { it.size } ?: return null
-        fromTags(tags)
+        val found = elements.mapNotNull { it as? JsonObject }.mapNotNull { e ->
+            val tags = (e["tags"] as? JsonObject)?.mapValues { it.value.jsonPrimitive.contentOrNull.orEmpty() } ?: return@mapNotNull null
+            tags to distanceM(at, e)
+        }
+        val best = found.minWithOrNull(compareBy<Pair<Map<String, String>, Double>>({ it.second }, { -it.first.size })) ?: return null
+        fromTags(best.first)
     }.getOrNull()
+
+    /** Metres from [at] to a node or to the centre of a way or relation; huge when either is unknown. */
+    private fun distanceM(at: LatLon?, e: JsonObject): Double {
+        if (at == null) return 0.0
+        val pos = (e["center"] as? JsonObject) ?: e
+        val lat = pos["lat"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()
+        val lon = pos["lon"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()
+        return if (lat == null || lon == null) Double.MAX_VALUE else distanceKm(at, LatLon(lat, lon)) * 1000.0
+    }
 
     fun fromTags(tags: Map<String, String>): PlaceInfo {
         fun tag(vararg keys: String) = keys.firstNotNullOfOrNull { k -> tags[k]?.trim()?.takeIf { it.isNotEmpty() } }
@@ -240,13 +261,27 @@ object PlaceCache {
     suspend fun info(at: LatLon, fetch: PlaceFetch): PlaceInfo? {
         val key = PlaceLookup.coord(at.lat) + "," + PlaceLookup.coord(at.lon)
         if (infos.containsKey(key)) return infos[key]
-        val got = try {
-            PlaceLookup.parse(fetch.text(PlaceLookup.url(at)))
-        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return null // offline: not remembered, the next tap tries again
+        var got: PlaceInfo? = null
+        var failed = true
+        // Public Overpass servers are often busy for a few seconds: each round asks every server,
+        // then waits a little longer before the next one. The sheet's own timeout ends it.
+        var pause = 2_000L
+        rounds@ for (round in 0 until 4) {
+            for (server in PlaceLookup.OVERPASS_SERVERS) {
+                try {
+                    got = PlaceLookup.parse(fetch.text(PlaceLookup.url(at, server)), at)
+                    failed = false
+                    break@rounds
+                } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    println("PlaceLookup: ${server.substringAfter("//").substringBefore('/')} failed: $e")
+                }
+            }
+            kotlinx.coroutines.delay(pause)
+            pause *= 2
         }
+        if (failed) return null // offline: not remembered, the next tap tries again
         infos.keep(key, got)
         return got
     }

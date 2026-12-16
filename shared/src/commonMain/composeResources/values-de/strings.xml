@@ -638,7 +638,6 @@
     <string name="plan_leave_text">Die Punkte auf der Karte gehen verloren.</string>
     <string name="plan_leave_discard">Verwerfen</string>
     <string name="plan_leave_keep">Weiter planen</string>
-    <string name="route_mode_more">Mehr</string>
     <string name="ride_source_planned">auf der Karte geplant</string>
     <string name="units_auto">Auto</string>
     <string name="units_note">Automatisch folgt dem Land des Handys: Meilen in den USA und im Vereinigten Königreich, sonst Kilometer.</string>
@@ -1659,7 +1658,7 @@
     <string name="place_photo_open">Foto des Ortes. Öffnet das ganze Bild.</string>
     <string name="place_online_switch">Details und Foto online laden</string>
     <string name="place_loading">Details werden gesucht…</string>
-    <string name="place_no_more">Keine weiteren Details.</string>
+    <string name="place_no_more">Details nicht verfügbar.</string>
     <string name="toll_title">Geschätzte Maut</string>
     <string name="toll_estimate">Maut: etwa %1$s für %2$s mautpflichtige Autobahn (Motorrad).</string>
     <string name="toll_estimate_other">Mautstrecken in Ländern ohne Tarif (%1$s) sind nicht enthalten.</string>
@@ -2160,4 +2159,5 @@
     <string name="nostr_profile_authors_text">Zeigt bei Touren, denen du folgst, Spitzname, Motorrad und Links des Autors. Wenn ausgeschaltet, wird kein Profil gelesen.</string>
     <string name="nostr_author_open">%1$s öffnen</string>
     <string name="whats_new_628_profile">Du kannst deinem öffentlichen Profil jetzt einen Spitznamen, dein Motorrad und, nur wenn du willst, Links zu Instagram, Facebook oder deiner Website hinzufügen. Touren, denen du folgst, zeigen, von wem sie sind. Du findest es in den Nostr-Einstellungen, dort lässt es sich auch ausschalten.</string>
+    <string name="whats_new_629_place_sheet">Tippe auf einen Fotospot oder Aussichtspunkt, und ein Blatt zeigt, was OpenStreetMap weiß: Beschreibung, Höhe, Blickrichtung, Öffnungszeiten und Links, dazu ein Foto mit Urheber und Lizenz, wenn es eines gibt. Es wird nur geladen, wenn du es öffnest, und im Blatt gibt es einen Schalter zum Ausschalten. Auch das Planen ist ruhiger: Der Fahrstil wird nur einmal nach den Stopps gewählt, und Tank- und Aussichtspunkt-Pins bleiben von der Karte, bis du sie in den Kartenebenen einschaltest.</string>
 </resources>

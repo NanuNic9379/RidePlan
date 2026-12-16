@@ -64,6 +64,13 @@ class PlaceLookupTest {
         assertEquals("Q42", info.wikidata)
     }
 
+    @Test fun nearestElementWinsWhenThePositionIsKnown() {
+        val body = """{"elements":[
+            {"type":"node","id":1,"lat":46.0001,"lon":11.0,"tags":{"tourism":"viewpoint","name":"Far","description":"d","ele":"1"}},
+            {"type":"way","id":2,"center":{"lat":46.00001,"lon":11.0},"tags":{"tourism":"attraction","name":"Near"}}]}"""
+        assertEquals("Near", PlaceLookup.parse(body, LatLon(46.0, 11.0))?.name)
+    }
+
     @Test fun emptyOrBrokenAnswerIsNull() {
         assertNull(PlaceLookup.parse("""{"elements":[]}"""))
         assertNull(PlaceLookup.parse("not json"))
@@ -100,6 +107,14 @@ class PlaceLookupTest {
         assertTrue(url.contains("46.12346"))
         assertTrue(url.contains("11.98765"))
         assertTrue(!url.contains("123456789"))
+    }
+
+    @Test fun mirrorIsAskedWithTheSameQuery() {
+        val at = LatLon(45.82608, 9.10039)
+        val mirror = PlaceLookup.OVERPASS_SERVERS[1]
+        val url = PlaceLookup.url(at, mirror)
+        assertTrue(url.startsWith("$mirror?data="))
+        assertEquals(PlaceLookup.url(at).substringAfter("?data="), url.substringAfter("?data="))
     }
 
     @Test fun coordinatesAreRoundedWithoutNoise() {
