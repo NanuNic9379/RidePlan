@@ -2079,7 +2079,7 @@ def flow_key_backup(dev, rep):
     The key is made for real in the emulator's Keystore; nothing is sent. The restore uses the NIP-49 spec vector
     (password "nostr"), so it replaces the key just made with the spec key."""
     f = "key_backup"
-    vector = "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r"
+    vector = "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p"
     dev.seed(ig_profile())
     local = os.path.join(dev.out, "nostr.json")
     with open(local, "w", encoding="utf-8") as fh:

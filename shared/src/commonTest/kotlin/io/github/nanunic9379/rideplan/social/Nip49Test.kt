@@ -14,7 +14,7 @@ class Nip49Test {
     private fun h(hex: String): ByteArray = hex.unhex(hex.length / 2)!!
 
     // The vector of NIP-49 itself: password "nostr", log_n 16.
-    private val specText = "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r"
+    private val specText = "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p"
     private val specKey = "3501454135014541350145413501453fefb02227e449e57cf4d3a3ce05378683"
 
     private fun random(seed: Int) = Random(seed).let { r -> { n: Int -> r.nextBytes(n) } }
