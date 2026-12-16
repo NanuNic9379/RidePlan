@@ -1487,15 +1487,13 @@
     </plurals>
     <!-- Personal history and technique trend (#296 E5) -->
     <string name="history_title">Monat für Monat</string>
-    <string name="history_scope">Die Filter gelten für die Monate unten und für die Entwicklung der Fahrtechnik.</string>
     <string name="history_none">Keine Ausfahrten mit diesen Filtern.</string>
     <string name="history_time_missing">Fahrzeit nicht aufgezeichnet</string>
     <string name="history_partial">aus %1$d von %2$d Ausfahrten</string>
     <string name="history_curves_missing">Kurven: keine Schräglagedaten</string>
     <string name="history_lean_title">Größte Schräglage jeder Kurve</string>
-    <string name="trend_title">Entwicklung der Fahrtechnik</string>
     <string name="trend_intro">Wie sich dein Fahren von Ausfahrt zu Ausfahrt verändert, laut den Sensoren des Handys. Es ist eine Schätzung, kein Urteil darüber, wie sicher du fährst.</string>
-    <string name="trend_scope">Sie nutzt alle deine Ausfahrten, egal welches Jahr oben gewählt ist, aber nur die mit Schräglagedaten und einer ausreichend guten Aufzeichnung.</string>
+    <string name="trend_scope">Sie nutzt alle deine Ausfahrten, egal welches Jahr in der Statistik gewählt ist, aber nur die mit Schräglagedaten und einer ausreichend guten Aufzeichnung.</string>
     <string name="trend_rule">Ein Trend wird nur genannt, wenn er sich vom natürlichen Auf und Ab abhebt (Mann-Kendall-Test, p &lt; 0,1); sonst: kein klarer Trend.</string>
     <string name="trend_bike_unknown">Motorrad nicht angegeben</string>
     <string name="trend_smooth_title">Gleichmäßigkeit</string>
@@ -1506,12 +1504,6 @@
     <string name="trend_speed_text">Das niedrigste Tempo in der Kurve im Vergleich zum Tempo am Kurveneingang: höher heißt, du hast vor der Kurve verzögert statt in ihr.</string>
     <string name="trend_braking_title">Bremsen vor dem Einlenken</string>
     <string name="trend_braking_text">Anteil der Kurven ohne Verzögerung in Schräglage: höher heißt, das Bremsen war vor der Kurve erledigt.</string>
-    <string name="trend_improving">verbessert sich</string>
-    <string name="trend_stable">stabil</string>
-    <string name="trend_worsening">verschlechtert sich</string>
-    <string name="trend_unclear">kein klarer Trend</string>
-    <string name="trend_verdict">Trend: %1$s</string>
-    <string name="trend_chart_ends">Jeder Punkt ist eine Ausfahrt, die älteste links. Die gestrichelte Linie ist der Trend.</string>
     <string name="trend_chart_description">%1$s, von %2$s bis %3$s. %4$s</string>
     <plurals name="history_outings">
         <item quantity="one">%1$d Ausfahrt</item>
@@ -1521,21 +1513,9 @@
         <item quantity="one">%1$d Kurve</item>
         <item quantity="other">%1$d Kurven</item>
     </plurals>
-    <plurals name="trend_based_on">
-        <item quantity="one">Basierend auf %1$d Ausfahrt · %2$s · %3$s</item>
-        <item quantity="other">Basierend auf %1$d Ausfahrten · %2$s · %3$s</item>
-    </plurals>
-    <plurals name="trend_needed">
-        <item quantity="one">Es fehlt noch %1$d Ausfahrt mit Schräglagedaten und guter Aufzeichnung, bevor ein Trend angezeigt wird (bisher %2$d von %3$d).</item>
-        <item quantity="other">Es fehlen noch %1$d Ausfahrten mit Schräglagedaten und guter Aufzeichnung, bevor ein Trend angezeigt wird (bisher %2$d von %3$d).</item>
-    </plurals>
     <plurals name="trend_left_out">
         <item quantity="one">%1$d Ausfahrt mit einem anderen Motorrad oder Straßenbelag bleibt außen vor, damit nur Ähnliches verglichen wird.</item>
         <item quantity="other">%1$d Ausfahrten mit einem anderen Motorrad oder Straßenbelag bleiben außen vor, damit nur Ähnliches verglichen wird.</item>
-    </plurals>
-    <plurals name="trend_metric_missing">
-        <item quantity="one">Es fehlt noch %1$d Ausfahrt mit diesem Wert.</item>
-        <item quantity="other">Es fehlen noch %1$d Ausfahrten mit diesem Wert.</item>
     </plurals>
     <!-- Ride groups (#197) -->
     <string name="group_ride_together">Gemeinsam fahren: Live-Standorte teilen</string>
@@ -1683,18 +1663,15 @@
     <string name="toll_money">%1$s %2$s</string>
 
     <!-- Riding trends over weeks and months (#296) -->
-    <string name="trends_title">Fahrverlauf</string>
     <string name="trends_open">Verlauf über deine Ausfahrten</string>
     <string name="trends_open_text">Schräglage links und rechts, Verzögern in Schräglage und Korrekturen, Woche für Woche oder Monat für Monat.</string>
     <string name="trends_switch">Fahrverlauf anzeigen</string>
     <string name="trends_switch_text">Nur auf diesem Handy berechnet und gespeichert. Nie mit geteilten Touren oder über Nostr gesendet.</string>
-    <string name="trends_off">Der Fahrverlauf ist aus. Schalte ihn oben ein, um zu sehen, wie sich deine Ausfahrten über die Wochen ändern.</string>
+    <string name="trends_off">Der Fahrverlauf ist aus. Schalte ihn unten ein, um zu sehen, wie sich deine Ausfahrten über die Wochen ändern.</string>
     <string name="trends_disclaimer">Schätzungen des Handys, um zu lernen, wie du fährst, keine Messungen und keine Wertung. Nutze sie nie, um an deine Grenzen zu gehen: Straße und Bedingungen entscheiden, nicht eine Zahl.</string>
     <string name="trends_weeks">Wochen</string>
     <string name="trends_months">Monate</string>
     <string name="trends_none">Noch keine Ausfahrt mit Kurven und Schräglage. Schalte Kurven und Schräglage aufzeichnen in den Einstellungen ein und navigiere eine Tour: ihre Kurven erscheinen hier.</string>
-    <string name="trends_one_week">Bisher nur eine Woche mit ausgewerteten Kurven. Die Diagramme erscheinen ab zwei.</string>
-    <string name="trends_one_month">Bisher nur ein Monat mit ausgewerteten Kurven. Die Diagramme erscheinen ab zwei.</string>
     <string name="trends_curves_title">Ausgewertete Kurven</string>
     <string name="trends_curves_text">Wie viele Kurven jeder Zeitraum liefert: mit wenigen Kurven sind die Werte unten unsicher.</string>
     <string name="trends_high_title">Größte Schräglage, links und rechts</string>
@@ -1706,17 +1683,12 @@
     <string name="trends_changes_title">Korrekturen in der Kurve</string>
     <string name="trends_changes_text">Wie oft pro Kurve die Schräglage üblicherweise nachließ und wieder zunahm. Weniger heißt eine flüssigere Linie.</string>
     <string name="trends_latest">Zuletzt: %1$s</string>
-    <string name="trends_latest_sides">Zuletzt: links %1$s, rechts %2$s</string>
     <string name="trends_missing">In diesen Zeiträumen gibt es nicht genug Kurven für diesen Wert.</string>
     <string name="trends_chart_description">%1$s, von %2$s bis %3$s</string>
     <string name="whats_new_496_trends">Fahrverlauf: von den Kurven einer Ausfahrt aus siehst du, wie sich Schräglage links und rechts, Verzögern in Schräglage und Korrekturen Woche für Woche entwickeln. Bleibt auf dem Handy und lässt sich ausschalten.</string>
     <string name="whats_new_500_follow">Von zu Hause mitverfolgen: im Menü Gruppe einen Link teilen, damit Familie und Freunde die Gruppe im Browser auf einer Karte sehen, solange ihr teilt. Verschlüsselt, ohne App und abschaltbar.</string>
     <string name="whats_new_500_sunset">Sonnenuntergangswarnung: Die Tourübersicht zeigt, wann du im Dunkeln ankommst, und die Navigation warnt dich einmal per Sprache, wenn sich deine Ankunft über den Sonnenuntergang hinaus verschiebt. Auf dem Handy berechnet und abschaltbar.</string>
     <string name="whats_new_504_motion">Flüssigere Bildschirme: Seiten, Bereiche und Listen bewegen sich mit kurzen, ruhigen Übergängen, damit du siehst, woher etwas kommt. Während der Fahrt nur sanfte Überblendungen. Abschaltbar in den Einstellungen mit Bewegung reduzieren.</string>
-    <plurals name="trends_based_on">
-        <item quantity="one">Aus %1$d Ausfahrt mit Schräglagedaten.</item>
-        <item quantity="other">Aus %1$d Ausfahrten mit Schräglagedaten.</item>
-    </plurals>
     <plurals name="trends_left_out">
         <item quantity="one">%1$d Ausfahrt ausgelassen: die Aufzeichnung war zu schwach, um ihr zu trauen.</item>
         <item quantity="other">%1$d Ausfahrten ausgelassen: die Aufzeichnung war zu schwach, um ihr zu trauen.</item>
@@ -2160,4 +2132,59 @@
     <string name="nostr_author_open">%1$s öffnen</string>
     <string name="whats_new_628_profile">Du kannst deinem öffentlichen Profil jetzt einen Spitznamen, dein Motorrad und, nur wenn du willst, Links zu Instagram, Facebook oder deiner Website hinzufügen. Touren, denen du folgst, zeigen, von wem sie sind. Du findest es in den Nostr-Einstellungen, dort lässt es sich auch ausschalten.</string>
     <string name="whats_new_629_place_sheet">Tippe auf einen Fotospot oder Aussichtspunkt, und ein Blatt zeigt, was OpenStreetMap weiß: Beschreibung, Höhe, Blickrichtung, Öffnungszeiten und Links, dazu ein Foto mit Urheber und Lizenz, wenn es eines gibt. Es wird nur geladen, wenn du es öffnest, und im Blatt gibt es einen Schalter zum Ausschalten. Auch das Planen ist ruhiger: Der Fahrstil wird nur einmal nach den Stopps gewählt, und Tank- und Aussichtspunkt-Pins bleiben von der Karte, bis du sie in den Kartenebenen einschaltest.</string>
+    <!-- How you ride (#593) -->
+    <string name="how_title">Wie du fährst</string>
+    <string name="how_tab_technique">Technik</string>
+    <string name="how_tab_lean">Schräglage</string>
+    <string name="how_all_bikes">Alle Motorräder</string>
+    <string name="how_all_surfaces">Alle Beläge</string>
+    <string name="how_filter_title">Ausfahrten filtern</string>
+    <string name="how_info_title">Zu diesen Werten</string>
+    <string name="how_estimate">Schätzungen des Handys, keine Wertung</string>
+    <plurals name="how_excluded">
+        <item quantity="one">%1$d Ausfahrt ausgeschlossen</item>
+        <item quantity="other">%1$d Ausfahrten ausgeschlossen</item>
+    </plurals>
+    <string name="how_excluded_title">Warum Ausfahrten ausgeschlossen sind</string>
+    <plurals name="how_based_on">
+        <item quantity="one">Aus %1$d Ausfahrt</item>
+        <item quantity="other">Aus %1$d Ausfahrten</item>
+    </plurals>
+    <plurals name="how_more_outings">
+        <item quantity="one">Noch %1$d Ausfahrt, um es zu sehen</item>
+        <item quantity="other">Noch %1$d Ausfahrten, um es zu sehen</item>
+    </plurals>
+    <plurals name="how_more_weeks">
+        <item quantity="one">Noch %1$d Woche mit Kurven, um es zu sehen</item>
+        <item quantity="other">Noch %1$d Wochen mit Kurven, um es zu sehen</item>
+    </plurals>
+    <plurals name="how_more_months">
+        <item quantity="one">Noch %1$d Monat mit Kurven, um es zu sehen</item>
+        <item quantity="other">Noch %1$d Monate mit Kurven, um es zu sehen</item>
+    </plurals>
+    <string name="trend_sentence_steady">Gleichbleibend: die letzten %1$d Ausfahrten sind wie die ersten %1$d</string>
+    <string name="trend_sentence_improving">Besser: die letzten %1$d Ausfahrten sind besser als die ersten %1$d</string>
+    <string name="trend_sentence_dropping">Schlechter: die letzten %1$d Ausfahrten sind schlechter als die ersten %1$d</string>
+    <string name="trend_sentence_unclear">Bei diesen Ausfahrten noch keine klare Veränderung</string>
+    <string name="trends_sentence_steady">Gleichbleibend: die jüngsten Zeiträume sind wie die ersten</string>
+    <string name="trends_sentence_rising">Steigend: die jüngsten Zeiträume liegen höher als die ersten</string>
+    <string name="trends_sentence_falling">Sinkend: die jüngsten Zeiträume liegen niedriger als die ersten</string>
+    <string name="trend_axis_smooth_good">runder</string>
+    <string name="trend_axis_smooth_bad">ruckelig</string>
+    <string name="trend_axis_consistency_good">wie sonst</string>
+    <string name="trend_axis_consistency_bad">schwankt</string>
+    <string name="trend_axis_speed_good">vorher verzögert</string>
+    <string name="trend_axis_speed_bad">in der Kurve verzögert</string>
+    <string name="trend_axis_braking_good">vorher gebremst</string>
+    <string name="trend_axis_braking_bad">in Schräglage gebremst</string>
+    <string name="trend_words_smooth">%1$s Schräglagenkorrekturen pro Kurve</string>
+    <string name="trend_words_consistency">%1$s° von deiner üblichen Schräglage</string>
+    <string name="trend_words_speed">%1$d von 10 der Einfahrgeschwindigkeit gehalten</string>
+    <string name="trend_words_braking">%1$d von 10 Kurven ohne Bremsen in Schräglage</string>
+    <string name="trend_latest_words">Letzte Ausfahrt: %1$s</string>
+    <string name="trend_worst">Schwächste Ausfahrt: %1$s</string>
+    <string name="trend_band_legend">Graues Band: dein üblicher Bereich</string>
+    <string name="trends_words_slowing">%1$d von 10 Kurven mit Verzögern in Schräglage</string>
+    <string name="trends_highest">Höchster Zeitraum: %1$s</string>
+    <string name="trends_latest_sides">Zuletzt: links %1$s, rechts %2$s</string>
 </resources>

@@ -1762,21 +1762,26 @@ def flow_ig_trends(dev, rep):
         dev.tap_node(tiles, count=False)
         dev.pause(2.0)
         snap(dev, "ig06_0_stats")
-        hit, nodes = dev.scroll_to(T("trends_open"), mode="search", tries=8)
+        # One "How you ride" row (#593): Technique tab first, then the Lean tab.
+        hit, nodes = dev.scroll_to(T("how_title"), mode="search", tries=8)
         if not hit:
-            raise LookupError("trends row not found")
+            raise LookupError("how you ride row not found")
         dev.tap_node(hit, count=False)
         dev.pause(2.5)
-        snap(dev, "ig06_1_trends_weeks")
-        for k in range(1, 5):
+        snap(dev, "ig06_1_how_technique")
+        for k in range(1, 4):
             dev.swipe(dev.w // 2, int(dev.h * 0.78), dev.w // 2, int(dev.h * 0.3))
-            snap(dev, f"ig06_2_trends_scroll{k}", 1.0)
+            snap(dev, f"ig06_2_how_technique_scroll{k}", 1.0)
         dev.swipe(dev.w // 2, int(dev.h * 0.3), dev.w // 2, int(dev.h * 0.85))
         dev.swipe(dev.w // 2, int(dev.h * 0.3), dev.w // 2, int(dev.h * 0.85))
-        hit = find(dev.dump(), T("trends_months"))
+        hit = find(dev.dump(), T("how_tab_lean"))
         if hit:
             dev.tap_node(hit, count=False)
-            snap(dev, "ig06_3_trends_months", 1.5)
+            dev.pause(1.5)
+            snap(dev, "ig06_3_how_lean_weeks")
+            for k in range(1, 4):
+                dev.swipe(dev.w // 2, int(dev.h * 0.78), dev.w // 2, int(dev.h * 0.3))
+                snap(dev, f"ig06_4_how_lean_scroll{k}", 1.0)
     attempt(dev, rep, f, "ig06_trends", trends)
 
 

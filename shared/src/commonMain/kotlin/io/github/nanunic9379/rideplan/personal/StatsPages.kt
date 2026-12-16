@@ -30,14 +30,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.nanunic9379.rideplan.profile.HistoryFilter
 import io.github.nanunic9379.rideplan.profile.Period
 import io.github.nanunic9379.rideplan.profile.PeriodStats
 import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.RideFilter
 import io.github.nanunic9379.rideplan.profile.RideHistory
 import io.github.nanunic9379.rideplan.profile.RideStats
-import io.github.nanunic9379.rideplan.profile.showRidingTrends
 import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.close
@@ -69,9 +67,8 @@ import io.github.nanunic9379.rideplan.resources.stats_time_sub_some
 import io.github.nanunic9379.rideplan.resources.stats_title
 import io.github.nanunic9379.rideplan.resources.stats_typical
 import io.github.nanunic9379.rideplan.resources.stats_typical_sub
-import io.github.nanunic9379.rideplan.resources.trend_title
-import io.github.nanunic9379.rideplan.resources.trends_open
-import io.github.nanunic9379.rideplan.resources.trends_open_text
+import io.github.nanunic9379.rideplan.resources.how_all_bikes
+import io.github.nanunic9379.rideplan.resources.how_title
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.StatsSection
@@ -86,7 +83,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Statistics (#21), calm at a glance (#519): one big number, the km of the period, with how it
  * compares to last year; three tiles; the months (or years) as bars; and rows that open the rest
- * one tap below: favourite rides, month by month, the technique trend and the riding trends.
+ * one tap below: favourite rides, month by month and how you ride.
  * No scores: only what you rode. Computed on the phone.
  */
 @Composable
@@ -109,14 +106,15 @@ fun StatsPage(store: ProfileStore, rides: RideScreenState) {
             if (s.outings == 0) {
                 EmptyState(stringResource(Res.string.stats_none_title), stringResource(Res.string.stats_empty))
                 // The trends span every outing, not the chosen year: keep them when other years have rides.
-                if (all.isNotEmpty()) StatsLinks(store, rides, s, period)
+                if (all.isNotEmpty()) StatsLinks(rides, s, period)
                 return@Column
             }
             StatsHeadline(s)
             StatsTiles(s, rides)
             if (s.showChart) StatsChart(s)
-            StatsLinks(store, rides, s, period)
-            Spacer(Modifier.height(8.dp))
+            StatsLinks(rides, s, period)
+            // Room under the last row for the now-playing bubble.
+            Spacer(Modifier.height(96.dp))
         }
     }
 }
@@ -221,9 +219,9 @@ private fun StatsChart(s: PeriodStats) {
     }
 }
 
-/** The details, one tap below: favourite rides, month by month, technique trend, riding trends. */
+/** The details, one tap below, each a single line: favourite rides, month by month, how you ride. */
 @Composable
-private fun StatsLinks(store: ProfileStore, rides: RideScreenState, s: PeriodStats, period: Period) {
+private fun StatsLinks(rides: RideScreenState, s: PeriodStats, period: Period) {
     RowGroup {
         if (s.repeated.isNotEmpty()) {
             NavRow(AppIcons.Loop, stringResource(Res.string.stats_favourites), trailing = "${s.repeated.size}", onClick = {
@@ -235,25 +233,20 @@ private fun StatsLinks(store: ProfileStore, rides: RideScreenState, s: PeriodSta
             NavRow(AppIcons.Calendar, stringResource(Res.string.history_title), onClick = { rides.open(Dest.StatsDetail(StatsSection.MONTHS, period)) })
             GroupDivider()
         }
-        NavRow(AppIcons.Chart, stringResource(Res.string.trend_title), onClick = { rides.open(Dest.StatsDetail(StatsSection.TECHNIQUE, period)) })
-        // Lean left and right and the other curve figures week by week (#296), unless turned off.
-        if (store.data.settings.showRidingTrends) {
-            GroupDivider()
-            NavRow(AppIcons.Chart, stringResource(Res.string.trends_open), stringResource(Res.string.trends_open_text), onClick = { rides.open(Dest.Trends) })
-        }
+        // The technique trend and the lean trends (#296) are the two tabs of one page (#593).
+        NavRow(AppIcons.Chart, stringResource(Res.string.how_title), onClick = { rides.open(Dest.StatsDetail(StatsSection.HOW_YOU_RIDE, period)) })
     }
 }
 
 /**
  * The pages one tap below the statistics (#519): the rides done again, month by month (#296 E5)
- * and the technique trend, each with the filters it uses.
+ * and how you ride (#593). The last two share one bike and road surface filter.
  */
 @Composable
 fun StatsDetailPage(store: ProfileStore, rides: RideScreenState, section: StatsSection, period: Period) {
     val now = store.time()
     val all = remember(store.data) { RideStats.outings(store.data) }
     val bikes = remember(store.data) { RideFilter.bikes(store.data) }
-    var filter by remember { mutableStateOf(HistoryFilter()) }
     when (section) {
         StatsSection.FAVOURITES -> SubPage(stringResource(Res.string.stats_favourites), onBack = { rides.back() }) {
             val s = remember(store.data, period) { RideStats.of(store.data, period, now) }
@@ -270,14 +263,22 @@ fun StatsDetailPage(store: ProfileStore, rides: RideScreenState, section: StatsS
             }
         }
         StatsSection.MONTHS -> SubPage(stringResource(Res.string.history_title), onBack = { rides.back() }) {
-            val months = remember(all, period, filter) { RideHistory.months(RideStats.inPeriod(all, period, now), filter) }
-            HistoryFilters(bikes, filter) { filter = it }
+            val filter = rides.statsFilter
+            val inPeriod = remember(all, period) { RideStats.inPeriod(all, period, now) }
+            val months = remember(inPeriod, filter) { RideHistory.months(inPeriod, filter) }
+            StatsFilterBar(
+                bikes, filter,
+                bikeLabel = filter.bike ?: stringResource(Res.string.how_all_bikes),
+                surfaceLabel = surfaceFilterText(filter.surface),
+                count = { f -> inPeriod.count { f.matches(it) } },
+                onChange = { rides.statsFilter = it },
+            )
             HistorySection(months)
+            // Room under the last month for the now-playing bubble.
+            Spacer(Modifier.height(96.dp))
         }
-        StatsSection.TECHNIQUE -> SubPage(stringResource(Res.string.trend_title), onBack = { rides.back() }) {
-            HistoryFilters(bikes, filter) { filter = it }
-            TechniqueTrendSection(all, filter)
-        }
+        StatsSection.HOW_YOU_RIDE -> HowYouRidePage(store, rides, startOnLean = false)
+        StatsSection.HOW_YOU_RIDE_LEAN -> HowYouRidePage(store, rides, startOnLean = true)
     }
 }
 

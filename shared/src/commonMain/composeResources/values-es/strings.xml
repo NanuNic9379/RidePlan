@@ -1488,15 +1488,13 @@
     </plurals>
     <!-- Personal history and technique trend (#296 E5) -->
     <string name="history_title">Mes a mes</string>
-    <string name="history_scope">Los filtros se aplican a los meses de abajo y a la evolución de la técnica.</string>
     <string name="history_none">Ninguna salida con estos filtros.</string>
     <string name="history_time_missing">Tiempo en moto no registrado</string>
     <string name="history_partial">de %1$d de %2$d salidas</string>
     <string name="history_curves_missing">Curvas: sin datos de inclinación</string>
     <string name="history_lean_title">Inclinación máxima de cada curva</string>
-    <string name="trend_title">Evolución de la técnica</string>
     <string name="trend_intro">Cómo cambia tu conducción de una salida a otra, según los sensores del teléfono. Es una estimación, no un juicio sobre lo seguro que conduces.</string>
-    <string name="trend_scope">Usa todas tus salidas, sea cual sea el año elegido arriba, pero solo las que tienen datos de inclinación y una grabación suficientemente buena.</string>
+    <string name="trend_scope">Usa todas tus salidas, sea cual sea el año elegido en las estadísticas, pero solo las que tienen datos de inclinación y una grabación suficientemente buena.</string>
     <string name="trend_rule">Solo se indica una tendencia cuando destaca sobre los altibajos naturales (prueba de Mann-Kendall, p &lt; 0,1); si no: sin tendencia clara.</string>
     <string name="trend_bike_unknown">moto no indicada</string>
     <string name="trend_smooth_title">Suavidad</string>
@@ -1507,12 +1505,6 @@
     <string name="trend_speed_text">La velocidad más baja en la curva respecto a la de entrada: más alta significa que frenaste antes de la curva y no dentro.</string>
     <string name="trend_braking_title">Frenar antes de inclinar</string>
     <string name="trend_braking_text">Proporción de curvas sin decelerar mientras ibas inclinado: más alta significa que la frenada terminó antes de la curva.</string>
-    <string name="trend_improving">mejorando</string>
-    <string name="trend_stable">estable</string>
-    <string name="trend_worsening">empeorando</string>
-    <string name="trend_unclear">sin tendencia clara</string>
-    <string name="trend_verdict">Tendencia: %1$s</string>
-    <string name="trend_chart_ends">Cada punto es una salida, la más antigua a la izquierda. La línea discontinua es la tendencia.</string>
     <string name="trend_chart_description">%1$s, de %2$s a %3$s. %4$s</string>
     <plurals name="history_outings">
         <item quantity="one">%1$d salida</item>
@@ -1522,21 +1514,9 @@
         <item quantity="one">%1$d curva</item>
         <item quantity="other">%1$d curvas</item>
     </plurals>
-    <plurals name="trend_based_on">
-        <item quantity="one">Basado en %1$d salida · %2$s · %3$s</item>
-        <item quantity="other">Basado en %1$d salidas · %2$s · %3$s</item>
-    </plurals>
-    <plurals name="trend_needed">
-        <item quantity="one">Falta %1$d salida con datos de inclinación y buena grabación para mostrar una tendencia (por ahora %2$d de %3$d).</item>
-        <item quantity="other">Faltan %1$d salidas con datos de inclinación y buena grabación para mostrar una tendencia (por ahora %2$d de %3$d).</item>
-    </plurals>
     <plurals name="trend_left_out">
         <item quantity="one">%1$d salida con otra moto u otro firme queda fuera, para comparar solo salidas parecidas.</item>
         <item quantity="other">%1$d salidas con otra moto u otro firme quedan fuera, para comparar solo salidas parecidas.</item>
-    </plurals>
-    <plurals name="trend_metric_missing">
-        <item quantity="one">Falta %1$d salida con este dato.</item>
-        <item quantity="other">Faltan %1$d salidas con este dato.</item>
     </plurals>
     <!-- Ride groups (#197) -->
     <string name="group_ride_together">Rodar juntos: compartir posiciones en directo</string>
@@ -1684,18 +1664,15 @@
     <string name="toll_money">%1$s %2$s</string>
 
     <!-- Riding trends over weeks and months (#296) -->
-    <string name="trends_title">Evolución de la conducción</string>
     <string name="trends_open">Evolución en tus salidas</string>
     <string name="trends_open_text">Inclinación a izquierda y derecha, frenar inclinado y correcciones, semana a semana o mes a mes.</string>
     <string name="trends_switch">Mostrar la evolución de la conducción</string>
     <string name="trends_switch_text">Se calcula y se guarda solo en este teléfono. Nunca se envía con las rutas compartidas ni en Nostr.</string>
-    <string name="trends_off">La evolución de la conducción está desactivada. Actívala arriba para ver cómo cambian tus salidas con las semanas.</string>
+    <string name="trends_off">La evolución de la conducción está desactivada. Actívala abajo para ver cómo cambian tus salidas con las semanas.</string>
     <string name="trends_disclaimer">Estimaciones del teléfono para aprender cómo conduces, no medidas ni una puntuación. No las uses nunca para forzar tus límites: deciden la carretera y las condiciones, no un número.</string>
     <string name="trends_weeks">Semanas</string>
     <string name="trends_months">Meses</string>
     <string name="trends_none">Aún no hay salidas con curvas e inclinación. Activa Grabar curvas e inclinación en Ajustes y navega una ruta: sus curvas aparecerán aquí.</string>
-    <string name="trends_one_week">Por ahora solo una semana con curvas analizadas. Los gráficos aparecen a partir de dos.</string>
-    <string name="trends_one_month">Por ahora solo un mes con curvas analizadas. Los gráficos aparecen a partir de dos.</string>
     <string name="trends_curves_title">Curvas analizadas</string>
     <string name="trends_curves_text">Cuántas curvas da cada periodo: con pocas curvas los valores de abajo son poco fiables.</string>
     <string name="trends_high_title">Inclinación máxima, izquierda y derecha</string>
@@ -1707,17 +1684,12 @@
     <string name="trends_changes_title">Correcciones a mitad de curva</string>
     <string name="trends_changes_text">Cuántas veces por curva, normalmente, la inclinación bajó y volvió a subir. Menos significa una trazada más fluida.</string>
     <string name="trends_latest">Último: %1$s</string>
-    <string name="trends_latest_sides">Último: izquierda %1$s, derecha %2$s</string>
     <string name="trends_missing">No hay suficientes curvas en estos periodos para este valor.</string>
     <string name="trends_chart_description">%1$s, de %2$s a %3$s</string>
     <string name="whats_new_496_trends">Evolución de la conducción: desde las curvas de una salida, ve cómo cambian semana a semana la inclinación a izquierda y derecha, frenar inclinado y las correcciones. Se queda en tu teléfono y se puede desactivar.</string>
     <string name="whats_new_500_follow">Seguir desde casa: en el menú Grupo comparte un enlace para que familia y amigos vean al grupo en un mapa en su navegador mientras compartís. Cifrado, sin app y se puede desactivar.</string>
     <string name="whats_new_500_sunset">Avisos de puesta de sol: la ficha de la ruta te dice cuándo llegas de noche y la navegación te avisa una vez, por voz, si la llegada pasa de la puesta de sol. Se calcula en tu teléfono y se puede desactivar.</string>
     <string name="whats_new_504_motion">Pantallas más fluidas: páginas, paneles y listas se mueven con transiciones breves y tranquilas, para que veas de dónde viene cada cosa. Mientras conduces, solo fundidos suaves. Se desactiva en Ajustes con Reducir movimiento.</string>
-    <plurals name="trends_based_on">
-        <item quantity="one">De %1$d salida con datos de inclinación.</item>
-        <item quantity="other">De %1$d salidas con datos de inclinación.</item>
-    </plurals>
     <plurals name="trends_left_out">
         <item quantity="one">%1$d salida excluida: su grabación era demasiado pobre para fiarse.</item>
         <item quantity="other">%1$d salidas excluidas: su grabación era demasiado pobre para fiarse.</item>
@@ -2167,4 +2139,59 @@
     <string name="nostr_author_open">Abrir %1$s</string>
     <string name="whats_new_628_profile">Ahora puedes añadir a tu perfil público un apodo, tu moto y, solo si quieres, enlaces a tu Instagram, Facebook o web. Las rutas que sigues muestran quién las hizo. Está en los ajustes de Nostr, donde también puedes apagarlo.</string>
     <string name="whats_new_629_place_sheet">Toca un punto de foto o un mirador y se abre una ficha con lo que sabe OpenStreetMap: descripción, altitud, dirección de la vista, horarios y enlaces, y una foto con su autor y licencia cuando la hay. Solo se carga cuando la abres, y la ficha tiene un interruptor para apagarla. Planificar también es más tranquilo: el estilo de conducción se elige una sola vez, después de las paradas, y los pines de combustible y miradores no salen en el mapa hasta que los activas en las capas del mapa.</string>
+    <!-- How you ride (#593) -->
+    <string name="how_title">Cómo conduces</string>
+    <string name="how_tab_technique">Técnica</string>
+    <string name="how_tab_lean">Inclinación</string>
+    <string name="how_all_bikes">Todas las motos</string>
+    <string name="how_all_surfaces">Todas las superficies</string>
+    <string name="how_filter_title">Filtrar salidas</string>
+    <string name="how_info_title">Sobre estas cifras</string>
+    <string name="how_estimate">Estimaciones del teléfono, no una puntuación</string>
+    <plurals name="how_excluded">
+        <item quantity="one">%1$d salida excluida</item>
+        <item quantity="other">%1$d salidas excluidas</item>
+    </plurals>
+    <string name="how_excluded_title">Por qué se excluyen salidas</string>
+    <plurals name="how_based_on">
+        <item quantity="one">De %1$d salida</item>
+        <item quantity="other">De %1$d salidas</item>
+    </plurals>
+    <plurals name="how_more_outings">
+        <item quantity="one">%1$d salida más para verlo</item>
+        <item quantity="other">%1$d salidas más para verlo</item>
+    </plurals>
+    <plurals name="how_more_weeks">
+        <item quantity="one">%1$d semana más con curvas para verlo</item>
+        <item quantity="other">%1$d semanas más con curvas para verlo</item>
+    </plurals>
+    <plurals name="how_more_months">
+        <item quantity="one">%1$d mes más con curvas para verlo</item>
+        <item quantity="other">%1$d meses más con curvas para verlo</item>
+    </plurals>
+    <string name="trend_sentence_steady">Estable: las últimas %1$d salidas son como las primeras %1$d</string>
+    <string name="trend_sentence_improving">Mejorando: las últimas %1$d salidas son mejores que las primeras %1$d</string>
+    <string name="trend_sentence_dropping">Bajando: las últimas %1$d salidas son peores que las primeras %1$d</string>
+    <string name="trend_sentence_unclear">Aún no hay un cambio claro en estas salidas</string>
+    <string name="trends_sentence_steady">Estable: los periodos recientes son como los primeros</string>
+    <string name="trends_sentence_rising">Subiendo: los periodos recientes están por encima de los primeros</string>
+    <string name="trends_sentence_falling">Bajando: los periodos recientes están por debajo de los primeros</string>
+    <string name="trend_axis_smooth_good">más suave</string>
+    <string name="trend_axis_smooth_bad">brusco</string>
+    <string name="trend_axis_consistency_good">como siempre</string>
+    <string name="trend_axis_consistency_bad">varía</string>
+    <string name="trend_axis_speed_good">frenado antes</string>
+    <string name="trend_axis_speed_bad">frenado dentro</string>
+    <string name="trend_axis_braking_good">frenó antes</string>
+    <string name="trend_axis_braking_bad">frenó inclinado</string>
+    <string name="trend_words_smooth">%1$s correcciones de inclinación por curva</string>
+    <string name="trend_words_consistency">%1$s° de tu inclinación habitual</string>
+    <string name="trend_words_speed">%1$d de 10 de la velocidad de entrada mantenidos</string>
+    <string name="trend_words_braking">%1$d curvas de 10 sin frenar inclinado</string>
+    <string name="trend_latest_words">Última salida: %1$s</string>
+    <string name="trend_worst">Peor salida: %1$s</string>
+    <string name="trend_band_legend">Banda gris: tu rango habitual</string>
+    <string name="trends_words_slowing">%1$d curvas de 10 con deceleración inclinado</string>
+    <string name="trends_highest">Periodo más alto: %1$s</string>
+    <string name="trends_latest_sides">Último: izquierda %1$s, derecha %2$s</string>
 </resources>
