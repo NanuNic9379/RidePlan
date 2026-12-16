@@ -38,11 +38,11 @@ object WeatherFetch {
      * Wikimedia Commons (API and thumbnails).
      */
     val place = io.github.nanunic9379.rideplan.place.PlaceFetch(
-        text = { url -> requirePlaceUrl(url); plainGet(url, 256 * 1024, readMs = 30_000) },
+        text = { url -> requirePlaceUrl(url); plainGet(url, 256 * 1024, readMs = 25_000) },
         bytes = { url -> requirePlaceUrl(url); getBytes(url, 4 * 1024 * 1024, readMs = 20_000) },
     )
 
-    private val PLACE_HOSTS = setOf("overpass-api.de", "commons.wikimedia.org", "www.wikidata.org", "upload.wikimedia.org", "thumb.wikimedia.org")
+    private val PLACE_HOSTS = setOf("overpass-api.de", "maps.mail.ru", "commons.wikimedia.org", "www.wikidata.org", "upload.wikimedia.org", "thumb.wikimedia.org")
 
     private fun requirePlaceUrl(url: String) {
         val uri = java.net.URI(url)

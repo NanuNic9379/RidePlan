@@ -109,6 +109,14 @@ class PlaceLookupTest {
         assertTrue(!url.contains("123456789"))
     }
 
+    @Test fun mirrorIsAskedWithTheSameQuery() {
+        val at = LatLon(45.82608, 9.10039)
+        val mirror = PlaceLookup.OVERPASS_SERVERS[1]
+        val url = PlaceLookup.url(at, mirror)
+        assertTrue(url.startsWith("$mirror?data="))
+        assertEquals(PlaceLookup.url(at).substringAfter("?data="), url.substringAfter("?data="))
+    }
+
     @Test fun coordinatesAreRoundedWithoutNoise() {
         assertEquals("46.00001", PlaceLookup.coord(46.000012))
         assertEquals("-0.50000", PlaceLookup.coord(-0.5))

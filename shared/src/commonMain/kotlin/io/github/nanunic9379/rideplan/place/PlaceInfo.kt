@@ -54,6 +54,12 @@ data class PlacePhoto(
  */
 object PlaceLookup {
     const val OVERPASS = "https://overpass-api.de/api/interpreter"
+
+    /**
+     * The main public Overpass server often answers "at capacity" in seconds; the VK Maps mirror
+     * (same software, full planet) is slower but answers. Tried in this order.
+     */
+    val OVERPASS_SERVERS = listOf(OVERPASS, "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
     const val COMMONS = "https://commons.wikimedia.org/w/api.php"
     const val WIKIDATA = "https://www.wikidata.org/w/api.php"
     const val THUMB_WIDTH = 640
@@ -62,11 +68,11 @@ object PlaceLookup {
     const val RADIUS_M = 80
 
     /** The request for the tags of the viewpoint (or attraction) at [at], position rounded to about a metre. */
-    fun url(at: LatLon): String {
+    fun url(at: LatLon, server: String = OVERPASS): String {
         val p = "${coord(at.lat)},${coord(at.lon)}"
         val query = "[out:json][timeout:25];" +
             "nwr(around:$RADIUS_M,$p)[tourism~\"^(viewpoint|attraction|picnic_site)\$\"];out tags center 12;"
-        return "$OVERPASS?data=${encode(query)}"
+        return "$server?data=${encode(query)}"
     }
 
     /**
@@ -255,18 +261,18 @@ object PlaceCache {
     suspend fun info(at: LatLon, fetch: PlaceFetch): PlaceInfo? {
         val key = PlaceLookup.coord(at.lat) + "," + PlaceLookup.coord(at.lon)
         if (infos.containsKey(key)) return infos[key]
-        // Overpass often answers "busy": one more try after a short pause.
+        // The main Overpass server often answers "busy": the mirror is asked next.
         var got: PlaceInfo? = null
         var failed = true
-        for (attempt in 0..1) {
+        for (server in PlaceLookup.OVERPASS_SERVERS) {
             try {
-                got = PlaceLookup.parse(fetch.text(PlaceLookup.url(at)), at)
+                got = PlaceLookup.parse(fetch.text(PlaceLookup.url(at, server)), at)
                 failed = false
                 break
             } catch (e: kotlin.coroutines.cancellation.CancellationException) {
                 throw e
             } catch (_: Exception) {
-                if (attempt == 0) kotlinx.coroutines.delay(2_000)
+                // next server
             }
         }
         if (failed) return null // offline: not remembered, the next tap tries again
