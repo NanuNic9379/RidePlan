@@ -270,8 +270,22 @@ class PersonalAreaTest {
         assertEquals(1, counts[RideChip.FAVOURITES])
         assertEquals(1, counts[RideChip.RECEIVED])
         assertEquals(listOf("c"), RideFilter.apply(rides, RideQuery(chip = RideChip.RECEIVED)).map { it.id })
-        assertEquals(listOf("b"), RideFilter.apply(rides, RideQuery(length = LengthFilter.FROM_100_TO_200)).map { it.id })
+        assertEquals(listOf("b", "c"), RideFilter.apply(rides, RideQuery(length = LengthFilter.OVER_100)).map { it.id }.sorted())
+        assertEquals(listOf("b"), RideFilter.apply(rides, RideQuery(length = LengthFilter.custom(100.0, 200.0)!!)).map { it.id })
         assertEquals(listOf("a", "b"), RideFilter.apply(rides, RideQuery(length = LengthFilter.ANY, chip = RideChip.ALL, sort = RideSort.NAME)).take(2).map { it.id })
+    }
+
+    @Test
+    fun lengthBandsDoNotOverlapAndCustomRangeIsInclusive() {
+        val at = { km: Double -> LengthFilter.bands.count { it.matches(km) } }
+        assertEquals(1, at(0.0))
+        assertEquals(1, at(50.0))
+        assertEquals(1, at(100.0))
+        assertEquals(1, at(500.0))
+        assertTrue(LengthFilter.custom(30.0, 80.0)!!.matches(80.0))
+        assertTrue(!LengthFilter.custom(30.0, 80.0)!!.matches(29.9))
+        assertTrue(LengthFilter.custom(30.0, null)!!.matches(900.0))
+        assertNull(LengthFilter.custom(80.0, 30.0))
     }
 
     @Test

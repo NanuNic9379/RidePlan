@@ -299,14 +299,23 @@
     <string name="filter_length">Länge</string>
     <string name="filter_reset">Filter zurücksetzen</string>
     <string name="filter_favourites_only">Nur Favoriten</string>
-    <string name="len_up_100">Bis %1$s</string>
-    <string name="len_100_200">%1$s – %2$s</string>
-    <string name="len_over_200">Über %1$s</string>
+    <string name="len_up">Bis %1$s</string>
+    <string name="len_over">Über %1$s</string>
     <string name="new_ride_explore">Karte erkunden</string>
     <string name="rides_empty_filter">Keine Touren mit diesen Filtern.</string>
     <string name="rides_search">Touren, Orte, Notizen suchen</string>
     <string name="rides_search_clear">Suche löschen</string>
     <string name="rides_sort">Sortieren und filtern</string>
+    <string name="rides_length_all">Alle</string>
+    <string name="rides_length_custom">Eigene…</string>
+    <string name="rides_length_remove">Filter entfernen</string>
+    <string name="len_range_chip">%1$s–%2$s %3$s</string>
+    <string name="rides_custom_title">Eigene Länge</string>
+    <string name="rides_custom_hint">Zeigt nur Touren zwischen diesen beiden Werten. „Bis“ leer lassen für keine Obergrenze.</string>
+    <string name="rides_custom_from">Von</string>
+    <string name="rides_custom_to">Bis</string>
+    <string name="rides_custom_longest">Deine längste Tour: %1$s</string>
+    <string name="rides_custom_cancel">Abbrechen</string>
     <string name="sort_title">Sortieren nach</string>
     <string name="sort_last_opened">Zuletzt geöffnet</string>
     <string name="sort_last_done">Zuletzt gefahren</string>
@@ -528,6 +537,10 @@
     <string name="soon_title">Demnächst</string>
     <string name="soon_friends">Freunde und Gruppen</string>
     <string name="soon_friends_text">Wo die anderen während der Tour sind</string>
+    <plurals name="rides_hidden_by_filter">
+        <item quantity="one">%1$d Tour durch den Filter ausgeblendet</item>
+        <item quantity="other">%1$d Touren durch den Filter ausgeblendet</item>
+    </plurals>
     <plurals name="filter_show">
         <item quantity="one">%1$d Tour anzeigen</item>
         <item quantity="other">%1$d Touren anzeigen</item>
