@@ -42,7 +42,7 @@ object WeatherFetch {
         bytes = { url -> requirePlaceUrl(url); getBytes(url, 4 * 1024 * 1024, readMs = 20_000) },
     )
 
-    private val PLACE_HOSTS = setOf("overpass-api.de", "commons.wikimedia.org", "www.wikidata.org", "upload.wikimedia.org")
+    private val PLACE_HOSTS = setOf("overpass-api.de", "commons.wikimedia.org", "www.wikidata.org", "upload.wikimedia.org", "thumb.wikimedia.org")
 
     private fun requirePlaceUrl(url: String) {
         val uri = java.net.URI(url)

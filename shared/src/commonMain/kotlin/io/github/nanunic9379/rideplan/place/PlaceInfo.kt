@@ -255,13 +255,21 @@ object PlaceCache {
     suspend fun info(at: LatLon, fetch: PlaceFetch): PlaceInfo? {
         val key = PlaceLookup.coord(at.lat) + "," + PlaceLookup.coord(at.lon)
         if (infos.containsKey(key)) return infos[key]
-        val got = try {
-            PlaceLookup.parse(fetch.text(PlaceLookup.url(at)), at)
-        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return null // offline: not remembered, the next tap tries again
+        // Overpass often answers "busy": one more try after a short pause.
+        var got: PlaceInfo? = null
+        var failed = true
+        for (attempt in 0..1) {
+            try {
+                got = PlaceLookup.parse(fetch.text(PlaceLookup.url(at)), at)
+                failed = false
+                break
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (attempt == 0) kotlinx.coroutines.delay(2_000)
+            }
         }
+        if (failed) return null // offline: not remembered, the next tap tries again
         infos.keep(key, got)
         return got
     }
