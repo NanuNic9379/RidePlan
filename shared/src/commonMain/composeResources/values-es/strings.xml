@@ -2186,7 +2186,7 @@
     <string name="trend_axis_braking_bad">frenó inclinado</string>
     <string name="trend_words_smooth">%1$s correcciones de inclinación por curva</string>
     <string name="trend_words_consistency">%1$s° de tu inclinación habitual</string>
-    <string name="trend_words_speed">%1$d de 10 de la velocidad de entrada mantenidos</string>
+    <string name="trend_words_speed">mantuviste el %1$s de la velocidad de entrada</string>
     <string name="trend_words_braking">%1$d curvas de 10 sin frenar inclinado</string>
     <string name="trend_latest_words">Última salida: %1$s</string>
     <string name="trend_worst">Peor salida: %1$s</string>

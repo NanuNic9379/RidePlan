@@ -1762,26 +1762,53 @@ def flow_ig_trends(dev, rep):
         dev.tap_node(tiles, count=False)
         dev.pause(2.0)
         snap(dev, "ig06_0_stats")
-        # One "How you ride" row (#593): Technique tab first, then the Lean tab.
+        surface_chip = T("how_all_surfaces", "surface_dry", "surface_damp", "surface_wet", "surface_mixed", "surface_unknown")
+
+        def filter_sheet(name):
+            """Open the Bike/Surface sheet from a chip, shoot it and close it again."""
+            chip = find(dev.dump(), surface_chip)
+            if not chip:
+                return
+            dev.tap_node(chip, count=False)
+            dev.pause(1.2)
+            snap(dev, name, 1.0)
+            dev.back()
+            dev.pause(1.0)
+
+        # Month by month (#593): stacked bars, then the shared filter sheet.
+        hit, nodes = dev.scroll_to(T("history_title"), mode="search", tries=8)
+        if not hit:
+            raise LookupError("month by month row not found")
+        dev.tap_node(hit, count=False)
+        dev.pause(2.0)
+        snap(dev, "ig06_1_months")
+        filter_sheet("ig06_1_months_filter")
+        dev.swipe(dev.w // 2, int(dev.h * 0.78), dev.w // 2, int(dev.h * 0.3))
+        snap(dev, "ig06_1_months_scroll", 1.0)
+        dev.back()
+        dev.pause(1.5)
+        # One "How you ride" row: Technique tab first, then the Lean tab.
         hit, nodes = dev.scroll_to(T("how_title"), mode="search", tries=8)
         if not hit:
             raise LookupError("how you ride row not found")
         dev.tap_node(hit, count=False)
         dev.pause(2.5)
-        snap(dev, "ig06_1_how_technique")
+        snap(dev, "ig06_2_how_technique")
         for k in range(1, 4):
             dev.swipe(dev.w // 2, int(dev.h * 0.78), dev.w // 2, int(dev.h * 0.3))
             snap(dev, f"ig06_2_how_technique_scroll{k}", 1.0)
-        dev.swipe(dev.w // 2, int(dev.h * 0.3), dev.w // 2, int(dev.h * 0.85))
-        dev.swipe(dev.w // 2, int(dev.h * 0.3), dev.w // 2, int(dev.h * 0.85))
-        hit = find(dev.dump(), T("how_tab_lean"))
-        if hit:
-            dev.tap_node(hit, count=False)
-            dev.pause(1.5)
-            snap(dev, "ig06_3_how_lean_weeks")
-            for k in range(1, 4):
-                dev.swipe(dev.w // 2, int(dev.h * 0.78), dev.w // 2, int(dev.h * 0.3))
-                snap(dev, f"ig06_4_how_lean_scroll{k}", 1.0)
+        for _ in range(4):
+            dev.swipe(dev.w // 2, int(dev.h * 0.3), dev.w // 2, int(dev.h * 0.85))
+        filter_sheet("ig06_2_how_filter")
+        tab = find(dev.dump(), T("how_tab_lean"))
+        if not tab:
+            raise LookupError("lean tab not found")
+        dev.tap_node(tab, count=False)
+        dev.pause(1.5)
+        snap(dev, "ig06_3_how_lean_weeks")
+        for k in range(1, 4):
+            dev.swipe(dev.w // 2, int(dev.h * 0.78), dev.w // 2, int(dev.h * 0.3))
+            snap(dev, f"ig06_3_how_lean_scroll{k}", 1.0)
     attempt(dev, rep, f, "ig06_trends", trends)
 
 

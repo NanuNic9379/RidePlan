@@ -70,7 +70,8 @@ import io.github.nanunic9379.rideplan.resources.history_time_missing
 import io.github.nanunic9379.rideplan.resources.how_all_surfaces
 import io.github.nanunic9379.rideplan.resources.how_based_on
 import io.github.nanunic9379.rideplan.resources.how_excluded
-import io.github.nanunic9379.rideplan.resources.how_excluded_title
+import io.github.nanunic9379.rideplan.resources.how_estimate
+import io.github.nanunic9379.rideplan.resources.trends_disclaimer
 import io.github.nanunic9379.rideplan.resources.how_filter_title
 import io.github.nanunic9379.rideplan.resources.how_info_title
 import io.github.nanunic9379.rideplan.resources.how_more_outings
@@ -316,37 +317,10 @@ private fun StackedBands(bands: List<Int>) {
 @Composable
 internal fun TechniqueTrendSection(r: TechniqueTrendResult?, openOuting: (rideId: String, day: Long) -> Unit) {
     if (r == null) return
-    var info by remember { mutableStateOf(false) }
-    var excluded by remember { mutableStateOf(false) }
-    val explanation = stringResource(Res.string.trend_intro) + "\n\n" + stringResource(Res.string.trend_scope) + "\n\n" + stringResource(Res.string.trend_rule)
-    if (info) InfoDialog(stringResource(Res.string.how_info_title), explanation) { info = false }
-    if (excluded) {
-        InfoDialog(
-            stringResource(Res.string.how_excluded_title),
-            pluralStringResource(Res.plurals.trend_left_out, r.leftOut, r.leftOut),
-        ) { excluded = false }
-    }
     if (r.needed > 0) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                pluralStringResource(Res.plurals.how_more_outings, r.needed, r.needed),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-            InfoButton(stringResource(Res.string.how_info_title)) { info = true }
-        }
+        Text(pluralStringResource(Res.plurals.how_more_outings, r.needed, r.needed), style = MaterialTheme.typography.bodyMedium)
         TrendProgress(r.qualifying, TechniqueTrend.MIN_OUTINGS, "${r.qualifying} / ${TechniqueTrend.MIN_OUTINGS}")
         return
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(pluralStringResource(Res.plurals.how_based_on, r.qualifying, r.qualifying), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        InfoButton(stringResource(Res.string.how_info_title)) { info = true }
-    }
-    if (r.leftOut > 0) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Note(pluralStringResource(Res.plurals.how_excluded, r.leftOut, r.leftOut), Modifier.weight(1f))
-            InfoButton(stringResource(Res.string.how_excluded_title)) { excluded = true }
-        }
     }
     RowGroup {
         r.metrics.forEachIndexed { i, m ->
@@ -354,6 +328,27 @@ internal fun TechniqueTrendSection(r: TechniqueTrendResult?, openOuting: (rideId
             MetricBlock(m, openOuting)
         }
     }
+}
+
+/** The one muted line under the chips (outings, excluded, estimates) and what its (i) explains. */
+internal class TrendSummary(val line: String, val details: String)
+
+/** "7 outings · 1 excluded · phone estimates, not a score", with the reasons behind the (i). */
+@Composable
+internal fun techniqueSummary(r: TechniqueTrendResult?): TrendSummary {
+    val parts = mutableListOf<String>()
+    val details = mutableListOf<String>()
+    if (r != null && r.needed == 0) parts += pluralStringResource(Res.plurals.how_based_on, r.qualifying, r.qualifying)
+    if (r != null && r.leftOut > 0) {
+        parts += pluralStringResource(Res.plurals.how_excluded, r.leftOut, r.leftOut)
+        details += pluralStringResource(Res.plurals.trend_left_out, r.leftOut, r.leftOut)
+    }
+    parts += stringResource(Res.string.how_estimate)
+    details += stringResource(Res.string.trend_intro)
+    details += stringResource(Res.string.trend_scope)
+    details += stringResource(Res.string.trend_rule)
+    details += stringResource(Res.string.trends_disclaimer)
+    return TrendSummary(parts.joinToString(" · "), details.joinToString("\n\n"))
 }
 
 @Composable
@@ -449,7 +444,7 @@ private fun axisBad(m: TechniqueMetric): StringResource = when (m) {
 private fun metricWords(m: TechniqueMetric, v: Double, comma: Boolean): String = when (m) {
     TechniqueMetric.SMOOTHNESS -> stringResource(Res.string.trend_words_smooth, oneDecimal(v, comma))
     TechniqueMetric.CONSISTENCY -> stringResource(Res.string.trend_words_consistency, oneDecimal(v, comma))
-    TechniqueMetric.SPEED_SET_BEFORE -> stringResource(Res.string.trend_words_speed, (v * 10).roundToInt())
+    TechniqueMetric.SPEED_SET_BEFORE -> stringResource(Res.string.trend_words_speed, "${(v * 100).roundToInt()}%")
     TechniqueMetric.BRAKING_BEFORE_LEAN -> stringResource(Res.string.trend_words_braking, (v * 10).roundToInt())
 }
 

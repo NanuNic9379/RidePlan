@@ -29,7 +29,8 @@ import io.github.nanunic9379.rideplan.resources.trends_left_out
 import io.github.nanunic9379.rideplan.resources.trends_set_aside
 import io.github.nanunic9379.rideplan.resources.how_based_on
 import io.github.nanunic9379.rideplan.resources.how_excluded
-import io.github.nanunic9379.rideplan.resources.how_excluded_title
+import io.github.nanunic9379.rideplan.resources.how_estimate
+import io.github.nanunic9379.rideplan.resources.trends_disclaimer
 import io.github.nanunic9379.rideplan.resources.how_more_months
 import io.github.nanunic9379.rideplan.resources.how_more_weeks
 import io.github.nanunic9379.rideplan.resources.trend_band_legend
@@ -73,16 +74,7 @@ internal fun LeanTrendsSection(result: RidingTrendsResult?, span: TrendSpan) {
         Muted(stringResource(Res.string.trends_off))
         return
     }
-    var excluded by remember { mutableStateOf(false) }
     val buckets = result.buckets
-    // Why outings and curves were left out sits behind the (i), one line says how many.
-    val reasons = buildList {
-        if (result.leftOut > 0) add(pluralStringResource(Res.plurals.trends_left_out, result.leftOut, result.leftOut))
-        if (result.setAside > 0) {
-            add(pluralStringResource(Res.plurals.trends_set_aside, result.setAside, result.setAside, RidingTrends.MAX_PLAUSIBLE_LEAN))
-        }
-    }.joinToString("\n\n")
-    if (excluded) InfoDialog(stringResource(Res.string.how_excluded_title), reasons) { excluded = false }
     if (buckets.isEmpty()) Muted(stringResource(Res.string.trends_none))
     if (!result.enough) {
         val need = RidingTrends.MIN_BUCKETS - buckets.size
@@ -90,9 +82,6 @@ internal fun LeanTrendsSection(result: RidingTrendsResult?, span: TrendSpan) {
             buckets.size, RidingTrends.MIN_BUCKETS,
             pluralStringResource(if (span == TrendSpan.WEEK) Res.plurals.how_more_weeks else Res.plurals.how_more_months, need, need),
         )
-    }
-    if (buckets.isNotEmpty()) {
-        Text(pluralStringResource(Res.plurals.how_based_on, result.outings, result.outings), style = MaterialTheme.typography.bodyMedium)
     }
     if (result.enough) {
         val labels = buckets.map { periodLabel(it.start, span) }
@@ -138,16 +127,24 @@ internal fun LeanTrendsSection(result: RidingTrendsResult?, span: TrendSpan) {
             )
         }
     }
-    if (reasons.isNotEmpty()) {
-        if (result.leftOut > 0) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Note(pluralStringResource(Res.plurals.how_excluded, result.leftOut, result.leftOut), Modifier.weight(1f))
-                InfoButton(stringResource(Res.string.how_excluded_title)) { excluded = true }
-            }
-        } else {
-            Muted(reasons)
-        }
+}
+
+/** The one muted line under the chips for the lean trends, and what its (i) explains. */
+@Composable
+internal fun leanSummary(result: RidingTrendsResult?): TrendSummary {
+    val parts = mutableListOf<String>()
+    val details = mutableListOf<String>()
+    if (result != null && result.buckets.isNotEmpty()) parts += pluralStringResource(Res.plurals.how_based_on, result.outings, result.outings)
+    if (result != null && result.leftOut > 0) {
+        parts += pluralStringResource(Res.plurals.how_excluded, result.leftOut, result.leftOut)
+        details += pluralStringResource(Res.plurals.trends_left_out, result.leftOut, result.leftOut)
     }
+    if (result != null && result.setAside > 0) {
+        details += pluralStringResource(Res.plurals.trends_set_aside, result.setAside, result.setAside, RidingTrends.MAX_PLAUSIBLE_LEAN)
+    }
+    parts += stringResource(Res.string.how_estimate)
+    details += stringResource(Res.string.trends_disclaimer)
+    return TrendSummary(parts.joinToString(" · "), details.joinToString("\n\n"))
 }
 
 /** "Latest: 12" or "Latest: left 12°, right 14°". */
