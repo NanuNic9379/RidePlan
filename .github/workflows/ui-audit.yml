@@ -17,7 +17,7 @@ on:
         type: choice
         options: [en, it, de, fr, es]
       flows:
-        description: "Only these flows, comma separated (first_launch,tour,main_map,plan_ride,ride_link,weather,settings,showcase,maintenance,nostr,rides_sort,rides_length,odometer); empty = all"
+        description: "Only these flows, comma separated (first_launch,tour,main_map,plan_ride,ride_link,weather,settings,showcase,maintenance,nostr,rides_sort,rides_length,rides_length_few,odometer); empty = all"
         required: false
         default: ""
       font_scale:

@@ -260,6 +260,8 @@ fun RidesTab(
     val sections = order.associateWith { s -> shown.filter { sectionOf(it) == s } }.filterValues { it.isNotEmpty() }
     // A narrowed list always keeps its tools, so the filter can be cleared again.
     val tools = data.rides.size > RIDES_TOOLS_FROM || q != RideQuery()
+    // The length chip needs less: two different length bands are enough to be worth a filter (#597).
+    val lengthChip = tools || RideFilter.showsLengthChip(data.rides, q)
 
     if (sortSheet) SortSheet(store, q, longestKm = data.rides.maxOfOrNull { it.km } ?: 0.0, onChange = { rides.query = it }, onDismiss = { sortSheet = false }) { candidate ->
         RideFilter.apply(data.rides, candidate, data.bikes) { titles[it.id].orEmpty() }.size
@@ -304,8 +306,8 @@ fun RidesTab(
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
+                if (lengthChip) LengthChip(q, data.rides, onChange = { rides.query = it }, onCustom = { customSheet = true })
                 if (tools) {
-                    LengthChip(q, data.rides, onChange = { rides.query = it }, onCustom = { customSheet = true })
                     IconButton(
                         onClick = { searching = true },
                         modifier = Modifier.size(Touch.Glove),

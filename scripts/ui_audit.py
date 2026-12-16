@@ -2230,6 +2230,32 @@ def flow_rides_length(dev, rep):
     attempt(dev, rep, f, "rides_length_sort_sheet", sort_sheet)
 
 
+def flow_rides_length_few(dev, rep):
+    """Few rides in two length bands (#597): the length chip shows alone, with no search or sort icons."""
+    f = "rides_length_few"
+    prof = ig_profile()
+    base = next(r for r in prof["rides"] if r["id"] == "demo-langhe")
+    prof["rides"] = []
+    for i, (name, km) in enumerate([("Evening loop", 22), ("Long weekend", 140), ("Coffee run", 38)]):
+        extra = {k: v for k, v in base.items() if k not in ("ridden", "version")}
+        extra.update({"id": f"few-{i}", "name": name, "km": km})
+        prof["rides"].append(extra)
+    dev.seed(prof)
+    dev.launch()
+    dev.wait_for(T("nav_map"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+    dev.tap_label(T("nav_rides"), 15, count=False)
+    dev.pause(1.5)
+
+    def chip():
+        snap(dev, "rides_length_few_1_chip", 1.0)
+        dev.tap_label(T("rides_length_all"), 15, count=False)
+        snap(dev, "rides_length_few_2_menu", 1.0)
+
+    attempt(dev, rep, f, "rides_length_few_chip", chip)
+
+
 FLOWS = [
     ("first_launch", flow_first_launch),
     ("tour", flow_tour),
@@ -2248,6 +2274,7 @@ FLOWS = [
     ("settings_search", flow_settings_search),
     ("rides_sort", flow_rides_sort),
     ("rides_length", flow_rides_length),
+    ("rides_length_few", flow_rides_length_few),
     ("maintenance", flow_maintenance),
     ("odometer", flow_odometer),
     ("ride_updated", flow_ride_updated),
