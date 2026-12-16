@@ -121,4 +121,41 @@ class PlaceLookupTest {
         assertEquals("46.00001", PlaceLookup.coord(46.000012))
         assertEquals("-0.50000", PlaceLookup.coord(-0.5))
     }
+
+    private val pin = LatLon(45.0, 9.0)
+
+    @Test fun mapAnswerGivesTheNodeTags() {
+        val body = """{"elements":[
+            {"type":"node","id":1,"lat":45.0001,"lon":9.0001,"tags":{"tourism":"viewpoint","name":"Belvedere","ele":"512 m"}},
+            {"type":"node","id":2,"lat":45.0001,"lon":9.0002,"tags":{"amenity":"bench"}}]}"""
+        val info = assertNotNull(PlaceLookup.parseMap(body, pin))
+        assertEquals("Belvedere", info.name)
+        assertEquals(512.0, info.elevationM)
+    }
+
+    @Test fun mapAnswerPlacesAWayAtTheCentreOfItsNodes() {
+        val body = """{"elements":[
+            {"type":"node","id":10,"lat":45.0002,"lon":9.0},
+            {"type":"node","id":11,"lat":45.0004,"lon":9.0},
+            {"type":"way","id":5,"nodes":[10,11],"tags":{"tourism":"attraction","name":"Faro"}},
+            {"type":"way","id":6,"nodes":[99],"tags":{"tourism":"viewpoint","name":"No nodes"}}]}"""
+        assertEquals("Faro", PlaceLookup.parseMap(body, pin)?.name)
+    }
+
+    @Test fun mapAnswerNearestElementWinsAndFarOnesAreIgnored() {
+        val body = """{"elements":[
+            {"type":"node","id":1,"lat":45.0005,"lon":9.0,"tags":{"tourism":"viewpoint","name":"Far"}},
+            {"type":"node","id":2,"lat":45.0001,"lon":9.0,"tags":{"tourism":"viewpoint","name":"Near"}},
+            {"type":"node","id":3,"lat":45.01,"lon":9.0,"tags":{"tourism":"viewpoint","name":"Outside"}}]}"""
+        assertEquals("Near", PlaceLookup.parseMap(body, pin)?.name)
+        assertNull(PlaceLookup.parseMap("""{"elements":[{"type":"node","id":3,"lat":45.01,"lon":9.0,"tags":{"tourism":"viewpoint"}}]}""", pin))
+        assertNull(PlaceLookup.parseMap("not json", pin))
+    }
+
+    @Test fun mapUrlIsASmallBox() {
+        val url = PlaceLookup.mapUrl(pin)
+        assertTrue(url.startsWith("https://api.openstreetmap.org/api/0.6/map.json?bbox=8.99"))
+        val v = url.substringAfter("bbox=").split(",").map { it.toDouble() }
+        assertTrue(v[2] - v[0] < 0.005 && v[3] - v[1] < 0.005)
+    }
 }
