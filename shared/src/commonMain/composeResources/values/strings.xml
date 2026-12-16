@@ -300,14 +300,23 @@
     <string name="filter_length">Length</string>
     <string name="filter_reset">Clear filters</string>
     <string name="filter_favourites_only">Only favourites</string>
-    <string name="len_up_100">Up to %1$s</string>
-    <string name="len_100_200">%1$s – %2$s</string>
-    <string name="len_over_200">Over %1$s</string>
+    <string name="len_up">Up to %1$s</string>
+    <string name="len_over">Over %1$s</string>
     <string name="new_ride_explore">Explore the map</string>
     <string name="rides_empty_filter">No rides with these filters.</string>
     <string name="rides_search">Search rides, places, notes</string>
     <string name="rides_search_clear">Clear search</string>
     <string name="rides_sort">Sort and filter</string>
+    <string name="rides_length_all">All</string>
+    <string name="rides_length_custom">Custom…</string>
+    <string name="rides_length_remove">Remove the filter</string>
+    <string name="len_range_chip">%1$s–%2$s %3$s</string>
+    <string name="rides_custom_title">Custom length</string>
+    <string name="rides_custom_hint">Show only rides between these two values. Leave “To” empty for no limit.</string>
+    <string name="rides_custom_from">From</string>
+    <string name="rides_custom_to">To</string>
+    <string name="rides_custom_longest">Your longest ride: %1$s</string>
+    <string name="rides_custom_cancel">Cancel</string>
     <string name="sort_title">Sort by</string>
     <string name="sort_last_opened">Last opened</string>
     <string name="sort_last_done">Most recently ridden</string>
@@ -529,6 +538,10 @@
     <string name="soon_title">Coming soon</string>
     <string name="soon_friends">Friends and groups</string>
     <string name="soon_friends_text">Where the others are during the ride</string>
+    <plurals name="rides_hidden_by_filter">
+        <item quantity="one">%1$d ride hidden by the filter</item>
+        <item quantity="other">%1$d rides hidden by the filter</item>
+    </plurals>
     <plurals name="filter_show">
         <item quantity="one">Show %1$d ride</item>
         <item quantity="other">Show %1$d rides</item>

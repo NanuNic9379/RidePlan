@@ -300,14 +300,23 @@
     <string name="filter_length">Longitud</string>
     <string name="filter_reset">Quitar filtros</string>
     <string name="filter_favourites_only">Solo favoritas</string>
-    <string name="len_up_100">Hasta %1$s</string>
-    <string name="len_100_200">%1$s – %2$s</string>
-    <string name="len_over_200">Más de %1$s</string>
+    <string name="len_up">Hasta %1$s</string>
+    <string name="len_over">Más de %1$s</string>
     <string name="new_ride_explore">Explorar el mapa</string>
     <string name="rides_empty_filter">Ninguna ruta con estos filtros.</string>
     <string name="rides_search">Buscar rutas, lugares, notas</string>
     <string name="rides_search_clear">Borrar búsqueda</string>
     <string name="rides_sort">Ordenar y filtrar</string>
+    <string name="rides_length_all">Todas</string>
+    <string name="rides_length_custom">Personalizada…</string>
+    <string name="rides_length_remove">Quitar el filtro</string>
+    <string name="len_range_chip">%1$s–%2$s %3$s</string>
+    <string name="rides_custom_title">Longitud personalizada</string>
+    <string name="rides_custom_hint">Muestra solo las rutas entre estos dos valores. Deja «A» vacío para no poner límite.</string>
+    <string name="rides_custom_from">Desde</string>
+    <string name="rides_custom_to">A</string>
+    <string name="rides_custom_longest">Tu ruta más larga: %1$s</string>
+    <string name="rides_custom_cancel">Cancelar</string>
     <string name="sort_title">Ordenar por</string>
     <string name="sort_last_opened">Últimas abiertas</string>
     <string name="sort_last_done">Hechas más recientemente</string>
@@ -529,6 +538,10 @@
     <string name="soon_title">Próximamente</string>
     <string name="soon_friends">Amigos y grupos</string>
     <string name="soon_friends_text">Dónde están los demás durante la ruta</string>
+    <plurals name="rides_hidden_by_filter">
+        <item quantity="one">%1$d ruta oculta por el filtro</item>
+        <item quantity="other">%1$d rutas ocultas por el filtro</item>
+    </plurals>
     <plurals name="filter_show">
         <item quantity="one">Mostrar %1$d ruta</item>
         <item quantity="other">Mostrar %1$d rutas</item>

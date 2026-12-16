@@ -1,19 +1,24 @@
 package io.github.nanunic9379.rideplan.personal
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,12 +28,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -39,7 +47,9 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -53,10 +63,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.DayPicker
 import io.github.nanunic9379.rideplan.profile.LengthFilter
@@ -66,6 +80,8 @@ import io.github.nanunic9379.rideplan.profile.RideChip
 import io.github.nanunic9379.rideplan.profile.RideFilter
 import io.github.nanunic9379.rideplan.profile.RideQuery
 import io.github.nanunic9379.rideplan.profile.RideSort
+import io.github.nanunic9379.rideplan.profile.of
+import io.github.nanunic9379.rideplan.profile.symbol
 import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.profile.doneText
 import io.github.nanunic9379.rideplan.profile.title
@@ -87,9 +103,9 @@ import io.github.nanunic9379.rideplan.resources.home_empty_title
 import io.github.nanunic9379.rideplan.resources.home_new_ride
 import io.github.nanunic9379.rideplan.resources.home_paste_link
 import io.github.nanunic9379.rideplan.resources.import_open_file
-import io.github.nanunic9379.rideplan.resources.len_100_200
-import io.github.nanunic9379.rideplan.resources.len_over_200
-import io.github.nanunic9379.rideplan.resources.len_up_100
+import io.github.nanunic9379.rideplan.resources.len_over
+import io.github.nanunic9379.rideplan.resources.len_range_chip
+import io.github.nanunic9379.rideplan.resources.len_up
 import io.github.nanunic9379.rideplan.resources.menu_add_home_screen
 import io.github.nanunic9379.rideplan.resources.menu_delete
 import io.github.nanunic9379.rideplan.resources.menu_done
@@ -102,6 +118,16 @@ import io.github.nanunic9379.rideplan.resources.new_ride_explore
 import io.github.nanunic9379.rideplan.resources.plan_on_map
 import io.github.nanunic9379.rideplan.resources.ride_stops
 import io.github.nanunic9379.rideplan.resources.rides_empty_filter
+import io.github.nanunic9379.rideplan.resources.rides_custom_cancel
+import io.github.nanunic9379.rideplan.resources.rides_custom_from
+import io.github.nanunic9379.rideplan.resources.rides_custom_hint
+import io.github.nanunic9379.rideplan.resources.rides_custom_longest
+import io.github.nanunic9379.rideplan.resources.rides_custom_title
+import io.github.nanunic9379.rideplan.resources.rides_custom_to
+import io.github.nanunic9379.rideplan.resources.rides_hidden_by_filter
+import io.github.nanunic9379.rideplan.resources.rides_length_all
+import io.github.nanunic9379.rideplan.resources.rides_length_custom
+import io.github.nanunic9379.rideplan.resources.rides_length_remove
 import io.github.nanunic9379.rideplan.resources.rides_search
 import io.github.nanunic9379.rideplan.resources.rides_search_clear
 import io.github.nanunic9379.rideplan.resources.rides_sort
@@ -132,6 +158,9 @@ import io.github.nanunic9379.rideplan.ui.listItem
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.nanunic9379.rideplan.ui.staggerIn
+import kotlin.math.ceil
+import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -205,7 +234,7 @@ private fun sectionOf(saved: SavedRide): RideSection = when {
  * done). Search and "Sort and filter" show up in the header only once there are many rides.
  * A row opens the ride page; its ⋮ or a long press opens the ride's actions.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun RidesTab(
     store: ProfileStore,
@@ -219,6 +248,7 @@ fun RidesTab(
     val data = store.data
     val q = rides.query
     var sortSheet by remember { mutableStateOf(false) }
+    var customSheet by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(q.text.isNotEmpty()) }
     var actionsFor by remember { mutableStateOf<String?>(null) }
     var shareFor by remember { mutableStateOf<String?>(null) }
@@ -231,9 +261,16 @@ fun RidesTab(
     // A narrowed list always keeps its tools, so the filter can be cleared again.
     val tools = data.rides.size > RIDES_TOOLS_FROM || q != RideQuery()
 
-    if (sortSheet) SortSheet(store, q, onChange = { rides.query = it }, onDismiss = { sortSheet = false }) { candidate ->
+    if (sortSheet) SortSheet(store, q, longestKm = data.rides.maxOfOrNull { it.km } ?: 0.0, onChange = { rides.query = it }, onDismiss = { sortSheet = false }) { candidate ->
         RideFilter.apply(data.rides, candidate, data.bikes) { titles[it.id].orEmpty() }.size
     }
+    if (customSheet) CustomLengthSheet(
+        current = q.length,
+        longestKm = data.rides.maxOfOrNull { it.km } ?: 0.0,
+        count = { len -> RideFilter.apply(data.rides, q.copy(length = len), data.bikes) { titles[it.id].orEmpty() }.size },
+        onApply = { len -> rides.query = q.copy(length = len, chip = RideChip.ALL) },
+        onDismiss = { customSheet = false },
+    )
     actionsFor?.let { id ->
         val saved = data.rides.firstOrNull { it.id == id }
         // The ride went away meanwhile (deleted on another page): the sheet goes with it.
@@ -268,6 +305,7 @@ fun RidesTab(
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 if (tools) {
+                    LengthChip(q, data.rides, onChange = { rides.query = it }, onCustom = { customSheet = true })
                     IconButton(
                         onClick = { searching = true },
                         modifier = Modifier.size(Touch.Glove),
@@ -339,6 +377,196 @@ fun RidesTab(
                 )
             }
             index += list.size
+        }
+        // What the quick filter (the chip) leaves out, with the way back (#597).
+        val quick = !q.length.isAny || q.chip == RideChip.FAVOURITES
+        val hidden = if (quick) RideFilter.apply(data.rides, q.copy(length = LengthFilter.ANY, chip = RideChip.ALL), data.bikes) { titles[it.id].orEmpty() }.size - shown.size else 0
+        if (hidden > 0 && shown.isNotEmpty()) {
+            item(key = "hidden-by-filter") {
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        pluralStringResource(Res.plurals.rides_hidden_by_filter, hidden, hidden) + " · ",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(
+                        onClick = { rides.query = q.copy(length = LengthFilter.ANY, chip = RideChip.ALL) },
+                        modifier = Modifier.heightIn(min = Touch.Min),
+                    ) { Text(stringResource(Res.string.rides_length_remove)) }
+                }
+            }
+        }
+    }
+}
+
+/** "Up to 50 km", "50–100 km", "Over 100 km", or the typed range "30–80 km", in the unit of the settings (#597). */
+@Composable
+private fun lengthLabel(len: LengthFilter): String {
+    val unit = LocalUnits.current.symbol
+    return when {
+        len.maxKm == Double.MAX_VALUE && len.minKm > 0 -> stringResource(Res.string.len_over, distanceText(len.minKm))
+        len.maxKm == Double.MAX_VALUE -> stringResource(Res.string.filter_any)
+        len.minKm == 0.0 && !len.custom -> stringResource(Res.string.len_up, distanceText(len.maxKm))
+        else -> stringResource(Res.string.len_range_chip, distanceNumber(len.minKm), distanceNumber(len.maxKm), unit)
+    }
+}
+
+/**
+ * The quick filter in the title row (#597): "All" with a menu of favourites, the length bands (each
+ * with how many rides it shows) and "Custom…". With a filter on, the chip says which and its × clears it.
+ */
+@Composable
+private fun LengthChip(q: RideQuery, rides: List<SavedRide>, onChange: (RideQuery) -> Unit, onCustom: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val active = !q.length.isAny || q.chip == RideChip.FAVOURITES
+    val label = when {
+        !q.length.isAny -> lengthLabel(q.length)
+        q.chip == RideChip.FAVOURITES -> stringResource(Res.string.chip_favourites)
+        else -> stringResource(Res.string.rides_length_all)
+    }
+    Box {
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+            contentColor = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+            border = if (active) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.height(36.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxHeight().clickable(role = Role.Button) { open = true }
+                        .padding(start = 14.dp, end = if (active) 4.dp else 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    if (!active) Icon(AppIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp).rotate(90f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (active) {
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape)
+                            .clickable(onClickLabel = stringResource(Res.string.rides_length_remove), role = Role.Button) {
+                                onChange(q.copy(length = LengthFilter.ANY, chip = RideChip.ALL))
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_length_remove), modifier = Modifier.size(16.dp)) }
+                }
+            }
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            @Composable
+            fun item(text: String, count: Int, selected: Boolean, onPick: () -> Unit) = DropdownMenuItem(
+                text = { Text(text) },
+                leadingIcon = { RadioButton(selected = selected, onClick = null) },
+                trailingIcon = { Text(count.toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                onClick = { open = false; onPick() },
+                modifier = Modifier.heightIn(min = Touch.Min),
+            )
+            item(stringResource(Res.string.rides_length_all), rides.size, q.length.isAny && q.chip != RideChip.FAVOURITES) {
+                onChange(q.copy(length = LengthFilter.ANY, chip = RideChip.ALL))
+            }
+            item(stringResource(Res.string.chip_favourites), rides.count { it.favourite }, q.length.isAny && q.chip == RideChip.FAVOURITES) {
+                onChange(q.copy(length = LengthFilter.ANY, chip = RideChip.FAVOURITES))
+            }
+            for (band in LengthFilter.bands) {
+                item(lengthLabel(band), rides.count { band.matches(it.km) }, q.length == band) {
+                    onChange(q.copy(length = band, chip = RideChip.ALL))
+                }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.rides_length_custom)) },
+                leadingIcon = { Icon(AppIcons.Tune, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                onClick = { open = false; onCustom() },
+                modifier = Modifier.heightIn(min = Touch.Min),
+            )
+        }
+    }
+}
+
+/**
+ * "Custom…" (#597): from and to in the unit of the settings, a range slider up to the longest ride,
+ * and a button that says how many rides that shows. An empty "To" means no upper limit.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CustomLengthSheet(
+    current: LengthFilter,
+    longestKm: Double,
+    count: (LengthFilter) -> Int,
+    onApply: (LengthFilter) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val units = LocalUnits.current
+    val perKm = units.of(1.0)
+    val top = max(10, ceil(units.of(longestKm)).toInt())
+    var from by remember { mutableStateOf(if (current.custom) units.of(current.minKm).roundToInt().toString() else "") }
+    var to by remember {
+        mutableStateOf(if (current.custom && current.maxKm != Double.MAX_VALUE) units.of(current.maxKm).roundToInt().toString() else "")
+    }
+    val low = (from.toIntOrNull() ?: 0).coerceIn(0, top)
+    val high = (to.toIntOrNull() ?: top).coerceIn(low, top)
+    val candidate = LengthFilter.custom((from.toIntOrNull() ?: 0) / perKm, to.toIntOrNull()?.let { it / perKm })
+    val n = candidate?.let(count) ?: 0
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(
+            Modifier.navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(Res.string.rides_custom_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text(stringResource(Res.string.rides_custom_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = from,
+                    onValueChange = { from = it.filter(Char::isDigit).take(5) },
+                    label = { Text(stringResource(Res.string.rides_custom_from)) },
+                    suffix = { Text(units.symbol) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = Radius.Control,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    value = to,
+                    onValueChange = { to = it.filter(Char::isDigit).take(5) },
+                    label = { Text(stringResource(Res.string.rides_custom_to)) },
+                    suffix = { Text(units.symbol) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = Radius.Control,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            RangeSlider(
+                value = low.toFloat()..high.toFloat(),
+                onValueChange = { r ->
+                    from = r.start.roundToInt().toString()
+                    to = if (r.endInclusive >= top) "" else r.endInclusive.roundToInt().toString()
+                },
+                valueRange = 0f..top.toFloat(),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("0", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(Res.string.rides_custom_longest, distanceText(longestKm)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End,
+                )
+            }
+            Button(
+                onClick = { candidate?.let { onApply(it); onDismiss() } },
+                enabled = candidate != null,
+                modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+                shape = Radius.Control,
+            ) { Text(pluralStringResource(Res.plurals.filter_show, n, n), style = MaterialTheme.typography.titleMedium) }
+            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.rides_custom_cancel))
+            }
         }
     }
 }
@@ -605,8 +833,16 @@ fun StarButton(on: Boolean, onToggle: () -> Unit) {
 /** Sort & filter (#21, #526): order, favourites only, bike and length; the button says how many rides you will see. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun SortSheet(store: ProfileStore, current: RideQuery, onChange: (RideQuery) -> Unit, onDismiss: () -> Unit, count: (RideQuery) -> Int) {
+private fun SortSheet(store: ProfileStore, current: RideQuery, longestKm: Double, onChange: (RideQuery) -> Unit, onDismiss: () -> Unit, count: (RideQuery) -> Int) {
     var q by remember { mutableStateOf(current) }
+    var customSheet by remember { mutableStateOf(false) }
+    if (customSheet) CustomLengthSheet(
+        current = q.length,
+        longestKm = longestKm,
+        count = { len -> count(q.copy(length = len)) },
+        onApply = { len -> q = q.copy(length = len) },
+        onDismiss = { customSheet = false },
+    )
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 16.dp),
@@ -654,17 +890,13 @@ private fun SortSheet(store: ProfileStore, current: RideQuery, onChange: (RideQu
                 ) { q = q.copy(bike = choices[it]) }
             }
             SectionLabel(stringResource(Res.string.filter_length))
+            val lengths = listOf(LengthFilter.ANY) + LengthFilter.bands
+            val customIndex = lengths.size
             ChoiceGrid(
-                LengthFilter.entries.map { len ->
-                    when (len) {
-                        LengthFilter.ANY -> stringResource(Res.string.filter_any)
-                        LengthFilter.UP_TO_100 -> stringResource(Res.string.len_up_100, distanceText(len.maxKm))
-                        LengthFilter.FROM_100_TO_200 -> stringResource(Res.string.len_100_200, distanceText(len.minKm), distanceText(len.maxKm))
-                        LengthFilter.OVER_200 -> stringResource(Res.string.len_over_200, distanceText(len.minKm))
-                    }
-                },
-                LengthFilter.entries.indexOf(q.length),
-            ) { q = q.copy(length = LengthFilter.entries[it]) }
+                lengths.map { len -> if (len.isAny) stringResource(Res.string.filter_any) else lengthLabel(len) } +
+                    (if (q.length.custom) lengthLabel(q.length) else stringResource(Res.string.rides_length_custom)),
+                if (q.length.custom) customIndex else lengths.indexOf(q.length),
+            ) { if (it == customIndex) customSheet = true else q = q.copy(length = lengths[it]) }
             Spacer(Modifier.size(8.dp))
             val n = count(q)
             Button(onClick = { onChange(q); onDismiss() }, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {

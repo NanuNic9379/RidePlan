@@ -2174,6 +2174,61 @@ def flow_rides_sort(dev, rep):
     attempt(dev, rep, f, "rides_sort_recognise_switch", recognise_switch)
 
 
+def flow_rides_length(dev, rep):
+    """The length filter of the Rides list (#597): the chip and its menu, "Custom…", the active filter with its footer."""
+    f = "rides_length"
+    prof = ig_profile()
+    base = next(r for r in prof["rides"] if r["id"] == "demo-langhe")
+    # The list shows its tools from nine rides on: pad the demo list with rides of other lengths.
+    for i, (name, km) in enumerate([("Evening loop", 22), ("Coffee run", 38), ("Lake shore", 65), ("Hill road", 85), ("Long weekend", 140)]):
+        extra = {k: v for k, v in base.items() if k not in ("ridden", "version")}
+        extra.update({"id": f"len-{i}", "name": name, "km": km})
+        prof["rides"].append(extra)
+    dev.seed(prof)
+    dev.launch()
+    dev.wait_for(T("nav_map"), 60)
+    dev.clear_overlays()
+    dev.pause(2.0)
+    dev.tap_label(T("nav_rides"), 15, count=False)
+    dev.pause(1.5)
+
+    def menu():
+        snap(dev, "rides_length_1_chip", 1.0)
+        dev.tap_label(T("rides_length_all"), 15, count=False)
+        snap(dev, "rides_length_2_menu", 1.0)
+
+    def custom():
+        dev.tap_label(T("rides_length_custom"), 15, mode="search", count=False)
+        dev.pause(1.5)
+        dev.tap_label(T("rides_custom_from"), 10, mode="search", count=False)
+        dev.type_text("30")
+        dev.back()
+        dev.tap_label(T("rides_custom_to"), 10, mode="search", count=False)
+        dev.type_text("80")
+        dev.back()
+        snap(dev, "rides_length_3_custom", 1.0)
+
+    def active():
+        show = re.compile(r"(Show|Mostra|Mostrar|Afficher) \d|\d+ Tou\w* anzeigen", re.I)
+        dev.tap_label(show, 10, mode="search", count=False)
+        snap(dev, "rides_length_4_active", 1.5)
+        hidden = re.compile(r"hidden by the filter|nascost\w+ dal filtro|ausgeblendet|ocult\w+ por el filtro|masqu\w+ par le filtre", re.I)
+        hit, _ = dev.scroll_to(hidden, mode="search", tries=6)
+        snap(dev, "rides_length_5_footer", 1.0)
+        if not hit:
+            raise LookupError("hidden-by-filter footer not found")
+
+    def sort_sheet():
+        dev.tap_label(T("rides_sort"), 15, mode="search", count=False)
+        snap(dev, "rides_length_6_sort_sheet", 1.5)
+        dev.back()
+
+    attempt(dev, rep, f, "rides_length_menu", menu)
+    attempt(dev, rep, f, "rides_length_custom", custom)
+    attempt(dev, rep, f, "rides_length_active", active)
+    attempt(dev, rep, f, "rides_length_sort_sheet", sort_sheet)
+
+
 FLOWS = [
     ("first_launch", flow_first_launch),
     ("tour", flow_tour),
@@ -2191,6 +2246,7 @@ FLOWS = [
     ("ig_settings", flow_ig_settings),
     ("settings_search", flow_settings_search),
     ("rides_sort", flow_rides_sort),
+    ("rides_length", flow_rides_length),
     ("maintenance", flow_maintenance),
     ("odometer", flow_odometer),
     ("ride_updated", flow_ride_updated),

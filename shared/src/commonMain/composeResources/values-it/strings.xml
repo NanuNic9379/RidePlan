@@ -299,14 +299,23 @@
     <string name="filter_length">Lunghezza</string>
     <string name="filter_reset">Togli i filtri</string>
     <string name="filter_favourites_only">Solo preferiti</string>
-    <string name="len_up_100">Fino a %1$s</string>
-    <string name="len_100_200">%1$s – %2$s</string>
-    <string name="len_over_200">Oltre %1$s</string>
+    <string name="len_up">Fino a %1$s</string>
+    <string name="len_over">Oltre %1$s</string>
     <string name="new_ride_explore">Esplora la mappa</string>
     <string name="rides_empty_filter">Nessun giro con questi filtri.</string>
     <string name="rides_search">Cerca giri, posti, note</string>
     <string name="rides_search_clear">Cancella ricerca</string>
     <string name="rides_sort">Ordina e filtra</string>
+    <string name="rides_length_all">Tutti</string>
+    <string name="rides_length_custom">Su misura…</string>
+    <string name="rides_length_remove">Togli il filtro</string>
+    <string name="len_range_chip">%1$s–%2$s %3$s</string>
+    <string name="rides_custom_title">Lunghezza su misura</string>
+    <string name="rides_custom_hint">Mostra solo i giri tra questi due valori. Lascia vuoto “A” per nessun limite.</string>
+    <string name="rides_custom_from">Da</string>
+    <string name="rides_custom_to">A</string>
+    <string name="rides_custom_longest">Il giro più lungo: %1$s</string>
+    <string name="rides_custom_cancel">Annulla</string>
     <string name="sort_title">Ordina per</string>
     <string name="sort_last_opened">Ultimi aperti</string>
     <string name="sort_last_done">Fatti più di recente</string>
@@ -528,6 +537,10 @@
     <string name="soon_title">In arrivo</string>
     <string name="soon_friends">Amici e gruppi</string>
     <string name="soon_friends_text">Dove sono gli altri durante il giro</string>
+    <plurals name="rides_hidden_by_filter">
+        <item quantity="one">%1$d giro nascosto dal filtro</item>
+        <item quantity="other">%1$d giri nascosti dal filtro</item>
+    </plurals>
     <plurals name="filter_show">
         <item quantity="one">Mostra %1$d giro</item>
         <item quantity="other">Mostra %1$d giri</item>

@@ -300,14 +300,23 @@
     <string name="filter_length">Longueur</string>
     <string name="filter_reset">Effacer les filtres</string>
     <string name="filter_favourites_only">Favoris uniquement</string>
-    <string name="len_up_100">Jusqu’à %1$s</string>
-    <string name="len_100_200">%1$s – %2$s</string>
-    <string name="len_over_200">Plus de %1$s</string>
+    <string name="len_up">Jusqu’à %1$s</string>
+    <string name="len_over">Plus de %1$s</string>
     <string name="new_ride_explore">Explorer la carte</string>
     <string name="rides_empty_filter">Aucune balade avec ces filtres.</string>
     <string name="rides_search">Chercher balades, lieux, notes</string>
     <string name="rides_search_clear">Effacer la recherche</string>
     <string name="rides_sort">Trier et filtrer</string>
+    <string name="rides_length_all">Toutes</string>
+    <string name="rides_length_custom">Personnalisée…</string>
+    <string name="rides_length_remove">Retirer le filtre</string>
+    <string name="len_range_chip">%1$s–%2$s %3$s</string>
+    <string name="rides_custom_title">Longueur personnalisée</string>
+    <string name="rides_custom_hint">Affiche seulement les balades entre ces deux valeurs. Laisse « À » vide pour aucune limite.</string>
+    <string name="rides_custom_from">De</string>
+    <string name="rides_custom_to">À</string>
+    <string name="rides_custom_longest">Ta balade la plus longue : %1$s</string>
+    <string name="rides_custom_cancel">Annuler</string>
     <string name="sort_title">Trier par</string>
     <string name="sort_last_opened">Dernières ouvertes</string>
     <string name="sort_last_done">Faites récemment</string>
@@ -529,6 +538,10 @@
     <string name="soon_title">Bientôt</string>
     <string name="soon_friends">Amis et groupes</string>
     <string name="soon_friends_text">Où sont les autres pendant la balade</string>
+    <plurals name="rides_hidden_by_filter">
+        <item quantity="one">%1$d balade masquée par le filtre</item>
+        <item quantity="other">%1$d balades masquées par le filtre</item>
+    </plurals>
     <plurals name="filter_show">
         <item quantity="one">Afficher %1$d balade</item>
         <item quantity="other">Afficher %1$d balades</item>

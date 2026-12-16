@@ -8,11 +8,36 @@ enum class RideChip { ALL, TODO, DONE, FAVOURITES, RECEIVED }
 
 enum class RideSort { LAST_OPENED, LAST_DONE, DONE, NOT_DONE, LONGEST, NAME }
 
-enum class LengthFilter(val minKm: Double, val maxKm: Double) {
-    ANY(0.0, Double.MAX_VALUE),
-    UP_TO_100(0.0, 100.0),
-    FROM_100_TO_200(100.0, 200.0),
-    OVER_200(200.0, Double.MAX_VALUE),
+/**
+ * A length range in km (#597): one of the quick bands (up to 50, 50 to 100, over 100) or a custom
+ * one from the "Custom…" sheet. [maxKm] is exclusive for the bands, so a ride of exactly 50 km sits
+ * in one band only, and inclusive for a custom range, so "30 to 80" shows an 80 km ride.
+ */
+data class LengthFilter(
+    val minKm: Double = 0.0,
+    val maxKm: Double = Double.MAX_VALUE,
+    val custom: Boolean = false,
+) {
+    val isAny: Boolean get() = this == ANY
+
+    fun matches(km: Double): Boolean = km >= minKm && (if (custom) km <= maxKm else km < maxKm)
+
+    companion object {
+        val ANY = LengthFilter()
+        val UP_TO_50 = LengthFilter(0.0, 50.0)
+        val FROM_50_TO_100 = LengthFilter(50.0, 100.0)
+        val OVER_100 = LengthFilter(100.0, Double.MAX_VALUE)
+
+        /** The bands of the menu and of "Sort and filter", in order. */
+        val bands: List<LengthFilter> = listOf(UP_TO_50, FROM_50_TO_100, OVER_100)
+
+        /** A range typed by the rider: [toKm] null = no upper limit. Null when it can match nothing. */
+        fun custom(fromKm: Double, toKm: Double?): LengthFilter? {
+            val from = fromKm.coerceAtLeast(0.0)
+            val to = toKm ?: Double.MAX_VALUE
+            return if (to < from) null else LengthFilter(from, to, custom = true)
+        }
+    }
 }
 
 /** What the ride list shows: search text, chip, order, bike and length. */
@@ -58,7 +83,7 @@ object RideFilter {
         val words = q.text.trim().lowercase().split(Regex("""\s+""")).filter { it.isNotEmpty() }
         val shown = rides.filter { r ->
             matchesChip(r, q.chip) &&
-                r.km >= q.length.minKm && r.km < q.length.maxKm &&
+                q.length.matches(r.km) &&
                 (q.bike == null || r.ridden.any { r.bikeName(it, bikes)?.trim().equals(q.bike.trim(), ignoreCase = true) }) &&
                 (words.isEmpty() || searchText(r, title(r)).let { t -> words.all { it in t } })
         }
