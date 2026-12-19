@@ -1,0 +1,190 @@
+{
+ "schema": 1,
+ "generated": "2026-12-19",
+ "fuel": {
+  "AT": {
+   "petrol": 1.649,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "BE": {
+   "petrol": 1.699,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "BG": {
+   "petrol": 1.427,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "CY": {
+   "petrol": 1.504,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "CZ": {
+   "petrol": 1.542,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "DE": {
+   "petrol": 1.933,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "DK": {
+   "petrol": 2.057,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "EE": {
+   "petrol": 1.682,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "ES": {
+   "petrol": 1.463,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "FI": {
+   "petrol": 2.061,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "FR": {
+   "petrol": 1.96,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "GR": {
+   "petrol": 1.881,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "HR": {
+   "petrol": 1.573,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "HU": {
+   "petrol": 1.567,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "IE": {
+   "petrol": 1.772,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "IT": {
+   "petrol": 1.87,
+   "date": "2026-12-18",
+   "source": "mimit"
+  },
+  "LT": {
+   "petrol": 1.651,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "LU": {
+   "petrol": 1.604,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "LV": {
+   "petrol": 1.685,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "MT": {
+   "petrol": 1.34,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "NL": {
+   "petrol": 2.138,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "PL": {
+   "petrol": 1.328,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "PT": {
+   "petrol": 1.843,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "RO": {
+   "petrol": 1.672,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "SE": {
+   "petrol": 1.624,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "SI": {
+   "petrol": 1.409,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  },
+  "SK": {
+   "petrol": 1.533,
+   "date": "2026-12-07",
+   "source": "eu-oil-bulletin"
+  }
+ },
+ "tolls": {
+  "ES": {
+   "perKm": 0.1,
+   "currency": "EUR",
+   "date": "2026-12",
+   "source": "approximate"
+  },
+  "FR": {
+   "perKm": 0.1,
+   "currency": "EUR",
+   "date": "2026-12",
+   "source": "approximate"
+  },
+  "HR": {
+   "perKm": 0.04,
+   "currency": "EUR",
+   "date": "2026-12",
+   "source": "approximate"
+  },
+  "IT": {
+   "perKm": 0.08,
+   "currency": "EUR",
+   "date": "2026-12",
+   "source": "approximate"
+  },
+  "PT": {
+   "perKm": 0.08,
+   "currency": "EUR",
+   "date": "2026-12",
+   "source": "approximate"
+  }
+ },
+ "sources": {
+  "eu-oil-bulletin": {
+   "name": "European Commission, Weekly Oil Bulletin (prices with taxes)",
+   "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
+   "licence": "CC BY 4.0"
+  },
+  "mimit": {
+   "name": "Ministero delle Imprese e del Made in Italy, prezzi carburanti (open data)",
+   "url": "https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti",
+   "licence": "IODL 2.0"
+  },
+  "approximate": {
+   "name": "RidePlan maintainers: approximate per-km rates, not verified against the operators",
+   "url": "https://github.com/NanuNic9379/RidePlan/blob/main/data/toll-rates.json",
+   "licence": "PolyForm-Noncommercial-1.0.0"
+  }
+ }
+}
