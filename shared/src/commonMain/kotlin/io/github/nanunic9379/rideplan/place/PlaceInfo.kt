@@ -336,9 +336,6 @@ object PlaceCache {
     suspend fun load(at: LatLon, fetch: PlaceFetch, attemptMs: Long = 7_000L, rounds: Int = 2, pauseMs: Long = 1_000L): Outcome {
         val key = PlaceLookup.coord(at.lat) + "," + PlaceLookup.coord(at.lon)
         if (infos.containsKey(key)) return infos[key]?.let { Outcome.Found(it) } ?: Outcome.NothingThere
-        val sources: List<suspend () -> PlaceInfo?> =
-            PlaceLookup.OVERPASS_SERVERS.map { server -> { PlaceLookup.parse(fetch.text(PlaceLookup.url(at, server)), at)!!.takeIf { true } } } +
-                listOf<suspend () -> PlaceInfo?> { PlaceLookup.parseMap(fetch.text(PlaceLookup.mapUrl(at)), at) }
         for (round in 0 until rounds) {
             val got = race(at, fetch, attemptMs)
             if (got != null) {
