@@ -33,6 +33,7 @@ import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.route.LocalArea
 import io.github.nanunic9379.rideplan.route.LongRoute
+import io.github.nanunic9379.rideplan.route.StopWindows
 import io.github.nanunic9379.rideplan.route.PublishedArea
 import io.github.nanunic9379.rideplan.route.RoadNotes
 import io.github.nanunic9379.rideplan.route.OfflinePlaces
@@ -642,12 +643,13 @@ class RouteService(context: Context) {
         val valhalla = engineFor(data)
         val language = if (instructions) ValhallaRoute.language(app.resources.configuration.locales[0].toLanguageTag()) else null
         val result = try {
-            LongRoute.compute(
-                stops = ride.stops,
+            // More stops than the engine takes in one request (#631): routed window by window.
+            StopWindows.compute(ride.stops) { windowStops, isFirst -> LongRoute.compute(
+                stops = windowStops,
                 isDistanceLimit = { error ->
                     error is ValhallaException && Regex("""code=154\b""").containsMatchIn(error.message.orEmpty())
                 },
-                startHeading = startHeading,
+                startHeading = startHeading.takeIf { isFirst },
                 isUnplaceable = { it is RouteException && it.error == RouteError.NO_ROUTE },
             ) { stops, heading ->
                 val withAlternatives = alternatives && instructions && ride.stops.size == 2 && stops.size == 2
@@ -679,7 +681,7 @@ class RouteService(context: Context) {
                 // Fast mode (#30): the quickest by estimated time, not by the engine's cost.
                 val extra = FastestRoute.EXTRA_BIASES.mapNotNull { bias -> runCatching { leg(bias) }.getOrNull() }
                 FastestRoute.pick(listOf(default) + extra, withAlternatives)
-            }
+            } }
         } catch (e: ValhallaException) {
             throw RouteException(RouteError.ENGINE, e.message.orEmpty().take(120))
         }
