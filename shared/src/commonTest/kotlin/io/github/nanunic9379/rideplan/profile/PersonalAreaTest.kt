@@ -264,7 +264,7 @@ class PersonalAreaTest {
         assertEquals(listOf("b"), find("CAFE"))
         assertEquals(listOf("b"), find("café"))
         assertEquals(listOf("c"), find("stélvio"))
-        assertEquals(listOf("b", "c"), find("  s  "))
+        assertEquals(listOf("b"), find("  ALP  "))
         assertEquals(emptyList(), find("zzz"))
     }
 
