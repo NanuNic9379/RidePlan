@@ -38,6 +38,19 @@ class PublishPlanTest(unittest.TestCase):
         self.assertEqual(7, len(releases))  # 6001 files / 950
         self.assertEqual([p["id"] for p in m["packs"]], [p["id"] for _, packs in releases for p in packs])
 
+    def test_a_shared_fuel_file_counts_once_per_release(self):
+        m = manifest(cells=0)
+        for i in range(10):
+            m["packs"].append({"id": f"l1-{i}", "level": 1, "bbox": [0, 0, 1, 1], "file": f"l1-{i}-b.zip", "bytes": 5,
+                               "tileBytes": 9, "sha256": "ff", "fuel": {"file": "fuel-l0-1-b.tsv", "bytes": 3, "sha256": "ee"}})
+        releases = publish_planet.plan(m, per_release=6)
+        # Per Release: the packs plus the shared fuel file once, never more than 6 files.
+        for _, packs in releases:
+            self.assertLessEqual(len(publish_planet.release_files(packs)), 6)
+        self.assertEqual([6, 6, 2], [len(publish_planet.release_files(p)) for _, p in releases])
+        # The file is uploaded to every Release holding one of its cells.
+        self.assertTrue(all(("fuel-l0-1-b.tsv", 3) in publish_planet.release_files(p) for _, p in releases))
+
     def test_planet_size_needs_about_thirty_releases(self):
         # ~15,000 packs, ~14,500 of them cells with a fuel list.
         m = manifest(14500)

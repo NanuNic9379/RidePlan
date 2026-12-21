@@ -224,10 +224,19 @@ inside Istanbul, Thessaloniki - Istanbul (junction in Thrace).
 
 Both data workflows also run on a schedule, so the data on the phone is never much older than a
 month: `routing-data.yml` (Italy) on the 1st of the month at 02:00 UTC, `routing-areas.yml` at
-03:00 UTC. The scheduled areas run rebuilds every area whose Release already has a `cells.json`
-(never Italy), with the same matrix limits as a manual run (`fail-fast: false`, `max-parallel: 3`),
+03:00 UTC. The scheduled areas run builds every area of `data/routing-areas.json` that has a
+source, published or not (never Italy; #653: a new area no longer waits for a manual run), with the same matrix limits as a manual run (`fail-fast: false`, `max-parallel: 3`),
 and the index job still runs. What is published does not change.
 
+* **First build of a new area** (Balkans, Turkey...): `gh workflow run routing-areas.yml -f areas=new`
+  builds every area without a Release yet, or name them: `-f areas=balkans,tr`.
+* **Publishing** (#653): `data/release_upload.py` sends the files one at a time, waits and retries
+  when GitHub answers "secondary rate limit" (the Italy runs of 2026-12-08 and 2026-12-09 failed
+  that way with hundreds of uploads at once) and skips what is already in the Release with the same
+  SHA-256, so running the job again resumes. Fuel lists are one file per 4-degree block
+  (`fuel-l0-<block>-<build>.tsv`, a `#cell` section per 1-degree cell) instead of one per cell,
+  about half the files. App versions from before this change read only the per-cell names: they show
+  the stations as unknown on data built after it, and route as before.
 * **Failures**: a failed scheduled run opens a single open issue titled "Data build failed", or
   adds a comment with the run link if one is already open. Close it once the data is rebuilt.
 * **60-day auto-disable**: GitHub turns scheduled workflows off after 60 days without activity in

@@ -24,6 +24,7 @@ on:
       - data/routing-data.json
       - data/routing_data.py
       - data/road_notes.py
+      - data/release_upload.py
 
 permissions:
   contents: read
@@ -166,18 +167,16 @@ jobs:
           fi
           # File names carry the build number: the new files sit next to the old ones until the
           # manifest changes, so a download in progress still finds the files it expects.
-          gh release upload routing-data out/*.zip --clobber
-          gh release upload routing-data out/*.tsv --clobber
-          # Road notes (#13): one file with a fixed name, replaced in place, so never stale.
-          # Uploaded before cells.json, which carries its size and checksum (#61).
-          gh release upload routing-data notes/road-notes.json --clobber
-          # Place index (#90), before cells.json like the road notes.
-          gh release upload routing-data places/places.tsv.gz --clobber
-          gh release upload routing-data out/cells.json --clobber
+          # data/release_upload.py (#653): one file at a time, waits and retries on a rate limit
+          # (the runs of 2026-12-08 and 2026-12-09 failed with "HTTP 403: secondary rate limit"),
+          # and skips what a failed run already sent (same size and SHA-256), so re-running resumes.
+          python3 data/release_upload.py upload routing-data out/*.zip out/*.tsv
+          # Road notes (#13) and the place index (#90): fixed names, replaced in place, so never stale.
+          # Uploaded before cells.json, which carries their size and checksum (#61).
+          python3 data/release_upload.py upload routing-data notes/road-notes.json places/places.tsv.gz
+          python3 data/release_upload.py upload routing-data out/cells.json
           # Then remove the packs and fuel lists of earlier builds (a Release holds at most 1000 files).
-          gh release view routing-data --json assets -q '.assets[].name' \
-            | python3 data/routing_data.py stale out/cells.json \
-            | while read -r name; do gh release delete-asset routing-data "$name" -y; done
+          python3 data/release_upload.py clean routing-data out/cells.json
 
   # A scheduled run that fails opens (or comments on) one "Data build failed" issue.
   report:
