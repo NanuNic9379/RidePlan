@@ -103,7 +103,8 @@ Source: [`pipeline-data.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/
 | Build Valhalla tiles | Engine version pinned by `valhalla-engine` in `gradle/libs.versions.toml`; `data/valhalla_version.py --check` keeps data and app in step |
 | Split into 1-degree grid cells and packs, write `cells.json` | `routing_data.py cells` |
 | Check Release size and file count, publish | `routing_data.py`, `gh release` |
-| Publish the area index (`routing-index`, `areas.json`) | `routing-areas.yml`, job `Index of the areas` |
+| Publish each build as a new Release (draft, checked, then published) | `data/routing_releases.py`, from both workflows |
+| Publish the area index (`areas.json` on the `routing-index-data` branch) and delete older builds | `data/update_index.sh`, job `Index of the areas` in both workflows |
 | Report a failed scheduled run | Opens or updates the "Data build failed" issue |
 
 Schedules: Italy on the 1st of each month at 02:00 UTC, other areas at 03:00 UTC. Procedures and

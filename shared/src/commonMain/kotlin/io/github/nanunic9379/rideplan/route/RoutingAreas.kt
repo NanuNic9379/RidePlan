@@ -109,8 +109,11 @@ data class LocalArea(val id: String, val cells: RoutingCells?, val installed: Se
 data class PublishedArea(val area: RoutingArea, val cells: RoutingCells)
 
 /**
- * The index of the areas (#14), areas.json in the "routing-index" Release, made by
- * routing-areas.yml, and the choice of the area for a ride.
+ * The index of the areas (#14), areas.json made by routing-areas.yml and routing-data.yml, and the
+ * choice of the area for a ride. Since immutable releases (#653) the index lives on the
+ * routing-index-data branch (see [RoutingIndex]) and names, for every area, the Release of its
+ * latest complete build (routing-<area>-<run>-<attempt>), or the old fixed Release until the area
+ * has one.
  */
 object RoutingAreas {
     const val FORMAT = 1
@@ -118,6 +121,9 @@ object RoutingAreas {
     /** Today's Italy: built by routing-data.yml, kept in routing/cells on the phone since #45. */
     const val ITALY = "it"
     const val ITALY_RELEASE = "routing-data"
+
+    /** Italy's builds since immutable releases (#653): routing-it-<run id>-<run attempt>. */
+    val ITALY_BUILD = Regex("""routing-it-[0-9]+-[0-9]+""")
 
     /** What Italy's data holds when its outline is unknown: Italy and San Marino (Vatican City is in no outline). */
     val ITALY_COUNTRIES = setOf("IT", "SM")
@@ -156,8 +162,9 @@ object RoutingAreas {
         val id = getValue("id").jsonPrimitive.content
         val release = getValue("release").jsonPrimitive.content
         require(AREA_ID.matches(id) && RELEASE.matches(release))
-        // Italy's data is in its Release since #45: the index cannot move it elsewhere.
-        require(id != ITALY || release == ITALY_RELEASE)
+        // Italy's data is in routing-data since #45, then in its own builds (#653): the index cannot
+        // move it anywhere else.
+        require(id != ITALY || release == ITALY_RELEASE || ITALY_BUILD.matches(release))
         val bbox = getValue("bbox").jsonArray.map { it.jsonPrimitive.double }
         require(bbox.size == 4 && bbox[0] < bbox[2] && bbox[1] < bbox[3])
         require(bbox[0] >= -180 && bbox[2] <= 180 && bbox[1] >= -90 && bbox[3] <= 90)

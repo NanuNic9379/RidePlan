@@ -2,17 +2,19 @@
 
   python routing_areas.py matrix  AREAS.json "alps,fr"         -> JSON list of the areas to build
   python routing_areas.py config  AREAS.json ID OUT.json       -> config for routing_data.py (sources, bbox)
-  python routing_areas.py release AREAS.json ID                -> Release tag of the area
+  python routing_areas.py release AREAS.json ID                -> the old fixed Release tag of the area
   python routing_areas.py index   AREAS.json POLY_DIR IDS OUT.json
                                                                -> the index the app reads (areas.json)
 
-Every area is an independent build with its own Release and its own cells.json (cells of
-different builds never mix). The build itself is the same as Italy's: routing_data.py splits
-it into packs. Italy (id "it") is still built by routing-data.yml into the "routing-data"
-Release, which older app versions read directly: it is never built from here.
+Every area is an independent build with its own cells.json (cells of different builds never mix).
+Since immutable releases (#653) every build is a new Release, routing-<id>-<run>-<attempt>
+(data/routing_releases.py); "release" in the areas file is the old fixed Release (routing-data,
+routing-alps...), still read when an area has no versioned build yet. The build itself is the same
+as Italy's: routing_data.py splits it into packs. Italy (id "it") is built by routing-data.yml,
+never from here.
 
-The index lists, for every area whose Release already has a cells.json (IDS, comma-separated),
-its Release tag, bounding box and outline (the .poly of the extract as encoded polylines,
+The index lists, for every area with a complete published build (IDS: comma-separated id=tag),
+the tag of that build, its bounding box and outline (the .poly of the extract as encoded polylines,
 same encoding as CountryBorders.kt). Inside the outline the data is complete: the app prefers
 the area whose outline holds every stop of the ride, because the 1-degree cells at the edge of
 an area also exist where only part of their roads was in the extract.
@@ -150,12 +152,18 @@ def outline_bbox(rings):
 
 
 def index_data(areas_list, polys, published):
-    """The index: only areas with a published build, in the order of the areas file."""
+    """The index: only areas with a published build, in the order of the areas file. `published`:
+    {id: Release tag of its latest complete build} (a set of ids: the fixed tag of the areas file)."""
+    if not isinstance(published, dict):
+        published = {i: None for i in published}
     entries = []
     for a in areas_list:
         if a["id"] not in published:
             continue
-        entry = {"id": a["id"], "name": a["name"], "release": a["release"], "bbox": a["bbox"]}
+        tag = published[a["id"]] or a["release"]
+        if not RELEASE.match(tag):
+            sys.exit(f"invalid Release tag for {a['id']}: {tag!r}")
+        entry = {"id": a["id"], "name": a["name"], "release": tag, "bbox": a["bbox"]}
         rings = polys.get(a["id"])
         if rings:
             # Holes are plain rings too: the app uses the even-odd rule.
@@ -166,8 +174,13 @@ def index_data(areas_list, polys, published):
 
 
 def index(path, poly_dir, published_ids, out_path):
-    """POLY_DIR/<id>.poly for every area that has one (a missing outline only means bbox only)."""
-    published = {p.strip() for p in published_ids.split(",") if p.strip()}
+    """POLY_DIR/<id>.poly for every area that has one (a missing outline only means bbox only).
+    IDS: comma-separated "id=tag" (the build to read, data/routing_releases.py published) or bare ids."""
+    published = {}
+    for p in (p.strip() for p in published_ids.replace("\n", ",").split(",")):
+        if p:
+            area_id, _, tag = p.partition("=")
+            published[area_id] = tag or None
     polys = {}
     for a in areas(path):
         try:

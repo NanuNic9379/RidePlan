@@ -8,8 +8,8 @@ flowchart LR
   build[Valhalla tile build<br/>version pinned with the app]
   cells[split into 1 degree grid cells<br/>and packs]
   check[Release size and file count checks]
-  rel[(GitHub Release<br/>cells.json, packs, fuel, road-notes.json)]
-  idx[(Release routing-index<br/>areas.json)]
+  rel[(new GitHub Release per build<br/>draft, checked, then published<br/>cells.json, packs, fuel, road-notes.json)]
+  idx[(branch routing-index-data<br/>areas.json: latest build per area)]
   app[RidePlan app]
   src --> filter
   poly --> cells

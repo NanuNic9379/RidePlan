@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import publish_planet  # noqa: E402
 import routing_areas  # noqa: E402
+import routing_releases  # noqa: E402
 
 
 def manifest(cells=3000, build="local-20261215"):
@@ -60,8 +61,19 @@ class PublishPlanTest(unittest.TestCase):
     def test_tags_follow_the_rules_of_the_app(self):
         for tag, _ in publish_planet.plan(manifest(cells=2000)):
             self.assertRegex(tag, r"^routing-[a-z0-9-]{1,40}$")
-            self.assertTrue(tag.startswith("routing-planet-local-20261215-"))
+            self.assertTrue(tag.startswith("routing-planet-packs-20261215-"))
         self.assertEqual("a-b", publish_planet.build_slug("A_B!"))
+
+    def test_area_release_is_a_versioned_build_the_index_reads(self):
+        # Immutable releases (#653): a new tag per build, never the fixed routing-planet.
+        tag = publish_planet.area_tag("local-20261215")
+        self.assertEqual("routing-planet-20261215-1", tag)
+        self.assertRegex(tag, routing_releases.build_pattern("planet"))
+        # Pack Releases never look like an area build, so neither the index nor cleanup mistakes them.
+        for pack_tag, _ in publish_planet.plan(manifest(cells=10)):
+            self.assertIsNone(routing_releases.build_pattern("planet").match(pack_tag))
+        with self.assertRaises(SystemExit):
+            publish_planet.area_tag("local")
 
     def test_published_manifest_names_the_release_of_every_pack(self):
         m = manifest(cells=600)

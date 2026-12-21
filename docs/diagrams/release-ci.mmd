@@ -8,7 +8,7 @@ flowchart TB
   rel[release.yml<br/>version 0.1.N = commits + 100<br/>signed with repository secrets]
   apk[(Release v0.1.N<br/>APKs per ABI + rideplan-update.json)]
   data[routing-data.yml, routing-areas.yml<br/>manual, monthly, relevant pushes]
-  droad[(Releases routing-*, routing-index)]
+  droad[(Releases routing-area-run-attempt,<br/>branch routing-index-data)]
   pages[GitHub Pages<br/>docs/ folder of main]
   pr --> ci
   pr --> perm

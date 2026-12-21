@@ -1,10 +1,15 @@
 name: Routing data
 
-# Road data for on-phone routing (#3, #45), built from OpenStreetMap with Valhalla and
-# published in the "routing-data" Release.
+# Road data for on-phone routing (#3, #45), built from OpenStreetMap with Valhalla.
+# Immutable releases are on in this repository (#653): every build is published in a NEW Release
+# routing-it-<run id>-<attempt> (draft, filled, checked against cells.json, then published by
+# data/routing_releases.py), then the index (areas.json on the routing-index-data branch) names it
+# and the older Italy builds are deleted, keeping the newest two. The old "routing-data" Release
+# predates immutable releases: it stays as it is, frozen, for the app versions that read it
+# directly, and is never changed or deleted here.
 # One single build for the whole of Italy, then split into 1-degree grid cells (about 100 km):
 # the app downloads only those around the ride, when the user asks, showing the size first.
-# The old whole regions (regions.json and their .tar.gz) stay in the Release for the app
+# The old whole regions (regions.json and their .tar.gz) stay in routing-data for the app
 # versions that still use them: they are neither rebuilt nor touched here.
 # Run by hand, when the pipeline changes, and once a month on a schedule (#70) so the data is
 # never much older than a month; it does not touch the app Releases.
@@ -25,6 +30,8 @@ on:
       - data/routing_data.py
       - data/road_notes.py
       - data/release_upload.py
+      - data/routing_releases.py
+      - data/fetch.sh
 
 permissions:
   contents: read
@@ -62,10 +69,9 @@ jobs:
         run: |
           mkdir -p osm
           url="$(python3 data/routing_data.py source data/routing-data.json)"
-          curl -sSfL --retry 3 -o osm/all.osm.pbf "$url"
-          curl -sSfL --retry 3 -o osm/all.osm.pbf.md5 "${url}.md5"
-          # The mirror publishes this checksum beside its extracts; never build from a partial PBF.
-          python3 data/routing_data.py verify-md5 osm/all.osm.pbf osm/all.osm.pbf.md5
+          # Retries with backoff and resume (#653). The mirror publishes a checksum beside its
+          # extracts: required, a partial or replaced PBF is fetched again, never built.
+          bash data/fetch.sh "$url" osm/all.osm.pbf required
           ls -la osm
       - id: osm
         name: Data date
@@ -144,7 +150,7 @@ jobs:
           # Without it (download failed) the bbox of routing-data.json is used instead.
           outline=""
           poly="$(python3 data/routing_data.py poly data/routing-data.json)"
-          if [ -n "$poly" ] && curl -sSfL --retry 3 -o area.poly "$poly"; then outline="--outline=area.poly"; fi
+          if [ -n "$poly" ] && FETCH_TRIES=4 FETCH_DELAY=15 bash data/fetch.sh "$poly" area.poly; then outline="--outline=area.poly"; fi
           # cells.json lists road-notes.json with its size and SHA-256 (#61).
           python3 data/routing_data.py cells data/routing-data.json data-build/tiles out \
             "${{ github.run_id }}" "${{ steps.osm.outputs.date }}" "$VALHALLA_VERSION" \
@@ -155,35 +161,43 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view routing-data >/dev/null 2>&1; then
-            {
-              echo "Road data for routing on the phone, split into squares of about 100 km."
-              echo "The app downloads them by itself when needed: they need no manual install."
-              echo
-              echo "Data © OpenStreetMap contributors, ODbL licence (https://www.openstreetmap.org/copyright)."
-            } > notes.md
-            gh release create routing-data --target main --prerelease --latest=false \
-              --title "Routing data" --notes-file notes.md
-          fi
-          # File names carry the build number: the new files sit next to the old ones until the
-          # manifest changes, so a download in progress still finds the files it expects.
-          # data/release_upload.py (#653): one file at a time, waits and retries on a rate limit
-          # (the runs of 2026-12-08 and 2026-12-09 failed with "HTTP 403: secondary rate limit"),
-          # and skips what a failed run already sent (same size and SHA-256), so re-running resumes.
-          python3 data/release_upload.py upload routing-data out/*.zip out/*.tsv
-          # Road notes (#13) and the place index (#90): fixed names, replaced in place, so never stale.
-          # Uploaded before cells.json, which carries their size and checksum (#61).
-          python3 data/release_upload.py upload routing-data notes/road-notes.json places/places.tsv.gz
-          python3 data/release_upload.py upload routing-data out/cells.json
-          # Then remove the packs and fuel lists of earlier builds (a Release holds at most 1000 files).
-          python3 data/release_upload.py clean routing-data out/cells.json
+          # data/routing_releases.py (#653): a new Release for this build, created as a draft, every
+          # file uploaded with data/release_upload.py (one at a time, retries on a rate limit, resumes
+          # what a failed attempt sent), checked against cells.json (count, size, SHA-256), then
+          # published. Nothing is ever uploaded to a published Release.
+          tag=$(python3 data/routing_releases.py tag it "${{ github.run_id }}" "${{ github.run_attempt }}")
+          python3 data/routing_releases.py publish "$tag" it \
+            out/*.zip out/*.tsv notes/road-notes.json places/places.tsv.gz out/cells.json \
+            --target="${{ github.sha }}"
+
+  # The index names the new build (shared with routing-areas.yml), then older Italy builds go.
+  index:
+    name: Index of the areas
+    permissions:
+      contents: write
+    needs: [cells]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: routing-index
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Index (routing-index-data branch)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash data/update_index.sh
+      - name: Delete older Italy builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 data/routing_releases.py cleanup it --keep=2
 
   # A scheduled run that fails opens (or comments on) one "Data build failed" issue.
   report:
     name: Report a failed scheduled build
     permissions:
       issues: write
-    needs: [cells]
+    needs: [cells, index]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     steps:
