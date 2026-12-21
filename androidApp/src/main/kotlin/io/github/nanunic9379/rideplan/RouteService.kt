@@ -648,6 +648,7 @@ class RouteService(context: Context) {
                     error is ValhallaException && Regex("""code=154\b""").containsMatchIn(error.message.orEmpty())
                 },
                 startHeading = startHeading,
+                isUnplaceable = { it is RouteException && it.error == RouteError.NO_ROUTE },
             ) { stops, heading ->
                 val withAlternatives = alternatives && instructions && ride.stops.size == 2 && stops.size == 2
                 fun leg(highwayBias: Double?): ValhallaRoute.Result {
