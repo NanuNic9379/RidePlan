@@ -5,6 +5,8 @@ android-compileSdkMinor = "2"
 android-minSdk = "26"
 android-targetSdk = "36"
 androidx-activity = "1.10.1"
+# System splash on every Android version (Android 12+ API, back-ported), with the animated icon
+core-splashscreen = "1.2.0"
 compose-multiplatform = "1.13.0"
 compose-material3 = "1.12.0-alpha03"
 kotlin = "2.5.0"
@@ -31,6 +33,7 @@ robolectric = "4.18.1"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "core-splashscreen" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3" }

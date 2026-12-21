@@ -23,6 +23,11 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.view.accessibility.AccessibilityManager
+import androidx.core.splashscreen.SplashScreen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import io.github.nanunic9379.rideplan.ui.OpeningIntroGate
 import android.os.LocaleList
 import android.provider.Settings
 import androidx.activity.SystemBarStyle
@@ -343,6 +348,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The orange splash with the nodding helmet (Theme.RidePlan.Starting): gone as soon as the
+        // first frame is drawn, never held on screen to wait for anything.
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         RideMapNetwork.configure(this) // before the first map
         VoskModels.init(this)
@@ -408,6 +416,7 @@ class MainActivity : ComponentActivity() {
                 rides.panelOpen = savedInstanceState.getBoolean(STATE_PANEL, true)
             }
         }
+        if (fresh) decideOpeningIntro(splash, savedInstanceState)
         cleanUnusedMapData()
         session.watchAutoData { navigation.lastKnownPosition() }
         val backupActions = BackupActions(
@@ -614,6 +623,8 @@ class MainActivity : ComponentActivity() {
                 friendsFeed = remember { DebugFriends.feed(intent) ?: session.liveShare.feed },
                 liveShare = session.liveShare,
                 inPictureInPicture = inPictureInPicture,
+                openingIntro = session.openingIntro,
+                onOpeningIntroDone = { session.openingIntro = false },
                 overlay = {
                     UpdateOverlay(
                         checkAtStart = store.data.settings.checkUpdates,
@@ -628,6 +639,45 @@ class MainActivity : ComponentActivity() {
         if (intent?.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection()
         else if (savedInstanceState == null) handle(intent)
         keepRideShortcutsInSync()
+    }
+
+    /**
+     * The opening animation plays on a cold start from the launcher only: the first activity of a
+     * new process, opened from its icon, with the switch on in Settings and nothing that asks for
+     * stillness (animations removed, Battery Saver, TalkBack) or for speed (a navigation going
+     * on). Back from the background, a rotation, a link or a notification start the app at once.
+     * The app loads under the animation meanwhile, so it adds no wait of its own.
+     */
+    private fun decideOpeningIntro(splash: SplashScreen, savedInstanceState: Bundle?) {
+        val coldStart = !openingIntroClaimed && savedInstanceState == null
+        openingIntroClaimed = true
+        val launcher = intent?.let { it.action == Intent.ACTION_MAIN && it.hasCategory(Intent.CATEGORY_LAUNCHER) } == true
+        val settings = store.data.settings
+        val animationsOff = runCatching {
+            Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        }.getOrDefault(false)
+        val play = OpeningIntroGate.shouldPlay(
+            coldStart = coldStart,
+            fromLauncher = launcher,
+            enabled = settings.openingAnimation,
+            reducedMotion = settings.reduceMotion || animationsOff,
+            powerSaving = getSystemService(PowerManager::class.java)?.isPowerSaveMode == true,
+            screenReader = getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true,
+            navigating = rides.navigating,
+        )
+        session.openingIntro = play
+        if (!play) return
+        // The splash helmet fades into the orange of the animation, which draws its own helmet later.
+        splash.setOnExitAnimationListener { provider ->
+            val icon = provider.iconView
+            icon.animate()
+                .alpha(0f)
+                .scaleX(1.15f)
+                .scaleY(1.15f)
+                .setDuration(220L)
+                .withEndAction { provider.remove() }
+                .start()
+        }
     }
 
     /** Resolve a readable default name for a map-planned ride; null keeps the existing fallback. */
@@ -658,6 +708,8 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        // A link, a notification or a shortcut wants a screen now: the opening animation gives way.
+        session.openingIntro = false
         if (intent.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection() else handle(intent)
     }
 
@@ -1462,6 +1514,8 @@ class MainActivity : ComponentActivity() {
         }
 }
 
+/** The first activity of this process already decided about the opening animation. */
+private var openingIntroClaimed = false
 private const val STATE_RIDE = "ride"
 private const val STATE_PANEL = "panel"
 private const val ACTION_OPEN_RIDE = "io.github.nanunic9379.rideplan.OPEN_RIDE"

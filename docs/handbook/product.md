@@ -42,6 +42,12 @@ rider with no servers of ours, offline first, open formats (GPX), no data collec
 
 On first start the app offers a short guided tour, which can be reopened from You, About and updates.
 
+Opened from its icon when it is not already running (a cold start), the app plays a short opening
+animation of its logo (about 5 s, tap anywhere to skip) while it loads underneath. It does not play
+when the app comes back from the background, after a rotation, when a link, notification or shortcut
+opens it, during a navigation, with animations removed or Reduce motion on, with Battery Saver on or
+with TalkBack on. The system splash before it is orange with the helmet nodding and closing its visor.
+
 Flows in detail: [Data flows](data-flows.md).
 
 ## Shipped capabilities and where they are described
@@ -75,6 +81,7 @@ In the app every setting is one line (`SettingRow`): its name and a switch or it
 |---|---|---|
 | Units | Automatic | Km or miles, from the phone country when automatic |
 | Theme | System | System, light or dark; app screens only |
+| Opening animation | On | The logo animation on a cold start from the app icon |
 | Map colours | Follow daylight | Light map by day, dark from civil dusk to civil dawn (sun 6° below the horizon) at the phone's position, else the map centre or the ride start, checked every minute; or always light, always dark. Without any position the map follows the theme |
 | Download only on Wi-Fi | On | Road data can weigh tens of MB |
 | Check for updates at start | On | GitHub flavor only |

@@ -3,6 +3,8 @@ package io.github.nanunic9379.rideplan
 import android.app.Application
 import android.content.Context
 import android.net.ConnectivityManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,6 +43,11 @@ class Session(app: Application) : AndroidViewModel(app) {
     var routeJob: Job? = null
     /** Created by the first activity, then shared by the next ones. */
     var store: ProfileStore? = null
+    /**
+     * The opening animation is on screen (ui/OpeningIntro.kt): decided once, on the cold start,
+     * and kept here so a rotation in the middle neither restarts it nor shows it again.
+     */
+    var openingIntro by androidx.compose.runtime.mutableStateOf(false)
     /** The automatic cleanup of unused map data already ran in this run of the app (#266). */
     var mapCleanupDone = false
     /**

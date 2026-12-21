@@ -2,4 +2,6 @@
 <resources>
     <!-- Light "background" of ui/Theme.kt. -->
     <color name="window_background">#FFFFF8F5</color>
+    <!-- Background of the system splash and of the opening animation (ui/OpeningIntro.kt). -->
+    <color name="splash_orange">#FFFF8A1F</color>
 </resources>

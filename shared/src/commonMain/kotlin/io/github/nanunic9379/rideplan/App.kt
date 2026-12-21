@@ -230,6 +230,12 @@ fun App(
     liveShare: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
     /** The app is in the small floating window (#439): navigation shows only the next turn. */
     inPictureInPicture: Boolean = false,
+    /**
+     * The opening animation plays over the app, which loads underneath meanwhile; the platform
+     * decides when (a cold start from the launcher icon, see [io.github.nanunic9379.rideplan.ui.OpeningIntroGate]).
+     */
+    openingIntro: Boolean = false,
+    onOpeningIntroDone: () -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     // Sharing never outlives the navigation (#199).
@@ -275,7 +281,8 @@ fun App(
         // The last crash (#388): asked once per start; nothing is sent unless the rider shares it.
         platform?.crashReport?.let { crash ->
             var askedAlready by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-            if (crash.enabled && crash.pending && !askedAlready) {
+            // Dialogs wait for the opening animation: a window would cover it.
+            if (crash.enabled && crash.pending && !askedAlready && !openingIntro) {
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { askedAlready = true },
                     title = { Text(stringResource(Res.string.crash_report_title)) },
@@ -469,7 +476,7 @@ fun App(
                     io.github.nanunic9379.rideplan.personal.RideReportHost(store, reportActions, waiting) { pendingReport = null }
                 }
                 platform?.whatsNew?.let { actions ->
-                    if (actions.isOpen) {
+                    if (actions.isOpen && !openingIntro) {
                         WhatsNewDialog(
                             actions.releases,
                             onDismiss = actions::dismiss,
@@ -491,11 +498,12 @@ fun App(
                         store.update { it.copy(settings = it.settings.copy(tourPending = false)) }
                         if (open) rides.openTour() else rides.tourOpen = false
                     }
-                    if (TourCatalog.shouldOffer(store.data.settings.tourPending, whatsNewOpen, rides.navigating, rides.tourOpen)) {
+                    if (!openingIntro && TourCatalog.shouldOffer(store.data.settings.tourPending, whatsNewOpen, rides.navigating, rides.tourOpen)) {
                         TourOfferDialog(onStart = { answerTour(true) }, onLater = { answerTour(false) })
                     }
                 }
                 if (touring) TourOverlay(rides, tourTargets, onClose = { rides.tourOpen = false })
+                if (openingIntro) io.github.nanunic9379.rideplan.ui.OpeningIntro(onFinished = onOpeningIntroDone)
             }
           }
         }

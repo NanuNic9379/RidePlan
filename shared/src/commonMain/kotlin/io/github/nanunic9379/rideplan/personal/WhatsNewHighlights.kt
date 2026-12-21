@@ -59,6 +59,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_629_place_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
+import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -323,6 +324,11 @@ object WhatsNewHighlights {
             780,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_780_ride_display)),
             offersTour = true,
+        ),
+        // A short opening animation of the logo on a cold start from the launcher, with a switch in Settings.
+        WhatsNewRelease(
+            793,
+            listOf(Highlight(AppIcons.Play, Res.string.whats_new_793_opening)),
         ),
     )
 
