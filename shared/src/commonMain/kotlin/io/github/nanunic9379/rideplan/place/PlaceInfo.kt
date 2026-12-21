@@ -358,7 +358,7 @@ object PlaceCache {
                     kotlinx.coroutines.withTimeoutOrNull(attemptMs) {
                         if (isMap) {
                             val body = fetch.text(PlaceLookup.mapUrl(at))
-                            Answer(PlaceLookup.parseMap(body, at))
+                            if (PlaceLookup.isAnswer(body)) Answer(PlaceLookup.parseMap(body, at)) else null
                         } else {
                             val body = fetch.text(PlaceLookup.url(at, server))
                             // A body that is not an Overpass answer (an "at capacity" page) is a failure, not "nothing here".

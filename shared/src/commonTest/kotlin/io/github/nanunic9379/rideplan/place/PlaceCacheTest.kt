@@ -9,6 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class PlaceCacheTest {
     private val body = """{"elements":[{"type":"node","id":1,"lat":10.0,"lon":10.0,"tags":{"tourism":"viewpoint","name":"Belvedere"}}]}"""
     private val noBytes: suspend (String) -> ByteArray = { ByteArray(0) }
