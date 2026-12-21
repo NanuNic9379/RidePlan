@@ -626,7 +626,7 @@ fun NavigationScreen(
         NavLayers(session.ride, session.navigator.route.line, pose, showDot = !locked, guide = session.guide?.route?.line?.points.orEmpty())
         ZtlLayer(ztl)
         SpeedCameraLayer(cameras)
-        friends?.let { FriendMarkerLayers(it.friends) }
+        friends?.let { FriendMarkerLayers(it.friends, glide = !session.saving) }
     }
     // Follows the rider until the map is moved by hand or "Route" is tapped (#37).
     var follow by remember { mutableStateOf(true) }
