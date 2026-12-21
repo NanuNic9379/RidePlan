@@ -696,6 +696,7 @@ private fun RideRow(saved: SavedRide, title: String, updated: Boolean, onOpen: (
                         )
                     }
                 }
+                saved.placesLabel?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 Text(rideLine(saved, withStops = true), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (saved.ridden.isNotEmpty()) {
                     Text(doneText(saved), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

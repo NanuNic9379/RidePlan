@@ -76,6 +76,48 @@ object PlaceIndex {
         return best(hits, limit)
     }
 
+    /** How far from a point a settlement of each kind still names it (#612), in km. */
+    private fun reach(kind: PlaceKind): Double? = when (kind) {
+        PlaceKind.CITY, PlaceKind.TOWN -> 12.0
+        PlaceKind.VILLAGE -> 5.0
+        PlaceKind.HAMLET -> 2.0
+        else -> null
+    }
+
+    /**
+     * The settlement each of [points] is in or next to (#612), offline: the nearest city, town,
+     * village or hamlet within its reach, by its local name; null where there is none. One pass
+     * over [lines] (the whole file, header first) for all the points. [best] carries the
+     * candidates of earlier areas so several indexes can be read one after the other.
+     */
+    fun nearest(lines: Sequence<String>, points: List<LatLon>, best: MutableList<Pair<Double, String>?> = MutableList(points.size) { null }): List<String?> {
+        var first = true
+        for (line in lines) {
+            if (first) {
+                require(readable(line)) { "Unknown place index format" }
+                first = false
+                continue
+            }
+            val cols = line.split('\t')
+            if (cols.size < 5) continue
+            val kind = PlaceKind.of(cols[2]) ?: continue
+            val max = reach(kind) ?: continue
+            val lat = cols[0].toDoubleOrNull() ?: continue
+            val lon = cols[1].toDoubleOrNull() ?: continue
+            val name = cols[4].split('|').firstOrNull { it.isNotBlank() }?.trim() ?: continue
+            val at = LatLon(lat, lon)
+            points.forEachIndexed { i, p ->
+                val d = km(p, at)
+                if (d > max) return@forEachIndexed
+                // Nearer in proportion to what the kind reaches: a town 6 km away beats a hamlet 1.9 km away.
+                val rank = d / max
+                if (best[i]?.let { rank < it.first } != false) best[i] = rank to name
+            }
+        }
+        require(!first) { "Empty place index" }
+        return best.map { it?.second }
+    }
+
     /** Several areas' results together: each place once, best first. */
     fun merge(lists: List<List<Hit>>, limit: Int = LIMIT): List<Hit> =
         best(lists.flatten().distinctBy { "${it.kind}|${fold(it.name)}|${(it.point.lat * 100).toInt()}|${(it.point.lon * 100).toInt()}" }, limit)

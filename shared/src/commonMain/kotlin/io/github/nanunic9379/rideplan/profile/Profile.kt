@@ -170,9 +170,22 @@ data class SavedRide(
      * what the outing was before, so the rider can take it back out. Phone and backup only.
      */
     val riddenAuto: Map<Long, AutoOuting> = emptyMap(),
+    /**
+     * Where a ride recorded in the background started and ended (#612): the town, from the offline
+     * place index, found once when the ride was saved. Phone and backup only; never a street.
+     */
+    val startPlace: String? = null,
+    val endPlace: String? = null,
     /** Short or long options of a stretch of the ride (#88); empty for rides saved before them. */
     val variants: List<SavedVariant> = emptyList(),
 ) {
+    /** "Bari → Matera", the one town when both ends are in it, or null when none is known (#612). */
+    val placesLabel: String? get() = when {
+        startPlace == null && endPlace == null -> null
+        startPlace == null -> "→ $endPlace"
+        endPlace == null || endPlace == startPlace -> startPlace
+        else -> "$startPlace → $endPlace"
+    }
     val lastOpened: Long get() = openedAt ?: savedAt
     val lastRidden: Long? get() = ridden.maxOrNull()
 

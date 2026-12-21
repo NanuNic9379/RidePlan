@@ -562,7 +562,7 @@ class AutomaticRideService : Service() {
         if (started) setStatus(if (navigationPaused || NavigationService.navigationActive) RideDetectionStatus.NAVIGATION else RideDetectionStatus.WAITING)
     }
 
-    private fun persist(track: OutingTrack) {
+    private suspend fun persist(track: OutingTrack) {
         val now = System.currentTimeMillis()
         val points = track.decoded().map { it.point }
         if (points.size < 2) return
@@ -579,9 +579,11 @@ class AutomaticRideService : Service() {
             stops = listOf(Stop(null, points.first()), Stop(null, points.last())),
             source = Ride.Source.GPX,
         )
+        // Town of each end (#612), offline only; a failure just leaves the ride without places.
+        val places = runCatching { withContext(Dispatchers.IO) { RouteService(this@AutomaticRideService).placesNear(listOf(points.first(), points.last())) } }.getOrNull()
         RideDetectionRuntime.store(this).update { data ->
             // A road a saved ride already has is another time done of it, unless the rider turned that off (#577).
-            data.saveBackgroundOuting(ride, track, keepRoute, now)
+            data.saveBackgroundOuting(ride, track, keepRoute, now, places?.getOrNull(0), places?.getOrNull(1))
         }
     }
 

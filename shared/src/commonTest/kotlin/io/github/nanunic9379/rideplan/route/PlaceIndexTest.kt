@@ -100,4 +100,34 @@ class PlaceIndexTest {
         assertNull(odd.places)
         assertNotNull(odd.packs)
     }
+
+    private val towns = """
+        #rideplan-places 1
+        41.1171	16.8719	city		Bari
+        40.6663	16.6043	city		Matera|Matera
+        41.05	16.9	village		Capurso
+        41.2	16.8	hamlet		Piccolo
+        46.0	10.0	peak	4048	Piz Bernina
+    """.trimIndent()
+
+    @Test
+    fun nearestNamesTheTownAtEachEnd() {
+        val names = PlaceIndex.nearest(towns.lineSequence(), listOf(LatLon(41.12, 16.87), LatLon(40.67, 16.60)))
+        assertEquals(listOf("Bari", "Matera"), names)
+    }
+
+    @Test
+    fun nearestIgnoresPeaksAndFarPlaces() {
+        val names = PlaceIndex.nearest(towns.lineSequence(), listOf(LatLon(46.0, 10.0), LatLon(44.0, 12.0)))
+        assertEquals(listOf(null, null), names)
+    }
+
+    @Test
+    fun nearestCarriesOverSeveralAreas() {
+        val best = MutableList<Pair<Double, String>?>(1) { null }
+        val points = listOf(LatLon(41.12, 16.87))
+        PlaceIndex.nearest("#rideplan-places 1\n41.2\t16.8\thamlet\t\tPiccolo".lineSequence(), points, best)
+        val names = PlaceIndex.nearest(towns.lineSequence(), points, best)
+        assertEquals(listOf("Bari"), names)
+    }
 }
