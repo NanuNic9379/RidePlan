@@ -257,6 +257,26 @@ class PersonalAreaTest {
     }
 
     @Test
+    fun searchIgnoresCaseAndAccents() {
+        val rides = listOf(ride("a", 50.0, name = "Giro dell'Èste"), ride("b", 150.0, name = "Café des Alpes"), ride("c", 80.0, name = "Passo Stelvio"))
+        fun find(text: String, q: RideQuery = RideQuery()) = RideFilter.apply(rides, q.copy(text = text)).map { it.id }.sorted()
+        assertEquals(listOf("a"), find("este"))
+        assertEquals(listOf("b"), find("CAFE"))
+        assertEquals(listOf("b"), find("café"))
+        assertEquals(listOf("c"), find("stélvio"))
+        assertEquals(listOf("b", "c"), find("  s  "))
+        assertEquals(emptyList(), find("zzz"))
+    }
+
+    @Test
+    fun searchCombinesWithLengthFilter() {
+        val rides = listOf(ride("a", 50.0, name = "Lago Nord"), ride("b", 150.0, name = "Lago Sud"), ride("c", 250.0, name = "Monte"))
+        val q = RideQuery(text = "lago", length = LengthFilter.OVER_100)
+        assertEquals(listOf("b"), RideFilter.apply(rides, q).map { it.id })
+        assertEquals(emptyList(), RideFilter.apply(rides, q.copy(text = "monte", chip = RideChip.FAVOURITES)).map { it.id })
+    }
+
+    @Test
     fun chipsCountAndFilter() {
         val rides = listOf(
             ride("a", 50.0, ridden = listOf(1)).copy(favourite = true),
