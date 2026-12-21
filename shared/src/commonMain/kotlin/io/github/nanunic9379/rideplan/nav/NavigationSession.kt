@@ -370,6 +370,8 @@ class NavigationSession(
     private var rerouteJob: Job? = null
     private var idleJob: Job? = null
     private var lastFix: Fix? = null
+    /** Session clock at the last fix, for [fixAgeMs]. */
+    private var lastFixAtMs: Long? = null
     private val idle = IdleWatch()
     private var texts: NoticeTexts? = null
     private var lastNotice: NavNotice? = null
@@ -431,6 +433,9 @@ class NavigationSession(
 
     /** The planned route, also while a detour is followed: for the group's gaps along it. */
     val plannedRoute: NavRoute get() = held?.route ?: navigator.route
+
+    /** Milliseconds since the last GPS fix arrived, on the session clock; null before the first fix. Read only (#637). */
+    fun fixAgeMs(): Long? = lastFixAtMs?.let { (clock() - it).coerceAtLeast(0L) }
 
     /** Starts navigation, also again after the permission was refused or after the idle pause. */
     fun start() {
@@ -557,6 +562,7 @@ class NavigationSession(
         crash?.onFix(fix)
         val previousFix = lastFix
         lastFix = fix
+        lastFixAtMs = clock()
         if (range != null && previousFix != null) {
             // A jump (a GPS gap) is not ridden road: skip it rather than burn the tank.
             val step = distanceKm(previousFix.point, fix.point)
