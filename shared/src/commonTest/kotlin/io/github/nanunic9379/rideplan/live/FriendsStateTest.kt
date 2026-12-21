@@ -269,4 +269,92 @@ class FriendsStateTest {
         assertEquals(2, ageMinutes(150_000))
         assertEquals(0, ageMinutes(-5))
     }
+
+    private fun slow(id: String, at: Long, kmh: Int) = pos(id, 11.0, at).copy(speedKmh = kmh)
+
+    private fun FriendsState.started(myKm: Double, now: Long) = at(myKm, now).warnings.filterIsInstance<FriendWarning.Started>()
+
+    @Test fun movingAgainAfterAStopFiresOnce() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 11.0, 0, stopped = true)))
+        s.receive(listOf(pos("anna", 11.0, 40_000, stopped = true)))
+        s.receive(listOf(pos("anna", 11.0, 80_000, stopped = true)))
+        s.receive(listOf(pos("anna", 11.0, 100_000)))
+        assertTrue(s.started(10.0, 101_000).isEmpty())
+        s.receive(listOf(pos("anna", 11.1, 115_000)))
+        val w = s.started(10.0, 116_000).single()
+        assertEquals("Anna", w.nickname)
+        s.receive(listOf(pos("anna", 11.2, 130_000)))
+        assertTrue(s.started(10.0, 131_000).isEmpty())
+    }
+
+    @Test fun gpsJitterInsideAStopDoesNotFire() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 11.0, 0, stopped = true)))
+        s.receive(listOf(pos("anna", 11.0, 50_000, stopped = true)))
+        s.receive(listOf(pos("anna", 11.0, 90_000, stopped = true)))
+        // One fast fix, then still again: no.
+        s.receive(listOf(slow("anna", 105_000, 20)))
+        s.receive(listOf(pos("anna", 11.0, 120_000, stopped = true)))
+        s.receive(listOf(slow("anna", 135_000, 20)))
+        s.receive(listOf(slow("anna", 150_000, 3)))
+        assertTrue(s.started(10.0, 151_000).isEmpty())
+    }
+
+    @Test fun riderNeverStillDoesNotFire() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 11.0, 0)))
+        s.receive(listOf(pos("anna", 11.1, 20_000)))
+        s.receive(listOf(pos("anna", 11.2, 40_000)))
+        assertTrue(s.started(10.0, 41_000).isEmpty())
+    }
+
+    @Test fun aShortStopDoesNotCount() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 11.0, 0, stopped = true)))
+        s.receive(listOf(pos("anna", 11.0, 20_000, stopped = true)))
+        s.receive(listOf(pos("anna", 11.0, 30_000)))
+        s.receive(listOf(pos("anna", 11.1, 45_000)))
+        assertTrue(s.started(10.0, 46_000).isEmpty())
+    }
+
+    @Test fun staleRiderIsNeitherStoppedNorStarted() {
+        val s = FriendsState()
+        s.receive(listOf(pos("anna", 11.0, 0, stopped = true)))
+        s.receive(listOf(pos("anna", 11.0, 50_000, stopped = true)))
+        // Signal lost for 5 minutes, then moving fixes: the old stop is forgotten.
+        s.receive(listOf(pos("anna", 11.5, 350_000)))
+        s.receive(listOf(pos("anna", 11.6, 365_000)))
+        assertTrue(s.started(10.0, 366_000).isEmpty())
+        // Detected while fresh but stale when reported: nothing.
+        val t = FriendsState()
+        t.receive(listOf(pos("bob", 11.0, 0, stopped = true)))
+        t.receive(listOf(pos("bob", 11.0, 70_000, stopped = true)))
+        t.receive(listOf(pos("bob", 11.1, 80_000)))
+        t.receive(listOf(pos("bob", 11.2, 90_000)))
+        assertTrue(t.started(10.0, 90_000 + 3 * 60_000L).isEmpty())
+    }
+
+    @Test fun movingAgainIsDebouncedPerRider() {
+        val s = FriendsState()
+        fun stopAndGo(t0: Long): Int {
+            s.receive(listOf(pos("anna", 11.0, t0, stopped = true)))
+            s.receive(listOf(pos("anna", 11.0, t0 + 70_000, stopped = true)))
+            s.receive(listOf(pos("anna", 11.1, t0 + 85_000)))
+            s.receive(listOf(pos("anna", 11.2, t0 + 100_000)))
+            return s.started(10.0, t0 + 101_000).size
+        }
+        assertEquals(1, stopAndGo(0))
+        // Stops and goes again within 5 minutes: not announced twice.
+        assertEquals(0, stopAndGo(110_000))
+        // Much later: announced again.
+        assertEquals(1, stopAndGo(20 * 60_000L))
+    }
+
+    @Test fun movingAgainHasItsOwnSwitch() {
+        val w = listOf<FriendWarning>(FriendWarning.Started("a", "Anna"), FriendWarning.YouFellBehind(3_000.0))
+        assertEquals(w, GroupWarningPrefs().toShow(w))
+        assertEquals(w.drop(1), GroupWarningPrefs(moving = false).toShow(w))
+        assertTrue(GroupWarningPrefs(shown = false).toShow(w).isEmpty())
+    }
 }

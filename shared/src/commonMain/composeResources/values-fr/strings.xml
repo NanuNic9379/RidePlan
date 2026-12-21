@@ -1558,6 +1558,7 @@
     <string name="friend_no_signal">Pas de mise à jour récente</string>
     <string name="friend_show">Afficher sur la carte</string>
     <string name="friend_warning_stopped">%1$s ne bouge plus depuis quelques minutes</string>
+    <string name="friend_warning_started">%1$s repart</string>
     <string name="friend_warning_you_behind">Tu es à la traîne : le groupe est %1$s devant</string>
     <string name="friend_warning_behind">%1$s est %2$s derrière le groupe</string>
     <string name="live_menu_desc">Menu du groupe : %1$d motards sur la carte</string>
@@ -1578,6 +1579,7 @@
     <string name="friend_speed_cruise">croisière %1$s</string>
     <string name="friend_speeds_switch">Afficher la vitesse des motards</string>
     <string name="friend_warnings_switch">Prévenir quand un motard s’arrête ou se laisse distancer</string>
+    <string name="friend_warnings_moving_switch">Prévenir quand un motard repart</string>
     <string name="friend_warnings_voice_switch">Lire ces alertes à voix haute</string>
     <string name="friends_map_toggle">Motards</string>
     <string name="friends_map_toggle_desc">Motards du groupe sur la carte, avec dernière mise à jour et distance</string>
@@ -1874,6 +1876,7 @@
     <string name="outing_unlinked">Déplacé dans son propre parcours</string>
     <string name="whats_new_526_settings">Réglages mieux rangés : chaque réglage tient sur une ligne, avec son interrupteur ou sa valeur actuelle. Touchez une ligne, ou son i, pour lire à quoi il sert et changer ses options dans un panneau.</string>
     <string name="explore_search_hint">On va où ?</string>
+    <string name="explore_profile">Ton profil</string>
     <string name="places_all">Tous les lieux</string>
     <string name="layers_title">Couches de la carte</string>
     <string name="layers_fuel">Stations-service et bornes</string>
@@ -2133,6 +2136,7 @@
     <string name="maintenance_details_text">Terminé ouvre le formulaire du carnet, pour noter ce que vous avez fait, quand et à combien de km. Désactivé, Terminé enregistre le rappel tout de suite, sans formulaire.</string>
     <string name="whats_new_627_logbook">Un carnet d'entretien pour chaque moto : touchez ce que vous avez fait (un entretien complet, les pneus, la chaîne ou un seul travail), puis ajoutez la date, les km, qui l'a fait et le coût. Les rappels se mettent à jour tout seuls et chaque intervention peut être modifiée ou supprimée. Vous pouvez désactiver le formulaire dans la section Entretien de la moto.</string>
     <string name="odometer_count">Compter les km au compteur</string>
+    <string name="odometer_needs_consent">Non activ\u00e9 : compter les km en arri\u00e8re-plan demande d\u2019abord ton accord.</string>
     <string name="odometer_count_text">Le compteur de votre moto par d\u00e9faut compte les trajets d\u00e9tect\u00e9s en arri\u00e8re-plan, m\u00eame s\u2019ils ne sont pas enregistr\u00e9s. Il utilise la m\u00eame d\u00e9tection en arri\u00e8re-plan, sans batterie en plus. Vous pouvez le d\u00e9sactiver ici \u00e0 tout moment.</string>
     <string name="bike_odometer_from_rides">Compteur depuis les trajets</string>
     <string name="bike_odometer_from_rides_text">Ajoute au compteur de cette moto les km des trajets enregistr\u00e9s : ceux d\u00e9tect\u00e9s en arri\u00e8re-plan et ceux que vous naviguez ou enregistrez. Chaque trajet compte une seule fois ; supprimer un trajet ne retire pas ses km.</string>
@@ -2307,7 +2311,7 @@
         <item quantity="one">Trajet supprimé</item>
         <item quantity="other">%1$d trajets supprimés</item>
     </plurals>
-    <string name="whats_new_759_odometer">Tu peux d\u00e9sormais compter les km au compteur de ta moto par d\u00e9faut sans enregistrer de trajet : le compteur compte toujours tant qu\u2019il est activ\u00e9. L\u2019ancienne option \u00ab Compteur seulement \u00bb dispara\u00eet. Tu trouves les deux interrupteurs dans R\u00e9glages, sous \u00ab Pendant la sortie \u00bb.</string>
+    <string name="whats_new_767_odometer">Tu peux d\u00e9sormais compter les km au compteur de ta moto par d\u00e9faut sans enregistrer de trajet : le compteur compte toujours tant qu\u2019il est activ\u00e9. L\u2019ancienne option \u00ab Compteur seulement \u00bb dispara\u00eet. Tu trouves les deux interrupteurs dans R\u00e9glages, sous \u00ab Pendant la sortie \u00bb.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
     <string name="ride_display_note">Navigation avec quelques grands chiffres sur la carte plein écran, pour le téléphone sur le guidon. Choisis un profil (Essentiel, Touring, Sport, Groupe) et change-le en roulant : navigation, voix et enregistrement ne s’arrêtent jamais. Désactivé = la navigation classique, à un appui du bouton Changer.</string>
@@ -2348,5 +2352,5 @@
     <string name="ride_display_cover">Pochette de l’album</string>
     <string name="tour_ride_display_title">Ride Display</string>
     <string name="tour_ride_display_text">Un écran de navigation plus calme : la carte reste entière, avec quelques grands chiffres sur les bords. Choisis Essentiel, Touring, Sport ou Groupe (pendant une sortie de groupe) avec le bouton Changer, même en roulant : navigation et enregistrement ne s’arrêtent pas. Active-le dans Réglages, Pendant la sortie, Ride Display ; « Navigation classique » dans la feuille Changer rétablit l’ancien écran.</string>
-    <string name="whats_new_783_ride_display">Nouveau Ride Display : un écran de navigation plus calme, avec la carte en grand et quelques grands chiffres sur les bords, avec les profils Essentiel, Touring, Sport et Groupe que tu peux changer en roulant. Il est désactivé tant que tu ne l’actives pas dans Réglages, sous « Pendant la sortie » ; « Navigation classique » dans sa feuille Changer revient à l’écran habituel en un appui.</string>
+    <string name="whats_new_780_ride_display">Nouveau Ride Display : un écran de navigation plus calme, avec la carte en grand et quelques grands chiffres sur les bords, avec les profils Essentiel, Touring, Sport et Groupe que tu peux changer en roulant. Il est désactivé tant que tu ne l’actives pas dans Réglages, sous « Pendant la sortie » ; « Navigation classique » dans sa feuille Changer revient à l’écran habituel en un appui.</string>
 </resources>

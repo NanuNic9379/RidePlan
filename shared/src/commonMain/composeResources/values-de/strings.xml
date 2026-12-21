@@ -1557,6 +1557,7 @@
     <string name="friend_no_signal">Keine aktuelle Meldung</string>
     <string name="friend_show">Auf der Karte zeigen</string>
     <string name="friend_warning_stopped">%1$s steht seit einigen Minuten</string>
+    <string name="friend_warning_started">%1$s fährt wieder</string>
     <string name="friend_warning_you_behind">Du bist zurückgefallen: Die Gruppe ist %1$s voraus</string>
     <string name="friend_warning_behind">%1$s ist %2$s hinter der Gruppe</string>
     <string name="live_menu_desc">Gruppenmenü: %1$d Fahrer auf der Karte</string>
@@ -1577,6 +1578,7 @@
     <string name="friend_speed_cruise">Reisetempo %1$s</string>
     <string name="friend_speeds_switch">Tempo der Fahrer anzeigen</string>
     <string name="friend_warnings_switch">Warnen, wenn jemand anhält oder zurückfällt</string>
+    <string name="friend_warnings_moving_switch">Warnen, wenn jemand wieder losfährt</string>
     <string name="friend_warnings_voice_switch">Diese Warnungen vorlesen</string>
     <string name="friends_map_toggle">Fahrer</string>
     <string name="friends_map_toggle_desc">Fahrer der Gruppe auf der Karte, mit letzter Aktualisierung und Entfernung</string>
@@ -1873,6 +1875,7 @@
     <string name="outing_unlinked">In eigene Tour verschoben</string>
     <string name="whats_new_526_settings">Aufgeräumtere Einstellungen: Jede Einstellung ist eine Zeile mit Schalter oder aktuellem Wert. Tippe auf eine Zeile oder ihr i, um zu lesen, was sie tut, und ihre Optionen in einem Fenster zu ändern.</string>
     <string name="explore_search_hint">Wohin soll es gehen?</string>
+    <string name="explore_profile">Dein Profil</string>
     <string name="places_all">Alle Orte</string>
     <string name="layers_title">Kartenebenen</string>
     <string name="layers_fuel">Tankstellen und Ladesäulen</string>
@@ -2126,6 +2129,7 @@
     <string name="maintenance_details_text">Erledigt öffnet das Formular des Wartungshefts: was du gemacht hast, wann und bei welchem Kilometerstand. Aus: Erledigt trägt die Erinnerung sofort ein, ohne Formular.</string>
     <string name="whats_new_627_logbook">Ein Wartungsheft für jedes Motorrad: Tippe auf das, was du gemacht hast (Inspektion, Reifen, Kette oder eine einzelne Arbeit), und ergänze Datum, Kilometerstand, wer es gemacht hat und die Kosten. Die Erinnerungen aktualisieren sich von selbst, und jeder Eintrag lässt sich bearbeiten oder löschen. Das Formular kannst du im Bereich Wartung des Motorrads ausschalten.</string>
     <string name="odometer_count">Kilometer im Kilometerz\u00e4hler z\u00e4hlen</string>
+    <string name="odometer_needs_consent">Nicht eingeschaltet: Das Z\u00e4hlen im Hintergrund braucht zuerst deine Zustimmung.</string>
     <string name="odometer_count_text">Der Kilometerz\u00e4hler deines Standardmotorrads z\u00e4hlt die im Hintergrund erkannten Fahrten, auch wenn sie nicht gespeichert werden. Es nutzt dieselbe Hintergrunderkennung, ohne zus\u00e4tzlichen Akkuverbrauch. Hier jederzeit abschaltbar.</string>
     <string name="bike_odometer_from_rides">Kilometerstand aus Fahrten</string>
     <string name="bike_odometer_from_rides_text">Addiert die km der f\u00fcr dieses Motorrad aufgezeichneten Fahrten zum Kilometerstand: im Hintergrund erkannte sowie navigierte oder selbst aufgezeichnete Fahrten. Jede Fahrt z\u00e4hlt nur einmal; das L\u00f6schen einer Fahrt nimmt ihre km nicht zur\u00fcck.</string>
@@ -2300,7 +2304,7 @@
         <item quantity="one">Tour gelöscht</item>
         <item quantity="other">%1$d Touren gelöscht</item>
     </plurals>
-    <string name="whats_new_759_odometer">Du kannst jetzt die Kilometer im Kilometerz\u00e4hler deines Standardmotorrads z\u00e4hlen, ohne Fahrten zu speichern: Er z\u00e4hlt immer, solange er eingeschaltet ist. Die alte Option \u201eNur Kilometerz\u00e4hler\u201c entf\u00e4llt. Beide Schalter findest du in den Einstellungen unter \u201eW\u00e4hrend der Fahrt\u201c.</string>
+    <string name="whats_new_767_odometer">Du kannst jetzt die Kilometer im Kilometerz\u00e4hler deines Standardmotorrads z\u00e4hlen, ohne Fahrten zu speichern: Er z\u00e4hlt immer, solange er eingeschaltet ist. Die alte Option \u201eNur Kilometerz\u00e4hler\u201c entf\u00e4llt. Beide Schalter findest du in den Einstellungen unter \u201eW\u00e4hrend der Fahrt\u201c.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
     <string name="ride_display_note">Navigation mit wenigen großen Zahlen über der Vollbild-Karte, für das Handy am Lenker. Wähle ein Profil (Essenziell, Touring, Sport, Gruppe) und wechsle es während der Fahrt: Navigation, Sprache und Aufzeichnung laufen immer weiter. Aus = die klassische Navigation, einen Tipp entfernt über die Schaltfläche Wechseln.</string>
@@ -2341,5 +2345,5 @@
     <string name="ride_display_cover">Albumcover</string>
     <string name="tour_ride_display_title">Ride Display</string>
     <string name="tour_ride_display_text">Ein ruhigerer Navigationsbildschirm: Die Karte bleibt voll, mit wenigen großen Zahlen an den Rändern. Wähle mit der Schaltfläche Wechseln Essenziell, Touring, Sport oder Gruppe (bei einer Gruppenfahrt), auch während der Fahrt: Navigation und Aufzeichnung laufen weiter. Einschalten unter Einstellungen, Während der Fahrt, Ride Display; „Klassische Navigation“ im Wechseln-Blatt bringt die alte Ansicht zurück.</string>
-    <string name="whats_new_783_ride_display">Neues Ride Display: ein ruhigerer Navigationsbildschirm mit der Karte in voller Größe und wenigen großen Zahlen an den Rändern, mit den Profilen Essenziell, Touring, Sport und Gruppe, die du während der Fahrt wechseln kannst. Es ist aus, bis du es in den Einstellungen unter „Während der Fahrt“ einschaltest; „Klassische Navigation“ im Wechseln-Blatt führt mit einem Tipp zur gewohnten Ansicht zurück.</string>
+    <string name="whats_new_780_ride_display">Neues Ride Display: ein ruhigerer Navigationsbildschirm mit der Karte in voller Größe und wenigen großen Zahlen an den Rändern, mit den Profilen Essenziell, Touring, Sport und Gruppe, die du während der Fahrt wechseln kannst. Es ist aus, bis du es in den Einstellungen unter „Während der Fahrt“ einschaltest; „Klassische Navigation“ im Wechseln-Blatt führt mit einem Tipp zur gewohnten Ansicht zurück.</string>
 </resources>

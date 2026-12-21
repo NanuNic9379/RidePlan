@@ -49,6 +49,7 @@ import io.github.nanunic9379.rideplan.resources.close
 import io.github.nanunic9379.rideplan.resources.detour_switch
 import io.github.nanunic9379.rideplan.nav.Detour
 import io.github.nanunic9379.rideplan.resources.friend_speeds_switch
+import io.github.nanunic9379.rideplan.resources.friend_warnings_moving_switch
 import io.github.nanunic9379.rideplan.resources.friend_warnings_switch
 import io.github.nanunic9379.rideplan.resources.friend_warnings_voice_switch
 import io.github.nanunic9379.rideplan.resources.friends_empty
@@ -415,6 +416,9 @@ private fun GroupOptionsSheet(
             if (showWarnings) {
                 item(key = "warnings") {
                     MenuSwitch(stringResource(Res.string.friend_warnings_switch), warnings.shown) { onWarnings(warnings.copy(shown = it)) }
+                }
+                if (warnings.shown) item(key = "warnings-moving") {
+                    MenuSwitch(stringResource(Res.string.friend_warnings_moving_switch), warnings.moving) { onWarnings(warnings.copy(moving = it)) }
                 }
                 if (warnings.shown) item(key = "warnings-voice") {
                     MenuSwitch(stringResource(Res.string.friend_warnings_voice_switch), warnings.spoken) { onWarnings(warnings.copy(spoken = it)) }

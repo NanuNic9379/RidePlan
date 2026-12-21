@@ -1557,6 +1557,7 @@
     <string name="friend_no_signal">Nessun aggiornamento recente</string>
     <string name="friend_show">Mostra sulla mappa</string>
     <string name="friend_warning_stopped">%1$s non si muove da qualche minuto</string>
+    <string name="friend_warning_started">%1$s è di nuovo in movimento</string>
     <string name="friend_warning_you_behind">Sei indietro: il gruppo è %1$s più avanti</string>
     <string name="friend_warning_behind">%1$s è %2$s dietro al gruppo</string>
     <string name="live_menu_desc">Menu del gruppo: %1$d motociclisti sulla mappa</string>
@@ -1577,6 +1578,7 @@
     <string name="friend_speed_cruise">andatura %1$s</string>
     <string name="friend_speeds_switch">Mostra la velocità dei motociclisti</string>
     <string name="friend_warnings_switch">Avvisa se un motociclista si ferma o resta indietro</string>
+    <string name="friend_warnings_moving_switch">Avvisa quando un motociclista riparte</string>
     <string name="friend_warnings_voice_switch">Leggi questi avvisi a voce</string>
     <string name="friends_map_toggle">Motociclisti</string>
     <string name="friends_map_toggle_desc">Motociclisti del gruppo sulla mappa, con ultimo aggiornamento e distanza</string>
@@ -1873,6 +1875,7 @@
     <string name="outing_unlinked">Spostato in un percorso a sé</string>
     <string name="whats_new_526_settings">Impostazioni più ordinate: ogni voce è una riga, con il suo interruttore o il valore attuale. Tocca una riga, o la sua i, per leggere a cosa serve e cambiare le sue opzioni in un pannello.</string>
     <string name="explore_search_hint">Dove andiamo?</string>
+    <string name="explore_profile">Il tuo profilo</string>
     <string name="places_all">Tutti i posti</string>
     <string name="layers_title">Livelli della mappa</string>
     <string name="layers_fuel">Distributori e colonnine</string>
@@ -2126,6 +2129,7 @@
     <string name="maintenance_details_text">Premendo Fatto si apre il libretto per scrivere cosa hai fatto, quando e a quanti km. Spento, Fatto registra subito il promemoria, senza modulo.</string>
     <string name="whats_new_627_logbook">Un libretto di manutenzione per ogni moto: tocca i lavori fatti (tagliando, gomme, catena o un singolo lavoro), poi aggiungi data, km, chi l'ha fatto e il costo. I promemoria si aggiornano da soli e ogni intervento si può modificare o eliminare. Il modulo si spegne dalla sezione Manutenzione della moto.</string>
     <string name="odometer_count">Conta i km sul contachilometri</string>
+    <string name="odometer_needs_consent">Non attivato: per contare i km in background serve prima il tuo consenso.</string>
     <string name="odometer_count_text">Il contachilometri della moto predefinita conta i giri rilevati in background, anche se non vengono salvati. Usa lo stesso rilevamento in background, senza consumare altra batteria. Puoi spegnerlo qui in qualsiasi momento.</string>
     <string name="bike_odometer_from_rides">Contachilometri dai giri</string>
     <string name="bike_odometer_from_rides_text">Aggiunge al contachilometri di questa moto i km dei giri registrati: quelli rilevati in background e quelli che navighi o registri tu. Ogni giro conta una volta sola; eliminare un giro non toglie i suoi km.</string>
@@ -2300,7 +2304,7 @@
         <item quantity="one">Giro eliminato</item>
         <item quantity="other">%1$d giri eliminati</item>
     </plurals>
-    <string name="whats_new_759_odometer">Ora puoi contare i km sul contachilometri della moto predefinita senza salvare alcun giro: il contachilometri conta sempre finch\u00e9 \u00e8 acceso. La vecchia opzione \u201cSolo contachilometri\u201d non c\u2019\u00e8 pi\u00f9. Trovi i due interruttori in Impostazioni, nella sezione \u201cDurante il giro\u201d.</string>
+    <string name="whats_new_767_odometer">Ora puoi contare i km sul contachilometri della moto predefinita senza salvare alcun giro: il contachilometri conta sempre finch\u00e9 \u00e8 acceso. La vecchia opzione \u201cSolo contachilometri\u201d non c\u2019\u00e8 pi\u00f9. Trovi i due interruttori in Impostazioni, nella sezione \u201cDurante il giro\u201d.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
     <string name="ride_display_note">Navigazione con poche cifre grandi sopra la mappa a tutto schermo, per il telefono sul manubrio. Scegli un profilo (Essenziale, Touring, Sport, Gruppo) e cambialo mentre guidi: navigazione, voce e registrazione non si fermano mai. Spento = la navigazione classica, a un tocco dal pulsante Cambia.</string>
@@ -2341,5 +2345,5 @@
     <string name="ride_display_cover">Copertina dell’album</string>
     <string name="tour_ride_display_title">Ride Display</string>
     <string name="tour_ride_display_text">Una schermata di navigazione più calma: la mappa resta intera, con poche cifre grandi ai bordi. Scegli Essenziale, Touring, Sport o Gruppo (durante un giro di gruppo) con il pulsante Cambia, anche mentre guidi: navigazione e registrazione non si fermano. Si attiva in Impostazioni, Durante il giro, Ride Display; “Navigazione classica” nel foglio Cambia riporta la vecchia schermata.</string>
-    <string name="whats_new_783_ride_display">Nuovo Ride Display: una schermata di navigazione più calma, con la mappa a tutto schermo e poche cifre grandi ai bordi, con i profili Essenziale, Touring, Sport e Gruppo che puoi cambiare mentre guidi. È spento finché non lo attivi in Impostazioni, nella sezione “Durante il giro”; “Navigazione classica” nel suo foglio Cambia torna alla schermata di sempre con un tocco.</string>
+    <string name="whats_new_780_ride_display">Nuovo Ride Display: una schermata di navigazione più calma, con la mappa a tutto schermo e poche cifre grandi ai bordi, con i profili Essenziale, Touring, Sport e Gruppo che puoi cambiare mentre guidi. È spento finché non lo attivi in Impostazioni, nella sezione “Durante il giro”; “Navigazione classica” nel suo foglio Cambia torna alla schermata di sempre con un tocco.</string>
 </resources>

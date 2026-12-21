@@ -149,7 +149,9 @@ import io.github.nanunic9379.rideplan.resources.maintenance_last
 import io.github.nanunic9379.rideplan.resources.maintenance_liquid
 import io.github.nanunic9379.rideplan.resources.maintenance_log
 import io.github.nanunic9379.rideplan.resources.maintenance_month_interval
+import io.github.nanunic9379.rideplan.profile.OdometerConsent
 import io.github.nanunic9379.rideplan.resources.bike_odometer_from_rides
+import io.github.nanunic9379.rideplan.resources.odometer_needs_consent
 import io.github.nanunic9379.rideplan.resources.bike_odometer_from_rides_text
 import io.github.nanunic9379.rideplan.resources.maintenance_odometer
 import io.github.nanunic9379.rideplan.resources.maintenance_shaft
@@ -369,7 +371,7 @@ private fun FieldSettingRow(
  * the range follows from tank × use.
  */
 @Composable
-fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, onOdometerChanged: () -> Unit = {}) {
+fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection: RideDetectionActions? = null) {
     val data = store.data
     val old = data.bikes.firstOrNull { it.id == id }
     var name by remember(id) { mutableStateOf(old?.name.orEmpty()) }
@@ -574,7 +576,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, onOdomete
             onOdometer = { odometer = it.filter(Char::isDigit).take(8) },
             odometerFromRides = odometerFromRides,
             onOdometerFromRides = { odometerFromRides = it },
-            onOdometerChanged = onOdometerChanged,
+            detection = detection,
             onRules = { maintenanceRules = it },
             onLastDone = { lastDone = it },
         )
@@ -645,7 +647,7 @@ private fun MaintenanceGroup(
     onOdometer: (String) -> Unit,
     odometerFromRides: Boolean,
     onOdometerFromRides: (Boolean) -> Unit,
-    onOdometerChanged: () -> Unit,
+    detection: RideDetectionActions?,
     onRules: (List<MaintenanceRule>) -> Unit,
     onLastDone: (DoneUndo?) -> Unit,
 ) {
@@ -683,17 +685,29 @@ private fun MaintenanceGroup(
         )
         SettingDivider()
         // The km of the rides recorded for this bike are added to its odometer (#573); saved at once.
+        var askConsent by remember { mutableStateOf(false) }
+        var declined by remember { mutableStateOf(false) }
+        val applyOdometer: (Boolean) -> Unit = { on ->
+            onOdometerFromRides(on)
+            if (old != null) store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == old.id) it.copy(odometerFromRides = on) else it }) }
+            // The background detection follows at once, with its permissions (#610).
+            detection?.odometerChanged(on)
+        }
         SettingRow(
             stringResource(Res.string.bike_odometer_from_rides),
             checked = odometerFromRides,
             onChecked = { on ->
-                onOdometerFromRides(on)
-                if (old != null) store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == old.id) it.copy(odometerFromRides = on) else it }) }
-                // The background detection follows at once (#610).
-                onOdometerChanged()
+                declined = false
+                if (detection != null && OdometerConsent.needsAsking(on, detection.consented)) askConsent = true else applyOdometer(on)
             },
-            explanation = stringResource(Res.string.bike_odometer_from_rides_text),
+            explanation = stringResource(if (declined) Res.string.odometer_needs_consent else Res.string.bike_odometer_from_rides_text),
         )
+        if (askConsent) {
+            OdometerConsentDialog(
+                onConfirm = { askConsent = false; applyOdometer(true) },
+                onDismiss = { askConsent = false; declined = true },
+            )
+        }
         SettingDivider()
         // Off: "Done" records the reminder at once, as before the logbook.
         SettingRow(

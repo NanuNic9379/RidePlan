@@ -136,4 +136,12 @@ class RideOdometerTest {
         val plain = garage(bikeA.copy(odometerFromRides = false))
         assertEquals(plain, plain.migrateOdometerOnly(detectionWasOn = true))
     }
+
+    @Test
+    fun turningTheOdometerOnAsksForConsentFirst() {
+        assertTrue(OdometerConsent.needsAsking(turningOn = true, consented = false))
+        assertFalse(OdometerConsent.needsAsking(turningOn = true, consented = true))
+        // Off never asks.
+        assertFalse(OdometerConsent.needsAsking(turningOn = false, consented = false))
+    }
 }

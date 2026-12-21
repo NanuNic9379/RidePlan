@@ -30,11 +30,11 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import release_upload  # noqa: E402
 import routing_data  # noqa: E402
 
 AREA_RELEASE = "routing-planet"
 PER_RELEASE = 950  # under the 1000 files of a Release; the new build never shares a Release with the old
-BATCH = 40  # files per `gh release upload`
 RETRIES = 4
 TAG_BUILD = re.compile(r"[^a-z0-9]+")
 
@@ -59,17 +59,20 @@ def plan(manifest, per_release=PER_RELEASE):
     if per_release < 2 or per_release > 990:
         sys.exit("--per-release must be between 2 and 990")
     slug = build_slug(manifest["build"])
-    releases, current, count = [], [], 0
+    releases, current, names = [], [], set()
     for pack in manifest["packs"]:
         files = pack_files(pack)
         for name, size in files:
             if size >= routing_data.MAX_ASSET_BYTES:
                 sys.exit(f"{name} is {size / 1e9:.2f} GB, over the 2 GiB per-file limit")
-        if current and count + len(files) > per_release:
+        # The cells of a block share one fuel file: it counts once per Release, and is uploaded
+        # to every Release that holds a cell of the block (the app reads it from the cell's Release).
+        new = {name for name, _ in files} - names
+        if current and len(names) + len(new) > per_release:
             releases.append(current)
-            current, count = [], 0
+            current, names, new = [], set(), {name for name, _ in files}
         current.append(pack)
-        count += len(files)
+        names |= new
     if current:
         releases.append(current)
     tags = [f"routing-planet-{slug}-{i}" for i in range(1, len(releases) + 1)]
@@ -99,12 +102,17 @@ def check_local(out_dir, manifest):
     return problems
 
 
+def release_files(packs):
+    """[(name, size)] of the assets of a Release holding `packs`: a shared fuel file once."""
+    return list(dict(f for p in packs for f in pack_files(p)).items())
+
+
 def describe(releases, manifest):
-    total = sum(s for _, packs in releases for p in packs for _, s in pack_files(p))
+    total = sum(s for _, packs in releases for _, s in release_files(packs))
     print(f"build {manifest['build']}: {len(manifest['packs'])} packs, {total / 1e9:.1f} GB, "
           f"{len(releases)} pack Releases + {AREA_RELEASE} (cells.json, road notes, places)")
     for tag, packs in releases:
-        files = [f for p in packs for f in pack_files(p)]
+        files = release_files(packs)
         print(f"  {tag}: {len(files)} files, {sum(s for _, s in files) / 1e9:.1f} GB, "
               f"{packs[0]['id']} .. {packs[-1]['id']}")
 
@@ -137,14 +145,9 @@ def uploaded(tag):
 
 
 def upload(tag, out_dir, wanted):
-    """Upload what is not yet there with the same size (--clobber replaces a half-sent or changed one)."""
-    have = uploaded(tag)
-    todo = [(n, s) for n, s in wanted if have.get(n) != s]
-    print(f"{tag}: {len(wanted) - len(todo)} already there, {len(todo)} to upload", flush=True)
-    for i in range(0, len(todo), BATCH):
-        paths = [os.path.join(out_dir, n) for n, _ in todo[i:i + BATCH]]
-        retry(lambda: gh("release", "upload", tag, *paths, "--clobber"))
-        print(f"  {tag}: {min(i + BATCH, len(todo))}/{len(todo)}", flush=True)
+    """Upload what is not yet there with the same size and SHA-256, one file at a time, with
+    retries and backoff on a rate limit (data/release_upload.py); --clobber replaces a half-sent one."""
+    release_upload.upload(tag, [os.path.join(out_dir, n) for n, _ in wanted])
 
 
 def publish(work, dry_run=False, notes=None, places=None, per_release=PER_RELEASE, cleanup_old=False, no_index=False):
@@ -178,7 +181,7 @@ def publish(work, dry_run=False, notes=None, places=None, per_release=PER_RELEAS
             "contributors, ODbL licence (https://www.openstreetmap.org/copyright).")
     for tag, packs in releases:
         ensure_release(tag, f"Routing data: planet packs {tag.rsplit('-', 1)[1]}", text)
-        upload(tag, out_dir, [f for p in packs for f in pack_files(p)])
+        upload(tag, out_dir, release_files(packs))
     # Everything is listed again before the switch: a pack missing here would be a 404 on the phone.
     missing = []
     for tag, packs in releases:
@@ -188,9 +191,7 @@ def publish(work, dry_run=False, notes=None, places=None, per_release=PER_RELEAS
         sys.exit("not all uploaded, cells.json untouched (run again):\n" + "\n".join(missing[:20]))
 
     ensure_release(AREA_RELEASE, "Routing data: planet", text)
-    for path, _ in extra:
-        retry(lambda: gh("release", "upload", AREA_RELEASE, path, "--clobber"))
-    retry(lambda: gh("release", "upload", AREA_RELEASE, final_path, "--clobber"))
+    release_upload.upload(AREA_RELEASE, [path for path, _ in extra] + [final_path])
     print("cells.json published: the planet is live")
     if not no_index:
         # The index job lists every area whose Release has a cells.json; the planet entry must be in main.

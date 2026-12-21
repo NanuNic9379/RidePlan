@@ -1558,6 +1558,7 @@
     <string name="friend_no_signal">No recent update</string>
     <string name="friend_show">Show on the map</string>
     <string name="friend_warning_stopped">%1$s has not moved for a few minutes</string>
+    <string name="friend_warning_started">%1$s is moving again</string>
     <string name="friend_warning_you_behind">You fell behind: the group is %1$s ahead</string>
     <string name="friend_warning_behind">%1$s is %2$s behind the group</string>
     <string name="live_menu_desc">Group menu: %1$d riders on the map</string>
@@ -1578,6 +1579,7 @@
     <string name="friend_speed_cruise">cruising %1$s</string>
     <string name="friend_speeds_switch">Show riders’ speed</string>
     <string name="friend_warnings_switch">Warn when a rider stops or falls behind</string>
+    <string name="friend_warnings_moving_switch">Tell me when a rider is moving again</string>
     <string name="friend_warnings_voice_switch">Say these warnings aloud</string>
     <string name="friends_map_toggle">Riders</string>
     <string name="friends_map_toggle_desc">Riders of the group on the map, with last update and distance</string>
@@ -1874,6 +1876,7 @@
     <string name="outing_unlinked">Moved to its own ride</string>
     <string name="whats_new_526_settings">Tidier settings: every setting is one line, with its switch or its current value. Tap a row, or its i, to read what it does and change its options in a panel.</string>
     <string name="explore_search_hint">Where to?</string>
+    <string name="explore_profile">Your profile</string>
     <string name="places_all">All places</string>
     <string name="layers_title">Map layers</string>
     <string name="layers_fuel">Fuel and chargers</string>
@@ -2127,6 +2130,7 @@
     <string name="maintenance_details_text">Pressing Done opens the logbook form, to write what you did, when and at what km. Off, Done records the reminder at once, without the form.</string>
     <string name="whats_new_627_logbook">A service logbook for each bike: tap what you did (a full service, tires, chain or any single job), then add the date, km, who did it and the cost. Reminders update by themselves, and every entry can be edited or deleted. You can turn the form off in the bike's Maintenance section.</string>
     <string name="odometer_count">Count km on the odometer</string>
+    <string name="odometer_needs_consent">Not turned on: counting km in the background needs your permission first.</string>
     <string name="odometer_count_text">The odometer of your default bike counts the rides detected in the background, also when they are not saved. It uses the same background detection and no extra battery. Turn it off here at any time.</string>
     <string name="bike_odometer_from_rides">Odometer from rides</string>
     <string name="bike_odometer_from_rides_text">Adds the km of the rides recorded for this bike to its odometer: rides detected in the background, and rides you navigate or record. Each ride counts once; deleting a ride does not take its km back.</string>
@@ -2301,7 +2305,7 @@
         <item quantity="one">Ride deleted</item>
         <item quantity="other">%1$d rides deleted</item>
     </plurals>
-    <string name="whats_new_759_odometer">You can now count km on the odometer of your default bike without saving any ride: the odometer always counts while it is on. The old \u201cOdometer only\u201d setting is gone. Find both switches in Settings, under \u201cWhile riding\u201d.</string>
+    <string name="whats_new_767_odometer">You can now count km on the odometer of your default bike without saving any ride: the odometer always counts while it is on. The old \u201cOdometer only\u201d setting is gone. Find both switches in Settings, under \u201cWhile riding\u201d.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
     <string name="ride_display_note">Navigation with a few large figures over the full map, for a phone on the handlebar. Pick a profile (Essential, Touring, Sport, Group) and change it while riding: navigation, voice and recording never stop. Off = the classic navigation screen, one tap away from the Change button.</string>
@@ -2342,5 +2346,5 @@
     <string name="ride_display_cover">Album cover</string>
     <string name="tour_ride_display_title">Ride Display</string>
     <string name="tour_ride_display_text">A calmer navigation screen: the map stays full, with a few large figures at the edges. Pick Essential, Touring, Sport or Group (during a group ride) with the Change button, even while riding: navigation and recording never stop. Turn it on in Settings, Riding, Ride Display; “Classic navigation” in the Change sheet brings back the old screen.</string>
-    <string name="whats_new_783_ride_display">New Ride Display: a calmer navigation screen with the map at full size and a few large figures at the edges, with Essential, Touring, Sport and Group profiles you can change while riding. It is off until you turn it on in Settings, under “Riding”; “Classic navigation” in its Change sheet goes back to the usual screen in one tap.</string>
+    <string name="whats_new_780_ride_display">New Ride Display: a calmer navigation screen with the map at full size and a few large figures at the edges, with Essential, Touring, Sport and Group profiles you can change while riding. It is off until you turn it on in Settings, under “Riding”; “Classic navigation” in its Change sheet goes back to the usual screen in one tap.</string>
 </resources>

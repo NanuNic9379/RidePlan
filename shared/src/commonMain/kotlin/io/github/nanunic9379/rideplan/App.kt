@@ -419,8 +419,9 @@ fun App(
                         groupWarnings = io.github.nanunic9379.rideplan.live.GroupWarningPrefs(
                             shown = settings?.groupWarnings ?: true,
                             spoken = settings?.groupWarningsVoice ?: true,
+                            moving = settings?.groupWarningsMoving ?: true,
                         ),
-                        onGroupWarnings = { v -> store?.update { it.copy(settings = it.settings.copy(groupWarnings = v.shown, groupWarningsVoice = v.spoken)) } },
+                        onGroupWarnings = { v -> store?.update { it.copy(settings = it.settings.copy(groupWarnings = v.shown, groupWarningsVoice = v.spoken, groupWarningsMoving = v.moving)) } },
                         followLinks = settings?.followLinks ?: false,
                         onFollowLinks = { v -> store?.update { it.copy(settings = it.settings.copy(followLinks = v)) } },
                         shareText = importActions?.shareText,
@@ -1027,7 +1028,7 @@ private fun MapScreen(
                         HomeButton(onClick = { routeActions?.cancel?.invoke(); rides.goHome() })
                     }
                     if (exploreChrome && store != null) {
-                        ExploreSearchPill(store.data.profile.name, onClick = { startPlanning() })
+                        ExploreSearchPill(store.data.profile, onClick = { startPlanning() }, onProfile = { rides.tab(io.github.nanunic9379.rideplan.ride.Page.YOU) })
                         if (store.data.settings.quickPlaces && navigation != null) {
                             // "Go to" a saved place (#170): the fastest road from here, started in one tap.
                             QuickPlacesRow(

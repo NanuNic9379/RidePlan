@@ -53,8 +53,12 @@ class LivePositionsTest {
     private class FakeRelays : RelayTransport {
         private val lock = Any()
         private val conns = mutableListOf<Conn>()
-        val transcript = mutableListOf<String>()
-        var connections = 0
+        private val sent = mutableListOf<String>()
+        private var connectionCount = 0
+
+        /** A copy of everything clients sent: relay sockets run on background threads, so never hand out the live list. */
+        val transcript: List<String> get() = synchronized(lock) { sent.toList() }
+        val connections: Int get() = synchronized(lock) { connectionCount }
 
         inner class Conn(val url: String, val listener: RelayListener) : RelaySocket {
             val subs = mutableMapOf<String, JsonObject>()
@@ -64,7 +68,7 @@ class LivePositionsTest {
                 val deliveries = mutableListOf<Pair<RelayListener, String>>()
                 synchronized(lock) {
                     if (!alive) return false
-                    transcript += text
+                    sent += text
                     val a = Json.parseToJsonElement(text).jsonArray
                     when (a[0].jsonPrimitive.content) {
                         "EVENT" -> {
@@ -113,12 +117,12 @@ class LivePositionsTest {
         }
 
         fun publishedEvents(): List<NostrEvent> = synchronized(lock) {
-            transcript.map { Json.parseToJsonElement(it).jsonArray }.filter { it[0].jsonPrimitive.content == "EVENT" }.map { NostrEvent.from(it[1])!! }
+            sent.map { Json.parseToJsonElement(it).jsonArray }.filter { it[0].jsonPrimitive.content == "EVENT" }.map { NostrEvent.from(it[1])!! }
         }
 
         override fun connect(url: String, listener: RelayListener): RelaySocket {
             val c = Conn(url, listener)
-            synchronized(lock) { connections++; conns += c }
+            synchronized(lock) { connectionCount++; conns += c }
             listener.onOpen()
             return c
         }

@@ -209,7 +209,8 @@ data class CellsDownload(
     val area: String = RoutingAreas.ITALY,
     val release: String = RoutingAreas.ITALY_RELEASE,
 ) : DataDownload {
-    override val bytes: Long get() = packs.sumOf { it.bytes + (it.fuel?.bytes ?: 0) }
+    // A block's fuel list is shared by its cells: counted once.
+    override val bytes: Long get() = packs.sumOf { it.bytes } + packs.mapNotNull { it.fuel }.distinctBy { it.file }.sumOf { it.bytes }
     override val tileBytes: Long get() = packs.sumOf { it.tileBytes }
 
     companion object {

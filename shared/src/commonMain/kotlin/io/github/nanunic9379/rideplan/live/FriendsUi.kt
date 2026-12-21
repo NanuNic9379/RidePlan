@@ -61,6 +61,7 @@ import io.github.nanunic9379.rideplan.resources.friend_speed_cruise
 import io.github.nanunic9379.rideplan.resources.friend_speed_now
 import io.github.nanunic9379.rideplan.resources.friend_stopped
 import io.github.nanunic9379.rideplan.resources.friend_warning_behind
+import io.github.nanunic9379.rideplan.resources.friend_warning_started
 import io.github.nanunic9379.rideplan.resources.friend_warning_stopped
 import io.github.nanunic9379.rideplan.resources.friend_warning_you_behind
 import io.github.nanunic9379.rideplan.resources.friends_map_toggle
@@ -352,6 +353,7 @@ internal fun FriendRow(f: FriendView, showSpeed: Boolean, onGoTo: (() -> Unit)? 
 @Composable
 fun friendWarningText(w: FriendWarning): String = when (w) {
     is FriendWarning.Stopped -> stringResource(Res.string.friend_warning_stopped, w.nickname)
+    is FriendWarning.Started -> stringResource(Res.string.friend_warning_started, w.nickname)
     is FriendWarning.YouFellBehind -> stringResource(Res.string.friend_warning_you_behind, distanceText(w.gapM))
     is FriendWarning.FellBehind -> stringResource(Res.string.friend_warning_behind, w.nickname, distanceText(w.gapM))
 }
@@ -359,6 +361,7 @@ fun friendWarningText(w: FriendWarning): String = when (w) {
 /** The same warning for the voice: distances in words. */
 suspend fun friendWarningSpeech(w: FriendWarning, units: Units): String = when (w) {
     is FriendWarning.Stopped -> getString(Res.string.friend_warning_stopped, w.nickname)
+    is FriendWarning.Started -> getString(Res.string.friend_warning_started, w.nickname)
     is FriendWarning.YouFellBehind -> getString(Res.string.friend_warning_you_behind, spokenText(w.gapM, units))
     is FriendWarning.FellBehind -> getString(Res.string.friend_warning_behind, w.nickname, spokenText(w.gapM, units))
 }

@@ -25,6 +25,7 @@ import io.github.nanunic9379.rideplan.resources.auto_ride_start
 import io.github.nanunic9379.rideplan.resources.auto_ride_status_navigation
 import io.github.nanunic9379.rideplan.resources.auto_ride_status_off
 import io.github.nanunic9379.rideplan.resources.auto_ride_status_recording
+import io.github.nanunic9379.rideplan.profile.OdometerConsent
 import io.github.nanunic9379.rideplan.resources.auto_ride_status_waiting
 import io.github.nanunic9379.rideplan.resources.auto_ride_title
 import io.github.nanunic9379.rideplan.resources.nav_not_now
@@ -131,23 +132,27 @@ fun OdometerCountSetting(
         stringResource(Res.string.odometer_count),
         icon = icon,
         checked = on,
-        onChecked = { v -> if (v && !detection.consented) consentOpen = true else turn(detection, v, onChange) },
+        onChecked = { v -> if (OdometerConsent.needsAsking(v, detection.consented)) consentOpen = true else turn(detection, v, onChange) },
         explanation = stringResource(Res.string.odometer_count_text),
     )
     if (consentOpen) {
-        AlertDialog(
-            onDismissRequest = { consentOpen = false },
-            title = { Text(stringResource(Res.string.auto_ride_consent_title)) },
-            text = { Text(stringResource(Res.string.auto_ride_consent_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    consentOpen = false
-                    turn(detection, true, onChange)
-                }) { Text(stringResource(Res.string.auto_ride_start)) }
-            },
-            dismissButton = { TextButton(onClick = { consentOpen = false }) { Text(stringResource(Res.string.nav_not_now)) } },
+        OdometerConsentDialog(
+            onConfirm = { consentOpen = false; turn(detection, true, onChange) },
+            onDismiss = { consentOpen = false },
         )
     }
+}
+
+/** The consent of the always-on background detection, asked before the odometer count is turned on (#610). */
+@Composable
+fun OdometerConsentDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.auto_ride_consent_title)) },
+        text = { Text(stringResource(Res.string.auto_ride_consent_text)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(Res.string.auto_ride_start)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.nav_not_now)) } },
+    )
 }
 
 private fun turn(detection: RideDetectionActions, on: Boolean, onChange: (Boolean) -> Unit) {

@@ -17,9 +17,12 @@ The Valhalla tile directory is then split into packs:
 The app downloads only the packs around the ride and puts them all into the same directory.
 
 Fuel stations (#7): Valhalla keeps no points of interest, so the stations (amenity=fuel, from
-`osmium export ... -f geojsonseq`) go into a small text file per 1-degree cell, listed in the
-cell's manifest entry under "fuel". Every cell gets one, even an empty one: on the phone a missing
-file means "unknown", never "no stations". App versions without #7 ignore the extra field.
+`osmium export ... -f geojsonseq`) go into a small text file per 4-degree block (#653), with a
+`#cell<TAB>l1-<id>` section per 1-degree cell. Each cell's manifest entry names its block's file under
+"fuel". Every cell gets a section, even an empty one: on the phone a missing section means "unknown",
+never "no stations". Builds before #653 had one `fuel-l1-<cell>` file per cell: apps read both, and
+app versions that only know the per-cell names ignore a block file (fuel stations unknown there).
+Fewer files matter: the GitHub secondary rate limit rejected hundreds of small uploads.
 
 Only packs that meet the area are published (#60): ferry lines leave the extract and Valhalla
 builds small packs where they go (Balearics, Tunisia, Sardinia...). Those "ferry ends" are dropped,
@@ -58,8 +61,15 @@ TILE_PATH = re.compile(r"^([012])/((?:\d{3}/)*\d{3})\.gph$")
 # A published pack: l<level>-<tile id>-<build>.zip
 PACK_FILE = re.compile(r"^l[01]-\d+-[\w.]+\.zip$")
 
-# A published fuel station list (#7): fuel-l1-<tile id>-<build>.tsv
-FUEL_FILE = re.compile(r"^fuel-l1-\d+-[\w.]+\.tsv$")
+# A published fuel station list (#7): fuel-l1-<cell id>-<build>.tsv (one per cell, builds before #653) or
+# fuel-l0-<block id>-<build>.tsv (one per 4-degree block, all its cells in sections).
+FUEL_FILE = re.compile(r"^fuel-l[01]-\d+-[\w.]+\.tsv$")
+
+# A bigger block list is refused by the app (RouteService.MAX_FUEL_BYTES): fail the build instead.
+MAX_FUEL_BLOCK_BYTES = 4_000_000
+
+# Section line of a block list: `#cell<TAB>l1-<cell id>`, followed by the stations of that cell.
+FUEL_CELL_MARK = "#cell"
 
 # First line of a fuel file: format and columns. Change the number only if the app can no longer read it.
 FUEL_HEADER = "#rideplan-fuel 1\tlat\tlon\tbrand\tname"
@@ -89,8 +99,8 @@ def release_problems(packs):
     """What would not fit in one Release; empty list if everything is fine."""
     problems = [f"{p['file']} is {p['bytes'] / 1e9:.2f} GB, over the 2 GiB per-file limit"
                 for p in packs if p["bytes"] >= MAX_ASSET_BYTES]
-    # Each cell can also carry a fuel station list (#7): one more file in the Release.
-    files = len(packs) + sum(1 for p in packs if "fuel" in p)
+    # Each cell carries a fuel station list (#7), shared by the cells of a 4-degree block: one file per block.
+    files = len(packs) + len({p["fuel"]["file"] for p in packs if "fuel" in p})
     # Plus cells.json, road-notes.json (#13) and places.tsv.gz (#90), replaced in place.
     if 2 * files + 3 > MAX_RELEASE_ASSETS:
         problems.append(f"{len(packs)} packs and their side files: an update needs {2 * files + 3} files, "
@@ -284,22 +294,39 @@ def fuel_stations(path):
     return stations
 
 
+def fuel_rows(rows):
+    """The lines of one cell: lat, lon, brand, name, sorted."""
+    return [f"{lat}\t{lon}\t{brand}\t{name}\n" for lat, lon, brand, name in sorted(rows)]
+
+
 def write_fuel(outdir, build, cell_ids, stations):
-    """One TSV per 1-degree cell, empty ones too: {cell id: manifest entry}."""
+    """The fuel lists, one file per 4-degree block with a section per cell (#653: a file per cell made
+    ~30,000 uploads for the planet and hit the GitHub secondary rate limit). Empty cells get a section
+    too. Returns {cell id: manifest entry}; the cells of a block share the entry of its file."""
     by_cell = {cell: [] for cell in cell_ids}
     for lon, lat, brand, name in stations:
         cell = tile_id_at(1, lon, lat)
         if cell in by_cell:
             by_cell[cell].append((lat, lon, brand, name))
+    blocks = {}
+    for cell in sorted(by_cell):
+        b = tile_bbox(1, cell)
+        blocks.setdefault(tile_id_at(0, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2), []).append(cell)
     entries = {}
-    for cell, rows in by_cell.items():
-        file = f"fuel-l1-{cell}-{build}.tsv"
+    for block, cells_of_block in sorted(blocks.items()):
+        file = f"fuel-l0-{block}-{build}.tsv"
         path = os.path.join(outdir, file)
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(FUEL_HEADER + "\n")
-            for lat, lon, brand, name in sorted(rows):
-                f.write(f"{lat}\t{lon}\t{brand}\t{name}\n")
-        entries[cell] = {"file": file, "bytes": os.path.getsize(path), "sha256": sha256(path)}
+            for cell in cells_of_block:
+                f.write(f"{FUEL_CELL_MARK}\tl1-{cell}\n")
+                f.writelines(fuel_rows(by_cell[cell]))
+        size = os.path.getsize(path)
+        if size > MAX_FUEL_BLOCK_BYTES:
+            sys.exit(f"{file} is {size} bytes: the app reads fuel lists up to {MAX_FUEL_BLOCK_BYTES}")
+        entry = {"file": file, "bytes": size, "sha256": sha256(path)}
+        for cell in cells_of_block:
+            entries[cell] = entry
     return entries
 
 
@@ -344,7 +371,7 @@ def cells(config_path, tiles_dir, outdir, build, osm_date, valhalla, fuel_path=N
     if fuel_path:
         stations = fuel_stations(fuel_path)
         fuel = write_fuel(outdir, build, [tile_id for level, tile_id in groups if level == 1], stations)
-        print(f"{len(stations)} fuel stations in {len(fuel)} cells")
+        print(f"{len(stations)} fuel stations in {len(fuel)} cells, {len({e['file'] for e in fuel.values()})} files")
     packs = []
     for (level, tile_id), rels in sorted(groups.items()):
         bbox = tile_bbox(level, tile_id)
@@ -386,15 +413,17 @@ def cells(config_path, tiles_dir, outdir, build, osm_date, valhalla, fuel_path=N
             print(f"main roads {p['id']}: {p['bytes'] / 1e6:.1f} MB")
 
 
-def stale(manifest_path):
-    """From the Release file names (one per line), those of packs no longer in the manifest."""
+def stale_names(packs, names):
+    """From the Release file names, those of packs and fuel lists no longer in the manifest `packs`."""
+    keep = {p["file"] for p in packs} | {p["fuel"]["file"] for p in packs if "fuel" in p}  # one fuel file per block
+    return [name for name in (n.strip() for n in names)
+            if (PACK_FILE.match(name) or FUEL_FILE.match(name)) and name not in keep]
 
-    packs = load(manifest_path)["packs"]
-    keep = {p["file"] for p in packs} | {p["fuel"]["file"] for p in packs if "fuel" in p}
-    for line in sys.stdin:
-        name = line.strip()
-        if (PACK_FILE.match(name) or FUEL_FILE.match(name)) and name not in keep:
-            print(name)
+
+def stale(manifest_path):
+    """From the Release file names (one per line on stdin), those no longer in the manifest."""
+    for name in stale_names(load(manifest_path)["packs"], sys.stdin):
+        print(name)
 
 
 if __name__ == "__main__":

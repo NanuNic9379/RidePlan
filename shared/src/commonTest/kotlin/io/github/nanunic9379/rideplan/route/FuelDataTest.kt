@@ -97,4 +97,36 @@ class FuelDataTest {
         assertNull(bad.packs[0].fuel)
         assertNotNull(RoutingCells.parse(json.replace("\"sha256\":\"cc\"", "\"sha\":\"cc\"")).packs[0].let { assertNull(it.fuel); it })
     }
+
+    private val block = "$header\n#cell\tl1-47352\n41.5\t12.5\tQ8\tNord\n41.6\t12.6\t\t\n#cell\tl1-47353\n#cell\tl1-47354\n41.1\t14.5\tEni\t\n"
+
+    @Test
+    fun sharedListGivesEachCellItsOwnSection() {
+        val first = FuelData.section(block, "l1-47352")!!
+        assertEquals(listOf(FuelStation(LatLon(41.5, 12.5), "Q8", "Nord"), FuelStation(LatLon(41.6, 12.6))), FuelData.parse(first))
+        // A cell without stations has a section too: known and empty, not unknown.
+        assertEquals(emptyList(), FuelData.parse(FuelData.section(block, "l1-47353")!!))
+        assertEquals(listOf(FuelStation(LatLon(41.1, 14.5), "Eni")), FuelData.parse(FuelData.section(block, "l1-47354")!!))
+        // No section: the stations of that cell are unknown.
+        assertNull(FuelData.section(block, "l1-1"))
+        assertNull(FuelData.section(block, "l1-4735"))
+        assertFailsWith<IllegalArgumentException> { FuelData.section("#rideplan-fuel 2\n#cell\tl1-1\n", "l1-1") }
+    }
+
+    @Test
+    fun manifestAcceptsBlockListsAndCountsThemOnce() {
+        val json = """
+            {"format":1,"build":"123","osmDate":"d","valhalla":"3.9.2","packs":[
+             {"id":"l1-47352","level":1,"bbox":[12.0,41.0,13.0,42.0],"file":"l1-47352-123.zip","bytes":4000000,"tileBytes":12000000,"sha256":"bb",
+              "fuel":{"file":"fuel-l0-2928-123.tsv","bytes":9000,"sha256":"cc"}},
+             {"id":"l1-47353","level":1,"bbox":[13.0,41.0,14.0,42.0],"file":"l1-47353-123.zip","bytes":4000000,"tileBytes":12000000,"sha256":"dd",
+              "fuel":{"file":"fuel-l0-2928-123.tsv","bytes":9000,"sha256":"cc"}}]}
+        """.trimIndent()
+        val c = RoutingCells.parse(json)
+        assertEquals(true, c.packs[0].fuel?.shared)
+        assertEquals(false, FuelFile("fuel-l1-5-1.tsv", 1, "a").shared)
+        assertEquals(8_009_000, CellsDownload(c, c.packs, wipe = false).bytes)
+        assertEquals(c, RoutingCells.parse(c.toJson()))
+        assertNull(RoutingCells.parse(json.replace("fuel-l0-2928-123.tsv", "fuel-l2-1-1.tsv")).packs[0].fuel)
+    }
 }
