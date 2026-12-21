@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.asImageBitmap
 import io.github.nanunic9379.rideplan.nav.NowPlayingInfo
 
 /** Process-local, transient media state. Track text is never persisted or logged. */
@@ -83,6 +84,8 @@ class RidePlanMediaSessionListener : NotificationListenerService() {
     internal fun refresh() {
         if (!MediaSessionBridge.isReadingAllowed(this)) {
             MediaSessionBridge.publish(null)
+            coverSource = null
+            cover = null
             return
         }
         val active = runCatching {
@@ -96,6 +99,8 @@ class RidePlanMediaSessionListener : NotificationListenerService() {
     private fun update(sessions: List<MediaController>) {
         if (!MediaSessionBridge.isReadingAllowed(this)) {
             MediaSessionBridge.publish(null)
+            coverSource = null
+            cover = null
             return
         }
         (controllers.keys - sessions.toSet()).forEach(::removeController)
@@ -111,6 +116,31 @@ class RidePlanMediaSessionListener : NotificationListenerService() {
         publishBest()
     }
 
+    /** The cover of the track as a small square, cached while the player hands us the same bitmap. */
+    private var coverSource: android.graphics.Bitmap? = null
+    private var cover: androidx.compose.ui.graphics.ImageBitmap? = null
+
+    private fun coverOf(metadata: MediaMetadata): androidx.compose.ui.graphics.ImageBitmap? {
+        val source = runCatching {
+            metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
+        }.getOrNull()
+        if (source == null || source.isRecycled || source.width <= 0 || source.height <= 0) {
+            coverSource = null
+            cover = null
+            return null
+        }
+        if (source === coverSource) return cover
+        val side = minOf(source.width, source.height)
+        val square = runCatching {
+            android.graphics.Bitmap.createBitmap(source, (source.width - side) / 2, (source.height - side) / 2, side, side)
+        }.getOrNull() ?: return null
+        val small = runCatching { android.graphics.Bitmap.createScaledBitmap(square, COVER_PX, COVER_PX, true) }.getOrNull()
+        if (square !== source && small !== square) square.recycle()
+        coverSource = source
+        cover = small?.asImageBitmap()
+        return cover
+    }
+
     private fun removeController(controller: MediaController) {
         controllers.remove(controller)?.let { observer -> runCatching { controller.unregisterCallback(observer) } }
     }
@@ -118,6 +148,8 @@ class RidePlanMediaSessionListener : NotificationListenerService() {
     private fun publishBest() {
         if (!MediaSessionBridge.isReadingAllowed(this)) {
             MediaSessionBridge.publish(null)
+            coverSource = null
+            cover = null
             return
         }
         val available = controllers.keys.mapNotNull { controller ->
@@ -136,6 +168,7 @@ class RidePlanMediaSessionListener : NotificationListenerService() {
                     isPlaying = state.state == PlaybackState.STATE_PLAYING,
                     canToggle = canToggle,
                     canSkipNext = canSkip,
+                    artwork = coverOf(metadata),
                 ),
                 controller,
                 state.state == PlaybackState.STATE_PLAYING,
@@ -147,6 +180,8 @@ class RidePlanMediaSessionListener : NotificationListenerService() {
     }
 
     companion object {
+        /** The cover is drawn at 64 dp: 160 px is sharp enough and small enough to forget about. */
+        private const val COVER_PX = 160
         @Volatile private var activeController: MediaController? = null
         internal fun clearActiveController() { activeController = null }
         internal fun togglePlayback() {

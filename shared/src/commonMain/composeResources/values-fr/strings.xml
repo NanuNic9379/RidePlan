@@ -932,7 +932,7 @@
     <string name="now_playing_text">Afficher le titre en cours et les commandes multimédias sur la carte. Accès facultatif aux notifications requis. Touchez l’icône ronde pour ouvrir les commandes, la flèche pour les replier ; appuyez longuement sur l’icône pour la masquer jusqu’au titre suivant.</string>
     <string name="now_playing_access_hint">Autorisez l’accès de RidePlan aux notifications dans les paramètres Android pour utiliser cette fonction.</string>
     <string name="now_playing_privacy_title">Autoriser l’accès au média en cours ?</string>
-    <string name="now_playing_privacy_text">Android exige l’accès aux notifications. RidePlan lit uniquement le titre, l’artiste et les commandes du média en cours. Il ne lit pas les autres notifications et ne stocke aucune information multimédia. Rien n’est lu sans activer cette option.</string>
+    <string name="now_playing_privacy_text">Android exige l’accès aux notifications. RidePlan lit uniquement le titre, l’artiste, la pochette et les commandes du média en cours. Il ne lit pas les autres notifications et ne stocke aucune information multimédia. Rien n’est lu sans activer cette option.</string>
     <string name="now_playing_privacy_continue">Continuer</string>
     <string name="now_playing_controls_play">Lire</string>
     <string name="now_playing_controls_pause">Pause</string>
@@ -2308,4 +2308,42 @@
         <item quantity="other">%1$d trajets supprimés</item>
     </plurals>
     <string name="whats_new_759_odometer">Tu peux d\u00e9sormais compter les km au compteur de ta moto par d\u00e9faut sans enregistrer de trajet : le compteur compte toujours tant qu\u2019il est activ\u00e9. L\u2019ancienne option \u00ab Compteur seulement \u00bb dispara\u00eet. Tu trouves les deux interrupteurs dans R\u00e9glages, sous \u00ab Pendant la sortie \u00bb.</string>
+    <!-- Ride Display (#638) -->
+    <string name="ride_display_title">Ride Display</string>
+    <string name="ride_display_note">Navigation avec quelques grands chiffres sur la carte plein écran, pour le téléphone sur le guidon. Choisis un profil (Essentiel, Touring, Sport, Groupe) et change-le en roulant : navigation, voix et enregistrement ne s’arrêtent jamais. Désactivé = la navigation classique, à un appui du bouton Changer.</string>
+    <string name="settings_syn_ride_display">cockpit, tableau de bord, grands chiffres, vitesse, guidon, profil, widgets</string>
+    <string name="ride_display_default_profile">Profil du Ride Display</string>
+    <string name="ride_display_default_profile_note">Le profil utilisé par le Ride Display. Tu peux le changer en roulant avec le bouton Changer.</string>
+    <string name="ride_display_profile_essential">Essentiel</string>
+    <string name="ride_display_profile_touring">Touring</string>
+    <string name="ride_display_profile_sport">Sport</string>
+    <string name="ride_display_profile_group">Groupe</string>
+    <string name="ride_display_profile_essential_note">Virage, vitesse, arrivée</string>
+    <string name="ride_display_profile_touring_note">+ prochain arrêt et autonomie</string>
+    <string name="ride_display_profile_sport_note">Grande vitesse et limite</string>
+    <string name="ride_display_profile_group_note">Vitesse et tes amis</string>
+    <string name="ride_display_change">%1$s · Changer</string>
+    <string name="ride_display_change_desc">Changer de profil. Actuel : %1$s</string>
+    <string name="ride_display_sheet_title">Profil du Ride Display</string>
+    <string name="ride_display_sheet_hint">La navigation continue : seul l’affichage change.</string>
+    <string name="ride_display_classic">Navigation classique</string>
+    <string name="ride_display_classic_note">La vue habituelle avec tous les boutons</string>
+    <string name="ride_display_menu">Menu</string>
+    <string name="ride_display_menu_title">Menu de navigation</string>
+    <string name="ride_display_chip_speed">Vitesse</string>
+    <string name="ride_display_chip_arrival">Arrivée</string>
+    <string name="ride_display_chip_next_stop">Prochain arrêt</string>
+    <string name="ride_display_chip_range">Autonomie</string>
+    <string name="ride_display_chip_group">En groupe</string>
+    <string name="ride_display_estimate">estimation</string>
+    <string name="ride_display_unavailable">indisponible</string>
+    <string name="ride_display_seen">vu %1$s</string>
+    <string name="ride_display_no_gps">Pas de GPS</string>
+    <string name="ride_display_gps_lost">GPS perdu · dernière position %1$s</string>
+    <string name="ride_display_group_behind">%1$d en retard</string>
+    <string name="ride_display_group_together">tous ensemble</string>
+    <string name="ride_display_group_riders">%1$d motards</string>
+    <string name="ride_display_group_panel_hint">Les positions ne sont partagées que pendant que vous roulez ensemble et ne sont pas enregistrées.</string>
+    <string name="ride_display_group_menu">Menu du groupe</string>
+    <string name="ride_display_cover">Pochette de l’album</string>
 </resources>

@@ -271,6 +271,8 @@ data class NowPlayingInfo(
     val isPlaying: Boolean,
     val canToggle: Boolean = true,
     val canSkipNext: Boolean = true,
+    /** The album cover, small and square, kept in memory only while the track plays (#638); null when the player has none. */
+    val artwork: androidx.compose.ui.graphics.ImageBitmap? = null,
 )
 
 /** State of one navigation, from "Navigate" to "Exit". The screen reads it. */

@@ -931,7 +931,7 @@
     <string name="now_playing_text">Mostra il brano e i controlli multimediali sulla mappa. Richiede l’accesso facoltativo alle notifiche. Tocca l’icona rotonda per aprire i controlli, la freccia per richiuderli; tieni premuta l’icona per nasconderla fino al prossimo brano.</string>
     <string name="now_playing_access_hint">Consenti a RidePlan l’accesso alle notifiche nelle impostazioni Android per usare questa funzione.</string>
     <string name="now_playing_privacy_title">Consentire l’accesso ai media correnti?</string>
-    <string name="now_playing_privacy_text">Android richiede l’accesso alle notifiche. RidePlan legge solo titolo, artista e controlli del media corrente. Non legge altri contenuti delle notifiche e non salva informazioni multimediali. I dati non vengono letti finché non attivi questa opzione.</string>
+    <string name="now_playing_privacy_text">Android richiede l’accesso alle notifiche. RidePlan legge solo titolo, artista, copertina e controlli del media corrente. Non legge altri contenuti delle notifiche e non salva informazioni multimediali. I dati non vengono letti finché non attivi questa opzione.</string>
     <string name="now_playing_privacy_continue">Continua</string>
     <string name="now_playing_controls_play">Riproduci</string>
     <string name="now_playing_controls_pause">Pausa</string>
@@ -2301,4 +2301,42 @@
         <item quantity="other">%1$d giri eliminati</item>
     </plurals>
     <string name="whats_new_759_odometer">Ora puoi contare i km sul contachilometri della moto predefinita senza salvare alcun giro: il contachilometri conta sempre finch\u00e9 \u00e8 acceso. La vecchia opzione \u201cSolo contachilometri\u201d non c\u2019\u00e8 pi\u00f9. Trovi i due interruttori in Impostazioni, nella sezione \u201cDurante il giro\u201d.</string>
+    <!-- Ride Display (#638) -->
+    <string name="ride_display_title">Ride Display</string>
+    <string name="ride_display_note">Navigazione con poche cifre grandi sopra la mappa a tutto schermo, per il telefono sul manubrio. Scegli un profilo (Essenziale, Touring, Sport, Gruppo) e cambialo mentre guidi: navigazione, voce e registrazione non si fermano mai. Spento = la navigazione classica, a un tocco dal pulsante Cambia.</string>
+    <string name="settings_syn_ride_display">cockpit, cruscotto, cifre grandi, velocità, manubrio, profilo, widget</string>
+    <string name="ride_display_default_profile">Profilo del Ride Display</string>
+    <string name="ride_display_default_profile_note">Il profilo usato dal Ride Display. Puoi cambiarlo mentre guidi con il pulsante Cambia.</string>
+    <string name="ride_display_profile_essential">Essenziale</string>
+    <string name="ride_display_profile_touring">Touring</string>
+    <string name="ride_display_profile_sport">Sport</string>
+    <string name="ride_display_profile_group">Gruppo</string>
+    <string name="ride_display_profile_essential_note">Svolta, velocità, arrivo</string>
+    <string name="ride_display_profile_touring_note">+ prossima sosta e autonomia</string>
+    <string name="ride_display_profile_sport_note">Velocità grande e limite</string>
+    <string name="ride_display_profile_group_note">Velocità e i tuoi amici</string>
+    <string name="ride_display_change">%1$s · Cambia</string>
+    <string name="ride_display_change_desc">Cambia profilo. Ora: %1$s</string>
+    <string name="ride_display_sheet_title">Profilo del Ride Display</string>
+    <string name="ride_display_sheet_hint">La navigazione continua: cambia solo cosa vedi.</string>
+    <string name="ride_display_classic">Navigazione classica</string>
+    <string name="ride_display_classic_note">La vista di sempre con tutti i pulsanti</string>
+    <string name="ride_display_menu">Menu</string>
+    <string name="ride_display_menu_title">Menu di navigazione</string>
+    <string name="ride_display_chip_speed">Velocità</string>
+    <string name="ride_display_chip_arrival">Arrivo</string>
+    <string name="ride_display_chip_next_stop">Prossima sosta</string>
+    <string name="ride_display_chip_range">Autonomia</string>
+    <string name="ride_display_chip_group">In gruppo</string>
+    <string name="ride_display_estimate">stima</string>
+    <string name="ride_display_unavailable">non disponibile</string>
+    <string name="ride_display_seen">visto %1$s</string>
+    <string name="ride_display_no_gps">Niente GPS</string>
+    <string name="ride_display_gps_lost">GPS perso · ultima posizione %1$s</string>
+    <string name="ride_display_group_behind">%1$d indietro</string>
+    <string name="ride_display_group_together">tutti insieme</string>
+    <string name="ride_display_group_riders">%1$d persone</string>
+    <string name="ride_display_group_panel_hint">Le posizioni sono condivise solo mentre guidate insieme e non vengono salvate.</string>
+    <string name="ride_display_group_menu">Menu del gruppo</string>
+    <string name="ride_display_cover">Copertina dell’album</string>
 </resources>

@@ -931,7 +931,7 @@
     <string name="now_playing_text">Aktuellen Titel und Mediensteuerung auf der Karte anzeigen. Benötigt optionalen Benachrichtigungszugriff. Tippe auf das runde Symbol, um die Steuerung zu öffnen, und auf den Pfeil, um sie wieder einzuklappen; halte das Symbol gedrückt, um es bis zum nächsten Titel auszublenden.</string>
     <string name="now_playing_access_hint">Erlaube RidePlan den Benachrichtigungszugriff in den Android-Einstellungen, um diese Funktion zu nutzen.</string>
     <string name="now_playing_privacy_title">Zugriff auf aktuelle Medien erlauben?</string>
-    <string name="now_playing_privacy_text">Android benötigt Benachrichtigungszugriff. RidePlan liest nur Titel, Interpret und Wiedergabesteuerung des aktuellen Mediums. Andere Benachrichtigungsinhalte werden nicht gelesen und Mediendaten nicht gespeichert. Ohne Aktivierung werden keine Daten gelesen.</string>
+    <string name="now_playing_privacy_text">Android benötigt Benachrichtigungszugriff. RidePlan liest nur Titel, Interpret, Cover und Wiedergabesteuerung des aktuellen Mediums. Andere Benachrichtigungsinhalte werden nicht gelesen und Mediendaten nicht gespeichert. Ohne Aktivierung werden keine Daten gelesen.</string>
     <string name="now_playing_privacy_continue">Weiter</string>
     <string name="now_playing_controls_play">Wiedergabe</string>
     <string name="now_playing_controls_pause">Pause</string>
@@ -2301,4 +2301,42 @@
         <item quantity="other">%1$d Touren gelöscht</item>
     </plurals>
     <string name="whats_new_759_odometer">Du kannst jetzt die Kilometer im Kilometerz\u00e4hler deines Standardmotorrads z\u00e4hlen, ohne Fahrten zu speichern: Er z\u00e4hlt immer, solange er eingeschaltet ist. Die alte Option \u201eNur Kilometerz\u00e4hler\u201c entf\u00e4llt. Beide Schalter findest du in den Einstellungen unter \u201eW\u00e4hrend der Fahrt\u201c.</string>
+    <!-- Ride Display (#638) -->
+    <string name="ride_display_title">Ride Display</string>
+    <string name="ride_display_note">Navigation mit wenigen großen Zahlen über der Vollbild-Karte, für das Handy am Lenker. Wähle ein Profil (Essenziell, Touring, Sport, Gruppe) und wechsle es während der Fahrt: Navigation, Sprache und Aufzeichnung laufen immer weiter. Aus = die klassische Navigation, einen Tipp entfernt über die Schaltfläche Wechseln.</string>
+    <string name="settings_syn_ride_display">Cockpit, Armaturenbrett, große Zahlen, Geschwindigkeit, Lenker, Profil, Widgets</string>
+    <string name="ride_display_default_profile">Profil des Ride Display</string>
+    <string name="ride_display_default_profile_note">Das Profil, das das Ride Display verwendet. Du kannst es während der Fahrt mit der Schaltfläche Wechseln ändern.</string>
+    <string name="ride_display_profile_essential">Essenziell</string>
+    <string name="ride_display_profile_touring">Touring</string>
+    <string name="ride_display_profile_sport">Sport</string>
+    <string name="ride_display_profile_group">Gruppe</string>
+    <string name="ride_display_profile_essential_note">Abbiegen, Tempo, Ankunft</string>
+    <string name="ride_display_profile_touring_note">+ nächster Halt und Reichweite</string>
+    <string name="ride_display_profile_sport_note">Großes Tempo und Limit</string>
+    <string name="ride_display_profile_group_note">Tempo und deine Freunde</string>
+    <string name="ride_display_change">%1$s · Wechseln</string>
+    <string name="ride_display_change_desc">Profil wechseln. Jetzt: %1$s</string>
+    <string name="ride_display_sheet_title">Profil des Ride Display</string>
+    <string name="ride_display_sheet_hint">Die Navigation läuft weiter: Nur die Anzeige ändert sich.</string>
+    <string name="ride_display_classic">Klassische Navigation</string>
+    <string name="ride_display_classic_note">Die gewohnte Ansicht mit allen Schaltflächen</string>
+    <string name="ride_display_menu">Menü</string>
+    <string name="ride_display_menu_title">Navigationsmenü</string>
+    <string name="ride_display_chip_speed">Tempo</string>
+    <string name="ride_display_chip_arrival">Ankunft</string>
+    <string name="ride_display_chip_next_stop">Nächster Halt</string>
+    <string name="ride_display_chip_range">Reichweite</string>
+    <string name="ride_display_chip_group">In der Gruppe</string>
+    <string name="ride_display_estimate">Schätzung</string>
+    <string name="ride_display_unavailable">nicht verfügbar</string>
+    <string name="ride_display_seen">gesehen %1$s</string>
+    <string name="ride_display_no_gps">Kein GPS</string>
+    <string name="ride_display_gps_lost">GPS verloren · letzte Position %1$s</string>
+    <string name="ride_display_group_behind">%1$d zurück</string>
+    <string name="ride_display_group_together">alle zusammen</string>
+    <string name="ride_display_group_riders">%1$d Fahrer</string>
+    <string name="ride_display_group_panel_hint">Positionen werden nur geteilt, solange ihr zusammen fahrt, und nicht gespeichert.</string>
+    <string name="ride_display_group_menu">Gruppenmenü</string>
+    <string name="ride_display_cover">Albumcover</string>
 </resources>
