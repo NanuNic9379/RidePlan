@@ -2135,6 +2135,7 @@
     <string name="maintenance_details_text">Al pulsar Hecho se abre el formulario del libro, para anotar qué hiciste, cuándo y a cuántos km. Desactivado, Hecho registra el recordatorio al instante, sin formulario.</string>
     <string name="whats_new_627_logbook">Un libro de mantenimiento para cada moto: toca lo que hiciste (un servicio completo, neumáticos, cadena o un solo trabajo) y añade la fecha, los km, quién lo hizo y el coste. Los recordatorios se actualizan solos y cada intervención se puede editar o eliminar. Puedes desactivar el formulario en la sección Mantenimiento de la moto.</string>
     <string name="odometer_count">Contar km en el od\u00f3metro</string>
+    <string name="odometer_needs_consent">No activado: contar km en segundo plano necesita antes tu consentimiento.</string>
     <string name="odometer_count_text">El od\u00f3metro de tu moto predeterminada cuenta los viajes detectados en segundo plano, incluso si no se guardan. Usa la misma detecci\u00f3n en segundo plano, sin gastar m\u00e1s bater\u00eda. Puedes apagarlo aqu\u00ed en cualquier momento.</string>
     <string name="bike_odometer_from_rides">Od\u00f3metro desde los viajes</string>
     <string name="bike_odometer_from_rides_text">Suma al od\u00f3metro de esta moto los km de los viajes grabados: los detectados en segundo plano y los que navegas o grabas t\u00fa. Cada viaje cuenta una sola vez; borrar un viaje no le quita sus km.</string>
@@ -2309,5 +2310,5 @@
         <item quantity="one">Ruta eliminada</item>
         <item quantity="other">%1$d rutas eliminadas</item>
     </plurals>
-    <string name="whats_new_759_odometer">Ahora puedes contar los km en el od\u00f3metro de tu moto predeterminada sin guardar ning\u00fan viaje: el od\u00f3metro cuenta siempre mientras est\u00e1 activado. La antigua opci\u00f3n \u201cSolo od\u00f3metro\u201d desaparece. Encuentras los dos interruptores en Ajustes, en \u201cDurante la ruta\u201d.</string>
+    <string name="whats_new_767_odometer">Ahora puedes contar los km en el od\u00f3metro de tu moto predeterminada sin guardar ning\u00fan viaje: el od\u00f3metro cuenta siempre mientras est\u00e1 activado. La antigua opci\u00f3n \u201cSolo od\u00f3metro\u201d desaparece. Encuentras los dos interruptores en Ajustes, en \u201cDurante la ruta\u201d.</string>
 </resources>

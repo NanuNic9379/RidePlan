@@ -2135,6 +2135,7 @@
     <string name="maintenance_details_text">Terminé ouvre le formulaire du carnet, pour noter ce que vous avez fait, quand et à combien de km. Désactivé, Terminé enregistre le rappel tout de suite, sans formulaire.</string>
     <string name="whats_new_627_logbook">Un carnet d'entretien pour chaque moto : touchez ce que vous avez fait (un entretien complet, les pneus, la chaîne ou un seul travail), puis ajoutez la date, les km, qui l'a fait et le coût. Les rappels se mettent à jour tout seuls et chaque intervention peut être modifiée ou supprimée. Vous pouvez désactiver le formulaire dans la section Entretien de la moto.</string>
     <string name="odometer_count">Compter les km au compteur</string>
+    <string name="odometer_needs_consent">Non activ\u00e9 : compter les km en arri\u00e8re-plan demande d\u2019abord ton accord.</string>
     <string name="odometer_count_text">Le compteur de votre moto par d\u00e9faut compte les trajets d\u00e9tect\u00e9s en arri\u00e8re-plan, m\u00eame s\u2019ils ne sont pas enregistr\u00e9s. Il utilise la m\u00eame d\u00e9tection en arri\u00e8re-plan, sans batterie en plus. Vous pouvez le d\u00e9sactiver ici \u00e0 tout moment.</string>
     <string name="bike_odometer_from_rides">Compteur depuis les trajets</string>
     <string name="bike_odometer_from_rides_text">Ajoute au compteur de cette moto les km des trajets enregistr\u00e9s : ceux d\u00e9tect\u00e9s en arri\u00e8re-plan et ceux que vous naviguez ou enregistrez. Chaque trajet compte une seule fois ; supprimer un trajet ne retire pas ses km.</string>
@@ -2309,5 +2310,5 @@
         <item quantity="one">Trajet supprimé</item>
         <item quantity="other">%1$d trajets supprimés</item>
     </plurals>
-    <string name="whats_new_759_odometer">Tu peux d\u00e9sormais compter les km au compteur de ta moto par d\u00e9faut sans enregistrer de trajet : le compteur compte toujours tant qu\u2019il est activ\u00e9. L\u2019ancienne option \u00ab Compteur seulement \u00bb dispara\u00eet. Tu trouves les deux interrupteurs dans R\u00e9glages, sous \u00ab Pendant la sortie \u00bb.</string>
+    <string name="whats_new_767_odometer">Tu peux d\u00e9sormais compter les km au compteur de ta moto par d\u00e9faut sans enregistrer de trajet : le compteur compte toujours tant qu\u2019il est activ\u00e9. L\u2019ancienne option \u00ab Compteur seulement \u00bb dispara\u00eet. Tu trouves les deux interrupteurs dans R\u00e9glages, sous \u00ab Pendant la sortie \u00bb.</string>
 </resources>

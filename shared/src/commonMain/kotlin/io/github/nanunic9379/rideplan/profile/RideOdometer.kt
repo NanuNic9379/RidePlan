@@ -61,3 +61,8 @@ fun ProfileData.migrateOdometerOnly(detectionWasOn: Boolean): ProfileData {
     val cleared = copy(settings = settings.copy(detectionOdometerOnly = false))
     return if (detectionWasOn) cleared.withOdometerCounting(true) else cleared
 }
+
+/** Counting km in the background runs the always-on detection (#610): turning it on needs the rider's consent first. */
+object OdometerConsent {
+    fun needsAsking(turningOn: Boolean, consented: Boolean): Boolean = turningOn && !consented
+}
