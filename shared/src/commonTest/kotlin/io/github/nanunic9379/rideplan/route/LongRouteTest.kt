@@ -6,6 +6,7 @@ import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -94,5 +95,47 @@ class LongRouteTest {
         assertEquals(successfulKm.sum().roundToInt().toDouble(), result.km.roundToInt().toDouble())
     }
 
+    @Test
+    fun seamAtSeaOnBariTriesteMovesInlandInsteadOfFailing() {
+        val bari = Stop("Bari", LatLon(41.12, 16.87))
+        val trieste = Stop("Trieste", LatLon(45.65, 13.77))
+        // The middle of the straight line is in the Adriatic; stand in for "land" with a west of 14.5 E / 43 N rule.
+        fun onLand(p: LatLon) = p.lon < 15.0 && p.lat < 44.5 && p.lat > 42.0 || p == bari.point || p == trieste.point
+        var seaTries = 0
+        val result = LongRoute.compute(
+            stops = listOf(bari, trieste),
+            isDistanceLimit = { it is PathTooLong },
+            isUnplaceable = { it is NoRoad },
+        ) { piece, _ ->
+            val km = piece.zipWithNext { a, b -> distanceKm(a.point, b.point) }.sum()
+            if (km > 450.0) throw PathTooLong()
+            if (piece.any { !onLand(it.point) && it.point != trieste.point && it.point != bari.point }) {
+                seaTries++
+                throw NoRoad()
+            }
+            ValhallaRoute.Result(
+                shape = piece.map { it.point }, km = km, seconds = km * 60,
+                maneuvers = listOf(Maneuver(1, "start", 0, 0), Maneuver(4, "arrive", piece.lastIndex, piece.lastIndex)),
+            )
+        }
+        assertTrue(seaTries >= 1, "the first seam falls in the sea")
+        assertEquals(bari.point, result.shape.first())
+        assertEquals(trieste.point, result.shape.last())
+    }
+
+    @Test
+    fun otherErrorsAreNotHiddenByTheSeamSearch() {
+        val stops = listOf(Stop(null, LatLon(0.0, 0.0)), Stop(null, LatLon(0.0, 10.0)))
+        var calls = 0
+        assertFailsWith<IllegalStateException> {
+            LongRoute.compute(stops, isDistanceLimit = { it is PathTooLong }, isUnplaceable = { it is NoRoad }) { piece, _ ->
+                calls++
+                if (calls == 1) throw PathTooLong() else throw IllegalStateException("boom")
+            }
+        }
+        assertEquals(2, calls)
+    }
+
+    private class NoRoad : Exception("no road")
     private class PathTooLong : Exception("ValhallaError(code=154, Path distance exceeds the max distance limit: 500000 meters)")
 }

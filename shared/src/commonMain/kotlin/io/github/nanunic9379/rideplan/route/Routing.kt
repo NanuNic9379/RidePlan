@@ -451,25 +451,94 @@ object LongRoute {
         isDistanceLimit: (Exception) -> Boolean,
         startHeading: Double? = null,
         depth: Int = 0,
+        /** The engine could not place a stop on a road: a seam that fell at sea or off the data (#604). */
+        isUnplaceable: (Exception) -> Boolean = { false },
         route: (List<Stop>, Double?) -> ValhallaRoute.Result,
     ): ValhallaRoute.Result = try {
         route(stops, startHeading)
     } catch (error: Exception) {
         if (!isDistanceLimit(error) || depth >= MAX_SPLITS) throw error
-        val split = split(stops) ?: throw error
-        val left = compute(split.left, isDistanceLimit, startHeading, depth + 1, route)
-        val right = compute(split.right, isDistanceLimit, null, depth + 1, route)
-        CrossArea.join(
-            listOf(left, right),
-            listOf(
-                AreaLeg("long-route", 0, 1, after = split.junction),
-                AreaLeg("long-route", 0, 1, before = split.junction),
-            ),
+        val candidates = candidates(stops)
+        if (candidates.isEmpty()) throw error
+        // The seam on the straight line can fall in the sea (Bari to Trieste: the Adriatic).
+        // Where the engine cannot place it, try it further along and to the side, inland.
+        var failure: Exception = error
+        var joined: ValhallaRoute.Result? = null
+        for (split in candidates) {
+            try {
+                val left = compute(split.left, isDistanceLimit, startHeading, depth + 1, isUnplaceable, route)
+                val right = compute(split.right, isDistanceLimit, null, depth + 1, isUnplaceable, route)
+                joined = CrossArea.join(
+                    listOf(left, right),
+                    listOf(
+                        AreaLeg("long-route", 0, 1, after = split.junction),
+                        AreaLeg("long-route", 0, 1, before = split.junction),
+                    ),
+                )
+                break
+            } catch (e: Exception) {
+                if (!isUnplaceable(e)) throw e
+                failure = e
+            }
+        }
+        joined ?: throw failure
+    }
+
+    /** Where the seam goes, in order of preference: the middle first, then moved sideways and along. */
+    private val SIDE_KM = listOf(0.0, 40.0, -40.0, 100.0, -100.0, 200.0, -200.0)
+    private val FRACTION_SHIFT = listOf(0.0, -0.1, 0.1)
+
+    /** All the ways [split] can place the seam, the plain middle one first. Empty if it cannot be split. */
+    fun candidates(stops: List<Stop>): List<Split> {
+        val first = split(stops) ?: return emptyList()
+        val out = ArrayList<Split>()
+        out += first
+        val seam = seamOf(stops) ?: return out
+        val a = stops[seam.index].point
+        val b = stops[seam.index + 1].point
+        for (side in SIDE_KM) for (shift in FRACTION_SHIFT) {
+            if (side == 0.0 && shift == 0.0) continue
+            val fraction = (seam.fraction + shift).coerceIn(0.1, 0.9)
+            val junction = sideways(greatCirclePoint(a, b, fraction), a, b, side)
+            out += splitAt(stops, seam.index, junction)
+        }
+        return out
+    }
+
+    /** [point] moved [sideKm] to the left of the direction a -> b (right if negative). */
+    private fun sideways(point: LatLon, a: LatLon, b: LatLon, sideKm: Double): LatLon {
+        if (sideKm == 0.0) return point
+        val kx = 111.32 * kotlin.math.cos(point.lat * kotlin.math.PI / 180.0).coerceAtLeast(0.01)
+        val ky = 110.57
+        val ex = (b.lon - a.lon) * kx
+        val ey = (b.lat - a.lat) * ky
+        val len = kotlin.math.hypot(ex, ey)
+        if (len == 0.0) return point
+        return LatLon(
+            (point.lat + sideKm * (ex / len) / ky).coerceIn(-90.0, 90.0),
+            (point.lon + sideKm * (-ey / len) / kx).coerceIn(-180.0, 180.0),
+        )
+    }
+
+    private class Seam(val index: Int, val fraction: Double)
+
+    private fun splitAt(stops: List<Stop>, index: Int, junction: LatLon): Split {
+        val hidden = Stop(null, junction, Stop.Kind.VIA)
+        return Split(
+            left = stops.take(index + 1) + hidden,
+            right = listOf(hidden) + stops.drop(index + 1),
+            junction = junction,
         )
     }
 
     /** Splitting is retried only after Valhalla reports its 500 km path limit. */
     fun split(stops: List<Stop>): Split? {
+        val seam = seamOf(stops) ?: return null
+        val junction = greatCirclePoint(stops[seam.index].point, stops[seam.index + 1].point, seam.fraction)
+        return splitAt(stops, seam.index, junction)
+    }
+
+    private fun seamOf(stops: List<Stop>): Seam? {
         if (stops.size < 2) return null
         val lengths = stops.zipWithNext { a, b -> distanceKm(a.point, b.point) }
         val total = lengths.sum()
@@ -492,13 +561,7 @@ object LongRoute {
             index = lengths.indices.maxByOrNull { lengths[it] } ?: return null
             if (lengths[index] < 1.0) return null
         }
-        val junction = greatCirclePoint(stops[index].point, stops[index + 1].point, fraction)
-        val hidden = Stop(null, junction, Stop.Kind.VIA)
-        return Split(
-            left = stops.take(index + 1) + hidden,
-            right = listOf(hidden) + stops.drop(index + 1),
-            junction = junction,
-        )
+        return Seam(index, fraction)
     }
 
     private fun greatCirclePoint(from: LatLon, to: LatLon, fraction: Double): LatLon {
