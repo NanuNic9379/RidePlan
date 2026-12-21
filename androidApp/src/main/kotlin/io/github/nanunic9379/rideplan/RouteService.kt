@@ -303,6 +303,8 @@ class RouteService(context: Context) {
             area.tiles.mkdirs()
             installing += plan.packs.map { PackRef(plan.area, it.id) }
             var done = 0L
+            // A block's fuel list serves all its cells (#653): fetched once per download, counted once.
+            val fuelFiles = HashMap<String, ByteArray?>()
             for (pack in plan.packs) {
                 staging.deleteRecursively()
                 staging.mkdirs()
@@ -342,13 +344,17 @@ class RouteService(context: Context) {
                     target.delete()
                     if (!File(staging, rel).renameTo(target)) throw IOException("rename")
                 }
-                pack.fuel?.let { downloadFuel(area, pack.release?.let(::releaseUrl) ?: base, pack, it) }
+                var fuelBytes = 0L
+                pack.fuel?.let { fuel ->
+                    if (fuel.file !in fuelFiles) fuelBytes = fuel.bytes
+                    downloadFuel(area, pack.release?.let(::releaseUrl) ?: base, pack, fuel, fuelFiles)
+                }
                 synchronized(packLock) {
                     area.installed.appendText(pack.id + "\n")
                     // Asked for by the rider: theirs now, even if an earlier automatic try left it listed.
                     if (holder == null) changeLedger { it.adopt(listOf(PackRef(plan.area, pack.id))) }
                 }
-                done += pack.bytes + (pack.fuel?.bytes ?: 0)
+                done += pack.bytes + fuelBytes
             }
             downloadRoadNotes(area, base, plan.cells)
             plan.cells.places?.let { downloadPlaces(area, base, it) }
@@ -365,16 +371,31 @@ class RouteService(context: Context) {
      * The fuel stations of one cell (#7), checked like the road packs. Never fatal: without the
      * list the ride still routes, and the ride sheet says the stations are unknown there.
      */
-    private fun downloadFuel(area: AreaFiles, base: String, pack: RoutingPack, fuel: FuelFile) {
+    private fun downloadFuel(
+        area: AreaFiles, base: String, pack: RoutingPack, fuel: FuelFile, fetched: MutableMap<String, ByteArray?>,
+    ) {
         val fuelDir = area.fuel
         val part = File(fuelDir, pack.id + ".tsv.part")
         try {
             fuelDir.mkdirs()
-            val bytes = get(base + fuel.file).use { it.readCapped(MAX_FUEL_BYTES) }
-            val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-            if (sha != fuel.sha256) return
-            FuelData.parse(bytes.decodeToString())
-            part.writeBytes(bytes)
+            // Several cells of a block read the same file: one download (null: it failed, not tried again).
+            val bytes = if (fuel.file in fetched) fetched[fuel.file] else {
+                val got = try {
+                    get(base + fuel.file).use { it.readCapped(MAX_FUEL_BYTES) }
+                } catch (e: IOException) {
+                    null
+                }
+                val ok = got?.takeIf {
+                    MessageDigest.getInstance("SHA-256").digest(it).joinToString("") { b -> "%02x".format(b) } == fuel.sha256
+                }
+                fetched[fuel.file] = ok
+                ok
+            } ?: return
+            val text = bytes.decodeToString()
+            // A shared list holds the cells of its block: this cell's section, as a one-cell list.
+            val own = if (fuel.shared) FuelData.section(text, pack.id) ?: return else text
+            FuelData.parse(own)
+            part.writeText(own)
             val target = File(fuelDir, pack.id + ".tsv")
             target.delete()
             part.renameTo(target)

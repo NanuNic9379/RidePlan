@@ -13,9 +13,15 @@ import kotlin.math.cos
  * stations are unknown: the app says so and never guesses that there are none.
  */
 data class FuelFile(val file: String, val bytes: Long, val sha256: String) {
+    /**
+     * True for a list shared by the cells of a 4-degree block (fuel-l0-<block>-<build>.tsv, builds
+     * from #653: fewer files to upload); false for the one-cell list of earlier builds.
+     */
+    val shared: Boolean get() = file.startsWith("fuel-l0-")
+
     companion object {
-        /** fuel-l1-<cell>-<build>.tsv: no name can leave the download directory. */
-        val NAME = Regex("""fuel-l1-\d+-[\w.]+\.tsv""")
+        /** fuel-l1-<cell>-<build>.tsv or fuel-l0-<block>-<build>.tsv: no name can leave the download directory. */
+        val NAME = Regex("""fuel-l[01]-\d+-[\w.]+\.tsv""")
     }
 }
 
@@ -28,6 +34,34 @@ data class FuelStation(val point: LatLon, val brand: String? = null, val name: S
 object FuelData {
     /** First field of the first line of a list: format 1, columns lat, lon, brand, name. */
     private const val HEADER = "#rideplan-fuel 1"
+
+    /** A shared list has a line `#cell<TAB><pack id>` before the stations of each cell. */
+    private const val CELL_MARK = "#cell"
+
+    /**
+     * The list of one cell out of a [shared] block list: the header and the lines of its section,
+     * as a one-cell list that [parse] reads. Null when the file has no section for [packId]: the
+     * stations of that cell are then unknown, never "none". A wrong header fails like [parse].
+     */
+    fun section(shared: String, packId: String): String? {
+        val lines = shared.lineSequence().iterator()
+        require(lines.hasNext()) { "Unknown fuel list" }
+        val header = lines.next()
+        require(header.split('\t').first().trim() == HEADER) { "Unknown fuel list" }
+        val out = StringBuilder(header).append('\n')
+        var found = false
+        var inside = false
+        for (line in lines) {
+            if (line.startsWith(CELL_MARK + "\t")) {
+                if (found) break
+                inside = line.substringAfter('\t').trim() == packId
+                found = inside
+            } else if (inside) {
+                out.append(line).append('\n')
+            }
+        }
+        return if (found) out.toString() else null
+    }
 
     /**
      * Reads one cell's list (tab-separated, one station per line). A wrong header fails, because

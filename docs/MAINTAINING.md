@@ -61,6 +61,9 @@ python3 data/valhalla_version.py --check
 2. Check the log around the failed command. Common gates include an OSM download/checksum,
    `osmium` filtering/export, Valhalla tile building, manifest/cell generation, and the pre-publish
    Release-size/file-count checks in `data/routing_data.py`.
+   A `HTTP 403: secondary rate limit` in `Publish` is retried by `data/release_upload.py` (waits of
+   1, 2, 4... up to 15 minutes, 8 attempts); running the failed job again resumes, it skips the
+   files already uploaded.
 3. For a scheduled run, check for the open **Data build failed** issue. The report job creates that
    issue or comments on the existing one with a link to the run. Manual failures do not create that
    report issue; use the Actions run URL directly.
