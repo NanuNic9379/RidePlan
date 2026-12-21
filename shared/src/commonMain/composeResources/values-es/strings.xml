@@ -2308,5 +2308,5 @@
         <item quantity="one">Ruta eliminada</item>
         <item quantity="other">%1$d rutas eliminadas</item>
     </plurals>
-    <string name="whats_new_761_odometer">Ahora puedes contar los km en el od\u00f3metro de tu moto predeterminada sin guardar ning\u00fan viaje: el od\u00f3metro cuenta siempre mientras est\u00e1 activado. La antigua opci\u00f3n \u201cSolo od\u00f3metro\u201d desaparece. Encuentras los dos interruptores en Ajustes, en \u201cDurante la ruta\u201d.</string>
+    <string name="whats_new_767_odometer">Ahora puedes contar los km en el od\u00f3metro de tu moto predeterminada sin guardar ning\u00fan viaje: el od\u00f3metro cuenta siempre mientras est\u00e1 activado. La antigua opci\u00f3n \u201cSolo od\u00f3metro\u201d desaparece. Encuentras los dos interruptores en Ajustes, en \u201cDurante la ruta\u201d.</string>
 </resources>

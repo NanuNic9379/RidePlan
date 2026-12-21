@@ -57,8 +57,8 @@ import io.github.nanunic9379.rideplan.resources.whats_new_627_logbook
 import io.github.nanunic9379.rideplan.resources.whats_new_628_profile
 import io.github.nanunic9379.rideplan.resources.whats_new_629_place_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
-import io.github.nanunic9379.rideplan.resources.whats_new_761_odometer
-import io.github.nanunic9379.rideplan.resources.whats_new_761_odometer
+import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
+import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -315,8 +315,8 @@ object WhatsNewHighlights {
         ),
         // The odometer counts on its own switch, also when detected rides are not saved; "Odometer only" is gone (#610).
         WhatsNewRelease(
-            761,
-            listOf(Highlight(AppIcons.Route, Res.string.whats_new_761_odometer)),
+            767,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_767_odometer)),
         ),
     )
 
