@@ -61,7 +61,7 @@ class FriendGlides(private val config: GlideConfig = GlideConfig()) {
 /** Limits of the glide, in the same spirit as the 15-60 s of [SharePolicy]. */
 data class GlideConfig(
     val minGlideMs: Long = 2_000L,
-    val maxGlideMs: Long = 20_000L,
+    val maxGlideMs: Long = 8_000L,
     /** A bigger jump (e.g. a lost signal found again) is not a ride: the marker moves at once. */
     val maxGlideM: Double = 2_000.0,
 )
