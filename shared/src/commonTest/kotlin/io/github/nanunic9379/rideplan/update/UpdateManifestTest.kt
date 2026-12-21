@@ -51,7 +51,7 @@ class UpdateManifestTest {
     }
 
     @Test
-    fun `a null, empty or malformed digest offers nothing`() {
+    fun `a null and empty and malformed digest offers nothing`() {
         for (digest in listOf("null", "\"\"", "\"sha256:abc\"", "\"md5:$hash\"")) {
             val text = manifest(assets = asset("RidePlan-0.1.200-arm64-v8a.apk", digest = digest))
             assertNull(UpdateManifest.parse(text, 1, listOf("arm64-v8a")), digest)
