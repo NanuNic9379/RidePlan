@@ -41,9 +41,9 @@ class FriendGlidesTest {
         g.observe(listOf(next), 20_000, animate = true)
         assertTrue(g.active(20_000))
         assertEquals(45.0, lat(g, next, 20_000), 1e-9)
-        assertEquals(45.005, lat(g, next, 30_000), 1e-9)
-        assertEquals(45.01, lat(g, next, 40_000), 1e-9)
-        assertFalse(g.active(40_000))
+        assertEquals(45.005, lat(g, next, 24_000), 1e-9)
+        assertEquals(45.01, lat(g, next, 28_000), 1e-9)
+        assertFalse(g.active(28_000))
         // Never beyond the last fix, however late the next one is.
         assertEquals(45.01, lat(g, next, 400_000), 0.0)
     }
@@ -52,8 +52,8 @@ class FriendGlidesTest {
     fun glideTimeFollowsTheGapClamped() {
         val g = FriendGlides()
         assertEquals(2_000, g.glideMs(100))
-        assertEquals(20_000L, g.glideMs(30_000))
-        assertEquals(15_000, g.glideMs(15_000))
+        assertEquals(8_000L, g.glideMs(30_000))
+        assertEquals(5_000L, g.glideMs(5_000))
     }
 
     @Test
@@ -62,8 +62,8 @@ class FriendGlidesTest {
         g.observe(listOf(friend(45.0)), 0, animate = true)
         g.observe(listOf(friend(45.01)), 20_000, animate = true)
         val third = friend(45.02)
-        g.observe(listOf(third), 30_000, animate = true)
-        assertEquals(45.005, lat(g, third, 30_000), 1e-9)
+        g.observe(listOf(third), 24_000, animate = true)
+        assertEquals(45.005, lat(g, third, 24_000), 1e-9)
     }
 
     @Test
