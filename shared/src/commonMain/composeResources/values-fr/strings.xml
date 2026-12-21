@@ -2308,5 +2308,5 @@
         <item quantity="one">Trajet supprimé</item>
         <item quantity="other">%1$d trajets supprimés</item>
     </plurals>
-    <string name="whats_new_761_odometer">Tu peux d\u00e9sormais compter les km au compteur de ta moto par d\u00e9faut sans enregistrer de trajet : le compteur compte toujours tant qu\u2019il est activ\u00e9. L\u2019ancienne option \u00ab Compteur seulement \u00bb dispara\u00eet. Tu trouves les deux interrupteurs dans R\u00e9glages, sous \u00ab Pendant la sortie \u00bb.</string>
+    <string name="whats_new_763_odometer">Tu peux d\u00e9sormais compter les km au compteur de ta moto par d\u00e9faut sans enregistrer de trajet : le compteur compte toujours tant qu\u2019il est activ\u00e9. L\u2019ancienne option \u00ab Compteur seulement \u00bb dispara\u00eet. Tu trouves les deux interrupteurs dans R\u00e9glages, sous \u00ab Pendant la sortie \u00bb.</string>
 </resources>
