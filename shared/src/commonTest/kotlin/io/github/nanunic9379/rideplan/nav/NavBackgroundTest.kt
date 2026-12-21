@@ -198,7 +198,7 @@ class NavBackgroundTest {
         assertEquals(contacts, r.contacts)
         assertTrue(r.call)
         val sms = assertNotNull(r.sms)
-        assertTrue(sms.startsWith("Crash at https://www.openstreetmap.org/?mlat=45.00000&mlon=9.00000"), sms)
+        assertTrue(sms.startsWith("Crash at https://maps.google.com/?q=45.00000,9.00000"), sms)
         assertTrue(sms.endsWith(" / 0+"), sms)
         assertEquals(null, p.alarms.last())
         val a = assertNotNull(s.alert)
