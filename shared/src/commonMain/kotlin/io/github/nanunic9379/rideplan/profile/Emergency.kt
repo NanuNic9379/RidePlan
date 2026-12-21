@@ -49,7 +49,7 @@ fun normalizePhone(text: String): String? {
     return if (plus) "+$digits" else digits
 }
 
-/** OpenStreetMap link and plain coordinates, for the message: no account, no tracking. */
+/** Google Maps link and plain coordinates, for the message: opens in any maps app. */
 fun emergencyPlace(lat: Double, lon: Double): String {
     fun f(x: Double): String {
         val scaled = kotlin.math.round(x * 100000).toLong()
@@ -59,5 +59,5 @@ fun emergencyPlace(lat: Double, lon: Double): String {
     }
     val la = f(lat)
     val lo = f(lon)
-    return "https://www.openstreetmap.org/?mlat=$la&mlon=$lo#map=17/$la/$lo ($la, $lo)"
+    return "https://maps.google.com/?q=$la,$lo ($la, $lo)"
 }

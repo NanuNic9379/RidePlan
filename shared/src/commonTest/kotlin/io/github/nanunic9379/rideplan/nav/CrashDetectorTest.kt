@@ -114,6 +114,47 @@ class CrashDetectorTest {
     }
 
     @Test
+    fun aGpsGlitchInAShopIsNotARideSoABumpIsNotACrash() {
+        val d = CrashDetector()
+        var t = 0L
+        var hit = false
+        var lat = 45.0
+        // Walking: a few seconds of samples, with two jumpy fixes that look like 20 m/s.
+        fun samples(sec: Double, up: DoubleArray, force: Double = 9.81, spin: Float = 0f) = repeat((sec * 20).toInt()) {
+            t += 50
+            hit = d.onSample(t, spin, 0f, 0f, (up[0] * force).toFloat(), (up[1] * force).toFloat(), (up[2] * force).toFloat()) || hit
+        }
+        for (i in 1..3) {
+            samples(1.0, mounted)
+            lat += 20.0 / 111_000.0
+            d.onFix(Fix(LatLon(lat, 9.0), t, speedMps = 20.0, accuracyM = 5.0))
+        }
+        samples(20.0, mounted)
+        samples(0.3, unit(1.0, 0.0, 0.0), force = 40.0, spin = 6f)
+        samples(30.0, unit(0.0, 0.0, -1.0), force = 9.81)
+        assertTrue(!hit)
+    }
+
+    @Test
+    fun inaccurateFixesNeverCountAsRiding() {
+        val d = CrashDetector()
+        var t = 0L
+        var hit = false
+        var lat = 45.0
+        repeat(30) {
+            repeat(20) {
+                t += 50
+                hit = d.onSample(t, 0f, 0f, 0f, 0f, 5f, 8f) || hit
+            }
+            lat += 20.0 / 111_000.0
+            d.onFix(Fix(LatLon(lat, 9.0), t, speedMps = 20.0, accuracyM = 120.0))
+        }
+        repeat(6) { t += 50; d.onSample(t, 6f, 0f, 0f, 40f, 0f, 0f) }
+        repeat(600) { t += 50; hit = d.onSample(t, 0f, 0f, 0f, 0f, 0f, -9.81f) || hit }
+        assertTrue(!hit)
+    }
+
+    @Test
     fun phoneNumbersAndPlace() {
         assertEquals("+393331234567", normalizePhone("+39 333 123 4567"))
         assertEquals("+393331234567", normalizePhone("0039 333-123.4567"))
@@ -121,7 +162,7 @@ class CrashDetectorTest {
         assertNull(normalizePhone("12"))
         assertNull(normalizePhone("call me"))
         assertEquals(
-            "https://www.openstreetmap.org/?mlat=45.12346&mlon=-9.00001#map=17/45.12346/-9.00001 (45.12346, -9.00001)",
+            "https://maps.google.com/?q=45.12346,-9.00001 (45.12346, -9.00001)",
             emergencyPlace(45.123456, -9.000012),
         )
     }

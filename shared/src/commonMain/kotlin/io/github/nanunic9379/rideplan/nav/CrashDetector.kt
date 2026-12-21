@@ -38,13 +38,16 @@ class CrashDetector {
         lastFix = fix
         lastSpeed = speed
         lastFixMs = fix.timeMs
-        if (speed >= MOVING_MPS) {
-            movingAtMs = fix.timeMs
+        // Indoors a weak fix can jump by tens of metres: one such fix, or a few poor ones, is not
+        // a ride (#618). Riding needs [RIDE_FIXES] fast fixes in a row, each with a usable accuracy.
+        val usable = (fix.accuracyM ?: 0.0) <= MAX_ACCURACY_M
+        if (speed >= MOVING_MPS && usable) {
             fastFixes++
+            if (fastFixes >= RIDE_FIXES) movingAtMs = fix.timeMs
         } else fastFixes = 0
         // Riding on after the hit: not a crash.
         val impact = impactMs
-        if (impact != null && fix.timeMs > impact + 5000 && fastFixes >= 3) reset()
+        if (impact != null && fix.timeMs > impact + 5000 && fastFixes >= RIDE_FIXES) reset()
     }
 
     /** Gyroscope (rad/s) and accelerometer (m/s²) in the phone's axes. True when a crash is confirmed. */
@@ -113,6 +116,10 @@ class CrashDetector {
         /** About 230°/s: a tumble, not a steering correction. */
         const val SPIN_RADS = 4.0
         const val MOVING_MPS = 5.0
+        /** Consecutive fast fixes that make a ride; a GPS glitch in a shop is shorter (#618). */
+        const val RIDE_FIXES = 4
+        /** Fixes less accurate than this say nothing about riding. */
+        const val MAX_ACCURACY_M = 50.0
         const val STOPPED_MPS = 2.0
         const val STILL_RADS = 0.5
         const val STILL_MS2 = 2.0
