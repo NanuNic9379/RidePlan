@@ -2283,4 +2283,19 @@
     <string name="key_restored">Identität wiederhergestellt: %1$s</string>
     <string name="key_restored_old">Das alte Telefon hat noch denselben Schlüssel. Wenn du es nicht mehr benutzt, lösche ihn dort.</string>
     <string name="whats_new_730_key_backup">Du kannst deine Nostr-Identität jetzt mit einem Passwort sichern und auf einem neuen Telefon wiederherstellen, sodass dein Name und deine veröffentlichten Touren mitkommen. Du findest es in den Nostr-Einstellungen unter deinem Schlüssel, mit eigenem Schalter.</string>
+    <string name="rides_select_exit">Auswahl beenden</string>
+    <string name="rides_delete_selected">Ausgewählte Touren löschen</string>
+    <string name="rides_delete_text">Sie werden von diesem Telefon entfernt. Direkt danach kannst du das rückgängig machen.</string>
+    <plurals name="rides_selected">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <plurals name="rides_delete_title">
+        <item quantity="one">%1$d Tour löschen?</item>
+        <item quantity="other">%1$d Touren löschen?</item>
+    </plurals>
+    <plurals name="snack_rides_deleted">
+        <item quantity="one">Tour gelöscht</item>
+        <item quantity="other">%1$d Touren gelöscht</item>
+    </plurals>
 </resources>

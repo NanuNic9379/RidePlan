@@ -2290,6 +2290,35 @@ def flow_rides_sort(dev, rep):
     attempt(dev, rep, f, "rides_sort_recognise_switch", recognise_switch)
 
 
+def flow_rides_select(dev, rep):
+    """Long press on a ride starts the selection (#614): count in the top bar, a second ride, the delete question."""
+    f = "rides_select"
+    ig_start(dev, tab="rides")
+
+    def select():
+        dev.to_top()
+        dev.tap_label(T("nav_rides"), 15, count=False)
+        dev.pause(1.5)
+        # Rows are the nodes with the "km" line; long press the first two by their position.
+        rows = [n for n in find_all(dev.dump(), re.compile(r"\d.*(km|mi)\b", re.I), mode="search") if n.t > 300]
+        if len(rows) < 2:
+            raise LookupError("not enough ride rows to select")
+        rows.sort(key=lambda n: n.t)
+        x, y = rows[0].center
+        dev.swipe(x, y, x, y, 900)
+        snap(dev, "rides_select_1_first", 1.0)
+        x, y = rows[1].center
+        dev.tap(x, y, count=False)
+        snap(dev, "rides_select_2_two", 1.0)
+        dev.tap_label(T("rides_delete_selected"), 15, mode="search", count=False)
+        snap(dev, "rides_select_3_confirm", 1.0)
+        dev.tap_label(T("route_cancel"), 10, count=False)
+        dev.back()
+        snap(dev, "rides_select_4_back", 1.0)
+
+    attempt(dev, rep, f, "rides_select", select)
+
+
 def flow_rides_length(dev, rep):
     """The length filter of the Rides list (#597): the chip and its menu, "Custom…", the active filter with its footer."""
     f = "rides_length"
@@ -2389,6 +2418,7 @@ FLOWS = [
     ("ig_settings", flow_ig_settings),
     ("settings_search", flow_settings_search),
     ("rides_sort", flow_rides_sort),
+    ("rides_select", flow_rides_select),
     ("rides_length", flow_rides_length),
     ("rides_length_few", flow_rides_length_few),
     ("maintenance", flow_maintenance),

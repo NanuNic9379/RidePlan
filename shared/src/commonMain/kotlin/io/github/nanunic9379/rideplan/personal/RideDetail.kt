@@ -140,6 +140,22 @@ internal fun deleteRide(store: ProfileStore, saved: SavedRide, message: String, 
 }
 
 /**
+ * Deletes the [selected] rides of the list with their recorded tracks in one step (#614); the
+ * snackbar's Undo puts all of them back where they were. [message] says how many went.
+ */
+internal fun deleteRides(store: ProfileStore, selected: Set<String>, message: String, undoSnackbar: (String, () -> Unit) -> Unit) {
+    val gone = store.data.rides.withIndex().filter { it.value.id in selected }
+    if (gone.isEmpty()) return
+    val tracks = store.data.tracks.filter { it.rideId in selected }
+    store.update { it.deleteRides(selected) }
+    undoSnackbar(message) {
+        store.update { d ->
+            gone.fold(d) { acc, (index, ride) -> acc.restoreDeletedRide(ride, index, tracks.filter { it.rideId == ride.id }) }
+        }
+    }
+}
+
+/**
  * The share dialog of a saved ride (GPX, link or QR), for the ride page and the rides list.
  * [saved] null = nothing to share now; the QR stays up after the dialog closes.
  */

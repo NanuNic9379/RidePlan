@@ -2290,4 +2290,19 @@
     <string name="key_restored">Identidad restaurada: %1$s</string>
     <string name="key_restored_old">El teléfono viejo sigue teniendo la misma clave. Cuando ya no lo uses, elimínala de allí.</string>
     <string name="whats_new_730_key_backup">Ahora puedes guardar tu identidad de Nostr con una contraseña y restaurarla en un teléfono nuevo, así tu nombre y tus rutas publicadas te siguen. Está en los ajustes de Nostr, bajo tu clave, con su propio interruptor.</string>
+    <string name="rides_select_exit">Cancelar selección</string>
+    <string name="rides_delete_selected">Eliminar las rutas seleccionadas</string>
+    <string name="rides_delete_text">Se quitan de este teléfono. Justo después puedes deshacer.</string>
+    <plurals name="rides_selected">
+        <item quantity="one">%1$d seleccionada</item>
+        <item quantity="other">%1$d seleccionadas</item>
+    </plurals>
+    <plurals name="rides_delete_title">
+        <item quantity="one">¿Eliminar %1$d ruta?</item>
+        <item quantity="other">¿Eliminar %1$d rutas?</item>
+    </plurals>
+    <plurals name="snack_rides_deleted">
+        <item quantity="one">Ruta eliminada</item>
+        <item quantity="other">%1$d rutas eliminadas</item>
+    </plurals>
 </resources>
