@@ -61,6 +61,9 @@ object CrossArea {
     /** Spacing along the line of the places tried to the side. */
     const val SIDE_STEP_KM = 5.0
 
+    /** A junction deep in both areas is worth this much more riding than a shallow one on the line. */
+    const val MAX_DETOUR_KM = 10.0
+
     private const val MAX_SAMPLES = 2000
 
     /**
@@ -115,10 +118,12 @@ object CrossArea {
     /**
      * Where the ride passes from area [a] (which holds [from]) into area [b] (which holds [to]):
      * a place inside both outlines, near the straight line between the two stops. On the line,
-     * the first place (from [from]'s side) at least [DEEP_KM] inside both; if there is none, the
-     * deepest one. If the line misses the overlap, places to the side of it, up to the largest of
-     * [SIDE_KM]: the shortest detour among those deep enough, otherwise the deepest. Null when the
-     * two areas have no overlap there at least [MIN_DEPTH_KM] deep.
+     * the first place (from [from]'s side) at least [DEEP_KM] inside both. If there is none,
+     * places to the side of it, up to the largest of [SIDE_KM]: the shortest detour among those
+     * deep enough. Where the line crosses the overlap only where it is thin (on a coast: Lisbon -
+     * Bordeaux passes the Pyrenees by the sea, #661), the deepest place on the line is kept unless
+     * a deep one costs at most [MAX_DETOUR_KM] more. Otherwise the deepest place found. Null when
+     * the two areas have no overlap there at least [MIN_DEPTH_KM] deep.
      */
     fun junction(a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): LatLon? {
         val km = distanceKm(from, to)
@@ -134,22 +139,21 @@ object CrossArea {
                 bestDepth = d
             }
         }
-        if (best != null) return best
-
+        val onLine = best
         val m = ceil(km / SIDE_STEP_KM).toInt().coerceIn(1, MAX_SAMPLES)
         var deep: LatLon? = null
-        var deepDetour = Double.MAX_VALUE
+        var deepDetour = if (onLine != null) MAX_DETOUR_KM else Double.MAX_VALUE
         for (side in SIDE_KM) for (sign in listOf(1.0, -1.0)) for (i in 0..m) {
             val p = along(from, to, i.toDouble() / m, sign * side)
             val d = depth(a, b, p)
             if (d < MIN_DEPTH_KM) continue
             val detour = distanceKm(from, p) + distanceKm(p, to) - km
             if (d >= DEEP_KM) {
-                if (detour < deepDetour) {
+                if (detour <= deepDetour) {
                     deep = p
                     deepDetour = detour
                 }
-            } else if (d > bestDepth) {
+            } else if (onLine == null && d > bestDepth) {
                 best = p
                 bestDepth = d
             }

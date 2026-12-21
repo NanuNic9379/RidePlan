@@ -96,9 +96,10 @@ Source: [`pipeline-data.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/
 
 | Stage | Where |
 |---|---|
-| Choose areas | `data/routing-areas.json`; `routing_areas.py matrix`/`config` |
+| Choose areas | `data/routing-areas.json` (Europe written by `data/europe_areas.py`); `routing_areas.py plan`/`config`; overlap checked by `data/area_geometry.py` |
 | Download OSM extract, record its date | `routing-data.yml` (Italy, openstreetmap.fr) and `routing-areas.yml` (Geofabrik and others) |
 | Fuel stations, road notes (seasonal closures, speed cameras) | `data/routing_data.py`, `data/road_notes.py` |
+| Merge the extracts of an area and cut them to its outline (border strips, #660) | `osmium merge`, `osmium extract` in `routing-areas.yml` |
 | Filter roads, ferries, turn restrictions, boundaries | `osmium` in the workflow |
 | Build Valhalla tiles | Engine version pinned by `valhalla-engine` in `gradle/libs.versions.toml`; `data/valhalla_version.py --check` keeps data and app in step |
 | Split into 1-degree grid cells and packs, write `cells.json` | `routing_data.py cells` |
@@ -107,7 +108,7 @@ Source: [`pipeline-data.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/
 | Publish the area index (`areas.json` on the `routing-index-data` branch) and delete older builds | `data/update_index.sh`, job `Index of the areas` in both workflows |
 | Report a failed scheduled run | Opens or updates the "Data build failed" issue |
 
-Schedules: Italy on the 1st of each month at 02:00 UTC, other areas at 03:00 UTC. Procedures and
+Schedules: Italy on the 1st of each month at 02:00 UTC, other areas one batch a week at 03:00 UTC (days 1, 8, 15, 22). Every area build writes a build report (job summary and artifact). Procedures and
 failure diagnosis: [maintainer guide](../MAINTAINING.md).
 
 ## CI and release pipeline

@@ -14,9 +14,13 @@ name: Routing data areas
 #
 # Areas are built by hand (Actions > Routing data areas > Run workflow, or
 # `gh workflow run routing-areas.yml -f areas=alps`), one free runner per area, and once a month
-# on a schedule (#70): the scheduled run builds every area of the file that has a source, those not
-# published yet too (#653), so the data on the phone is never much older than a month.
-# First build of a new area by hand: `gh workflow run routing-areas.yml -f areas=new`.
+# on a schedule (#70, #662). The input takes area ids and selectors (data/routing_areas.py plan):
+# a group ("europe", or a monthly batch: west, central, north, southeast), "all", or "new" (every
+# area not published yet, e.g. the first build of an area just added to the file). The schedule
+# builds one batch a week (days 1, 8, 15 and 22), published or not (#653), so the data on the
+# phone is never much older than a month and no day queues all 25 European builds.
+# Every build writes a report (#659: minutes per step, peak memory and disk, packs, size) to its
+# job summary and as an artifact; the index job gathers them in the run summary.
 # A push to main that changes the areas file only refreshes the index (about a minute).
 # GitHub turns a schedule off after 60 days without activity in the repository: if that happens,
 # turn it back on in Actions > Routing data areas (docs/WORLDWIDE-COVERAGE.md, "Monthly schedule").
@@ -25,13 +29,17 @@ on:
   workflow_dispatch:
     inputs:
       areas:
-        description: "Areas to build, comma-separated ids of data/routing-areas.json (e.g. alps,balkans,tr). new: every area not published yet. Empty: only refresh the index."
+        description: "Areas to build, comma-separated: ids of data/routing-areas.json (e.g. alps,balkans,tr), groups (europe, west, central, north, southeast), all, or new (every area not published yet). Empty: only refresh the index."
         required: false
         default: alps
         type: string
   schedule:
-    # 1st of the month, 03:00 UTC (Italy, routing-data.yml, runs at 02:00).
+    # One batch a week, 03:00 UTC (Italy, routing-data.yml, runs on the 1st at 02:00). Each line is
+    # mapped to its batch by routing_areas.SCHEDULE: change both together.
     - cron: "0 3 1 * *"
+    - cron: "0 3 8 * *"
+    - cron: "0 3 15 * *"
+    - cron: "0 3 22 * *"
   push:
     # Only main: a push to a pull request branch must never rebuild or publish the data.
     branches: [main]
@@ -41,6 +49,7 @@ on:
       - data/routing_areas.py
       - data/release_upload.py
       - data/routing_releases.py
+      - data/build_report.py
       - data/update_index.sh
       - data/fetch.sh
       - data/outlines/**
@@ -67,27 +76,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WANTED: ${{ github.event_name == 'workflow_dispatch' && inputs.areas || '' }}
+          CRON: ${{ github.event_name == 'schedule' && github.event.schedule || '' }}
         run: |
-          # Scheduled run: every area with a source, except Italy (routing-data.yml), published or not
-          # (#653): an area added to the file is built by the next monthly run, without waiting for a
-          # manual one. "new" in the manual input means the areas without a complete published build.
-          if [ "${{ github.event_name }}" = schedule ] || echo ",$WANTED," | grep -q ',new,'; then
-            ONLY_NEW=false; [ "${{ github.event_name }}" = schedule ] || ONLY_NEW=true
-            WANTED=$(echo "$WANTED" | sed 's/\bnew\b//')
-            PUBLISHED=$(python3 data/routing_releases.py published data/routing-areas.json)
-            for id in $(python3 -c "import json; [print(a['id']) for a in json.load(open('data/routing-areas.json'))['areas'] if a['id'] != 'it' and (a.get('source') or a.get('sources'))]"); do
-              if [ "$ONLY_NEW" = true ] && echo "$PUBLISHED" | grep -q "^$id="; then
-                continue
-              fi
-              WANTED="$WANTED,$id"
-            done
-            echo "to build: $WANTED"
-          fi
-          if [ -z "$(echo "$WANTED" | tr -d ' ,')" ]; then
-            echo "areas=[]" >> "$GITHUB_OUTPUT"
-          else
-            echo "areas=$(python3 data/routing_areas.py matrix data/routing-areas.json "$WANTED")" >> "$GITHUB_OUTPUT"
-          fi
+          # Ids and selectors checked by data/routing_areas.py (unknown names stop the run); a
+          # scheduled run builds the batch of its cron line. Biggest downloads first.
+          areas=$(python3 data/routing_areas.py plan data/routing-areas.json "$WANTED" "$CRON")
+          echo "to build: $areas"
+          echo "areas=$areas" >> "$GITHUB_OUTPUT"
 
   build:
     name: Area ${{ matrix.area }}
@@ -99,11 +94,19 @@ jobs:
     timeout-minutes: 330
     strategy:
       fail-fast: false
-      max-parallel: 3
+      # 20 free runners at most for the whole account; 6 leaves room for the other workflows and
+      # spreads the uploads (about 200 files per area) under the API rate limits (#662).
+      max-parallel: 6
       matrix:
         area: ${{ fromJSON(needs.plan.outputs.areas) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Build report (#659): memory and disk every 15 s for the whole job, and the start of each step.
+      - name: Start the build report
+        run: |
+          mkdir -p report
+          nohup python3 data/build_report.py sample report 15 > /dev/null 2>&1 &
+          python3 data/build_report.py mark report setup
       - name: Set Valhalla version from app catalog
         run: python3 data/valhalla_version.py --github-env >> "$GITHUB_ENV"
       - name: Tools
@@ -125,9 +128,11 @@ jobs:
           python3 data/routing_areas.py config data/routing-areas.json "${{ matrix.area }}" area.json
           # A new Release for every build (#653, immutable releases): unique for ever, never reused.
           echo "release=$(python3 data/routing_releases.py tag "${{ matrix.area }}" "${{ github.run_id }}" "${{ github.run_attempt }}")" >> "$GITHUB_OUTPUT"
+          echo "clip=$(python3 -c "import json; print('true' if json.load(open('area.json')).get('clip') else 'false')")" >> "$GITHUB_OUTPUT"
           cat area.json
       - name: OpenStreetMap data
         run: |
+          python3 data/build_report.py mark report download
           mkdir -p osm
           # One extract, or several merged into one build (#270: Apulia and the Balkans together,
           # so the Bari - Durres ferry joins both shores; areas never join across the sea).
@@ -148,6 +153,22 @@ jobs:
             osmium merge osm/part*.osm.pbf -o osm/all.osm.pbf
             rm osm/part*.osm.pbf
           fi
+          python3 data/build_report.py note report sources_bytes "$(stat -c %s osm/all.osm.pbf)"
+          ls -la osm
+      # An area made of a core and the border strips of its neighbours (#660): the merged extracts
+      # are cut to the outline, so the data ends where the outline does (each strip 35 km deep).
+      # smart + boundary: boundaries crossing the outline stay whole, for the country of each road.
+      - name: Cut to the outline
+        if: steps.area.outputs.clip == 'true'
+        run: |
+          python3 data/build_report.py mark report clip
+          # The cut file may lose the date of the extract: keep it first (a merge already did).
+          [ -s osm/date.txt ] || osmium fileinfo -g header.option.osmosis_replication_timestamp osm/all.osm.pbf > osm/date.txt || true
+          poly="$(python3 data/routing_data.py poly area.json)"
+          /usr/bin/time -v osmium extract -p "$poly" -s smart -S types=multipolygon,boundary --set-bounds \
+            osm/all.osm.pbf -o osm/clip.osm.pbf
+          mv osm/clip.osm.pbf osm/all.osm.pbf
+          python3 data/build_report.py note report clipped_bytes "$(stat -c %s osm/all.osm.pbf)"
           ls -la osm
       - id: osm
         name: Data date
@@ -159,6 +180,7 @@ jobs:
           echo "OpenStreetMap data from $d"
       - name: Fuel stations
         run: |
+          python3 data/build_report.py mark report extras
           osmium tags-filter osm/all.osm.pbf nwr/amenity=fuel -o osm/fuel.osm.pbf
           mkdir -p data-build
           osmium export osm/fuel.osm.pbf -f geojsonseq -x print_record_separator=false \
@@ -194,14 +216,17 @@ jobs:
           ls -la places
       - name: Only roads, ferries, turn restrictions and boundaries
         run: |
+          python3 data/build_report.py mark report filter
           /usr/bin/time -v osmium tags-filter osm/all.osm.pbf \
             w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,secondary_link,tertiary,tertiary_link,unclassified,residential,living_street,service,track,road \
             w/route=ferry r/route=ferry r/type=restriction r/boundary=administrative \
             -o osm/roads.osm.pbf
           rm osm/all.osm.pbf
+          python3 data/build_report.py note report roads_bytes "$(stat -c %s osm/roads.osm.pbf)"
           ls -la osm
       - name: Build
         run: |
+          python3 data/build_report.py mark report tiles
           mkdir -p data-build
           mv osm/roads.osm.pbf data-build/roads.osm.pbf
           /usr/bin/time -v docker run --rm -v "$PWD/data-build:/data" "ghcr.io/valhalla/valhalla:$VALHALLA_VERSION" bash -c '
@@ -213,9 +238,11 @@ jobs:
             valhalla_build_admins -c /data/valhalla.json /data/roads.osm.pbf
             valhalla_build_tiles -c /data/valhalla.json /data/roads.osm.pbf'
           du -sh data-build/tiles data-build/tiles/*
+          python3 data/build_report.py note report tiles_bytes "$(du -sb data-build/tiles | cut -f1)"
       # Fails before publishing if the area breaks a Release limit (2 GiB per file, 1000 files).
       - name: Grid cells
         run: |
+          python3 data/build_report.py mark report cells
           # Outline of the extract (#60): packs that do not meet it (ferry ends) are not published.
           # Without it (download failed) the bbox of the area is used instead.
           outline=""
@@ -237,6 +264,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ steps.area.outputs.release }}
         run: |
+          python3 data/build_report.py mark report publish
           # data/routing_releases.py (#653): a draft Release, every file uploaded with
           # data/release_upload.py (one at a time, waits and retries on a rate limit, resumes what a
           # failed attempt sent), the assets checked against cells.json (count, size, SHA-256), then
@@ -244,6 +272,21 @@ jobs:
           python3 data/routing_releases.py publish "$RELEASE" "${{ matrix.area }}" \
             out/*.zip out/*.tsv notes/road-notes.json places/places.tsv.gz out/cells.json \
             --target="${{ github.sha }}"
+          python3 data/build_report.py mark report done
+      # Also when a step failed or timed out: the report then shows how far the build went.
+      - name: Build report
+        if: always()
+        run: |
+          python3 data/build_report.py summary report "${{ matrix.area }}" out >> "$GITHUB_STEP_SUMMARY" || true
+          pkill -f "build_report.py sample" || true
+      - name: Keep the build report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-report-${{ matrix.area }}
+          path: report/
+          retention-days: 90
+          if-no-files-found: ignore
 
   # The index lists every area with a complete published build, with its outline. Runs also when
   # an area failed, so the areas that did build are listed. Then the older builds are deleted.
@@ -260,6 +303,17 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The reports of every area of this run in one table (#659).
+      - name: Build reports
+        if: needs.plan.outputs.areas != '[]'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: build-report-*
+          path: reports
+      - name: Table of the build reports
+        if: needs.plan.outputs.areas != '[]'
+        run: python3 data/build_report.py table reports >> "$GITHUB_STEP_SUMMARY" || true
       - name: Index (routing-index-data branch)
         env:
           GH_TOKEN: ${{ github.token }}

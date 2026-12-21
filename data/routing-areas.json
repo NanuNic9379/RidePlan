@@ -1,16 +1,20 @@
 {
-  "comment": "Areas of road data (#14). Each area is its own build with its own cells.json; since immutable releases (#653) every build is a new Release routing-<id>-<run>-<attempt> (data/routing_releases.py) and release below is only the old fixed Release, read while the area has no build yet (routing-data, routing-alps; routing-tr is empty and never used). Keep ids under 21 characters. The app reads the index (areas.json on the routing-index-data branch) and picks the area that covers the ride. Italy (id it) is built by routing-data.yml from routing-data.json; it is listed here only for the index. Every other area is built by routing-areas.yml, on demand. bbox = lon min, lat min, lon max, lat max: a sanity check for the build (every cell must touch it). poly: outline of the extract (Osmosis .poly); inside it the data is complete, and the app prefers the area whose outline holds every stop. sources: several extracts merged into one build (osmium merge), so a ferry between them (Bari - Durres, #270) is in the same build: areas join only where their outlines overlap, never across the sea. A poly that is not a URL is a file of this repository.",
+  "comment": "Areas of road data (#14, Europe #661). Each area is its own build with its own cells.json; every build is a new immutable Release routing-<id>-<run>-<attempt> (#653, data/routing_releases.py) and release below is only the old fixed Release, read while the area has no build yet. Keep ids under 21 characters. The app reads the index (areas.json on the routing-index-data branch) and picks the smallest area whose outline holds every stop. Italy (id it) is built by routing-data.yml from routing-data.json; it is listed here only for the index. Every other area is built by routing-areas.yml. The European areas are written by data/europe_areas.py (do not edit them by hand): core = the Geofabrik extracts the area is for, carry = extracts of a neighbour downloaded for a border strip 35 km wide, sources = both, merged (osmium merge) and, with clip, cut to poly (osmium extract), so data and outline agree. Two areas that touch must overlap by at least 25 km along their whole shared border (#660, data/area_geometry.py); overlap_exceptions lists the pairs that do not need it, with the reason. groups: selectors of the workflow (europe, and the monthly batch west, central, north or southeast). bbox = lon min, lat min, lon max, lat max: a sanity check for the build (every cell must touch it). download_mb / build_mb: size of the sources and estimate of the cut file, for planning. A poly that is not a URL is a file of this repository.",
   "areas": [
     {
       "id": "it",
       "name": "Italy",
       "release": "routing-data",
-      "poly": "https://download.openstreetmap.fr/polygons/europe/italy.poly",
+      "poly": "data/outlines/it.poly",
       "bbox": [
         6.0,
         35.0,
         19.0,
         48.0
+      ],
+      "groups": [
+        "europe",
+        "central"
       ]
     },
     {
@@ -18,57 +22,1045 @@
       "name": "Alps",
       "release": "routing-alps",
       "source": "https://download.geofabrik.de/europe/alps-latest.osm.pbf",
-      "poly": "https://download.geofabrik.de/europe/alps.poly",
+      "poly": "data/outlines/alps.poly",
       "bbox": [
         4.5,
         42.5,
         17.0,
         48.5
+      ],
+      "groups": [
+        "europe",
+        "central"
       ]
     },
     {
       "id": "balkans",
       "name": "Balkans and Greece",
       "release": "routing-balkans",
+      "groups": [
+        "europe",
+        "southeast"
+      ],
+      "core": [
+        "sud",
+        "albania",
+        "montenegro",
+        "kosovo",
+        "macedonia",
+        "bosnia-herzegovina",
+        "serbia",
+        "croatia",
+        "slovenia",
+        "greece",
+        "bulgaria"
+      ],
+      "carry": [
+        "centro",
+        "isole",
+        "nord-est"
+      ],
+      "clip": true,
       "sources": [
-        "https://download.geofabrik.de/europe/italy/sud-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/albania-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/montenegro-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/kosovo-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/macedonia-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/bosnia-herzegovina-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/serbia-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/croatia-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/slovenia-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/greece-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/bulgaria-latest.osm.pbf"
+        "https://download.geofabrik.de/europe/italy/sud/sud-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/albania/albania-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/montenegro/montenegro-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/kosovo/kosovo-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/macedonia/macedonia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/bosnia-herzegovina/bosnia-herzegovina-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/serbia/serbia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/croatia/croatia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/slovenia/slovenia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/greece/greece-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/bulgaria/bulgaria-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/italy/centro/centro-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/italy/isole/isole-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/italy/nord-est/nord-est-latest.osm.pbf"
       ],
       "poly": "data/outlines/balkans.poly",
       "bbox": [
-        13.0,
-        34.5,
+        12.5,
+        34.6,
         29.7,
         46.9
-      ]
+      ],
+      "download_mb": 3265,
+      "build_mb": 2186
     },
     {
       "id": "tr",
       "name": "Turkey",
       "release": "routing-tr",
-      "source": "https://download.geofabrik.de/europe/turkey-latest.osm.pbf",
-      "poly": "https://download.geofabrik.de/europe/turkey.poly",
+      "groups": [
+        "europe",
+        "southeast"
+      ],
+      "core": [
+        "turkey"
+      ],
+      "carry": [
+        "greece",
+        "bulgaria"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/turkey/turkey-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/greece/greece-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/bulgaria/bulgaria-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/tr.poly",
       "bbox": [
-        25.6,
-        35.8,
+        25.1,
+        35.7,
         44.9,
-        42.2
-      ]
+        43.1
+      ],
+      "download_mb": 1182,
+      "build_mb": 706
+    },
+    {
+      "id": "switzerland",
+      "name": "Switzerland",
+      "release": "routing-switzerland",
+      "groups": [
+        "europe",
+        "central"
+      ],
+      "core": [
+        "switzerland",
+        "liechtenstein"
+      ],
+      "carry": [
+        "nord-est",
+        "nord-ovest"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/switzerland/switzerland-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/liechtenstein/liechtenstein-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/italy/nord-est/nord-est-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/italy/nord-ovest/nord-ovest-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/switzerland.poly",
+      "bbox": [
+        5.9,
+        45.5,
+        11.0,
+        47.8
+      ],
+      "download_mb": 1785,
+      "build_mb": 713
+    },
+    {
+      "id": "iberia",
+      "name": "Spain and Portugal",
+      "release": "routing-iberia",
+      "groups": [
+        "europe",
+        "west"
+      ],
+      "core": [
+        "spain",
+        "portugal",
+        "andorra"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/spain/spain-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/portugal/portugal-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/andorra/andorra-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/iberia.poly",
+      "bbox": [
+        -31.6,
+        29.7,
+        5.1,
+        44.2
+      ],
+      "download_mb": 1949,
+      "build_mb": 1949
+    },
+    {
+      "id": "france-north",
+      "name": "France north",
+      "release": "routing-france-north",
+      "groups": [
+        "europe",
+        "west"
+      ],
+      "core": [
+        "nord-pas-de-calais",
+        "picardie",
+        "haute-normandie",
+        "basse-normandie",
+        "bretagne",
+        "pays-de-la-loire",
+        "centre",
+        "ile-de-france",
+        "champagne-ardenne",
+        "lorraine",
+        "alsace",
+        "bourgogne",
+        "franche-comte"
+      ],
+      "carry": [
+        "poitou-charentes",
+        "limousin",
+        "auvergne",
+        "rhone-alpes",
+        "switzerland"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/france/nord-pas-de-calais/nord-pas-de-calais-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/picardie/picardie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/haute-normandie/haute-normandie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/basse-normandie/basse-normandie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/bretagne/bretagne-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/pays-de-la-loire/pays-de-la-loire-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/centre/centre-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/ile-de-france/ile-de-france-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/champagne-ardenne/champagne-ardenne-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/lorraine/lorraine-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/alsace/alsace-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/bourgogne/bourgogne-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/franche-comte/franche-comte-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/poitou-charentes/poitou-charentes-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/limousin/limousin-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/auvergne/auvergne-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/rhone-alpes/rhone-alpes-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/switzerland/switzerland-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/france-north.poly",
+      "bbox": [
+        -5.9,
+        45.8,
+        8.3,
+        51.3
+      ],
+      "download_mb": 4245,
+      "build_mb": 3027
+    },
+    {
+      "id": "france-south",
+      "name": "France south",
+      "release": "routing-france-south",
+      "groups": [
+        "europe",
+        "west"
+      ],
+      "core": [
+        "aquitaine",
+        "poitou-charentes",
+        "limousin",
+        "auvergne",
+        "rhone-alpes",
+        "provence-alpes-cote-d-azur",
+        "languedoc-roussillon",
+        "midi-pyrenees",
+        "corse",
+        "monaco"
+      ],
+      "carry": [
+        "aragon",
+        "cataluna",
+        "navarra",
+        "pais-vasco",
+        "andorra",
+        "centro",
+        "isole",
+        "nord-ovest",
+        "switzerland"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/france/aquitaine/aquitaine-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/poitou-charentes/poitou-charentes-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/limousin/limousin-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/auvergne/auvergne-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/rhone-alpes/rhone-alpes-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/provence-alpes-cote-d-azur/provence-alpes-cote-d-azur-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/languedoc-roussillon/languedoc-roussillon-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/midi-pyrenees/midi-pyrenees-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/corse/corse-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/monaco/monaco-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/spain/aragon/aragon-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/spain/cataluna/cataluna-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/spain/navarra/navarra-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/spain/pais-vasco/pais-vasco-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/andorra/andorra-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/italy/centro/centro-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/italy/isole/isole-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/italy/nord-ovest/nord-ovest-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/switzerland/switzerland-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/france-south.poly",
+      "bbox": [
+        -2.3,
+        40.9,
+        10.2,
+        47.2
+      ],
+      "download_mb": 4633,
+      "build_mb": 2707
+    },
+    {
+      "id": "benelux",
+      "name": "Belgium, Netherlands and Luxembourg",
+      "release": "routing-benelux",
+      "groups": [
+        "europe",
+        "west"
+      ],
+      "core": [
+        "belgium",
+        "netherlands",
+        "luxembourg"
+      ],
+      "carry": [
+        "champagne-ardenne",
+        "lorraine",
+        "nord-pas-de-calais",
+        "picardie",
+        "niedersachsen",
+        "duesseldorf-regbez",
+        "koeln-regbez",
+        "muenster-regbez",
+        "rheinland-pfalz",
+        "saarland"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/belgium/belgium-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/netherlands/netherlands-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/luxembourg/luxembourg-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/champagne-ardenne/champagne-ardenne-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/lorraine/lorraine-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/nord-pas-de-calais/nord-pas-de-calais-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/picardie/picardie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/niedersachsen/niedersachsen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/nordrhein-westfalen/duesseldorf-regbez/duesseldorf-regbez-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/nordrhein-westfalen/koeln-regbez/koeln-regbez-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/nordrhein-westfalen/muenster-regbez/muenster-regbez-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/rheinland-pfalz/rheinland-pfalz-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/saarland/saarland-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/benelux.poly",
+      "bbox": [
+        1.9,
+        49.1,
+        7.8,
+        54.1
+      ],
+      "download_mb": 4257,
+      "build_mb": 2818
+    },
+    {
+      "id": "uk-ireland",
+      "name": "United Kingdom and Ireland",
+      "release": "routing-uk-ireland",
+      "groups": [
+        "europe",
+        "west"
+      ],
+      "core": [
+        "britain-and-ireland",
+        "nord-pas-de-calais"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/britain-and-ireland/britain-and-ireland-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/nord-pas-de-calais/nord-pas-de-calais-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/uk-ireland.poly",
+      "bbox": [
+        -15.1,
+        49.0,
+        4.3,
+        61.2
+      ],
+      "download_mb": 2904,
+      "build_mb": 2904
+    },
+    {
+      "id": "germany-nw",
+      "name": "Germany north-west",
+      "release": "routing-germany-nw",
+      "groups": [
+        "europe",
+        "central"
+      ],
+      "core": [
+        "schleswig-holstein",
+        "hamburg",
+        "bremen",
+        "niedersachsen",
+        "nordrhein-westfalen"
+      ],
+      "carry": [
+        "hessen",
+        "rheinland-pfalz",
+        "sachsen-anhalt",
+        "thueringen",
+        "brandenburg",
+        "mecklenburg-vorpommern"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/germany/schleswig-holstein/schleswig-holstein-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/hamburg/hamburg-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/bremen/bremen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/niedersachsen/niedersachsen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/nordrhein-westfalen/nordrhein-westfalen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/hessen/hessen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/rheinland-pfalz/rheinland-pfalz-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/sachsen-anhalt/sachsen-anhalt-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/thueringen/thueringen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/brandenburg/brandenburg-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/mecklenburg-vorpommern/mecklenburg-vorpommern-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/germany-nw.poly",
+      "bbox": [
+        5.8,
+        50.0,
+        12.4,
+        55.2
+      ],
+      "download_mb": 3065,
+      "build_mb": 2020
+    },
+    {
+      "id": "germany-east",
+      "name": "Germany east",
+      "release": "routing-germany-east",
+      "groups": [
+        "europe",
+        "central"
+      ],
+      "core": [
+        "mecklenburg-vorpommern",
+        "berlin",
+        "brandenburg",
+        "sachsen-anhalt",
+        "sachsen",
+        "thueringen"
+      ],
+      "carry": [
+        "dolnoslaskie",
+        "lubuskie",
+        "zachodniopomorskie"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/germany/mecklenburg-vorpommern/mecklenburg-vorpommern-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/berlin/berlin-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/brandenburg/brandenburg-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/sachsen-anhalt/sachsen-anhalt-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/sachsen/sachsen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/thueringen/thueringen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/dolnoslaskie/dolnoslaskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/lubuskie/lubuskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/zachodniopomorskie/zachodniopomorskie-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/germany-east.poly",
+      "bbox": [
+        9.8,
+        50.1,
+        15.6,
+        55.0
+      ],
+      "download_mb": 1485,
+      "build_mb": 1212
+    },
+    {
+      "id": "germany-south",
+      "name": "Germany south",
+      "release": "routing-germany-south",
+      "groups": [
+        "europe",
+        "central"
+      ],
+      "core": [
+        "hessen",
+        "rheinland-pfalz",
+        "saarland",
+        "baden-wuerttemberg",
+        "bayern"
+      ],
+      "carry": [
+        "thueringen",
+        "sachsen",
+        "alsace",
+        "franche-comte",
+        "lorraine",
+        "switzerland"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/germany/hessen/hessen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/rheinland-pfalz/rheinland-pfalz-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/saarland/saarland-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/baden-wuerttemberg/baden-wuerttemberg-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/bayern/bayern-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/thueringen/thueringen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/sachsen/sachsen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/alsace/alsace-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/franche-comte/franche-comte-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/france/lorraine/lorraine-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/switzerland/switzerland-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/germany-south.poly",
+      "bbox": [
+        5.8,
+        46.9,
+        13.9,
+        51.7
+      ],
+      "download_mb": 3620,
+      "build_mb": 2558
+    },
+    {
+      "id": "czechia-slovakia",
+      "name": "Czechia and Slovakia",
+      "release": "routing-czechia-slovakia",
+      "groups": [
+        "europe",
+        "central"
+      ],
+      "core": [
+        "czech-republic",
+        "slovakia"
+      ],
+      "carry": [
+        "dolnoslaskie",
+        "malopolskie",
+        "opolskie",
+        "podkarpackie",
+        "slaskie",
+        "sachsen",
+        "niederbayern",
+        "oberfranken",
+        "oberpfalz",
+        "austria",
+        "hungary"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/czech-republic/czech-republic-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/slovakia/slovakia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/dolnoslaskie/dolnoslaskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/malopolskie/malopolskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/opolskie/opolskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/podkarpackie/podkarpackie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/slaskie/slaskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/sachsen/sachsen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/bayern/niederbayern/niederbayern-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/bayern/oberfranken/oberfranken-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/bayern/oberpfalz/oberpfalz-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/austria/austria-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/hungary/hungary-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/czechia-slovakia.poly",
+      "bbox": [
+        11.5,
+        47.4,
+        22.9,
+        51.4
+      ],
+      "download_mb": 3795,
+      "build_mb": 2025
+    },
+    {
+      "id": "austria-hungary",
+      "name": "Austria and Hungary",
+      "release": "routing-austria-hungary",
+      "groups": [
+        "europe",
+        "central"
+      ],
+      "core": [
+        "austria",
+        "hungary"
+      ],
+      "carry": [
+        "niederbayern",
+        "oberbayern",
+        "schwaben",
+        "nord-est",
+        "nord-ovest",
+        "slovenia",
+        "croatia",
+        "serbia",
+        "switzerland",
+        "liechtenstein"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/austria/austria-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/hungary/hungary-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/bayern/niederbayern/niederbayern-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/bayern/oberbayern/oberbayern-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/bayern/schwaben/schwaben-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/italy/nord-est/nord-est-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/italy/nord-ovest/nord-ovest-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/slovenia/slovenia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/croatia/croatia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/serbia/serbia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/switzerland/switzerland-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/liechtenstein/liechtenstein-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/austria-hungary.poly",
+      "bbox": [
+        9.0,
+        45.4,
+        22.9,
+        49.1
+      ],
+      "download_mb": 4187,
+      "build_mb": 1699
+    },
+    {
+      "id": "poland",
+      "name": "Poland",
+      "release": "routing-poland",
+      "groups": [
+        "europe",
+        "central"
+      ],
+      "core": [
+        "poland"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/poland/poland-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/poland.poly",
+      "bbox": [
+        14.0,
+        48.9,
+        24.2,
+        55.3
+      ],
+      "download_mb": 2132,
+      "build_mb": 2132
+    },
+    {
+      "id": "nordics",
+      "name": "Denmark, Sweden and Finland",
+      "release": "routing-nordics",
+      "groups": [
+        "europe",
+        "north"
+      ],
+      "core": [
+        "denmark",
+        "sweden",
+        "finland",
+        "estonia"
+      ],
+      "carry": [
+        "schleswig-holstein",
+        "nord-norge",
+        "ostlandet",
+        "sorlandet",
+        "trondelag",
+        "northwestern-fed-district"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/denmark/denmark-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/sweden/sweden-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/finland/finland-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/estonia/estonia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/germany/schleswig-holstein/schleswig-holstein-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/norway/nord-norge/nord-norge-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/norway/ostlandet/ostlandet-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/norway/sorlandet/sorlandet-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/norway/trondelag/trondelag-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/northwestern-fed-district/northwestern-fed-district-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/nordics.poly",
+      "bbox": [
+        7.5,
+        54.2,
+        32.4,
+        70.5
+      ],
+      "download_mb": 4479,
+      "build_mb": 2773
+    },
+    {
+      "id": "norway",
+      "name": "Norway",
+      "release": "routing-norway",
+      "groups": [
+        "europe",
+        "north"
+      ],
+      "core": [
+        "norway"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/norway/norway-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/norway.poly",
+      "bbox": [
+        -11.4,
+        57.5,
+        35.5,
+        81.1
+      ],
+      "download_mb": 1382,
+      "build_mb": 1382
+    },
+    {
+      "id": "iceland",
+      "name": "Iceland and Faroe Islands",
+      "release": "routing-iceland",
+      "groups": [
+        "europe",
+        "north"
+      ],
+      "core": [
+        "iceland",
+        "faroe-islands"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/iceland/iceland-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/faroe-islands/faroe-islands-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/iceland.poly",
+      "bbox": [
+        -25.7,
+        60.8,
+        -5.5,
+        67.5
+      ],
+      "download_mb": 73,
+      "build_mb": 73
+    },
+    {
+      "id": "baltics",
+      "name": "Estonia, Latvia and Lithuania",
+      "release": "routing-baltics",
+      "groups": [
+        "europe",
+        "north"
+      ],
+      "core": [
+        "estonia",
+        "latvia",
+        "lithuania",
+        "kaliningrad"
+      ],
+      "carry": [
+        "podlaskie",
+        "pomorskie",
+        "warminsko-mazurskie",
+        "belarus",
+        "northwestern-fed-district"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/estonia/estonia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/latvia/latvia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/lithuania/lithuania-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/kaliningrad/kaliningrad-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/podlaskie/podlaskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/pomorskie/pomorskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/warminsko-mazurskie/warminsko-mazurskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/belarus/belarus-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/northwestern-fed-district/northwestern-fed-district-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/baltics.poly",
+      "bbox": [
+        18.8,
+        53.5,
+        28.9,
+        60.2
+      ],
+      "download_mb": 1823,
+      "build_mb": 616
+    },
+    {
+      "id": "russia-west",
+      "name": "Russia north-west and centre",
+      "release": "routing-russia-west",
+      "groups": [
+        "europe",
+        "north"
+      ],
+      "core": [
+        "northwestern-fed-district",
+        "central-fed-district"
+      ],
+      "carry": [
+        "volga-fed-district",
+        "south-fed-district",
+        "nord-norge",
+        "svalbard-janmayen",
+        "belarus",
+        "ukraine"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/northwestern-fed-district/northwestern-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/central-fed-district/central-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/volga-fed-district/volga-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/south-fed-district/south-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/norway/nord-norge/nord-norge-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/norway/svalbard-janmayen/svalbard-janmayen-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/belarus/belarus-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/ukraine/ukraine-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/russia-west.poly",
+      "bbox": [
+        26.4,
+        49.1,
+        72.6,
+        82.6
+      ],
+      "download_mb": 4312,
+      "build_mb": 1773
+    },
+    {
+      "id": "russia-south",
+      "name": "Russia south and Volga",
+      "release": "routing-russia-south",
+      "groups": [
+        "europe",
+        "southeast"
+      ],
+      "core": [
+        "south-fed-district",
+        "north-caucasus-fed-district",
+        "crimean-fed-district",
+        "volga-fed-district"
+      ],
+      "carry": [
+        "georgia",
+        "azerbaijan"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/south-fed-district/south-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/north-caucasus-fed-district/north-caucasus-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/crimean-fed-district/crimean-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/volga-fed-district/volga-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/georgia/georgia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/azerbaijan/azerbaijan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/russia-south.poly",
+      "bbox": [
+        32.1,
+        40.8,
+        61.8,
+        61.8
+      ],
+      "download_mb": 1423,
+      "build_mb": 1310
+    },
+    {
+      "id": "romania",
+      "name": "Romania and Moldova",
+      "release": "routing-romania",
+      "groups": [
+        "europe",
+        "southeast"
+      ],
+      "core": [
+        "romania",
+        "moldova"
+      ],
+      "carry": [
+        "serbia",
+        "bulgaria",
+        "hungary"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/romania/romania-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/moldova/moldova-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/serbia/serbia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/bulgaria/bulgaria-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/hungary/hungary-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/romania.poly",
+      "bbox": [
+        19.7,
+        43.2,
+        30.3,
+        48.5
+      ],
+      "download_mb": 1197,
+      "build_mb": 561
+    },
+    {
+      "id": "ukraine-belarus",
+      "name": "Ukraine and Belarus",
+      "release": "routing-ukraine-belarus",
+      "groups": [
+        "europe",
+        "southeast"
+      ],
+      "core": [
+        "ukraine",
+        "belarus"
+      ],
+      "carry": [
+        "lubelskie",
+        "mazowieckie",
+        "podkarpackie",
+        "podlaskie",
+        "slovakia",
+        "hungary",
+        "romania",
+        "moldova",
+        "south-fed-district",
+        "crimean-fed-district"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/ukraine/ukraine-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/belarus/belarus-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/lubelskie/lubelskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/mazowieckie/mazowieckie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/podkarpackie/podkarpackie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/poland/podlaskie/podlaskie-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/slovakia/slovakia-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/hungary/hungary-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/romania/romania-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/moldova/moldova-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/south-fed-district/south-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/crimean-fed-district/crimean-fed-district-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ukraine-belarus.poly",
+      "bbox": [
+        21.6,
+        44.0,
+        40.8,
+        56.2
+      ],
+      "download_mb": 3403,
+      "build_mb": 1583
+    },
+    {
+      "id": "caucasus",
+      "name": "Georgia, Armenia and Azerbaijan",
+      "release": "routing-caucasus",
+      "groups": [
+        "europe",
+        "southeast"
+      ],
+      "core": [
+        "georgia",
+        "armenia",
+        "azerbaijan"
+      ],
+      "carry": [
+        "turkey"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/georgia/georgia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/armenia/armenia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/azerbaijan/azerbaijan-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/turkey/turkey-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/caucasus.poly",
+      "bbox": [
+        39.8,
+        38.3,
+        51.4,
+        43.6
+      ],
+      "download_mb": 862,
+      "build_mb": 217
+    },
+    {
+      "id": "cyprus",
+      "name": "Cyprus",
+      "release": "routing-cyprus",
+      "groups": [
+        "europe",
+        "southeast"
+      ],
+      "core": [
+        "cyprus"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/cyprus/cyprus-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/cyprus.poly",
+      "bbox": [
+        31.9,
+        34.2,
+        35.0,
+        36.0
+      ],
+      "download_mb": 38,
+      "build_mb": 38
+    },
+    {
+      "id": "malta",
+      "name": "Malta",
+      "release": "routing-malta",
+      "groups": [
+        "europe",
+        "southeast"
+      ],
+      "core": [
+        "malta"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/europe/malta/malta-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/malta.poly",
+      "bbox": [
+        14.0,
+        35.5,
+        14.9,
+        36.4
+      ],
+      "download_mb": 9,
+      "build_mb": 9
     },
     {
       "id": "planet",
       "name": "World",
       "release": "routing-planet",
-      "bbox": [-180.0, -90.0, 180.0, 90.0]
+      "bbox": [
+        -180.0,
+        -90.0,
+        180.0,
+        90.0
+      ]
     }
-  ]
+  ],
+  "overlap_exceptions": {
+    "alps/czechia-slovakia": "not neighbours: a sliver of the Alps outline near Vienna meets the Slovak strip; austria-hungary joins both",
+    "alps/it": "the Alps outline (Geofabrik) is narrow on the Trieste karst; the overlap is wide everywhere else",
+    "alps/switzerland": "the Alps outline (Geofabrik) leaves out the Geneva basin; Switzerland lies inside both elsewhere",
+    "balkans/it": "Apulia is in both; the other thin places are the Adriatic sea off Venice and Trieste",
+    "balkans/tr": "the land border (Thrace) is wide; the thin places are the Aegean sea off Rhodes and Kos",
+    "benelux/uk-ireland": "they meet only at sea (no road crosses): the thin places are water",
+    "czechia-slovakia/romania": "not neighbours: the two strips touch in a sliver of Ukraine and Hungary",
+    "france-north/uk-ireland": "Nord-Pas-de-Calais is in both (Channel ferries and tunnel); the thin places are the sea off the Channel Islands",
+    "france-south/it": "the land border (Ventimiglia) is wide; the thin places are the sea between Corsica and Sardinia",
+    "germany-east/nordics": "they meet only at sea (no road crosses): the thin places are water",
+    "nordics/norway": "the land border is wide; the thin places are the Skagerrak and the Pasvik valley, narrow land between Finland and Russia",
+    "nordics/poland": "they meet only at sea (no road crosses): the thin places are water",
+    "norway/russia-west": "the only road crossing (Storskog) is on the Pasvik valley, a strip of land a few km wide"
+  }
 }
