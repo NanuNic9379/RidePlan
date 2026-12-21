@@ -88,7 +88,7 @@ object RideFilter {
         bikes: List<Bike> = emptyList(),
         title: (SavedRide) -> String = { it.name.orEmpty() },
     ): List<SavedRide> {
-        val words = q.text.trim().lowercase().split(Regex("""\s+""")).filter { it.isNotEmpty() }
+        val words = foldForSearch(q.text.trim()).split(Regex("""\s+""")).filter { it.isNotEmpty() }
         val shown = rides.filter { r ->
             matchesChip(r, q.chip) &&
                 q.length.matches(r.km) &&
@@ -112,7 +112,23 @@ object RideFilter {
             .distinctBy { it.lowercase() }
 
     private fun searchText(r: SavedRide, title: String): String =
-        (listOf(title, r.name.orEmpty(), r.notes) + r.stops.mapNotNull { it.name }).joinToString(" ").lowercase()
+        foldForSearch((listOf(title, r.name.orEmpty(), r.notes) + r.stops.mapNotNull { it.name }).joinToString(" "))
+
+    /**
+     * Lower case without accents, so "Passo dello Stelvio" is found by "pàsso" and "Café" by "cafe" (#615).
+     * Covers the Latin letters of the supported languages; no platform text API, so it works everywhere.
+     */
+    fun foldForSearch(text: String): String = buildString(text.length) {
+        for (c in text.lowercase()) append(ACCENTS[c] ?: c)
+    }
+
+    private val ACCENTS: Map<Char, Char> = buildMap {
+        for ((plain, accented) in listOf(
+            'a' to "àáâãäåāăą", 'c' to "çćčĉċ", 'd' to "ďđ", 'e' to "èéêëēĕėęě", 'g' to "ĝğġģ",
+            'i' to "ìíîïĩīĭįı", 'l' to "ĺļľłŀ", 'n' to "ñńņňŉ", 'o' to "òóôõöøōŏő", 'r' to "ŕŗř",
+            's' to "śŝşšș", 't' to "ţťŧț", 'u' to "ùúûüũūŭůűų", 'y' to "ýÿŷ", 'z' to "źżž",
+        )) for (ch in accented) put(ch, plain)
+    }
 }
 
 enum class Period { THIS_YEAR, LAST_YEAR, ALL }

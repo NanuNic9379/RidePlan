@@ -220,6 +220,9 @@ fun NewRideFab(actions: ImportActions, rides: RideScreenState, modifier: Modifie
 /** From how many rides the list shows its search and "Sort and filter" (#526): fewer fit on a screen or two. */
 private const val RIDES_TOOLS_FROM = 8
 
+/** The magnifier shows from this many rides: finding a ride by name is useful well before the other tools (#615). */
+private const val RIDES_SEARCH_FROM = 2
+
 /** The three parts of the list (#526), in this order. */
 private enum class RideSection { RECEIVED, TODO, DONE }
 
@@ -307,13 +310,15 @@ fun RidesTab(
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 if (lengthChip) LengthChip(q, data.rides, onChange = { rides.query = it }, onCustom = { customSheet = true })
-                if (tools) {
+                if (tools || data.rides.size >= RIDES_SEARCH_FROM) {
                     IconButton(
                         onClick = { searching = true },
                         modifier = Modifier.size(Touch.Glove),
                     ) {
                         Icon(AppIcons.Search, contentDescription = stringResource(Res.string.rides_search), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                }
+                if (tools) {
                     val filtered = q.bike != null || q.length != LengthFilter.ANY || q.sort != RideSort.LAST_OPENED || q.chip != RideChip.ALL
                     IconButton(onClick = { sortSheet = true }, modifier = Modifier.size(Touch.Glove)) {
                         Box {
