@@ -1,10 +1,16 @@
 """Areas of road data beyond Italy (#14). Standard library only.
 
   python routing_areas.py matrix  AREAS.json "alps,fr"         -> JSON list of the areas to build
+  python routing_areas.py plan    AREAS.json WANTED [CRON]      -> the same, from selectors (below)
   python routing_areas.py config  AREAS.json ID OUT.json       -> config for routing_data.py (sources, bbox)
   python routing_areas.py release AREAS.json ID                -> the old fixed Release tag of the area
   python routing_areas.py index   AREAS.json POLY_DIR IDS OUT.json
                                                                -> the index the app reads (areas.json)
+
+Selectors (plan, #662): area ids, group names ("europe", the monthly batches "west", "central",
+"north", "southeast"), "all" (every area with a source) and "new" (those without a published
+build). A scheduled run passes its cron line: each line of SCHEDULE builds one batch, so a month's
+areas are spread over four days instead of one queue of 25 builds.
 
 Every area is an independent build with its own cells.json (cells of different builds never mix).
 Since immutable releases (#653) every build is a new Release, routing-<id>-<run>-<attempt>
@@ -34,6 +40,15 @@ RELEASE = re.compile(r"^routing-[a-z0-9-]{1,40}$")
 
 # The area built by routing-data.yml (today's Italy). Never rebuilt here.
 LEGACY = "it"
+
+# Monthly schedule (#662): cron line of routing-areas.yml -> the group it builds. Areas in none
+# of these groups are built with the first line, so no area is ever left out of the schedule.
+SCHEDULE = {
+    "0 3 1 * *": "west",
+    "0 3 8 * *": "central",
+    "0 3 15 * *": "north",
+    "0 3 22 * *": "southeast",
+}
 
 
 def load(path):
@@ -90,6 +105,52 @@ def matrix(path, wanted):
     print(json.dumps(buildable(path, wanted)))
 
 
+def select(areas_list, wanted, published=(), cron=""):
+    """The ids to build, biggest download first (the long builds start first): `wanted` is a
+    comma-separated list of selectors, `published` the ids with a published build (for "new"),
+    `cron` the schedule line of a scheduled run (then `wanted` is ignored)."""
+    by_id = {a["id"]: a for a in areas_list}
+    can = [a["id"] for a in areas_list if a["id"] != LEGACY and sources(a)]
+    groups = {g for a in areas_list for g in a.get("groups", [])}
+    if cron:
+        if cron not in SCHEDULE:
+            sys.exit(f"unknown schedule: {cron!r}")
+        batches = set(SCHEDULE.values())
+        first = cron == next(iter(SCHEDULE))
+        picked = [i for i in can if SCHEDULE[cron] in by_id[i].get("groups", [])
+                  or (first and not batches & set(by_id[i].get("groups", [])))]
+    else:
+        picked = []
+        for w in (w.strip() for w in wanted.split(",")):
+            if not w:
+                continue
+            if w == "all":
+                ids = can
+            elif w == "new":
+                ids = [i for i in can if i not in published]
+            elif w in by_id:
+                if w == LEGACY:
+                    sys.exit("Italy is built by routing-data.yml, not here")
+                if w not in can:
+                    sys.exit(f"area {w} has no source")
+                ids = [w]
+            elif w in groups:
+                ids = [i for i in can if w in by_id[i].get("groups", [])]
+            else:
+                sys.exit(f"unknown area or group: {w}")
+            picked += [i for i in ids if i not in picked]
+    return sorted(picked, key=lambda i: -by_id[i].get("download_mb", 0))
+
+
+def plan(path, wanted, cron=""):
+    """Prints the JSON list of the ids to build. Asks GitHub for the published builds only for "new"."""
+    published = ()
+    if not cron and "new" in [w.strip() for w in wanted.split(",")]:
+        import routing_releases  # noqa: needs gh and GH_TOKEN
+        published = routing_releases.latest(routing_releases.list_releases(), areas(path))
+    print(json.dumps(select(areas(path), wanted, published, cron)))
+
+
 def config(path, area_id, out_path):
     """The config routing_data.py expects (same keys as routing-data.json; poly: outline of the extract, #60).
     sources: every extract of the area, the workflow merges them into one file (#270)."""
@@ -98,7 +159,10 @@ def config(path, area_id, out_path):
     if not urls:
         sys.exit(f"area {area_id} has no source")
     with open(out_path, "w", encoding="utf-8") as f:
-        json.dump({"source": urls[0], "sources": urls, "bbox": a["bbox"], "poly": a.get("poly", "")}, f, indent=2)
+        # clip: cut the merged extracts to poly (osmium extract), for areas made of a core and the
+        # border strips of its neighbours (#660): the outline is then exactly where the data is.
+        json.dump({"source": urls[0], "sources": urls, "bbox": a["bbox"], "poly": a.get("poly", ""),
+                   "clip": bool(a.get("clip"))}, f, indent=2)
 
 
 def release(path, area_id):
@@ -198,4 +262,4 @@ def index(path, poly_dir, published_ids, out_path):
 
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
-    {"matrix": matrix, "config": config, "release": release, "index": index}[cmd](*args)
+    {"matrix": matrix, "plan": plan, "config": config, "release": release, "index": index}[cmd](*args)

@@ -77,8 +77,8 @@ build plus a release build and an emulator launch test.
 
 ## Data jobs
 
-Italy: `gh workflow run routing-data.yml`. Other areas: `gh workflow run routing-areas.yml -f areas=alps`.
-Both also run monthly. How to add an area, read a failed run and re-enable a schedule disabled after 60
+Italy: `gh workflow run routing-data.yml`. Other areas: `gh workflow run routing-areas.yml -f areas=alps`
+(ids, or `europe`, a batch `west`/`central`/`north`/`southeast`, `new`). Both also run monthly. How to add an area, read a failed run and re-enable a schedule disabled after 60
 days of inactivity: [MAINTAINING.md](../MAINTAINING.md#build-and-publish-road-data) and
 [WORLDWIDE-COVERAGE.md](../WORLDWIDE-COVERAGE.md).
 

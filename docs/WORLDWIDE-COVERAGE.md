@@ -1,6 +1,6 @@
 # Worldwide coverage of offline data (#14)
 
-Status as of November 2026. Numbers marked *measured* come from the published Release and
+Status as of December 2026 (Europe areas: #661). Numbers marked *measured* come from the published Release and
 the workflow logs; numbers marked *estimate* are scaled from them and must be checked on the
 first real build.
 
@@ -82,8 +82,8 @@ not for the phone.
    * if no single area covers the ride, says which stops are outside (done now for the
      single area) and, later, offers the area covering most of them.
    * a **configurable mirror** URL (Settings, advanced) replaces the GitHub base URL.
-5. **Europe**: about 12-15 areas, each 0.2-2 GB of packs, all buildable for free, full
-   rebuild about 5-8 runner hours per month (free for public repositories).
+5. **Europe**: done as 25 areas with border strips (#661), each under 5 GB of download, about
+   16 runner hours a month: see "Europe: 25 areas" below.
 
 ### Phase 2: the map for the same areas
 
@@ -222,16 +222,115 @@ To publish: `gh workflow run routing-areas.yml -f areas=balkans,tr` (the index i
 the end of the run). Check Bari - Tirana (ferry Bari - Durres), Brindisi - Igoumenitsa, a ride
 inside Istanbul, Thessaloniki - Istanbul (junction in Thrace).
 
+## Europe: 25 areas (#661)
+
+Phase 1 covers Europe with the areas below, each its own build on one free runner. They are written
+by `data/europe_areas.py` (run by hand, needs `shapely`; never by a workflow) into
+`data/routing-areas.json` and `data/outlines/<id>.poly`. Italy (`it`) and the Alps (`alps`) keep
+their extract and outline; the Balkans (`balkans`) and Turkey (`tr`) keep their ids and old
+Release tags but are now built like the others.
+
+**How an area is made.** `core`: the Geofabrik extracts the area is for. `carry`: extracts of a
+neighbour, downloaded only for a **border strip 35 km deep**; an extract with Geofabrik
+subregions is replaced by the subregions that meet the strip (Bavaria becomes Upper Palatinate,
+Lower Bavaria...). The workflow merges every source (`osmium merge`) and, as the area has
+`"clip": true`, cuts the merged file to the outline (`osmium extract -p`, `smart` strategy, so
+boundaries crossing the outline stay whole). The outline is the core grown by 35 km, cut to where
+the downloaded extracts have data: data and outline agree, so the app never picks an area for a
+stop its data does not hold.
+
+**Overlap (#660).** A ride crossing a border is split at a hidden junction at least
+`CrossArea.DEEP_KM` (10 km) inside both outlines. So every two areas that touch overlap by at least
+**25 km along their whole shared border**; only one side carries the strip (the cheaper one), so
+the overlap is about 35 km. `data/area_geometry.py` (standard library) checks every pair on a 4 km
+grid: the deepest place in both outlines must be at least 12.5 km from both edges, and every place
+in both must be within 40 km of such a deep place (a sliver elsewhere on the border is a "thin
+place"; up to 8 are tolerated where three borders meet). Pairs that need no strip are listed in
+`overlap_exceptions` with the reason: they meet only at sea, or the land there is narrower than the
+strip (the Pasvik valley between Norway and Russia, the Trieste karst in the Alps outline), or they
+are not neighbours (two strips touching). `data/test_area_geometry.py` runs the check in CI, with
+110 probe places (capitals, border towns, islands) that must each be in some outline.
+
+```sh
+python3 data/area_geometry.py overlaps data/routing-areas.json   # every pair, its width and thin places
+python3 data/area_geometry.py covers data/routing-areas.json     # probe places in no outline
+```
+
+**Sea crossings.** Areas never join across the sea, so both ends of a frequent ferry are in one
+area: the United Kingdom and Ireland include Nord-Pas-de-Calais (Dover - Calais, the tunnel), the
+Nordics include Estonia (Helsinki - Tallinn), the Balkans include Apulia (Bari - Durres, #270).
+Other ferries (Germany - Scandinavia, Italy - Greece, the Channel west of Calais) are inside one
+area only when both shores happen to be; a ride using them shows the stops outside.
+
+**Sizes.** Download = sum of the extracts (Geofabrik, December 2026); cut = estimate of the merged
+file after the cut (each extract counted by the share of its outline inside the area's outline).
+Time is an *estimate* scaled from the measured builds (#653, run 50902469244): Balkans as merged
+before, 2.0 GB, 34 min (download 8, tiles 7, cells 6.5, publish 9; 186 files, 708 MB released);
+Turkey 0.66 GB, 20 min (163 files, 410 MB); Italy 2.3 GB, 47 min (128 files). Formula: 5 min +
+6 min per GB downloaded (download and cut) + 12 min per GB cut (filter, tiles, cells, publish).
+Every area is far under the 330-minute job limit; `test_area_geometry.py` keeps each under 5 GB of
+download and 3.5 GB cut. The first builds write the real numbers (build report below).
+
+| Area | Name | Batch | Download | Cut | Strips carried | Time |
+|---|---|---|---:|---:|---:|---:|
+| `balkans` | Balkans and Greece | southeast | 3.3 GB | 2.2 GB | 3 | ~51 min |
+| `tr` | Turkey | southeast | 1.2 GB | 0.7 GB | 2 | ~21 min |
+| `switzerland` | Switzerland | central | 1.8 GB | 0.7 GB | 2 | ~24 min |
+| `iberia` | Spain and Portugal | west | 1.9 GB | 1.9 GB | 0 | ~40 min |
+| `france-north` | France north | west | 4.2 GB | 3.0 GB | 5 | ~67 min |
+| `france-south` | France south | west | 4.6 GB | 2.7 GB | 9 | ~65 min |
+| `benelux` | Belgium, Netherlands and Luxembourg | west | 4.3 GB | 2.8 GB | 10 | ~64 min |
+| `uk-ireland` | United Kingdom and Ireland | west | 2.9 GB | 2.9 GB | 0 | ~57 min |
+| `germany-nw` | Germany north-west | central | 3.1 GB | 2.0 GB | 6 | ~48 min |
+| `germany-east` | Germany east | central | 1.5 GB | 1.2 GB | 3 | ~28 min |
+| `germany-south` | Germany south | central | 3.6 GB | 2.6 GB | 6 | ~57 min |
+| `czechia-slovakia` | Czechia and Slovakia | central | 3.8 GB | 2.0 GB | 11 | ~52 min |
+| `austria-hungary` | Austria and Hungary | central | 4.2 GB | 1.7 GB | 10 | ~51 min |
+| `poland` | Poland | central | 2.1 GB | 2.1 GB | 0 | ~43 min |
+| `nordics` | Denmark, Sweden and Finland | north | 4.5 GB | 2.8 GB | 6 | ~65 min |
+| `norway` | Norway | north | 1.4 GB | 1.4 GB | 0 | ~30 min |
+| `iceland` | Iceland and Faroe Islands | north | 0.1 GB | 0.1 GB | 0 | ~6 min |
+| `baltics` | Estonia, Latvia and Lithuania | north | 1.8 GB | 0.6 GB | 5 | ~23 min |
+| `russia-west` | Russia north-west and centre | north | 4.3 GB | 1.8 GB | 6 | ~52 min |
+| `russia-south` | Russia south and Volga | southeast | 1.4 GB | 1.3 GB | 2 | ~29 min |
+| `romania` | Romania and Moldova | southeast | 1.2 GB | 0.6 GB | 3 | ~19 min |
+| `ukraine-belarus` | Ukraine and Belarus | southeast | 3.4 GB | 1.6 GB | 10 | ~44 min |
+| `caucasus` | Georgia, Armenia and Azerbaijan | southeast | 0.9 GB | 0.2 GB | 1 | ~13 min |
+| `cyprus` | Cyprus | southeast | 0.0 GB | 0.0 GB | 0 | ~6 min |
+| `malta` | Malta | southeast | 0.0 GB | 0.0 GB | 0 | ~5 min |
+
+Total about 16 runner hours a month for the 25 areas (free on a public repository), plus
+Italy and the Alps. Released packs are about 0.3 times the cut file: about 15 GB for Europe.
+
+**Build report (#659).** Every build samples memory, swap and disk every 15 s and marks the start
+of each step (`data/build_report.py`). At the end, also when a step failed or timed out, the job
+summary shows the minutes and peak memory of each step, the peak disk, the sizes (sources, cut,
+roads, tiles, release) and the number of packs; the same numbers are kept as the artifact
+`build-report-<id>` (90 days), and the index job puts one table of every area of the run in the
+run summary. Use them to correct the table above and to split an area that grows too big
+(edit `EUROPE` in `data/europe_areas.py`, run it, commit the file and the outlines).
+
+**Selecting areas (#662).** The `areas` input of the workflow takes ids and selectors
+(`routing_areas.py plan`): `europe` (every European area but Italy), a batch (`west`, `central`,
+`north`, `southeast`), `all`, `new` (no published build yet), or several separated by commas. The
+matrix starts the biggest downloads first, at most 6 at a time (20 free runners for the account;
+6 also spreads the uploads, about 200 files per area, under the API rate limits), `fail-fast` off:
+one failed area never stops the others, and "Re-run failed jobs" builds only those, as a new
+Release (attempt 2).
+
 ## Monthly schedule (#70)
 
 Both data workflows also run on a schedule, so the data on the phone is never much older than a
-month: `routing-data.yml` (Italy) on the 1st of the month at 02:00 UTC, `routing-areas.yml` at
-03:00 UTC. The scheduled areas run builds every area of `data/routing-areas.json` that has a
-source, published or not (never Italy; #653: a new area no longer waits for a manual run), with the same matrix limits as a manual run (`fail-fast: false`, `max-parallel: 3`),
-and the index job still runs. What is published does not change.
+month: `routing-data.yml` (Italy) on the 1st of the month at 02:00 UTC, `routing-areas.yml` one
+batch a week at 03:00 UTC (#662): `west` on the 1st, `central` on the 8th, `north` on the 15th,
+`southeast` on the 22nd (`routing_areas.SCHEDULE`, matched to the cron lines by a test). A batch
+builds its areas published or not (never Italy; #653: a new area no longer waits for a manual run);
+an area in no batch is built with the first one. Same matrix limits as a manual run
+(`fail-fast: false`, `max-parallel: 6`), and the index job still runs.
 
-* **First build of a new area** (Balkans, Turkey...): `gh workflow run routing-areas.yml -f areas=new`
-  builds every area without a complete published build yet, or name them: `-f areas=balkans,tr`.
+* **First build of a new area**: `gh workflow run routing-areas.yml -f areas=new`
+  builds every area without a complete published build yet, or name them: `-f areas=balkans,tr`,
+  or a batch: `-f areas=north`.
 * **Publishing** (#653): see "Immutable releases" below. `data/release_upload.py` sends the files
   one at a time, waits and retries when GitHub answers "secondary rate limit" (the Italy runs of
   2026-12-08 and 2026-12-09 failed that way with hundreds of uploads at once) and skips what is

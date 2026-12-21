@@ -260,8 +260,13 @@ class AreasFileTest(unittest.TestCase):
         self.assertIn("greece-latest.osm.pbf", names)
 
     def test_single_source_areas_are_unchanged(self):
-        cfg = self.config("tr")
+        # Alps is still one extract, not cut; Turkey now carries the Greek and Bulgarian border (#660).
+        cfg = self.config("alps")
         self.assertEqual([cfg["source"]], cfg["sources"])
+        self.assertFalse(cfg["clip"])
+        cfg = self.config("tr")
+        self.assertEqual("turkey-latest.osm.pbf", cfg["source"].rsplit("/", 1)[1])
+        self.assertTrue(cfg["clip"])
         self.assertEqual(["alps", "balkans", "tr"],
                          routing_areas.buildable(self.AREAS, "alps,balkans,tr"))
 
