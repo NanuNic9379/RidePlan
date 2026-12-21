@@ -1875,6 +1875,7 @@
     <string name="outing_unlinked">Spostato in un percorso a sé</string>
     <string name="whats_new_526_settings">Impostazioni più ordinate: ogni voce è una riga, con il suo interruttore o il valore attuale. Tocca una riga, o la sua i, per leggere a cosa serve e cambiare le sue opzioni in un pannello.</string>
     <string name="explore_search_hint">Dove andiamo?</string>
+    <string name="explore_profile">Il tuo profilo</string>
     <string name="places_all">Tutti i posti</string>
     <string name="layers_title">Livelli della mappa</string>
     <string name="layers_fuel">Distributori e colonnine</string>

@@ -1,6 +1,6 @@
 package io.github.nanunic9379.rideplan
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,15 +17,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.personal.Avatar
 import io.github.nanunic9379.rideplan.profile.PlaceIcon
+import io.github.nanunic9379.rideplan.profile.Profile
 import io.github.nanunic9379.rideplan.profile.SavedPlace
 import io.github.nanunic9379.rideplan.profile.marker
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.explore_profile
 import io.github.nanunic9379.rideplan.resources.explore_search_hint
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -40,43 +46,47 @@ import org.maplibre.compose.sources.rememberGeoJsonSource
 
 /**
  * The top of the Explore map (#500): one pill, "Where to?", that opens planning, with the
- * rider's initial at its end. Tapping anywhere on it is the same action.
+ * rider's avatar at its end (#608): their picture when they set one, else their initial.
+ * The avatar opens the profile; the rest of the pill opens planning.
  */
 @Composable
-fun ExploreSearchPill(name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ExploreSearchPill(
+    profile: Profile,
+    onClick: () -> Unit,
+    onProfile: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val profileLabel = stringResource(Res.string.explore_profile)
     Surface(
-        onClick = onClick,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 3.dp,
         modifier = modifier.fillMaxWidth().heightIn(min = Touch.Glove),
     ) {
-        Row(
-            Modifier.padding(start = 20.dp, end = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(AppIcons.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                stringResource(Res.string.explore_search_hint),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            // The initial is decoration: the pill already says where it goes.
+        Row(Modifier.padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Two separate targets, so a screen reader finds both the search and the profile.
+            Row(
+                Modifier.weight(1f).heightIn(min = Touch.Glove).clip(CircleShape).clickable(onClick = onClick).padding(start = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(AppIcons.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(Res.string.explore_search_hint),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Box(
-                Modifier.size(36.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape).clearAndSetSemantics {},
+                Modifier.size(Touch.Glove).clip(CircleShape).clickable(role = Role.Button, onClickLabel = profileLabel, onClick = onProfile)
+                    .semantics { contentDescription = profileLabel },
                 contentAlignment = Alignment.Center,
             ) {
-                val initial = name.trim().firstOrNull()?.uppercase()
-                if (initial != null) {
-                    Text(initial, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                } else {
-                    Icon(AppIcons.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp))
-                }
+                Avatar(profile.name, profile.color, 36.dp, picture = profile.picture)
             }
         }
     }
