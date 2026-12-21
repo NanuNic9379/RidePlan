@@ -2282,4 +2282,19 @@
     <string name="key_restored">Identità ripristinata: %1$s</string>
     <string name="key_restored_old">Il vecchio telefono ha ancora la stessa chiave. Quando non lo usi più, eliminala da lì.</string>
     <string name="whats_new_730_key_backup">Ora puoi salvare la tua identità Nostr con una password e ripristinarla su un telefono nuovo, così il tuo nome e i giri pubblicati ti seguono. Lo trovi nelle impostazioni di Nostr, sotto la tua chiave, con un interruttore tutto suo.</string>
+    <string name="rides_select_exit">Annulla selezione</string>
+    <string name="rides_delete_selected">Elimina i giri selezionati</string>
+    <string name="rides_delete_text">Vengono tolti da questo telefono. Subito dopo puoi annullare.</string>
+    <plurals name="rides_selected">
+        <item quantity="one">%1$d selezionato</item>
+        <item quantity="other">%1$d selezionati</item>
+    </plurals>
+    <plurals name="rides_delete_title">
+        <item quantity="one">Eliminare %1$d giro?</item>
+        <item quantity="other">Eliminare %1$d giri?</item>
+    </plurals>
+    <plurals name="snack_rides_deleted">
+        <item quantity="one">Giro eliminato</item>
+        <item quantity="other">%1$d giri eliminati</item>
+    </plurals>
 </resources>

@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -67,6 +68,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +81,7 @@ import io.github.nanunic9379.rideplan.profile.RenameDialog
 import io.github.nanunic9379.rideplan.profile.RideChip
 import io.github.nanunic9379.rideplan.profile.RideFilter
 import io.github.nanunic9379.rideplan.profile.RideQuery
+import io.github.nanunic9379.rideplan.profile.RideSelection
 import io.github.nanunic9379.rideplan.profile.RideSort
 import io.github.nanunic9379.rideplan.profile.of
 import io.github.nanunic9379.rideplan.profile.symbol
@@ -128,7 +131,14 @@ import io.github.nanunic9379.rideplan.resources.rides_hidden_by_filter
 import io.github.nanunic9379.rideplan.resources.rides_length_all
 import io.github.nanunic9379.rideplan.resources.rides_length_custom
 import io.github.nanunic9379.rideplan.resources.rides_length_remove
+import io.github.nanunic9379.rideplan.resources.rides_delete_selected
+import io.github.nanunic9379.rideplan.resources.rides_delete_text
+import io.github.nanunic9379.rideplan.resources.rides_delete_title
+import io.github.nanunic9379.rideplan.resources.rides_select_exit
+import io.github.nanunic9379.rideplan.resources.rides_selected
 import io.github.nanunic9379.rideplan.resources.rides_search
+import io.github.nanunic9379.rideplan.resources.route_cancel
+import io.github.nanunic9379.rideplan.resources.snack_rides_deleted
 import io.github.nanunic9379.rideplan.resources.rides_search_clear
 import io.github.nanunic9379.rideplan.resources.rides_sort
 import io.github.nanunic9379.rideplan.resources.share_gpx
@@ -235,7 +245,8 @@ private fun sectionOf(saved: SavedRide): RideSection = when {
 /**
  * The Rides tab (#21, #526): your rides in three parts with their counts (received, to do,
  * done). Search and "Sort and filter" show up in the header only once there are many rides.
- * A row opens the ride page; its ⋮ or a long press opens the ride's actions.
+ * A row opens the ride page; its ⋮ opens the ride's actions. A long press starts picking
+ * several rides (#614): taps add or remove, the trash deletes them all after one question.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -255,12 +266,16 @@ fun RidesTab(
     var searching by remember { mutableStateOf(q.text.isNotEmpty()) }
     var actionsFor by remember { mutableStateOf<String?>(null) }
     var shareFor by remember { mutableStateOf<String?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val titles = data.rides.associate { it.id to title(it) }
     val shown = RideFilter.apply(data.rides, q, data.bikes) { titles[it.id].orEmpty() }
     // The parts come as "Not done yet" first; "Done" puts the rides you have ridden on top.
     val order = if (q.sort == RideSort.DONE) listOf(RideSection.RECEIVED, RideSection.DONE, RideSection.TODO) else RideSection.entries
     val sections = order.associateWith { s -> shown.filter { sectionOf(it) == s } }.filterValues { it.isNotEmpty() }
+    // A ride that went away or that a filter now hides cannot stay picked (#614).
+    val selection = rides.selection
+    LaunchedEffect(shown) { rides.selection = rides.selection.keepOnly(shown.mapTo(HashSet()) { it.id }) }
     // A narrowed list always keeps its tools, so the filter can be cleared again.
     val tools = data.rides.size > RIDES_TOOLS_FROM || q != RideQuery()
     // The length chip needs less: two different length bands are enough to be worth a filter (#597).
@@ -288,6 +303,31 @@ fun RidesTab(
             onDismiss = { actionsFor = null },
         )
     }
+    if (confirmDelete) {
+        val n = selection.count
+        val message = pluralStringResource(Res.plurals.snack_rides_deleted, n, n)
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(pluralStringResource(Res.plurals.rides_delete_title, n, n)) },
+            text = { Text(stringResource(Res.string.rides_delete_text)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        val ids = selection.ids
+                        rides.selection = RideSelection()
+                        deleteRides(store, ids, message, undoSnackbar)
+                    },
+                    modifier = Modifier.heightIn(min = Touch.Min),
+                ) { Text(stringResource(Res.string.menu_delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                    Text(stringResource(Res.string.route_cancel))
+                }
+            },
+        )
+    }
     // Here, not in the actions sheet: the QR of a shared link stays up after that sheet is gone.
     RideShareHost(store, rides, actions, platform, shareFor?.let { id -> data.rides.firstOrNull { it.id == id } }, onDismiss = { shareFor = null })
 
@@ -303,6 +343,21 @@ fun RidesTab(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
+          if (selection.active) {
+            Row(Modifier.padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { rides.selection = RideSelection() }, modifier = Modifier.size(Touch.Glove)) {
+                    Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_select_exit))
+                }
+                Text(
+                    pluralStringResource(Res.plurals.rides_selected, selection.count, selection.count),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                IconButton(onClick = { confirmDelete = true }, modifier = Modifier.size(Touch.Glove)) {
+                    Icon(AppIcons.Delete, contentDescription = stringResource(Res.string.rides_delete_selected), tint = MaterialTheme.colorScheme.error)
+                }
+            }
+          } else {
             Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(Res.string.nav_rides),
@@ -328,6 +383,7 @@ fun RidesTab(
                     }
                 }
             }
+          }
         }
         if (searching || q.text.isNotEmpty()) {
             item {
@@ -378,8 +434,11 @@ fun RidesTab(
                     saved,
                     titles[saved.id].orEmpty(),
                     updated = RideFilter.showsUpdatedBadge(saved, data.settings.updatedBadge),
-                    onOpen = { rides.open(Dest.RideDetail(saved.id)) },
+                    selecting = selection.active,
+                    selected = saved.id in selection,
+                    onOpen = { if (selection.active) rides.selection = selection.toggle(saved.id) else rides.open(Dest.RideDetail(saved.id)) },
                     onActions = { actionsFor = saved.id },
+                    onSelect = { rides.selection = selection.toggle(saved.id) },
                     modifier = listItem(Modifier.padding(horizontal = 16.dp).staggerIn(first + i, stagger)),
                 )
             }
@@ -644,11 +703,25 @@ private fun rideLine(saved: SavedRide, withStops: Boolean): String = buildList {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RideRow(saved: SavedRide, title: String, updated: Boolean, onOpen: () -> Unit, onActions: () -> Unit, modifier: Modifier = Modifier) {
+private fun RideRow(
+    saved: SavedRide,
+    title: String,
+    updated: Boolean,
+    selecting: Boolean,
+    selected: Boolean,
+    onOpen: () -> Unit,
+    onActions: () -> Unit,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Card(
-        modifier.fillMaxWidth().clip(Radius.Card).combinedClickable(role = Role.Button, onLongClick = onActions, onClick = onOpen),
+        modifier.fillMaxWidth().clip(Radius.Card)
+            .combinedClickable(role = if (selecting) Role.Checkbox else Role.Button, onLongClick = onSelect, onClick = onOpen)
+            .semantics { if (selecting) this.selected = selected },
         shape = Radius.Card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
     ) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -701,8 +774,14 @@ private fun RideRow(saved: SavedRide, title: String, updated: Boolean, onOpen: (
                     Text(doneText(saved), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }
             }
-            IconButton(onClick = onActions, modifier = Modifier.size(Touch.Min)) {
-                Icon(AppIcons.More, contentDescription = stringResource(Res.string.menu_more), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (selecting) {
+                Box(Modifier.size(Touch.Min), contentAlignment = Alignment.Center) {
+                    if (selected) Icon(AppIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                }
+            } else {
+                IconButton(onClick = onActions, modifier = Modifier.size(Touch.Min)) {
+                    Icon(AppIcons.More, contentDescription = stringResource(Res.string.menu_more), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }

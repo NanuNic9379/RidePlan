@@ -343,6 +343,9 @@ class RideScreenState {
     /** Search, chip, order and filters of the ride list (#21): they stay while you look at a ride. */
     var query by mutableStateOf(io.github.nanunic9379.rideplan.profile.RideQuery())
 
+    /** The rides picked in the Rides list (#614); Back and the tabs end it. */
+    var selection by mutableStateOf(io.github.nanunic9379.rideplan.profile.RideSelection())
+
     /** Bike and road surface of Month by month and How you ride (#593): one filter for both pages. */
     var statsFilter by mutableStateOf(io.github.nanunic9379.rideplan.profile.HistoryFilter())
 
@@ -359,6 +362,11 @@ class RideScreenState {
 
     /** Closes the page on top; false when there is none. */
     fun back(): Boolean {
+        // Picking rides in the list: Back puts the list back as it was first (#614).
+        if (selection.active && stack.isEmpty()) {
+            selection = io.github.nanunic9379.rideplan.profile.RideSelection()
+            return true
+        }
         if (stack.isEmpty()) return false
         if (stack.last() == Dest.Settings) settingsQuery = ""
         stack = stack.dropLast(1)
@@ -368,6 +376,7 @@ class RideScreenState {
     /** A tab of the bottom bar: it opens on its first page. */
     fun tab(to: Page) {
         stack = emptyList()
+        selection = io.github.nanunic9379.rideplan.profile.RideSelection()
         settingsQuery = ""
         choosingPhotoSpot = false
         photoSpotCoordinate = null

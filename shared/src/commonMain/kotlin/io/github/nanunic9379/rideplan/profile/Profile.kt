@@ -552,6 +552,9 @@ data class ProfileData(
 
     fun delete(id: String): ProfileData = copy(rides = rides.filter { it.id != id }, tracks = tracks.filter { it.rideId != id })
 
+    /** Deletes every ride of [ids] with its recorded tracks, the same as [delete] does for one (#614). */
+    fun deleteRides(ids: Set<String>): ProfileData = copy(rides = rides.filter { it.id !in ids }, tracks = tracks.filter { it.rideId !in ids })
+
     /** Restores a ride removed from the list while its Undo snackbar was visible. */
     fun restoreDeletedRide(ride: SavedRide, index: Int, rideTracks: List<OutingTrack> = emptyList()): ProfileData {
         if (rides.any { it.id == ride.id }) return this

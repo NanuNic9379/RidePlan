@@ -2289,4 +2289,19 @@
     <string name="key_restored">Identité restaurée : %1$s</string>
     <string name="key_restored_old">L’ancien téléphone a encore la même clé. Quand tu ne l’utilises plus, supprime-la de là-bas.</string>
     <string name="whats_new_730_key_backup">Tu peux maintenant sauvegarder ton identité Nostr avec un mot de passe et la restaurer sur un nouveau téléphone, pour que ton nom et tes trajets publiés te suivent. C’est dans les réglages Nostr, sous ta clé, avec son propre interrupteur.</string>
+    <string name="rides_select_exit">Annuler la sélection</string>
+    <string name="rides_delete_selected">Supprimer les trajets sélectionnés</string>
+    <string name="rides_delete_text">Ils sont retirés de ce téléphone. Tu peux annuler juste après.</string>
+    <plurals name="rides_selected">
+        <item quantity="one">%1$d sélectionné</item>
+        <item quantity="other">%1$d sélectionnés</item>
+    </plurals>
+    <plurals name="rides_delete_title">
+        <item quantity="one">Supprimer %1$d trajet ?</item>
+        <item quantity="other">Supprimer %1$d trajets ?</item>
+    </plurals>
+    <plurals name="snack_rides_deleted">
+        <item quantity="one">Trajet supprimé</item>
+        <item quantity="other">%1$d trajets supprimés</item>
+    </plurals>
 </resources>
