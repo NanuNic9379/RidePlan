@@ -19,8 +19,16 @@ Road data has two workflows and two release paths:
 
 | Data | Workflow | Trigger | Published assets |
 |---|---|---|---|
-| Italy | `Routing data` (`.github/workflows/routing-data.yml`) | Actions > Routing data > Run workflow, monthly schedule, or relevant data/workflow changes on `main` | Release `routing-data` |
-| Other configured areas | `Routing data areas` (`.github/workflows/routing-areas.yml`) | Actions > Routing data areas > Run workflow, monthly schedule, or relevant area/workflow changes on `main` | One `routing-<id>` Release per area, then `routing-index` |
+| Italy | `Routing data` (`.github/workflows/routing-data.yml`) | Actions > Routing data > Run workflow, monthly schedule, or relevant data/workflow changes on `main` | A new Release `routing-it-<run>-<attempt>` per build, then the index |
+| Other configured areas | `Routing data areas` (`.github/workflows/routing-areas.yml`) | Actions > Routing data areas > Run workflow, monthly schedule, or relevant area/workflow changes on `main` | A new Release `routing-<id>-<run>-<attempt>` per build, then the index |
+
+Immutable releases are on (#653): a published Release never changes. Each build is created as a
+draft, filled, checked against its `cells.json` and only then published
+(`data/routing_releases.py`). The index `areas.json` lives on the `routing-index-data` branch and
+names the latest complete build of every area; afterwards the older builds of the area are
+deleted, keeping the newest two. The old fixed Releases `routing-data`, `routing-alps` and
+`routing-index` are frozen for older app versions and never touched. Details:
+[Worldwide coverage, "Immutable releases"](WORLDWIDE-COVERAGE.md#immutable-releases-one-release-per-build-653).
 
 To build an area manually, enter its comma-separated `id` from `data/routing-areas.json` in the
 workflow's `areas` input. For example, the currently configured Alps area is:
@@ -41,8 +49,10 @@ gh workflow run routing-data.yml
 
 The workflows fetch the OpenStreetMap extract, build Valhalla tiles with the pinned engine, split
 the tiles into cells, add fuel and road-note data, check Release limits, and upload the resulting
-assets. The areas workflow also republishes `routing-index/areas.json`. A push to `main` that only
-changes an area configuration refreshes the index; run the workflow manually to build the area.
+assets to a new draft Release, published once complete. Both workflows then rewrite `areas.json` on
+the `routing-index-data` branch (`data/update_index.sh`). A push to `main` that only changes an
+area configuration refreshes the index; run the workflow manually to build the area. Downloads of
+extracts and outlines retry with backoff and resume (`data/fetch.sh`).
 
 Before changing the pipeline, run the local checks used by CI:
 
@@ -52,7 +62,8 @@ python3 data/valhalla_version.py --check
 ```
 
 `data/routing_data.py` documents the input and output arguments for `source`, `poly`, `cells`, and
-`stale`; `data/routing_areas.py` documents `matrix`, `config`, `release`, and `index`.
+`stale`; `data/routing_areas.py` documents `matrix`, `config`, `release`, and `index`;
+`data/routing_releases.py` documents `tag`, `publish`, `published` and `cleanup`.
 
 ## Diagnose a failed data run
 
@@ -62,18 +73,20 @@ python3 data/valhalla_version.py --check
    `osmium` filtering/export, Valhalla tile building, manifest/cell generation, and the pre-publish
    Release-size/file-count checks in `data/routing_data.py`.
    A `HTTP 403: secondary rate limit` in `Publish` is retried by `data/release_upload.py` (waits of
-   1, 2, 4... up to 15 minutes, 8 attempts); running the failed job again resumes, it skips the
-   files already uploaded.
+   1, 2, 4... up to 15 minutes, 8 attempts). A failed `Publish` leaves an unpublished draft; a
+   re-run gets a new tag (new attempt number) and the next cleanup deletes the old draft.
+   `HTTP 422: Cannot upload assets to an immutable release` means something tried to change a
+   published Release: never reuse a tag, every build needs a new one.
 3. For a scheduled run, check for the open **Data build failed** issue. The report job creates that
    issue or comments on the existing one with a link to the run. Manual failures do not create that
    report issue; use the Actions run URL directly.
 4. If an area build fails, the `Index of the areas` job still runs when planning succeeded. It
-   indexes areas whose Releases already contain `cells.json`; it does not make a failed area
-   available. Fix the cause and rerun that area, then confirm its Release and the `routing-index`
-   asset.
-5. After a successful run, inspect the target Release for `cells.json` and the referenced packs,
-   fuel lists, `road-notes.json` and `places.tsv.gz` (place index, #90). Italy's workflow publishes to `routing-data`; other areas use
-   the Release name configured in `data/routing-areas.json`.
+   indexes areas with a complete published build; it does not make a failed area available. Fix
+   the cause and rerun that area, then confirm its new Release and `areas.json` on the
+   `routing-index-data` branch (`python3 data/routing_releases.py published data/routing-areas.json`
+   prints what the index lists).
+5. After a successful run, inspect the new Release `routing-<id>-<run>-<attempt>` for `cells.json`
+   and the referenced packs, fuel lists, `road-notes.json` and `places.tsv.gz` (place index, #90).
 
 The scheduled workflows run monthly on the first day at 02:00 UTC for Italy and 03:00 UTC for
 other areas. GitHub disables repository schedules after 60 days without repository activity; if a

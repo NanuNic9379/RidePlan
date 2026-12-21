@@ -41,6 +41,7 @@ import io.github.nanunic9379.rideplan.route.PlaceIndex
 import io.github.nanunic9379.rideplan.route.PlaceIndexFile
 import io.github.nanunic9379.rideplan.route.RoutingArea
 import io.github.nanunic9379.rideplan.route.RoutingAreas
+import io.github.nanunic9379.rideplan.route.RoutingIndex
 import io.github.nanunic9379.rideplan.route.RoutingMemory
 import io.github.nanunic9379.rideplan.route.StorageFull
 import io.github.nanunic9379.rideplan.route.RoutingPack
@@ -71,8 +72,8 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * On-phone routing (#3). Every function blocks: call it off the main thread.
  *
- * Network: only the index of the areas, their lists of published data and the chosen files, from
- * the Releases ("routing-data" for Italy, "routing-<area>" for the other areas, #14).
+ * Network: only the index of the areas (routing-index-data branch, [RoutingIndex]), their lists of
+ * published data and the chosen files, from the Release of each area's latest build (#14, #653).
  * Grid-cell data (#45): the cells around the ride all go into the tile directory of their area,
  * which Valhalla reads directly. Each area (#14) has its own directory, so a ride in the Alps
  * does not wipe the cells of Italy; Italy stays where it was before #14 (routing/cells), so
@@ -192,16 +193,21 @@ class RouteService(context: Context) {
     /** The areas as last read from the index; only Italy before the first reading. */
     fun areas(): List<RoutingArea> = runCatching { RoutingAreas.parse(indexCopy.readText()) }.getOrDefault(RoutingAreas.FALLBACK)
 
-    /** Reads the index again; when it cannot (offline, not published yet) the last copy, or Italy only. */
-    private fun refreshAreas(): List<RoutingArea> = try {
-        val text = get(INDEX_URL).use { it.readCapped(MAX_INDEX_BYTES) }.decodeToString()
-        RoutingAreas.parse(text).also { indexCopy.writeText(text) }
-    } catch (e: IOException) {
-        areas()
-    } catch (e: IllegalArgumentException) {
-        // An index this version cannot read: as if there were none.
-        areas()
+    /**
+     * Reads the index again (#653, see [RoutingIndex]); when it cannot (offline, not published yet,
+     * a format this version cannot read) the last copy, then the old frozen index, or Italy only.
+     */
+    private fun refreshAreas(): List<RoutingArea> {
+        val result = RoutingIndex.read(
+            current = { readIndex(RoutingIndex.CURRENT_URL) },
+            cached = { indexCopy.takeIf { it.isFile }?.readText() },
+            legacy = { readIndex(BuildConfig.ROUTING_RELEASES_URL + RoutingIndex.LEGACY_RELEASE + "/areas.json") },
+        )
+        result.save?.let { runCatching { indexCopy.writeText(it) } }
+        return result.areas
     }
+
+    private fun readIndex(url: String): String = get(url).use { it.readCapped(MAX_INDEX_BYTES) }.decodeToString()
 
     /**
      * Road data already on the phone that routes the ride, with no network. [strict]: only an
@@ -1036,7 +1042,6 @@ class RouteService(context: Context) {
     private companion object {
         const val CELLS_ID = "cells"
         const val CELLS_PREFIX = "cells-"
-        const val INDEX_URL = BuildConfig.ROUTING_RELEASES_URL + "routing-index/areas.json"
         /** The index is a few kB per area: anything this big is not one. */
         const val MAX_INDEX_BYTES = 2_000_000
         /** Areas whose published list is read for one ride (each is one small request). */

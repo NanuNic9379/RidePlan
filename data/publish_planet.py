@@ -6,19 +6,21 @@
 WORK_DIR/out is what data/build_local.sh (SKIP_RELEASE_CHECK=1) made: packs, fuel lists and
 cells.json. The planet does not fit one Release (2 GiB per file, 1000 files per Release), so:
 
-  routing-planet                    cells.json, road-notes.json, places.tsv.gz (the area's Release,
-                                    the one in data/routing-areas.json: the app reads cells.json here)
-  routing-planet-<build>-<n>        the packs and fuel lists, at most --per-release files each
+  routing-planet-<digits>-1         cells.json, road-notes.json, places.tsv.gz: the area build the
+                                    index names (<digits>: the digits of the build id)
+  routing-planet-packs-<digits>-<n> the packs and fuel lists, at most --per-release files each
                                     (a pack and its fuel list always together)
 
-Every pack of the published cells.json carries "release": the Release that holds it (the app
-reads it, RoutingPack.release). Order, so that the previous build stays usable until the end:
-  1. the pack Releases of the new build (new tags: the old build is never touched), skipping the
-     assets already there with the same size and state "uploaded", so a failed run is resumed
-     by running the same command again;
-  2. every Release is listed again and must hold every asset with the right size;
-  3. road notes and places, then cells.json (the switch), then the index is refreshed;
-  4. with --cleanup-old, the pack Releases of older builds are deleted.
+Immutable releases (#653): every Release is created as a draft, filled, checked (count, size,
+SHA-256) and only then published (data/routing_releases.py); a published Release is never changed
+and its tag never reused. Every pack of the published cells.json carries "release": the Release
+that holds it (the app reads it, RoutingPack.release). Order, so that the previous build stays
+usable until the end:
+  1. the pack Releases of the new build (new tags: the old build is never touched), each one
+     published once complete; a failed run resumes the drafts when the same command runs again;
+  2. the area Release: road notes, places and cells.json, published last (the switch), then the
+     index is refreshed;
+  3. with --cleanup-old, the Releases of older builds are deleted (the newest two area builds stay).
 --dry-run prints the plan and touches nothing (no network).
 """
 import json
@@ -32,8 +34,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import release_upload  # noqa: E402
 import routing_data  # noqa: E402
+import routing_releases  # noqa: E402
 
-AREA_RELEASE = "routing-planet"
+AREA_RELEASE = "routing-planet"  # the old fixed tag of data/routing-areas.json (never published)
+AREA_ID = "planet"
+PACKS_PREFIX = "routing-planet-packs-"
 PER_RELEASE = 950  # under the 1000 files of a Release; the new build never shares a Release with the old
 RETRIES = 4
 TAG_BUILD = re.compile(r"[^a-z0-9]+")
@@ -58,7 +63,7 @@ def plan(manifest, per_release=PER_RELEASE):
     """[(tag, [pack, ...])]: packs in manifest order, a pack and its fuel list in the same Release."""
     if per_release < 2 or per_release > 990:
         sys.exit("--per-release must be between 2 and 990")
-    slug = build_slug(manifest["build"])
+    slug = build_digits(manifest["build"])
     releases, current, names = [], [], set()
     for pack in manifest["packs"]:
         files = pack_files(pack)
@@ -75,11 +80,24 @@ def plan(manifest, per_release=PER_RELEASE):
         names |= new
     if current:
         releases.append(current)
-    tags = [f"routing-planet-{slug}-{i}" for i in range(1, len(releases) + 1)]
+    tags = [f"{PACKS_PREFIX}{slug}-{i}" for i in range(1, len(releases) + 1)]
     for tag in tags:
         if not re.fullmatch(r"routing-[a-z0-9-]{1,40}", tag):
             sys.exit(f"invalid Release tag {tag}")
     return list(zip(tags, releases))
+
+
+def build_digits(build):
+    """The digits of the build id: they name the area Release and its pack Releases."""
+    digits = re.sub(r"\D", "", build)[:15].lstrip("0")
+    if not digits:
+        sys.exit(f"build id {build!r} has no digits for the Release tags")
+    return digits
+
+
+def area_tag(build):
+    """The area Release of a build: routing-planet-<digits of the build id>-1, a tag the index reads."""
+    return routing_releases.build_tag(AREA_ID, build_digits(build), 1)
 
 
 def published_manifest(manifest, releases):
@@ -110,7 +128,7 @@ def release_files(packs):
 def describe(releases, manifest):
     total = sum(s for _, packs in releases for _, s in release_files(packs))
     print(f"build {manifest['build']}: {len(manifest['packs'])} packs, {total / 1e9:.1f} GB, "
-          f"{len(releases)} pack Releases + {AREA_RELEASE} (cells.json, road notes, places)")
+          f"{len(releases)} pack Releases + {area_tag(manifest['build'])} (cells.json, road notes, places)")
     for tag, packs in releases:
         files = release_files(packs)
         print(f"  {tag}: {len(files)} files, {sum(s for _, s in files) / 1e9:.1f} GB, "
@@ -131,25 +149,6 @@ def retry(fn):
             time.sleep(20 * (attempt + 1))
 
 
-def ensure_release(tag, title, notes):
-    if gh("release", "view", tag, check=False).returncode == 0:
-        return
-    retry(lambda: gh("release", "create", tag, "--target", "main", "--prerelease", "--latest=false",
-                     "--title", title, "--notes", notes))
-
-
-def uploaded(tag):
-    """{name: size} of the assets of a Release that finished uploading."""
-    r = retry(lambda: gh("release", "view", tag, "--json", "assets"))
-    return {a["name"]: a["size"] for a in json.loads(r.stdout)["assets"] if a.get("state", "uploaded") == "uploaded"}
-
-
-def upload(tag, out_dir, wanted):
-    """Upload what is not yet there with the same size and SHA-256, one file at a time, with
-    retries and backoff on a rate limit (data/release_upload.py); --clobber replaces a half-sent one."""
-    release_upload.upload(tag, [os.path.join(out_dir, n) for n, _ in wanted])
-
-
 def publish(work, dry_run=False, notes=None, places=None, per_release=PER_RELEASE, cleanup_old=False, no_index=False):
     out_dir = os.path.join(work, "out")
     manifest = routing_data.load(os.path.join(out_dir, "cells.json"))
@@ -168,7 +167,7 @@ def publish(work, dry_run=False, notes=None, places=None, per_release=PER_RELEAS
                 sys.exit(f"{path} does not match the size in cells.json")
             extra.append((path, manifest[key]["file"]))
     final = published_manifest(manifest, releases)
-    print(f"{AREA_RELEASE}: cells.json (+ {', '.join(n for _, n in extra) or 'nothing else'}) goes last")
+    print(f"{area_tag(manifest['build'])}: cells.json (+ {', '.join(n for _, n in extra) or 'nothing else'}) goes last")
     if dry_run:
         print("dry run: nothing written, nothing uploaded")
         return
@@ -179,22 +178,20 @@ def publish(work, dry_run=False, notes=None, places=None, per_release=PER_RELEAS
 
     text = ("Road data of the whole planet, split over several Releases. Data (c) OpenStreetMap "
             "contributors, ODbL licence (https://www.openstreetmap.org/copyright).")
+    # Each pack Release is published only once it holds every file, checked (routing_releases.publish).
     for tag, packs in releases:
-        ensure_release(tag, f"Routing data: planet packs {tag.rsplit('-', 1)[1]}", text)
-        upload(tag, out_dir, release_files(packs))
-    # Everything is listed again before the switch: a pack missing here would be a 404 on the phone.
-    missing = []
-    for tag, packs in releases:
-        have = uploaded(tag)
-        missing += [f"{tag}/{n}" for p in packs for n, s in pack_files(p) if have.get(n) != s]
-    if missing:
-        sys.exit("not all uploaded, cells.json untouched (run again):\n" + "\n".join(missing[:20]))
-
-    ensure_release(AREA_RELEASE, "Routing data: planet", text)
-    release_upload.upload(AREA_RELEASE, [path for path, _ in extra] + [final_path])
-    print("cells.json published: the planet is live")
+        state = routing_releases.release_state(tag)
+        if state == "published":
+            print(f"{tag}: already published, skipped")
+            continue
+        routing_releases.publish(tag, f"Routing data: planet packs {tag.rsplit('-', 1)[1]}",
+                                 [os.path.join(out_dir, n) for n, _ in release_files(packs)], notes=text)
+    # Then the area Release, the switch: its cells.json names the pack Releases above.
+    area = area_tag(manifest["build"])
+    routing_releases.publish(area, "Routing data: planet", [path for path, _ in extra] + [final_path], notes=text)
+    print(f"cells.json published in {area}: the planet is live once the index names it")
     if not no_index:
-        # The index job lists every area whose Release has a cells.json; the planet entry must be in main.
+        # The index job lists every area with a published build; the planet entry must be in main.
         retry(lambda: gh("workflow", "run", "routing-areas.yml", "-f", "areas="))
         print("index refresh requested (workflow routing-areas.yml)")
     if cleanup_old:
@@ -202,11 +199,14 @@ def publish(work, dry_run=False, notes=None, places=None, per_release=PER_RELEAS
 
 
 def cleanup(releases):
+    """Older builds: area Releases beyond the newest two, and the pack Releases of no kept area build."""
+    old, _ = routing_releases.cleanup(AREA_ID)
+    listed = routing_releases.list_releases()
+    kept = {t.split("-")[2] for t in routing_releases.builds(listed, AREA_ID) if t not in old}
     keep = {t for t, _ in releases}
-    r = retry(lambda: gh("release", "list", "--limit", "1000", "--json", "tagName"))
-    for item in json.loads(r.stdout):
-        tag = item["tagName"]
-        if tag.startswith(AREA_RELEASE + "-") and tag not in keep:
+    for item in listed:
+        tag = item["tag"]
+        if tag.startswith(PACKS_PREFIX) and tag not in keep and tag[len(PACKS_PREFIX):].split("-")[0] not in kept:
             retry(lambda: gh("release", "delete", tag, "--cleanup-tag", "-y"))
             print(f"deleted old {tag}")
 

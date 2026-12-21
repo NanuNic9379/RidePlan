@@ -108,6 +108,23 @@ class RoutingAreasTest {
     }
 
     @Test
+    fun italyCanMoveOnlyToItsOwnBuilds() {
+        // Immutable releases (#653): every Italy build is a new Release routing-it-<run>-<attempt>.
+        val parsed = RoutingAreas.parse("""{"format": 1, "areas": [{"id": "it", "name": "Italy", "release": "routing-it-50881082777-1", "bbox": [6, 35, 19, 48]}]}""")
+        assertEquals(listOf("routing-it-50881082777-1"), parsed.map { it.release })
+        for (other in listOf("routing-alps-50881082777-1", "routing-it-x-1", "routing-it-1")) {
+            val moved = RoutingAreas.parse("""{"format": 1, "areas": [{"id": "it", "name": "Italy", "release": "$other", "bbox": [6, 35, 19, 48]}]}""")
+            assertEquals(listOf(RoutingAreas.ITALY_RELEASE), moved.map { it.release }, other)
+        }
+    }
+
+    @Test
+    fun areaBuildTagsAreValidReleases() {
+        val parsed = RoutingAreas.parse("""{"format": 1, "areas": [{"id": "balkans", "name": "Balkans", "release": "routing-balkans-50881082777-12", "bbox": [13, 34.5, 29.7, 46.9]}]}""")
+        assertEquals("routing-balkans-50881082777-12", parsed.first().release)
+    }
+
+    @Test
     fun fallbackIsTodaysItaly() {
         val it = RoutingAreas.FALLBACK.single()
         assertEquals(RoutingAreas.ITALY, it.id)

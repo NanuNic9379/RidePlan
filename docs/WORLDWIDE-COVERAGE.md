@@ -145,8 +145,9 @@ Balkans; GitHub Releases while Europe-only; one free runner per area.
   road notes, Release-limit check, MD5 check of the Geofabrik download), then the index job.
   A push to `main` that changes the areas file only refreshes the index; it never builds an area.
   Italy can not be built from here (`routing_areas.py matrix` refuses it).
-* **Index** `areas.json` in Release `routing-index`: per published area its id, name, Release,
-  bounding box and outline (encoded polylines, 3 decimals; Alps 0.5 kB, Italy 2.5 kB).
+* **Index** `areas.json` on the `routing-index-data` branch (in the Release `routing-index` until
+  immutable releases, see below): per published area its id, name, the Release of its latest
+  complete build, bounding box and outline (encoded polylines, 3 decimals; Alps 0.5 kB, Italy 2.5 kB).
 * **App** (`RoutingAreas.kt`, `RouteService.kt`):
   * reads the index (keeps a copy for offline use); without it, only Italy as before;
   * prefers the area whose outline holds every stop: a 1-degree cell at the edge of an area
@@ -207,7 +208,8 @@ Field report: Bari - Tirana could not be planned, and a ride in Turkey said only
   (Slovenia, Croatia), so rides from the north join there.
   To redraw it: download the `.poly` of each extract, `shapely.ops.unary_union`, drop holes
   smaller than 0.001 square degrees, write it in Osmosis `.poly` format.
-* **Area `tr`** (Turkey, Release `routing-tr`): one extract, 655 MB (about 8 min, *estimate*).
+* **Area `tr`** (Turkey, builds `routing-tr-<run>-<attempt>`; the fixed `routing-tr` is an empty
+  immutable Release left by run 50881082777 and is never used): one extract, 655 MB (about 8 min, *estimate*).
   Its outline overlaps the Balkans one along the Greek and Bulgarian borders (Thrace and the
   Aegean coast, about 0.7 square degrees), on the straight line Thessaloniki - Istanbul too,
   so that ride goes from `balkans` into `tr` through a hidden junction. Cyprus is not built.
@@ -229,11 +231,16 @@ source, published or not (never Italy; #653: a new area no longer waits for a ma
 and the index job still runs. What is published does not change.
 
 * **First build of a new area** (Balkans, Turkey...): `gh workflow run routing-areas.yml -f areas=new`
-  builds every area without a Release yet, or name them: `-f areas=balkans,tr`.
-* **Publishing** (#653): `data/release_upload.py` sends the files one at a time, waits and retries
-  when GitHub answers "secondary rate limit" (the Italy runs of 2026-12-08 and 2026-12-09 failed
-  that way with hundreds of uploads at once) and skips what is already in the Release with the same
-  SHA-256, so running the job again resumes. Fuel lists are one file per 4-degree block
+  builds every area without a complete published build yet, or name them: `-f areas=balkans,tr`.
+* **Publishing** (#653): see "Immutable releases" below. `data/release_upload.py` sends the files
+  one at a time, waits and retries when GitHub answers "secondary rate limit" (the Italy runs of
+  2026-12-08 and 2026-12-09 failed that way with hundreds of uploads at once) and skips what is
+  already in the draft with the same SHA-256, so running the job again resumes.
+* **Downloads** (#653): every OpenStreetMap extract and outline goes through `data/fetch.sh`:
+  up to 6 attempts with a doubling wait (30 s, 60 s, ...), each resuming the partial file
+  (`curl -C -`), and the `.md5` checksum of the mirror (a wrong file is fetched again from zero;
+  required for Italy, used when present for Geofabrik). Run 50881082777 lost the Balkans build to a
+  single `curl: (7) Failed to connect to download.geofabrik.de`. Fuel lists are one file per 4-degree block
   (`fuel-l0-<block>-<build>.tsv`, a `#cell` section per 1-degree cell) instead of one per cell,
   about half the files. App versions from before this change read only the per-cell names: they show
   the stations as unknown on data built after it, and route as before.
@@ -246,6 +253,49 @@ and the index job still runs. What is published does not change.
 * **Check after two runs**: the build id of every `cells.json` changes and the app marks the
   downloaded cells as outdated; this is verified on the first real monthly runs.
 
+## Immutable releases: one Release per build (#653)
+
+The repository has GitHub immutable releases on (Settings > General > Releases): once a Release
+is published its assets and tag can never change, and the tag of a deleted immutable Release can
+never be used again. The old way (one fixed Release per area, files replaced every month) fails
+there: run 50881082777 created `routing-tr` published and empty, which became immutable at once,
+and the upload failed with "HTTP 422: Cannot upload assets to an immutable release". Italy
+(`routing-data`), the Alps (`routing-alps`) and `routing-index` worked only because they were
+published before the setting.
+
+So, in both data workflows and `data/publish_planet.py` (`data/routing_releases.py`):
+
+1. **Every build is a new Release** `routing-<area>-<run id>-<run attempt>` (Italy:
+   `routing-it-...`). The run id is unique in the repository and a re-run gets a new attempt
+   number, so a tag is never reused, also not one burned by a deleted Release. Area ids stay under
+   21 characters so the tag fits the app's limit (`routing-` + 40).
+2. It is created as a **draft** (a draft has no tag yet and can still change), every file is
+   uploaded, the assets are **checked against `cells.json`** (no file missing or extra, same size,
+   same SHA-256 when GitHub reports a digest) and only then the draft is **published**. A failed
+   run leaves a draft that nobody sees; nothing is ever uploaded to a published Release.
+3. **Index**: `data/update_index.sh` lists every area with a complete published build (the newest
+   `routing-<area>-<run>-<attempt>` holding a `cells.json`; until an area has one, its old fixed
+   Release if that holds a `cells.json`) and force-pushes `areas.json` to the orphan branch
+   `routing-index-data`. The app reads
+   `https://raw.githubusercontent.com/NanuNic9379/RidePlan/routing-index-data/areas.json`
+   (`RoutingIndex.kt`). An area without a complete build is never listed (`routing-tr` is not).
+4. **Retention**: after the index names the new builds, `routing_releases.py cleanup <area>
+   --keep=2` deletes the older builds of each built area (Release and tag), keeping the newest two
+   (the one in use and the one before, for a download still running), and the drafts of failed
+   runs. The old fixed Releases match no build tag: they are never deleted by the workflows.
+   By hand: `python3 data/routing_releases.py cleanup alps --dry-run` prints what it would delete.
+
+Why a branch for the index, and not versioned index Releases found through the GitHub API:
+the app would have to list the Releases (60 requests per hour without a token, and dozens of app
+Releases a day push the data Releases off the first page), while a branch file is one plain GET
+with no API limit, exactly like `prices.json` on `prices-data`. The branch rules protect only
+`main`, so the workflow token can push it. GitHub Pages builds from `main`, which only pull
+requests can change, so it cannot hold a file the data runs rewrite.
+
+**Older app versions** read the fixed `routing-index` Release, which is now frozen (never updated
+again): they keep Italy from `routing-data` and the Alps from `routing-alps` as last published,
+and do not see new builds or new areas until they update. Neither Release is deleted.
+
 ## Publishing the planet build (local)
 
 The planet is built on the owner's PC (`data/build_local.sh WORK_DIR URL`, with
@@ -253,10 +303,10 @@ The planet is built on the owner's PC (`data/build_local.sh WORK_DIR URL`, with
 Release (~15,000 packs plus ~14,500 fuel lists, ~32 GB; limits 2 GiB per file and 1000 files per
 Release). `data/publish_planet.py` splits it:
 
-* `routing-planet`: `cells.json`, `road-notes.json`, `places.tsv.gz`. This is the Release of the
-  area `planet` in `data/routing-areas.json` (bbox only, no source: no workflow builds it, the
-  monthly run skips it, the index job lists it as soon as its Release has a `cells.json`).
-* `routing-planet-<build>-<n>`: the packs and fuel lists, at most 950 files each, a pack always
+* `routing-planet-<digits>-1` (the digits of the build id): `cells.json`, `road-notes.json`,
+  `places.tsv.gz`. This is a build of the area `planet` in `data/routing-areas.json` (bbox only,
+  no source: no workflow builds it, the monthly run skips it, the index lists it once published).
+* `routing-planet-packs-<digits>-<n>`: the packs and fuel lists, at most 950 files each, a pack always
   with its fuel list. About 30-34 Releases (estimate: ~29,500 files / 950). A new build gets
   new tags, so it never shares a Release with the old one and nothing needs the "twice the packs"
   room of `release_problems`.
@@ -274,13 +324,13 @@ Steps:
    `WORK_DIR/notes/road-notes.json`, or `--notes=FILE`; `--places=FILE` if `cells.json` lists
    places.
 4. Publish (needs `gh auth login` with write access): `python3 data/publish_planet.py WORK_DIR`.
-   It creates each pack Release, uploads in batches of 40 files and skips assets already there
-   with the same size, so after an interruption (network, rate limit) just run it again. Only
-   when every Release holds every asset it uploads the notes, then `cells.json` (the switch: the
-   old build stays live until then), then asks `routing-areas.yml` to refresh the index
-   (`--no-index` to skip). Expect many hours for ~32 GB.
-5. After the next build: `--cleanup-old` deletes the pack Releases of older builds (and their
-   tags) after the switch.
+   Each pack Release is a draft until it holds every file (checked size and SHA-256), then
+   published; after an interruption (network, rate limit) just run it again, the drafts are
+   resumed. Then the area Release (notes, places, `cells.json`) is published the same way (the
+   switch: the old build stays live until the index names the new one), then it asks
+   `routing-areas.yml` to refresh the index (`--no-index` to skip). Expect many hours for ~32 GB.
+5. After the next build: `--cleanup-old` deletes area builds beyond the newest two and the pack
+   Releases no kept build uses (and their tags).
 
 The rewritten manifest is kept in `WORK_DIR/publish/cells.json`.
 
