@@ -160,6 +160,8 @@
     <string name="menu_done">L’ho fatto</string>
     <string name="menu_undo_done">Togli l’ultima uscita</string>
     <string name="menu_rename">Rinomina</string>
+    <string name="menu_duplicate">Duplica</string>
+    <string name="ride_copy_name">%1$s (copia)</string>
     <string name="menu_delete">Elimina</string>
     <string name="snack_deleted">Giro eliminato</string>
     <string name="snack_undo">Annulla</string>

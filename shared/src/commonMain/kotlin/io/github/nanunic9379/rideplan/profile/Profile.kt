@@ -174,6 +174,30 @@ data class SavedRide(
     val variants: List<SavedVariant> = emptyList(),
 ) {
     val lastOpened: Long get() = openedAt ?: savedAt
+
+    /**
+     * A copy to edit later (#632): same stops, road, options, bike, days and notes, under a new
+     * [id] and [name]. Nothing of the rider's history comes along: outings (and so their recorded
+     * tracks, which are keyed by ride id), favourite, version and update, the weather forecast and
+     * the received mark. Sharing and publishing state is keyed by ride id too, so it starts empty.
+     */
+    fun duplicate(id: String, name: String, now: Long): SavedRide = copy(
+        id = id,
+        name = name,
+        savedAt = now,
+        openedAt = null,
+        ridden = emptyList(),
+        riddenWith = emptyMap(),
+        riddenNotes = emptyMap(),
+        riddenBikeIds = emptyMap(),
+        riddenSurface = emptyMap(),
+        riddenAuto = emptyMap(),
+        favourite = false,
+        received = null,
+        version = null,
+        update = null,
+        forecast = null,
+    )
     val lastRidden: Long? get() = ridden.maxOrNull()
 
     /**
@@ -541,6 +565,15 @@ data class ProfileData(
     ): ProfileData = change(id) { r ->
         if (day in r.ridden) r else OutingInfo(bike, bikeId, note, surface).applyTo(r.copy(ridden = r.ridden + day), day)
     }.attachTrack(id, day, track)
+
+    /**
+     * Adds a copy of the ride [id] named [copyName] (#632) and returns it with the new id; null if
+     * there is no such ride. See [SavedRide.duplicate] for what the copy keeps.
+     */
+    fun duplicate(id: String, copyName: String, now: Long, newId: String = newId()): Pair<ProfileData, String>? {
+        val original = rides.firstOrNull { it.id == id } ?: return null
+        return copy(rides = listOf(original.duplicate(newId, copyName, now)) + rides) to newId
+    }
 
     fun rename(id: String, name: String): ProfileData = change(id) { it.copy(name = name.trim().ifEmpty { null }) }
 
