@@ -38,7 +38,7 @@ object WeatherFetch {
      * Wikimedia Commons (API and thumbnails).
      */
     val place = io.github.nanunic9379.rideplan.place.PlaceFetch(
-        text = { url -> requirePlaceUrl(url); plainGet(url, 256 * 1024, readMs = 12_000) },
+        text = { url -> requirePlaceUrl(url); plainGet(url, 256 * 1024, readMs = 6_000, connectMs = 4_000) },
         bytes = { url -> requirePlaceUrl(url); getBytes(url, 4 * 1024 * 1024, readMs = 20_000) },
     )
 
@@ -49,13 +49,13 @@ object WeatherFetch {
         require(uri.scheme == "https" && uri.host in PLACE_HOSTS) { "not a place URL" }
     }
 
-    private suspend fun plainGet(url: String, maxBytes: Int, readMs: Int): String =
-        getBytes(url, maxBytes, readMs).decodeToString()
+    private suspend fun plainGet(url: String, maxBytes: Int, readMs: Int, connectMs: Int = 10_000): String =
+        getBytes(url, maxBytes, readMs, connectMs).decodeToString()
 
     /** One GET without cookies, key or version in the User-Agent; throws on any error. */
-    private suspend fun getBytes(url: String, maxBytes: Int, readMs: Int): ByteArray = withContext(Dispatchers.IO) {
+    private suspend fun getBytes(url: String, maxBytes: Int, readMs: Int, connectMs: Int = 10_000): ByteArray = withContext(Dispatchers.IO) {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10_000
+            connectTimeout = connectMs
             readTimeout = readMs
             instanceFollowRedirects = false
             useCaches = false

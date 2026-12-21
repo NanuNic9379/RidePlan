@@ -1652,6 +1652,7 @@
     <string name="place_online_switch">Details und Foto online laden</string>
     <string name="place_loading">Details werden gesucht…</string>
     <string name="place_no_more">Details nicht verfügbar.</string>
+    <string name="place_unreachable">Online-Quellen nicht erreichbar. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="toll_title">Geschätzte Maut</string>
     <string name="toll_estimate">Maut: etwa %1$s für %2$s mautpflichtige Autobahn (Motorrad).</string>
     <string name="toll_estimate_other">Mautstrecken in Ländern ohne Tarif (%1$s) sind nicht enthalten.</string>

@@ -1652,6 +1652,7 @@
     <string name="place_online_switch">Carica dettagli e foto online</string>
     <string name="place_loading">Cerco i dettagli…</string>
     <string name="place_no_more">Dettagli non disponibili.</string>
+    <string name="place_unreachable">Fonti online non raggiungibili. Controlla la connessione e riprova.</string>
     <string name="toll_title">Pedaggi stimati</string>
     <string name="toll_estimate">Pedaggi: circa %1$s per %2$s di autostrada a pagamento (moto).</string>
     <string name="toll_estimate_other">I tratti a pedaggio nei Paesi senza tariffa (%1$s) non sono inclusi.</string>

@@ -1653,6 +1653,7 @@
     <string name="place_online_switch">Cargar detalles y foto en línea</string>
     <string name="place_loading">Buscando detalles…</string>
     <string name="place_no_more">Detalles no disponibles.</string>
+    <string name="place_unreachable">No se pudo acceder a las fuentes en línea. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="toll_title">Peajes estimados</string>
     <string name="toll_estimate">Peajes: unos %1$s por %2$s de autopista de peaje (moto).</string>
     <string name="toll_estimate_other">No se incluyen los tramos de peaje en países sin tarifa (%1$s).</string>
