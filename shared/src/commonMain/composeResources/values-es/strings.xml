@@ -932,7 +932,7 @@
     <string name="now_playing_text">Mostrar la pista actual y los controles multimedia en el mapa. Requiere acceso opcional a las notificaciones. Toca el icono redondo para abrir los controles y la flecha para plegarlos; mantén pulsado el icono para ocultarlo hasta la próxima pista.</string>
     <string name="now_playing_access_hint">Permite el acceso de RidePlan a las notificaciones en los ajustes de Android para usar esta función.</string>
     <string name="now_playing_privacy_title">¿Permitir acceso al contenido multimedia actual?</string>
-    <string name="now_playing_privacy_text">Android requiere acceso a las notificaciones. RidePlan solo lee el título, el artista y los controles del contenido multimedia actual. No lee otras notificaciones ni guarda información multimedia. No se lee nada hasta que actives esta opción.</string>
+    <string name="now_playing_privacy_text">Android requiere acceso a las notificaciones. RidePlan solo lee el título, el artista, la portada y los controles del contenido multimedia actual. No lee otras notificaciones ni guarda información multimedia. No se lee nada hasta que actives esta opción.</string>
     <string name="now_playing_privacy_continue">Continuar</string>
     <string name="now_playing_controls_play">Reproducir</string>
     <string name="now_playing_controls_pause">Pausa</string>
@@ -2312,4 +2312,45 @@
         <item quantity="other">%1$d rutas eliminadas</item>
     </plurals>
     <string name="whats_new_767_odometer">Ahora puedes contar los km en el od\u00f3metro de tu moto predeterminada sin guardar ning\u00fan viaje: el od\u00f3metro cuenta siempre mientras est\u00e1 activado. La antigua opci\u00f3n \u201cSolo od\u00f3metro\u201d desaparece. Encuentras los dos interruptores en Ajustes, en \u201cDurante la ruta\u201d.</string>
+    <!-- Ride Display (#638) -->
+    <string name="ride_display_title">Ride Display</string>
+    <string name="ride_display_note">Navegación con pocas cifras grandes sobre el mapa a pantalla completa, para el móvil en el manillar. Elige un perfil (Esencial, Touring, Sport, Grupo) y cámbialo mientras conduces: navegación, voz y grabación nunca se detienen. Desactivado = la navegación clásica, a un toque del botón Cambiar.</string>
+    <string name="settings_syn_ride_display">cockpit, salpicadero, cifras grandes, velocidad, manillar, perfil, widgets</string>
+    <string name="ride_display_default_profile">Perfil del Ride Display</string>
+    <string name="ride_display_default_profile_note">El perfil que usa el Ride Display. Puedes cambiarlo mientras conduces con el botón Cambiar.</string>
+    <string name="ride_display_profile_essential">Esencial</string>
+    <string name="ride_display_profile_touring">Touring</string>
+    <string name="ride_display_profile_sport">Sport</string>
+    <string name="ride_display_profile_group">Grupo</string>
+    <string name="ride_display_profile_essential_note">Giro, velocidad, llegada</string>
+    <string name="ride_display_profile_touring_note">+ próxima parada y autonomía</string>
+    <string name="ride_display_profile_sport_note">Velocidad grande y límite</string>
+    <string name="ride_display_profile_group_note">Velocidad y tus amigos</string>
+    <string name="ride_display_change">%1$s · Cambiar</string>
+    <string name="ride_display_change_desc">Cambiar perfil. Ahora: %1$s</string>
+    <string name="ride_display_sheet_title">Perfil del Ride Display</string>
+    <string name="ride_display_sheet_hint">La navegación continúa: solo cambia lo que ves.</string>
+    <string name="ride_display_classic">Navegación clásica</string>
+    <string name="ride_display_classic_note">La vista de siempre con todos los botones</string>
+    <string name="ride_display_menu">Menú</string>
+    <string name="ride_display_menu_title">Menú de navegación</string>
+    <string name="ride_display_chip_speed">Velocidad</string>
+    <string name="ride_display_chip_arrival">Llegada</string>
+    <string name="ride_display_chip_next_stop">Próxima parada</string>
+    <string name="ride_display_chip_range">Autonomía</string>
+    <string name="ride_display_chip_group">En grupo</string>
+    <string name="ride_display_estimate">estimación</string>
+    <string name="ride_display_unavailable">no disponible</string>
+    <string name="ride_display_seen">visto %1$s</string>
+    <string name="ride_display_no_gps">Sin GPS</string>
+    <string name="ride_display_gps_lost">GPS perdido · última posición %1$s</string>
+    <string name="ride_display_group_behind">%1$d atrás</string>
+    <string name="ride_display_group_together">todos juntos</string>
+    <string name="ride_display_group_riders">%1$d personas</string>
+    <string name="ride_display_group_panel_hint">Las posiciones se comparten solo mientras conducís juntos y no se guardan.</string>
+    <string name="ride_display_group_menu">Menú del grupo</string>
+    <string name="ride_display_cover">Portada del álbum</string>
+    <string name="tour_ride_display_title">Ride Display</string>
+    <string name="tour_ride_display_text">Una pantalla de navegación más tranquila: el mapa sigue completo, con pocas cifras grandes en los bordes. Elige Esencial, Touring, Sport o Grupo (durante una ruta en grupo) con el botón Cambiar, incluso conduciendo: navegación y grabación no se detienen. Se activa en Ajustes, Durante la ruta, Ride Display; «Navegación clásica» en la hoja Cambiar recupera la pantalla de siempre.</string>
+    <string name="whats_new_780_ride_display">Nuevo Ride Display: una pantalla de navegación más tranquila, con el mapa a tamaño completo y pocas cifras grandes en los bordes, con los perfiles Esencial, Touring, Sport y Grupo que puedes cambiar mientras conduces. Está desactivado hasta que lo actives en Ajustes, en «Durante la ruta»; «Navegación clásica» en su hoja Cambiar vuelve a la pantalla de siempre con un toque.</string>
 </resources>

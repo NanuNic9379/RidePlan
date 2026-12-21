@@ -67,6 +67,9 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_prices
 import io.github.nanunic9379.rideplan.resources.settings_syn_privacy
 import io.github.nanunic9379.rideplan.resources.settings_syn_raw_ride
 import io.github.nanunic9379.rideplan.resources.settings_syn_reduce_motion
+import io.github.nanunic9379.rideplan.resources.settings_syn_ride_display
+import io.github.nanunic9379.rideplan.resources.ride_display_note
+import io.github.nanunic9379.rideplan.resources.ride_display_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_report
 import io.github.nanunic9379.rideplan.resources.settings_syn_route_diff
 import io.github.nanunic9379.rideplan.resources.settings_syn_sheet_roads
@@ -150,6 +153,10 @@ object SettingEntries {
         toggle = switchOf({ it.pictureInPicture }) { copy(pictureInPicture = it) },
         available = { it?.pictureInPictureAvailable == true },
     )
+    val RideDisplay = SettingEntry(
+        "ride_display", SettingsSection.RIDING, Res.string.ride_display_title, Res.string.ride_display_note, Res.string.settings_syn_ride_display,
+        toggle = switchOf({ it.rideDisplayEnabled }) { copy(rideDisplayEnabled = it) },
+    )
     val Voice = SettingEntry("voice", SettingsSection.RIDING, Res.string.voice_commands_title, Res.string.voice_commands_text, Res.string.settings_syn_voice) { it != null }
     val NowPlaying = SettingEntry("now_playing", SettingsSection.RIDING, Res.string.now_playing_title, Res.string.now_playing_text, Res.string.settings_syn_now_playing) { it?.mediaAccess != null }
 
@@ -219,7 +226,7 @@ object SettingEntries {
     val Nostr = SettingEntry("nostr", SettingsSection.PEOPLE, Res.string.nostr_title, null, Res.string.settings_syn_nostr, page = Dest.Nostr) { it?.nostr != null }
 
     val all: List<SettingEntry> = listOf(
-        AutoRide, Emergency, BreakReminder, Hairpin, Ztl, TrackMode, AutoRecenter, BatterySaver, Pip, Voice, NowPlaying,
+        AutoRide, Emergency, BreakReminder, Hairpin, Ztl, TrackMode, AutoRecenter, BatterySaver, RideDisplay, Pip, Voice, NowPlaying,
         Loop, PlaceSearch, Weather, Sunset, Toll, Prices, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,

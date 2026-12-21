@@ -932,7 +932,7 @@
     <string name="now_playing_text">Show the current track and media controls on the map. Requires optional notification access. Tap the round icon to open the controls, the arrow to fold them back; long-press the icon to hide it until the next track.</string>
     <string name="now_playing_access_hint">Allow RidePlan notification access in Android settings to use this feature.</string>
     <string name="now_playing_privacy_title">Allow current media access?</string>
-    <string name="now_playing_privacy_text">Android requires notification access. RidePlan reads only the current media title, artist and playback controls. It does not read other notification content or store media information. Nothing is read unless you enable this option.</string>
+    <string name="now_playing_privacy_text">Android requires notification access. RidePlan reads only the current media title, artist, album cover and playback controls. It does not read other notification content or store media information. Nothing is read unless you enable this option.</string>
     <string name="now_playing_privacy_continue">Continue</string>
     <string name="now_playing_controls_play">Play</string>
     <string name="now_playing_controls_pause">Pause</string>
@@ -2306,4 +2306,45 @@
         <item quantity="other">%1$d rides deleted</item>
     </plurals>
     <string name="whats_new_767_odometer">You can now count km on the odometer of your default bike without saving any ride: the odometer always counts while it is on. The old \u201cOdometer only\u201d setting is gone. Find both switches in Settings, under \u201cWhile riding\u201d.</string>
+    <!-- Ride Display (#638) -->
+    <string name="ride_display_title">Ride Display</string>
+    <string name="ride_display_note">Navigation with a few large figures over the full map, for a phone on the handlebar. Pick a profile (Essential, Touring, Sport, Group) and change it while riding: navigation, voice and recording never stop. Off = the classic navigation screen, one tap away from the Change button.</string>
+    <string name="settings_syn_ride_display">cockpit, dashboard, large figures, speed, handlebar, profile, widgets</string>
+    <string name="ride_display_default_profile">Ride Display profile</string>
+    <string name="ride_display_default_profile_note">The profile the Ride Display uses. You can change it while riding with the Change button.</string>
+    <string name="ride_display_profile_essential">Essential</string>
+    <string name="ride_display_profile_touring">Touring</string>
+    <string name="ride_display_profile_sport">Sport</string>
+    <string name="ride_display_profile_group">Group</string>
+    <string name="ride_display_profile_essential_note">Turn, speed, arrival</string>
+    <string name="ride_display_profile_touring_note">+ next stop and range</string>
+    <string name="ride_display_profile_sport_note">Big speed and limit</string>
+    <string name="ride_display_profile_group_note">Speed and your friends</string>
+    <string name="ride_display_change">%1$s · Change</string>
+    <string name="ride_display_change_desc">Change profile. Now: %1$s</string>
+    <string name="ride_display_sheet_title">Ride Display profile</string>
+    <string name="ride_display_sheet_hint">Navigation continues: only what you see changes.</string>
+    <string name="ride_display_classic">Classic navigation</string>
+    <string name="ride_display_classic_note">The familiar view with all the buttons</string>
+    <string name="ride_display_menu">Menu</string>
+    <string name="ride_display_menu_title">Navigation menu</string>
+    <string name="ride_display_chip_speed">Speed</string>
+    <string name="ride_display_chip_arrival">Arrival</string>
+    <string name="ride_display_chip_next_stop">Next stop</string>
+    <string name="ride_display_chip_range">Range</string>
+    <string name="ride_display_chip_group">In group</string>
+    <string name="ride_display_estimate">estimate</string>
+    <string name="ride_display_unavailable">unavailable</string>
+    <string name="ride_display_seen">seen %1$s</string>
+    <string name="ride_display_no_gps">No GPS</string>
+    <string name="ride_display_gps_lost">GPS lost · last position %1$s</string>
+    <string name="ride_display_group_behind">%1$d behind</string>
+    <string name="ride_display_group_together">all together</string>
+    <string name="ride_display_group_riders">%1$d riders</string>
+    <string name="ride_display_group_panel_hint">Positions are shared only while you ride together and are not saved.</string>
+    <string name="ride_display_group_menu">Group menu</string>
+    <string name="ride_display_cover">Album cover</string>
+    <string name="tour_ride_display_title">Ride Display</string>
+    <string name="tour_ride_display_text">A calmer navigation screen: the map stays full, with a few large figures at the edges. Pick Essential, Touring, Sport or Group (during a group ride) with the Change button, even while riding: navigation and recording never stop. Turn it on in Settings, Riding, Ride Display; “Classic navigation” in the Change sheet brings back the old screen.</string>
+    <string name="whats_new_780_ride_display">New Ride Display: a calmer navigation screen with the map at full size and a few large figures at the edges, with Essential, Touring, Sport and Group profiles you can change while riding. It is off until you turn it on in Settings, under “Riding”; “Classic navigation” in its Change sheet goes back to the usual screen in one tap.</string>
 </resources>

@@ -468,6 +468,13 @@ fun NavigationScreen(
     /** Battery saver (#172): off, automatic at low battery, or always. */
     batterySaver: io.github.nanunic9379.rideplan.profile.BatterySaverMode = io.github.nanunic9379.rideplan.profile.BatterySaverMode.OFF,
     /** The app is in the small floating window (#439): only the next turn is shown, the rest keeps running. */
+    /** Ride Display (#638): few large figures over the full map. Off = the classic screen, unchanged. */
+    rideDisplay: Boolean = false,
+    rideDisplayProfile: io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile = io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile.ESSENTIAL,
+    /** The rider chose another profile (#639): only a setting changes, never the navigation. */
+    onRideDisplayProfile: (io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile) -> Unit = {},
+    /** "Classic navigation" switch of the profile sheet and the menu. */
+    onRideDisplay: (Boolean) -> Unit = {},
     inPictureInPicture: Boolean = false,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
@@ -587,6 +594,14 @@ fun NavigationScreen(
         warnings = warningPrefs,
         onWarning = { if (warningPrefs.speaks) session.speakBreakReminder(friendWarningSpeech(it, units)) },
     )
+    // Ride Display (#638): the data layer is built only while it is on and the app is not in the small window.
+    val groupActive = shareHub != null || friends != null
+    val rideOn = rideDisplay && !inPictureInPicture
+    val rideProfile = io.github.nanunic9379.rideplan.cockpit.RideDisplayLayout.effective(rideDisplayProfile, groupActive)
+    val cockpit = rememberCockpitSnapshot(session, defaultBike ?: bikes.firstOrNull(), friends?.friends, active = rideOn)
+    var profileSheet by remember { mutableStateOf(false) }
+    var menuSheet by remember { mutableStateOf(false) }
+    var groupPanel by remember { mutableStateOf(false) }
     // The group controls live in one menu (#406, #432), opened by a tap on the "Group" button.
     var groupMenuOpen by remember { mutableStateOf(false) }
     var showSpeeds by remember(riderSpeeds) { mutableStateOf(riderSpeeds) }
@@ -731,7 +746,8 @@ fun NavigationScreen(
             val navWarnings = remember { NavWarnings() }
             CompositionLocalProvider(LocalNavWarnings provides navWarnings) {
             Column(Modifier.align(Alignment.TopStart).then(panel).then(bannerFit)) {
-                Banner(session, onExit, maneuverExpanded, { maneuverExpanded = !maneuverExpanded })
+                Banner(session, onExit, maneuverExpanded, { maneuverExpanded = !maneuverExpanded }, calm = rideOn)
+                if (rideOn) GpsLostPill(session, cockpit, Modifier.padding(top = 6.dp))
                 // While riding only calm fades (#463): nothing slides or grows under the rider's eye.
                 AnimatedVisibility(session.breakReminderDue, enter = Motion.calmIn, exit = Motion.calmOut) {
                     NavWarningSlot(NavWarning.BREAK) {
@@ -796,7 +812,15 @@ fun NavigationScreen(
             }
             }
             if (nowPlayingEnabled && nowPlaying != null && nowPlayingHide.shows(nowPlaying)) {
-                NowPlayingBubble(
+                if (rideOn) RideMusicBubble(
+                    info = nowPlaying,
+                    spin = !Motion.reduced && !session.saving,
+                    onToggle = platform::toggleNowPlaying,
+                    onNext = platform::skipNowPlaying,
+                    onHide = { nowPlayingHide = nowPlayingHide.hide(nowPlaying) },
+                    // Fixed at the left (#616): not draggable, clear of the route that climbs from the arrow.
+                    modifier = Modifier.align(Alignment.CenterStart),
+                ) else NowPlayingBubble(
                     info = nowPlaying,
                     onToggle = platform::toggleNowPlaying,
                     onNext = platform::skipNowPlaying,
@@ -816,7 +840,16 @@ fun NavigationScreen(
                         },
                 )
             }
-            Column(
+            if (rideOn) RideDisplayLayer(
+                snapshot = cockpit,
+                profile = rideProfile,
+                landscape = maxWidth > maxHeight,
+                gpsLost = (session.fixAgeMs() ?: 0L) > io.github.nanunic9379.rideplan.cockpit.CockpitRegistry.GPS_MAX_AGE_MS,
+                onChange = { profileSheet = true },
+                onMenu = { menuSheet = true },
+                onGroup = { groupPanel = true },
+                onRecenter = if (follow) null else ({ overview = false; focus = null; everyone = false; follow = true }),
+            ) else Column(
                 Modifier.align(Alignment.BottomStart).then(panel).then(
                     if (shareHeight) Modifier
                         .heightIn(max = maxHeight * 0.6f)
@@ -945,6 +978,50 @@ fun NavigationScreen(
             },
         )
     }
+
+    // Ride Display sheets (#638, #639). They only change settings and the camera: the session, the
+    // voice and the recording are never touched by choosing a profile or the classic view.
+    if (rideOn && profileSheet) RideProfileSheet(
+        profile = rideProfile,
+        groupActive = groupActive,
+        onProfile = { onRideDisplayProfile(it); profileSheet = false },
+        onClassic = { profileSheet = false; onRideDisplay(false) },
+        onDismiss = { profileSheet = false },
+    )
+    if (rideOn && menuSheet) RideMenuSheet(
+        muted = session.muted,
+        following = follow,
+        voice = voiceEnabled && platform.voiceInput != null,
+        listening = session.listening,
+        groupMenu = shareHub != null || friends != null,
+        onOverview = {
+            menuSheet = false
+            follow = false
+            focus = null
+            everyone = false
+            overview = true
+        },
+        onRecenter = { menuSheet = false; overview = false; focus = null; everyone = false; follow = true },
+        onMute = { menuSheet = false; session.toggleMute() },
+        onVoice = { menuSheet = false; session.listen() },
+        onGroupMenu = { menuSheet = false; groupMenuOpen = true },
+        onClassic = { menuSheet = false; onRideDisplay(false) },
+        onExit = { menuSheet = false; onAskExit(true) },
+        onDismiss = { menuSheet = false },
+    )
+    if (rideOn && groupPanel && friends != null) RideGroupPanel(
+        friends = friends.friends,
+        showSpeeds = showSpeeds,
+        onShow = { f ->
+            groupPanel = false
+            follow = false
+            overview = false
+            everyone = false
+            focus = listOfNotNull(f.point, update?.position)
+        },
+        onGroupMenu = { groupPanel = false; groupMenuOpen = true },
+        onDismiss = { groupPanel = false },
+    )
 
     // One dialog only (#300): when the ride can still be marked as done, it is offered here
     // next to "End" instead of in a second dialog right after.
@@ -1334,9 +1411,15 @@ private fun OffTrack(session: NavigationSession, u: NavUpdate, onToggle: () -> U
     }
 }
 
-/** Next maneuver, or what the navigation is doing (waiting for GPS, recalculating, off track). */
+/**
+ * Next maneuver, or what the navigation is doing (waiting for GPS, recalculating, off track).
+ * [calm] (Ride Display, #616 #638): the banner keeps one size and one place (it neither grows nor
+ * shrinks on a tap), and the next stop leaves for a chip of its own.
+ */
 @Composable
-private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boolean, onToggle: () -> Unit) {
+private fun Banner(session: NavigationSession, onExit: () -> Unit, expandedIn: Boolean, onToggleIn: () -> Unit, calm: Boolean = false) {
+    val expanded = expandedIn && !calm
+    val onToggle = if (calm) ({}) else onToggleIn
     val u = session.update
     val route = session.navigator.route
     val scheme = MaterialTheme.colorScheme
@@ -1354,7 +1437,7 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boo
         session.rerouting -> Message(stringResource(Res.string.nav_rerouting), scheme.tertiaryContainer, scheme.onTertiaryContainer)
         u.offRoute && session.rerouteFailed -> Message(stringResource(Res.string.nav_reroute_failed), scheme.errorContainer, scheme.onErrorContainer)
         u.offRoute && !route.canReroute -> OffTrack(session, u, onToggle, expanded)
-        u.finished -> TurnBanner(TurnSign.ARRIVE, distanceText(u.remainingM), stringResource(Res.string.nav_arrived_title), null, expanded, onToggle)
+        u.finished -> TurnBanner(TurnSign.ARRIVE, distanceText(u.remainingM), stringResource(Res.string.nav_arrived_title), null, expanded, onToggle, alwaysThen = calm)
         u.next != null && u.distanceToNextM != null -> TurnBanner(
             sign = u.next.maneuver.sign,
             distance = distanceText(u.distanceToNextM),
@@ -1363,8 +1446,9 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boo
             then = u.then,
             expanded = expanded,
             onToggle = onToggle,
+            alwaysThen = calm,
         )
-        else -> TurnBanner(TurnSign.STRAIGHT, distanceText(u.remainingM), stringResource(Res.string.nav_follow_track), null, expanded, onToggle)
+        else -> TurnBanner(TurnSign.STRAIGHT, distanceText(u.remainingM), stringResource(Res.string.nav_follow_track), null, expanded, onToggle, alwaysThen = calm)
     }
     val arrival = u?.lastArrival
     if (u != null && arrival != null && !arrival.finish && u.alongM - arrival.along < 300) {
@@ -1377,7 +1461,7 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit, expanded: Boo
         }
     }
     val nextStop = session.navigator.nextStop
-    if (u != null && nextStop != null) {
+    if (!calm && u != null && nextStop != null) {
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -1412,10 +1496,12 @@ fun TurnBanner(
     onToggle: () -> Unit,
     /** Road to take: collapsed, the arrow already says which way, so only the name is shown. */
     street: String? = null,
+    /** Ride Display (#616): fixed size and place, and the "then" strip is always there when there is one. */
+    alwaysThen: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     // Dark on light, light on dark: the most contrast in direct sunlight. Orange stays the route's.
-    Surface(color = scheme.inverseSurface, contentColor = scheme.inverseOnSurface, shape = MaterialTheme.shapes.large, shadowElevation = 4.dp, modifier = Modifier.clickable(onClick = onToggle)) {
+    Surface(color = scheme.inverseSurface, contentColor = scheme.inverseOnSurface, shape = MaterialTheme.shapes.large, shadowElevation = 4.dp, modifier = if (alwaysThen) Modifier else Modifier.clickable(onClick = onToggle)) {
         Column {
             Row(Modifier.padding(if (expanded) 12.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 TurnArrow(sign, scheme.inverseOnSurface, Modifier.size(if (expanded) 64.dp else 40.dp))
@@ -1433,7 +1519,7 @@ fun TurnBanner(
                     )
                 }
             }
-            if (expanded && then != null) {
+            if ((expanded || alwaysThen) && then != null) {
                 Surface(color = scheme.inverseOnSurface.copy(alpha = 0.12f), contentColor = scheme.inverseOnSurface) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(Res.string.nav_then), style = MaterialTheme.typography.titleSmall)
@@ -1551,7 +1637,7 @@ private fun BottomBar(session: NavigationSession, onExit: () -> Unit, voice: Boo
 
 /** Round speed limit sign (#31); filled red when riding faster than the limit. No sound. */
 @Composable
-private fun LimitSign(limit: Int, over: Boolean, unit: String) {
+internal fun LimitSign(limit: Int, over: Boolean, unit: String) {
     val description = stringResource(Res.string.nav_speed_limit, "$limit $unit") +
         if (over) ", " + stringResource(Res.string.nav_speed_over) else ""
     // A road sign has a fixed shape: with large text (#118) the whole sign grows with the text,
