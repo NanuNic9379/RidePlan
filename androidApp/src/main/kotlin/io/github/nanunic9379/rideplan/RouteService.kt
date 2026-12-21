@@ -555,6 +555,26 @@ class RouteService(context: Context) {
         return OfflinePlaces(PlaceIndex.merge(found).map { it.toResult() }, indexed)
     }
 
+    /**
+     * The town next to each of [points] (#612), offline from the place indexes already on the
+     * phone; never downloads. Null where there is no index or no place near.
+     */
+    fun placesNear(points: List<LatLon>): List<String?> {
+        val best = MutableList<Pair<Double, String>?>(points.size) { null }
+        for (local in localAreas()) {
+            val file = files(local.id).places
+            if (!file.isFile) continue
+            try {
+                GZIPInputStream(file.inputStream(), 1 shl 16).bufferedReader().useLines { PlaceIndex.nearest(it, points, best) }
+            } catch (e: IOException) {
+                continue
+            } catch (e: IllegalArgumentException) {
+                continue
+            }
+        }
+        return best.map { it?.second }
+    }
+
     private fun readNotes(area: AreaFiles): RoadNotes? {
         val file = area.notes
         if (!file.isFile) return null

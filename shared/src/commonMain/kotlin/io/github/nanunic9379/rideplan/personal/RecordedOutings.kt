@@ -65,14 +65,16 @@ private fun List<SavedStop>.ends(): List<Double> =
  * when the setting allows it, else a ride of its own. [outing] has the whole road; what is
  * kept of it follows [keepRoute].
  */
-fun ProfileData.saveBackgroundOuting(ride: Ride, outing: OutingTrack, keepRoute: Boolean, now: Long): ProfileData {
+fun ProfileData.saveBackgroundOuting(ride: Ride, outing: OutingTrack, keepRoute: Boolean, now: Long, startPlace: String? = null, endPlace: String? = null): ProfileData {
     val stored = BackgroundRideRecord.outing(outing, keepRoute)
     val target = if (settings.recogniseRides && outing.circuit == null) {
         rideFollowing(outing.decoded().map { it.point })
     } else null
     if (target == null) {
         val (saved, id) = save(ride, null, now)
-        return saved.markRidden(id, now, defaultBike?.name, track = stored.copy(rideId = id, day = now), bikeId = defaultBikeId)
+        val marked = saved.markRidden(id, now, defaultBike?.name, track = stored.copy(rideId = id, day = now), bikeId = defaultBikeId)
+        if (startPlace == null && endPlace == null) return marked
+        return marked.copy(rides = marked.rides.map { if (it.id == id) it.copy(startPlace = startPlace, endPlace = endPlace) else it })
     }
     val linked = markRidden(target.id, now, defaultBike?.name, track = stored.copy(rideId = target.id, day = now), bikeId = defaultBikeId)
     val auto = AutoOuting(ride.name, ride.stops.map { SavedStop.of(it) }.ends())
