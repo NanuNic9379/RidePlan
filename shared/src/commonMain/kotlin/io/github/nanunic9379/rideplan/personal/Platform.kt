@@ -139,7 +139,13 @@ class RideDetectionActions(
     private val fixAction: (DetectionNotice) -> Unit = {},
     /** The rider changed something the service depends on (the crash alert, its contacts). */
     private val settingsAction: () -> Unit = {},
+    /** The odometer count of the default bike was switched (#610): on asks the permissions and records the consent. */
+    private val odometerAction: (Boolean) -> Unit = {},
+    /** The rider already agreed to the always-on background detection. */
+    consented: Boolean = true,
 ) {
+    var consented by mutableStateOf(consented)
+        private set
     var active by mutableStateOf(active)
         private set
     var status by mutableStateOf(if (active) RideDetectionStatus.WAITING else RideDetectionStatus.OFF)
@@ -151,13 +157,20 @@ class RideDetectionActions(
     var notice by mutableStateOf<DetectionNotice?>(null)
         private set
 
-    fun start() = startAction()
+    fun start() {
+        consented = true
+        startAction()
+    }
     fun stop() = stopAction()
     fun addShortcut() = shortcutAction()
     fun navigationChanged(active: Boolean) = navigationAction(active)
     fun setCrashDetection(on: Boolean) = crashAction(on)
     fun fix(notice: DetectionNotice) = fixAction(notice)
     fun settingsChanged() = settingsAction()
+    fun odometerChanged(on: Boolean) {
+        if (on) consented = true
+        odometerAction(on)
+    }
     fun update(active: Boolean, status: RideDetectionStatus) {
         this.active = active
         this.status = status

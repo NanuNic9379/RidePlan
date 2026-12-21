@@ -32,12 +32,15 @@ object BackgroundRideRecord {
  * swiped away or the phone restarts, until the rider turns it off. Both share one foreground
  * service, one GPS listener and one sensor pipeline, so having both costs no more than one.
  */
-data class DetectionPlan(val recordRides: Boolean, val detectCrashes: Boolean, val odometerOnly: Boolean = false) {
+data class DetectionPlan(val recordRides: Boolean, val detectCrashes: Boolean, val countOdometer: Boolean = false) {
     /** The background service has something to do. */
-    val running: Boolean get() = recordRides || detectCrashes || odometerOnly
+    val running: Boolean get() = recordRides || detectCrashes || countOdometer
 
-    /** Rides are followed from the GPS: kept in the log ([recordRides]) or only counted for the odometer. */
-    val followsRides: Boolean get() = recordRides || odometerOnly
+    /**
+     * Rides are followed from the GPS: kept in the log ([recordRides]), counted for the odometer of
+     * the default bike ([countOdometer], #610), or both. The two are independent switches.
+     */
+    val followsRides: Boolean get() = recordRides || countOdometer
 
     /**
      * Gyroscope and accelerometer while moving: crash detection always needs them, the ride
@@ -67,12 +70,12 @@ data class DetectionPlan(val recordRides: Boolean, val detectCrashes: Boolean, v
             rideDetection: Boolean,
             crashDetection: Boolean,
             emergency: EmergencySettings,
-            odometerOnly: Boolean = false,
+            countOdometer: Boolean = false,
         ): DetectionPlan = DetectionPlan(
-            // "Odometer only" turns the ride detection into a km counter: nothing is kept in the log.
-            recordRides = rideDetection && !odometerOnly,
+            // Rides are kept only when the rider asks for it; the odometer counts on its own (#610).
+            recordRides = rideDetection,
             detectCrashes = crashDetection && emergency.active,
-            odometerOnly = rideDetection && odometerOnly,
+            countOdometer = countOdometer,
         )
     }
 }

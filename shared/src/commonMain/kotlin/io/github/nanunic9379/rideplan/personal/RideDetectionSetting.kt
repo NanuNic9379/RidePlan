@@ -16,8 +16,6 @@ import io.github.nanunic9379.rideplan.resources.auto_ride_consent_title
 import io.github.nanunic9379.rideplan.resources.auto_ride_fact_local
 import io.github.nanunic9379.rideplan.resources.auto_ride_fact_notification
 import io.github.nanunic9379.rideplan.resources.auto_ride_fact_stays
-import io.github.nanunic9379.rideplan.resources.auto_ride_odometer_only
-import io.github.nanunic9379.rideplan.resources.auto_ride_odometer_only_text
 import io.github.nanunic9379.rideplan.resources.auto_ride_keep_route
 import io.github.nanunic9379.rideplan.resources.auto_ride_keep_route_text
 import io.github.nanunic9379.rideplan.resources.auto_ride_recognise
@@ -30,6 +28,8 @@ import io.github.nanunic9379.rideplan.resources.auto_ride_status_recording
 import io.github.nanunic9379.rideplan.resources.auto_ride_status_waiting
 import io.github.nanunic9379.rideplan.resources.auto_ride_title
 import io.github.nanunic9379.rideplan.resources.nav_not_now
+import io.github.nanunic9379.rideplan.resources.odometer_count
+import io.github.nanunic9379.rideplan.resources.odometer_count_text
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -44,8 +44,6 @@ fun RideDetectionSetting(
     icon: ImageVector? = null,
     keepRoute: Boolean = false,
     onKeepRoute: (Boolean) -> Unit = {},
-    odometerOnly: Boolean = false,
-    onOdometerOnly: (Boolean) -> Unit = {},
     recogniseRides: Boolean = true,
     onRecogniseRides: (Boolean) -> Unit = {},
 ) {
@@ -77,14 +75,6 @@ fun RideDetectionSetting(
                 checked = keepRoute,
                 onChecked = onKeepRoute,
                 explanation = stringResource(Res.string.auto_ride_keep_route_text),
-            )
-            SettingDivider()
-            // Off by default (#573): the rides are detected only to add their km to the odometer, none is kept in the log.
-            SettingRow(
-                stringResource(Res.string.auto_ride_odometer_only),
-                checked = odometerOnly,
-                onChecked = onOdometerOnly,
-                explanation = stringResource(Res.string.auto_ride_odometer_only_text),
             )
             SettingDivider()
             // A recorded ride on a road you already have counts as another time done of it (#577).
@@ -122,4 +112,45 @@ fun RideDetectionSetting(
             },
         )
     }
+}
+
+/**
+ * "Count km on the odometer" (#610): the default bike's odometer counts the rides detected in the
+ * background, whether or not "Automatic ride detection" saves them. Its own switch, with the same
+ * consent the first time the background detection is allowed.
+ */
+@Composable
+fun OdometerCountSetting(
+    detection: RideDetectionActions,
+    on: Boolean,
+    onChange: (Boolean) -> Unit,
+    icon: ImageVector? = null,
+) {
+    var consentOpen by remember { mutableStateOf(false) }
+    SettingRow(
+        stringResource(Res.string.odometer_count),
+        icon = icon,
+        checked = on,
+        onChecked = { v -> if (v && !detection.consented) consentOpen = true else turn(detection, v, onChange) },
+        explanation = stringResource(Res.string.odometer_count_text),
+    )
+    if (consentOpen) {
+        AlertDialog(
+            onDismissRequest = { consentOpen = false },
+            title = { Text(stringResource(Res.string.auto_ride_consent_title)) },
+            text = { Text(stringResource(Res.string.auto_ride_consent_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    consentOpen = false
+                    turn(detection, true, onChange)
+                }) { Text(stringResource(Res.string.auto_ride_start)) }
+            },
+            dismissButton = { TextButton(onClick = { consentOpen = false }) { Text(stringResource(Res.string.nav_not_now)) } },
+        )
+    }
+}
+
+private fun turn(detection: RideDetectionActions, on: Boolean, onChange: (Boolean) -> Unit) {
+    onChange(on)
+    detection.odometerChanged(on)
 }

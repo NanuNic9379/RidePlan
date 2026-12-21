@@ -43,6 +43,9 @@ import io.github.nanunic9379.rideplan.personal.BackgroundRestart
 import io.github.nanunic9379.rideplan.personal.BackgroundRideRecord
 import io.github.nanunic9379.rideplan.personal.DetectionNotice
 import io.github.nanunic9379.rideplan.personal.DetectionPlan
+import io.github.nanunic9379.rideplan.profile.countsOdometer
+import io.github.nanunic9379.rideplan.profile.migrateOdometerOnly
+import io.github.nanunic9379.rideplan.profile.withOdometerCounting
 import io.github.nanunic9379.rideplan.profile.countOdometer
 import io.github.nanunic9379.rideplan.personal.DetectionPower
 import io.github.nanunic9379.rideplan.personal.DetectionRestart
@@ -105,10 +108,27 @@ object RideDetectionRuntime {
     }
 
     /** What the background service has to do now: each setting on its own, crashes only with a contact to warn. */
-    fun plan(context: Context): DetectionPlan =
-        store(context).data.settings.let { s ->
-            DetectionPlan.of(enabled(context), crashEnabled(context), s.emergency, odometerOnly = s.detectionOdometerOnly)
+    fun plan(context: Context): DetectionPlan {
+        migrateOdometerOnly(context)
+        val data = store(context).data
+        // The odometer count is its own switch (#610); like the other settings it needs the consent first.
+        return DetectionPlan.of(enabled(context), crashEnabled(context), data.settings.emergency, countOdometer = data.countsOdometer && consented(context))
+    }
+
+    /**
+     * The removed "odometer only" setting (#573, #610): the odometer of the default bike stays on and
+     * saving rides is turned off, as it behaved. Old backups restore the flag, so it runs every time.
+     */
+    private fun migrateOdometerOnly(context: Context) {
+        val store = store(context)
+        if (!store.data.settings.detectionOdometerOnly) return
+        val wasOn = enabled(context)
+        store.update { it.migrateOdometerOnly(wasOn) }
+        if (wasOn) {
+            prefs(context).edit().putBoolean(ENABLED, false).apply()
+            actions?.update(false, RideDetectionStatus.OFF)
         }
+    }
 
     fun hasLocation(context: Context): Boolean =
         listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -245,8 +265,9 @@ class AutomaticRideService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
-                // "Stop detection" in the notification: both settings off, until turned on again.
+                // "Stop detection" in the notification: every setting off, until turned on again.
                 RideDetectionRuntime.setEnabled(this, false)
+                RideDetectionRuntime.store(this).update { it.withOdometerCounting(false) }
                 RideDetectionRuntime.setCrashEnabled(this, false)
                 if (!started) runCatching { startForegroundNow() }
                 shutDown()
@@ -566,8 +587,8 @@ class AutomaticRideService : Service() {
         val now = System.currentTimeMillis()
         val points = track.decoded().map { it.point }
         if (points.size < 2) return
-        // "Odometer only" (#573): the km count for the default bike, the ride itself is not kept.
-        if (plan.odometerOnly) {
+        // Only the odometer counts (#573, #610): the km go to the default bike, the ride itself is not kept.
+        if (!plan.recordRides) {
             RideDetectionRuntime.store(this).update { it.countOdometer(track, null) }
             return
         }
@@ -667,7 +688,13 @@ class AutomaticRideService : Service() {
             ensureRunning(app)
         }
 
-        /** Automatic ride recording off; crash detection, if on, goes on. */
+        /** Counting km on the odometer on or off (#610): the service follows; the permissions are asked before. */
+        fun odometerChanged(context: Context, on: Boolean) {
+            val app = context.applicationContext
+            if (on) ensureRunning(app) else settingsChanged(app)
+        }
+
+        /** Automatic ride recording off; crash detection and the odometer, if on, go on. */
         fun stop(context: Context) {
             val app = context.applicationContext
             RideDetectionRuntime.setEnabled(app, false)

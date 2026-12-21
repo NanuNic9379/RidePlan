@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.profile.BackupActions
 import io.github.nanunic9379.rideplan.profile.BackupNotice
+import io.github.nanunic9379.rideplan.profile.countsOdometer
+import io.github.nanunic9379.rideplan.profile.withOdometerCounting
 import io.github.nanunic9379.rideplan.profile.BatterySaverMode
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
 import io.github.nanunic9379.rideplan.profile.MobileDownloads
@@ -522,16 +524,20 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
                 detection,
                 keepRoute = s.keepBackgroundRoute,
                 onKeepRoute = { v -> store.editSettings { copy(keepBackgroundRoute = v) } },
-                odometerOnly = s.detectionOdometerOnly,
-                onOdometerOnly = { v ->
-                    store.editSettings { copy(detectionOdometerOnly = v) }
-                    detection.settingsChanged()
-                },
                 recogniseRides = s.recogniseRides,
                 // Turned back on: the rides recorded meanwhile are looked at again (#577).
                 onRecogniseRides = { v -> store.editSettings { copy(recogniseRides = v, outingsRecognised = if (v) false else outingsRecognised) } },
             )
             SettingDivider()
+            // The odometer of the default bike counts on its own, also with the rides not saved (#610).
+            if (store.data.defaultBike != null) {
+                OdometerCountSetting(
+                    detection,
+                    on = store.data.countsOdometer,
+                    onChange = { v -> store.update { it.withOdometerCounting(v) } },
+                )
+                SettingDivider()
+            }
         }
         SettingRow(
             SettingEntries.Emergency,

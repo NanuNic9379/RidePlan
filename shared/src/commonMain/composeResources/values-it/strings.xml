@@ -1606,7 +1606,7 @@
     <string name="nav_saver_turn_off">Disattiva</string>
     <string name="nav_battery_used">Batteria usata: %1$s in %2$s</string>
     <string name="nav_battery_used_rate">Batteria usata: %1$s in %2$s, %3$s ogni ora</string>
-    <string name="auto_ride_title">Rilevamento automatico dei giri</string>
+    <string name="auto_ride_title">Salva automaticamente i giri rilevati</string>
     <string name="auto_ride_body">Registra i giri in background senza navigazione. Resta attivo finché non lo spegni.</string>
     <string name="auto_ride_consent_title">Attivare il rilevamento automatico?</string>
     <string name="auto_ride_consent_text">RidePlan usa il GPS con un servizio in primo piano per rilevare un giro e registrarlo in background. GPS e sensori abilitati restano su questo telefono. Vedrai una notifica permanente. Resta attivo, anche dopo il riavvio del telefono, finché non lo spegni qui o dalla notifica. Ascolta piano quando il telefono è fermo, ma il consumo della batteria può aumentare.</string>
@@ -2123,8 +2123,8 @@
     <string name="maintenance_details">Chiedi i dettagli dell'intervento</string>
     <string name="maintenance_details_text">Premendo Fatto si apre il libretto per scrivere cosa hai fatto, quando e a quanti km. Spento, Fatto registra subito il promemoria, senza modulo.</string>
     <string name="whats_new_627_logbook">Un libretto di manutenzione per ogni moto: tocca i lavori fatti (tagliando, gomme, catena o un singolo lavoro), poi aggiungi data, km, chi l'ha fatto e il costo. I promemoria si aggiornano da soli e ogni intervento si può modificare o eliminare. Il modulo si spegne dalla sezione Manutenzione della moto.</string>
-    <string name="auto_ride_odometer_only">Solo contachilometri</string>
-    <string name="auto_ride_odometer_only_text">I giri vengono rilevati solo per aggiungere i km al contachilometri della moto predefinita (se ha l\u2019interruttore dei giri acceso). Non restano nel registro e le statistiche di inclinazione non vengono registrate.</string>
+    <string name="odometer_count">Conta i km sul contachilometri</string>
+    <string name="odometer_count_text">Il contachilometri della moto predefinita conta i giri rilevati in background, anche se non vengono salvati. Usa lo stesso rilevamento in background, senza consumare altra batteria. Puoi spegnerlo qui in qualsiasi momento.</string>
     <string name="bike_odometer_from_rides">Contachilometri dai giri</string>
     <string name="bike_odometer_from_rides_text">Aggiunge al contachilometri di questa moto i km dei giri registrati: quelli rilevati in background e quelli che navighi o registri tu. Ogni giro conta una volta sola; eliminare un giro non toglie i suoi km.</string>
     <string name="nostr_profile_title">Il tuo profilo</string>
@@ -2298,4 +2298,5 @@
         <item quantity="one">Giro eliminato</item>
         <item quantity="other">%1$d giri eliminati</item>
     </plurals>
+    <string name="whats_new_759_odometer">Ora puoi contare i km sul contachilometri della moto predefinita senza salvare alcun giro: il contachilometri conta sempre finch\u00e9 \u00e8 acceso. La vecchia opzione \u201cSolo contachilometri\u201d non c\u2019\u00e8 pi\u00f9. Trovi i due interruttori in Impostazioni, nella sezione \u201cDurante il giro\u201d.</string>
 </resources>
