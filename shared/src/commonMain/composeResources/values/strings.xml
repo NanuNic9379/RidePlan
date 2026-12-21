@@ -2340,4 +2340,7 @@
     <string name="ride_display_group_panel_hint">Positions are shared only while you ride together and are not saved.</string>
     <string name="ride_display_group_menu">Group menu</string>
     <string name="ride_display_cover">Album cover</string>
+    <string name="tour_ride_display_title">Ride Display</string>
+    <string name="tour_ride_display_text">A calmer navigation screen: the map stays full, with a few large figures at the edges. Pick Essential, Touring, Sport or Group (during a group ride) with the Change button, even while riding: navigation and recording never stop. Turn it on in Settings, Riding, Ride Display; “Classic navigation” in the Change sheet brings back the old screen.</string>
+    <string name="whats_new_783_ride_display">New Ride Display: a calmer navigation screen with the map at full size and a few large figures at the edges, with Essential, Touring, Sport and Group profiles you can change while riding. It is off until you turn it on in Settings, under “Riding”; “Classic navigation” in its Change sheet goes back to the usual screen in one tap.</string>
 </resources>

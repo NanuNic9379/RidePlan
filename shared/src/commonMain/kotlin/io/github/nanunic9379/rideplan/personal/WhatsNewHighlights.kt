@@ -58,6 +58,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_628_profile
 import io.github.nanunic9379.rideplan.resources.whats_new_629_place_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.resources.whats_new_759_odometer
+import io.github.nanunic9379.rideplan.resources.whats_new_783_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_759_odometer
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
@@ -317,6 +318,12 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             759,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_759_odometer)),
+        ),
+        // The Ride Display: a calm navigation layout with Essential, Touring, Sport and Group profiles (#638).
+        WhatsNewRelease(
+            783,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_783_ride_display)),
+            offersTour = true,
         ),
     )
 

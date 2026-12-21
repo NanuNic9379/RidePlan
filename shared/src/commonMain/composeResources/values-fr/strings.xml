@@ -2346,4 +2346,7 @@
     <string name="ride_display_group_panel_hint">Les positions ne sont partagées que pendant que vous roulez ensemble et ne sont pas enregistrées.</string>
     <string name="ride_display_group_menu">Menu du groupe</string>
     <string name="ride_display_cover">Pochette de l’album</string>
+    <string name="tour_ride_display_title">Ride Display</string>
+    <string name="tour_ride_display_text">Un écran de navigation plus calme : la carte reste entière, avec quelques grands chiffres sur les bords. Choisis Essentiel, Touring, Sport ou Groupe (pendant une sortie de groupe) avec le bouton Changer, même en roulant : navigation et enregistrement ne s’arrêtent pas. Active-le dans Réglages, Pendant la sortie, Ride Display ; « Navigation classique » dans la feuille Changer rétablit l’ancien écran.</string>
+    <string name="whats_new_783_ride_display">Nouveau Ride Display : un écran de navigation plus calme, avec la carte en grand et quelques grands chiffres sur les bords, avec les profils Essentiel, Touring, Sport et Groupe que tu peux changer en roulant. Il est désactivé tant que tu ne l’actives pas dans Réglages, sous « Pendant la sortie » ; « Navigation classique » dans sa feuille Changer revient à l’écran habituel en un appui.</string>
 </resources>
