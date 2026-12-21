@@ -47,6 +47,7 @@ import io.github.nanunic9379.rideplan.profile.countOdometer
 import io.github.nanunic9379.rideplan.personal.DetectionPower
 import io.github.nanunic9379.rideplan.personal.DetectionRestart
 import io.github.nanunic9379.rideplan.personal.MovementEvent
+import io.github.nanunic9379.rideplan.personal.FixPreRoll
 import io.github.nanunic9379.rideplan.personal.RideMovement
 import io.github.nanunic9379.rideplan.personal.groundSpeedMps
 import io.github.nanunic9379.rideplan.personal.saveBackgroundOuting
@@ -196,6 +197,8 @@ class AutomaticRideService : Service() {
     private var emergencyActions: EmergencyActions? = null
     private var crashJob: Job? = null
     private var lastFix: Fix? = null
+    /** The fixes just before a movement is detected: the road between leaving and the first fast fix (#609). */
+    private val preRoll = FixPreRoll()
     /**
      * The life of the current movement (#502, #503): confirmed as a ride only at motorcycle-like
      * speed, ended and saved after a long stop, with the service armed again for the next ride.
@@ -317,6 +320,8 @@ class AutomaticRideService : Service() {
 
     override fun onDestroy() {
         mainHandler.removeCallbacks(tick)
+        // The system stops the service in the middle of a ride: save what was recorded, do not lose the km (#609).
+        if (confirmed && recorder != null) runCatching { kotlinx.coroutines.runBlocking { endMovement(wasRide = true) } }
         stopLocation()
         stopMotion()
         disarmMotionTrigger()
@@ -456,12 +461,16 @@ class AutomaticRideService : Service() {
         crash?.onFix(fix)
         applySensing(sensing.onSpeed(fix.timeMs, speed))
         val event = movement.onFix(fix)
-        if (event == MovementEvent.STARTED) prepareMovement()
+        if (event == MovementEvent.STARTED) {
+            prepareMovement()
+            preRoll.before(fix).forEach { recorder?.add(it) }
+        }
         // The fix that ends or drops a movement belongs to no ride.
         if (event != MovementEvent.ENDED && event != MovementEvent.DISCARDED && moving) {
             recorder?.add(fix)
             raw?.addFix(fix)
         }
+        preRoll.add(fix)
         handle(event)
     }
 
