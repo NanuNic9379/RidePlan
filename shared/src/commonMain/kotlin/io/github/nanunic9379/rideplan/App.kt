@@ -419,8 +419,9 @@ fun App(
                         groupWarnings = io.github.nanunic9379.rideplan.live.GroupWarningPrefs(
                             shown = settings?.groupWarnings ?: true,
                             spoken = settings?.groupWarningsVoice ?: true,
+                            moving = settings?.groupWarningsMoving ?: true,
                         ),
-                        onGroupWarnings = { v -> store?.update { it.copy(settings = it.settings.copy(groupWarnings = v.shown, groupWarningsVoice = v.spoken)) } },
+                        onGroupWarnings = { v -> store?.update { it.copy(settings = it.settings.copy(groupWarnings = v.shown, groupWarningsVoice = v.spoken, groupWarningsMoving = v.moving)) } },
                         followLinks = settings?.followLinks ?: false,
                         onFollowLinks = { v -> store?.update { it.copy(settings = it.settings.copy(followLinks = v)) } },
                         shareText = importActions?.shareText,

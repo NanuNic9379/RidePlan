@@ -1558,6 +1558,7 @@
     <string name="friend_no_signal">Pas de mise à jour récente</string>
     <string name="friend_show">Afficher sur la carte</string>
     <string name="friend_warning_stopped">%1$s ne bouge plus depuis quelques minutes</string>
+    <string name="friend_warning_started">%1$s repart</string>
     <string name="friend_warning_you_behind">Tu es à la traîne : le groupe est %1$s devant</string>
     <string name="friend_warning_behind">%1$s est %2$s derrière le groupe</string>
     <string name="live_menu_desc">Menu du groupe : %1$d motards sur la carte</string>
@@ -1578,6 +1579,7 @@
     <string name="friend_speed_cruise">croisière %1$s</string>
     <string name="friend_speeds_switch">Afficher la vitesse des motards</string>
     <string name="friend_warnings_switch">Prévenir quand un motard s’arrête ou se laisse distancer</string>
+    <string name="friend_warnings_moving_switch">Prévenir quand un motard repart</string>
     <string name="friend_warnings_voice_switch">Lire ces alertes à voix haute</string>
     <string name="friends_map_toggle">Motards</string>
     <string name="friends_map_toggle_desc">Motards du groupe sur la carte, avec dernière mise à jour et distance</string>

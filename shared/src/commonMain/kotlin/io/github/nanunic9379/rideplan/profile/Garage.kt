@@ -286,6 +286,8 @@ data class AppSettings(
     val groupWarnings: Boolean = true,
     /** The group warnings are also said aloud, unless the voice is muted (#200). */
     val groupWarningsVoice: Boolean = true,
+    /** "X is moving again" among the group warnings (#621). */
+    val groupWarningsMoving: Boolean = true,
     /** Riders of the ride group on the ride map, with last update and distance (#200). */
     val friendsOnRideMap: Boolean = true,
     /**

@@ -1558,6 +1558,7 @@
     <string name="friend_no_signal">No recent update</string>
     <string name="friend_show">Show on the map</string>
     <string name="friend_warning_stopped">%1$s has not moved for a few minutes</string>
+    <string name="friend_warning_started">%1$s is moving again</string>
     <string name="friend_warning_you_behind">You fell behind: the group is %1$s ahead</string>
     <string name="friend_warning_behind">%1$s is %2$s behind the group</string>
     <string name="live_menu_desc">Group menu: %1$d riders on the map</string>
@@ -1578,6 +1579,7 @@
     <string name="friend_speed_cruise">cruising %1$s</string>
     <string name="friend_speeds_switch">Show riders’ speed</string>
     <string name="friend_warnings_switch">Warn when a rider stops or falls behind</string>
+    <string name="friend_warnings_moving_switch">Tell me when a rider is moving again</string>
     <string name="friend_warnings_voice_switch">Say these warnings aloud</string>
     <string name="friends_map_toggle">Riders</string>
     <string name="friends_map_toggle_desc">Riders of the group on the map, with last update and distance</string>

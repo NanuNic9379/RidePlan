@@ -24,6 +24,12 @@ data class FriendsConfig(
     val repeatAfterMs: Long = 10 * 60_000L,
     /** Farther than this from the route, a friend has no distance along it, only a straight one. */
     val maxOffRouteM: Double = 500.0,
+    /** "X is moving again" (#621): the rider must have stood still this long before. */
+    val stationaryBeforeMs: Long = 60_000L,
+    /** ... and then show this many moving fixes in a row, so GPS jitter does not count. */
+    val movingFixesNeeded: Int = 2,
+    /** The same rider is announced as moving again at most once in this time. */
+    val startedRepeatMs: Long = 5 * 60_000L,
 )
 
 /** A friend as the screen shows them. */
@@ -64,6 +70,9 @@ sealed interface FriendWarning {
 
     /** You lead and [id] is [gapM] metres behind the group along the route. */
     data class FellBehind(val id: String, val nickname: String, val gapM: Double) : FriendWarning
+
+    /** [id] was standing still and is moving again (#621). */
+    data class Started(val id: String, val nickname: String) : FriendWarning
 }
 
 /** The friends after one update: [warnings] are new, to be shown once. */
@@ -82,6 +91,9 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
     /** Last known metres along the route of each friend: the next search starts near it. */
     private val alongHint = HashMap<String, Double>()
     private val latches = HashMap<String, Latch>()
+    /** "Moving again" detection per friend (#621), and the ones detected but not yet reported. */
+    private val movement = HashMap<String, MovingAgain>()
+    private val startedPending = LinkedHashSet<String>()
     /** Cruising speed of each friend (#433), from the speeds received. */
     private val cruise = HashMap<String, CruisingSpeed>()
     /** The pictures the friends share, by id: kept apart from the positions, they arrive rarely. */
@@ -102,6 +114,7 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
             if (old != null && (old == p || !p.newerThan(old))) continue
             latest[p.id] = p
             cruise.getOrPut(p.id) { CruisingSpeed() }.add(p.speedKmh, p.stopped, p.receivedAtMs)
+            if (movement.getOrPut(p.id) { MovingAgain(config) }.fix(p.receivedAtMs, p.speedKmh, p.stopped)) startedPending += p.id
             if (p.stopped) stoppedSince.getOrPut(p.id) { p.receivedAtMs } else stoppedSince.remove(p.id)
         }
     }
@@ -113,6 +126,8 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
         alongHint.clear()
         latches.clear()
         cruise.clear()
+        movement.clear()
+        startedPending.clear()
         pictures = emptyMap()
     }
 
@@ -142,8 +157,18 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
         }.sortedWith(compareByDescending<FriendView> { it.gapM ?: Double.NEGATIVE_INFINITY }.thenBy { it.straightM ?: Double.MAX_VALUE })
         val warnings = ArrayList<FriendWarning>()
         stoppedWarnings(friends, nowMs, warnings)
+        startedWarnings(friends, warnings)
         if (myAlongM != null) behindWarnings(friends, nowMs, warnings)
         return FriendsSnapshot(friends, warnings)
+    }
+
+    /** Reports each rider detected as moving again, unless their news went stale meanwhile. */
+    private fun startedWarnings(friends: List<FriendView>, out: MutableList<FriendWarning>) {
+        if (startedPending.isEmpty()) return
+        for (f in friends) {
+            if (f.id in startedPending && !f.stale) out += FriendWarning.Started(f.id, f.nickname)
+        }
+        startedPending.clear()
     }
 
     private fun stoppedWarnings(friends: List<FriendView>, now: Long, out: MutableList<FriendWarning>) {
@@ -210,6 +235,8 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
         stoppedSince.remove(id)
         alongHint.remove(id)
         cruise.remove(id)
+        movement.remove(id)
+        startedPending.remove(id)
         latches.keys.removeAll { it.endsWith(":$id") }
     }
 
@@ -250,9 +277,10 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
  * What the rider chose for the group warnings (#200): [shown] as a banner, and [spoken] aloud too.
  * Spoken only when shown: turning the warnings off silences them as well.
  */
-data class GroupWarningPrefs(val shown: Boolean = true, val spoken: Boolean = true) {
-    /** The warnings to put on screen out of [new]. */
-    fun toShow(new: List<FriendWarning>): List<FriendWarning> = if (shown) new else emptyList()
+data class GroupWarningPrefs(val shown: Boolean = true, val spoken: Boolean = true, val moving: Boolean = true) {
+    /** The warnings to put on screen out of [new]; "moving again" (#621) has its own switch. */
+    fun toShow(new: List<FriendWarning>): List<FriendWarning> =
+        if (shown) new.filter { moving || it !is FriendWarning.Started } else emptyList()
 
     /** A warning shown is also said (the navigation voice still has to be on). */
     val speaks: Boolean get() = shown && spoken
