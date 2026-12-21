@@ -2346,4 +2346,7 @@
     <string name="ride_display_group_panel_hint">Las posiciones se comparten solo mientras conducís juntos y no se guardan.</string>
     <string name="ride_display_group_menu">Menú del grupo</string>
     <string name="ride_display_cover">Portada del álbum</string>
+    <string name="tour_ride_display_title">Ride Display</string>
+    <string name="tour_ride_display_text">Una pantalla de navegación más tranquila: el mapa sigue completo, con pocas cifras grandes en los bordes. Elige Esencial, Touring, Sport o Grupo (durante una ruta en grupo) con el botón Cambiar, incluso conduciendo: navegación y grabación no se detienen. Se activa en Ajustes, Durante la ruta, Ride Display; «Navegación clásica» en la hoja Cambiar recupera la pantalla de siempre.</string>
+    <string name="whats_new_783_ride_display">Nuevo Ride Display: una pantalla de navegación más tranquila, con el mapa a tamaño completo y pocas cifras grandes en los bordes, con los perfiles Esencial, Touring, Sport y Grupo que puedes cambiar mientras conduces. Está desactivado hasta que lo actives en Ajustes, en «Durante la ruta»; «Navegación clásica» en su hoja Cambiar vuelve a la pantalla de siempre con un toque.</string>
 </resources>

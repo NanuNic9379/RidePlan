@@ -2339,4 +2339,7 @@
     <string name="ride_display_group_panel_hint">Le posizioni sono condivise solo mentre guidate insieme e non vengono salvate.</string>
     <string name="ride_display_group_menu">Menu del gruppo</string>
     <string name="ride_display_cover">Copertina dell’album</string>
+    <string name="tour_ride_display_title">Ride Display</string>
+    <string name="tour_ride_display_text">Una schermata di navigazione più calma: la mappa resta intera, con poche cifre grandi ai bordi. Scegli Essenziale, Touring, Sport o Gruppo (durante un giro di gruppo) con il pulsante Cambia, anche mentre guidi: navigazione e registrazione non si fermano. Si attiva in Impostazioni, Durante il giro, Ride Display; “Navigazione classica” nel foglio Cambia riporta la vecchia schermata.</string>
+    <string name="whats_new_783_ride_display">Nuovo Ride Display: una schermata di navigazione più calma, con la mappa a tutto schermo e poche cifre grandi ai bordi, con i profili Essenziale, Touring, Sport e Gruppo che puoi cambiare mentre guidi. È spento finché non lo attivi in Impostazioni, nella sezione “Durante il giro”; “Navigazione classica” nel suo foglio Cambia torna alla schermata di sempre con un tocco.</string>
 </resources>

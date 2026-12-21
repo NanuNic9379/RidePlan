@@ -125,6 +125,8 @@ import io.github.nanunic9379.rideplan.resources.tour_skip
 import io.github.nanunic9379.rideplan.resources.tour_stats_text
 import io.github.nanunic9379.rideplan.resources.tour_stats_title
 import io.github.nanunic9379.rideplan.resources.tour_voice_text
+import io.github.nanunic9379.rideplan.resources.tour_ride_display_title
+import io.github.nanunic9379.rideplan.resources.tour_ride_display_text
 import io.github.nanunic9379.rideplan.resources.tour_voice_title
 import io.github.nanunic9379.rideplan.resources.tour_warnings_text
 import io.github.nanunic9379.rideplan.resources.tour_warnings_title
@@ -177,6 +179,7 @@ enum class TourStep(val key: String, val chapter: TourChapter, val target: TourT
     DAYS("days", TourChapter.MORE, null, null, null),
     OFFLINE("offline", TourChapter.MORE, null, null, null),
     VOICE("voice", TourChapter.MORE, null, null, null),
+    RIDE_DISPLAY("ride_display", TourChapter.MORE, null, null, null),
     NOSTR_WHAT("nostr_what", TourChapter.MORE, null, null, TourMock.RELAYS),
     LIVE_SHARE("live_share", TourChapter.MORE, null, null, TourMock.GROUP),
     NOSTR_KEY("nostr_key", TourChapter.MORE, null, null, null),
@@ -267,6 +270,7 @@ private val TourStep.title: StringResource
         TourStep.DAYS -> Res.string.tour_days_title
         TourStep.OFFLINE -> Res.string.tour_offline_title
         TourStep.VOICE -> Res.string.tour_voice_title
+        TourStep.RIDE_DISPLAY -> Res.string.tour_ride_display_title
         TourStep.NOSTR_WHAT -> Res.string.tour_nostr_what_title
         TourStep.LIVE_SHARE -> Res.string.tour_live_share_title
         TourStep.NOSTR_KEY -> Res.string.tour_nostr_key_title
@@ -294,6 +298,7 @@ private val TourStep.text: StringResource
         TourStep.DAYS -> Res.string.tour_days_text
         TourStep.OFFLINE -> Res.string.tour_offline_text
         TourStep.VOICE -> Res.string.tour_voice_text
+        TourStep.RIDE_DISPLAY -> Res.string.tour_ride_display_text
         TourStep.NOSTR_WHAT -> Res.string.tour_nostr_what_text
         TourStep.LIVE_SHARE -> Res.string.tour_live_share_text
         TourStep.NOSTR_KEY -> Res.string.tour_nostr_key_text
@@ -321,6 +326,7 @@ private val TourStep.icon: ImageVector
         TourStep.DAYS -> AppIcons.Calendar
         TourStep.OFFLINE -> AppIcons.Download
         TourStep.VOICE -> AppIcons.Mic
+        TourStep.RIDE_DISPLAY -> AppIcons.Route
         TourStep.NOSTR_WHAT -> AppIcons.Share
         TourStep.LIVE_SHARE -> AppIcons.Group
         TourStep.NOSTR_KEY -> AppIcons.Lock

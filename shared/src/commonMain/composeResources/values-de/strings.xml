@@ -2339,4 +2339,7 @@
     <string name="ride_display_group_panel_hint">Positionen werden nur geteilt, solange ihr zusammen fahrt, und nicht gespeichert.</string>
     <string name="ride_display_group_menu">Gruppenmenü</string>
     <string name="ride_display_cover">Albumcover</string>
+    <string name="tour_ride_display_title">Ride Display</string>
+    <string name="tour_ride_display_text">Ein ruhigerer Navigationsbildschirm: Die Karte bleibt voll, mit wenigen großen Zahlen an den Rändern. Wähle mit der Schaltfläche Wechseln Essenziell, Touring, Sport oder Gruppe (bei einer Gruppenfahrt), auch während der Fahrt: Navigation und Aufzeichnung laufen weiter. Einschalten unter Einstellungen, Während der Fahrt, Ride Display; „Klassische Navigation“ im Wechseln-Blatt bringt die alte Ansicht zurück.</string>
+    <string name="whats_new_783_ride_display">Neues Ride Display: ein ruhigerer Navigationsbildschirm mit der Karte in voller Größe und wenigen großen Zahlen an den Rändern, mit den Profilen Essenziell, Touring, Sport und Gruppe, die du während der Fahrt wechseln kannst. Es ist aus, bis du es in den Einstellungen unter „Während der Fahrt“ einschaltest; „Klassische Navigation“ im Wechseln-Blatt führt mit einem Tipp zur gewohnten Ansicht zurück.</string>
 </resources>
