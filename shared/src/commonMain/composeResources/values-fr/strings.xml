@@ -1876,6 +1876,7 @@
     <string name="outing_unlinked">Déplacé dans son propre parcours</string>
     <string name="whats_new_526_settings">Réglages mieux rangés : chaque réglage tient sur une ligne, avec son interrupteur ou sa valeur actuelle. Touchez une ligne, ou son i, pour lire à quoi il sert et changer ses options dans un panneau.</string>
     <string name="explore_search_hint">On va où ?</string>
+    <string name="explore_profile">Ton profil</string>
     <string name="places_all">Tous les lieux</string>
     <string name="layers_title">Couches de la carte</string>
     <string name="layers_fuel">Stations-service et bornes</string>

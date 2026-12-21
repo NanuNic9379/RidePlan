@@ -1876,6 +1876,7 @@
     <string name="outing_unlinked">Moved to its own ride</string>
     <string name="whats_new_526_settings">Tidier settings: every setting is one line, with its switch or its current value. Tap a row, or its i, to read what it does and change its options in a panel.</string>
     <string name="explore_search_hint">Where to?</string>
+    <string name="explore_profile">Your profile</string>
     <string name="places_all">All places</string>
     <string name="layers_title">Map layers</string>
     <string name="layers_fuel">Fuel and chargers</string>

@@ -1876,6 +1876,7 @@
     <string name="outing_unlinked">Movido a un recorrido propio</string>
     <string name="whats_new_526_settings">Ajustes más ordenados: cada ajuste es una línea, con su interruptor o su valor actual. Toca una fila, o su i, para leer qué hace y cambiar sus opciones en un panel.</string>
     <string name="explore_search_hint">¿A dónde vamos?</string>
+    <string name="explore_profile">Tu perfil</string>
     <string name="places_all">Todos los sitios</string>
     <string name="layers_title">Capas del mapa</string>
     <string name="layers_fuel">Gasolineras y cargadores</string>

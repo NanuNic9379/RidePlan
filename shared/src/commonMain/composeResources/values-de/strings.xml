@@ -1875,6 +1875,7 @@
     <string name="outing_unlinked">In eigene Tour verschoben</string>
     <string name="whats_new_526_settings">Aufgeräumtere Einstellungen: Jede Einstellung ist eine Zeile mit Schalter oder aktuellem Wert. Tippe auf eine Zeile oder ihr i, um zu lesen, was sie tut, und ihre Optionen in einem Fenster zu ändern.</string>
     <string name="explore_search_hint">Wohin soll es gehen?</string>
+    <string name="explore_profile">Dein Profil</string>
     <string name="places_all">Alle Orte</string>
     <string name="layers_title">Kartenebenen</string>
     <string name="layers_fuel">Tankstellen und Ladesäulen</string>

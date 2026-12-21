@@ -1024,7 +1024,7 @@ private fun MapScreen(
                         HomeButton(onClick = { routeActions?.cancel?.invoke(); rides.goHome() })
                     }
                     if (exploreChrome && store != null) {
-                        ExploreSearchPill(store.data.profile.name, onClick = { startPlanning() })
+                        ExploreSearchPill(store.data.profile, onClick = { startPlanning() }, onProfile = { rides.tab(io.github.nanunic9379.rideplan.ride.Page.YOU) })
                         if (store.data.settings.quickPlaces && navigation != null) {
                             // "Go to" a saved place (#170): the fastest road from here, started in one tap.
                             QuickPlacesRow(
