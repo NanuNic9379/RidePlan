@@ -161,6 +161,8 @@
     <string name="menu_done">Je l’ai faite</string>
     <string name="menu_undo_done">Retirer la dernière sortie</string>
     <string name="menu_rename">Renommer</string>
+    <string name="menu_duplicate">Dupliquer</string>
+    <string name="ride_copy_name">%1$s (copie)</string>
     <string name="menu_delete">Supprimer</string>
     <string name="snack_deleted">Balade supprimée</string>
     <string name="snack_undo">Annuler</string>

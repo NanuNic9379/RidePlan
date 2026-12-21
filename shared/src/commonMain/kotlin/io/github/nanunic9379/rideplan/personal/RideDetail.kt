@@ -76,6 +76,8 @@ import io.github.nanunic9379.rideplan.resources.detail_take_me_there
 import io.github.nanunic9379.rideplan.resources.detail_view_map
 import io.github.nanunic9379.rideplan.resources.menu_add_home_screen
 import io.github.nanunic9379.rideplan.resources.menu_delete
+import io.github.nanunic9379.rideplan.resources.menu_duplicate
+import io.github.nanunic9379.rideplan.resources.ride_copy_name
 import io.github.nanunic9379.rideplan.resources.menu_done
 import io.github.nanunic9379.rideplan.resources.menu_more
 import io.github.nanunic9379.rideplan.resources.menu_rename
@@ -130,6 +132,13 @@ fun openOnMap(store: ProfileStore, rides: RideScreenState, actions: ImportAction
  * Deletes [saved] with its recorded tracks; the snackbar's Undo puts both back where they were.
  * Shared by the ride page and the actions sheet of the list (#526).
  */
+/** Makes a copy of [saved] named [copyName] (#632) and opens it, so it can be edited at once. */
+internal fun duplicateRide(store: ProfileStore, rides: RideScreenState, saved: SavedRide, copyName: String) {
+    val (fresh, newId) = store.data.duplicate(saved.id, copyName, store.time()) ?: return
+    store.update { fresh }
+    rides.open(Dest.RideDetail(newId))
+}
+
 internal fun deleteRide(store: ProfileStore, saved: SavedRide, message: String, undoSnackbar: (String, () -> Unit) -> Unit) {
     val index = store.data.rides.indexOfFirst { it.id == saved.id }
     val tracks = store.data.tracks.filter { it.rideId == saved.id }
@@ -245,6 +254,7 @@ fun RideDetailPage(
     val deletedMessage = stringResource(Res.string.snack_deleted)
     val removedOutingMessage = stringResource(Res.string.snack_ride_removed)
     val name = title(saved)
+    val copyName = stringResource(Res.string.ride_copy_name, name)
     val received = saved.received
     var menu by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
@@ -337,6 +347,7 @@ fun RideDetailPage(
                             MenuItem(AppIcons.Phone, stringResource(Res.string.menu_add_home_screen)) { menu = false; shortcut.pin(id, name) }
                         }
                     }
+                    MenuItem(AppIcons.Copy, stringResource(Res.string.menu_duplicate)) { menu = false; duplicateRide(store, rides, saved, copyName) }
                     DeleteMenuItem { menu = false; delete() }
                 }
             }

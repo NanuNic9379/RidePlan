@@ -161,6 +161,8 @@
     <string name="menu_done">La he hecho</string>
     <string name="menu_undo_done">Quitar la última salida</string>
     <string name="menu_rename">Renombrar</string>
+    <string name="menu_duplicate">Duplicar</string>
+    <string name="ride_copy_name">%1$s (copia)</string>
     <string name="menu_delete">Eliminar</string>
     <string name="snack_deleted">Ruta eliminada</string>
     <string name="snack_undo">Deshacer</string>

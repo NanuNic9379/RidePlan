@@ -111,6 +111,8 @@ import io.github.nanunic9379.rideplan.resources.len_range_chip
 import io.github.nanunic9379.rideplan.resources.len_up
 import io.github.nanunic9379.rideplan.resources.menu_add_home_screen
 import io.github.nanunic9379.rideplan.resources.menu_delete
+import io.github.nanunic9379.rideplan.resources.menu_duplicate
+import io.github.nanunic9379.rideplan.resources.ride_copy_name
 import io.github.nanunic9379.rideplan.resources.menu_done
 import io.github.nanunic9379.rideplan.resources.menu_more
 import io.github.nanunic9379.rideplan.resources.menu_rename
@@ -296,7 +298,7 @@ fun RidesTab(
         // The ride went away meanwhile (deleted on another page): the sheet goes with it.
         if (saved == null) LaunchedEffect(id) { actionsFor = null }
         else RideActionsSheet(
-            store, platform, undoSnackbar, saved,
+            store, rides, platform, undoSnackbar, saved,
             canShare = actions?.shareGpx != null,
             onShare = { shareFor = id },
             onMessage = { message -> snackbar?.let { scope.launch { it.showSnackbar(message) } } },
@@ -797,6 +799,7 @@ private fun RideRow(
 @Composable
 private fun RideActionsSheet(
     store: ProfileStore,
+    rides: RideScreenState,
     platform: PlatformActions?,
     undoSnackbar: (String, () -> Unit) -> Unit,
     saved: SavedRide,
@@ -807,6 +810,7 @@ private fun RideActionsSheet(
 ) {
     val id = saved.id
     val name = title(saved)
+    val copyName = stringResource(Res.string.ride_copy_name, name)
     val deletedMessage = stringResource(Res.string.snack_deleted)
     val doneMessage = stringResource(Res.string.snack_done)
     var rename by remember { mutableStateOf(false) }
@@ -869,6 +873,7 @@ private fun RideActionsSheet(
             platform?.rideShortcut?.takeIf { saved.received == null }?.let { shortcut ->
                 NavRow(AppIcons.Phone, stringResource(Res.string.menu_add_home_screen), onClick = { shortcut.pin(id, name); onDismiss() }, end = {})
             }
+            NavRow(AppIcons.Copy, stringResource(Res.string.menu_duplicate), onClick = { onDismiss(); duplicateRide(store, rides, saved, copyName) }, end = {})
             DeleteRow {
                 onDismiss()
                 deleteRide(store, saved, deletedMessage, undoSnackbar)

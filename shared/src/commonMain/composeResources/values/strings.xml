@@ -161,6 +161,8 @@
     <string name="menu_done">I rode it</string>
     <string name="menu_undo_done">Remove last ride</string>
     <string name="menu_rename">Rename</string>
+    <string name="menu_duplicate">Duplicate</string>
+    <string name="ride_copy_name">%1$s (copy)</string>
     <string name="menu_delete">Delete</string>
     <string name="snack_deleted">Ride deleted</string>
     <string name="snack_undo">Undo</string>
