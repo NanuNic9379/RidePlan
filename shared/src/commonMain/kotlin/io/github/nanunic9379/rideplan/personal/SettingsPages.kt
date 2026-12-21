@@ -916,6 +916,13 @@ private fun LookSettings(store: ProfileStore, rides: RideScreenState, platform: 
             checked = s.reduceMotion,
             onChecked = { v -> store.editSettings { copy(reduceMotion = v) } },
         )
+        SettingDivider()
+        // The opening animation on a cold start (off here; reduced motion skips it too).
+        SettingRow(
+            SettingEntries.OpeningAnimation,
+            checked = s.openingAnimation,
+            onChecked = { v -> store.editSettings { copy(openingAnimation = v) } },
+        )
     }
 }
 

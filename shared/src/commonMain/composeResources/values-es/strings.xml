@@ -2353,4 +2353,10 @@
     <string name="tour_ride_display_title">Ride Display</string>
     <string name="tour_ride_display_text">Una pantalla de navegación más tranquila: el mapa sigue completo, con pocas cifras grandes en los bordes. Elige Esencial, Touring, Sport o Grupo (durante una ruta en grupo) con el botón Cambiar, incluso conduciendo: navegación y grabación no se detienen. Se activa en Ajustes, Durante la ruta, Ride Display; «Navegación clásica» en la hoja Cambiar recupera la pantalla de siempre.</string>
     <string name="whats_new_780_ride_display">Nuevo Ride Display: una pantalla de navegación más tranquila, con el mapa a tamaño completo y pocas cifras grandes en los bordes, con los perfiles Esencial, Touring, Sport y Grupo que puedes cambiar mientras conduces. Está desactivado hasta que lo actives en Ajustes, en «Durante la ruta»; «Navegación clásica» en su hoja Cambiar vuelve a la pantalla de siempre con un toque.</string>
+    <string name="opening_animation_title">Animación de apertura</string>
+    <string name="opening_animation_text">Una breve animación del logo de RidePlan cuando la app se abre desde su icono. Tócala para saltarla. Nunca aparece al volver a la app, al abrir un enlace ni durante la navegación.</string>
+    <string name="settings_syn_opening_animation">intro, splash, inicio, logo, animación</string>
+    <string name="opening_intro_description">Animación de apertura de RidePlan</string>
+    <string name="opening_intro_skip">Saltar</string>
+    <string name="whats_new_793_opening">Una breve animación de apertura del logo de RidePlan cuando la app se abre desde su icono. Toca cualquier punto para saltarla o desactívala en Ajustes, en “Aspecto e idioma”.</string>
 </resources>

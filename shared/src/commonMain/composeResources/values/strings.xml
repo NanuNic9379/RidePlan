@@ -2347,4 +2347,10 @@
     <string name="tour_ride_display_title">Ride Display</string>
     <string name="tour_ride_display_text">A calmer navigation screen: the map stays full, with a few large figures at the edges. Pick Essential, Touring, Sport or Group (during a group ride) with the Change button, even while riding: navigation and recording never stop. Turn it on in Settings, Riding, Ride Display; “Classic navigation” in the Change sheet brings back the old screen.</string>
     <string name="whats_new_780_ride_display">New Ride Display: a calmer navigation screen with the map at full size and a few large figures at the edges, with Essential, Touring, Sport and Group profiles you can change while riding. It is off until you turn it on in Settings, under “Riding”; “Classic navigation” in its Change sheet goes back to the usual screen in one tap.</string>
+    <string name="opening_animation_title">Opening animation</string>
+    <string name="opening_animation_text">A short animation of the RidePlan logo when the app starts from its icon. Tap it to skip. It never plays when you come back to the app, open a link or while navigating.</string>
+    <string name="settings_syn_opening_animation">intro, splash, start, logo, animation</string>
+    <string name="opening_intro_description">RidePlan opening animation</string>
+    <string name="opening_intro_skip">Skip</string>
+    <string name="whats_new_793_opening">A short opening animation of the RidePlan logo when the app starts from its icon. Tap anywhere to skip it, or turn it off in Settings, under “Look and language”.</string>
 </resources>

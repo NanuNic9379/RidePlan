@@ -206,6 +206,11 @@ data class AppSettings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     /** Reduce motion (#463): screens, panels and figures change at once, without animation. */
     val reduceMotion: Boolean = false,
+    /**
+     * The opening animation on a cold start from the launcher icon: on unless the rider turns it
+     * off; reduced motion, Battery Saver and a screen reader skip it anyway.
+     */
+    val openingAnimation: Boolean = true,
     /** Map colours: by default they follow daylight where you are, not the app theme. */
     val mapColors: MapColors = MapColors.DAYLIGHT,
     /** Road data only on Wi-Fi: it can weigh tens of MB. */

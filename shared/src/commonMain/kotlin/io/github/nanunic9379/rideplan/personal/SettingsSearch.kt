@@ -41,6 +41,9 @@ import io.github.nanunic9379.rideplan.resources.raw_ride_text
 import io.github.nanunic9379.rideplan.resources.raw_ride_toggle
 import io.github.nanunic9379.rideplan.resources.reduce_motion_text
 import io.github.nanunic9379.rideplan.resources.reduce_motion_title
+import io.github.nanunic9379.rideplan.resources.opening_animation_text
+import io.github.nanunic9379.rideplan.resources.opening_animation_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_opening_animation
 import io.github.nanunic9379.rideplan.resources.report_settings_note
 import io.github.nanunic9379.rideplan.resources.report_settings_title
 import io.github.nanunic9379.rideplan.resources.route_diff_help
@@ -221,6 +224,10 @@ object SettingEntries {
         "reduce_motion", SettingsSection.LOOK, Res.string.reduce_motion_title, Res.string.reduce_motion_text, Res.string.settings_syn_reduce_motion,
         toggle = switchOf({ it.reduceMotion }) { copy(reduceMotion = it) },
     )
+    val OpeningAnimation = SettingEntry(
+        "opening_animation", SettingsSection.LOOK, Res.string.opening_animation_title, Res.string.opening_animation_text, Res.string.settings_syn_opening_animation,
+        toggle = switchOf({ it.openingAnimation }) { copy(openingAnimation = it) },
+    )
 
     val Privacy = SettingEntry("privacy", SettingsSection.PEOPLE, Res.string.privacy_title, null, Res.string.settings_syn_privacy, page = Dest.Privacy)
     val Nostr = SettingEntry("nostr", SettingsSection.PEOPLE, Res.string.nostr_title, null, Res.string.settings_syn_nostr, page = Dest.Nostr) { it?.nostr != null }
@@ -230,7 +237,7 @@ object SettingEntries {
         Loop, PlaceSearch, Weather, Sunset, Toll, Prices, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
-        Language, Units, Theme, MapColors, ReduceMotion,
+        Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
         Privacy, Nostr,
     )
 }
