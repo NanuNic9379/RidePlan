@@ -1606,7 +1606,7 @@
     <string name="nav_saver_turn_off">Ausschalten</string>
     <string name="nav_battery_used">Akku verbraucht: %1$s in %2$s</string>
     <string name="nav_battery_used_rate">Akku verbraucht: %1$s in %2$s, %3$s pro Stunde</string>
-    <string name="auto_ride_title">Fahrten automatisch erkennen</string>
+    <string name="auto_ride_title">Erkannte Fahrten automatisch speichern</string>
     <string name="auto_ride_body">Fahrten im Hintergrund ohne Navigation aufzeichnen. Bleibt an, bis du es ausschaltest.</string>
     <string name="auto_ride_consent_title">Automatische Fahrterkennung aktivieren?</string>
     <string name="auto_ride_consent_text">RidePlan verwendet GPS in einem Vordergrunddienst, um Fahrten zu erkennen und im Hintergrund aufzuzeichnen. GPS- und aktivierte Sensordaten bleiben auf diesem Telefon. Eine dauerhafte Benachrichtigung wird angezeigt. Es bleibt an, auch nach einem Neustart des Telefons, bis du es hier oder in der Benachrichtigung ausschaltest. Solange das Telefon still liegt, lauscht es nur selten, der Akkuverbrauch kann aber steigen.</string>
@@ -2123,8 +2123,8 @@
     <string name="maintenance_details">Wartungsdetails abfragen</string>
     <string name="maintenance_details_text">Erledigt öffnet das Formular des Wartungshefts: was du gemacht hast, wann und bei welchem Kilometerstand. Aus: Erledigt trägt die Erinnerung sofort ein, ohne Formular.</string>
     <string name="whats_new_627_logbook">Ein Wartungsheft für jedes Motorrad: Tippe auf das, was du gemacht hast (Inspektion, Reifen, Kette oder eine einzelne Arbeit), und ergänze Datum, Kilometerstand, wer es gemacht hat und die Kosten. Die Erinnerungen aktualisieren sich von selbst, und jeder Eintrag lässt sich bearbeiten oder löschen. Das Formular kannst du im Bereich Wartung des Motorrads ausschalten.</string>
-    <string name="auto_ride_odometer_only">Nur Kilometerz\u00e4hler</string>
-    <string name="auto_ride_odometer_only_text">Fahrten werden nur erkannt, um ihre km zum Kilometerstand deines Standardmotorrads zu addieren (wenn dessen Schalter f\u00fcr Fahrten an ist). Sie bleiben nicht im Logbuch, und die Schr\u00e4glagen-Statistik wird nicht aufgezeichnet.</string>
+    <string name="odometer_count">Kilometer im Kilometerz\u00e4hler z\u00e4hlen</string>
+    <string name="odometer_count_text">Der Kilometerz\u00e4hler deines Standardmotorrads z\u00e4hlt die im Hintergrund erkannten Fahrten, auch wenn sie nicht gespeichert werden. Es nutzt dieselbe Hintergrunderkennung, ohne zus\u00e4tzlichen Akkuverbrauch. Hier jederzeit abschaltbar.</string>
     <string name="bike_odometer_from_rides">Kilometerstand aus Fahrten</string>
     <string name="bike_odometer_from_rides_text">Addiert die km der f\u00fcr dieses Motorrad aufgezeichneten Fahrten zum Kilometerstand: im Hintergrund erkannte sowie navigierte oder selbst aufgezeichnete Fahrten. Jede Fahrt z\u00e4hlt nur einmal; das L\u00f6schen einer Fahrt nimmt ihre km nicht zur\u00fcck.</string>
     <string name="nostr_profile_title">Dein Profil</string>
@@ -2298,4 +2298,5 @@
         <item quantity="one">Tour gelöscht</item>
         <item quantity="other">%1$d Touren gelöscht</item>
     </plurals>
+    <string name="whats_new_759_odometer">Du kannst jetzt die Kilometer im Kilometerz\u00e4hler deines Standardmotorrads z\u00e4hlen, ohne Fahrten zu speichern: Er z\u00e4hlt immer, solange er eingeschaltet ist. Die alte Option \u201eNur Kilometerz\u00e4hler\u201c entf\u00e4llt. Beide Schalter findest du in den Einstellungen unter \u201eW\u00e4hrend der Fahrt\u201c.</string>
 </resources>

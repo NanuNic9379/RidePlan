@@ -369,7 +369,7 @@ private fun FieldSettingRow(
  * the range follows from tank × use.
  */
 @Composable
-fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
+fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, onOdometerChanged: () -> Unit = {}) {
     val data = store.data
     val old = data.bikes.firstOrNull { it.id == id }
     var name by remember(id) { mutableStateOf(old?.name.orEmpty()) }
@@ -574,6 +574,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             onOdometer = { odometer = it.filter(Char::isDigit).take(8) },
             odometerFromRides = odometerFromRides,
             onOdometerFromRides = { odometerFromRides = it },
+            onOdometerChanged = onOdometerChanged,
             onRules = { maintenanceRules = it },
             onLastDone = { lastDone = it },
         )
@@ -644,6 +645,7 @@ private fun MaintenanceGroup(
     onOdometer: (String) -> Unit,
     odometerFromRides: Boolean,
     onOdometerFromRides: (Boolean) -> Unit,
+    onOdometerChanged: () -> Unit,
     onRules: (List<MaintenanceRule>) -> Unit,
     onLastDone: (DoneUndo?) -> Unit,
 ) {
@@ -687,6 +689,8 @@ private fun MaintenanceGroup(
             onChecked = { on ->
                 onOdometerFromRides(on)
                 if (old != null) store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == old.id) it.copy(odometerFromRides = on) else it }) }
+                // The background detection follows at once (#610).
+                onOdometerChanged()
             },
             explanation = stringResource(Res.string.bike_odometer_from_rides_text),
         )

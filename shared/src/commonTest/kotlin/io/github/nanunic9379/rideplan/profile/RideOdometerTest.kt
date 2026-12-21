@@ -87,22 +87,53 @@ class RideOdometerTest {
     }
 
     @Test
-    fun odometerOnlyKeepsTheDetectionRunningWithoutRecordingRides() {
+    fun theOdometerRunsTheDetectionEvenWithRidesNotSaved() {
         val emergency = EmergencySettings()
-        val only = DetectionPlan.of(rideDetection = true, crashDetection = false, emergency = emergency, odometerOnly = true)
-        assertTrue(only.running)
-        assertTrue(only.odometerOnly)
-        assertTrue(only.followsRides)
-        assertFalse(only.recordRides)
-        assertFalse(only.needsSensors(leanStats = true))
-        assertEquals(DetectionPlan.RIDE_END_AFTER_MS, only.restAfterMs)
-        // The detection switch off: nothing runs, whatever the option says.
-        assertFalse(DetectionPlan.of(rideDetection = false, crashDetection = false, emergency = emergency, odometerOnly = true).running)
-        // Without the option the rides are recorded as before.
-        val recording = DetectionPlan.of(rideDetection = true, crashDetection = false, emergency = emergency)
-        assertTrue(recording.recordRides)
-        assertFalse(recording.odometerOnly)
-        assertTrue(DetectionPlan(recordRides = false, detectCrashes = false, odometerOnly = true).running)
+        val odometer = DetectionPlan.of(rideDetection = false, crashDetection = false, emergency = emergency, countOdometer = true)
+        assertTrue(odometer.running)
+        assertTrue(odometer.followsRides)
+        assertFalse(odometer.recordRides)
+        // GPS only, as before: no sensors for the lean statistics.
+        assertFalse(odometer.needsSensors(leanStats = true))
+        assertEquals(DetectionPlan.RIDE_END_AFTER_MS, odometer.restAfterMs)
+        // Saving rides is the other switch: it needs no odometer.
+        val saving = DetectionPlan.of(rideDetection = true, crashDetection = false, emergency = emergency)
+        assertTrue(saving.recordRides)
+        assertFalse(saving.countOdometer)
+        assertTrue(saving.needsSensors(leanStats = true))
+        // Both on: one detection serves both.
+        val both = DetectionPlan.of(rideDetection = true, crashDetection = false, emergency = emergency, countOdometer = true)
+        assertTrue(both.recordRides && both.countOdometer)
+        assertFalse(DetectionPlan.of(rideDetection = false, crashDetection = false, emergency = emergency).running)
         assertFalse(DetectionPlan.OFF.running)
+    }
+
+    @Test
+    fun theOdometerSwitchFollowsTheDefaultBike() {
+        val on = garage(bikeA, bikeB)
+        assertTrue(on.countsOdometer)
+        val off = on.withOdometerCounting(false)
+        assertFalse(off.countsOdometer)
+        assertEquals(true, off.bikes.first { it.id == "b" }.odometerFromRides)
+        assertTrue(off.withOdometerCounting(true).countsOdometer)
+        // No bike: nothing to count for.
+        assertFalse(empty.countsOdometer)
+        assertEquals(empty, empty.withOdometerCounting(true))
+    }
+
+    @Test
+    fun oldOdometerOnlyBecomesTheOdometerSwitchWithRidesNotSaved() {
+        val old = garage(bikeA.copy(odometerFromRides = false))
+            .let { it.copy(settings = it.settings.copy(detectionOdometerOnly = true)) }
+        val migrated = old.migrateOdometerOnly(detectionWasOn = true)
+        assertTrue(migrated.countsOdometer)
+        assertFalse(migrated.settings.detectionOdometerOnly)
+        // The option meant nothing while the detection was off: only the old flag goes.
+        val idle = old.migrateOdometerOnly(detectionWasOn = false)
+        assertFalse(idle.countsOdometer)
+        assertFalse(idle.settings.detectionOdometerOnly)
+        // Without the old option nothing changes.
+        val plain = garage(bikeA.copy(odometerFromRides = false))
+        assertEquals(plain, plain.migrateOdometerOnly(detectionWasOn = true))
     }
 }

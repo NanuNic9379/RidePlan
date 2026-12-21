@@ -461,6 +461,14 @@ class MainActivity : ComponentActivity() {
             crashAction = { on -> if (on) startCrashDetection() else AutomaticRideService.setCrash(this, false) },
             fixAction = ::fixDetectionNotice,
             settingsAction = { AutomaticRideService.settingsChanged(this) },
+            // The odometer count of the default bike (#610): confirming its dialog is the consent too.
+            odometerAction = { on ->
+                if (on) {
+                    RideDetectionRuntime.setConsented(this)
+                    startOdometerCount()
+                } else AutomaticRideService.odometerChanged(this, false)
+            },
+            consented = RideDetectionRuntime.consented(this),
         )
         RideDetectionRuntime.actions = rideDetection
         RideDetectionRuntime.refreshNotice(this)
@@ -730,6 +738,13 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, R.string.auto_ride_needs_consent, Toast.LENGTH_LONG).show()
             return
         }
+        withDetectionPermissions { AutomaticRideService.start(this@MainActivity) }
+    }
+
+    /** Counting km on the odometer (#610) runs the same background detection, so it needs the same permissions. */
+    private fun startOdometerCount() = withDetectionPermissions { AutomaticRideService.odometerChanged(this@MainActivity, true) }
+
+    private fun withDetectionPermissions(start: () -> Unit) {
         lifecycleScope.launch {
             if (!navigation.requestLocation()) {
                 Toast.makeText(this@MainActivity, R.string.auto_ride_location_needed, Toast.LENGTH_LONG).show()
@@ -742,7 +757,7 @@ class MainActivity : ComponentActivity() {
                 }
                 return@launch
             }
-            AutomaticRideService.start(this@MainActivity)
+            start()
         }
     }
 

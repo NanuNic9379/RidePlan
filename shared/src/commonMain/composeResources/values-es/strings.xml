@@ -1607,7 +1607,7 @@
     <string name="nav_saver_turn_off">Desactivar</string>
     <string name="nav_battery_used">Batería usada: %1$s en %2$s</string>
     <string name="nav_battery_used_rate">Batería usada: %1$s en %2$s, %3$s por hora</string>
-    <string name="auto_ride_title">Detección automática de rutas</string>
+    <string name="auto_ride_title">Guardar autom\u00e1ticamente los viajes detectados</string>
     <string name="auto_ride_body">Graba rutas en segundo plano sin navegación. Sigue activo hasta que lo apagues.</string>
     <string name="auto_ride_consent_title">¿Activar la detección automática?</string>
     <string name="auto_ride_consent_text">RidePlan usa el GPS en un servicio en primer plano para detectar rutas y grabarlas en segundo plano. El GPS y los sensores activados permanecen en este teléfono. Verás una notificación permanente. Sigue activo, también después de reiniciar el teléfono, hasta que lo apagues aquí o desde la notificación. Escucha poco mientras el teléfono está quieto, pero el consumo de batería puede aumentar.</string>
@@ -2130,8 +2130,8 @@
     <string name="maintenance_details">Pedir los detalles de la intervención</string>
     <string name="maintenance_details_text">Al pulsar Hecho se abre el formulario del libro, para anotar qué hiciste, cuándo y a cuántos km. Desactivado, Hecho registra el recordatorio al instante, sin formulario.</string>
     <string name="whats_new_627_logbook">Un libro de mantenimiento para cada moto: toca lo que hiciste (un servicio completo, neumáticos, cadena o un solo trabajo) y añade la fecha, los km, quién lo hizo y el coste. Los recordatorios se actualizan solos y cada intervención se puede editar o eliminar. Puedes desactivar el formulario en la sección Mantenimiento de la moto.</string>
-    <string name="auto_ride_odometer_only">Solo od\u00f3metro</string>
-    <string name="auto_ride_odometer_only_text">Los viajes se detectan solo para sumar sus km al od\u00f3metro de tu moto predeterminada (si su interruptor de viajes est\u00e1 activado). No se guardan en el registro y no se graban las estad\u00edsticas de inclinaci\u00f3n.</string>
+    <string name="odometer_count">Contar km en el od\u00f3metro</string>
+    <string name="odometer_count_text">El od\u00f3metro de tu moto predeterminada cuenta los viajes detectados en segundo plano, incluso si no se guardan. Usa la misma detecci\u00f3n en segundo plano, sin gastar m\u00e1s bater\u00eda. Puedes apagarlo aqu\u00ed en cualquier momento.</string>
     <string name="bike_odometer_from_rides">Od\u00f3metro desde los viajes</string>
     <string name="bike_odometer_from_rides_text">Suma al od\u00f3metro de esta moto los km de los viajes grabados: los detectados en segundo plano y los que navegas o grabas t\u00fa. Cada viaje cuenta una sola vez; borrar un viaje no le quita sus km.</string>
     <string name="nostr_profile_title">Tu perfil</string>
@@ -2305,4 +2305,5 @@
         <item quantity="one">Ruta eliminada</item>
         <item quantity="other">%1$d rutas eliminadas</item>
     </plurals>
+    <string name="whats_new_759_odometer">Ahora puedes contar los km en el od\u00f3metro de tu moto predeterminada sin guardar ning\u00fan viaje: el od\u00f3metro cuenta siempre mientras est\u00e1 activado. La antigua opci\u00f3n \u201cSolo od\u00f3metro\u201d desaparece. Encuentras los dos interruptores en Ajustes, en \u201cDurante la ruta\u201d.</string>
 </resources>

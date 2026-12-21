@@ -39,3 +39,25 @@ fun ProfileData.countOdometer(track: OutingTrack, bikeId: String?): ProfileData 
         odometerCounted = (odometerCounted + key).takeLast(RideOdometer.MAX_COUNTED),
     )
 }
+
+/** The odometer of the default bike counts the rides detected in the background (#610). */
+val ProfileData.countsOdometer: Boolean get() = defaultBike?.odometerFromRides == true
+
+/** Switches the odometer count of the default bike (#610); the profile unchanged when there is no bike. */
+fun ProfileData.withOdometerCounting(on: Boolean): ProfileData {
+    val bike = defaultBike ?: return this
+    if (bike.odometerFromRides == on) return this
+    return copy(bikes = bikes.map { if (it.id == bike.id) it.copy(odometerFromRides = on) else it })
+}
+
+/**
+ * Moves the removed "odometer only" setting (#573) to the two independent switches (#610): the
+ * odometer of the default bike stays on, saving rides is the other switch and is left to the
+ * caller (turn it off when [detectionWasOn] and the option was set). [detectionWasOn] is the old automatic detection
+ * switch: the option meant nothing while it was off, so nothing changes then.
+ */
+fun ProfileData.migrateOdometerOnly(detectionWasOn: Boolean): ProfileData {
+    if (!settings.detectionOdometerOnly) return this
+    val cleared = copy(settings = settings.copy(detectionOdometerOnly = false))
+    return if (detectionWasOn) cleared.withOdometerCounting(true) else cleared
+}

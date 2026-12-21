@@ -340,8 +340,9 @@ data class AppSettings(
      */
     val keepBackgroundRoute: Boolean = false,
     /**
-     * The background detection only counts km for the odometer (#573): rides are detected, added to
-     * the odometer of the default bike and not kept in the log. Needs the automatic detection on.
+     * Legacy "odometer only" setting (#573), removed in #610: the odometer of the default bike now
+     * counts on its own switch, whether or not rides are saved. Kept so old profiles and backups
+     * still load; [migrateOdometerOnly] clears it.
      */
     val detectionOdometerOnly: Boolean = false,
     /**

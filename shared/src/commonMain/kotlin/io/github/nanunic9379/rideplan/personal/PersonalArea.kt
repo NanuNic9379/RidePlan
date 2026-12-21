@@ -99,7 +99,7 @@ fun PersonalArea(
                     Dest.Stats -> StatsPage(store, rides)
                     is Dest.StatsDetail -> StatsDetailPage(store, rides, top.section, top.period)
                     Dest.Garage -> GaragePage(store, rides)
-                    is Dest.BikePage -> BikePage(store, rides, top.id)
+                    is Dest.BikePage -> BikePage(store, rides, top.id, onOdometerChanged = { platform?.rideDetection?.settingsChanged() })
                     is Dest.Logbook -> LogbookPage(store, rides, top.bikeId)
                     is Dest.LogbookForm -> LogbookFormPage(store, rides, top.bikeId, top.entryId, top.task)
                     is Dest.LogbookEntry -> LogbookEntryPage(store, rides, top.bikeId, top.entryId, undoSnackbar)
