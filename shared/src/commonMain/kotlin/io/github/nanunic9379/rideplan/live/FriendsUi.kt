@@ -73,6 +73,7 @@ import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.CapFontScale
+import io.github.nanunic9379.rideplan.ui.Motion
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.channels.Channel
@@ -183,6 +184,29 @@ fun rememberLiveFriends(
 }
 
 private const val REFRESH_MS = 5_000L
+/** How often a gliding marker is redrawn: the map source is rebuilt each time, so not every frame. */
+private const val GLIDE_STEP_MS = 100L
+
+/**
+ * [friends] with their markers gliding between fixes (#622, see [FriendGlides]). Redraws only
+ * while a glide runs; nothing moves when [animate] is false.
+ */
+@Composable
+private fun rememberGlidingFriends(friends: List<FriendView>, animate: Boolean): List<FriendView> {
+    val glides = remember { FriendGlides() }
+    var shown by remember { mutableStateOf(friends) }
+    LaunchedEffect(friends, animate) {
+        var now = Clock.System.now().toEpochMilliseconds()
+        glides.observe(friends, now, animate)
+        shown = glides.apply(friends, now)
+        while (glides.active(now)) {
+            delay(GLIDE_STEP_MS)
+            now = Clock.System.now().toEpochMilliseconds()
+            shown = glides.apply(friends, now)
+        }
+    }
+    return shown
+}
 /** A warning stays on screen this long unless tapped away. */
 private const val WARNING_SHOWN_MS = 20_000L
 
@@ -231,7 +255,8 @@ internal fun friendsJson(friends: List<FriendView>, label: (FriendView) -> Strin
  * distance from you, see [friendMarkerLabel]. Drawn above the route and the stops.
  */
 @Composable
-fun FriendMarkerLayers(friends: List<FriendView>, detailed: Boolean = false) {
+fun FriendMarkerLayers(positions: List<FriendView>, detailed: Boolean = false, glide: Boolean = true) {
+    val friends = rememberGlidingFriends(positions, animate = glide && !Motion.reduced)
     val labels = friends.associate { f ->
         f.id to friendMarkerLabel(f, detailed, friendAgeText(f.ageMs), if (detailed) friendDistanceText(f) else null)
     }
