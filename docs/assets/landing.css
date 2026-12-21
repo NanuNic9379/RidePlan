@@ -140,3 +140,6 @@ footer p { margin: 0; }
   .bar nav { gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.whatsnew ul { margin: 0 0 16px; padding-left: 20px; max-width: 46em; }
+.whatsnew li { margin-bottom: 10px; color: var(--muted); }

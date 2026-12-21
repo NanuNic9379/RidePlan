@@ -12,6 +12,9 @@ en:
   cta: Download for Android
   cta_note: Free beta, Android 8 or later. Pick the arm64-v8a file.
   cta_secondary: How it works
+  version_label: Version
+  whatsnew_title: What's new
+  whatsnew_all: All releases and other downloads
   promises:
     - title: No account
       text: No email, no phone number, no sign-up. Your rides stay on your phone.
@@ -81,6 +84,9 @@ it:
   cta: Scarica per Android
   cta_note: Beta gratuita, Android 8 o successivo. Scegli il file arm64-v8a.
   cta_secondary: Come funziona
+  version_label: Versione
+  whatsnew_title: Novità
+  whatsnew_all: Tutte le versioni e gli altri download
   promises:
     - title: Niente account
       text: Né email, né numero di telefono, né registrazione. I tuoi giri restano sul tuo telefono.

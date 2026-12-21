@@ -1,7 +1,7 @@
 name: Docs
 
 # Checks the handbook published with GitHub Pages (#289): links, diagram sources and rendered images.
-# The site itself is built by GitHub from the docs/ folder of main; nothing is deployed from here.
+# The site is built and deployed by pages.yml (#620); nothing is deployed from here.
 
 on:
   push:
