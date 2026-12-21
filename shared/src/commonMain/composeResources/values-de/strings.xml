@@ -1557,6 +1557,7 @@
     <string name="friend_no_signal">Keine aktuelle Meldung</string>
     <string name="friend_show">Auf der Karte zeigen</string>
     <string name="friend_warning_stopped">%1$s steht seit einigen Minuten</string>
+    <string name="friend_warning_started">%1$s fährt wieder</string>
     <string name="friend_warning_you_behind">Du bist zurückgefallen: Die Gruppe ist %1$s voraus</string>
     <string name="friend_warning_behind">%1$s ist %2$s hinter der Gruppe</string>
     <string name="live_menu_desc">Gruppenmenü: %1$d Fahrer auf der Karte</string>
@@ -1577,6 +1578,7 @@
     <string name="friend_speed_cruise">Reisetempo %1$s</string>
     <string name="friend_speeds_switch">Tempo der Fahrer anzeigen</string>
     <string name="friend_warnings_switch">Warnen, wenn jemand anhält oder zurückfällt</string>
+    <string name="friend_warnings_moving_switch">Warnen, wenn jemand wieder losfährt</string>
     <string name="friend_warnings_voice_switch">Diese Warnungen vorlesen</string>
     <string name="friends_map_toggle">Fahrer</string>
     <string name="friends_map_toggle_desc">Fahrer der Gruppe auf der Karte, mit letzter Aktualisierung und Entfernung</string>

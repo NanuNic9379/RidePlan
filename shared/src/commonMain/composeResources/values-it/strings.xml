@@ -1557,6 +1557,7 @@
     <string name="friend_no_signal">Nessun aggiornamento recente</string>
     <string name="friend_show">Mostra sulla mappa</string>
     <string name="friend_warning_stopped">%1$s non si muove da qualche minuto</string>
+    <string name="friend_warning_started">%1$s è di nuovo in movimento</string>
     <string name="friend_warning_you_behind">Sei indietro: il gruppo è %1$s più avanti</string>
     <string name="friend_warning_behind">%1$s è %2$s dietro al gruppo</string>
     <string name="live_menu_desc">Menu del gruppo: %1$d motociclisti sulla mappa</string>
@@ -1577,6 +1578,7 @@
     <string name="friend_speed_cruise">andatura %1$s</string>
     <string name="friend_speeds_switch">Mostra la velocità dei motociclisti</string>
     <string name="friend_warnings_switch">Avvisa se un motociclista si ferma o resta indietro</string>
+    <string name="friend_warnings_moving_switch">Avvisa quando un motociclista riparte</string>
     <string name="friend_warnings_voice_switch">Leggi questi avvisi a voce</string>
     <string name="friends_map_toggle">Motociclisti</string>
     <string name="friends_map_toggle_desc">Motociclisti del gruppo sulla mappa, con ultimo aggiornamento e distanza</string>
