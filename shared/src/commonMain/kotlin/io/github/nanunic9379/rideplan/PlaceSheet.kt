@@ -50,6 +50,7 @@ import io.github.nanunic9379.rideplan.resources.place_from_route
 import io.github.nanunic9379.rideplan.resources.place_hours
 import io.github.nanunic9379.rideplan.resources.place_loading
 import io.github.nanunic9379.rideplan.resources.place_no_more
+import io.github.nanunic9379.rideplan.resources.place_unreachable
 import io.github.nanunic9379.rideplan.resources.place_online_switch
 import io.github.nanunic9379.rideplan.resources.place_photo_credit
 import io.github.nanunic9379.rideplan.resources.place_photo_open
@@ -60,7 +61,7 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 
-private const val LOOKUP_TIMEOUT_MS = 60_000L
+private const val LOOKUP_TIMEOUT_MS = 20_000L
 
 /**
  * The sheet of a tapped viewpoint (#589): what the tile says (name, distance), then what OpenStreetMap
@@ -93,19 +94,23 @@ internal fun PlaceSheet(
     var loading by remember(pin) { mutableStateOf(false) }
     // The "not available" line waits for the lookup to end: not before it starts, not while it runs.
     var finished by remember(pin) { mutableStateOf(false) }
+    var unreachable by remember(pin) { mutableStateOf(false) }
     val asks = fetch != null && onlineOn
     LaunchedEffect(pin, asks) {
         info = null
         photo = null
         image = null
         finished = false
+        unreachable = false
         if (!asks || fetch == null) return@LaunchedEffect
         loading = true
         // The pin's own info is on screen already; the online part arrives piece by piece, and
         // gives up after a while: no spinner forever (Overpass is often slow).
         try {
-            kotlinx.coroutines.withTimeoutOrNull(LOOKUP_TIMEOUT_MS) {
-                val got = PlaceCache.info(pin.point, fetch)
+            val done = kotlinx.coroutines.withTimeoutOrNull(LOOKUP_TIMEOUT_MS) {
+                val outcome = PlaceCache.load(pin.point, fetch)
+                val got = (outcome as? PlaceCache.Outcome.Found)?.info
+                unreachable = outcome is PlaceCache.Outcome.Unreachable
                 info = got
                 loading = false
                 if (got != null) {
@@ -115,6 +120,7 @@ internal fun PlaceSheet(
                     if (p != null) image = PlaceCache.image(p, fetch)?.let { runCatching { it.decodeToImageBitmap() }.getOrNull() }
                 }
             }
+            if (done == null) unreachable = true
         } finally {
             loading = false
             finished = true
@@ -167,7 +173,7 @@ internal fun PlaceSheet(
                     Text(stringResource(Res.string.place_loading), style = MaterialTheme.typography.bodyMedium)
                 }
             } else if (asks && finished && (info?.isEmpty ?: true)) {
-                Text(stringResource(Res.string.place_no_more), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(if (unreachable) Res.string.place_unreachable else Res.string.place_no_more), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (onAddStop != null) {
                 Button(onClick = onAddStop, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove)) { Text(stringResource(Res.string.place_add_stop)) }

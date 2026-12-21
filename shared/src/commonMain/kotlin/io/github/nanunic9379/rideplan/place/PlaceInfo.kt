@@ -2,6 +2,8 @@ package io.github.nanunic9379.rideplan.place
 
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.distanceKm
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -123,6 +125,11 @@ object PlaceLookup {
         val best = found.minWithOrNull(compareBy<Triple<Map<String, String>, Double, Int>>({ it.second }, { -it.third })) ?: return null
         fromTags(best.first)
     }.getOrNull()
+
+    /** True when [body] is an Overpass JSON answer (even with no element), false for an error page. */
+    fun isAnswer(body: String): Boolean = runCatching {
+        Json.parseToJsonElement(body).jsonObject["elements"] is JsonArray
+    }.getOrDefault(false)
 
     private val TOURISM = setOf("viewpoint", "attraction", "picnic_site")
     private const val METRES_PER_DEGREE = 111_320.0
@@ -310,42 +317,73 @@ object PlaceCache {
         while (size > MAX) remove(keys.first())
     }
 
-    suspend fun info(at: LatLon, fetch: PlaceFetch): PlaceInfo? {
+    /** What one lookup ended with: tags found, nothing mapped there, or no source answered. */
+    sealed interface Outcome {
+        data class Found(val info: PlaceInfo) : Outcome
+        /** A source answered and there is no viewpoint element around the pin. */
+        data object NothingThere : Outcome
+        /** Every source failed or timed out: offline or busy. Not remembered. */
+        data object Unreachable : Outcome
+    }
+
+    suspend fun info(at: LatLon, fetch: PlaceFetch): PlaceInfo? = (load(at, fetch) as? Outcome.Found)?.info
+
+    /**
+     * Asks every Overpass server and the OSM API at the same time (the first answer wins), each
+     * with its own short [attemptMs] limit, and tries again once after [pauseMs] when all failed.
+     * The worst case is about 2 x [attemptMs] + [pauseMs], not minutes as with one server after another.
+     */
+    suspend fun load(at: LatLon, fetch: PlaceFetch, attemptMs: Long = 7_000L, rounds: Int = 2, pauseMs: Long = 1_000L): Outcome {
         val key = PlaceLookup.coord(at.lat) + "," + PlaceLookup.coord(at.lon)
-        if (infos.containsKey(key)) return infos[key]
-        var got: PlaceInfo? = null
-        var failed = true
-        // Public Overpass servers are often busy for a few seconds: each round asks every server,
-        // then waits a little longer before the next one. The sheet's own timeout ends it.
-        var pause = 2_000L
-        rounds@ for (round in 0 until 4) {
-            for (server in PlaceLookup.OVERPASS_SERVERS) {
-                try {
-                    got = PlaceLookup.parse(fetch.text(PlaceLookup.url(at, server)), at)
-                    failed = false
-                    break@rounds
+        if (infos.containsKey(key)) return infos[key]?.let { Outcome.Found(it) } ?: Outcome.NothingThere
+        val sources: List<suspend () -> PlaceInfo?> =
+            PlaceLookup.OVERPASS_SERVERS.map { server -> { PlaceLookup.parse(fetch.text(PlaceLookup.url(at, server)), at)!!.takeIf { true } } } +
+                listOf<suspend () -> PlaceInfo?> { PlaceLookup.parseMap(fetch.text(PlaceLookup.mapUrl(at)), at) }
+        for (round in 0 until rounds) {
+            val got = race(at, fetch, attemptMs)
+            if (got != null) {
+                infos.keep(key, got.value)
+                return got.value?.let { Outcome.Found(it) } ?: Outcome.NothingThere
+            }
+            if (round < rounds - 1) kotlinx.coroutines.delay(pauseMs)
+        }
+        return Outcome.Unreachable
+    }
+
+    private class Answer(val value: PlaceInfo?)
+
+    private suspend fun race(at: LatLon, fetch: PlaceFetch, attemptMs: Long): Answer? = kotlinx.coroutines.coroutineScope {
+        val results = kotlinx.coroutines.channels.Channel<Answer?>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+        val urls = PlaceLookup.OVERPASS_SERVERS.map { it to false } + (PlaceLookup.OSM_MAP to true)
+        for ((server, isMap) in urls) {
+            launch {
+                val r: Answer? = try {
+                    kotlinx.coroutines.withTimeoutOrNull(attemptMs) {
+                        if (isMap) {
+                            val body = fetch.text(PlaceLookup.mapUrl(at))
+                            Answer(PlaceLookup.parseMap(body, at))
+                        } else {
+                            val body = fetch.text(PlaceLookup.url(at, server))
+                            // A body that is not an Overpass answer (an "at capacity" page) is a failure, not "nothing here".
+                            if (PlaceLookup.isAnswer(body)) Answer(PlaceLookup.parse(body, at)) else null
+                        }
+                    }
                 } catch (e: kotlin.coroutines.cancellation.CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     println("PlaceLookup: ${server.substringAfter("//").substringBefore('/')} failed: $e")
+                    null
                 }
+                results.send(r)
             }
-            // Every Overpass server failed: the main OSM API answers fast, for a small box around the pin.
-            try {
-                got = PlaceLookup.parseMap(fetch.text(PlaceLookup.mapUrl(at)), at)
-                failed = false
-                break@rounds
-            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                println("PlaceLookup: api.openstreetmap.org failed: $e")
-            }
-            kotlinx.coroutines.delay(pause)
-            pause *= 2
         }
-        if (failed) return null // offline: not remembered, the next tap tries again
-        infos.keep(key, got)
-        return got
+        var winner: Answer? = null
+        for (i in urls.indices) {
+            val r = results.receive()
+            if (r != null) { winner = r; break }
+        }
+        this.coroutineContext.cancelChildren()
+        winner
     }
 
     /** The Commons file of the place: the tagged one, or the Wikidata image. Null when there is none or offline. */

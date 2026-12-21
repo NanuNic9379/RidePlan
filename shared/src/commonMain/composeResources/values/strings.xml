@@ -1653,6 +1653,7 @@
     <string name="place_online_switch">Load details and photo online</string>
     <string name="place_loading">Looking up details…</string>
     <string name="place_no_more">Details not available.</string>
+    <string name="place_unreachable">Could not reach the online sources. Check your connection and try again.</string>
     <string name="toll_title">Estimated tolls</string>
     <string name="toll_estimate">Tolls: about %1$s for %2$s of toll motorway (motorcycle).</string>
     <string name="toll_estimate_other">Toll roads in countries without a rate (%1$s) are not included.</string>

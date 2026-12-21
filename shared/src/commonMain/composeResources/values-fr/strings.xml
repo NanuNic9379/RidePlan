@@ -1653,6 +1653,7 @@
     <string name="place_online_switch">Charger détails et photo en ligne</string>
     <string name="place_loading">Recherche des détails…</string>
     <string name="place_no_more">Détails non disponibles.</string>
+    <string name="place_unreachable">Sources en ligne injoignables. Vérifie la connexion et réessaie.</string>
     <string name="toll_title">Péages estimés</string>
     <string name="toll_estimate">Péages : environ %1$s pour %2$s d’autoroute à péage (moto).</string>
     <string name="toll_estimate_other">Les tronçons à péage dans les pays sans tarif (%1$s) ne sont pas inclus.</string>
