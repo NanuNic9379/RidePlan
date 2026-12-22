@@ -189,3 +189,29 @@ Known gaps:
   motorway ban. The garage has one "electric" class, which is treated like over 150 cc. A power
   class (or a "below 11 kW" switch) would close it.
 - **Per-country rules** (#15): the 150 cc threshold is the Italian one.
+
+## Memory and storage with several areas (#111)
+
+What the code does today:
+- **One directory per area, one engine.** Each area keeps its tiles in its own directory and the
+  engine is built over the cells a ride needs (`RouteService`, cross-area routing #14). Valhalla
+  reads tiles lazily from disk through a tile cache; it does not load every cell at start.
+- **Tile cache bounded** (`RoutingMemory`): `mjolnir.max_cache_size` is set from the phone's RAM
+  (about 1/24, 64 MB to 256 MB, the minimum on low-RAM phones) instead of the 1 GB default. A smaller cache
+  costs speed, not routes.
+- **Full phone** (`StorageFull`): `ENOSPC` / `EDQUOT` (also wrapped in other exceptions) while
+  downloading or unpacking cells, a region, or while the engine writes its config, is reported as
+  `RouteError.NO_SPACE` ("not enough free space", translated en/it/de/es/fr), never as a network
+  error. Partial files (`staging`, `.tar.part`) are always deleted. Before a download the free
+  space must cover the data plus 200 MB, checked again before each cell is unpacked.
+
+Not known, needs a real 3 GB device test (the #111 "done when"):
+- Peak resident memory of a long ride routed across Alps + Italy cells in one engine, with the
+  cache at 128 MB. The cache bound caps tile memory only; the engine's own graph reader, the
+  matching for `trace_attributes` and the map renderer add to it and have not been measured.
+- Whether the number of open tile files or directories across areas slows the first route.
+- Whether the 200 MB headroom is enough on phones whose free space is reported high but whose
+  quota is lower (`EDQUOT` is handled after the fact, not predicted).
+
+Not done here: the storage cleanup screen (total per area, delete area, offer to delete unused
+cells). It needs a canvas first.
