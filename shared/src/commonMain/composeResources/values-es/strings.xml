@@ -753,6 +753,7 @@
     <string name="weather_advice_ice">Puede haber hielo en la sombra: toma con calma las curvas en sombra.</string>
     <string name="weather_advice_rain">Es probable que llueva: ten el equipo de lluvia a mano.</string>
     <string name="weather_footer">Previsi\u00f3n de Open-Meteo para la hora en que pasas por aqu\u00ed.</string>
+    <string name="weather_credit">Datos meteorológicos de Open-Meteo.com (CC BY 4.0)</string>
     <string name="purpose_meeting">Punto de encuentro</string>
     <string name="purpose_fuel">Gasolina</string>
     <string name="purpose_coffee">Café</string>
@@ -1652,6 +1653,7 @@
     <string name="place_website">Sitio web</string>
     <string name="place_wikipedia">Wikipedia</string>
     <string name="place_photo_credit">Foto: %1$s</string>
+    <string name="place_osm_credit">© Colaboradores de OpenStreetMap</string>
     <string name="place_photo_open">Foto del lugar. Abre la imagen completa.</string>
     <string name="place_online_switch">Cargar detalles y foto en línea</string>
     <string name="place_loading">Buscando detalles…</string>

@@ -53,6 +53,7 @@ import io.github.nanunic9379.rideplan.resources.weather_chip_ice
 import io.github.nanunic9379.rideplan.resources.weather_chip_rain
 import io.github.nanunic9379.rideplan.resources.weather_day
 import io.github.nanunic9379.rideplan.resources.weather_default_start
+import io.github.nanunic9379.rideplan.resources.weather_credit
 import io.github.nanunic9379.rideplan.resources.weather_footer
 import io.github.nanunic9379.rideplan.resources.weather_label_elevation
 import io.github.nanunic9379.rideplan.resources.weather_label_gusts
@@ -472,7 +473,15 @@ private fun WeatherDetailSheet(ride: Ride, w: StopWeather, offsetMinutes: Int, h
                 stringResource(Res.string.weather_footer),
                 style = MaterialTheme.typography.bodySmall,
                 color = muted,
-                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            val weatherUri = androidx.compose.ui.platform.LocalUriHandler.current
+            Text(
+                stringResource(Res.string.weather_credit),
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+                modifier = Modifier.padding(bottom = 16.dp)
+                    .clickable { runCatching { weatherUri.openUri("https://open-meteo.com/") } },
             )
         }
     }

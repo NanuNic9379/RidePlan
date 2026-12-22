@@ -52,6 +52,7 @@ import io.github.nanunic9379.rideplan.resources.place_loading
 import io.github.nanunic9379.rideplan.resources.place_no_more
 import io.github.nanunic9379.rideplan.resources.place_unreachable
 import io.github.nanunic9379.rideplan.resources.place_online_switch
+import io.github.nanunic9379.rideplan.resources.place_osm_credit
 import io.github.nanunic9379.rideplan.resources.place_photo_credit
 import io.github.nanunic9379.rideplan.resources.place_photo_open
 import io.github.nanunic9379.rideplan.resources.place_website
@@ -143,7 +144,7 @@ internal fun PlaceSheet(
                         .clickable { runCatching { uri.openUri(credit.pageUrl) } },
                 )
                 val by = listOfNotNull(credit.author, credit.license).joinToString(" · ")
-                if (by.isNotEmpty()) Text(stringResource(Res.string.place_photo_credit, by), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (by.isNotEmpty()) Text(stringResource(Res.string.place_photo_credit, by), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable { runCatching { uri.openUri(credit.pageUrl) } })
             }
             val title = pin.title ?: info?.name
             Text(title ?: kindName, style = MaterialTheme.typography.titleLarge)
@@ -193,6 +194,12 @@ internal fun PlaceSheet(
                     Switch(checked = onlineOn, onCheckedChange = onOnlineChange)
                 }
             }
+            Text(
+                stringResource(Res.string.place_osm_credit),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clickable { runCatching { uri.openUri("https://www.openstreetmap.org/copyright") } },
+            )
             TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).heightIn(min = Touch.Min)) { Text(stringResource(Res.string.stop_edit_done)) }
         }
     }
