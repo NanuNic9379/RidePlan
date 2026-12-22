@@ -53,6 +53,8 @@ import io.github.nanunic9379.rideplan.ride.SharePreview
 import io.github.nanunic9379.rideplan.ride.SharePreviewText
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.TurnSign
+import io.github.nanunic9379.rideplan.social.HiddenContentPreview
+import io.github.nanunic9379.rideplan.social.ModerationReportPreview
 import io.github.nanunic9379.rideplan.ui.RidePlanTheme
 import io.github.nanunic9379.rideplan.update.UpdateBanner
 import io.github.nanunic9379.rideplan.update.UpdateUi
@@ -176,6 +178,12 @@ abstract class ScreenshotCases {
 
     @Test
     fun rideKnow() = variants("ride-know") { RideKnowPreview() }
+
+    @Test
+    fun moderationReport() = variants("moderation-report") { ModerationReportPreview() }
+
+    @Test
+    fun hiddenContent() = variants("hidden-content") { HiddenContentPreview() }
 
     @Test
     fun planTopBarIconButtonsAreLabelled() {
