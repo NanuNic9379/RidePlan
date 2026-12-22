@@ -44,4 +44,6 @@
     <string name="room_share_notification_text">Con %1$s · fino alle %2$s</string>
     <string name="room_share_notification_stop">Ferma</string>
     <string name="room_share_notification_extend">+1 ora</string>
+    <string name="maintenance_channel">Manutenzione</string>
+    <string name="maintenance_open">Apri</string>
 </resources>

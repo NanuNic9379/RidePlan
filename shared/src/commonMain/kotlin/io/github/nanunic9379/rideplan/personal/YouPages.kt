@@ -58,7 +58,8 @@ import io.github.nanunic9379.rideplan.profile.TyreFitting
 import io.github.nanunic9379.rideplan.profile.RideStats
 import io.github.nanunic9379.rideplan.profile.appliesTo
 import io.github.nanunic9379.rideplan.profile.civilDate
-import io.github.nanunic9379.rideplan.profile.defaultMaintenanceRules
+import io.github.nanunic9379.rideplan.profile.ReminderCounts
+import io.github.nanunic9379.rideplan.profile.reminderCounts
 import io.github.nanunic9379.rideplan.profile.intervalShown
 import io.github.nanunic9379.rideplan.profile.isDue
 import io.github.nanunic9379.rideplan.profile.of
@@ -132,32 +133,30 @@ import io.github.nanunic9379.rideplan.resources.maintenance_chain_lube
 import io.github.nanunic9379.rideplan.resources.maintenance_chain_tension
 import io.github.nanunic9379.rideplan.resources.maintenance_coolant
 import io.github.nanunic9379.rideplan.resources.maintenance_cooling
-import io.github.nanunic9379.rideplan.resources.maintenance_details
-import io.github.nanunic9379.rideplan.resources.maintenance_details_text
-import io.github.nanunic9379.rideplan.resources.maintenance_done
 import io.github.nanunic9379.rideplan.resources.snack_undo
-import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_bike
-import io.github.nanunic9379.rideplan.resources.maintenance_done_needs_odometer
 import io.github.nanunic9379.rideplan.resources.maintenance_drive
-import io.github.nanunic9379.rideplan.resources.maintenance_due
-import io.github.nanunic9379.rideplan.resources.maintenance_due_count
 import io.github.nanunic9379.rideplan.resources.maintenance_engine_oil
 import io.github.nanunic9379.rideplan.resources.maintenance_general
+import io.github.nanunic9379.rideplan.resources.maintenance_spark_plugs
+import io.github.nanunic9379.rideplan.resources.maintenance_air_filter
+import io.github.nanunic9379.rideplan.resources.maintenance_valves
+import io.github.nanunic9379.rideplan.resources.maintenance_fork_oil
+import io.github.nanunic9379.rideplan.resources.maintenance_battery
+import io.github.nanunic9379.rideplan.resources.maintenance_inspection
 import io.github.nanunic9379.rideplan.resources.maintenance_hint
 import io.github.nanunic9379.rideplan.resources.maintenance_km_interval
 import io.github.nanunic9379.rideplan.resources.maintenance_last
 import io.github.nanunic9379.rideplan.resources.maintenance_liquid
 import io.github.nanunic9379.rideplan.resources.maintenance_log
 import io.github.nanunic9379.rideplan.resources.maintenance_month_interval
-import io.github.nanunic9379.rideplan.profile.OdometerConsent
-import io.github.nanunic9379.rideplan.resources.bike_odometer_from_rides
-import io.github.nanunic9379.rideplan.resources.odometer_needs_consent
-import io.github.nanunic9379.rideplan.resources.bike_odometer_from_rides_text
 import io.github.nanunic9379.rideplan.resources.maintenance_odometer
 import io.github.nanunic9379.rideplan.resources.maintenance_shaft
 import io.github.nanunic9379.rideplan.resources.maintenance_shaft_oil
 import io.github.nanunic9379.rideplan.resources.maintenance_tires
 import io.github.nanunic9379.rideplan.resources.maintenance_title
+import io.github.nanunic9379.rideplan.resources.mnt_garage_due
+import io.github.nanunic9379.rideplan.resources.mnt_garage_soon
+import io.github.nanunic9379.rideplan.resources.mnt_title
 import io.github.nanunic9379.rideplan.resources.maintenance_unknown
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.setting_details
@@ -318,8 +317,7 @@ fun GaragePage(store: ProfileStore, rides: RideScreenState) {
  */
 @Composable
 private fun BikeRow(bike: Bike, isDefault: Boolean, now: Long, onClick: () -> Unit) {
-    val rules = bike.maintenance.ifEmpty { defaultMaintenanceRules(bike.finalDrive, bike.cooling) }
-    val dueCount = rules.count { it.isDue(bike.odometerKm, now) }
+    val counts = bike.reminderCounts(now)
     Row(
         Modifier.fillMaxWidth().heightIn(min = Touch.Glove).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -328,7 +326,10 @@ private fun BikeRow(bike: Bike, isDefault: Boolean, now: Long, onClick: () -> Un
         RowIcon(AppIcons.Moto)
         Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
             Text(bike.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (dueCount > 0) Text(stringResource(Res.string.maintenance_due_count, dueCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            // Words, not only colour: what is overdue and what is coming up (#611).
+            reminderCountsText(counts)?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = if (counts.due > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         if (isDefault) Text(stringResource(Res.string.bike_default_tag), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         else Text(bikeTypeText(bike.type), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 120.dp))
@@ -371,7 +372,7 @@ private fun FieldSettingRow(
  * the range follows from tank × use.
  */
 @Composable
-fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection: RideDetectionActions? = null) {
+fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
     val data = store.data
     val old = data.bikes.firstOrNull { it.id == id }
     var name by remember(id) { mutableStateOf(old?.name.orEmpty()) }
@@ -384,14 +385,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
     var cylinders by remember(id) { mutableStateOf(old?.cylinders) }
     var layout by remember(id) { mutableStateOf(old?.layout ?: EngineLayout.UNKNOWN) }
     var tyres by remember(id) { mutableStateOf(old?.tyres.orEmpty()) }
-    var odometerFromRides by remember(id) { mutableStateOf(old?.odometerFromRides ?: false) }
     var odometer by remember(id) { mutableStateOf(old?.odometerKm?.takeIf { it > 0 }?.let { units.of(it.toDouble()).roundToInt().toString() }.orEmpty()) }
-    val initialRules = remember(id) {
-        val defaults = defaultMaintenanceRules(old?.finalDrive ?: FinalDrive.UNKNOWN, old?.cooling ?: Cooling.UNKNOWN)
-        val saved = old?.maintenance.orEmpty().associateBy { it.task }
-        defaults.map { saved[it.task] ?: it }
-    }
-    var maintenanceRules by remember(id) { mutableStateOf(initialRules) }
     // Shown and typed in the units of the settings (#15), stored in litres and km. An unchanged
     // field keeps the stored value, so opening and saving never drifts through the conversion.
     val tank0 = remember(id) { old?.tankLitres?.let { decimalText(fuel.tankFromLitres(it)) }.orEmpty() }
@@ -402,7 +396,6 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
     var electric by remember(id) { mutableStateOf(electric0) }
     var isDefault by remember(id) { mutableStateOf(old == null && data.bikes.isEmpty() || old != null && data.defaultBike?.id == old.id) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var lastDone by remember(id) { mutableStateOf<DoneUndo?>(null) }
     val draft = Bike(
         id = old?.id ?: "",
         name = name.trim(),
@@ -413,19 +406,21 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
         cylinders = cylinders.takeIf { engine != Engine.ELECTRIC },
         layout = if (engine != Engine.ELECTRIC && (cylinders ?: 0) >= 2) layout else EngineLayout.UNKNOWN,
         odometerKm = odometer.toIntOrNull()?.takeIf { it > 0 }?.let { units.toKm(it.toDouble()).roundToInt() } ?: 0,
-        maintenance = maintenanceRules.filter { it.task.appliesTo(finalDrive, cooling) },
+        // The reminders and their state are edited on the maintenance list (#611): kept as they are.
+        maintenance = old?.maintenance.orEmpty().filter { it.task.appliesTo(finalDrive, cooling) },
+        maintenanceReminders = old?.maintenanceReminders ?: true,
+        maintenanceStopped = old?.maintenanceStopped.orEmpty(),
+        maintenanceNotified = old?.maintenanceNotified.orEmpty(),
+        maintenanceSnoozedUntilKm = old?.maintenanceSnoozedUntilKm.orEmpty(),
         maintenanceLog = old?.maintenanceLog.orEmpty(),
         tyres = tyres.trim(),
-        odometerFromRides = odometerFromRides,
+        odometerFromRides = old?.odometerFromRides ?: false,
         tankLitres = if (tank == tank0) old?.tankLitres else parseDecimal(tank)?.let(fuel::tankToLitres),
         kmPerLitre = if (use == use0) old?.kmPerLitre else parseDecimal(use)?.let(fuel::economyToKmPerLitre),
         electricRangeKm = if (electric == electric0) old?.electricRangeKm else parseDecimal(electric)?.let(units::toKm),
     )
-    // The logbook changes the reminders and the odometer from its own pages: take them over without
-    // touching the intervals typed here.
-    LaunchedEffect(old?.maintenance, old?.odometerKm) {
-        val saved = old?.maintenance.orEmpty().associateBy { it.task }
-        maintenanceRules = maintenanceRules.map { r -> saved[r.task]?.let { r.copy(lastKm = it.lastKm, lastAt = it.lastAt) } ?: r }
+    // The logbook and the maintenance list change the odometer from their own pages: take it over.
+    LaunchedEffect(old?.odometerKm) {
         old?.odometerKm?.takeIf { it > 0 }?.let { odometer = units.of(it.toDouble()).roundToInt().toString() }
     }
     SubPage(old?.name ?: stringResource(Res.string.bike_new), onBack = { rides.back() }) {
@@ -553,32 +548,17 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
             if (old != null && name.isNotBlank()) store.update { it.saveBike(draft.copy(id = old.id), isDefault) }
         }
         MaintenanceGroup(
-            store = store,
             rides = rides,
             commitDraft = commitDraft,
-            id = id,
             old = old,
-            draft = draft,
             engine = engine,
             finalDrive = finalDrive,
             cooling = cooling,
             odometer = odometer,
-            rules = maintenanceRules,
-            lastDone = lastDone,
-            onFinalDrive = { drive ->
-                finalDrive = drive
-                maintenanceRules = defaultMaintenanceRules(drive, cooling).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n }
-            },
-            onCooling = { system ->
-                cooling = system
-                maintenanceRules = defaultMaintenanceRules(finalDrive, system).map { n -> maintenanceRules.firstOrNull { it.task == n.task } ?: n }
-            },
+            now = store.time(),
+            onFinalDrive = { finalDrive = it },
+            onCooling = { cooling = it },
             onOdometer = { odometer = it.filter(Char::isDigit).take(8) },
-            odometerFromRides = odometerFromRides,
-            onOdometerFromRides = { odometerFromRides = it },
-            detection = detection,
-            onRules = { maintenanceRules = it },
-            onLastDone = { lastDone = it },
         )
 
         Button(
@@ -625,34 +605,24 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
 }
 
 /**
- * Maintenance of a bike (#522): the final drive, the cooling and the odometer, then one row per
- * reminder showing when it is due or was last done; its intervals and "Done" are in its sheet.
+ * Maintenance of a bike (#522, #611): the final drive, the cooling and the odometer, which decide
+ * what the list follows, then one row to the list itself and one to the logbook.
  */
 @Composable
 private fun MaintenanceGroup(
-    store: ProfileStore,
     rides: RideScreenState,
     commitDraft: () -> Unit,
-    id: String?,
     old: Bike?,
-    draft: Bike,
     engine: Engine,
     finalDrive: FinalDrive,
     cooling: Cooling,
     odometer: String,
-    rules: List<MaintenanceRule>,
-    lastDone: DoneUndo?,
+    now: Long,
     onFinalDrive: (FinalDrive) -> Unit,
     onCooling: (Cooling) -> Unit,
     onOdometer: (String) -> Unit,
-    odometerFromRides: Boolean,
-    onOdometerFromRides: (Boolean) -> Unit,
-    detection: RideDetectionActions?,
-    onRules: (List<MaintenanceRule>) -> Unit,
-    onLastDone: (DoneUndo?) -> Unit,
 ) {
     val units = LocalUnits.current
-    val now = store.time()
     SettingGroup(stringResource(Res.string.maintenance_title)) {
         val drives = if (engine == Engine.ELECTRIC) listOf(FinalDrive.ELECTRIC) else listOf(FinalDrive.CHAIN, FinalDrive.SHAFT, FinalDrive.BELT, FinalDrive.UNKNOWN)
         ChoiceSettingRow(
@@ -676,65 +646,21 @@ private fun MaintenanceGroup(
             onChange = onOdometer,
             keyboard = KeyboardType.Number,
             suffix = units.symbol,
-            // Why "Done" cannot be pressed yet (#300): it records the service at the current odometer.
-            explanation = when {
-                old == null -> Res.string.maintenance_done_needs_bike
-                draft.odometerKm <= 0 -> Res.string.maintenance_done_needs_odometer
-                else -> null
-            }?.let { stringResource(it) },
-        )
-        SettingDivider()
-        // The km of the rides recorded for this bike are added to its odometer (#573); saved at once.
-        var askConsent by remember { mutableStateOf(false) }
-        var declined by remember { mutableStateOf(false) }
-        val applyOdometer: (Boolean) -> Unit = { on ->
-            onOdometerFromRides(on)
-            if (old != null) store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == old.id) it.copy(odometerFromRides = on) else it }) }
-            // The background detection follows at once, with its permissions (#610).
-            detection?.odometerChanged(on)
-        }
-        SettingRow(
-            stringResource(Res.string.bike_odometer_from_rides),
-            checked = odometerFromRides,
-            onChecked = { on ->
-                declined = false
-                if (detection != null && OdometerConsent.needsAsking(on, detection.consented)) askConsent = true else applyOdometer(on)
-            },
-            explanation = stringResource(if (declined) Res.string.odometer_needs_consent else Res.string.bike_odometer_from_rides_text),
-        )
-        if (askConsent) {
-            OdometerConsentDialog(
-                onConfirm = { askConsent = false; applyOdometer(true) },
-                onDismiss = { askConsent = false; declined = true },
-            )
-        }
-        SettingDivider()
-        // Off: "Done" records the reminder at once, as before the logbook.
-        SettingRow(
-            stringResource(Res.string.maintenance_details),
-            checked = store.data.settings.maintenanceDetails,
-            onChecked = { on -> store.editSettings { copy(maintenanceDetails = on) } },
-            explanation = stringResource(Res.string.maintenance_details_text),
         )
     }
-    val applicableRules = rules.filter { it.task.appliesTo(finalDrive, cooling) }
-    SettingGroup {
-        applicableRules.forEachIndexed { index, rule ->
-            if (index > 0) SettingDivider()
-            val due = rule.isDue(draft.odometerKm, now)
-            val last = rule.lastKm?.let { km -> stringResource(Res.string.maintenance_last, "${units.of(km.toDouble()).roundToInt()} ${units.symbol}") }
-            SettingRow(
-                maintenanceTaskName(rule.task),
-                value = if (due) stringResource(Res.string.maintenance_due) else last,
-                options = {
-                    MaintenanceRuleSheet(store, rides, commitDraft, id, old, draft, rule, rules, lastDone, now, onRules, onLastDone)
-                },
-            )
-        }
-    }
-    // The service logbook: one page with every entry, newest first.
+    // The list and the logbook are pages of a saved bike.
     if (old != null) {
         SettingGroup {
+            val counts = old.reminderCounts(now)
+            SettingRow(
+                stringResource(Res.string.mnt_title),
+                value = reminderCountsText(counts),
+                onClick = {
+                    commitDraft()
+                    rides.open(Dest.MaintenanceList(old.id))
+                },
+            )
+            SettingDivider()
             SettingRow(
                 stringResource(Res.string.maintenance_log),
                 value = old.maintenanceLog.size.toString(),
@@ -747,108 +673,13 @@ private fun MaintenanceGroup(
     }
 }
 
-/** The sheet of one reminder: when it was last done, "Done", its intervals in km and months. */
+/** "1 overdue · 2 coming up", or nothing when there is nothing to say. */
 @Composable
-private fun MaintenanceRuleSheet(
-    store: ProfileStore,
-    rides: RideScreenState,
-    commitDraft: () -> Unit,
-    id: String?,
-    old: Bike?,
-    draft: Bike,
-    rule: MaintenanceRule,
-    rules: List<MaintenanceRule>,
-    lastDone: DoneUndo?,
-    now: Long,
-    onRules: (List<MaintenanceRule>) -> Unit,
-    onLastDone: (DoneUndo?) -> Unit,
-) {
-    val units = LocalUnits.current
-    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f)) {
-                // The feedback of "Done": the last time it was recorded.
-                rule.lastKm?.let { km ->
-                    Text(
-                        stringResource(Res.string.maintenance_last, "${units.of(km.toDouble()).roundToInt()} ${units.symbol}"),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                // Undo for a mis-tap on "Done": puts the rule, the odometer and the log back.
-                lastDone?.takeIf { it.rule.task == rule.task && old != null && it.bikeId == old.id }?.let { undo ->
-                    TextButton(
-                        onClick = {
-                            store.update { data ->
-                                data.copy(bikes = data.bikes.map { b -> if (b.id != undo.bikeId) b else b.copy(
-                                    odometerKm = undo.odometerKm,
-                                    maintenance = if (undo.hadRule) b.maintenance.map { r -> if (r.task == undo.rule.task) undo.rule else r }
-                                    else b.maintenance.filterNot { it.task == undo.rule.task },
-                                    maintenanceLog = if (b.maintenanceLog.lastOrNull()?.task == undo.rule.task) b.maintenanceLog.dropLast(1) else b.maintenanceLog,
-                                ) })
-                            }
-                            onRules(rules.map { if (it.task == undo.rule.task) undo.rule else it })
-                            onLastDone(null)
-                        },
-                        modifier = Modifier.heightIn(min = Touch.Min),
-                    ) { Text(stringResource(Res.string.snack_undo)) }
-                }
-            }
-            // Tonal, not outlined: still readable while disabled (no odometer yet), and
-            // with the corners of the other buttons.
-            FilledTonalButton(
-                onClick = {
-                    if (old != null && store.data.settings.maintenanceDetails) {
-                        // The logbook form records it, with what was done, when and by whom.
-                        commitDraft()
-                        rides.open(Dest.LogbookForm(old.id, null, rule.task))
-                        return@FilledTonalButton
-                    }
-                    // Records only this service and the odometer: other edits in the form stay unsaved
-                    // until "Save", as everywhere else.
-                    if (draft.odometerKm > 0 && old != null) store.update { data ->
-                        val before = data.bikes.firstOrNull { it.id == old.id }
-                        if (before != null) onLastDone(DoneUndo(old.id, rule, before.odometerKm, before.maintenance.any { it.task == rule.task }))
-                        val done = rule.copy(lastKm = draft.odometerKm, lastAt = now)
-                        data.copy(bikes = data.bikes.map { b -> if (b.id != old.id) b else b.copy(
-                            odometerKm = draft.odometerKm,
-                            maintenance = if (b.maintenance.any { it.task == rule.task }) {
-                                b.maintenance.map { r -> if (r.task == rule.task) r.copy(lastKm = done.lastKm, lastAt = done.lastAt) else r }
-                            } else b.maintenance + done,
-                            maintenanceLog = b.maintenanceLog + io.github.nanunic9379.rideplan.profile.MaintenanceRecord(ProfileData.newId(), rule.task, draft.odometerKm, now),
-                        ) })
-                    }
-                    onRules(rules.map { if (it.task == rule.task) it.copy(lastKm = draft.odometerKm, lastAt = now) else it })
-                },
-                enabled = old != null && draft.odometerKm > 0,
-                shape = Radius.Control,
-                modifier = Modifier.heightIn(min = Touch.Min),
-            ) { Text(stringResource(Res.string.maintenance_done)) }
-        }
-        // Interval in km (or rounded miles) and in months side by side.
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            var kmText by remember(id, rule.task, units) { mutableStateOf(rule.everyKm?.let { intervalShown(it, units).toString() }.orEmpty()) }
-            OutlinedTextField(
-                value = kmText,
-                onValueChange = { input ->
-                    kmText = input.filter(Char::isDigit).take(6)
-                    val km = kmText.toIntOrNull()?.takeIf { n -> n > 0 }?.let { units.toKm(it.toDouble()).roundToInt() }
-                    onRules(rules.map { if (it.task == rule.task) it.copy(everyKm = km) else it })
-                },
-                label = { Text(stringResource(Res.string.maintenance_km_interval)) }, suffix = { Text(units.symbol) }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
-            )
-            if (rule.everyMonths != null || rule.task in setOf(MaintenanceTask.ENGINE_OIL, MaintenanceTask.BRAKE_FLUID, MaintenanceTask.COOLANT, MaintenanceTask.GENERAL_SERVICE)) {
-                OutlinedTextField(
-                    value = rule.everyMonths?.toString().orEmpty(),
-                    onValueChange = { input -> onRules(rules.map { if (it.task == rule.task) it.copy(everyMonths = input.toIntOrNull()?.takeIf { n -> n > 0 }) else it }) },
-                    label = { Text(stringResource(Res.string.maintenance_month_interval)) }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
+internal fun reminderCountsText(counts: ReminderCounts): String? =
+    listOfNotNull(
+        counts.due.takeIf { it > 0 }?.let { stringResource(Res.string.mnt_garage_due, it) },
+        counts.soon.takeIf { it > 0 }?.let { stringResource(Res.string.mnt_garage_soon, it) },
+    ).joinToString(" · ").ifEmpty { null }
 
 /** "Fitted on 12 Mar 2026 (1,200 km ago)"; the km only when asked and known. */
 @Composable
@@ -890,8 +721,10 @@ internal fun maintenanceTaskName(task: MaintenanceTask): String = stringResource
     MaintenanceTask.BRAKE_FLUID -> Res.string.maintenance_brake_fluid
     MaintenanceTask.COOLANT -> Res.string.maintenance_coolant
     MaintenanceTask.GENERAL_SERVICE -> Res.string.maintenance_general
+    MaintenanceTask.SPARK_PLUGS -> Res.string.maintenance_spark_plugs
+    MaintenanceTask.AIR_FILTER -> Res.string.maintenance_air_filter
+    MaintenanceTask.VALVES -> Res.string.maintenance_valves
+    MaintenanceTask.FORK_OIL -> Res.string.maintenance_fork_oil
+    MaintenanceTask.BATTERY -> Res.string.maintenance_battery
+    MaintenanceTask.INSPECTION -> Res.string.maintenance_inspection
 })
-
-
-/** What "Done" overwrote, so the rider can take back a mis-tap (#300). */
-private class DoneUndo(val bikeId: String, val rule: MaintenanceRule, val odometerKm: Int, val hadRule: Boolean)

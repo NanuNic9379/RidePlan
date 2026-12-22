@@ -141,6 +141,9 @@ class LivePositions(
         }
     }
 
+    /** Collectors of the relay events behind [received]; it only sees events sent after it is subscribed (tests wait on it). */
+    internal val relayCollectors: StateFlow<Int> get() = relay.eventCollectors
+
     /** [received] in the map's form ([FriendPosition]), stamped with this phone's clock ([nowMs]) on arrival. */
     fun friendPositions(nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() }): Flow<FriendPosition> =
         received.map { it.toFriendPosition(nowMs()) }

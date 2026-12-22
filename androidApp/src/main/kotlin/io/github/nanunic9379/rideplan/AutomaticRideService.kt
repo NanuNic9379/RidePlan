@@ -590,6 +590,7 @@ class AutomaticRideService : Service() {
         // Only the odometer counts (#573, #610): the km go to the default bike, the ride itself is not kept.
         if (!plan.recordRides) {
             RideDetectionRuntime.store(this).update { it.countOdometer(track, null) }
+            MaintenanceNotifier.check(this)
             return
         }
         // Only the figures by default: the road between planned rides is not kept unless the rider asks (#505).
@@ -606,6 +607,8 @@ class AutomaticRideService : Service() {
             // A road a saved ride already has is another time done of it, unless the rider turned that off (#577).
             data.saveBackgroundOuting(ride, track, keepRoute, now, places?.getOrNull(0), places?.getOrNull(1))
         }
+        // The km of this ride may have brought a maintenance item close (#611).
+        MaintenanceNotifier.check(this)
     }
 
     private fun startMotion(): Boolean {

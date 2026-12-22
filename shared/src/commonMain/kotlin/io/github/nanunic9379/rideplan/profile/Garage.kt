@@ -35,7 +35,9 @@ enum class Cooling { AIR, LIQUID, ELECTRIC, UNKNOWN }
 @Serializable
 enum class MaintenanceTask {
     CHAIN_LUBE, CHAIN_TENSION, SHAFT_OIL, BELT_CHECK, ENGINE_OIL, TIRES, BRAKE_PADS,
-    BRAKE_FLUID, COOLANT, GENERAL_SERVICE
+    BRAKE_FLUID, COOLANT, GENERAL_SERVICE,
+    // Added with the maintenance list (#611): followed only when the rider adds them.
+    SPARK_PLUGS, AIR_FILTER, VALVES, FORK_OIL, BATTERY, INSPECTION
 }
 
 @Serializable
@@ -45,7 +47,13 @@ data class MaintenanceRule(
     val everyMonths: Int? = null,
     val lastKm: Int? = null,
     val lastAt: Long? = null,
+    /** Where the interval comes from, shown next to it (#611). */
+    val source: IntervalSource = IntervalSource.GENERIC,
 )
+
+/** Where a service interval comes from: a number is never presented as the manufacturer's unless the rider says so. */
+@Serializable
+enum class IntervalSource { GENERIC, MANUAL, WORKSHOP, OWN }
 
 /**
  * One entry of the bike's logbook (see MaintenanceLogbook.kt). An old record marked one reminder
@@ -71,9 +79,11 @@ fun MaintenanceTask.appliesTo(drive: FinalDrive, cooling: Cooling): Boolean = wh
     MaintenanceTask.SHAFT_OIL -> drive == FinalDrive.SHAFT
     MaintenanceTask.BELT_CHECK -> drive == FinalDrive.BELT
     MaintenanceTask.COOLANT -> cooling == Cooling.LIQUID
-    MaintenanceTask.ENGINE_OIL -> cooling != Cooling.ELECTRIC
+    MaintenanceTask.ENGINE_OIL, MaintenanceTask.SPARK_PLUGS, MaintenanceTask.AIR_FILTER,
+    MaintenanceTask.VALVES -> cooling != Cooling.ELECTRIC && drive != FinalDrive.ELECTRIC
     MaintenanceTask.TIRES, MaintenanceTask.BRAKE_PADS, MaintenanceTask.BRAKE_FLUID,
-    MaintenanceTask.GENERAL_SERVICE -> true
+    MaintenanceTask.GENERAL_SERVICE, MaintenanceTask.FORK_OIL, MaintenanceTask.BATTERY,
+    MaintenanceTask.INSPECTION -> true
 }
 
 fun defaultMaintenanceRules(drive: FinalDrive, cooling: Cooling): List<MaintenanceRule> =
@@ -89,8 +99,28 @@ fun defaultMaintenanceRules(drive: FinalDrive, cooling: Cooling): List<Maintenan
             MaintenanceTask.BRAKE_FLUID -> MaintenanceRule(task, everyMonths = 24)
             MaintenanceTask.COOLANT -> MaintenanceRule(task, everyMonths = 24)
             MaintenanceTask.GENERAL_SERVICE -> MaintenanceRule(task, everyKm = 10000, everyMonths = 12)
+            // Not followed from the start: see [genericRule].
+            else -> MaintenanceRule(task)
         }
-    }
+    }.filter { it.task in DefaultFollowed }
+
+/** The reminders every bike starts with; the others are added by the rider (#611). */
+private val DefaultFollowed: Set<MaintenanceTask> = setOf(
+    MaintenanceTask.CHAIN_LUBE, MaintenanceTask.CHAIN_TENSION, MaintenanceTask.SHAFT_OIL, MaintenanceTask.BELT_CHECK,
+    MaintenanceTask.ENGINE_OIL, MaintenanceTask.TIRES, MaintenanceTask.BRAKE_PADS, MaintenanceTask.BRAKE_FLUID,
+    MaintenanceTask.COOLANT, MaintenanceTask.GENERAL_SERVICE,
+)
+
+/**
+ * A starting value for a reminder the rider adds (#611), or null when it varies too much between
+ * bikes to guess (spark plugs, air filter, valves): then the rider writes the number of the manual.
+ */
+fun genericRule(task: MaintenanceTask): MaintenanceRule? = when (task) {
+    MaintenanceTask.FORK_OIL -> MaintenanceRule(task, everyMonths = 24)
+    MaintenanceTask.BATTERY -> MaintenanceRule(task, everyMonths = 12)
+    MaintenanceTask.INSPECTION -> MaintenanceRule(task, everyMonths = 24)
+    else -> defaultMaintenanceRules(FinalDrive.UNKNOWN, Cooling.UNKNOWN).firstOrNull { it.task == task }
+}
 
 /** A missing baseline is due immediately so the first service date can be recorded. */
 fun MaintenanceRule.isDue(odometerKm: Int, now: Long): Boolean {
@@ -133,6 +163,14 @@ data class Bike(
     val cooling: Cooling = if (engine == Engine.ELECTRIC) Cooling.ELECTRIC else Cooling.UNKNOWN,
     val odometerKm: Int = 0,
     val maintenance: List<MaintenanceRule> = emptyList(),
+    /** Reminders of this bike on (#611): off keeps the list and its history but sends no notice and shows no badge. */
+    val maintenanceReminders: Boolean = true,
+    /** Reminders the rider stopped following (#611); their intervals are kept in case they come back. */
+    val maintenanceStopped: List<MaintenanceTask> = emptyList(),
+    /** Notices already sent, one per reminder, level and starting point (#611): a notice is never repeated. */
+    val maintenanceNotified: List<String> = emptyList(),
+    /** "Remind me after 500 km": a reminder stays quiet until the odometer reaches this km (#611). */
+    val maintenanceSnoozedUntilKm: Map<String, Int> = emptyMap(),
     val maintenanceLog: List<MaintenanceRecord> = emptyList(),
     /** Number of cylinders; null when not known (and always for an electric bike). */
     val cylinders: Int? = null,
@@ -237,10 +275,15 @@ data class AppSettings(
     /** Draw the unpaved and closed roads over the Explore map (#9); one switch of the map layers (#143). Off by default. */
     val offroadOnMap: Boolean = false,
     /**
-     * Ask what was done when a reminder is marked "Done": the two-step logbook form. Off: "Done"
-     * records the service at once, without the form.
+     * Legacy (#611): the old "Ask for the service details" switch, no longer used since marking an
+     * item done always goes through the logbook. Kept so old profiles and backups still load.
      */
     val maintenanceDetails: Boolean = true,
+    /**
+     * Notices when a maintenance item is coming up or overdue (#611), after a ride and when the app
+     * opens, never while riding. Off until the rider turns it on: the permission is asked then.
+     */
+    val maintenanceNotifications: Boolean = false,
     /** Show the estimated fuel and cost in the ride sheet (#405). */
     val fuelEstimate: Boolean = true,
     /** Fuel price per litre typed by the rider (#405); null = no cost shown, only the litres. */

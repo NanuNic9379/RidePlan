@@ -656,7 +656,7 @@ private fun MapScreen(
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends, detailed = true) }
-        store?.data?.visiblePhotoSpots()?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it) }
+        store?.data?.visiblePhotoSpots()?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it, photoSpotPhotos, store.data.settings.photoSpotLinkedImages) }
         // Saved places as fixed pins with the icon the rider chose (#501), on the Explore map only.
         if (ride == null) store?.takeIf { it.data.settings.quickPlaces }?.let { SavedPlaceLayers(it.data.places) { pin -> selectedPin = pin } }
     }
@@ -1443,13 +1443,14 @@ private fun MyPositionLayer(me: LatLon) {
  * photographer whose time window is over is drawn paler, so what is live stands out.
  */
 @Composable
-private fun PhotoSpotLayers(spots: List<PhotoSpot>) {
+private fun PhotoSpotLayers(spots: List<PhotoSpot>, photos: io.github.nanunic9379.rideplan.personal.PhotoSpotPhotos?, linkedImages: Boolean) {
     val now = Clock.System.now().toEpochMilliseconds()
     val photographers = spots.filter { it.effectiveKind == PhotoSpotKind.PHOTOGRAPHER }
     val live = photographers.filter { it.windowAt(now) != SpotWindow.ENDED }
     val over = photographers.filter { it.windowAt(now) == SpotWindow.ENDED }
     val places = spots.filter { it.effectiveKind == PhotoSpotKind.PHOTO }
     SpotMarkerLayer("photo-spots", places, AppIcons.PhotoSpotMarker, 1f)
+    SpotThumbLayers(places, photos, linkedImages)
     SpotMarkerLayer("photographer-spots", live, AppIcons.PhotographerMarker, 1f)
     SpotMarkerLayer("photographer-spots-over", over, AppIcons.PhotographerMarker, 0.45f)
 }

@@ -23,10 +23,17 @@ class RoutingSmokeActivity : Activity() {
         super.onCreate(savedInstanceState)
         val app = applicationContext
         thread(name = "routing-smoke") {
-            val line = try {
-                check(app)
-            } catch (e: Throwable) {
-                "RESULT FAIL ${e.javaClass.simpleName}: ${e.message.orEmpty().take(200)}"
+            // The network can need a moment after boot: retry network errors with backoff.
+            var line = ""
+            for (attempt in 1..5) {
+                line = try {
+                    check(app)
+                } catch (e: Throwable) {
+                    "RESULT FAIL ${e.javaClass.simpleName}: ${e.message.orEmpty().take(200)}"
+                }
+                if (!line.contains("NETWORK") && !line.contains("UnknownHost")) break
+                Log.i(TAG, "attempt $attempt: $line")
+                Thread.sleep(attempt * 5_000L)
             }
             Log.i(TAG, line)
             runOnUiThread { finish() }
