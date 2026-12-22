@@ -631,13 +631,17 @@ fun NavigationScreen(
         val shareHeight = density.fontScale > 1f
         CapFontScale(TextScale.NAVIGATION_MAX) { BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
             // Landscape: banner and bar on the left, the road stays visible on the right.
-            val panel = if (maxWidth > maxHeight) Modifier.width(380.dp) else Modifier.fillMaxWidth()
+            val landscape = maxWidth > maxHeight
+            val panel = if (landscape) Modifier.width(380.dp) else Modifier.fillMaxWidth()
             val bannerRoom = (maxHeight - 8.dp).coerceAtLeast(maxHeight * 0.4f)
             val bannerFit = if (shareHeight) Modifier.heightIn(max = bannerRoom).verticalScroll(rememberScrollState()) else Modifier
             val navWarnings = remember { NavWarnings() }
             CompositionLocalProvider(LocalNavWarnings provides navWarnings) {
-            Column(Modifier.align(Alignment.TopStart).then(panel).then(bannerFit)) {
-                Banner(session, onExit)
+            Column(Modifier.align(Alignment.TopStart).then(if (landscape) Modifier.fillMaxWidth() else panel).then(bannerFit)) {
+                Banner(session, onExit, compact = landscape)
+                // Landscape (design): the banner spans the screen, what comes under it sits in the middle
+                // between the two columns of chips.
+                Column(if (landscape) Modifier.width(340.dp).align(Alignment.CenterHorizontally) else Modifier.fillMaxWidth()) {
                 GpsLostPill(session, cockpit, Modifier.padding(top = 6.dp))
                 // While riding only calm fades (#463): nothing slides or grows under the rider's eye.
                 AnimatedVisibility(session.breakReminderDue, enter = Motion.calmIn, exit = Motion.calmOut) {
@@ -700,6 +704,7 @@ fun NavigationScreen(
                 shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }
                 NavWarningsMore(navWarnings)
                 AnimatedVisibility(session.saving, enter = Motion.calmIn, exit = Motion.calmOut) { BatterySaverChip(session::declineSaver, Modifier.padding(top = 6.dp)) }
+                }
             }
             }
             if (nowPlayingEnabled && nowPlaying != null && nowPlayingHide.shows(nowPlaying)) {
@@ -710,7 +715,7 @@ fun NavigationScreen(
                     onNext = platform::skipNowPlaying,
                     onHide = { nowPlayingHide = nowPlayingHide.hide(nowPlaying) },
                     // Fixed at the left (#616): not draggable, clear of the route that climbs from the arrow.
-                    modifier = Modifier.align(Alignment.TopStart).offset(y = maxHeight * 0.17f),
+                    modifier = Modifier.align(Alignment.TopStart).offset(x = if (landscape) 168.dp else 0.dp, y = if (landscape) 80.dp else maxHeight * 0.17f),
                 )
             }
             if (rideOn) RideDisplayLayer(
@@ -723,6 +728,25 @@ fun NavigationScreen(
                 onMenu = { menuSheet = true },
                 onGroup = { groupPanel = true },
                 onRecenter = if (follow) null else ({ overview = false; focus = null; everyone = false; follow = true }),
+            )
+            // A friend off the screen is pinned to its edge with the gap along the route (design 11).
+            if (rideOn && friends != null && friends.friends.isNotEmpty()) FriendEdgeIndicators(
+                friends = friends.friends,
+                project = { p ->
+                    // Reading the camera makes this follow the map while it moves.
+                    state.cameraPosition
+                    state.viewport?.screenLocationFromPosition(Position(longitude = p.lon, latitude = p.lat))
+                },
+                width = maxWidth,
+                height = maxHeight,
+                topInset = if (landscape) 80.dp else 120.dp,
+                bottomInset = RideDisplayControlsHeight,
+                onShow = { f ->
+                    follow = false
+                    overview = false
+                    everyone = false
+                    focus = listOfNotNull(f.point, update?.position)
+                },
             )
         } }
         // Over the map, not instead of it: voice, recording and the camera keep running.
@@ -848,6 +872,7 @@ fun NavigationScreen(
     )
     if (rideOn && groupPanel && friends != null) RideGroupPanel(
         friends = friends.friends,
+        summary = cockpit.group.value,
         showSpeeds = showSpeeds,
         onShow = { f ->
             groupPanel = false
@@ -1252,7 +1277,7 @@ private fun OffTrack(session: NavigationSession, u: NavUpdate) {
  * shrinks on a tap), and the next stop leaves for a chip of its own.
  */
 @Composable
-private fun Banner(session: NavigationSession, onExit: () -> Unit) {
+private fun Banner(session: NavigationSession, onExit: () -> Unit, compact: Boolean = false) {
     val u = session.update
     val route = session.navigator.route
     val scheme = MaterialTheme.colorScheme
@@ -1270,15 +1295,16 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit) {
         session.rerouting -> Message(stringResource(Res.string.nav_rerouting), scheme.tertiaryContainer, scheme.onTertiaryContainer)
         u.offRoute && session.rerouteFailed -> Message(stringResource(Res.string.nav_reroute_failed), scheme.errorContainer, scheme.onErrorContainer)
         u.offRoute && !route.canReroute -> OffTrack(session, u)
-        u.finished -> TurnBanner(TurnSign.ARRIVE, distanceText(u.remainingM), stringResource(Res.string.nav_arrived_title), null)
+        u.finished -> TurnBanner(TurnSign.ARRIVE, distanceText(u.remainingM), stringResource(Res.string.nav_arrived_title), null, compact = compact)
         u.next != null && u.distanceToNextM != null -> TurnBanner(
             sign = u.next.maneuver.sign,
             distance = distanceText(u.distanceToNextM),
             text = u.next.maneuver.instruction,
             street = u.next.maneuver.streets.firstOrNull(),
             then = u.then,
+            compact = compact,
         )
-        else -> TurnBanner(TurnSign.STRAIGHT, distanceText(u.remainingM), stringResource(Res.string.nav_follow_track), null)
+        else -> TurnBanner(TurnSign.STRAIGHT, distanceText(u.remainingM), stringResource(Res.string.nav_follow_track), null, compact = compact)
     }
     val arrival = u?.lastArrival
     if (u != null && arrival != null && !arrival.finish && u.alongM - arrival.along < 300) {
@@ -1306,16 +1332,18 @@ fun TurnBanner(
     then: PlacedManeuver?,
     /** Road to take: the arrow already says which way, so only the name is shown. */
     street: String? = null,
+    /** Landscape (design): 76 dp high, the distance 38 sp. */
+    compact: Boolean = false,
 ) {
     val ink = RideBannerInk
     Surface(color = Color.White, contentColor = ink, shape = Radius.Card, shadowElevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
         Column {
-            Row(Modifier.heightIn(min = 96.dp).padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TurnArrow(sign, ink, Modifier.size(56.dp))
+            Row(Modifier.heightIn(min = if (compact) 76.dp else 96.dp).padding(horizontal = 20.dp, vertical = if (compact) 4.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                TurnArrow(sign, ink, Modifier.size(if (compact) 48.dp else 56.dp))
                 Column(Modifier.padding(start = 16.dp)) {
                     // The distance to the turn rolls down as it changes; the speed below does not,
                     // as a number that moves every second would be harder to read at a glance.
-                    Figure(distance, TextStyle(fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 46.sp).merge(TabularFigures))
+                    Figure(distance, TextStyle(fontSize = if (compact) 38.sp else 44.sp, fontWeight = FontWeight.ExtraBold, lineHeight = if (compact) 40.sp else 46.sp).merge(TabularFigures))
                     Text(
                         if (street.isNullOrBlank()) text else street,
                         style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF3A352D)),

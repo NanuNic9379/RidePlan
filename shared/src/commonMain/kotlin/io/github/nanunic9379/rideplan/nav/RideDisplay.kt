@@ -88,6 +88,17 @@ import io.github.nanunic9379.rideplan.cockpit.cockpitNav
 import io.github.nanunic9379.rideplan.live.FriendRow
 import io.github.nanunic9379.rideplan.live.FriendView
 import io.github.nanunic9379.rideplan.live.friendAgeText
+import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.cockpit.GroupInfo
+import io.github.nanunic9379.rideplan.resources.friend_stopped
+import io.github.nanunic9379.rideplan.resources.friend_no_signal
+import io.github.nanunic9379.rideplan.resources.friend_show
+import io.github.nanunic9379.rideplan.live.friendDistanceText
+import io.github.nanunic9379.rideplan.live.friendSpeedText
+import io.github.nanunic9379.rideplan.live.RiderBadge
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.runtime.key
+import androidx.compose.ui.draw.alpha
 import io.github.nanunic9379.rideplan.personal.LocalUnits
 import io.github.nanunic9379.rideplan.personal.is24HourClock
 import io.github.nanunic9379.rideplan.personal.localMinutesOfDay
@@ -153,6 +164,9 @@ import kotlin.time.Clock
 
 /** Every touch target of the Ride Display: gloves (#638). */
 private val RideTouch = 64.dp
+
+/** Height of the bottom controls with their gaps: friends are pinned above it. */
+internal val RideDisplayControlsHeight = RideTouch + 16.dp
 
 /** The folded music bubble: a round cover, as big as a glove target. */
 private val RideBubble = 64.dp
@@ -230,6 +244,8 @@ private fun RideChip(
     fill: Color = RideInk.Glass,
     ink: Color = Color.White,
     sub: Color = RideInk.Label,
+    detailColor: Color? = null,
+    detailLines: Int = 1,
 ) {
     // A long figure ("3:54 AM") takes a smaller size rather than being cut.
     val figureSize = if (figure.length > 5 && figureSize > 30) 30 else figureSize
@@ -265,7 +281,7 @@ private fun RideChip(
                 )
             }
             val line = if (state == ChipState.UNAVAILABLE) detail ?: words else detail ?: words.takeIf { tilde }
-            if (line != null) Text(line, style = TabularFigures.merge(TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = sub)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (line != null) Text(line, style = TabularFigures.merge(TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = detailColor ?: sub)), maxLines = detailLines, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -282,7 +298,7 @@ private fun arrivalClock(seconds: Double, pauseMinutes: Int, ageMs: Long?): Stri
 }
 
 @Composable
-private fun SpeedChip(snapshot: CockpitSnapshot, gpsLost: Boolean, modifier: Modifier = Modifier) {
+private fun SpeedChip(snapshot: CockpitSnapshot, gpsLost: Boolean, modifier: Modifier = Modifier, showLimit: Boolean = true, figure: Int = 56, limitSize: androidx.compose.ui.unit.Dp = 80.dp) {
     val units = LocalUnits.current
     val speed = snapshot.speedMps
     val limit = snapshot.speedLimitKmh
@@ -290,7 +306,7 @@ private fun SpeedChip(snapshot: CockpitSnapshot, gpsLost: Boolean, modifier: Mod
     val unit = stringResource(if (units == Units.MILES) Res.string.nav_speed_mph else Res.string.nav_speed_kmh)
     val speedLabel = stringResource(Res.string.ride_display_chip_speed)
     Column(modifier, horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        shown.limit?.let { LimitSign(it, shown.over, unit, size = 80.dp) }
+        if (showLimit) shown.limit?.let { LimitSign(it, shown.over, unit, size = limitSize) }
         if (shown.speed != null) {
             val over = shown.over
             Surface(
@@ -304,7 +320,7 @@ private fun SpeedChip(snapshot: CockpitSnapshot, gpsLost: Boolean, modifier: Mod
                     Text(stringResource(Res.string.ride_display_chip_speed), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = RideInk.Label))
                     Text(
                         "${shown.speed}",
-                        style = TabularFigures.merge(TextStyle(fontSize = 56.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 58.sp)),
+                        style = TabularFigures.merge(TextStyle(fontSize = figure.sp, fontWeight = FontWeight.ExtraBold, lineHeight = (figure + 2).sp)),
                         maxLines = 1,
                     )
                     Text(unit, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = RideInk.Label))
@@ -321,7 +337,7 @@ private fun SpeedChip(snapshot: CockpitSnapshot, gpsLost: Boolean, modifier: Mod
 }
 
 @Composable
-private fun ArrivalChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier) {
+private fun ArrivalChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier, figure: Int = 38) {
     val eta = snapshot.eta
     val info = eta.value
     val label = stringResource(Res.string.ride_display_chip_arrival)
@@ -336,28 +352,38 @@ private fun ArrivalChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier
         durationText(info.remainingSeconds),
         snapshot.remainingM.value?.let { distanceText(it) },
     ).joinToString(" · ")
-    RideChip(label, clock, state, modifier.width(170.dp), detail = if (state == ChipState.STALE) seenText(age) else left, figureSize = 38)
+    RideChip(label, clock, state, modifier.width(170.dp), detail = if (state == ChipState.STALE) seenText(age) else left, figureSize = figure)
 }
 
 @Composable
-private fun NextStopChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier) {
+private fun NextStopChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier, wide: Boolean = false) {
     val stop = snapshot.nextStop
     val info = stop.value
     val label = stringResource(Res.string.ride_display_chip_next_stop)
+    val width = Modifier.width(if (wide) 170.dp else 146.dp)
     if (info == null) {
-        RideChip(label, "—", ChipState.UNAVAILABLE, modifier)
+        RideChip(label, "—", ChipState.UNAVAILABLE, modifier.then(width))
         return
     }
     val state = stop.chipState()
     val age = stop.ageMs(snapshot.atMs)
     val asOf = localMinutesOfDay() - (if (state == ChipState.STALE) ((age ?: 0L) / 60_000L).toInt() else 0)
-    val clock = info.seconds?.let { StopPlan.timeText(NavEta.clockAfter(asOf, it), is24HourClock()) }
-    val detail = if (state == ChipState.STALE) seenText(age) else listOfNotNull(distanceText(info.distanceM), clock).joinToString(" · ")
-    RideChip(label, info.name ?: "#${info.number}", state, modifier.width(146.dp), detail = detail, figureSize = 21)
+    val etaMin = info.seconds?.let { NavEta.clockAfter(asOf, it) }
+    val clock = etaMin?.let { StopPlan.timeText(it, is24HourClock()) }
+    // Late or early against the plan, in words and sign, never only a colour.
+    val status = if (state == ChipState.STALE || etaMin == null) NavEta.Status.NONE else NavEta.status(etaMin, info.plannedMinutes)
+    val delta = if (status == NavEta.Status.LATE || status == NavEta.Status.EARLY) etaMin?.let { NavEta.deltaText(it, info.plannedMinutes) }?.let { "$it min" } else null
+    val detail = if (state == ChipState.STALE) seenText(age) else listOfNotNull(distanceText(info.distanceM), clock, delta).joinToString(" · ")
+    val tint = when (status) {
+        NavEta.Status.LATE -> Color(0xFFFF8A80)
+        NavEta.Status.EARLY -> Color(0xFF7BD88F)
+        else -> null
+    }
+    RideChip(label, info.name ?: "#${info.number}", state, modifier.then(width), detail = detail, figureSize = 21, detailColor = tint, detailLines = 2)
 }
 
 @Composable
-private fun RangeChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier) {
+private fun RangeChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier, wide: Boolean = false, figure: Int = 30) {
     val range = snapshot.rangeLeftKm
     val km = range.value
     val label = stringResource(Res.string.ride_display_chip_range)
@@ -367,9 +393,9 @@ private fun RangeChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier) 
     }
     val state = range.chipState()
     RideChip(
-        label, distanceText(km * 1000.0), state, modifier.width(150.dp),
+        label, distanceText(km * 1000.0), state, modifier.width(if (wide) 160.dp else 150.dp),
         detail = if (state == ChipState.STALE) seenText(range.ageMs(snapshot.atMs)) else null,
-        figureSize = 30, tilde = true,
+        figureSize = figure, tilde = true,
     )
 }
 
@@ -455,8 +481,49 @@ fun BoxScope.RideDisplayLayer(
     onRecenter: (() -> Unit)?,
 ) {
     val items = RideDisplayLayout.items(profile, snapshot)
-    val controlsWidth = if (landscape) Modifier.width(320.dp) else Modifier.fillMaxWidth()
     val bottomRoom = RideTouch + 16.dp
+    val name = stringResource(profile.nameRes())
+    val changeLabel = stringResource(Res.string.ride_display_change, name)
+    val changeDescription = stringResource(Res.string.ride_display_change_desc, name)
+    val controls: @Composable () -> Unit = {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            RideButton(
+                onClick = onChange, accent = true,
+                modifier = (if (landscape) Modifier.width(210.dp) else Modifier.weight(1f)).semantics { contentDescription = changeDescription },
+            ) {
+                Text(changeLabel, style = TextStyle(fontSize = if (landscape) 19.sp else 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            RideButton(onClick = onMenu, accent = false, modifier = Modifier.size(RideTouch)) {
+                Icon(AppIcons.More, contentDescription = stringResource(Res.string.ride_display_menu), tint = Color.White)
+            }
+        }
+    }
+    if (landscape) {
+        // The design's landscape (844 x 390): range and limit sign on the left under the banner, speed
+        // at the bottom left; arrival, stop and group on the right; the buttons at the bottom right.
+        // The middle, where the road climbs, stays free.
+        Column(Modifier.align(Alignment.TopStart).padding(top = 80.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (RideDisplayItem.RANGE in items) RangeChip(snapshot, Modifier, wide = true, figure = 26)
+            if (RideDisplayItem.SPEED in items) SpeedLimit(snapshot, 70.dp)
+        }
+        Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (RideDisplayItem.SPEED in items) SpeedChip(snapshot, gpsLost, showLimit = false, figure = 52)
+        }
+        Column(Modifier.align(Alignment.TopEnd).padding(top = 80.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+            if (RideDisplayItem.GROUP in items) GroupChip(snapshot, onGroup)
+            if (RideDisplayItem.ARRIVAL in items) ArrivalChip(snapshot, figure = 34)
+            if (RideDisplayItem.NEXT_STOP in items) NextStopChip(snapshot, wide = true)
+        }
+        Column(Modifier.align(Alignment.BottomEnd), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+            if (onRecenter != null) {
+                Button(onClick = onRecenter, Modifier.heightIn(min = RideTouch), shape = Radius.Card) {
+                    Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+            controls()
+        }
+        return
+    }
     Column(
         Modifier.align(Alignment.BottomStart).padding(bottom = bottomRoom),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -474,27 +541,23 @@ fun BoxScope.RideDisplayLayer(
     // The corridor in front of the arrow stays free: the stop chip is on the left, the range on the right.
     if (RideDisplayItem.NEXT_STOP in items) NextStopChip(snapshot, Modifier.align(Alignment.TopStart).offset(y = height * 0.34f))
     if (RideDisplayItem.RANGE in items) RangeChip(snapshot, Modifier.align(Alignment.TopEnd).offset(y = height * 0.47f))
-    Column(
-        Modifier.align(if (landscape) Alignment.BottomEnd else Alignment.BottomStart).then(controlsWidth),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (onRecenter != null) {
             Button(onClick = onRecenter, Modifier.heightIn(min = RideTouch).align(Alignment.End), shape = Radius.Card) {
                 Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            val name = stringResource(profile.nameRes())
-            val label = stringResource(Res.string.ride_display_change, name)
-            val description = stringResource(Res.string.ride_display_change_desc, name)
-            RideButton(onClick = onChange, accent = true, modifier = Modifier.weight(1f).semantics { contentDescription = description }) {
-                Text(label, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            RideButton(onClick = onMenu, accent = false, modifier = Modifier.size(RideTouch)) {
-                Icon(AppIcons.More, contentDescription = stringResource(Res.string.ride_display_menu), tint = Color.White)
-            }
-        }
+        controls()
     }
+}
+
+/** The round speed limit sign alone (landscape puts it under the range chip, apart from the speed). */
+@Composable
+private fun SpeedLimit(snapshot: CockpitSnapshot, size: androidx.compose.ui.unit.Dp) {
+    val units = LocalUnits.current
+    val shown = speedShown(snapshot.speedMps.current, snapshot.speedLimitKmh.current, units)
+    val unit = stringResource(if (units == Units.MILES) Res.string.nav_speed_mph else Res.string.nav_speed_kmh)
+    shown.limit?.let { LimitSign(it, shown.over, unit, size = size) }
 }
 
 /** The two bottom buttons of the design: 64 dp high, dark, a 2 dp line (orange for "Change"). */
@@ -597,31 +660,170 @@ internal fun RideMenuSheet(
 }
 
 /**
- * The group panel (#638): opened by the "In group" chip, one row of 64 dp or more per person. A
- * person with no recent news is shown as such ("seen 3 min ago"), never as stopped.
+ * The rider in front of the group, from the positions the app already has: the friend furthest
+ * ahead on the route, only when they are ahead of you and their position is recent. Null otherwise;
+ * nobody is called leader on a guess.
+ */
+internal fun groupLeaderId(friends: List<FriendView>): String? =
+    friends.filter { !it.stale && (it.gapM ?: 0.0) > 0.0 }.maxByOrNull { it.gapM ?: 0.0 }?.id
+
+/** "In group: 5 · 1 behind" for the head of the panel. */
+@Composable
+private fun groupSummary(total: Int, behind: Int): String {
+    val head = stringResource(Res.string.ride_display_chip_group) + ": " + total
+    return if (behind > 0) head + " · " + stringResource(Res.string.ride_display_group_behind, behind) else head
+}
+
+/**
+ * The group panel (#638, design 11): opened by the "In group" chip, dark sheet, one row of 64 dp per
+ * person: badge, name (a star for the rider in front), how far ahead or behind and how fast, and when
+ * they were last seen. A person with no recent news is dashed and shown as such ("seen 3 min ago"),
+ * never as stopped.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RideGroupPanel(
     friends: List<FriendView>,
+    summary: GroupInfo?,
     showSpeeds: Boolean,
     onShow: (FriendView) -> Unit,
     onGroupMenu: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = RideInk.Button,
+        contentColor = Color.White,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+    ) {
+        RideGroupPanelBody(friends, summary, showSpeeds, onShow, onGroupMenu)
+    }
+}
+
+/** The content of the group panel, apart from the sheet that holds it. */
+@Composable
+fun RideGroupPanelBody(
+    friends: List<FriendView>,
+    summary: GroupInfo?,
+    showSpeeds: Boolean,
+    onShow: (FriendView) -> Unit,
+    onGroupMenu: () -> Unit,
+) {
+    val leader = remember(friends) { groupLeaderId(friends) }
+    LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item(key = "title") {
-                Text(stringResource(Res.string.live_menu_label) + " · " + friends.size, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    groupSummary(summary?.total ?: (friends.size + 1), summary?.behind ?: 0),
+                    Modifier.fillMaxWidth(),
+                    style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = RideInk.Label, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+                )
             }
-            items(friends, key = { it.id }) { f -> FriendRow(f, showSpeeds) { onShow(f) } }
+            items(friends, key = { it.id }) { f -> RideGroupRow(f, showSpeeds, f.id == leader) { onShow(f) } }
             item(key = "menu") {
-                FilledTonalButton(onClick = onGroupMenu, Modifier.fillMaxWidth().heightIn(min = RideTouch), shape = Radius.Control) {
-                    Text(stringResource(Res.string.ride_display_group_menu), style = MaterialTheme.typography.titleMedium)
+                RideButton(onClick = onGroupMenu, accent = false, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.ride_display_group_menu), style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color.White))
                 }
             }
             item(key = "hint") {
-                Text(stringResource(Res.string.ride_display_group_panel_hint), Modifier.padding(vertical = 12.dp), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(Res.string.ride_display_group_panel_hint), Modifier.padding(bottom = 12.dp), style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = Color(0xFFC9C3B8)))
+            }
+        }
+}
+
+@Composable
+private fun RideGroupRow(f: FriendView, showSpeed: Boolean, leader: Boolean, onClick: () -> Unit) {
+    val distance = friendDistanceText(f)
+    val speed = if (showSpeed && !f.stale) f.speedKmh?.takeIf { !f.stopped }?.let { friendSpeedText(f) } else null
+    val line = when {
+        f.stale -> stringResource(Res.string.friend_no_signal)
+        f.stopped -> listOfNotNull(stringResource(Res.string.friend_stopped), distance).joinToString(" · ")
+        else -> listOfNotNull(distance, speed).joinToString(" · ")
+    }
+    val age = friendAgeText(f.ageMs)
+    val shape = Radius.Card
+    val border = if (f.stale) Modifier.drawBehind {
+        drawRoundRect(RideInk.Line, cornerRadius = CornerRadius(16.dp.toPx()), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
+    } else Modifier.border(BorderStroke(2.dp, RideInk.Line), shape)
+    val show = stringResource(Res.string.friend_show)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = RideTouch).alpha(if (f.stale) 0.8f else 1f)
+            .background(Color(0xFF0E0D0B), shape).then(border).clip(shape)
+            .clickable(onClickLabel = show, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        RiderBadge(f.nickname, f.picture, 44.dp, faded = false)
+        Column(Modifier.weight(1f)) {
+            Text(f.nickname + if (leader) " ★" else "", style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(line, style = TextStyle(fontSize = 14.sp, color = RideInk.Label), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(if (f.stale) "⏱ $age" else age, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White), maxLines = 1)
+    }
+}
+
+/**
+ * A friend who is off the screen (design 11): a pill with their badge and the gap along the route
+ * ("−2.4 km" behind, "+1.2 km" ahead), pinned to the edge in their direction. A tap frames them.
+ * [project] gives the screen position (dp) of a point, null when the map cannot say yet.
+ */
+@Composable
+fun BoxScope.FriendEdgeIndicators(
+    friends: List<FriendView>,
+    project: (LatLon) -> androidx.compose.ui.unit.DpOffset?,
+    width: androidx.compose.ui.unit.Dp,
+    height: androidx.compose.ui.unit.Dp,
+    topInset: androidx.compose.ui.unit.Dp,
+    bottomInset: androidx.compose.ui.unit.Dp,
+    onShow: (FriendView) -> Unit,
+) {
+    val pillW = 168.dp
+    val pillH = 56.dp
+    val w = width.value
+    val h = height.value
+    for (f in friends) {
+        val at = project(f.point) ?: continue
+        val x = at.x.value
+        val y = at.y.value
+        val off = x < 0f || x > w || y < topInset.value || y > h - bottomInset.value
+        if (!off) continue
+        key(f.id) {
+            // From the middle of the free area towards the friend, stopped at the edge of it.
+            val cx = w / 2f
+            val cy = (topInset.value + h - bottomInset.value) / 2f
+            val dx = x - cx
+            val dy = y - cy
+            val hx = (w / 2f - pillW.value / 2f - 12f).coerceAtLeast(1f)
+            val hy = ((h - bottomInset.value - topInset.value) / 2f - pillH.value / 2f).coerceAtLeast(1f)
+            val t = minOf(if (dx == 0f) Float.MAX_VALUE else hx / kotlin.math.abs(dx), if (dy == 0f) Float.MAX_VALUE else hy / kotlin.math.abs(dy))
+            val px = cx + dx * t
+            val py = cy + dy * t
+            val angle = (kotlin.math.atan2(dy.toDouble(), dx.toDouble()) * 180.0 / kotlin.math.PI).toFloat()
+            val gap = f.gapM
+            val gapText = when {
+                gap != null -> (if (gap < 0) "−" else "+") + distanceText(kotlin.math.abs(gap))
+                f.straightM != null -> distanceText(f.straightM)
+                else -> null
+            }
+            val spoken = listOfNotNull(f.nickname, friendDistanceText(f)).joinToString(", ")
+            val show = stringResource(Res.string.friend_show)
+            Row(
+                Modifier.align(Alignment.TopStart).offset(x = (px - pillW.value / 2f).dp, y = (py - pillH.value / 2f).dp)
+                    .width(pillW).height(pillH)
+                    .background(Color(0xE60E0D0B), RoundedCornerShape(28.dp))
+                    .border(BorderStroke(2.dp, RideInk.Accent), RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(28.dp))
+                    .clickable(onClickLabel = show, role = Role.Button, onClick = { onShow(f) })
+                    .semantics(mergeDescendants = true) { contentDescription = spoken }
+                    .padding(start = 6.dp, end = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RiderBadge(f.nickname, f.picture, 40.dp, faded = f.stale)
+                if (gapText != null) Text(gapText, Modifier.weight(1f), style = TabularFigures.merge(TextStyle(fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                else Spacer(Modifier.weight(1f))
+                Icon(AppIcons.Chevron, contentDescription = null, tint = RideInk.Accent, modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = angle })
             }
         }
     }

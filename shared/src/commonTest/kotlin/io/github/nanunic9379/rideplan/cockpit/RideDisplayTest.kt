@@ -142,4 +142,21 @@ class RideDisplayTest {
         val loaded = ProfileStore.decode(json).settings
         assertEquals(RideDisplayProfile.ESSENTIAL, RideDisplayProfile.fromId(loaded.rideDisplayProfile))
     }
+
+    @Test
+    fun theLeaderIsTheFriendFurthestAheadWithFreshNews() {
+        fun f(id: String, gap: Double?, stale: Boolean = false) = FriendView(id, id, LatLon(45.0, 9.0), 70, stopped = false, ageMs = 1_000L, stale = stale, straightM = 100.0, gapM = gap)
+        assertEquals("b", io.github.nanunic9379.rideplan.nav.groupLeaderId(listOf(f("a", 300.0), f("b", 1200.0), f("c", -500.0))))
+        // A friend with no recent news is never named, and nobody ahead of you means no leader.
+        assertEquals("a", io.github.nanunic9379.rideplan.nav.groupLeaderId(listOf(f("a", 300.0), f("b", 1200.0, stale = true))))
+        assertEquals(null, io.github.nanunic9379.rideplan.nav.groupLeaderId(listOf(f("a", -300.0), f("b", null))))
+    }
+
+    @Test
+    fun theNextStopCarriesItsPlannedTimeForLateOrEarly() {
+        val planned = StopMark(1, Stop("Bar Alpina", LatLon(45.1, 9.0), plan = io.github.nanunic9379.rideplan.ride.StopPlan(time = 17 * 60 + 5)), 8000.0, arrival = true, finish = false)
+        val info = CockpitSnapshotProvider.build(CockpitInput(10_000L, nav().copy(nextStop = planned))).nextStop.value
+        assertEquals(17 * 60 + 5, info?.plannedMinutes)
+        assertEquals(null, snap().nextStop.value?.plannedMinutes)
+    }
 }

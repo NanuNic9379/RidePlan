@@ -28,6 +28,8 @@ import io.github.nanunic9379.rideplan.live.FriendView
 import io.github.nanunic9379.rideplan.nav.NavUpdate
 import io.github.nanunic9379.rideplan.nav.PlacedManeuver
 import io.github.nanunic9379.rideplan.nav.RideDisplayLayer
+import io.github.nanunic9379.rideplan.nav.RideGroupPanelBody
+import io.github.nanunic9379.rideplan.nav.FriendEdgeIndicators
 import io.github.nanunic9379.rideplan.nav.RideMusicBubble
 import io.github.nanunic9379.rideplan.nav.StopMark
 import io.github.nanunic9379.rideplan.nav.TurnBanner
@@ -96,19 +98,31 @@ abstract class ScreenshotCases {
         )
         val stop = StopMark(1, Stop("Bar Alpina", LatLon(45.1, 9.0)), 8000.0, arrival = true, finish = false)
         val nav = NavInput(update = update, fixAgeMs = 0L, nextStop = stop, nextStopSeconds = 420.0, pauseMinutes = 0, rangeLeftKm = 140.0, paused = false)
-        val friends = listOf(FriendView("a", "Anna", LatLon(45.0, 9.0), 70, stopped = false, ageMs = 1_000L, stale = false, straightM = 100.0, gapM = 100.0))
+        fun rider(id: String, name: String, gap: Double, speed: Int?, stale: Boolean = false) =
+            FriendView(id, name, LatLon(45.0, 9.0), speed, stopped = false, ageMs = if (stale) 180_000L else 1_000L, stale = stale, straightM = kotlin.math.abs(gap), gapM = gap)
+        val friends = listOf(rider("m", "Marco", 1200.0, 82), rider("g", "Giulia", 800.0, 76), rider("l", "Luca", 300.0, null, stale = true), rider("s", "Sara", -2400.0, 70))
         val touring = CockpitSnapshotProvider.build(CockpitInput(10_000L, nav))
         val group = CockpitSnapshotProvider.build(CockpitInput(10_000L, nav, friends = friends))
         var profile by mutableStateOf(RideDisplayProfile.TOURING)
         composeRule.setContent {
             RidePlanTheme(dark = true) {
-                Box(Modifier.size(411.dp, 891.dp).background(Color(0xFF111111))) {
-                    Box(Modifier.fillMaxWidth().padding(8.dp)) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma") }
+                val w = 411.dp
+                val h = 891.dp
+                Box(Modifier.size(w, h).background(Color(0xFF111111))) {
+                    Box(Modifier.fillMaxWidth().padding(8.dp)) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma", compact = false) }
                     Box(Modifier.fillMaxSize().padding(8.dp)) {
-                        RideMusicBubble(NowPlayingInfo("Song", "Artist", isPlaying = true), spin = false, onToggle = {}, onNext = {}, onHide = {}, modifier = Modifier.align(Alignment.TopStart).offset(y = 150.dp))
+                        RideMusicBubble(
+                            NowPlayingInfo("Song", "Artist", isPlaying = true), spin = false, onToggle = {}, onNext = {}, onHide = {},
+                            modifier = Modifier.align(Alignment.TopStart).offset(y = 150.dp),
+                        )
                         RideDisplayLayer(
-                            if (profile == RideDisplayProfile.GROUP) group else touring, profile, landscape = false, gpsLost = false, height = 875.dp,
+                            if (profile == RideDisplayProfile.GROUP) group else touring, profile, landscape = false, gpsLost = false, height = h - 16.dp,
                             onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null,
+                        )
+                        if (profile == RideDisplayProfile.GROUP) FriendEdgeIndicators(
+                            friends = friends.filter { it.id == "s" },
+                            project = { androidx.compose.ui.unit.DpOffset(520.dp, 560.dp) },
+                            width = w - 16.dp, height = h - 16.dp, topInset = 120.dp, bottomInset = 80.dp, onShow = {},
                         )
                     }
                 }
@@ -119,6 +133,23 @@ abstract class ScreenshotCases {
             composeRule.waitForIdle()
             composeRule.onRoot().captureRoboImage("src/test/screenshots/ride-display-$name-$lang.png", TOLERANCE)
         }
+    }
+
+    /** The group panel of the Ride Display: leader star, behind, faded and dashed row for a rider with no news. */
+    @Test
+    fun rideDisplayGroupPanel() {
+        fun rider(id: String, name: String, gap: Double, speed: Int?, stale: Boolean = false) =
+            FriendView(id, name, LatLon(45.0, 9.0), speed, stopped = false, ageMs = if (stale) 180_000L else 1_000L, stale = stale, straightM = kotlin.math.abs(gap), gapM = gap)
+        val friends = listOf(rider("m", "Marco", 1200.0, 82), rider("g", "Giulia", 800.0, 76), rider("l", "Luca", 300.0, null, stale = true), rider("s", "Sara", -2400.0, 70))
+        composeRule.setContent {
+            RidePlanTheme(dark = true) {
+                Box(Modifier.size(411.dp, 560.dp).background(Color(0xFF1C1A17))) {
+                    RideGroupPanelBody(friends, io.github.nanunic9379.rideplan.cockpit.GroupInfo(friends.map { io.github.nanunic9379.rideplan.cockpit.GroupRiderInfo(it.id, it.nickname, it.gapM, it.ageMs, it.stale, it.stopped) }, behindM = 1000.0), showSpeeds = true, onShow = {}, onGroupMenu = {})
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/ride-display-group-panel-$lang.png", TOLERANCE)
     }
 
     @Test

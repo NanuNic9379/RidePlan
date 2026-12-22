@@ -99,7 +99,7 @@ object CockpitSnapshotProvider {
             put(
                 CockpitWidgets.NextStop,
                 CockpitValue.of(
-                    NextStopInfo(mark.stop.name, mark.index + 1, (mark.along - u.alongM).coerceAtLeast(0.0), nav.nextStopSeconds),
+                    NextStopInfo(mark.stop.name, mark.index + 1, (mark.along - u.alongM).coerceAtLeast(0.0), nav.nextStopSeconds, mark.stop.plan?.time),
                     CockpitSource.ROUTE, at, estimated = nav.nextStopSeconds != null,
                 ),
             )
