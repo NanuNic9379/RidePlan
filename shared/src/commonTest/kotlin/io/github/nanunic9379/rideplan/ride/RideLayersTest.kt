@@ -18,10 +18,10 @@ class RideLayersTest {
     /** Once the road is known, it is what the map draws. */
     @Test
     fun roadIsDrawn() {
-        val road = listOf(LatLon(40.0, 15.0), LatLon(40.2, 15.4), LatLon(40.5, 16.0))
+        val road = listOf(LatLon(40.0, 15.0), LatLon(40.4, 15.4), LatLon(40.5, 16.0))
         val ride = Ride("Ride", road, stops, Ride.Source.GOOGLE_LINK)
         assertEquals(lineJson(road), roadJson(ride))
-        assertTrue("[15.4,40.2]" in roadJson(ride))
+        assertTrue("[15.4,40.4]" in roadJson(ride))
     }
 
     /** Stops carry their 1-based number, as in the stop list (#300). */

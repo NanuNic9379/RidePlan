@@ -198,6 +198,12 @@ sealed interface Dest {
      * "Done" opened it, so its job is already chosen.
      */
     data class LogbookForm(val bikeId: String, val entryId: String? = null, val task: io.github.nanunic9379.rideplan.profile.MaintenanceTask? = null) : Dest
+    /** The maintenance list of a bike (#611): how far each item is from its next service. */
+    data class MaintenanceList(val bikeId: String) : Dest
+    /** What can be added to that list. */
+    data class MaintenanceAdd(val bikeId: String) : Dest
+    /** The intervals of one item of that list. */
+    data class MaintenanceEdit(val bikeId: String, val task: io.github.nanunic9379.rideplan.profile.MaintenanceTask) : Dest
     /** One entry of a bike's logbook. */
     data class LogbookEntry(val bikeId: String, val entryId: String) : Dest
     data object Log : Dest
@@ -549,11 +555,15 @@ private val StopStroke = Brand.Ink
 @Composable
 fun RideLayers(ride: Ride) {
     // The other route choices, drawn quietly under the chosen one (#300).
-    val others = rememberGeoJsonSource(GeoJsonData.JsonString(alternativesJson(ride)))
+    // Built once per track, not on every recomposition: for a long ride the JSON is megabytes (#173).
+    val othersJson = remember(ride.routeAlternatives) { alternativesJson(ride) }
+    val others = rememberGeoJsonSource(GeoJsonData.JsonString(othersJson))
     LineLayer(id = "ride-alt-casing", source = others, color = const(Color.White), width = const(6.dp))
     LineLayer(id = "ride-alt", source = others, color = const(Color(0xFF6B7280)), width = const(3.dp))
-    val line = rememberGeoJsonSource(GeoJsonData.JsonString(roadJson(ride)))
-    val stops = rememberGeoJsonSource(GeoJsonData.JsonString(numberedPointsJson(ride.stops.map { it.point })))
+    val roadGeoJson = remember(ride.track, ride.straightLines) { roadJson(ride) }
+    val line = rememberGeoJsonSource(GeoJsonData.JsonString(roadGeoJson))
+    val stopsJson = remember(ride.stops) { numberedPointsJson(ride.stops.map { it.point }) }
+    val stops = rememberGeoJsonSource(GeoJsonData.JsonString(stopsJson))
     LineLayer(id = "ride-casing", source = line, color = const(RouteCasing), width = const(7.dp))
     LineLayer(id = "ride-line", source = line, color = const(RouteColor), width = const(4.dp))
     RoughLayers(ride)
@@ -1180,20 +1190,20 @@ internal fun importErrorText(error: ImportError): StringResource = when (error) 
 /** Hand-made GeoJSON: numbers only, no text to escape. */
 /** The ride's road as GeoJSON; an empty collection while only straight lines between stops are known. */
 internal fun roadJson(ride: Ride): String =
-    if (ride.straightLines) EMPTY_FEATURES else lineJson(ride.track)
+    if (ride.straightLines) EMPTY_FEATURES else lineJson(simplifyLine(ride.track, DRAW_TOLERANCE_M))
 
 /** The unchosen route alternatives as one collection of lines; empty when there are none. */
 internal fun alternativesJson(ride: Ride): String {
     val lines = ride.routeAlternatives.filter { !it.straightLines && it.track.size >= 2 }
     if (lines.isEmpty()) return EMPTY_FEATURES
-    return lines.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { lineJson(it.track) }
+    return lines.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { lineJson(simplifyLine(it.track, DRAW_TOLERANCE_M)) }
 }
 
 internal const val EMPTY_FEATURES = """{"type":"FeatureCollection","features":[]}"""
 
 internal fun lineJson(points: List<LatLon>): String =
     points.joinToString(",", """{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[""", "]}}") {
-        "[${it.lon},${it.lat}]"
+        "[${it.lon.coord6()},${it.lat.coord6()}]"
     }
 
 /** Like [pointsJson], with the 1-based position of each point as the "n" property. */

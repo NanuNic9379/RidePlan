@@ -664,7 +664,9 @@ data class ProfileData(
     /** Adds or replaces a bike. The first bike, or one marked [default], becomes the default. */
     fun saveBike(bike: Bike, default: Boolean): ProfileData {
         val defaults = defaultMaintenanceRules(bike.finalDrive, bike.cooling)
-        val configured = bike.copy(maintenance = defaults.map { base -> bike.maintenance.firstOrNull { it.task == base.task } ?: base })
+        // The reminders the rider added (spark plugs, battery...) are kept next to the standard ones (#611).
+        val added = bike.maintenance.filter { r -> defaults.none { it.task == r.task } && r.task.appliesTo(bike.finalDrive, bike.cooling) }
+        val configured = bike.copy(maintenance = defaults.map { base -> bike.maintenance.firstOrNull { it.task == base.task } ?: base } + added)
         val list = if (bikes.any { it.id == bike.id }) bikes.map { if (it.id == bike.id) configured else it } else bikes + configured
         val defaultId = when {
             default || list.size == 1 -> configured.id

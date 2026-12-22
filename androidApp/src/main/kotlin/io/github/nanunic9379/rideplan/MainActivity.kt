@@ -164,6 +164,10 @@ class MainActivity : ComponentActivity() {
     private val backgroundLocationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         AutomaticRideService.settingsChanged(this)
     }
+    /** The notification permission for the maintenance notices (#611), asked when the rider turns them on. */
+    private val maintenancePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) MaintenanceNotifier.check(this)
+    }
     private var contactPicked: CompletableDeferred<Uri?>? = null
     private val contactPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         contactPicked?.complete(result.data?.data.takeIf { result.resultCode == RESULT_OK })
@@ -701,6 +705,7 @@ class MainActivity : ComponentActivity() {
         if (intent?.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection()
         else if (savedInstanceState == null) handle(intent)
         keepRideShortcutsInSync()
+        askMaintenancePermission()
     }
 
     /**
@@ -778,6 +783,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         MediaSessionBridge.refreshAccess(this)
+        // Maintenance items that came close while the app was away, e.g. after a navigated ride (#611).
+        MaintenanceNotifier.check(this)
         // Back in the app: a permission may have changed in the system settings, and a detection
         // left paused after a reboot can start again now that the app is in the foreground (#391).
         if (RideDetectionRuntime.actions != null) {
@@ -1018,6 +1025,17 @@ class MainActivity : ComponentActivity() {
                 openRide(target.ride.toRide())
                 rides.savedId = target.ride.id
                 store.update { it.opened(target.ride.id, store.time()) }
+            }
+        }
+    }
+
+    /** Asks for the notification permission when the maintenance notices are turned on (#611). */
+    private fun askMaintenancePermission() {
+        lifecycleScope.launch {
+            snapshotFlow { store.data.settings.maintenanceNotifications }.collect { on ->
+                if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    runCatching { maintenancePermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+                }
             }
         }
     }
