@@ -1,0 +1,36 @@
+name: Data tests
+
+# Self-tests of the data pipeline scripts under data/ (routing areas, releases, prices, places,
+# mirrors, fetch.sh). Standard library only: no pip install, no osmium. The fetch.sh tests need
+# bash, curl and md5sum, all present on the GitHub-hosted runner. Nothing is published from here.
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "data/**"
+      - ".github/workflows/routing-areas.yml"
+      - ".github/workflows/routing-data.yml"
+      - ".github/workflows/data-tests.yml"
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python tests (data/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the data tests
+        run: python3 -m unittest discover -s data -v
