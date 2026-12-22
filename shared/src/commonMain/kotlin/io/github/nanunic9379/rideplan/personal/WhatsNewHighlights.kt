@@ -65,6 +65,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
+import io.github.nanunic9379.rideplan.resources.whats_new_ride_feedback
 import io.github.nanunic9379.rideplan.resources.whats_new_831_default_nav
 import io.github.nanunic9379.rideplan.resources.whats_new_841_moderation
 import io.github.nanunic9379.rideplan.resources.whats_new_850_track_closures
@@ -363,6 +364,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             838,
             listOf(Highlight(AppIcons.Moto, Res.string.whats_new_838_widgets)),
+        ),
+        // Rate shared rides after riding them and comment on them; each has its own switch (#194, #195).
+        WhatsNewRelease(
+            840,
+            listOf(Highlight(AppIcons.Star, Res.string.whats_new_ride_feedback)),
         ),
         // Report, mute and hide on shared rides: a public NIP-56 report, a local muted list, and a switch for hiding what 3 people you follow reported (#196).
         WhatsNewRelease(
