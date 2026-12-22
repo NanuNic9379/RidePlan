@@ -2,7 +2,6 @@ package io.github.nanunic9379.rideplan.widget
 
 /** Sizes shared by the Glance widget and its preview, so what the rider sets up is what the home screen draws (#695). */
 object WidgetStyle {
-    const val PADDING_DP = 8
     const val CELL_GAP_DP = 6
     const val LOGO_DP = 16
     const val LABEL_ICON_DP = 12
