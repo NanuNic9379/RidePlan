@@ -374,6 +374,14 @@ and rides vanishing when few people seed them. Not usable for a motorcycle app.
 - **Comment**: kind 1111, `A`/`K`/`P` root tags and the same as `a`/`k`/`p` (the list is flat),
   plain text up to 500 characters. Deleted with a NIP-09 request (`e` + `k` 1111) and hidden at once
   on the phone; relays may keep a copy.
+- **Hidden by the author (#196, #701)**: from the ⋮ menu of a comment under their own ride, the
+  author can hide it for every RidePlan reader (and show it again). RidePlan publishes a signed
+  NIP-51 list (kind 30000, `d` = `rideplan-hidden-comments:<ride address>`, `a` = the ride, one `e`
+  per comment, at most 200); publishing it again replaces the older one, which is how a hide is
+  undone. Readers count only the list signed by the ride's own author, only for that ride, and show a
+  placeholder with "Show anyway". The comments stay on the relays and other Nostr apps may ignore the
+  list. A second Moderation switch (on by default) lets the reader ignore these lists.
+  Code: `social/AuthorHides.kt`.
 - "People you follow" = the rider's NIP-02 contacts (kind 3) plus the authors of followed rides;
   they come first in both lists.
 - Switches in Settings, Publish on Nostr: ratings, ask after a ride, comments (off = no list, no
