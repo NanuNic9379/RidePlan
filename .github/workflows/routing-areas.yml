@@ -23,6 +23,11 @@ name: Routing data areas
 # all 25 European builds and an area just rebuilt by hand is not built again. "stale" as a manual
 # input does the same for every area, with the stale_days of the run. The skipped areas are listed
 # in the summary of the "Areas to build" job.
+# The rest of the world (#666, 59 areas, data/world_areas.py) is in the group "world" and one group per
+# continent (world-na, world-sa, world-af, world-as, world-oc) or big country (world-us, world-ca, world-ru,
+# world-cn, world-in, world-br). Nothing builds them unless the input names them: "all", "new", "stale" and
+# the schedule skip the group, so adding the areas queues no build. Run one continent at a time:
+# `gh workflow run routing-areas.yml -f areas=world-sa`.
 # Every build writes a report (#659: minutes per step, peak memory and disk, packs, size) to its
 # job summary and as an artifact; the index job gathers them in the run summary.
 # A push to main that changes the areas file only refreshes the index (about a minute).
@@ -33,7 +38,7 @@ on:
   workflow_dispatch:
     inputs:
       areas:
-        description: "Areas to build, comma-separated: ids of data/routing-areas.json (e.g. alps,balkans,tr), groups (europe, west, central, north, southeast), all, new (every area not published yet) or stale (every area built more than stale_days ago, most downloaded first). Empty: only refresh the index."
+        description: "Areas to build, comma-separated: ids of data/routing-areas.json (e.g. alps,balkans,tr), groups (europe, west, central, north, southeast; world-na, world-sa, world-af, world-as, world-oc, world: the rest of the world, only when named), all (Europe, not the world), new (every European area not published yet) or stale (every European area built more than stale_days ago, most downloaded first). Empty: only refresh the index."
         required: false
         default: alps
         type: string
@@ -159,11 +164,14 @@ jobs:
             # the connection, fetch.sh moves on at once to the verified openstreetmap.fr mirror.
             bash data/fetch.sh "$url" "osm/part$n.osm.pbf" optional
           done
+          # A mirror that has the extract in pieces (fetch.sh, #666) leaves the date of its first piece.
+          if [ -s osm/part1.osm.pbf.date ]; then mv osm/part1.osm.pbf.date osm/date.txt; fi
+          rm -f osm/part*.date
           if [ "$n" = 1 ]; then
             mv osm/part1.osm.pbf osm/all.osm.pbf
           else
             # The merged file has no replication date: keep the one of the first extract.
-            osmium fileinfo -g header.option.osmosis_replication_timestamp osm/part1.osm.pbf > osm/date.txt || true
+            [ -s osm/date.txt ] || osmium fileinfo -g header.option.osmosis_replication_timestamp osm/part1.osm.pbf > osm/date.txt || true
             # Objects in two overlapping extracts are the same: merge keeps one copy.
             osmium merge osm/part*.osm.pbf -o osm/all.osm.pbf
             rm osm/part*.osm.pbf

@@ -1,5 +1,5 @@
 {
-  "comment": "Areas of road data (#14, Europe #661). Each area is its own build with its own cells.json; every build is a new immutable Release routing-<id>-<run>-<attempt> (#653, data/routing_releases.py) and release below is only the old fixed Release, read while the area has no build yet. Keep ids under 21 characters. The app reads the index (areas.json on the routing-index-data branch) and picks the smallest area whose outline holds every stop. Italy (id it) is built by routing-data.yml from routing-data.json; it is listed here only for the index. Every other area is built by routing-areas.yml. The European areas are written by data/europe_areas.py (do not edit them by hand): core = the Geofabrik extracts the area is for, carry = extracts of a neighbour downloaded for a border strip 35 km wide, sources = both, merged (osmium merge) and, with clip, cut to poly (osmium extract), so data and outline agree. Two areas that touch must overlap by at least 25 km along their whole shared border (#660, data/area_geometry.py); overlap_exceptions lists the pairs that do not need it, with the reason. groups: selectors of the workflow (europe, and the monthly batch west, central, north or southeast). bbox = lon min, lat min, lon max, lat max: a sanity check for the build (every cell must touch it). download_mb / build_mb: size of the sources and estimate of the cut file, for planning. A poly that is not a URL is a file of this repository.",
+  "comment": "Areas of road data (#14, Europe #661). Each area is its own build with its own cells.json; every build is a new immutable Release routing-<id>-<run>-<attempt> (#653, data/routing_releases.py) and release below is only the old fixed Release, read while the area has no build yet. Keep ids under 21 characters. The app reads the index (areas.json on the routing-index-data branch) and picks the smallest area whose outline holds every stop. Italy (id it) is built by routing-data.yml from routing-data.json; it is listed here only for the index. Every other area is built by routing-areas.yml. The European areas are written by data/europe_areas.py (do not edit them by hand): core = the Geofabrik extracts the area is for, carry = extracts of a neighbour downloaded for a border strip 35 km wide, sources = both, merged (osmium merge) and, with clip, cut to poly (osmium extract), so data and outline agree. Two areas that touch must overlap by at least 25 km along their whole shared border (#660, data/area_geometry.py); overlap_exceptions lists the pairs that do not need it, with the reason. groups: selectors of the workflow (europe, and the monthly batch west, central, north or southeast). bbox = lon min, lat min, lon max, lat max: a sanity check for the build (every cell must touch it). download_mb / build_mb: size of the sources and estimate of the cut file, for planning. A poly that is not a URL is a file of this repository. The areas of the rest of the world (#666) are written by data/world_areas.py the same way; they are in the group world (and world-na, world-sa, world-af, world-as, world-oc) and are built only when a dispatch names them, never by all, new, stale or the schedule (routing_areas.OPT_IN). neighbours: the areas whose land is within 35 km, checked by the tests; est_min: estimated runner minutes.",
   "areas": [
     {
       "id": "it",
@@ -1037,6 +1037,2697 @@
       "build_mb": 9
     },
     {
+      "id": "ca-west",
+      "name": "Canada west: British Columbia, Alberta, Yukon",
+      "release": "routing-ca-west",
+      "groups": [
+        "world",
+        "world-na",
+        "world-ca"
+      ],
+      "core": [
+        "british-columbia",
+        "alberta",
+        "yukon"
+      ],
+      "carry": [
+        "northwest-territories",
+        "saskatchewan",
+        "us/washington",
+        "us/idaho",
+        "us/montana",
+        "us/alaska"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/canada/british-columbia/british-columbia-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/alberta/alberta-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/yukon/yukon-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/northwest-territories/northwest-territories-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/saskatchewan/saskatchewan-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/washington/washington-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/idaho/idaho-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/montana/montana-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/alaska/alaska-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ca-west.poly",
+      "bbox": [
+        -142.4,
+        46.4,
+        -109.3,
+        70.5
+      ],
+      "download_mb": 2920,
+      "build_mb": 1772,
+      "neighbours": [
+        "ca-central",
+        "ca-north",
+        "us-alaska-hawaii",
+        "us-pnw"
+      ],
+      "est_min": 46
+    },
+    {
+      "id": "ca-north",
+      "name": "Canada north: Northwest Territories, Nunavut",
+      "release": "routing-ca-north",
+      "groups": [
+        "world",
+        "world-na",
+        "world-ca"
+      ],
+      "core": [
+        "northwest-territories",
+        "nunavut"
+      ],
+      "carry": [
+        "saskatchewan",
+        "manitoba"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/canada/northwest-territories/northwest-territories-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/nunavut/nunavut-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/saskatchewan/saskatchewan-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/manitoba/manitoba-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ca-north.poly",
+      "bbox": [
+        -136.7,
+        51.1,
+        -53.2,
+        85.0
+      ],
+      "download_mb": 2241,
+      "build_mb": 1947,
+      "neighbours": [
+        "ca-central",
+        "ca-west"
+      ],
+      "est_min": 45
+    },
+    {
+      "id": "ca-central",
+      "name": "Canada centre: Saskatchewan, Manitoba, Ontario",
+      "release": "routing-ca-central",
+      "groups": [
+        "world",
+        "world-na",
+        "world-ca"
+      ],
+      "core": [
+        "saskatchewan",
+        "manitoba",
+        "ontario"
+      ],
+      "carry": [
+        "us/montana",
+        "us/north-dakota",
+        "us/minnesota",
+        "us/michigan",
+        "us/ohio",
+        "us/new-york",
+        "us/pennsylvania"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/canada/saskatchewan/saskatchewan-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/manitoba/manitoba-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/ontario/ontario-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/montana/montana-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/north-dakota/north-dakota-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/minnesota/minnesota-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/michigan/michigan-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/ohio/ohio-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/new-york/new-york-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/pennsylvania/pennsylvania-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ca-central.poly",
+      "bbox": [
+        -110.5,
+        41.3,
+        -74.0,
+        60.0
+      ],
+      "download_mb": 3382,
+      "build_mb": 1581,
+      "neighbours": [
+        "ca-east",
+        "ca-north",
+        "ca-west",
+        "us-great-lakes",
+        "us-northeast",
+        "us-plains",
+        "us-pnw"
+      ],
+      "est_min": 46
+    },
+    {
+      "id": "ca-east",
+      "name": "Canada east: Quebec and the Atlantic provinces",
+      "release": "routing-ca-east",
+      "groups": [
+        "world",
+        "world-na",
+        "world-ca"
+      ],
+      "core": [
+        "quebec",
+        "new-brunswick",
+        "nova-scotia",
+        "prince-edward-island",
+        "newfoundland-and-labrador"
+      ],
+      "carry": [
+        "ontario",
+        "us/maine",
+        "us/new-hampshire",
+        "us/vermont",
+        "us/new-york"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/canada/quebec/quebec-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/new-brunswick/new-brunswick-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/nova-scotia/nova-scotia-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/prince-edward-island/prince-edward-island-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/newfoundland-and-labrador/newfoundland-and-labrador-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/canada/ontario/ontario-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/maine/maine-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/new-hampshire/new-hampshire-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/vermont/vermont-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/new-york/new-york-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ca-east.poly",
+      "bbox": [
+        -80.1,
+        42.1,
+        -44.1,
+        62.7
+      ],
+      "download_mb": 3343,
+      "build_mb": 1702,
+      "neighbours": [
+        "ca-central",
+        "us-northeast"
+      ],
+      "est_min": 47
+    },
+    {
+      "id": "greenland",
+      "name": "Greenland",
+      "release": "routing-greenland",
+      "groups": [
+        "world",
+        "world-na"
+      ],
+      "core": [
+        "greenland"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/greenland/greenland-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/greenland.poly",
+      "bbox": [
+        -75.4,
+        58.6,
+        -9.5,
+        84.5
+      ],
+      "download_mb": 27,
+      "build_mb": 27,
+      "neighbours": [],
+      "est_min": 10
+    },
+    {
+      "id": "us-pnw",
+      "name": "US Pacific North-West: Washington, Oregon, Idaho, Montana",
+      "release": "routing-us-pnw",
+      "groups": [
+        "world",
+        "world-na",
+        "world-us"
+      ],
+      "core": [
+        "us/washington",
+        "us/oregon",
+        "us/idaho",
+        "us/montana"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/us/washington/washington-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/oregon/oregon-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/idaho/idaho-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/montana/montana-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/us-pnw.poly",
+      "bbox": [
+        -126.8,
+        41.9,
+        -104.0,
+        49.0
+      ],
+      "download_mb": 858,
+      "build_mb": 858,
+      "neighbours": [
+        "ca-central",
+        "ca-west",
+        "us-california",
+        "us-plains",
+        "us-southwest"
+      ],
+      "est_min": 25
+    },
+    {
+      "id": "us-california",
+      "name": "US California and Nevada",
+      "release": "routing-us-california",
+      "groups": [
+        "world",
+        "world-na",
+        "world-us"
+      ],
+      "core": [
+        "us/california",
+        "us/nevada"
+      ],
+      "carry": [
+        "us/oregon",
+        "us/idaho",
+        "us/arizona",
+        "us/utah",
+        "mexico"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/us/california/california-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/nevada/nevada-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/oregon/oregon-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/idaho/idaho-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/arizona/arizona-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/utah/utah-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/mexico/mexico-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/us-california.poly",
+      "bbox": [
+        -126.4,
+        32.1,
+        -113.6,
+        42.4
+      ],
+      "download_mb": 2988,
+      "build_mb": 1534,
+      "neighbours": [
+        "mexico",
+        "us-pnw",
+        "us-southwest"
+      ],
+      "est_min": 43
+    },
+    {
+      "id": "us-southwest",
+      "name": "US South-West: Arizona, New Mexico, Utah, Colorado, Wyoming",
+      "release": "routing-us-southwest",
+      "groups": [
+        "world",
+        "world-na",
+        "world-us"
+      ],
+      "core": [
+        "us/arizona",
+        "us/new-mexico",
+        "us/utah",
+        "us/colorado",
+        "us/wyoming"
+      ],
+      "carry": [
+        "us/idaho",
+        "us/montana",
+        "us/south-dakota",
+        "us/nebraska",
+        "us/kansas"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/us/arizona/arizona-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/new-mexico/new-mexico-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/utah/utah-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/colorado/colorado-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/wyoming/wyoming-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/idaho/idaho-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/montana/montana-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/south-dakota/south-dakota-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/nebraska/nebraska-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/kansas/kansas-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/us-southwest.poly",
+      "bbox": [
+        -114.9,
+        31.3,
+        -101.6,
+        45.4
+      ],
+      "download_mb": 1613,
+      "build_mb": 1142,
+      "neighbours": [
+        "mexico",
+        "us-california",
+        "us-plains",
+        "us-pnw",
+        "us-south-central"
+      ],
+      "est_min": 32
+    },
+    {
+      "id": "us-plains",
+      "name": "US Plains: Dakotas, Nebraska, Kansas, Missouri, Iowa, Minnesota",
+      "release": "routing-us-plains",
+      "groups": [
+        "world",
+        "world-na",
+        "world-us"
+      ],
+      "core": [
+        "us/north-dakota",
+        "us/south-dakota",
+        "us/nebraska",
+        "us/kansas",
+        "us/missouri",
+        "us/iowa",
+        "us/minnesota"
+      ],
+      "carry": [
+        "us/montana",
+        "us/arkansas",
+        "us/oklahoma",
+        "us/tennessee",
+        "us/kentucky"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/us/north-dakota/north-dakota-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/south-dakota/south-dakota-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/nebraska/nebraska-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/kansas/kansas-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/missouri/missouri-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/iowa/iowa-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/minnesota/minnesota-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/montana/montana-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/arkansas/arkansas-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/oklahoma/oklahoma-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/tennessee/tennessee-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/kentucky/kentucky-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/us-plains.poly",
+      "bbox": [
+        -104.6,
+        35.6,
+        -88.6,
+        49.4
+      ],
+      "download_mb": 1759,
+      "build_mb": 1089,
+      "neighbours": [
+        "ca-central",
+        "us-great-lakes",
+        "us-mid-atlantic",
+        "us-pnw",
+        "us-south-central",
+        "us-southeast",
+        "us-southwest"
+      ],
+      "est_min": 32
+    },
+    {
+      "id": "us-great-lakes",
+      "name": "US Great Lakes: Wisconsin, Michigan, Illinois, Indiana, Ohio",
+      "release": "routing-us-great-lakes",
+      "groups": [
+        "world",
+        "world-na",
+        "world-us"
+      ],
+      "core": [
+        "us/wisconsin",
+        "us/michigan",
+        "us/illinois",
+        "us/indiana",
+        "us/ohio"
+      ],
+      "carry": [
+        "us/missouri",
+        "us/iowa",
+        "us/minnesota",
+        "us/west-virginia",
+        "us/kentucky"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/us/wisconsin/wisconsin-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/michigan/michigan-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/illinois/illinois-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/indiana/indiana-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/ohio/ohio-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/missouri/missouri-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/iowa/iowa-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/minnesota/minnesota-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/west-virginia/west-virginia-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/kentucky/kentucky-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/us-great-lakes.poly",
+      "bbox": [
+        -93.4,
+        36.6,
+        -80.4,
+        48.4
+      ],
+      "download_mb": 2412,
+      "build_mb": 1655,
+      "neighbours": [
+        "ca-central",
+        "us-mid-atlantic",
+        "us-northeast",
+        "us-plains"
+      ],
+      "est_min": 42
+    },
+    {
+      "id": "us-south-central",
+      "name": "US South Central: Texas, Louisiana, Arkansas, Oklahoma",
+      "release": "routing-us-south-central",
+      "groups": [
+        "world",
+        "world-na",
+        "world-us"
+      ],
+      "core": [
+        "us/texas",
+        "us/louisiana",
+        "us/arkansas",
+        "us/oklahoma"
+      ],
+      "carry": [
+        "us/new-mexico",
+        "us/colorado",
+        "mexico"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/us/texas/texas-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/louisiana/louisiana-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/arkansas/arkansas-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/oklahoma/oklahoma-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/new-mexico/new-mexico-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/colorado/colorado-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/mexico/mexico-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/us-south-central.poly",
+      "bbox": [
+        -107.1,
+        25.3,
+        -88.6,
+        37.4
+      ],
+      "download_mb": 2334,
+      "build_mb": 1180,
+      "neighbours": [
+        "mexico",
+        "us-plains",
+        "us-southeast",
+        "us-southwest"
+      ],
+      "est_min": 36
+    },
+    {
+      "id": "us-southeast",
+      "name": "US South-East: Florida, Georgia, Carolina, Alabama, Tennessee, Mississippi",
+      "release": "routing-us-southeast",
+      "groups": [
+        "world",
+        "world-na",
+        "world-us"
+      ],
+      "core": [
+        "us/south-carolina",
+        "us/georgia",
+        "us/florida",
+        "us/alabama",
+        "us/tennessee",
+        "us/mississippi"
+      ],
+      "carry": [
+        "us/louisiana",
+        "us/arkansas"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/us/south-carolina/south-carolina-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/georgia/georgia-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/florida/florida-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/alabama/alabama-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/tennessee/tennessee-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/mississippi/mississippi-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/louisiana/louisiana-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/arkansas/arkansas-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/us-southeast.poly",
+      "bbox": [
+        -92.1,
+        24.2,
+        -78.5,
+        36.7
+      ],
+      "download_mb": 1884,
+      "build_mb": 1664,
+      "neighbours": [
+        "us-mid-atlantic",
+        "us-plains",
+        "us-south-central"
+      ],
+      "est_min": 39
+    },
+    {
+      "id": "us-mid-atlantic",
+      "name": "US Mid-Atlantic: Virginia, Maryland, Kentucky, North Carolina",
+      "release": "routing-us-mid-atlantic",
+      "groups": [
+        "world",
+        "world-na",
+        "world-us"
+      ],
+      "core": [
+        "us/delaware",
+        "us/maryland",
+        "us/district-of-columbia",
+        "us/virginia",
+        "us/west-virginia",
+        "us/kentucky",
+        "us/north-carolina"
+      ],
+      "carry": [
+        "us/south-carolina",
+        "us/georgia",
+        "us/tennessee"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/us/delaware/delaware-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/maryland/maryland-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/district-of-columbia/district-of-columbia-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/virginia/virginia-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/west-virginia/west-virginia-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/kentucky/kentucky-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/north-carolina/north-carolina-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/south-carolina/south-carolina-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/georgia/georgia-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/tennessee/tennessee-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/us-mid-atlantic.poly",
+      "bbox": [
+        -89.8,
+        33.1,
+        -73.7,
+        40.7
+      ],
+      "download_mb": 2102,
+      "build_mb": 1487,
+      "neighbours": [
+        "us-great-lakes",
+        "us-northeast",
+        "us-plains",
+        "us-southeast"
+      ],
+      "est_min": 38
+    },
+    {
+      "id": "us-northeast",
+      "name": "US North-East: New England, New York, New Jersey, Pennsylvania",
+      "release": "routing-us-northeast",
+      "groups": [
+        "world",
+        "world-na",
+        "world-us"
+      ],
+      "core": [
+        "us/maine",
+        "us/new-hampshire",
+        "us/vermont",
+        "us/massachusetts",
+        "us/rhode-island",
+        "us/connecticut",
+        "us/new-york",
+        "us/new-jersey",
+        "us/pennsylvania"
+      ],
+      "carry": [
+        "us/ohio",
+        "us/delaware",
+        "us/maryland",
+        "us/west-virginia"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/us/maine/maine-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/new-hampshire/new-hampshire-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/vermont/vermont-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/massachusetts/massachusetts-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/rhode-island/rhode-island-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/connecticut/connecticut-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/new-york/new-york-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/new-jersey/new-jersey-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/pennsylvania/pennsylvania-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/ohio/ohio-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/delaware/delaware-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/maryland/maryland-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/west-virginia/west-virginia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/us-northeast.poly",
+      "bbox": [
+        -81.0,
+        38.4,
+        -66.8,
+        47.5
+      ],
+      "download_mb": 2488,
+      "build_mb": 1934,
+      "neighbours": [
+        "ca-central",
+        "ca-east",
+        "us-great-lakes",
+        "us-mid-atlantic"
+      ],
+      "est_min": 46
+    },
+    {
+      "id": "us-alaska-hawaii",
+      "name": "Alaska and Hawaii",
+      "release": "routing-us-alaska-hawaii",
+      "groups": [
+        "world",
+        "world-na",
+        "world-us"
+      ],
+      "core": [
+        "us/alaska",
+        "us/hawaii"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/us/alaska/alaska-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/hawaii/hawaii-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/us-alaska-hawaii.poly",
+      "bbox": [
+        -180.0,
+        15.9,
+        180.0,
+        73.0
+      ],
+      "download_mb": 172,
+      "build_mb": 172,
+      "neighbours": [
+        "ca-west"
+      ],
+      "est_min": 13
+    },
+    {
+      "id": "mexico",
+      "name": "Mexico",
+      "release": "routing-mexico",
+      "groups": [
+        "world",
+        "world-na"
+      ],
+      "core": [
+        "mexico"
+      ],
+      "carry": [
+        "us/arizona",
+        "us/new-mexico",
+        "guatemala",
+        "belize"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/north-america/mexico/mexico-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/arizona/arizona-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/new-mexico/new-mexico-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/guatemala/guatemala-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/belize/belize-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/mexico.poly",
+      "bbox": [
+        -132.5,
+        9.4,
+        -85.5,
+        33.0
+      ],
+      "download_mb": 1247,
+      "build_mb": 712,
+      "neighbours": [
+        "central-america",
+        "us-california",
+        "us-south-central",
+        "us-southwest"
+      ],
+      "est_min": 25
+    },
+    {
+      "id": "central-america",
+      "name": "Central America and the Caribbean",
+      "release": "routing-central-america",
+      "groups": [
+        "world",
+        "world-na"
+      ],
+      "core": [
+        "guatemala",
+        "belize",
+        "honduras",
+        "el-salvador",
+        "nicaragua",
+        "costa-rica",
+        "panama",
+        "cuba",
+        "haiti-and-domrep",
+        "jamaica",
+        "bahamas",
+        "us/puerto-rico",
+        "us/us-virgin-islands"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/central-america/guatemala/guatemala-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/belize/belize-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/honduras/honduras-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/el-salvador/el-salvador-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/nicaragua/nicaragua-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/costa-rica/costa-rica-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/panama/panama-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/cuba/cuba-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/haiti-and-domrep/haiti-and-domrep-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/jamaica/jamaica-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/bahamas/bahamas-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/puerto-rico/puerto-rico-latest.osm.pbf",
+        "https://download.geofabrik.de/north-america/us/us-virgin-islands/us-virgin-islands-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/central-america.poly",
+      "bbox": [
+        -92.8,
+        4.9,
+        -63.9,
+        28.0
+      ],
+      "download_mb": 683,
+      "build_mb": 683,
+      "neighbours": [
+        "mexico",
+        "sa-north"
+      ],
+      "est_min": 22
+    },
+    {
+      "id": "br-south",
+      "name": "Brazil south and centre-west",
+      "release": "routing-br-south",
+      "groups": [
+        "world",
+        "world-sa",
+        "world-br"
+      ],
+      "core": [
+        "sul",
+        "centro-oeste"
+      ],
+      "carry": [
+        "bolivia"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/south-america/brazil/sul/sul-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/centro-oeste/centro-oeste-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/bolivia/bolivia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/br-south.poly",
+      "bbox": [
+        -61.7,
+        -34.9,
+        -44.2,
+        -7.3
+      ],
+      "download_mb": 826,
+      "build_mb": 657,
+      "neighbours": [
+        "br-northeast",
+        "br-southeast",
+        "sa-andes",
+        "sa-south"
+      ],
+      "est_min": 22
+    },
+    {
+      "id": "br-southeast",
+      "name": "Brazil south-east: Sao Paulo, Rio, Minas Gerais",
+      "release": "routing-br-southeast",
+      "groups": [
+        "world",
+        "world-sa",
+        "world-br"
+      ],
+      "core": [
+        "sudeste"
+      ],
+      "carry": [
+        "sul",
+        "centro-oeste",
+        "nordeste"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/south-america/brazil/sudeste/sudeste-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/sul/sul-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/centro-oeste/centro-oeste-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/nordeste/nordeste-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/br-southeast.poly",
+      "bbox": [
+        -53.5,
+        -25.9,
+        -28.2,
+        -13.9
+      ],
+      "download_mb": 1965,
+      "build_mb": 899,
+      "neighbours": [
+        "br-northeast",
+        "br-south"
+      ],
+      "est_min": 31
+    },
+    {
+      "id": "br-northeast",
+      "name": "Brazil north and north-east",
+      "release": "routing-br-northeast",
+      "groups": [
+        "world",
+        "world-sa",
+        "world-br"
+      ],
+      "core": [
+        "nordeste",
+        "norte"
+      ],
+      "carry": [
+        "centro-oeste"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/south-america/brazil/nordeste/nordeste-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/norte/norte-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/centro-oeste/centro-oeste-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/br-northeast.poly",
+      "bbox": [
+        -74.1,
+        -18.6,
+        -28.4,
+        5.6
+      ],
+      "download_mb": 821,
+      "build_mb": 629,
+      "neighbours": [
+        "br-south",
+        "br-southeast",
+        "sa-andes",
+        "sa-north"
+      ],
+      "est_min": 22
+    },
+    {
+      "id": "sa-north",
+      "name": "Colombia, Venezuela, Ecuador and the Guianas",
+      "release": "routing-sa-north",
+      "groups": [
+        "world",
+        "world-sa"
+      ],
+      "core": [
+        "colombia",
+        "venezuela",
+        "ecuador",
+        "guyana",
+        "suriname"
+      ],
+      "carry": [
+        "panama",
+        "norte",
+        "peru"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/south-america/colombia/colombia-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/venezuela/venezuela-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/ecuador/ecuador-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/guyana/guyana-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/suriname/suriname-latest.osm.pbf",
+        "https://download.geofabrik.de/central-america/panama/panama-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/norte/norte-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/peru/peru-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/sa-north.poly",
+      "bbox": [
+        -93.6,
+        -5.4,
+        -53.3,
+        16.5
+      ],
+      "download_mb": 1088,
+      "build_mb": 654,
+      "neighbours": [
+        "br-northeast",
+        "central-america",
+        "sa-andes"
+      ],
+      "est_min": 23
+    },
+    {
+      "id": "sa-andes",
+      "name": "Peru and Bolivia",
+      "release": "routing-sa-andes",
+      "groups": [
+        "world",
+        "world-sa"
+      ],
+      "core": [
+        "peru",
+        "bolivia"
+      ],
+      "carry": [
+        "norte"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/south-america/peru/peru-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/bolivia/bolivia-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/norte/norte-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/sa-andes.poly",
+      "bbox": [
+        -86.1,
+        -23.0,
+        -57.4,
+        0.1
+      ],
+      "download_mb": 598,
+      "build_mb": 441,
+      "neighbours": [
+        "br-northeast",
+        "br-south",
+        "sa-north",
+        "sa-south"
+      ],
+      "est_min": 18
+    },
+    {
+      "id": "sa-south",
+      "name": "Argentina, Chile, Uruguay and Paraguay",
+      "release": "routing-sa-south",
+      "groups": [
+        "world",
+        "world-sa"
+      ],
+      "core": [
+        "argentina",
+        "chile",
+        "uruguay",
+        "paraguay"
+      ],
+      "carry": [
+        "sul",
+        "centro-oeste",
+        "peru",
+        "bolivia"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/south-america/argentina/argentina-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/chile/chile-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/uruguay/uruguay-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/paraguay/paraguay-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/sul/sul-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/centro-oeste/centro-oeste-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/peru/peru-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/bolivia/bolivia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/sa-south.poly",
+      "bbox": [
+        -113.3,
+        -58.5,
+        -52.3,
+        -17.1
+      ],
+      "download_mb": 2092,
+      "build_mb": 1061,
+      "neighbours": [
+        "br-south",
+        "sa-andes"
+      ],
+      "est_min": 33
+    },
+    {
+      "id": "af-maghreb",
+      "name": "Morocco, Algeria, Tunisia, Libya, Mauritania, Canary Islands",
+      "release": "routing-af-maghreb",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "morocco",
+        "algeria",
+        "tunisia",
+        "libya",
+        "mauritania",
+        "canary-islands"
+      ],
+      "carry": [
+        "andalucia",
+        "mali",
+        "niger",
+        "senegal-and-gambia"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/morocco/morocco-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/algeria/algeria-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/tunisia/tunisia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/mauritania/mauritania-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/canary-islands/canary-islands-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/spain/andalucia/andalucia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/mali/mali-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/niger/niger-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/senegal-and-gambia/senegal-and-gambia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-maghreb.poly",
+      "bbox": [
+        -19.0,
+        14.3,
+        25.4,
+        37.8
+      ],
+      "download_mb": 1366,
+      "build_mb": 866,
+      "neighbours": [
+        "af-central",
+        "af-northeast",
+        "af-west",
+        "iberia"
+      ],
+      "est_min": 27
+    },
+    {
+      "id": "af-northeast",
+      "name": "Egypt, Sudan, Ethiopia and the Horn",
+      "release": "routing-af-northeast",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "egypt",
+        "sudan",
+        "south-sudan",
+        "eritrea",
+        "djibouti",
+        "ethiopia",
+        "somalia"
+      ],
+      "carry": [
+        "libya",
+        "israel-and-palestine",
+        "jordan"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/egypt/egypt-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/sudan/sudan-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/south-sudan/south-sudan-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/eritrea/eritrea-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/djibouti/djibouti-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/ethiopia/ethiopia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/somalia/somalia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/israel-and-palestine/israel-and-palestine-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/jordan/jordan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-northeast.poly",
+      "bbox": [
+        21.7,
+        -1.9,
+        52.5,
+        32.6
+      ],
+      "download_mb": 1105,
+      "build_mb": 907,
+      "neighbours": [
+        "af-central",
+        "af-east",
+        "af-maghreb",
+        "levant-iraq"
+      ],
+      "est_min": 26
+    },
+    {
+      "id": "af-east",
+      "name": "Kenya, Uganda, Tanzania, Rwanda, Burundi",
+      "release": "routing-af-east",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "kenya",
+        "uganda",
+        "tanzania",
+        "rwanda",
+        "burundi"
+      ],
+      "carry": [
+        "south-sudan",
+        "ethiopia",
+        "somalia",
+        "congo-democratic-republic",
+        "zambia",
+        "malawi",
+        "mozambique"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/kenya/kenya-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/uganda/uganda-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/tanzania/tanzania-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/rwanda/rwanda-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/burundi/burundi-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/south-sudan/south-sudan-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/ethiopia/ethiopia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/somalia/somalia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/congo-democratic-republic/congo-democratic-republic-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/zambia/zambia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/malawi/malawi-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/mozambique/mozambique-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-east.poly",
+      "bbox": [
+        28.5,
+        -12.1,
+        42.3,
+        5.0
+      ],
+      "download_mb": 3081,
+      "build_mb": 1608,
+      "neighbours": [
+        "af-central",
+        "af-northeast",
+        "af-south"
+      ],
+      "est_min": 45
+    },
+    {
+      "id": "af-west",
+      "name": "West Africa",
+      "release": "routing-af-west",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "nigeria",
+        "benin",
+        "togo",
+        "ghana",
+        "ivory-coast",
+        "burkina-faso",
+        "mali",
+        "niger",
+        "senegal-and-gambia",
+        "guinea",
+        "guinea-bissau",
+        "sierra-leone",
+        "liberia",
+        "cape-verde"
+      ],
+      "carry": [
+        "cameroon",
+        "chad",
+        "equatorial-guinea"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/nigeria/nigeria-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/benin/benin-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/togo/togo-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/ghana/ghana-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/ivory-coast/ivory-coast-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/burkina-faso/burkina-faso-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/mali/mali-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/niger/niger-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/senegal-and-gambia/senegal-and-gambia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/guinea/guinea-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/guinea-bissau/guinea-bissau-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/sierra-leone/sierra-leone-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/liberia/liberia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/cape-verde/cape-verde-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/cameroon/cameroon-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/chad/chad-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/equatorial-guinea/equatorial-guinea-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-west.poly",
+      "bbox": [
+        -26.4,
+        -0.7,
+        16.4,
+        25.1
+      ],
+      "download_mb": 2077,
+      "build_mb": 1747,
+      "neighbours": [
+        "af-central",
+        "af-maghreb"
+      ],
+      "est_min": 41
+    },
+    {
+      "id": "af-central",
+      "name": "Central Africa and Angola",
+      "release": "routing-af-central",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "cameroon",
+        "chad",
+        "central-african-republic",
+        "congo-democratic-republic",
+        "congo-brazzaville",
+        "gabon",
+        "equatorial-guinea",
+        "angola",
+        "sao-tome-and-principe"
+      ],
+      "carry": [
+        "libya",
+        "sudan",
+        "south-sudan",
+        "namibia",
+        "botswana",
+        "zambia"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/cameroon/cameroon-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/chad/chad-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/central-african-republic/central-african-republic-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/congo-democratic-republic/congo-democratic-republic-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/congo-brazzaville/congo-brazzaville-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/gabon/gabon-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/equatorial-guinea/equatorial-guinea-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/angola/angola-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/sao-tome-and-principe/sao-tome-and-principe-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/sudan/sudan-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/south-sudan/south-sudan-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/namibia/namibia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/botswana/botswana-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/zambia/zambia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-central.poly",
+      "bbox": [
+        5.1,
+        -18.4,
+        31.4,
+        23.9
+      ],
+      "download_mb": 1853,
+      "build_mb": 1097,
+      "neighbours": [
+        "af-east",
+        "af-maghreb",
+        "af-northeast",
+        "af-south",
+        "af-west"
+      ],
+      "est_min": 32
+    },
+    {
+      "id": "af-south",
+      "name": "Southern Africa and Madagascar",
+      "release": "routing-af-south",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "south-africa-and-lesotho",
+        "swaziland",
+        "namibia",
+        "botswana",
+        "zimbabwe",
+        "zambia",
+        "malawi",
+        "mozambique",
+        "madagascar",
+        "mauritius",
+        "comores",
+        "seychelles"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/south-africa-and-lesotho/south-africa-and-lesotho-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/swaziland/swaziland-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/namibia/namibia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/botswana/botswana-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/zimbabwe/zimbabwe-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/zambia/zambia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/malawi/malawi-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/mozambique/mozambique-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/madagascar/madagascar-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/mauritius/mauritius-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/comores/comores-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/seychelles/seychelles-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-south.poly",
+      "bbox": [
+        9.7,
+        -47.6,
+        64.7,
+        -3.1
+      ],
+      "download_mb": 1986,
+      "build_mb": 1986,
+      "neighbours": [
+        "af-central",
+        "af-east"
+      ],
+      "est_min": 44
+    },
+    {
+      "id": "ru-urals",
+      "name": "Russia: Urals",
+      "release": "routing-ru-urals",
+      "groups": [
+        "world",
+        "world-as",
+        "world-ru"
+      ],
+      "core": [
+        "ural-fed-district"
+      ],
+      "carry": [
+        "northwestern-fed-district",
+        "volga-fed-district",
+        "kazakhstan"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/ural-fed-district/ural-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/northwestern-fed-district/northwestern-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/volga-fed-district/volga-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/kazakhstan/kazakhstan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ru-urals.poly",
+      "bbox": [
+        56.4,
+        51.5,
+        86.1,
+        75.0
+      ],
+      "download_mb": 2075,
+      "build_mb": 479,
+      "neighbours": [
+        "central-asia",
+        "ru-siberia",
+        "russia-south",
+        "russia-west"
+      ],
+      "est_min": 26
+    },
+    {
+      "id": "ru-siberia",
+      "name": "Russia: Siberia",
+      "release": "routing-ru-siberia",
+      "groups": [
+        "world",
+        "world-as",
+        "world-ru"
+      ],
+      "core": [
+        "siberian-fed-district"
+      ],
+      "carry": [
+        "ural-fed-district",
+        "far-eastern-fed-district",
+        "inner-mongolia",
+        "heilongjiang",
+        "xinjiang",
+        "kazakhstan",
+        "mongolia"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/siberian-fed-district/siberian-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/ural-fed-district/ural-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/far-eastern-fed-district/far-eastern-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/heilongjiang/heilongjiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/kazakhstan/kazakhstan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/mongolia/mongolia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ru-siberia.poly",
+      "bbox": [
+        69.5,
+        48.7,
+        147.7,
+        81.9
+      ],
+      "download_mb": 1824,
+      "build_mb": 649,
+      "neighbours": [
+        "central-asia",
+        "cn-north",
+        "cn-west",
+        "ru-far-east",
+        "ru-urals"
+      ],
+      "est_min": 27
+    },
+    {
+      "id": "ru-far-east",
+      "name": "Russia: Far East",
+      "release": "routing-ru-far-east",
+      "groups": [
+        "world",
+        "world-as",
+        "world-ru"
+      ],
+      "core": [
+        "far-eastern-fed-district"
+      ],
+      "carry": [
+        "inner-mongolia",
+        "jilin",
+        "heilongjiang",
+        "north-korea"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/far-eastern-fed-district/far-eastern-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/jilin/jilin-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/heilongjiang/heilongjiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/north-korea/north-korea-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ru-far-east.poly",
+      "bbox": [
+        -180.0,
+        37.3,
+        180.0,
+        82.0
+      ],
+      "download_mb": 613,
+      "build_mb": 428,
+      "neighbours": [
+        "cn-north",
+        "korea",
+        "ru-siberia"
+      ],
+      "est_min": 18
+    },
+    {
+      "id": "cn-north",
+      "name": "China north and north-east",
+      "release": "routing-cn-north",
+      "groups": [
+        "world",
+        "world-as",
+        "world-cn"
+      ],
+      "core": [
+        "beijing",
+        "tianjin",
+        "hebei",
+        "shanxi",
+        "inner-mongolia",
+        "liaoning",
+        "jilin",
+        "heilongjiang",
+        "shandong",
+        "henan"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/china/beijing/beijing-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/tianjin/tianjin-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/hebei/hebei-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/shanxi/shanxi-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/liaoning/liaoning-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/jilin/jilin-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/heilongjiang/heilongjiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/shandong/shandong-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/henan/henan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/cn-north.poly",
+      "bbox": [
+        97.1,
+        31.3,
+        134.8,
+        53.7
+      ],
+      "download_mb": 459,
+      "build_mb": 459,
+      "neighbours": [
+        "central-asia",
+        "cn-southeast",
+        "cn-west",
+        "korea",
+        "ru-far-east",
+        "ru-siberia"
+      ],
+      "est_min": 18
+    },
+    {
+      "id": "cn-southeast",
+      "name": "China east and south",
+      "release": "routing-cn-southeast",
+      "groups": [
+        "world",
+        "world-as",
+        "world-cn"
+      ],
+      "core": [
+        "shanghai",
+        "jiangsu",
+        "zhejiang",
+        "anhui",
+        "fujian",
+        "jiangxi",
+        "hubei",
+        "hunan",
+        "guangdong",
+        "guangxi",
+        "hainan",
+        "hong-kong",
+        "macau"
+      ],
+      "carry": [
+        "shandong",
+        "henan"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/china/shanghai/shanghai-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/jiangsu/jiangsu-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/zhejiang/zhejiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/anhui/anhui-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/fujian/fujian-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/jiangxi/jiangxi-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/hubei/hubei-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/hunan/hunan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/guangdong/guangdong-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/guangxi/guangxi-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/hainan/hainan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/hong-kong/hong-kong-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/macau/macau-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/shandong/shandong-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/henan/henan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/cn-southeast.poly",
+      "bbox": [
+        104.4,
+        14.3,
+        123.9,
+        35.9
+      ],
+      "download_mb": 859,
+      "build_mb": 755,
+      "neighbours": [
+        "cn-north",
+        "cn-west",
+        "sea-mainland",
+        "taiwan"
+      ],
+      "est_min": 23
+    },
+    {
+      "id": "cn-west",
+      "name": "China west and south-west",
+      "release": "routing-cn-west",
+      "groups": [
+        "world",
+        "world-as",
+        "world-cn"
+      ],
+      "core": [
+        "shaanxi",
+        "gansu",
+        "ningxia",
+        "qinghai",
+        "xinjiang",
+        "tibet",
+        "sichuan",
+        "chongqing",
+        "guizhou",
+        "yunnan"
+      ],
+      "carry": [
+        "shanxi",
+        "inner-mongolia",
+        "henan",
+        "hubei",
+        "hunan",
+        "guangxi"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/china/shaanxi/shaanxi-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/gansu/gansu-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/ningxia/ningxia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/qinghai/qinghai-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/tibet/tibet-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/sichuan/sichuan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/chongqing/chongqing-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/guizhou/guizhou-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/yunnan/yunnan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/shanxi/shanxi-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/henan/henan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/hubei/hubei-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/hunan/hunan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/guangxi/guangxi-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/cn-west.poly",
+      "bbox": [
+        73.4,
+        21.0,
+        111.7,
+        49.3
+      ],
+      "download_mb": 896,
+      "build_mb": 634,
+      "neighbours": [
+        "central-asia",
+        "cn-north",
+        "cn-southeast",
+        "himalaya-bengal",
+        "in-central-west",
+        "in-east",
+        "in-north",
+        "pakistan-afghan",
+        "ru-siberia",
+        "sea-mainland"
+      ],
+      "est_min": 22
+    },
+    {
+      "id": "japan",
+      "name": "Japan",
+      "release": "routing-japan",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "japan"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/japan/japan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/japan.poly",
+      "bbox": [
+        122.5,
+        20.0,
+        154.5,
+        45.9
+      ],
+      "download_mb": 2597,
+      "build_mb": 2597,
+      "neighbours": [],
+      "est_min": 54
+    },
+    {
+      "id": "korea",
+      "name": "South and North Korea",
+      "release": "routing-korea",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "south-korea",
+        "north-korea"
+      ],
+      "carry": [
+        "liaoning",
+        "jilin"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/south-korea/south-korea-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/north-korea/north-korea-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/liaoning/liaoning-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/jilin/jilin-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/korea.poly",
+      "bbox": [
+        123.2,
+        32.3,
+        132.4,
+        43.4
+      ],
+      "download_mb": 447,
+      "build_mb": 395,
+      "neighbours": [
+        "cn-north",
+        "ru-far-east"
+      ],
+      "est_min": 17
+    },
+    {
+      "id": "taiwan",
+      "name": "Taiwan",
+      "release": "routing-taiwan",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "taiwan"
+      ],
+      "carry": [
+        "fujian"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/taiwan/taiwan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/fujian/fujian-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/taiwan.poly",
+      "bbox": [
+        117.7,
+        20.7,
+        123.0,
+        26.9
+      ],
+      "download_mb": 382,
+      "build_mb": 344,
+      "neighbours": [
+        "cn-southeast"
+      ],
+      "est_min": 16
+    },
+    {
+      "id": "in-north",
+      "name": "India north",
+      "release": "routing-in-north",
+      "groups": [
+        "world",
+        "world-as",
+        "world-in"
+      ],
+      "core": [
+        "northern-zone"
+      ],
+      "carry": [
+        "xinjiang",
+        "tibet",
+        "pakistan"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/india/northern-zone/northern-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/tibet/tibet-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/pakistan/pakistan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/in-north.poly",
+      "bbox": [
+        69.0,
+        23.0,
+        79.9,
+        36.1
+      ],
+      "download_mb": 486,
+      "build_mb": 244,
+      "neighbours": [
+        "cn-west",
+        "in-central-west",
+        "pakistan-afghan"
+      ],
+      "est_min": 15
+    },
+    {
+      "id": "in-central-west",
+      "name": "India west and centre",
+      "release": "routing-in-central-west",
+      "groups": [
+        "world",
+        "world-as",
+        "world-in"
+      ],
+      "core": [
+        "western-zone",
+        "central-zone"
+      ],
+      "carry": [
+        "tibet",
+        "northern-zone",
+        "southern-zone",
+        "eastern-zone",
+        "pakistan"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/india/western-zone/western-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/india/central-zone/central-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/tibet/tibet-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/india/northern-zone/northern-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/india/eastern-zone/eastern-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/pakistan/pakistan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/in-central-west.poly",
+      "bbox": [
+        67.3,
+        14.0,
+        85.0,
+        31.9
+      ],
+      "download_mb": 1826,
+      "build_mb": 667,
+      "neighbours": [
+        "cn-west",
+        "himalaya-bengal",
+        "in-east",
+        "in-north",
+        "in-south",
+        "pakistan-afghan"
+      ],
+      "est_min": 27
+    },
+    {
+      "id": "in-south",
+      "name": "India south",
+      "release": "routing-in-south",
+      "groups": [
+        "world",
+        "world-as",
+        "world-in"
+      ],
+      "core": [
+        "southern-zone"
+      ],
+      "carry": [
+        "eastern-zone"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/india/eastern-zone/eastern-zone-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/in-south.poly",
+      "bbox": [
+        70.2,
+        5.9,
+        95.6,
+        20.0
+      ],
+      "download_mb": 811,
+      "build_mb": 574,
+      "neighbours": [
+        "in-central-west",
+        "in-east"
+      ],
+      "est_min": 21
+    },
+    {
+      "id": "in-east",
+      "name": "India east and north-east",
+      "release": "routing-in-east",
+      "groups": [
+        "world",
+        "world-as",
+        "world-in"
+      ],
+      "core": [
+        "eastern-zone",
+        "north-eastern-zone"
+      ],
+      "carry": [
+        "tibet"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/india/eastern-zone/eastern-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/india/north-eastern-zone/north-eastern-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/tibet/tibet-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/in-east.poly",
+      "bbox": [
+        81.3,
+        17.7,
+        97.7,
+        29.8
+      ],
+      "download_mb": 410,
+      "build_mb": 361,
+      "neighbours": [
+        "cn-west",
+        "himalaya-bengal",
+        "in-central-west",
+        "in-south",
+        "sea-mainland"
+      ],
+      "est_min": 16
+    },
+    {
+      "id": "himalaya-bengal",
+      "name": "Nepal, Bhutan and Bangladesh",
+      "release": "routing-himalaya-bengal",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "nepal",
+        "bhutan",
+        "bangladesh"
+      ],
+      "carry": [
+        "tibet",
+        "central-zone",
+        "eastern-zone",
+        "north-eastern-zone",
+        "myanmar"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/nepal/nepal-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/bhutan/bhutan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/bangladesh/bangladesh-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/tibet/tibet-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/india/central-zone/central-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/india/eastern-zone/eastern-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/india/north-eastern-zone/north-eastern-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/myanmar/myanmar-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/himalaya-bengal.poly",
+      "bbox": [
+        79.6,
+        18.5,
+        93.1,
+        30.8
+      ],
+      "download_mb": 1850,
+      "build_mb": 876,
+      "neighbours": [
+        "cn-west",
+        "in-central-west",
+        "in-east",
+        "sea-mainland"
+      ],
+      "est_min": 30
+    },
+    {
+      "id": "pakistan-afghan",
+      "name": "Pakistan and Afghanistan",
+      "release": "routing-pakistan-afghan",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "pakistan",
+        "afghanistan"
+      ],
+      "carry": [
+        "xinjiang",
+        "iran",
+        "uzbekistan",
+        "tajikistan",
+        "turkmenistan"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/pakistan/pakistan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/afghanistan/afghanistan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/iran/iran-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/uzbekistan/uzbekistan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/tajikistan/tajikistan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/turkmenistan/turkmenistan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/pakistan-afghan.poly",
+      "bbox": [
+        60.1,
+        23.3,
+        77.5,
+        38.9
+      ],
+      "download_mb": 753,
+      "build_mb": 297,
+      "neighbours": [
+        "central-asia",
+        "cn-west",
+        "in-central-west",
+        "in-north",
+        "iran"
+      ],
+      "est_min": 17
+    },
+    {
+      "id": "sri-lanka",
+      "name": "Sri Lanka and Maldives",
+      "release": "routing-sri-lanka",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "sri-lanka",
+        "maldives"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/sri-lanka/sri-lanka-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/maldives/maldives-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/sri-lanka.poly",
+      "bbox": [
+        71.7,
+        -1.4,
+        82.7,
+        10.1
+      ],
+      "download_mb": 149,
+      "build_mb": 149,
+      "neighbours": [],
+      "est_min": 13
+    },
+    {
+      "id": "sea-mainland",
+      "name": "Thailand, Vietnam, Cambodia, Laos, Myanmar",
+      "release": "routing-sea-mainland",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "thailand",
+        "vietnam",
+        "cambodia",
+        "laos",
+        "myanmar"
+      ],
+      "carry": [
+        "guangxi",
+        "tibet",
+        "yunnan",
+        "north-eastern-zone",
+        "malaysia-singapore-brunei"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/thailand/thailand-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/vietnam/vietnam-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/cambodia/cambodia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/laos/laos-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/myanmar/myanmar-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/guangxi/guangxi-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/tibet/tibet-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/yunnan/yunnan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/india/north-eastern-zone/north-eastern-zone-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/malaysia-singapore-brunei/malaysia-singapore-brunei-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/sea-mainland.poly",
+      "bbox": [
+        90.6,
+        5.2,
+        114.7,
+        28.9
+      ],
+      "download_mb": 1625,
+      "build_mb": 1106,
+      "neighbours": [
+        "cn-southeast",
+        "cn-west",
+        "himalaya-bengal",
+        "in-east",
+        "my-sumatra"
+      ],
+      "est_min": 31
+    },
+    {
+      "id": "my-sumatra",
+      "name": "Malaysia, Singapore, Brunei and Sumatra",
+      "release": "routing-my-sumatra",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "malaysia-singapore-brunei",
+        "sumatra"
+      ],
+      "carry": [
+        "kalimantan"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/malaysia-singapore-brunei/malaysia-singapore-brunei-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/indonesia/sumatra/sumatra-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/indonesia/kalimantan/kalimantan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/my-sumatra.poly",
+      "bbox": [
+        92.7,
+        -7.2,
+        119.7,
+        7.8
+      ],
+      "download_mb": 687,
+      "build_mb": 556,
+      "neighbours": [
+        "id-east",
+        "id-java",
+        "sea-mainland"
+      ],
+      "est_min": 20
+    },
+    {
+      "id": "id-java",
+      "name": "Java, Bali and Nusa Tenggara",
+      "release": "routing-id-java",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "java",
+        "nusa-tenggara"
+      ],
+      "carry": [
+        "sumatra",
+        "east-timor"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/indonesia/java/java-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/indonesia/nusa-tenggara/nusa-tenggara-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/indonesia/sumatra/sumatra-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/east-timor/east-timor-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/id-java.poly",
+      "bbox": [
+        103.8,
+        -11.6,
+        128.4,
+        -3.9
+      ],
+      "download_mb": 1380,
+      "build_mb": 1101,
+      "neighbours": [
+        "id-east",
+        "my-sumatra"
+      ],
+      "est_min": 30
+    },
+    {
+      "id": "id-east",
+      "name": "Kalimantan, Sulawesi, Maluku, Papua, East Timor",
+      "release": "routing-id-east",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "kalimantan",
+        "sulawesi",
+        "maluku",
+        "papua",
+        "east-timor"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/indonesia/kalimantan/kalimantan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/indonesia/sulawesi/sulawesi-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/indonesia/maluku/maluku-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/indonesia/papua/papua-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/east-timor/east-timor-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/id-east.poly",
+      "bbox": [
+        104.9,
+        -9.7,
+        141.1,
+        6.0
+      ],
+      "download_mb": 388,
+      "build_mb": 388,
+      "neighbours": [
+        "id-java",
+        "melanesia",
+        "my-sumatra"
+      ],
+      "est_min": 17
+    },
+    {
+      "id": "philippines",
+      "name": "Philippines",
+      "release": "routing-philippines",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "philippines"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/philippines/philippines-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/philippines.poly",
+      "bbox": [
+        112.1,
+        4.3,
+        127.1,
+        21.6
+      ],
+      "download_mb": 618,
+      "build_mb": 618,
+      "neighbours": [],
+      "est_min": 21
+    },
+    {
+      "id": "levant-iraq",
+      "name": "Israel, Palestine, Jordan, Lebanon, Syria, Iraq",
+      "release": "routing-levant-iraq",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "israel-and-palestine",
+        "jordan",
+        "lebanon",
+        "syria",
+        "iraq"
+      ],
+      "carry": [
+        "turkey"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/israel-and-palestine/israel-and-palestine-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/jordan/jordan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/lebanon/lebanon-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/syria/syria-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/iraq/iraq-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/turkey/turkey-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/levant-iraq.poly",
+      "bbox": [
+        34.0,
+        29.0,
+        49.6,
+        37.8
+      ],
+      "download_mb": 1044,
+      "build_mb": 413,
+      "neighbours": [
+        "af-northeast",
+        "arabia",
+        "iran",
+        "tr"
+      ],
+      "est_min": 20
+    },
+    {
+      "id": "arabia",
+      "name": "Arabian Peninsula",
+      "release": "routing-arabia",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "gcc-states",
+        "yemen"
+      ],
+      "carry": [
+        "jordan",
+        "iraq"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/gcc-states/gcc-states-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/yemen/yemen-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/jordan/jordan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/iraq/iraq-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/arabia.poly",
+      "bbox": [
+        34.4,
+        11.3,
+        61.0,
+        32.6
+      ],
+      "download_mb": 428,
+      "build_mb": 324,
+      "neighbours": [
+        "levant-iraq"
+      ],
+      "est_min": 16
+    },
+    {
+      "id": "iran",
+      "name": "Iran",
+      "release": "routing-iran",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "iran"
+      ],
+      "carry": [
+        "turkey",
+        "armenia",
+        "azerbaijan",
+        "iraq",
+        "turkmenistan"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/iran/iran-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/turkey/turkey-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/armenia/armenia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/azerbaijan/azerbaijan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/iraq/iraq-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/turkmenistan/turkmenistan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/iran.poly",
+      "bbox": [
+        43.6,
+        24.0,
+        63.4,
+        40.2
+      ],
+      "download_mb": 1109,
+      "build_mb": 268,
+      "neighbours": [
+        "caucasus",
+        "central-asia",
+        "levant-iraq",
+        "pakistan-afghan",
+        "tr"
+      ],
+      "est_min": 19
+    },
+    {
+      "id": "central-asia",
+      "name": "Central Asia and Mongolia",
+      "release": "routing-central-asia",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "kazakhstan",
+        "uzbekistan",
+        "kyrgyzstan",
+        "tajikistan",
+        "turkmenistan",
+        "mongolia"
+      ],
+      "carry": [
+        "south-fed-district",
+        "volga-fed-district",
+        "inner-mongolia",
+        "gansu",
+        "xinjiang"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/kazakhstan/kazakhstan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/uzbekistan/uzbekistan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/kyrgyzstan/kyrgyzstan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/tajikistan/tajikistan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/turkmenistan/turkmenistan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/mongolia/mongolia-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/south-fed-district/south-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/volga-fed-district/volga-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/gansu/gansu-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/central-asia.poly",
+      "bbox": [
+        45.8,
+        35.1,
+        120.6,
+        55.5
+      ],
+      "download_mb": 1833,
+      "build_mb": 661,
+      "neighbours": [
+        "cn-north",
+        "cn-west",
+        "iran",
+        "pakistan-afghan",
+        "ru-siberia",
+        "ru-urals",
+        "russia-south"
+      ],
+      "est_min": 27
+    },
+    {
+      "id": "au-east",
+      "name": "Australia east: Queensland, New South Wales, Victoria, Tasmania",
+      "release": "routing-au-east",
+      "groups": [
+        "world",
+        "world-oc"
+      ],
+      "core": [
+        "queensland",
+        "new-south-wales",
+        "act",
+        "victoria",
+        "tasmania"
+      ],
+      "carry": [
+        "south-australia",
+        "northern-territory"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/australia-oceania/australia/queensland/queensland-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/australia/new-south-wales/new-south-wales-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/australia/act/act-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/australia/victoria/victoria-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/australia/tasmania/tasmania-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/australia/south-australia/south-australia-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/australia/northern-territory/northern-territory-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/au-east.poly",
+      "bbox": [
+        137.6,
+        -56.9,
+        161.7,
+        -8.8
+      ],
+      "download_mb": 883,
+      "build_mb": 800,
+      "neighbours": [
+        "au-west"
+      ],
+      "est_min": 24
+    },
+    {
+      "id": "au-west",
+      "name": "Australia west and centre: Western Australia, South Australia, Northern Territory",
+      "release": "routing-au-west",
+      "groups": [
+        "world",
+        "world-oc"
+      ],
+      "core": [
+        "western-australia",
+        "south-australia",
+        "northern-territory"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/australia-oceania/australia/western-australia/western-australia-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/australia/south-australia/south-australia-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/australia/northern-territory/northern-territory-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/au-west.poly",
+      "bbox": [
+        109.9,
+        -41.2,
+        141.0,
+        -9.9
+      ],
+      "download_mb": 204,
+      "build_mb": 204,
+      "neighbours": [
+        "au-east"
+      ],
+      "est_min": 13
+    },
+    {
+      "id": "nz",
+      "name": "New Zealand",
+      "release": "routing-nz",
+      "groups": [
+        "world",
+        "world-oc"
+      ],
+      "core": [
+        "new-zealand"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/australia-oceania/new-zealand/new-zealand-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/nz.poly",
+      "bbox": [
+        -180.0,
+        -56.8,
+        180.0,
+        -28.4
+      ],
+      "download_mb": 409,
+      "build_mb": 409,
+      "neighbours": [],
+      "est_min": 17
+    },
+    {
+      "id": "melanesia",
+      "name": "Papua New Guinea, Solomon Islands, Vanuatu, New Caledonia, Fiji",
+      "release": "routing-melanesia",
+      "groups": [
+        "world",
+        "world-oc"
+      ],
+      "core": [
+        "papua-new-guinea",
+        "solomon-islands",
+        "vanuatu",
+        "new-caledonia",
+        "fiji"
+      ],
+      "carry": [
+        "papua"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/australia-oceania/papua-new-guinea/papua-new-guinea-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/solomon-islands/solomon-islands-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/vanuatu/vanuatu-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/new-caledonia/new-caledonia-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/fiji/fiji-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/indonesia/papua/papua-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/melanesia.poly",
+      "bbox": [
+        -180.0,
+        -25.1,
+        180.0,
+        2.6
+      ],
+      "download_mb": 143,
+      "build_mb": 108,
+      "neighbours": [
+        "id-east"
+      ],
+      "est_min": 12
+    },
+    {
+      "id": "pacific-islands",
+      "name": "Polynesia, Micronesia and the small Pacific states",
+      "release": "routing-pacific-islands",
+      "groups": [
+        "world",
+        "world-oc"
+      ],
+      "core": [
+        "polynesie-francaise",
+        "samoa",
+        "american-oceania",
+        "tonga",
+        "kiribati",
+        "micronesia",
+        "marshall-islands",
+        "palau",
+        "nauru",
+        "cook-islands",
+        "niue",
+        "tuvalu",
+        "tokelau",
+        "wallis-et-futuna"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/australia-oceania/polynesie-francaise/polynesie-francaise-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/samoa/samoa-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/american-oceania/american-oceania-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/tonga/tonga-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/kiribati/kiribati-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/micronesia/micronesia-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/marshall-islands/marshall-islands-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/palau/palau-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/nauru/nauru-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/cook-islands/cook-islands-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/niue/niue-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/tuvalu/tuvalu-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/tokelau/tokelau-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/wallis-et-futuna/wallis-et-futuna-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/pacific-islands.poly",
+      "bbox": [
+        -180.0,
+        -31.6,
+        180.0,
+        22.1
+      ],
+      "download_mb": 41,
+      "build_mb": 41,
+      "neighbours": [],
+      "est_min": 11
+    },
+    {
       "id": "planet",
       "name": "World",
       "release": "routing-planet",
@@ -1049,18 +3740,56 @@
     }
   ],
   "overlap_exceptions": {
+    "af-maghreb/af-west": "land border, strip 73 km wide; 10 of 15503 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "af-northeast/arabia": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "alps/czechia-slovakia": "not neighbours: a sliver of the Alps outline near Vienna meets the Slovak strip; austria-hungary joins both",
     "alps/it": "the Alps outline (Geofabrik) is narrow on the Trieste karst; the overlap is wide everywhere else",
     "alps/switzerland": "the Alps outline (Geofabrik) leaves out the Geneva basin; Switzerland lies inside both elsewhere",
+    "arabia/iran": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "au-east/au-west": "land border, strip 100 km wide; 11 of 9139 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "au-east/melanesia": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "balkans/it": "Apulia is in both; the other thin places are the Adriatic sea off Venice and Trieste",
     "balkans/tr": "the land border (Thrace) is wide; the thin places are the Aegean sea off Rhodes and Kos",
     "benelux/uk-ireland": "they meet only at sea (no road crosses): the thin places are water",
+    "br-northeast/br-south": "land border, strip 78 km wide; 15 of 9290 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "br-northeast/sa-andes": "land border, strip 59 km wide; 24 of 8413 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "br-northeast/sa-north": "land border, strip 86 km wide; 24 of 12195 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "ca-central/ca-north": "land border, strip 100 km wide; 243 of 10991 places (2%) are thin, where the strip tapers at a coast or where a third area starts",
+    "ca-east/ca-north": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "ca-north/greenland": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "caucasus/iran": "land border, strip 46 km wide; 34 of 1665 places (2%) are thin, where the strip tapers at a coast or where a third area starts",
+    "central-america/sa-north": "land border, strip 45 km wide; 68 of 971 places (7%) are thin, where the strip tapers at a coast or where a third area starts",
+    "central-asia/russia-south": "land border, strip 63 km wide; 16 of 6512 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "cn-north/ru-far-east": "land border, strip 93 km wide; 20 of 8773 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "cn-southeast/cn-west": "land border, strip 71 km wide; 9 of 5178 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "cn-southeast/sea-mainland": "land border, strip 48 km wide; 67 of 1597 places (4%) are thin, where the strip tapers at a coast or where a third area starts",
+    "cn-southeast/taiwan": "land border, strip 37 km wide; 24 of 1093 places (2%) are thin, where the strip tapers at a coast or where a third area starts",
     "czechia-slovakia/romania": "not neighbours: the two strips touch in a sliver of Ukraine and Hungary",
     "france-north/uk-ireland": "Nord-Pas-de-Calais is in both (Channel ferries and tunnel); the thin places are the sea off the Channel Islands",
     "france-south/it": "the land border (Ventimiglia) is wide; the thin places are the sea between Corsica and Sardinia",
     "germany-east/nordics": "they meet only at sea (no road crosses): the thin places are water",
+    "himalaya-bengal/sea-mainland": "land border, strip 66 km wide; 33 of 1211 places (3%) are thin, where the strip tapers at a coast or where a third area starts",
+    "id-east/id-java": "East Timor (id-east) and West Timor (id-java) share one land border; the rest of the strip is the sea along the Nusa Tenggara coast, which the East Timor extract reaches over",
+    "id-east/pacific-islands": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "id-java/my-sumatra": "land border, strip 52 km wide; 11 of 1192 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
+    "in-central-west/in-north": "land border, strip 62 km wide; 30 of 5808 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
+    "in-south/my-sumatra": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "in-south/sea-mainland": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "in-south/sri-lanka": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "japan/korea": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "japan/ru-far-east": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "japan/taiwan": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "melanesia/pacific-islands": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "mexico/us-south-central": "land border, strip 43 km wide; 84 of 4049 places (2%) are thin, where the strip tapers at a coast or where a third area starts",
+    "my-sumatra/philippines": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "nordics/norway": "the land border is wide; the thin places are the Skagerrak and the Pasvik valley, narrow land between Finland and Russia",
     "nordics/poland": "they meet only at sea (no road crosses): the thin places are water",
-    "norway/russia-west": "the only road crossing (Storskog) is on the Pasvik valley, a strip of land a few km wide"
+    "norway/russia-west": "the only road crossing (Storskog) is on the Pasvik valley, a strip of land a few km wide",
+    "ru-far-east/us-alaska-hawaii": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "ru-urals/russia-west": "land border, strip 52 km wide; 33 of 3449 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
+    "sa-andes/sa-north": "land border, strip 100 km wide; 24 of 9664 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "sa-andes/sa-south": "land border, strip 60 km wide; 74 of 6657 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
+    "us-great-lakes/us-mid-atlantic": "land border, strip 48 km wide; 37 of 2476 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
+    "us-mid-atlantic/us-northeast": "land border, strip 38 km wide; 47 of 1281 places (4%) are thin, where the strip tapers at a coast or where a third area starts"
   }
 }

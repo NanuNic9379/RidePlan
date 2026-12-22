@@ -110,10 +110,10 @@ class RelayPool(
     }
 
     /** Stored events matching [filter], from every relay; [Fetched.answered]: how many relays replied. */
-    suspend fun fetch(filter: NostrFilter, relays: List<String>): Fetched = coroutineScope {
+    suspend fun fetch(filter: NostrFilter, relays: List<String>, maxEvents: Int = 20): Fetched = coroutineScope {
         val all = relays.mapIndexed { i, url ->
             async {
-                val ex = FetchExchange(filter, "rp$i")
+                val ex = FetchExchange(filter, "rp$i", maxEvents)
                 run(url, ex, closing = { ex.closeMessage() })
                 ex
             }

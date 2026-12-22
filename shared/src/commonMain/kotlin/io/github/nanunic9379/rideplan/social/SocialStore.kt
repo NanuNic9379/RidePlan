@@ -104,6 +104,8 @@ data class SocialData(
     val authors: List<AuthorProfile> = emptyList(),
     /** Show the backup and restore entries of the key kept on this phone (#96). On by default. */
     val keyBackup: Boolean = true,
+    /** Report, mute and hide (#196): the muted list, who you follow and the reports seen. */
+    val moderation: ModerationData = ModerationData(),
     /** Check the followed rides once a day in the background, on Wi-Fi only (#160). Off by default. */
     val dailyCheck: Boolean = false,
     /** Send relay traffic through a SOCKS proxy such as Orbot/Tor (#161). Off by default. */

@@ -58,7 +58,51 @@ class MirrorMapping(unittest.TestCase):
         self.assertTrue(urls)
         for u in urls:
             for mirror in osm_mirrors.mirrors(u):
-                self.assertTrue(mirror.startswith(FR), u)
+                for piece in mirror.split("+"):
+                    self.assertTrue(piece.startswith(FR) and piece.endswith(".osm.pbf"), u)
+
+    def test_britain_and_ireland_has_a_mirror_in_two_pieces(self):
+        # Geofabrik was unreachable for uk-ireland (run of 2026-12-22) and the area had no mirror (#666).
+        self.assertEqual(osm_mirrors.mirrors(G + "europe/britain-and-ireland/britain-and-ireland-latest.osm.pbf"),
+                         [FR + "europe/united_kingdom.osm.pbf+" + FR + "europe/ireland.osm.pbf"])
+
+    def test_world_extracts_map_to_the_other_continent_trees(self):
+        for geofabrik, fr in {
+            "africa/morocco/morocco": "africa/morocco",
+            "africa/ivory-coast/ivory-coast": "africa/ivory_coast",
+            "africa/congo-democratic-republic/congo-democratic-republic": "africa/congo_kinshasa",
+            "asia/china/inner-mongolia/inner-mongolia": "asia/china/inner_mongolia",
+            "australia-oceania/australia/new-south-wales/new-south-wales": "oceania/australia/new_south_wales",
+            "north-america/canada/british-columbia/british-columbia": "north-america/canada/british_columbia",
+            "north-america/us/michigan/michigan": "north-america/us-midwest/michigan",
+            "north-america/us/north-carolina/north-carolina": "north-america/us-south/north-carolina",
+            "south-america/brazil/sul/sul": "south-america/brazil/south",
+            "russia/ural-fed-district/ural-fed-district": "russia/ural_federal_district",
+            "europe/spain/andalucia/andalucia": "europe/spain/andalucia",
+        }.items():
+            name = geofabrik.rsplit("/", 1)[1]
+            self.assertEqual(osm_mirrors.mirrors(f"{G}{geofabrik}-latest.osm.pbf"), [f"{FR}{fr}.osm.pbf"], geofabrik)
+        pieces = osm_mirrors.mirrors(G + "asia/gcc-states/gcc-states-latest.osm.pbf")[0].split("+")
+        self.assertEqual(6, len(pieces))
+
+    def test_no_mirror_for_the_cuts_the_site_does_not_have(self):
+        for u in ("north-america/canada/yukon/yukon",             # fr file is 0.66 times as big: another cut
+                  "africa/south-africa-and-lesotho/south-africa-and-lesotho",
+                  "north-america/us/ohio/ohio",                    # the site has only some US states
+                  "asia/india/southern-zone/southern-zone",        # it has the states
+                  "asia/indonesia/papua/papua",
+                  "north-america/greenland/greenland"):
+            self.assertEqual(osm_mirrors.mirrors(f"{G}{u}-latest.osm.pbf"), [], u)
+
+    def test_every_extract_of_the_world_areas_is_checked_for_a_mirror(self):
+        # A source without a mirror must be one of the cuts the site does not have (listed above): when an
+        # area is added, a missing mirror is a decision, not an oversight.
+        with open(os.path.join(HERE, "routing-areas.json"), encoding="utf-8") as f:
+            text = f.read()
+        urls = {w.strip('",') for w in text.split() if w.strip('",').startswith(G) and w.strip('",').endswith(".osm.pbf")}
+        with_mirror = [u for u in urls if osm_mirrors.mirrors(u)]
+        self.assertGreater(len(with_mirror), 200)
+        self.assertGreater(len(with_mirror) / len(urls), 0.5)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -198,6 +242,54 @@ class FetchSourceSelection(unittest.TestCase):
         r, _, _ = self.fetch("http://127.0.0.1:1/x.pbf", "http://127.0.0.1:2/x.pbf", tries="2")
         self.assertEqual(r.returncode, 1)
         self.assertIn("giving up", r.stdout)
+
+    def stub_osmium(self):
+        """An osmium that only knows what fetch.sh asks: merge = concatenate, fileinfo = a fixed date."""
+        bin_dir = os.path.join(self.tmp, "bin")
+        os.makedirs(bin_dir, exist_ok=True)
+        with open(os.path.join(bin_dir, "osmium"), "w", newline="\n") as f:
+            f.write("""#!/bin/sh
+case "$1" in
+  fileinfo) echo 2026-12-20T00:00:00Z ;;
+  merge) shift; out=; files=; while [ $# -gt 0 ]; do case "$1" in -o) out=$2; shift ;; --overwrite) ;; *) files="$files $1" ;; esac; shift; done
+         cat $files > "$out" ;;
+esac
+""")
+        os.chmod(os.path.join(bin_dir, "osmium"), 0o755)
+        return bin_dir
+
+    def test_a_mirror_in_pieces_is_fetched_checked_and_merged(self):
+        for n in ("p1", "p2"):
+            with open(os.path.join(self.srv, f"{n}.pbf"), "wb") as f:
+                f.write(n.encode() * 500)
+            with open(os.path.join(self.srv, f"{n}.pbf.md5"), "w") as f:
+                f.write(hashlib.md5(n.encode() * 500).hexdigest() + "  f\n")
+        bin_dir = self.stub_osmium()
+        old = os.environ["PATH"]
+        os.environ["PATH"] = bin_dir + os.pathsep + old
+        try:
+            r, out, _ = self.fetch("http://127.0.0.1:1/x.pbf", f"{self.base()}p1.pbf+{self.base()}p2.pbf")
+        finally:
+            os.environ["PATH"] = old
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("2 pieces merged", r.stdout)
+        with open(out, "rb") as f:
+            self.assertEqual(f.read(), b"p1" * 500 + b"p2" * 500)
+        with open(out + ".date") as f:
+            self.assertEqual("2026-12-20T00:00:00Z", f.read().strip())
+        self.assertEqual([], [n for n in os.listdir(self.tmp) if ".piece" in n])
+
+    def test_a_wrong_piece_is_never_merged(self):
+        bin_dir = self.stub_osmium()
+        old = os.environ["PATH"]
+        os.environ["PATH"] = bin_dir + os.pathsep + old
+        try:
+            r, out, _ = self.fetch("http://127.0.0.1:1/x.pbf", f"{self.base()}x.pbf+{self.base()}bad.pbf")
+        finally:
+            os.environ["PATH"] = old
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("checksum differs", r.stdout)
+        self.assertFalse(os.path.exists(out))
 
     def test_mirror_without_checksum_is_refused_when_one_is_required(self):
         os.makedirs(os.path.join(self.srv, "m"), exist_ok=True)
