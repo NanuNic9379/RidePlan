@@ -88,6 +88,10 @@ data class ReportSeen(val target: String, val reporter: String, val at: Long = 0
 data class ModerationData(
     /** The switch: hide what [ContentFilter.HIDE_AT] people you follow reported. Mute works either way. */
     val hideReported: Boolean = true,
+    /** The second switch: hide the comments a ride's author hid under their own ride. */
+    val followAuthors: Boolean = true,
+    /** The comments you hid under your own rides, by ride coordinate: the list you published. */
+    val ownHidden: Map<String, List<String>> = emptyMap(),
     val muted: List<MutedPerson> = emptyList(),
     /** Single items hidden by the user alone ("Hide only this comment"). */
     val hiddenHere: List<String> = emptyList(),
@@ -102,7 +106,7 @@ data class ModerationData(
 }
 
 /** Why something is hidden; the placeholder says it. */
-enum class HiddenReason { MUTED, REPORTED, HIDDEN_BY_YOU }
+enum class HiddenReason { MUTED, REPORTED, HIDDEN_BY_YOU, HIDDEN_BY_AUTHOR }
 
 /** The rules, pure, so they can be tested without a phone or a relay. */
 object ContentFilter {
@@ -168,6 +172,15 @@ class Moderation(private val store: SocialStore, private val now: () -> Long) {
     }
 
     fun setHideReported(on: Boolean) = update { it.copy(hideReported = on) }
+
+    fun setFollowAuthors(on: Boolean) = update { it.copy(followAuthors = on) }
+
+    /** The comments you hid under your own ride [coordinate]. */
+    fun ownHiddenFor(coordinate: String): List<String> = data.ownHidden[coordinate].orEmpty()
+
+    internal fun setOwnHidden(coordinate: String, ids: List<String>) = update {
+        it.copy(ownHidden = if (ids.isEmpty()) it.ownHidden - coordinate else it.ownHidden + (coordinate to ids))
+    }
 
     internal fun saveRefresh(follows: List<String>?, reports: List<ReportSeen>, at: Long) = update {
         it.copy(

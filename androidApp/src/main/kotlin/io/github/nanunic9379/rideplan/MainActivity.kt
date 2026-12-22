@@ -174,6 +174,10 @@ class MainActivity : ComponentActivity() {
     private val maintenancePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) MaintenanceNotifier.check(this)
     }
+    /** The notification permission for the daily check of followed rides (#160). */
+    private val followedRidesPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) nostr.setDailyCheck(false)
+    }
     private var contactPicked: CompletableDeferred<Uri?>? = null
     private val contactPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         contactPicked?.complete(result.data?.data.takeIf { result.resultCode == RESULT_OK })
@@ -715,6 +719,7 @@ class MainActivity : ComponentActivity() {
         else if (savedInstanceState == null) handle(intent)
         keepRideShortcutsInSync()
         askMaintenancePermission()
+        syncFollowedRidesCheck()
     }
 
     /**
@@ -1067,6 +1072,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Keeps the daily check of followed rides (#160) in step with its switch; asks for notifications when it is turned on. */
+    private fun syncFollowedRidesCheck() {
+        lifecycleScope.launch {
+            snapshotFlow { nostr.data }.collect { data ->
+                if (data.dailyCheck && data.enabled && !FollowedRidesWorker.notificationsAllowed(this@MainActivity)) {
+                    runCatching { followedRidesPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+                }
+                FollowedRidesWorker.sync(this@MainActivity, data)
+            }
+        }
+    }
+
     /** Pinned shortcuts of deleted rides are disabled, those of renamed rides get the new name (#170). */
     private fun keepRideShortcutsInSync() {
         val disabledHere = mutableSetOf<String>()
@@ -1108,7 +1125,7 @@ class MainActivity : ComponentActivity() {
                 if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
             },
         )
-        val pool = io.github.nanunic9379.rideplan.social.RelayPool(OkHttpRelayTransport())
+        val pool = FollowedRidesWorker.relayPool(social)
         return io.github.nanunic9379.rideplan.social.NostrService(social, store, nostrSigner, pool)
     }
 

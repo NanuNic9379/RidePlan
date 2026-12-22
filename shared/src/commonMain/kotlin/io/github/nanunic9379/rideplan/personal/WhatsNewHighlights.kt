@@ -61,6 +61,8 @@ import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.resources.whats_new_814_maintenance
 import io.github.nanunic9379.rideplan.resources.whats_new_857_ride_layouts
 import io.github.nanunic9379.rideplan.resources.whats_new_858_motorway_countries
+import io.github.nanunic9379.rideplan.resources.whats_new_860_comment_moderation
+import io.github.nanunic9379.rideplan.resources.whats_new_861_author_hides
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
@@ -72,6 +74,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_841_moderation
 import io.github.nanunic9379.rideplan.resources.whats_new_850_track_closures
 import io.github.nanunic9379.rideplan.resources.whats_new_838_widgets
 import io.github.nanunic9379.rideplan.resources.whats_new_851_ride_day_routing
+import io.github.nanunic9379.rideplan.resources.whats_new_852_followed_rides
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -393,6 +396,11 @@ object WhatsNewHighlights {
             851,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_851_ride_day_routing)),
         ),
+        // An opt-in daily check of followed rides on Wi-Fi, and an optional SOCKS proxy for relays (#160, #161).
+        WhatsNewRelease(
+            852,
+            listOf(Highlight(AppIcons.Explore, Res.string.whats_new_852_followed_rides)),
+        ),
         // Choose the data of each Ride Display screen: four slots with a size, edited only when stopped (#641).
         WhatsNewRelease(
             857,
@@ -403,6 +411,16 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             858,
             listOf(Highlight(AppIcons.Map, Res.string.whats_new_858_motorway_countries)),
+        ),
+        // Comments and ratings follow the moderation: placeholder with "Show anyway", and a moderation menu on every comment (#196).
+        WhatsNewRelease(
+            860,
+            listOf(Highlight(AppIcons.Flag, Res.string.whats_new_860_comment_moderation)),
+        ),
+        // The author of a ride hides a comment under their own ride with a signed NIP-51 list; readers see the placeholder (#196).
+        WhatsNewRelease(
+            861,
+            listOf(Highlight(AppIcons.VisibilityOff, Res.string.whats_new_861_author_hides)),
         ),
     )
 

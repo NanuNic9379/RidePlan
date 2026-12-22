@@ -198,4 +198,55 @@ class ModerationTest {
         assertEquals(ModerationData(), old)
         assertTrue(old.hideReported)
     }
+
+    // The comment and rating hook (#196 with #195)
+
+    private fun withSigner(self: String): Moderation {
+        val store = SocialStore(read = { null }, write = {})
+        store.update { it.copy(signer = SignerInfo(self, "test")) }
+        return Moderation(store) { 1L }
+    }
+
+    @Test
+    fun theFeedbackFilterHidesMutedPeopleAndSingleItems() {
+        val m = moderation()
+        val f = FeedbackFilter.moderated(m)
+        assertNull(f.reasonFor(comment, author))
+        m.mute(author)
+        assertEquals(HiddenReason.MUTED, f.reasonFor(comment, author))
+        m.unmute(author)
+        m.hideHere(comment)
+        assertEquals(HiddenReason.HIDDEN_BY_YOU, f.reasonFor(comment, author))
+        assertNull(f.reasonFor(pk(778), author))
+    }
+
+    @Test
+    fun theFeedbackFilterHidesAfterThreeReportsFromFollowedPeople() {
+        val m = moderation()
+        val f = FeedbackFilter.moderated(m)
+        m.saveRefresh(follows = (1..5).map(::pk), reports = reports(comment, 1, 2), at = 1)
+        assertNull(f.reasonFor(comment, author))
+        m.saveRefresh(follows = null, reports = reports(comment, 3), at = 2)
+        assertEquals(HiddenReason.REPORTED, f.reasonFor(comment, author))
+        assertEquals(3, m.reportCount(comment, author))
+        // The switch turns the report rule off; the filter follows it at once.
+        m.setHideReported(false)
+        assertNull(f.reasonFor(comment, author))
+    }
+
+    @Test
+    fun theFilterIgnoresReportsFromStrangers() {
+        val m = moderation()
+        m.saveRefresh(follows = listOf(pk(1)), reports = reports(comment, 1, 8, 9), at = 1)
+        assertNull(FeedbackFilter.moderated(m).reasonFor(comment, author))
+    }
+
+    @Test
+    fun yourOwnCommentIsNeverHiddenByTheFilter() {
+        val me = pk(42)
+        val m = withSigner(me)
+        m.mute(me)
+        m.hideHere(comment)
+        assertNull(FeedbackFilter.moderated(m).reasonFor(comment, me))
+    }
 }

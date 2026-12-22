@@ -199,7 +199,7 @@ class RideFeedbackTest {
     fun moderationHookDefaultsToShowEverything() {
         val e = event(CommentEvent.draft(ride, "hi"))
         assertTrue(FeedbackFilter.AllowAll.allow(e))
-        assertFalse(FeedbackFilter { it.pubkey != e.pubkey }.allow(e))
+        assertFalse(FeedbackFilter { _, author -> if (author == e.pubkey) HiddenReason.MUTED else null }.allow(e))
     }
 
     private fun saved(id: String, ridden: List<Long>) = SavedRide(id = id, name = "Giau", savedAt = 0, km = 29.0, source = "x", stops = emptyList(), ridden = ridden)

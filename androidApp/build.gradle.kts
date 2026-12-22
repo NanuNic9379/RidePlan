@@ -31,10 +31,12 @@ dependencies {
  * Release vN+1 is always "newer" than vN (needed by the update, #30).
  * Without git (e.g. sources from a zip) it starts from 1.
  */
-val commitCount: Int = runCatching {
-    providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }
-        .standardOutput.asText.get().trim().toInt()
-}.getOrDefault(1)
+val commitCount: Int = providers.environmentVariable("RIDEPLAN_VERSION_CODE").orNull?.toIntOrNull()
+    // An explicit number (F-Droid, reproducible-build check #185) makes the build independent of git history.
+    ?: runCatching {
+        providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }
+            .standardOutput.asText.get().trim().toInt()
+    }.getOrDefault(1)
 
 /**
  * Official Releases (pipeline, #46) start from 100 upwards: so they are always "newer"
@@ -146,7 +148,8 @@ android {
 }
 
 dependencies {
-    add("githubImplementation", libs.androidx.work.runtime)
+    // WorkManager: the update check (GitHub flavor only) and the daily check of followed rides (#160).
+    implementation(libs.androidx.work.runtime)
 }
 
 roborazzi {
