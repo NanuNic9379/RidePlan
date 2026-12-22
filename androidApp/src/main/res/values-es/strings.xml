@@ -136,6 +136,7 @@
     <string name="widget_preview_title">Vista previa al tamaño del widget (%1$s)</string>
     <string name="widget_preset_intro">Elige un punto de partida. En el siguiente paso puedes cambiar cada espacio.</string>
     <string name="widget_slots_intro">Elige el dato de cada espacio. Toca un espacio para reemplazarlo, o añade uno nuevo de la lista de abajo. Los espacios que no caben en el tamaño del widget siguen guardados.</string>
+    <string name="widget_slots_taller">Los widgets más altos muestran más espacios: la primera fila es el widget de 4×2, las siguientes aparecen en 4×3 y 4×4.</string>
     <string name="widget_slots_empty">Aún no hay espacios. Añade datos de la lista de abajo.</string>
     <string name="widget_move_up">Subir</string>
     <string name="widget_move_down">Bajar</string>

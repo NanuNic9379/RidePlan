@@ -66,7 +66,7 @@ class RidePlanWidget : GlanceAppWidget() {
         val size = LocalSize.current
         // Collecting the change counter draws the widget again as soon as a new summary or set-up is saved.
         val version by WidgetStore.changes.collectAsState()
-        val model = remember(version, size) { current(context, widgetId, WidgetSize.ofDp(size.width.value.toInt(), size.height.value.toInt())) }
+        val model = remember(version, size) { current(context, widgetId, WidgetSize.ofDp(size.width.value.toInt(), size.height.value.toInt()), size.height.value.toInt()) }
         val palette = WidgetPalette.of(model.model.theme)
         val click = clickAction(context, widgetId, model.config, model.summary, model.model.needsSetup)
         Box(
@@ -79,14 +79,14 @@ class RidePlanWidget : GlanceAppWidget() {
 
     private class Current(val model: WidgetModel, val config: WidgetConfig?, val summary: WidgetSummary?)
 
-    private fun current(context: Context, widgetId: Int, size: WidgetSize): Current {
+    private fun current(context: Context, widgetId: Int, size: WidgetSize, heightDp: Int): Current {
         val store = WidgetStore(context)
         val config = store.config(widgetId)
         val summary = store.summary()
         val now = System.currentTimeMillis()
         val today = ((now + localUtcOffsetMinutes(now) * 60_000L).floorDiv(86_400_000L)).toInt()
         val text = WidgetText(context, summary?.miles == true)
-        return Current(WidgetModels.build(text, context, config, summary, store.summaryAllowed, size, today), config, summary)
+        return Current(WidgetModels.build(text, context, config, summary, store.summaryAllowed, size, today, heightDp), config, summary)
     }
 
     private fun clickAction(context: Context, widgetId: Int, config: WidgetConfig?, summary: WidgetSummary?, needsSetup: Boolean) =
@@ -165,7 +165,11 @@ class RidePlanWidget : GlanceAppWidget() {
                 Spacer(GlanceModifier.width(4.dp))
                 Text(node.value, maxLines = 1, style = TextStyle(color = if (node.muted) palette.subtle.glance() else palette.text.glance(), fontSize = (if (node.muted) 12 else WidgetStyle.LINE_SP).sp, fontWeight = FontWeight.Bold))
             }
-            is WidgetNode.Col -> Column(modifier = GlanceModifier.fillMaxWidth()) { node.items.forEach { Node(it, palette) } }
+            is WidgetNode.Col -> Column(modifier = if (node.fill) GlanceModifier.fillMaxSize() else GlanceModifier.fillMaxWidth()) {
+                // On a tall widget the flex items share the free height, so the content fills the widget.
+                node.items.forEach { if (it is WidgetNode.Flex) Spacer(GlanceModifier.defaultWeight()) else Node(it, palette) }
+            }
+            is WidgetNode.Flex -> Unit
             is WidgetNode.Row -> Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 node.items.forEachIndexed { index, item ->
                     Box(modifier = GlanceModifier.defaultWeight().padding(end = if (index < node.items.lastIndex) WidgetStyle.CELL_GAP_DP.dp else 0.dp)) { Node(item, palette) }

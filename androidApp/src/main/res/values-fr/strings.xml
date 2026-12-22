@@ -136,6 +136,7 @@
     <string name="widget_preview_title">Aperçu à la taille du widget (%1$s)</string>
     <string name="widget_preset_intro">Choisis un point de départ. À l’étape suivante, tu peux changer chaque case.</string>
     <string name="widget_slots_intro">Choisis la donnée de chaque case. Touche une case pour la remplacer, ou ajoute-en une depuis la liste ci-dessous. Les cases au-delà de la taille du widget restent enregistrées.</string>
+    <string name="widget_slots_taller">Les widgets plus hauts montrent plus de cases : la première ligne est le widget en 4×2, les suivantes apparaissent en 4×3 et 4×4.</string>
     <string name="widget_slots_empty">Pas encore de case. Ajoute une donnée depuis la liste ci-dessous.</string>
     <string name="widget_move_up">Monter</string>
     <string name="widget_move_down">Descendre</string>
