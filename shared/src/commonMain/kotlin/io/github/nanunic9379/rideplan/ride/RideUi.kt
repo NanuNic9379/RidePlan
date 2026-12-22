@@ -341,6 +341,8 @@ class RideScreenState {
     var quickTrip by mutableStateOf(false)
     /** A saved place the rider asked to go to (#170), waiting for [QuickTripHost] to take it. */
     var quickRequest by mutableStateOf<io.github.nanunic9379.rideplan.profile.SavedPlace?>(null)
+    /** [quickRequest] came from outside the app (#755): a widget tile or a launcher shortcut. The trip then waits a few seconds behind a Cancel strip. */
+    var quickFromOutside by mutableStateOf(false)
     /** The page a quick trip was asked from: the rider comes back to it when the trip ends. */
     var quickOrigin by mutableStateOf(Page.MAP)
     /** The guided tour (#295) is on screen: from the first-launch offer or from About and updates. */

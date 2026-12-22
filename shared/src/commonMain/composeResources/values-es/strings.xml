@@ -3120,4 +3120,9 @@
     <string name="mnt_add_check_manual">Valor sugerido: %1$s · mira tu manual</string>
     <string name="bike_count_rides">Contar las rutas en el cuentakilómetros</string>
     <string name="bike_count_rides_text">Los km de tus rutas se suman al cuentakilómetros, así la lista de mantenimiento avanza sola. Necesita la detección de rutas en segundo plano: te preguntamos antes.</string>
+    <string name="quick_guard_text">Empezando el viaje a %1$s</string>
+    <string name="launcher_shortcuts_title">Accesos directos del launcher</string>
+    <string name="launcher_shortcuts_text">Mantén pulsado el icono de RidePlan para ir a tus 4 primeros lugares guardados, y fija un lugar en la pantalla de inicio desde la página Lugares guardados. Algunos launchers muestran los nombres en su búsqueda. El acceso directo solo lleva el lugar, nunca las coordenadas. Desactivado hasta que lo actives.</string>
+    <string name="settings_syn_launcher_shortcuts">accesos directos, launcher, pulsación larga, pantalla de inicio, lugares guardados, ir a, fijar</string>
+    <string name="whats_new_874_places_widget">Los lugares guardados en la pantalla de inicio. Añade el nuevo widget Lugares, o un bloque “Ir a” en un widget Personalizado, y un toque inicia el viaje desde donde estás. Si los datos de carreteras están en el móvil, se abre el Ride Display tras una franja de 4 segundos con Cancelar; si no, se descargan antes. Los widgets muestran los nombres de los lugares salvo que actives Ocultar nombres de lugares. En Ajustes puedes activar los Accesos directos del launcher para mantener pulsado el icono de la app, o fijar un lugar desde Lugares guardados.</string>
 </resources>

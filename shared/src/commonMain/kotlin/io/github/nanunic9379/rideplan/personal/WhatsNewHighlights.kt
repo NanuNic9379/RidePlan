@@ -74,6 +74,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_869_maintenance_card
 import io.github.nanunic9379.rideplan.resources.whats_new_870_quick_trips
 import io.github.nanunic9379.rideplan.resources.whats_new_871_road_reports
 import io.github.nanunic9379.rideplan.resources.whats_new_873_report_files
+import io.github.nanunic9379.rideplan.resources.whats_new_874_places_widget
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
@@ -494,6 +495,11 @@ object WhatsNewHighlights {
             873,
             listOf(Highlight(AppIcons.Document, Res.string.whats_new_873_report_files)),
 
+        ),
+        // Saved places on the home screen: the Places widget, "Go to" tiles in Custom widgets, launcher shortcuts and a 4-second Cancel strip (#755).
+        WhatsNewRelease(
+            874,
+            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_874_places_widget)),
         ),
     )
 

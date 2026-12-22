@@ -326,6 +326,11 @@ data class AppSettings(
     /** Saved places (home, work) on the Explore map (#170): the "Go to" pills and, since #501, their pins. Off hides both. */
     val quickPlaces: Boolean = true,
     /**
+     * Launcher shortcuts to the first saved places (#755): long-press the app icon, or pin one. Off by
+     * default: some launchers index shortcut names in their search. Only the place id is in the intent.
+     */
+    val launcherShortcuts: Boolean = false,
+    /**
      * "Search online" under the place search while planning (#90): the typed text goes to the
      * phone's geocoder, only when the rider taps it. Off: the search stays on the phone.
      */

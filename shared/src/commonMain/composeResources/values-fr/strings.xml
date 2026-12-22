@@ -3120,4 +3120,9 @@
     <string name="mnt_add_check_manual">Valeur suggérée : %1$s · vérifie ton manuel</string>
     <string name="bike_count_rides">Compter les sorties sur le compteur</string>
     <string name="bike_count_rides_text">Les km de tes sorties s’ajoutent au compteur, donc la liste d’entretien avance toute seule. Il faut la détection des sorties en arrière-plan : on te le demande d’abord.</string>
+    <string name="quick_guard_text">Départ du trajet vers %1$s</string>
+    <string name="launcher_shortcuts_title">Raccourcis du lanceur</string>
+    <string name="launcher_shortcuts_text">Appuyez longuement sur l’icône RidePlan pour aller à vos 4 premiers lieux enregistrés, et épinglez un lieu sur l’écran d’accueil depuis la page Lieux enregistrés. Certains lanceurs affichent les noms dans leur recherche. Le raccourci ne contient que le lieu, jamais les coordonnées. Désactivé jusqu’à ce que vous l’activiez.</string>
+    <string name="settings_syn_launcher_shortcuts">raccourcis, lanceur, appui long, écran d’accueil, lieux enregistrés, aller à, épingler</string>
+    <string name="whats_new_874_places_widget">Les lieux enregistrés sur l’écran d’accueil. Ajoutez le nouveau widget Lieux, ou une tuile « Aller à » dans un widget Personnalisé, et un appui lance le trajet depuis votre position. Si les données routières sont sur le téléphone, le Ride Display s’ouvre après une bande Annuler de 4 secondes ; sinon elles sont d’abord téléchargées. Les widgets affichent les noms des lieux sauf si vous activez Masquer les noms des lieux. Dans les Réglages, vous pouvez activer les Raccourcis du lanceur pour appuyer longuement sur l’icône de l’appli, ou épingler un lieu depuis Lieux enregistrés.</string>
 </resources>

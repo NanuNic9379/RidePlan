@@ -3103,4 +3103,9 @@
     <string name="mnt_add_check_manual">Suggested value: %1$s · check your manual</string>
     <string name="bike_count_rides">Count rides on the odometer</string>
     <string name="bike_count_rides_text">The km of your rides are added to the odometer, so the maintenance list moves by itself. It needs the background ride detection: you are asked first.</string>
+    <string name="quick_guard_text">Starting trip to %1$s</string>
+    <string name="launcher_shortcuts_title">Launcher shortcuts</string>
+    <string name="launcher_shortcuts_text">Long-press the RidePlan icon to go to your first 4 saved places, and pin a place to the home screen from the Saved places page. Some launchers show the names in their search. The shortcut carries only the place, never the coordinates. Off until you turn it on.</string>
+    <string name="settings_syn_launcher_shortcuts">shortcuts, launcher, long press, home screen, saved places, go to, pin</string>
+    <string name="whats_new_874_places_widget">Saved places on the home screen. Add the new Places widget, or a “Go to” tile in a Custom widget, and one tap starts the trip from where you are. If the road data is on your phone it opens the Ride Display after a 4-second Cancel strip; if not, it downloads it first. Widgets show place names unless you turn on Hide place names. You can also turn on Launcher shortcuts in Settings to long-press the app icon, or pin a place from Saved places.</string>
 </resources>
