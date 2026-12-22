@@ -51,13 +51,13 @@ suspend fun NostrService.loadFeedback(address: NostrAddress): RideFeedback? {
         }
         val contactsJob = async {
             if (me == null) null
-            else fetchVerified(NostrFilter(kinds = listOf(Nip02.KIND), authors = listOf(me), limit = 3), relays, 5)
+            else fetchVerified(NostrFilter(kinds = listOf(ContactList.KIND), authors = listOf(me), limit = 3), relays, 5)
         }
         val ratings = ratingsJob.await()
         val comments = commentsJob.await()
         val contacts = contactsJob.await()
         val contactKeys = contacts?.first.orEmpty().filter { it.pubkey == me }.maxByOrNull { it.createdAt }
-            ?.let { Nip02.follows(it, me.orEmpty()) }.orEmpty()
+            ?.let { ContactList.follows(it, me.orEmpty()) }.orEmpty()
         val follows = contactKeys + data.followed.map { it.pubkey }
         val parsedRatings = ratings?.first.orEmpty().filter(filter::allow).mapNotNull { RatingEvent.parse(it, address) }
         // The rating just sent may not be on the relays yet: the one kept on this phone counts if it is newer.

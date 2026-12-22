@@ -1,7 +1,7 @@
 package io.github.nanunic9379.rideplan.social
 
 /** NIP-02 contact lists (kind 3): the people a rider follows, used only to show their words first. */
-object Nip02 {
+object ContactList {
     const val KIND = 3
     private const val MAX_CONTACTS = 5000
 

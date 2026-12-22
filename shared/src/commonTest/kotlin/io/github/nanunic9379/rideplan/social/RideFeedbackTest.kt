@@ -185,8 +185,8 @@ class RideFeedbackTest {
         val me = key('b')
         val tags = listOf(listOf("p", key('c')), listOf("p", "short"), listOf("e", key('d')), listOf("p", key('e'), "wss://x"))
         val list = NostrEvent("e".repeat(64), me, 1, 3, tags, "", "c".repeat(128))
-        assertEquals(setOf(key('c'), key('e')), Nip02.follows(list, me))
-        assertNull(Nip02.follows(list, key('f')))
+        assertEquals(setOf(key('c'), key('e')), ContactList.follows(list, me))
+        assertNull(ContactList.follows(list, key('f')))
     }
 
     @Test
