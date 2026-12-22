@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -142,19 +143,23 @@ private fun SetupScreen(
     val units = profile.data.settings.unitsFor(Locale.getDefault().country)
     val now = System.currentTimeMillis()
     val today = ((now + localUtcOffsetMinutes(now) * 60_000L).floorDiv(86_400_000L)).toInt()
-    val summary = real ?: WidgetPreviewData.sample(today, units == Units.MILES)
+    val summary = real ?: WidgetPreviewData.sample(today, units == Units.MILES, now)
     val text = remember(units) { WidgetText(context, units == Units.MILES) }
     BackHandler { if (step > 1) step -= 1 else onCancel() }
 
     SetupSurface {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(stringResource(R.string.widget_setup_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        // The title, the step and the live preview stay on top: every change in the steps below shows at once.
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.widget_setup_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.widget_setup_step, step, STEPS, stepName(step)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             val model = WidgetModels.build(text, context, config, summary, allowed = true, size = size, today = today)
             WidgetPreview(model, size)
             if (real == null) {
                 Text(stringResource(R.string.widget_preview_sample), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+        HorizontalDivider()
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             when (step) {
                 1 -> PresetStep(text, config) { preset -> config = config.withPreset(preset).copy(hideSensitive = config.hideSensitive, theme = config.theme); selected = null }
                 2 -> SlotStep(text, config, summary, today, selected, { selected = it }, { config = it })
@@ -199,7 +204,20 @@ internal fun PresetStep(text: WidgetText, config: WidgetConfig, pick: (WidgetPre
 }
 
 @Composable
-private fun SlotStep(
+private fun SlotIcon(icon: WidgetIcon?, tint: androidx.compose.ui.graphics.Color) {
+    if (icon != null) androidx.compose.material3.Icon(painterResource(icon.res), null, Modifier.size(22.dp), tint = tint)
+}
+
+private fun groupIcon(group: WidgetSlotGroup): WidgetIcon = when (group) {
+    WidgetSlotGroup.RIDES -> WidgetIcon.ROUTE
+    WidgetSlotGroup.TOTALS -> WidgetIcon.BARS
+    WidgetSlotGroup.BIKE -> WidgetIcon.GAUGE
+    WidgetSlotGroup.FUEL -> WidgetIcon.PUMP
+    WidgetSlotGroup.NEXT_RIDE -> WidgetIcon.FLAG
+}
+
+@Composable
+internal fun SlotStep(
     text: WidgetText,
     config: WidgetConfig,
     summary: WidgetSummary,
@@ -217,10 +235,12 @@ private fun SlotStep(
         val isSelected = selected == index
         Card(
             colors = CardDefaults.cardColors(containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant),
+            border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
             modifier = Modifier.fillMaxWidth().semantics { this.selected = isSelected },
         ) {
             Row(Modifier.fillMaxWidth().clickable { select(if (isSelected) null else index) }.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+                SlotIcon(WidgetModels.iconOf(slot), MaterialTheme.colorScheme.primary)
+                Column(Modifier.weight(1f).padding(vertical = 10.dp, horizontal = 10.dp)) {
                     Text("${index + 1}. ${text.label(slot)}", fontWeight = FontWeight.Medium)
                     Text(
                         text.value(slot, WidgetValues.valueOf(slot, summary, today), today, hidden = false),
@@ -245,7 +265,10 @@ private fun SlotStep(
         fontWeight = FontWeight.Bold,
     )
     WidgetSlotGroup.entries.forEach { group ->
-        Text(text.group(group), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SlotIcon(groupIcon(group), MaterialTheme.colorScheme.primary)
+            Text(text.group(group), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        }
         WidgetSlot.entries.filter { it.group == group }.forEach { slot ->
             val enabled = selected != null || !full
             Row(
@@ -255,7 +278,8 @@ private fun SlotStep(
                 }.defaultMinSize(minHeight = 48.dp).padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text.label(slot), Modifier.weight(1f), color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline)
+                SlotIcon(WidgetModels.iconOf(slot), if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline)
+                Text(text.label(slot), Modifier.weight(1f).padding(horizontal = 10.dp), color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline)
                 Text(
                     text.value(slot, WidgetValues.valueOf(slot, summary, today), today, hidden = false),
                     style = MaterialTheme.typography.bodySmall,
@@ -336,51 +360,116 @@ internal fun WidgetPreview(model: WidgetModel, size: WidgetSize) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.widget_preview_title, size.name.removePrefix("S").lowercase()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box(
-            Modifier.width(w.dp).height(h.dp).clip(RoundedCornerShape(20.dp)).background(palette.surface.compose(context)).padding(10.dp),
-            contentAlignment = Alignment.CenterStart,
-        ) { PreviewNode(model.root, palette) }
+            Modifier.width(w.dp).height(h.dp).clip(RoundedCornerShape(20.dp)).background(palette.surface.compose(context)).padding(WidgetStyle.PADDING_DP.dp),
+            contentAlignment = Alignment.TopStart,
+        ) {
+            PreviewNode(model.root, palette)
+        }
     }
+}
+
+@Composable
+private fun PreviewIcon(icon: WidgetIcon, color: androidx.compose.ui.graphics.Color, dp: Int) {
+    androidx.compose.material3.Icon(painterResource(icon.res), null, Modifier.size(dp.dp), tint = color)
+}
+
+/** Text of the preview with the plain line height of a widget: Material text carries a 24 sp one that no widget has. */
+@Composable
+private fun WText(
+    text: String,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 1,
+    overflow: androidx.compose.ui.text.style.TextOverflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+    color: androidx.compose.ui.graphics.Color,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    fontWeight: FontWeight? = null,
+) {
+    Text(text, modifier, color = color, fontSize = fontSize, fontWeight = fontWeight, lineHeight = fontSize * 1.2f, maxLines = maxLines, overflow = overflow)
 }
 
 @Composable
 private fun PreviewNode(node: WidgetNode, palette: WidgetPalette) {
     val context = LocalContext.current
+    val text = palette.text.compose(context)
+    val subtle = palette.subtle.compose(context)
+    val accent = palette.accent.compose(context)
+    val onAccent = palette.onAccent.compose(context)
     when (node) {
-        is WidgetNode.Text -> Text(
+        is WidgetNode.Text -> WText(
             node.text,
             maxLines = if (node.role == WidgetRole.NOTE) 3 else 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            color = if (node.muted || node.role == WidgetRole.LABEL || node.role == WidgetRole.NOTE) palette.subtle.compose(context) else palette.text.compose(context),
-            fontSize = when (node.role) {
-                WidgetRole.HERO -> 26.sp
-                WidgetRole.TITLE -> 20.sp
-                WidgetRole.COMPACT -> 17.sp
-                WidgetRole.VALUE -> if (node.muted) 12.sp else 14.sp
-                WidgetRole.LABEL -> 10.sp
-                WidgetRole.NOTE -> 13.sp
-            },
-            fontWeight = if (node.role == WidgetRole.LABEL || node.role == WidgetRole.NOTE || node.muted) FontWeight.Normal else FontWeight.Bold,
+            color = if (node.muted || node.role == WidgetRole.LABEL) subtle else text,
+            fontSize = WidgetStyle.size(node.role, node.muted).sp,
+            fontWeight = if (node.muted || node.role == WidgetRole.LABEL || node.role == WidgetRole.NOTE) FontWeight.Medium else FontWeight.Bold,
         )
         is WidgetNode.Gap -> Spacer(Modifier.height(node.dp.dp))
         is WidgetNode.Button -> Box(
-            Modifier.clip(RoundedCornerShape(18.dp)).background(palette.accent.compose(context)).padding(horizontal = 10.dp, vertical = 8.dp),
+            Modifier.clip(RoundedCornerShape(18.dp)).background(accent).padding(horizontal = 12.dp, vertical = WidgetStyle.BUTTON_VPAD_DP.dp),
             contentAlignment = Alignment.Center,
-        ) { Text(node.text, maxLines = 1, color = palette.onAccent.compose(context), fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                node.icon?.let { PreviewIcon(it, onAccent, WidgetStyle.BUTTON_ICON_DP); Spacer(Modifier.width(5.dp)) }
+                WText(node.text, maxLines = 1, color = onAccent, fontSize = WidgetStyle.BUTTON_SP.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        is WidgetNode.Header -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(WidgetStyle.LOGO_DP.dp)) {
+                androidx.compose.material3.Icon(painterResource(R.drawable.widget_logo_bg), null, Modifier.fillMaxSize(), tint = accent)
+                androidx.compose.material3.Icon(painterResource(R.drawable.widget_logo_fg), null, Modifier.fillMaxSize(), tint = onAccent)
+            }
+            Spacer(Modifier.width(6.dp))
+            WText(node.context, Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = text, fontSize = WidgetStyle.HEADER_SP.sp, fontWeight = FontWeight.Medium)
+            if (node.locked) { PreviewIcon(WidgetIcon.LOCK, subtle, WidgetStyle.HEADER_ICON_DP); Spacer(Modifier.width(3.dp)) }
+            if (node.trailing.isNotEmpty()) WText(node.trailing, maxLines = 1, color = subtle, fontSize = WidgetStyle.TRAILING_SP.sp)
+        }
+        is WidgetNode.Cell -> Column(Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                node.icon?.let { PreviewIcon(it, subtle, WidgetStyle.LABEL_ICON_DP); Spacer(Modifier.width(3.dp)) }
+                WText(node.label, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = subtle, fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium)
+            }
+            WText(
+                node.value,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                color = if (node.muted) subtle else text,
+                fontSize = WidgetStyle.size(node.role, node.muted).sp,
+                fontWeight = if (node.muted) FontWeight.Medium else FontWeight.Bold,
+            )
+        }
+        is WidgetNode.AddTile -> Box(
+            Modifier.fillMaxWidth().height((if (node.compact) WidgetStyle.TILE_COMPACT_DP else WidgetStyle.TILE_DP).dp).clip(RoundedCornerShape(10.dp)).background(palette.tile.compose(context)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PreviewIcon(WidgetIcon.PLUS, accent, WidgetStyle.LABEL_ICON_DP)
+                Spacer(Modifier.width(3.dp))
+                WText(node.label, maxLines = 1, color = accent, fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        is WidgetNode.Line -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            node.icon?.let { PreviewIcon(it, subtle, WidgetStyle.LABEL_ICON_DP); Spacer(Modifier.width(4.dp)) }
+            WText(node.label, Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = subtle, fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium)
+            WText(node.value, maxLines = 1, color = if (node.muted) subtle else text, fontSize = (if (node.muted) 12 else WidgetStyle.LINE_SP).sp, fontWeight = FontWeight.Bold)
+        }
         is WidgetNode.Col -> Column(Modifier.fillMaxWidth()) { node.items.forEach { PreviewNode(it, palette) } }
         is WidgetNode.Row -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            node.items.forEach { item -> Box(Modifier.weight(1f)) { PreviewNode(item, palette) } }
+            node.items.forEachIndexed { index, item ->
+                Box(Modifier.weight(1f).padding(end = if (index < node.items.lastIndex) WidgetStyle.CELL_GAP_DP.dp else 0.dp)) { PreviewNode(item, palette) }
+            }
         }
     }
 }
 
 /** Example numbers for the preview before the app has saved a summary: clearly marked as an example. */
 object WidgetPreviewData {
-    fun sample(today: Int, miles: Boolean): WidgetSummary = WidgetSummary(
+    fun sample(today: Int, miles: Boolean, updatedAt: Long = 0): WidgetSummary = WidgetSummary(
         miles = miles,
         rideCount = 38,
         days = listOf(WidgetDay(today, 212.0)),
         lastRide = WidgetLastRide(day = today - 2, km = 86.2, seconds = 7_500),
-        bike = WidgetBike(12_480, 520),
-        nextRide = WidgetNextRide("sample", 142.0, today + 2, null),
+        bike = WidgetBike(12_480, 520, name = "Moto Guzzi V7", safeRangeKm = 252, tankLitres = 16.0, kmSinceRefuel = 112),
+        nextRide = WidgetNextRide("sample", 142.0, today + 2, null, litres = 7.7, cost = 14.2),
+        updatedAt = updatedAt,
     )
 }

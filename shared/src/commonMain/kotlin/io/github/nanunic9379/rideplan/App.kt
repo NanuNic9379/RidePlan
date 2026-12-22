@@ -72,6 +72,7 @@ import io.github.nanunic9379.rideplan.resources.pin_take_me_there
 import io.github.nanunic9379.rideplan.resources.speed_camera_marker_title
 import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.profile.unitsFor
+import io.github.nanunic9379.rideplan.profile.markRefuelled
 import io.github.nanunic9379.rideplan.personal.MainNavBar
 import io.github.nanunic9379.rideplan.personal.PersonalArea
 import io.github.nanunic9379.rideplan.personal.recogniseOutings
@@ -450,6 +451,7 @@ fun App(
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
                         voiceEnabled = settings?.voiceCommands == true,
                         voiceButton = settings?.voiceButton ?: io.github.nanunic9379.rideplan.profile.VoiceButton.DOUBLE,
+                        onRefuelled = { store?.update { it.markRefuelled(ride.bikeId, Clock.System.now().toEpochMilliseconds()) } },
                         bikes = store?.data?.bikes.orEmpty(),
                         defaultBike = store?.data?.bikeFor(ride),
                         recordLean = settings?.leanStats == true,

@@ -12,7 +12,12 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** The words of a widget: its values in the rider's language and units, and its empty states. */
-class WidgetText(private val context: Context, private val miles: Boolean, private val locale: Locale = Locale.getDefault()) {
+class WidgetText(
+    private val context: Context,
+    private val miles: Boolean,
+    private val locale: Locale = Locale.getDefault(),
+    private val zone: TimeZone = TimeZone.getDefault(),
+) {
     private val units = if (miles) Units.MILES else Units.KM
     private val comma = Measures.decimalComma(locale.language)
 
@@ -27,6 +32,12 @@ class WidgetText(private val context: Context, private val miles: Boolean, priva
             WidgetSlot.TOTAL_RIDES -> R.string.widget_slot_total_rides
             WidgetSlot.BIKE_ODOMETER -> R.string.widget_slot_bike_odometer
             WidgetSlot.NEXT_SERVICE -> R.string.widget_slot_next_service
+            WidgetSlot.SAFE_RANGE -> R.string.widget_slot_safe_range
+            WidgetSlot.FUEL_NEXT_RIDE -> R.string.widget_slot_fuel_next_ride
+            WidgetSlot.COST_NEXT_RIDE -> R.string.widget_slot_cost_next_ride
+            WidgetSlot.REFUEL_STOP -> R.string.widget_slot_refuel_stop
+            WidgetSlot.KM_SINCE_REFUEL -> R.string.widget_slot_km_since_refuel
+            WidgetSlot.TANK_SIZE -> R.string.widget_slot_tank_size
             WidgetSlot.NEXT_RIDE_NAME -> R.string.widget_slot_next_ride_name
             WidgetSlot.NEXT_RIDE_DISTANCE -> R.string.widget_slot_next_ride_distance
             WidgetSlot.NEXT_RIDE_DAY -> R.string.widget_slot_next_ride_day
@@ -39,6 +50,7 @@ class WidgetText(private val context: Context, private val miles: Boolean, priva
             WidgetSlotGroup.RIDES -> R.string.widget_group_rides
             WidgetSlotGroup.TOTALS -> R.string.widget_group_totals
             WidgetSlotGroup.BIKE -> R.string.widget_group_bike
+            WidgetSlotGroup.FUEL -> R.string.widget_group_fuel
             WidgetSlotGroup.NEXT_RIDE -> R.string.widget_group_next_ride
         },
     )
@@ -49,6 +61,7 @@ class WidgetText(private val context: Context, private val miles: Boolean, priva
             WidgetPreset.LAST_RIDE -> R.string.widget_preset_last_ride
             WidgetPreset.NEXT_RIDE -> R.string.widget_preset_next_ride
             WidgetPreset.BIKE -> R.string.widget_preset_bike
+            WidgetPreset.FUEL -> R.string.widget_preset_fuel
             WidgetPreset.CUSTOM -> R.string.widget_preset_custom
         },
     )
@@ -59,6 +72,7 @@ class WidgetText(private val context: Context, private val miles: Boolean, priva
             WidgetPreset.LAST_RIDE -> R.string.widget_preset_last_ride_note
             WidgetPreset.NEXT_RIDE -> R.string.widget_preset_next_ride_note
             WidgetPreset.BIKE -> R.string.widget_preset_bike_note
+            WidgetPreset.FUEL -> R.string.widget_preset_fuel_note
             WidgetPreset.CUSTOM -> R.string.widget_preset_custom_note
         },
     )
@@ -100,6 +114,9 @@ class WidgetText(private val context: Context, private val miles: Boolean, priva
             is WidgetValue.Count -> value.n.toString()
             is WidgetValue.Text -> value.text
             WidgetValue.PlannedRide -> context.getString(R.string.widget_planned_ride)
+            is WidgetValue.Litres -> litres(value)
+            is WidgetValue.Cost -> context.getString(R.string.widget_cost, cost(value.eur))
+            is WidgetValue.RefuelStop -> context.getString(if (value.needed) R.string.widget_refuel_needed else R.string.widget_refuel_not_needed)
             is WidgetValue.Empty -> empty(value.reason)
         }
     }
@@ -111,6 +128,10 @@ class WidgetText(private val context: Context, private val miles: Boolean, priva
             WidgetEmpty.NO_BIKE -> R.string.widget_empty_bike
             WidgetEmpty.NO_SERVICE -> R.string.widget_empty_service
             WidgetEmpty.UNKNOWN_SLOT -> R.string.widget_empty_unknown
+            WidgetEmpty.NO_FUEL_DATA -> R.string.widget_empty_fuel
+            WidgetEmpty.NO_PRICE -> R.string.widget_empty_price
+            WidgetEmpty.NO_NEXT_RIDE -> R.string.widget_empty_next_ride
+            WidgetEmpty.NO_REFUEL -> R.string.widget_empty_refuel
         },
     )
 
@@ -126,23 +147,48 @@ class WidgetText(private val context: Context, private val miles: Boolean, priva
         return if (value.estimate) "~$text" else text
     }
 
+    private fun litres(value: WidgetValue.Litres): String {
+        val text = "${Measures.number(value.litres, 1, comma)} L"
+        return if (value.estimate) "~$text" else text
+    }
+
+    /** Whole euros from 10 up, one decimal below: "~€ 14", "~€ 7.9". */
+    private fun cost(eur: Double): String = Measures.number(eur, if (eur < 10) 1 else 0, comma)
+
     private fun duration(seconds: Int): String {
         val minutes = (seconds + 30) / 60
         return if (minutes < 60) context.getString(R.string.widget_minutes, minutes)
         else context.getString(R.string.widget_hours_minutes, minutes / 60, minutes % 60)
     }
 
-    /** "Today", "Tomorrow", or "14 Dec" in the phone's language. */
-    fun day(epochDay: Int, today: Int): String = when (epochDay) {
-        today -> context.getString(R.string.widget_today)
-        today + 1 -> context.getString(R.string.widget_tomorrow)
-        else -> SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
+    /** "Today", "Tomorrow", "In 3 days" or "14 Dec" in the phone's language. */
+    fun day(epochDay: Int, today: Int): String = when {
+        epochDay == today -> context.getString(R.string.widget_today)
+        epochDay == today + 1 -> context.getString(R.string.widget_tomorrow)
+        epochDay in today + 2..today + 6 -> context.getString(R.string.widget_in_days, epochDay - today)
+        else -> dayShort(epochDay)
+    }
+
+    private fun dayShort(epochDay: Int): String = formatDay(epochDay, "dMMM")
+
+    /** "Thu 24 Dec": the day of a planned ride in the header. */
+    fun dayLong(epochDay: Int): String = formatDay(epochDay, "EEEdMMM")
+
+    private fun formatDay(epochDay: Int, skeleton: String): String =
+        SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
             .apply { timeZone = TimeZone.getTimeZone("UTC") }
             .format(epochDay * 86_400_000L)
-    }
+
+    /** The time the summary was saved, in the phone's 12 or 24 hour style. */
+    fun time(epochMillis: Long): String =
+        SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "Hm" else "hm"), locale)
+            .apply { timeZone = zone }
+            .format(epochMillis)
+
+    fun estimatedMark(): String = context.getString(R.string.widget_est_mark)
 
     companion object {
         /** Shown instead of a value when the data is hidden. */
-        const val BLANK = "••"
+        const val BLANK = "••••"
     }
 }
