@@ -2511,4 +2511,5 @@
     <string name="tour_photo_spots_title">Photographers and photo places</string>
     <string name="tour_photo_spots_text">Two kinds of pin: blue is a photographer saying “I am here”, with who, where and until when. Purple is a place with a photo, which always shows, from your phone or from a link. To add one, open Settings, Photo spots, Choose a place on the map. Each kind has its own switch in Map layers.</string>
     <string name="whats_new_816_areas">Long rides across borders now work: when a ride needs road data from several areas, RidePlan lists the areas with the size of each one and the total before you download, checks that your phone has enough free space, and downloads them together. It follows your mobile data setting.</string>
+    <string name="whats_new_820_areas">Long rides across borders now work: when a ride needs road data from several areas, RidePlan lists the areas with the size of each one and the total before you download, checks that your phone has enough free space, and downloads them together. It follows your mobile data setting.</string>
 </resources>
