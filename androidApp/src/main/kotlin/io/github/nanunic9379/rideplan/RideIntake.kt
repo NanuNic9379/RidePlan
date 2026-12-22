@@ -45,6 +45,10 @@ object RideIntake {
         return RideImport.parse(full)
     }
 
+    /** The full link behind a Google short link (#699); the only network request of a shared place. */
+    fun expand(shortUrl: String): String =
+        try { resolve(shortUrl) } catch (e: java.io.IOException) { throw ImportException(ImportError.NETWORK, e.javaClass.simpleName) }
+
     /** Follows the short link's redirects, on Google hosts only (#113). */
     private fun resolve(shortUrl: String): String = ShortLink.resolve(shortUrl) { url ->
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {

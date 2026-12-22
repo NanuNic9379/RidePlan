@@ -1353,6 +1353,8 @@ fun TurnBanner(
                     Text(
                         if (street.isNullOrBlank()) text else street,
                         style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF3A352D)),
+                        // Always two lines high, so the banner never changes height from turn to turn (#616).
+                        minLines = 2,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         // TalkBack reads the next maneuver when it changes; the distance is left out as it changes every second (#117).
@@ -1360,9 +1362,10 @@ fun TurnBanner(
                     )
                 }
             }
-            if (then != null) {
-                Surface(color = Color(0xFFE3DED3), contentColor = ink) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 34.dp).padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // The "then" strip keeps its room even without a next turn (empty, no colour): nothing below moves (#616).
+            Surface(color = if (then != null) Color(0xFFE3DED3) else Color.Transparent, contentColor = ink) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 34.dp).padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (then != null) {
                         Text(stringResource(Res.string.nav_then), style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold))
                         TurnArrow(then.maneuver.sign, ink, Modifier.padding(start = 10.dp).size(24.dp))
                     }

@@ -59,11 +59,12 @@ import io.github.nanunic9379.rideplan.resources.whats_new_629_place_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.resources.whats_new_814_maintenance
-import io.github.nanunic9379.rideplan.resources.whats_new_839_ride_layouts
+import io.github.nanunic9379.rideplan.resources.whats_new_849_ride_layouts
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
+import io.github.nanunic9379.rideplan.resources.whats_new_831_default_nav
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -349,10 +350,15 @@ object WhatsNewHighlights {
             814,
             listOf(Highlight(AppIcons.Garage, Res.string.whats_new_814_maintenance)),
         ),
+        // RidePlan can be the default navigation app: geo and navigation links, shared map links open in it (#699).
+        WhatsNewRelease(
+            831,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_831_default_nav)),
+        ),
         // Choose the data of each Ride Display screen: four slots with a size, edited only when stopped (#641).
         WhatsNewRelease(
-            839,
-            listOf(Highlight(AppIcons.Tune, Res.string.whats_new_839_ride_layouts)),
+            849,
+            listOf(Highlight(AppIcons.Tune, Res.string.whats_new_849_ride_layouts)),
             offersTour = true,
         ),
     )

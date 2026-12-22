@@ -71,6 +71,11 @@ import io.github.nanunic9379.rideplan.resources.err_gpx_empty
 import io.github.nanunic9379.rideplan.resources.err_invalid_coords
 import io.github.nanunic9379.rideplan.resources.err_kml_empty
 import io.github.nanunic9379.rideplan.resources.err_link_broken
+import io.github.nanunic9379.rideplan.resources.err_external_links_off
+import io.github.nanunic9379.rideplan.resources.err_destination_needs_network
+import io.github.nanunic9379.rideplan.resources.err_destination_not_found
+import io.github.nanunic9379.rideplan.resources.err_destination_no_position
+import io.github.nanunic9379.rideplan.resources.err_destination_busy
 import io.github.nanunic9379.rideplan.resources.err_link_names_without_coords
 import io.github.nanunic9379.rideplan.resources.err_link_no_route
 import io.github.nanunic9379.rideplan.resources.err_link_too_many_redirects
@@ -313,6 +318,8 @@ class RideScreenState {
     var approachTo by mutableStateOf<String?>(null)
     /** Navigation starts by itself as soon as the ride on screen has its road. */
     var navigateWhenRouted by mutableStateOf(false)
+    /** A place another app opened in RidePlan (#699), waiting for the map to plan the way to it. */
+    var incoming by mutableStateOf<ExternalDestination?>(null)
     /**
      * "Go to" a saved place (#170): the ride on screen is the quick way from the rider to it. It is
      * not kept in "Your rides" and is dropped when navigation ends.
@@ -1177,6 +1184,11 @@ internal fun importErrorText(error: ImportError): StringResource = when (error) 
     ImportError.LINK_TOO_MANY_REDIRECTS -> Res.string.err_link_too_many_redirects
     ImportError.NETWORK -> Res.string.err_network
     ImportError.LINK_BROKEN -> Res.string.err_link_broken
+    ImportError.EXTERNAL_LINKS_OFF -> Res.string.err_external_links_off
+    ImportError.DESTINATION_NEEDS_NETWORK -> Res.string.err_destination_needs_network
+    ImportError.DESTINATION_NOT_FOUND -> Res.string.err_destination_not_found
+    ImportError.DESTINATION_NO_POSITION -> Res.string.err_destination_no_position
+    ImportError.DESTINATION_BUSY -> Res.string.err_destination_busy
 }
 
 /** Hand-made GeoJSON: numbers only, no text to escape. */

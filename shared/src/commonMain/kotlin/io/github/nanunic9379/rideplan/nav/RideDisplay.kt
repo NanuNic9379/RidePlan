@@ -1,8 +1,12 @@
 package io.github.nanunic9379.rideplan.nav
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -597,8 +601,8 @@ private fun RideSlotChip(
         )
         RideDisplayItem.SPEED_LIMIT -> SpeedLimit(snapshot, if (extended) 104.dp else if (compact) 64.dp else 80.dp)
         RideDisplayItem.ARRIVAL -> ArrivalChip(snapshot, m, figure = when { extended -> 48; landscape -> 34; compact -> 30; else -> 38 }, compact = compact)
-        RideDisplayItem.NEXT_STOP -> NextStopChip(snapshot, m, wide = extended || landscape, compact = compact)
-        RideDisplayItem.RANGE -> RangeChip(snapshot, m, wide = extended || landscape, figure = if (extended) 40 else if (landscape) 26 else 30, compact = compact)
+        RideDisplayItem.NEXT_STOP -> NextStopChip(snapshot, m, wide = extended, compact = compact)
+        RideDisplayItem.RANGE -> RangeChip(snapshot, m, wide = extended, figure = if (extended) 40 else if (landscape) 26 else 30, compact = compact)
         RideDisplayItem.GROUP -> GroupChip(snapshot, onGroup, m, compact = compact)
     }
 }
@@ -931,9 +935,17 @@ fun RideMusicBubble(
         }
     }
     val ring = if (info.isPlaying) RideInk.Accent else RideInk.Line
-    if (!fold.expanded) {
+    // Calm swap (#616): the card fades in over the bubble, which stays until it is covered, so no
+    // empty frame appears in either direction. Reduced motion: Motion.calmIn is None, an instant swap.
+    AnimatedContent(
+        targetState = fold.expanded,
+        modifier = modifier,
+        transitionSpec = { Motion.calmIn togetherWith ExitTransition.None using SizeTransform(clip = false) { _, _ -> Motion.spatial() } },
+        label = "rideMusicBubble",
+    ) { expanded ->
+    if (!expanded) {
         Box(
-            modifier.size(RideBubble).background(RideInk.Button, CircleShape).border(BorderStroke(3.dp, ring), CircleShape).padding(3.dp).clip(CircleShape).combinedClickable(
+            Modifier.size(RideBubble).background(RideInk.Button, CircleShape).border(BorderStroke(3.dp, ring), CircleShape).padding(3.dp).clip(CircleShape).combinedClickable(
                 onClickLabel = stringResource(Res.string.now_playing_controls_show),
                 onLongClickLabel = stringResource(Res.string.now_playing_controls_hide),
                 role = Role.Button,
@@ -941,10 +953,8 @@ fun RideMusicBubble(
                 onClick = { fold = fold.touched() },
             ).semantics { contentDescription = listOfNotNull(info.title, info.artist).joinToString(" · ") },
         ) { cover(RideBubble - 6.dp) }
-        return
-    }
-    Surface(
-        modifier = modifier.width(176.dp).pointerInput(Unit) {
+    } else Surface(
+        modifier = Modifier.width(176.dp).pointerInput(Unit) {
             awaitPointerEventScope {
                 while (true) {
                     if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) fold = fold.touched()
@@ -986,6 +996,7 @@ fun RideMusicBubble(
                 ) { Text("⏭", Modifier.semantics { contentDescription = nextLabel }, style = MaterialTheme.typography.titleLarge) }
             }
         }
+    }
     }
 }
 
