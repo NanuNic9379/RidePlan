@@ -2805,6 +2805,99 @@
     <string name="whats_new_864_background_road_data">Los datos de carreteras ahora se descargan en segundo plano cuando guardas, importas o abres una ruta: siempre con Wi-Fi, y con datos móviles solo hasta tu límite, con una notificación de progreso. La tarjeta de la ruta muestra listos, descargando, esperando al Wi-Fi o sin espacio, con el botón Descargar ahora, y Navegar pregunta antes de empezar sin datos. Las rutas guardadas conservan sus datos hasta el día de la ruta, o hasta que llegas. Se desactiva en Datos de carreteras automáticos, en Ajustes, Mapa y datos.</string>
     <string name="whats_new_865_touring_mode">Nuevo modo Turismo para ir con paquete o equipaje: algunas curvas, peajes y pueblos evitados, pistas y vías de servicio descartadas, autopistas solo si ahorran tiempo. Elígelo entre los modos de conducción en la hoja de la ruta o en los ajustes de ruta. No ve pendientes fuertes ni carreteras estrechas: los datos de carreteras no las incluyen.</string>
     <string name="whats_new_866_average_speed">Tramos Tutor: la navegación ahora avisa al inicio y al final de un tramo de velocidad media en Italia, dice su límite si OpenStreetMap lo tiene y dibuja el tramo en el mapa. Se desactiva en Avisos de tramo de velocidad media, en Ajustes, En ruta.</string>
+    <!-- Road condition list and detail (#736, #737) -->
+    <string name="road_condition_title">Estado de la carretera</string>
+    <string name="road_condition_none_note">Sin avisos no significa carretera perfecta: significa que no lo sabemos.</string>
+    <string name="road_condition_cat_unspecified">Por completar</string>
+    <string name="road_condition_cat_pothole">Bache</string>
+    <string name="road_condition_cat_loose">Material suelto</string>
+    <string name="road_condition_cat_damaged">Asfalto dañado</string>
+    <string name="road_condition_cat_oil">Aceite / mojado</string>
+    <string name="road_condition_cat_roadworks">Obras</string>
+    <string name="road_condition_cat_other">Otro</string>
+    <string name="road_condition_sev_low">Leve</string>
+    <string name="road_condition_sev_medium">Media</string>
+    <string name="road_condition_sev_high">Grave</string>
+    <string name="road_condition_unpaved">Sin asfaltar</string>
+    <string name="road_condition_gravel">Camino de grava</string>
+    <string name="road_condition_dirt">Camino de tierra</string>
+    <string name="road_condition_row_report">%1$s · %2$s · %3$s</string>
+    <string name="road_condition_row_unpaved">Sin asfaltar · %1$s · %2$s–%3$s</string>
+    <string name="road_condition_today">Avisado hoy</string>
+    <string name="road_condition_ago_dir">%1$s, %2$s</string>
+    <string name="road_condition_own">Tu aviso</string>
+    <string name="road_condition_other">Aviso de otro piloto</string>
+    <string name="road_condition_osm">Datos del mapa (OSM)</string>
+    <string name="road_condition_expired">Caducado</string>
+    <string name="road_condition_resolved">Resuelto</string>
+    <string name="road_condition_no_expiry">no caduca</string>
+    <string name="road_condition_conf_low">confianza baja</string>
+    <string name="road_condition_conf_medium">confianza media</string>
+    <string name="road_condition_conf_high">confianza alta</string>
+    <string name="road_condition_stretch">Tramo de %1$s</string>
+    <string name="road_condition_position">Posición y dirección</string>
+    <string name="road_condition_source">Fuente</string>
+    <string name="road_condition_confidence">Confianza</string>
+    <string name="road_condition_validity">Validez</string>
+    <string name="road_condition_join">%1$s · %2$s</string>
+    <string name="road_condition_range">%1$s–%2$s</string>
+    <string name="road_condition_osm_source">Datos del mapa (OpenStreetMap)</string>
+    <string name="road_condition_osm_confidence">Media: la etiqueta «surface» existe, sin confirmaciones de pilotos</string>
+    <string name="road_condition_osm_validity">Sin caducidad: datos del mapa sin conexión</string>
+    <string name="road_condition_osm_note">Estos datos vienen del mapa, no de avisos: no se confirman aquí. Avisa de un problema nuevo con el botón al conducir.</string>
+    <string name="road_condition_conf_line">%1$s: %2$s</string>
+    <string name="road_condition_conf_none">sin confirmaciones de otros pilotos</string>
+    <string name="road_condition_question">Al pasar por aquí, ¿sigue igual?</string>
+    <string name="road_condition_still_there">Sí, sigue ahí</string>
+    <string name="road_condition_not_so">No es así</string>
+    <string name="road_condition_mark_resolved">Resuelto</string>
+    <string name="road_condition_own_note">Tus propias confirmaciones no cuentan como pruebas independientes.</string>
+    <string name="road_condition_badge_report">Aviso de un piloto</string>
+    <string name="road_condition_badge_osm">Dato del mapa (sin asfaltar)</string>
+    <string name="road_condition_close">Cerrar</string>
+    <string name="road_condition_dir_n">hacia el norte</string>
+    <string name="road_condition_dir_ne">hacia el noreste</string>
+    <string name="road_condition_dir_e">hacia el este</string>
+    <string name="road_condition_dir_se">hacia el sureste</string>
+    <string name="road_condition_dir_s">hacia el sur</string>
+    <string name="road_condition_dir_sw">hacia el suroeste</string>
+    <string name="road_condition_dir_w">hacia el oeste</string>
+    <string name="road_condition_dir_nw">hacia el noroeste</string>
+    <plurals name="road_condition_reports">
+        <item quantity="one">%1$d aviso</item>
+        <item quantity="many">%1$d avisos</item>
+        <item quantity="other">%1$d avisos</item>
+    </plurals>
+    <plurals name="road_condition_unpaved_count">
+        <item quantity="one">%1$d tramo sin asfaltar</item>
+        <item quantity="many">%1$d tramos sin asfaltar</item>
+        <item quantity="other">%1$d tramos sin asfaltar</item>
+    </plurals>
+    <plurals name="road_condition_days_ago">
+        <item quantity="one">Avisado hace %1$d día</item>
+        <item quantity="many">Avisado hace %1$d días</item>
+        <item quantity="other">Avisado hace %1$d días</item>
+    </plurals>
+    <plurals name="road_condition_expires">
+        <item quantity="one">Caduca en %1$d día</item>
+        <item quantity="many">Caduca en %1$d días</item>
+        <item quantity="other">Caduca en %1$d días</item>
+    </plurals>
+    <plurals name="road_condition_expires_date">
+        <item quantity="one">Caduca en %1$d día (%2$s)</item>
+        <item quantity="many">Caduca en %1$d días (%2$s)</item>
+        <item quantity="other">Caduca en %1$d días (%2$s)</item>
+    </plurals>
+    <plurals name="road_condition_confirmations">
+        <item quantity="one">%1$d confirmación de otros pilotos</item>
+        <item quantity="many">%1$d confirmaciones de otros pilotos</item>
+        <item quantity="other">%1$d confirmaciones de otros pilotos</item>
+    </plurals>
+    <plurals name="road_condition_disputes">
+        <item quantity="one">%1$d disputa de otros pilotos</item>
+        <item quantity="many">%1$d disputas de otros pilotos</item>
+        <item quantity="other">%1$d disputas de otros pilotos</item>
+    </plurals>
     <!-- Avisos del estado de la carretera (#732, #733, #735) -->
     <string name="report_button_desc">Avisar de un problema en la carretera aquí</string>
     <string name="report_picker_title">Avisado. ¿Qué es?</string>

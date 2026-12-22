@@ -103,13 +103,17 @@ object WidgetModels {
             return WidgetModel(withHeader(WidgetNode.Header(contextOf(preset, summary, text, context, hidden, today), time(summary, text, false, locked = hidden), hidden), body), theme)
         }
         val slots = config.slotsFor(size)
-        val cells = slots.map { slot ->
+        val cells = slots.mapIndexed { index, slot ->
             val value = WidgetValues.valueOf(slot, summary, today)
             val estimate = !hidden && isEstimate(value)
-            val label = text.label(slot)
+            // The 2x2 widget has little width: short labels there; short "Planned" wherever the value shares a row.
+            // Wider sizes keep the full label unless it is long (German "Kilometerstand"); a hero value has room for any.
+            val hero = index == 0 && size == WidgetSize.S4X2 && preset != WidgetPreset.START && preset != WidgetPreset.CUSTOM
+            val full = text.label(slot)
+            val label = if (size == WidgetSize.S2X2 || (!hero && size != WidgetSize.S2X1 && full.length > 12)) text.label(slot, short = true) else full
             WidgetCell(
                 label = if (estimate && size == WidgetSize.S2X1) context.getString(R.string.widget_label_est, label) else label,
-                value = text.value(slot, value, today, hidden),
+                value = text.value(slot, value, today, hidden, short = size != WidgetSize.S2X1),
                 muted = value is WidgetValue.Empty,
                 estimate = estimate,
                 icon = iconOf(slot),

@@ -119,7 +119,7 @@ class WidgetModelTest {
         val config = WidgetConfig(preset = "custom")
             .withSlot(0, WidgetSlot.KM_WEEK).withSlot(1, WidgetSlot.KM_MONTH).withSlot(2, WidgetSlot.KM_YEAR)
             .withSlot(3, WidgetSlot.TOTAL_RIDES).withSlot(4, WidgetSlot.BIKE_ODOMETER).withSlot(5, WidgetSlot.NEXT_SERVICE)
-        fun labels(size: WidgetSize) = all(build(config, sample, size = size)).filter { it in listOf("This week", "This month", "This year", "Rides", "Odometer", "Next service") }
+        fun labels(size: WidgetSize) = all(build(config, sample, size = size)).filter { it in listOf("This week", "This month", "This year", "Rides", "Odometer", "Next service", "Week", "Month", "Year", "Km", "Service") }
         assertEquals(1, labels(WidgetSize.S2X1).size)
         assertEquals(3, labels(WidgetSize.S2X2).size)
         assertEquals(3, labels(WidgetSize.S4X1).size)

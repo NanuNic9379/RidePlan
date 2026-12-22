@@ -2795,6 +2795,92 @@
     <string name="whats_new_864_background_road_data">Road data is now fetched in the background when you save, import or open a ride: always on Wi-Fi, and on mobile data only up to your limit, with a progress notification. The route card shows ready, downloading, waiting for Wi-Fi or no space, with a Download now button, and Navigate asks before starting without data. Saved rides keep their data until the ride day, or until you arrive. Turn it off with Get road data automatically in Settings, Map and data.</string>
     <string name="whats_new_865_touring_mode">New Touring riding mode for two-up or loaded bikes: some bends, tolls and towns avoided, tracks and service roads kept off, motorways only when they save time. Pick it among the riding modes in the ride sheet or the route settings. It cannot see steep grades or narrow lanes: the road data has none.</string>
     <string name="whats_new_866_average_speed">Tutor sections: navigation now warns at the start and at the end of an average-speed section in Italy, says its limit when OpenStreetMap has it, and draws the stretch on the map. Turn it off with Average-speed section warnings in Settings, Riding.</string>
+    <!-- Road condition list and detail (#736, #737) -->
+    <string name="road_condition_title">Road condition</string>
+    <string name="road_condition_none_note">No report doesn't mean a perfect road: it means we don't know.</string>
+    <string name="road_condition_cat_unspecified">To complete</string>
+    <string name="road_condition_cat_pothole">Pothole</string>
+    <string name="road_condition_cat_loose">Loose material</string>
+    <string name="road_condition_cat_damaged">Damaged asphalt</string>
+    <string name="road_condition_cat_oil">Oil / wet</string>
+    <string name="road_condition_cat_roadworks">Roadworks</string>
+    <string name="road_condition_cat_other">Other</string>
+    <string name="road_condition_sev_low">Minor</string>
+    <string name="road_condition_sev_medium">Medium</string>
+    <string name="road_condition_sev_high">Severe</string>
+    <string name="road_condition_unpaved">Unpaved</string>
+    <string name="road_condition_gravel">Gravel road</string>
+    <string name="road_condition_dirt">Dirt road</string>
+    <string name="road_condition_row_report">%1$s · %2$s · %3$s</string>
+    <string name="road_condition_row_unpaved">Unpaved · %1$s · %2$s–%3$s</string>
+    <string name="road_condition_today">Reported today</string>
+    <string name="road_condition_ago_dir">%1$s, %2$s</string>
+    <string name="road_condition_own">Your report</string>
+    <string name="road_condition_other">Another rider's report</string>
+    <string name="road_condition_osm">Map data (OSM)</string>
+    <string name="road_condition_expired">Expired</string>
+    <string name="road_condition_resolved">Resolved</string>
+    <string name="road_condition_no_expiry">no expiry</string>
+    <string name="road_condition_conf_low">low confidence</string>
+    <string name="road_condition_conf_medium">medium confidence</string>
+    <string name="road_condition_conf_high">high confidence</string>
+    <string name="road_condition_stretch">%1$s stretch</string>
+    <string name="road_condition_position">Position and direction</string>
+    <string name="road_condition_source">Source</string>
+    <string name="road_condition_confidence">Confidence</string>
+    <string name="road_condition_validity">Validity</string>
+    <string name="road_condition_join">%1$s · %2$s</string>
+    <string name="road_condition_range">%1$s–%2$s</string>
+    <string name="road_condition_osm_source">Map data (OpenStreetMap)</string>
+    <string name="road_condition_osm_confidence">Medium: the “surface” tag is present, no rider confirmations</string>
+    <string name="road_condition_osm_validity">No expiry: offline map data</string>
+    <string name="road_condition_osm_note">This comes from the map, not from reports: it can't be confirmed here. Report a new problem with the button while riding.</string>
+    <string name="road_condition_conf_line">%1$s: %2$s</string>
+    <string name="road_condition_conf_none">no confirmations from other riders</string>
+    <string name="road_condition_question">Passing here, is it still like this?</string>
+    <string name="road_condition_still_there">Yes, still there</string>
+    <string name="road_condition_not_so">Not like this</string>
+    <string name="road_condition_mark_resolved">Resolved</string>
+    <string name="road_condition_own_note">Your own confirmations don't count as independent evidence.</string>
+    <string name="road_condition_badge_report">Rider report</string>
+    <string name="road_condition_badge_osm">Map data (unpaved)</string>
+    <string name="road_condition_close">Close</string>
+    <string name="road_condition_dir_n">heading north</string>
+    <string name="road_condition_dir_ne">heading north-east</string>
+    <string name="road_condition_dir_e">heading east</string>
+    <string name="road_condition_dir_se">heading south-east</string>
+    <string name="road_condition_dir_s">heading south</string>
+    <string name="road_condition_dir_sw">heading south-west</string>
+    <string name="road_condition_dir_w">heading west</string>
+    <string name="road_condition_dir_nw">heading north-west</string>
+    <plurals name="road_condition_reports">
+        <item quantity="one">%1$d report</item>
+        <item quantity="other">%1$d reports</item>
+    </plurals>
+    <plurals name="road_condition_unpaved_count">
+        <item quantity="one">%1$d unpaved stretch</item>
+        <item quantity="other">%1$d unpaved stretches</item>
+    </plurals>
+    <plurals name="road_condition_days_ago">
+        <item quantity="one">Reported %1$d day ago</item>
+        <item quantity="other">Reported %1$d days ago</item>
+    </plurals>
+    <plurals name="road_condition_expires">
+        <item quantity="one">Expires in %1$d day</item>
+        <item quantity="other">Expires in %1$d days</item>
+    </plurals>
+    <plurals name="road_condition_expires_date">
+        <item quantity="one">Expires in %1$d day (%2$s)</item>
+        <item quantity="other">Expires in %1$d days (%2$s)</item>
+    </plurals>
+    <plurals name="road_condition_confirmations">
+        <item quantity="one">%1$d confirmation from other riders</item>
+        <item quantity="other">%1$d confirmations from other riders</item>
+    </plurals>
+    <plurals name="road_condition_disputes">
+        <item quantity="one">%1$d dispute from other riders</item>
+        <item quantity="other">%1$d disputes from other riders</item>
+    </plurals>
     <!-- Road condition reports (#732, #733, #735) -->
     <string name="report_button_desc">Report a road problem here</string>
     <string name="report_picker_title">Reported. What is it?</string>

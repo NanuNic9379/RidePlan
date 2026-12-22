@@ -740,6 +740,8 @@ fun RideSheet(
     onKeep: (() -> Unit)? = null,
     /** A ride the phone recorded (#526): its outing figures, Statistics and Ride it again; null = a planned ride. */
     recorded: RecordedRide? = null,
+    /** Reported road conditions and what the rider can do on them (#736, #737). */
+    roadConditions: RoadConditionsInput = RoadConditionsInput.NONE,
 ) {
     val ride = state.ride ?: return
     val route = state.route
@@ -749,7 +751,7 @@ fun RideSheet(
     val know = rememberKnow(
         KnowInputs(
             state, routeActions, bike, busy, tollEstimate, onTollEstimate, tollRates,
-            routeDiffWarning, onRouteDiffWarning, actions?.openFile, sunsetWarnings, fuelCost,
+            routeDiffWarning, onRouteDiffWarning, actions?.openFile, sunsetWarnings, fuelCost, roadConditions,
         ),
     )
     var linkDialog by remember { mutableStateOf(false) }

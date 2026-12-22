@@ -79,6 +79,13 @@ class RoadConditionReporter(
         return changed
     }
 
+    /** Changes a stored report (confirm, dispute, resolve: #737); [change] returns null to leave it as it is. */
+    fun update(id: String, change: (RoadCondition) -> RoadCondition?): Boolean {
+        val changed = store.update(id, change)
+        if (changed) revision++
+        return changed
+    }
+
     /** The rider throws a pending report away. */
     fun discard(id: String): Boolean = undo(id)
 
