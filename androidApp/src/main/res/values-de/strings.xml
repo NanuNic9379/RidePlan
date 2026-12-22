@@ -135,4 +135,7 @@
     <string name="followed_rides_title">Eine verfolgte Tour hat eine neue Version</string>
     <string name="followed_rides_one">„%1$s“ hat eine neue Version. Öffne sie zum Aktualisieren.</string>
     <string name="followed_rides_many">%1$d verfolgte Touren haben eine neue Version. Öffne sie zum Aktualisieren.</string>
+    <string name="road_data_channel">Straßendaten</string>
+    <string name="road_data_title">Straßendaten werden geladen · %1$d%%</string>
+    <string name="road_data_progress">%1$s von %2$s</string>
 </resources>

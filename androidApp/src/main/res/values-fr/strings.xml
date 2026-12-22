@@ -135,4 +135,7 @@
     <string name="followed_rides_title">Une balade suivie a une nouvelle version</string>
     <string name="followed_rides_one">« %1$s » a une nouvelle version. Ouvrez-la pour la mettre à jour.</string>
     <string name="followed_rides_many">%1$d balades suivies ont une nouvelle version. Ouvrez-les pour les mettre à jour.</string>
+    <string name="road_data_channel">Données routières</string>
+    <string name="road_data_title">Téléchargement des données routières · %1$d %%</string>
+    <string name="road_data_progress">%1$s sur %2$s</string>
 </resources>

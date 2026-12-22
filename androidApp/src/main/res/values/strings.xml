@@ -136,4 +136,7 @@
     <string name="followed_rides_title">A followed ride has a new version</string>
     <string name="followed_rides_one">“%1$s” has a new version. Open it to update.</string>
     <string name="followed_rides_many">%1$d followed rides have a new version. Open them to update.</string>
+    <string name="road_data_channel">Road data</string>
+    <string name="road_data_title">Downloading road data · %1$d%%</string>
+    <string name="road_data_progress">%1$s of %2$s</string>
 </resources>
