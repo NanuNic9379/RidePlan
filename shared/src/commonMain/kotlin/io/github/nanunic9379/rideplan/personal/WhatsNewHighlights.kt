@@ -60,6 +60,8 @@ import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.resources.whats_new_814_maintenance
 import io.github.nanunic9379.rideplan.resources.whats_new_857_ride_layouts
+import io.github.nanunic9379.rideplan.resources.whats_new_860_comment_moderation
+import io.github.nanunic9379.rideplan.resources.whats_new_861_author_hides
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
@@ -397,6 +399,16 @@ object WhatsNewHighlights {
             857,
             listOf(Highlight(AppIcons.Tune, Res.string.whats_new_857_ride_layouts)),
             offersTour = true,
+        ),
+        // Comments and ratings follow the moderation: placeholder with "Show anyway", and a moderation menu on every comment (#196).
+        WhatsNewRelease(
+            860,
+            listOf(Highlight(AppIcons.Flag, Res.string.whats_new_860_comment_moderation)),
+        ),
+        // The author of a ride hides a comment under their own ride with a signed NIP-51 list; readers see the placeholder (#196).
+        WhatsNewRelease(
+            861,
+            listOf(Highlight(AppIcons.VisibilityOff, Res.string.whats_new_861_author_hides)),
         ),
     )
 

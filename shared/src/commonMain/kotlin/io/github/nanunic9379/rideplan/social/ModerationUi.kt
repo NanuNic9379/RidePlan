@@ -63,6 +63,19 @@ import io.github.nanunic9379.rideplan.resources.moderation_hidden_ride
 import io.github.nanunic9379.rideplan.resources.moderation_hidden_you
 import io.github.nanunic9379.rideplan.resources.moderation_hide_comment
 import io.github.nanunic9379.rideplan.resources.moderation_hide_text
+import io.github.nanunic9379.rideplan.resources.moderation_author_done
+import io.github.nanunic9379.rideplan.resources.moderation_author_undone
+import io.github.nanunic9379.rideplan.resources.moderation_author_unhide
+import io.github.nanunic9379.rideplan.resources.moderation_author_hide
+import io.github.nanunic9379.rideplan.resources.moderation_author_unhide_text
+import io.github.nanunic9379.rideplan.resources.moderation_author_hide_text
+import io.github.nanunic9379.rideplan.resources.moderation_author_title
+import io.github.nanunic9379.rideplan.resources.moderation_author_body
+import io.github.nanunic9379.rideplan.resources.moderation_author_note
+import io.github.nanunic9379.rideplan.resources.moderation_author_confirm
+import io.github.nanunic9379.rideplan.resources.moderation_hidden_author
+import io.github.nanunic9379.rideplan.resources.moderation_author_switch
+import io.github.nanunic9379.rideplan.resources.moderation_author_switch_text
 import io.github.nanunic9379.rideplan.resources.moderation_hide_rating
 import io.github.nanunic9379.rideplan.resources.moderation_hide_ride
 import io.github.nanunic9379.rideplan.resources.moderation_hide_switch
@@ -113,13 +126,15 @@ class ModerationTarget(
     val target: String,
     /** True when [target] is an address (`a` tag), false for an event id (`e` tag). */
     val isAddress: Boolean = false,
+    /** Set on a comment under a ride of yours: the ride's address, which adds "Hide under your ride". */
+    val ownRide: NostrAddress? = null,
 )
 
 /** The name to show for [pubkey]: the nickname read from their profile, or a short form of their key. */
 fun NostrService.displayName(pubkey: String): String =
     data.authorFor(pubkey)?.nickname?.takeIf { it.isNotBlank() } ?: shortKey(Nip19.npub(pubkey))
 
-private enum class Step { MENU, REPORT, MUTE, SENT }
+private enum class Step { MENU, REPORT, MUTE, SENT, AUTHOR }
 
 /**
  * The ⋮ menu of a shared item (#196): Report, Mute the person, Hide only this one. Report and
@@ -137,6 +152,8 @@ fun ModerationSheet(nostr: NostrService, item: ModerationTarget, onDismiss: () -
     val canReport = nostr.data.enabled && nostr.data.signer != null
     val sent = stringResource(Res.string.moderation_report_sent)
     val mutedMessage = stringResource(Res.string.moderation_muted_snack, name)
+    val authorHid = stringResource(Res.string.moderation_author_done)
+    val authorShown = stringResource(Res.string.moderation_author_undone)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp),
@@ -148,6 +165,33 @@ fun ModerationSheet(nostr: NostrService, item: ModerationTarget, onDismiss: () -
                     onReport = { step = Step.REPORT },
                     onMute = { step = Step.MUTE },
                     onHide = { nostr.moderation.hideHere(item.target); onDismiss() },
+                    onCancel = onDismiss,
+                    authorHidden = item.ownRide?.let { item.target in nostr.moderation.ownHiddenFor(it.coordinate) },
+                    onAuthor = item.ownRide?.let { ride ->
+                        {
+                            if (item.target in nostr.moderation.ownHiddenFor(ride.coordinate)) {
+                                busy = true
+                                scope.launch {
+                                    val outcome = nostr.setCommentHiddenByAuthor(ride, item.target, hide = false)
+                                    busy = false
+                                    if (outcome is FeedbackOutcome.Failed) { failed = outcome.error; step = Step.AUTHOR } else { onMessage(authorShown); onDismiss() }
+                                }
+                            } else step = Step.AUTHOR
+                        }
+                    },
+                )
+                Step.AUTHOR -> AuthorHideContent(
+                    busy = busy, error = failed,
+                    onConfirm = {
+                        val ride = item.ownRide ?: return@AuthorHideContent
+                        busy = true
+                        failed = null
+                        scope.launch {
+                            val outcome = nostr.setCommentHiddenByAuthor(ride, item.target, hide = true)
+                            busy = false
+                            if (outcome is FeedbackOutcome.Failed) failed = outcome.error else { onMessage(authorHid); onDismiss() }
+                        }
+                    },
                     onCancel = onDismiss,
                 )
                 Step.REPORT -> ReportContent(
@@ -223,13 +267,44 @@ private fun MenuRow(icon: ImageVector, title: String, text: String, onClick: () 
 
 /** The first step: three actions and Cancel. Stateless, so it can be shown in a screenshot test. */
 @Composable
-internal fun MenuContent(subject: ModerationSubject, name: String, onReport: () -> Unit, onMute: () -> Unit, onHide: () -> Unit, onCancel: () -> Unit) {
+internal fun MenuContent(
+    subject: ModerationSubject, name: String, onReport: () -> Unit, onMute: () -> Unit, onHide: () -> Unit, onCancel: () -> Unit,
+    /** Only on a comment under your own ride: whether it is already hidden there, and the action. */
+    authorHidden: Boolean? = null,
+    onAuthor: (() -> Unit)? = null,
+) {
     MenuRow(AppIcons.Flag, stringResource(Res.string.moderation_menu_report), stringResource(Res.string.moderation_menu_report_text), onReport)
     MenuRow(AppIcons.VolumeOff, stringResource(Res.string.moderation_menu_mute, name), stringResource(Res.string.moderation_menu_mute_text), onMute)
     MenuRow(AppIcons.VisibilityOff, stringResource(subjectHide(subject)), stringResource(Res.string.moderation_hide_text), onHide)
+    if (onAuthor != null) {
+        val shown = authorHidden == true
+        MenuRow(
+            AppIcons.VisibilityOff,
+            stringResource(if (shown) Res.string.moderation_author_unhide else Res.string.moderation_author_hide),
+            stringResource(if (shown) Res.string.moderation_author_unhide_text else Res.string.moderation_author_hide_text),
+            onAuthor,
+        )
+    }
     OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min).padding(top = 8.dp), shape = Radius.Control) {
         Text(stringResource(Res.string.moderation_cancel))
     }
+}
+
+/** The author's confirmation: what readers will see, and the honest limit of a list on Nostr. */
+@Composable
+internal fun AuthorHideContent(busy: Boolean, error: PublishError?, onConfirm: () -> Unit, onCancel: () -> Unit) {
+    Text(stringResource(Res.string.moderation_author_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+    Text(stringResource(Res.string.moderation_author_body), style = MaterialTheme.typography.bodyLarge)
+    Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(AppIcons.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Text(stringResource(Res.string.moderation_author_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    error?.let { Text(stringResource(errorText(it)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+    Button(onClick = onConfirm, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {
+        if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        Text(stringResource(Res.string.moderation_author_confirm), modifier = Modifier.padding(start = if (busy) 8.dp else 0.dp))
+    }
+    TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min)) { Text(stringResource(Res.string.moderation_cancel)) }
 }
 
 private fun reasonText(r: ReportReason): StringResource = when (r) {
@@ -346,6 +421,7 @@ fun HiddenContent(subject: ModerationSubject, reason: HiddenReason, reporters: I
                 HiddenReason.REPORTED -> stringResource(Res.string.moderation_hidden_reported, reporters)
                 HiddenReason.MUTED -> stringResource(Res.string.moderation_hidden_muted)
                 HiddenReason.HIDDEN_BY_YOU -> stringResource(Res.string.moderation_hidden_you)
+                HiddenReason.HIDDEN_BY_AUTHOR -> stringResource(Res.string.moderation_hidden_author)
             },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -363,6 +439,10 @@ fun ModerationSettingsPage(nostr: NostrService, rides: RideScreenState) {
         RowGroup {
             SwitchRow(AppIcons.VisibilityOff, stringResource(Res.string.moderation_hide_switch), stringResource(Res.string.moderation_hide_switch_text), data.hideReported) {
                 nostr.moderation.setHideReported(it)
+            }
+            GroupDivider()
+            SwitchRow(AppIcons.VisibilityOff, stringResource(Res.string.moderation_author_switch), stringResource(Res.string.moderation_author_switch_text), data.followAuthors) {
+                nostr.moderation.setFollowAuthors(it)
             }
         }
         SectionLabel(stringResource(Res.string.moderation_muted_title, data.muted.size))

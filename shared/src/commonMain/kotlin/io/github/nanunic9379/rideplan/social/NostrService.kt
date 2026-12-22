@@ -478,9 +478,10 @@ class NostrService(
 
     /**
      * Moderation hook (#196): comments and ratings of other riders pass through this before they are
-     * counted or shown. The default shows everything; the moderation feature sets its own.
+     * counted or shown. It asks [moderation]: muted people, single items hidden here, and what 3 or
+     * more people you follow reported (when that switch is on).
      */
-    var contentFilter: FeedbackFilter = FeedbackFilter.AllowAll
+    var contentFilter: FeedbackFilter = FeedbackFilter.moderated(moderation)
 
     /** Signs [draft] with the connected signer and sends it to [relays]; for what the rider writes in the app (#194, #195). */
     internal suspend fun signAndPublish(draft: NostrDraft, relays: List<String>): SignedPublish {
