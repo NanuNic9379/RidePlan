@@ -105,6 +105,8 @@ class RoomShareService : Service() {
     companion object {
         private const val CHANNEL = "room_share"
         private const val NOTIFICATION_ID = 617
+        private const val REMINDER_CHANNEL = "room_share_reminder"
+        private const val REMINDER_ID = 618
         private const val ACTION_STOP = "io.github.nanunic9379.rideplan.ROOM_SHARE_STOP"
         private const val ACTION_EXTEND = "io.github.nanunic9379.rideplan.ROOM_SHARE_EXTEND"
         private const val UPDATE_MS = 15_000L
@@ -134,6 +136,8 @@ class RoomShareService : Service() {
             val app = context.applicationContext
             val running = current != null
             current = notice
+            // A prolonged sharing no longer ends soon: the reminder goes away with the old end time.
+            app.getSystemService(NotificationManager::class.java)?.cancel(REMINDER_ID)
             if (running) {
                 app.getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(app, notice))
             } else {
@@ -148,7 +152,34 @@ class RoomShareService : Service() {
             current = null
             if (!wasRunning) return
             app.stopService(Intent(app, RoomShareService::class.java))
-            app.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+            app.getSystemService(NotificationManager::class.java)?.apply { cancel(NOTIFICATION_ID); cancel(REMINDER_ID) }
+        }
+
+        /**
+         * "Your sharing ends in 5 minutes" (#617), with "+1 hour" while the rule allows it. It gives
+         * itself up after the 5 minutes, when the sharing has ended anyway.
+         */
+        fun remind(context: Context, room: String, canExtend: Boolean) {
+            val app = context.applicationContext
+            val manager = app.getSystemService(NotificationManager::class.java) ?: return
+            manager.createNotificationChannel(
+                NotificationChannel(REMINDER_CHANNEL, app.getString(R.string.room_share_reminder_channel), NotificationManager.IMPORTANCE_DEFAULT),
+            )
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            val open = app.packageManager.getLaunchIntentForPackage(app.packageName)?.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            val extend = PendingIntent.getService(app, 12, Intent(app, RoomShareService::class.java).setAction(ACTION_EXTEND), flags)
+            val builder = NotificationCompat.Builder(app, REMINDER_CHANNEL)
+                .setSmallIcon(R.drawable.ic_nav_notification)
+                .setContentTitle(app.getString(R.string.room_share_reminder_title))
+                .setContentText(app.getString(R.string.room_share_reminder_text, room))
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setTimeoutAfter(io.github.nanunic9379.rideplan.live.RoomSharePolicy.REMINDER_BEFORE_END_MS)
+                .apply { if (open != null) setContentIntent(PendingIntent.getActivity(app, 10, open, flags)) }
+            if (canExtend) builder.addAction(0, app.getString(R.string.room_share_notification_extend), extend)
+            runCatching { manager.notify(REMINDER_ID, builder.build()) }
         }
 
         private fun notification(context: Context, notice: Notice): Notification {

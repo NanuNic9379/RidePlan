@@ -135,4 +135,7 @@
     <string name="followed_rides_title">Une balade suivie a une nouvelle version</string>
     <string name="followed_rides_one">« %1$s » a une nouvelle version. Ouvrez-la pour la mettre à jour.</string>
     <string name="followed_rides_many">%1$d balades suivies ont une nouvelle version. Ouvrez-les pour les mettre à jour.</string>
+    <string name="room_share_reminder_channel">Partage de position</string>
+    <string name="room_share_reminder_title">Se termine dans 5 minutes</string>
+    <string name="room_share_reminder_text">Dans 5 minutes, tu cesseras de partager ta position avec %1$s.</string>
 </resources>

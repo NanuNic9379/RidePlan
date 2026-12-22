@@ -104,6 +104,13 @@ class LiveShareHub(
      */
     var onRoomChange: ((ShareStatus?) -> Unit)? = null
 
+    /**
+     * Called about [RoomSharePolicy.REMINDER_BEFORE_END_MS] before a room sharing ends (#617), with
+     * the status and whether "+1 hour" would still give more time. The platform shows the notice,
+     * and takes it down again when the sharing is prolonged or ends.
+     */
+    var onRoomReminder: ((ShareStatus, Boolean) -> Unit)? = null
+
     /** The last sharing that ended was a room sharing (#617): the app tells the rider once. */
     var lastStopWasRoom = false
 
@@ -127,6 +134,7 @@ class LiveShareHub(
     private var sending: LivePositions? = null
     private var sendingGroup: String? = null
     private var timer: Job? = null
+    private var reminder: Job? = null
 
     /** The group of [savedId] when sharing with it is possible: it has a group and relays to reach. */
     fun groupFor(savedId: String?): RideGroup? {
@@ -256,9 +264,18 @@ class LiveShareHub(
 
     private fun armExpiry(inMs: Long) {
         timer?.cancel()
+        reminder?.cancel()
+        reminder = null
         timer = scope.launch {
             delay(inMs)
             stopSharing(ShareStop.EXPIRED)
+        }
+        // A sharing that is room-only gets a heads-up shortly before the end, and only if there is time for one.
+        val wait = if (status?.room == true) RoomSharePolicy.reminderDelayMs(inMs) else null
+        if (wait != null) reminder = scope.launch {
+            delay(wait)
+            val current = status?.takeIf { it.room } ?: return@launch
+            onRoomReminder?.invoke(current, canExtendRoomSharing())
         }
     }
 
@@ -269,6 +286,8 @@ class LiveShareHub(
         if (ending.room && (reason == ShareStop.NAVIGATION_ENDED || reason == ShareStop.ARRIVED)) return
         timer?.cancel()
         timer = null
+        reminder?.cancel()
+        reminder = null
         val id = sendingGroup
         sending?.stopNearby()
         // Not sent any more: the next sharing reads the switch again.

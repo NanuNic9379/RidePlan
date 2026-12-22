@@ -136,4 +136,7 @@
     <string name="followed_rides_title">A followed ride has a new version</string>
     <string name="followed_rides_one">“%1$s” has a new version. Open it to update.</string>
     <string name="followed_rides_many">%1$d followed rides have a new version. Open them to update.</string>
+    <string name="room_share_reminder_channel">Sharing your position</string>
+    <string name="room_share_reminder_title">Ends in 5 minutes</string>
+    <string name="room_share_reminder_text">Your position stops being shared with %1$s in 5 minutes.</string>
 </resources>

@@ -108,4 +108,49 @@ class RoomSharePolicyTest {
         assertEquals(RoomShareDuration.ONE_HOUR, settings.roomShareDuration)
         assertEquals(SharePrecision.EXACT, settings.roomSharePrecision)
     }
+
+    @Test
+    fun reminderIsDueFiveMinutesBeforeTheEnd() {
+        assertEquals(25 * min, RoomSharePolicy.reminderDelayMs(30 * min))
+        assertEquals(1L, RoomSharePolicy.reminderDelayMs(5 * min + 1))
+        // Already within the last five minutes (or over): no late reminder.
+        assertNull(RoomSharePolicy.reminderDelayMs(5 * min))
+        assertNull(RoomSharePolicy.reminderDelayMs(2 * min))
+        assertNull(RoomSharePolicy.reminderDelayMs(0))
+    }
+
+    @Test
+    fun anAreaPositionIsRecognisedAndAnExactOneIsNot() {
+        val lat = RoomSharePolicy.snap(45.1234)
+        val lon = RoomSharePolicy.snap(9.4321)
+        // What travels is rounded to 1e-4 degrees.
+        val wireLat = kotlin.math.round(lat * 10_000) / 10_000
+        val wireLon = kotlin.math.round(lon * 10_000) / 10_000
+        assertTrue(RoomSharePolicy.isApproximate(wireLat, wireLon, null))
+        assertFalse(RoomSharePolicy.isApproximate(wireLat, wireLon, 80), "an exact fix carries a speed")
+        assertFalse(RoomSharePolicy.isApproximate(45.1234, 9.4321, null))
+    }
+
+    @Test
+    fun theCircleIsAboutFiveKilometresAroundThePoint() {
+        val ring = RoomSharePolicy.circleRing(45.0, 9.0)
+        assertEquals(49, ring.size)
+        assertEquals(ring.first(), ring.last(), "closed")
+        for ((lon, lat) in ring) {
+            val dy = (lat - 45.0) * 111_320.0
+            val dx = (lon - 9.0) * 111_320.0 * kotlin.math.cos(45.0 * kotlin.math.PI / 180.0)
+            assertEquals(5_000.0, kotlin.math.sqrt(dx * dx + dy * dy), 5.0)
+        }
+    }
+
+    @Test
+    fun anApproximateMemberIsLabelledAndHasNoDistance() {
+        val f = io.github.nanunic9379.rideplan.live.FriendView(
+            "a", "Anna", LatLon(45.025, 9.025), null, false, 120_000, stale = false, straightM = 3_400.0, gapM = null, approximate = true,
+        )
+        assertEquals("Anna · approximate position · 2 min ago", friendMarkerLabel(f, true, "2 min ago", "3.4 km away", "approximate position"))
+        assertEquals("Anna · approximate position", friendMarkerLabel(f, false, "2 min ago", null, "approximate position"))
+        // An exact member keeps the old label.
+        assertEquals("Anna · 2 min ago · 3.4 km away", friendMarkerLabel(f.copy(approximate = false), true, "2 min ago", "3.4 km away", "approximate position"))
+    }
 }
