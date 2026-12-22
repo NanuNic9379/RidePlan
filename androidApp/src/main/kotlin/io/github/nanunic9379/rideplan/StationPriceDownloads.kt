@@ -57,60 +57,67 @@ class StationPriceDownloads(
     private fun alongLocked(s: AppSettings, line: List<LatLon>): StationPriceResult {
         val now = System.currentTimeMillis()
         val mayDownload = !(s.wifiOnly && metered())
-        var index = readIndex()
-        val ok = prefs.getLong(KEY_INDEX_OK, -1L).takeIf { it >= 0 }
-        val tried = prefs.getLong(KEY_INDEX_TRIED, -1L).takeIf { it >= 0 }
-        if (mayDownload && PriceBooks.isDue(now, ok, tried)) {
-            prefs.edit().putLong(KEY_INDEX_TRIED, now).apply()
-            runCatching {
-                val text = get("index.json", StationPrices.INDEX_MAX_BYTES)
-                val fresh = StationPrices.parseIndex(text) ?: throw IOException("invalid station index")
-                keep("index.json", text)
-                prefs.edit().putLong(KEY_INDEX_OK, now).apply()
-                index = fresh
-            }
-        }
-        val known = index ?: return StationPriceResult.NotDownloaded
-        val keys = StationPrices.tilesAlong(known, line)
-        if (keys.isEmpty()) return StationPriceResult.NoCoverage
         val stations = ArrayList<StationPrice>()
         var oldest: String? = null
-        for (key in keys) {
-            val have = readTile(key)
-            var tile = have
-            if (have == null || have.first != known.extracted) {
-                val retryAt = prefs.getLong(KEY_TILE_TRIED + key, -1L)
-                if (mayDownload && (retryAt < 0 || now - retryAt >= PriceBooks.RETRY_MS || now < retryAt)) {
-                    prefs.edit().putLong(KEY_TILE_TRIED + key, now).apply()
-                    runCatching {
-                        val text = get("$key.json", StationPrices.TILE_MAX_BYTES)
-                        val list = StationPrices.parseTile(text, key) ?: throw IOException("invalid station tile")
-                        val extracted = tileExtracted(text) ?: throw IOException("no extraction day")
-                        keep("$key.json", text)
-                        synchronized(parsed) { parsed[key] = extracted to list }
-                        tile = extracted to list
-                    }
+        var anyIndex = false
+        var wanted = 0
+        // Each country has its own folder and index (data/PRICES.md); the tiles of the countries a ride crosses are read.
+        for (folder in StationPrices.COUNTRIES) {
+            val country = folder.uppercase()
+            var index = readIndex(folder, country)
+            val ok = prefs.getLong("$folder:$KEY_INDEX_OK", -1L).takeIf { it >= 0 }
+            val tried = prefs.getLong("$folder:$KEY_INDEX_TRIED", -1L).takeIf { it >= 0 }
+            if (mayDownload && PriceBooks.isDue(now, ok, tried)) {
+                prefs.edit().putLong("$folder:$KEY_INDEX_TRIED", now).apply()
+                runCatching {
+                    val text = get("$folder/index.json", StationPrices.INDEX_MAX_BYTES)
+                    val fresh = StationPrices.parseIndex(text, country) ?: throw IOException("invalid station index")
+                    keep("$folder/index.json", text)
+                    prefs.edit().putLong("$folder:$KEY_INDEX_OK", now).apply()
+                    index = fresh
                 }
             }
-            tile?.let { (extracted, list) ->
-                stations += list
-                if (oldest == null || extracted < oldest!!) oldest = extracted
+            val known = index ?: continue
+            anyIndex = true
+            for (key in StationPrices.tilesAlong(known, line)) {
+                wanted++
+                val have = readTile(folder, country, key)
+                var tile = have
+                if (have == null || have.first != known.extracted) {
+                    val retryAt = prefs.getLong("$KEY_TILE_TRIED$folder:$key", -1L)
+                    if (mayDownload && (retryAt < 0 || now - retryAt >= PriceBooks.RETRY_MS || now < retryAt)) {
+                        prefs.edit().putLong("$KEY_TILE_TRIED$folder:$key", now).apply()
+                        runCatching {
+                            val text = get("$folder/$key.json", StationPrices.TILE_MAX_BYTES)
+                            val list = StationPrices.parseTile(text, key, country = country) ?: throw IOException("invalid station tile")
+                            val extracted = tileExtracted(text) ?: throw IOException("no extraction day")
+                            keep("$folder/$key.json", text)
+                            synchronized(parsed) { parsed["$folder/$key"] = extracted to list }
+                            tile = extracted to list
+                        }
+                    }
+                }
+                tile?.let { (extracted, list) ->
+                    stations += list
+                    if (oldest == null || extracted < oldest!!) oldest = extracted
+                }
             }
         }
-        val day = oldest ?: return StationPriceResult.NotDownloaded
+        if (!anyIndex) return StationPriceResult.NotDownloaded
+        val day = oldest ?: return if (wanted == 0) StationPriceResult.NoCoverage else StationPriceResult.NotDownloaded
         return StationPriceResult.Ready(stations, day)
     }
 
-    private fun readIndex(): StationPriceIndex? =
-        runCatching { File(dir, "index.json").takeIf { it.isFile }?.readText()?.let(StationPrices::parseIndex) }.getOrNull()
+    private fun readIndex(folder: String, country: String): StationPriceIndex? =
+        runCatching { File(dir, "$folder/index.json").takeIf { it.isFile }?.readText()?.let { StationPrices.parseIndex(it, country) } }.getOrNull()
 
     /** The cached tile of [key]: its extraction day and stations; null when absent or damaged. */
-    private fun readTile(key: String): Pair<String, List<StationPrice>>? {
-        synchronized(parsed) { parsed[key] }?.let { return it }
-        val text = runCatching { File(dir, "$key.json").takeIf { it.isFile }?.readText() }.getOrNull() ?: return null
+    private fun readTile(folder: String, country: String, key: String): Pair<String, List<StationPrice>>? {
+        synchronized(parsed) { parsed["$folder/$key"] }?.let { return it }
+        val text = runCatching { File(dir, "$folder/$key.json").takeIf { it.isFile }?.readText() }.getOrNull() ?: return null
         val extracted = tileExtracted(text) ?: return null
-        val list = StationPrices.parseTile(text, key) ?: return null
-        return (extracted to list).also { synchronized(parsed) { parsed[key] = it } }
+        val list = StationPrices.parseTile(text, key, country = country) ?: return null
+        return (extracted to list).also { synchronized(parsed) { parsed["$folder/$key"] = it } }
     }
 
     private fun tileExtracted(text: String): String? =
@@ -118,8 +125,8 @@ class StationPriceDownloads(
 
     /** Writes through a temporary file: a half-written tile never replaces a good one. */
     private fun keep(name: String, text: String) {
-        dir.mkdirs()
         val file = File(dir, name)
+        file.parentFile?.mkdirs()
         val tmp = File(dir, "$name.tmp")
         tmp.writeText(text)
         if (!tmp.renameTo(file)) {
@@ -159,6 +166,6 @@ class StationPriceDownloads(
         const val KEY_TILE_TRIED = "tile_tried_"
         const val MAX_PARSED = 12
         // A branch, not a Release: the files are replaced every day (data/PRICES.md).
-        const val URL_BASE = "https://raw.githubusercontent.com/NanuNic9379/RidePlan/prices-data/stations/it/"
+        const val URL_BASE = "https://raw.githubusercontent.com/NanuNic9379/RidePlan/prices-data/stations/"
     }
 }

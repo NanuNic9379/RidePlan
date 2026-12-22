@@ -244,7 +244,7 @@ internal fun CheapFuelSection(view: CheapFuelView, onAdd: ((StationOnRide) -> Un
                     ) { Text(stringResource(Res.string.cheap_fuel_add_stop)) }
                 }
                 Text(
-                    stringResource(Res.string.cheap_fuel_source, priceDateText(pricing.extracted)),
+                    stringResource(Res.string.cheap_fuel_source, priceDateText(pricing.extracted), pricing.sources),
                     style = MaterialTheme.typography.bodySmall, color = muted,
                 )
             }
@@ -284,8 +284,8 @@ internal fun StopCard(number: Int?, p: PricedStation, isCheapest: Boolean) {
                     Text(
                         stringResource(
                             Res.string.cheap_fuel_stop_line,
-                            distanceUnit() + "\u00A0" + distanceNumber(p.km),
-                            distanceText(p.detourKm).replace(' ', '\u00A0'),
+                            distanceUnit() + " " + distanceNumber(p.km),
+                            distanceText(p.detourKm),
                         ),
                         style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
                     )
@@ -366,6 +366,6 @@ internal fun FuelPriceDetail(p: PricedStation, average: Double?, isCheapest: Boo
                 Text(stringResource(Res.string.cheap_fuel_add_stop))
             }
         }
-        Text(stringResource(Res.string.cheap_fuel_map_source), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        Text(stringResource(Res.string.cheap_fuel_map_source, io.github.nanunic9379.rideplan.route.StationPrices.sourceNames(listOf(p.price.country))), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
     }
 }

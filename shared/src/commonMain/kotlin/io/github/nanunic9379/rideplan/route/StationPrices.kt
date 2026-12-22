@@ -24,12 +24,17 @@ data class StationPrice(
     val perLitre: Double,
     /** The day the station reported the price (YYYY-MM-DD). */
     val date: String,
-    /** The flag in the registry ("Q8", "Agip Eni", "Pompe Bianche"), used only to tell two close stations apart. */
+    /**
+     * The flag in the registry ("Q8", "Agip Eni", "Pompe Bianche"), used only to tell two close
+     * stations apart. Empty = unknown (France publishes none): no name is shown for it.
+     */
     val brand: String,
+    /** The country of the tile ("IT", "FR"). */
+    val country: String = "IT",
 )
 
 /** The tiles of the station prices that exist, and the day of the extraction (stations/it/index.json). */
-data class StationPriceIndex(val extracted: String, val tiles: Map<String, Int>)
+data class StationPriceIndex(val extracted: String, val tiles: Map<String, Int>, val country: String = "IT")
 
 /** What the phone knows about per-station prices for a ride. */
 sealed interface StationPriceResult {
@@ -71,28 +76,39 @@ object StationPrices {
     private const val E5 = 100_000.0
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** The index of the tiles, checked; null when it is not ours or has no tile. */
-    fun parseIndex(text: String): StationPriceIndex? {
+    /** The countries with station tiles, as their folder under stations/ on the prices-data branch (lower case). */
+    val COUNTRIES = listOf("it", "fr")
+
+    /** Who to credit for the prices of [countries] (data/PRICES.md). */
+    fun sourceNames(countries: Collection<String>): String = COUNTRIES.map { it.uppercase() }.filter { it in countries }.joinToString(", ") {
+        when (it) {
+            "FR" -> "data.gouv.fr, prix des carburants (Licence Ouverte 2.0)"
+            else -> "MIMIT (IODL 2.0)"
+        }
+    }
+
+    /** The index of the tiles of [country] ("IT", "FR"), checked; null when it is not ours or has no tile. */
+    fun parseIndex(text: String, country: String = "IT"): StationPriceIndex? {
         val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
         if (root["schema"]?.jsonPrimitive?.intOrNull != SCHEMA) return null
-        if (root.string("country") != "IT" || root.int("tileDeg") != 1) return null
+        if (root.string("country") != country || root.int("tileDeg") != 1) return null
         val extracted = root.string("extracted")?.takeIf { IsoDay.parse(it) != null } ?: return null
         val tiles = (root["tiles"] as? JsonObject).orEmpty().mapNotNull { (key, v) ->
             val n = (v as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull ?: return@mapNotNull null
             if (tileLatLon(key) == null || n < 1) null else key to n
         }.toMap()
-        return if (tiles.isEmpty()) null else StationPriceIndex(extracted, tiles)
+        return if (tiles.isEmpty()) null else StationPriceIndex(extracted, tiles, country)
     }
 
     /**
      * One tile, checked: null when it is not ours, is for another tile, has another extraction day
      * or has no valid station. A single bad row (out of range, too old, a duplicate) is dropped.
      */
-    fun parseTile(text: String, key: String, extracted: String? = null): List<StationPrice>? {
+    fun parseTile(text: String, key: String, extracted: String? = null, country: String = "IT"): List<StationPrice>? {
         val (tileLat, tileLon) = tileLatLon(key) ?: return null
         val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
         if (root["schema"]?.jsonPrimitive?.intOrNull != SCHEMA) return null
-        if (root.string("country") != "IT" || root.string("tile") != key) return null
+        if (root.string("country") != country || root.string("tile") != key) return null
         if ((root["self"] as? JsonPrimitive)?.booleanOrNull != true || root.string("fuel") != "petrol") return null
         val day = root.string("extracted")?.let(IsoDay::parse) ?: return null
         if (extracted != null && root.string("extracted") != extracted) return null
@@ -109,8 +125,9 @@ object StationPrices {
             if (price !in PETROL_RANGE || age !in 0..STALE_DAYS || brand !in brands.indices) continue
             if (!seen.add(id)) continue
             out += StationPrice(
-                id, LatLon(tileLat + latOff / E5, tileLon + lonOff / E5), price,
-                IsoDay.format(day - age), brands[brand],
+                // French ids are negated: the same number can be an Italian station in the same ride.
+                if (country == "FR") -id else id, LatLon(tileLat + latOff / E5, tileLon + lonOff / E5), price,
+                IsoDay.format(day - age), brands[brand], country,
             )
         }
         return out.takeIf { it.isNotEmpty() }

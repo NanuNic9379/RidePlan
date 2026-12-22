@@ -1355,7 +1355,7 @@
     <string name="tour_warnings_title">Alertes pendant que vous roulez</string>
     <string name="tour_warnings_text">La navigation vous prévient quand c'est important : autonomie basse, radars fixes et tronçons Tutor là où ils sont permis, une ZTL devant vous et des épingles serrées. La carte montre une alerte à la fois, la plus urgente d'abord. Dans Réglages, En selle, vous choisissez comment les épingles sont annoncées et réglez un rappel de pause après 1,5, 2 ou 3 heures de route.</string>
     <string name="tour_fuel_title">Carburant, autonomie et coûts</string>
-    <string name="tour_fuel_text">Ajoutez le réservoir et la consommation de votre moto dans le garage et RidePlan montre les stations le long de la balade, vous prévient quand un tronçon dépasse votre autonomie et estime carburant et péages. Les prix sont mis à jour chaque jour et un prix saisi par vous n'est jamais modifié. Les péages sont des estimations approximatives : vérifiez les vrais. Là où les prix par station existent (Italie), la fiche du trajet suggère aussi l'arrêt le moins cher s'il fait économiser au moins 1 € ; vous pouvez le désactiver dans les Réglages.</string>
+    <string name="tour_fuel_text">Ajoutez le réservoir et la consommation de votre moto dans le garage et RidePlan montre les stations le long de la balade, vous prévient quand un tronçon dépasse votre autonomie et estime carburant et péages. Les prix sont mis à jour chaque jour et un prix saisi par vous n'est jamais modifié. Les péages sont des estimations approximatives : vérifiez les vrais. Là où les prix par station existent (Italie et France), la fiche du trajet suggère aussi l'arrêt le moins cher s'il fait économiser au moins 1 € ; vous pouvez le désactiver dans les Réglages.</string>
     <string name="tour_weather_title">Météo sur le trajet</string>
     <string name="tour_weather_text">Ouvrez une balade et la prévision se charge toute seule : pluie, température et vent à chaque étape à l'heure où vous y arrivez, avec une alerte quand il fait froid. Changez de jour pour voir une autre prévision. Seuls des points arrondis vont à Open-Meteo, la prévision reste disponible hors ligne et vous pouvez la désactiver dans les Réglages.</string>
     <string name="tour_days_title">Longs voyages en plusieurs jours</string>
@@ -2843,7 +2843,7 @@
     <string name="settings_syn_road_reports">nid-de-poule, huile, gravillons, travaux, danger, signalement, état de la route, mouillé</string>
     <string name="whats_new_867_widget_redesign">Widget d’écran d’accueil repensé : en-tête plus clair avec le logo RidePlan, icônes et libellés plus grands, clair et sombre. Nouveau préréglage Carburant avec l’autonomie sûre, le carburant et le coût estimé de la prochaine sortie, si un arrêt est nécessaire et les km depuis le dernier plein (touchez Plein fait pendant la navigation). Personnalisé part d’un mélange prêt et affiche « + Ajouter » dans les cases vides. Des chiffres seulement : aucun lieu.</string>
     <string name="cheap_fuel_switch">Pleins les moins chers</string>
-    <string name="cheap_fuel_help">Suggère où faire le plein pour dépenser moins, sans jamais dépasser l'autonomie de votre réservoir. Utilise le prix de l'essence déclaré par chaque station du parcours (pour l'instant l'Italie : prix libre-service, ministère MIMIT). Un arrêt n'est proposé que s'il fait économiser au moins 1 € avec un détour de 3 km ou moins. Partage le téléchargement avec Mise à jour des prix. Rien sur vous n'est envoyé.</string>
+    <string name="cheap_fuel_help">Suggère où faire le plein pour dépenser moins, sans jamais dépasser l'autonomie de votre réservoir. Utilise le prix de l'essence déclaré par chaque station du parcours (pour l'instant l'Italie et la France). Un arrêt n'est proposé que s'il fait économiser au moins 1 € avec un détour de 3 km ou moins. Partage le téléchargement avec Mise à jour des prix. Rien sur vous n'est envoyé.</string>
     <string name="settings_syn_cheap_fuel">essence, carburant, pas cher, prix, station, économie, plein</string>
     <string name="cheap_fuel_stop_line">au %1$s · détour %2$s</string>
     <string name="cheap_fuel_per_litre">€/L essence</string>
@@ -2852,7 +2852,7 @@
     <string name="cheap_fuel_check_pump">À vérifier à la pompe</string>
     <string name="cheap_fuel_saving">Vous économisez environ %1$s par rapport à la première station utile (%2$s €/L au %3$s)</string>
     <string name="cheap_fuel_add_stop">Ajouter comme étape</string>
-    <string name="cheap_fuel_source">Prix MIMIT (IODL 2.0), état de 8 h le %1$s. Nous ne prévoyons jamais un tronçon plus long que votre autonomie sûre pour économiser.</string>
+    <string name="cheap_fuel_source">Prix de %2$s, état du %1$s. Nous ne prévoyons jamais un tronçon plus long que votre autonomie sûre pour économiser.</string>
     <string name="cheap_fuel_old_note">Après 14 jours, nous n'affichons que la moyenne nationale.</string>
     <string name="cheap_fuel_none_title">Prix par station indisponibles pour ce parcours</string>
     <string name="cheap_fuel_none_text">Nous utilisons le prix moyen national. Les stations du parcours restent sur la carte, sans prix.</string>
@@ -2862,7 +2862,7 @@
     <string name="cheap_fuel_updated">Mis à jour le %1$s</string>
     <string name="cheap_fuel_detour">%1$s de détour</string>
     <string name="cheap_fuel_area_average">Moyenne sur ce parcours</string>
-    <string name="cheap_fuel_map_source">Source : MIMIT (IODL 2.0). Le prix a pu changer.</string>
+    <string name="cheap_fuel_map_source">Source : %1$s. Le prix a pu changer.</string>
     <string name="cheap_fuel_chip_cd">%1$s euro le litre à %2$s</string>
     <string name="cheap_fuel_hint_title">Prochain plein pas cher</string>
     <string name="cheap_fuel_hint_line">%1$s, dans %2$s</string>
@@ -2870,7 +2870,7 @@
     <string name="cheap_fuel_dismiss">Ignorer</string>
     <string name="cheap_fuel_display_title">Plein pas cher</string>
     <string name="cheap_fuel_display_price">%1$s €/L · %2$s</string>
-    <string name="whats_new_868_cheap_fuel">Pleins les moins chers : en Italie, la fiche du trajet suggère désormais où faire le plein pour moins cher, avec le prix déclaré par chaque station au ministère, l'économie et le détour. Elle n'apparaît que si elle fait économiser au moins 1 € avec un détour de 3 km ou moins, jamais au-delà de votre autonomie, et sur la carte les stations du trajet affichent leur prix. La navigation et Ride Display peuvent vous rappeler le prochain plein pas cher. Se désactive dans Réglages, Planification.</string>
+    <string name="whats_new_868_cheap_fuel">Pleins les moins chers : en Italie et en France, la fiche du trajet suggère désormais où faire le plein pour moins cher, avec le prix déclaré par chaque station au ministère, l'économie et le détour. Elle n'apparaît que si elle fait économiser au moins 1 € avec un détour de 3 km ou moins, jamais au-delà de votre autonomie, et sur la carte les stations du trajet affichent leur prix. La navigation et Ride Display peuvent vous rappeler le prochain plein pas cher. Se désactive dans Réglages, Planification.</string>
     <plurals name="cheap_fuel_title">
         <item quantity="one">Arrêt le moins cher</item>
         <item quantity="other">Arrêts les moins chers</item>

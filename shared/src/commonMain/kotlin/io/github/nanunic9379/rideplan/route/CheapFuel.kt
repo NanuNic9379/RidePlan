@@ -15,6 +15,9 @@ data class CheapFuelPricing(
     val today: String,
     val suggestion: FuelSuggestion?,
 ) {
+    /** Who to credit for the prices on this route (MIMIT, French open data). */
+    val sources: String get() = StationPrices.sourceNames(priced.map { it.price.country }.toSet().ifEmpty { setOf("IT") })
+
     /** The lowest price on the route: the "cheapest" chip. */
     val cheapest: PricedStation? get() = priced.minByOrNull { it.price.perLitre }
 

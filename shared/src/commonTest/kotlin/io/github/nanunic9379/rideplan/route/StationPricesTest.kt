@@ -57,6 +57,41 @@ class StationPricesTest {
         assertEquals(listOf(1, 9), list.map { it.id })
     }
 
+    private val frIndex = """{"schema":1,"country":"FR","extracted":"2026-12-22","generated":"2026-12-22","tileDeg":1,
+        "tiles":{"48_3":2,"44_-1":1},"sources":{},"attribution":"x"}"""
+
+    private val frTile = """{"schema":1,"country":"FR","tile":"44_-1","extracted":"2026-12-22","fuel":"petrol","self":true,
+        "brands":[""],"stations":[[2310001,97600,28000,1936,0,0],[10100002,50900,73200,1832,3,0]],"source":"prix-carburants"}"""
+
+    @Test
+    fun readsAFrenchIndexAndTileWithNegativeLongitude() {
+        assertNull(StationPrices.parseIndex(frIndex))
+        val i = assertNotNull(StationPrices.parseIndex(frIndex, "FR"))
+        assertEquals("FR", i.country)
+        assertEquals(mapOf("48_3" to 2, "44_-1" to 1), i.tiles)
+        // Bordeaux area: west of Greenwich, the offset is from the south-west corner of tile 44_-1.
+        assertEquals(listOf("44_-1"), StationPrices.tilesAlong(i, listOf(LatLon(44.84, -0.58), LatLon(44.85, -0.57))))
+        assertNull(StationPrices.parseTile(frTile, "44_-1"))
+        val list = assertNotNull(StationPrices.parseTile(frTile, "44_-1", country = "FR"))
+        assertEquals(2, list.size)
+        // Ids are negated so that they never meet an Italian id in the same ride; the brand is unknown.
+        assertEquals(listOf(-2310001, -10100002), list.map { it.id })
+        assertEquals("", list[0].brand)
+        assertEquals("FR", list[0].country)
+        assertEquals(44.976, list[0].point.lat, 1e-9)
+        assertEquals(-0.72, list[0].point.lon, 1e-9)
+        assertEquals("2026-12-19", list[1].date)
+        assertEquals("data.gouv.fr, prix des carburants (Licence Ouverte 2.0)", StationPrices.sourceNames(listOf("FR")))
+        assertEquals("MIMIT (IODL 2.0), data.gouv.fr, prix des carburants (Licence Ouverte 2.0)", StationPrices.sourceNames(setOf("FR", "IT")))
+    }
+
+    @Test
+    fun anUnknownBrandNeverAgreesAndHasNoName() {
+        assertTrue(!StationMatching.brandAgrees(FuelStation(LatLon(0.0, 0.0), "Esso"), ""))
+        val m = StationMatching.match(listOf(osm(45.0, 9.0)), listOf(StationPrice(-1, LatLon(45.0, 9.0), 1.8, "2026-12-21", "", "FR")), "2026-12-22")
+        assertEquals(1, m.size)
+    }
+
     @Test
     fun refusesATileThatIsNotWhatWasAskedFor() {
         assertNull(StationPrices.parseTile(tile(), "44_10"))
