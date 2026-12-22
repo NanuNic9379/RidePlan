@@ -1651,7 +1651,7 @@
     <string name="place_photo_open">Foto des Ortes. Öffnet das ganze Bild.</string>
     <string name="place_online_switch">Details und Foto online laden</string>
     <string name="place_loading">Details werden gesucht…</string>
-    <string name="place_no_more">Details nicht verfügbar.</string>
+    <string name="place_no_more">Keine weiteren Details zu diesem Ort.</string>
     <string name="place_unreachable">Online-Quellen nicht erreichbar. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="toll_title">Geschätzte Maut</string>
     <string name="toll_estimate">Maut: etwa %1$s für %2$s mautpflichtige Autobahn (Motorrad).</string>
@@ -2142,7 +2142,7 @@
     <string name="nostr_profile_authors_text">Zeigt bei Touren, denen du folgst, Spitzname, Motorrad und Links des Autors. Wenn ausgeschaltet, wird kein Profil gelesen.</string>
     <string name="nostr_author_open">%1$s öffnen</string>
     <string name="whats_new_628_profile">Du kannst deinem öffentlichen Profil jetzt einen Spitznamen, dein Motorrad und, nur wenn du willst, Links zu Instagram, Facebook oder deiner Website hinzufügen. Touren, denen du folgst, zeigen, von wem sie sind. Du findest es in den Nostr-Einstellungen, dort lässt es sich auch ausschalten.</string>
-    <string name="whats_new_629_place_sheet">Tippe auf einen Fotospot oder Aussichtspunkt, und ein Blatt zeigt, was OpenStreetMap weiß: Beschreibung, Höhe, Blickrichtung, Öffnungszeiten und Links, dazu ein Foto mit Urheber und Lizenz, wenn es eines gibt. Es wird nur geladen, wenn du es öffnest, und im Blatt gibt es einen Schalter zum Ausschalten. Auch das Planen ist ruhiger: Der Fahrstil wird nur einmal nach den Stopps gewählt, und Tank- und Aussichtspunkt-Pins bleiben von der Karte, bis du sie in den Kartenebenen einschaltest.</string>
+    <string name="whats_new_629_place_sheet">Tippe auf einen Fotospot oder Aussichtspunkt, und ein Blatt zeigt, was OpenStreetMap weiß: Beschreibung, Höhe, Blickrichtung, Öffnungszeiten und Links, dazu ein Foto mit Urheber und Lizenz, wenn es eines gibt. Es wird nur geladen, wenn du es öffnest, und ein Schalter in den Einstellungen schaltet es aus. Auch das Planen ist ruhiger: Der Fahrstil wird nur einmal nach den Stopps gewählt, und Tank- und Aussichtspunkt-Pins bleiben von der Karte, bis du sie in den Kartenebenen einschaltest.</string>
     <!-- How you ride (#593) -->
     <string name="how_title">Wie du fährst</string>
     <string name="how_tab_technique">Technik</string>
@@ -2573,5 +2573,9 @@
     <string name="ride_layout_chosen">Gewählt</string>
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s zurückgesetzt</string>
-    <string name="whats_new_849_ride_layouts">Wähle die Daten deines Ride Displays: Lege für jede Anzeige fest, was an den vier Kartenrändern steht und wie groß es ist (kompakt, standard, erweitert). Karte und Abbiegung bleiben im Vollbild, die Standardanzeigen ändern sich nie, bearbeiten geht nur im Stand. Zu finden unter Einstellungen, Unterwegs, Fahranzeige.</string>
+    <string name="whats_new_857_ride_layouts">Wähle die Daten deines Ride Displays: Lege für jede Anzeige fest, was an den vier Kartenrändern steht und wie groß es ist (kompakt, standard, erweitert). Karte und Abbiegung bleiben im Vollbild, die Standardanzeigen ändern sich nie, bearbeiten geht nur im Stand. Zu finden unter Einstellungen, Unterwegs, Fahranzeige.</string>
+    <string name="place_online_off">Online-Details sind aus. Schalte sie in den Einstellungen unter Planung ein.</string>
+    <string name="place_details_online_help">Wenn du einen Aussichtspunkt öffnest, geht seine gerundete Position an OpenStreetMap und, für ein Foto, an Wikimedia. Aus: Das Blatt zeigt nur, was die Karte enthält.</string>
+    <string name="settings_syn_place_details">Aussichtspunkt, Foto, Wikipedia, OpenStreetMap, Internet, Details</string>
+    <string name="whats_new_848_instagram_photos">Instagram-Links bei Fotospots zeigen jetzt ihr Bild: RidePlan fragt Instagram nur dann nach dem Beitragsbild, wenn verlinkte Fotos an sind, und „Originallink öffnen“ gibt es immer. Der Schalter für Aussichtspunkt-Details ist in die Einstellungen unter Planung umgezogen, und das Blatt sagt, wenn es keine weiteren Details gibt, statt eines Verbindungsfehlers. Details laden jetzt auch in vollen Städten, wo die Online-Quellen zu langsam waren.</string>
 </resources>

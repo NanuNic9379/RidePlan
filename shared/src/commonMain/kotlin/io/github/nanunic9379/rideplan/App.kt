@@ -1366,7 +1366,6 @@ private fun MapScreen(
                 pin, kindName, MapPinInfo.awayText(here, pin.point, LocalUnits.current, decimalComma()), fromRoute,
                 fetch = placeFetch,
                 onlineOn = store?.data?.settings?.placeDetailsOnline != false,
-                onOnlineChange = { on -> store?.update { it.copy(settings = it.settings.copy(placeDetailsOnline = on)) } },
                 onAddStop = if (plan != null) ({
                     selectedPin = null
                     selected = null

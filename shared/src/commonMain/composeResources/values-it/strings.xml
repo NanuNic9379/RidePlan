@@ -1651,7 +1651,7 @@
     <string name="place_photo_open">Foto del luogo. Apre l’immagine intera.</string>
     <string name="place_online_switch">Carica dettagli e foto online</string>
     <string name="place_loading">Cerco i dettagli…</string>
-    <string name="place_no_more">Dettagli non disponibili.</string>
+    <string name="place_no_more">Nessun dettaglio in più per questo luogo.</string>
     <string name="place_unreachable">Fonti online non raggiungibili. Controlla la connessione e riprova.</string>
     <string name="toll_title">Pedaggi stimati</string>
     <string name="toll_estimate">Pedaggi: circa %1$s per %2$s di autostrada a pagamento (moto).</string>
@@ -2142,7 +2142,7 @@
     <string name="nostr_profile_authors_text">Nei giri che segui, mostra soprannome, moto e link dell'autore. Se è spento, nessun profilo viene letto.</string>
     <string name="nostr_author_open">Apri %1$s</string>
     <string name="whats_new_628_profile">Ora puoi aggiungere al tuo profilo pubblico un soprannome, la tua moto e, solo se vuoi, i link a Instagram, Facebook o al tuo sito. I giri che segui mostrano chi li ha fatti. Lo trovi nelle impostazioni di Nostr, dove puoi anche spegnerlo.</string>
-    <string name="whats_new_629_place_sheet">Tocca un punto foto o un belvedere e si apre una scheda con quello che sa OpenStreetMap: descrizione, altitudine, direzione della vista, orari e link, e una foto con autore e licenza quando c’è. Si carica solo quando la apri e nella scheda c’è un interruttore per spegnerla. Anche pianificare è più calmo: lo stile di guida si sceglie una volta sola, dopo le tappe, e i pin di carburante e belvedere restano fuori dalla mappa finché non li accendi nei livelli della mappa.</string>
+    <string name="whats_new_629_place_sheet">Tocca un punto foto o un belvedere e si apre una scheda con quello che sa OpenStreetMap: descrizione, altitudine, direzione della vista, orari e link, e una foto con autore e licenza quando c’è. Si carica solo quando la apri e un interruttore in Impostazioni la spegne. Anche pianificare è più calmo: lo stile di guida si sceglie una volta sola, dopo le tappe, e i pin di carburante e belvedere restano fuori dalla mappa finché non li accendi nei livelli della mappa.</string>
     <!-- How you ride (#593) -->
     <string name="how_title">Come guidi</string>
     <string name="how_tab_technique">Tecnica</string>
@@ -2573,5 +2573,9 @@
     <string name="ride_layout_chosen">Scelto</string>
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s ripristinata</string>
-    <string name="whats_new_849_ride_layouts">Scegli i dati del tuo Ride Display: per ogni schermata decidi cosa sta ai quattro bordi della mappa e la sua dimensione (compatto, standard, esteso). La mappa e la svolta restano a schermo intero, le schermate predefinite non cambiano mai e si modifica solo da fermo. Lo trovi in Impostazioni, In sella, Schermata di guida.</string>
+    <string name="whats_new_857_ride_layouts">Scegli i dati del tuo Ride Display: per ogni schermata decidi cosa sta ai quattro bordi della mappa e la sua dimensione (compatto, standard, esteso). La mappa e la svolta restano a schermo intero, le schermate predefinite non cambiano mai e si modifica solo da fermo. Lo trovi in Impostazioni, In sella, Schermata di guida.</string>
+    <string name="place_online_off">I dettagli online sono spenti. Accendili in Impostazioni, sotto Pianificazione.</string>
+    <string name="place_details_online_help">Quando apri un belvedere, la sua posizione arrotondata va a OpenStreetMap e, per la foto, a Wikimedia. Spento: la scheda mostra solo ciò che c’è sulla mappa.</string>
+    <string name="settings_syn_place_details">belvedere, foto, wikipedia, openstreetmap, internet, dettagli</string>
+    <string name="whats_new_848_instagram_photos">I link di Instagram sui punti foto ora mostrano la loro immagine: RidePlan chiede a Instagram la foto del post, solo quando le foto da link sono attive, e “Apri il link originale” c’è sempre. L’interruttore dei dettagli dei belvedere è passato in Impostazioni, sotto Pianificazione, e la scheda dice quando non ci sono dettagli invece di un errore di connessione. I dettagli ora si caricano anche nelle città trafficate, dove le fonti online erano troppo lente.</string>
 </resources>

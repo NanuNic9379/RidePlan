@@ -1652,7 +1652,7 @@
     <string name="place_photo_open">Foto del lugar. Abre la imagen completa.</string>
     <string name="place_online_switch">Cargar detalles y foto en línea</string>
     <string name="place_loading">Buscando detalles…</string>
-    <string name="place_no_more">Detalles no disponibles.</string>
+    <string name="place_no_more">No hay más detalles de este lugar.</string>
     <string name="place_unreachable">No se pudo acceder a las fuentes en línea. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="toll_title">Peajes estimados</string>
     <string name="toll_estimate">Peajes: unos %1$s por %2$s de autopista de peaje (moto).</string>
@@ -2149,7 +2149,7 @@
     <string name="nostr_profile_authors_text">En las rutas que sigues, muestra el apodo, la moto y los enlaces del autor. Si está apagado, no se lee ningún perfil.</string>
     <string name="nostr_author_open">Abrir %1$s</string>
     <string name="whats_new_628_profile">Ahora puedes añadir a tu perfil público un apodo, tu moto y, solo si quieres, enlaces a tu Instagram, Facebook o web. Las rutas que sigues muestran quién las hizo. Está en los ajustes de Nostr, donde también puedes apagarlo.</string>
-    <string name="whats_new_629_place_sheet">Toca un punto de foto o un mirador y se abre una ficha con lo que sabe OpenStreetMap: descripción, altitud, dirección de la vista, horarios y enlaces, y una foto con su autor y licencia cuando la hay. Solo se carga cuando la abres, y la ficha tiene un interruptor para apagarla. Planificar también es más tranquilo: el estilo de conducción se elige una sola vez, después de las paradas, y los pines de combustible y miradores no salen en el mapa hasta que los activas en las capas del mapa.</string>
+    <string name="whats_new_629_place_sheet">Toca un punto de foto o un mirador y se abre una ficha con lo que sabe OpenStreetMap: descripción, altitud, dirección de la vista, horarios y enlaces, y una foto con su autor y licencia cuando la hay. Solo se carga cuando la abres, y un interruptor en Ajustes la apaga. Planificar también es más tranquilo: el estilo de conducción se elige una sola vez, después de las paradas, y los pines de combustible y miradores no salen en el mapa hasta que los activas en las capas del mapa.</string>
     <!-- How you ride (#593) -->
     <string name="how_title">Cómo conduces</string>
     <string name="how_tab_technique">Técnica</string>
@@ -2584,5 +2584,9 @@
     <string name="ride_layout_chosen">Elegido</string>
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s restablecida</string>
-    <string name="whats_new_849_ride_layouts">Elige los datos de tu Ride Display: para cada pantalla decide qué va en los cuatro bordes del mapa y su tamaño (compacto, estándar, extendido). El mapa y el giro siguen a pantalla completa, las pantallas predeterminadas no cambian nunca y solo se edita parado. Lo encuentras en Ajustes, En ruta, Pantalla de conducción.</string>
+    <string name="whats_new_857_ride_layouts">Elige los datos de tu Ride Display: para cada pantalla decide qué va en los cuatro bordes del mapa y su tamaño (compacto, estándar, extendido). El mapa y el giro siguen a pantalla completa, las pantallas predeterminadas no cambian nunca y solo se edita parado. Lo encuentras en Ajustes, En ruta, Pantalla de conducción.</string>
+    <string name="place_online_off">Los detalles en línea están desactivados. Actívalos en Ajustes, en Planificación.</string>
+    <string name="place_details_online_help">Al abrir un mirador, su posición redondeada va a OpenStreetMap y, para la foto, a Wikimedia. Desactivado: la ficha solo muestra lo que tiene el mapa.</string>
+    <string name="settings_syn_place_details">mirador, foto, wikipedia, openstreetmap, internet, detalles</string>
+    <string name="whats_new_848_instagram_photos">Los enlaces de Instagram en los puntos de foto ya muestran su imagen: RidePlan pide a Instagram la foto de la publicación, solo cuando las fotos enlazadas están activas, y «Abrir el enlace original» siempre está. El interruptor de los detalles de miradores pasó a Ajustes, en Planificación, y la ficha avisa cuando no hay más detalles en lugar de un error de conexión. Los detalles también cargan ya en ciudades con mucha carga, donde las fuentes en línea eran demasiado lentas.</string>
 </resources>
