@@ -194,3 +194,31 @@ Known gaps:
 
 - A ride with a saved date sends Valhalla `date_time` (`type` 1, depart at, `YYYY-MM-DDT09:00`, local time of the first stop), so timed zones and conditional closures of that weekday apply. The ride keeps only a day, so a 09:00 start is assumed. Switch: "Route for the ride day" in the route settings (`RouteOptions.byRideDate`, link code `z` when off).
 - `CurvesFallback` goes Max, then Lots, then More while the route just computed still has 300 m or more of unpaved road in the middle; a lower level is kept only if it cuts at least 100 m against the best route so far. The ride sheet names the level used.
+
+## Rides across areas with no stop in the bridge area (#663 follow-up)
+
+Each area of road data is a separate build (`CrossArea.kt`, see WORLDWIDE-COVERAGE.md). A ride
+whose consecutive stops are in two areas that do not overlap (Milan - Munich: `it` and
+`germany-south`; Paris - Madrid: `france-north` and `iberia`) used to be unroutable, because the
+area in between (`alps`, `france-south`) held none of the stops. Now `CrossArea.split` bridges it:
+
+- **Chain search** (`CrossArea.bridge`): breadth first over the overlap graph, from the area of
+  one stop to the area of the next. Only areas whose box is within 80 km (the largest junction
+  side step) of the straight line between the two stops count. The fewest areas win, at most
+  `MAX_BRIDGE` = 3 between the two stops; areas are tried by the distance of their box centre
+  from the line. At most 200 junction searches per bridge keep the cost bounded.
+- **Junctions**: one per pair of neighbours, placed by the usual `junction` rules (at least
+  10 km inside both outlines, else the deepest at 1 km or more), each searched from the previous
+  junction towards the next stop, so the chain always moves on. Two junctions less than 1 km
+  apart reject the chain.
+- **Legs**: the bridge is an `AreaLeg` with no stop (`first = last + 1`, `bridge = true`), always
+  with both junctions. It is routed from one junction to the next with its own area's data.
+  `CrossArea.join` already folds the maneuvers and the leg times at hidden junctions, so the
+  rider sees one route and one leg between the two real stops.
+- **Download**: `CrossArea.plan` makes one download per area, the bridge area included, with
+  the cells along the bridge stretch only (the junction-to-junction line). The download sheet,
+  the size and `CrossArea.local` (offline) need no change: they work on the legs.
+- **Not bridged**: a stop in no area, a gap in the chain, or a chain over 3 areas still returns
+  null. The rider then gets what they got before: "outside the road data" with the stops named
+  (`RoutingAreas.outside`), or, where the missing land is a country, the country message
+  (`MissingCoverage`, "between" case). Nothing falls back silently to one area.

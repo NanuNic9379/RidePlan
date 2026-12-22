@@ -5,6 +5,7 @@ import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -117,6 +118,116 @@ class CrossAreaTest {
         assertNotNull(legs[1].after)
         assertEquals(legs[1].after, legs[2].before)
         for (j in listOfNotNull(legs[0].after, legs[1].after)) assertTrue(italy.covers(j) && alps.covers(j))
+    }
+
+    // ---- Bridging areas that hold no stop of the ride ----
+
+    private val west = box("w", 0.0, 40.0, 5.0, 45.0)
+    private val mid = box("m", 4.0, 40.0, 9.0, 45.0)
+    private val east = box("e", 8.0, 40.0, 13.0, 45.0)
+    private val far = box("f", 12.0, 40.0, 17.0, 45.0)
+    private val start = LatLon(42.0, 2.0)
+    private val end = LatLon(42.0, 11.0)
+
+    @Test
+    fun anAreaWithNoStopBridgesTwoAreasThatDoNotOverlap() {
+        val legs = assertNotNull(CrossArea.split(listOf(west, east, mid), listOf(start, end)))
+        assertEquals(listOf("w", "m", "e"), legs.map { it.area })
+        assertEquals(listOf(false, true, false), legs.map { it.bridge })
+        // The ride's two stops are in the outer legs; the bridge holds none and only joins.
+        assertEquals(listOf(0 to 0, 1 to 0, 1 to 1), legs.map { it.first to it.last })
+        assertEquals(legs[0].after, legs[1].before)
+        assertEquals(legs[1].after, legs[2].before)
+        assertEquals(listOf(legs[0].after!!, legs[1].after!!), legs[1].points(listOf(start, end)))
+        assertEquals(2, legs[1].stops(listOf(Stop("A", start), Stop("B", end))).size)
+        assertTrue(legs[1].stops(listOf(Stop("A", start), Stop("B", end))).all { it.name == null })
+    }
+
+    @Test
+    fun theJunctionsOfABridgeAreDeepInBothAreasAndInOrder() {
+        val legs = assertNotNull(CrossArea.split(listOf(west, mid, east), listOf(start, end)))
+        val j0 = legs[0].after!!
+        val j1 = legs[1].after!!
+        assertTrue(CrossArea.depth(west, mid, j0) >= CrossArea.DEEP_KM)
+        assertTrue(CrossArea.depth(mid, east, j1) >= CrossArea.DEEP_KM)
+        // The ride moves on from one junction to the next, east.
+        assertTrue(start.lon < j0.lon && j0.lon < j1.lon && j1.lon < end.lon)
+    }
+
+    @Test
+    fun theShortestChainWins() {
+        // w - m - e - f: from w to f the chain is m then e.
+        val legs = assertNotNull(CrossArea.split(listOf(west, mid, east, far), listOf(start, LatLon(42.0, 15.0))))
+        assertEquals(listOf("w", "m", "e", "f"), legs.map { it.area })
+        // A second area (link) reaches from w to e as well: one area between them, not two.
+        val link = box("link", 3.0, 40.0, 10.0, 45.0)
+        val direct = assertNotNull(CrossArea.split(listOf(west, mid, east, far, link), listOf(start, end)))
+        assertEquals(3, direct.size)
+    }
+
+    @Test
+    fun aChainLongerThanTheCapCannotBeSplit() {
+        // Four areas with no stop between the two stops: more than MAX_BRIDGE (3).
+        val a = box("a", 0.0, 40.0, 5.0, 45.0)
+        val b = box("b", 4.0, 40.0, 9.0, 45.0)
+        val c = box("c", 8.0, 40.0, 13.0, 45.0)
+        val d = box("d", 12.0, 40.0, 17.0, 45.0)
+        val e = box("e", 16.0, 40.0, 21.0, 45.0)
+        val g = box("g", 20.0, 40.0, 25.0, 45.0)
+        val x = LatLon(42.0, 2.0)
+        assertEquals(3, CrossArea.MAX_BRIDGE)
+        // a - b - c - d - e: three areas between a and e.
+        assertNotNull(CrossArea.split(listOf(a, b, c, d, e), listOf(x, LatLon(42.0, 19.0))))
+        // a - b - c - d - e - g: four between a and g.
+        assertNull(CrossArea.split(listOf(a, b, c, d, e, g), listOf(x, LatLon(42.0, 23.0))))
+    }
+
+    @Test
+    fun aGapInTheChainCannotBeSplit() {
+        // Nothing overlaps the next area: no bridge, the ride stays unsplit.
+        val gap = box("gap", 5.5, 40.0, 7.0, 45.0)
+        assertNull(CrossArea.split(listOf(west, gap, east), listOf(start, end)))
+    }
+
+    @Test
+    fun aBridgeFarFromTheLineIsNotUsed() {
+        // The bridging area is a thousand km to the north of the straight line.
+        val north = box("n", 3.0, 60.0, 10.0, 65.0)
+        assertNull(CrossArea.split(listOf(west, north, east), listOf(start, end)))
+    }
+
+    @Test
+    fun aBridgeWorksBetweenLaterStopsToo() {
+        val legs = assertNotNull(CrossArea.split(listOf(west, mid, east), listOf(start, LatLon(43.0, 3.0), end)))
+        assertEquals(listOf("w", "m", "e"), legs.map { it.area })
+        assertEquals(listOf(0 to 1, 2 to 1, 2 to 2), legs.map { it.first to it.last })
+    }
+
+    @Test
+    fun theDownloadOfABridgedRideAsksForTheBridgeAreaToo() {
+        fun cellsOf(build: String, from: Int, to: Int) = AreaFixtures.cells(build, *(from..to).flatMap { lon -> (40..44).map { lat -> lon to lat } }.toTypedArray())
+        val published = listOf(
+            PublishedArea(west, cellsOf("w1", 0, 4)),
+            PublishedArea(mid, cellsOf("m1", 4, 8)),
+            PublishedArea(east, cellsOf("e1", 8, 12)),
+        )
+        val d = assertNotNull(RoutingAreas.download(published, emptyList(), listOf(start, end)))
+        assertIs<AreasDownload>(d)
+        assertEquals(listOf("w", "m", "e"), d.parts.map { it.area })
+        // The bridge only needs the cells along its own stretch, not the whole area.
+        assertTrue(d.parts[1].packs.isNotEmpty())
+        assertTrue(d.parts[1].packs.size < 25)
+        assertEquals(d.parts.sumOf { it.bytes }, d.bytes)
+        assertEquals(listOf("w", "m", "e"), d.data.parts.map { it.data.area })
+        assertEquals(d.legs, d.data.parts.map { it.leg })
+    }
+
+    @Test
+    fun aBridgeLegNeedsBothJunctions() {
+        assertFailsWith<IllegalArgumentException> { AreaLeg("m", 1, 0) }
+        assertFailsWith<IllegalArgumentException> { AreaLeg("m", 1, 0, before = start) }
+        assertTrue(AreaLeg("m", 1, 0, before = start, after = end).bridge)
+        assertFalse(AreaLeg("m", 1, 1).bridge)
     }
 
     @Test

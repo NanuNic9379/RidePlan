@@ -23,8 +23,14 @@ data class AreaLeg(
     val after: LatLon? = null,
 ) {
     init {
-        require(first in 0..last) { "Empty leg" }
+        require(first >= 0 && last >= first - 1) { "Bad leg" }
+        // A leg with no stop of the ride is a bridge through an area that holds none (#14):
+        // it exists only between two junctions.
+        require(!bridge || (before != null && after != null)) { "A bridge leg needs both junctions" }
     }
+
+    /** A leg through an area that holds no stop of the ride: it only joins the areas around it. */
+    val bridge: Boolean get() = last < first
 
     /** The points this leg is routed through: the junctions around the ride's own stops. */
     fun points(all: List<LatLon>): List<LatLon> =
@@ -64,6 +70,16 @@ object CrossArea {
     /** A junction deep in both areas is worth this much more riding than a shallow one on the line. */
     const val MAX_DETOUR_KM = 10.0
 
+    /** The most areas a ride passes through with none of its stops in them between two stops. */
+    const val MAX_BRIDGE = 3
+
+    /** Two junctions of a bridge closer than this leave no road to route in the area between them. */
+    const val MIN_HOP_KM = 1.0
+
+    /** The most junction searches for one bridge: the search stops there, however many areas are near. */
+    private const val MAX_PROBES = 200
+
+    private const val LINE_SAMPLES = 40
     private const val MAX_SAMPLES = 2000
 
     /**
@@ -71,8 +87,10 @@ object CrossArea {
      * Each leg goes as far as its area holds the stops in a row; the area holding more of them
      * in a row comes first, then the smaller one. Where the next stop is in the next area too,
      * the ride changes area at that stop; otherwise at a junction ([junction]).
-     * A single leg when one area holds every stop. Null when a stop is in no area, or when two
-     * areas in a row have no overlap to pass from one to the other.
+     * A single leg when one area holds every stop. When two areas in a row do not overlap, the
+     * ride passes through areas that hold no stop of it ([bridge]): legs with no stops
+     * ([AreaLeg.bridge]), at most [MAX_BRIDGE] of them in a row. Null when a stop is in no area,
+     * or when no such chain of overlapping areas joins two areas in a row.
      */
     fun split(areas: List<RoutingArea>, points: List<LatLon>): List<AreaLeg>? {
         if (points.isEmpty()) return null
@@ -98,7 +116,8 @@ object CrossArea {
                 if (!failed.add(start to a.id)) continue
                 val e = end(a, start)
                 if (e == points.lastIndex) return listOf(AreaLeg(a.id, start, e, before = before))
-                for (b in order(e + 1, held[e + 1])) {
+                val next = order(e + 1, held[e + 1])
+                for (b in next) {
                     if (b.covers(points[e])) {
                         // The stop is in both areas: the ride changes area right there.
                         if (e == start && before == null) continue
@@ -109,10 +128,88 @@ object CrossArea {
                     val rest = from(e + 1, j, listOf(b)) ?: continue
                     return listOf(AreaLeg(a.id, start, e, before = before, after = j)) + rest
                 }
+                // No area overlaps this one where the ride passes: through areas with no stop.
+                for (b in next) {
+                    if (b.covers(points[e])) continue
+                    val chain = bridge(areas, a, b, points[e], points[e + 1]) ?: continue
+                    val rest = from(e + 1, chain.last().exit, listOf(b)) ?: continue
+                    val first = AreaLeg(a.id, start, e, before = before, after = chain.first().entry)
+                    val middle = chain.map { AreaLeg(it.area.id, e + 1, e, before = it.entry, after = it.exit) }
+                    return listOf(first) + middle + rest
+                }
             }
             return null
         }
         return from(0, null, held[0])
+    }
+
+    /** One area of a bridge: where the ride comes in ([entry]) and where it goes on ([exit]). */
+    data class Hop(val area: RoutingArea, val entry: LatLon, val exit: LatLon)
+
+    /**
+     * The areas that carry the ride from [a] (which holds [from]) to [b] (which holds [to]) when
+     * the two do not overlap: a chain of areas of [areas], each overlapping the one before, found
+     * breadth first (the fewest areas wins, at most [MAX_BRIDGE]). Each step is tried in the order
+     * of the areas' distance to the straight line [from]-[to]. The junction between two areas is
+     * placed by [junction] (so [DEEP_KM] inside both outlines), looking from the previous junction
+     * towards [to]: the chain moves on and never doubles back. Null when there is no chain.
+     */
+    fun bridge(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): List<Hop>? {
+        val near = areas.filter { it != a && it != b && nearLine(it, from, to) }
+        // The path so far: the areas passed through, with the junction into each, and the last junction.
+        class Step(val path: List<Hop>, val area: RoutingArea, val at: LatLon)
+        var probes = 0
+        fun hop(x: RoutingArea, y: RoutingArea, at: LatLon): LatLon? {
+            if (!boxesMeet(x, y) || ++probes > MAX_PROBES) return null
+            return junction(x, y, at, to)?.takeIf { distanceKm(at, it) >= MIN_HOP_KM }
+        }
+        val seen = HashSet<String>().apply { add(a.id) }
+        var level = listOf(Step(emptyList(), a, from))
+        for (depth in 0..MAX_BRIDGE) {
+            val nextLevel = ArrayList<Step>()
+            for (step in level) {
+                // The last step: into b, closing the chain.
+                if (depth > 0) hop(step.area, b, step.at)?.let { j ->
+                    val last = step.path.last()
+                    return step.path.dropLast(1) + last.copy(exit = j)
+                }
+                if (depth == MAX_BRIDGE) continue
+                val candidates = near.filter { it.id !in seen && boxesMeet(step.area, it) }
+                    .sortedWith(compareBy<RoutingArea> { lineKm(it, from, to) }.thenBy { it.id })
+                for (x in candidates) {
+                    val j = hop(step.area, x, step.at) ?: continue
+                    val path = if (step.path.isEmpty()) listOf(Hop(x, j, j)) else step.path.dropLast(1) +
+                        step.path.last().copy(exit = j) + Hop(x, j, j)
+                    nextLevel += Step(path, x, j)
+                }
+            }
+            seen += nextLevel.map { it.area.id }
+            level = nextLevel
+            if (level.isEmpty()) break
+        }
+        return null
+    }
+
+    private fun boxesMeet(x: RoutingArea, y: RoutingArea): Boolean =
+        x.bbox[0] <= y.bbox[2] && y.bbox[0] <= x.bbox[2] && x.bbox[1] <= y.bbox[3] && y.bbox[1] <= x.bbox[3]
+
+    /** The distance from the centre of the area's box to the straight line, in km (to order the areas). */
+    private fun lineKm(area: RoutingArea, from: LatLon, to: LatLon): Double {
+        val c = LatLon((area.bbox[1] + area.bbox[3]) / 2, (area.bbox[0] + area.bbox[2]) / 2)
+        return (0..LINE_SAMPLES).minOf { distanceKm(c, along(from, to, it.toDouble() / LINE_SAMPLES, 0.0)) }
+    }
+
+    /** Whether the area's box is within the reach of a junction ([SIDE_KM]) of the straight line. */
+    private fun nearLine(area: RoutingArea, from: LatLon, to: LatLon): Boolean {
+        val reach = SIDE_KM.last()
+        val box = area.bbox
+        return (0..LINE_SAMPLES).any { i ->
+            val p = along(from, to, i.toDouble() / LINE_SAMPLES, 0.0)
+            val kx = KM_PER_DEG_LON * cos(p.lat * PI / 180)
+            val dx = maxOf(box[0] - p.lon, 0.0, p.lon - box[2]) * kx
+            val dy = maxOf(box[1] - p.lat, 0.0, p.lat - box[3]) * KM_PER_DEG_LAT
+            hypot(dx, dy) <= reach
+        }
     }
 
     /**

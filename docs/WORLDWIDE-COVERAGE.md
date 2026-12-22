@@ -237,7 +237,9 @@ area holds every stop (Milan - Lugano: Italy holds Milan, only the Alps hold Lug
   one route. The download offer covers the cells of each area along its legs.
 * **Navigation**: re-routing on the move uses the data on the phone the same way, so the first
   leg is the area of the current position.
-* **No way across**: a stop in no area, or two areas that do not overlap, names the stops
+* **Bridge areas**: two areas in a row that do not overlap are joined through areas that hold
+  no stop (Milan - Munich through the Alps), up to 3 in a row; see ROUTING.md.
+* **No way across**: a stop in no area, or no chain of overlapping areas, names the stops
   outside the data, as before. Without the index (only Italy, no outline) the country decides:
   a stop abroad is named, its part needs another area.
 
