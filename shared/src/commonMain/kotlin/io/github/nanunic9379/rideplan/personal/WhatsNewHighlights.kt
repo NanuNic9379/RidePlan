@@ -68,6 +68,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_864_background_road_da
 import io.github.nanunic9379.rideplan.resources.whats_new_865_touring_mode
 import io.github.nanunic9379.rideplan.resources.whats_new_866_average_speed
 import io.github.nanunic9379.rideplan.resources.whats_new_867_widget_redesign
+import io.github.nanunic9379.rideplan.resources.whats_new_868_cheap_fuel
 import io.github.nanunic9379.rideplan.resources.whats_new_869_maintenance_card
 import io.github.nanunic9379.rideplan.resources.whats_new_870_quick_trips
 import io.github.nanunic9379.rideplan.resources.whats_new_871_road_reports
@@ -460,6 +461,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             867,
             listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_867_widget_redesign)),
+        ),
+        // Cheapest fuel stops in Italy: the price of each station on the route, a stop suggested when it saves at least 1 EUR (#743).
+        WhatsNewRelease(
+            868,
+            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_868_cheap_fuel)),
         ),
         // Maintenance on the Garage card, one-tap Done today with Undo, suggested values for valves, plugs and air filter, odometer count for new bikes (#611).
         WhatsNewRelease(
