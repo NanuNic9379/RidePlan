@@ -380,7 +380,7 @@ internal fun RoadConditionDetailContent(item: RoadConditionItem, riderId: String
                 Fact(Res.string.road_condition_confidence, confidenceDetailText(d))
                 Fact(Res.string.road_condition_validity, expiryText(d, withDate = true))
                 if (d.canResolve) {
-                    Text(stringResource(Res.string.road_condition_question), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+                    if (d.canReview) Text(stringResource(Res.string.road_condition_question), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (d.canReview) {
                             Button(onClick = { onAction(ConditionAction.CONFIRM) }, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
@@ -523,7 +523,7 @@ fun RoadConditionListPreview() {
     }
 }
 
-/** The detail of a rider's own severe report: the actions are there, the note says why a confirmation adds nothing. */
+/** The detail of a rider's own severe report: only "Resolved" and the note on why their own confirmation adds nothing. */
 @Composable
 fun RoadConditionReportDetailPreview() =
     RoadConditionDetailContent(PreviewPothole, "me", PREVIEW_NOW, onAction = {}, onClose = {})
@@ -532,3 +532,8 @@ fun RoadConditionReportDetailPreview() =
 @Composable
 fun RoadConditionUnpavedDetailPreview() =
     RoadConditionDetailContent(PreviewUnpaved, "me", PREVIEW_NOW, onAction = {}, onClose = {})
+
+/** The detail of another rider's report: confirm, dispute and resolve are all there. */
+@Composable
+fun RoadConditionOtherReportDetailPreview() =
+    RoadConditionDetailContent(PreviewOil, "someone-else", PREVIEW_NOW, onAction = {}, onClose = {})

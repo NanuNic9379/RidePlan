@@ -49,7 +49,7 @@ data class ReportDetail(
     /** Whole days since it was reported. */
     val ageDays: Int,
     val status: ConditionStatus,
-    /** The author's confirmation would not count, so only others can raise confidence. */
+    /** Confirm / dispute are offered: not for the author, whose opinion would count for nothing. */
     val canReview: Boolean,
     val canResolve: Boolean,
 )
@@ -58,11 +58,12 @@ object RoadConditionDetails {
     /** Describes [c] for the rider [riderId] at [nowMs]. */
     fun of(c: RoadCondition, riderId: String, nowMs: Long): ReportDetail {
         val live = c.isLive(nowMs)
+        val own = c.authorId != null && c.authorId == riderId
         val left = if (live) ((c.expiresAt - nowMs + RoadCondition.MS_PER_DAY - 1) / RoadCondition.MS_PER_DAY).toInt().coerceAtLeast(1) else 0
         return ReportDetail(
             category = c.category,
             severity = c.severity,
-            own = c.authorId != null && c.authorId == riderId,
+            own = own,
             confidence = ConfidenceLevel.of(c.confidence),
             confirmations = c.confirmations,
             disputes = c.disputes,
@@ -70,7 +71,7 @@ object RoadConditionDetails {
             expiresAt = c.expiresAt,
             ageDays = ((nowMs - c.createdAt).coerceAtLeast(0) / RoadCondition.MS_PER_DAY).toInt(),
             status = c.statusAt(nowMs),
-            canReview = live && c.status != ConditionStatus.PENDING,
+            canReview = live && !own && c.status != ConditionStatus.PENDING,
             canResolve = live,
         )
     }

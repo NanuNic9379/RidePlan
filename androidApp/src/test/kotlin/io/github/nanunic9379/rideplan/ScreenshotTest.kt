@@ -53,6 +53,7 @@ import io.github.nanunic9379.rideplan.ride.RideKnowPreview
 import io.github.nanunic9379.rideplan.ride.RideOptionsPreview
 import io.github.nanunic9379.rideplan.ride.RideSheetSummaryPreview
 import io.github.nanunic9379.rideplan.ride.RoadConditionListPreview
+import io.github.nanunic9379.rideplan.ride.RoadConditionOtherReportDetailPreview
 import io.github.nanunic9379.rideplan.ride.RoadConditionReportDetailPreview
 import io.github.nanunic9379.rideplan.ride.RoadConditionUnpavedDetailPreview
 import io.github.nanunic9379.rideplan.ride.Ride
@@ -228,6 +229,9 @@ abstract class ScreenshotCases {
 
     @Test
     fun roadConditionReportDetail() = variants("road-condition-report-detail") { RoadConditionReportDetailPreview() }
+
+    @Test
+    fun roadConditionOtherReportDetail() = variants("road-condition-other-detail") { RoadConditionOtherReportDetailPreview() }
 
     @Test
     fun roadConditionUnpavedDetail() = variants("road-condition-unpaved-detail") { RoadConditionUnpavedDetailPreview() }

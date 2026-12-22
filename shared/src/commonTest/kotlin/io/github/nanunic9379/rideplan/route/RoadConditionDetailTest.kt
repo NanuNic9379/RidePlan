@@ -23,6 +23,13 @@ class RoadConditionDetailTest {
         assertEquals(12, d.daysLeft)
         assertEquals(2, d.ageDays)
         assertEquals(ConfidenceLevel.MEDIUM, d.confidence)
+        assertFalse(d.canReview)
+        assertTrue(d.canResolve)
+    }
+
+    @Test
+    fun anotherRiderCanReviewAndResolve() {
+        val d = RoadConditionDetails.of(report(author = "other"), "me", now)
         assertTrue(d.canReview)
         assertTrue(d.canResolve)
     }
