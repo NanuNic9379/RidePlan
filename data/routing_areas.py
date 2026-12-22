@@ -8,9 +8,12 @@
                                                                -> the index the app reads (areas.json)
 
 Selectors (plan, #662): area ids, group names ("europe", the monthly batches "west", "central",
-"north", "southeast"), "all" (every area with a source) and "new" (those without a published
-build). A scheduled run passes its cron line: each line of SCHEDULE builds one batch, so a month's
-areas are spread over four days instead of one queue of 25 builds.
+"north", "southeast"), "all" (every area with a source), "new" (those without a published
+build) and "stale" (#665: built more than N days ago, N = the stale_days input, default 7; most
+downloaded first). A scheduled run passes its cron line: each line of SCHEDULE builds one batch, so
+a month's areas are spread over four days instead of one queue of 25 builds; since #665 it builds
+only the areas of its batch that are stale (SCHEDULE_STALE_DAYS), so an area rebuilt by hand a
+few days ago is skipped. The skipped areas are listed in the run summary.
 
 Every area is an independent build with its own cells.json (cells of different builds never mix).
 Since immutable releases (#653) every build is a new Release, routing-<id>-<run>-<attempt>
@@ -25,7 +28,9 @@ same encoding as CountryBorders.kt). Inside the outline the data is complete: th
 the area whose outline holds every stop of the ride, because the 1-degree cells at the edge of
 an area also exist where only part of their roads was in the extract.
 """
+import datetime
 import json
+import os
 import re
 import sys
 
@@ -49,6 +54,12 @@ SCHEDULE = {
     "0 3 15 * *": "north",
     "0 3 22 * *": "southeast",
 }
+
+# Freshness policy (#665). The age an area may reach before a scheduled run rebuilds it: this many
+# days for the most downloaded half of the areas, twice as many for the rest (few people download
+# them, an older build is fine). Manual "stale" runs use their own N for the popular half.
+SCHEDULE_STALE_DAYS = 14
+RARELY_DOWNLOADED_FACTOR = 2
 
 
 def load(path):
@@ -105,10 +116,40 @@ def matrix(path, wanted):
     print(json.dumps(buildable(path, wanted)))
 
 
-def select(areas_list, wanted, published=(), cron=""):
-    """The ids to build, biggest download first (the long builds start first): `wanted` is a
-    comma-separated list of selectors, `published` the ids with a published build (for "new"),
-    `cron` the schedule line of a scheduled run (then `wanted` is ignored)."""
+def parse_time(text):
+    return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def stale_ids(ids, stats, days, now=None):
+    """(stale ids, skipped) among `ids`: stale = no published build, or one older than the allowed
+    age. `stats`: {id: {"published_at": ISO time, "downloads": n}} (routing_releases.stats). The
+    allowed age is `days` for the areas downloaded at least as often as the median, twice as long
+    for the others. skipped: [(id, age in days, allowed days, downloads)]."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    counts = sorted(stats.get(i, {}).get("downloads", 0) for i in ids)
+    median = counts[len(counts) // 2] if counts else 0
+    picked, skipped = [], []
+    for i in ids:
+        st = stats.get(i)
+        if not st or not st.get("published_at"):
+            picked.append(i)
+            continue
+        age = (now - parse_time(st["published_at"])).total_seconds() / 86400
+        allowed = days if st.get("downloads", 0) >= median else days * RARELY_DOWNLOADED_FACTOR
+        if age > allowed:
+            picked.append(i)
+        else:
+            skipped.append((i, round(age, 1), allowed, st.get("downloads", 0)))
+    return picked, skipped
+
+
+def select(areas_list, wanted, published=(), cron="", stats=None, stale_days=7, now=None, skipped=None):
+    """The ids to build, biggest download first (the long builds start first; with `stats`, the
+    most downloaded areas first): `wanted` is a comma-separated list of selectors, `published` the
+    ids with a published build (for "new"), `cron` the schedule line of a scheduled run (then
+    `wanted` is ignored), `stats` the build date and download count of every published area (for
+    "stale" and for a scheduled run, #665). `skipped`: a list that receives the areas left out
+    because they are fresh."""
     by_id = {a["id"]: a for a in areas_list}
     can = [a["id"] for a in areas_list if a["id"] != LEGACY and sources(a)]
     groups = {g for a in areas_list for g in a.get("groups", [])}
@@ -119,6 +160,10 @@ def select(areas_list, wanted, published=(), cron=""):
         first = cron == next(iter(SCHEDULE))
         picked = [i for i in can if SCHEDULE[cron] in by_id[i].get("groups", [])
                   or (first and not batches & set(by_id[i].get("groups", [])))]
+        if stats is not None:
+            picked, left = stale_ids(picked, stats, SCHEDULE_STALE_DAYS, now)
+            if skipped is not None:
+                skipped += left
     else:
         picked = []
         for w in (w.strip() for w in wanted.split(",")):
@@ -126,6 +171,12 @@ def select(areas_list, wanted, published=(), cron=""):
                 continue
             if w == "all":
                 ids = can
+            elif w == "stale":
+                if stats is None:
+                    sys.exit("stale needs the build dates of the published areas")
+                ids, left = stale_ids(can, stats, stale_days, now)
+                if skipped is not None:
+                    skipped += left
             elif w == "new":
                 ids = [i for i in can if i not in published]
             elif w in by_id:
@@ -139,16 +190,40 @@ def select(areas_list, wanted, published=(), cron=""):
             else:
                 sys.exit(f"unknown area or group: {w}")
             picked += [i for i in ids if i not in picked]
-    return sorted(picked, key=lambda i: -by_id[i].get("download_mb", 0))
+    downloads = (lambda i: stats.get(i, {}).get("downloads", 0)) if stats is not None else (lambda i: 0)
+    return sorted(picked, key=lambda i: (-downloads(i), -by_id[i].get("download_mb", 0)))
 
 
-def plan(path, wanted, cron=""):
-    """Prints the JSON list of the ids to build. Asks GitHub for the published builds only for "new"."""
-    published = ()
-    if not cron and "new" in [w.strip() for w in wanted.split(",")]:
+def summary(picked, skipped):
+    """Markdown for the run summary: what is built, what is skipped as fresh (#665)."""
+    lines = [f"### Areas to build: {len(picked)}", ", ".join(picked) or "none", ""]
+    if skipped:
+        lines += [f"### Skipped, built recently: {len(skipped)}", "| area | age (days) | rebuilt after (days) | downloads |",
+                  "|---|---|---|---|"]
+        lines += [f"| {i} | {age} | {allowed} | {n} |" for i, age, allowed, n in skipped]
+    return "\n".join(lines) + "\n"
+
+
+def plan(path, wanted, cron="", stale_days="7"):
+    """Prints the JSON list of the ids to build. Asks GitHub for the published builds only for "new",
+    "stale" and scheduled runs; the skipped fresh areas go to the job summary."""
+    list_ = areas(path)
+    selectors = [w.strip() for w in wanted.split(",")]
+    published, stats = (), None
+    if cron or "new" in selectors or "stale" in selectors:
         import routing_releases  # noqa: needs gh and GH_TOKEN
-        published = routing_releases.latest(routing_releases.list_releases(), areas(path))
-    print(json.dumps(select(areas(path), wanted, published, cron)))
+        releases = routing_releases.list_releases()
+        published = routing_releases.latest(releases, list_)
+        stats = routing_releases.stats(releases, list_)
+    skipped = []
+    picked = select(list_, wanted, published, cron, stats, float(stale_days or 7), skipped=skipped)
+    print(json.dumps(picked))
+    if stats is not None:
+        text = summary(picked, skipped)
+        print(text, file=sys.stderr)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                f.write(text)
 
 
 def config(path, area_id, out_path):

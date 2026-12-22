@@ -17,8 +17,12 @@ name: Routing data areas
 # on a schedule (#70, #662). The input takes area ids and selectors (data/routing_areas.py plan):
 # a group ("europe", or a monthly batch: west, central, north, southeast), "all", or "new" (every
 # area not published yet, e.g. the first build of an area just added to the file). The schedule
-# builds one batch a week (days 1, 8, 15 and 22), published or not (#653), so the data on the
-# phone is never much older than a month and no day queues all 25 European builds.
+# builds one batch a week (days 1, 8, 15 and 22) but only the areas of the batch that are stale
+# (#665: published more than 14 days ago, 28 for the rarely downloaded half; never built: always),
+# most downloaded first, so the data on the phone is never much older than a month, no day queues
+# all 25 European builds and an area just rebuilt by hand is not built again. "stale" as a manual
+# input does the same for every area, with the stale_days of the run. The skipped areas are listed
+# in the summary of the "Areas to build" job.
 # Every build writes a report (#659: minutes per step, peak memory and disk, packs, size) to its
 # job summary and as an artifact; the index job gathers them in the run summary.
 # A push to main that changes the areas file only refreshes the index (about a minute).
@@ -29,9 +33,14 @@ on:
   workflow_dispatch:
     inputs:
       areas:
-        description: "Areas to build, comma-separated: ids of data/routing-areas.json (e.g. alps,balkans,tr), groups (europe, west, central, north, southeast), all, or new (every area not published yet). Empty: only refresh the index."
+        description: "Areas to build, comma-separated: ids of data/routing-areas.json (e.g. alps,balkans,tr), groups (europe, west, central, north, southeast), all, new (every area not published yet) or stale (every area built more than stale_days ago, most downloaded first). Empty: only refresh the index."
         required: false
         default: alps
+        type: string
+      stale_days:
+        description: "For the stale selector (#665): rebuild areas whose published build is older than this many days (the rarely downloaded half waits twice as long)."
+        required: false
+        default: "7"
         type: string
   schedule:
     # One batch a week, 03:00 UTC (Italy, routing-data.yml, runs on the 1st at 02:00). Each line is
@@ -76,11 +85,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WANTED: ${{ github.event_name == 'workflow_dispatch' && inputs.areas || '' }}
+          STALE_DAYS: ${{ github.event_name == 'workflow_dispatch' && inputs.stale_days || '7' }}
           CRON: ${{ github.event_name == 'schedule' && github.event.schedule || '' }}
         run: |
           # Ids and selectors checked by data/routing_areas.py (unknown names stop the run); a
-          # scheduled run builds the batch of its cron line. Biggest downloads first.
-          areas=$(python3 data/routing_areas.py plan data/routing-areas.json "$WANTED" "$CRON")
+          # scheduled run builds the stale areas of the batch of its cron line (#665: an area built
+          # recently is skipped and listed in the run summary). Most downloaded first.
+          areas=$(python3 data/routing_areas.py plan data/routing-areas.json "$WANTED" "$CRON" "$STALE_DAYS")
           echo "to build: $areas"
           echo "areas=$areas" >> "$GITHUB_OUTPUT"
 

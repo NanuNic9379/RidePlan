@@ -56,6 +56,7 @@ check_md5() {
 wait_s=$delay
 part_src=  # the source that wrote the file now on disk
 have=0     # 1: that file is complete, only its checksum is still missing
+started=$SECONDS
 rm -f "$out"  # a file left by an earlier step is never trusted
 for round in $(seq 1 "$tries"); do
   idx=0
@@ -65,7 +66,9 @@ for round in $(seq 1 "$tries"); do
     rc=0
     if [ "$have" = 0 ]; then curl "${curl_args[@]}" -C - -o "$out" "$src" || rc=$?; fi
     if [ "$rc" = 0 ]; then
-      echo "downloaded $out from $src"
+      secs=$((SECONDS - started)); bytes=$(wc -c < "$out" | tr -d ' ')
+      # Time and speed of every download (#657), to compare sources and runs.
+      echo "downloaded $out from $src: $bytes bytes in ${secs} s ($((bytes / 1048576 / (secs > 0 ? secs : 1))) MB/s)"
       have=1
       part_src=$src
       check_md5 "$src" "$idx"

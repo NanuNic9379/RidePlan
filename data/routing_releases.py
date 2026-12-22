@@ -189,7 +189,7 @@ def list_releases(run=release_upload.gh, sleep=time.sleep):
     """Every Release of the repository (drafts too, with GH_TOKEN): [{tag, draft, published_at, assets}]."""
     r = release_upload.call(["api", "--paginate", "repos/{owner}/{repo}/releases?per_page=100", "--jq",
                              ".[] | {tag: .tag_name, draft: .draft, published_at: .published_at, "
-                             "assets: [.assets[] | {name, state, size}]}"], run, sleep)
+                             "assets: [.assets[] | {name, state, size, download_count}]}"], run, sleep)
     return [json.loads(line) for line in r.stdout.splitlines() if line.strip()]
 
 
@@ -223,6 +223,18 @@ def latest(releases, areas_list):
             legacy = by_tag.get(a["release"])
             if legacy and not legacy.get("draft") and has_cells(legacy):
                 out[a["id"]] = a["release"]
+    return out
+
+
+def stats(releases, areas_list):
+    """{area id: {"published_at", "downloads"}} of the build the app reads (as latest()): when it
+    was published and how many times its assets were downloaded (freshness policy, #665)."""
+    by_tag = {r["tag"]: r for r in releases}
+    out = {}
+    for area_id, tag in latest(releases, areas_list).items():
+        rel = by_tag[tag]
+        out[area_id] = {"published_at": rel.get("published_at"),
+                        "downloads": sum(a.get("download_count", 0) or 0 for a in rel.get("assets", []))}
     return out
 
 
