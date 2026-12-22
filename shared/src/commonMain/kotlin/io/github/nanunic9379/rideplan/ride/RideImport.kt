@@ -6,6 +6,8 @@ enum class ImportError {
     STOP_WITHOUT_COORDS, LINK_NAMES_WITHOUT_COORDS, INVALID_COORDS,
     FILE_TOO_BIG, FILE_UNREADABLE, ZIP_WITHOUT_RIDE, LINK_NO_ROUTE, LINK_TOO_MANY_REDIRECTS, NETWORK,
     LINK_BROKEN,
+    /** A place from another app (#699) while its switch is off, or an address with no internet or no search. */
+    EXTERNAL_LINKS_OFF, DESTINATION_NEEDS_NETWORK, DESTINATION_NOT_FOUND, DESTINATION_NO_POSITION, DESTINATION_BUSY,
 }
 
 /** Import error. [detail]: optional technical detail (e.g. HTTP code), not translated. */

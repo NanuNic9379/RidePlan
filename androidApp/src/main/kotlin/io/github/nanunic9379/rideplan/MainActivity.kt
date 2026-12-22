@@ -75,6 +75,11 @@ import io.github.nanunic9379.rideplan.personal.MediaAccessActions
 import io.github.nanunic9379.rideplan.personal.WhatsNewActions
 import io.github.nanunic9379.rideplan.personal.WhatsNewCatalog
 import io.github.nanunic9379.rideplan.ride.GpxExport
+import io.github.nanunic9379.rideplan.ride.ExternalDestination
+import io.github.nanunic9379.rideplan.ride.ExternalDestinations
+import io.github.nanunic9379.rideplan.ride.ImportError
+import io.github.nanunic9379.rideplan.ride.ImportException
+import io.github.nanunic9379.rideplan.ride.RideImport
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.Page
@@ -805,16 +810,60 @@ class MainActivity : ComponentActivity() {
                 val text = intent.getStringExtra(Intent.EXTRA_TEXT)
                 when {
                     stream != null -> load { RideIntake.fromUri(this, stream) }
-                    !text.isNullOrBlank() -> load { RideIntake.fromText(text) }
+                    !text.isNullOrBlank() -> openText(text)
                 }
             }
             ACTION_OPEN_RIDE -> openRideFromShortcut(intent.getStringExtra(EXTRA_RIDE_ID))
             WidgetIntents.ACTION -> openFromWidget(intent)
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
                 if (uri.scheme == "content" || uri.scheme == "file") load { RideIntake.fromUri(this, uri) }
-                else load { RideIntake.fromText(uri.toString()) }
+                else openText(uri.toString())
             }
         }
+    }
+
+    /**
+     * Text or a link from outside (#5, #699): one place (geo:, google.navigation:, a Google Maps place,
+     * coordinates) goes to the planning flow; anything else, like a route with several stops, is a ride.
+     */
+    private fun openText(text: String) {
+        val parsed = ExternalDestinations.parse(text)
+        val link = text.trim().let { it.startsWith("geo:", true) || it.startsWith("google.navigation:", true) }
+        when {
+            parsed == null && link -> showIncomingError(ImportError.UNKNOWN_FORMAT)
+            parsed == null -> load { RideIntake.fromText(text) }
+            parsed is ExternalDestination.ShortLink -> {
+                // Opening the short link needs the internet: a place and a ride look the same until it is open.
+                rides.error = null
+                rides.busy = true
+                session.viewModelScope.launch {
+                    val full = withContext(Dispatchers.IO) { runCatching { RideIntake.expand(parsed.url) } }
+                    rides.busy = false
+                    full.onFailure { rides.error = it }.onSuccess { url ->
+                        val place = ExternalDestinations.parse(url)
+                        if (place != null && place !is ExternalDestination.ShortLink) deliver(place)
+                        else load { RideImport.parse(url) }
+                    }
+                }
+            }
+            else -> deliver(parsed)
+        }
+    }
+
+    /** The place goes to the map unless the rider turned this off in Settings (#699). */
+    private fun deliver(destination: ExternalDestination) {
+        if (!store.data.settings.openExternalLinks) {
+            showIncomingError(ImportError.EXTERNAL_LINKS_OFF)
+            return
+        }
+        rides.error = null
+        rides.incoming = destination
+    }
+
+    private fun showIncomingError(error: ImportError) {
+        rides.error = ImportException(error)
+        // The message sits on Home and on the map: bring the rider to one of them.
+        if (!rides.onMap && rides.page != Page.HOME) rides.tab(Page.HOME)
     }
 
     /**
