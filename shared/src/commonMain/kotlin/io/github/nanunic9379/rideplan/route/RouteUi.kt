@@ -16,7 +16,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,9 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.region_around_ride
+import io.github.nanunic9379.rideplan.resources.region_around_ride_many
+import io.github.nanunic9379.rideplan.resources.route_areas_total
+import io.github.nanunic9379.rideplan.resources.route_needs_space
 import io.github.nanunic9379.rideplan.resources.region_it_calabria_sicilia
 import io.github.nanunic9379.rideplan.resources.region_it_centro
 import io.github.nanunic9379.rideplan.resources.region_it_nord_est
@@ -57,7 +62,6 @@ import io.github.nanunic9379.rideplan.resources.route_auto_fetching
 import io.github.nanunic9379.rideplan.resources.route_err_checksum
 import io.github.nanunic9379.rideplan.resources.route_err_engine
 import io.github.nanunic9379.rideplan.resources.route_err_wifi
-import io.github.nanunic9379.rideplan.resources.route_area_line
 import io.github.nanunic9379.rideplan.resources.route_area_no_space
 import io.github.nanunic9379.rideplan.resources.route_area_on_phone
 import io.github.nanunic9379.rideplan.resources.route_areas_title
@@ -225,7 +229,7 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) 
                 val short = lacksSpace(shown.download, shown.freeBytes)
                 if (short) {
                     Text(
-                        stringResource(Res.string.route_area_no_space, formatBytes(neededSpace(shown.download)), formatBytes(shown.freeBytes ?: 0)),
+                        stringResource(Res.string.route_area_no_space, formatBytes(shown.download.tileBytes), formatBytes(FREE_MARGIN_BYTES), formatBytes(shown.freeBytes ?: 0)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -326,14 +330,63 @@ private fun StatusCard(icon: ImageVector, text: String, container: Color, conten
 @Composable
 private fun AreaList(download: DataDownload) {
     val shares = (download as? AreasDownload)?.shares?.takeIf { it.size > 1 } ?: return
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(Res.string.route_areas_title, shares.size), style = MaterialTheme.typography.labelLarge)
+    AreaShares(shares)
+}
+
+/** The list itself: a divider, one row per area with its size on the right, and the total. */
+@Composable
+internal fun AreaShares(shares: List<AreaShare>) {
+    val line = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.25f)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        HorizontalDivider(color = line)
+        Text(stringResource(Res.string.route_areas_title, shares.size), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 2.dp))
         for (share in shares) {
-            Text(
-                if (share.onPhone) stringResource(Res.string.route_area_on_phone, share.name)
-                else stringResource(Res.string.route_area_line, share.name, formatBytes(share.bytes)),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(areaDisplayName(share.id, share.name), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(
+                    if (share.onPhone) stringResource(Res.string.route_area_on_phone) else formatBytes(share.bytes),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.End,
+                )
+            }
+        }
+        HorizontalDivider(color = line)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(Res.string.route_areas_total), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            Text(formatBytes(shares.sumOf { it.bytes }), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.End)
+        }
+    }
+}
+
+/**
+ * Screenshot-test preview (#664): the card of a ride across three areas, with enough space or
+ * with [freeBytes] too small for it. Sizes are made up; the strings are the real ones.
+ */
+@Composable
+fun AreasDownloadPreview(freeBytes: Long? = null) {
+    val shares = listOf(
+        AreaShare("france-south", "France south", 410_000_000),
+        AreaShare("switzerland", "Switzerland", 0),
+        AreaShare("it", "Italy", 380_000_000),
+    )
+    val bytes = shares.sumOf { it.bytes }
+    val tile = 2_000_000_000L
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        StatusCard(
+            icon = AppIcons.Download,
+            text = stringResource(Res.string.route_needs_data, stringResource(Res.string.region_around_ride_many, shares.size), formatBytes(bytes)) + " " +
+                stringResource(Res.string.route_needs_space, formatBytes(tile)),
+            container = MaterialTheme.colorScheme.tertiaryContainer,
+            content = MaterialTheme.colorScheme.onTertiaryContainer,
+        ) {
+            AreaShares(shares)
+            if (freeBytes != null) {
+                Text(
+                    stringResource(Res.string.route_area_no_space, formatBytes(tile), formatBytes(FREE_MARGIN_BYTES), formatBytes(freeBytes)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
     }
 }
@@ -379,7 +432,8 @@ private fun failureText(state: RouteState.Failed): String = when (state.error) {
 @Composable
 private fun dataName(download: DataDownload): String = when (download) {
     is RegionDownload -> regionName(download.region.id)
-    is CellsDownload, is AreasDownload -> stringResource(Res.string.region_around_ride)
+    is AreasDownload -> if (download.parts.size > 1) stringResource(Res.string.region_around_ride_many, download.parts.size) else stringResource(Res.string.region_around_ride)
+    is CellsDownload -> stringResource(Res.string.region_around_ride)
 }
 
 @Composable

@@ -384,7 +384,7 @@ data class AreasDownload(
     val names: Map<String, String> = emptyMap(),
 ) : DataDownload {
     /** The areas of the ride with what each one downloads ([AreaShare.bytes] 0: already on the phone). */
-    val shares: List<AreaShare> get() = parts.map { AreaShare(names[it.area] ?: it.area, it.bytes) }
+    val shares: List<AreaShare> get() = parts.map { AreaShare(it.area, names[it.area] ?: it.area, it.bytes) }
 
     override val bytes: Long get() = parts.sumOf { it.bytes }
     override val tileBytes: Long get() = parts.sumOf { it.tileBytes }
@@ -402,7 +402,7 @@ data class AreasDownload(
         )
 }
 
-/** One area of a ride that crosses several (#664): its name and the size of its download. */
-data class AreaShare(val name: String, val bytes: Long) {
+/** One area of a ride that crosses several (#664): its id, the name from the index and the size of its download. */
+data class AreaShare(val id: String, val name: String, val bytes: Long) {
     val onPhone: Boolean get() = bytes == 0L
 }
