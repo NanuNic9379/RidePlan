@@ -1950,7 +1950,14 @@ def flow_ig_charts(dev, rep):
         # Only a curve found again in other outings has a history: step through the curves with "Next curve".
         hit = None
         for _ in range(40):
-            hit, nodes = dev.scroll_to(T("curve_history_title"), mode="search", tries=4)
+            hit, nodes = dev.scroll_to(T("curve_history_title"), mode="search", tries=2)
+            if not hit:
+                # The history is in the curve's details: open them.
+                det, _n = dev.scroll_to(T("curve_show_details"), mode="search", tries=6)
+                if det:
+                    dev.tap_node(det, count=False)
+                    dev.pause(1.0)
+                    hit, nodes = dev.scroll_to(T("curve_history_title"), mode="search", tries=6)
             if hit:
                 break
             for _k in range(4):
