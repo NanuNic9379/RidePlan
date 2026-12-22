@@ -172,7 +172,7 @@ object RoadNotesAlong {
 
     private val CARDINALS = listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
 
-    private fun angleDiff(a: Double, b: Double): Double {
+    internal fun angleDiff(a: Double, b: Double): Double {
         val d = abs(a - b) % 360.0
         return if (d > 180.0) 360.0 - d else d
     }
