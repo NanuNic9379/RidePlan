@@ -2950,6 +2950,90 @@
     <string name="road_reports_voice_title">Annoncer l’état de la route à voix haute</string>
     <string name="road_reports_voice_note">Désactivé par défaut : l’alerte à venir s’affiche seulement à l’écran.</string>
     <string name="settings_syn_road_reports">nid-de-poule, huile, gravillons, travaux, danger, signalement, état de la route, mouillé</string>
+    <string name="road_data_title">Données des signalements routiers</string>
+    <string name="road_data_help">Exporter ou importer vos signalements</string>
+    <string name="settings_syn_road_data">exporter, importer, partager, nid-de-poule, signalements, fichier, json, sauvegarde</string>
+    <string name="road_data_live">actifs</string>
+    <string name="road_data_finished">terminés</string>
+    <string name="road_data_imported">importés</string>
+    <string name="road_data_privacy">Les signalements restent sur votre téléphone. Rien n'est envoyé tant que vous ne partagez pas un fichier.</string>
+    <string name="road_data_export">Exporter les signalements</string>
+    <string name="road_data_import">Importer depuis un fichier</string>
+    <string name="road_data_footer">Les signalements terminés sont supprimés 30 jours après leur fin. Les 2 000 plus récents sont conservés.</string>
+    <string name="road_data_latest">Derniers importés</string>
+    <string name="road_data_reported">Signalé le %1$s · expire le %2$s</string>
+    <string name="road_data_confidence">Fiabilité %1$s</string>
+    <string name="road_data_source_imported">Importé</string>
+    <string name="road_export_title">Exporter les signalements routiers</string>
+    <string name="road_export_which">Quels signalements</string>
+    <string name="road_export_live">Signalements actifs</string>
+    <string name="road_export_all">Tous, y compris terminés</string>
+    <string name="road_export_imported">Inclure les signalements importés d'autres</string>
+    <string name="road_export_imported_off">Non : seulement les vôtres</string>
+    <string name="road_export_imported_on">Oui : aussi ceux venus d'un fichier</string>
+    <string name="road_export_contents">Ce que contient le fichier</string>
+    <string name="road_export_notes">Notes</string>
+    <string name="road_export_notes_sub">Le texte libre peut en dire plus que voulu</string>
+    <string name="road_export_fixed">Pas d'identifiant, pas d'avis, pas de trace. Les positions restent exactes.</string>
+    <string name="road_export_home">Un signalement fait près de chez vous ou d'un garage montre exactement où il se trouve.</string>
+    <string name="road_export_size">environ %1$d Ko</string>
+    <string name="road_export_share">Partager…</string>
+    <string name="road_export_save">Enregistrer dans un fichier</string>
+    <string name="road_export_saved">Signalements enregistrés</string>
+    <string name="road_export_save_failed">Impossible d'enregistrer le fichier</string>
+    <string name="road_import_title">Importer des signalements routiers</string>
+    <string name="road_import_added">seront ajoutés</string>
+    <string name="road_import_dups">déjà sur ce téléphone</string>
+    <string name="road_import_expired">expirés, ignorés</string>
+    <string name="road_import_unreadable">illisibles, ignorés</string>
+    <string name="road_import_preview">Aperçu</string>
+    <string name="road_import_more">et %1$d de plus</string>
+    <string name="road_import_note">Ajoutés comme Importé, fiabilité %1$s. Ils ne comptent jamais comme une confirmation des vôtres.</string>
+    <string name="road_import_over">%1$d de plus ne rentrent pas : le téléphone garde les 2 000 plus récents.</string>
+    <string name="road_import_cancel">Annuler</string>
+    <string name="road_import_done">%1$d importés · %2$d doublons · %3$d ignorés</string>
+    <string name="road_empty_title">Aucun signalement à exporter</string>
+    <string name="road_empty_text">Les signalements enregistrés en roulant apparaissent ici. Les expirés ne sont pas exportés.</string>
+    <string name="road_wrong_title">Ce n'est pas un fichier de signalements routiers</string>
+    <string name="road_wrong_text">RidePlan n'a pas pu le lire. Choisissez un fichier exporté depuis Données des signalements routiers.</string>
+    <string name="road_wrong_again">Choisir un autre fichier</string>
+    <string name="road_newer_title">Créé par un RidePlan plus récent</string>
+    <string name="road_newer_text">Ce fichier utilise le format v%1$d. Mettez RidePlan à jour pour l'importer. Rien n'a été modifié.</string>
+    <string name="road_none_title">Rien à importer</string>
+    <string name="road_none_other">Aucun signalement de ce fichier ne peut être ajouté. Rien n'a été modifié.</string>
+    <string name="whats_new_872_road_report_data">Données des signalements routiers : dans Réglages, En selle, sous Signalements de l’état de la route, vous pouvez exporter vos signalements dans un fichier et les réimporter, par exemple sur un nouveau téléphone. Le fichier ne contient jamais votre identifiant, les avis ni la trace du trajet, et les notes seulement si vous les activez. Les signalements importés sont marqués Importé avec 40 % de fiabilité et ne comptent jamais comme une confirmation. Les doublons et les expirés sont ignorés, et vous pouvez annuler un import.</string>
+    <plurals name="road_data_count">
+        <item quantity="one">%1$d signalement sur ce téléphone</item>
+        <item quantity="other">%1$d signalements sur ce téléphone</item>
+    </plurals>
+    <plurals name="road_data_count_change">
+        <item quantity="one">%1$d → %2$d signalement sur ce téléphone</item>
+        <item quantity="other">%1$d → %2$d signalements sur ce téléphone</item>
+    </plurals>
+    <plurals name="road_export_live_sub">
+        <item quantity="one">%1$d signalement encore actif</item>
+        <item quantity="other">%1$d signalements encore actifs</item>
+    </plurals>
+    <plurals name="road_export_all_sub">
+        <item quantity="one">%1$d signalement</item>
+        <item quantity="other">%1$d signalements</item>
+    </plurals>
+    <plurals name="road_export_file_info">
+        <item quantity="one">Signalements RidePlan, format v1 · %1$d signalement · %2$s</item>
+        <item quantity="other">Signalements RidePlan, format v1 · %1$d signalements · %2$s</item>
+    </plurals>
+    <plurals name="road_import_exported">
+        <item quantity="one">Exporté le %2$s · format v%3$d · %1$d signalement</item>
+        <item quantity="other">Exporté le %2$s · format v%3$d · %1$d signalements</item>
+    </plurals>
+    <plurals name="road_import_button">
+        <item quantity="one">Importer %1$d signalement</item>
+        <item quantity="other">Importer %1$d signalements</item>
+    </plurals>
+    <plurals name="road_none_text">
+        <item quantity="one">Le seul signalement de ce fichier a expiré ou est déjà sur ce téléphone.</item>
+        <item quantity="other">Les %1$d signalements de ce fichier ont expiré ou sont déjà sur ce téléphone.</item>
+    </plurals>
     <string name="whats_new_867_widget_redesign">Widget d’écran d’accueil repensé : en-tête plus clair avec le logo RidePlan, icônes et libellés plus grands, clair et sombre. Nouveau préréglage Carburant avec l’autonomie sûre, le carburant et le coût estimé de la prochaine sortie, si un arrêt est nécessaire et les km depuis le dernier plein (touchez Plein fait pendant la navigation). Personnalisé part d’un mélange prêt et affiche « + Ajouter » dans les cases vides. Des chiffres seulement : aucun lieu.</string>
     <string name="whats_new_871_road_reports">Signalements de l’état de la route : un bouton Signaler dans le Ride Display enregistre d’un toucher un nid-de-poule, de l’huile ou des travaux. Ils restent sur ton téléphone, montrent source, fiabilité et expiration, apparaissent sur la carte et dans la fiche de sortie, et t’avertissent quand tu repasses par là. Interrupteurs dans Réglages, En selle.</string>
     <string name="whats_new_873_report_files">Les rapports de sortie enregistrent désormais plus que le PDF : avec Toujours, RidePlan peut aussi déposer dans le dossier choisi le GPX de la sortie, sans vos zones privées, et un ZIP avec les deux. La notification liste chaque fichier et Partager les envoie tous. Si Android refuse un dossier, un message clair indique quoi choisir ; si le dossier échoue en fin de sortie, vous recevez quand même le rapport à enregistrer ou partager. Google Drive et Dropbox ne peuvent pas être choisis comme dossier : utilisez Partager. Réglages, Rapport de sortie.</string>

@@ -2932,6 +2932,90 @@
     <string name="road_reports_voice_title">Annuncia a voce le condizioni della strada</string>
     <string name="road_reports_voice_note">Spento di default: l'avviso in anticipo compare solo sullo schermo.</string>
     <string name="settings_syn_road_reports">buca, olio, ghiaia, lavori, pericolo, segnalazione, stato della strada, bagnato</string>
+    <string name="road_data_title">Dati delle segnalazioni</string>
+    <string name="road_data_help">Esporta o importa le tue segnalazioni</string>
+    <string name="settings_syn_road_data">esporta, importa, condividi, buca, segnalazioni, file, json, copia</string>
+    <string name="road_data_live">attive</string>
+    <string name="road_data_finished">concluse</string>
+    <string name="road_data_imported">importate</string>
+    <string name="road_data_privacy">Le segnalazioni restano sul telefono. Non viene inviato nulla finché non scegli di condividere un file.</string>
+    <string name="road_data_export">Esporta segnalazioni</string>
+    <string name="road_data_import">Importa da file</string>
+    <string name="road_data_footer">Le segnalazioni concluse vengono rimosse 30 giorni dopo la fine. Si tengono le 2.000 più recenti.</string>
+    <string name="road_data_latest">Ultime importate</string>
+    <string name="road_data_reported">Segnalata il %1$s · scade il %2$s</string>
+    <string name="road_data_confidence">Affidabilità %1$s</string>
+    <string name="road_data_source_imported">Importata</string>
+    <string name="road_export_title">Esporta le segnalazioni</string>
+    <string name="road_export_which">Quali segnalazioni</string>
+    <string name="road_export_live">Segnalazioni attive</string>
+    <string name="road_export_all">Tutte, anche concluse</string>
+    <string name="road_export_imported">Includi le segnalazioni importate da altri</string>
+    <string name="road_export_imported_off">No: solo quelle fatte da te</string>
+    <string name="road_export_imported_on">Sì: anche quelle arrivate da un file</string>
+    <string name="road_export_contents">Cosa c'è nel file</string>
+    <string name="road_export_notes">Note</string>
+    <string name="road_export_notes_sub">Il testo libero può dire più di quanto vuoi</string>
+    <string name="road_export_fixed">Niente id del pilota, niente conferme, niente traccia del giro. Le posizioni restano esatte.</string>
+    <string name="road_export_home">Una segnalazione fatta vicino a casa o a un garage mostra esattamente dov'è.</string>
+    <string name="road_export_size">circa %1$d KB</string>
+    <string name="road_export_share">Condividi…</string>
+    <string name="road_export_save">Salva su file</string>
+    <string name="road_export_saved">Segnalazioni salvate</string>
+    <string name="road_export_save_failed">Impossibile salvare il file</string>
+    <string name="road_import_title">Importa le segnalazioni</string>
+    <string name="road_import_added">verranno aggiunte</string>
+    <string name="road_import_dups">già sul telefono</string>
+    <string name="road_import_expired">scadute, saltate</string>
+    <string name="road_import_unreadable">illeggibili, saltate</string>
+    <string name="road_import_preview">Anteprima</string>
+    <string name="road_import_more">e altre %1$d</string>
+    <string name="road_import_note">Aggiunte come Importata, affidabilità %1$s. Non contano mai come conferma delle tue.</string>
+    <string name="road_import_over">Altre %1$d non entrano: il telefono tiene le 2.000 più recenti.</string>
+    <string name="road_import_cancel">Annulla</string>
+    <string name="road_import_done">%1$d importate · %2$d doppie · %3$d saltate</string>
+    <string name="road_empty_title">Nessuna segnalazione da esportare</string>
+    <string name="road_empty_text">Le segnalazioni che salvi mentre guidi compaiono qui. Quelle scadute non si esportano.</string>
+    <string name="road_wrong_title">Questo non è un file di segnalazioni</string>
+    <string name="road_wrong_text">RidePlan non riesce a leggerlo. Scegli un file esportato da Dati delle segnalazioni.</string>
+    <string name="road_wrong_again">Scegli un altro file</string>
+    <string name="road_newer_title">Creato da un RidePlan più recente</string>
+    <string name="road_newer_text">Questo file usa il formato v%1$d. Aggiorna RidePlan per importarlo. Non è cambiato nulla.</string>
+    <string name="road_none_title">Niente da importare</string>
+    <string name="road_none_other">Nessuna segnalazione di questo file può essere aggiunta. Non è cambiato nulla.</string>
+    <string name="whats_new_872_road_report_data">Dati delle segnalazioni: in Impostazioni, In sella, sotto Segnalazioni sullo stato della strada, ora puoi esportare le tue segnalazioni in un file e reimportarle, ad esempio su un telefono nuovo. Il file non contiene mai il tuo id di pilota, le conferme o la traccia del giro, e le note solo se le attivi. Le segnalazioni importate sono marcate Importata con affidabilità 40% e non contano mai come conferma. Doppie e scadute vengono saltate e puoi annullare un'importazione.</string>
+    <plurals name="road_data_count">
+        <item quantity="one">%1$d segnalazione sul telefono</item>
+        <item quantity="other">%1$d segnalazioni sul telefono</item>
+    </plurals>
+    <plurals name="road_data_count_change">
+        <item quantity="one">%1$d → %2$d segnalazione sul telefono</item>
+        <item quantity="other">%1$d → %2$d segnalazioni sul telefono</item>
+    </plurals>
+    <plurals name="road_export_live_sub">
+        <item quantity="one">%1$d segnalazione ancora attiva</item>
+        <item quantity="other">%1$d segnalazioni ancora attive</item>
+    </plurals>
+    <plurals name="road_export_all_sub">
+        <item quantity="one">%1$d segnalazione</item>
+        <item quantity="other">%1$d segnalazioni</item>
+    </plurals>
+    <plurals name="road_export_file_info">
+        <item quantity="one">Segnalazioni RidePlan, formato v1 · %1$d segnalazione · %2$s</item>
+        <item quantity="other">Segnalazioni RidePlan, formato v1 · %1$d segnalazioni · %2$s</item>
+    </plurals>
+    <plurals name="road_import_exported">
+        <item quantity="one">Esportato il %2$s · formato v%3$d · %1$d segnalazione</item>
+        <item quantity="other">Esportato il %2$s · formato v%3$d · %1$d segnalazioni</item>
+    </plurals>
+    <plurals name="road_import_button">
+        <item quantity="one">Importa %1$d segnalazione</item>
+        <item quantity="other">Importa %1$d segnalazioni</item>
+    </plurals>
+    <plurals name="road_none_text">
+        <item quantity="one">L'unica segnalazione di questo file è scaduta o è già sul telefono.</item>
+        <item quantity="other">Tutte le %1$d segnalazioni di questo file sono scadute o già sul telefono.</item>
+    </plurals>
     <string name="whats_new_867_widget_redesign">Widget per la Home rinnovato: intestazione più chiara con il logo RidePlan, icone ed etichette più grandi, chiaro e scuro. Nuovo preset Carburante con autonomia sicura, carburante e costo stimato del prossimo giro, se serve una sosta e i km dall’ultimo rifornimento (tocca Fatto il pieno durante la navigazione). Personalizzato parte con un mix pronto e mostra “+ Aggiungi” nei riquadri vuoti. Solo numeri: nessun luogo.</string>
     <string name="whats_new_871_road_reports">Segnalazioni sullo stato della strada: un pulsante Segnala nel Ride Display salva con un tocco una buca, dell’olio o dei lavori. Restano sul telefono, mostrano fonte, affidabilità e scadenza, compaiono sulla mappa e nella scheda del giro, e ti avvisano quando ripassi da lì. Interruttori in Impostazioni, In sella.</string>
     <string name="whats_new_873_report_files">I report dei giri ora salvano più del PDF: con Sempre, RidePlan può mettere nella cartella scelta anche il GPX del giro, con le tue zone private tagliate, e uno ZIP con entrambi. La notifica elenca ogni file e Condividi li invia tutti. Se Android rifiuta una cartella, un messaggio chiaro ti dice cosa scegliere; se la cartella non funziona a fine giro ricevi comunque il report da salvare o condividere. Google Drive e Dropbox non si possono scegliere come cartella: usa Condividi. Impostazioni, Report del giro.</string>

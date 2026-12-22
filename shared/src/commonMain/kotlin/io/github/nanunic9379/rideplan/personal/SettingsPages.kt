@@ -502,7 +502,13 @@ private val SettingsSection.icon: ImageVector
  * the sheet it opens.
  */
 @Composable
-fun SettingsGroupPage(section: SettingsSection, store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
+fun SettingsGroupPage(
+    section: SettingsSection,
+    store: ProfileStore,
+    rides: RideScreenState,
+    platform: PlatformActions?,
+    roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter? = null,
+) {
     // A row the search pointed at (#559) scrolls into view and flashes; whatever is left over is dropped on leaving.
     val focusKey = rides.settingFocus
     val focus = remember(focusKey) { focusKey?.let { k -> SettingFocus(k) { rides.settingFocus = null } } }
@@ -510,7 +516,7 @@ fun SettingsGroupPage(section: SettingsSection, store: ProfileStore, rides: Ride
     CompositionLocalProvider(LocalSettingFocus provides focus) {
         SubPage(stringResource(section.title), onBack = { rides.back() }) {
             when (section) {
-                SettingsSection.RIDING -> RidingSettings(store, rides, platform)
+                SettingsSection.RIDING -> RidingSettings(store, rides, platform, roadConditions)
                 SettingsSection.PLANNING -> PlanningSettings(store)
                 SettingsSection.MAPS -> MapSettings(store, rides, platform)
                 SettingsSection.STATS -> StatsSettings(store, platform)
@@ -525,7 +531,12 @@ internal fun ProfileStore.editSettings(change: AppSettings.() -> AppSettings) = 
 
 /** Riding: what the app does while you ride and warns you about, then the screen and sounds. */
 @Composable
-private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
+private fun RidingSettings(
+    store: ProfileStore,
+    rides: RideScreenState,
+    platform: PlatformActions?,
+    roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter? = null,
+) {
     val s = store.data.settings
     var showMediaDisclosure by remember { mutableStateOf(false) }
     SettingGroup(stringResource(Res.string.settings_riding_during)) {
@@ -613,6 +624,16 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
                 checked = s.roadConditionVoice,
                 onChecked = { v -> store.editSettings { copy(roadConditionVoice = v) } },
             )
+            // Export and import of the reports (#739): only while they are on, like the voice row.
+            if (roadConditions != null) {
+                SettingDivider()
+                SettingRow(
+                    SettingEntries.RoadReportData,
+                    icon = AppIcons.Document,
+                    value = roadConditions.counts().total.toString(),
+                    onClick = { rides.open(Dest.RoadReportData) },
+                )
+            }
         }
         SettingDivider()
         // Track mode (#476): off by default; while it is on, You shows the track sessions.

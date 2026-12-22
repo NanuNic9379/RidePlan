@@ -69,6 +69,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_865_touring_mode
 import io.github.nanunic9379.rideplan.resources.whats_new_866_average_speed
 import io.github.nanunic9379.rideplan.resources.whats_new_867_widget_redesign
 import io.github.nanunic9379.rideplan.resources.whats_new_868_cheap_fuel
+import io.github.nanunic9379.rideplan.resources.whats_new_872_road_report_data
 import io.github.nanunic9379.rideplan.resources.whats_new_869_maintenance_card
 import io.github.nanunic9379.rideplan.resources.whats_new_870_quick_trips
 import io.github.nanunic9379.rideplan.resources.whats_new_871_road_reports
@@ -483,10 +484,16 @@ object WhatsNewHighlights {
             871,
             listOf(Highlight(AppIcons.Warning, Res.string.whats_new_871_road_reports)),
         ),
-        // Ride reports: GPX and ZIP next to the PDF in the chosen folder, folder error, cloud guidance (#761). 872 is kept for #739.
+        // Export and import of road condition reports from Settings, Riding: no rider id, imported ones at 40% confidence, undo (#739).
+        WhatsNewRelease(
+            872,
+            listOf(Highlight(AppIcons.Document, Res.string.whats_new_872_road_report_data)),
+        ),
+        // Ride reports: GPX and ZIP next to the PDF in the chosen folder, folder error, cloud guidance (#761).
         WhatsNewRelease(
             873,
             listOf(Highlight(AppIcons.Document, Res.string.whats_new_873_report_files)),
+
         ),
     )
 

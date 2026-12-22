@@ -250,6 +250,8 @@ sealed interface Dest {
     data object KeyAdvanced : Dest
     /** Track mode (#476): circuits and the track session. */
     data object TrackMode : Dest
+    /** Export and import of road condition reports (#739). */
+    data object RoadReportData : Dest
     /** Ratings and comments of a shared ride (#194, #195); [id] is the saved ride. */
     data class SharedRide(val id: String) : Dest
 }

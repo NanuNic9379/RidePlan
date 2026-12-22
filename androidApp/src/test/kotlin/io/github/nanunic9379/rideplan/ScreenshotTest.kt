@@ -68,6 +68,10 @@ import io.github.nanunic9379.rideplan.ride.SharePreviewText
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.AreasDownloadPreview
 import io.github.nanunic9379.rideplan.personal.GarageMaintenancePreview
+import io.github.nanunic9379.rideplan.personal.RoadReportDataPreview
+import io.github.nanunic9379.rideplan.personal.RoadReportExportPreview
+import io.github.nanunic9379.rideplan.personal.RoadReportImportPreview
+import io.github.nanunic9379.rideplan.personal.RoadReportWrongFilePreview
 import io.github.nanunic9379.rideplan.personal.MaintenanceAddPreview
 import io.github.nanunic9379.rideplan.personal.MaintenanceListPreview
 import io.github.nanunic9379.rideplan.route.RoadDataStatesPreview
@@ -301,6 +305,18 @@ abstract class ScreenshotCases {
 
     @Test
     fun quickTripNoGps() = variants("quick-trip-no-gps") { QuickTripPreview(QuickTripPreviewState.NO_GPS) }
+
+    @Test
+    fun roadReportData() = variants("road-report-data") { RoadReportDataPreview() }
+
+    @Test
+    fun roadReportExport() = variants("road-report-export") { RoadReportExportPreview() }
+
+    @Test
+    fun roadReportImport() = variants("road-report-import") { RoadReportImportPreview() }
+
+    @Test
+    fun roadReportWrongFile() = variants("road-report-wrong-file") { RoadReportWrongFilePreview() }
 
     @Test
     fun garageMaintenance() = variants("garage-maintenance") { GarageMaintenancePreview() }

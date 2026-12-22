@@ -49,6 +49,7 @@ fun PersonalArea(
     snackbar: SnackbarHostState,
     navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform? = null,
     searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
+    roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter? = null,
 ) {
     val scope = rememberCoroutineScope()
     // A snackbar with an action never leaves by itself unless it is given a duration (#506).
@@ -120,7 +121,7 @@ fun PersonalArea(
                     Dest.Privacy -> PrivacyPage(store, rides, backup, platform)
                     Dest.DeleteAll -> DeleteAllPage(store, rides, backup, platform)
                     Dest.Settings -> SettingsPage(store, rides, platform)
-                    is Dest.SettingsGroup -> SettingsGroupPage(top.section, store, rides, platform)
+                    is Dest.SettingsGroup -> SettingsGroupPage(top.section, store, rides, platform, roadConditions)
                     Dest.RideLayouts -> RideLayoutsPage(store, rides, platform)
                     is Dest.RideLayoutEdit -> RideLayoutEditPage(store, rides, platform, top.profile)
                     Dest.Emergency -> EmergencyPage(store, rides, platform?.emergency, platform?.rideDetection)
@@ -133,6 +134,7 @@ fun PersonalArea(
                     Dest.KeySave -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeySavePage(it, rides, platform.keyBackup) }
                     Dest.KeyRestore -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeyRestorePage(it, rides, platform.keyBackup) }
                     Dest.KeyAdvanced -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeyAdvancedPage(it, rides, platform.keyBackup) }
+                    Dest.RoadReportData -> roadConditions?.let { RoadReportDataPage(it, rides, platform?.roadReportFiles, importActions?.shareFiles, snackbar, undoSnackbar) }
                     Dest.TrackMode -> io.github.nanunic9379.rideplan.track.TrackModePage(store, rides, navigation, platform?.fetchCircuit)
                     is Dest.SharedRide -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.SharedRidePage(it, store, rides, top.id, snackbar) }
                 }

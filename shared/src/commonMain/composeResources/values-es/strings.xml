@@ -2950,6 +2950,90 @@
     <string name="road_reports_voice_title">Decir en voz alta el estado de la carretera</string>
     <string name="road_reports_voice_note">Desactivado por defecto: el aviso por delante solo se muestra en pantalla.</string>
     <string name="settings_syn_road_reports">bache, aceite, gravilla, obras, peligro, aviso, estado de la carretera, mojado</string>
+    <string name="road_data_title">Datos de los avisos de carretera</string>
+    <string name="road_data_help">Exporta o importa tus avisos</string>
+    <string name="settings_syn_road_data">exportar, importar, compartir, bache, avisos, archivo, json, copia</string>
+    <string name="road_data_live">activos</string>
+    <string name="road_data_finished">terminados</string>
+    <string name="road_data_imported">importados</string>
+    <string name="road_data_privacy">Los avisos se quedan en tu teléfono. No se envía nada hasta que decides compartir un archivo.</string>
+    <string name="road_data_export">Exportar avisos</string>
+    <string name="road_data_import">Importar desde archivo</string>
+    <string name="road_data_footer">Los avisos terminados se eliminan 30 días después de acabar. Se conservan los 2.000 más recientes.</string>
+    <string name="road_data_latest">Últimos importados</string>
+    <string name="road_data_reported">Avisado el %1$s · caduca el %2$s</string>
+    <string name="road_data_confidence">Fiabilidad %1$s</string>
+    <string name="road_data_source_imported">Importado</string>
+    <string name="road_export_title">Exportar avisos de carretera</string>
+    <string name="road_export_which">Qué avisos</string>
+    <string name="road_export_live">Avisos activos</string>
+    <string name="road_export_all">Todos, incluso terminados</string>
+    <string name="road_export_imported">Incluir avisos importados de otros</string>
+    <string name="road_export_imported_off">No: solo los que hiciste tú</string>
+    <string name="road_export_imported_on">Sí: también avisos que vinieron de un archivo</string>
+    <string name="road_export_contents">Qué va en el archivo</string>
+    <string name="road_export_notes">Notas</string>
+    <string name="road_export_notes_sub">El texto libre puede decir más de lo que quieres</string>
+    <string name="road_export_fixed">Sin id de piloto, sin valoraciones, sin traza del recorrido. Las posiciones siguen exactas.</string>
+    <string name="road_export_home">Un aviso hecho cerca de casa o de un garaje muestra exactamente dónde está.</string>
+    <string name="road_export_size">unos %1$d KB</string>
+    <string name="road_export_share">Compartir…</string>
+    <string name="road_export_save">Guardar en archivo</string>
+    <string name="road_export_saved">Avisos guardados</string>
+    <string name="road_export_save_failed">No se pudo guardar el archivo</string>
+    <string name="road_import_title">Importar avisos de carretera</string>
+    <string name="road_import_added">se añadirán</string>
+    <string name="road_import_dups">ya en este teléfono</string>
+    <string name="road_import_expired">caducados, omitidos</string>
+    <string name="road_import_unreadable">ilegibles, omitidos</string>
+    <string name="road_import_preview">Vista previa</string>
+    <string name="road_import_more">y %1$d más</string>
+    <string name="road_import_note">Se añaden como Importado, fiabilidad %1$s. Nunca cuentan como confirmación de los tuyos.</string>
+    <string name="road_import_over">%1$d más no caben: el teléfono guarda los 2.000 más recientes.</string>
+    <string name="road_import_cancel">Cancelar</string>
+    <string name="road_import_done">%1$d importados · %2$d duplicados · %3$d omitidos</string>
+    <string name="road_empty_title">Aún no hay avisos que exportar</string>
+    <string name="road_empty_text">Los avisos que guardas mientras conduces aparecen aquí. Los caducados no se exportan.</string>
+    <string name="road_wrong_title">Este no es un archivo de avisos de carretera</string>
+    <string name="road_wrong_text">RidePlan no pudo leerlo. Elige un archivo exportado desde Datos de los avisos de carretera.</string>
+    <string name="road_wrong_again">Elegir otro archivo</string>
+    <string name="road_newer_title">Creado por un RidePlan más nuevo</string>
+    <string name="road_newer_text">Este archivo usa el formato v%1$d. Actualiza RidePlan para importarlo. No se cambió nada.</string>
+    <string name="road_none_title">Nada que importar</string>
+    <string name="road_none_other">Ningún aviso de este archivo se puede añadir. No se cambió nada.</string>
+    <string name="whats_new_872_road_report_data">Datos de los avisos de carretera: en Ajustes, En ruta, bajo Avisos del estado de la carretera, ahora puedes exportar tus avisos a un archivo e importarlos de nuevo, por ejemplo en un teléfono nuevo. El archivo nunca contiene tu id de piloto, valoraciones ni traza del recorrido, y las notas solo si las activas. Los avisos importados se marcan como Importado con fiabilidad del 40 % y nunca cuentan como confirmación. Los duplicados y caducados se omiten y puedes deshacer una importación.</string>
+    <plurals name="road_data_count">
+        <item quantity="one">%1$d aviso en este teléfono</item>
+        <item quantity="other">%1$d avisos en este teléfono</item>
+    </plurals>
+    <plurals name="road_data_count_change">
+        <item quantity="one">%1$d → %2$d aviso en este teléfono</item>
+        <item quantity="other">%1$d → %2$d avisos en este teléfono</item>
+    </plurals>
+    <plurals name="road_export_live_sub">
+        <item quantity="one">%1$d aviso que sigue activo</item>
+        <item quantity="other">%1$d avisos que siguen activos</item>
+    </plurals>
+    <plurals name="road_export_all_sub">
+        <item quantity="one">%1$d aviso</item>
+        <item quantity="other">%1$d avisos</item>
+    </plurals>
+    <plurals name="road_export_file_info">
+        <item quantity="one">Avisos de RidePlan, formato v1 · %1$d aviso · %2$s</item>
+        <item quantity="other">Avisos de RidePlan, formato v1 · %1$d avisos · %2$s</item>
+    </plurals>
+    <plurals name="road_import_exported">
+        <item quantity="one">Exportado el %2$s · formato v%3$d · %1$d aviso</item>
+        <item quantity="other">Exportado el %2$s · formato v%3$d · %1$d avisos</item>
+    </plurals>
+    <plurals name="road_import_button">
+        <item quantity="one">Importar %1$d aviso</item>
+        <item quantity="other">Importar %1$d avisos</item>
+    </plurals>
+    <plurals name="road_none_text">
+        <item quantity="one">El único aviso de este archivo ha caducado o ya está en este teléfono.</item>
+        <item quantity="other">Los %1$d avisos de este archivo han caducado o ya están en este teléfono.</item>
+    </plurals>
     <string name="whats_new_867_widget_redesign">Widget de la pantalla de inicio renovado: cabecera más clara con el logo de RidePlan, iconos y etiquetas más grandes, claro y oscuro. Nuevo preset Combustible con autonomía segura, combustible y coste estimado de tu próxima ruta, si necesita una parada y los km desde el último repostaje (toca Repostado al navegar). Personalizado empieza con una mezcla lista y muestra «+ Añadir» en los espacios vacíos. Solo números: sin lugares.</string>
     <string name="whats_new_871_road_reports">Avisos del estado de la carretera: un botón Avisar en el Ride Display guarda con un toque un bache, aceite u obras. Se quedan en tu móvil, muestran fuente, fiabilidad y caducidad, aparecen en el mapa y en la hoja de la ruta, y te avisan cuando vuelvas a pasar. Interruptores en Ajustes, En ruta.</string>
     <string name="whats_new_873_report_files">Los informes de las rutas ahora guardan más que el PDF: con Siempre, RidePlan también puede poner en la carpeta elegida el GPX de la ruta, sin tus zonas privadas, y un ZIP con ambos. La notificación enumera cada archivo y Compartir los envía todos. Si Android rechaza una carpeta, un mensaje claro te dice qué elegir; si la carpeta falla al terminar la ruta, igualmente recibes el informe para guardarlo o compartirlo. Google Drive y Dropbox no se pueden elegir como carpeta: usa Compartir. Ajustes, Informe de la ruta.</string>
