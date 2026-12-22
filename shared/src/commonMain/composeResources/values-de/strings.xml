@@ -2431,6 +2431,16 @@
     <string name="photo_spot_take_me_there">Bring mich hin</string>
     <string name="photo_spot_where_photos">Wo die Fotos erscheinen</string>
     <string name="whats_new_804_photo_spots">Die Position eines Fotografen und ein Ort mit Foto haben jetzt eigene Markierungen auf der Karte: blau für „Fotograf hier“ mit Name, Ort und Zeit, lila für einen Ort mit einem Foto, das immer zu sehen ist. Beide lassen sich in den Kartenebenen ausschalten.</string>
+    <!-- Places and directions from other apps (#699) -->
+    <string name="external_links_switch">Navigationslinks aus anderen Apps öffnen</string>
+    <string name="external_links_help">Orte und Wegbeschreibungen von Kontakten, WhatsApp, einem Browser oder einer Karten-App öffnen sich in RidePlan, geplant von deinem Standort. Als Standard-App wählst du RidePlan unter Android-Einstellungen › Apps › Standard-Apps. Aus: RidePlan zeigt eine kurze Meldung und tut nichts.</string>
+    <string name="settings_syn_external_links">Standard-App, Navigations-App, Geo-Link, Standort teilen, WhatsApp, Kontakte, Google-Maps-Link, öffnen mit</string>
+    <string name="err_external_links_off">Ein Ort wurde an RidePlan geschickt, aber „Navigationslinks aus anderen Apps öffnen“ ist aus. Du kannst es in den Einstellungen einschalten.</string>
+    <string name="err_destination_needs_network">Um diese Adresse zu finden, braucht RidePlan Internet und die eingeschaltete „Online-Ortssuche“. Versuche es mit Empfang noch einmal oder suche den Ort auf der Karte.</string>
+    <string name="err_destination_not_found">Diese Adresse wurde nicht gefunden. Suche den Ort auf der Karte.</string>
+    <string name="err_destination_no_position">RidePlan findet deinen Standort nicht und kann den Weg deshalb nicht planen. Schalte den Standort ein und versuche es noch einmal.</string>
+    <string name="err_destination_busy">Aus einer anderen App kam ein Ort, aber auf dem Bildschirm ist schon etwas offen. Beende oder schließe es und öffne den Ort dann noch einmal.</string>
+    <string name="whats_new_831_default_nav">RidePlan kann jetzt deine Standard-Navigations-App sein: Orte und Wegbeschreibungen aus Kontakten, WhatsApp oder einem Browser öffnen sich hier. Wähle es unter Android-Einstellungen › Apps › Standard-Apps. Ein Schalter in den Einstellungen schaltet es aus.</string>
     <string name="maintenance_spark_plugs">Zündkerzen</string>
     <string name="maintenance_air_filter">Luftfilter</string>
     <string name="maintenance_valves">Ventilspiel</string>
