@@ -2438,6 +2438,16 @@
     <string name="photo_spot_take_me_there">Emmenez-moi là-bas</string>
     <string name="photo_spot_where_photos">Où seront les photos</string>
     <string name="whats_new_804_photo_spots">La position d’un photographe et un lieu avec une photo ont maintenant leurs propres repères sur la carte : bleu pour « photographe ici » avec qui, où et jusqu’à quand, violet pour un lieu avec une photo toujours visible. Les deux se désactivent dans les couches de la carte.</string>
+    <!-- Places and directions from other apps (#699) -->
+    <string name="external_links_switch">Ouvrir les liens de navigation d’autres applis</string>
+    <string name="external_links_help">Les lieux et itinéraires envoyés par Contacts, WhatsApp, un navigateur ou une appli de cartes s’ouvrent dans RidePlan, planifiés depuis votre position. Pour en faire l’appli par défaut, ouvrez Paramètres Android › Applications › Applications par défaut. Désactivé : RidePlan affiche un court message et ne fait rien.</string>
+    <string name="settings_syn_external_links">appli par défaut, appli de navigation, lien geo, partager la position, WhatsApp, contacts, lien Google Maps, ouvrir avec</string>
+    <string name="err_external_links_off">Un lieu a été envoyé à RidePlan, mais « Ouvrir les liens de navigation d’autres applis » est désactivé. Vous pouvez l’activer dans les Réglages.</string>
+    <string name="err_destination_needs_network">Pour trouver cette adresse, RidePlan a besoin d’internet et de la « Recherche de lieux en ligne » activée. Réessayez avec du réseau, ou cherchez le lieu sur la carte.</string>
+    <string name="err_destination_not_found">Adresse introuvable. Essayez de chercher le lieu sur la carte.</string>
+    <string name="err_destination_no_position">RidePlan ne trouve pas où vous êtes et ne peut donc pas planifier le trajet. Activez la localisation et réessayez.</string>
+    <string name="err_destination_busy">Un lieu est arrivé d’une autre appli, mais l’écran affiche déjà autre chose. Terminez ou fermez-le, puis rouvrez le lieu.</string>
+    <string name="whats_new_831_default_nav">RidePlan peut maintenant être votre appli de navigation par défaut : les lieux et itinéraires de Contacts, WhatsApp ou d’un navigateur s’y ouvrent. Choisissez-la dans Paramètres Android › Applications › Applications par défaut. Un interrupteur dans les Réglages la désactive.</string>
     <string name="maintenance_spark_plugs">Bougies</string>
     <string name="maintenance_air_filter">Filtre à air</string>
     <string name="maintenance_valves">Jeu aux soupapes</string>
@@ -2519,5 +2529,5 @@
     <string name="place_online_off">Les détails en ligne sont désactivés. Active-les dans Réglages, sous Planification.</string>
     <string name="place_details_online_help">Quand tu ouvres un point de vue, sa position arrondie part vers OpenStreetMap et, pour la photo, vers Wikimedia. Désactivé : la fiche montre seulement ce que contient la carte.</string>
     <string name="settings_syn_place_details">point de vue, photo, wikipedia, openstreetmap, internet, détails</string>
-    <string name="whats_new_845_instagram_photos">Les liens Instagram des spots photo affichent désormais leur image : RidePlan demande à Instagram la photo de la publication, seulement quand les photos liées sont activées, et « Ouvrir le lien d’origine » reste toujours là. L’interrupteur des détails de points de vue est passé dans Réglages, sous Planification, et la fiche indique quand il n’y a pas de détails au lieu d’une erreur de connexion. Les détails se chargent aussi dans les villes chargées, où les sources en ligne étaient trop lentes.</string>
+    <string name="whats_new_848_instagram_photos">Les liens Instagram des spots photo affichent désormais leur image : RidePlan demande à Instagram la photo de la publication, seulement quand les photos liées sont activées, et « Ouvrir le lien d’origine » reste toujours là. L’interrupteur des détails de points de vue est passé dans Réglages, sous Planification, et la fiche indique quand il n’y a pas de détails au lieu d’une erreur de connexion. Les détails se chargent aussi dans les villes chargées, où les sources en ligne étaient trop lentes.</string>
 </resources>

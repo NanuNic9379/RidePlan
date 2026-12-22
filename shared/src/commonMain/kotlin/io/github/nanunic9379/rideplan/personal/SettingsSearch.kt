@@ -35,6 +35,9 @@ import io.github.nanunic9379.rideplan.resources.pip_title
 import io.github.nanunic9379.rideplan.resources.place_details_online_help
 import io.github.nanunic9379.rideplan.resources.place_online_switch
 import io.github.nanunic9379.rideplan.resources.settings_syn_place_details
+import io.github.nanunic9379.rideplan.resources.external_links_help
+import io.github.nanunic9379.rideplan.resources.external_links_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_external_links
 import io.github.nanunic9379.rideplan.resources.place_search_online_help
 import io.github.nanunic9379.rideplan.resources.place_search_online_switch
 import io.github.nanunic9379.rideplan.resources.prices_auto_help
@@ -180,6 +183,10 @@ object SettingEntries {
         "place_details", SettingsSection.PLANNING, Res.string.place_online_switch, Res.string.place_details_online_help, Res.string.settings_syn_place_details,
         toggle = switchOf({ it.placeDetailsOnline }) { copy(placeDetailsOnline = it) },
     )
+    val ExternalLinks = SettingEntry(
+        "external_links", SettingsSection.PLANNING, Res.string.external_links_switch, Res.string.external_links_help, Res.string.settings_syn_external_links,
+        toggle = switchOf({ it.openExternalLinks }) { copy(openExternalLinks = it) },
+    )
     val Weather = SettingEntry(
         "weather", SettingsSection.PLANNING, Res.string.weather_switch, Res.string.weather_help, Res.string.settings_syn_weather,
         toggle = switchOf({ it.weatherForecast }) { copy(weatherForecast = it) },
@@ -247,7 +254,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, Ztl, TrackMode, AutoRecenter, BatterySaver, RideDisplay, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, Weather, Sunset, Toll, Prices, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Toll, Prices, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,

@@ -2432,6 +2432,16 @@
     <string name="photo_spot_take_me_there">Take me there</string>
     <string name="photo_spot_where_photos">Where the photos will be</string>
     <string name="whats_new_804_photo_spots">A photographer’s position and a place with a photo now have their own pins on the map: blue for “photographer here” with who, where and until when, purple for a place with a photo that always shows. Both can be switched off in Map layers.</string>
+    <!-- Places and directions from other apps (#699) -->
+    <string name="external_links_switch">Open navigation links from other apps</string>
+    <string name="external_links_help">Places and directions sent by Contacts, WhatsApp, a browser or a maps app open in RidePlan, planned from where you are. To make RidePlan the default, open Android Settings › Apps › Default apps. Off: RidePlan shows a short message and does nothing.</string>
+    <string name="settings_syn_external_links">default app, navigation app, geo link, share location, WhatsApp, contacts, Google Maps link, open with</string>
+    <string name="err_external_links_off">A place was sent to RidePlan, but “Open navigation links from other apps” is off. You can turn it on in Settings.</string>
+    <string name="err_destination_needs_network">To find this address RidePlan needs the internet and “Online place search” turned on. Try again with signal, or search the place on the map.</string>
+    <string name="err_destination_not_found">That address was not found. Try searching the place on the map.</string>
+    <string name="err_destination_no_position">RidePlan could not find where you are, so it cannot plan the way there. Turn on location and try again.</string>
+    <string name="err_destination_busy">A place arrived from another app, but something is already on screen. Finish or close it, then open the place again.</string>
+    <string name="whats_new_831_default_nav">RidePlan can now be your default navigation app: places and directions from Contacts, WhatsApp or a browser open in it. Choose it in Android Settings › Apps › Default apps. A switch in Settings turns it off.</string>
     <string name="maintenance_spark_plugs">Spark plugs</string>
     <string name="maintenance_air_filter">Air filter</string>
     <string name="maintenance_valves">Valve clearance</string>
@@ -2509,5 +2519,5 @@
     <string name="place_online_off">Online details are off. Turn them on in Settings, under Planning.</string>
     <string name="place_details_online_help">When you open a viewpoint, its rounded position goes to OpenStreetMap and, for a photo, to Wikimedia. Off: the sheet shows only what the map holds.</string>
     <string name="settings_syn_place_details">viewpoint, photo, wikipedia, openstreetmap, internet, details</string>
-    <string name="whats_new_845_instagram_photos">Instagram links on photo spots now show their picture: RidePlan asks Instagram for the post image, only when linked photos are on, and “Open the original link” is always there. The switch for viewpoint details moved to Settings, under Planning, and the sheet says when there are no extra details instead of a connection error. Details also load in busy cities now, where the online sources were too slow.</string>
+    <string name="whats_new_848_instagram_photos">Instagram links on photo spots now show their picture: RidePlan asks Instagram for the post image, only when linked photos are on, and “Open the original link” is always there. The switch for viewpoint details moved to Settings, under Planning, and the sheet says when there are no extra details instead of a connection error. Details also load in busy cities now, where the online sources were too slow.</string>
 </resources>

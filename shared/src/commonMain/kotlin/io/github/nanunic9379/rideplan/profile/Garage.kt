@@ -300,6 +300,11 @@ data class AppSettings(
      */
     val onlinePlaceSearch: Boolean = true,
     /**
+     * Places and directions other apps pass to RidePlan (#699): a `geo:` link from Contacts or
+     * WhatsApp, a navigation link, a shared map link. Off: a short message and nothing opens.
+     */
+    val openExternalLinks: Boolean = true,
+    /**
      * Details and a photo for a tapped viewpoint (#589): when its sheet opens, the pin's rounded
      * position goes to OpenStreetMap (Overpass) and, for a photo, Wikimedia. Off: the sheet shows
      * only what the map holds. The switch is in Settings, under Planning.

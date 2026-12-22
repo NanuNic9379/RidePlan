@@ -757,6 +757,12 @@ private fun PlanningSettings(store: ProfileStore) {
         )
         SettingDivider()
         SettingRow(
+            SettingEntries.ExternalLinks,
+            checked = s.openExternalLinks,
+            onChecked = { v -> store.editSettings { copy(openExternalLinks = v) } },
+        )
+        SettingDivider()
+        SettingRow(
             SettingEntries.Weather,
             checked = s.weatherForecast,
             onChecked = { v -> store.editSettings { copy(weatherForecast = v) } },

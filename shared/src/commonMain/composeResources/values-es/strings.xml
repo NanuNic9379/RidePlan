@@ -2438,6 +2438,16 @@
     <string name="photo_spot_take_me_there">Llévame allí</string>
     <string name="photo_spot_where_photos">Dónde estarán las fotos</string>
     <string name="whats_new_804_photo_spots">La posición de un fotógrafo y un lugar con foto tienen ahora marcadores propios en el mapa: azul para «fotógrafo aquí» con quién, dónde y hasta cuándo, morado para un lugar con una foto que siempre se ve. Ambos se desactivan en las capas del mapa.</string>
+    <!-- Places and directions from other apps (#699) -->
+    <string name="external_links_switch">Abrir enlaces de navegación de otras apps</string>
+    <string name="external_links_help">Los lugares e indicaciones enviados por Contactos, WhatsApp, un navegador o una app de mapas se abren en RidePlan, planificados desde donde estás. Para que sea la app predeterminada, abre Ajustes de Android › Apps › Apps predeterminadas. Desactivado: RidePlan muestra un mensaje breve y no hace nada.</string>
+    <string name="settings_syn_external_links">app predeterminada, app de navegación, enlace geo, compartir ubicación, WhatsApp, contactos, enlace de Google Maps, abrir con</string>
+    <string name="err_external_links_off">Se envió un lugar a RidePlan, pero «Abrir enlaces de navegación de otras apps» está desactivado. Puedes activarlo en Ajustes.</string>
+    <string name="err_destination_needs_network">Para encontrar esta dirección RidePlan necesita internet y la «Búsqueda de lugares en línea» activada. Inténtalo de nuevo con cobertura o busca el lugar en el mapa.</string>
+    <string name="err_destination_not_found">No se encontró esa dirección. Prueba a buscar el lugar en el mapa.</string>
+    <string name="err_destination_no_position">RidePlan no encuentra dónde estás, así que no puede planificar el camino. Activa la ubicación y vuelve a intentarlo.</string>
+    <string name="err_destination_busy">Llegó un lugar desde otra app, pero ya hay algo en pantalla. Termínalo o ciérralo y abre el lugar de nuevo.</string>
+    <string name="whats_new_831_default_nav">RidePlan ya puede ser tu app de navegación predeterminada: los lugares e indicaciones de Contactos, WhatsApp o un navegador se abren en ella. Elígela en Ajustes de Android › Apps › Apps predeterminadas. Un interruptor en Ajustes la desactiva.</string>
     <string name="maintenance_spark_plugs">Bujías</string>
     <string name="maintenance_air_filter">Filtro de aire</string>
     <string name="maintenance_valves">Holgura de válvulas</string>
@@ -2519,5 +2529,5 @@
     <string name="place_online_off">Los detalles en línea están desactivados. Actívalos en Ajustes, en Planificación.</string>
     <string name="place_details_online_help">Al abrir un mirador, su posición redondeada va a OpenStreetMap y, para la foto, a Wikimedia. Desactivado: la ficha solo muestra lo que tiene el mapa.</string>
     <string name="settings_syn_place_details">mirador, foto, wikipedia, openstreetmap, internet, detalles</string>
-    <string name="whats_new_845_instagram_photos">Los enlaces de Instagram en los puntos de foto ya muestran su imagen: RidePlan pide a Instagram la foto de la publicación, solo cuando las fotos enlazadas están activas, y «Abrir el enlace original» siempre está. El interruptor de los detalles de miradores pasó a Ajustes, en Planificación, y la ficha avisa cuando no hay más detalles en lugar de un error de conexión. Los detalles también cargan ya en ciudades con mucha carga, donde las fuentes en línea eran demasiado lentas.</string>
+    <string name="whats_new_848_instagram_photos">Los enlaces de Instagram en los puntos de foto ya muestran su imagen: RidePlan pide a Instagram la foto de la publicación, solo cuando las fotos enlazadas están activas, y «Abrir el enlace original» siempre está. El interruptor de los detalles de miradores pasó a Ajustes, en Planificación, y la ficha avisa cuando no hay más detalles en lugar de un error de conexión. Los detalles también cargan ya en ciudades con mucha carga, donde las fuentes en línea eran demasiado lentas.</string>
 </resources>
