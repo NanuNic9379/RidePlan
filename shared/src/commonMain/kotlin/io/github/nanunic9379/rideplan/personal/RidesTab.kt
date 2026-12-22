@@ -263,6 +263,8 @@ fun RidesTab(
     platform: PlatformActions? = null,
     snackbar: SnackbarHostState? = null,
     undoSnackbar: (String, () -> Unit) -> Unit = { _, _ -> },
+    /** "Go to" a saved place (#170) from the chips under the title; null = no way to route from here. */
+    onGoTo: ((io.github.nanunic9379.rideplan.profile.SavedPlace) -> Unit)? = null,
 ) {
     val data = store.data
     val q = rides.query
@@ -383,6 +385,12 @@ fun RidesTab(
                 }
             }
           }
+        }
+        val goToPlaces = io.github.nanunic9379.rideplan.profile.QuickTrip.row(data.places, data.settings.quickPlaces)
+        if (onGoTo != null && goToPlaces.isNotEmpty() && !selection.active) {
+            item(key = "go-to") {
+                io.github.nanunic9379.rideplan.ride.HomePlacesRow(goToPlaces, onGo = onGoTo, onAdd = { rides.open(Dest.Places) })
+            }
         }
         if (searching || q.text.isNotEmpty()) {
             item {
