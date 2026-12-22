@@ -203,10 +203,13 @@ class AutomaticRideService : Service() {
     private val sensors by lazy { getSystemService(SensorManager::class.java) }
     private val power by lazy { getSystemService(PowerManager::class.java) }
     private val files by lazy { RideDetectionRuntime.recordings(this) }
-    private val sensing = DetectionPower()
+    private val sensing by lazy {
+        DetectionPower(hasMotionTrigger = sensors?.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION) != null)
+    }
     private var plan = DetectionPlan.OFF
     private var locationListener: LocationListener? = null
     private var listeningEveryMs = 0L
+    private var listeningGps = true
     private var motionListener: SensorEventListener? = null
     private var motionTrigger: TriggerEventListener? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -432,11 +435,40 @@ class AutomaticRideService : Service() {
     @SuppressLint("MissingPermission")
     private fun startLocation() {
         if (!RideDetectionRuntime.hasLocation(this) || location == null || locationListener != null) return
+        listeningEveryMs = sensing.fixIntervalMs
+        listeningGps = sensing.usesGps
+        if (!listeningGps && startIdleWatch()) return
+        listeningGps = true
         val listener = LocationListener { loc -> if (usable(loc)) onFix(loc.toFix()) }
         locationListener = listener
-        listeningEveryMs = sensing.fixIntervalMs
         runCatching { location.requestLocationUpdates(LocationManager.GPS_PROVIDER, listeningEveryMs, 0f, listener, Looper.getMainLooper()) }
             .onFailure { locationListener = null }
+    }
+
+    /**
+     * Idle with the significant-motion sensor armed: no GPS. Passive fixes (other apps' GPS use) and
+     * slow network fixes only watch for a riding speed; that, or the sensor, switches the GPS on.
+     */
+    @SuppressLint("MissingPermission")
+    private fun startIdleWatch(): Boolean {
+        val manager = location ?: return false
+        val listener = LocationListener { loc ->
+            if (loc.hasSpeed() && loc.speed >= DetectionPower.MOVING_MPS) {
+                applySensing(sensing.onSpeed(SystemClock.elapsedRealtime(), loc.speed.toDouble()))
+            }
+        }
+        val passive = runCatching {
+            manager.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER, DetectionPower.IDLE_FIX_MS, 0f, listener, Looper.getMainLooper())
+        }.isSuccess
+        val network = runCatching {
+            manager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, DetectionPower.IDLE_FIX_MS, 0f, listener, Looper.getMainLooper())
+        }.isSuccess
+        if (!passive && !network) {
+            runCatching { manager.removeUpdates(listener) }
+            return false
+        }
+        locationListener = listener
+        return true
     }
 
     private fun stopLocation() {
@@ -447,7 +479,7 @@ class AutomaticRideService : Service() {
     /** Slow while still, fast while something moves (#391). */
     private fun applySensing(mode: SensingMode) {
         if (navigationPaused || !started) return
-        if (locationListener != null && listeningEveryMs != sensing.fixIntervalMs) {
+        if (locationListener != null && (listeningGps != sensing.usesGps || (listeningGps && listeningEveryMs != sensing.fixIntervalMs))) {
             stopLocation()
             startLocation()
         }
