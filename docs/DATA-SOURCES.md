@@ -141,7 +141,13 @@ pages to re-read when a source is added or the use grows. What the app sends to 
   (Euro-super 95) per country. Read by `data/prices.py`.
 * **MIMIT "prezzi carburanti"**, Italian Ministry of Enterprises, IODL 2.0 (Italian Open Data
   Licence: reuse with credit), <https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti>:
-  the median self-service petrol price in Italy. Read by `data/prices.py`.
+  the median self-service petrol price in Italy, and (#743) the self-service petrol price of each
+  station joined with the station registry (`anagrafica_impianti_attivi.csv`: position, brand),
+  published as 1-degree tiles under `stations/it/` of the `prices-data` branch (format in
+  `data/PRICES.md`). Changes made: only self-service petrol, coordinates rounded to 1e-5 degrees,
+  tiled, rows with an implausible price, position or age dropped. Read by `data/prices.py`.
+  France (Licence Ouverte 2.0) is a later step; Spain, Germany and Austria are not used until their
+  licences are clear.
 * **Toll rates**: `data/toll-rates.json`, kept by hand. No operator publishes motorcycle rates as
   open data; every row carries its date and a source note, most are marked "approximate"
   (`data/PRICES.md`). Rates are facts, but see the gaps below.

@@ -43,6 +43,8 @@ enum class NavWarning(val safety: Boolean) {
     BREAK(false),
     SUNSET(false),
     SHARE_STOPPED(false),
+    /** The next cheap fill-up (#743): information, never urgent, the last to be shown. */
+    CHEAP_FUEL(false),
 }
 
 /** Which of several warnings is on screen: one at a time, the most urgent first. */

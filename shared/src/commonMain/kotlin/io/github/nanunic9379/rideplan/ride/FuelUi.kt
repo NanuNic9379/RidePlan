@@ -112,6 +112,18 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
                 Text(stringResource(Res.string.fuel_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             }
             if (cost != null) FuelEstimateRow(line, totalKm, bike, cost)
+            if (cost?.cheapFuel == true) {
+                // The cheapest stop by station prices (#743): only when it saves at least 1 EUR.
+                val cheap = rememberCheapFuel(ride, bike, true, load, actions.stationPrices)
+                val canAdd = ride.stopsEditable && state.route == RouteState.Idle
+                CheapFuelSection(cheap, if (canAdd) ({ s ->
+                    val fresh = ride.withRefuelStop(s)
+                    if (fresh !== ride) {
+                        state.stopsEdited = true
+                        actions.editStops(fresh)
+                    }
+                }) else null)
+            }
             if (report.stations.isEmpty()) {
                 Text(stringResource(Res.string.fuel_none), style = MaterialTheme.typography.bodyMedium)
             }
@@ -178,6 +190,8 @@ class FuelCostSettings(
     val pricePerLitre: Double?,
     /** Average prices by country: downloaded or built in (#436). */
     val prices: PriceBook = PriceBooks.BUILT_IN,
+    /** The cheapest fuel stops by station prices are on (#743, the switch in Settings). */
+    val cheapFuel: Boolean = false,
     val onChange: (enabled: Boolean, pricePerLitre: Double?) -> Unit,
 )
 

@@ -134,6 +134,7 @@ import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.FuelMap
 import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.route.RouteState
+import io.github.nanunic9379.rideplan.route.withRefuelStop
 import io.github.nanunic9379.rideplan.route.SpeedCamera
 import io.github.nanunic9379.rideplan.nav.NavigationPlatform
 import io.github.nanunic9379.rideplan.nav.NavigationScreen
@@ -464,6 +465,8 @@ fun App(
                         roadConditionVoice = settings?.roadConditionVoice ?: false,
                         sunsetWarnings = settings?.sunsetWarnings ?: true,
                         fuelStations = routeActions?.fuelStations,
+                        stationPrices = routeActions?.stationPrices,
+                        cheapFuel = settings?.cheapFuel == true && settings.autoPrices,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
                         voiceEnabled = settings?.voiceCommands == true,
                         voiceButton = settings?.voiceButton ?: io.github.nanunic9379.rideplan.profile.VoiceButton.DOUBLE,
@@ -697,6 +700,19 @@ private fun MapScreen(
     val showFuel = store?.data?.settings?.fuelStationsOnMap == true
     val offlineFuel = rememberOfflineFuel(if (showFuel) routeActions?.fuelStationsIn else null, centre)
     var fuelClusterTap by remember { mutableStateOf<LatLon?>(null) }
+    // Petrol prices of the stations of the active route (#743): chips on the map and a detail sheet.
+    val cheapSettings = store?.data?.settings
+    val cheapView = io.github.nanunic9379.rideplan.ride.rememberCheapFuel(
+        ride?.takeIf { plan == null }, store?.data?.bikeFor(ride),
+        enabled = cheapSettings?.cheapFuel == true && cheapSettings.autoPrices,
+        stations = routeActions?.fuelStations, prices = routeActions?.stationPrices,
+    )
+    val cheapPricing = (cheapView as? io.github.nanunic9379.rideplan.ride.CheapFuelView.Ready)?.pricing
+    val cheapComma = decimalComma()
+    val cheapJson = remember(cheapPricing, cheapComma) {
+        cheapPricing?.takeIf { it.priced.isNotEmpty() }?.let { fuelPriceJson(it.priced, it.cheapest?.price?.id, cheapComma) }
+    }
+    var selectedPriceId by remember(ride) { mutableStateOf<Int?>(null) }
     val state = rememberMapState(
         baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(
@@ -715,6 +731,7 @@ private fun MapScreen(
         if (ride == null && offroad) OffroadLayers(roadColors)
         if (showZtl) ZtlZonesLayer(allZtl)
         if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
+        if (cheapJson != null) FuelPriceLayers(cheapJson, darkMap) { selectedPriceId = it }
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends, detailed = true) }
@@ -1010,7 +1027,7 @@ private fun MapScreen(
                         bikes = store?.data?.bikes.orEmpty(),
                         fuelCost = store?.let { st ->
                             val cfg = st.data.settings
-                            io.github.nanunic9379.rideplan.ride.FuelCostSettings(cfg.fuelEstimate, cfg.fuelPricePerLitre, prices) { on, price ->
+                            io.github.nanunic9379.rideplan.ride.FuelCostSettings(cfg.fuelEstimate, cfg.fuelPricePerLitre, prices, cheapFuel = cfg.cheapFuel && cfg.autoPrices) { on, price ->
                                 st.update { it.copy(settings = it.settings.copy(fuelEstimate = on, fuelPricePerLitre = price)) }
                             }
                         },
@@ -1388,6 +1405,24 @@ private fun MapScreen(
                     }
                 }
             }
+        }
+    }
+    selectedPriceId?.let { id ->
+        val priced = cheapPricing?.priced?.firstOrNull { it.price.id == id }
+        if (priced == null) selectedPriceId = null else {
+            val canAdd = ride != null && routeActions != null && rides.plan == null && ride.stopsEditable && rides.route == RouteState.Idle
+            io.github.nanunic9379.rideplan.ride.FuelPriceSheet(
+                priced, cheapPricing.average, cheapPricing.cheapest?.price?.id == id,
+                onAdd = if (canAdd) ({
+                    val fresh = ride.withRefuelStop(priced.station)
+                    selectedPriceId = null
+                    if (fresh !== ride) {
+                        rides.stopsEdited = true
+                        routeActions?.editStops?.invoke(fresh)
+                    }
+                }) else null,
+                onDismiss = { selectedPriceId = null },
+            )
         }
     }
     selectedPin?.let { pin ->
