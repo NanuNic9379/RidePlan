@@ -344,6 +344,7 @@ class AutomaticRideService : Service() {
         // The system stops the service in the middle of a ride: save what was recorded, do not lose the km (#609).
         if (confirmed && recorder != null) runCatching { kotlinx.coroutines.runBlocking { endMovement(wasRide = true) } }
         stopLocation()
+        RideDetectionRuntime.actions?.updateSpeed(null)
         stopMotion()
         disarmMotionTrigger()
         if (instance === this) instance = null
@@ -479,6 +480,8 @@ class AutomaticRideService : Service() {
     private fun onFix(fix: Fix) {
         val speed = groundSpeedMps(lastFix, fix)
         lastFix = fix
+        // The Ride Display editor stays locked while this says the bike moves (#641).
+        RideDetectionRuntime.actions?.updateSpeed(speed.times(3.6))
         crash?.onFix(fix)
         applySensing(sensing.onSpeed(fix.timeMs, speed))
         val event = movement.onFix(fix)

@@ -375,6 +375,59 @@ matrix starts the biggest downloads first, at most 6 at a time (20 free runners 
 one failed area never stops the others, and "Re-run failed jobs" builds only those, as a new
 Release (attempt 2).
 
+## The rest of the world: 59 areas (#666)
+
+Phase 3 is written into `data/routing-areas.json` like Europe, by `data/world_areas.py` (same method as
+`data/europe_areas.py`: core extracts plus the border strips of the neighbours, an outline, a cut). **Nothing
+is built by adding them**: every world area is in the group `world` and in one group per continent, and
+`all`, `new`, `stale` and the monthly schedule never take the group (`routing_areas.OPT_IN`), so they stay
+as they were. Someone dispatches them on purpose, one continent at a time:
+
+```
+gh workflow run routing-areas.yml -f areas=world-sa      # a continent
+gh workflow run routing-areas.yml -f areas=world-us      # a country (world-us, -ca, -ru, -cn, -in, -br)
+gh workflow run routing-areas.yml -f areas=br-south,nz   # single areas
+```
+
+| Continent | Group | Areas | Download | Runner time | Longest area |
+|---|---|---|---|---|---|
+| North America | `world-na` | 17 | 32.5 GB | 9.8 h | 47 min (ca-east) |
+| South America | `world-sa` | 6 | 7.4 GB | 2.5 h | 33 min (sa-south) |
+| Africa | `world-af` | 6 | 11.5 GB | 3.6 h | 45 min (af-east) |
+| Asia | `world-as` | 25 | 25.5 GB | 9.3 h | 54 min (japan) |
+| Oceania | `world-oc` | 5 | 1.7 GB | 1.3 h | 24 min (au-east) |
+| World | `world` | 59 | 78.5 GB | 26.5 h | 54 min |
+
+The runner time is an *estimate* (`world_areas.estimate_minutes`, calibrated on the measured Italy, Balkans,
+Turkey and Alps builds): 10 min of setup and publishing, 12 min per GB of cut data, 5 min per GB of download
+(28 min per GB when Geofabrik is slow, as in the Alps run: the whole world is then about 57 runner hours). With
+6 jobs at a time a whole continent is 0.4 to 1.6 hours of wall time, the world about 4.5 hours. No area has
+more than 3.4 GB of download or 2.6 GB of cut data (limits 5 GB and 3.5 GB, tested). A world run downloads
+about 79 GB from Geofabrik: run a continent at a time and stagger them.
+
+* **Big countries**: the US in 10 areas (groups of states), Canada in 4 (provinces), Russia east of the Urals in
+  3 (federal districts), China in 3 and India in 4 (Geofabrik provinces and zones), Brazil in 3 (regions).
+  Russia west of the Urals is in Europe already.
+* **Neighbours**: where two areas meet on land, one of them carries the other's border strip (35 km) so the
+  outlines overlap by at least 25 km, like in Europe. The script picks the side with the smaller extracts;
+  against a European area the world area always carries the strip (Europe is never changed). Each world area
+  lists its `neighbours`; the tests check every pair. Geofabrik outlines reach out over the sea, so two lands a
+  strait apart look like neighbours: `SEA_CONTACT` and `NO_STRIP` in the script list those on purpose, and the
+  overlaps that stay (water only) are in `overlap_exceptions` with the reason.
+* **Not covered**: Trinidad and the Lesser Antilles, French Guiana, Reunion and Mayotte, the Falklands, Saint
+  Helena, Pitcairn (Geofabrik has no extract of them outside the French one under Europe), Antarctica.
+* **Files per Release**: a Release holds at most 1000 files (about one per populated 1-degree cell). The areas
+  with the most cells inside their outline are the Far East, Siberia and Canada north (mostly sea, forest or ice,
+  so most cells have no road; by land area they should stay below the limit, but this is *not measured yet*):
+  a build that would break the limit stops before publishing, and the area is then split (the Russian
+  districts already are).
+* **Mirrors**: `data/osm_mirrors.py` now knows the openstreetmap.fr file of about 180 more Geofabrik extracts
+  (checked), and three sources that exist there only in pieces (britain-and-ireland, the Gulf states, Malaysia
+  and Brunei...) are fetched piece by piece and merged by `data/fetch.sh`. Where the site has no equivalent cut
+  (US states, Canadian Yukon and PEI, the Indian zones, South Africa with Lesotho) there is none.
+* **Add or change an area**: edit `WORLD` in `data/world_areas.py`, run it with shapely, commit the file and the
+  outlines (see the header of the script).
+
 ## Monthly schedule (#70)
 
 Both data workflows also run on a schedule, so the data on the phone is never much older than a

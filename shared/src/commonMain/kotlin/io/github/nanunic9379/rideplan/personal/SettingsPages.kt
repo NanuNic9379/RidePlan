@@ -644,6 +644,8 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
             rideProfiles.map { rideDisplayProfileName(it) },
             rideProfiles.indexOf(RideDisplayProfile.fromId(s.rideDisplayProfile)).coerceAtLeast(0),
         ) { i -> store.editSettings { copy(rideDisplayProfile = rideProfiles[i].id) } }
+        SettingDivider()
+        SettingRow(SettingEntries.RideLayouts, onClick = { rides.open(Dest.RideLayouts) })
         if (platform?.pictureInPictureAvailable == true) {
             SettingDivider()
             SettingRow(

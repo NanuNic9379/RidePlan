@@ -179,6 +179,10 @@ class RideDetectionActions(
         this.active = active
         this.status = status
     }
+    /** The speed the background detection last measured, km/h; null when it is not running or has no reading (#641). */
+    var speedKmh by mutableStateOf<Double?>(null)
+        private set
+    fun updateSpeed(kmh: Double?) { speedKmh = kmh }
     fun updateCrash(active: Boolean) { crashActive = active }
     fun updateNotice(notice: DetectionNotice?) { this.notice = notice }
 }
