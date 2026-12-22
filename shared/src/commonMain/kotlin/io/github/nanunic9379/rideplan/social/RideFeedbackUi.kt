@@ -422,8 +422,19 @@ private fun CommentRow(nostr: NostrService, comment: RideComment, mine: Boolean,
     val you = stringResource(Res.string.feedback_you)
     val shown = if (mine) you else name
     var menu by remember { mutableStateOf(false) }
+    var moderating by remember { mutableStateOf(false) }
+    var shownAnyway by remember(comment.id) { mutableStateOf(false) }
+    val why = if (mine) null else nostr.contentFilter.reasonFor(comment.id, comment.pubkey)
+    if (why != null && !shownAnyway) {
+        HiddenContent(
+            ModerationSubject.COMMENT, why, nostr.moderation.reportCount(comment.id, comment.pubkey),
+            onShow = { shownAnyway = true },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        return
+    }
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = if (mine) 4.dp else 16.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
@@ -450,6 +461,11 @@ private fun CommentRow(nostr: NostrService, comment: RideComment, mine: Boolean,
                     MenuItem(AppIcons.Delete, stringResource(Res.string.feedback_delete_title)) { menu = false; onDelete() }
                 }
             }
+        } else {
+            ModerationMoreButton { moderating = true }
+        }
+        if (moderating) {
+            ModerationSheet(nostr, ModerationTarget(ModerationSubject.COMMENT, comment.pubkey, comment.id), onDismiss = { moderating = false })
         }
     }
 }
