@@ -34,7 +34,29 @@ The diagram lists the main fields only; the code is the authority
 | Road data per area | `cells.json` manifest, packs, fuel lists, `road-notes.json`, place index `places.tsv.gz` (#90); see [Data flows](data-flows.md#road-data-pipeline). |
 | Area index | `areas.json` from the `routing-index-data` branch (the frozen `routing-index` Release for older versions): id, name, Release of the latest build, bbox, outline. |
 | Offline ride maps | MapLibre offline packs in `maplibre.db` with `RideMapInfo` metadata. |
+| Road conditions | Separate local JSON (`RoadConditionStore`, `route/RoadCondition*.kt`, #731): manual reports of potholes, loose material, damaged asphalt, oil/wet, roadworks. Schema `version` with migration steps; a corrupt file is moved aside. Not part of the profile backup yet. See [Road conditions](#road-conditions). |
 | Backup | The user saves and restores the profile file; a corrupt file is moved aside and a fresh profile starts. "Delete all data" overwrites it with a new profile. |
+
+## Road conditions
+
+Step 1 of Road Intelligence (#623): manual, offline, no backend, no automatic rerouting. No UI yet.
+
+- **Report**: category, severity (low/medium/high), position, travel direction (null = both),
+  created/expiry time, source (`MANUAL`, `IMPORTED` reserved), optional note, author id (a local
+  pseudonymous id, never an account) and other riders' reviews.
+- **One-tap report** is saved as `PENDING` with category `UNSPECIFIED`; details are added later (`complete`).
+- **Default expiry** (days, counted from the report): oil/wet 3, roadworks 30, pothole 90, damaged
+  asphalt 90, loose material (gravel, sand, leaves) 14, other 14, to-complete 7. A confirmation by
+  another rider renews the expiry.
+- **Lifecycle**: `PENDING -> ACTIVE -> CONFIRMED / DISPUTED -> RESOLVED / EXPIRED`. The balance of other
+  riders' opinions picks CONFIRMED, DISPUTED or back to ACTIVE; RESOLVED and EXPIRED are final.
+- **Confidence** (0..1): 0.5 manual (0.4 imported, 0.3 to-complete), +0.15 per other rider confirming,
+  -0.2 per other rider disputing. The author confirming their own report changes nothing.
+- **Matching to a route** (`RoadConditionsAlong`, #734): a live report within 30 m of the route line whose
+  direction fits the way the route passes it (60 degrees tolerance, as for speed cameras) is returned with
+  its metres along the route. `merge` puts these, the OSM unpaved stretches (`RoadSurfaces`) and the banned
+  stretches of an imported track (`TrackBans`) into one list ordered along the route. Pure functions, no
+  network; routing is untouched.
 
 ## What leaves the phone
 
