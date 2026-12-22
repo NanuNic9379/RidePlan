@@ -1350,7 +1350,7 @@
     <string name="tour_days_title">Viaggi lunghi in più giorni</string>
     <string name="tour_days_text">Pianifichi più di un giorno? Giorni divide il giro così ogni giornata finisce dove dormi: imposta un limite giornaliero in km o ore di guida, oppure tocca le tue tappe notturne. Ogni giorno si può condividere come file GPX a parte.</string>
     <string name="tour_offline_title">Guidare senza rete</string>
-    <string name="tour_offline_text">Quando avvii la navigazione, RidePlan scarica da solo i dati stradali e la mappa del tratto davanti a te, prima il più vicino, e li rimuove alla fine. I luoghi si cercano nei dati stradali del telefono, quindi la ricerca funziona anche senza rete. In Impostazioni, Mappa e dati puoi fermare il download con i dati mobili.</string>
+    <string name="tour_offline_text">Quando avvii la navigazione, RidePlan scarica da solo i dati stradali e la mappa del tratto davanti a te, prima il più vicino, e li rimuove alla fine. I luoghi si cercano nei dati stradali del telefono, quindi la ricerca funziona anche senza rete. In Impostazioni, Mappa e dati puoi fermare il download con i dati mobili. I giri che salvi ricevono i dati stradali in background, con il Wi-Fi, e li tengono fino al giorno del giro.</string>
     <string name="tour_voice_title">Mani libere</string>
     <string name="tour_voice_text">Attiva Comandi vocali in Impostazioni, In sella. Mentre navighi tocca il microfono o premi il tasto delle cuffie e di', per esempio: ripeti, prossima tappa o distributore più vicino. Il riconoscimento avviene nel telefono e nessun audio ne esce; se non è disponibile sul tuo telefono, l’impostazione ne spiega il motivo.</string>
     <string name="tour_nostr_what_title">Come funziona la condivisione: Nostr</string>
@@ -2773,4 +2773,12 @@
     <string name="friend_approximate">posizione approssimata</string>
     <string name="whats_new_863_room_share_followups">La condivisione della posizione con un gruppo ha tre novità: un pulsante sulla mappa del giro per avviarla o fermarla, una notifica 5 minuti prima della fine con l’azione “+1 ora”, e chi condivide solo la zona ora appare come un cerchio tratteggiato di circa 5 km, indicato come approssimato.</string>
     <string name="whats_new_842_areas">I giri che attraversano più paesi ora funzionano: quando un giro richiede i dati stradali di più aree, RidePlan elenca le aree con la dimensione di ciascuna e il totale prima di scaricare, controlla che il telefono abbia abbastanza spazio libero e le scarica insieme. Rispetta l’impostazione sui dati mobili.</string>
+    <string name="road_data_waiting_wifi">In attesa del Wi-Fi. %1$s supera il limite dei dati mobili (%2$s). Si scarica quando ti colleghi al Wi-Fi.</string>
+    <string name="road_data_download_now">Scarica ora</string>
+    <string name="road_data_downloading_bg">Scarico i dati stradali · %1$s</string>
+    <string name="road_data_ready">Dati stradali pronti. Questo giro funziona offline.</string>
+    <string name="road_data_missing_title">I dati stradali non sono pronti</string>
+    <string name="road_data_missing_text">Questo giro ha bisogno di dati stradali che non sono ancora sul telefono. Senza non si può avviare la navigazione. Li scarico ora?</string>
+    <string name="road_data_missing_later">Non ora</string>
+    <string name="whats_new_864_background_road_data">I dati stradali ora si scaricano in background quando salvi, importi o apri un giro: sempre con il Wi-Fi, con i dati mobili solo entro il tuo limite, con una notifica di avanzamento. La scheda del percorso mostra pronti, in download, in attesa del Wi-Fi o spazio insufficiente, con il pulsante Scarica ora, e Naviga chiede conferma se mancano i dati. I giri salvati tengono i dati fino al giorno del giro, o fino all'arrivo. Si disattiva con Dati stradali automatici in Impostazioni, Mappa e dati.</string>
 </resources>

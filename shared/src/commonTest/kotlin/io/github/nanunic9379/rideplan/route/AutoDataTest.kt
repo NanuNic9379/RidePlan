@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.profile.MobileDownloads
+import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.ride.LatLon
 import kotlin.math.floor
 import kotlin.test.Test
@@ -96,6 +97,143 @@ class AutoDataTest {
     @Test
     fun switchedOffAlwaysAsks() {
         assertEquals(AutoData.Decision.ASK, AutoData.decide(false, metered = false, MobileDownloads.ALWAYS, 1))
+    }
+
+    // --- Plan for the background download ---
+
+    private val roomy = 10_000_000_000L
+
+    private fun plan(
+        enabled: Boolean = true,
+        metered: Boolean = false,
+        mobile: MobileDownloads = MobileDownloads.SMALL,
+        wifiOnly: Boolean = true,
+        missing: Long = 200_000_000,
+        free: Long = roomy,
+    ) = AutoData.plan(enabled, metered, mobile, wifiOnly, missing, free)
+
+    @Test
+    fun nothingMissingIsReadyEvenWithTheSwitchOff() {
+        assertEquals(AutoData.Plan.READY, plan(missing = 0))
+        assertEquals(AutoData.Plan.READY, plan(enabled = false, missing = 0))
+    }
+
+    @Test
+    fun switchOffFallsBackToTheManualCard() {
+        assertEquals(AutoData.Plan.MANUAL, plan(enabled = false))
+        assertEquals(AutoData.Plan.MANUAL, plan(enabled = false, free = 1_000))
+    }
+
+    @Test
+    fun wifiDownloadsAnySize() {
+        assertEquals(AutoData.Plan.DOWNLOAD, plan(missing = 900_000_000))
+    }
+
+    @Test
+    fun mobileUnderTheThresholdDownloadsOverItWaits() {
+        assertEquals(AutoData.Plan.DOWNLOAD, plan(metered = true, missing = AutoData.SMALL_BYTES))
+        assertEquals(AutoData.Plan.WAIT_WIFI, plan(metered = true, missing = AutoData.SMALL_BYTES + 1))
+        assertEquals(AutoData.Plan.WAIT_WIFI, plan(metered = true, mobile = MobileDownloads.NEVER, missing = 1))
+    }
+
+    @Test
+    fun wifiOnlyKeepsBigDownloadsOffMobileData() {
+        assertEquals(AutoData.Plan.WAIT_WIFI, plan(metered = true, mobile = MobileDownloads.ALWAYS, wifiOnly = true, missing = 500_000_000))
+        assertEquals(AutoData.Plan.DOWNLOAD, plan(metered = true, mobile = MobileDownloads.ALWAYS, wifiOnly = false, missing = 500_000_000))
+    }
+
+    @Test
+    fun noRoomBeatsEveryNetworkRule() {
+        assertEquals(AutoData.Plan.NO_SPACE, plan(free = 250_000_000))
+        assertEquals(AutoData.Plan.NO_SPACE, plan(metered = true, missing = 500_000_000, free = 300_000_000))
+        // Unknown free space is not a reason to refuse.
+        assertEquals(AutoData.Plan.DOWNLOAD, plan(free = -1))
+    }
+
+    // --- Saved rides keep their data until their day ---
+
+    private fun ride(id: String, date: Int?) = SavedRide(id = id, name = null, savedAt = 0L, km = 0.0, source = "test", stops = emptyList(), date = date)
+
+    @Test
+    fun savedRidesKeepDataUntilTheirDayPasses() {
+        val rides = listOf(ride("a", 100), ride("b", 99), ride("c", null), ride("d", 500))
+        assertEquals(setOf("ride:a", "ride:c", "ride:d"), AutoData.savedHolders(rides, today = 100))
+    }
+
+    @Test
+    fun appStartKeepsSavedHoldersOnly() {
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1"), AutoData.savedHolder("a"))
+            .hold(AutoData.OPEN_RIDE, listOf(a)).hold(AutoData.NAVIGATION, listOf(a))
+        assertEquals(setOf("ride:a"), ledger.releaseAll().packs.single().holders)
+    }
+
+    @Test
+    fun passedOrDeletedRidesReleaseTheirPacks() {
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1", "l1-2"), AutoData.savedHolder("a"))
+            .hold(AutoData.savedHolder("b"), listOf(a))
+        val next = ledger.releaseSavedExcept(setOf("ride:b"))
+        assertEquals(setOf("ride:b"), next.packs.first { it.id == "l1-1" }.holders)
+        assertTrue(next.packs.first { it.id == "l1-2" }.holders.isEmpty())
+        // Then the pack no ride needs is removable, the held one is not.
+        val gone = AutoData.removable(next, emptySet(), mapOf("it" to setOf("l1-1", "l1-2")))
+        assertEquals(listOf(PackRef("it", "l1-2")), gone)
+    }
+
+    @Test
+    fun arrivalReleasesTheRideAtOnceWhateverItsDay() {
+        val installedNow = mapOf("it" to setOf("l1-1"))
+        for (date in listOf(100, 500, null)) {
+            val ledger = AutoDataLedger().fetched("it", listOf("l1-1"), AutoData.savedHolder("a"))
+            // Still held before arrival: nothing to remove.
+            assertTrue(AutoData.removable(ledger, emptySet(), installedNow).isEmpty())
+            val after = ledger.arrived("a")
+            assertEquals(listOf(PackRef("it", "l1-1")), AutoData.removable(after, emptySet(), installedNow), "date $date")
+        }
+    }
+
+    @Test
+    fun stoppingBeforeArrivalKeepsThePacksUntilTheDayAfter() {
+        val installedNow = mapOf("it" to setOf("l1-1"))
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1"), AutoData.savedHolder("a"))
+        val ride = ride("a", 100)
+        // Navigation ended early: only the open-ride holders go, the saved ride's holder stays.
+        val stopped = ledger.release(AutoData.NAVIGATION).release(AutoData.OPEN_RIDE)
+        // On the day itself, and with no day at all, the packs stay.
+        for (today in listOf(99, 100)) {
+            val live = AutoData.savedHolders(listOf(ride), today)
+            assertTrue(AutoData.removable(stopped.releaseSavedExcept(live), emptySet(), installedNow).isEmpty())
+        }
+        val undated = AutoData.savedHolders(listOf(ride("a", null)), today = 100_000)
+        assertTrue(AutoData.removable(stopped.releaseSavedExcept(undated), emptySet(), installedNow).isEmpty())
+        // The day after, they go.
+        val live = AutoData.savedHolders(listOf(ride), today = 101)
+        assertEquals(listOf(PackRef("it", "l1-1")), AutoData.removable(stopped.releaseSavedExcept(live), emptySet(), installedNow))
+    }
+
+    // --- Arrived: not fetched again that day ---
+
+    @Test
+    fun arrivedRideIsSkippedForTheDayUntilChanged() {
+        val r = ride("a", 100)
+        val marks = ArrivalMarks().arrived(r, today = 100)
+        assertTrue(marks.skips(r, 100))
+        // Another day, or another ride, is not skipped.
+        assertFalse(marks.skips(r, 101))
+        assertFalse(marks.skips(ride("b", 100), 100))
+        // A change of day or of stops makes it a different ride: the mark no longer applies.
+        assertFalse(marks.skips(r.copy(date = 101), 100))
+        val moved = r.copy(stops = listOf(io.github.nanunic9379.rideplan.profile.SavedStop(null, 1.0, 2.0)))
+        assertFalse(marks.skips(moved, 100))
+    }
+
+    @Test
+    fun arrivalMarksSurviveEncodingAndAreCleaned() {
+        val r = ride("a", 100)
+        val marks = ArrivalMarks().arrived(r, 100).arrived(ride("gone", 100), 100)
+        assertEquals(marks, ArrivalMarks.decode(marks.encode()))
+        assertEquals(setOf("a"), marks.pruned(listOf(r), 100).marks.keys)
+        assertTrue(marks.pruned(listOf(r), 101).marks.isEmpty())
+        assertTrue(ArrivalMarks.decode("junk;;a|x|1").marks.isEmpty())
     }
 
     // --- Ref-counted cleanup ---

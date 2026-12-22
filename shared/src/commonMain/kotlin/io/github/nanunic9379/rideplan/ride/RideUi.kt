@@ -105,6 +105,10 @@ import io.github.nanunic9379.rideplan.resources.qr_title
 import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.ride_again
 import io.github.nanunic9379.rideplan.resources.ride_go
+import io.github.nanunic9379.rideplan.resources.road_data_download_now
+import io.github.nanunic9379.rideplan.resources.road_data_missing_later
+import io.github.nanunic9379.rideplan.resources.road_data_missing_text
+import io.github.nanunic9379.rideplan.resources.road_data_missing_title
 import io.github.nanunic9379.rideplan.resources.stats_title
 import io.github.nanunic9379.rideplan.resources.ride_saved
 import io.github.nanunic9379.rideplan.resources.save
@@ -278,6 +282,10 @@ class RideScreenState {
     var page by mutableStateOf(Page.HOME)
     /** The shown ride is in "Your rides" with this id: every change updates it. */
     var savedId by mutableStateOf<String?>(null)
+    /** The saved ride whose finish was just reached (#418): its background road data is released. */
+    var arrivedRideId by mutableStateOf<String?>(null)
+    /** What the background download says about the road data of the saved ride on screen (#418). */
+    var roadData by mutableStateOf<io.github.nanunic9379.rideplan.route.RoadDataStatus?>(null)
     /** Ride sheet expanded (settings) or collapsed to name and km, to see the route. */
     var panelOpen by mutableStateOf(true)
     /** The page open over the ride sheet (#498): options, things to know, days, fuel and tolls...; null = none. */
@@ -753,7 +761,30 @@ fun RideSheet(
         ),
     )
     val sheetLabel = stringResource(Res.string.ride_sheet_label)
-    val canGo = onNavigate != null && !ride.straightLines && route == RouteState.Idle
+    // Data still missing (#418): Go is not disabled, it asks to download first.
+    val dataMissing = route is RouteState.NeedsData || route is RouteState.Downloading
+    val canGo = onNavigate != null && !ride.straightLines && (route == RouteState.Idle || dataMissing)
+    var askData by remember { mutableStateOf(false) }
+    val go: (() -> Unit)? = onNavigate?.let { navigate -> { if (dataMissing) askData = true else navigate() } }
+    if (askData) {
+        val needs = route as? RouteState.NeedsData
+        AlertDialog(
+            onDismissRequest = { askData = false },
+            title = { Text(stringResource(Res.string.road_data_missing_title)) },
+            text = { Text(stringResource(Res.string.road_data_missing_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    askData = false
+                    // The route is calculated when the data is there, and navigation starts by itself (#418).
+                    state.navigateWhenRouted = true
+                    if (needs != null) routeActions?.downloadOnMobile?.invoke(needs.download)
+                }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.road_data_download_now)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { askData = false }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.road_data_missing_later)) }
+            },
+        )
+    }
     val canRoute = routeActions != null && ride.routable && route !is RouteState.NotCovered
     val keeping = onKeep != null
     val canSave = keeping || state.savedId != null
@@ -807,7 +838,7 @@ fun RideSheet(
                 }
                 // With the sheet collapsed Go stays in reach: the main action, never behind a swipe (#5).
                 if (canGo && !state.panelOpen) {
-                    Button(onClick = onNavigate!!, modifier = Modifier.heightIn(min = Touch.Glove), shape = RoundedCornerShape(28.dp)) {
+                    Button(onClick = go!!, modifier = Modifier.heightIn(min = Touch.Glove), shape = RoundedCornerShape(28.dp)) {
                         Text(stringResource(if (recorded != null) Res.string.ride_again else Res.string.ride_go), style = MaterialTheme.typography.titleMedium)
                     }
                 }
@@ -823,7 +854,7 @@ fun RideSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             // The state of the road comes first: a download, a failure or the alternatives block the ride.
-            RouteSection(route, routeActions, ride)
+            RouteSection(route, routeActions, ride, state.roadData)
             if (ride.straightLines && route == RouteState.Idle) {
                 Text(stringResource(Res.string.ride_straight_lines_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -875,7 +906,7 @@ fun RideSheet(
                 }
                 if (onNavigate != null) {
                     Button(
-                        onClick = onNavigate,
+                        onClick = go!!,
                         enabled = canGo,
                         modifier = Modifier.weight(1f).heightIn(min = Touch.Glove).tourTarget(TourTarget.NAVIGATE),
                         shape = RoundedCornerShape(28.dp),
@@ -906,7 +937,7 @@ fun RideSheet(
                 }
                 if (canGo) {
                     Button(
-                        onClick = onNavigate!!,
+                        onClick = go!!,
                         modifier = Modifier.weight(1f).heightIn(min = Touch.Glove).tourTarget(TourTarget.NAVIGATE),
                         shape = RoundedCornerShape(28.dp),
                     ) { Text(stringResource(Res.string.ride_go), style = MaterialTheme.typography.titleMedium) }

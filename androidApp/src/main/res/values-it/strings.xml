@@ -135,6 +135,9 @@
     <string name="followed_rides_title">Un giro seguito ha una nuova versione</string>
     <string name="followed_rides_one">«%1$s» ha una nuova versione. Aprilo per aggiornarlo.</string>
     <string name="followed_rides_many">%1$d giri seguiti hanno una nuova versione. Aprili per aggiornarli.</string>
+    <string name="road_data_channel">Dati stradali</string>
+    <string name="road_data_title">Scarico i dati stradali · %1$d%%</string>
+    <string name="road_data_progress">%1$s di %2$s</string>
     <string name="room_share_reminder_channel">Condivisione della posizione</string>
     <string name="room_share_reminder_title">Termina tra 5 minuti</string>
     <string name="room_share_reminder_text">Tra 5 minuti smetti di condividere la posizione con %1$s.</string>

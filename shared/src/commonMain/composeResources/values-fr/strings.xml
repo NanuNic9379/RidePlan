@@ -1351,7 +1351,7 @@
     <string name="tour_days_title">Longs voyages en plusieurs jours</string>
     <string name="tour_days_text">Vous planifiez plus d'une journée ? Jours découpe la balade pour que chaque journée finisse là où vous dormez : fixez une limite par jour en km ou en heures de route, ou touchez vos étapes de nuit. Chaque jour peut être partagé comme son propre fichier GPX.</string>
     <string name="tour_offline_title">Rouler sans réseau</string>
-    <string name="tour_offline_text">Quand vous lancez la navigation, RidePlan récupère tout seul les données routières et la carte du tronçon à venir, le plus proche d'abord, et les retire à la fin. Les lieux se cherchent dans les données routières de votre téléphone, la recherche marche donc aussi sans réseau. Dans Réglages, Carte et données, vous pouvez arrêter le chargement avec les données mobiles.</string>
+    <string name="tour_offline_text">Quand vous lancez la navigation, RidePlan récupère tout seul les données routières et la carte du tronçon à venir, le plus proche d'abord, et les retire à la fin. Les lieux se cherchent dans les données routières de votre téléphone, la recherche marche donc aussi sans réseau. Dans Réglages, Carte et données, vous pouvez arrêter le chargement avec les données mobiles. Les trajets que vous enregistrez reçoivent leurs données routières en arrière-plan, en Wi-Fi, et les gardent jusqu'au jour du trajet.</string>
     <string name="tour_voice_title">Mains libres</string>
     <string name="tour_voice_text">Activez Commandes vocales dans Réglages, En selle. Pendant la navigation, touchez le micro ou appuyez sur le bouton de votre casque et dites par exemple : répéter, prochaine étape ou station la plus proche. La reconnaissance se fait sur le téléphone et aucun son n'en sort ; si elle n'est pas disponible sur votre téléphone, le réglage en explique la raison.</string>
     <string name="tour_nostr_what_title">Comment fonctionne le partage : Nostr</string>
@@ -2784,4 +2784,12 @@
     <string name="friend_approximate">position approximative</string>
     <string name="whats_new_863_room_share_followups">Le partage de ta position avec un groupe gagne trois nouveautés : un bouton sur la carte du trajet pour le démarrer ou l’arrêter, une notification 5 minutes avant la fin avec l’action « +1 heure », et les membres qui ne partagent que la zone apparaissent maintenant comme un cercle en pointillés d’environ 5 km, indiqué comme approximatif.</string>
     <string name="whats_new_842_areas">Les longs trajets qui passent des frontières fonctionnent maintenant : quand un trajet a besoin des données routières de plusieurs zones, RidePlan liste les zones avec la taille de chacune et le total avant le téléchargement, vérifie que le téléphone a assez d’espace libre et les télécharge ensemble. Votre réglage des données mobiles est respecté.</string>
+    <string name="road_data_waiting_wifi">En attente du Wi-Fi. %1$s dépasse votre limite de données mobiles (%2$s). Le téléchargement démarre dès que vous êtes en Wi-Fi.</string>
+    <string name="road_data_download_now">Télécharger maintenant</string>
+    <string name="road_data_downloading_bg">Téléchargement des données routières · %1$s</string>
+    <string name="road_data_ready">Données routières prêtes. Ce trajet fonctionne hors ligne.</string>
+    <string name="road_data_missing_title">Les données routières ne sont pas prêtes</string>
+    <string name="road_data_missing_text">Ce trajet a besoin de données routières qui ne sont pas encore sur votre téléphone. Sans elles la navigation ne peut pas démarrer. Les télécharger maintenant ?</string>
+    <string name="road_data_missing_later">Pas maintenant</string>
+    <string name="whats_new_864_background_road_data">Les données routières sont désormais récupérées en arrière-plan quand vous enregistrez, importez ou ouvrez un trajet : toujours en Wi-Fi, et en données mobiles seulement jusqu'à votre limite, avec une notification de progression. La carte du trajet indique prêtes, en cours, en attente du Wi-Fi ou plus de place, avec le bouton Télécharger maintenant, et Naviguer demande confirmation s'il manque des données. Les trajets enregistrés gardent leurs données jusqu'au jour du trajet, ou jusqu'à votre arrivée. Se désactive dans Données routières automatiques, dans Réglages, Carte et données.</string>
 </resources>

@@ -13,6 +13,7 @@ import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.route.AreasDownload
+import io.github.nanunic9379.rideplan.route.ArrivalMarks
 import io.github.nanunic9379.rideplan.route.AutoData
 import io.github.nanunic9379.rideplan.route.AutoDataLedger
 import io.github.nanunic9379.rideplan.route.BackgroundData
@@ -39,7 +40,7 @@ import kotlinx.coroutines.withContext
  */
 class Session(app: Application) : AndroidViewModel(app) {
     val rides = RideScreenState()
-    val router = RouteService(app)
+    val router = RouteServices.shared(app)
     var routeJob: Job? = null
     /** Created by the first activity, then shared by the next ones. */
     var store: ProfileStore? = null
@@ -100,6 +101,19 @@ class Session(app: Application) : AndroidViewModel(app) {
                 first = false
             }
         }
+        viewModelScope.launch { watchSavedRides() }
+        // Arrived at the finish of a saved ride: its background road data goes now, not on its day (#418).
+        viewModelScope.launch {
+            snapshotFlow { rides.arrivedRideId }.collect { id ->
+                if (id == null) return@collect
+                rides.arrivedRideId = null
+                // Remembered for the day, so the next app start does not fetch it again.
+                store?.data?.rides?.firstOrNull { it.id == id }?.let { ride ->
+                    saveArrivals(arrivals().pruned(store?.data?.rides.orEmpty(), today()).arrived(ride, today()))
+                }
+                cleanAutoData { it.arrived(id) }
+            }
+        }
         viewModelScope.launch {
             var wasNavigating = false
             snapshotFlow { rides.navigating }.distinctUntilChanged().collect { navigating ->
@@ -110,9 +124,49 @@ class Session(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Saved rides (#418): when one is saved, imported or changed, its road data is fetched in the
+     * background ([RoadDataWorker]) and held for it until its day has passed. At the first look the
+     * rides still to come are checked too, since the data may have been lost or be stale.
+     */
+    private suspend fun watchSavedRides() {
+        var known: Map<String, Pair<Any, Int?>>? = null
+        snapshotFlow { store?.data?.rides.orEmpty().associate { it.id to (it.stops to it.date) } }
+            .distinctUntilChanged()
+            .collect { now ->
+                val before = known
+                known = now
+                val today = today()
+                val arrivals = arrivals()
+                val saved = store?.data?.rides.orEmpty().associateBy { it.id }
+                val changed = now.filter { (id, v) ->
+                    val due = if (before == null) v.second?.let { it >= today } != false else before[id] != v
+                    due && saved[id]?.let { arrivals.skips(it, today) } != true
+                }
+                if (store?.data?.settings?.autoRoadData != false) {
+                    changed.keys.forEach { RoadDataWorker.enqueue(getApplication(), it) }
+                }
+                // Rides deleted or past their day let go of their road data.
+                if (before != null) cleanAutoData { it }
+            }
+    }
+
+    private fun arrivalPrefs() = getApplication<Application>().getSharedPreferences("road_data_arrivals", android.content.Context.MODE_PRIVATE)
+
+    private fun arrivals(): ArrivalMarks = ArrivalMarks.decode(arrivalPrefs().getString("marks", null))
+
+    private fun saveArrivals(marks: ArrivalMarks) = arrivalPrefs().edit().putString("marks", marks.encode()).apply()
+
+    /** Today on the phone's calendar, days since 1970-01-01 (the unit of a ride's day). */
+    private fun today(): Int = java.time.LocalDate.now().toEpochDay().toInt()
+
     private suspend fun cleanAutoData(release: (AutoDataLedger) -> AutoDataLedger) {
         val open = rides.ride?.let(::ridePoints)
-        val freed = withContext(Dispatchers.IO) { runCatching { router.releaseAndClean(release, listOfNotNull(open)) }.getOrDefault(0L) }
+        // A saved ride keeps its road data until its day has passed (#418): the others let go.
+        val live = AutoData.savedHolders(store?.data?.rides.orEmpty(), today())
+        val freed = withContext(Dispatchers.IO) {
+            runCatching { router.releaseAndClean({ release(it).releaseSavedExcept(live) }, listOfNotNull(open)) }.getOrDefault(0L)
+        }
         if (BuildConfig.DEBUG && freed > 0) android.util.Log.i("AutoData", "removed $freed bytes")
     }
 

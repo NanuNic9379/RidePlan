@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.profile.MobileDownloads
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.profile.SavedRide
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -24,6 +25,20 @@ object AutoData {
     /** The holder of the packs fetched along the road while navigating: they go when it ends (#521). */
     const val NAVIGATION = "navigation"
 
+    /** Prefix of the holders of saved rides: their road data is kept until the ride's day (see [savedHolders]). */
+    const val SAVED_PREFIX = "ride:"
+
+    /** The holder of the road data fetched in the background for the saved ride [rideId]. */
+    fun savedHolder(rideId: String): String = SAVED_PREFIX + rideId
+
+    /**
+     * The holders to keep: the saved rides that have not been ridden yet, that is their day is
+     * ahead (today included) or not chosen. Once the day has passed, or the ride is deleted
+     * (not in [rides]), its road data may go. [today]: days since 1970-01-01, like [SavedRide.date].
+     */
+    fun savedHolders(rides: List<SavedRide>, today: Int): Set<String> =
+        rides.filter { r -> r.date?.let { it >= today } != false }.map { savedHolder(it.id) }.toSet()
+
     /** How a download that the route needs goes ahead. */
     enum class Decision {
         /** Fetched now, with only a short status line while the route waits. */
@@ -43,6 +58,45 @@ object AutoData {
         mobile == MobileDownloads.ALWAYS -> Decision.AUTO
         mobile == MobileDownloads.SMALL && bytes <= SMALL_BYTES -> Decision.AUTO
         else -> Decision.ASK
+    }
+
+    /** What to do about the road data a ride needs, as the route card and the background download see it. */
+    enum class Plan {
+        /** Nothing is missing. */
+        READY,
+
+        /** Fetch it now, in the background. */
+        DOWNLOAD,
+
+        /** Too big for mobile data: wait for Wi-Fi (the card says so, "Download now" forces it). */
+        WAIT_WIFI,
+
+        /** Not enough free space: the same message as the manual card. */
+        NO_SPACE,
+
+        /** The switch is off: the manual card lists the areas and waits for the button. */
+        MANUAL,
+    }
+
+    /**
+     * The plan for [missingBytes] of road data. The free-space check ([StorageFull.hasRoom]) comes
+     * before any network rule, so a full phone is never told to "wait for Wi-Fi". "Download only on
+     * Wi-Fi" ([wifiOnly]) is the rider's older, blunter setting: it never lets [MobileDownloads.ALWAYS]
+     * pull a big download over mobile data, but the small automatic ones still go as [mobile] says.
+     */
+    fun plan(
+        enabled: Boolean,
+        metered: Boolean,
+        mobile: MobileDownloads,
+        wifiOnly: Boolean,
+        missingBytes: Long,
+        freeBytes: Long,
+    ): Plan {
+        if (missingBytes <= 0) return Plan.READY
+        if (!enabled) return Plan.MANUAL
+        if (!StorageFull.hasRoom(freeBytes, missingBytes)) return Plan.NO_SPACE
+        val effective = if (wifiOnly && mobile == MobileDownloads.ALWAYS) MobileDownloads.SMALL else mobile
+        return if (decide(true, metered, effective, missingBytes) == Decision.AUTO) Plan.DOWNLOAD else Plan.WAIT_WIFI
     }
 
     /** At most [max] points of [line], evenly spread, first and last included. */
@@ -129,8 +183,16 @@ data class AutoDataLedger(val packs: List<AutoPack> = emptyList()) {
     /** [holder] no longer needs anything: the ride was closed, the navigation ended. */
     fun release(holder: String): AutoDataLedger = copy(packs = packs.map { it.copy(holders = it.holders - holder) })
 
-    /** At app start nothing is open: every holder is gone. */
-    fun releaseAll(): AutoDataLedger = copy(packs = packs.map { it.copy(holders = emptySet()) })
+    /** At app start nothing is open: every holder is gone, except the saved rides still to come (see [releaseSavedExcept]). */
+    fun releaseAll(): AutoDataLedger =
+        copy(packs = packs.map { p -> p.copy(holders = p.holders.filter { it.startsWith(AutoData.SAVED_PREFIX) }.toSet()) })
+
+    /** The finish of a saved ride was reached: its holder goes at once, whatever its day (stopping early keeps it, see [savedHolders]). */
+    fun arrived(rideId: String): AutoDataLedger = release(AutoData.savedHolder(rideId))
+
+    /** Saved rides whose day has passed, or that were deleted, no longer hold anything: only [live] stay. */
+    fun releaseSavedExcept(live: Set<String>): AutoDataLedger =
+        copy(packs = packs.map { p -> p.copy(holders = p.holders.filter { !it.startsWith(AutoData.SAVED_PREFIX) || it in live }.toSet()) })
 
     /**
      * The rider asked for this data on purpose (a download button): it is

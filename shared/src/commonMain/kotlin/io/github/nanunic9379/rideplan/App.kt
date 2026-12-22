@@ -421,6 +421,8 @@ fun App(
                         navigation,
                         // A quick trip to a saved place (#170) leaves nothing behind: back to Explore.
                         onExit = { if (rides.quickTrip) { rides.goHome(); rides.page = Page.MAP } else rides.navigating = false },
+                        // Arrived at the finish of a saved ride: its road data can go now (#418). An approach to a ride's start is not that.
+                        onArrived = { if (rides.approachTo == null) rides.savedId?.let { rides.arrivedRideId = it } },
                         continueWith = rides.approachTo?.let { id ->
                             store?.data?.rides?.firstOrNull { it.id == id }?.let { target ->
                                 (target.name?.takeIf(String::isNotBlank) ?: stringResource(Res.string.ride_default_name)) to {
