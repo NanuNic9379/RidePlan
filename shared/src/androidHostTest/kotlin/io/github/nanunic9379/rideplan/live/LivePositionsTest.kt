@@ -143,10 +143,16 @@ class LivePositionsTest {
 
     private suspend fun LivePositions.awaitConnected() = withTimeout(5_000) { connected.first { it.size == relays.size } }
 
-    /** Starts collecting [received] before returning, so nothing sent afterwards is missed. */
-    private fun LivePositions.inbox(): Channel<ReceivedPosition> {
+    /**
+     * Starts collecting [received] and returns once it is subscribed to the relay events, so
+     * nothing sent afterwards is missed: the events flow is hot and `merge` subscribes from a
+     * coroutine of its own, so launching the collector alone is not enough.
+     */
+    private suspend fun LivePositions.inbox(): Channel<ReceivedPosition> {
         val ch = Channel<ReceivedPosition>(Channel.UNLIMITED)
+        val before = relayCollectors.value
         scope.launch(start = CoroutineStart.UNDISPATCHED) { received.collect { ch.send(it) } }
+        withTimeout(5_000) { relayCollectors.first { it > before } }
         return ch
     }
 
