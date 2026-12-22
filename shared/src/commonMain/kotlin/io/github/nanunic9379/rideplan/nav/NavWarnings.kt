@@ -35,6 +35,9 @@ enum class NavWarning(val safety: Boolean) {
     AVERAGE_SPEED(true),
     LOW_RANGE(true),
     ZTL(false),
+
+    /** A reported road condition ahead (#735): below the cameras, above the group and break warnings. */
+    ROAD_CONDITION(false),
     FRIEND(false),
     DETOUR(false),
     BREAK(false),

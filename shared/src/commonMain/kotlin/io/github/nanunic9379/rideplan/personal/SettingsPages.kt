@@ -600,6 +600,21 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
             onChecked = { v -> store.editSettings { copy(averageSpeedWarnings = v) } },
         )
         SettingDivider()
+        SettingRow(
+            SettingEntries.RoadReports,
+            checked = s.roadConditionReports,
+            onChecked = { v -> store.editSettings { copy(roadConditionReports = v) } },
+        )
+        // The voice only makes sense while the reports are on.
+        if (s.roadConditionReports) {
+            SettingDivider()
+            SettingRow(
+                SettingEntries.RoadReportsVoice,
+                checked = s.roadConditionVoice,
+                onChecked = { v -> store.editSettings { copy(roadConditionVoice = v) } },
+            )
+        }
+        SettingDivider()
         // Track mode (#476): off by default; while it is on, You shows the track sessions.
         SettingRow(
             SettingEntries.TrackMode,

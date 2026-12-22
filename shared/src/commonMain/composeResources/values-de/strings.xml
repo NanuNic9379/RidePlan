@@ -2793,5 +2793,42 @@
     <string name="whats_new_864_background_road_data">Straßendaten werden jetzt im Hintergrund geladen, wenn du eine Tour speicherst, importierst oder öffnest: im WLAN immer, über mobile Daten nur bis zu deinem Limit, mit einer Fortschrittsbenachrichtigung. Die Routenkarte zeigt bereit, lädt, wartet auf WLAN oder kein Platz, mit der Schaltfläche Jetzt herunterladen, und Navigieren fragt nach, bevor es ohne Daten startet. Gespeicherte Touren behalten ihre Daten bis zum Tourtag oder bis zur Ankunft. Abschalten unter Straßendaten automatisch holen in Einstellungen, Karte und Daten.</string>
     <string name="whats_new_865_touring_mode">Neuer Touring-Fahrmodus für Zweier-Fahrten oder viel Gepäck: einige Kurven, Maut und Ortschaften vermieden, Feldwege und Zufahrtsstraßen gemieden, Autobahnen nur wenn sie Zeit sparen. Wähle ihn bei den Fahrmodi im Tourenblatt oder in den Routeneinstellungen. Steile Anstiege und enge Straßen erkennt er nicht: die Straßendaten enthalten sie nicht.</string>
     <string name="whats_new_866_average_speed">Tutor-Strecken: Die Navigation warnt jetzt am Anfang und am Ende einer Abschnittskontrolle in Italien, nennt das Limit, wenn OpenStreetMap es kennt, und zeichnet die Strecke auf der Karte. Abschalten unter Warnungen vor Abschnittskontrolle in Einstellungen, Unterwegs.</string>
+    <!-- Meldungen zum Straßenzustand (#732, #733, #735) -->
+    <string name="report_button_desc">Ein Straßenproblem hier melden</string>
+    <string name="report_picker_title">Gemeldet. Was ist es?</string>
+    <string name="report_picker_hint">Optional: Tippe auf eine Kategorie oder ignoriere es. Schließt sich nach 5 s von selbst.</string>
+    <string name="report_cat_pothole">Schlagloch</string>
+    <string name="report_cat_loose">Split / loses Material</string>
+    <string name="report_cat_asphalt">Beschädigter Asphalt</string>
+    <string name="report_cat_oil">Öl / nass</string>
+    <string name="report_cat_roadworks">Baustelle</string>
+    <string name="report_cat_other">Sonstiges</string>
+    <string name="report_cat_unspecified">Noch wählen</string>
+    <string name="report_saved">Meldung gespeichert</string>
+    <string name="report_undo">Rückgängig</string>
+    <string name="report_sev_low">Leicht</string>
+    <string name="report_sev_medium">Mittel</string>
+    <string name="report_sev_high">Schwer</string>
+    <string name="report_finish_title">Meldungen vervollständigen</string>
+    <plurals name="report_finish_note">
+        <item quantity="one">%1$d Schnellmeldung wartet auf ihre Details. Du stehst: jetzt oder später erledigen.</item>
+        <item quantity="other">%1$d Schnellmeldungen warten auf ihre Details. Du stehst: jetzt oder später erledigen.</item>
+    </plurals>
+    <string name="report_note_hint">Notiz hinzufügen (optional)</string>
+    <string name="report_finish_save">Speichern</string>
+    <string name="report_discard">Verwerfen</string>
+    <string name="report_later">Später</string>
+    <plurals name="report_age_days">
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
+    </plurals>
+    <string name="nav_condition">%1$s in %2$s</string>
+    <string name="nav_condition_detail">%1$s · gemeldet %2$s</string>
+    <string name="nav_say_condition">%1$s voraus</string>
+    <string name="road_reports_title">Meldungen zum Straßenzustand</string>
+    <string name="road_reports_note">Ein Melden-Knopf im Ride Display speichert mit einem Tippen ein Problem auf der Straße, etwa ein Schlagloch oder Öl. Die Meldungen bleiben auf deinem Telefon und warnen dich, wenn du dieselbe Straße wieder fährst.</string>
+    <string name="road_reports_voice_title">Straßenzustand ansagen</string>
+    <string name="road_reports_voice_note">Standardmäßig aus: Die Warnung voraus erscheint nur auf dem Bildschirm.</string>
+    <string name="settings_syn_road_reports">Schlagloch, Öl, Split, Baustelle, Gefahr, Meldung, Straßenzustand, nass</string>
     <string name="whats_new_867_widget_redesign">Neues Startbildschirm-Widget: klarere Kopfzeile mit dem RidePlan-Zeichen, Symbole und größere Beschriftungen, hell und dunkel. Neues Kraftstoff-Preset mit sicherer Reichweite, Kraftstoff und geschätzten Kosten der nächsten Tour, ob ein Tankstopp nötig ist und den km seit dem letzten Tanken (tippe beim Navigieren auf Getankt). Benutzerdefiniert startet mit einer fertigen Mischung und zeigt „+ Hinzufügen“ in leeren Feldern. Nur Zahlen: keine Orte.</string>
 </resources>

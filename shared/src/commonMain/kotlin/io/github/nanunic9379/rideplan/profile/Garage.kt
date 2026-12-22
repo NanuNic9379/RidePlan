@@ -397,6 +397,10 @@ data class AppSettings(
     val ztlWarningM: Int = 500,
     /** Warn at the start and end of an average-speed (Tutor) section in Italy (#155). */
     val averageSpeedWarnings: Boolean = true,
+    /** The Report button on the Ride Display and the road-condition warnings ahead (#732, #735, epic #623). */
+    val roadConditionReports: Boolean = true,
+    /** Say the warning about a reported road condition ahead aloud (#735); off: it is only shown. */
+    val roadConditionVoice: Boolean = false,
     /** Periodic GitHub update notifications; requires explicit opt-in and Android notification permission. */
     val backgroundUpdateChecks: Boolean = false,
     /** "Updated" badge on the rides of the list that got a newer version, until "Got it" (#87). */

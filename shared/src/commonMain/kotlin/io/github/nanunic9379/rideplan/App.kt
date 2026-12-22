@@ -240,6 +240,8 @@ fun App(
     liveShare: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
     /** The app is in the small floating window (#439): navigation shows only the next turn. */
     inPictureInPicture: Boolean = false,
+    /** Road-condition reports (#732, epic #623); null = not available on this platform. */
+    roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter? = null,
     /**
      * The opening animation plays over the app, which loads underneath meanwhile; the platform
      * decides when (a cold start from the launcher icon, see [io.github.nanunic9379.rideplan.ui.OpeningIntroGate]).
@@ -256,6 +258,8 @@ fun App(
         }
     }
     val settings = store?.data?.settings
+    // The road-condition reports live in their own file but travel with the backup and go with a wipe (#732).
+    SideEffect { store?.roadConditions = roadConditions?.backup }
     // Fuel prices and toll rates (#436): the downloaded file, at most once a day, or the built-in values.
     val priceUpdates = platform?.prices
     val autoPrices = settings?.autoPrices != false
@@ -446,6 +450,9 @@ fun App(
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
                         ztlWarningM = settings?.ztlWarningM ?: 500,
                         averageSpeedWarnings = settings?.averageSpeedWarnings ?: true,
+                        roadConditions = roadConditions,
+                        roadConditionReports = settings?.roadConditionReports ?: true,
+                        roadConditionVoice = settings?.roadConditionVoice ?: false,
                         sunsetWarnings = settings?.sunsetWarnings ?: true,
                         fuelStations = routeActions?.fuelStations,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
@@ -513,6 +520,10 @@ fun App(
               if (liveShare != null && !rides.navigating && !inPictureInPicture) {
                   io.github.nanunic9379.rideplan.live.RoomSharePill(liveShare, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 4.dp))
               }
+                // Quick reports still to complete when a ride is over (#733).
+                if (roadConditions != null && settings?.roadConditionReports != false) {
+                    io.github.nanunic9379.rideplan.nav.RoadConditionFinishHost(roadConditions, rides.navigating)
+                }
                 val reportActions = platform?.rideReport
                 val waiting = pendingReport
                 if (store != null && reportActions != null && waiting != null && !rides.navigating) {
