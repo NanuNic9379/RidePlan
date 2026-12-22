@@ -2793,4 +2793,90 @@
     <string name="whats_new_864_background_road_data">I dati stradali ora si scaricano in background quando salvi, importi o apri un giro: sempre con il Wi-Fi, con i dati mobili solo entro il tuo limite, con una notifica di avanzamento. La scheda del percorso mostra pronti, in download, in attesa del Wi-Fi o spazio insufficiente, con il pulsante Scarica ora, e Naviga chiede conferma se mancano i dati. I giri salvati tengono i dati fino al giorno del giro, o fino all'arrivo. Si disattiva con Dati stradali automatici in Impostazioni, Mappa e dati.</string>
     <string name="whats_new_865_touring_mode">Nuova modalità Turismo per moto in due o con i bagagli: qualche curva, pedaggi e centri abitati evitati, sterrati e strade di servizio esclusi, autostrade solo se fanno risparmiare tempo. La scegli tra le modalità di guida nella scheda del giro o nelle impostazioni del percorso. Non vede pendenze forti né strade strette: i dati stradali non le contengono.</string>
     <string name="whats_new_866_average_speed">Tratti Tutor: la navigazione ora avvisa all'inizio e alla fine di un tratto a velocità media in Italia, dice il limite se c'è su OpenStreetMap e disegna il tratto sulla mappa. Si disattiva con Avvisi tratto Tutor in Impostazioni, In sella.</string>
+    <!-- Road condition list and detail (#736, #737) -->
+    <string name="road_condition_title">Stato della strada</string>
+    <string name="road_condition_none_note">Nessuna segnalazione = non sappiamo, non «strada perfetta».</string>
+    <string name="road_condition_cat_unspecified">Da completare</string>
+    <string name="road_condition_cat_pothole">Buca</string>
+    <string name="road_condition_cat_loose">Materiale sciolto</string>
+    <string name="road_condition_cat_damaged">Asfalto danneggiato</string>
+    <string name="road_condition_cat_oil">Olio / bagnato</string>
+    <string name="road_condition_cat_roadworks">Lavori in corso</string>
+    <string name="road_condition_cat_other">Altro</string>
+    <string name="road_condition_sev_low">Lieve</string>
+    <string name="road_condition_sev_medium">Media</string>
+    <string name="road_condition_sev_high">Grave</string>
+    <string name="road_condition_unpaved">Sterrato</string>
+    <string name="road_condition_gravel">Strada ghiaiosa</string>
+    <string name="road_condition_dirt">Strada sterrata</string>
+    <string name="road_condition_row_report">%1$s · %2$s · %3$s</string>
+    <string name="road_condition_row_unpaved">Sterrato · %1$s · %2$s–%3$s</string>
+    <string name="road_condition_today">Segnalata oggi</string>
+    <string name="road_condition_ago_dir">%1$s, %2$s</string>
+    <string name="road_condition_own">Tua segnalazione</string>
+    <string name="road_condition_other">Segnalazione di un pilota</string>
+    <string name="road_condition_osm">Dati mappa (OSM)</string>
+    <string name="road_condition_expired">Scaduta</string>
+    <string name="road_condition_resolved">Risolta</string>
+    <string name="road_condition_no_expiry">nessuna scadenza</string>
+    <string name="road_condition_conf_low">confidenza bassa</string>
+    <string name="road_condition_conf_medium">confidenza media</string>
+    <string name="road_condition_conf_high">confidenza alta</string>
+    <string name="road_condition_stretch">Tratto di %1$s</string>
+    <string name="road_condition_position">Posizione e direzione</string>
+    <string name="road_condition_source">Fonte</string>
+    <string name="road_condition_confidence">Confidenza</string>
+    <string name="road_condition_validity">Validità</string>
+    <string name="road_condition_join">%1$s · %2$s</string>
+    <string name="road_condition_range">%1$s–%2$s</string>
+    <string name="road_condition_osm_source">Dati mappa (OpenStreetMap)</string>
+    <string name="road_condition_osm_confidence">Media: tag «surface» presente, nessuna conferma di piloti</string>
+    <string name="road_condition_osm_validity">Nessuna scadenza: dati della mappa offline</string>
+    <string name="road_condition_osm_note">Questi dati vengono dalla mappa, non da segnalazioni: non si confermano qui. Segnala un problema nuovo con il pulsante in guida.</string>
+    <string name="road_condition_conf_line">%1$s: %2$s</string>
+    <string name="road_condition_conf_none">nessuna conferma di altri piloti</string>
+    <string name="road_condition_question">Passando di qui, è ancora così?</string>
+    <string name="road_condition_still_there">Sì, è ancora lì</string>
+    <string name="road_condition_not_so">Non è così</string>
+    <string name="road_condition_mark_resolved">Risolto</string>
+    <string name="road_condition_own_note">Le tue conferme non contano come prove indipendenti.</string>
+    <string name="road_condition_badge_report">Segnalazione di un pilota</string>
+    <string name="road_condition_badge_osm">Dato della mappa (sterrato)</string>
+    <string name="road_condition_close">Chiudi</string>
+    <string name="road_condition_dir_n">verso nord</string>
+    <string name="road_condition_dir_ne">verso nord-est</string>
+    <string name="road_condition_dir_e">verso est</string>
+    <string name="road_condition_dir_se">verso sud-est</string>
+    <string name="road_condition_dir_s">verso sud</string>
+    <string name="road_condition_dir_sw">verso sud-ovest</string>
+    <string name="road_condition_dir_w">verso ovest</string>
+    <string name="road_condition_dir_nw">verso nord-ovest</string>
+    <plurals name="road_condition_reports">
+        <item quantity="one">%1$d segnalazione</item>
+        <item quantity="other">%1$d segnalazioni</item>
+    </plurals>
+    <plurals name="road_condition_unpaved_count">
+        <item quantity="one">%1$d tratto sterrato</item>
+        <item quantity="other">%1$d tratti sterrati</item>
+    </plurals>
+    <plurals name="road_condition_days_ago">
+        <item quantity="one">Segnalata %1$d giorno fa</item>
+        <item quantity="other">Segnalata %1$d giorni fa</item>
+    </plurals>
+    <plurals name="road_condition_expires">
+        <item quantity="one">Scade tra %1$d giorno</item>
+        <item quantity="other">Scade tra %1$d giorni</item>
+    </plurals>
+    <plurals name="road_condition_expires_date">
+        <item quantity="one">Scade tra %1$d giorno (%2$s)</item>
+        <item quantity="other">Scade tra %1$d giorni (%2$s)</item>
+    </plurals>
+    <plurals name="road_condition_confirmations">
+        <item quantity="one">%1$d conferma di altri piloti</item>
+        <item quantity="other">%1$d conferme di altri piloti</item>
+    </plurals>
+    <plurals name="road_condition_disputes">
+        <item quantity="one">%1$d contestazione di altri piloti</item>
+        <item quantity="other">%1$d contestazioni di altri piloti</item>
+    </plurals>
 </resources>
