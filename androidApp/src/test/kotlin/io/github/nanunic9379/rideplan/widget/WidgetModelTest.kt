@@ -27,9 +27,22 @@ class WidgetModelTest {
         is WidgetNode.Col -> node.items.flatMap(::texts)
         is WidgetNode.Row -> node.items.flatMap(::texts)
         is WidgetNode.Gap -> emptyList()
+        is WidgetNode.Header -> emptyList()
+        is WidgetNode.Cell -> listOf(node.label, node.value)
+        is WidgetNode.Line -> listOf(node.label, node.value)
+        is WidgetNode.AddTile -> listOf(node.label)
+    }
+
+    private fun headers(node: WidgetNode): List<WidgetNode.Header> = when (node) {
+        is WidgetNode.Header -> listOf(node)
+        is WidgetNode.Col -> node.items.flatMap(::headers)
+        is WidgetNode.Row -> node.items.flatMap(::headers)
+        else -> emptyList()
     }
 
     private fun all(model: WidgetModel) = texts(model.root).filter { it.isNotEmpty() }
+
+    private fun header(model: WidgetModel) = headers(model.root).single()
 
     @Test
     fun `a widget never set up asks to be set up`() {
@@ -48,7 +61,7 @@ class WidgetModelTest {
     @Test
     fun `the start button needs no data`() {
         val config = WidgetConfig.of(WidgetPreset.START)
-        assertEquals(WidgetNode.Button("Start ride"), build(config, null, size = WidgetSize.S2X1).root)
+        assertEquals(WidgetNode.Button("Start ride", WidgetIcon.PLAY), build(config, null, size = WidgetSize.S2X1).root)
         assertTrue(all(build(config, null)).contains("Start ride"))
     }
 
@@ -73,7 +86,7 @@ class WidgetModelTest {
     fun `hide sensitive data blanks values but not the empty states`() {
         val config = WidgetConfig.of(WidgetPreset.LAST_RIDE).copy(hideSensitive = true)
         val shown = all(build(config, sample))
-        assertTrue(shown.toString(), shown.contains("••"))
+        assertTrue(shown.toString(), shown.contains("••••"))
         assertFalse(shown.toString(), shown.any { it.contains("86") })
         val hiddenByApp = all(build(WidgetConfig.of(WidgetPreset.LAST_RIDE), sample.copy(hideAll = true)))
         assertFalse(hiddenByApp.toString(), hiddenByApp.any { it.contains("86") })
@@ -89,9 +102,9 @@ class WidgetModelTest {
 
     @Test
     fun `a custom widget with no slots asks to choose`() {
-        val model = build(WidgetConfig.of(WidgetPreset.CUSTOM), sample)
+        val model = build(WidgetConfig(preset = "custom"), sample)
         assertTrue(model.needsSetup)
-        assertEquals(listOf("Tap to choose what this widget shows."), all(model))
+        assertEquals(listOf("Choose what to show"), all(model))
     }
 
     @Test
@@ -103,13 +116,13 @@ class WidgetModelTest {
 
     @Test
     fun `the slots follow the size`() {
-        val config = WidgetConfig.of(WidgetPreset.CUSTOM)
+        val config = WidgetConfig(preset = "custom")
             .withSlot(0, WidgetSlot.KM_WEEK).withSlot(1, WidgetSlot.KM_MONTH).withSlot(2, WidgetSlot.KM_YEAR)
             .withSlot(3, WidgetSlot.TOTAL_RIDES).withSlot(4, WidgetSlot.BIKE_ODOMETER).withSlot(5, WidgetSlot.NEXT_SERVICE)
         fun labels(size: WidgetSize) = all(build(config, sample, size = size)).filter { it in listOf("This week", "This month", "This year", "Rides", "Odometer", "Next service") }
         assertEquals(1, labels(WidgetSize.S2X1).size)
-        assertEquals(4, labels(WidgetSize.S2X2).size)
-        assertEquals(4, labels(WidgetSize.S4X1).size)
+        assertEquals(3, labels(WidgetSize.S2X2).size)
+        assertEquals(3, labels(WidgetSize.S4X1).size)
         assertEquals(6, labels(WidgetSize.S4X2).size)
     }
 
@@ -118,5 +131,75 @@ class WidgetModelTest {
         val a = WidgetConfig.of(WidgetPreset.LAST_RIDE)
         val b = WidgetConfig.of(WidgetPreset.BIKE)
         assertFalse(all(build(a, sample)) == all(build(b, sample)))
+    }
+
+    @Test
+    fun `the fuel preset shows range litres cost and the refuel verdict`() {
+        val shown = all(build(WidgetConfig.of(WidgetPreset.FUEL), sample))
+        assertTrue(shown.toString(), shown.containsAll(listOf("~252 km", "~7.7 L", "~€ 14", "Not needed")))
+        val long = sample.copy(nextRide = sample.nextRide!!.copy(km = 400.0))
+        assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), long)).contains("Needed"))
+        assertEquals("Fuel · Moto Guzzi V7", header(build(WidgetConfig.of(WidgetPreset.FUEL), sample)).context)
+        assertEquals(WidgetTheme.DARK, build(WidgetConfig.of(WidgetPreset.FUEL), sample).theme)
+    }
+
+    @Test
+    fun `the fuel preset is honest when something is missing`() {
+        val noTank = sample.copy(bike = sample.bike!!.copy(safeRangeKm = null, tankLitres = null), nextRide = sample.nextRide!!.copy(litres = null, cost = null))
+        val shown = all(build(WidgetConfig.of(WidgetPreset.FUEL), noTank))
+        assertTrue(shown.toString(), shown.containsAll(listOf("Add tank size and km per litre in the Garage to see your range.", "Open Garage")))
+        val noPrice = sample.copy(nextRide = sample.nextRide!!.copy(cost = null))
+        assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), noPrice)).containsAll(listOf("~7.7 L", "No price")))
+        val noRide = sample.copy(nextRide = null)
+        assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), noRide)).containsAll(listOf("~252 km", "No ride")))
+    }
+
+    @Test
+    fun `km since refuel shows the saved count or says there is none`() {
+        val config = WidgetConfig(preset = "custom", slots = listOf("km_since_refuel"))
+        assertTrue(all(build(config, sample, size = WidgetSize.S4X1)).contains("~112 km"))
+        val none = sample.copy(bike = sample.bike!!.copy(kmSinceRefuel = null))
+        assertTrue(all(build(config, none, size = WidgetSize.S4X1)).contains("No refuel yet"))
+    }
+
+    @Test
+    fun `the header names the context and marks estimates with the time`() {
+        android.provider.Settings.System.putString(context.contentResolver, android.provider.Settings.System.TIME_12_24, "24")
+        val dated = sample.copy(updatedAt = 9 * 3_600_000L + 41 * 60_000L)
+        val model = WidgetModels.build(WidgetText(context, false, zone = java.util.TimeZone.getTimeZone("UTC")), context, WidgetConfig.of(WidgetPreset.BIKE), dated, true, WidgetSize.S4X2, today)
+        assertEquals("Moto Guzzi V7", header(model).context)
+        assertEquals("~ est. · 09:41", header(model).trailing)
+        val last = WidgetModels.build(WidgetText(context, false, zone = java.util.TimeZone.getTimeZone("UTC")), context, WidgetConfig.of(WidgetPreset.LAST_RIDE), dated, true, WidgetSize.S4X2, today)
+        assertEquals("09:41", header(last).trailing)
+        // A 2x1 widget has no room for the time: the label says est. instead.
+        val small = build(WidgetConfig.of(WidgetPreset.BIKE), dated, size = WidgetSize.S2X1)
+        assertEquals("", header(small).trailing)
+        assertTrue(all(small).contains("Odometer · est."))
+    }
+
+    @Test
+    fun `hide mode shows a lock and a generic bike word`() {
+        val config = WidgetConfig.of(WidgetPreset.BIKE).copy(hideSensitive = true)
+        val model = build(config, sample)
+        assertTrue(header(model).locked)
+        assertEquals("RidePlan · bike", header(model).context)
+        assertFalse(all(model).any { it.contains("Guzzi") || it.contains("12480") })
+    }
+
+    @Test
+    fun `a custom widget fills unfilled slots with add tiles`() {
+        val model = build(WidgetConfig.of(WidgetPreset.CUSTOM), sample)
+        assertEquals(2, all(model).count { it == "Add" })
+        val one = build(WidgetConfig(preset = "custom", slots = listOf("km_week")), sample)
+        assertEquals(5, all(one).count { it == "Add" })
+        assertFalse(all(build(WidgetConfig.of(WidgetPreset.LAST_RIDE), sample)).contains("Add"))
+    }
+
+    @Test
+    fun `no widget text names a place or a country`() {
+        val everything = WidgetPreset.entries.flatMap { all(build(WidgetConfig.of(it), sample)) } + WidgetSlot.entries.flatMap { slot ->
+            all(build(WidgetConfig(preset = "custom", slots = listOf(slot.id)), sample, size = WidgetSize.S2X1))
+        }
+        assertFalse(everything.toString(), everything.any { it.contains("Italy") || it.contains("Como") || it.contains("Milano") })
     }
 }

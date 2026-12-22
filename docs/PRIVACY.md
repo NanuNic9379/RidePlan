@@ -20,7 +20,7 @@ as with any web page, the phone's IP address and the time of the request.
 | You import a Google Maps link | Google (`maps.app.goo.gl`, `google.com`) | The link you pasted or shared |
 | You navigate: the map ahead of you is fetched for use without signal | OpenFreeMap (`tiles.openfreemap.org`) | The map tiles along the ride |
 | You download the road data of an area (roads, fuel stations, road notes) | GitHub (Releases of this repository; the list of areas from `raw.githubusercontent.com`, the `routing-index-data` branch, `areas.json`) | The file name of the area; the list of areas is the same public file for everyone |
-| Fuel prices and toll rates update (on by default, at most once a day, only on Wi-Fi when "road data only on Wi-Fi" is on; Settings > "Update fuel prices and toll rates" turns it off) | GitHub (`raw.githubusercontent.com`, the `prices-data` branch of this repository, `prices.json`) | Nothing: a plain download of the same public file for everyone, with no identifier, location or ride |
+| Fuel prices and toll rates update (on by default, at most once a day, only on Wi-Fi when "road data only on Wi-Fi" is on; Settings > "Update fuel prices and toll rates" turns it off) | GitHub (`raw.githubusercontent.com`, the `prices-data` branch of this repository, `prices.json`; for the cheapest fuel stops also `stations/it/index.json` and the price tiles `stations/it/<lat>_<lon>.json`) | Nothing: a plain download of the same public files for everyone, with no identifier, location or ride. The app chooses on the phone which 1-degree tiles a route crosses; the server only sees the name of a tile, like any file request |
 | You tap "Get forecast" on a ride sheet (Settings > "Weather along the ride" hides it) | Open-Meteo (`api.open-meteo.com`) | The ride's stops rounded to a grid (start and finish to 0.1 degrees, about 11 km; stops in between to 0.05 degrees, about 5 km), the days the ride covers and the list of weather values asked: no ride name, no route, no identifier. Open-Meteo keeps web server logs, which may include these coordinates, for up to 90 days |
 | You add a circuit in Track mode (off by default) | Overpass API (`overpass-api.de`, OpenStreetMap data) | Once per circuit, the place where you set its start/finish line rounded to 0.001 degrees (about 100 m), to check that OpenStreetMap has a race track there: no name, no ride, no identifier. Sessions and lap times stay on the phone and are never sent |
 | You open the sheet of a viewpoint or photo spot (the sheet's "Load details and photo online" switch turns it off) | Overpass API (`overpass-api.de`, or its mirror `maps.mail.ru` when the main server is busy, then the OpenStreetMap API `api.openstreetmap.org` as a last resort); for the photo, Wikidata (`www.wikidata.org`) and Wikimedia Commons (`commons.wikimedia.org`, `upload.wikimedia.org`) | The position of the spot (not yours), rounded to about a metre, then the name of the Wikidata item or Commons file it links to. Nothing is fetched until you open the sheet |
@@ -166,10 +166,11 @@ lean and of the temporary file from the next outing.
 The RidePlan widget exists only if you add it from the launcher. It shows a small summary that the
 app saves on the phone only after you turn on **Home screen widgets** in Settings: kilometre totals,
 the day and distance of your last ride, the day and length of the next planned ride, and the
-estimated odometer and next service of your default bike. It never contains a position, a place name,
+estimated odometer and next service of your default bike, its name as you typed it in the Garage, its
+safe range, the litres and estimated cost of the next ride and the km since you last tapped Refueled. It never contains a position, a place name,
 a route or a map; a planned ride's name is left out when it could point to a place or to a private
 zone. The widget never uses location, GPS or the network. **Hide data on home screen widgets** shows
-•• instead of the values. The summary is excluded from backups, and turning the setting off deletes it.
+dots and a lock instead of the values and the bike name. The summary is excluded from backups, and turning the setting off deletes it.
 
 ## Sharing
 

@@ -2830,4 +2830,5 @@
     <string name="road_reports_voice_title">Annuncia a voce le condizioni della strada</string>
     <string name="road_reports_voice_note">Spento di default: l'avviso in anticipo compare solo sullo schermo.</string>
     <string name="settings_syn_road_reports">buca, olio, ghiaia, lavori, pericolo, segnalazione, stato della strada, bagnato</string>
+    <string name="whats_new_867_widget_redesign">Widget per la Home rinnovato: intestazione più chiara con il logo RidePlan, icone ed etichette più grandi, chiaro e scuro. Nuovo preset Carburante con autonomia sicura, carburante e costo stimato del prossimo giro, se serve una sosta e i km dall’ultimo rifornimento (tocca Fatto il pieno durante la navigazione). Personalizzato parte con un mix pronto e mostra “+ Aggiungi” nei riquadri vuoti. Solo numeri: nessun luogo.</string>
 </resources>

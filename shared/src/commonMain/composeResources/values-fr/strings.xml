@@ -2841,4 +2841,5 @@
     <string name="road_reports_voice_title">Annoncer l’état de la route à voix haute</string>
     <string name="road_reports_voice_note">Désactivé par défaut : l’alerte à venir s’affiche seulement à l’écran.</string>
     <string name="settings_syn_road_reports">nid-de-poule, huile, gravillons, travaux, danger, signalement, état de la route, mouillé</string>
+    <string name="whats_new_867_widget_redesign">Widget d’écran d’accueil repensé : en-tête plus clair avec le logo RidePlan, icônes et libellés plus grands, clair et sombre. Nouveau préréglage Carburant avec l’autonomie sûre, le carburant et le coût estimé de la prochaine sortie, si un arrêt est nécessaire et les km depuis le dernier plein (touchez Plein fait pendant la navigation). Personnalisé part d’un mélange prêt et affiche « + Ajouter » dans les cases vides. Des chiffres seulement : aucun lieu.</string>
 </resources>

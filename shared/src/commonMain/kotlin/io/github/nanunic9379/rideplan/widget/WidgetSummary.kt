@@ -1,7 +1,16 @@
 package io.github.nanunic9379.rideplan.widget
 
+import io.github.nanunic9379.rideplan.profile.Bike
+import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.SavedRide
+import io.github.nanunic9379.rideplan.profile.kmSinceRefuel
+import io.github.nanunic9379.rideplan.ride.FuelEstimate
+import io.github.nanunic9379.rideplan.route.Countries
+import io.github.nanunic9379.rideplan.route.FuelRange
+import io.github.nanunic9379.rideplan.route.PriceBook
+import io.github.nanunic9379.rideplan.route.PriceBooks
+import kotlin.math.roundToInt
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -12,13 +21,34 @@ data class WidgetDay(val day: Int, val km: Double)
 @Serializable
 data class WidgetLastRide(val day: Int, val km: Double, val seconds: Int? = null)
 
-/** The default bike: the odometer is typed or counted by the app, so always an estimate. */
+/**
+ * The default bike: the odometer is typed or counted by the app, so always an estimate. [name] is
+ * the rider's own label for the bike. The fuel numbers (#695) come from the Garage: [safeRangeKm]
+ * is tank × km per litre × 0.85, [kmSinceRefuel] counts from the last "Refuelled" tap.
+ */
 @Serializable
-data class WidgetBike(val odometerKm: Int, val serviceKmLeft: Int? = null)
+data class WidgetBike(
+    val odometerKm: Int,
+    val serviceKmLeft: Int? = null,
+    val name: String? = null,
+    val safeRangeKm: Int? = null,
+    val tankLitres: Double? = null,
+    val kmSinceRefuel: Int? = null,
+)
 
-/** The next planned ride. [name] is null when it could point to a place (see [WidgetSummaries]). */
+/**
+ * The next planned ride. [name] is null when it could point to a place (see [WidgetSummaries]).
+ * [litres] and [cost] are worked out in the app (#405, #436): the widget never gets a country or a place.
+ */
 @Serializable
-data class WidgetNextRide(val rideId: String, val km: Double, val day: Int, val name: String? = null)
+data class WidgetNextRide(
+    val rideId: String,
+    val km: Double,
+    val day: Int,
+    val name: String? = null,
+    val litres: Double? = null,
+    val cost: Double? = null,
+)
 
 /**
  * The small summary the app saves for the launcher widgets (#643): a widget cannot read the app's
@@ -38,6 +68,8 @@ data class WidgetSummary(
     val lastRide: WidgetLastRide? = null,
     val bike: WidgetBike? = null,
     val nextRide: WidgetNextRide? = null,
+    /** When the summary was written (epoch millis): the widget shows the time. 0 = unknown (the set-up example). */
+    val updatedAt: Long = 0,
 ) {
     /** Kilometres ridden on [fromDay] and after it. */
     fun kmSince(fromDay: Int): Double = days.filter { it.day >= fromDay }.sumOf { it.km }
@@ -64,7 +96,13 @@ object WidgetSummaries {
      * [now]: epoch millis. [offsetMinutes]: minutes the phone's time zone is ahead of UTC at an instant.
      * [miles]: the app's units for this rider.
      */
-    fun from(data: ProfileData, now: Long, offsetMinutes: (Long) -> Int, miles: Boolean): WidgetSummary {
+    fun from(
+        data: ProfileData,
+        now: Long,
+        offsetMinutes: (Long) -> Int,
+        miles: Boolean,
+        prices: PriceBook = PriceBooks.BUILT_IN,
+    ): WidgetSummary {
         fun dayOf(ms: Long): Int = ((ms + offsetMinutes(ms) * 60_000L).floorDiv(DAY_MS)).toInt()
         val today = dayOf(now)
         val outings = data.rides.flatMap { ride ->
@@ -84,24 +122,45 @@ object WidgetSummaries {
             rideCount = outings.size,
             days = perDay,
             lastRide = last?.let { WidgetLastRide(dayOf(it.at), it.km, it.seconds) },
+            updatedAt = now,
             bike = data.defaultBike?.let { bike ->
+                // 0 = odometer never entered: no service count and no odometer, not "0 km".
                 val left = bike.maintenance.mapNotNull { rule ->
                     val every = rule.everyKm ?: return@mapNotNull null
                     (rule.lastKm ?: 0) + every - bike.odometerKm
-                }.minOrNull()
-                // 0 = never entered: nothing to show, not "0 km".
-                bike.odometerKm.takeIf { it > 0 }?.let { WidgetBike(it, left) }
+                }.minOrNull().takeIf { bike.odometerKm > 0 }
+                WidgetBike(
+                    odometerKm = bike.odometerKm,
+                    serviceKmLeft = left,
+                    name = bikeName(bike),
+                    safeRangeKm = safeRange(bike),
+                    tankLitres = bike.tankLitres?.takeIf { bike.engine != Engine.ELECTRIC && it > 0 },
+                    kmSinceRefuel = bike.kmSinceRefuel,
+                )
             },
-            nextRide = nextRide(data, today),
+            nextRide = nextRide(data, today, prices),
         )
     }
 
     private class Outing(val at: Long, val km: Double, val seconds: Int?)
 
-    /** The planned ride with the nearest day from today on. */
-    private fun nextRide(data: ProfileData, today: Int): WidgetNextRide? {
+    private fun bikeName(bike: Bike): String? = bike.name.trim().takeIf { it.isNotEmpty() }?.take(MAX_NAME)
+
+    /** The usable share of the range on a full tank (#109): the same cautious 85% as navigation. */
+    private fun safeRange(bike: Bike): Int? = bike.rangeKm?.let { (it * FuelRange.USABLE).roundToInt() }
+
+    /** The planned ride with the nearest day from today on, with the fuel and cost it needs (#405, #436). */
+    private fun nextRide(data: ProfileData, today: Int, prices: PriceBook): WidgetNextRide? {
         val ride = data.rides.filter { (it.date ?: Int.MIN_VALUE) >= today }.minByOrNull { it.date!! } ?: return null
-        return WidgetNextRide(ride.id, ride.km, ride.date!!, safeName(ride, data))
+        val bike = data.bikeFor(ride)
+        val perKmLitre = bike?.kmPerLitre.takeIf { bike?.engine != Engine.ELECTRIC }
+        // The typed price wins; else the average of the countries crossed, from the prices on the phone.
+        val typed = data.settings.fuelPricePerLitre
+        val average = if (typed == null && perKmLitre != null) {
+            runCatching { PriceBooks.rideFuelPrice(prices, Countries.kmByCountry(ride.shape)) }.getOrNull()
+        } else null
+        val estimate = FuelEstimate.of(ride.km, perKmLitre, PriceBooks.pricePerLitre(typed, average))
+        return WidgetNextRide(ride.id, ride.km, ride.date!!, safeName(ride, data), estimate?.litres, estimate?.cost)
     }
 
     /**
@@ -134,6 +193,15 @@ sealed interface WidgetValue {
     data class Count(val n: Int) : WidgetValue
     data class Text(val text: String) : WidgetValue
 
+    /** Fuel in litres (#695); [estimate] when it is worked out, not typed. */
+    data class Litres(val litres: Double, val estimate: Boolean = true) : WidgetValue
+
+    /** An estimated cost in euros (#436), always an estimate. */
+    data class Cost(val eur: Double) : WidgetValue
+
+    /** Whether the next ride needs a refuel stop, from its length against the safe range. */
+    data class RefuelStop(val needed: Boolean) : WidgetValue
+
     /** A planned ride with no name that is safe to show (see [WidgetSummaries]): the widget says "Planned ride". */
     data object PlannedRide : WidgetValue
 
@@ -141,7 +209,21 @@ sealed interface WidgetValue {
     data class Empty(val reason: WidgetEmpty) : WidgetValue
 }
 
-enum class WidgetEmpty { NO_RIDES, NOTHING_PLANNED, NO_BIKE, NO_SERVICE, UNKNOWN_SLOT }
+enum class WidgetEmpty {
+    NO_RIDES, NOTHING_PLANNED, NO_BIKE, NO_SERVICE, UNKNOWN_SLOT,
+
+    /** The tank or the consumption is missing in the Garage (#695). */
+    NO_FUEL_DATA,
+
+    /** Litres are known but there is no price (#436). */
+    NO_PRICE,
+
+    /** No next ride to work out fuel for. */
+    NO_NEXT_RIDE,
+
+    /** No "Refuelled" tap saved yet, or no odometer to count from. */
+    NO_REFUEL,
+}
 
 /** Which value each slot shows, from the summary and the day it is drawn. */
 object WidgetValues {
@@ -170,9 +252,34 @@ object WidgetValues {
             WidgetSlot.KM_YEAR -> total(summary, yearStart(today))
             WidgetSlot.TOTAL_RIDES -> if (summary.rideCount > 0) WidgetValue.Count(summary.rideCount) else WidgetValue.Empty(WidgetEmpty.NO_RIDES)
             WidgetSlot.BIKE_ODOMETER ->
-                summary.bike?.let { WidgetValue.Distance(it.odometerKm.toDouble(), estimate = true) } ?: WidgetValue.Empty(WidgetEmpty.NO_BIKE)
-            WidgetSlot.NEXT_SERVICE -> when {
+                summary.bike?.takeIf { it.odometerKm > 0 }?.let { WidgetValue.Distance(it.odometerKm.toDouble(), estimate = true) } ?: WidgetValue.Empty(WidgetEmpty.NO_BIKE)
+            WidgetSlot.SAFE_RANGE -> summary.bike?.safeRangeKm?.let { WidgetValue.Distance(it.toDouble(), estimate = true) } ?: WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
+            WidgetSlot.TANK_SIZE -> summary.bike?.tankLitres?.let { WidgetValue.Litres(it, estimate = false) } ?: WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
+            WidgetSlot.FUEL_NEXT_RIDE -> summary.nextRide?.let { ride -> ride.litres?.let { WidgetValue.Litres(it) } ?: WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA) }
+                ?: WidgetValue.Empty(WidgetEmpty.NO_NEXT_RIDE)
+            WidgetSlot.COST_NEXT_RIDE -> summary.nextRide?.let { ride ->
+                when {
+                    ride.litres == null -> WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
+                    ride.cost == null -> WidgetValue.Empty(WidgetEmpty.NO_PRICE)
+                    else -> WidgetValue.Cost(ride.cost)
+                }
+            } ?: WidgetValue.Empty(WidgetEmpty.NO_NEXT_RIDE)
+            WidgetSlot.REFUEL_STOP -> {
+                val ride = summary.nextRide
+                val range = summary.bike?.safeRangeKm
+                when {
+                    ride == null -> WidgetValue.Empty(WidgetEmpty.NO_NEXT_RIDE)
+                    range == null -> WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
+                    else -> WidgetValue.RefuelStop(ride.km > range)
+                }
+            }
+            WidgetSlot.KM_SINCE_REFUEL -> when {
                 summary.bike == null -> WidgetValue.Empty(WidgetEmpty.NO_BIKE)
+                summary.bike.kmSinceRefuel == null -> WidgetValue.Empty(WidgetEmpty.NO_REFUEL)
+                else -> WidgetValue.Distance(summary.bike.kmSinceRefuel.toDouble(), estimate = true)
+            }
+            WidgetSlot.NEXT_SERVICE -> when {
+                summary.bike == null || summary.bike.odometerKm <= 0 -> WidgetValue.Empty(WidgetEmpty.NO_BIKE)
                 summary.bike.serviceKmLeft == null -> WidgetValue.Empty(WidgetEmpty.NO_SERVICE)
                 else -> WidgetValue.Distance(summary.bike.serviceKmLeft.toDouble(), estimate = true)
             }

@@ -1,6 +1,9 @@
 """Tests of data/prices.py (#436): parsing the sources, merging and validating. Standard library only."""
 import io
+import json
 import os
+import shutil
+import tempfile
 import sys
 import unittest
 import zipfile
@@ -68,6 +71,105 @@ class MimitTest(unittest.TestCase):
             prices.parse_mimit(mimit_csv(price="1899"))
 
 
+def station_prices(rows, date="2026-12-21"):
+    """rows: (id, self flag, price, "dd/mm/yyyy")."""
+    lines = ["Estrazione del " + date, "idImpianto|descCarburante|prezzo|isSelf|dtComu"]
+    for sid, is_self, price, when in rows:
+        lines.append("%d|Benzina|%s|%d|%s 20:00:06" % (sid, price, is_self, when))
+        lines.append("%d|Gasolio|1.700|%d|%s 20:00:06" % (sid, is_self, when))  # diesel: ignored
+    return "\n".join(lines)
+
+
+def registry(rows):
+    """rows: (id, brand, lat, lon)."""
+    lines = ["Estrazione del 2026-12-21",
+             "idImpianto|Gestore|Bandiera|Tipo Impianto|Nome Impianto|Indirizzo|Comune|Provincia|Latitudine|Longitudine"]
+    for sid, brand, lat, lon in rows:
+        lines.append("%d|G|%s|Stradale|N\tx|Via 1|Roma|RM|%s|%s" % (sid, brand, lat, lon))
+    return "\n".join(lines)
+
+
+ROWS = [(1, 1, "1.789", "21/12/2026"), (2, 1, "1.899", "19/12/2026"), (3, 1, "1.849", "10/12/2026"),
+        (4, 0, "1.999", "21/12/2026"),    # served only: left out
+        (5, 1, "1.700", "01/12/2026"),    # 20 days old: left out
+        (6, 1, "18.99", "21/12/2026"),    # out of range
+        (7, 1, "1.999", "21/12/2026"),    # no position in the registry
+        (8, 1, "0.999", "21/12/2026"),    # typing error: far from the median
+        (9, 1, "1.869", "21/12/2026")]    # outside Italy in the registry
+REGISTRY = [(1, "Q8", "43.31", "10.52"), (2, "Eni", "43.3100001", "10.5200001"), (3, "Q8", "45.46", "9.19"),
+            (4, "Eni", "43.0", "11.0"), (5, "Eni", "43.0", "11.0"), (6, "Eni", "43.0", "11.0"),
+            (8, "Eni", "43.0", "11.0"), (9, "Eni", "0", "0")]
+
+
+class StationsTest(unittest.TestCase):
+    def build(self, **kw):
+        return prices.build_stations(station_prices(ROWS), registry(REGISTRY), "2026-12-22", min_stations=1, **kw)
+
+    def test_self_service_petrol_of_priced_stations_with_a_position(self):
+        docs, index = self.build()
+        self.assertEqual({"43_10", "45_9"}, set(docs))
+        self.assertEqual({"43_10": 2, "45_9": 1}, index["tiles"])
+        tile = docs["43_10"]
+        self.assertEqual(["Q8", "Eni"], tile["brands"])
+        # id, lat and lon offsets in 1e-5 degrees inside the tile, price in 0.001 EUR, days old, brand.
+        self.assertEqual([[1, 31000, 52000, 1789, 0, 0], [2, 31000, 52000, 1899, 2, 1]], tile["stations"])
+        self.assertEqual("2026-12-21", tile["extracted"])
+        self.assertEqual([[3, 46000, 19000, 1849, 11, 0]], docs["45_9"]["stations"])
+
+    def test_attribution_and_changes_are_in_the_index(self):
+        _, index = self.build()
+        self.assertEqual("IODL 2.0", index["sources"]["mimit"]["licence"])
+        self.assertIn("IODL 2.0", index["attribution"])
+        self.assertEqual("2026-12-22", index["generated"])
+        self.assertEqual([], prices.validate_station_index(index))
+
+    def test_latest_price_of_a_station_wins(self):
+        rows = ROWS + [(1, 1, "1.759", "20/12/2026"), (1, 1, "1.700", "01/11/2026")]
+        docs, _ = prices.build_stations(station_prices(rows), registry(REGISTRY), min_stations=1)
+        self.assertEqual(1789, docs["43_10"]["stations"][0][3])
+
+    def test_partial_export_is_refused(self):
+        with self.assertRaises(ValueError):
+            prices.build_stations(station_prices(ROWS), registry(REGISTRY))
+
+    def test_missing_date_or_columns_are_refused(self):
+        with self.assertRaises(ValueError):
+            prices.build_stations(station_prices(ROWS).split("\n", 1)[1], registry(REGISTRY), min_stations=1)
+        with self.assertRaises(ValueError):
+            prices.build_stations(station_prices(ROWS), registry(REGISTRY).replace("Latitudine", "Lat"), min_stations=1)
+
+    def test_tile_validation_catches_bad_rows(self):
+        docs, _ = self.build()
+        tile = json.loads(json.dumps(docs["43_10"]))
+        self.assertEqual([], prices.validate_station_tile(tile))
+        bad = dict(tile, stations=[[1, 31000, 52000, 99999, 0, 0]])
+        self.assertTrue(prices.validate_station_tile(bad))
+        bad = dict(tile, stations=[[1, 31000, 52000, 1789, 15, 0]])
+        self.assertTrue(prices.validate_station_tile(bad))
+        bad = dict(tile, stations=[[1, 31000, 52000, 1789, 0, 5]])
+        self.assertTrue(prices.validate_station_tile(bad))
+        bad = dict(tile, stations=[[1, 31000, 52000, 1789, 0, 0], [1, 31000, 52000, 1789, 0, 0]])
+        self.assertTrue(prices.validate_station_tile(bad))
+        self.assertTrue(prices.validate_station_tile(dict(tile, schema=2)))
+
+    def test_written_files_are_compact_and_complete(self):
+        docs, index = self.build()
+        d = tempfile.mkdtemp()
+        try:
+            prices.write_stations(d, docs, index)
+            self.assertEqual({"index.json", "43_10.json", "45_9.json"}, set(os.listdir(os.path.join(d, "it"))))
+            with open(os.path.join(d, "it", "43_10.json"), encoding="utf-8") as f:
+                text = f.read()
+            self.assertNotIn(" ", text.replace("Q8", "").replace("Eni", ""))
+            self.assertEqual(docs["43_10"], json.loads(text))
+        finally:
+            shutil.rmtree(d)
+
+    def test_tile_key_is_the_floor_of_the_degrees(self):
+        self.assertEqual("43_10", prices.tile_key(4399999, 1000000))
+        self.assertEqual("44_10", prices.tile_key(4400000, 1099999))
+
+
 class BulletinTest(unittest.TestCase):
     def test_petrol_per_litre_by_country(self):
         date, by_country = prices.parse_bulletin(bulletin_xlsx(EU))
@@ -126,6 +228,7 @@ class BuildTest(unittest.TestCase):
         url = "https://raw.githubusercontent.com/NanuNic9379/RidePlan/prices-data/prices.json"
         self.assertIn(url, app)
         self.assertIn("prices-data", workflow)
+        self.assertIn("stations/it", workflow)
         # Releases are immutable here: nothing may upload prices.json to one again.
         self.assertNotIn("gh release upload", workflow)
 

@@ -2841,4 +2841,5 @@
     <string name="road_reports_voice_title">Decir en voz alta el estado de la carretera</string>
     <string name="road_reports_voice_note">Desactivado por defecto: el aviso por delante solo se muestra en pantalla.</string>
     <string name="settings_syn_road_reports">bache, aceite, gravilla, obras, peligro, aviso, estado de la carretera, mojado</string>
+    <string name="whats_new_867_widget_redesign">Widget de la pantalla de inicio renovado: cabecera más clara con el logo de RidePlan, iconos y etiquetas más grandes, claro y oscuro. Nuevo preset Combustible con autonomía segura, combustible y coste estimado de tu próxima ruta, si necesita una parada y los km desde el último repostaje (toca Repostado al navegar). Personalizado empieza con una mezcla lista y muestra «+ Añadir» en los espacios vacíos. Solo números: sin lugares.</string>
 </resources>
