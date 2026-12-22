@@ -473,6 +473,13 @@ data class AppSettings(
      */
     val keepRideSummary: Boolean = false,
     /**
+     * "Always" also saves the ride's GPX next to the PDF (#761), with the private zones cut out. Off
+     * for profiles that existed before; choosing "Always" in the settings turns it on.
+     */
+    val reportGpx: Boolean = false,
+    /** "Always" also saves a ZIP with the PDF and the GPX (#761). */
+    val reportZip: Boolean = false,
+    /**
      * Track mode (#476): track sessions on a circuit with laps split at the start/finish line.
      * Off until the rider turns it on, in the You tab where the sessions start.
      */

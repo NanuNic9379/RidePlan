@@ -324,6 +324,15 @@ abstract class ScreenshotCases {
     fun moderationReport() = variants("moderation-report") { ModerationReportPreview() }
 
     @Test
+    fun rideReportSettings() = variants("ride-report-settings") { io.github.nanunic9379.rideplan.personal.RideReportSettingsPreview() }
+
+    @Test
+    fun rideReportReady() = variants("ride-report-ready") { io.github.nanunic9379.rideplan.personal.RideReportReadyPreview() }
+
+    @Test
+    fun rideReportFolderError() = variants("ride-report-folder-error") { io.github.nanunic9379.rideplan.personal.RideReportFolderErrorPreview() }
+
+    @Test
     fun hiddenContent() = variants("hidden-content") { HiddenContentPreview() }
 
     @Test

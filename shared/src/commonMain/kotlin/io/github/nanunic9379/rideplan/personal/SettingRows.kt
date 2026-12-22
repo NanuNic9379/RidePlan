@@ -239,7 +239,7 @@ fun SettingGroup(title: String? = null, content: @Composable ColumnScope.() -> U
 
 /** A sub-option of a setting's sheet: its name and a switch, nothing more. */
 @Composable
-fun SettingOptionSwitch(title: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+fun SettingOptionSwitch(title: String, checked: Boolean, enabled: Boolean = true, description: String? = null, onChange: (Boolean) -> Unit) {
     val alpha = if (enabled) 1f else 0.5f
     Row(
         Modifier.fillMaxWidth().heightIn(min = Touch.Glove)
@@ -248,7 +248,10 @@ fun SettingOptionSwitch(title: String, checked: Boolean, enabled: Boolean = true
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+            if (description != null) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha))
+        }
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }

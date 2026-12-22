@@ -16,6 +16,7 @@
     <string name="ride_report_channel">Ride reports</string>
     <string name="ride_report_saved">Ride report saved</string>
     <string name="ride_report_saved_text">%1$s, in %2$s</string>
+    <string name="ride_report_saved_many">%1$d files, in %2$s</string>
     <string name="ride_report_open">Open</string>
     <string name="ride_report_share">Share</string>
     <string name="auto_ride_channel">Ride and crash detection</string>

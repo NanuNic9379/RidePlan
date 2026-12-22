@@ -60,13 +60,14 @@ object OutingFacts {
 
     /**
      * The recorded road as a ride for GPX export: private zones removed and, as for every
-     * share, the first and last km fuzzed (#6, #12).
+     * share, the first and last km fuzzed (#6, #12). [trimEnds] false keeps those km: the GPX saved
+     * by itself in the rider's folder (#761) cuts the private zones only.
      */
-    fun exportRide(name: String?, track: List<TrackPoint>, zones: List<PrivateZone>): Ride? {
+    fun exportRide(name: String?, track: List<TrackPoint>, zones: List<PrivateZone>, trimEnds: Boolean = true): Ride? {
         if (track.size < 2) return null
         val line = track.map { it.point }
         val ride = Ride(name, line, listOf(Stop(null, line.first()), Stop(null, line.last())), Ride.Source.GPX)
-        return SharePreview.of(ride, zones, trimEnds = true).ride.takeIf { it.line.size >= 2 }
+        return SharePreview.of(ride, zones, trimEnds = trimEnds).ride.takeIf { it.line.size >= 2 }
     }
 
     /** One line per curve, for a spreadsheet. Positions are left out: the file may be shared. */

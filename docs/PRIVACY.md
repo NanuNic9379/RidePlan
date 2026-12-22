@@ -145,7 +145,10 @@ readings are never used for anything else and never sent by the app on its own.
 summary, the track and the numbered curves (Settings, **Ride report**: Ask, Always or Never). The PDF is made on the phone. It is a temporary private file until you save it with the system
 file picker or share it with the app you choose; the temporary copy is deleted the next time RidePlan
 starts. With **Always** you pick a folder once and the reports are saved there; they are
-your files, and RidePlan never sends them anywhere.
+your files, and RidePlan never sends them anywhere. In that folder it can also save the ride's GPX
+(your private zones are cut out; the first and last km stay) and a ZIP with the PDF and the GPX, each
+with its own switch. These are plain files in your folder: RidePlan does not upload them, but an app
+that syncs the folder (Syncthing, FolderSync, a cloud app) can.
 Curves and lean are kept in the app, for comparing rides, only if you tick **Also keep the summary in
 the app** (off by default); otherwise only the road ridden and its distance and times stay.
 

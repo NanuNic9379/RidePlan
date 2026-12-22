@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan.personal
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -125,6 +129,22 @@ import io.github.nanunic9379.rideplan.resources.report_question_text
 import io.github.nanunic9379.rideplan.resources.report_question_title
 import io.github.nanunic9379.rideplan.resources.report_ready_text
 import io.github.nanunic9379.rideplan.resources.report_ready_title
+import io.github.nanunic9379.rideplan.resources.report_ready_cloud
+import io.github.nanunic9379.rideplan.resources.report_folder_error_title
+import io.github.nanunic9379.rideplan.resources.report_folder_error_text
+import io.github.nanunic9379.rideplan.resources.report_folder_error_hint
+import io.github.nanunic9379.rideplan.resources.report_folder_error_later
+import io.github.nanunic9379.rideplan.resources.report_folder_error_choose
+import io.github.nanunic9379.rideplan.resources.report_save_what
+import io.github.nanunic9379.rideplan.resources.report_save_pdf
+import io.github.nanunic9379.rideplan.resources.report_save_pdf_note
+import io.github.nanunic9379.rideplan.resources.report_save_gpx
+import io.github.nanunic9379.rideplan.resources.report_save_gpx_note
+import io.github.nanunic9379.rideplan.resources.report_save_zip
+import io.github.nanunic9379.rideplan.resources.report_save_zip_note
+import io.github.nanunic9379.rideplan.resources.report_cloud_title
+import io.github.nanunic9379.rideplan.resources.report_cloud_share
+import io.github.nanunic9379.rideplan.resources.report_cloud_sync
 import io.github.nanunic9379.rideplan.resources.report_save
 import io.github.nanunic9379.rideplan.resources.report_settings_note
 import io.github.nanunic9379.rideplan.resources.report_settings_title
@@ -277,22 +297,40 @@ fun RideReportHost(store: ProfileStore, actions: RideReportActions, pending: Pen
     var asking by remember(pending) { mutableStateOf(settings.rideReport != RideReportMode.ALWAYS) }
     var existing by remember(pending) { mutableStateOf(false) }
     var autoRegenerate by remember(pending) { mutableStateOf(false) }
+    // The folder could not be used (#761): the error first, then the "Report ready" dialog for this ride.
+    var folderError by remember(pending) { mutableStateOf(false) }
+    var fallback by remember(pending) { mutableStateOf<ReportFile?>(null) }
+    var retry by remember(pending) { mutableIntStateOf(0) }
+    val rideName = store.data.rides.firstOrNull { it.id == pending.rideId }?.let { title(it) }.orEmpty()
+    val zones = store.data.privateZones
+    val wantGpx = settings.reportGpx
+    val wantZip = settings.reportZip
+    suspend fun extras(): ReportExtras = withContext(Dispatchers.Default) {
+        ReportExtras.build(name, rideName.ifEmpty { ReportExtras.baseName(name) }, pending.track.decoded(), zones, wantGpx, wantZip)
+    }
+    suspend fun save(file: ReportFile) {
+        val saved = runCatching { actions.saveToFolder(file, extras()) }.getOrDefault(false)
+        if (saved) onDone() else { fallback = file; folderError = true }
+    }
+    suspend fun makeAndSave() {
+        val file = runCatching { actions.create(build(), name, pending.rideId, pending.day) }.getOrNull()
+        if (file != null) save(file) else asking = true
+    }
     if (!asking) {
         LaunchedEffect(pending) {
-            if (runCatching { actions.existingInFolder(name) }.getOrDefault(false)) {
-                existing = true
-            } else {
-                val file = runCatching { actions.create(build(), name, pending.rideId, pending.day) }.getOrNull()
-                if (file != null && actions.saveToFolder(file)) onDone() else asking = true
-            }
+            if (runCatching { actions.existingInFolder(name) }.getOrDefault(false)) existing = true else makeAndSave()
         }
-        LaunchedEffect(pending, autoRegenerate) {
-            if (autoRegenerate) {
-                val file = runCatching { actions.create(build(), name, pending.rideId, pending.day) }.getOrNull()
-                if (file != null && actions.saveToFolder(file)) onDone() else asking = true
-            }
-        }
+        LaunchedEffect(pending, autoRegenerate) { if (autoRegenerate) makeAndSave() }
+        LaunchedEffect(pending, retry) { if (retry > 0) fallback?.let { save(it) } }
         if (existing) ExistingReportDialog(actions, name, onDone) { existing = false; autoRegenerate = true }
+        if (folderError) FolderErrorDialog(
+            onLater = { folderError = false; asking = true },
+            onChoose = {
+                actions.pickFolder { pick ->
+                    if (pick == FolderPick.CHOSEN) { folderError = false; retry++ }
+                }
+            },
+        )
         return
     }
     ReportDialog(
@@ -307,6 +345,7 @@ fun RideReportHost(store: ProfileStore, actions: RideReportActions, pending: Pen
             store.update { it.attachTrack(pending.rideId, pending.day, RideReport.stored(pending.track, keep)) }
         },
         onDone = onDone,
+        ready = fallback,
     )
 }
 
@@ -336,9 +375,11 @@ private fun ReportDialog(
     preview: HeadlineFacts?,
     onKeep: (Boolean) -> Unit,
     onDone: () -> Unit,
+    /** The report already made when the folder failed (#761): the dialog opens on "Report ready". */
+    ready: ReportFile? = null,
 ) {
     var options by remember { mutableStateOf(false) }
-    var step by remember { mutableStateOf<ReportStep>(ReportStep.Checking) }
+    var step by remember { mutableStateOf<ReportStep>(if (ready != null) ReportStep.Ready(ready) else ReportStep.Checking) }
     var keep by remember { mutableStateOf(keepDefault ?: false) }
     val scope = rememberCoroutineScope()
     fun make() {
@@ -352,11 +393,12 @@ private fun ReportDialog(
         step = ReportStep.Making
         scope.launch {
             val file = runCatching { actions.create(build(), name, rideId, day) }.getOrNull()
-            if (file != null && actions.saveToFolder(file)) onDone()
+            if (file != null && actions.saveToFolder(file, ReportExtras.NONE)) onDone()
             else step = if (file != null) ReportStep.Ready(file) else ReportStep.Failed
         }
     }
     LaunchedEffect(Unit) {
+        if (ready != null) return@LaunchedEffect
         if (runCatching { actions.existingInFolder(name) }.getOrDefault(false)) step = ReportStep.Existing
         else if (keepDefault == null) make() else step = ReportStep.Ask
     }
@@ -420,7 +462,7 @@ private fun ReportDialog(
         is ReportStep.Ready -> AlertDialog(
             onDismissRequest = onDone,
             title = { Text(stringResource(Res.string.report_ready_title)) },
-            text = { Text(stringResource(Res.string.report_ready_text)) },
+            text = { ReadyText() },
             confirmButton = {
                 ReportActionColumn {
                     Button(onClick = { actions.share(s.file); onDone() }, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
@@ -469,6 +511,41 @@ private fun ReportPreview(f: HeadlineFacts) {
     }
 }
 
+/** "Report ready": the text, with the line that points Google Drive and Dropbox to Share (#761). */
+@Composable
+private fun ReadyText() {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(Res.string.report_ready_text), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(Res.string.report_ready_cloud), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Android would not let the app use the chosen folder, or the write failed (#761). */
+@Composable
+internal fun FolderErrorText() {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(Res.string.report_folder_error_text), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(Res.string.report_folder_error_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+internal fun FolderErrorDialog(onLater: () -> Unit, onChoose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onLater,
+        title = { Text(stringResource(Res.string.report_folder_error_title)) },
+        text = { FolderErrorText() },
+        confirmButton = {
+            ReportActionColumn {
+                Button(onClick = onChoose, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) {
+                    Text(stringResource(Res.string.report_folder_error_choose))
+                }
+                TextButton(onClick = onLater, Modifier.fillMaxWidth().heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_folder_error_later)) }
+            }
+        },
+    )
+}
+
 @Composable
 private fun ExistingReportDialog(actions: RideReportActions, name: String, onDone: () -> Unit, onRegenerate: () -> Unit) {
     AlertDialog(
@@ -501,19 +578,25 @@ private fun ReportActionColumn(content: @Composable () -> Unit) {
 /** A ride whose report can be made: curves and lean were recorded. */
 fun OutingTrack.hasReport(): Boolean = lean?.status == LeanStatus.OK
 /**
- * "Ride report" in the settings (#344, #499): a row with the current mode (ask, always or never);
- * its sheet has the modes, the folder for "Always" and whether the summary stays in the app. Only
- * with the lean statistics on, as the report needs the curves.
+ * "Ride report" in the settings (#344, #499, #761): a row with the current mode (ask, always or never);
+ * its sheet has the modes, the folder and the files for "Always", how to reach a cloud, and whether
+ * the summary stays in the app. Only with the lean statistics on, as the report needs the curves.
  */
 @Composable
 internal fun RideReportSettingRow(store: ProfileStore, actions: RideReportActions, leanOn: Boolean) {
     val s = store.data.settings
     var folder by remember { mutableStateOf(actions.folder()) }
-    fun set(mode: RideReportMode) = store.update { it.copy(settings = it.settings.copy(rideReport = mode)) }
+    var refused by remember { mutableStateOf(false) }
+    fun set(mode: RideReportMode) = store.update {
+        // Turning "Always" on also turns the GPX on (#761); riders who already use it keep what they have.
+        val gpx = if (mode == RideReportMode.ALWAYS && it.settings.rideReport != RideReportMode.ALWAYS) true else it.settings.reportGpx
+        it.copy(settings = it.settings.copy(rideReport = mode, reportGpx = gpx))
+    }
     // "Always" needs a folder first; without one the choice stays where it was.
-    fun choose() = actions.pickFolder { chosen ->
+    fun choose() = actions.pickFolder { pick ->
         folder = actions.folder()
-        if (chosen && folder != null) set(RideReportMode.ALWAYS)
+        refused = pick == FolderPick.REFUSED
+        if (pick == FolderPick.CHOSEN && folder != null) set(RideReportMode.ALWAYS)
     }
     val modes = RideReportMode.entries
     val labels = listOf(
@@ -522,36 +605,141 @@ internal fun RideReportSettingRow(store: ProfileStore, actions: RideReportAction
         stringResource(Res.string.report_mode_never),
     )
     val selected = modes.indexOf(s.rideReport).coerceAtLeast(0)
+    if (refused) FolderErrorDialog(onLater = { refused = false }, onChoose = { refused = false; choose() })
     SettingRow(
         SettingEntries.Report,
         value = labels[selected],
         enabled = leanOn,
         facts = listOf(stringResource(Res.string.report_keep_text)),
         options = {
-            SettingChoices(labels, selected, enabled = leanOn) { i ->
-                val mode = modes[i]
-                when {
-                    mode == RideReportMode.ALWAYS && folder == null -> choose()
-                    else -> {
-                        // Leaving "Always" gives the folder permission back: nothing is written there any more.
-                        if (mode != RideReportMode.ALWAYS && s.rideReport == RideReportMode.ALWAYS) { actions.forgetFolder(); folder = null }
-                        set(mode)
+            RideReportOptions(
+                labels, selected, s.rideReport == RideReportMode.ALWAYS, folder, s.keepRideSummary && leanOn, s.reportGpx, s.reportZip, leanOn,
+                onMode = { i ->
+                    val mode = modes[i]
+                    when {
+                        mode == RideReportMode.ALWAYS && folder == null -> choose()
+                        else -> {
+                            // Leaving "Always" gives the folder permission back: nothing is written there any more.
+                            if (mode != RideReportMode.ALWAYS && s.rideReport == RideReportMode.ALWAYS) { actions.forgetFolder(); folder = null }
+                            set(mode)
+                        }
                     }
-                }
-            }
-            Reveal(s.rideReport == RideReportMode.ALWAYS) { Column {
-                SettingDivider()
-                SettingRow(
-                    stringResource(Res.string.report_folder),
-                    value = folder ?: stringResource(Res.string.report_folder_none),
-                    enabled = leanOn,
-                    onClick = { choose() },
-                )
-            } }
-            SettingDivider()
-            SettingOptionSwitch(stringResource(Res.string.report_keep_toggle), s.keepRideSummary && leanOn, enabled = leanOn) { v ->
-                store.update { it.copy(settings = it.settings.copy(keepRideSummary = v)) }
-            }
+                },
+                onFolder = { choose() },
+                onKeep = { v -> store.update { it.copy(settings = it.settings.copy(keepRideSummary = v)) } },
+                onGpx = { v -> store.update { it.copy(settings = it.settings.copy(reportGpx = v)) } },
+                onZip = { v -> store.update { it.copy(settings = it.settings.copy(reportZip = v)) } },
+            )
         },
     )
+}
+
+/** The body of the "Ride report" sheet: modes, then for "Always" the folder, what to save and how to reach a cloud. */
+@Composable
+internal fun ColumnScope.RideReportOptions(
+    labels: List<String>,
+    selected: Int,
+    always: Boolean,
+    folder: String?,
+    keep: Boolean,
+    gpx: Boolean,
+    zip: Boolean,
+    enabled: Boolean,
+    onMode: (Int) -> Unit,
+    onFolder: () -> Unit,
+    onKeep: (Boolean) -> Unit,
+    onGpx: (Boolean) -> Unit,
+    onZip: (Boolean) -> Unit,
+) {
+    SettingChoices(labels, selected, enabled = enabled, onSelect = onMode)
+    Reveal(always) { Column {
+        SettingDivider()
+        SettingRow(
+            stringResource(Res.string.report_folder),
+            value = folder ?: stringResource(Res.string.report_folder_none),
+            enabled = enabled,
+            onClick = onFolder,
+        )
+        SettingDivider()
+        Text(
+            stringResource(Res.string.report_save_what),
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        SettingOptionSwitch(stringResource(Res.string.report_save_pdf), true, enabled = false, description = stringResource(Res.string.report_save_pdf_note)) {}
+        SettingOptionSwitch(stringResource(Res.string.report_save_gpx), gpx, enabled = enabled, description = stringResource(Res.string.report_save_gpx_note), onChange = onGpx)
+        SettingOptionSwitch(stringResource(Res.string.report_save_zip), zip, enabled = enabled, description = stringResource(Res.string.report_save_zip_note), onChange = onZip)
+        CloudTip()
+    } }
+    SettingDivider()
+    SettingOptionSwitch(stringResource(Res.string.report_keep_toggle), keep, enabled = enabled, onChange = onKeep)
+}
+
+/** Drive and Dropbox cannot be a folder: Share reaches them; Syncthing or FolderSync can sync the folder (#761). */
+@Composable
+private fun CloudTip() {
+    Card(
+        Modifier.fillMaxWidth().padding(12.dp),
+        shape = Radius.Card,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(Res.string.report_cloud_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(Res.string.report_cloud_share), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(Res.string.report_cloud_sync), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** The "Ride report" sheet with "Always" on, for the screenshots. */
+@Composable
+fun RideReportSettingsPreview() {
+    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(Res.string.report_settings_title), style = MaterialTheme.typography.titleLarge)
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = Radius.Card,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        ) {
+            RideReportOptions(
+                listOf(stringResource(Res.string.report_mode_ask), stringResource(Res.string.report_mode_always), stringResource(Res.string.report_mode_never)),
+                1, true, "RidePlan", keep = false, gpx = true, zip = false, enabled = true,
+                onMode = {}, onFolder = {}, onKeep = {}, onGpx = {}, onZip = {},
+            )
+        }
+    }
+}
+
+/** The "Report ready" dialog, for the screenshots. */
+@Composable
+fun RideReportReadyPreview() = PreviewDialog(stringResource(Res.string.report_ready_title), { ReadyText() }) {
+    Button(onClick = {}, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) { Text(stringResource(Res.string.report_share)) }
+    OutlinedButton(onClick = {}, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) { Text(stringResource(Res.string.report_save)) }
+    TextButton(onClick = {}, Modifier.fillMaxWidth().heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_close)) }
+}
+
+/** The folder error, for the screenshots. */
+@Composable
+fun RideReportFolderErrorPreview() = PreviewDialog(stringResource(Res.string.report_folder_error_title), { FolderErrorText() }) {
+    Button(onClick = {}, Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control) { Text(stringResource(Res.string.report_folder_error_choose)) }
+    TextButton(onClick = {}, Modifier.fillMaxWidth().heightIn(min = Touch.Min)) { Text(stringResource(Res.string.report_folder_error_later)) }
+}
+
+/** What an AlertDialog shows, drawn in place: a dialog window is not part of a screenshot. */
+@Composable
+private fun PreviewDialog(title: String, text: @Composable () -> Unit, buttons: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(24.dp)) {
+        Column(
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.extraLarge).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.headlineSmall)
+            text()
+            ReportActionColumn { buttons() }
+        }
+    }
 }
