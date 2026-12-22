@@ -36,7 +36,7 @@ These pages go deeper on one topic each and are the authority for it.
 
 - [Project and principles](../PROJECT.md), [initial analysis](../ANALYSIS.md), [release plan](../RELEASES.md)
 - [Routing and curves](../ROUTING.md), [unpaved roads and bans](../surface-and-bans.md),
-  [pass closures and speed cameras](../pass-closures-and-speed-cameras.md), [ZTL zones](../ztl.md), [country rules](../COUNTRY-RULES.md)
+  [pass closures and speed cameras](../pass-closures-and-speed-cameras.md), [ZTL zones](../ztl.md), [country rules](../COUNTRY-RULES.md), [speed-camera legality](../SPEED-CAMERAS.md)
 - [Offline map of a ride](../OFFLINE-MAP.md), [data while you ride](../ready-without-signal.md),
   [worldwide coverage](../WORLDWIDE-COVERAGE.md)
 - [Stops and ride sheet](../stops-ride-sheet.md), [ride versions](../ride-versions.md), [multi-day trips](../multi-day-trips.md)

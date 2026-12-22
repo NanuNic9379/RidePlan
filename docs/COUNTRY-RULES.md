@@ -84,6 +84,7 @@ sites linked in the code and general knowledge; the ride sheet says so under the
   marked *unclear* ("check whether motorcycles need one").
 - Italy: motorways are open from 120 cc since 14.12.2024 (L. 177/2024), adults only; France only
   bars mopeds (under 50 cc), so it has no cc rule.
+- Legality research per country: [SPEED-CAMERAS.md](SPEED-CAMERAS.md).
 - Speed-camera warnings: *no* for FR, DE, CH, BE, SK; *yes* for IT, GB, ES, NL, PL; *unclear*
   elsewhere.
 
