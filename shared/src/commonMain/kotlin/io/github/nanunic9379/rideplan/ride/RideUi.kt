@@ -193,6 +193,12 @@ sealed interface Dest {
      * "Done" opened it, so its job is already chosen.
      */
     data class LogbookForm(val bikeId: String, val entryId: String? = null, val task: io.github.nanunic9379.rideplan.profile.MaintenanceTask? = null) : Dest
+    /** The maintenance list of a bike (#611): how far each item is from its next service. */
+    data class MaintenanceList(val bikeId: String) : Dest
+    /** What can be added to that list. */
+    data class MaintenanceAdd(val bikeId: String) : Dest
+    /** The intervals of one item of that list. */
+    data class MaintenanceEdit(val bikeId: String, val task: io.github.nanunic9379.rideplan.profile.MaintenanceTask) : Dest
     /** One entry of a bike's logbook. */
     data class LogbookEntry(val bikeId: String, val entryId: String) : Dest
     data object Log : Dest
