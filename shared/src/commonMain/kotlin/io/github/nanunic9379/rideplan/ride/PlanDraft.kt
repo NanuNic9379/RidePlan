@@ -22,6 +22,11 @@ data class PlanDraft(
      * ([Stop.Kind.PASS]), they are not places the rider chose.
      */
     val passing: Set<LatLon> = emptySet(),
+    /**
+     * The only point is the destination of a quick trip that could not find the rider (#170): the
+     * next point set (a tap, a search result, "My position") becomes the start, before it.
+     */
+    val awaitingStart: Boolean = false,
 ) {
     data class Snapshot(val points: List<LatLon>, val placeNames: List<String?>, val passing: Set<LatLon> = emptySet())
     val canUndo: Boolean get() = history.isNotEmpty()
@@ -36,11 +41,18 @@ data class PlanDraft(
     val canRoundTrip: Boolean get() = points.size >= 2 && points.first() != points.last()
 
     /** A tap on the map: the start, then the next stop. Tapping the last point again does nothing. */
-    fun withTap(point: LatLon): PlanDraft = if (points.lastOrNull() == point) this else changed(points + point, normalizedNames() + null)
+    fun withTap(point: LatLon): PlanDraft =
+        if (points.lastOrNull() == point) this
+        else if (awaitingStart && points.size == 1) changed(listOf(point) + points, listOf<String?>(null) + normalizedNames())
+        else changed(points + point, normalizedNames() + null)
 
     /** Adds a geocoded place as the start or next stop. */
-    fun withPlace(name: String, point: LatLon): PlanDraft =
-        if (points.lastOrNull() == point) this else changed(points + point, normalizedNames() + name.trim().take(MAX_NAME).ifBlank { null })
+    fun withPlace(name: String, point: LatLon): PlanDraft {
+        if (points.lastOrNull() == point) return this
+        val clean = name.trim().take(MAX_NAME).ifBlank { null }
+        return if (awaitingStart && points.size == 1) changed(listOf(point) + points, listOf(clean) + normalizedNames())
+        else changed(points + point, normalizedNames() + clean)
+    }
 
     /**
      * A place found by name (#90): put where it adds the shortest detour, between two stops or
@@ -138,6 +150,7 @@ data class PlanDraft(
     private fun normalizedNames() = points.indices.map { placeNames.getOrNull(it) }
 
     private fun changed(fresh: List<LatLon>, names: List<String?>, passing: Set<LatLon> = this.passing) = copy(
+        awaitingStart = false,
         points = fresh,
         placeNames = names,
         // A waypoint the rider removed or moved is no longer the generator's.
@@ -146,6 +159,10 @@ data class PlanDraft(
     )
 
     companion object {
+        /** A plan whose only point is the destination [point]: the rider still has to say where to start (#170). */
+        fun toDestination(name: String, point: LatLon): PlanDraft =
+            PlanDraft(points = listOf(point), placeNames = listOf(name.trim().take(MAX_NAME).ifBlank { null }), awaitingStart = true)
+
         const val MAX_UNDO = 50
         const val MAX_NAME = 80
     }

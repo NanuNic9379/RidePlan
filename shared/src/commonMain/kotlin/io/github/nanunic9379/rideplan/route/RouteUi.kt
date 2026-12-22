@@ -478,7 +478,7 @@ fun durationText(seconds: Double): String {
 }
 
 @Composable
-private fun failureText(state: RouteState.Failed): String = when (state.error) {
+internal fun failureText(state: RouteState.Failed): String = when (state.error) {
     RouteError.NETWORK -> stringResource(Res.string.route_err_network)
     RouteError.CHECKSUM -> stringResource(Res.string.route_err_checksum)
     RouteError.NO_SPACE -> stringResource(Res.string.route_err_no_space)
