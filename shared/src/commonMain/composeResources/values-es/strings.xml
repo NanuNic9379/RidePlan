@@ -2574,5 +2574,5 @@
     <string name="ride_layout_chosen">Elegido</string>
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s restablecida</string>
-    <string name="whats_new_831_ride_layouts">Elige los datos de tu Ride Display: para cada pantalla decide qué va en los cuatro bordes del mapa y su tamaño (compacto, estándar, extendido). El mapa y el giro siguen a pantalla completa, las pantallas predeterminadas no cambian nunca y solo se edita parado. Lo encuentras en Ajustes, En ruta, Pantalla de conducción.</string>
+    <string name="whats_new_838_ride_layouts">Elige los datos de tu Ride Display: para cada pantalla decide qué va en los cuatro bordes del mapa y su tamaño (compacto, estándar, extendido). El mapa y el giro siguen a pantalla completa, las pantallas predeterminadas no cambian nunca y solo se edita parado. Lo encuentras en Ajustes, En ruta, Pantalla de conducción.</string>
 </resources>

@@ -2564,5 +2564,5 @@
     <string name="ride_layout_chosen">Chosen</string>
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s reset</string>
-    <string name="whats_new_831_ride_layouts">Choose the data of your Ride Display: for each screen, pick what sits at the four edges of the map and its size (compact, standard, extended). The map and the turn stay full screen, the default screens never change, and you can edit only when stopped. Find it in Settings, Riding, Ride screens.</string>
+    <string name="whats_new_838_ride_layouts">Choose the data of your Ride Display: for each screen, pick what sits at the four edges of the map and its size (compact, standard, extended). The map and the turn stay full screen, the default screens never change, and you can edit only when stopped. Find it in Settings, Riding, Ride screens.</string>
 </resources>
