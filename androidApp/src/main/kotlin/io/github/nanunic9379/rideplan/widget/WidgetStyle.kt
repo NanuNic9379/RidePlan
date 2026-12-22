@@ -2,7 +2,6 @@ package io.github.nanunic9379.rideplan.widget
 
 /** Sizes shared by the Glance widget and its preview, so what the rider sets up is what the home screen draws (#695). */
 object WidgetStyle {
-    const val PADDING_DP = 8
     const val CELL_GAP_DP = 6
     const val LOGO_DP = 16
     const val LABEL_ICON_DP = 12
@@ -19,7 +18,7 @@ object WidgetStyle {
     /** "Go to" tiles (#755): the two-line tile of 4x2 and taller, and the one-line chips of the small sizes. */
     const val PLACE_TILE_DP = 40
     const val PLACE_CHIP_2X1_DP = 40
-    const val PLACE_CHIP_2X2_DP = 26
+    const val PLACE_CHIP_2X2_DP = 24
     const val PLACE_CHIP_4X1_DP = 30
     const val PLACE_ICON_DP = 16
     const val PLACE_SP = 13

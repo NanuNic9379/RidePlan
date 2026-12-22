@@ -69,11 +69,12 @@ class RidePlanWidget : GlanceAppWidget() {
         val size = LocalSize.current
         // Collecting the change counter draws the widget again as soon as a new summary or set-up is saved.
         val version by WidgetStore.changes.collectAsState()
-        val model = remember(version, size) { current(context, widgetId, WidgetSize.ofDp(size.width.value.toInt(), size.height.value.toInt()), size.height.value.toInt()) }
+        val model = remember(version, size) { current(context, widgetId, WidgetSize.ofDp(size.width.value.toInt(), size.height.value.toInt()), size.height.value.toInt(), WidgetInsets.of(context)) }
         val palette = WidgetPalette.of(model.model.theme)
+        val insets = remember(context, size) { WidgetInsets.of(context).forHeight(size.height.value.toInt()) }
         val click = clickAction(context, widgetId, model.config, model.summary, model.model.needsSetup)
         Box(
-            modifier = GlanceModifier.fillMaxSize().background(palette.surface.glance()).cornerRadius(20.dp).padding(WidgetStyle.PADDING_DP.dp).clickable(click),
+            modifier = GlanceModifier.fillMaxSize().background(palette.surface.glance()).cornerRadius(insets.cornerDp.dp).padding(horizontal = insets.horizontalDp.dp, vertical = insets.verticalDp.dp).clickable(click),
             contentAlignment = Alignment.TopStart,
         ) {
             Node(model.model.root, palette)
@@ -82,14 +83,14 @@ class RidePlanWidget : GlanceAppWidget() {
 
     private class Current(val model: WidgetModel, val config: WidgetConfig?, val summary: WidgetSummary?)
 
-    private fun current(context: Context, widgetId: Int, size: WidgetSize, heightDp: Int): Current {
+    private fun current(context: Context, widgetId: Int, size: WidgetSize, heightDp: Int, insets: WidgetInsets): Current {
         val store = WidgetStore(context)
         val config = store.config(widgetId)
         val summary = store.summary()
         val now = System.currentTimeMillis()
         val today = ((now + localUtcOffsetMinutes(now) * 60_000L).floorDiv(86_400_000L)).toInt()
         val text = WidgetText(context, summary?.miles == true)
-        return Current(WidgetModels.build(text, context, config, summary, store.summaryAllowed, size, today, heightDp, places = store.places()), config, summary)
+        return Current(WidgetModels.build(text, context, config, summary, store.summaryAllowed, size, today, heightDp, insets = insets, places = store.places()), config, summary)
     }
 
     private fun clickAction(context: Context, widgetId: Int, config: WidgetConfig?, summary: WidgetSummary?, needsSetup: Boolean) =

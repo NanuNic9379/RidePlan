@@ -125,6 +125,7 @@ object WidgetModels {
         today: Int,
         heightDp: Int = size.nominalHeightDp,
         fontScale: Float = context.resources.configuration.fontScale,
+        insets: WidgetInsets = WidgetInsets.DEFAULT,
         places: WidgetPlaces? = null,
     ): WidgetModel {
         val app = context.getString(R.string.widget_label)
@@ -137,7 +138,7 @@ object WidgetModels {
         // A Start button needs no data at all.
         if (preset == WidgetPreset.START && size == WidgetSize.S2X1) return WidgetModel(WidgetNode.Button(startLabel, WidgetIcon.PLAY), theme)
         // The Places preset needs no summary at all: it reads the saved places the app wrote for it (#755).
-        if (preset == WidgetPreset.PLACES) return WidgetModel(placesBody(context, config, places, size, heightDp, fontScale), theme)
+        if (preset == WidgetPreset.PLACES) return WidgetModel(placesBody(context, config, places, size, heightDp, fontScale, insets), theme)
         if (config.slots.isEmpty()) {
             // An empty custom widget has one clear call to action; a preset always has slots.
             val choose = WidgetNode.Col(listOf(WidgetNode.Gap(4), WidgetNode.Button(context.getString(R.string.widget_choose))))
@@ -163,7 +164,7 @@ object WidgetModels {
         }
         // A tall widget shows as many extra rows as its height holds at the rider's font size.
         val tall = size.tall
-        val rows = if (tall) fitRows(heightDp, fontScale, withLead = preset != WidgetPreset.CUSTOM, max = size.extraRows + (if (preset == WidgetPreset.CUSTOM) 1 else 0), min = if (preset == WidgetPreset.CUSTOM || preset == WidgetPreset.START) 1 else 0) else 0
+        val rows = if (tall) fitRows(heightDp, fontScale, withLead = preset != WidgetPreset.CUSTOM, max = size.extraRows + (if (preset == WidgetPreset.CUSTOM) 1 else 0), min = if (preset == WidgetPreset.CUSTOM || preset == WidgetPreset.START) 1 else 0, insets = insets) else 0
         val perRow = perRow(fontScale)
         val capacity = when {
             !tall -> size.maxSlots
@@ -263,12 +264,12 @@ object WidgetModels {
      * How many rows of tiles (between [min] and [max]) fit under the header in [heightDp] at [fontScale]:
      * a rough height of every part, in dp, so a large font drops a row instead of cutting text off.
      */
-    internal fun fitRows(heightDp: Int, fontScale: Float, withLead: Boolean, max: Int, min: Int): Int {
+    internal fun fitRows(heightDp: Int, fontScale: Float, withLead: Boolean, max: Int, min: Int, insets: WidgetInsets = WidgetInsets.DEFAULT): Int {
         val f = fontScale.coerceAtLeast(1f)
         val header = maxOf(WidgetStyle.LOGO_DP.toFloat(), 1.2f * WidgetStyle.HEADER_SP * f)
         val lead = if (withLead) 1.2f * (WidgetStyle.size(WidgetRole.LABEL, false) + WidgetStyle.size(WidgetRole.HERO, false)) * f + 5 else 0f
         val row = 1.2f * (WidgetStyle.size(WidgetRole.LABEL, false) + WidgetStyle.size(WidgetRole.VALUE, false)) * f + 5
-        val free = heightDp - 2 * WidgetStyle.PADDING_DP - header - lead - 5
+        val free = heightDp - 2 * insets.verticalDp - header - lead - 5
         return (free / row).toInt().coerceIn(min, max)
     }
 
@@ -322,6 +323,7 @@ object WidgetModels {
         size: WidgetSize,
         heightDp: Int,
         fontScale: Float,
+        insets: WidgetInsets,
     ): WidgetNode {
         val header = WidgetNode.Header(context.getString(R.string.widget_go_to), "", false)
         val small = size == WidgetSize.S2X1
@@ -349,7 +351,7 @@ object WidgetModels {
                 val tile = (WidgetStyle.PLACE_TILE_DP * fontScale.coerceIn(1f, 1.6f)).toInt()
                 val perRow = perRow(fontScale)
                 val headerDp = maxOf(WidgetStyle.LOGO_DP.toFloat(), 1.2f * WidgetStyle.HEADER_SP * fontScale.coerceAtLeast(1f))
-                val free = heightDp - 2 * WidgetStyle.PADDING_DP - headerDp - 5
+                val free = heightDp - 2 * insets.verticalDp - headerDp - 5
                 val rows = ((free + 5) / (tile + 5)).toInt().coerceIn(1, WidgetPlaceLayout.cap(size) / perRow)
                 framed(WidgetNode.Col(placeRows(all, rows * perRow, perRow, tile, add, hide, context, true), fill = true))
             }
