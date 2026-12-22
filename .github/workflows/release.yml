@@ -79,6 +79,22 @@ jobs:
           RIDEPLAN_OFFICIAL_RELEASE: "true"
         run: ./gradlew --console=plain :androidApp:assembleGithubRelease
 
+      - name: Check the signature schemes (v2 and v3)
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          # #390: v3 carries the key-rotation lineage and v2 is what Android 7+ checks; fail if either is missing.
+          APKSIGNER=$(ls -d "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"/build-tools/*/apksigner | sort -V | tail -n 1)
+          echo "Using $APKSIGNER"
+          status=0
+          for f in androidApp/build/outputs/apk/github/release/*.apk; do
+            out=$("$APKSIGNER" verify -v --print-certs "$f") || { echo "::error::apksigner failed on $f"; status=1; continue; }
+            echo "$out" | grep -E "Verified using|Number of signers"
+            for scheme in v2 v3; do
+              echo "$out" | grep -q "Verified using $scheme scheme.*: true" || { echo "::error::$f is not signed with $scheme"; status=1; }
+            done
+          done
+          exit $status
+
       - name: Collect the APKs and write the notes
         id: files
         if: steps.key.outputs.ok == 'true'
