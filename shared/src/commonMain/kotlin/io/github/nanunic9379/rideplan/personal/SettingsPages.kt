@@ -61,6 +61,8 @@ import io.github.nanunic9379.rideplan.profile.VoiceButton
 import io.github.nanunic9379.rideplan.profile.WipeSummary
 import io.github.nanunic9379.rideplan.profile.symbol
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.mnt_notifications_text
+import io.github.nanunic9379.rideplan.resources.mnt_notifications_title
 import io.github.nanunic9379.rideplan.resources.track_circuits_count
 import io.github.nanunic9379.rideplan.resources.track_mode_switch_sub
 import io.github.nanunic9379.rideplan.resources.track_mode_title
@@ -548,6 +550,14 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
                 SettingDivider()
             }
         }
+        // Notices of the maintenance list (#611): off until turned on; the permission is asked then.
+        SettingRow(
+            stringResource(Res.string.mnt_notifications_title),
+            checked = s.maintenanceNotifications,
+            onChecked = { v -> store.editSettings { copy(maintenanceNotifications = v) } },
+            explanation = stringResource(Res.string.mnt_notifications_text),
+        )
+        SettingDivider()
         SettingRow(
             SettingEntries.Emergency,
             value = stringResource(if (s.emergency.active) Res.string.emergency_state_on else Res.string.emergency_state_off),

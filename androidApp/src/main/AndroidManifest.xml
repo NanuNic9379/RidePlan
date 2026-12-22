@@ -145,6 +145,10 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- "Remind me after 500 km" on a maintenance notice (#611); only the app can send it. -->
+        <receiver
+            android:name=".MaintenanceActionReceiver"
+            android:exported="false" />
         <service
             android:name=".RidePlanMediaSessionListener"
             android:label="@string/app_name"

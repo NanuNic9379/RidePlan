@@ -58,6 +58,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_628_profile
 import io.github.nanunic9379.rideplan.resources.whats_new_629_place_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
+import io.github.nanunic9379.rideplan.resources.whats_new_812_maintenance
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
@@ -341,6 +342,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             804,
             listOf(Highlight(AppIcons.Pin, Res.string.whats_new_804_photo_spots)),
+        ),
+        // A maintenance list for each bike with a notice after a ride or when the app opens, off until turned on (#611).
+        WhatsNewRelease(
+            812,
+            listOf(Highlight(AppIcons.Garage, Res.string.whats_new_812_maintenance)),
         ),
     )
 

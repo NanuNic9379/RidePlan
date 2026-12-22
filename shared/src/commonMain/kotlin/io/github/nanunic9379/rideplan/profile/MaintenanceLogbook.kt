@@ -172,6 +172,12 @@ private fun legacyItems(task: MaintenanceTask): List<MaintenanceItem> = when (ta
     MaintenanceTask.BRAKE_FLUID -> listOf(MaintenanceItem(MaintenanceJob.BRAKE_FLUID, listOf(MaintenanceAction.CHANGED)))
     MaintenanceTask.COOLANT -> listOf(MaintenanceItem(MaintenanceJob.COOLANT, listOf(MaintenanceAction.CHANGED)))
     MaintenanceTask.GENERAL_SERVICE -> emptyList()
+    MaintenanceTask.SPARK_PLUGS -> listOf(MaintenanceItem(MaintenanceJob.SPARK_PLUGS, listOf(MaintenanceAction.CHANGED_PL)))
+    MaintenanceTask.AIR_FILTER -> listOf(MaintenanceItem(MaintenanceJob.AIR_FILTER, listOf(MaintenanceAction.CHANGED)))
+    MaintenanceTask.VALVES -> listOf(MaintenanceItem(MaintenanceJob.VALVES, listOf(MaintenanceAction.VALVES_ADJUSTED)))
+    MaintenanceTask.FORK_OIL -> listOf(MaintenanceItem(MaintenanceJob.FORK, listOf(MaintenanceAction.OIL_CHANGED)))
+    MaintenanceTask.BATTERY -> listOf(MaintenanceItem(MaintenanceJob.BATTERY, listOf(MaintenanceAction.NEW_F)))
+    MaintenanceTask.INSPECTION -> listOf(MaintenanceItem(MaintenanceJob.INSPECTION, listOf(MaintenanceAction.PASSED)))
 }
 
 /** The jobs of an entry; an old single-task record reads as an entry of one job. */
@@ -197,6 +203,12 @@ fun MaintenanceRecord.covers(forTask: MaintenanceTask): Boolean = when (forTask)
     MaintenanceTask.BRAKE_FLUID -> did(MaintenanceJob.BRAKE_FLUID, MaintenanceAction.CHANGED)
     MaintenanceTask.COOLANT -> did(MaintenanceJob.COOLANT, MaintenanceAction.CHANGED)
     MaintenanceTask.GENERAL_SERVICE -> entryPreset == MaintenancePreset.SERVICE
+    MaintenanceTask.SPARK_PLUGS -> did(MaintenanceJob.SPARK_PLUGS, MaintenanceAction.CHANGED_PL)
+    MaintenanceTask.AIR_FILTER -> did(MaintenanceJob.AIR_FILTER, MaintenanceAction.CHANGED, MaintenanceAction.CLEANED)
+    MaintenanceTask.VALVES -> did(MaintenanceJob.VALVES, MaintenanceAction.VALVES_ADJUSTED, MaintenanceAction.CHECKED)
+    MaintenanceTask.FORK_OIL -> did(MaintenanceJob.FORK, MaintenanceAction.OIL_CHANGED)
+    MaintenanceTask.BATTERY -> did(MaintenanceJob.BATTERY, MaintenanceAction.NEW_F)
+    MaintenanceTask.INSPECTION -> did(MaintenanceJob.INSPECTION, MaintenanceAction.PASSED)
 }
 
 /** The reminders this entry resets. */
@@ -223,7 +235,7 @@ private fun Bike.refreshReminders(tasks: Set<MaintenanceTask>): Bike {
         rules = when {
             known -> rules.map { if (it.task == t) it.copy(lastKm = newest?.odometerKm, lastAt = newest?.completedAt) else it }
             newest != null && t.appliesTo(finalDrive, cooling) ->
-                rules + (defaultMaintenanceRules(finalDrive, cooling).firstOrNull { it.task == t } ?: MaintenanceRule(t))
+                rules + (defaultMaintenanceRules(finalDrive, cooling).firstOrNull { it.task == t } ?: genericRule(t) ?: MaintenanceRule(t))
                     .copy(lastKm = newest.odometerKm, lastAt = newest.completedAt)
             else -> rules
         }
