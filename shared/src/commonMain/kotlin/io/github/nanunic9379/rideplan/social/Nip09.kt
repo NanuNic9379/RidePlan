@@ -18,4 +18,10 @@ object Nip09 {
         }
         return NostrDraft(KIND, tags, "")
     }
+
+    /** Asks relays to delete one regular event of yours (a comment): an `e` tag and the `k` of its kind. */
+    fun forEvent(eventId: String, kind: Int): NostrDraft {
+        require(eventId.unhex(32) != null) { "Bad event id" }
+        return NostrDraft(KIND, listOf(listOf("e", eventId), listOf("k", kind.toString())), "")
+    }
 }

@@ -38,13 +38,14 @@ enum class Unpaved(val useTrails: Double, val useTracks: Double, val excludeUnpa
 
 /** The mode's switches, keeping the rider's unpaved and motorroad choices (they are not part of the mode). */
 fun RidingMode.optionsKeeping(current: RouteOptions): RouteOptions =
-    options.copy(unpaved = current.unpaved, avoidMotorroads = current.avoidMotorroads)
+    options.copy(unpaved = current.unpaved, avoidMotorroads = current.avoidMotorroads, byRideDate = current.byRideDate)
 
 /**
  * "Max curves" with unpaved roads avoided can still pick a curvy dirt road over a straight paved
  * one (docs/ROUTING.md: at Max a straight road costs ×7, a curvy dirt road about 2.6). When the
- * computed route has unpaved road in the middle, it is computed again one curves level lower and
- * the rider is told (#9, follow-up 1 of docs/ROUTING.md).
+ * computed route has unpaved road in the middle, it is computed again one curves level lower (and
+ * once more, down to "More", while unpaved road remains: #141) and the rider is told (#9,
+ * follow-up 1 of docs/ROUTING.md).
  */
 object CurvesFallback {
     /** Unpaved road this close to the start or the finish is ignored: the stop is on it. */
@@ -90,16 +91,30 @@ object CurvesFallback {
     )
 
     /**
-     * Computes with [options] and, if needed, once more one level lower; keeps the lower route
+     * Computes with [options] and, if needed, again one and two levels lower; keeps the lower route
      * only if it really has less unpaved road. A failing second try keeps the first route.
      */
     fun route(options: RouteOptions, compute: (RouteOptions) -> ValhallaRoute.Result): Outcome {
         val first = compute(options)
         if (!needsRetry(options, first)) return Outcome(first, options)
-        val lowerOptions = lower(options) ?: return Outcome(first, options)
-        val second = runCatching { compute(lowerOptions) }.getOrNull() ?: return Outcome(first, options)
-        return if (isBetter(first, second)) Outcome(second, lowerOptions, options.curves) else Outcome(first, options)
+        var best = Outcome(first, options)
+        var latest = first
+        // Max, then Lots, then More (#141): the next level is tried only while the route just
+        // computed still has unpaved road in the middle.
+        var next = lower(options)
+        while (next != null && middleM(latest) >= MIN_M) {
+            val tried = next
+            val result = runCatching { compute(tried) }.getOrNull() ?: break
+            if (isBetter(best.result, result)) best = Outcome(result, tried, options.curves)
+            latest = result
+            next = lowerAgain(tried)
+        }
+        return best
     }
+
+    /** One level below the already lowered [options], never under [Curves.SOME]; null at the bottom. */
+    private fun lowerAgain(options: RouteOptions): RouteOptions? =
+        if (options.curves.ordinal > Curves.SOME.ordinal) options.copy(curves = Curves.entries[options.curves.ordinal - 1]) else null
 
     /** [second] avoids at least [MIN_GAIN_M] of the unpaved road of [first]. */
     fun isBetter(first: ValhallaRoute.Result, second: ValhallaRoute.Result): Boolean =

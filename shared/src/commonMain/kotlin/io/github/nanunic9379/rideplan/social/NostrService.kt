@@ -508,6 +508,39 @@ class NostrService(
         }
     }
 
+    /**
+     * Moderation hook (#196): comments and ratings of other riders pass through this before they are
+     * counted or shown. The default shows everything; the moderation feature sets its own.
+     */
+    var contentFilter: FeedbackFilter = FeedbackFilter.AllowAll
+
+    /** Signs [draft] with the connected signer and sends it to [relays]; for what the rider writes in the app (#194, #195). */
+    internal suspend fun signAndPublish(draft: NostrDraft, relays: List<String>): SignedPublish {
+        if (!data.enabled) return SignedPublish.Failed(PublishError.DISABLED)
+        if (checkSigner()) return SignedPublish.Failed(PublishError.SIGNER_GONE)
+        val info = data.signer ?: return SignedPublish.Failed(PublishError.NO_SIGNER)
+        val s = signer ?: return SignedPublish.Failed(PublishError.NO_SIGNER)
+        if (relays.isEmpty()) return SignedPublish.Failed(PublishError.NO_RELAYS)
+        val createdAt = profile.time() / 1000
+        val id = NostrEvent.idOf(draft, info.pubkey, createdAt)
+        val answer = s.sign(draft.toUnsignedJson(createdAt, info.pubkey), id, info)
+            ?: return SignedPublish.Failed(PublishError.CANCELLED)
+        val event = Signing.signedEvent(answer, draft, info.pubkey, createdAt, verifier)
+            ?: return SignedPublish.Failed(PublishError.BAD_SIGNATURE)
+        val results = pool.publish(event, relays)
+        val accepted = results.filterValues { it == PublishResult.ACCEPTED }.keys.toList()
+        if (accepted.isEmpty()) return SignedPublish.Failed(PublishError.NOBODY_ACCEPTED)
+        return SignedPublish.Done(event, accepted, relays.size)
+    }
+
+    /** Events from relays with a valid signature only, with the answers counted. */
+    internal suspend fun fetchVerified(filter: NostrFilter, relays: List<String>, maxEvents: Int): Pair<List<NostrEvent>, Int> {
+        val fetched = pool.fetch(filter, relays, maxEvents)
+        return fetched.events.filter { it.verify(verifier) }.distinctBy { it.id } to fetched.answered
+    }
+
+    internal fun nowMs(): Long = profile.time()
+
     fun setEnabled(on: Boolean) = store.update { it.copy(enabled = on) }
 
     /** The daily check of followed rides (#160). */

@@ -106,6 +106,21 @@ data class SocialData(
     val keyBackup: Boolean = true,
     /** Report, mute and hide (#196): the muted list, who you follow and the reports seen. */
     val moderation: ModerationData = ModerationData(),
+    /** Show the stars of shared rides and let the rider rate them (#194). On by default. */
+    val ratings: Boolean = true,
+    /** Ask for a rating at the next app open after a ride that followed a shared ride (#194). */
+    val askAfterRide: Boolean = true,
+    /** Show and write comments on shared rides (#195). Off = no list and no field. */
+    val comments: Boolean = true,
+    /** Coordinates of the shared rides already asked about: never asked twice for one ride. */
+    val ratingAsked: List<String> = emptyList(),
+    /** The rider's own latest rating of each shared ride, by address, so the page shows it at once. */
+    val myRatings: Map<String, RideRating> = emptyMap(),
+    /** Comments the rider deleted: hidden on this phone at once, whatever the relays do. */
+    val deletedEvents: List<String> = emptyList(),
+) {
+    /** The address of the shared ride behind saved ride [savedId]: followed or published by the rider. */
+    fun rideAddressFor(savedId: String): NostrAddress? = followedFor(savedId)?.address?.takeIf { it.kind == RideEvent.KIND } ?: publishedFor(savedId)?.address
     /** Check the followed rides once a day in the background, on Wi-Fi only (#160). Off by default. */
     val dailyCheck: Boolean = false,
     /** Send relay traffic through a SOCKS proxy such as Orbot/Tor (#161). Off by default. */
