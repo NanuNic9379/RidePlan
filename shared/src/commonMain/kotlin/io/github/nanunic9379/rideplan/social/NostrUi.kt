@@ -128,6 +128,13 @@ import io.github.nanunic9379.rideplan.personal.SettingRow
 import io.github.nanunic9379.rideplan.personal.SettingEntries
 import io.github.nanunic9379.rideplan.resources.emergency_state_off
 import io.github.nanunic9379.rideplan.resources.emergency_state_on
+import io.github.nanunic9379.rideplan.resources.feedback_row_title
+import io.github.nanunic9379.rideplan.resources.feedback_setting_ask
+import io.github.nanunic9379.rideplan.resources.feedback_setting_ask_text
+import io.github.nanunic9379.rideplan.resources.feedback_setting_comments
+import io.github.nanunic9379.rideplan.resources.feedback_setting_comments_text
+import io.github.nanunic9379.rideplan.resources.feedback_setting_ratings
+import io.github.nanunic9379.rideplan.resources.feedback_setting_ratings_text
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.HideZonesOption
 import io.github.nanunic9379.rideplan.ride.RideScreenState
@@ -175,6 +182,14 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
             MaterialTheme.colorScheme.onSecondaryContainer,
             title = stringResource(Res.string.nostr_public_title),
         )
+        SectionLabel(stringResource(Res.string.feedback_row_title))
+        RowGroup {
+            SwitchRow(AppIcons.Star, stringResource(Res.string.feedback_setting_ratings), stringResource(Res.string.feedback_setting_ratings_text), data.ratings, enabled = data.enabled) { nostr.setRatings(it) }
+            GroupDivider()
+            SwitchRow(AppIcons.Check, stringResource(Res.string.feedback_setting_ask), stringResource(Res.string.feedback_setting_ask_text), data.askAfterRide, enabled = data.enabled && data.ratings) { nostr.setAskAfterRide(it) }
+            GroupDivider()
+            SwitchRow(AppIcons.Notes, stringResource(Res.string.feedback_setting_comments), stringResource(Res.string.feedback_setting_comments_text), data.comments, enabled = data.enabled) { nostr.setComments(it) }
+        }
 
         SectionLabel(stringResource(Res.string.nostr_signer))
         val signer = data.signer

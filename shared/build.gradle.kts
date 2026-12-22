@@ -59,6 +59,9 @@ kotlin {
 tasks.withType<Test>().configureEach {
     val fixtures = layout.projectDirectory.dir("src/androidHostTest/fixtures/lean")
     inputs.files(fileTree(fixtures)).withPropertyName("leanFixtures")
+    // The real area outlines read by CrossAreaRealOutlinesTest (#663).
+    inputs.files(rootProject.layout.projectDirectory.file("data/routing-areas.json"), fileTree(rootProject.layout.projectDirectory.dir("data/outlines")))
+        .withPropertyName("areaData")
     systemProperty("rideplan.leanFixtures", fixtures.asFile.absolutePath)
     for (key in listOf("regenerate", "import", "name", "synthetic")) {
         providers.gradleProperty("leanFixtures.$key").orNull?.let { systemProperty("rideplan.leanFixtures.$key", it) }

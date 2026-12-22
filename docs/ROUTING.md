@@ -215,3 +215,8 @@ Not known, needs a real 3 GB device test (the #111 "done when"):
 
 Not done here: the storage cleanup screen (total per area, delete area, offer to delete unused
 cells). It needs a canvas first.
+
+## Ride day and the curves fallback (#150, #141)
+
+- A ride with a saved date sends Valhalla `date_time` (`type` 1, depart at, `YYYY-MM-DDT09:00`, local time of the first stop), so timed zones and conditional closures of that weekday apply. The ride keeps only a day, so a 09:00 start is assumed. Switch: "Route for the ride day" in the route settings (`RouteOptions.byRideDate`, link code `z` when off).
+- `CurvesFallback` goes Max, then Lots, then More while the route just computed still has 300 m or more of unpaved road in the middle; a lower level is kept only if it cuts at least 100 m against the best route so far. The ride sheet names the level used.

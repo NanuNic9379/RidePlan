@@ -15,12 +15,17 @@ data class NostrFilter(
     val d: List<String> = emptyList(),
     val limit: Int? = null,
     val t: List<String> = emptyList(),
+    /** Other tag filters by tag name, e.g. `"a"` or `"A"` (sent as `#a`, `#A`). */
+    val tags: Map<String, List<String>> = emptyMap(),
 ) {
     fun toJson(): String = buildList {
         if (kinds.isNotEmpty()) add("\"kinds\":" + kinds.joinToString(",", "[", "]"))
         if (authors.isNotEmpty()) add("\"authors\":" + authors.joinToString(",", "[", "]", transform = NostrDraft::quote))
         if (d.isNotEmpty()) add("\"#d\":" + d.joinToString(",", "[", "]", transform = NostrDraft::quote))
         if (t.isNotEmpty()) add("\"#t\":" + t.joinToString(",", "[", "]", transform = NostrDraft::quote))
+        tags.forEach { (name, values) ->
+            if (values.isNotEmpty()) add(NostrDraft.quote("#$name") + ":" + values.joinToString(",", "[", "]", transform = NostrDraft::quote))
+        }
         limit?.let { add("\"limit\":$it") }
     }.joinToString(",", "{", "}")
 

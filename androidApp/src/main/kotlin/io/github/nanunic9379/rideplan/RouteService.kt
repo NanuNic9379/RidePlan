@@ -709,6 +709,7 @@ class RouteService(context: Context) {
                                 stops, options, language, heading, ride.avoid.map { it.area },
                                 alternatives = if (withAlternatives) 2 else 0,
                                 highwayBias = highwayBias,
+                                day = ride.date,
                             ),
                         )
                     } catch (e: ValhallaException) {

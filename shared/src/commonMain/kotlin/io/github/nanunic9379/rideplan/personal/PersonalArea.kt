@@ -133,6 +133,7 @@ fun PersonalArea(
                     Dest.KeyRestore -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeyRestorePage(it, rides, platform.keyBackup) }
                     Dest.KeyAdvanced -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeyAdvancedPage(it, rides, platform.keyBackup) }
                     Dest.TrackMode -> io.github.nanunic9379.rideplan.track.TrackModePage(store, rides, navigation, platform?.fetchCircuit)
+                    is Dest.SharedRide -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.SharedRidePage(it, store, rides, top.id, snackbar) }
                 }
             }
         } else {
