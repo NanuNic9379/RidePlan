@@ -47,4 +47,8 @@
     <string name="room_share_notification_extend">+1 hour</string>
     <string name="maintenance_channel">Maintenance</string>
     <string name="maintenance_open">Open</string>
+    <string name="followed_rides_channel">Followed rides</string>
+    <string name="followed_rides_title">A followed ride has a new version</string>
+    <string name="followed_rides_one">“%1$s” has a new version. Open it to update.</string>
+    <string name="followed_rides_many">%1$d followed rides have a new version. Open them to update.</string>
 </resources>

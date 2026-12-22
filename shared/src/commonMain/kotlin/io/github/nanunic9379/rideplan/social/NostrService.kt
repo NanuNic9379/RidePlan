@@ -69,6 +69,9 @@ sealed interface FollowOutcome {
     data class NeedsRelayApproval(val relay: String) : FollowOutcome
 }
 
+/** A followed ride that has a newer version than the one on the phone. */
+data class FollowedCheck(val savedId: String, val version: Int)
+
 /** Result of importing a public photographer spot by its `naddr`. */
 sealed interface FollowPhotoSpotOutcome {
     data class Imported(val spot: PhotoSpot) : FollowPhotoSpotOutcome
@@ -431,17 +434,26 @@ class NostrService(
         }
         val readRelays = (relays + authorList.orEmpty()).distinct().take(Relays.MAX * 2)
         val fetched = pool.fetch(NostrFilter.of(address), readRelays)
+        return settle(address, savedId, known, fetched.events, fetched.answered > 0)
+    }
+
+    /**
+     * What a check found, as the outcome for one ride. With [apply] false nothing is saved (the
+     * background check only looks): a newer version is reported but the ride stays as it is.
+     */
+    private fun settle(address: NostrAddress, savedId: String?, known: FollowedRide?, events: List<NostrEvent>, answered: Boolean, apply: Boolean = true): FollowOutcome {
         val current = savedId?.let { id -> profile.data.rides.firstOrNull { it.id == id }?.version }
         val now = profile.time()
-        return when (val outcome = RideUpdates.pick(address, fetched.events, fetched.answered > 0, current, verifier)) {
+        return when (val outcome = RideUpdates.pick(address, events, answered, current, verifier)) {
             RideUpdates.Outcome.NoAnswer -> FollowOutcome.NoAnswer
             RideUpdates.Outcome.NotFound -> FollowOutcome.NotFound
             is RideUpdates.Outcome.UpToDate -> {
                 val id = savedId ?: return FollowOutcome.NotFound
-                remember(address, id, known, outcome.best, now)
+                if (apply) remember(address, id, known, outcome.best, now)
                 FollowOutcome.UpToDate(id, current?.number ?: outcome.best.version.number)
             }
             is RideUpdates.Outcome.Newer -> {
+                if (!apply) return FollowOutcome.Updated(savedId ?: return FollowOutcome.NotFound, outcome.best.version.number)
                 var newId = savedId
                 profile.update { p ->
                     val (d, id) = p.receive(outcome.best.shared.ride, now)
@@ -452,6 +464,26 @@ class NostrService(
                 remember(address, id, known, outcome.best, now)
                 FollowOutcome.Updated(id, outcome.best.version.number)
             }
+        }
+    }
+
+    /**
+     * Checks every followed ride with one connection and one REQ per relay (#161), and says which
+     * have a newer version. Only the rider's own relays and the hints they approved are used, and
+     * the rides are not changed: the rider opens one to receive it. Used by the daily check (#160).
+     */
+    suspend fun checkFollowed(): List<FollowedCheck> {
+        val d = data
+        if (!d.enabled) return emptyList()
+        val rides = d.followed.filter { f -> profile.data.rides.any { it.id == f.savedId } }
+        if (rides.isEmpty()) return emptyList()
+        val relays = rides.flatMap { Relays.forReading(d.relays, it.hints, d.approvedRelayHints) }.distinct().take(Relays.MAX * 2)
+        if (relays.isEmpty()) return emptyList()
+        val fetched = pool.fetchAll(rides.map { NostrFilter.of(it.address) }, relays)
+        return rides.mapNotNull { f ->
+            val mine = fetched.events.filter { it.pubkey == f.pubkey && it.tag("d") == f.d }
+            val outcome = settle(f.address, f.savedId, f, mine, fetched.answered > 0, apply = false)
+            (outcome as? FollowOutcome.Updated)?.let { FollowedCheck(f.savedId, it.version) }
         }
     }
 
@@ -474,6 +506,15 @@ class NostrService(
     }
 
     fun setEnabled(on: Boolean) = store.update { it.copy(enabled = on) }
+
+    /** The daily check of followed rides (#160). */
+    fun setDailyCheck(on: Boolean) = store.update { it.copy(dailyCheck = on) }
+
+    /** Relay traffic through a SOCKS proxy such as Orbot (#161). */
+    fun setProxyEnabled(on: Boolean) = store.update { it.copy(proxyEnabled = on) }
+
+    /** Keeps what was typed, even half-finished; [SocialData.relayProxy] says whether it is usable. */
+    fun setProxy(host: String, port: Int) = store.update { it.copy(proxyHost = host.trim().take(253), proxyPort = port) }
 
     /** False when [text] is not a valid relay, is already there, or the list is full. */
     fun addRelay(text: String): Boolean {

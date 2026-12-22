@@ -49,6 +49,13 @@ import io.github.nanunic9379.rideplan.resources.nostr_check
 import io.github.nanunic9379.rideplan.resources.nostr_checking
 import io.github.nanunic9379.rideplan.resources.nostr_connect
 import io.github.nanunic9379.rideplan.resources.nostr_disconnect
+import io.github.nanunic9379.rideplan.resources.nostr_daily_check
+import io.github.nanunic9379.rideplan.resources.nostr_daily_check_text
+import io.github.nanunic9379.rideplan.resources.nostr_proxy
+import io.github.nanunic9379.rideplan.resources.nostr_proxy_host
+import io.github.nanunic9379.rideplan.resources.nostr_proxy_invalid
+import io.github.nanunic9379.rideplan.resources.nostr_proxy_port
+import io.github.nanunic9379.rideplan.resources.nostr_proxy_text
 import io.github.nanunic9379.rideplan.resources.nostr_enable
 import io.github.nanunic9379.rideplan.resources.nostr_enable_text
 import io.github.nanunic9379.rideplan.resources.nostr_err_bad_signature
@@ -255,6 +262,9 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
 
         SectionLabel(stringResource(Res.string.nostr_follow_title))
         FollowBox(nostr, rides, enabled = data.enabled)
+        RowGroup {
+            SwitchRow(AppIcons.Wifi, stringResource(Res.string.nostr_daily_check), stringResource(Res.string.nostr_daily_check_text), data.dailyCheck) { nostr.setDailyCheck(it) }
+        }
         // The technical options, one tap away (#522): the relays and the relay list.
         var advanced by remember { mutableStateOf(false) }
         RowGroup {
@@ -346,6 +356,33 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
                 ) { Icon(AppIcons.Add, contentDescription = stringResource(Res.string.nostr_add_relay)) }
             }
             TextButton(onClick = { nostr.resetRelays() }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.nostr_relays_reset)) }
+            RowGroup {
+                SwitchRow(AppIcons.Shield, stringResource(Res.string.nostr_proxy), stringResource(Res.string.nostr_proxy_text), data.proxyEnabled) { nostr.setProxyEnabled(it) }
+            }
+            if (data.proxyEnabled) {
+                var hostText by remember { mutableStateOf(data.proxyHost) }
+                var portText by remember { mutableStateOf(data.proxyPort.toString()) }
+                val invalid = data.relayProxy == null
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = hostText,
+                        onValueChange = { hostText = it; nostr.setProxy(it, portText.toIntOrNull() ?: 0) },
+                        label = { Text(stringResource(Res.string.nostr_proxy_host)) },
+                        singleLine = true,
+                        isError = invalid,
+                        supportingText = if (invalid) ({ Text(stringResource(Res.string.nostr_proxy_invalid)) }) else null,
+                        modifier = Modifier.weight(2f),
+                    )
+                    OutlinedTextField(
+                        value = portText,
+                        onValueChange = { v -> portText = v.filter(Char::isDigit).take(5); nostr.setProxy(hostText, portText.toIntOrNull() ?: 0) },
+                        label = { Text(stringResource(Res.string.nostr_proxy_port)) },
+                        singleLine = true,
+                        isError = invalid,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }

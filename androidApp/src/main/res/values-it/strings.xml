@@ -46,4 +46,8 @@
     <string name="room_share_notification_extend">+1 ora</string>
     <string name="maintenance_channel">Manutenzione</string>
     <string name="maintenance_open">Apri</string>
+    <string name="followed_rides_channel">Giri seguiti</string>
+    <string name="followed_rides_title">Un giro seguito ha una nuova versione</string>
+    <string name="followed_rides_one">«%1$s» ha una nuova versione. Aprilo per aggiornarlo.</string>
+    <string name="followed_rides_many">%1$d giri seguiti hanno una nuova versione. Aprili per aggiornarli.</string>
 </resources>

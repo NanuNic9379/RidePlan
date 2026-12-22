@@ -62,6 +62,21 @@ data class FollowedRide(
     val address: NostrAddress get() = NostrAddress(kind, pubkey, d, hints)
 }
 
+/** A SOCKS5 proxy for relay traffic (#161); the relay name is sent to the proxy, not resolved on the phone. */
+data class RelayProxy(val host: String, val port: Int) {
+    companion object {
+        const val DEFAULT_HOST = "127.0.0.1"
+        /** Orbot's SOCKS port. */
+        const val DEFAULT_PORT = 9050
+
+        fun of(host: String, port: Int): RelayProxy? {
+            val h = host.trim()
+            if (h.isEmpty() || h.any { it.isWhitespace() || it == '/' || it == '@' } || port !in 1..65535) return null
+            return RelayProxy(h, port)
+        }
+    }
+}
+
 /**
  * Nostr settings and state (#3). [enabled] is off by default: until the user turns it on, and
  * then until they tap Publish or check a ride, nothing goes to any relay.
@@ -89,7 +104,16 @@ data class SocialData(
     val authors: List<AuthorProfile> = emptyList(),
     /** Show the backup and restore entries of the key kept on this phone (#96). On by default. */
     val keyBackup: Boolean = true,
+    /** Check the followed rides once a day in the background, on Wi-Fi only (#160). Off by default. */
+    val dailyCheck: Boolean = false,
+    /** Send relay traffic through a SOCKS proxy such as Orbot/Tor (#161). Off by default. */
+    val proxyEnabled: Boolean = false,
+    val proxyHost: String = RelayProxy.DEFAULT_HOST,
+    val proxyPort: Int = RelayProxy.DEFAULT_PORT,
 ) {
+    /** The proxy to use, or null when it is off or its address is not usable: never a silent direct fallback while on. */
+    val relayProxy: RelayProxy? get() = if (proxyEnabled) RelayProxy.of(proxyHost, proxyPort) else null
+
     fun authorFor(pubkey: String): AuthorProfile? = authors.firstOrNull { it.pubkey == pubkey }
     fun withAuthor(a: AuthorProfile) = copy(authors = (listOf(a) + authors.filter { it.pubkey != a.pubkey }).take(MAX_AUTHORS))
 
