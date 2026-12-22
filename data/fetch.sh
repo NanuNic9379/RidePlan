@@ -11,6 +11,9 @@
 #   once for the next one, and a round that tried them all waits before the next: FETCH_DELAY
 #   (30 s), 60 s, 120 s... up to FETCH_TRIES (5) rounds. The log says which source gave the file;
 # * a partial file is resumed (curl -C -) only from the source that wrote it;
+# * a source written A+B (a mirror that has the extract only in pieces, #666) is fetched piece by piece, each
+#   piece checked against its own .md5, and merged with osmium merge; the date of the first piece is
+#   left in OUT.date (a merged file has none);
 # * MD5: the checksum published next to the extract (SOURCE.md5), checked on the source used. A mirror
 #   must publish one when MD5 is not none. A file that does not match is deleted and fetched again.
 #   "optional": a missing .md5 on the first source is not an error, a wrong one still is.
@@ -53,19 +56,54 @@ check_md5() {
   echo "checksum ok: $out"
 }
 
+# A source A+B+...: every piece downloaded (resumed from its own partial file) and checked, then merged into $out.
+# Returns a curl exit code, 1 for a failed merge, 2 for a wrong checksum. Needs osmium (the workflow installs it).
+fetch_pieces() {
+  local pieces piece i=0 files=() rc=0 want got
+  IFS=+ read -r -a pieces <<< "$1"
+  for piece in "${pieces[@]}"; do
+    i=$((i + 1))
+    files+=("$out.piece$i")
+    [ -e "$out.piece$i.ok" ] && continue  # checked in an earlier round
+    curl "${curl_args[@]}" -C - -o "$out.piece$i" "$piece" || return $?
+    if [ "$md5" != none ]; then
+      curl "${curl_args[@]}" -o "$out.md5" "$piece.md5" || { rc=$?; rm -f "$out.md5"; echo "cannot download $piece.md5 (curl $rc)"; return "$rc"; }
+      want=$(cut -d' ' -f1 "$out.md5" | tr -d '\r\n'); got=$(md5sum "$out.piece$i" | cut -d' ' -f1)
+      rm -f "$out.md5"
+      if [ "$want" != "$got" ]; then
+        echo "checksum differs for $piece (want $want, got $got)"
+        rm -f "$out.piece$i"
+        return 2
+      fi
+    fi
+    touch "$out.piece$i.ok"
+  done
+  osmium fileinfo -g header.option.osmosis_replication_timestamp "${files[0]}" > "$out.date" 2> /dev/null || rm -f "$out.date"
+  osmium merge "${files[@]}" -o "$out" --overwrite || { rm -f "$out"; return 1; }
+  rm -f "${files[@]}" "$out".piece*.ok
+  echo "checksums ok: ${#files[@]} pieces merged into $out"
+}
+
 wait_s=$delay
 part_src=  # the source that wrote the file now on disk
 have=0     # 1: that file is complete, only its checksum is still missing
 started=$SECONDS
-rm -f "$out"  # a file left by an earlier step is never trusted
+rm -f "$out" "$out".piece* "$out.date"  # a file left by an earlier step is never trusted
 for round in $(seq 1 "$tries"); do
   idx=0
   for src in $sources; do
     idx=$((idx + 1))
     [ "$src" = "$part_src" ] || { rm -f "$out"; part_src=; have=0; }
     rc=0
-    if [ "$have" = 0 ]; then curl "${curl_args[@]}" -C - -o "$out" "$src" || rc=$?; fi
-    if [ "$rc" = 0 ]; then
+    if [ "$have" = 0 ]; then
+      if [[ $src == *+* ]]; then fetch_pieces "$src" || rc=$?; else curl "${curl_args[@]}" -C - -o "$out" "$src" || rc=$?; fi
+    fi
+    if [ "$rc" = 0 ] && [[ $src == *+* ]]; then
+      secs=$((SECONDS - started)); echo "downloaded $out from $src in ${secs} s"
+      exit 0  # the pieces were checked one by one
+    elif [ "$rc" = 2 ] && [[ $src == *+* ]]; then
+      echo "round $round/$tries: $src has a wrong piece, next source"; part_src=
+    elif [ "$rc" = 0 ]; then
       secs=$((SECONDS - started)); bytes=$(wc -c < "$out" | tr -d ' ')
       # Time and speed of every download (#657), to compare sources and runs.
       echo "downloaded $out from $src: $bytes bytes in ${secs} s ($((bytes / 1048576 / (secs > 0 ? secs : 1))) MB/s)"

@@ -29,6 +29,8 @@ as with any web page, the phone's IP address and the time of the request.
 | You follow a ride on Nostr and open or check it | Your relays and the relays named in its address | The address of the ride (author key and ride id) |
 | You publish a photo spot on Nostr | The Nostr relays in your list | Its exact coordinates, only the name, description and photo link you selected, and your Nostr public key: **public** |
 | You import a photo spot from Nostr | Your relays and the relays named in its address | The spot address (author key and spot id) |
+| You send a report from the ⋮ menu of something shared | The Nostr relays in your list | A NIP-56 report (kind 1984) naming the item, its author, the reason and your Nostr public key: **public** |
+| Hiding what people you follow reported (on by default; Settings, Publish on Nostr, Moderation) | The Nostr relays in your list | Your own contact list and the reports of the people in it are read; nothing of yours is sent. Muting, and hiding one item, happen only on the phone and are never published |
 | You open or navigate a ride that has a ride group and relays configured | The Nostr relays in your list | A subscription to the group's rotating topic tag, to receive your friends' positions: no position of yours |
 | You turn on "Share my position with the group" during navigation (off by default) | The Nostr relays in your list | Your position about every 15-60 s, **end-to-end encrypted** with the group key: relays see only an unreadable message, its time and size, a throwaway key and the topic tag |
 

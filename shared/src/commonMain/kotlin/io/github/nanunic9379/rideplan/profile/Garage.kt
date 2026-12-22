@@ -463,6 +463,12 @@ data class AppSettings(
      * [io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile.id]; unknown reads as Essential.
      */
     val rideDisplayProfile: String = "essential",
+    /**
+     * The rider's own copies of the Ride Display screens (#641), versioned text read by
+     * [io.github.nanunic9379.rideplan.cockpit.RideLayoutBook.decode]. Blank = nothing changed.
+     * The factory layouts are code and never stored here.
+     */
+    val rideDisplayLayouts: String = "",
 )
 
 /** Whether the riding trends (#296) are shown: as set, otherwise on with curves and lean. */

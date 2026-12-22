@@ -23,7 +23,11 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.nanunic9379.rideplan.cockpit.CockpitInput
 import io.github.nanunic9379.rideplan.cockpit.CockpitSnapshotProvider
 import io.github.nanunic9379.rideplan.cockpit.NavInput
+import io.github.nanunic9379.rideplan.cockpit.RideDisplayItem
 import io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile
+import io.github.nanunic9379.rideplan.cockpit.RideLayouts
+import io.github.nanunic9379.rideplan.cockpit.RideSize
+import io.github.nanunic9379.rideplan.cockpit.RideSlot
 import io.github.nanunic9379.rideplan.live.FriendView
 import io.github.nanunic9379.rideplan.nav.NavUpdate
 import io.github.nanunic9379.rideplan.nav.PlacedManeuver
@@ -53,6 +57,8 @@ import io.github.nanunic9379.rideplan.ride.SharePreview
 import io.github.nanunic9379.rideplan.ride.SharePreviewText
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.TurnSign
+import io.github.nanunic9379.rideplan.social.HiddenContentPreview
+import io.github.nanunic9379.rideplan.social.ModerationReportPreview
 import io.github.nanunic9379.rideplan.ui.RidePlanTheme
 import io.github.nanunic9379.rideplan.update.UpdateBanner
 import io.github.nanunic9379.rideplan.update.UpdateUi
@@ -135,6 +141,40 @@ abstract class ScreenshotCases {
         }
     }
 
+    /** A rider's own copy of Touring (#641): a compact stop, the limit sign, an extended speed that takes the arrival slot. */
+    @Test
+    fun rideDisplayCustomLayout() {
+        val turn = Maneuver(10, "Turn right.", 30, 50, km = 2.0, seconds = 200.0, verbalAlert = "Turn right.")
+        val update = NavUpdate(
+            position = LatLon(45.0, 9.0), onRoute = true, offRoute = false, offsetM = 0.0, alongM = 1000.0, remainingM = 18_000.0,
+            remainingSeconds = 2880.0, next = PlacedManeuver(1, turn, 1300.0), distanceToNextM = 300.0, then = null,
+            speedMps = 62 / 3.6, speedLimitKmh = 70, bearing = 0.0, announcements = emptyList(), reroute = false, finished = false, lastArrival = null,
+        )
+        val stop = StopMark(1, Stop("Bar Alpina", LatLon(45.1, 9.0)), 8000.0, arrival = true, finish = false)
+        val nav = NavInput(update = update, fixAgeMs = 0L, nextStop = stop, nextStopSeconds = 420.0, pauseMinutes = 0, rangeLeftKm = 140.0, paused = false)
+        val snapshot = CockpitSnapshotProvider.build(CockpitInput(10_000L, nav))
+        var layout = RideLayouts.default(RideDisplayProfile.TOURING)
+        layout = RideLayouts.resize(layout, RideSlot.TOP_START, RideSize.COMPACT)
+        layout = RideLayouts.place(layout, RideSlot.TOP_END, RideDisplayItem.SPEED_LIMIT)
+        layout = RideLayouts.resize(layout, RideSlot.BOTTOM_START, RideSize.EXTENDED)
+        composeRule.setContent {
+            RidePlanTheme(dark = true) {
+                val h = 891.dp
+                Box(Modifier.size(411.dp, h).background(Color(0xFF111111))) {
+                    Box(Modifier.fillMaxWidth().padding(8.dp)) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma", compact = false) }
+                    Box(Modifier.fillMaxSize().padding(8.dp)) {
+                        RideDisplayLayer(
+                            snapshot, RideDisplayProfile.TOURING, landscape = false, gpsLost = false, height = h - 16.dp,
+                            onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, layout = layout,
+                        )
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/ride-display-custom-$lang.png", TOLERANCE)
+    }
+
     /** The group panel of the Ride Display: leader star, behind, faded and dashed row for a rider with no news. */
     @Test
     fun rideDisplayGroupPanel() {
@@ -176,6 +216,12 @@ abstract class ScreenshotCases {
 
     @Test
     fun rideKnow() = variants("ride-know") { RideKnowPreview() }
+
+    @Test
+    fun moderationReport() = variants("moderation-report") { ModerationReportPreview() }
+
+    @Test
+    fun hiddenContent() = variants("hidden-content") { HiddenContentPreview() }
 
     @Test
     fun planTopBarIconButtonsAreLabelled() {

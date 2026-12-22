@@ -86,6 +86,10 @@ import io.github.nanunic9379.rideplan.cockpit.CockpitState
 import io.github.nanunic9379.rideplan.cockpit.CockpitUpdatePolicy
 import io.github.nanunic9379.rideplan.cockpit.RideDisplayItem
 import io.github.nanunic9379.rideplan.cockpit.RideDisplayLayout
+import io.github.nanunic9379.rideplan.cockpit.RideLayouts
+import io.github.nanunic9379.rideplan.cockpit.RideScreenLayout
+import io.github.nanunic9379.rideplan.cockpit.RideSize
+import io.github.nanunic9379.rideplan.cockpit.RideSlot
 import io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile
 import io.github.nanunic9379.rideplan.cockpit.chipState
 import io.github.nanunic9379.rideplan.cockpit.cockpitNav
@@ -250,6 +254,8 @@ private fun RideChip(
     sub: Color = RideInk.Label,
     detailColor: Color? = null,
     detailLines: Int = 1,
+    /** Only the value (#641): no name above it and no words under it; the spoken text keeps them. */
+    compact: Boolean = false,
 ) {
     // A long figure ("3:54 AM") takes a smaller size rather than being cut.
     val figureSize = if (figure.length > 5 && figureSize > 30) 30 else figureSize
@@ -275,7 +281,7 @@ private fun RideChip(
         contentColor = if (old) ink.copy(alpha = 0.78f) else ink,
     ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
-            Text(label, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = sub), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!compact) Text(label, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = sub), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.Bottom) {
                 if (tilde && state != ChipState.UNAVAILABLE) Text("~", style = TabularFigures.merge(TextStyle(fontSize = (figureSize * 0.6f).sp, fontWeight = FontWeight.ExtraBold)))
                 Text(
@@ -285,7 +291,7 @@ private fun RideChip(
                 )
             }
             val line = if (state == ChipState.UNAVAILABLE) detail ?: words else detail ?: words.takeIf { tilde }
-            if (line != null) Text(line, style = TabularFigures.merge(TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = detailColor ?: sub)), maxLines = detailLines, overflow = TextOverflow.Ellipsis)
+            if (line != null && !compact) Text(line, style = TabularFigures.merge(TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = detailColor ?: sub)), maxLines = detailLines, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -302,7 +308,18 @@ private fun arrivalClock(seconds: Double, pauseMinutes: Int, ageMs: Long?): Stri
 }
 
 @Composable
-private fun SpeedChip(snapshot: CockpitSnapshot, gpsLost: Boolean, modifier: Modifier = Modifier, showLimit: Boolean = true, figure: Int = 56, limitSize: androidx.compose.ui.unit.Dp = 80.dp) {
+private fun SpeedChip(
+    snapshot: CockpitSnapshot,
+    gpsLost: Boolean,
+    modifier: Modifier = Modifier,
+    showLimit: Boolean = true,
+    figure: Int = 56,
+    limitSize: androidx.compose.ui.unit.Dp = 80.dp,
+    /** Null = fills the width given (an extended chip, #641). */
+    chipWidth: androidx.compose.ui.unit.Dp? = 148.dp,
+    compact: Boolean = false,
+) {
+    val widthMod = if (chipWidth == null) Modifier.fillMaxWidth() else Modifier.width(chipWidth)
     val units = LocalUnits.current
     val speed = snapshot.speedMps
     val limit = snapshot.speedLimitKmh
@@ -317,31 +334,31 @@ private fun SpeedChip(snapshot: CockpitSnapshot, gpsLost: Boolean, modifier: Mod
                 shape = Radius.Card,
                 color = if (over) RideInk.Over else RideInk.Glass,
                 contentColor = Color.White,
-                modifier = Modifier.width(148.dp).border(BorderStroke(2.dp, if (over) Color.White else RideInk.Line), Radius.Card)
+                modifier = widthMod.border(BorderStroke(2.dp, if (over) Color.White else RideInk.Line), Radius.Card)
                     .semantics(mergeDescendants = true) { contentDescription = "$speedLabel ${shown.speed} $unit" },
             ) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                    Text(stringResource(Res.string.ride_display_chip_speed), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = RideInk.Label))
+                    if (!compact) Text(stringResource(Res.string.ride_display_chip_speed), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = RideInk.Label))
                     Text(
                         "${shown.speed}",
                         style = TabularFigures.merge(TextStyle(fontSize = figure.sp, fontWeight = FontWeight.ExtraBold, lineHeight = (figure + 2).sp)),
                         maxLines = 1,
                     )
-                    Text(unit, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = RideInk.Label))
+                    if (!compact) Text(unit, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = RideInk.Label))
                 }
             }
         } else {
             RideChip(
-                stringResource(Res.string.ride_display_chip_speed), "—", ChipState.UNAVAILABLE, Modifier.width(148.dp),
+                stringResource(Res.string.ride_display_chip_speed), "—", ChipState.UNAVAILABLE, widthMod,
                 detail = if (gpsLost || speed.state == CockpitState.UNAVAILABLE) stringResource(Res.string.ride_display_no_gps) else null,
-                figureSize = 40,
+                figureSize = 40, compact = compact,
             )
         }
     }
 }
 
 @Composable
-private fun ArrivalChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier, figure: Int = 38) {
+private fun ArrivalChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier, figure: Int = 38, compact: Boolean = false) {
     val eta = snapshot.eta
     val info = eta.value
     val label = stringResource(Res.string.ride_display_chip_arrival)
@@ -356,17 +373,17 @@ private fun ArrivalChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier
         durationText(info.remainingSeconds),
         snapshot.remainingM.value?.let { distanceText(it) },
     ).joinToString(" · ")
-    RideChip(label, clock, state, modifier.width(170.dp), detail = if (state == ChipState.STALE) seenText(age) else left, figureSize = figure)
+    RideChip(label, clock, state, modifier.width(170.dp), detail = if (state == ChipState.STALE) seenText(age) else left, figureSize = figure, compact = compact)
 }
 
 @Composable
-private fun NextStopChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier, wide: Boolean = false) {
+private fun NextStopChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier, wide: Boolean = false, compact: Boolean = false) {
     val stop = snapshot.nextStop
     val info = stop.value
     val label = stringResource(Res.string.ride_display_chip_next_stop)
     val width = Modifier.width(if (wide) 170.dp else 146.dp)
     if (info == null) {
-        RideChip(label, "—", ChipState.UNAVAILABLE, modifier.then(width))
+        RideChip(label, "—", ChipState.UNAVAILABLE, modifier.then(width), compact = compact)
         return
     }
     val state = stop.chipState()
@@ -383,33 +400,33 @@ private fun NextStopChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifie
         NavEta.Status.EARLY -> Color(0xFF7BD88F)
         else -> null
     }
-    RideChip(label, info.name ?: "#${info.number}", state, modifier.then(width), detail = detail, figureSize = 21, detailColor = tint, detailLines = 2)
+    RideChip(label, info.name ?: "#${info.number}", state, modifier.then(width), detail = detail, figureSize = 21, detailColor = tint, detailLines = 2, compact = compact)
 }
 
 @Composable
-private fun RangeChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier, wide: Boolean = false, figure: Int = 30) {
+private fun RangeChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier, wide: Boolean = false, figure: Int = 30, compact: Boolean = false) {
     val range = snapshot.rangeLeftKm
     val km = range.value
     val label = stringResource(Res.string.ride_display_chip_range)
     if (km == null) {
-        RideChip(label, "—", ChipState.UNAVAILABLE, modifier)
+        RideChip(label, "—", ChipState.UNAVAILABLE, modifier, compact = compact)
         return
     }
     val state = range.chipState()
     RideChip(
         label, distanceText(km * 1000.0), state, modifier.width(if (wide) 160.dp else 150.dp),
         detail = if (state == ChipState.STALE) seenText(range.ageMs(snapshot.atMs)) else null,
-        figureSize = figure, tilde = true,
+        figureSize = figure, tilde = true, compact = compact,
     )
 }
 
 @Composable
-private fun GroupChip(snapshot: CockpitSnapshot, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun GroupChip(snapshot: CockpitSnapshot, onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val group = snapshot.group
     val info = group.value
     val label = stringResource(Res.string.ride_display_chip_group)
     if (info == null) {
-        RideChip(label, "—", ChipState.UNAVAILABLE, modifier)
+        RideChip(label, "—", ChipState.UNAVAILABLE, modifier, compact = compact)
         return
     }
     val state = group.chipState()
@@ -422,7 +439,7 @@ private fun GroupChip(snapshot: CockpitSnapshot, onClick: () -> Unit, modifier: 
     RideChip(
         label, "${info.total}", state,
         modifier.width(170.dp).heightIn(min = RideTouch).clickable(role = Role.Button, onClickLabel = stringResource(Res.string.ride_display_group_riders, info.total), onClick = onClick),
-        detail = detail, figureSize = 44,
+        detail = detail, figureSize = 44, compact = compact,
     )
 }
 
@@ -466,9 +483,10 @@ internal fun GpsLostPill(session: NavigationSession, snapshot: CockpitSnapshot, 
 }
 
 /**
- * The Ride Display layer over the map (#638): chips for [profile] on the two edges, "Change" and
- * "Menu" at the bottom. Nothing in the middle: the map, the route and the arrow stay free. In
- * [landscape] the controls sit at the right corner and the chips on the two short sides.
+ * The Ride Display layer over the map (#638): the four slots of [layout] on the two edges, "Change"
+ * and "Menu" at the bottom (#641). Nothing in the middle: the map, the route and the arrow stay
+ * free. In [landscape] the controls sit at the right corner and the chips on the two short sides.
+ * An extended chip takes the slot beside it; a covered slot draws nothing.
  */
 @Composable
 fun BoxScope.RideDisplayLayer(
@@ -476,15 +494,18 @@ fun BoxScope.RideDisplayLayer(
     profile: RideDisplayProfile,
     landscape: Boolean,
     gpsLost: Boolean,
-    /** Height of the screen area: the stop and range chips sit at the design's fractions of it. */
+    /** Height of the screen area: the top chips sit at the design's fractions of it. */
     height: androidx.compose.ui.unit.Dp,
     onChange: () -> Unit,
     onMenu: () -> Unit,
     onGroup: () -> Unit,
     /** Shown above the controls only while the map is not following the rider. */
     onRecenter: (() -> Unit)?,
+    /** What the slots hold: the factory layout of [profile] unless the rider made a copy (#641). */
+    layout: RideScreenLayout = RideLayouts.default(profile),
 ) {
-    val items = RideDisplayLayout.items(profile, snapshot)
+    val covered = RideLayouts.covered(layout)
+    val limitPlaced = RideDisplayItem.SPEED_LIMIT in layout.items
     val bottomRoom = RideTouch + 16.dp
     val name = stringResource(profile.nameRes())
     val changeLabel = stringResource(Res.string.ride_display_change, name)
@@ -502,21 +523,28 @@ fun BoxScope.RideDisplayLayer(
             }
         }
     }
+    /** The chip of one slot; nothing for an empty or covered slot or a value with nothing to say. */
+    @Composable
+    fun Slot(slot: RideSlot, modifier: Modifier = Modifier) {
+        val config = layout[slot]
+        val item = config.item ?: return
+        if (slot in covered || !RideLayouts.visible(item, snapshot)) return
+        RideSlotChip(item, config.size, snapshot, gpsLost, onGroup, landscape, limitPlaced, modifier)
+    }
     if (landscape) {
-        // The design's landscape (844 x 390): range and limit sign on the left under the banner, speed
-        // at the bottom left; arrival, stop and group on the right; the buttons at the bottom right.
-        // The middle, where the road climbs, stays free.
+        // The design's landscape (844 x 390): the left slots under the banner and at the bottom, the
+        // right ones stacked under the banner; the buttons at the bottom right. The middle, where the road climbs, stays free.
         Column(Modifier.align(Alignment.TopStart).padding(top = 80.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (RideDisplayItem.RANGE in items) RangeChip(snapshot, Modifier, wide = true, figure = 26)
-            if (RideDisplayItem.SPEED in items) SpeedLimit(snapshot, 70.dp)
+            Slot(RideSlot.TOP_START)
+            // As in the design, the limit sign sits apart from the speed here, unless a slot holds it.
+            if (!limitPlaced && RideDisplayItem.SPEED in layout.items) SpeedLimit(snapshot, 70.dp)
         }
         Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (RideDisplayItem.SPEED in items) SpeedChip(snapshot, gpsLost, showLimit = false, figure = 52)
+            Slot(RideSlot.BOTTOM_START)
         }
         Column(Modifier.align(Alignment.TopEnd).padding(top = 80.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
-            if (RideDisplayItem.GROUP in items) GroupChip(snapshot, onGroup)
-            if (RideDisplayItem.ARRIVAL in items) ArrivalChip(snapshot, figure = 34)
-            if (RideDisplayItem.NEXT_STOP in items) NextStopChip(snapshot, wide = true)
+            Slot(RideSlot.TOP_END)
+            Slot(RideSlot.BOTTOM_END)
         }
         Column(Modifier.align(Alignment.BottomEnd), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
             if (onRecenter != null) {
@@ -528,23 +556,11 @@ fun BoxScope.RideDisplayLayer(
         }
         return
     }
-    Column(
-        Modifier.align(Alignment.BottomStart).padding(bottom = bottomRoom),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (RideDisplayItem.SPEED in items) SpeedChip(snapshot, gpsLost)
-    }
-    Column(
-        Modifier.align(Alignment.BottomEnd).padding(bottom = bottomRoom),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.End,
-    ) {
-        if (RideDisplayItem.GROUP in items) GroupChip(snapshot, onGroup)
-        if (RideDisplayItem.ARRIVAL in items) ArrivalChip(snapshot)
-    }
-    // The corridor in front of the arrow stays free: the stop chip is on the left, the range on the right.
-    if (RideDisplayItem.NEXT_STOP in items) NextStopChip(snapshot, Modifier.align(Alignment.TopStart).offset(y = height * 0.34f))
-    if (RideDisplayItem.RANGE in items) RangeChip(snapshot, Modifier.align(Alignment.TopEnd).offset(y = height * 0.47f))
+    Box(Modifier.align(Alignment.BottomStart).padding(bottom = bottomRoom)) { Slot(RideSlot.BOTTOM_START) }
+    Box(Modifier.align(Alignment.BottomEnd).padding(bottom = bottomRoom)) { Slot(RideSlot.BOTTOM_END) }
+    // The corridor in front of the arrow stays free: the top slots are on the two sides, at different heights.
+    Box(Modifier.align(Alignment.TopStart).offset(y = height * 0.34f)) { Slot(RideSlot.TOP_START) }
+    Box(Modifier.align(Alignment.TopEnd).offset(y = height * 0.47f)) { Slot(RideSlot.TOP_END) }
     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (onRecenter != null) {
             Button(onClick = onRecenter, Modifier.heightIn(min = RideTouch).align(Alignment.End), shape = Radius.Card) {
@@ -552,6 +568,42 @@ fun BoxScope.RideDisplayLayer(
             }
         }
         controls()
+    }
+}
+
+/**
+ * One item in one slot (#641). Compact is the value alone, standard what it always was, extended
+ * a wider chip with a bigger figure (it fills the width of the two slots in portrait).
+ */
+@Composable
+private fun RideSlotChip(
+    item: RideDisplayItem,
+    size: RideSize,
+    snapshot: CockpitSnapshot,
+    gpsLost: Boolean,
+    onGroup: () -> Unit,
+    landscape: Boolean,
+    limitPlaced: Boolean,
+    modifier: Modifier,
+) {
+    val compact = size == RideSize.COMPACT
+    val extended = size == RideSize.EXTENDED
+    val m = when {
+        extended && !landscape -> modifier.fillMaxWidth()
+        extended -> modifier.width(220.dp)
+        else -> modifier
+    }
+    when (item) {
+        RideDisplayItem.SPEED -> SpeedChip(
+            snapshot, gpsLost, m, showLimit = !limitPlaced && !landscape,
+            figure = when { extended -> 72; compact -> 44; landscape -> 52; else -> 56 },
+            chipWidth = if (extended) null else 148.dp, compact = compact,
+        )
+        RideDisplayItem.SPEED_LIMIT -> SpeedLimit(snapshot, if (extended) 104.dp else if (compact) 64.dp else 80.dp)
+        RideDisplayItem.ARRIVAL -> ArrivalChip(snapshot, m, figure = when { extended -> 48; landscape -> 34; compact -> 30; else -> 38 }, compact = compact)
+        RideDisplayItem.NEXT_STOP -> NextStopChip(snapshot, m, wide = extended, compact = compact)
+        RideDisplayItem.RANGE -> RangeChip(snapshot, m, wide = extended, figure = if (extended) 40 else if (landscape) 26 else 30, compact = compact)
+        RideDisplayItem.GROUP -> GroupChip(snapshot, onGroup, m, compact = compact)
     }
 }
 

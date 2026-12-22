@@ -114,15 +114,21 @@ class AreasFileTest(unittest.TestCase):
             if a["id"] == "planet":
                 continue
             groups = a.get("groups", [])
+            if routing_areas.OPT_IN in groups:
+                # The world areas (#666) are built only when named: in no monthly batch (test_world_areas.py).
+                self.assertNotIn("europe", groups, a["id"])
+                self.assertEqual(0, len(BATCHES & set(groups)), a["id"])
+                continue
             self.assertIn("europe", groups, a["id"])
             self.assertEqual(1, len(BATCHES & set(groups)), a["id"])
 
     def test_cut_areas_list_core_and_strips_as_sources(self):
         cut = [a for a in self.areas if a.get("clip")]
-        self.assertGreaterEqual(len(cut), 25)
+        self.assertGreaterEqual(len(cut), 25)  # Europe, and the world areas (#666)
         for a in cut:
             names = [u.rsplit("/", 1)[1].replace("-latest.osm.pbf", "") for u in a["sources"]]
-            self.assertEqual(a["core"] + a["carry"], names, a["id"])
+            # An id of the Geofabrik index may start with its parent (us/texas): the file is named texas.
+            self.assertEqual([k.rsplit("/", 1)[-1] for k in a["core"] + a["carry"]], names, a["id"])
             self.assertTrue(all(u.startswith("https://download.geofabrik.de/") for u in a["sources"]), a["id"])
             self.assertEqual(f"data/outlines/{a['id']}.poly", a["poly"])
             self.assertTrue(os.path.isfile(os.path.join(HERE, "..", a["poly"])), a["id"])

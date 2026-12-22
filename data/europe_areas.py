@@ -270,8 +270,8 @@ def write_fixture():
         data = json.load(f)
     lines = []
     for a in data["areas"]:
-        if not a.get("poly") or a["poly"].startswith("http"):
-            continue
+        if not a.get("poly") or a["poly"].startswith("http") or "world" in a.get("groups", []):
+            continue  # the world areas (#666) are not in the app's Europe fixture
         with open(os.path.join(HERE, "..", a["poly"]), encoding="utf-8") as f:
             rings = routing_areas.parse_poly(f.read())
         pts = [p for _, r in rings for p in r]
