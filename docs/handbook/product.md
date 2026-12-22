@@ -192,6 +192,17 @@ more, the use per hour.
 - Routing quality on twisty roads is a coarse per-road score in Valhalla; the field comparison with
   Kurviger is still open (#75).
 
+## Quick trips to saved places (#170)
+
+"Go to" chips (the first four saved places, same as the Explore row, behind the saved places switch) sit
+under the title of the Rides page and under the search pill of the Explore map. A tap routes from the
+current position in Fast mode, without saving the trip to Your rides. With the road data on the phone it
+opens the Ride Display at once; otherwise a sheet shows what it waits for: road data downloading by
+itself (progress, then the trip starts), waiting for Wi-Fi (with "Download on mobile data"), no space,
+"Get road data automatically" off (a Download button), no road, or no position (Retry, Start from another
+point, Cancel). A sheet with time, distance, arrival and the mode (Fast, Balanced, Curvy) shows only when
+there is something to choose. Place names stay on the phone. The decision logic is `QuickTripFlow`.
+
 ## Planned, not shipped
 
 Listed in the README and in the issues; none of these should be read as available:

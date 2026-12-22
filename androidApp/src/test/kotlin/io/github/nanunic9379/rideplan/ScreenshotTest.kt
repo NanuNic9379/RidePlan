@@ -65,6 +65,9 @@ import io.github.nanunic9379.rideplan.personal.GarageMaintenancePreview
 import io.github.nanunic9379.rideplan.personal.MaintenanceAddPreview
 import io.github.nanunic9379.rideplan.personal.MaintenanceListPreview
 import io.github.nanunic9379.rideplan.route.RoadDataStatesPreview
+import io.github.nanunic9379.rideplan.ride.HomePlacesPreview
+import io.github.nanunic9379.rideplan.ride.QuickTripPreview
+import io.github.nanunic9379.rideplan.ride.QuickTripPreviewState
 import io.github.nanunic9379.rideplan.route.TurnSign
 import io.github.nanunic9379.rideplan.social.HiddenContentPreview
 import io.github.nanunic9379.rideplan.social.ModerationReportPreview
@@ -257,6 +260,22 @@ abstract class ScreenshotCases {
 
     @Test
     fun roadDataStates() = variants("road-data-states") { RoadDataStatesPreview() }
+
+    // "Go to" a saved place (#170): the row on the Rides page and the sheet of the quick trip.
+    @Test
+    fun homePlaces() = variants("home-places") { HomePlacesPreview() }
+
+    @Test
+    fun quickTripReady() = variants("quick-trip-ready") { QuickTripPreview(QuickTripPreviewState.READY) }
+
+    @Test
+    fun quickTripDownloading() = variants("quick-trip-downloading") { QuickTripPreview(QuickTripPreviewState.DOWNLOADING) }
+
+    @Test
+    fun quickTripWifi() = variants("quick-trip-wifi") { QuickTripPreview(QuickTripPreviewState.WIFI) }
+
+    @Test
+    fun quickTripNoGps() = variants("quick-trip-no-gps") { QuickTripPreview(QuickTripPreviewState.NO_GPS) }
 
     @Test
     fun garageMaintenance() = variants("garage-maintenance") { GarageMaintenancePreview() }
