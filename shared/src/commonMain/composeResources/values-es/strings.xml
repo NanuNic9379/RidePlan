@@ -104,6 +104,10 @@
     <string name="route_missing_countries">Zonas aún sin cobertura: %1$s. RidePlan no tiene datos de carreteras allí, así que la ruta sigue dibujada en línea recta.</string>
     <string name="route_missing_between">Todas las paradas tienen datos de carreteras, pero el camino entre ellas cruza %1$s, zona aún sin cobertura: la ruta sigue dibujada en línea recta.</string>
     <string name="route_outside_stop_n">parada %1$d</string>
+    <string name="route_areas_title">Este recorrido necesita %1$d zonas de datos de carreteras:</string>
+    <string name="route_area_line">%1$s: %2$s</string>
+    <string name="route_area_on_phone">%1$s: ya está en el teléfono</string>
+    <string name="route_area_no_space">No hay espacio libre suficiente: hacen falta %1$s y quedan %2$s. Libera espacio e inténtalo de nuevo.</string>
     <string name="route_needs_space">Ocupa unos %1$s en el teléfono.</string>
     <string name="route_done_note">Ruta calculada en el teléfono · datos de OpenStreetMap del %1$s</string>
     <string name="route_retry">Reintentar</string>
@@ -2516,4 +2520,5 @@
     </plurals>
     <string name="tour_photo_spots_title">Fotógrafos y lugares con foto</string>
     <string name="tour_photo_spots_text">Dos tipos de marcador: el azul es un fotógrafo que dice «estoy aquí», con quién, dónde y hasta cuándo. El morado es un lugar con una foto, que siempre se ve, del teléfono o de un enlace. Para añadir uno: Ajustes, Photo spots, Elegir un lugar en el mapa. Cada tipo tiene su interruptor en las capas del mapa.</string>
+    <string name="whats_new_816_areas">Los recorridos largos que cruzan fronteras ya funcionan: cuando un recorrido necesita datos de carreteras de varias zonas, RidePlan muestra las zonas con el tamaño de cada una y el total antes de descargar, comprueba que el teléfono tenga espacio libre suficiente y las descarga juntas. Respeta tu ajuste de datos móviles.</string>
 </resources>

@@ -104,6 +104,10 @@
     <string name="route_missing_countries">Noch nicht abgedeckt: %1$s. RidePlan hat dort keine Straßendaten, deshalb bleibt die Tour als gerade Linie gezeichnet.</string>
     <string name="route_missing_between">Alle Stopps haben Straßendaten, aber der Weg dazwischen führt durch %1$s, noch nicht abgedeckt: Die Tour bleibt als gerade Linie gezeichnet.</string>
     <string name="route_outside_stop_n">Stopp %1$d</string>
+    <string name="route_areas_title">Diese Fahrt braucht %1$d Gebiete mit Straßendaten:</string>
+    <string name="route_area_line">%1$s: %2$s</string>
+    <string name="route_area_on_phone">%1$s: schon auf dem Telefon</string>
+    <string name="route_area_no_space">Nicht genug freier Speicher: %1$s nötig, %2$s frei. Gib etwas Speicher frei und versuche es erneut.</string>
     <string name="route_needs_space">Belegt etwa %1$s auf dem Telefon.</string>
     <string name="route_done_note">Route auf dem Telefon berechnet · OpenStreetMap-Daten vom %1$s</string>
     <string name="route_retry">Erneut versuchen</string>
@@ -2505,4 +2509,5 @@
     </plurals>
     <string name="tour_photo_spots_title">Fotografen und Fotoorte</string>
     <string name="tour_photo_spots_text">Zwei Arten von Markierung: Blau ist ein Fotograf, der sagt „ich bin hier“, mit Name, Ort und Zeit. Lila ist ein Ort mit einem Foto, das immer zu sehen ist, vom Telefon oder von einem Link. Hinzufügen: Einstellungen, Fotospots, Ort auf der Karte wählen. Jede Art hat ihren Schalter in den Kartenebenen.</string>
+    <string name="whats_new_816_areas">Lange Fahrten über Grenzen hinweg funktionieren jetzt: Braucht eine Fahrt Straßendaten aus mehreren Gebieten, listet RidePlan vor dem Download die Gebiete mit ihrer Größe und der Gesamtgröße auf, prüft, ob dein Telefon genug freien Speicher hat, und lädt sie zusammen herunter. Deine Einstellung zu mobilen Daten gilt dabei.</string>
 </resources>

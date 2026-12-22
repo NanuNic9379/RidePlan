@@ -63,6 +63,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
+import io.github.nanunic9379.rideplan.resources.whats_new_816_areas
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -342,6 +343,10 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             804,
             listOf(Highlight(AppIcons.Pin, Res.string.whats_new_804_photo_spots)),
+        // Rides across several areas of road data: the areas and their sizes shown before the download, space checked (#664).
+        WhatsNewRelease(
+            816,
+            listOf(Highlight(AppIcons.Download, Res.string.whats_new_816_areas)),
         ),
         // A maintenance list for each bike with a notice after a ride or when the app opens, off until turned on (#611).
         WhatsNewRelease(

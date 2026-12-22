@@ -57,6 +57,10 @@ import io.github.nanunic9379.rideplan.resources.route_auto_fetching
 import io.github.nanunic9379.rideplan.resources.route_err_checksum
 import io.github.nanunic9379.rideplan.resources.route_err_engine
 import io.github.nanunic9379.rideplan.resources.route_err_wifi
+import io.github.nanunic9379.rideplan.resources.route_area_line
+import io.github.nanunic9379.rideplan.resources.route_area_no_space
+import io.github.nanunic9379.rideplan.resources.route_area_on_phone
+import io.github.nanunic9379.rideplan.resources.route_areas_title
 import io.github.nanunic9379.rideplan.resources.route_mobile_ask
 import io.github.nanunic9379.rideplan.resources.route_mobile_confirm
 import io.github.nanunic9379.rideplan.resources.route_mobile_wait
@@ -81,8 +85,11 @@ import kotlin.math.roundToLong
 sealed interface RouteState {
     data object Idle : RouteState
     data object Checking : RouteState
-    /** [onMobile]: the rider asked to download while on mobile data with "Wi-Fi only" on: confirm first. */
-    data class NeedsData(val download: DataDownload, val onMobile: Boolean = false) : RouteState
+    /**
+     * [onMobile]: the rider asked to download while on mobile data with "Wi-Fi only" on: confirm first.
+     * [freeBytes]: free space on the phone when known (#664): too little and the download is not offered.
+     */
+    data class NeedsData(val download: DataDownload, val onMobile: Boolean = false, val freeBytes: Long? = null) : RouteState
     /**
      * [automatic]: fetched by itself while the route waits (#418), shown as a short status line;
      * [areaNames]: the areas being fetched, for that line ("Getting road data for Alps…").
@@ -214,7 +221,16 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) 
                 container = MaterialTheme.colorScheme.tertiaryContainer,
                 content = MaterialTheme.colorScheme.onTertiaryContainer,
             ) {
-                if (actions != null) {
+                AreaList(shown.download)
+                val short = lacksSpace(shown.download, shown.freeBytes)
+                if (short) {
+                    Text(
+                        stringResource(Res.string.route_area_no_space, formatBytes(neededSpace(shown.download)), formatBytes(shown.freeBytes ?: 0)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                if (actions != null && !short) {
                     if (shown.onMobile) {
                         Button(onClick = { actions.downloadOnMobile(shown.download) }, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {
                             Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
@@ -299,6 +315,25 @@ private fun StatusCard(icon: ImageVector, text: String, container: Color, conten
                 Text(text, style = MaterialTheme.typography.bodyMedium)
             }
             action()
+        }
+    }
+}
+
+/**
+ * A ride across several areas (#664): which areas it needs and how much each one downloads, so the
+ * total in the sentence above is no surprise. Nothing for a ride in one area.
+ */
+@Composable
+private fun AreaList(download: DataDownload) {
+    val shares = (download as? AreasDownload)?.shares?.takeIf { it.size > 1 } ?: return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(Res.string.route_areas_title, shares.size), style = MaterialTheme.typography.labelLarge)
+        for (share in shares) {
+            Text(
+                if (share.onPhone) stringResource(Res.string.route_area_on_phone, share.name)
+                else stringResource(Res.string.route_area_line, share.name, formatBytes(share.bytes)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }

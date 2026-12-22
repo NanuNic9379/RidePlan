@@ -104,6 +104,10 @@
     <string name="route_missing_countries">Zone non ancora coperte: %1$s. RidePlan non ha dati stradali lì, quindi il giro resta disegnato in linea retta.</string>
     <string name="route_missing_between">Tutte le tappe hanno i dati stradali, ma la strada tra loro attraversa %1$s, zona non ancora coperta: il giro resta disegnato in linea retta.</string>
     <string name="route_outside_stop_n">tappa %1$d</string>
+    <string name="route_areas_title">Questo giro richiede %1$d aree di dati stradali:</string>
+    <string name="route_area_line">%1$s: %2$s</string>
+    <string name="route_area_on_phone">%1$s: già sul telefono</string>
+    <string name="route_area_no_space">Spazio libero insufficiente: servono %1$s, ne hai %2$s. Libera un po’ di spazio e riprova.</string>
     <string name="route_needs_space">Occupa circa %1$s sul telefono.</string>
     <string name="route_done_note">Percorso calcolato sul telefono · dati OpenStreetMap del %1$s</string>
     <string name="route_retry">Riprova</string>
@@ -1316,7 +1320,7 @@
     <string name="tour_offline_title">Guidare senza rete</string>
     <string name="tour_offline_text">Quando avvii la navigazione, RidePlan scarica da solo i dati stradali e la mappa del tratto davanti a te, prima il più vicino, e li rimuove alla fine. I luoghi si cercano nei dati stradali del telefono, quindi la ricerca funziona anche senza rete. In Impostazioni, Mappa e dati puoi fermare il download con i dati mobili.</string>
     <string name="tour_voice_title">Mani libere</string>
-    <string name="tour_voice_text">Attiva Comandi vocali in Impostazioni, In sella. Mentre navighi tocca il microfono o premi il tasto delle cuffie e di', per esempio: ripeti, prossima tappa o distributore più vicino. Il riconoscimento avviene nel telefono e nessun audio ne esce; se non è disponibile sul tuo telefono, l'impostazione ne spiega il motivo.</string>
+    <string name="tour_voice_text">Attiva Comandi vocali in Impostazioni, In sella. Mentre navighi tocca il microfono o premi il tasto delle cuffie e di', per esempio: ripeti, prossima tappa o distributore più vicino. Il riconoscimento avviene nel telefono e nessun audio ne esce; se non è disponibile sul tuo telefono, l’impostazione ne spiega il motivo.</string>
     <string name="tour_nostr_what_title">Come funziona la condivisione: Nostr</string>
     <string name="tour_nostr_what_text">RidePlan non ha server né account. Quando condividi dal vivo o pubblichi un giro, i messaggi viaggiano su Nostr, una rete aperta di server indipendenti chiamati relay, gestiti da altri. Non viene inviato nulla finché non lo attivi: la condivisione dal vivo è spenta a ogni avvio della navigazione e la pubblicazione di un giro è spenta di default.</string>
     <string name="tour_live_share_title">Condividere dal vivo con gli amici</string>
@@ -2505,4 +2509,5 @@
     </plurals>
     <string name="tour_photo_spots_title">Fotografi e luoghi con foto</string>
     <string name="tour_photo_spots_text">Due tipi di segnaposto: blu è un fotografo che dice “sono qui”, con chi, dove e fino a quando. Viola è un luogo con una foto, che si vede sempre, dal telefono o da un link. Per aggiungerne uno: Impostazioni, Photo spot, Scegli un luogo sulla mappa. Ogni tipo ha il suo interruttore nei livelli della mappa.</string>
+    <string name="whats_new_816_areas">I giri che attraversano più paesi ora funzionano: quando un giro richiede i dati stradali di più aree, RidePlan elenca le aree con la dimensione di ciascuna e il totale prima di scaricare, controlla che il telefono abbia abbastanza spazio libero e le scarica insieme. Rispetta l’impostazione sui dati mobili.</string>
 </resources>

@@ -1341,7 +1341,7 @@ class MainActivity : ComponentActivity() {
                         download is AreasDownload && download.ready -> compute(ride, download.data)
                         // Fetched by itself while the route waits (#418), within the rider's network rules.
                         session.autoDecision(download) == AutoData.Decision.AUTO -> fetch(ride, download, automatic = true)
-                        else -> rides.route = RouteState.NeedsData(download)
+                        else -> rides.route = RouteState.NeedsData(download, freeBytes = router.freeBytes())
                     }
                 }
             }
@@ -1351,7 +1351,7 @@ class MainActivity : ComponentActivity() {
     private fun download(data: DataDownload, mobileConfirmed: Boolean = false) {
         val ride = rides.ride ?: return
         if (!mobileConfirmed && mustAskForMobile()) {
-            rides.route = RouteState.NeedsData(data, onMobile = true)
+            rides.route = RouteState.NeedsData(data, onMobile = true, freeBytes = router.freeBytes())
             return
         }
         routeJob?.cancel()
@@ -1469,7 +1469,7 @@ class MainActivity : ComponentActivity() {
     private fun cancelRoute() {
         routeJob?.cancel()
         val state = rides.route
-        rides.route = if (state is RouteState.Downloading) RouteState.NeedsData(state.download) else RouteState.Idle
+        rides.route = if (state is RouteState.Downloading) RouteState.NeedsData(state.download, freeBytes = router.freeBytes()) else RouteState.Idle
     }
 
     private suspend fun compute(ride: Ride, data: RoutingData) {

@@ -105,6 +105,10 @@
     <string name="route_missing_countries">Not covered yet: %1$s. RidePlan has no road data there, so the ride stays drawn with straight lines.</string>
     <string name="route_missing_between">Every stop has road data, but the way between them crosses %1$s, which is not covered yet: the ride stays drawn with straight lines.</string>
     <string name="route_outside_stop_n">stop %1$d</string>
+    <string name="route_areas_title">This ride needs %1$d areas of road data:</string>
+    <string name="route_area_line">%1$s: %2$s</string>
+    <string name="route_area_on_phone">%1$s: already on the phone</string>
+    <string name="route_area_no_space">Not enough free space: %1$s needed, %2$s free. Free some space, then try again.</string>
     <string name="route_needs_space">It takes about %1$s on the phone.</string>
     <string name="route_done_note">Route calculated on the phone · OpenStreetMap data of %1$s</string>
     <string name="route_retry">Retry</string>
@@ -2506,4 +2510,5 @@
     </plurals>
     <string name="tour_photo_spots_title">Photographers and photo places</string>
     <string name="tour_photo_spots_text">Two kinds of pin: blue is a photographer saying “I am here”, with who, where and until when. Purple is a place with a photo, which always shows, from your phone or from a link. To add one, open Settings, Photo spots, Choose a place on the map. Each kind has its own switch in Map layers.</string>
+    <string name="whats_new_816_areas">Long rides across borders now work: when a ride needs road data from several areas, RidePlan lists the areas with the size of each one and the total before you download, checks that your phone has enough free space, and downloads them together. It follows your mobile data setting.</string>
 </resources>
