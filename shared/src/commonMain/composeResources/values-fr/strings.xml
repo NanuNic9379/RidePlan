@@ -2872,5 +2872,5 @@
     <string name="quick_other_start">Partir d’un autre point</string>
     <string name="quick_cancel_trip">Annuler le trajet</string>
     <string name="quick_mode_label">Mode de conduite</string>
-    <string name="whats_new_868_quick_trips">« Aller à » est maintenant aussi sur la page Sorties : vos quatre premiers lieux enregistrés sont à un appui. Avec les données routières sur le téléphone, le trajet ouvre aussitôt le Ride Display, en mode Rapide. Si des données routières manquent, elles se téléchargent seules et le trajet démarre quand elles sont prêtes. Si votre position est introuvable, vous pouvez réessayer, partir d’un autre point ou annuler.</string>
+    <string name="whats_new_870_quick_trips">« Aller à » est maintenant aussi sur la page Sorties : vos quatre premiers lieux enregistrés sont à un appui. Avec les données routières sur le téléphone, le trajet ouvre aussitôt le Ride Display, en mode Rapide. Si des données routières manquent, elles se téléchargent seules et le trajet démarre quand elles sont prêtes. Si votre position est introuvable, vous pouvez réessayer, partir d’un autre point ou annuler.</string>
 </resources>

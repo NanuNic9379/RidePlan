@@ -2862,5 +2862,5 @@
     <string name="quick_other_start">Start from another point</string>
     <string name="quick_cancel_trip">Cancel the trip</string>
     <string name="quick_mode_label">Riding mode</string>
-    <string name="whats_new_868_quick_trips">“Go to” is now on the Rides page too: your first four saved places are one tap away. With the road data on your phone the trip opens the Ride Display at once, in Fast mode. If road data is missing it downloads by itself and the trip starts when it is ready. If your position is not found you can retry, start from another point or cancel.</string>
+    <string name="whats_new_870_quick_trips">“Go to” is now on the Rides page too: your first four saved places are one tap away. With the road data on your phone the trip opens the Ride Display at once, in Fast mode. If road data is missing it downloads by itself and the trip starts when it is ready. If your position is not found you can retry, start from another point or cancel.</string>
 </resources>
