@@ -115,6 +115,7 @@ import io.github.nanunic9379.rideplan.route.DataDownload
 import io.github.nanunic9379.rideplan.route.AutoData
 import io.github.nanunic9379.rideplan.route.areaIds
 import io.github.nanunic9379.rideplan.route.RegionDownload
+import io.github.nanunic9379.rideplan.route.RoadDataStatus
 import io.github.nanunic9379.rideplan.route.routed
 import io.github.nanunic9379.rideplan.route.toggledStop
 import io.github.nanunic9379.rideplan.route.CurvesFallback
@@ -439,7 +440,13 @@ class MainActivity : ComponentActivity() {
         )
         val routeActions = RouteActions(
             download = { download(it) },
-            downloadOnMobile = { download(it, mobileConfirmed = true) },
+            downloadOnMobile = { data ->
+                // A saved ride waiting for Wi-Fi: "Download now" forces the background download (#418).
+                val id = rides.savedId
+                if (id != null && RoadDataBoard.status.value[id] is RoadDataStatus.WaitingForWifi) {
+                    RoadDataWorker.enqueue(applicationContext, id, force = true)
+                } else download(data, mobileConfirmed = true)
+            },
             cancel = ::cancelRoute,
             retry = { rides.ride?.let(::planRoute) },
             changeOptions = ::changeOptions,
@@ -495,6 +502,15 @@ class MainActivity : ComponentActivity() {
         if (fresh) decideOpeningIntro(splash, savedInstanceState)
         cleanUnusedMapData()
         session.watchAutoData { navigation.lastKnownPosition() }
+        // What the background download says about the saved ride on screen (#418); when its data arrives the route is planned.
+        lifecycleScope.launch {
+            kotlinx.coroutines.flow.combine(RoadDataBoard.status, snapshotFlow { rides.savedId }) { all, id -> id?.let(all::get) }
+                .distinctUntilChanged()
+                .collect { status ->
+                    rides.roadData = status
+                    if (status is RoadDataStatus.Ready && rides.route is RouteState.NeedsData) rides.ride?.let(::planRoute)
+                }
+        }
         val backupActions = BackupActions(
             save = { password ->
                 pendingBackupPassword = password
@@ -1433,8 +1449,16 @@ class MainActivity : ComponentActivity() {
                         download is CellsDownload && download.packs.isEmpty() -> compute(ride, RoutingData.Cells(download.cells, download.area))
                         download is AreasDownload && download.ready -> compute(ride, download.data)
                         // Fetched by itself while the route waits (#418), within the rider's network rules.
+                        // A saved ride's data is already coming from the background download: show it, do not fetch twice (#418).
+                        rides.savedId?.let { RoadDataBoard.status.value[it] } is RoadDataStatus.Downloading ->
+                            rides.route = RouteState.NeedsData(download, freeBytes = router.freeBytes())
                         session.autoDecision(download) == AutoData.Decision.AUTO -> fetch(ride, download, automatic = true)
-                        else -> rides.route = RouteState.NeedsData(download, freeBytes = router.freeBytes())
+                        else -> rides.route = RouteState.NeedsData(
+                            download,
+                            freeBytes = router.freeBytes(),
+                            // Automatic downloads on, too big for mobile data: it waits for Wi-Fi (#418).
+                            waitingForWifi = download !is RegionDownload && store.data.settings.autoRoadData && session.metered(),
+                        )
                     }
                 }
             }

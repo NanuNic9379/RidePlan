@@ -2771,4 +2771,11 @@
     <string name="settings_syn_widget_hide">Widget, ausblenden, privat, Startbildschirm</string>
     <string name="whats_new_838_widgets">Ein RidePlan-Widget für deinen Startbildschirm. Füge es im Launcher hinzu, wähle, was es zeigt (letzte Tour, Kilometer dieser Woche oder dieses Monats, nächste geplante Tour, Kilometerstand und Service des Motorrads) und ändere es jederzeit mit langem Drücken, Neu konfigurieren. Es zeigt nur Zahlen und Daten, die auf deinem Handy gespeichert sind, nie einen Ort, und ist aus, bis du in den Einstellungen unter „Menschen und Datenschutz“ „Widgets auf dem Startbildschirm“ einschaltest.</string>
     <string name="whats_new_842_areas">Lange Fahrten über Grenzen hinweg funktionieren jetzt: Braucht eine Fahrt Straßendaten aus mehreren Gebieten, listet RidePlan vor dem Download die Gebiete mit ihrer Größe und der Gesamtgröße auf, prüft, ob dein Telefon genug freien Speicher hat, und lädt sie zusammen herunter. Deine Einstellung zu mobilen Daten gilt dabei.</string>
+    <string name="road_data_waiting_wifi">Warte auf WLAN. %1$s liegt über deinem Limit für mobile Daten (%2$s). Der Download startet, sobald du mit dem WLAN verbunden bist.</string>
+    <string name="road_data_download_now">Jetzt herunterladen</string>
+    <string name="road_data_downloading_bg">Straßendaten werden geladen · %1$s</string>
+    <string name="road_data_ready">Straßendaten bereit. Diese Tour funktioniert offline.</string>
+    <string name="road_data_missing_title">Straßendaten sind noch nicht bereit</string>
+    <string name="road_data_missing_text">Diese Tour braucht Straßendaten, die noch nicht auf deinem Handy sind. Ohne sie kann die Navigation nicht starten. Jetzt herunterladen?</string>
+    <string name="road_data_missing_later">Jetzt nicht</string>
 </resources>

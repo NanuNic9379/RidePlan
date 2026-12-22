@@ -101,6 +101,14 @@ class Session(app: Application) : AndroidViewModel(app) {
             }
         }
         viewModelScope.launch { watchSavedRides() }
+        // Arrived at the finish of a saved ride: its background road data goes now, not on its day (#418).
+        viewModelScope.launch {
+            snapshotFlow { rides.arrivedRideId }.collect { id ->
+                if (id == null) return@collect
+                rides.arrivedRideId = null
+                cleanAutoData { it.arrived(id) }
+            }
+        }
         viewModelScope.launch {
             var wasNavigating = false
             snapshotFlow { rides.navigating }.distinctUntilChanged().collect { navigating ->

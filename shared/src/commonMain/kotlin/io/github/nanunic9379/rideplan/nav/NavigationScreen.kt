@@ -309,6 +309,8 @@ fun NavigationScreen(
     onMarkDone: ((Bike?, String?, RoadSurface?, RecordedRide) -> Unit)? = null,
     /** Arrived at the start of a saved ride (#402): offers to start that ride; null = a normal arrival. */
     continueWith: Pair<String, () -> Unit>? = null,
+    /** The finish was reached (not a stop before it): the road data fetched for the ride can go (#418). */
+    onArrived: () -> Unit = {},
     bikes: List<Bike> = emptyList(),
     defaultBike: Bike? = null,
     /** The app theme: the map uses it only when it cannot tell day from night. */
@@ -408,6 +410,8 @@ fun NavigationScreen(
             batterySaver = batterySaver,
         )
     }
+    val latestArrived by rememberUpdatedState(onArrived)
+    LaunchedEffect(session.arrived) { if (session.arrived) latestArrived() }
     val update = session.update
     val navRide = session.ride
     // Bends are found off the main thread: on a long ride it takes long enough to drop frames.

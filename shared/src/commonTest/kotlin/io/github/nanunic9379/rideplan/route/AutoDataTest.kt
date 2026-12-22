@@ -179,6 +179,37 @@ class AutoDataTest {
         assertEquals(listOf(PackRef("it", "l1-2")), gone)
     }
 
+    @Test
+    fun arrivalReleasesTheRideAtOnceWhateverItsDay() {
+        val installedNow = mapOf("it" to setOf("l1-1"))
+        for (date in listOf(100, 500, null)) {
+            val ledger = AutoDataLedger().fetched("it", listOf("l1-1"), AutoData.savedHolder("a"))
+            // Still held before arrival: nothing to remove.
+            assertTrue(AutoData.removable(ledger, emptySet(), installedNow).isEmpty())
+            val after = ledger.arrived("a")
+            assertEquals(listOf(PackRef("it", "l1-1")), AutoData.removable(after, emptySet(), installedNow), "date $date")
+        }
+    }
+
+    @Test
+    fun stoppingBeforeArrivalKeepsThePacksUntilTheDayAfter() {
+        val installedNow = mapOf("it" to setOf("l1-1"))
+        val ledger = AutoDataLedger().fetched("it", listOf("l1-1"), AutoData.savedHolder("a"))
+        val ride = ride("a", 100)
+        // Navigation ended early: only the open-ride holders go, the saved ride's holder stays.
+        val stopped = ledger.release(AutoData.NAVIGATION).release(AutoData.OPEN_RIDE)
+        // On the day itself, and with no day at all, the packs stay.
+        for (today in listOf(99, 100)) {
+            val live = AutoData.savedHolders(listOf(ride), today)
+            assertTrue(AutoData.removable(stopped.releaseSavedExcept(live), emptySet(), installedNow).isEmpty())
+        }
+        val undated = AutoData.savedHolders(listOf(ride("a", null)), today = 100_000)
+        assertTrue(AutoData.removable(stopped.releaseSavedExcept(undated), emptySet(), installedNow).isEmpty())
+        // The day after, they go.
+        val live = AutoData.savedHolders(listOf(ride), today = 101)
+        assertEquals(listOf(PackRef("it", "l1-1")), AutoData.removable(stopped.releaseSavedExcept(live), emptySet(), installedNow))
+    }
+
     // --- Ref-counted cleanup ---
 
     private val a = PackRef("it", "l1-1")

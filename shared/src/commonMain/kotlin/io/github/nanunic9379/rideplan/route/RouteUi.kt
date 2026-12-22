@@ -56,6 +56,10 @@ import io.github.nanunic9379.rideplan.resources.route_computing
 import io.github.nanunic9379.rideplan.resources.route_done_note
 import io.github.nanunic9379.rideplan.resources.route_detour
 import io.github.nanunic9379.rideplan.resources.route_detour_long
+import io.github.nanunic9379.rideplan.resources.road_data_download_now
+import io.github.nanunic9379.rideplan.resources.road_data_downloading_bg
+import io.github.nanunic9379.rideplan.resources.road_data_ready
+import io.github.nanunic9379.rideplan.resources.road_data_waiting_wifi
 import io.github.nanunic9379.rideplan.resources.route_download
 import io.github.nanunic9379.rideplan.resources.route_downloading
 import io.github.nanunic9379.rideplan.resources.route_auto_fetching
@@ -93,7 +97,13 @@ sealed interface RouteState {
      * [onMobile]: the rider asked to download while on mobile data with "Wi-Fi only" on: confirm first.
      * [freeBytes]: free space on the phone when known (#664): too little and the download is not offered.
      */
-    data class NeedsData(val download: DataDownload, val onMobile: Boolean = false, val freeBytes: Long? = null) : RouteState
+    data class NeedsData(
+        val download: DataDownload,
+        val onMobile: Boolean = false,
+        val freeBytes: Long? = null,
+        /** "Get road data automatically" is on, but this is over the mobile-data limit (#418): it waits for Wi-Fi. */
+        val waitingForWifi: Boolean = false,
+    ) : RouteState
     /**
      * [automatic]: fetched by itself while the route waits (#418), shown as a short status line;
      * [areaNames]: the areas being fetched, for that line ("Getting road data for Alps…").
@@ -205,7 +215,7 @@ internal fun curvesLabel(level: Curves): String = when (level) {
  * tinted card with a full-width 56 dp button; waiting gets a progress bar.
  */
 @Composable
-fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) {
+fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null, background: RoadDataStatus? = null) {
     // One state crossfades into the next; a download's progress stays the same content.
     AnimatedContent(
         targetState = state,
@@ -214,11 +224,27 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) 
         label = "route",
     ) { shown ->
         when (shown) {
-            RouteState.Idle -> Unit
+            RouteState.Idle -> if (background is RoadDataStatus.Ready) {
+                Text(stringResource(Res.string.road_data_ready), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             RouteState.Checking -> Waiting(stringResource(Res.string.route_checking))
             RouteState.Computing -> Waiting(stringResource(Res.string.route_computing))
             is RouteState.NotCovered -> NotCoveredText(shown)
-            is RouteState.NeedsData -> StatusCard(
+            is RouteState.NeedsData -> if (background is RoadDataStatus.Downloading) BackgroundDownload(background)
+            else if ((shown.waitingForWifi || background is RoadDataStatus.WaitingForWifi) && !lacksSpace(shown.download, shown.freeBytes)) StatusCard(
+                icon = AppIcons.Download,
+                text = stringResource(Res.string.road_data_waiting_wifi, formatBytes(shown.download.bytes), formatBytes(AutoData.SMALL_BYTES)),
+                container = MaterialTheme.colorScheme.tertiaryContainer,
+                content = MaterialTheme.colorScheme.onTertiaryContainer,
+            ) {
+                AreaList(shown.download)
+                if (actions != null) {
+                    // Forced: the rider accepts mobile data for this one.
+                    TextButton(onClick = { actions.downloadOnMobile(shown.download) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                        Text(stringResource(Res.string.road_data_download_now))
+                    }
+                }
+            } else StatusCard(
                 icon = AppIcons.Download,
                 text = if (shown.onMobile) stringResource(Res.string.route_mobile_ask, formatBytes(shown.download.bytes))
                     else stringResource(Res.string.route_needs_data, dataName(shown.download), formatBytes(shown.download.bytes)) + " " + spaceNote(shown.download),
@@ -307,6 +333,15 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null) 
     }
     if (state == RouteState.Idle && ride != null && ride.stops.size > 2) {
         Text(stringResource(Res.string.route_alternatives_two_stops), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Road data of a saved ride fetched by the background download (#418): a percentage and a bar, nothing to press. */
+@Composable
+private fun BackgroundDownload(status: RoadDataStatus.Downloading) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.road_data_downloading_bg, "${status.percent}%"), style = MaterialTheme.typography.bodyMedium)
+        LinearProgressIndicator(progress = { status.percent / 100f }, modifier = Modifier.fillMaxWidth())
     }
 }
 

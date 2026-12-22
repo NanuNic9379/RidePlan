@@ -187,6 +187,9 @@ data class AutoDataLedger(val packs: List<AutoPack> = emptyList()) {
     fun releaseAll(): AutoDataLedger =
         copy(packs = packs.map { p -> p.copy(holders = p.holders.filter { it.startsWith(AutoData.SAVED_PREFIX) }.toSet()) })
 
+    /** The finish of a saved ride was reached: its holder goes at once, whatever its day (stopping early keeps it, see [savedHolders]). */
+    fun arrived(rideId: String): AutoDataLedger = release(AutoData.savedHolder(rideId))
+
     /** Saved rides whose day has passed, or that were deleted, no longer hold anything: only [live] stay. */
     fun releaseSavedExcept(live: Set<String>): AutoDataLedger =
         copy(packs = packs.map { p -> p.copy(holders = p.holders.filter { !it.startsWith(AutoData.SAVED_PREFIX) || it in live }.toSet()) })

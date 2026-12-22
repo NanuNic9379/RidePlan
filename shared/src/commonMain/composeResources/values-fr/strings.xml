@@ -2782,4 +2782,11 @@
     <string name="settings_syn_widget_hide">widget, masquer, privé, accueil, écran</string>
     <string name="whats_new_838_widgets">Un widget RidePlan pour ton écran d’accueil. Ajoute-le depuis le lanceur, choisis ce qu’il montre (dernière sortie, kilomètres de la semaine ou du mois, prochaine sortie prévue, compteur et entretien de la moto) et change-le quand tu veux par un appui long, Reconfigurer. Il n’affiche que des chiffres et des dates enregistrés sur ton téléphone, jamais un lieu, et reste désactivé tant que tu n’actives pas « Widgets de l’écran d’accueil » dans les Réglages, sous « Personnes et confidentialité ».</string>
     <string name="whats_new_842_areas">Les longs trajets qui passent des frontières fonctionnent maintenant : quand un trajet a besoin des données routières de plusieurs zones, RidePlan liste les zones avec la taille de chacune et le total avant le téléchargement, vérifie que le téléphone a assez d’espace libre et les télécharge ensemble. Votre réglage des données mobiles est respecté.</string>
+    <string name="road_data_waiting_wifi">En attente du Wi-Fi. %1$s dépasse ta limite de données mobiles (%2$s). Le téléchargement démarre dès que tu es en Wi-Fi.</string>
+    <string name="road_data_download_now">Télécharger maintenant</string>
+    <string name="road_data_downloading_bg">Téléchargement des données routières · %1$s</string>
+    <string name="road_data_ready">Données routières prêtes. Ce trajet fonctionne hors ligne.</string>
+    <string name="road_data_missing_title">Les données routières ne sont pas prêtes</string>
+    <string name="road_data_missing_text">Ce trajet a besoin de données routières qui ne sont pas encore sur ton téléphone. Sans elles la navigation ne peut pas démarrer. Les télécharger maintenant ?</string>
+    <string name="road_data_missing_later">Pas maintenant</string>
 </resources>

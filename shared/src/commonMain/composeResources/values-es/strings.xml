@@ -2782,4 +2782,11 @@
     <string name="settings_syn_widget_hide">widget, ocultar, privado, inicio, pantalla</string>
     <string name="whats_new_838_widgets">Un widget de RidePlan para tu pantalla de inicio. Añádelo desde el launcher, elige qué muestra (última ruta, kilómetros de la semana o del mes, próxima ruta planificada, cuentakilómetros y revisión de la moto) y cámbialo cuando quieras con una pulsación larga, Reconfigurar. Solo muestra números y fechas guardados en tu teléfono, nunca un lugar, y está apagado hasta que actives “Widgets de la pantalla de inicio” en Ajustes, en “Personas y privacidad”.</string>
     <string name="whats_new_842_areas">Los recorridos largos que cruzan fronteras ya funcionan: cuando un recorrido necesita datos de carreteras de varias zonas, RidePlan muestra las zonas con el tamaño de cada una y el total antes de descargar, comprueba que el teléfono tenga espacio libre suficiente y las descarga juntas. Respeta tu ajuste de datos móviles.</string>
+    <string name="road_data_waiting_wifi">Esperando al Wi-Fi. %1$s supera tu límite de datos móviles (%2$s). Se descarga cuando te conectes al Wi-Fi.</string>
+    <string name="road_data_download_now">Descargar ahora</string>
+    <string name="road_data_downloading_bg">Descargando datos de carreteras · %1$s</string>
+    <string name="road_data_ready">Datos de carreteras listos. Esta ruta funciona sin conexión.</string>
+    <string name="road_data_missing_title">Los datos de carreteras no están listos</string>
+    <string name="road_data_missing_text">Esta ruta necesita datos de carreteras que aún no están en tu teléfono. Sin ellos la navegación no puede empezar. ¿Descargarlos ahora?</string>
+    <string name="road_data_missing_later">Ahora no</string>
 </resources>
