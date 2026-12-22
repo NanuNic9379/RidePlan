@@ -2443,7 +2443,7 @@
     <string name="err_destination_no_position">RidePlan non riesce a capire dove sei, quindi non può pianificare la strada. Attiva la posizione e riprova.</string>
     <string name="err_destination_busy">Da un’altra app è arrivato un luogo, ma sullo schermo c’è già qualcosa. Finisci o chiudi quello che hai aperto, poi riapri il luogo.</string>
     <string name="whats_new_831_default_nav">RidePlan può essere la tua app di navigazione predefinita: luoghi e indicazioni da Contatti, WhatsApp o un browser si aprono qui. La scegli in Impostazioni di Android › App › App predefinite. Un interruttore nelle Impostazioni la disattiva.</string>
-    <string name="whats_new_850_ride_day_routing">Dai una data al giro e il percorso tiene conto di quel giorno: le zone e le chiusure valide solo in certi orari, come i mattini feriali, vengono rispettate. Un interruttore nelle impostazioni del percorso lo disattiva. Inoltre, se l’impostazione più curvosa porta ancora su sterrato, RidePlan prova due livelli più bassi e la scheda del giro dice quale ha usato.</string>
+    <string name="whats_new_851_ride_day_routing">Dai una data al giro e il percorso tiene conto di quel giorno: le zone e le chiusure valide solo in certi orari, come i mattini feriali, vengono rispettate. Un interruttore nelle impostazioni del percorso lo disattiva. Inoltre, se l’impostazione più curvosa porta ancora su sterrato, RidePlan prova due livelli più bassi e la scheda del giro dice quale ha usato.</string>
     <string name="maintenance_spark_plugs">Candele</string>
     <string name="maintenance_air_filter">Filtro aria</string>
     <string name="maintenance_valves">Gioco valvole</string>

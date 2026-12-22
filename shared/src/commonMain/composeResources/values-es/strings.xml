@@ -2450,7 +2450,7 @@
     <string name="err_destination_no_position">RidePlan no encuentra dónde estás, así que no puede planificar el camino. Activa la ubicación y vuelve a intentarlo.</string>
     <string name="err_destination_busy">Llegó un lugar desde otra app, pero ya hay algo en pantalla. Termínalo o ciérralo y abre el lugar de nuevo.</string>
     <string name="whats_new_831_default_nav">RidePlan ya puede ser tu app de navegación predeterminada: los lugares e indicaciones de Contactos, WhatsApp o un navegador se abren en ella. Elígela en Ajustes de Android › Apps › Apps predeterminadas. Un interruptor en Ajustes la desactiva.</string>
-    <string name="whats_new_850_ride_day_routing">Pon una fecha a la salida y la ruta tiene en cuenta ese día: se respetan las zonas y cierres que solo valen a ciertas horas, como las mañanas laborables. Un interruptor en los ajustes de ruta lo desactiva. Además, si el ajuste más curvado sigue pasando por grava, RidePlan prueba hasta dos niveles más bajos y la ficha de la salida dice cuál ha usado.</string>
+    <string name="whats_new_851_ride_day_routing">Pon una fecha a la salida y la ruta tiene en cuenta ese día: se respetan las zonas y cierres que solo valen a ciertas horas, como las mañanas laborables. Un interruptor en los ajustes de ruta lo desactiva. Además, si el ajuste más curvado sigue pasando por grava, RidePlan prueba hasta dos niveles más bajos y la ficha de la salida dice cuál ha usado.</string>
     <string name="maintenance_spark_plugs">Bujías</string>
     <string name="maintenance_air_filter">Filtro de aire</string>
     <string name="maintenance_valves">Holgura de válvulas</string>

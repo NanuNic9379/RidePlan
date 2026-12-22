@@ -2444,7 +2444,7 @@
     <string name="err_destination_no_position">RidePlan could not find where you are, so it cannot plan the way there. Turn on location and try again.</string>
     <string name="err_destination_busy">A place arrived from another app, but something is already on screen. Finish or close it, then open the place again.</string>
     <string name="whats_new_831_default_nav">RidePlan can now be your default navigation app: places and directions from Contacts, WhatsApp or a browser open in it. Choose it in Android Settings › Apps › Default apps. A switch in Settings turns it off.</string>
-    <string name="whats_new_850_ride_day_routing">Give a ride a date and the route now takes that day into account: zones and closures that only apply at certain times, like weekday mornings, are honoured. A switch in the route settings turns it off. Also, when the most curvy setting still sends you over gravel, RidePlan tries the next level down twice, and the ride sheet tells you which level it used.</string>
+    <string name="whats_new_851_ride_day_routing">Give a ride a date and the route now takes that day into account: zones and closures that only apply at certain times, like weekday mornings, are honoured. A switch in the route settings turns it off. Also, when the most curvy setting still sends you over gravel, RidePlan tries the next level down twice, and the ride sheet tells you which level it used.</string>
     <string name="maintenance_spark_plugs">Spark plugs</string>
     <string name="maintenance_air_filter">Air filter</string>
     <string name="maintenance_valves">Valve clearance</string>

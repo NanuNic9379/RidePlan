@@ -64,7 +64,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
 import io.github.nanunic9379.rideplan.resources.whats_new_831_default_nav
-import io.github.nanunic9379.rideplan.resources.whats_new_850_ride_day_routing
+import io.github.nanunic9379.rideplan.resources.whats_new_851_ride_day_routing
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -357,8 +357,8 @@ object WhatsNewHighlights {
         ),
         // Routes honour timed zones and closures of the ride day, with a switch in the route settings (#150), and curves go down to Some on gravel (#141).
         WhatsNewRelease(
-            850,
-            listOf(Highlight(AppIcons.Route, Res.string.whats_new_850_ride_day_routing)),
+            851,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_851_ride_day_routing)),
         ),
     )
 
