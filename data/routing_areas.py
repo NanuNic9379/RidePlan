@@ -8,9 +8,10 @@
                                                                -> the index the app reads (areas.json)
 
 Selectors (plan, #662): area ids, group names ("europe", the monthly batches "west", "central",
-"north", "southeast"), "all" (every area with a source), "new" (those without a published
-build) and "stale" (#665: built more than N days ago, N = the stale_days input, default 7; most
-downloaded first). A scheduled run passes its cron line: each line of SCHEDULE builds one batch, so
+"north", "southeast"; "world" and "world-na", "world-sa", "world-af", "world-as", "world-oc", #666),
+"all" (every area with a source, but the world areas), "new" (those without a published
+build, but the world areas) and "stale" (#665: built more than N days ago, N = the stale_days input, default 7; most
+downloaded first; the world areas never). A scheduled run passes its cron line: each line of SCHEDULE builds one batch, so
 a month's areas are spread over four days instead of one queue of 25 builds; since #665 it builds
 only the areas of its batch that are stale (SCHEDULE_STALE_DAYS), so an area rebuilt by hand a
 few days ago is skipped. The skipped areas are listed in the run summary.
@@ -45,6 +46,12 @@ RELEASE = re.compile(r"^routing-[a-z0-9-]{1,40}$")
 
 # The area built by routing-data.yml (today's Italy). Never rebuilt here.
 LEGACY = "it"
+
+# The areas of the rest of the world (#666, data/world_areas.py) are in this group. Nothing builds them
+# unless the dispatch names them: an area id, "world" or one of its continent groups (world-na, world-sa,
+# world-af, world-as, world-oc, and world-us, world-ca, world-ru, world-cn, world-in, world-br). "all",
+# "new", "stale" and the monthly schedule skip them, so adding 59 areas never queues 59 builds by itself.
+OPT_IN = "world"
 
 # Monthly schedule (#662): cron line of routing-areas.yml -> the group it builds. Areas in none
 # of these groups are built with the first line, so no area is ever left out of the schedule.
@@ -151,7 +158,9 @@ def select(areas_list, wanted, published=(), cron="", stats=None, stale_days=7, 
     "stale" and for a scheduled run, #665). `skipped`: a list that receives the areas left out
     because they are fresh."""
     by_id = {a["id"]: a for a in areas_list}
-    can = [a["id"] for a in areas_list if a["id"] != LEGACY and sources(a)]
+    named = [a["id"] for a in areas_list if a["id"] != LEGACY and sources(a)]
+    # What "all", "new", "stale" and the schedule build: not the opt-in areas (#666).
+    can = [i for i in named if OPT_IN not in by_id[i].get("groups", [])]
     groups = {g for a in areas_list for g in a.get("groups", [])}
     if cron:
         if cron not in SCHEDULE:
@@ -182,11 +191,11 @@ def select(areas_list, wanted, published=(), cron="", stats=None, stale_days=7, 
             elif w in by_id:
                 if w == LEGACY:
                     sys.exit("Italy is built by routing-data.yml, not here")
-                if w not in can:
+                if w not in named:
                     sys.exit(f"area {w} has no source")
                 ids = [w]
             elif w in groups:
-                ids = [i for i in can if w in by_id[i].get("groups", [])]
+                ids = [i for i in named if w in by_id[i].get("groups", [])]
             else:
                 sys.exit(f"unknown area or group: {w}")
             picked += [i for i in ids if i not in picked]
