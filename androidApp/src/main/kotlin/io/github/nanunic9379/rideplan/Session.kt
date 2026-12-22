@@ -13,6 +13,7 @@ import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.route.AreasDownload
+import io.github.nanunic9379.rideplan.route.ArrivalMarks
 import io.github.nanunic9379.rideplan.route.AutoData
 import io.github.nanunic9379.rideplan.route.AutoDataLedger
 import io.github.nanunic9379.rideplan.route.BackgroundData
@@ -106,6 +107,10 @@ class Session(app: Application) : AndroidViewModel(app) {
             snapshotFlow { rides.arrivedRideId }.collect { id ->
                 if (id == null) return@collect
                 rides.arrivedRideId = null
+                // Remembered for the day, so the next app start does not fetch it again.
+                store?.data?.rides?.firstOrNull { it.id == id }?.let { ride ->
+                    saveArrivals(arrivals().pruned(store?.data?.rides.orEmpty(), today()).arrived(ride, today()))
+                }
                 cleanAutoData { it.arrived(id) }
             }
         }
@@ -132,8 +137,11 @@ class Session(app: Application) : AndroidViewModel(app) {
                 val before = known
                 known = now
                 val today = today()
+                val arrivals = arrivals()
+                val saved = store?.data?.rides.orEmpty().associateBy { it.id }
                 val changed = now.filter { (id, v) ->
-                    if (before == null) v.second?.let { it >= today } != false else before[id] != v
+                    val due = if (before == null) v.second?.let { it >= today } != false else before[id] != v
+                    due && saved[id]?.let { arrivals.skips(it, today) } != true
                 }
                 if (store?.data?.settings?.autoRoadData != false) {
                     changed.keys.forEach { RoadDataWorker.enqueue(getApplication(), it) }
@@ -142,6 +150,12 @@ class Session(app: Application) : AndroidViewModel(app) {
                 if (before != null) cleanAutoData { it }
             }
     }
+
+    private fun arrivalPrefs() = getApplication<Application>().getSharedPreferences("road_data_arrivals", android.content.Context.MODE_PRIVATE)
+
+    private fun arrivals(): ArrivalMarks = ArrivalMarks.decode(arrivalPrefs().getString("marks", null))
+
+    private fun saveArrivals(marks: ArrivalMarks) = arrivalPrefs().edit().putString("marks", marks.encode()).apply()
 
     /** Today on the phone's calendar, days since 1970-01-01 (the unit of a ride's day). */
     private fun today(): Int = java.time.LocalDate.now().toEpochDay().toInt()

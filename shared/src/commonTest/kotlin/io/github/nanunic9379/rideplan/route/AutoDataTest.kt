@@ -210,6 +210,32 @@ class AutoDataTest {
         assertEquals(listOf(PackRef("it", "l1-1")), AutoData.removable(stopped.releaseSavedExcept(live), emptySet(), installedNow))
     }
 
+    // --- Arrived: not fetched again that day ---
+
+    @Test
+    fun arrivedRideIsSkippedForTheDayUntilChanged() {
+        val r = ride("a", 100)
+        val marks = ArrivalMarks().arrived(r, today = 100)
+        assertTrue(marks.skips(r, 100))
+        // Another day, or another ride, is not skipped.
+        assertFalse(marks.skips(r, 101))
+        assertFalse(marks.skips(ride("b", 100), 100))
+        // A change of day or of stops makes it a different ride: the mark no longer applies.
+        assertFalse(marks.skips(r.copy(date = 101), 100))
+        val moved = r.copy(stops = listOf(io.github.nanunic9379.rideplan.profile.SavedStop(null, 1.0, 2.0)))
+        assertFalse(marks.skips(moved, 100))
+    }
+
+    @Test
+    fun arrivalMarksSurviveEncodingAndAreCleaned() {
+        val r = ride("a", 100)
+        val marks = ArrivalMarks().arrived(r, 100).arrived(ride("gone", 100), 100)
+        assertEquals(marks, ArrivalMarks.decode(marks.encode()))
+        assertEquals(setOf("a"), marks.pruned(listOf(r), 100).marks.keys)
+        assertTrue(marks.pruned(listOf(r), 101).marks.isEmpty())
+        assertTrue(ArrivalMarks.decode("junk;;a|x|1").marks.isEmpty())
+    }
+
     // --- Ref-counted cleanup ---
 
     private val a = PackRef("it", "l1-1")
