@@ -59,6 +59,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_629_place_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.resources.whats_new_814_maintenance
+import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
@@ -354,6 +355,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             831,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_831_default_nav)),
+        ),
+        // Instagram links show their picture; the viewpoint details switch lives in Settings; details load in busy cities.
+        WhatsNewRelease(
+            848,
+            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_848_instagram_photos)),
         ),
         // Report, mute and hide on shared rides: a public NIP-56 report, a local muted list, and a switch for hiding what 3 people you follow reported (#196).
         WhatsNewRelease(
