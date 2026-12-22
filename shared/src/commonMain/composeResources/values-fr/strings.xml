@@ -2530,6 +2530,5 @@
     </plurals>
     <string name="tour_photo_spots_title">Photographes et lieux avec photo</string>
     <string name="tour_photo_spots_text">Deux types de repère : le bleu est un photographe qui dit « je suis ici », avec qui, où et jusqu’à quand. Le violet est un lieu avec une photo, toujours visible, depuis le téléphone ou un lien. Pour en ajouter : Réglages, Photo spots, Choisir un lieu sur la carte. Chaque type a son interrupteur dans les couches de la carte.</string>
-    <string name="whats_new_816_areas">Les longs trajets qui passent des frontières fonctionnent maintenant : quand un trajet a besoin des données routières de plusieurs zones, RidePlan liste les zones avec la taille de chacune et le total avant le téléchargement, vérifie que le téléphone a assez d’espace libre et les télécharge ensemble. Votre réglage des données mobiles est respecté.</string>
     <string name="whats_new_842_areas">Les longs trajets qui passent des frontières fonctionnent maintenant : quand un trajet a besoin des données routières de plusieurs zones, RidePlan liste les zones avec la taille de chacune et le total avant le téléchargement, vérifie que le téléphone a assez d’espace libre et les télécharge ensemble. Votre réglage des données mobiles est respecté.</string>
 </resources>

@@ -2530,6 +2530,5 @@
     </plurals>
     <string name="tour_photo_spots_title">Fotógrafos y lugares con foto</string>
     <string name="tour_photo_spots_text">Dos tipos de marcador: el azul es un fotógrafo que dice «estoy aquí», con quién, dónde y hasta cuándo. El morado es un lugar con una foto, que siempre se ve, del teléfono o de un enlace. Para añadir uno: Ajustes, Photo spots, Elegir un lugar en el mapa. Cada tipo tiene su interruptor en las capas del mapa.</string>
-    <string name="whats_new_816_areas">Los recorridos largos que cruzan fronteras ya funcionan: cuando un recorrido necesita datos de carreteras de varias zonas, RidePlan muestra las zonas con el tamaño de cada una y el total antes de descargar, comprueba que el teléfono tenga espacio libre suficiente y las descarga juntas. Respeta tu ajuste de datos móviles.</string>
     <string name="whats_new_842_areas">Los recorridos largos que cruzan fronteras ya funcionan: cuando un recorrido necesita datos de carreteras de varias zonas, RidePlan muestra las zonas con el tamaño de cada una y el total antes de descargar, comprueba que el teléfono tenga espacio libre suficiente y las descarga juntas. Respeta tu ajuste de datos móviles.</string>
 </resources>
