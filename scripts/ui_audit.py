@@ -1264,6 +1264,7 @@ def ig_profile():
         surfaces[str(d_ms)] = "DAMP" if k == 3 else "DRY"
         notes[str(d_ms)] = notes_text[k]
         outings.append(gen.build_outing(shape, "ig-passi", d_ms, d_ms + 9 * 3_600_000, 0.9 + 0.03 * k, 100 + k))
+    gen.share_curves(outings)
     prof["rides"] = [
         {
             "id": "ig-passi", "name": "Giro dei passi", "savedAt": now - 60 * day, "km": passi["km"], "seconds": passi["seconds"],
@@ -1946,20 +1947,26 @@ def flow_ig_charts(dev, rep):
         dev.to_top()
         open_outing(dev)
         open_first_curve(dev)
-        # Only a curve found again in other outings has a history: try the next curves of the list until one has it.
-        for idx in range(1, 9):
-            hit, nodes = dev.scroll_to(T("curve_history_title"), mode="search", tries=5)
+        # Only a curve found again in other outings has a history: step through the curves with "Next curve".
+        hit = None
+        for _ in range(40):
+            hit, nodes = dev.scroll_to(T("curve_history_title"), mode="search", tries=2)
+            if not hit:
+                # The history is in the curve's details: open them.
+                det, _n = dev.scroll_to(T("curve_show_details"), mode="search", tries=6)
+                if det:
+                    dev.tap_node(det, count=False)
+                    dev.pause(1.0)
+                    hit, nodes = dev.scroll_to(T("curve_history_title"), mode="search", tries=6)
             if hit:
                 break
-            dev.back()
-            dev.pause(1.5)
-            row = find_all(dev.dump(), re.compile(r"\u00b0"), "search")
-            if idx >= len(row):
+            for _k in range(4):
+                dev.swipe(dev.w // 2, int(dev.h * 0.3), dev.w // 2, int(dev.h * 0.85))
+            nxt = find(dev.dump(), T("curve_next"))
+            if not nxt:
                 break
-            dev.tap_node(row[idx], count=False)
-            dev.pause(2.5)
-        else:
-            hit = None
+            dev.tap_node(nxt, count=False)
+            dev.pause(1.5)
         if not hit:
             raise LookupError("curve history chart not found")
         snap(dev, "curve_history_chart", 1.5)
@@ -1981,8 +1988,11 @@ def flow_ig_offline(dev, rep):
         dev.wait_for(T("ride_go"), 240, enabled=True, interval=3.0)  # the road data of the area is downloaded to calculate the route
         dev.pause(2.0)
         snap(dev, "offline_0_route_ready", 1.0)
-        dev.back()  # the route stays calculated: the road data of the area stays on the phone while the ride is open
-        dev.pause(1.5)
+        for _ in range(4):  # the route screen, the ride page, then the tabs
+            if find(dev.dump(), T("nav_you")):
+                break
+            dev.back()
+            dev.pause(1.5)
         nav_settings(dev)
         dev.tap_label(T("settings_group_maps"), 10, count=False)
         dev.pause(1.5)
