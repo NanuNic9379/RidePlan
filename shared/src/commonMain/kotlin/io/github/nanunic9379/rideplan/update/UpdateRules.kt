@@ -57,7 +57,7 @@ object UpdateRules {
 
 /** What the update banner shows. */
 sealed interface UpdateUi {
-    data class Available(val versionName: String) : UpdateUi
+    data class Available(val versionName: String, val notes: String? = null) : UpdateUi
     data class Downloading(val percent: Int?) : UpdateUi
     /** Android asks for the "install unknown apps" permission for RidePlan. */
     data object NeedsPermission : UpdateUi

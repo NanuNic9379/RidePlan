@@ -290,3 +290,24 @@ def build_outing(shape, ride_id, day_ms, started_ms, scale, seed, quality_ok=Tru
                     "sensorPct": 100, "sensorHz": 20, "mountDeg": 2, "mountMovedDeg": 1, "forward": True},
     }
     return out
+
+
+def share_curves(outings, count=5):
+    """Makes the same curves recur: the [count] boldest curves of the newest outing are copied into the older ones at the
+    same spot and on the same side (so the app finds them within 40 m), a little bolder or tamer each time. Without this
+    the curves found by each outing differ with its speed and no curve has a history ("This curve on every outing")."""
+    ref = outings[-1]
+    top = sorted(ref["lean"]["curves"], key=lambda c: -abs(c["maxLean"]))[:count]
+    for k, o in enumerate(outings[:-1]):
+        curves = o["lean"]["curves"]
+        for rc in top:
+            c = dict(rc)
+            sign = 1 if rc["maxLean"] > 0 else -1
+            delta = (k - 3) % 5 - 2  # -2..2 degrees, different for each outing
+            c["maxLean"] = sign * max(10, abs(rc["maxLean"]) + delta)
+            c["apexKmh"] = max(10, rc["apexKmh"] - 2 * delta)
+            c["brake"] = round(max(0.5, rc["brake"] + 0.2 * delta), 1)
+            curves[:] = [x for x in curves if not (x["right"] == c["right"] and abs(x["t"] - c["t"]) < 8)]
+            curves.append(c)
+        curves.sort(key=lambda x: x["t"])
+

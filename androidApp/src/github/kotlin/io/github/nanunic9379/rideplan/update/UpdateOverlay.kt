@@ -148,7 +148,7 @@ fun updateActions(scope: CoroutineScope): UpdateActions {
                             actions.available = r.versionName
                             actions.status = UpdateCheck.AVAILABLE
                             // Test builds never offer the install: the signature would not match.
-                            if (!BuildConfig.DEBUG) UpdateStore.ui = UpdateUi.Available(r.versionName)
+                            if (!BuildConfig.DEBUG) UpdateStore.ui = UpdateUi.Available(r.versionName, r.notes)
                         }
                     }
                     .onFailure { actions.status = UpdateCheck.FAILED }
@@ -207,7 +207,7 @@ fun BoxScope.UpdateOverlay(
                 ) {
                     UpdateStore.release = pending
                     if (UpdateStore.ui !is UpdateUi.Downloading) {
-                        UpdateStore.ui = UpdateUi.Available(pending.versionName)
+                        UpdateStore.ui = UpdateUi.Available(pending.versionName, pending.notes)
                     }
                 }
                 return@LifecycleEventObserver
@@ -222,7 +222,7 @@ fun BoxScope.UpdateOverlay(
                 val found = withContext(Dispatchers.IO) { runCatching { GithubUpdater.latestNewer() }.getOrNull() }
                 if (found != null && UpdateRules.mayOfferAutomatically(found.versionName, UpdateStore.ui, UpdateStore.dismissed)) {
                     UpdateStore.release = found
-                    UpdateStore.ui = UpdateUi.Available(found.versionName)
+                    UpdateStore.ui = UpdateUi.Available(found.versionName, found.notes)
                 }
             }
         }
@@ -255,7 +255,7 @@ fun BoxScope.UpdateOverlay(
                     }.getOrDefault(UpdateError.OTHER)
                     UpdateStore.ui = UpdateUi.Failed(reason, info.outputData.getString(UpdateDownloadWorker.KEY_ERROR_DETAIL))
                 }
-                WorkInfo.State.CANCELLED -> UpdateStore.ui = UpdateStore.release?.let { UpdateUi.Available(it.versionName) }
+                WorkInfo.State.CANCELLED -> UpdateStore.ui = UpdateStore.release?.let { UpdateUi.Available(it.versionName, it.notes) }
             }
         }
         work.observe(lifecycleOwner, observer)
@@ -277,7 +277,7 @@ fun BoxScope.UpdateOverlay(
             context.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")),
             )
-            UpdateStore.ui = release?.let { UpdateUi.Available(it.versionName) }
+            UpdateStore.ui = release?.let { UpdateUi.Available(it.versionName, it.notes) }
                 ?: UpdateStore.downloadedTag(context)?.let { UpdateUi.Available(it.removePrefix("v")) }
         },
         onUpdate = update@{
