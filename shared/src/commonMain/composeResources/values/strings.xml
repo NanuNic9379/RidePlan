@@ -1652,7 +1652,7 @@
     <string name="place_photo_open">Photo of the place. Opens the full image.</string>
     <string name="place_online_switch">Load details and photo online</string>
     <string name="place_loading">Looking up details…</string>
-    <string name="place_no_more">Details not available.</string>
+    <string name="place_no_more">No extra details for this place.</string>
     <string name="place_unreachable">Could not reach the online sources. Check your connection and try again.</string>
     <string name="toll_title">Estimated tolls</string>
     <string name="toll_estimate">Tolls: about %1$s for %2$s of toll motorway (motorcycle).</string>
@@ -2143,7 +2143,7 @@
     <string name="nostr_profile_authors_text">On rides you follow, show the author's nickname, bike and links. Turned off, no profile is read.</string>
     <string name="nostr_author_open">Open %1$s</string>
     <string name="whats_new_628_profile">You can now add a nickname, your bike and, only if you want, links to your Instagram, Facebook or website to your public profile. Rides you follow show who made them. Find it in Nostr settings; you can turn it off there.</string>
-    <string name="whats_new_629_place_sheet">Tap a photo spot or a viewpoint and a sheet opens with what OpenStreetMap knows: description, elevation, direction of view, opening hours and links, and a photo with its author and licence when there is one. It loads only when you open it, and there is a switch in the sheet to turn it off. Planning is calmer too: the riding style is chosen once, after the stops, and fuel and viewpoint pins stay off the map until you switch them on in the map layers.</string>
+    <string name="whats_new_629_place_sheet">Tap a photo spot or a viewpoint and a sheet opens with what OpenStreetMap knows: description, elevation, direction of view, opening hours and links, and a photo with its author and licence when there is one. It loads only when you open it, and a switch in Settings turns it off. Planning is calmer too: the riding style is chosen once, after the stops, and fuel and viewpoint pins stay off the map until you switch them on in the map layers.</string>
     <!-- How you ride (#593) -->
     <string name="how_title">How you ride</string>
     <string name="how_tab_technique">Technique</string>
@@ -2506,4 +2506,8 @@
     </plurals>
     <string name="tour_photo_spots_title">Photographers and photo places</string>
     <string name="tour_photo_spots_text">Two kinds of pin: blue is a photographer saying “I am here”, with who, where and until when. Purple is a place with a photo, which always shows, from your phone or from a link. To add one, open Settings, Photo spots, Choose a place on the map. Each kind has its own switch in Map layers.</string>
+    <string name="place_online_off">Online details are off. Turn them on in Settings, under Planning.</string>
+    <string name="place_details_online_help">When you open a viewpoint, its rounded position goes to OpenStreetMap and, for a photo, to Wikimedia. Off: the sheet shows only what the map holds.</string>
+    <string name="settings_syn_place_details">viewpoint, photo, wikipedia, openstreetmap, internet, details</string>
+    <string name="whats_new_845_instagram_photos">Instagram links on photo spots now show their picture: RidePlan asks Instagram for the post image, only when linked photos are on, and “Open the original link” is always there. The switch for viewpoint details moved to Settings, under Planning, and the sheet says when there are no extra details instead of a connection error. Details also load in busy cities now, where the online sources were too slow.</string>
 </resources>

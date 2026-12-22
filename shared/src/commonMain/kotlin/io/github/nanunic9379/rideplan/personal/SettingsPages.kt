@@ -749,6 +749,13 @@ private fun PlanningSettings(store: ProfileStore) {
             onChecked = { v -> store.editSettings { copy(onlinePlaceSearch = v) } },
         )
         SettingDivider()
+        // Details and a photo of a tapped viewpoint (#589): the switch lives only here, not in the sheet.
+        SettingRow(
+            SettingEntries.PlaceDetails,
+            checked = s.placeDetailsOnline,
+            onChecked = { v -> store.editSettings { copy(placeDetailsOnline = v) } },
+        )
+        SettingDivider()
         SettingRow(
             SettingEntries.Weather,
             checked = s.weatherForecast,

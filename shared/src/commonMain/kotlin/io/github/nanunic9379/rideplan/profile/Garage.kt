@@ -302,7 +302,7 @@ data class AppSettings(
     /**
      * Details and a photo for a tapped viewpoint (#589): when its sheet opens, the pin's rounded
      * position goes to OpenStreetMap (Overpass) and, for a photo, Wikimedia. Off: the sheet shows
-     * only what the map holds. The switch is in the place sheet itself.
+     * only what the map holds. The switch is in Settings, under Planning.
      */
     val placeDetailsOnline: Boolean = true,
     /** "Loop from here" while planning a ride (#168): loops of about the length or time asked. */
