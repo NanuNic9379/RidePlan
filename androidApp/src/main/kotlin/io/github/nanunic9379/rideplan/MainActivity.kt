@@ -65,6 +65,9 @@ import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.RideExport
 import io.github.nanunic9379.rideplan.profile.ThemeMode
 import io.github.nanunic9379.rideplan.profile.forBike
+import io.github.nanunic9379.rideplan.route.Countries
+import io.github.nanunic9379.rideplan.route.CountryRules
+import io.github.nanunic9379.rideplan.route.MotorwayCountries
 import io.github.nanunic9379.rideplan.personal.LanguageActions
 import io.github.nanunic9379.rideplan.personal.MapDataActions
 import io.github.nanunic9379.rideplan.personal.Links
@@ -1568,11 +1571,21 @@ class MainActivity : ComponentActivity() {
         // one chosen for this ride, else the default one (#102).
         val asked = rides.options
         val bike = store.data.bikeFor(ride)
-        val options = asked.forBike(bike)
+        // The ban applies where a crossed country forbids the bike (#148): first the countries of
+        // the stops, then, if the road wandered into another one, the countries of the road.
+        var options = asked.forBike(bike, MotorwayCountries.of(ride.stops.map { it.point }))
         val (outcome, baseline) = withContext(Dispatchers.Default) {
             // Top curves level still on dirt: one level lower, and the ride sheet says so (#9).
-            val main = CurvesFallback.route(options) {
+            var main = CurvesFallback.route(options) {
                 router.route(ride, data, it, alternatives = ride.stops.size == 2)
+            }
+            if (!options.noMotorways && bike?.avoidsMotorways == true &&
+                CountryRules.anyForbidsSmallBike(Countries.crossed(main.result.shape))
+            ) {
+                options = asked.forBike(bike)
+                main = CurvesFallback.route(options) {
+                    router.route(ride, data, it, alternatives = ride.stops.size == 2)
+                }
             }
             // Unless this is already the fastest route, also compute it (#30): the ride sheet and
             // the route settings tell how much longer the ride gets. Same data, no instructions:

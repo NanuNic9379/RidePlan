@@ -77,6 +77,8 @@ import io.github.nanunic9379.rideplan.resources.route_mode_fast_desc
 import io.github.nanunic9379.rideplan.resources.route_mode_fast_does
 import io.github.nanunic9379.rideplan.resources.route_motorroads
 import io.github.nanunic9379.rideplan.resources.route_motorroads_sub
+import io.github.nanunic9379.rideplan.resources.route_motorways_by_country
+import io.github.nanunic9379.rideplan.resources.route_motorways_by_country_sub
 import io.github.nanunic9379.rideplan.resources.route_opt_curves
 import io.github.nanunic9379.rideplan.resources.route_preset_delete_title
 import io.github.nanunic9379.rideplan.resources.route_preset_hint
@@ -192,13 +194,23 @@ fun RouteSettingsSheet(
                         last = false,
                     ) { draft = draft.copy(avoidHighways = it) }
                     // Only a bike under 150 cc has motorroads to keep off (#77).
-                    if (locked) OptionSwitch(
-                        stringResource(Res.string.route_motorroads),
-                        draft.avoidMotorroads,
-                        enabled = true,
-                        note = stringResource(Res.string.route_motorroads_sub),
-                        last = false,
-                    ) { draft = draft.copy(avoidMotorroads = it) }
+                    if (locked) {
+                        // Only the countries that forbid the bike close motorways to it (#148).
+                        OptionSwitch(
+                            stringResource(Res.string.route_motorways_by_country),
+                            draft.motorwaysByCountry,
+                            enabled = true,
+                            note = stringResource(Res.string.route_motorways_by_country_sub),
+                            last = false,
+                        ) { draft = draft.copy(motorwaysByCountry = it) }
+                        OptionSwitch(
+                            stringResource(Res.string.route_motorroads),
+                            draft.avoidMotorroads,
+                            enabled = true,
+                            note = stringResource(Res.string.route_motorroads_sub),
+                            last = false,
+                        ) { draft = draft.copy(avoidMotorroads = it) }
+                    }
                     OptionSwitch(stringResource(Res.string.route_avoid_tolls), draft.avoidTolls, enabled = true, last = false) { draft = draft.copy(avoidTolls = it) }
                     OptionSwitch(stringResource(Res.string.route_avoid_ferries), draft.avoidFerries, enabled = true, last = false) { draft = draft.copy(avoidFerries = it) }
                     OptionSwitch(
