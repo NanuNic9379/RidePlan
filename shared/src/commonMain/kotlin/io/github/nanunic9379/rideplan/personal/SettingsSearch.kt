@@ -285,8 +285,7 @@ object SettingEntries {
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
-        RoomShare, Privacy, Nostr, Moderation,
-        RoomShare, WidgetSummary, WidgetHide, Privacy, Nostr,
+        RoomShare, WidgetSummary, WidgetHide, Privacy, Nostr, Moderation,
     )
 }
 
