@@ -977,6 +977,11 @@
     <string name="nav_ztl">ZTL possible dans %1$s : vérifie les panneaux</string>
     <string name="nav_ztl_inside">Tu es peut-être dans une ZTL : vérifie les panneaux</string>
     <string name="nav_say_ztl">Zone à trafic limité possible devant. Vérifie les panneaux.</string>
+    <string name="nav_average_speed">Tronçon à vitesse moyenne dans %1$s</string>
+    <string name="nav_average_speed_end">Fin du tronçon à vitesse moyenne dans %1$s</string>
+    <string name="nav_say_average_speed">Tronçon à vitesse moyenne devant. Garde une vitesse constante.</string>
+    <string name="nav_say_average_speed_limit">Tronçon à vitesse moyenne devant, limite %1$d. Garde une vitesse constante.</string>
+    <string name="nav_say_average_speed_end">Fin du tronçon à vitesse moyenne.</string>
     <string name="speed_camera_marker_title">Radar fixe</string>
     <string name="speed_camera_marker_details">Radar fixe indiqué dans OpenStreetMap. Les données peuvent être incomplètes ou obsolètes.</string>
     <string name="speed_camera_limit">Limitation indiquée : %1$d km/h</string>
@@ -1069,6 +1074,8 @@
     <string name="pip_title">Petite fenêtre hors app</string>
     <string name="pip_text">Quand tu quittes RidePlan pendant la navigation, le prochain virage reste dans une petite fenêtre flottante. Touche-la pour revenir.</string>
     <string name="ztl_warning_off">Désactivées</string>
+    <string name="average_speed_warning_title">Alertes de tronçon à vitesse moyenne</string>
+    <string name="average_speed_warning_note">Au début et à la fin d'un tronçon Tutor en Italie, d'après OpenStreetMap, avec sa limite si elle est cartographiée. Les données de carte peuvent manquer ou être périmées : vérifie toujours les panneaux.</string>
     <string name="nav_hairpin_ahead">Virage très serré à venir</string>
     <string name="nav_hairpins_series">Plusieurs virages serrés sur les prochains %1$s km</string>
     <string name="whats_new_title">Nouveautés</string>
@@ -1343,7 +1350,7 @@
     <string name="tour_know_title">À savoir sur une balade</string>
     <string name="tour_know_text">Avant de partir, la fiche de la balade vérifie l'itinéraire pour vous : routes interdites aux motos, cols fermés en hiver, zones à circulation limitée (ZTL), règles des pays, un long tronçon sans carburant et une arrivée après le coucher du soleil. Chaque alerte peut être désactivée dans Réglages, Planification.</string>
     <string name="tour_warnings_title">Alertes pendant que vous roulez</string>
-    <string name="tour_warnings_text">La navigation vous prévient quand c'est important : autonomie basse, radars fixes là où ils sont permis, une ZTL devant vous et des épingles serrées. La carte montre une alerte à la fois, la plus urgente d'abord. Dans Réglages, En selle, vous choisissez comment les épingles sont annoncées et réglez un rappel de pause après 1,5, 2 ou 3 heures de route.</string>
+    <string name="tour_warnings_text">La navigation vous prévient quand c'est important : autonomie basse, radars fixes et tronçons Tutor là où ils sont permis, une ZTL devant vous et des épingles serrées. La carte montre une alerte à la fois, la plus urgente d'abord. Dans Réglages, En selle, vous choisissez comment les épingles sont annoncées et réglez un rappel de pause après 1,5, 2 ou 3 heures de route.</string>
     <string name="tour_fuel_title">Carburant, autonomie et coûts</string>
     <string name="tour_fuel_text">Ajoutez le réservoir et la consommation de votre moto dans le garage et RidePlan montre les stations le long de la balade, vous prévient quand un tronçon dépasse votre autonomie et estime carburant et péages. Les prix sont mis à jour chaque jour et un prix saisi par vous n'est jamais modifié. Les péages sont des estimations approximatives : vérifiez les vrais.</string>
     <string name="tour_weather_title">Météo sur le trajet</string>
@@ -2071,6 +2078,7 @@
     <string name="settings_syn_theme">sombre, mode sombre, clair, mode nuit, apparence</string>
     <string name="settings_syn_toll">autoroute, péage, coût, prix, tarif</string>
     <string name="settings_syn_track_mode">circuit, tour, tours, piste, temps au tour</string>
+    <string name="settings_syn_average_speed">tutor, vitesse moyenne, contrôle de tronçon, autoroute, limite</string>
     <string name="settings_syn_trends">statistiques, historique, progrès, graphiques</string>
     <string name="settings_syn_units">miles, kilomètres, km, mph, vitesse</string>
     <string name="settings_syn_voice">microphone, voix, casque, parler, assistant</string>
@@ -2791,4 +2799,5 @@
     <string name="road_data_missing_text">Ce trajet a besoin de données routières qui ne sont pas encore sur votre téléphone. Sans elles la navigation ne peut pas démarrer. Les télécharger maintenant ?</string>
     <string name="road_data_missing_later">Pas maintenant</string>
     <string name="whats_new_864_background_road_data">Les données routières sont désormais récupérées en arrière-plan quand vous enregistrez, importez ou ouvrez un trajet : toujours en Wi-Fi, et en données mobiles seulement jusqu'à votre limite, avec une notification de progression. La carte du trajet indique prêtes, en cours, en attente du Wi-Fi ou plus de place, avec le bouton Télécharger maintenant, et Naviguer demande confirmation s'il manque des données. Les trajets enregistrés gardent leurs données jusqu'au jour du trajet, ou jusqu'à votre arrivée. Se désactive dans Données routières automatiques, dans Réglages, Carte et données.</string>
+    <string name="whats_new_866_average_speed">Tronçons Tutor : la navigation avertit désormais au début et à la fin d'un tronçon à vitesse moyenne en Italie, annonce sa limite si OpenStreetMap la connaît et dessine le tronçon sur la carte. Se désactive dans Alertes de tronçon à vitesse moyenne, dans Réglages, En selle.</string>
 </resources>

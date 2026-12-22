@@ -32,6 +32,7 @@ import org.jetbrains.compose.resources.stringResource
  */
 enum class NavWarning(val safety: Boolean) {
     SPEED_CAMERA(true),
+    AVERAGE_SPEED(true),
     LOW_RANGE(true),
     ZTL(false),
     FRIEND(false),

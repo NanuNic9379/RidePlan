@@ -977,6 +977,11 @@
     <string name="nav_ztl">Possible ZTL in %1$s: check the signs</string>
     <string name="nav_ztl_inside">You may be inside a ZTL: check the signs</string>
     <string name="nav_say_ztl">Possible limited traffic zone ahead. Check the signs.</string>
+    <string name="nav_average_speed">Average-speed section in %1$s</string>
+    <string name="nav_average_speed_end">Average-speed section ends in %1$s</string>
+    <string name="nav_say_average_speed">Average-speed section ahead. Keep your speed steady.</string>
+    <string name="nav_say_average_speed_limit">Average-speed section ahead, limit %1$d. Keep your speed steady.</string>
+    <string name="nav_say_average_speed_end">End of the average-speed section.</string>
     <string name="speed_camera_marker_title">Fixed speed camera</string>
     <string name="speed_camera_marker_details">This fixed camera is mapped in OpenStreetMap. Map data may be incomplete or out of date.</string>
     <string name="speed_camera_limit">Tagged speed limit: %1$d km/h</string>
@@ -1069,6 +1074,8 @@
     <string name="pip_title">Small window on exit</string>
     <string name="pip_text">While navigating, leaving RidePlan keeps the next turn in a small floating window. Tap it to come back.</string>
     <string name="ztl_warning_off">Off</string>
+    <string name="average_speed_warning_title">Average-speed section warnings</string>
+    <string name="average_speed_warning_note">At the start and end of a Tutor section in Italy, from OpenStreetMap, with its limit when mapped. Map data can be missing or out of date: always check the signs.</string>
     <string name="nav_hairpin_ahead">Tight hairpin ahead</string>
     <string name="nav_hairpins_series">Several tight hairpins over the next %1$s km</string>
     <string name="whats_new_title">What’s new</string>
@@ -1343,7 +1350,7 @@
     <string name="tour_know_title">Things to know about a ride</string>
     <string name="tour_know_text">Before you leave, the ride sheet checks the route for you: roads closed to motorcycles, passes closed in winter, restricted zones (ZTL), country rules, a long stretch without fuel and an arrival after sunset. Each warning can be switched off in Settings, Planning.</string>
     <string name="tour_warnings_title">Warnings while you ride</string>
-    <string name="tour_warnings_text">Navigation speaks up when it matters: low fuel range, fixed speed cameras where allowed, a ZTL ahead and tight hairpins. The map shows one warning at a time, the most urgent first. In Settings, Riding you choose how hairpins are announced and set a break reminder after 1.5, 2 or 3 hours of riding.</string>
+    <string name="tour_warnings_text">Navigation speaks up when it matters: low fuel range, fixed speed cameras and Tutor average-speed sections where allowed, a ZTL ahead and tight hairpins. The map shows one warning at a time, the most urgent first. In Settings, Riding you choose how hairpins are announced and set a break reminder after 1.5, 2 or 3 hours of riding.</string>
     <string name="tour_fuel_title">Fuel, range and costs</string>
     <string name="tour_fuel_text">Add tank size and consumption to your bike in the garage and RidePlan shows the fuel stations along the ride, warns you when a stretch is longer than your range and estimates fuel and tolls. Prices are updated every day and a price you type yourself is never changed. Tolls are rough estimates: check the real ones.</string>
     <string name="tour_weather_title">Weather along the route</string>
@@ -2065,6 +2072,7 @@
     <string name="settings_syn_theme">dark, dark mode, light, night mode, appearance</string>
     <string name="settings_syn_toll">motorway, highway, cost, price, tariff</string>
     <string name="settings_syn_track_mode">circuit, lap, laps, race track, lap times</string>
+    <string name="settings_syn_average_speed">tutor, average speed, section control, speed enforcement, motorway</string>
     <string name="settings_syn_trends">statistics, history, progress, charts</string>
     <string name="settings_syn_units">miles, kilometres, km, mph, speed</string>
     <string name="settings_syn_voice">microphone, speech, headset, talk, assistant</string>
@@ -2781,4 +2789,5 @@
     <string name="road_data_missing_text">This ride needs road data that is not on your phone yet. Without it navigation cannot start. Download it now?</string>
     <string name="road_data_missing_later">Not now</string>
     <string name="whats_new_864_background_road_data">Road data is now fetched in the background when you save, import or open a ride: always on Wi-Fi, and on mobile data only up to your limit, with a progress notification. The route card shows ready, downloading, waiting for Wi-Fi or no space, with a Download now button, and Navigate asks before starting without data. Saved rides keep their data until the ride day, or until you arrive. Turn it off with Get road data automatically in Settings, Map and data.</string>
+    <string name="whats_new_866_average_speed">Tutor sections: navigation now warns at the start and at the end of an average-speed section in Italy, says its limit when OpenStreetMap has it, and draws the stretch on the map. Turn it off with Average-speed section warnings in Settings, Riding.</string>
 </resources>

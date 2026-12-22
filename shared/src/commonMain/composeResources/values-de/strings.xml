@@ -976,6 +976,11 @@
     <string name="nav_ztl">Mögliche ZTL in %1$s: Beachte die Schilder</string>
     <string name="nav_ztl_inside">Du bist vielleicht in einer ZTL: Beachte die Schilder</string>
     <string name="nav_say_ztl">Mögliche Zone mit eingeschränktem Verkehr voraus. Beachte die Schilder.</string>
+    <string name="nav_average_speed">Abschnittskontrolle in %1$s</string>
+    <string name="nav_average_speed_end">Abschnittskontrolle endet in %1$s</string>
+    <string name="nav_say_average_speed">Abschnittskontrolle voraus. Halte das Tempo gleichmäßig.</string>
+    <string name="nav_say_average_speed_limit">Abschnittskontrolle voraus, Limit %1$d. Halte das Tempo gleichmäßig.</string>
+    <string name="nav_say_average_speed_end">Ende der Abschnittskontrolle.</string>
     <string name="speed_camera_marker_title">Fester Blitzer</string>
     <string name="speed_camera_marker_details">In OpenStreetMap erfasster fester Blitzer. Die Kartendaten können unvollständig oder veraltet sein.</string>
     <string name="speed_camera_limit">Erfasstes Tempolimit: %1$d km/h</string>
@@ -1068,6 +1073,8 @@
     <string name="pip_title">Fenster beim Verlassen</string>
     <string name="pip_text">Wenn du RidePlan während der Navigation verlässt, bleibt die nächste Abbiegung in einem kleinen schwebenden Fenster sichtbar. Tippe darauf, um zurückzukehren.</string>
     <string name="ztl_warning_off">Aus</string>
+    <string name="average_speed_warning_title">Warnungen vor Abschnittskontrolle</string>
+    <string name="average_speed_warning_note">Am Anfang und Ende einer Tutor-Strecke in Italien, aus OpenStreetMap, mit dem Limit, wenn erfasst. Kartendaten können fehlen oder veraltet sein: Beachte immer die Schilder.</string>
     <string name="nav_hairpin_ahead">Enge Kehre voraus</string>
     <string name="nav_hairpins_series">Mehrere enge Kehren auf den nächsten %1$s km</string>
     <string name="whats_new_title">Neuigkeiten</string>
@@ -1342,7 +1349,7 @@
     <string name="tour_know_title">Gut zu wissen über eine Tour</string>
     <string name="tour_know_text">Vor der Abfahrt prüft das Tourenblatt die Route für dich: für Motorräder gesperrte Straßen, im Winter gesperrte Pässe, verkehrsbeschränkte Zonen (ZTL), Regeln der Länder, ein langes Stück ohne Tankstelle und eine Ankunft nach Sonnenuntergang. Jede Warnung lässt sich in den Einstellungen unter Planung ausschalten.</string>
     <string name="tour_warnings_title">Warnungen während der Fahrt</string>
-    <string name="tour_warnings_text">Die Navigation meldet sich, wenn es darauf ankommt: knappe Reichweite, feste Blitzer, wo erlaubt, eine ZTL voraus und enge Kehren. Die Karte zeigt eine Warnung nach der anderen, die dringendste zuerst. In den Einstellungen unter Unterwegs wählst du, wie Kehren angesagt werden, und stellst eine Pausenerinnerung nach 1,5, 2 oder 3 Stunden Fahrt ein.</string>
+    <string name="tour_warnings_text">Die Navigation meldet sich, wenn es darauf ankommt: knappe Reichweite, feste Blitzer und Tutor-Abschnittskontrollen, wo erlaubt, eine ZTL voraus und enge Kehren. Die Karte zeigt eine Warnung nach der anderen, die dringendste zuerst. In den Einstellungen unter Unterwegs wählst du, wie Kehren angesagt werden, und stellst eine Pausenerinnerung nach 1,5, 2 oder 3 Stunden Fahrt ein.</string>
     <string name="tour_fuel_title">Sprit, Reichweite und Kosten</string>
     <string name="tour_fuel_text">Trage Tankgröße und Verbrauch deines Motorrads in der Garage ein, dann zeigt RidePlan die Tankstellen entlang der Tour, warnt dich, wenn ein Abschnitt länger als deine Reichweite ist, und schätzt Sprit und Maut. Die Preise werden täglich aktualisiert, ein selbst eingetippter Preis wird nie geändert. Die Maut ist nur grob geschätzt: prüfe die echten Beträge.</string>
     <string name="tour_weather_title">Wetter entlang der Route</string>
@@ -2064,6 +2071,7 @@
     <string name="settings_syn_theme">dunkel, Dunkelmodus, hell, Nachtmodus, Aussehen</string>
     <string name="settings_syn_toll">Autobahn, Maut, Kosten, Preis, Gebühr</string>
     <string name="settings_syn_track_mode">Rennstrecke, Runde, Runden, Rundenzeiten, Circuit</string>
+    <string name="settings_syn_average_speed">Tutor, Abschnittskontrolle, Durchschnittsgeschwindigkeit, Autobahn, Limit</string>
     <string name="settings_syn_trends">Statistik, Verlauf, Fortschritt, Diagramme</string>
     <string name="settings_syn_units">Meilen, Kilometer, km, mph, Geschwindigkeit</string>
     <string name="settings_syn_voice">Mikrofon, Sprache, Headset, sprechen, Assistent</string>
@@ -2780,4 +2788,5 @@
     <string name="road_data_missing_text">Diese Tour braucht Straßendaten, die noch nicht auf deinem Handy sind. Ohne sie kann die Navigation nicht starten. Jetzt herunterladen?</string>
     <string name="road_data_missing_later">Jetzt nicht</string>
     <string name="whats_new_864_background_road_data">Straßendaten werden jetzt im Hintergrund geladen, wenn du eine Tour speicherst, importierst oder öffnest: im WLAN immer, über mobile Daten nur bis zu deinem Limit, mit einer Fortschrittsbenachrichtigung. Die Routenkarte zeigt bereit, lädt, wartet auf WLAN oder kein Platz, mit der Schaltfläche Jetzt herunterladen, und Navigieren fragt nach, bevor es ohne Daten startet. Gespeicherte Touren behalten ihre Daten bis zum Tourtag oder bis zur Ankunft. Abschalten unter Straßendaten automatisch holen in Einstellungen, Karte und Daten.</string>
+    <string name="whats_new_866_average_speed">Tutor-Strecken: Die Navigation warnt jetzt am Anfang und am Ende einer Abschnittskontrolle in Italien, nennt das Limit, wenn OpenStreetMap es kennt, und zeichnet die Strecke auf der Karte. Abschalten unter Warnungen vor Abschnittskontrolle in Einstellungen, Unterwegs.</string>
 </resources>
