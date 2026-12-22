@@ -2341,7 +2341,7 @@
     <string name="whats_new_767_odometer">Tu peux d\u00e9sormais compter les km au compteur de ta moto par d\u00e9faut sans enregistrer de trajet : le compteur compte toujours tant qu\u2019il est activ\u00e9. L\u2019ancienne option \u00ab Compteur seulement \u00bb dispara\u00eet. Tu trouves les deux interrupteurs dans R\u00e9glages, sous \u00ab Pendant la sortie \u00bb.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
-    <string name="ride_display_note">Navigation avec quelques grands chiffres sur la carte plein écran, pour le téléphone sur le guidon. Choisis un profil (Essentiel, Touring, Sport, Groupe) ; tu peux aussi le changer en roulant avec le bouton Changer : navigation, voix et enregistrement ne s’arrêtent jamais.</string>
+    <string name="ride_display_note">Navigation avec quelques grands chiffres sur la carte plein écran, pour le téléphone sur le guidon. Choisis un profil (Essentiel, Touring, Sport, Groupe) ; tu peux aussi le changer en roulant en touchant son nom en bas : navigation, voix et enregistrement ne s’arrêtent jamais.</string>
     <string name="settings_syn_ride_display">cockpit, tableau de bord, grands chiffres, vitesse, guidon, profil, widgets</string>
     <string name="ride_display_profile_essential">Essentiel</string>
     <string name="ride_display_profile_touring">Touring</string>
@@ -2351,7 +2351,6 @@
     <string name="ride_display_profile_touring_note">+ prochain arrêt et autonomie</string>
     <string name="ride_display_profile_sport_note">Grande vitesse et limite</string>
     <string name="ride_display_profile_group_note">Vitesse et tes amis</string>
-    <string name="ride_display_change">%1$s · Changer</string>
     <string name="ride_display_change_desc">Changer de profil. Actuel : %1$s</string>
     <string name="ride_display_sheet_title">Profil du Ride Display</string>
     <string name="ride_display_sheet_hint">La navigation continue : seul l’affichage change.</string>
@@ -2374,7 +2373,7 @@
     <string name="ride_display_group_menu">Menu du groupe</string>
     <string name="ride_display_cover">Pochette de l’album</string>
     <string name="tour_ride_display_title">Ride Display</string>
-    <string name="tour_ride_display_text">Un écran de navigation plus calme : la carte reste entière, avec quelques grands chiffres sur les bords. Choisis Essentiel, Touring, Sport ou Groupe (pendant une sortie de groupe) avec le bouton Changer, même en roulant : navigation et enregistrement ne s’arrêtent pas. Le profil de départ est dans Réglages, Pendant la sortie, Ride Display ; muet, voix, sauter l’étape, groupe et terminer sont dans le menu. Tu peux aussi choisir quelles données vont sur les bords de chaque écran : Réglages, En selle, Écran de conduite (seulement à l’arrêt).</string>
+    <string name="tour_ride_display_text">Un écran de navigation plus calme : la carte reste entière, avec quelques grands chiffres sur les bords. Choisis Essentiel, Touring, Sport ou Groupe (pendant une sortie de groupe) en touchant son nom en bas, même en roulant : navigation et enregistrement ne s’arrêtent pas. Le profil de départ est dans Réglages, Pendant la sortie, Ride Display ; muet, voix, sauter l’étape, groupe et terminer sont dans le menu. Tu peux aussi choisir quelles données vont sur les bords de chaque écran : Réglages, En selle, Écran de conduite (seulement à l’arrêt).</string>
     <string name="whats_new_780_ride_display">L’écran de navigation est désormais le Ride Display : la carte en grand et quelques grands chiffres sur les bords, avec les profils Essentiel, Touring, Sport et Groupe que tu peux changer en roulant. Muet, voix, sauter l’étape, groupe et terminer sont dans son menu ; l’ancien affichage n’existe plus.</string>
     <string name="opening_animation_title">Animation d’ouverture</string>
     <string name="opening_animation_text">Une courte animation du logo RidePlan quand l’app démarre depuis son icône. Touchez-la pour la passer. Elle ne s’affiche jamais quand vous revenez dans l’app, ouvrez un lien ou pendant la navigation.</string>

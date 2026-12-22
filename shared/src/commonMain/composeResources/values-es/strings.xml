@@ -2341,7 +2341,7 @@
     <string name="whats_new_767_odometer">Ahora puedes contar los km en el od\u00f3metro de tu moto predeterminada sin guardar ning\u00fan viaje: el od\u00f3metro cuenta siempre mientras est\u00e1 activado. La antigua opci\u00f3n \u201cSolo od\u00f3metro\u201d desaparece. Encuentras los dos interruptores en Ajustes, en \u201cDurante la ruta\u201d.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
-    <string name="ride_display_note">Navegación con pocas cifras grandes sobre el mapa a pantalla completa, para el móvil en el manillar. Elige un perfil (Esencial, Touring, Sport, Grupo); también puedes cambiarlo mientras conduces con el botón Cambiar: navegación, voz y grabación nunca se detienen.</string>
+    <string name="ride_display_note">Navegación con pocas cifras grandes sobre el mapa a pantalla completa, para el móvil en el manillar. Elige un perfil (Esencial, Touring, Sport, Grupo); también puedes cambiarlo mientras conduces tocando su nombre abajo: navegación, voz y grabación nunca se detienen.</string>
     <string name="settings_syn_ride_display">cockpit, salpicadero, cifras grandes, velocidad, manillar, perfil, widgets</string>
     <string name="ride_display_profile_essential">Esencial</string>
     <string name="ride_display_profile_touring">Touring</string>
@@ -2351,7 +2351,6 @@
     <string name="ride_display_profile_touring_note">+ próxima parada y autonomía</string>
     <string name="ride_display_profile_sport_note">Velocidad grande y límite</string>
     <string name="ride_display_profile_group_note">Velocidad y tus amigos</string>
-    <string name="ride_display_change">%1$s · Cambiar</string>
     <string name="ride_display_change_desc">Cambiar perfil. Ahora: %1$s</string>
     <string name="ride_display_sheet_title">Perfil del Ride Display</string>
     <string name="ride_display_sheet_hint">La navegación continúa: solo cambia lo que ves.</string>
@@ -2374,7 +2373,7 @@
     <string name="ride_display_group_menu">Menú del grupo</string>
     <string name="ride_display_cover">Portada del álbum</string>
     <string name="tour_ride_display_title">Ride Display</string>
-    <string name="tour_ride_display_text">Una pantalla de navegación más tranquila: el mapa sigue completo, con pocas cifras grandes en los bordes. Elige Esencial, Touring, Sport o Grupo (durante una ruta en grupo) con el botón Cambiar, incluso conduciendo: navegación y grabación no se detienen. El perfil inicial está en Ajustes, Durante la ruta, Ride Display; silenciar, voz, saltar parada, grupo y terminar están en el menú. También puedes elegir qué datos van en los bordes de cada pantalla: Ajustes, En ruta, Pantalla de conducción (solo parado).</string>
+    <string name="tour_ride_display_text">Una pantalla de navegación más tranquila: el mapa sigue completo, con pocas cifras grandes en los bordes. Elige Esencial, Touring, Sport o Grupo (durante una ruta en grupo) tocando su nombre abajo, incluso conduciendo: navegación y grabación no se detienen. El perfil inicial está en Ajustes, Durante la ruta, Ride Display; silenciar, voz, saltar parada, grupo y terminar están en el menú. También puedes elegir qué datos van en los bordes de cada pantalla: Ajustes, En ruta, Pantalla de conducción (solo parado).</string>
     <string name="whats_new_780_ride_display">La pantalla de navegación ahora es el Ride Display: el mapa a tamaño completo y pocas cifras grandes en los bordes, con los perfiles Esencial, Touring, Sport y Grupo que puedes cambiar mientras conduces. Silenciar, voz, saltar parada, grupo y terminar están en su menú; la vista antigua ya no existe.</string>
     <string name="opening_animation_title">Animación de apertura</string>
     <string name="opening_animation_text">Una breve animación del logo de RidePlan cuando la app se abre desde su icono. Tócala para saltarla. Nunca aparece al volver a la app, al abrir un enlace ni durante la navegación.</string>
