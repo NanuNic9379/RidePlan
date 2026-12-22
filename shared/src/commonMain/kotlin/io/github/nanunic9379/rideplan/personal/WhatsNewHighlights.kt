@@ -63,7 +63,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
-import io.github.nanunic9379.rideplan.resources.whats_new_816_widgets
+import io.github.nanunic9379.rideplan.resources.whats_new_831_widgets
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -348,10 +348,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             814,
             listOf(Highlight(AppIcons.Garage, Res.string.whats_new_814_maintenance)),
+        ),
         // One configurable launcher widget with presets and slots, off until the rider allows its summary (#643).
         WhatsNewRelease(
-            816,
-            listOf(Highlight(AppIcons.Moto, Res.string.whats_new_816_widgets)),
+            831,
+            listOf(Highlight(AppIcons.Moto, Res.string.whats_new_831_widgets)),
         ),
     )
 
