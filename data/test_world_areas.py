@@ -216,7 +216,7 @@ class NothingBuildsByItselfTest(unittest.TestCase):
     def test_europe_selection_did_not_change(self):
         europe = routing_areas.select(self.areas, "all")
         self.assertEqual(sorted(routing_areas.select(self.areas, "europe")), sorted(europe))
-        self.assertEqual(26, len(europe))  # Europe's areas but Italy, written before #666
+        self.assertEqual(27, len(europe))  # Europe's areas but Italy, written before #666
 
     def test_the_world_builds_when_named(self):
         select = routing_areas.select

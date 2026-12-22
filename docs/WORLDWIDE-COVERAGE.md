@@ -6,7 +6,7 @@ first real build.
 
 ## What is published today
 
-Road data (routing) for **6 of the 27 areas**; the map is still online (see `OFFLINE-MAP.md`, #1).
+Road data (routing) for **6 of the 28 areas**; the map is still online (see `OFFLINE-MAP.md`, #1).
 Every build is its own immutable Release `routing-<area>-<run id>-<attempt>` (#653); the index
 `areas.json` on the `routing-index-data` branch points at the latest complete build of each area.
 Numbers below are *measured* from the Releases (`gh release view`), the workflow runs
@@ -39,8 +39,8 @@ Numbers below are *measured* from the Releases (`gh release view`), the workflow
 | | Size | Status |
 |---|---:|---|
 | Built so far (6 areas) | 2.68 GB | *measured* |
-| Not built yet: 21 areas (`iberia`, `france-north`, `france-south`, `benelux`, `uk-ireland`, `germany-nw`, `germany-east`, `germany-south`, `czechia-slovakia`, `austria-hungary`, `poland`, `nordics`, `norway`, `iceland`, `baltics`, `russia-west`, `russia-south`, `romania`, `ukraine-belarus`, `caucasus`, `cyprus`) | about 11 GB | *estimate*: 35.4 GB of cut files (table below) times 0.3 |
-| Europe, all 27 areas | **about 13 GB** | *estimate* |
+| Not built yet: 22 areas (`iberia`, `france-north`, `france-south`, `benelux`, `uk-ireland`, `germany-nw`, `germany-east`, `germany-south`, `czechia-slovakia`, `austria-hungary`, `poland`, `nordics`, `norway`, `iceland`, `baltics`, `russia-northwest`, `russia-central`, `russia-south`, `romania`, `ukraine-belarus`, `caucasus`, `cyprus`) | about 11 GB | *estimate*: 35.4 GB of cut files (table below) times 0.3 |
+| Europe, all 28 areas | **about 13 GB** | *estimate* |
 
 The 0.3 is not tight. The packs of the four built areas that are not Italy are 0.26 (Switzerland),
 0.36 (Balkans), 0.43 (Malta) and 0.61 (Turkey) times the estimated cut file, so the unbuilt
@@ -348,7 +348,8 @@ download and 3.5 GB cut. The first builds write the real numbers (build report b
 | `norway` | Norway | north | 1.4 GB | 1.4 GB | 0 | ~30 min |
 | `iceland` | Iceland and Faroe Islands | north | 0.1 GB | 0.1 GB | 0 | ~6 min |
 | `baltics` | Estonia, Latvia and Lithuania | north | 1.8 GB | 0.6 GB | 5 | ~23 min |
-| `russia-west` | Russia north-west and centre | north | 4.3 GB | 1.8 GB | 6 | ~52 min |
+| `russia-northwest` | Russia north-west | north | 3.1 GB | 0.8 GB | 5 | ~25 min |
+| `russia-central` | Russia centre | north | 3.2 GB | 1.0 GB | 4 | ~30 min |
 | `russia-south` | Russia south and Volga | southeast | 1.4 GB | 1.3 GB | 2 | ~29 min |
 | `romania` | Romania and Moldova | southeast | 1.2 GB | 0.6 GB | 3 | ~19 min |
 | `ukraine-belarus` | Ukraine and Belarus | southeast | 3.4 GB | 1.6 GB | 10 | ~44 min |
@@ -420,7 +421,8 @@ about 79 GB from Geofabrik: run a continent at a time and stagger them.
   with the most cells inside their outline are the Far East, Siberia and Canada north (mostly sea, forest or ice,
   so most cells have no road; by land area they should stay below the limit, but this is *not measured yet*):
   a build that would break the limit stops before publishing, and the area is then split (the Russian
-  districts already are).
+  districts already are; Russia north-west and centre, one area at first, had 1171 files in run 51134095303 and is now
+  `russia-northwest` and `russia-central`).
 * **Mirrors**: `data/osm_mirrors.py` now knows the openstreetmap.fr file of about 180 more Geofabrik extracts
   (checked), and three sources that exist there only in pieces (britain-and-ireland, the Gulf states, Malaysia
   and Brunei...) are fetched piece by piece and merged by `data/fetch.sh`. Where the site has no equivalent cut

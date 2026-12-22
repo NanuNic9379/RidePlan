@@ -90,8 +90,12 @@ EUROPE = [
     ("iceland", "Iceland and Faroe Islands", "north", ["iceland", "faroe-islands"], []),
     ("baltics", "Estonia, Latvia and Lithuania", "north", ["estonia", "latvia", "lithuania", "kaliningrad"],
      ["poland", "belarus", "northwestern-fed-district"]),
-    ("russia-west", "Russia north-west and centre", "north", ["northwestern-fed-district", "central-fed-district"],
-     ["volga-fed-district", "south-fed-district", "norway", "belarus", "ukraine"]),
+    # One area was too big: its 536 packs and their side files were 1171 files, over the 1000-file
+    # limit of a Release (run 51134095303). Split in two; the north-west carries a strip of the centre.
+    ("russia-northwest", "Russia north-west", "north", ["northwestern-fed-district"],
+     ["central-fed-district", "volga-fed-district", "norway", "belarus"]),
+    ("russia-central", "Russia centre", "north", ["central-fed-district"],
+     ["volga-fed-district", "south-fed-district", "belarus", "ukraine"]),
     ("russia-south", "Russia south and Volga", "southeast",
      ["south-fed-district", "north-caucasus-fed-district", "crimean-fed-district", "volga-fed-district"],
      ["georgia", "azerbaijan"]),
@@ -106,7 +110,7 @@ EUROPE = [
 
 # Parts of a core extract left to another area: Kaliningrad is in the North-Western district's
 # extract, but its roads are routed with the Baltics (it borders Poland and Lithuania only).
-EXCLUDE = {"russia-west": ["kaliningrad"]}
+EXCLUDE = {"russia-northwest": ["kaliningrad"]}
 
 # The areas built before #661 keep their id, sources and build; their outline becomes a file of
 # this repository (the same .poly, so the index and the overlap check never need the network).
@@ -259,7 +263,7 @@ def main():
 
 def write_fixture():
     """The outlines of the areas file, simplified (about 1.5 km), for the app's tests: a real
-    catalogue of 27 areas without the 2 MB of the full outlines (RoutingAreasEuropeTest)."""
+    catalogue of 28 areas without the 2 MB of the full outlines (RoutingAreasEuropeTest)."""
     from shapely import ops
     from shapely.geometry import Polygon
 

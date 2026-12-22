@@ -148,6 +148,30 @@ def release_state(tag, run=release_upload.gh):
     return "draft" if json.loads(r.stdout).get("isDraft") else "published"
 
 
+NOT_ACCESSIBLE = "Resource not accessible by integration"
+
+
+def create_draft(args, run=release_upload.gh, sleep=time.sleep, log=print):
+    """`gh release create`, with a fallback for a build commit GitHub refuses to tag (#653).
+    The Actions token cannot create a tag at some older commits (HTTP 403 "Resource not accessible by
+    integration", whatever the token's Contents permission: seen on 2026-12-22 for commits whose
+    .github/workflows differ from the recent ones, run 51134095303; main and later commits were fine).
+    The data does not depend on the tag's commit, so retry once at the tip of the default branch."""
+    if "--target" in args:
+        r = run(*args)
+        text = (r.stderr or "") + (r.stdout or "")
+        if r.returncode == 0:
+            return
+        if NOT_ACCESSIBLE not in text:
+            release_upload.call(args, run, sleep, log=log)  # retries what can pass, or exits
+            return
+        i = args.index("--target")
+        log(f"  tagging {args[i + 1][:12]} refused ({NOT_ACCESSIBLE}); tagging the default branch instead",
+            flush=True)
+        args = args[:i] + args[i + 2:]
+    release_upload.call(args, run, sleep, log=log)
+
+
 def publish(tag, title, paths, target=None, notes=None, run=release_upload.gh, sleep=time.sleep, log=print):
     """Draft -> upload -> verify -> publish. A published Release is never changed: if `tag` is already
     published this stops (immutable, the tag cannot be used again). A draft left by a failed run of
@@ -168,7 +192,7 @@ def publish(tag, title, paths, target=None, notes=None, run=release_upload.gh, s
                 "--notes", notes or title]
         if target:
             args += ["--target", target]
-        release_upload.call(args, run, sleep, log=log)
+        create_draft(args, run, sleep, log)
         log(f"{tag}: draft created", flush=True)
     else:
         log(f"{tag}: resuming the draft of a failed run", flush=True)

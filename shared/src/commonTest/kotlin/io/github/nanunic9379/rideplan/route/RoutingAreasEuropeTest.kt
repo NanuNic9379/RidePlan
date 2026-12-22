@@ -7,7 +7,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Picking areas with the European catalogue (#661): 27 areas whose outlines overlap by a border
+ * Picking areas with the European catalogue (#661): 28 areas whose outlines overlap by a border
  * strip (#660). The outlines are the real ones, simplified ([EuropeFixture]).
  */
 class RoutingAreasEuropeTest {
@@ -57,7 +57,7 @@ class RoutingAreasEuropeTest {
 
     @Test
     fun everyAreaOfTheCatalogueIsRead() {
-        assertEquals(27, areas.size)
+        assertEquals(28, areas.size)
         assertTrue(areas.all { it.hasOutline })
         assertEquals("routing-data", byId.getValue("it").release)
     }
