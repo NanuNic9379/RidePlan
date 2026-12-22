@@ -35,6 +35,19 @@ import io.github.nanunic9379.rideplan.resources.track_recompute_help
 import io.github.nanunic9379.rideplan.resources.track_recomputed
 import io.github.nanunic9379.rideplan.resources.track_recomputed_undo
 import io.github.nanunic9379.rideplan.route.BanKind
+import io.github.nanunic9379.rideplan.route.ClosureOnRide
+import io.github.nanunic9379.rideplan.route.ClosureRule
+import io.github.nanunic9379.rideplan.route.MonthDay
+import androidx.compose.ui.text.intl.Locale
+import io.github.nanunic9379.rideplan.personal.dateText
+import io.github.nanunic9379.rideplan.profile.civilDate
+import kotlin.time.Clock
+import io.github.nanunic9379.rideplan.resources.closure_closed
+import io.github.nanunic9379.rideplan.resources.closure_date
+import io.github.nanunic9379.rideplan.resources.closure_partly_period
+import io.github.nanunic9379.rideplan.resources.closure_unknown
+import io.github.nanunic9379.rideplan.resources.closure_unnamed
+import io.github.nanunic9379.rideplan.resources.closure_where
 import io.github.nanunic9379.rideplan.route.TrackBans
 import io.github.nanunic9379.rideplan.route.unroutedTrack
 import io.github.nanunic9379.rideplan.ui.AppIcons
@@ -117,7 +130,7 @@ fun MotorroadsSection(ride: Ride) {
 }
 
 @Composable
-internal fun TrackBansContent(
+private fun TrackBansLines(
     state: BanCheck,
     title: StringResource = Res.string.track_bans_title,
     onRecompute: ((TrackBans) -> Unit)? = null,
@@ -171,5 +184,67 @@ internal fun TrackBansContent(
                 }
             }
         }
+    }
+}
+
+/** The day the ride starts (#145): the ride's own day, today until the rider picks one. */
+internal fun rideDayMillis(ride: Ride): Long =
+    ride.date?.let { it * 86_400_000L } ?: (Clock.System.now().toEpochMilliseconds().floorDiv(86_400_000L) * 86_400_000L)
+
+internal fun rideMonthDay(ride: Ride): MonthDay {
+    val (d, m, _) = civilDate(rideDayMillis(ride))
+    return MonthDay(m, d)
+}
+
+/** Where each day of the ride starts, in km: just 0 for a ride that is not split into days. */
+internal fun rideDayStarts(ride: Ride): List<Double> =
+    if (Stages.active(ride)) Stages.split(ride).map { it.startKm }.ifEmpty { listOf(0.0) } else listOf(0.0)
+
+/** The closures a track goes over that are closed on the ride day (#145), in the track-ban block. */
+@Composable
+private fun TrackClosedRows(closed: List<ClosureOnRide>, ride: Ride) {
+    val language = Locale.current.language
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val date = dateText(rideDayMillis(ride))
+    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (c in closed) {
+            val name = c.closure.name(language) ?: stringResource(Res.string.closure_unnamed)
+            val rule = c.rule
+            val text = when {
+                rule is ClosureRule.Seasonal && rule.closed.isNotEmpty() -> stringResource(Res.string.closure_closed, name, periodsText(rule.closed))
+                rule is ClosureRule.Seasonal && rule.partly.isNotEmpty() -> stringResource(Res.string.closure_partly_period, name, periodsText(rule.partly))
+                else -> stringResource(Res.string.closure_unknown, name)
+            }
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(AppIcons.Snowflake, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(text, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(Res.string.closure_where, distanceText(c.fromKm), distanceText(c.toKm)), style = MaterialTheme.typography.bodySmall, color = muted)
+                    if (ride.date == null) Text(stringResource(Res.string.closure_date, date), style = MaterialTheme.typography.bodySmall, color = muted)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The track-ban block: roads the bike may not use (#9) and, for a track drawn as it is, the
+ * [closed] roads it goes over on the ride day (#145; [ride] gives the day).
+ */
+@Composable
+internal fun TrackBansContent(
+    state: BanCheck,
+    title: StringResource = Res.string.track_bans_title,
+    onRecompute: ((TrackBans) -> Unit)? = null,
+    closed: List<ClosureOnRide> = emptyList(),
+    ride: Ride? = null,
+) {
+    if (closed.isEmpty() || ride == null) {
+        TrackBansLines(state, title, onRecompute)
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TrackBansLines(state, title, onRecompute)
+        TrackClosedRows(closed, ride)
     }
 }
