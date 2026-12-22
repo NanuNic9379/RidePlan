@@ -59,12 +59,13 @@ import io.github.nanunic9379.rideplan.resources.whats_new_629_place_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.resources.whats_new_814_maintenance
+import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
 import io.github.nanunic9379.rideplan.resources.whats_new_831_default_nav
-import io.github.nanunic9379.rideplan.resources.whats_new_849_followed_rides
+import io.github.nanunic9379.rideplan.resources.whats_new_852_followed_rides
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -355,10 +356,15 @@ object WhatsNewHighlights {
             831,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_831_default_nav)),
         ),
+        // Instagram links show their picture; the viewpoint details switch lives in Settings; details load in busy cities.
+        WhatsNewRelease(
+            848,
+            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_848_instagram_photos)),
+        ),
         // An opt-in daily check of followed rides on Wi-Fi, and an optional SOCKS proxy for relays (#160, #161).
         WhatsNewRelease(
-            849,
-            listOf(Highlight(AppIcons.Explore, Res.string.whats_new_849_followed_rides)),
+            852,
+            listOf(Highlight(AppIcons.Explore, Res.string.whats_new_852_followed_rides)),
         ),
     )
 

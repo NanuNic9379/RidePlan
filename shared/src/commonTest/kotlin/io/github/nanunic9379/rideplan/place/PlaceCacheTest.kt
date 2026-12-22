@@ -54,6 +54,31 @@ class PlaceCacheTest {
         assertIs<PlaceCache.Outcome.Found>(PlaceCache.load(at, up, rounds = 1))
     }
 
+    @Test fun aMirrorThatTakesEightSecondsStillAnswersWithTheDefaultLimit() = runTest {
+        // Measured near Bari: the main server hangs and the VK mirror needs about 7.5 s.
+        val fetch = PlaceFetch(text = { url ->
+            when {
+                url.startsWith(PlaceLookup.OVERPASS_SERVERS[0]) -> { delay(1_000_000); "" }
+                url.startsWith(PlaceLookup.OVERPASS_SERVERS[1]) -> { delay(8_000); body }
+                else -> error("too big")
+            }
+        }, bytes = noBytes)
+        assertIs<PlaceCache.Outcome.Found>(PlaceCache.load(LatLon(15.0, 15.0), fetch))
+    }
+
+    @Test fun aViewpointWithOnlyAPinIsFoundButHasNoDetails() = runTest {
+        val bare = """{"elements":[{"type":"node","id":2,"lat":16.0,"lon":16.0,"tags":{"tourism":"viewpoint"}}]}"""
+        val out = PlaceCache.load(LatLon(16.0, 16.0), PlaceFetch(text = { bare }, bytes = noBytes), rounds = 1)
+        assertTrue(assertIs<PlaceCache.Outcome.Found>(out).info.isEmpty)
+    }
+
+    @Test fun theOsmApiAnswerOfADenseBlockIsUsedWhenOverpassIsBusy() = runTest {
+        val filler = (1..3000).joinToString(",") { """{"type":"node","id":${1000 + it},"lat":17.0,"lon":17.0,"tags":{"shop":"yes"}}""" }
+        val map = """{"elements":[$filler,{"type":"node","id":9,"lat":17.0,"lon":17.0,"tags":{"tourism":"viewpoint","name":"Lungomare"}}]}"""
+        val fetch = PlaceFetch(text = { url -> if (url.startsWith(PlaceLookup.OSM_MAP)) map else error("HTTP 502") }, bytes = noBytes)
+        assertEquals("Lungomare", assertIs<PlaceCache.Outcome.Found>(PlaceCache.load(LatLon(17.0, 17.0), fetch, rounds = 1)).info.name)
+    }
+
     @Test fun overpassAnswerDetection() {
         assertTrue(PlaceLookup.isAnswer("""{"elements":[]}"""))
         assertTrue(!PlaceLookup.isAnswer("<html></html>"))
