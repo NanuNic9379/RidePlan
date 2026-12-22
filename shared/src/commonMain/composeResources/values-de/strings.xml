@@ -2503,4 +2503,6 @@
         <item quantity="one">%1$d Monat nach dem letzten Mal</item>
         <item quantity="other">%1$d Monate nach dem letzten Mal</item>
     </plurals>
+    <string name="tour_photo_spots_title">Fotografen und Fotoorte</string>
+    <string name="tour_photo_spots_text">Zwei Arten von Markierung: Blau ist ein Fotograf, der sagt „ich bin hier“, mit Name, Ort und Zeit. Lila ist ein Ort mit einem Foto, das immer zu sehen ist, vom Telefon oder von einem Link. Hinzufügen: Einstellungen, Fotospots, Ort auf der Karte wählen. Jede Art hat ihren Schalter in den Kartenebenen.</string>
 </resources>
