@@ -130,7 +130,6 @@ import io.github.nanunic9379.rideplan.resources.rides_custom_longest
 import io.github.nanunic9379.rideplan.resources.rides_custom_title
 import io.github.nanunic9379.rideplan.resources.rides_custom_to
 import io.github.nanunic9379.rideplan.resources.rides_hidden_by_filter
-import io.github.nanunic9379.rideplan.resources.rides_length_all
 import io.github.nanunic9379.rideplan.resources.rides_length_custom
 import io.github.nanunic9379.rideplan.resources.rides_length_remove
 import io.github.nanunic9379.rideplan.resources.rides_delete_selected
@@ -229,7 +228,7 @@ fun NewRideFab(actions: ImportActions, rides: RideScreenState, modifier: Modifie
     }
 }
 
-/** From how many rides the list shows its search and "Sort and filter" (#526): fewer fit on a screen or two. */
+/** From how many rides the list keeps its tools without a ride count or query narrowing it (#526); "Sort and filter" itself is always there (#613). */
 private const val RIDES_TOOLS_FROM = 8
 
 /** The magnifier shows from this many rides: finding a ride by name is useful well before the other tools (#615). */
@@ -246,7 +245,7 @@ private fun sectionOf(saved: SavedRide): RideSection = when {
 
 /**
  * The Rides tab (#21, #526): your rides in three parts with their counts (received, to do,
- * done). Search and "Sort and filter" show up in the header only once there are many rides.
+ * done). "Sort and filter" is always in the header; search from two rides.
  * A row opens the ride page; its ⋮ opens the ride's actions. A long press starts picking
  * several rides (#614): taps add or remove, the trash deletes them all after one question.
  */
@@ -264,7 +263,6 @@ fun RidesTab(
     val data = store.data
     val q = rides.query
     var sortSheet by remember { mutableStateOf(false) }
-    var customSheet by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(q.text.isNotEmpty()) }
     var actionsFor by remember { mutableStateOf<String?>(null) }
     var shareFor by remember { mutableStateOf<String?>(null) }
@@ -280,19 +278,10 @@ fun RidesTab(
     LaunchedEffect(shown) { rides.selection = rides.selection.keepOnly(shown.mapTo(HashSet()) { it.id }) }
     // A narrowed list always keeps its tools, so the filter can be cleared again.
     val tools = data.rides.size > RIDES_TOOLS_FROM || q != RideQuery()
-    // The length chip needs less: two different length bands are enough to be worth a filter (#597).
-    val lengthChip = tools || RideFilter.showsLengthChip(data.rides, q)
 
     if (sortSheet) SortSheet(store, q, longestKm = data.rides.maxOfOrNull { it.km } ?: 0.0, onChange = { rides.query = it }, onDismiss = { sortSheet = false }) { candidate ->
         RideFilter.apply(data.rides, candidate, data.bikes) { titles[it.id].orEmpty() }.size
     }
-    if (customSheet) CustomLengthSheet(
-        current = q.length,
-        longestKm = data.rides.maxOfOrNull { it.km } ?: 0.0,
-        count = { len -> RideFilter.apply(data.rides, q.copy(length = len), data.bikes) { titles[it.id].orEmpty() }.size },
-        onApply = { len -> rides.query = q.copy(length = len, chip = RideChip.ALL) },
-        onDismiss = { customSheet = false },
-    )
     actionsFor?.let { id ->
         val saved = data.rides.firstOrNull { it.id == id }
         // The ride went away meanwhile (deleted on another page): the sheet goes with it.
@@ -366,7 +355,6 @@ fun RidesTab(
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                if (lengthChip) LengthChip(q, data.rides, onChange = { rides.query = it }, onCustom = { customSheet = true })
                 if (tools || data.rides.size >= RIDES_SEARCH_FROM) {
                     IconButton(
                         onClick = { searching = true },
@@ -375,7 +363,8 @@ fun RidesTab(
                         Icon(AppIcons.Search, contentDescription = stringResource(Res.string.rides_search), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (tools) {
+                // The filters are always there once there is a ride (#613).
+                if (data.rides.isNotEmpty() || tools) {
                     val filtered = q.bike != null || q.length != LengthFilter.ANY || q.sort != RideSort.LAST_OPENED || q.chip != RideChip.ALL
                     IconButton(onClick = { sortSheet = true }, modifier = Modifier.size(Touch.Glove)) {
                         Box {
@@ -480,79 +469,6 @@ private fun lengthLabel(len: LengthFilter): String {
         len.maxKm == Double.MAX_VALUE -> stringResource(Res.string.filter_any)
         len.minKm == 0.0 && !len.custom -> stringResource(Res.string.len_up, distanceText(len.maxKm))
         else -> stringResource(Res.string.len_range_chip, distanceNumber(len.minKm), distanceNumber(len.maxKm), unit)
-    }
-}
-
-/**
- * The quick filter in the title row (#597): "All" with a menu of favourites, the length bands (each
- * with how many rides it shows) and "Custom…". With a filter on, the chip says which and its × clears it.
- */
-@Composable
-private fun LengthChip(q: RideQuery, rides: List<SavedRide>, onChange: (RideQuery) -> Unit, onCustom: () -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val active = !q.length.isAny || q.chip == RideChip.FAVOURITES
-    val label = when {
-        !q.length.isAny -> lengthLabel(q.length)
-        q.chip == RideChip.FAVOURITES -> stringResource(Res.string.chip_favourites)
-        else -> stringResource(Res.string.rides_length_all)
-    }
-    Box {
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-            contentColor = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-            border = if (active) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            modifier = Modifier.height(36.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    Modifier.fillMaxHeight().clickable(role = Role.Button) { open = true }
-                        .padding(start = 14.dp, end = if (active) 4.dp else 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                    if (!active) Icon(AppIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp).rotate(90f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (active) {
-                    Box(
-                        Modifier.size(36.dp).clip(CircleShape)
-                            .clickable(onClickLabel = stringResource(Res.string.rides_length_remove), role = Role.Button) {
-                                onChange(q.copy(length = LengthFilter.ANY, chip = RideChip.ALL))
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_length_remove), modifier = Modifier.size(16.dp)) }
-                }
-            }
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            @Composable
-            fun item(text: String, count: Int, selected: Boolean, onPick: () -> Unit) = DropdownMenuItem(
-                text = { Text(text) },
-                leadingIcon = { RadioButton(selected = selected, onClick = null) },
-                trailingIcon = { Text(count.toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                onClick = { open = false; onPick() },
-                modifier = Modifier.heightIn(min = Touch.Min),
-            )
-            item(stringResource(Res.string.rides_length_all), rides.size, q.length.isAny && q.chip != RideChip.FAVOURITES) {
-                onChange(q.copy(length = LengthFilter.ANY, chip = RideChip.ALL))
-            }
-            item(stringResource(Res.string.chip_favourites), rides.count { it.favourite }, q.length.isAny && q.chip == RideChip.FAVOURITES) {
-                onChange(q.copy(length = LengthFilter.ANY, chip = RideChip.FAVOURITES))
-            }
-            for (band in LengthFilter.bands) {
-                item(lengthLabel(band), rides.count { band.matches(it.km) }, q.length == band) {
-                    onChange(q.copy(length = band, chip = RideChip.ALL))
-                }
-            }
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.rides_length_custom)) },
-                leadingIcon = { Icon(AppIcons.Tune, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                onClick = { open = false; onCustom() },
-                modifier = Modifier.heightIn(min = Touch.Min),
-            )
-        }
     }
 }
 
