@@ -90,6 +90,13 @@ import io.github.nanunic9379.rideplan.ride.ImportFab
 import io.github.nanunic9379.rideplan.ride.ImportStatus
 import io.github.nanunic9379.rideplan.ride.JoinGroupDialog
 import io.github.nanunic9379.rideplan.ride.RideLayers
+import io.github.nanunic9379.rideplan.ride.RoadConditionDetailSheet
+import io.github.nanunic9379.rideplan.ride.RoadConditionLayers
+import io.github.nanunic9379.rideplan.ride.RoadConditionPinSize
+import io.github.nanunic9379.rideplan.ride.conditionKey
+import io.github.nanunic9379.rideplan.route.RoadConditionItem
+import io.github.nanunic9379.rideplan.ride.RoadConditionsInput
+import io.github.nanunic9379.rideplan.ride.rememberRoadConditionItems
 import io.github.nanunic9379.rideplan.ride.RoadNotesLayers
 import io.github.nanunic9379.rideplan.ride.ZtlInfoDialog
 import io.github.nanunic9379.rideplan.ride.ZtlZonesLayer
@@ -506,10 +513,10 @@ fun App(
                             }
                         } } else null,
                     )
-                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces)
@@ -582,6 +589,9 @@ fun App(
 @Composable
 private fun MapScreen(
     rides: RideScreenState,
+    /** The stored road-condition reports and the "Road conditions" switch (#732, #736). */
+    roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter?,
+    roadConditionReports: Boolean,
     store: ProfileStore?,
     importActions: ImportActions?,
     routeActions: RouteActions?,
@@ -628,6 +638,14 @@ private fun MapScreen(
     var pendingPinName by remember { mutableStateOf<String?>(null) }
     // Every mapped ZTL, ride or not (#287), and the one tapped.
     val allZtl = rememberAllZtl(routeActions?.roadNotes)
+    // Reports come from the store of the report button (#732); with its switch off no report is shown, the unpaved stretches stay.
+    val conditionsInput = RoadConditionsInput(
+        conditions = if (roadConditionReports) roadConditions?.conditions.orEmpty() else emptyList(),
+        riderId = store?.data?.profile?.id.orEmpty(),
+        update = roadConditions?.let { r -> { id, change -> r.update(id, change) } },
+    )
+    val conditionItems = rememberRoadConditionItems(ride, conditionsInput, plan != null)
+    var selectedCondition by remember { mutableStateOf<String?>(null) }
     var selectedZtl by remember { mutableStateOf<Ztl?>(null) }
     // The ZTL lines are one layer of the Explore map (#500); a ride on screen always shows its own.
     val showZtl = store?.data?.settings?.ztlOnMap != false || ride != null
@@ -692,7 +710,7 @@ private fun MapScreen(
         )
         if (ride == null && offroad) OffroadLayers(roadColors)
         if (showZtl) ZtlZonesLayer(allZtl)
-        if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes) }
+        if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends, detailed = true) }
@@ -770,6 +788,8 @@ private fun MapScreen(
     }
     fun cameraAtTap(point: LatLon?): SpeedCamera? =
         pinAtTap(point, roadNotes?.cameras.orEmpty().map { it.camera }, { it.point }, DpSize(36.dp, 44.dp))
+    fun conditionAtTap(point: LatLon?): RoadConditionItem.Report? =
+        pinAtTap(point, conditionItems.filterIsInstance<RoadConditionItem.Report>(), { LatLon(it.onRide.condition.lat, it.onRide.condition.lon) }, RoadConditionPinSize)
     fun ztlAtTap(point: LatLon): Ztl? {
         val zoom = state.cameraPosition.zoom
         if (!showZtl || allZtl.isEmpty() || zoom < ZtlMap.MIN_ZOOM) return null
@@ -810,6 +830,7 @@ private fun MapScreen(
             when {
                 rides.choosingPhotoSpot && point != null -> { rides.photoSpotCoordinate = point; rides.choosingPhotoSpot = false; true }
                 tappedCamera != null -> { selectedCamera = tappedCamera; selected = null; true }
+                conditionAtTap(point) != null -> { selectedCondition = conditionAtTap(point)?.conditionKey; selected = null; true }
                 selected != null -> { selected = null; true }
                 point != null && rides.plan == null && store != null &&
                     pinAtTap(point, store.data.visiblePhotoSpots(), { it.point }, DpSize(48.dp, 56.dp))
@@ -1004,6 +1025,7 @@ private fun MapScreen(
                         // A ride the phone recorded (#391) is a GPX of two unnamed ends, born with its
                         // outing: its first outing carries the track (#526). savedAt moves on a
                         // rename, so the first outing is the mark, not the save time.
+                        roadConditions = conditionsInput,
                         recorded = store?.let { st ->
                             val saved = st.data.rides.firstOrNull { it.id == rides.savedId }
                                 ?.takeIf { s -> ride.source == io.github.nanunic9379.rideplan.ride.Ride.Source.GPX && s.stops.size == 2 && s.stops.all { it.name == null } }
@@ -1206,6 +1228,7 @@ private fun MapScreen(
                     )
                 }
                 selectedCamera?.let { camera -> SpeedCameraInfoDialog(camera) { selectedCamera = null } }
+                conditionItems.firstOrNull { it.conditionKey == selectedCondition }?.let { RoadConditionDetailSheet(it, conditionsInput) { selectedCondition = null } }
                 selectedZtl?.let { zone -> ZtlInfoDialog(zone) { selectedZtl = null } }
                 if (plan != null && ride != null && loopSetup != null) {
                     LoopSheet(

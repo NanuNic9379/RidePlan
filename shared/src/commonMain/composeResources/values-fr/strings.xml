@@ -2805,6 +2805,99 @@
     <string name="whats_new_864_background_road_data">Les données routières sont désormais récupérées en arrière-plan quand vous enregistrez, importez ou ouvrez un trajet : toujours en Wi-Fi, et en données mobiles seulement jusqu'à votre limite, avec une notification de progression. La carte du trajet indique prêtes, en cours, en attente du Wi-Fi ou plus de place, avec le bouton Télécharger maintenant, et Naviguer demande confirmation s'il manque des données. Les trajets enregistrés gardent leurs données jusqu'au jour du trajet, ou jusqu'à votre arrivée. Se désactive dans Données routières automatiques, dans Réglages, Carte et données.</string>
     <string name="whats_new_865_touring_mode">Nouveau mode Touring pour rouler à deux ou chargé : quelques virages, péages et agglomérations évités, pistes et voies de service écartées, autoroutes seulement si elles font gagner du temps. Choisissez-le parmi les modes de conduite dans la fiche du trajet ou les réglages de route. Il ne voit ni les fortes pentes ni les routes étroites : les données routières n'en contiennent pas.</string>
     <string name="whats_new_866_average_speed">Tronçons Tutor : la navigation avertit désormais au début et à la fin d'un tronçon à vitesse moyenne en Italie, annonce sa limite si OpenStreetMap la connaît et dessine le tronçon sur la carte. Se désactive dans Alertes de tronçon à vitesse moyenne, dans Réglages, En selle.</string>
+    <!-- Road condition list and detail (#736, #737) -->
+    <string name="road_condition_title">État de la route</string>
+    <string name="road_condition_none_note">Aucun signalement ne veut pas dire « route parfaite » : cela veut dire qu'on ne sait pas.</string>
+    <string name="road_condition_cat_unspecified">À compléter</string>
+    <string name="road_condition_cat_pothole">Nid-de-poule</string>
+    <string name="road_condition_cat_loose">Gravillons</string>
+    <string name="road_condition_cat_damaged">Chaussée abîmée</string>
+    <string name="road_condition_cat_oil">Huile / mouillé</string>
+    <string name="road_condition_cat_roadworks">Travaux</string>
+    <string name="road_condition_cat_other">Autre</string>
+    <string name="road_condition_sev_low">Léger</string>
+    <string name="road_condition_sev_medium">Moyen</string>
+    <string name="road_condition_sev_high">Grave</string>
+    <string name="road_condition_unpaved">Non goudronné</string>
+    <string name="road_condition_gravel">Route gravillonnée</string>
+    <string name="road_condition_dirt">Chemin de terre</string>
+    <string name="road_condition_row_report">%1$s · %2$s · %3$s</string>
+    <string name="road_condition_row_unpaved">Non goudronné · %1$s · %2$s–%3$s</string>
+    <string name="road_condition_today">Signalé aujourd'hui</string>
+    <string name="road_condition_ago_dir">%1$s, %2$s</string>
+    <string name="road_condition_own">Votre signalement</string>
+    <string name="road_condition_other">Signalement d'un motard</string>
+    <string name="road_condition_osm">Données cartographiques (OSM)</string>
+    <string name="road_condition_expired">Expiré</string>
+    <string name="road_condition_resolved">Résolu</string>
+    <string name="road_condition_no_expiry">n'expire pas</string>
+    <string name="road_condition_conf_low">fiabilité faible</string>
+    <string name="road_condition_conf_medium">fiabilité moyenne</string>
+    <string name="road_condition_conf_high">fiabilité élevée</string>
+    <string name="road_condition_stretch">Tronçon de %1$s</string>
+    <string name="road_condition_position">Position et direction</string>
+    <string name="road_condition_source">Source</string>
+    <string name="road_condition_confidence">Fiabilité</string>
+    <string name="road_condition_validity">Validité</string>
+    <string name="road_condition_join">%1$s · %2$s</string>
+    <string name="road_condition_range">%1$s–%2$s</string>
+    <string name="road_condition_osm_source">Données cartographiques (OpenStreetMap)</string>
+    <string name="road_condition_osm_confidence">Moyenne : le tag « surface » existe, aucune confirmation de motards</string>
+    <string name="road_condition_osm_validity">Pas d'expiration : données de la carte hors ligne</string>
+    <string name="road_condition_osm_note">Ces données viennent de la carte, pas de signalements : on ne les confirme pas ici. Signalez un nouveau problème avec le bouton en roulant.</string>
+    <string name="road_condition_conf_line">%1$s : %2$s</string>
+    <string name="road_condition_conf_none">aucune confirmation d'autres motards</string>
+    <string name="road_condition_question">En passant ici, c'est toujours pareil ?</string>
+    <string name="road_condition_still_there">Oui, toujours là</string>
+    <string name="road_condition_not_so">Ce n'est pas ça</string>
+    <string name="road_condition_mark_resolved">Résolu</string>
+    <string name="road_condition_own_note">Vos propres confirmations ne comptent pas comme preuves indépendantes.</string>
+    <string name="road_condition_badge_report">Signalement de motard</string>
+    <string name="road_condition_badge_osm">Donnée de la carte (non goudronné)</string>
+    <string name="road_condition_close">Fermer</string>
+    <string name="road_condition_dir_n">vers le nord</string>
+    <string name="road_condition_dir_ne">vers le nord-est</string>
+    <string name="road_condition_dir_e">vers l'est</string>
+    <string name="road_condition_dir_se">vers le sud-est</string>
+    <string name="road_condition_dir_s">vers le sud</string>
+    <string name="road_condition_dir_sw">vers le sud-ouest</string>
+    <string name="road_condition_dir_w">vers l'ouest</string>
+    <string name="road_condition_dir_nw">vers le nord-ouest</string>
+    <plurals name="road_condition_reports">
+        <item quantity="one">%1$d signalement</item>
+        <item quantity="many">%1$d signalements</item>
+        <item quantity="other">%1$d signalements</item>
+    </plurals>
+    <plurals name="road_condition_unpaved_count">
+        <item quantity="one">%1$d tronçon non goudronné</item>
+        <item quantity="many">%1$d tronçons non goudronnés</item>
+        <item quantity="other">%1$d tronçons non goudronnés</item>
+    </plurals>
+    <plurals name="road_condition_days_ago">
+        <item quantity="one">Signalé il y a %1$d jour</item>
+        <item quantity="many">Signalé il y a %1$d jours</item>
+        <item quantity="other">Signalé il y a %1$d jours</item>
+    </plurals>
+    <plurals name="road_condition_expires">
+        <item quantity="one">Expire dans %1$d jour</item>
+        <item quantity="many">Expire dans %1$d jours</item>
+        <item quantity="other">Expire dans %1$d jours</item>
+    </plurals>
+    <plurals name="road_condition_expires_date">
+        <item quantity="one">Expire dans %1$d jour (%2$s)</item>
+        <item quantity="many">Expire dans %1$d jours (%2$s)</item>
+        <item quantity="other">Expire dans %1$d jours (%2$s)</item>
+    </plurals>
+    <plurals name="road_condition_confirmations">
+        <item quantity="one">%1$d confirmation d'autres motards</item>
+        <item quantity="many">%1$d confirmations d'autres motards</item>
+        <item quantity="other">%1$d confirmations d'autres motards</item>
+    </plurals>
+    <plurals name="road_condition_disputes">
+        <item quantity="one">%1$d contestation d'autres motards</item>
+        <item quantity="many">%1$d contestations d'autres motards</item>
+        <item quantity="other">%1$d contestations d'autres motards</item>
+    </plurals>
     <!-- Signalements de l’état de la route (#732, #733, #735) -->
     <string name="report_button_desc">Signaler un problème sur la route ici</string>
     <string name="report_picker_title">Signalé. De quoi s’agit-il ?</string>
