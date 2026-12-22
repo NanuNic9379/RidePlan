@@ -114,6 +114,23 @@ starts GPS, location or network work and a tap never starts recording or navigat
 The summary and the set-ups live in a private preferences file that is excluded from every backup,
 so a widget restored on a new phone asks to be set up again.
 
+## Ride Display (#638, #641, #707)
+
+Navigation shows the map at full size with a few large figures at the edges. Four profiles choose the
+data: Essential (turn, speed, arrival), Touring (adds next stop and range), Sport (big speed and
+limit) and Group (speed and the riders; offered only during a group ride). The default profile is in
+Settings, Riding, Ride Display; it can also be switched while riding without stopping navigation or
+recording. Mute, voice, skip stop, group and end are in the menu button.
+
+**Ride screens** (Settings, Riding, Ride screens) lets the rider choose, for each screen, which data
+sits in each of the four slots (two at the top, two at the bottom) and its size: Compact (value only),
+Standard (name and value) or Extended (also takes the slot beside it), starting from a preset such as
+City. The defaults never change: a customised screen is a copy, and **Use default screen** or Reset
+brings the original back. Editing is locked during navigation and while moving (it unlocks a few
+seconds after stopping). A layout the app cannot read falls back to the default while riding. Lean
+angle is listed but unavailable: the app has no live sensor for it. Code: `cockpit/RideLayouts.kt`,
+`personal/RideLayoutPages.kt`.
+
 ## Battery saver
 
 During navigation the battery goes mostly to the screen, then to drawing the map, then to the GPS.

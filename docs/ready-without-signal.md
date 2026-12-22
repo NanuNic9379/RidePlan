@@ -12,11 +12,29 @@ without signal need arrives by itself while navigating and goes away when it end
   40 km: the stretch the rider is on first, then the ones ahead, while there is signal. Each stretch
   shows on the map as it arrives.
 - When navigation ends, what was fetched for it is deleted. After a crash or a killed app it is
-  deleted at the next start. Saved rides keep no road data on the phone either: opening one
-  fetches what it needs again (at the first route calculation), and closing it removes it.
+  deleted at the next start. Saved rides are different: see "Saved rides" below.
 - If the signal is lost before a stretch has arrived, the navigation goes on. A new route from
   there is not possible without road data, so the planned line is followed, as it always was in
   an area with no data. The app tries the stretch again after 15 s, 30 s, up to every 2 minutes.
+
+## Saved rides (#723)
+
+A ride the rider saves gets its road data in the background too, so it is ready before the day.
+
+- A worker (`RoadDataWorker`, WorkManager) runs when a saved ride is saved, imported or changed, and
+  checks the upcoming rides at app start. No new switch: it follows "Get road data automatically" and
+  the mobile-data choice. With the switch off, the manual download card applies.
+- `AutoData.plan` decides: Wi-Fi always; mobile data only under the chosen limit (Never / Up to
+  50 MB / Always; "Download only on Wi-Fi" caps Always to the limit). A download that is too big for
+  mobile data waits for Wi-Fi. The free-space check comes first and is never skipped.
+- The ride's route card shows the state: ready, downloading N %, waiting for Wi-Fi (with
+  **Download now**, which forces it but never past the space check) or no space. A plain progress
+  notification shows while it downloads; there is no foreground service.
+- **Navigate** with the data missing asks to download first (Download now / Not now) and starts by
+  itself when the route is ready. There is no "navigate anyway": without data there is no route.
+- The data is kept for the ride (ledger holder `ride:<id>`) until the day after the ride date; a ride
+  without a date keeps it until the ride is deleted. On arrival at the finish it is released and
+  cleaned at once; stopping before arrival keeps it.
 
 ## Network rules
 
