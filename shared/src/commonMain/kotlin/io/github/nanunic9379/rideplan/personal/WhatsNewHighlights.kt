@@ -351,7 +351,7 @@ object WhatsNewHighlights {
         ),
         // Rate shared rides after riding them and comment on them; each has its own switch (#194, #195).
         WhatsNewRelease(
-            831,
+            840,
             listOf(Highlight(AppIcons.Star, Res.string.whats_new_ride_feedback)),
             offersTour = true,
         ),
