@@ -450,6 +450,7 @@ private fun PreviewNode(node: WidgetNode, palette: WidgetPalette) {
         is WidgetNode.Line -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             node.icon?.let { PreviewIcon(it, subtle, WidgetStyle.LABEL_ICON_DP); Spacer(Modifier.width(4.dp)) }
             WText(node.label, Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = subtle, fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.width(4.dp))
             WText(node.value, maxLines = 1, color = if (node.muted) subtle else text, fontSize = (if (node.muted) 12 else WidgetStyle.LINE_SP).sp, fontWeight = FontWeight.Bold)
         }
         is WidgetNode.Col -> Column(Modifier.fillMaxWidth()) { node.items.forEach { PreviewNode(it, palette) } }

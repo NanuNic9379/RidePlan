@@ -52,11 +52,18 @@ import io.github.nanunic9379.rideplan.ride.PlanTopBar
 import io.github.nanunic9379.rideplan.ride.RideKnowPreview
 import io.github.nanunic9379.rideplan.ride.RideOptionsPreview
 import io.github.nanunic9379.rideplan.ride.RideSheetSummaryPreview
+import io.github.nanunic9379.rideplan.ride.RoadConditionListPreview
+import io.github.nanunic9379.rideplan.ride.RoadConditionOtherReportDetailPreview
+import io.github.nanunic9379.rideplan.ride.RoadConditionReportDetailPreview
+import io.github.nanunic9379.rideplan.ride.RoadConditionUnpavedDetailPreview
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.SharePreview
 import io.github.nanunic9379.rideplan.ride.SharePreviewText
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.AreasDownloadPreview
+import io.github.nanunic9379.rideplan.personal.GarageMaintenancePreview
+import io.github.nanunic9379.rideplan.personal.MaintenanceAddPreview
+import io.github.nanunic9379.rideplan.personal.MaintenanceListPreview
 import io.github.nanunic9379.rideplan.route.RoadDataStatesPreview
 import io.github.nanunic9379.rideplan.ride.HomePlacesPreview
 import io.github.nanunic9379.rideplan.ride.QuickTripPreview
@@ -235,6 +242,19 @@ abstract class ScreenshotCases {
     @Test
     fun rideKnow() = variants("ride-know") { RideKnowPreview() }
 
+    // Road condition (#736, #737): the list in the ride sheet and the two details.
+    @Test
+    fun roadConditionList() = variants("road-condition-list") { RoadConditionListPreview() }
+
+    @Test
+    fun roadConditionReportDetail() = variants("road-condition-report-detail") { RoadConditionReportDetailPreview() }
+
+    @Test
+    fun roadConditionOtherReportDetail() = variants("road-condition-other-detail") { RoadConditionOtherReportDetailPreview() }
+
+    @Test
+    fun roadConditionUnpavedDetail() = variants("road-condition-unpaved-detail") { RoadConditionUnpavedDetailPreview() }
+
     @Test
     fun areasDownload() = variants("areas-download") { AreasDownloadPreview() }
 
@@ -256,6 +276,21 @@ abstract class ScreenshotCases {
 
     @Test
     fun quickTripNoGps() = variants("quick-trip-no-gps") { QuickTripPreview(QuickTripPreviewState.NO_GPS) }
+
+    @Test
+    fun garageMaintenance() = variants("garage-maintenance") { GarageMaintenancePreview() }
+
+    @Test
+    fun maintenanceList() = variants("maintenance-list") { MaintenanceListPreview() }
+
+    @Test
+    fun maintenanceListEmpty() = variants("maintenance-list-empty") { MaintenanceListPreview(empty = true) }
+
+    @Test
+    fun maintenanceDoneConfirm() = variants("maintenance-done-confirm") { MaintenanceListPreview(confirming = true) }
+
+    @Test
+    fun maintenanceAdd() = variants("maintenance-add") { MaintenanceAddPreview() }
 
     @Test
     fun areasDownloadNoSpace() = variants("areas-download-no-space") { AreasDownloadPreview(freeBytes = 600_000_000) }

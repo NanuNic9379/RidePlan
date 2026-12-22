@@ -350,6 +350,22 @@ object AppIcons {
         glyph = "M15,20 H18 L20,17 H28 L30,20 H32 C33.1,20 34,20.9 34,22 V29 C34,30.1 33.1,31 32,31 H16 C14.9,31 14,30.1 14,29 V22 C14,20.9 14.9,20 16,20 Z M25,25.5 C25,27.7 23.2,29.5 21,29.5 C18.8,29.5 17,27.7 17,25.5 C17,23.3 18.8,21.5 21,21.5 C23.2,21.5 25,23.3 25,25.5 Z M31,14 C34.3,14 37,16.7 37,20 H35 C35,17.8 33.2,16 31,16 Z M31,17 C32.7,17 34,18.3 34,20 H32 C32,19.4 31.6,19 31,19 Z",
     )
 
+    /** A reported road condition on the route map (#736): a warning triangle on an amber pin. */
+    val RoadConditionMarker = poiMarker(
+        name = "RoadConditionMarker",
+        pin = Color(0xFFB36B00),
+        glyph = ROAD_CONDITION_GLYPH,
+    )
+
+    /** The same for a severe condition: a deeper red pin, so it reads before the shape does. */
+    val RoadConditionMarkerHigh = poiMarker(
+        name = "RoadConditionMarkerHigh",
+        pin = Color(0xFFB3261E),
+        glyph = ROAD_CONDITION_GLYPH,
+    )
+
+    private const val ROAD_CONDITION_GLYPH = "M24,12 L35,32 L13,32 Z M22.8,19 V26 H25.2 V19 Z M22.8,28 V30.4 H25.2 V28 Z"
+
     /** The pins of the saved places (#501): one colour, so they read as "mine" next to the coloured map points. */
     private val PlacePinColor = Color(0xFF9C4400)
 

@@ -1333,7 +1333,7 @@
     <string name="tour_group_title">In der Gruppe fahren</string>
     <string name="tour_group_text">Bei einer Gruppenfahrt listet die Schaltfläche Gruppe jeden Fahrer mit Foto und Tempo, und die Fahrer erscheinen auf der Tourenkarte. Ohne Netz tauchen Motorräder in deiner Nähe trotzdem über Bluetooth auf. Fahre zu jemandem, der angehalten hat, oder nimm den schnellsten Weg zum Ziel, danach geht es zurück zur Gruppenroute. Wer zu Hause ist, kann euch per Link verfolgen. Außerhalb einer Fahrt teilt die Teilen-Schaltfläche auf der Gruppenkarte deine Position für eine Zeit, die du wählst, mit einer Erinnerung 5 Minuten vor dem Ende. Teilst du nur dein Gebiet, sehen die anderen einen ungefähren Kreis.</string>
     <string name="tour_garage_title">Garage, Reifen und Wartung</string>
-    <string name="tour_garage_text">Lege deine Motorräder unter Du, Garage an, mit den Reifen und dem Tag der Montage. Trage den Kilometerstand ein, und RidePlan erinnert dich, wenn Kette, Öl, Reifen oder Bremsen fällig sind. Jedes Motorrad hat ein Wartungsheft: Trage jede Wartung mit den Arbeiten, dem Datum, dem Kilometerstand und dem Ausführenden ein.</string>
+    <string name="tour_garage_text">Lege deine Motorräder unter Du, Garage an, mit den Reifen und dem Tag der Montage. Trage den Kilometerstand ein, und die Karte des Motorrads zeigt die nächsten Wartungen und wie weit jede entfernt ist. Ist eine fällig, tippe auf Heute erledigt: Sie landet im Logbuch und du kannst sie rückgängig machen. Jedes Motorrad hat ein Logbuch: Trage jede Wartung ein, mit dem, was du getan hast, wann, bei welchem Kilometerstand und wer es gemacht hat.</string>
     <string name="tour_outing_title">Jede Ausfahrt, Kurve für Kurve</string>
     <string name="tour_outing_text">Schalte Kurven und Schräglage unter Einstellungen, Fahrstatistik, ein, und jede navigierte Ausfahrt bekommt eine eigene Seite: die Straße nach Schräglage eingefärbt, eine Wiedergabe zum Durchspulen und die Fahrbahn. Tippe auf eine Kurvennummer und sieh Schräglage, Tempo und Bremsen auf einer Zeitlinie. Schätzungen des Handys zum Zurückschauen, keine Note.</string>
     <string name="tour_stats_title">Statistik und Verlauf</string>
@@ -2587,8 +2587,7 @@
     <string name="mnt_over_km">seit %1$s überfällig</string>
     <string name="mnt_every">alle %1$s</string>
     <string name="mnt_last_at">zuletzt bei %1$s</string>
-    <string name="mnt_empty">Du verfolgst noch nichts. Füge einen Punkt hinzu, zum Beispiel das Motoröl.</string>
-    <string name="mnt_generic_note">Die Zahlen sind allgemeine Richtwerte: Schau in das Handbuch deines Motorrads.</string>
+    <string name="mnt_generic_note">Die Zahlen sind vorgeschlagene Werte: Schau in das Handbuch deines Motorrads.</string>
     <string name="mnt_add">Punkt hinzufügen</string>
     <string name="mnt_close">Schließen</string>
     <string name="mnt_action_done">Als erledigt markieren</string>
@@ -2596,15 +2595,15 @@
     <string name="mnt_action_snooze">Erinnere mich nach %1$s</string>
     <string name="mnt_action_stop">Diesen Punkt nicht mehr verfolgen</string>
     <string name="mnt_done_recorded">%1$s im Wartungsheft eingetragen</string>
-    <string name="mnt_add_text">Wähle, was du verfolgen willst. Die Zahlen sind allgemeine Richtwerte: Schau in das Handbuch deines Motorrads.</string>
-    <string name="mnt_add_generic">Richtwert: %1$s</string>
+    <string name="mnt_add_text">Wähle, was du verfolgen willst. Die Zahlen sind vorgeschlagene Werte: Schau in das Handbuch deines Motorrads.</string>
+    <string name="mnt_add_generic">Vorgeschlagener Wert: %1$s</string>
     <string name="mnt_add_none">Kein Richtwert: Du trägst die Zahl aus dem Handbuch ein</string>
     <string name="mnt_add_all_followed">Du verfolgst schon alles, was dieses Motorrad bietet.</string>
     <string name="mnt_edit_first">Schreibe Kilometer, Monate oder beides: Es gilt, was zuerst erreicht wird.</string>
     <string name="mnt_edit_last">Letztes Mal (Kilometerstand)</string>
     <string name="mnt_edit_from_today">Ab heute rechnen (%1$s)</string>
     <string name="mnt_edit_source">Woher diese Zahl kommt</string>
-    <string name="mnt_source_generic">Allgemein (RidePlan)</string>
+    <string name="mnt_source_generic">Vorgeschlagener Wert</string>
     <string name="mnt_source_manual">Aus meinem Handbuch</string>
     <string name="mnt_source_workshop">Von meiner Werkstatt</string>
     <string name="mnt_source_own">Eigener Wert</string>
@@ -2794,6 +2793,92 @@
     <string name="whats_new_864_background_road_data">Straßendaten werden jetzt im Hintergrund geladen, wenn du eine Tour speicherst, importierst oder öffnest: im WLAN immer, über mobile Daten nur bis zu deinem Limit, mit einer Fortschrittsbenachrichtigung. Die Routenkarte zeigt bereit, lädt, wartet auf WLAN oder kein Platz, mit der Schaltfläche Jetzt herunterladen, und Navigieren fragt nach, bevor es ohne Daten startet. Gespeicherte Touren behalten ihre Daten bis zum Tourtag oder bis zur Ankunft. Abschalten unter Straßendaten automatisch holen in Einstellungen, Karte und Daten.</string>
     <string name="whats_new_865_touring_mode">Neuer Touring-Fahrmodus für Zweier-Fahrten oder viel Gepäck: einige Kurven, Maut und Ortschaften vermieden, Feldwege und Zufahrtsstraßen gemieden, Autobahnen nur wenn sie Zeit sparen. Wähle ihn bei den Fahrmodi im Tourenblatt oder in den Routeneinstellungen. Steile Anstiege und enge Straßen erkennt er nicht: die Straßendaten enthalten sie nicht.</string>
     <string name="whats_new_866_average_speed">Tutor-Strecken: Die Navigation warnt jetzt am Anfang und am Ende einer Abschnittskontrolle in Italien, nennt das Limit, wenn OpenStreetMap es kennt, und zeichnet die Strecke auf der Karte. Abschalten unter Warnungen vor Abschnittskontrolle in Einstellungen, Unterwegs.</string>
+    <!-- Road condition list and detail (#736, #737) -->
+    <string name="road_condition_title">Straßenzustand</string>
+    <string name="road_condition_none_note">Keine Meldung heißt nicht „perfekte Straße“, sondern: wir wissen es nicht.</string>
+    <string name="road_condition_cat_unspecified">Noch zu ergänzen</string>
+    <string name="road_condition_cat_pothole">Schlagloch</string>
+    <string name="road_condition_cat_loose">Lose Steine oder Sand</string>
+    <string name="road_condition_cat_damaged">Beschädigter Asphalt</string>
+    <string name="road_condition_cat_oil">Öl / nass</string>
+    <string name="road_condition_cat_roadworks">Baustelle</string>
+    <string name="road_condition_cat_other">Sonstiges</string>
+    <string name="road_condition_sev_low">Leicht</string>
+    <string name="road_condition_sev_medium">Mittel</string>
+    <string name="road_condition_sev_high">Schwer</string>
+    <string name="road_condition_unpaved">Unbefestigt</string>
+    <string name="road_condition_gravel">Schotterstraße</string>
+    <string name="road_condition_dirt">Erdweg</string>
+    <string name="road_condition_row_report">%1$s · %2$s · %3$s</string>
+    <string name="road_condition_row_unpaved">Unbefestigt · %1$s · %2$s–%3$s</string>
+    <string name="road_condition_today">Heute gemeldet</string>
+    <string name="road_condition_ago_dir">%1$s, %2$s</string>
+    <string name="road_condition_own">Deine Meldung</string>
+    <string name="road_condition_other">Meldung eines Fahrers</string>
+    <string name="road_condition_osm">Kartendaten (OSM)</string>
+    <string name="road_condition_expired">Abgelaufen</string>
+    <string name="road_condition_resolved">Behoben</string>
+    <string name="road_condition_no_expiry">läuft nicht ab</string>
+    <string name="road_condition_conf_low">geringe Zuverlässigkeit</string>
+    <string name="road_condition_conf_medium">mittlere Zuverlässigkeit</string>
+    <string name="road_condition_conf_high">hohe Zuverlässigkeit</string>
+    <string name="road_condition_stretch">Abschnitt von %1$s</string>
+    <string name="road_condition_position">Position und Richtung</string>
+    <string name="road_condition_source">Quelle</string>
+    <string name="road_condition_confidence">Zuverlässigkeit</string>
+    <string name="road_condition_validity">Gültigkeit</string>
+    <string name="road_condition_join">%1$s · %2$s</string>
+    <string name="road_condition_range">%1$s–%2$s</string>
+    <string name="road_condition_osm_source">Kartendaten (OpenStreetMap)</string>
+    <string name="road_condition_osm_confidence">Mittel: das Tag „surface“ ist vorhanden, keine Bestätigung von Fahrern</string>
+    <string name="road_condition_osm_validity">Kein Ablauf: Offline-Kartendaten</string>
+    <string name="road_condition_osm_note">Diese Angabe stammt aus der Karte, nicht aus Meldungen: sie kann hier nicht bestätigt werden. Melde ein neues Problem mit der Taste beim Fahren.</string>
+    <string name="road_condition_conf_line">%1$s: %2$s</string>
+    <string name="road_condition_conf_none">keine Bestätigung von anderen Fahrern</string>
+    <string name="road_condition_question">Wenn du hier vorbeikommst: ist es noch so?</string>
+    <string name="road_condition_still_there">Ja, noch da</string>
+    <string name="road_condition_not_so">Stimmt nicht</string>
+    <string name="road_condition_mark_resolved">Behoben</string>
+    <string name="road_condition_own_note">Deine eigenen Bestätigungen zählen nicht als unabhängige Belege.</string>
+    <string name="road_condition_badge_report">Fahrermeldung</string>
+    <string name="road_condition_badge_osm">Kartendaten (unbefestigt)</string>
+    <string name="road_condition_close">Schließen</string>
+    <string name="road_condition_dir_n">Richtung Norden</string>
+    <string name="road_condition_dir_ne">Richtung Nordosten</string>
+    <string name="road_condition_dir_e">Richtung Osten</string>
+    <string name="road_condition_dir_se">Richtung Südosten</string>
+    <string name="road_condition_dir_s">Richtung Süden</string>
+    <string name="road_condition_dir_sw">Richtung Südwesten</string>
+    <string name="road_condition_dir_w">Richtung Westen</string>
+    <string name="road_condition_dir_nw">Richtung Nordwesten</string>
+    <plurals name="road_condition_reports">
+        <item quantity="one">%1$d Meldung</item>
+        <item quantity="other">%1$d Meldungen</item>
+    </plurals>
+    <plurals name="road_condition_unpaved_count">
+        <item quantity="one">%1$d unbefestigter Abschnitt</item>
+        <item quantity="other">%1$d unbefestigte Abschnitte</item>
+    </plurals>
+    <plurals name="road_condition_days_ago">
+        <item quantity="one">Vor %1$d Tag gemeldet</item>
+        <item quantity="other">Vor %1$d Tagen gemeldet</item>
+    </plurals>
+    <plurals name="road_condition_expires">
+        <item quantity="one">Läuft in %1$d Tag ab</item>
+        <item quantity="other">Läuft in %1$d Tagen ab</item>
+    </plurals>
+    <plurals name="road_condition_expires_date">
+        <item quantity="one">Läuft in %1$d Tag ab (%2$s)</item>
+        <item quantity="other">Läuft in %1$d Tagen ab (%2$s)</item>
+    </plurals>
+    <plurals name="road_condition_confirmations">
+        <item quantity="one">%1$d Bestätigung von anderen Fahrern</item>
+        <item quantity="other">%1$d Bestätigungen von anderen Fahrern</item>
+    </plurals>
+    <plurals name="road_condition_disputes">
+        <item quantity="one">%1$d Widerspruch von anderen Fahrern</item>
+        <item quantity="other">%1$d Widersprüche von anderen Fahrern</item>
+    </plurals>
     <!-- Meldungen zum Straßenzustand (#732, #733, #735) -->
     <string name="report_button_desc">Ein Straßenproblem hier melden</string>
     <string name="report_picker_title">Gemeldet. Was ist es?</string>
@@ -2862,4 +2947,20 @@
     <string name="quick_cancel_trip">Fahrt abbrechen</string>
     <string name="quick_mode_label">Fahrmodus</string>
     <string name="whats_new_870_quick_trips">„Fahre zu“ gibt es jetzt auch auf der Seite Touren: Deine ersten vier gespeicherten Orte sind einen Tipp entfernt. Sind die Straßendaten auf dem Handy, öffnet die Fahrt sofort das Ride Display, im Modus Schnell. Fehlen Straßendaten, werden sie von selbst geladen und die Fahrt startet, wenn sie bereit sind. Wird deine Position nicht gefunden, kannst du es erneut versuchen, von einem anderen Punkt starten oder abbrechen.</string>
+    <string name="whats_new_869_maintenance_card">Wartung auf der Garage-Karte: Jedes Motorrad zeigt seine nächsten drei Wartungen mit einem Balken, wie weit sie entfernt sind. Tippe bei einem fälligen Punkt auf Heute erledigt: Du siehst, was sich ändert, er kommt ins Logbuch und du kannst ihn rückgängig machen. Ventile, Zündkerzen und Luftfilter lassen sich mit einem vorgeschlagenen Wert hinzufügen, den du im Handbuch prüfst. Neue Motorräder zählen die km deiner Fahrten im Kilometerzähler, nach deinem OK.</string>
+    <string name="mnt_next_services">Nächste Wartungen</string>
+    <string name="mnt_open">Wartung öffnen</string>
+    <string name="mnt_done_today">Heute erledigt</string>
+    <string name="mnt_done_confirm_title">%1$s heute erledigt?</string>
+    <string name="mnt_done_confirm_text">Ich schreibe es ins Logbuch: %1$s · %2$s. Alles andere bleibt, wie es ist. Die nächste Meldung beginnt von hier: %3$s.</string>
+    <string name="mnt_done_confirm_yes">Ja, heute erledigt</string>
+    <string name="mnt_done_details">Details hinzufügen (Filter, Werkstatt…)</string>
+    <string name="mnt_empty_title">Noch keine Erinnerungen</string>
+    <string name="mnt_empty_text">Starte mit den vorgeschlagenen Werten für dein Motorrad: Öl, Antrieb, Reifen, Bremsen. Danach änderst du die Zahlen, wie du willst.</string>
+    <string name="mnt_use_suggested">Vorgeschlagene Werte nutzen</string>
+    <string name="mnt_choose_myself">Ich wähle selbst</string>
+    <string name="mnt_reset_suggested">Vorgeschlagenen Wert wiederherstellen</string>
+    <string name="mnt_add_check_manual">Vorgeschlagener Wert: %1$s · prüfe dein Handbuch</string>
+    <string name="bike_count_rides">Fahrten im Kilometerzähler zählen</string>
+    <string name="bike_count_rides_text">Die km deiner Fahrten werden zum Kilometerzähler addiert, sodass die Wartungsliste von selbst weiterläuft. Dafür ist die Fahrterkennung im Hintergrund nötig: Du wirst vorher gefragt.</string>
 </resources>

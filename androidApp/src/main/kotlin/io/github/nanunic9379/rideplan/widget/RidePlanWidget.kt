@@ -160,7 +160,9 @@ class RidePlanWidget : GlanceAppWidget() {
             }
             is WidgetNode.Line -> Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 node.icon?.let { Icon(it, palette.subtle, WidgetStyle.LABEL_ICON_DP); Spacer(GlanceModifier.width(4.dp)) }
+                // The value keeps its width; the (short) label is the one that gives way (#748).
                 Text(node.label, maxLines = 1, modifier = GlanceModifier.defaultWeight(), style = TextStyle(color = palette.subtle.glance(), fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium))
+                Spacer(GlanceModifier.width(4.dp))
                 Text(node.value, maxLines = 1, style = TextStyle(color = if (node.muted) palette.subtle.glance() else palette.text.glance(), fontSize = (if (node.muted) 12 else WidgetStyle.LINE_SP).sp, fontWeight = FontWeight.Bold))
             }
             is WidgetNode.Col -> Column(modifier = GlanceModifier.fillMaxWidth()) { node.items.forEach { Node(it, palette) } }

@@ -46,6 +46,7 @@ import io.github.nanunic9379.rideplan.resources.closure_avoiding
 import io.github.nanunic9379.rideplan.resources.closure_unnamed
 import io.github.nanunic9379.rideplan.resources.fuel_longest
 import io.github.nanunic9379.rideplan.resources.fuel_none
+import io.github.nanunic9379.rideplan.resources.road_condition_title
 import io.github.nanunic9379.rideplan.resources.route_bans_title
 import io.github.nanunic9379.rideplan.resources.route_diff_title
 import io.github.nanunic9379.rideplan.resources.track_bans_motorroad
@@ -110,6 +111,8 @@ internal class KnowInputs(
     val openFile: (() -> Unit)?,
     val sunsetWarnings: Boolean,
     val fuelCost: FuelCostSettings?,
+    /** Reported road conditions (#736); the unpaved stretches of the road data are listed even without any. */
+    val roadConditions: RoadConditionsInput = RoadConditionsInput.NONE,
 )
 
 /**
@@ -188,6 +191,14 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
             "motorroads", AppIcons.Block, bad,
             stringResource(Res.string.route_bans_title), banLine(motorroads),
         ) { MotorroadsSection(ride) }
+    }
+    // Reports and unpaved stretches of the road, in one list (#736); only once there is a route on roads.
+    val conditionItems = rememberRoadConditionItems(ride, inputs.roadConditions, planning)
+    if (conditionItems.isNotEmpty()) {
+        items += KnowItem(
+            "conditions", AppIcons.Warning, warn,
+            stringResource(Res.string.road_condition_title), roadConditionSummary(conditionItems),
+        ) { RoadConditionSection(conditionItems, inputs.roadConditions) }
     }
     if (state.trackOriginal != null && actions != null) {
         items += KnowItem(

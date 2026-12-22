@@ -1333,7 +1333,7 @@
     <string name="tour_group_title">In gruppo</string>
     <string name="tour_group_text">Durante un giro in gruppo il pulsante Gruppo elenca ogni motociclista con foto e velocità, e i compagni compaiono sulla mappa del giro. Senza rete, le moto vicine a te appaiono comunque via Bluetooth. Raggiungi chi si è fermato o prendi la strada più veloce verso l'arrivo, poi torna al percorso del gruppo. Chi è a casa può seguirvi con un link. Fuori da un giro, il pulsante di condivisione sulla mappa del gruppo condivide la tua posizione per il tempo che scegli, con un promemoria 5 minuti prima della fine. Se condividi solo la zona, gli altri vedono un cerchio approssimativo.</string>
     <string name="tour_garage_title">Garage, gomme e manutenzione</string>
-    <string name="tour_garage_text">Aggiungi le tue moto in Tu, Garage, con le gomme e il giorno in cui le hai montate. Indica il contachilometri e RidePlan ti ricorda quando sono in scadenza catena, olio, gomme o freni. Ogni moto ha un libretto: registra ogni intervento con cosa hai fatto, quando, a quanti km e chi l'ha fatto.</string>
+    <string name="tour_garage_text">Aggiungi le tue moto in Tu, Garage, con le gomme e il giorno in cui le hai montate. Indica il contachilometri e la scheda della moto mostra i prossimi interventi con quanto manca a ciascuno. Quando uno è in scadenza, tocca Fatto oggi: finisce nel libretto e puoi annullare. Ogni moto ha un libretto: registra ogni intervento con cosa hai fatto, quando, a quanti km e chi l’ha fatto.</string>
     <string name="tour_outing_title">Ogni uscita, curva per curva</string>
     <string name="tour_outing_text">Attiva Curve e piega in Impostazioni, Statistiche di guida, e ogni uscita navigata ha la sua pagina: la strada colorata secondo la piega, un replay da scorrere e il fondo. Tocca il numero di una curva per vedere piega, velocità e frenata su un'unica linea del tempo. Stime del telefono per ripensarci, non un punteggio.</string>
     <string name="tour_stats_title">Statistiche e andamento</string>
@@ -2587,8 +2587,7 @@
     <string name="mnt_over_km">scaduto da %1$s</string>
     <string name="mnt_every">ogni %1$s</string>
     <string name="mnt_last_at">ultimo a %1$s</string>
-    <string name="mnt_empty">Non segui ancora niente. Aggiungi una voce, per esempio l'olio motore.</string>
-    <string name="mnt_generic_note">I numeri sono valori generici: guarda il manuale della tua moto.</string>
+    <string name="mnt_generic_note">I numeri sono valori suggeriti: guarda il manuale della tua moto.</string>
     <string name="mnt_add">Aggiungi voce</string>
     <string name="mnt_close">Chiudi</string>
     <string name="mnt_action_done">Segna come fatto</string>
@@ -2596,15 +2595,15 @@
     <string name="mnt_action_snooze">Ricordamelo dopo %1$s</string>
     <string name="mnt_action_stop">Smetti di seguire questa voce</string>
     <string name="mnt_done_recorded">%1$s registrato nel libretto</string>
-    <string name="mnt_add_text">Scegli cosa seguire. I numeri sono valori generici: guarda il manuale della tua moto.</string>
-    <string name="mnt_add_generic">Generico: %1$s</string>
+    <string name="mnt_add_text">Scegli cosa seguire. I numeri sono valori suggeriti: guarda il manuale della tua moto.</string>
+    <string name="mnt_add_generic">Valore suggerito: %1$s</string>
     <string name="mnt_add_none">Nessun valore generico: scrivi tu il numero del manuale</string>
     <string name="mnt_add_all_followed">Segui già tutto quello che offre questa moto.</string>
     <string name="mnt_edit_first">Scrivi i km, i mesi o tutti e due: vale il primo che arriva.</string>
     <string name="mnt_edit_last">Ultima volta (chilometraggio)</string>
     <string name="mnt_edit_from_today">Parti da oggi (%1$s)</string>
     <string name="mnt_edit_source">Da dove viene questo numero</string>
-    <string name="mnt_source_generic">Generico RidePlan</string>
+    <string name="mnt_source_generic">Valore suggerito</string>
     <string name="mnt_source_manual">Dal mio manuale</string>
     <string name="mnt_source_workshop">Dall'officina</string>
     <string name="mnt_source_own">Mio</string>
@@ -2794,6 +2793,92 @@
     <string name="whats_new_864_background_road_data">I dati stradali ora si scaricano in background quando salvi, importi o apri un giro: sempre con il Wi-Fi, con i dati mobili solo entro il tuo limite, con una notifica di avanzamento. La scheda del percorso mostra pronti, in download, in attesa del Wi-Fi o spazio insufficiente, con il pulsante Scarica ora, e Naviga chiede conferma se mancano i dati. I giri salvati tengono i dati fino al giorno del giro, o fino all'arrivo. Si disattiva con Dati stradali automatici in Impostazioni, Mappa e dati.</string>
     <string name="whats_new_865_touring_mode">Nuova modalità Turismo per moto in due o con i bagagli: qualche curva, pedaggi e centri abitati evitati, sterrati e strade di servizio esclusi, autostrade solo se fanno risparmiare tempo. La scegli tra le modalità di guida nella scheda del giro o nelle impostazioni del percorso. Non vede pendenze forti né strade strette: i dati stradali non le contengono.</string>
     <string name="whats_new_866_average_speed">Tratti Tutor: la navigazione ora avvisa all'inizio e alla fine di un tratto a velocità media in Italia, dice il limite se c'è su OpenStreetMap e disegna il tratto sulla mappa. Si disattiva con Avvisi tratto Tutor in Impostazioni, In sella.</string>
+    <!-- Road condition list and detail (#736, #737) -->
+    <string name="road_condition_title">Stato della strada</string>
+    <string name="road_condition_none_note">Nessuna segnalazione = non sappiamo, non «strada perfetta».</string>
+    <string name="road_condition_cat_unspecified">Da completare</string>
+    <string name="road_condition_cat_pothole">Buca</string>
+    <string name="road_condition_cat_loose">Materiale sciolto</string>
+    <string name="road_condition_cat_damaged">Asfalto danneggiato</string>
+    <string name="road_condition_cat_oil">Olio / bagnato</string>
+    <string name="road_condition_cat_roadworks">Lavori in corso</string>
+    <string name="road_condition_cat_other">Altro</string>
+    <string name="road_condition_sev_low">Lieve</string>
+    <string name="road_condition_sev_medium">Media</string>
+    <string name="road_condition_sev_high">Grave</string>
+    <string name="road_condition_unpaved">Sterrato</string>
+    <string name="road_condition_gravel">Strada ghiaiosa</string>
+    <string name="road_condition_dirt">Strada sterrata</string>
+    <string name="road_condition_row_report">%1$s · %2$s · %3$s</string>
+    <string name="road_condition_row_unpaved">Sterrato · %1$s · %2$s–%3$s</string>
+    <string name="road_condition_today">Segnalata oggi</string>
+    <string name="road_condition_ago_dir">%1$s, %2$s</string>
+    <string name="road_condition_own">Tua segnalazione</string>
+    <string name="road_condition_other">Segnalazione di un pilota</string>
+    <string name="road_condition_osm">Dati mappa (OSM)</string>
+    <string name="road_condition_expired">Scaduta</string>
+    <string name="road_condition_resolved">Risolta</string>
+    <string name="road_condition_no_expiry">nessuna scadenza</string>
+    <string name="road_condition_conf_low">confidenza bassa</string>
+    <string name="road_condition_conf_medium">confidenza media</string>
+    <string name="road_condition_conf_high">confidenza alta</string>
+    <string name="road_condition_stretch">Tratto di %1$s</string>
+    <string name="road_condition_position">Posizione e direzione</string>
+    <string name="road_condition_source">Fonte</string>
+    <string name="road_condition_confidence">Confidenza</string>
+    <string name="road_condition_validity">Validità</string>
+    <string name="road_condition_join">%1$s · %2$s</string>
+    <string name="road_condition_range">%1$s–%2$s</string>
+    <string name="road_condition_osm_source">Dati mappa (OpenStreetMap)</string>
+    <string name="road_condition_osm_confidence">Media: tag «surface» presente, nessuna conferma di piloti</string>
+    <string name="road_condition_osm_validity">Nessuna scadenza: dati della mappa offline</string>
+    <string name="road_condition_osm_note">Questi dati vengono dalla mappa, non da segnalazioni: non si confermano qui. Segnala un problema nuovo con il pulsante in guida.</string>
+    <string name="road_condition_conf_line">%1$s: %2$s</string>
+    <string name="road_condition_conf_none">nessuna conferma di altri piloti</string>
+    <string name="road_condition_question">Passando di qui, è ancora così?</string>
+    <string name="road_condition_still_there">Sì, è ancora lì</string>
+    <string name="road_condition_not_so">Non è così</string>
+    <string name="road_condition_mark_resolved">Risolto</string>
+    <string name="road_condition_own_note">Le tue conferme non contano come prove indipendenti.</string>
+    <string name="road_condition_badge_report">Segnalazione di un pilota</string>
+    <string name="road_condition_badge_osm">Dato della mappa (sterrato)</string>
+    <string name="road_condition_close">Chiudi</string>
+    <string name="road_condition_dir_n">verso nord</string>
+    <string name="road_condition_dir_ne">verso nord-est</string>
+    <string name="road_condition_dir_e">verso est</string>
+    <string name="road_condition_dir_se">verso sud-est</string>
+    <string name="road_condition_dir_s">verso sud</string>
+    <string name="road_condition_dir_sw">verso sud-ovest</string>
+    <string name="road_condition_dir_w">verso ovest</string>
+    <string name="road_condition_dir_nw">verso nord-ovest</string>
+    <plurals name="road_condition_reports">
+        <item quantity="one">%1$d segnalazione</item>
+        <item quantity="other">%1$d segnalazioni</item>
+    </plurals>
+    <plurals name="road_condition_unpaved_count">
+        <item quantity="one">%1$d tratto sterrato</item>
+        <item quantity="other">%1$d tratti sterrati</item>
+    </plurals>
+    <plurals name="road_condition_days_ago">
+        <item quantity="one">Segnalata %1$d giorno fa</item>
+        <item quantity="other">Segnalata %1$d giorni fa</item>
+    </plurals>
+    <plurals name="road_condition_expires">
+        <item quantity="one">Scade tra %1$d giorno</item>
+        <item quantity="other">Scade tra %1$d giorni</item>
+    </plurals>
+    <plurals name="road_condition_expires_date">
+        <item quantity="one">Scade tra %1$d giorno (%2$s)</item>
+        <item quantity="other">Scade tra %1$d giorni (%2$s)</item>
+    </plurals>
+    <plurals name="road_condition_confirmations">
+        <item quantity="one">%1$d conferma di altri piloti</item>
+        <item quantity="other">%1$d conferme di altri piloti</item>
+    </plurals>
+    <plurals name="road_condition_disputes">
+        <item quantity="one">%1$d contestazione di altri piloti</item>
+        <item quantity="other">%1$d contestazioni di altri piloti</item>
+    </plurals>
     <!-- Segnalazioni sullo stato della strada (#732, #733, #735) -->
     <string name="report_button_desc">Segnala un problema sulla strada qui</string>
     <string name="report_picker_title">Segnalata. Che cos'è?</string>
@@ -2862,4 +2947,20 @@
     <string name="quick_cancel_trip">Annulla il viaggio</string>
     <string name="quick_mode_label">Modo di guida</string>
     <string name="whats_new_870_quick_trips">“Vai a” ora è anche nella pagina Giri: i tuoi primi quattro luoghi salvati sono a un tocco. Con i dati stradali sul telefono il viaggio apre subito il Ride Display, in modalità Veloce. Se mancano i dati stradali si scaricano da soli e il viaggio parte quando sono pronti. Se la posizione non viene trovata puoi riprovare, partire da un altro punto o annullare.</string>
+    <string name="whats_new_869_maintenance_card">Manutenzione sulla scheda del Garage: ogni moto mostra i prossimi tre interventi con una barra di quanto manca. Tocca Fatto oggi su una voce in scadenza: vedi cosa cambia, viene scritta nel libretto e puoi annullare. Valvole, candele e filtro aria si possono aggiungere con un valore suggerito da controllare sul manuale. Le moto nuove contano i km dei giri sul contachilometri, dopo il tuo OK.</string>
+    <string name="mnt_next_services">Prossimi interventi</string>
+    <string name="mnt_open">Apri manutenzione</string>
+    <string name="mnt_done_today">Fatto oggi</string>
+    <string name="mnt_done_confirm_title">%1$s fatto oggi?</string>
+    <string name="mnt_done_confirm_text">Lo scrivo nel libretto: %1$s · %2$s. Il resto non cambia. Il prossimo avviso riparte da qui: %3$s.</string>
+    <string name="mnt_done_confirm_yes">Sì, fatto oggi</string>
+    <string name="mnt_done_details">Aggiungi dettagli (filtro, officina…)</string>
+    <string name="mnt_empty_title">Nessun promemoria ancora</string>
+    <string name="mnt_empty_text">Parti dai valori suggeriti per la tua moto: olio, trasmissione, pneumatici, freni. Poi cambi i numeri come vuoi.</string>
+    <string name="mnt_use_suggested">Usa i valori suggeriti</string>
+    <string name="mnt_choose_myself">Scelgo io le voci</string>
+    <string name="mnt_reset_suggested">Ripristina valore suggerito</string>
+    <string name="mnt_add_check_manual">Valore suggerito: %1$s · controlla il manuale</string>
+    <string name="bike_count_rides">Conta i giri sul contachilometri</string>
+    <string name="bike_count_rides_text">I km dei tuoi giri si sommano al contachilometri, così la lista di manutenzione avanza da sola. Serve il riconoscimento dei giri in background: te lo chiediamo prima.</string>
 </resources>
