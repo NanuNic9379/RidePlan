@@ -356,16 +356,16 @@ object WhatsNewHighlights {
             831,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_831_default_nav)),
         ),
-        // Instagram links show their picture; the viewpoint details switch lives in Settings; details load in busy cities.
-        WhatsNewRelease(
-            848,
-            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_848_instagram_photos)),
-        ),
         // Report, mute and hide on shared rides: a public NIP-56 report, a local muted list, and a switch for hiding what 3 people you follow reported (#196).
         WhatsNewRelease(
             841,
             listOf(Highlight(AppIcons.Flag, Res.string.whats_new_841_moderation)),
             offersTour = true,
+        ),
+        // Instagram links show their picture; the viewpoint details switch lives in Settings; details load in busy cities.
+        WhatsNewRelease(
+            848,
+            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_848_instagram_photos)),
         ),
     )
 
