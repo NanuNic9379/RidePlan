@@ -32,6 +32,9 @@ import io.github.nanunic9379.rideplan.resources.now_playing_title
 import io.github.nanunic9379.rideplan.resources.photo_spots_manage
 import io.github.nanunic9379.rideplan.resources.pip_text
 import io.github.nanunic9379.rideplan.resources.pip_title
+import io.github.nanunic9379.rideplan.resources.external_links_help
+import io.github.nanunic9379.rideplan.resources.external_links_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_external_links
 import io.github.nanunic9379.rideplan.resources.place_search_online_help
 import io.github.nanunic9379.rideplan.resources.place_search_online_switch
 import io.github.nanunic9379.rideplan.resources.prices_auto_help
@@ -173,6 +176,10 @@ object SettingEntries {
         "place_search", SettingsSection.PLANNING, Res.string.place_search_online_switch, Res.string.place_search_online_help, Res.string.settings_syn_place_search,
         toggle = switchOf({ it.onlinePlaceSearch }) { copy(onlinePlaceSearch = it) },
     )
+    val ExternalLinks = SettingEntry(
+        "external_links", SettingsSection.PLANNING, Res.string.external_links_switch, Res.string.external_links_help, Res.string.settings_syn_external_links,
+        toggle = switchOf({ it.openExternalLinks }) { copy(openExternalLinks = it) },
+    )
     val Weather = SettingEntry(
         "weather", SettingsSection.PLANNING, Res.string.weather_switch, Res.string.weather_help, Res.string.settings_syn_weather,
         toggle = switchOf({ it.weatherForecast }) { copy(weatherForecast = it) },
@@ -240,7 +247,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, Ztl, TrackMode, AutoRecenter, BatterySaver, RideDisplay, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, Weather, Sunset, Toll, Prices, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, ExternalLinks, Weather, Sunset, Toll, Prices, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
