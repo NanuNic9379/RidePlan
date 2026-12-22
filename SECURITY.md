@@ -45,10 +45,25 @@ Two different Android screens look alike but mean different things.
 
 Before installing, you can check the file you downloaded:
 
-1. SHA-256 of the file: each file in the [Releases](https://github.com/NanuNic9379/RidePlan/releases)
-   shows its SHA-256 next to the download. Compare it with `sha256sum RidePlan-*.apk` (Linux, macOS),
+1. SHA-256 of the file: each Release has a `SHA256SUMS.txt` (also shown by GitHub next to every file).
+   With the APK and `SHA256SUMS.txt` in the same folder, run `sha256sum -c --ignore-missing SHA256SUMS.txt`
+   (Linux, macOS), or compare by hand with `sha256sum RidePlan-*.apk` (Linux, macOS),
    `Get-FileHash RidePlan-*.apk` (Windows PowerShell) or a hash app on the phone.
 2. Signer: `apksigner verify --print-certs RidePlan.apk` must print the certificate SHA-256 above.
+
+Other messages you may meet, none of them specific to RidePlan:
+
+- **Chrome "this file might be harmful" / "uncommon download".** Chrome (Safe Browsing) warns about
+  APK files in general and about files it has not seen often. Check the hash and signer above, then keep it.
+- **Play Protect "scan app" / "unknown developer".** Play Protect offers to send an app from outside
+  Google Play to Google for scanning ([Play Protect help](https://support.google.com/googleplay/answer/2812853)).
+  Choosing "Scan app" is safe. "Install anyway" is fine once hash and signer match.
+- **Android developer verification (Google, 2026).** From 30 September 2026 apps must come from a
+  registered developer to be installed from participating stores on certified devices in Brazil, Indonesia,
+  Singapore and Thailand, with a global rollout planned from 2027. Unregistered apps can still be installed
+  with adb or Android's "advanced flow" for power users. See the
+  [official page](https://developer.android.com/developer-verification). The project is preparing to
+  register the package name and signing certificate so installs stay as simple as today (#390).
 
 If a scanner warns about an APK whose hash and signer both match, please tell us. Send a screenshot
 (or the exact text), the name of the scanner (Play Protect, Package Installer, Xiaomi Security, other),
