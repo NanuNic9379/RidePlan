@@ -76,4 +76,27 @@ class UpdateManifestTest {
         assertFails { UpdateManifest.parse("{}", 1, listOf("arm64-v8a")) }
         assertFails { UpdateManifest.parse("""{"tag_name":"v0.1.200"}""", 1, listOf("arm64-v8a")) }
     }
+
+    private fun withNotes(notes: String) =
+        """{"tag_name":"v0.1.200","notes":$notes,"assets":[${asset("RidePlan-0.1.200-arm64-v8a.apk")}]}"""
+
+    @Test
+    fun `notes are read from the manifest and trimmed`() {
+        val r = UpdateManifest.parse(withNotes("\"  Calmer music bubble  \""), 1, listOf("arm64-v8a"))!!
+        assertEquals("Calmer music bubble", r.notes)
+    }
+
+    @Test
+    fun `missing null or blank notes are null`() {
+        assertNull(UpdateManifest.parse(manifest(assets = asset("RidePlan-0.1.200-arm64-v8a.apk")), 1, listOf("arm64-v8a"))!!.notes)
+        for (n in listOf("null", "\"\"", "\"   \"")) {
+            assertNull(UpdateManifest.parse(withNotes(n), 1, listOf("arm64-v8a"))!!.notes, n)
+        }
+    }
+
+    @Test
+    fun `long notes are cut to the banner limit`() {
+        val r = UpdateManifest.parse(withNotes("\"" + "x".repeat(500) + "\""), 1, listOf("arm64-v8a"))!!
+        assertEquals(UpdateManifest.MAX_NOTES, r.notes!!.length)
+    }
 }

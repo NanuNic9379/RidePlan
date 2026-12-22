@@ -32,6 +32,20 @@ SHA-256: B6:B2:A9:4D:4D:6F:A4:F9:D9:D9:8C:57:50:95:71:61:15:07:AB:BE:10:A1:FE:DA
 To check: `apksigner verify --print-certs RidePlan.apk`. If the fingerprint differs, do not
 install it. The app updates itself only with APKs signed with the same certificate.
 
+### Build provenance
+
+Release APKs also carry a signed [build provenance attestation](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds)
+(SLSA), created by the `Release` workflow of this repository. It proves the file was built from
+this repository's code by GitHub Actions, not on someone's laptop. With the
+[GitHub CLI](https://cli.github.com/) and the downloaded APK:
+
+```
+gh attestation verify RidePlan-0.1.N-arm64-v8a.apk --repo NanuNic9379/RidePlan
+```
+
+A successful check prints the workflow and the commit the APK was built from. If it fails, do not
+install the file. APKs from Releases before this was added have no attestation.
+
 ## Installing the APK: which warning is it?
 
 Two different Android screens look alike but mean different things.
