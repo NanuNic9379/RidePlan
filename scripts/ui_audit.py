@@ -1305,8 +1305,22 @@ def ig_profile():
     return prof
 
 
-def ig_start(dev, tab="map"):
-    dev.seed(ig_profile())
+def seed_group(dev):
+    """nostr.json with a group on "Giro dei passi": the group menu then offers Nearby and Follow from home (they need a group and relays)."""
+    social = {"enabled": True, "groups": [{"savedId": "ig-passi", "key": "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU",
+                                           "nickname": "Marco", "organizer": True, "joinedAt": int(time.time() * 1000)}]}
+    local = os.path.join(dev.out, "nostr.json")
+    with open(local, "w", encoding="utf-8") as fh:
+        json.dump(social, fh)
+    dev.adb("push", local, "/data/local/tmp/rideplan-nostr.json", check=True)
+    dev.sh(f"run-as {PKG} cp /data/local/tmp/rideplan-nostr.json files/nostr.json")
+    os.remove(local)
+
+
+def ig_start(dev, tab="map", profile=None, group=False):
+    dev.seed(profile or ig_profile())
+    if group:
+        seed_group(dev)
     dev.adb("emu", "geo", "fix", str(IG_HOME_LON), str(IG_HOME_LAT))
     dev.launch()
     dev.wait_for(T("nav_map"), 60)
@@ -1416,7 +1430,7 @@ def ig_navigate(dev, ride, route_timeout=240):
 
 def flow_ig_navigation(dev, rep):
     f = "ig05"
-    ig_start(dev, tab="rides")
+    ig_start(dev, tab="rides", group=True)
     if not attempt(dev, rep, f, "ig_nav_start", lambda: ig_navigate(dev, "Giro dei passi")):
         return
     snap(dev, "ig05_0_navigation", 2.0)
@@ -1441,9 +1455,14 @@ def flow_ig_navigation(dev, rep):
     attempt(dev, rep, f, "ig07_nearby", nearby)
 
     def follow():
-        hit, nodes = dev.scroll_to(T("follow_switch", "follow_share"), mode="search", tries=5)
+        hit, nodes = dev.scroll_to(T("follow_switch"), mode="search", tries=5)
         if not hit:
-            raise LookupError("follow row not found")
+            raise LookupError("follow switch not found")
+        dev.tap_node(hit, count=False)  # turns "Follow from home" on: the share button appears under it
+        dev.pause(1.5)
+        hit, nodes = dev.scroll_to(T("follow_share"), mode="search", tries=5)
+        if not hit:
+            raise LookupError("follow share button not found")
         snap(dev, "ig08_1_follow_row", 1.0)
         dev.tap_node(hit, count=False)
         dev.pause(1.5)
@@ -1810,6 +1829,122 @@ def flow_ig_trends(dev, rep):
             dev.swipe(dev.w // 2, int(dev.h * 0.78), dev.w // 2, int(dev.h * 0.3))
             snap(dev, f"ig06_3_how_lean_scroll{k}", 1.0)
     attempt(dev, rep, f, "ig06_trends", trends)
+
+
+def walk_route(points, metres):
+    """The point [metres] along a lat/lon polyline."""
+    import math
+    left = metres
+    for (la1, lo1), (la2, lo2) in zip(points, points[1:]):
+        dy = (la2 - la1) * 111_320.0
+        dx = (lo2 - lo1) * 111_320.0 * math.cos(math.radians(la1))
+        d = math.hypot(dx, dy)
+        if left <= d:
+            k = left / d if d else 0.0
+            return la1 + (la2 - la1) * k, lo1 + (lo2 - lo1) * k
+        left -= d
+    return points[-1]
+
+
+def flow_ig_crash(dev, rep):
+    """The crash alarm: its settings page, then the countdown with "I'm OK". The emulator has no debug trigger, so the
+    detector gets what a crash looks like: a fast ride (geo fixes along the route, steady accelerometer), a hard hit,
+    then a still phone lying on its side with the bike stopped."""
+    import ui_audit_outings as gen
+    f = "crash"
+    prof = ig_profile()
+    prof["settings"]["emergency"] = {"enabled": True, "mode": "SMS_AND_CALL", "countdownS": 60,
+                                     "contacts": [{"name": "Anna", "phone": "+393331234567"}, {"name": "Luca", "phone": "+393339876543"}],
+                                     "medicalNote": "Gruppo 0+, nessuna allergia"}
+    ig_start(dev, tab="rides", profile=prof)
+
+    def settings():
+        dev.to_top()
+        nav_settings(dev)
+        dev.tap_label(T("settings_group_riding"), 10, count=False)
+        dev.pause(1.5)
+        hit, nodes = dev.scroll_to(T("emergency_title"), mode="search", tries=8)
+        if not hit:
+            raise LookupError("crash alert row not found")
+        snap(dev, "crash_0_settings_row", 1.0)
+        dev.tap_node(hit, count=False)
+        dev.pause(2.0)
+        snap(dev, "crash_1_settings")
+        dev.swipe(dev.w // 2, int(dev.h * 0.80), dev.w // 2, int(dev.h * 0.30))
+        snap(dev, "crash_1b_settings_scrolled", 1.0)
+    attempt(dev, rep, f, "crash_settings", settings)
+
+    def countdown():
+        dev.sh(f"am force-stop {PKG}")
+        dev.launch()
+        dev.wait_for(T("nav_map"), 60)
+        dev.clear_overlays()
+        dev.pause(2.0)
+        dev.tap_label(T("nav_rides"), 15, count=False)
+        dev.pause(1.5)
+        ig_navigate(dev, "Giro dei passi")
+        pts = gen.decode_latlon(ROADS["passi"]["shape"])
+        dev.adb("emu", "sensor", "set", "gyroscope", "0:0:0")
+        dev.adb("emu", "sensor", "set", "acceleration", "0:9.81:0")
+        along = 200.0
+        t_end = time.time() + 30
+        while time.time() < t_end:  # riding at about 25 m/s: the detector learns where "up" is
+            la, lo = walk_route(pts, along)
+            dev.adb("emu", "geo", "fix", f"{lo:.6f}", f"{la:.6f}")
+            along += 25.0
+            time.sleep(0.8)
+        dev.adb("emu", "sensor", "set", "acceleration", "0:35:0")  # the hit
+        la, lo = walk_route(pts, along)
+        dev.adb("emu", "geo", "fix", f"{lo:.6f}", f"{la:.6f}")
+        time.sleep(1.5)
+        dev.adb("emu", "sensor", "set", "acceleration", "9.81:0:0")  # lying on its side
+        for _ in range(3):  # the bike stopped
+            dev.adb("emu", "geo", "fix", f"{lo:.6f}", f"{la:.6f}")
+            time.sleep(1.0)
+        for _ in range(30):
+            if find(dev.dump(), T("emergency_ok")):
+                break
+            time.sleep(1.5)
+        else:
+            raise LookupError("the countdown did not appear")
+        snap(dev, "crash_2_countdown", 1.5)
+        tap_text(dev, T("emergency_ok"), mode="search")
+        snap(dev, "crash_3_after_ok", 1.5)
+    attempt(dev, rep, f, "crash_countdown", countdown)
+
+
+def flow_ig_charts(dev, rep):
+    """The trend chart "Andamento nelle uscite" and the "Questa curva in ogni uscita" chart of a curve, over the 8 outings."""
+    f = "ig_charts"
+    ig_start(dev, tab="rides")
+
+    def trend():
+        open_outing(dev)
+        tap_text(dev, T("lean_title"), mode="search")
+        dev.pause(2.0)
+        hit, nodes = dev.scroll_to(T("trends_open"), mode="search", tries=10)
+        if not hit:
+            raise LookupError("trends row not found")
+        snap(dev, "trend_0_row", 1.0)
+        dev.tap_node(hit, count=False)
+        dev.pause(2.5)
+        snap(dev, "trend_1_chart", 1.5)
+        for k in range(1, 3):
+            dev.swipe(dev.w // 2, int(dev.h * 0.78), dev.w // 2, int(dev.h * 0.3))
+            snap(dev, f"trend_2_scroll{k}", 1.0)
+    attempt(dev, rep, f, "trend_chart", trend)
+
+    def curve_history():
+        dev.to_top()
+        open_outing(dev)
+        open_first_curve(dev)
+        hit, nodes = dev.scroll_to(T("curve_history_title"), mode="search", tries=8)
+        if not hit:
+            raise LookupError("curve history chart not found")
+        snap(dev, "curve_history_chart", 1.5)
+        dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.45))
+        snap(dev, "curve_history_chart_below", 1.0)
+    attempt(dev, rep, f, "curve_history", curve_history)
 
 
 def maintenance_profile():
@@ -2435,8 +2570,10 @@ FLOWS = [
     ("ig15", flow_ig_group),
     ("ig18", flow_ig_about),
     ("ig20", flow_ig_lean),
+    ("crash", flow_ig_crash),
+    ("ig_charts", flow_ig_charts),
 ]
-IG_FLOWS = {"ig03", "ig04", "ig05", "ig_settings", "ig09", "ig10", "ig21", "ig06", "ig15", "ig18", "ig20"}
+IG_FLOWS = {"ig03", "ig04", "ig05", "ig_settings", "ig09", "ig10", "ig21", "ig06", "ig15", "ig18", "ig20", "crash", "ig_charts"}
 
 
 def main():

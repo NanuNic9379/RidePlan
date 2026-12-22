@@ -1300,7 +1300,7 @@
     <string name="tour_report_title">Rapport PDF de la balade</string>
     <string name="tour_report_text">À la fin d’une navigation, RidePlan peut créer un PDF avec la distance, les temps et chaque virage. Il est créé sur le téléphone et ne va nulle part si vous ne le partagez pas.</string>
     <string name="tour_crash_title">Alerte chute</string>
-    <string name="tour_crash_text">Pendant la navigation, RidePlan peut prévenir les contacts de votre choix s'il détecte une chute. D'abord, un compte à rebours et un grand bouton Je vais bien vous laissent l'arrêter. Vous l'activez dans Réglages, En selle, Alerte de chute.</string>
+    <string name="tour_crash_text">Pendant la navigation, RidePlan peut prévenir les contacts de votre choix s'il détecte une chute. D'abord, un compte à rebours et un grand bouton Je vais bien vous laissent l'arrêter. Vous l'activez dans Réglages, En selle, Alerte chute.</string>
     <string name="tour_show_more">Voir plus de fonctions</string>
     <string name="tour_chapter_pick">Par où voulez-vous commencer ?</string>
     <string name="tour_chapter_basics">L'essentiel</string>

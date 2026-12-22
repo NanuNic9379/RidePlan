@@ -1299,7 +1299,7 @@
     <string name="tour_report_title">Resoconto PDF del giro</string>
     <string name="tour_report_text">Alla fine di una navigazione RidePlan può creare un PDF con distanza, tempi e ogni curva. Viene creato sul telefono e non va da nessuna parte se non lo condividi.</string>
     <string name="tour_crash_title">Allarme caduta</string>
-    <string name="tour_crash_text">Mentre navighi, RidePlan può avvisare i contatti che scegli se rileva una caduta. Prima un conto alla rovescia e un grande pulsante Sto bene ti permettono di fermarlo. Lo attivi in Impostazioni, In sella, Avviso caduta.</string>
+    <string name="tour_crash_text">Mentre navighi, RidePlan può avvisare i contatti che scegli se rileva una caduta. Prima un conto alla rovescia e un grande pulsante Sto bene ti permettono di fermarlo. Lo attivi in Impostazioni, In sella, Allarme caduta.</string>
     <string name="tour_show_more">Mostra altre funzioni</string>
     <string name="tour_chapter_pick">Da dove vuoi partire?</string>
     <string name="tour_chapter_basics">Le basi</string>
