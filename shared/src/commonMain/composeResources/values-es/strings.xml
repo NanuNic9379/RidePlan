@@ -2714,4 +2714,11 @@
     <string name="tour_nostr_moderation_title">Denunciar, silenciar, ocultar</string>
     <string name="tour_nostr_moderation_text">Lo que comparten otros tiene un menú ⋮. Denunciar avisa públicamente: la denuncia lleva tu nombre. Silenciar oculta a una persona solo en este teléfono, sin avisarla. Si 3 personas que sigues denuncian lo mismo, se oculta para ti y «Mostrar de todos modos» está a un toque. El interruptor y la lista están en Ajustes, Publicar en Nostr, Moderación.</string>
     <string name="whats_new_841_moderation">Ahora puedes denunciar una ruta compartida, silenciar a una persona u ocultar un solo elemento desde su menú ⋮. Las denuncias son públicas en los relés. Lo que 3 personas que sigues han denunciado se oculta para ti, con «Mostrar de todos modos» a un toque. La lista de silenciados se queda en el teléfono y un interruptor en Ajustes desactiva el ocultado.</string>
+    <string name="widget_summary_title">Widgets de la pantalla de inicio</string>
+    <string name="widget_summary_text">Permite que RidePlan guarde un pequeño resumen para sus widgets: totales de kilómetros, tu última ruta, el día y la longitud de la próxima ruta planificada y el cuentakilómetros de tu moto. Solo números y fechas, nunca un lugar, y se queda en este teléfono. Un widget aparece solo cuando lo añades desde el launcher.</string>
+    <string name="settings_syn_widget_summary">widget, inicio, pantalla, launcher, resumen</string>
+    <string name="widget_hide_title">Ocultar datos en los widgets</string>
+    <string name="widget_hide_text">Muestra •• en lugar de tus números en cada widget, por si otras personas ven tu pantalla de inicio.</string>
+    <string name="settings_syn_widget_hide">widget, ocultar, privado, inicio, pantalla</string>
+    <string name="whats_new_838_widgets">Un widget de RidePlan para tu pantalla de inicio. Añádelo desde el launcher, elige qué muestra (última ruta, kilómetros de la semana o del mes, próxima ruta planificada, cuentakilómetros y revisión de la moto) y cámbialo cuando quieras con una pulsación larga, Reconfigurar. Solo muestra números y fechas guardados en tu teléfono, nunca un lugar, y está apagado hasta que actives “Widgets de la pantalla de inicio” en Ajustes, en “Personas y privacidad”.</string>
 </resources>

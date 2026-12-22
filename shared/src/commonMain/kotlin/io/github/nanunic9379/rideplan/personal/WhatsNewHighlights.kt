@@ -69,6 +69,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_ride_feedback
 import io.github.nanunic9379.rideplan.resources.whats_new_831_default_nav
 import io.github.nanunic9379.rideplan.resources.whats_new_841_moderation
 import io.github.nanunic9379.rideplan.resources.whats_new_850_track_closures
+import io.github.nanunic9379.rideplan.resources.whats_new_838_widgets
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -358,6 +359,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             831,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_831_default_nav)),
+        ),
+        // One configurable launcher widget with presets and slots, off until the rider allows its summary (#643).
+        WhatsNewRelease(
+            838,
+            listOf(Highlight(AppIcons.Moto, Res.string.whats_new_838_widgets)),
         ),
         // Rate shared rides after riding them and comment on them; each has its own switch (#194, #195).
         WhatsNewRelease(

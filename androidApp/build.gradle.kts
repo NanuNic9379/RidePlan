@@ -8,7 +8,11 @@ dependencies {
     implementation(projects.shared)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
+    // Launcher widget (#643): Compose-style code that renders RemoteViews; used only in androidApp.
+    implementation(libs.androidx.glance.appwidget)
     implementation(libs.compose.foundation)
+    // The set-up screen of the launcher widget (#643) uses the same Material components as the app.
+    implementation(libs.compose.material3)
     implementation(libs.maplibre.compose)
     implementation(libs.valhalla.mobile)
     implementation(libs.valhalla.models.config)

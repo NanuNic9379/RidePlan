@@ -1,0 +1,218 @@
+package io.github.nanunic9379.rideplan.widget
+
+import io.github.nanunic9379.rideplan.profile.AppSettings
+import io.github.nanunic9379.rideplan.profile.Bike
+import io.github.nanunic9379.rideplan.profile.MaintenanceRule
+import io.github.nanunic9379.rideplan.profile.MaintenanceTask
+import io.github.nanunic9379.rideplan.profile.ProfileData
+import io.github.nanunic9379.rideplan.profile.SavedRide
+import io.github.nanunic9379.rideplan.profile.SavedStop
+import io.github.nanunic9379.rideplan.profile.epochDay
+import io.github.nanunic9379.rideplan.ride.PrivateZone
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class WidgetTest {
+    private val dayMs = 86_400_000L
+
+    /** Saturday 14 December 2024, noon UTC. */
+    private val today = epochDay(2024, 12, 14).toInt()
+    private val now = today * dayMs + 12 * 3_600_000L
+
+    private fun ride(
+        id: String,
+        km: Double,
+        ridden: List<Long> = emptyList(),
+        name: String? = null,
+        date: Int? = null,
+        stops: List<SavedStop> = emptyList(),
+        start: String? = null,
+        end: String? = null,
+    ) = SavedRide(id = id, name = name, savedAt = 1L, km = km, source = "test", stops = stops, ridden = ridden, date = date, startPlace = start, endPlace = end)
+
+    private fun data(vararg rides: SavedRide, bikes: List<Bike> = emptyList(), settings: AppSettings = AppSettings()) =
+        ProfileData.fresh(1L).copy(rides = rides.toList(), bikes = bikes, settings = settings)
+
+    private fun summary(data: ProfileData) = WidgetSummaries.from(data, now, { 0 }, miles = false)
+
+    private fun at(day: Int) = day * dayMs + 9 * 3_600_000L
+
+    @Test
+    fun `config round trip keeps preset slots tap and options`() {
+        val config = WidgetConfig.of(WidgetPreset.LAST_RIDE).copy(hideSensitive = true, theme = WidgetTheme.DARK.id)
+        assertEquals(config, WidgetConfig.decode(config.encode()))
+    }
+
+    @Test
+    fun `unknown slot ids show as empty and never fail`() {
+        val text = """{"preset":"from_the_future","slots":["km_week","gauge_9000"],"tap":"teleport","theme":"neon","extra":1}"""
+        val config = WidgetConfig.decode(text)!!
+        assertEquals(WidgetPreset.CUSTOM, config.presetValue)
+        assertEquals(WidgetTap.OPEN_APP, config.tapValue)
+        assertEquals(listOf(WidgetSlot.KM_WEEK, null), config.slotsFor(WidgetSize.S4X2))
+        val value = WidgetValues.valueOf(null, summary(data()), today)
+        assertEquals(WidgetValue.Empty(WidgetEmpty.UNKNOWN_SLOT), value)
+    }
+
+    @Test
+    fun `garbage is not a config`() {
+        assertNull(WidgetConfig.decode(null))
+        assertNull(WidgetConfig.decode(""))
+        assertNull(WidgetConfig.decode("not json"))
+    }
+
+    @Test
+    fun `extra slots stay saved when the widget shrinks and come back when it grows`() {
+        val config = WidgetConfig.of(WidgetPreset.CUSTOM)
+            .withSlot(0, WidgetSlot.KM_WEEK).withSlot(1, WidgetSlot.KM_MONTH).withSlot(2, WidgetSlot.KM_YEAR)
+            .withSlot(3, WidgetSlot.TOTAL_RIDES).withSlot(4, WidgetSlot.BIKE_ODOMETER).withSlot(5, WidgetSlot.NEXT_SERVICE)
+        assertEquals(1, config.slotsFor(WidgetSize.S2X1).size)
+        assertEquals(4, config.slotsFor(WidgetSize.S2X2).size)
+        assertEquals(4, config.slotsFor(WidgetSize.S4X1).size)
+        assertEquals(6, config.slotsFor(WidgetSize.S4X2).size)
+        // Shrinking is only a view: the saved list is untouched.
+        assertEquals(6, WidgetConfig.decode(config.encode())!!.slots.size)
+        assertEquals(config, config.withSlot(6, WidgetSlot.KM_WEEK))
+    }
+
+    @Test
+    fun `slots can be moved and removed`() {
+        val config = WidgetConfig.of(WidgetPreset.CUSTOM).withSlot(0, WidgetSlot.KM_WEEK).withSlot(1, WidgetSlot.KM_MONTH).withSlot(2, WidgetSlot.KM_YEAR)
+        assertEquals(listOf("km_month", "km_year", "km_week"), config.movedSlot(0, 2).slots)
+        assertEquals(listOf("km_week", "km_year"), config.withoutSlot(1).slots)
+        assertEquals(config, config.movedSlot(0, 9))
+    }
+
+    @Test
+    fun `every preset has its own slots and custom starts empty`() {
+        val slots = WidgetPreset.entries.map { it.slots }
+        assertEquals(slots.size, slots.toSet().size)
+        assertTrue(WidgetConfig.of(WidgetPreset.CUSTOM).slots.isEmpty())
+        assertEquals(WidgetTap.NEXT_RIDE, WidgetConfig.of(WidgetPreset.NEXT_RIDE).tapValue)
+    }
+
+    @Test
+    fun `sizes follow the launcher cells`() {
+        assertEquals(WidgetSize.S2X1, WidgetSize.ofDp(110, 40))
+        assertEquals(WidgetSize.S2X2, WidgetSize.ofDp(110, 110))
+        assertEquals(WidgetSize.S4X1, WidgetSize.ofDp(250, 40))
+        assertEquals(WidgetSize.S4X2, WidgetSize.ofDp(250, 110))
+        assertEquals(WidgetSize.S4X2, WidgetSize.ofDp(400, 400))
+    }
+
+    @Test
+    fun `week month and year start on the right days`() {
+        assertEquals(epochDay(2024, 12, 9).toInt(), WidgetValues.weekStart(today))
+        assertEquals(epochDay(2024, 12, 1).toInt(), WidgetValues.monthStart(today))
+        assertEquals(epochDay(2024, 1, 1).toInt(), WidgetValues.yearStart(today))
+        // A Monday is the start of its own week.
+        assertEquals(epochDay(2024, 12, 9).toInt(), WidgetValues.weekStart(epochDay(2024, 12, 9).toInt()))
+    }
+
+    @Test
+    fun `totals count only the right period`() {
+        val d = data(ride("a", 50.0, listOf(at(today), at(today - 10), at(today - 40)), name = "x"))
+        val s = summary(d)
+        assertEquals(WidgetValue.Distance(50.0), WidgetValues.valueOf(WidgetSlot.KM_WEEK, s, today))
+        assertEquals(WidgetValue.Distance(100.0), WidgetValues.valueOf(WidgetSlot.KM_MONTH, s, today))
+        assertEquals(WidgetValue.Distance(150.0), WidgetValues.valueOf(WidgetSlot.KM_YEAR, s, today))
+        assertEquals(WidgetValue.Count(3), WidgetValues.valueOf(WidgetSlot.TOTAL_RIDES, s, today))
+    }
+
+    @Test
+    fun `a week without rides is zero km but a profile without rides is the empty state`() {
+        val old = summary(data(ride("a", 30.0, listOf(at(today - 100)))))
+        assertEquals(WidgetValue.Distance(0.0), WidgetValues.valueOf(WidgetSlot.KM_WEEK, old, today))
+        val none = summary(data())
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_RIDES), WidgetValues.valueOf(WidgetSlot.KM_WEEK, none, today))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_RIDES), WidgetValues.valueOf(WidgetSlot.LAST_RIDE_DISTANCE, none, today))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_RIDES), WidgetValues.valueOf(WidgetSlot.TOTAL_RIDES, none, today))
+    }
+
+    @Test
+    fun `the week is worked out when the widget is drawn not when it was saved`() {
+        val s = summary(data(ride("a", 40.0, listOf(at(today)))))
+        val nextWeek = today + 7
+        assertEquals(WidgetValue.Distance(0.0), WidgetValues.valueOf(WidgetSlot.KM_WEEK, s, nextWeek))
+    }
+
+    @Test
+    fun `last ride is the newest outing`() {
+        val s = summary(data(ride("a", 10.0, listOf(at(today - 3))), ride("b", 86.2, listOf(at(today - 1)))))
+        assertEquals(WidgetValue.Distance(86.2), WidgetValues.valueOf(WidgetSlot.LAST_RIDE_DISTANCE, s, today))
+        assertEquals(WidgetValue.Day(today - 1), WidgetValues.valueOf(WidgetSlot.LAST_RIDE_DATE, s, today))
+        // No recorded time: honest empty state, not "0 min".
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_RIDES), WidgetValues.valueOf(WidgetSlot.LAST_RIDE_DURATION, s, today))
+    }
+
+    @Test
+    fun `the days follow the phone time zone`() {
+        val late = today * dayMs + 23 * 3_600_000L
+        val d = data(ride("a", 10.0, listOf(late)))
+        assertEquals(today, WidgetSummaries.from(d, now, { 0 }, false).lastRide!!.day)
+        assertEquals(today + 1, WidgetSummaries.from(d, now, { 120 }, false).lastRide!!.day)
+    }
+
+    @Test
+    fun `the bike is an estimate and a missing garage is an empty state`() {
+        val bike = Bike(id = "b", name = "Secret name", odometerKm = 12_480, maintenance = listOf(MaintenanceRule(MaintenanceTask.ENGINE_OIL, everyKm = 6000, lastKm = 6_000)))
+        val s = summary(data(bikes = listOf(bike)))
+        assertEquals(WidgetValue.Distance(12_480.0, estimate = true), WidgetValues.valueOf(WidgetSlot.BIKE_ODOMETER, s, today))
+        assertEquals(WidgetValue.Distance(-480.0, estimate = true), WidgetValues.valueOf(WidgetSlot.NEXT_SERVICE, s, today))
+        assertFalse(s.encode().contains("Secret name"))
+        val none = summary(data())
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_BIKE), WidgetValues.valueOf(WidgetSlot.BIKE_ODOMETER, none, today))
+        val noPlan = summary(data(bikes = listOf(Bike(id = "b", name = "B", odometerKm = 100))))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_SERVICE), WidgetValues.valueOf(WidgetSlot.NEXT_SERVICE, noPlan, today))
+        // An odometer never entered is not "0 km".
+        val zero = summary(data(bikes = listOf(Bike(id = "b", name = "B"))))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_BIKE), WidgetValues.valueOf(WidgetSlot.BIKE_ODOMETER, zero, today))
+    }
+
+    @Test
+    fun `the next ride is the nearest planned day from today`() {
+        val s = summary(data(ride("far", 200.0, date = today + 9, name = "Far"), ride("near", 142.0, date = today + 2, name = "Passo loop"), ride("past", 5.0, date = today - 1)))
+        assertEquals("near", s.nextRide!!.rideId)
+        assertEquals(WidgetValue.Text("Passo loop"), WidgetValues.valueOf(WidgetSlot.NEXT_RIDE_NAME, s, today))
+        assertEquals(WidgetValue.Distance(142.0), WidgetValues.valueOf(WidgetSlot.NEXT_RIDE_DISTANCE, s, today))
+        assertEquals(WidgetValue.Day(today + 2), WidgetValues.valueOf(WidgetSlot.NEXT_RIDE_DAY, s, today))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NOTHING_PLANNED), WidgetValues.valueOf(WidgetSlot.NEXT_RIDE_NAME, summary(data()), today))
+    }
+
+    @Test
+    fun `a ride name that could give a place away is left out`() {
+        val byTown = summary(data(ride("a", 10.0, date = today, name = "Ride to Como lake", end = "Como")))
+        assertEquals(WidgetValue.PlannedRide, WidgetValues.valueOf(WidgetSlot.NEXT_RIDE_NAME, byTown, today))
+        val fromEnds = summary(data(ride("a", 10.0, date = today, name = "Milano - Como")))
+        assertEquals(WidgetValue.PlannedRide, WidgetValues.valueOf(WidgetSlot.NEXT_RIDE_NAME, fromEnds, today))
+        val home = SavedStop(null, 45.0, 9.0)
+        val zone = PrivateZone("z", "Home", 45.0, 9.0)
+        val inZone = summary(data(ride("a", 10.0, date = today, name = "Sunday loop", stops = listOf(home, SavedStop(null, 46.0, 10.0))), settings = AppSettings()).copy(privateZones = listOf(zone)))
+        assertEquals(WidgetValue.PlannedRide, WidgetValues.valueOf(WidgetSlot.NEXT_RIDE_NAME, inZone, today))
+        assertFalse(inZone.encode().contains("Sunday loop"))
+    }
+
+    @Test
+    fun `the saved summary has no coordinates places or ride names of the past`() {
+        val stops = listOf(SavedStop("Piazza Duomo", 45.464, 9.19), SavedStop("Como", 45.81, 9.08))
+        val d = data(ride("secret-id", 40.0, listOf(at(today)), name = "Morning in Milano", stops = stops, start = "Milano", end = "Como"))
+        val text = summary(d).encode()
+        listOf("Milano", "Como", "Duomo", "45.4", "9.19", "Morning").forEach { assertFalse(text.contains(it), it) }
+    }
+
+    @Test
+    fun `the hide setting reaches the summary`() {
+        assertFalse(summary(data()).hideAll)
+        assertTrue(summary(data(settings = AppSettings(widgetHideSensitive = true))).hideAll)
+    }
+
+    @Test
+    fun `old days are dropped to keep the summary small`() {
+        val s = summary(data(ride("a", 10.0, listOf(at(today - 400), at(today)))))
+        assertEquals(1, s.days.size)
+        assertEquals(2, s.rideCount)
+    }
+}
