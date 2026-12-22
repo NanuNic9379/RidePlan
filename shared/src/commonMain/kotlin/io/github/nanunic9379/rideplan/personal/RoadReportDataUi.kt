@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -214,10 +215,10 @@ internal fun RoadReportDataContent(
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.semantics { heading() },
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatTile(counts.live.toString(), stringResource(Res.string.road_data_live), Modifier.weight(1f))
-        StatTile(counts.finished.toString(), stringResource(Res.string.road_data_finished), Modifier.weight(1f))
-        StatTile(counts.imported.toString(), stringResource(Res.string.road_data_imported), Modifier.weight(1f))
+    ConditionCard {
+        CountRow(counts.live, Res.string.road_data_live)
+        CountRow(counts.finished, Res.string.road_data_finished)
+        CountRow(counts.imported, Res.string.road_data_imported)
     }
     Text(stringResource(Res.string.road_data_privacy), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (latest.isNotEmpty()) {
@@ -358,13 +359,12 @@ internal fun ImportSheetContent(name: String, preview: ImportPreview, nowMs: Lon
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CountTile(preview.added, Res.string.road_import_added, Modifier.weight(1f))
-        CountTile(preview.duplicates, Res.string.road_import_dups, Modifier.weight(1f))
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CountTile(preview.expired, Res.string.road_import_expired, Modifier.weight(1f))
-        CountTile(preview.unreadable, Res.string.road_import_unreadable, Modifier.weight(1f))
+    // One row per count, the figure left and the label right: a label never breaks mid-word at large text.
+    ConditionCard {
+        CountRow(preview.added, Res.string.road_import_added)
+        CountRow(preview.duplicates, Res.string.road_import_dups)
+        CountRow(preview.expired, Res.string.road_import_expired)
+        CountRow(preview.unreadable, Res.string.road_import_unreadable)
     }
     if (preview.overCap > 0) Text(stringResource(Res.string.road_import_over, preview.overCap), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
     SectionLabel(stringResource(Res.string.road_import_preview))
@@ -391,8 +391,14 @@ internal fun ImportSheetContent(name: String, preview: ImportPreview, nowMs: Lon
 }
 
 @Composable
-private fun CountTile(count: Int, label: org.jetbrains.compose.resources.StringResource, modifier: Modifier) {
-    StatTile(count.toString(), stringResource(label), modifier)
+private fun CountRow(count: Int, label: org.jetbrains.compose.resources.StringResource) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(
+            count.toString(), Modifier.widthIn(min = 40.dp),
+            style = MaterialTheme.typography.headlineSmall.merge(io.github.nanunic9379.rideplan.ui.TabularFigures), color = MaterialTheme.colorScheme.primary,
+        )
+        Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+    }
 }
 
 /** A short message with one button: the empty and error states. None of them changes any data. */
