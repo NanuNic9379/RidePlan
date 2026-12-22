@@ -10,10 +10,10 @@ pluginManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
-        // Plugin markers (e.g. io.github.takahirom.roborazzi) live on the Plugin Portal: ask it
-        // before Maven Central so a miss on Central is not the only path to resolution.
-        gradlePluginPortal()
+        // Order matters: gradle/verification-metadata.xml holds the Maven Central checksums of
+        // plugin markers, the Plugin Portal serves differing poms for some. Keep Central first.
         mavenCentral()
+        gradlePluginPortal()
     }
 }
 
