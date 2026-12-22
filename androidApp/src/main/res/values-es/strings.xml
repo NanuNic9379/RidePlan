@@ -39,4 +39,9 @@
     <string name="detect_crash_notification_permission">Permite las notificaciones: la alerta de caída muestra ahí el botón «Estoy bien».</string>
     <string name="ride_shortcut_disabled">Esta ruta se ha eliminado.</string>
     <string name="ride_shortcut_missing">Esa ruta ya no está en tus rutas.</string>
+    <string name="room_share_channel">Compartir posición</string>
+    <string name="room_share_notification_title">Estás compartiendo tu posición</string>
+    <string name="room_share_notification_text">Con %1$s · hasta las %2$s</string>
+    <string name="room_share_notification_stop">Detener</string>
+    <string name="room_share_notification_extend">+1 hora</string>
 </resources>

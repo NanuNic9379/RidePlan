@@ -15,6 +15,10 @@ enum class ShareStop {
     MAX_TIME,
     /** Navigation ended (Exit, Stop in the notification, the app swiped away). */
     NAVIGATION_ENDED,
+    /** Sharing in a room outside a ride reached its end time (#617). */
+    EXPIRED,
+    /** The switch in Settings was turned off while sharing (#617). */
+    DISABLED,
 }
 
 /**
@@ -74,7 +78,7 @@ object SharePolicy {
  * Decides, fix after fix, which position goes out (#199). The GPS gives a fix every second; this
  * lets one through every 15-60 s ([SharePolicy.intervalMs]) and never one inside a private zone.
  */
-class ShareSchedule {
+class ShareSchedule(private val precision: SharePrecision = SharePrecision.EXACT) {
     private var lastSentMs: Long? = null
     private var lastHeading: Double? = null
 
@@ -93,15 +97,19 @@ class ShareSchedule {
         val heading = fix.bearing?.takeIf { it.isFinite() }
         val turn = if (heading != null && lastHeading != null) SharePolicy.turn(lastHeading!!, heading) else null
         val last = lastSentMs
-        if (last != null && nowMs - last < SharePolicy.intervalMs(speedKmh, turn, connected, saver)) return null
+        val wait = RoomSharePolicy.intervalMs(SharePolicy.intervalMs(speedKmh, turn, connected, saver), precision)
+        if (last != null && nowMs - last < wait) return null
         lastSentMs = nowMs
         if (heading != null) lastHeading = heading
-        return LiveFix(
-            lat = fix.point.lat,
-            lon = fix.point.lon,
-            speedKmh = speedKmh,
-            headingDeg = heading,
-            stopped = (speedKmh ?: 0.0) < SharePolicy.STOPPED_KMH,
+        return RoomSharePolicy.applyPrecision(
+            LiveFix(
+                lat = fix.point.lat,
+                lon = fix.point.lon,
+                speedKmh = speedKmh,
+                headingDeg = heading,
+                stopped = (speedKmh ?: 0.0) < SharePolicy.STOPPED_KMH,
+            ),
+            precision,
         )
     }
 }

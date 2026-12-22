@@ -39,4 +39,9 @@
     <string name="detect_crash_notification_permission">Consenti le notifiche: l’avviso di caduta mostra lì il pulsante «Sto bene».</string>
     <string name="ride_shortcut_disabled">Questo giro è stato eliminato.</string>
     <string name="ride_shortcut_missing">Quel giro non è più tra i tuoi giri.</string>
+    <string name="room_share_channel">Condivisione della posizione</string>
+    <string name="room_share_notification_title">Stai condividendo la posizione</string>
+    <string name="room_share_notification_text">Con %1$s · fino alle %2$s</string>
+    <string name="room_share_notification_stop">Ferma</string>
+    <string name="room_share_notification_extend">+1 ora</string>
 </resources>

@@ -40,4 +40,9 @@
     <string name="detect_crash_notification_permission">Allow notifications: the crash alert shows its “I am OK” button there.</string>
     <string name="ride_shortcut_disabled">This ride was deleted.</string>
     <string name="ride_shortcut_missing">That ride is no longer in your rides.</string>
+    <string name="room_share_channel">Sharing your position</string>
+    <string name="room_share_notification_title">You are sharing your position</string>
+    <string name="room_share_notification_text">With %1$s · until %2$s</string>
+    <string name="room_share_notification_stop">Stop</string>
+    <string name="room_share_notification_extend">+1 hour</string>
 </resources>

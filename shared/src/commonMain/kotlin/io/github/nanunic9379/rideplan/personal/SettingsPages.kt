@@ -214,6 +214,13 @@ import io.github.nanunic9379.rideplan.resources.privacy_never
 import io.github.nanunic9379.rideplan.resources.privacy_never_text
 import io.github.nanunic9379.rideplan.resources.privacy_promise
 import io.github.nanunic9379.rideplan.resources.privacy_title
+import io.github.nanunic9379.rideplan.resources.room_share_30min
+import io.github.nanunic9379.rideplan.resources.room_share_1h
+import io.github.nanunic9379.rideplan.resources.room_share_tonight
+import io.github.nanunic9379.rideplan.resources.room_share_exact
+import io.github.nanunic9379.rideplan.resources.room_share_city
+import io.github.nanunic9379.rideplan.resources.room_share_default_duration
+import io.github.nanunic9379.rideplan.resources.room_share_default_precision
 import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.route_cancel
 import io.github.nanunic9379.rideplan.resources.route_diff_help
@@ -508,7 +515,7 @@ fun SettingsGroupPage(section: SettingsSection, store: ProfileStore, rides: Ride
                 SettingsSection.MAPS -> MapSettings(store, rides, platform)
                 SettingsSection.STATS -> StatsSettings(store, platform)
                 SettingsSection.LOOK -> LookSettings(store, rides, platform)
-                SettingsSection.PEOPLE -> PeopleSettings(rides, platform)
+                SettingsSection.PEOPLE -> PeopleSettings(store, rides, platform)
             }
         }
     }
@@ -928,8 +935,36 @@ private fun LookSettings(store: ProfileStore, rides: RideScreenState, platform: 
 
 /** People and privacy: the one home of the data and privacy page (#517). */
 @Composable
-private fun PeopleSettings(rides: RideScreenState, platform: PlatformActions?) {
+private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
+    val s = store.data.settings
     SettingGroup {
+        // Sharing the position with a ride group outside a ride (#617): off, and always for a time.
+        if (platform?.roomShare != null) {
+            val durations = io.github.nanunic9379.rideplan.live.RoomShareDuration.entries
+            val precisions = io.github.nanunic9379.rideplan.live.SharePrecision.entries
+            SettingRow(
+                SettingEntries.RoomShare,
+                checked = s.roomShare,
+                onChecked = { v -> store.editSettings { copy(roomShare = v) } },
+                options = {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(Res.string.room_share_default_duration), style = MaterialTheme.typography.titleSmall)
+                        ChoiceGrid(
+                            listOf(Res.string.room_share_30min, Res.string.room_share_1h, Res.string.room_share_tonight).map { stringResource(it) },
+                            durations.indexOf(s.roomShareDuration),
+                            enabled = s.roomShare,
+                        ) { i: Int -> store.editSettings { copy(roomShareDuration = durations[i]) } }
+                        Text(stringResource(Res.string.room_share_default_precision), style = MaterialTheme.typography.titleSmall)
+                        ChoiceGrid(
+                            listOf(Res.string.room_share_exact, Res.string.room_share_city).map { stringResource(it) },
+                            precisions.indexOf(s.roomSharePrecision),
+                            enabled = s.roomShare,
+                        ) { i: Int -> store.editSettings { copy(roomSharePrecision = precisions[i]) } }
+                    }
+                },
+            )
+            SettingDivider()
+        }
         SettingRow(SettingEntries.Privacy, onClick = { rides.open(Dest.Privacy) })
         platform?.nostr?.let {
             SettingDivider()

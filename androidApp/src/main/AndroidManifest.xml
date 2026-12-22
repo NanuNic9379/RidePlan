@@ -124,6 +124,11 @@
             android:name=".NavigationService"
             android:exported="false"
             android:foregroundServiceType="location" />
+        <!-- Sharing the position with a ride group outside navigation (#617), only while sharing. -->
+        <service
+            android:name=".RoomShareService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
         <!-- Always-on ride recording and crash detection outside navigation (#391): two settings the
              rider turns on, each staying on until turned off. -->
         <service
