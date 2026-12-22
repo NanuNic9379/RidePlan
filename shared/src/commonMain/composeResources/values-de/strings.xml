@@ -2334,7 +2334,7 @@
     <string name="whats_new_767_odometer">Du kannst jetzt die Kilometer im Kilometerz\u00e4hler deines Standardmotorrads z\u00e4hlen, ohne Fahrten zu speichern: Er z\u00e4hlt immer, solange er eingeschaltet ist. Die alte Option \u201eNur Kilometerz\u00e4hler\u201c entf\u00e4llt. Beide Schalter findest du in den Einstellungen unter \u201eW\u00e4hrend der Fahrt\u201c.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
-    <string name="ride_display_note">Navigation mit wenigen großen Zahlen über der Vollbild-Karte, für das Handy am Lenker. Wähle ein Profil (Essenziell, Touring, Sport, Gruppe); du kannst es auch während der Fahrt mit der Schaltfläche Wechseln ändern: Navigation, Sprache und Aufzeichnung laufen immer weiter.</string>
+    <string name="ride_display_note">Navigation mit wenigen großen Zahlen über der Vollbild-Karte, für das Handy am Lenker. Wähle ein Profil (Essenziell, Touring, Sport, Gruppe); du kannst es auch während der Fahrt ändern, indem du unten auf seinen Namen tippst: Navigation, Sprache und Aufzeichnung laufen immer weiter.</string>
     <string name="settings_syn_ride_display">Cockpit, Armaturenbrett, große Zahlen, Geschwindigkeit, Lenker, Profil, Widgets</string>
     <string name="ride_display_profile_essential">Essenziell</string>
     <string name="ride_display_profile_touring">Touring</string>
@@ -2344,7 +2344,6 @@
     <string name="ride_display_profile_touring_note">+ nächster Halt und Reichweite</string>
     <string name="ride_display_profile_sport_note">Großes Tempo und Limit</string>
     <string name="ride_display_profile_group_note">Tempo und deine Freunde</string>
-    <string name="ride_display_change">%1$s · Wechseln</string>
     <string name="ride_display_change_desc">Profil wechseln. Jetzt: %1$s</string>
     <string name="ride_display_sheet_title">Profil des Ride Display</string>
     <string name="ride_display_sheet_hint">Die Navigation läuft weiter: Nur die Anzeige ändert sich.</string>
@@ -2367,7 +2366,7 @@
     <string name="ride_display_group_menu">Gruppenmenü</string>
     <string name="ride_display_cover">Albumcover</string>
     <string name="tour_ride_display_title">Ride Display</string>
-    <string name="tour_ride_display_text">Ein ruhigerer Navigationsbildschirm: Die Karte bleibt voll, mit wenigen großen Zahlen an den Rändern. Wähle mit der Schaltfläche Wechseln Essenziell, Touring, Sport oder Gruppe (bei einer Gruppenfahrt), auch während der Fahrt: Navigation und Aufzeichnung laufen weiter. Das Startprofil steht unter Einstellungen, Während der Fahrt, Ride Display; Stumm, Sprache, Stopp überspringen, Gruppe und Beenden findest du im Menü. Außerdem wählst du für jede Anzeige, welche Daten am Rand stehen: Einstellungen, Unterwegs, Fahranzeige (nur im Stand).</string>
+    <string name="tour_ride_display_text">Ein ruhigerer Navigationsbildschirm: Die Karte bleibt voll, mit wenigen großen Zahlen an den Rändern. Tippe unten auf den Profilnamen und wähle Essenziell, Touring, Sport oder Gruppe (bei einer Gruppenfahrt), auch während der Fahrt: Navigation und Aufzeichnung laufen weiter. Das Startprofil steht unter Einstellungen, Während der Fahrt, Ride Display; Stumm, Sprache, Stopp überspringen, Gruppe und Beenden findest du im Menü. Außerdem wählst du für jede Anzeige, welche Daten am Rand stehen: Einstellungen, Unterwegs, Fahranzeige (nur im Stand).</string>
     <string name="whats_new_780_ride_display">Der Navigationsbildschirm ist jetzt das Ride Display: die Karte in voller Größe und wenige große Zahlen an den Rändern, mit den Profilen Essenziell, Touring, Sport und Gruppe, die du während der Fahrt wechseln kannst. Stumm, Sprache, Stopp überspringen, Gruppe und Beenden sind im Menü; die alte Ansicht gibt es nicht mehr.</string>
     <string name="opening_animation_title">Startanimation</string>
     <string name="opening_animation_text">Eine kurze Animation des RidePlan-Logos, wenn die App über ihr Symbol startet. Tippe darauf, um sie zu überspringen. Sie läuft nie, wenn du zur App zurückkehrst, einen Link öffnest oder navigierst.</string>
