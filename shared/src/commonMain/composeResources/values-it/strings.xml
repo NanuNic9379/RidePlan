@@ -2793,4 +2793,41 @@
     <string name="whats_new_864_background_road_data">I dati stradali ora si scaricano in background quando salvi, importi o apri un giro: sempre con il Wi-Fi, con i dati mobili solo entro il tuo limite, con una notifica di avanzamento. La scheda del percorso mostra pronti, in download, in attesa del Wi-Fi o spazio insufficiente, con il pulsante Scarica ora, e Naviga chiede conferma se mancano i dati. I giri salvati tengono i dati fino al giorno del giro, o fino all'arrivo. Si disattiva con Dati stradali automatici in Impostazioni, Mappa e dati.</string>
     <string name="whats_new_865_touring_mode">Nuova modalità Turismo per moto in due o con i bagagli: qualche curva, pedaggi e centri abitati evitati, sterrati e strade di servizio esclusi, autostrade solo se fanno risparmiare tempo. La scegli tra le modalità di guida nella scheda del giro o nelle impostazioni del percorso. Non vede pendenze forti né strade strette: i dati stradali non le contengono.</string>
     <string name="whats_new_866_average_speed">Tratti Tutor: la navigazione ora avvisa all'inizio e alla fine di un tratto a velocità media in Italia, dice il limite se c'è su OpenStreetMap e disegna il tratto sulla mappa. Si disattiva con Avvisi tratto Tutor in Impostazioni, In sella.</string>
+    <!-- Segnalazioni sullo stato della strada (#732, #733, #735) -->
+    <string name="report_button_desc">Segnala un problema sulla strada qui</string>
+    <string name="report_picker_title">Segnalata. Che cos'è?</string>
+    <string name="report_picker_hint">Facoltativo: tocca una categoria, oppure ignora. Si chiude da sola in 5 s.</string>
+    <string name="report_cat_pothole">Buca</string>
+    <string name="report_cat_loose">Ghiaia / materiale sciolto</string>
+    <string name="report_cat_asphalt">Asfalto rovinato</string>
+    <string name="report_cat_oil">Olio / bagnato</string>
+    <string name="report_cat_roadworks">Lavori in corso</string>
+    <string name="report_cat_other">Altro</string>
+    <string name="report_cat_unspecified">Da scegliere</string>
+    <string name="report_saved">Segnalazione salvata</string>
+    <string name="report_undo">Annulla</string>
+    <string name="report_sev_low">Lieve</string>
+    <string name="report_sev_medium">Media</string>
+    <string name="report_sev_high">Grave</string>
+    <string name="report_finish_title">Completa le segnalazioni</string>
+    <plurals name="report_finish_note">
+        <item quantity="one">%1$d segnalazione rapida aspetta i dettagli. Sei fermo: puoi farlo ora o più tardi.</item>
+        <item quantity="other">%1$d segnalazioni rapide aspettano i dettagli. Sei fermo: puoi farlo ora o più tardi.</item>
+    </plurals>
+    <string name="report_note_hint">Aggiungi una nota (facoltativa)</string>
+    <string name="report_finish_save">Salva</string>
+    <string name="report_discard">Scarta</string>
+    <string name="report_later">Più tardi</string>
+    <plurals name="report_age_days">
+        <item quantity="one">%1$d giorno fa</item>
+        <item quantity="other">%1$d giorni fa</item>
+    </plurals>
+    <string name="nav_condition">%1$s tra %2$s</string>
+    <string name="nav_condition_detail">%1$s · segnalata %2$s</string>
+    <string name="nav_say_condition">%1$s più avanti</string>
+    <string name="road_reports_title">Segnalazioni sullo stato della strada</string>
+    <string name="road_reports_note">Un pulsante Segnala sul Ride Display salva con un tocco un problema sulla strada, come una buca o dell'olio. Le segnalazioni restano sul telefono e ti avvisano quando percorri di nuovo la stessa strada.</string>
+    <string name="road_reports_voice_title">Annuncia a voce le condizioni della strada</string>
+    <string name="road_reports_voice_note">Spento di default: l'avviso in anticipo compare solo sullo schermo.</string>
+    <string name="settings_syn_road_reports">buca, olio, ghiaia, lavori, pericolo, segnalazione, stato della strada, bagnato</string>
 </resources>

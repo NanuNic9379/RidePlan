@@ -2794,4 +2794,41 @@
     <string name="whats_new_864_background_road_data">Road data is now fetched in the background when you save, import or open a ride: always on Wi-Fi, and on mobile data only up to your limit, with a progress notification. The route card shows ready, downloading, waiting for Wi-Fi or no space, with a Download now button, and Navigate asks before starting without data. Saved rides keep their data until the ride day, or until you arrive. Turn it off with Get road data automatically in Settings, Map and data.</string>
     <string name="whats_new_865_touring_mode">New Touring riding mode for two-up or loaded bikes: some bends, tolls and towns avoided, tracks and service roads kept off, motorways only when they save time. Pick it among the riding modes in the ride sheet or the route settings. It cannot see steep grades or narrow lanes: the road data has none.</string>
     <string name="whats_new_866_average_speed">Tutor sections: navigation now warns at the start and at the end of an average-speed section in Italy, says its limit when OpenStreetMap has it, and draws the stretch on the map. Turn it off with Average-speed section warnings in Settings, Riding.</string>
+    <!-- Road condition reports (#732, #733, #735) -->
+    <string name="report_button_desc">Report a road problem here</string>
+    <string name="report_picker_title">Reported. What is it?</string>
+    <string name="report_picker_hint">Optional: tap a category, or ignore it. Closes by itself in 5 s.</string>
+    <string name="report_cat_pothole">Pothole</string>
+    <string name="report_cat_loose">Gravel / loose material</string>
+    <string name="report_cat_asphalt">Damaged asphalt</string>
+    <string name="report_cat_oil">Oil / wet</string>
+    <string name="report_cat_roadworks">Roadworks</string>
+    <string name="report_cat_other">Other</string>
+    <string name="report_cat_unspecified">To choose</string>
+    <string name="report_saved">Report saved</string>
+    <string name="report_undo">Undo</string>
+    <string name="report_sev_low">Slight</string>
+    <string name="report_sev_medium">Medium</string>
+    <string name="report_sev_high">Severe</string>
+    <string name="report_finish_title">Finish your reports</string>
+    <plurals name="report_finish_note">
+        <item quantity="one">%1$d quick report is waiting for its details. You are stopped: do it now or later.</item>
+        <item quantity="other">%1$d quick reports are waiting for their details. You are stopped: do it now or later.</item>
+    </plurals>
+    <string name="report_note_hint">Add a note (optional)</string>
+    <string name="report_finish_save">Save</string>
+    <string name="report_discard">Discard</string>
+    <string name="report_later">Later</string>
+    <plurals name="report_age_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <string name="nav_condition">%1$s in %2$s</string>
+    <string name="nav_condition_detail">%1$s · reported %2$s</string>
+    <string name="nav_say_condition">%1$s ahead</string>
+    <string name="road_reports_title">Road condition reports</string>
+    <string name="road_reports_note">A Report button on the Ride Display saves a problem on the road, like a pothole or oil, with one tap. Reports stay on your phone and warn you when you ride the same road again.</string>
+    <string name="road_reports_voice_title">Say road condition warnings</string>
+    <string name="road_reports_voice_note">Off by default: the warning ahead is only shown on screen.</string>
+    <string name="settings_syn_road_reports">pothole, oil, gravel, roadworks, hazard, report, road condition, wet</string>
 </resources>

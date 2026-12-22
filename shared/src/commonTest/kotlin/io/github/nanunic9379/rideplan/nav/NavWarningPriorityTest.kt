@@ -73,4 +73,17 @@ class NavWarningPriorityTest {
         w.clear(NavWarning.SPEED_CAMERA)
         assertEquals(NavWarning.ZTL, w.shown)
     }
+
+    @Test
+    fun aRoadConditionIsBelowTheCamerasAndAboveTheGroupAndBreakWarnings() {
+        val order = NavWarning.entries
+        assertTrue(order.indexOf(NavWarning.ROAD_CONDITION) > order.indexOf(NavWarning.SPEED_CAMERA))
+        assertTrue(order.indexOf(NavWarning.ROAD_CONDITION) > order.indexOf(NavWarning.AVERAGE_SPEED))
+        assertTrue(order.indexOf(NavWarning.ROAD_CONDITION) < order.indexOf(NavWarning.FRIEND))
+        assertTrue(order.indexOf(NavWarning.ROAD_CONDITION) < order.indexOf(NavWarning.DETOUR))
+        assertTrue(order.indexOf(NavWarning.ROAD_CONDITION) < order.indexOf(NavWarning.BREAK))
+        assertFalse(NavWarning.ROAD_CONDITION.safety)
+        assertEquals(NavWarning.SPEED_CAMERA, NavWarningPriority.pick(setOf(NavWarning.ROAD_CONDITION, NavWarning.SPEED_CAMERA)))
+        assertEquals(NavWarning.ROAD_CONDITION, NavWarningPriority.pick(setOf(NavWarning.ROAD_CONDITION, NavWarning.FRIEND, NavWarning.BREAK)))
+    }
 }

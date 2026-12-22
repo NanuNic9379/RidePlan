@@ -45,6 +45,31 @@ class Session(app: Application) : AndroidViewModel(app) {
     /** Created by the first activity, then shared by the next ones. */
     var store: ProfileStore? = null
     /**
+     * Road-condition reports (#732): their own app file, written to a temporary file and renamed.
+     * Old finished reports are cleaned up when the app starts. The author is the local profile id, never an account.
+     */
+    val roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter by lazy {
+        val dir = app.filesDir
+        val file = java.io.File(dir, "road_conditions.json")
+        val conditions = io.github.nanunic9379.rideplan.route.RoadConditionStore(
+            read = { file.takeIf { it.exists() }?.readText() },
+            write = { text ->
+                val tmp = java.io.File(dir, "road_conditions.json.tmp")
+                tmp.writeText(text)
+                if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+            },
+            // A file that cannot be read is kept aside, not lost.
+            backup = { text -> java.io.File(dir, "road_conditions.corrupt.json").writeText(text) },
+            now = System::currentTimeMillis,
+        ).also { it.prune() }
+        io.github.nanunic9379.rideplan.route.RoadConditionReporter(
+            conditions,
+            authorId = { store?.data?.profile?.id },
+            now = System::currentTimeMillis,
+            newId = { io.github.nanunic9379.rideplan.profile.ProfileData.newId() },
+        )
+    }
+    /**
      * The opening animation is on screen (ui/OpeningIntro.kt): decided once, on the cold start,
      * and kept here so a rotation in the middle neither restarts it nor shows it again.
      */

@@ -2804,4 +2804,41 @@
     <string name="whats_new_864_background_road_data">Les données routières sont désormais récupérées en arrière-plan quand vous enregistrez, importez ou ouvrez un trajet : toujours en Wi-Fi, et en données mobiles seulement jusqu'à votre limite, avec une notification de progression. La carte du trajet indique prêtes, en cours, en attente du Wi-Fi ou plus de place, avec le bouton Télécharger maintenant, et Naviguer demande confirmation s'il manque des données. Les trajets enregistrés gardent leurs données jusqu'au jour du trajet, ou jusqu'à votre arrivée. Se désactive dans Données routières automatiques, dans Réglages, Carte et données.</string>
     <string name="whats_new_865_touring_mode">Nouveau mode Touring pour rouler à deux ou chargé : quelques virages, péages et agglomérations évités, pistes et voies de service écartées, autoroutes seulement si elles font gagner du temps. Choisissez-le parmi les modes de conduite dans la fiche du trajet ou les réglages de route. Il ne voit ni les fortes pentes ni les routes étroites : les données routières n'en contiennent pas.</string>
     <string name="whats_new_866_average_speed">Tronçons Tutor : la navigation avertit désormais au début et à la fin d'un tronçon à vitesse moyenne en Italie, annonce sa limite si OpenStreetMap la connaît et dessine le tronçon sur la carte. Se désactive dans Alertes de tronçon à vitesse moyenne, dans Réglages, En selle.</string>
+    <!-- Signalements de l’état de la route (#732, #733, #735) -->
+    <string name="report_button_desc">Signaler un problème sur la route ici</string>
+    <string name="report_picker_title">Signalé. De quoi s’agit-il ?</string>
+    <string name="report_picker_hint">Facultatif : touche une catégorie ou ignore. Se ferme tout seul en 5 s.</string>
+    <string name="report_cat_pothole">Nid-de-poule</string>
+    <string name="report_cat_loose">Gravillons / matériau meuble</string>
+    <string name="report_cat_asphalt">Asphalte abîmé</string>
+    <string name="report_cat_oil">Huile / mouillé</string>
+    <string name="report_cat_roadworks">Travaux</string>
+    <string name="report_cat_other">Autre</string>
+    <string name="report_cat_unspecified">À choisir</string>
+    <string name="report_saved">Signalement enregistré</string>
+    <string name="report_undo">Annuler</string>
+    <string name="report_sev_low">Léger</string>
+    <string name="report_sev_medium">Moyen</string>
+    <string name="report_sev_high">Grave</string>
+    <string name="report_finish_title">Termine tes signalements</string>
+    <plurals name="report_finish_note">
+        <item quantity="one">%1$d signalement rapide attend ses détails. Tu es à l’arrêt : fais-le maintenant ou plus tard.</item>
+        <item quantity="other">%1$d signalements rapides attendent leurs détails. Tu es à l’arrêt : fais-le maintenant ou plus tard.</item>
+    </plurals>
+    <string name="report_note_hint">Ajouter une note (facultatif)</string>
+    <string name="report_finish_save">Enregistrer</string>
+    <string name="report_discard">Écarter</string>
+    <string name="report_later">Plus tard</string>
+    <plurals name="report_age_days">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
+    <string name="nav_condition">%1$s dans %2$s</string>
+    <string name="nav_condition_detail">%1$s · signalé %2$s</string>
+    <string name="nav_say_condition">%1$s plus loin</string>
+    <string name="road_reports_title">Signalements de l’état de la route</string>
+    <string name="road_reports_note">Un bouton Signaler sur le Ride Display enregistre en un toucher un problème sur la route, comme un nid-de-poule ou de l’huile. Les signalements restent sur ton téléphone et t’avertissent quand tu reprends la même route.</string>
+    <string name="road_reports_voice_title">Annoncer l’état de la route à voix haute</string>
+    <string name="road_reports_voice_note">Désactivé par défaut : l’alerte à venir s’affiche seulement à l’écran.</string>
+    <string name="settings_syn_road_reports">nid-de-poule, huile, gravillons, travaux, danger, signalement, état de la route, mouillé</string>
 </resources>
