@@ -100,6 +100,8 @@ import io.github.nanunic9379.rideplan.ride.rememberNotesOnRide
 import io.github.nanunic9379.rideplan.ride.SpeedCameraInfoDialog
 import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.QuickPlacesRow
+import io.github.nanunic9379.rideplan.ride.QuickTripHost
+import io.github.nanunic9379.rideplan.ride.goTo
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.RideSheet
@@ -425,7 +427,7 @@ fun App(
                         ride,
                         navigation,
                         // A quick trip to a saved place (#170) leaves nothing behind: back to Explore.
-                        onExit = { if (rides.quickTrip) { rides.goHome(); rides.page = Page.MAP } else rides.navigating = false },
+                        onExit = { if (rides.quickTrip) { rides.goHome(); rides.page = rides.quickOrigin } else rides.navigating = false },
                         // Arrived at the finish of a saved ride: its road data can go now (#418). An approach to a ride's start is not that.
                         onArrived = { if (rides.approachTo == null) rides.savedId?.let { rides.arrivedRideId = it } },
                         continueWith = rides.approachTo?.let { id ->
@@ -524,6 +526,8 @@ fun App(
                 if (roadConditions != null && settings?.roadConditionReports != false) {
                     io.github.nanunic9379.rideplan.nav.RoadConditionFinishHost(roadConditions, rides.navigating)
                 }
+                // "Go to" a saved place (#170): the sheet of the quick trip, over any screen.
+                QuickTripHost(rides, routeActions, navigation, Modifier.align(Alignment.BottomCenter))
                 val reportActions = platform?.rideReport
                 val waiting = pendingReport
                 if (store != null && reportActions != null && waiting != null && !rides.navigating) {
@@ -1109,7 +1113,7 @@ private fun MapScreen(
                     Modifier.align(Alignment.TopStart).statusBarsPadding().padding(12.dp).fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (plan != null) {
+                    if (plan != null && !rides.quickTrip) {
                         PlanTopBar(
                             plan,
                             onBack = { if (!rides.askBeforeLeavingPlan()) { routeActions?.cancel?.invoke(); rides.goHome() } },
@@ -1141,23 +1145,8 @@ private fun MapScreen(
                             // "Go to" a saved place (#170): the fastest road from here, started in one tap.
                             QuickPlacesRow(
                                 QuickTrip.row(store.data.places, true),
-                                enabled = !exploreLocating,
-                                onGo = { place ->
-                                    scope.launch {
-                                        val here = me ?: lastKnownPosition() ?: run {
-                                            exploreLocating = true
-                                            exploreFailed = false
-                                            navigation.currentPosition().also { exploreLocating = false }
-                                        }
-                                        if (here == null) {
-                                            exploreFailed = true
-                                        } else {
-                                            me = here
-                                            pendingPinName = place.name
-                                            routeActions.editStops(rides.startQuickTrip(here, place).ride())
-                                        }
-                                    }
-                                },
+                                enabled = rides.quickRequest == null,
+                                onGo = { place -> rides.goTo(place) },
                                 // The whole list, with its icons, is on the Saved places page.
                                 onAll = { rides.tab(Page.YOU); rides.open(Dest.Places) },
                             )
@@ -1224,7 +1213,7 @@ private fun MapScreen(
                         onClose = { loopJob?.cancel(); rides.loop = null },
                         modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { planSheet = with(density) { it.height.toDp() } },
                     )
-                } else if (plan != null && ride != null) {
+                } else if (plan != null && ride != null && !rides.quickTrip) {
                     PlanSheet(
                         plan,
                         ride,

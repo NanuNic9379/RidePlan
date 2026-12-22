@@ -28,6 +28,7 @@ import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.RideScreenState
+import io.github.nanunic9379.rideplan.ride.goTo
 import io.github.nanunic9379.rideplan.ui.Motion
 
 private val UNDO_GRACE = 1.seconds
@@ -148,7 +149,7 @@ fun PersonalArea(
                 AnimatedContent(at.page, Modifier.fillMaxSize(), transitionSpec = { Motion.fadeThrough }, label = "tab") { page ->
                     when (page) {
                         Page.YOU -> YouTab(store, rides, platform, padding)
-                        else -> RidesTab(store, rides, padding, importActions, platform, snackbar, undoSnackbar)
+                        else -> RidesTab(store, rides, padding, importActions, platform, snackbar, undoSnackbar, onGoTo = if (navigation != null) ({ place -> rides.goTo(place) }) else null)
                     }
                 }
             }

@@ -337,6 +337,10 @@ class RideScreenState {
      * not kept in "Your rides" and is dropped when navigation ends.
      */
     var quickTrip by mutableStateOf(false)
+    /** A saved place the rider asked to go to (#170), waiting for [QuickTripHost] to take it. */
+    var quickRequest by mutableStateOf<io.github.nanunic9379.rideplan.profile.SavedPlace?>(null)
+    /** The page a quick trip was asked from: the rider comes back to it when the trip ends. */
+    var quickOrigin by mutableStateOf(Page.MAP)
     /** The guided tour (#295) is on screen: from the first-launch offer or from About and updates. */
     var tourOpen by mutableStateOf(false)
     /** The chapter the tour on screen starts at: the basics, or "More features" from About and updates. */

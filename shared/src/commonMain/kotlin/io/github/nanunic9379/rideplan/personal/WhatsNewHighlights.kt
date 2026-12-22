@@ -68,6 +68,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_864_background_road_da
 import io.github.nanunic9379.rideplan.resources.whats_new_865_touring_mode
 import io.github.nanunic9379.rideplan.resources.whats_new_866_average_speed
 import io.github.nanunic9379.rideplan.resources.whats_new_867_widget_redesign
+import io.github.nanunic9379.rideplan.resources.whats_new_868_quick_trips
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
@@ -457,6 +458,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             867,
             listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_867_widget_redesign)),
+        ),
+        // "Go to" a saved place from the Rides page: straight to the Ride Display when the road data is ready, otherwise it fetches it and starts by itself (#170).
+        WhatsNewRelease(
+            868,
+            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_868_quick_trips)),
         ),
     )
 
