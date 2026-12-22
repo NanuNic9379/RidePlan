@@ -170,6 +170,95 @@ class StationsTest(unittest.TestCase):
         self.assertEqual("44_10", prices.tile_key(4400000, 1099999))
 
 
+def fr_feed(pdvs, zipped=True):
+    """A small prix-carburants instant feed: pdvs = [(id, lat, lon, [(name, price, "maj")])]."""
+    out = ['<?xml version="1.0" encoding="ISO-8859-1" standalone="yes"?>', "<pdv_liste>"]
+    for sid, lat, lon, fuels in pdvs:
+        out.append('<pdv id="%s" latitude="%s" longitude="%s" cp="75001" pop="R"><adresse>1 rue \xe9t\xe9</adresse>'
+                   "<services><service>Wifi</service></services>" % (sid, lat, lon))
+        out.extend('<prix nom="%s" id="5" maj="%s" valeur="%s"/>' % (n, maj, v) for n, v, maj in fuels)
+        out.append("</pdv>")
+    out.append("</pdv_liste>")
+    xml = "\n".join(out).encode("iso-8859-1")
+    if not zipped:
+        return xml
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("PrixCarburants_instantane.xml", xml)
+    return buf.getvalue()
+
+
+FR = [
+    (1, "4818763", "330400", [("Gazole", "1.499", "2026-12-21 10:00:00"), ("E10", "1.889", "2026-12-21 09:34:31"),
+                              ("SP95", "1.939", "2026-12-22 08:00:00")]),
+    (2, "4357200.5", "701600", [("SP95", "1.959", "2026-12-12 09:00:00")]),  # only SP95, decimals in the position
+    (3, "4462300", "-78700", [("E10", "1.849", "2026-12-20 12:00:00")]),  # west of Greenwich: negative tile
+    (4, "4818763", "330400", [("Gazole", "1.700", "2026-12-21 10:00:00")]),  # no petrol: left out
+    (5, "4818763", "330400", [("E10", "1.700", "2026-11-01 10:00:00")]),  # too old
+    (6, "0", "0", [("E10", "1.700", "2026-12-21 10:00:00")]),  # no position
+    (7, "4818763", "330400", [("E10", "9.999", "2026-12-21 10:00:00")]),  # not a price
+]
+
+
+class FranceTest(unittest.TestCase):
+    def build(self, feed=None):
+        return prices.build_stations_fr(feed or fr_feed(FR), "2026-12-23", min_stations=1)
+
+    def test_cheapest_95_petrol_of_each_station(self):
+        docs, index = self.build()
+        self.assertEqual({"48_3", "43_7", "44_-1"}, set(docs))
+        self.assertEqual({"48_3": 1, "43_7": 1, "44_-1": 1}, index["tiles"])
+        # E10 when there is one (cheaper than SP95 here), no self-service flag and no brand in the feed.
+        self.assertEqual([[1, 18763, 30400, 1889, 1, 0]], docs["48_3"]["stations"])
+        self.assertEqual([""], docs["48_3"]["brands"])
+        # SP95 when the station has no E10; the fraction of the position is rounded.
+        self.assertEqual([2, 57200, 1600, 1959, 10, 0], docs["43_7"]["stations"][0])
+        # West of Greenwich the offset stays inside the tile: lon = -1 + 21300/100000.
+        self.assertEqual([[3, 62300, 21300, 1849, 2, 0]], docs["44_-1"]["stations"])
+
+    def test_same_format_as_italy_with_country_and_attribution(self):
+        docs, index = self.build()
+        self.assertEqual("FR", index["country"])
+        self.assertEqual("FR", docs["48_3"]["country"])
+        self.assertEqual("prix-carburants", docs["48_3"]["source"])
+        self.assertEqual("2026-12-22", index["extracted"])  # the latest price date of the feed
+        self.assertEqual("2026-12-23", index["generated"])
+        self.assertEqual("Licence Ouverte 2.0", index["sources"]["prix-carburants"]["licence"])
+        self.assertIn("Licence Ouverte 2.0", index["attribution"])
+        self.assertEqual([], prices.validate_station_index(index))
+        for doc in docs.values():
+            self.assertEqual([], prices.validate_station_tile(doc))
+        # The Italy files are unchanged: same keys, "IT" and the MIMIT source.
+        it_docs, it_index = prices.build_stations(station_prices(ROWS), registry(REGISTRY), min_stations=1)
+        self.assertEqual(set(index), set(it_index))
+        self.assertEqual(set(docs["48_3"]), set(it_docs["43_10"]))
+        self.assertEqual("IT", it_index["country"])
+
+    def test_bare_xml_is_accepted(self):
+        docs, _ = self.build(fr_feed(FR, zipped=False))
+        self.assertEqual(3, len(docs))
+
+    def test_bad_feeds_are_refused(self):
+        with self.assertRaises(ValueError):
+            prices.build_stations_fr(fr_feed(FR), "2026-12-23")  # partial: far below the minimum
+        with self.assertRaises(ValueError):
+            prices.parse_prix_carburants(b"<html/>")
+        with self.assertRaises(ValueError):
+            prices.parse_prix_carburants(b"not xml")
+        with self.assertRaises(ValueError):
+            prices.parse_prix_carburants(fr_feed([(1, "4818763", "330400", [("Gazole", "1.5", "2026-12-21 10:00:00")])]))
+
+    def test_written_into_its_own_folder(self):
+        docs, index = self.build()
+        d = tempfile.mkdtemp()
+        try:
+            prices.write_stations(d, docs, index)
+            self.assertEqual({"index.json", "48_3.json", "43_7.json", "44_-1.json"}, set(os.listdir(os.path.join(d, "fr"))))
+            self.assertFalse(os.path.exists(os.path.join(d, "it")))
+        finally:
+            shutil.rmtree(d)
+
+
 class BulletinTest(unittest.TestCase):
     def test_petrol_per_litre_by_country(self):
         date, by_country = prices.parse_bulletin(bulletin_xlsx(EU))

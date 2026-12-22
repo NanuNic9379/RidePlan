@@ -67,6 +67,14 @@ Before installing, you can check the file you downloaded:
 
 Other messages you may meet, none of them specific to RidePlan:
 
+- **Android 13+ "Restricted setting" when enabling notification access.** RidePlan uses notification
+  access only to read and control the music player (play/pause, next track) during a ride. Android blocks
+  that switch for apps installed from a file instead of a store and says "Restricted setting". It is a
+  general Android rule for sideloaded apps, not a verdict on RidePlan. To allow it: Settings, Apps,
+  RidePlan, tap the three-dot menu (top right), "Allow restricted settings", confirm with your screen lock,
+  then turn on notification access for RidePlan. The wording and menu position vary by phone maker
+  ([Google help](https://support.google.com/android/answer/12623953)). Skip it if you do not use the
+  music controls: everything else works without it.
 - **Chrome "this file might be harmful" / "uncommon download".** Chrome (Safe Browsing) warns about
   APK files in general and about files it has not seen often. Check the hash and signer above, then keep it.
 - **Play Protect "scan app" / "unknown developer".** Play Protect offers to send an app from outside

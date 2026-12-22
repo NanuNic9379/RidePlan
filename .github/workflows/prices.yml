@@ -6,8 +6,9 @@ name: Prices
 # replaced each run). Not a Release: the repository makes Releases immutable, so a file in a
 # Release can never be replaced (the first "prices" Release stayed empty for that reason). The app
 # downloads it at most once a day with a plain GET, no data sent. Sources and licences: data/PRICES.md.
-# The same branch holds the per-station Italy price tiles (#743) under stations/it/: the app picks
-# the tiles of the regions a route crosses on the phone, so no position is ever sent.
+# The same branch holds the per-station price tiles (#743) under stations/it/ (Italy) and
+# stations/fr/ (France, #750): the app picks the tiles of the regions a route crosses on the phone,
+# so no position is ever sent.
 # GitHub turns a schedule off after 60 days without activity in the repository: if that happens,
 # turn it back on in Actions > Prices. The app keeps working with its last copy or built-in values.
 
@@ -50,19 +51,21 @@ jobs:
           mkdir previous
           curl -fsSL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/prices-data/prices.json" \
             -o previous/prices.json || rm -f previous/prices.json
-          # The station tiles published last time: kept when MIMIT cannot be read today (the tiles
+          # The station tiles published last time: kept when a source cannot be read today (the tiles
           # carry their own extraction date, so the app still knows how old they are).
           git clone -q --depth 1 --branch prices-data "https://github.com/${{ github.repository }}.git" previous/branch || true
           python3 data/prices.py build prices.json --previous=previous/prices.json --stations=stations
-          if [ ! -f stations/it/index.json ] && [ -f previous/branch/stations/it/index.json ]; then
-            echo "Station tiles not built today: keeping the published ones"
-            mkdir -p stations && cp -r previous/branch/stations/it stations/
-          fi
+          for c in it fr; do
+            if [ ! -f "stations/$c/index.json" ] && [ -f "previous/branch/stations/$c/index.json" ]; then
+              echo "Station tiles of $c not built today: keeping the published ones"
+              mkdir -p stations && cp -r "previous/branch/stations/$c" stations/
+            fi
+          done
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # An orphan branch holding only prices.json and stations/it/, force-pushed: it has no history to grow, and
+          # An orphan branch holding only prices.json and stations/, force-pushed: it has no history to grow, and
           # the branch rules of this repository protect only the default branch.
           mkdir publish
           cp prices.json publish/prices.json
