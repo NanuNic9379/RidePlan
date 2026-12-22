@@ -54,7 +54,9 @@ object HomeWidgets {
             val now = System.currentTimeMillis()
             val miles = data.settings.unitsFor(Locale.getDefault().country) == Units.MILES
             val summary = WidgetSummaries.from(data, now, ::localUtcOffsetMinutes, miles)
-            if (summary.encode() != store.savedSummaryText()) {
+            // The time of the write alone is no change: it would draw every widget again for nothing.
+            val saved = WidgetSummary.decode(store.savedSummaryText())
+            if (saved == null || summary.copy(updatedAt = saved.updatedAt) != saved) {
                 store.saveSummary(summary)
                 changed = true
             }

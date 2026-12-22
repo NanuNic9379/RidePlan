@@ -166,10 +166,11 @@ lean and of the temporary file from the next outing.
 The RidePlan widget exists only if you add it from the launcher. It shows a small summary that the
 app saves on the phone only after you turn on **Home screen widgets** in Settings: kilometre totals,
 the day and distance of your last ride, the day and length of the next planned ride, and the
-estimated odometer and next service of your default bike. It never contains a position, a place name,
+estimated odometer and next service of your default bike, its name as you typed it in the Garage, its
+safe range, the litres and estimated cost of the next ride and the km since you last tapped Refueled. It never contains a position, a place name,
 a route or a map; a planned ride's name is left out when it could point to a place or to a private
 zone. The widget never uses location, GPS or the network. **Hide data on home screen widgets** shows
-•• instead of the values. The summary is excluded from backups, and turning the setting off deletes it.
+dots and a lock instead of the values and the bike name. The summary is excluded from backups, and turning the setting off deletes it.
 
 ## Sharing
 

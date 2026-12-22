@@ -8,6 +8,7 @@ import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.profile.SavedStop
 import io.github.nanunic9379.rideplan.profile.epochDay
+import io.github.nanunic9379.rideplan.profile.markRefuelled
 import io.github.nanunic9379.rideplan.ride.PrivateZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -66,12 +67,12 @@ class WidgetTest {
 
     @Test
     fun `extra slots stay saved when the widget shrinks and come back when it grows`() {
-        val config = WidgetConfig.of(WidgetPreset.CUSTOM)
+        val config = WidgetConfig(preset = WidgetPreset.CUSTOM.id)
             .withSlot(0, WidgetSlot.KM_WEEK).withSlot(1, WidgetSlot.KM_MONTH).withSlot(2, WidgetSlot.KM_YEAR)
             .withSlot(3, WidgetSlot.TOTAL_RIDES).withSlot(4, WidgetSlot.BIKE_ODOMETER).withSlot(5, WidgetSlot.NEXT_SERVICE)
         assertEquals(1, config.slotsFor(WidgetSize.S2X1).size)
-        assertEquals(4, config.slotsFor(WidgetSize.S2X2).size)
-        assertEquals(4, config.slotsFor(WidgetSize.S4X1).size)
+        assertEquals(3, config.slotsFor(WidgetSize.S2X2).size)
+        assertEquals(3, config.slotsFor(WidgetSize.S4X1).size)
         assertEquals(6, config.slotsFor(WidgetSize.S4X2).size)
         // Shrinking is only a view: the saved list is untouched.
         assertEquals(6, WidgetConfig.decode(config.encode())!!.slots.size)
@@ -80,17 +81,17 @@ class WidgetTest {
 
     @Test
     fun `slots can be moved and removed`() {
-        val config = WidgetConfig.of(WidgetPreset.CUSTOM).withSlot(0, WidgetSlot.KM_WEEK).withSlot(1, WidgetSlot.KM_MONTH).withSlot(2, WidgetSlot.KM_YEAR)
+        val config = WidgetConfig(preset = WidgetPreset.CUSTOM.id).withSlot(0, WidgetSlot.KM_WEEK).withSlot(1, WidgetSlot.KM_MONTH).withSlot(2, WidgetSlot.KM_YEAR)
         assertEquals(listOf("km_month", "km_year", "km_week"), config.movedSlot(0, 2).slots)
         assertEquals(listOf("km_week", "km_year"), config.withoutSlot(1).slots)
         assertEquals(config, config.movedSlot(0, 9))
     }
 
     @Test
-    fun `every preset has its own slots and custom starts empty`() {
+    fun `every preset has its own slots and custom starts with a realistic mix`() {
         val slots = WidgetPreset.entries.map { it.slots }
         assertEquals(slots.size, slots.toSet().size)
-        assertTrue(WidgetConfig.of(WidgetPreset.CUSTOM).slots.isEmpty())
+        assertEquals(listOf(WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE).map { it.id }, WidgetConfig.of(WidgetPreset.CUSTOM).slots)
         assertEquals(WidgetTap.NEXT_RIDE, WidgetConfig.of(WidgetPreset.NEXT_RIDE).tapValue)
     }
 
@@ -162,7 +163,8 @@ class WidgetTest {
         val s = summary(data(bikes = listOf(bike)))
         assertEquals(WidgetValue.Distance(12_480.0, estimate = true), WidgetValues.valueOf(WidgetSlot.BIKE_ODOMETER, s, today))
         assertEquals(WidgetValue.Distance(-480.0, estimate = true), WidgetValues.valueOf(WidgetSlot.NEXT_SERVICE, s, today))
-        assertFalse(s.encode().contains("Secret name"))
+        // The bike name is the rider's own label for the garage: the one new text of #695.
+        assertEquals("Secret name", s.bike!!.name)
         val none = summary(data())
         assertEquals(WidgetValue.Empty(WidgetEmpty.NO_BIKE), WidgetValues.valueOf(WidgetSlot.BIKE_ODOMETER, none, today))
         val noPlan = summary(data(bikes = listOf(Bike(id = "b", name = "B", odometerKm = 100))))
@@ -170,6 +172,69 @@ class WidgetTest {
         // An odometer never entered is not "0 km".
         val zero = summary(data(bikes = listOf(Bike(id = "b", name = "B"))))
         assertEquals(WidgetValue.Empty(WidgetEmpty.NO_BIKE), WidgetValues.valueOf(WidgetSlot.BIKE_ODOMETER, zero, today))
+    }
+
+    private val fuelBike = Bike(id = "b", name = "V7", tankLitres = 16.0, kmPerLitre = 18.5, odometerKm = 12_480)
+
+    @Test
+    fun `safe range is tank times consumption times 85 percent`() {
+        val s = summary(data(bikes = listOf(fuelBike)))
+        assertEquals(WidgetValue.Distance(252.0, estimate = true), WidgetValues.valueOf(WidgetSlot.SAFE_RANGE, s, today))
+        assertEquals(WidgetValue.Litres(16.0, estimate = false), WidgetValues.valueOf(WidgetSlot.TANK_SIZE, s, today))
+        val missing = summary(data(bikes = listOf(Bike(id = "b", name = "B", odometerKm = 5))))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA), WidgetValues.valueOf(WidgetSlot.SAFE_RANGE, missing, today))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA), WidgetValues.valueOf(WidgetSlot.SAFE_RANGE, summary(data()), today))
+    }
+
+    @Test
+    fun `fuel and cost of the next ride come from the typed price or the built in average`() {
+        val typed = summary(data(ride("n", 142.0, date = today + 2), bikes = listOf(fuelBike), settings = AppSettings(fuelPricePerLitre = 1.8)))
+        val litres = 142.0 / 18.5
+        assertEquals(litres, (WidgetValues.valueOf(WidgetSlot.FUEL_NEXT_RIDE, typed, today) as WidgetValue.Litres).litres, 1e-9)
+        assertEquals(litres * 1.8, (WidgetValues.valueOf(WidgetSlot.COST_NEXT_RIDE, typed, today) as WidgetValue.Cost).eur, 1e-9)
+        // No typed price and a ride in Italy (two stops): the built-in average of the country is used.
+        val stops = listOf(SavedStop(null, 45.46, 9.19), SavedStop(null, 45.81, 9.08))
+        val auto = summary(data(ride("n", 142.0, date = today + 2, stops = stops), bikes = listOf(fuelBike)))
+        assertTrue(WidgetValues.valueOf(WidgetSlot.COST_NEXT_RIDE, auto, today) is WidgetValue.Cost)
+        // No ride: honest empty states, never a zero.
+        val none = summary(data(bikes = listOf(fuelBike)))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_NEXT_RIDE), WidgetValues.valueOf(WidgetSlot.FUEL_NEXT_RIDE, none, today))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_NEXT_RIDE), WidgetValues.valueOf(WidgetSlot.REFUEL_STOP, none, today))
+        // No consumption: litres and cost are missing, with the Garage as the way out.
+        val noBike = summary(data(ride("n", 142.0, date = today + 2), bikes = listOf(Bike(id = "b", name = "B", odometerKm = 5))))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA), WidgetValues.valueOf(WidgetSlot.FUEL_NEXT_RIDE, noBike, today))
+        // Litres known, price not: litres show and cost says "no price".
+        val noPrice = summary(data(ride("n", 142.0, date = today + 2), bikes = listOf(fuelBike)))
+        assertTrue(WidgetValues.valueOf(WidgetSlot.FUEL_NEXT_RIDE, noPrice, today) is WidgetValue.Litres)
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_PRICE), WidgetValues.valueOf(WidgetSlot.COST_NEXT_RIDE, noPrice, today))
+    }
+
+    @Test
+    fun `a refuel stop is needed when the ride is longer than the safe range`() {
+        val short = summary(data(ride("n", 142.0, date = today + 2), bikes = listOf(fuelBike)))
+        assertEquals(WidgetValue.RefuelStop(false), WidgetValues.valueOf(WidgetSlot.REFUEL_STOP, short, today))
+        val long = summary(data(ride("n", 400.0, date = today + 2), bikes = listOf(fuelBike)))
+        assertEquals(WidgetValue.RefuelStop(true), WidgetValues.valueOf(WidgetSlot.REFUEL_STOP, long, today))
+    }
+
+    @Test
+    fun `km since refuel counts from the saved refuel odometer`() {
+        val tapped = data(bikes = listOf(fuelBike.copy(odometerKm = 12_368))).markRefuelled("b", now)
+        val after = tapped.copy(bikes = tapped.bikes.map { it.copy(odometerKm = 12_480) })
+        assertEquals(WidgetValue.Distance(112.0, estimate = true), WidgetValues.valueOf(WidgetSlot.KM_SINCE_REFUEL, summary(after), today))
+        assertEquals(now, after.bikes.single().lastRefuelAt)
+        // Never tapped: an empty state. An unset odometer is not saved as 0.
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_REFUEL), WidgetValues.valueOf(WidgetSlot.KM_SINCE_REFUEL, summary(data(bikes = listOf(fuelBike))), today))
+        val noOdometer = data(bikes = listOf(fuelBike.copy(odometerKm = 0))).markRefuelled(null, now)
+        assertNull(noOdometer.bikes.single().lastRefuelKm)
+        assertEquals(now, noOdometer.bikes.single().lastRefuelAt)
+    }
+
+    @Test
+    fun `the fuel summary has no place a country or a coordinate`() {
+        val stops = listOf(SavedStop("Piazza Duomo", 45.464, 9.19), SavedStop("Como", 45.81, 9.08))
+        val text = summary(data(ride("secret-id", 40.0, date = today + 1, stops = stops, start = "Milano", end = "Como"), bikes = listOf(fuelBike))).encode()
+        listOf("Milano", "Como", "Duomo", "45.4", "9.19", "IT").forEach { assertFalse(text.contains(it), it) }
     }
 
     @Test

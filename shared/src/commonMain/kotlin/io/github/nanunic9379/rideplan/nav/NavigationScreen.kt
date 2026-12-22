@@ -311,6 +311,8 @@ fun NavigationScreen(
     continueWith: Pair<String, () -> Unit>? = null,
     /** The finish was reached (not a stop before it): the road data fetched for the ride can go (#418). */
     onArrived: () -> Unit = {},
+    /** The rider tapped "Refuelled" (#695): the app saves the odometer and the time on the bike. */
+    onRefuelled: () -> Unit = {},
     bikes: List<Bike> = emptyList(),
     defaultBike: Bike? = null,
     /** The app theme: the map uses it only when it cannot tell day from night. */
@@ -697,7 +699,7 @@ fun NavigationScreen(
                                 )
                                 w.station.station.label?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                                 FlowRow(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.End) {
-                                    TextButton(onClick = { session.refueled(); announcedRange.clear() }, Modifier.heightIn(min = ButtonHeight)) {
+                                    TextButton(onClick = { session.refueled(); announcedRange.clear(); onRefuelled() }, Modifier.heightIn(min = ButtonHeight)) {
                                         Text(stringResource(Res.string.nav_low_range_refueled))
                                     }
                                     if (!isStop && session.navigator.route.canReroute) {

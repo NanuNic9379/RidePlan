@@ -184,6 +184,12 @@ data class Bike(
     val tyres: String = "",
     /** Add the km of the rides recorded for this bike to its odometer (#573), see [RideOdometer]. */
     val odometerFromRides: Boolean = false,
+    /**
+     * The last "Refuelled" tap while navigating (#695): the odometer at that moment (null when the
+     * odometer was not set) and when. Phone and backup only, shown as "km since refuel" on the widget.
+     */
+    val lastRefuelKm: Int? = null,
+    val lastRefuelAt: Long? = null,
 ) {
     /** Kilometres on a full tank (or charge); null when it is not known. */
     val rangeKm: Int?
