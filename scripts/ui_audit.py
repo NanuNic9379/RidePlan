@@ -1436,6 +1436,9 @@ def flow_ig_navigation(dev, rep):
     snap(dev, "ig05_0_navigation", 2.0)
 
     def group():
+        tap_text(dev, T("ride_display_menu"), mode="full")  # the Ride Display menu holds the group entry
+        dev.pause(1.5)
+        snap(dev, "ig05_0b_ride_menu", 0.5)
         tap_text(dev, T("live_menu_label"), mode="search")
         dev.pause(2.0)
         snap(dev, "ig05_1_group_menu")
@@ -1475,6 +1478,8 @@ def flow_ig_navigation(dev, rep):
     dev.pause(1.5)
 
     def end_dialog():
+        tap_text(dev, T("ride_display_menu"), mode="full")
+        dev.pause(1.2)
         tap_text(dev, T("nav_exit"), mode="full")
         snap(dev, "ig13_1_end_dialog", 1.5)
         dev.back()
@@ -1856,6 +1861,8 @@ def flow_ig_crash(dev, rep):
     prof["settings"]["emergency"] = {"enabled": True, "mode": "SMS_AND_CALL", "countdownS": 60,
                                      "contacts": [{"name": "Anna", "phone": "+393331234567"}, {"name": "Luca", "phone": "+393339876543"}],
                                      "medicalNote": "Gruppo 0+, nessuna allergia"}
+    dev.sh("settings put system accelerometer_rotation 0")  # the sensor values below would turn the screen
+    dev.sh("settings put system user_rotation 0")
     ig_start(dev, tab="rides", profile=prof)
 
     def settings():
@@ -1911,6 +1918,7 @@ def flow_ig_crash(dev, rep):
         tap_text(dev, T("emergency_ok"), mode="search")
         snap(dev, "crash_3_after_ok", 1.5)
     attempt(dev, rep, f, "crash_countdown", countdown)
+    dev.adb("emu", "sensor", "set", "acceleration", "0:9.81:0")
 
 
 def flow_ig_charts(dev, rep):
@@ -1945,6 +1953,63 @@ def flow_ig_charts(dev, rep):
         dev.swipe(dev.w // 2, int(dev.h * 0.75), dev.w // 2, int(dev.h * 0.45))
         snap(dev, "curve_history_chart_below", 1.0)
     attempt(dev, rep, f, "curve_history", curve_history)
+
+
+def flow_ig_offline(dev, rep):
+    """Offline maps: the downloaded map data page (the road data of the ride just opened, with its size), then
+    navigation running with the network switched off (airplane mode)."""
+    import ui_audit_outings as gen
+    f = "offline"
+    ig_start(dev, tab="rides")
+
+    def data_page():
+        ig_ride(dev, "Giro dei passi")
+        tap_text(dev, T("detail_open_map"), mode="full")
+        dev.wait_for(T("ride_go"), 240, enabled=True, interval=3.0)  # the road data of the area is downloaded to calculate the route
+        dev.pause(2.0)
+        snap(dev, "offline_0_route_ready", 1.0)
+        tap_text(dev, T("nav_you"), mode="full")
+        dev.pause(1.5)
+        nav_settings(dev)
+        dev.tap_label(T("settings_group_maps"), 10, count=False)
+        dev.pause(1.5)
+        hit, nodes = dev.scroll_to(T("mapdata_title"), mode="search", tries=8)
+        if not hit:
+            raise LookupError("map data row not found")
+        dev.tap_node(hit, count=False)
+        dev.pause(2.5)
+        snap(dev, "offline_1_mapdata", 1.5)
+        dev.swipe(dev.w // 2, int(dev.h * 0.80), dev.w // 2, int(dev.h * 0.35))
+        snap(dev, "offline_1b_mapdata_scrolled", 1.0)
+    attempt(dev, rep, f, "offline_mapdata", data_page)
+
+    def offline_nav():
+        dev.to_top()
+        dev.tap_label(T("nav_rides"), 15, count=False)
+        dev.pause(1.5)
+        ig_navigate(dev, "Giro dei passi")
+        snap(dev, "offline_2_online_navigation", 1.0)
+        dev.sh("cmd connectivity airplane-mode enable")
+        dev.sh("svc wifi disable")
+        dev.sh("svc data disable")
+        pts = gen.decode_latlon(ROADS["passi"]["shape"])
+        along = 100.0
+        for _ in range(12):  # keeps riding along the route with no network
+            la, lo = walk_route(pts, along)
+            dev.adb("emu", "geo", "fix", f"{lo:.6f}", f"{la:.6f}")
+            along += 20.0
+            time.sleep(1.0)
+        snap(dev, "offline_3_navigation_no_network", 1.5)
+        for _ in range(12):
+            la, lo = walk_route(pts, along)
+            dev.adb("emu", "geo", "fix", f"{lo:.6f}", f"{la:.6f}")
+            along += 20.0
+            time.sleep(1.0)
+        snap(dev, "offline_4_navigation_no_network_later", 1.0)
+        dev.sh("cmd connectivity airplane-mode disable")
+        dev.sh("svc wifi enable")
+        dev.sh("svc data enable")
+    attempt(dev, rep, f, "offline_nav", offline_nav)
 
 
 def maintenance_profile():
@@ -2572,8 +2637,9 @@ FLOWS = [
     ("ig20", flow_ig_lean),
     ("crash", flow_ig_crash),
     ("ig_charts", flow_ig_charts),
+    ("offline", flow_ig_offline),
 ]
-IG_FLOWS = {"ig03", "ig04", "ig05", "ig_settings", "ig09", "ig10", "ig21", "ig06", "ig15", "ig18", "ig20", "crash", "ig_charts"}
+IG_FLOWS = {"ig03", "ig04", "ig05", "ig_settings", "ig09", "ig10", "ig21", "ig06", "ig15", "ig18", "ig20", "crash", "ig_charts", "offline"}
 
 
 def main():
