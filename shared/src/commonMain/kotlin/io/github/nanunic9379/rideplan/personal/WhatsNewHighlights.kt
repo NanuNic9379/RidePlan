@@ -65,6 +65,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
 import io.github.nanunic9379.rideplan.resources.whats_new_831_default_nav
+import io.github.nanunic9379.rideplan.resources.whats_new_841_moderation
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -354,6 +355,12 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             831,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_831_default_nav)),
+        ),
+        // Report, mute and hide on shared rides: a public NIP-56 report, a local muted list, and a switch for hiding what 3 people you follow reported (#196).
+        WhatsNewRelease(
+            841,
+            listOf(Highlight(AppIcons.Flag, Res.string.whats_new_841_moderation)),
+            offersTour = true,
         ),
         // Instagram links show their picture; the viewpoint details switch lives in Settings; details load in busy cities.
         WhatsNewRelease(

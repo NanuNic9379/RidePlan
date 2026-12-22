@@ -96,6 +96,9 @@ class NostrService(
     /** Ride groups (#197): local join/leave state, in the same never-backed-up file. */
     val groups: RideGroups = RideGroups(store, profile::time)
 
+    /** Mute, hide and ask whether something is hidden (#196); local, nothing here touches a relay. */
+    val moderation: Moderation = Moderation(store, profile::time)
+
     /** The key kept on this phone (#95), when this build can hold one. */
     private val local: LocalNostrSigner? get() = (signer as? SignerRouter)?.local
 
@@ -498,10 +501,72 @@ class NostrService(
         it.copy(approvedRelayHints = it.approvedRelayHints - origin)
     }
 
+    /**
+     * Publishes a public NIP-56 report (kind 1984) of the event [eventId] or the ride at
+     * [coordinate] written by [author]. It carries the reporter's key and stays on relays.
+     */
+    suspend fun report(author: String, reason: ReportReason, eventId: String? = null, coordinate: String? = null): RelayListOutcome {
+        if (!data.enabled) return RelayListOutcome.Failed(PublishError.DISABLED)
+        if (checkSigner()) return RelayListOutcome.Failed(PublishError.SIGNER_GONE)
+        val info = data.signer ?: return RelayListOutcome.Failed(PublishError.NO_SIGNER)
+        val s = signer ?: return RelayListOutcome.Failed(PublishError.NO_SIGNER)
+        val relays = data.relays.mapNotNull(Relays::normalize).distinct()
+        if (relays.isEmpty()) return RelayListOutcome.Failed(PublishError.NO_RELAYS)
+        val draft = runCatching { Nip56.draft(author, reason, eventId, coordinate) }.getOrNull()
+            ?: return RelayListOutcome.Failed(PublishError.NOTHING_TO_SHARE)
+        val createdAt = profile.time() / 1000
+        val id = NostrEvent.idOf(draft, info.pubkey, createdAt)
+        val answer = s.sign(draft.toUnsignedJson(createdAt, info.pubkey), id, info)
+            ?: return RelayListOutcome.Failed(PublishError.CANCELLED)
+        val event = Signing.signedEvent(answer, draft, info.pubkey, createdAt, verifier)
+            ?: return RelayListOutcome.Failed(PublishError.BAD_SIGNATURE)
+        val results = pool.publish(event, relays)
+        val accepted = results.values.count { it == PublishResult.ACCEPTED }
+        return if (accepted > 0) RelayListOutcome.Published(accepted, relays.size)
+        else RelayListOutcome.Failed(PublishError.NOBODY_ACCEPTED)
+    }
+
+    /**
+     * Reads who the user follows (NIP-02) and what those people reported (NIP-56), at most every
+     * [REFRESH_MS] unless [force]. Nothing is read when sharing is off, there is no identity or
+     * the hiding switch is off; a relay that does not answer leaves the last list as it was.
+     */
+    suspend fun refreshModeration(force: Boolean = false) {
+        val m = data.moderation
+        if (!data.enabled || !m.hideReported) return
+        val me = data.signer?.pubkey ?: return
+        val relays = data.relays
+        if (relays.isEmpty()) return
+        val now = profile.time()
+        if (!force && now - m.refreshedAt < REFRESH_MS) return
+        try {
+            val list = pool.fetch(NostrFilter(kinds = listOf(Nip02.KIND), authors = listOf(me), limit = 3), relays)
+            if (list.answered == 0) return
+            val follows = list.events.asSequence()
+                .filter { it.kind == Nip02.KIND && it.pubkey == me && it.verify(verifier) }
+                .maxByOrNull { it.createdAt }
+                ?.let { Nip02.follows(it) }
+            val known = follows ?: m.follows
+            val reports = known.take(MAX_FOLLOWS_READ).chunked(REPORT_CHUNK).flatMap { chunk ->
+                val got = pool.fetch(NostrFilter(kinds = listOf(Nip56.KIND), authors = chunk, limit = REPORTS_PER_CHUNK), relays, maxEvents = REPORTS_PER_CHUNK)
+                Nip56.seen(got.events, chunk.toHashSet(), verifier)
+            }
+            moderation.saveRefresh(follows, reports, now)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A relay failed halfway: keep what was known.
+        }
+    }
+
     fun unfollow(savedId: String) = store.update { it.copy(followed = it.followed.filter { f -> f.savedId != savedId }) }
 }
 
 private const val AUTHOR_TTL_MS = 24L * 60 * 60 * 1000
+private const val REFRESH_MS = 30L * 60 * 1000
+private const val MAX_FOLLOWS_READ = 500
+private const val REPORT_CHUNK = 100
+private const val REPORTS_PER_CHUNK = 300
 
 /** What the signer answers, turned into an event that is checked before it leaves the phone. */
 object Signing {

@@ -67,7 +67,9 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_lean
 import io.github.nanunic9379.rideplan.resources.settings_syn_loop
 import io.github.nanunic9379.rideplan.resources.settings_syn_map_colors
 import io.github.nanunic9379.rideplan.resources.settings_syn_mapdata
+import io.github.nanunic9379.rideplan.resources.settings_syn_moderation
 import io.github.nanunic9379.rideplan.resources.settings_syn_nostr
+import io.github.nanunic9379.rideplan.resources.moderation_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_now_playing
 import io.github.nanunic9379.rideplan.resources.settings_syn_photo_spots
 import io.github.nanunic9379.rideplan.resources.settings_syn_pip
@@ -252,13 +254,15 @@ object SettingEntries {
     val Privacy = SettingEntry("privacy", SettingsSection.PEOPLE, Res.string.privacy_title, null, Res.string.settings_syn_privacy, page = Dest.Privacy)
     val Nostr = SettingEntry("nostr", SettingsSection.PEOPLE, Res.string.nostr_title, null, Res.string.settings_syn_nostr, page = Dest.Nostr) { it?.nostr != null }
 
+    val Moderation = SettingEntry("moderation", SettingsSection.PEOPLE, Res.string.moderation_title, null, Res.string.settings_syn_moderation, page = Dest.Moderation) { it?.nostr != null }
+
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, Ztl, TrackMode, AutoRecenter, BatterySaver, RideDisplay, Pip, Voice, NowPlaying,
         Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Toll, Prices, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
-        RoomShare, Privacy, Nostr,
+        RoomShare, Privacy, Nostr, Moderation,
     )
 }
 
