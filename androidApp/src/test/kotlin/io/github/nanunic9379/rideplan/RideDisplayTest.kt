@@ -4,6 +4,7 @@ import android.content.ComponentName
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -73,7 +74,7 @@ class RideDisplayTest {
             RidePlanTheme(dark = false) {
                 Box(Modifier.fillMaxSize()) {
                     RideDisplayLayer(
-                        snapshot = snapshot(fixAgeMs), profile = profile, landscape = false, gpsLost = false,
+                        snapshot = snapshot(fixAgeMs), profile = profile, landscape = false, gpsLost = false, height = 800.dp,
                         onChange = { changes++ }, onMenu = { menus++ }, onGroup = {}, onRecenter = null,
                     )
                 }
@@ -84,25 +85,27 @@ class RideDisplayTest {
     @Test
     fun touringShowsSpeedArrivalStopAndRangeWithTheirWords() {
         show(RideDisplayProfile.TOURING)
-        composeRule.onNodeWithText("Arrival · estimate").assertIsDisplayed()
-        composeRule.onNodeWithText("Next stop · estimate").assertIsDisplayed()
-        composeRule.onNodeWithText("Range · estimate").assertIsDisplayed()
+        composeRule.onNodeWithText("Arrival").assertIsDisplayed()
+        composeRule.onNodeWithText("Next stop").assertIsDisplayed()
+        composeRule.onNodeWithText("Range").assertIsDisplayed()
+        // The range is always an estimate: the figure carries the "~" and the words say so.
+        composeRule.onNodeWithText("estimate").assertIsDisplayed()
         // The speed in km/h, from 17 m/s.
-        composeRule.onNode(hasContentDescription("61 km/h")).assertExists()
+        composeRule.onNode(hasContentDescription("Speed 61 km/h")).assertExists()
     }
 
     @Test
     fun essentialHasNoStopAndNoRange() {
         show(RideDisplayProfile.ESSENTIAL)
-        composeRule.onNodeWithText("Arrival · estimate").assertIsDisplayed()
-        composeRule.onNodeWithText("Next stop · estimate").assertDoesNotExist()
-        composeRule.onNodeWithText("Range · estimate").assertDoesNotExist()
+        composeRule.onNodeWithText("Arrival").assertIsDisplayed()
+        composeRule.onNodeWithText("Next stop").assertDoesNotExist()
+        composeRule.onNodeWithText("Range").assertDoesNotExist()
     }
 
     @Test
     fun withoutFixesTheSpeedIsAWordNotTheLastNumber() {
         show(RideDisplayProfile.TOURING, fixAgeMs = 60_000L)
-        composeRule.onNode(hasContentDescription("61 km/h")).assertDoesNotExist()
+        composeRule.onNode(hasContentDescription("Speed 61 km/h")).assertDoesNotExist()
         composeRule.onNodeWithText("No GPS").assertExists()
         // The stop and the arrival are old: they say so, in words.
         assertTrue(composeRule.onAllNodes(hasText("seen 1 min ago")).fetchSemanticsNodes().isNotEmpty())

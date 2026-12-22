@@ -161,7 +161,6 @@ object SettingEntries {
     )
     val RideDisplay = SettingEntry(
         "ride_display", SettingsSection.RIDING, Res.string.ride_display_title, Res.string.ride_display_note, Res.string.settings_syn_ride_display,
-        toggle = switchOf({ it.rideDisplayEnabled }) { copy(rideDisplayEnabled = it) },
     )
     val Voice = SettingEntry("voice", SettingsSection.RIDING, Res.string.voice_commands_title, Res.string.voice_commands_text, Res.string.settings_syn_voice) { it != null }
     val NowPlaying = SettingEntry("now_playing", SettingsSection.RIDING, Res.string.now_playing_title, Res.string.now_playing_text, Res.string.settings_syn_now_playing) { it?.mediaAccess != null }

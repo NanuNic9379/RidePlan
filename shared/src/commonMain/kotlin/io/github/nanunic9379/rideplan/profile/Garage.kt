@@ -406,11 +406,10 @@ data class AppSettings(
     /** Battery saver during navigation (#172): by default on by itself when the battery is low. */
     val batterySaver: BatterySaverMode = BatterySaverMode.AUTO,
     /**
-     * Ride Display (#638, #640): the navigation screen with a few large figures over the full map.
-     * Off until the rider chooses it, so an update changes nothing by itself.
+     * The Ride Display profile (#638), the one navigation screen. The old "rideDisplayEnabled" key of
+     * earlier versions is ignored when reading; the profile is kept. Read as
+     * [io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile.id]; unknown reads as Essential.
      */
-    val rideDisplayEnabled: Boolean = false,
-    /** The chosen profile, as [io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile.id]; unknown reads as Essential. */
     val rideDisplayProfile: String = "essential",
 )
 

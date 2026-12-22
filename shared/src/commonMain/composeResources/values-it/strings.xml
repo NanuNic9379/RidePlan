@@ -2307,10 +2307,8 @@
     <string name="whats_new_767_odometer">Ora puoi contare i km sul contachilometri della moto predefinita senza salvare alcun giro: il contachilometri conta sempre finch\u00e9 \u00e8 acceso. La vecchia opzione \u201cSolo contachilometri\u201d non c\u2019\u00e8 pi\u00f9. Trovi i due interruttori in Impostazioni, nella sezione \u201cDurante il giro\u201d.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
-    <string name="ride_display_note">Navigazione con poche cifre grandi sopra la mappa a tutto schermo, per il telefono sul manubrio. Scegli un profilo (Essenziale, Touring, Sport, Gruppo) e cambialo mentre guidi: navigazione, voce e registrazione non si fermano mai. Spento = la navigazione classica, a un tocco dal pulsante Cambia.</string>
+    <string name="ride_display_note">Navigazione con poche cifre grandi sopra la mappa a tutto schermo, per il telefono sul manubrio. Scegli un profilo (Essenziale, Touring, Sport, Gruppo); puoi cambiarlo anche mentre guidi con il pulsante Cambia: navigazione, voce e registrazione non si fermano mai.</string>
     <string name="settings_syn_ride_display">cockpit, cruscotto, cifre grandi, velocità, manubrio, profilo, widget</string>
-    <string name="ride_display_default_profile">Profilo del Ride Display</string>
-    <string name="ride_display_default_profile_note">Il profilo usato dal Ride Display. Puoi cambiarlo mentre guidi con il pulsante Cambia.</string>
     <string name="ride_display_profile_essential">Essenziale</string>
     <string name="ride_display_profile_touring">Touring</string>
     <string name="ride_display_profile_sport">Sport</string>
@@ -2323,8 +2321,6 @@
     <string name="ride_display_change_desc">Cambia profilo. Ora: %1$s</string>
     <string name="ride_display_sheet_title">Profilo del Ride Display</string>
     <string name="ride_display_sheet_hint">La navigazione continua: cambia solo cosa vedi.</string>
-    <string name="ride_display_classic">Navigazione classica</string>
-    <string name="ride_display_classic_note">La vista di sempre con tutti i pulsanti</string>
     <string name="ride_display_menu">Menu</string>
     <string name="ride_display_menu_title">Menu di navigazione</string>
     <string name="ride_display_chip_speed">Velocità</string>
@@ -2344,8 +2340,8 @@
     <string name="ride_display_group_menu">Menu del gruppo</string>
     <string name="ride_display_cover">Copertina dell’album</string>
     <string name="tour_ride_display_title">Ride Display</string>
-    <string name="tour_ride_display_text">Una schermata di navigazione più calma: la mappa resta intera, con poche cifre grandi ai bordi. Scegli Essenziale, Touring, Sport o Gruppo (durante un giro di gruppo) con il pulsante Cambia, anche mentre guidi: navigazione e registrazione non si fermano. Si attiva in Impostazioni, Durante il giro, Ride Display; “Navigazione classica” nel foglio Cambia riporta la vecchia schermata.</string>
-    <string name="whats_new_780_ride_display">Nuovo Ride Display: una schermata di navigazione più calma, con la mappa a tutto schermo e poche cifre grandi ai bordi, con i profili Essenziale, Touring, Sport e Gruppo che puoi cambiare mentre guidi. È spento finché non lo attivi in Impostazioni, nella sezione “Durante il giro”; “Navigazione classica” nel suo foglio Cambia torna alla schermata di sempre con un tocco.</string>
+    <string name="tour_ride_display_text">Una schermata di navigazione più calma: la mappa resta intera, con poche cifre grandi ai bordi. Scegli Essenziale, Touring, Sport o Gruppo (durante un giro di gruppo) con il pulsante Cambia, anche mentre guidi: navigazione e registrazione non si fermano. Il profilo di partenza è in Impostazioni, Durante il giro, Ride Display; muto, voce, salta tappa, gruppo e fine sono nel pulsante del menu.</string>
+    <string name="whats_new_780_ride_display">La schermata di navigazione è ora il Ride Display: la mappa a tutto schermo e poche cifre grandi ai bordi, con i profili Essenziale, Touring, Sport e Gruppo che puoi cambiare mentre guidi. Muto, voce, salta tappa, gruppo e fine sono nel suo menu; la vecchia schermata non c’è più.</string>
     <string name="opening_animation_title">Animazione di apertura</string>
     <string name="opening_animation_text">Una breve animazione del logo di RidePlan quando l’app parte dalla sua icona. Toccala per saltarla. Non parte mai quando torni all’app, apri un link o durante la navigazione.</string>
     <string name="settings_syn_opening_animation">intro, splash, avvio, logo, animazione</string>

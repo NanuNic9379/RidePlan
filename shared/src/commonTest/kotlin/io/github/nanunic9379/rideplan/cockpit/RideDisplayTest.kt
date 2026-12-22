@@ -102,21 +102,38 @@ class RideDisplayTest {
 
     @Test
     fun theChoiceSurvivesTheProfileFile() {
-        val settings = AppSettings(rideDisplayEnabled = true, rideDisplayProfile = RideDisplayProfile.SPORT.id)
+        val settings = AppSettings(rideDisplayProfile = RideDisplayProfile.SPORT.id)
         val back = ProfileStore.decode(ProfileStore.encode(ProfileData.fresh(0).copy(settings = settings))).settings
-        assertTrue(back.rideDisplayEnabled)
         assertEquals(RideDisplayProfile.SPORT, RideDisplayProfile.fromId(back.rideDisplayProfile))
     }
 
     @Test
-    fun aFileFromBeforeTheRideDisplayLoadsWithItOff() {
+    fun aFileFromBeforeTheRideDisplayLoadsWithEssential() {
         val old = ProfileStore.encode(ProfileData.fresh(0))
-            .replace(Regex(""","rideDisplayEnabled":(true|false)"""), "")
             .replace(Regex(""","rideDisplayProfile":"[a-z]*""""), "")
         assertFalse(old.contains("rideDisplay"))
         val loaded = ProfileStore.decode(old).settings
-        assertFalse(loaded.rideDisplayEnabled)
         assertEquals(RideDisplayProfile.ESSENTIAL, RideDisplayProfile.fromId(loaded.rideDisplayProfile))
+    }
+
+    @Test
+    fun theOldLayoutSwitchIsIgnoredAndTheProfileKept() {
+        // Files written while the Ride Display was optional: on or off, the one screen is the Ride Display now.
+        for (flag in listOf("true", "false")) {
+            val json = ProfileStore.encode(ProfileData.fresh(0))
+                .replace(""""rideDisplayProfile":"essential"""", """"rideDisplayEnabled":$flag,"rideDisplayProfile":"touring"""")
+            assertTrue(json.contains("rideDisplayEnabled"))
+            val loaded = ProfileStore.decode(json).settings
+            assertEquals(RideDisplayProfile.TOURING, RideDisplayProfile.fromId(loaded.rideDisplayProfile))
+        }
+    }
+
+    @Test
+    fun theOldLayoutSwitchIsNotWrittenAnyMore() {
+        val json = ProfileStore.encode(ProfileData.fresh(0))
+        assertFalse(json.contains("rideDisplayEnabled"))
+        val rewritten = ProfileStore.encode(ProfileStore.decode(json.replace(""""rideDisplayProfile":"essential"""", """"rideDisplayEnabled":true,"rideDisplayProfile":"essential"""")))
+        assertFalse(rewritten.contains("rideDisplayEnabled"))
     }
 
     @Test
@@ -127,7 +144,19 @@ class RideDisplayTest {
     }
 
     @Test
-    fun theRideDisplayIsOffByDefault() {
-        assertFalse(AppSettings().rideDisplayEnabled)
+    fun theLeaderIsTheFriendFurthestAheadWithFreshNews() {
+        fun f(id: String, gap: Double?, stale: Boolean = false) = FriendView(id, id, LatLon(45.0, 9.0), 70, stopped = false, ageMs = 1_000L, stale = stale, straightM = 100.0, gapM = gap)
+        assertEquals("b", io.github.nanunic9379.rideplan.nav.groupLeaderId(listOf(f("a", 300.0), f("b", 1200.0), f("c", -500.0))))
+        // A friend with no recent news is never named, and nobody ahead of you means no leader.
+        assertEquals("a", io.github.nanunic9379.rideplan.nav.groupLeaderId(listOf(f("a", 300.0), f("b", 1200.0, stale = true))))
+        assertEquals(null, io.github.nanunic9379.rideplan.nav.groupLeaderId(listOf(f("a", -300.0), f("b", null))))
+    }
+
+    @Test
+    fun theNextStopCarriesItsPlannedTimeForLateOrEarly() {
+        val planned = StopMark(1, Stop("Bar Alpina", LatLon(45.1, 9.0), plan = io.github.nanunic9379.rideplan.ride.StopPlan(time = 17 * 60 + 5)), 8000.0, arrival = true, finish = false)
+        val info = CockpitSnapshotProvider.build(CockpitInput(10_000L, nav().copy(nextStop = planned))).nextStop.value
+        assertEquals(17 * 60 + 5, info?.plannedMinutes)
+        assertEquals(null, snap().nextStop.value?.plannedMinutes)
     }
 }

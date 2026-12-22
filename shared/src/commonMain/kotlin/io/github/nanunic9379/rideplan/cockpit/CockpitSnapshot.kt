@@ -6,7 +6,8 @@ import io.github.nanunic9379.rideplan.route.TurnSign
 data class NextTurnInfo(val sign: TurnSign, val distanceM: Double, val street: String?, val instruction: String)
 
 /** The next stop of the ride. [seconds]: riding time to it, null when the route has no time. */
-data class NextStopInfo(val name: String?, val number: Int, val distanceM: Double, val seconds: Double?)
+/** [plannedMinutes]: the time of day planned for the stop (minutes since midnight), null without a plan. */
+data class NextStopInfo(val name: String?, val number: Int, val distanceM: Double, val seconds: Double?, val plannedMinutes: Int? = null)
 
 /** Time to the finish: [seconds] of riding plus the pauses still planned. The clock is worked out by the screen. */
 data class EtaInfo(val remainingSeconds: Double, val pauseMinutes: Int)
