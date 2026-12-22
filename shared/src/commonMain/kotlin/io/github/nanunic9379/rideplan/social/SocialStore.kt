@@ -118,9 +118,6 @@ data class SocialData(
     val myRatings: Map<String, RideRating> = emptyMap(),
     /** Comments the rider deleted: hidden on this phone at once, whatever the relays do. */
     val deletedEvents: List<String> = emptyList(),
-) {
-    /** The address of the shared ride behind saved ride [savedId]: followed or published by the rider. */
-    fun rideAddressFor(savedId: String): NostrAddress? = followedFor(savedId)?.address?.takeIf { it.kind == RideEvent.KIND } ?: publishedFor(savedId)?.address
     /** Check the followed rides once a day in the background, on Wi-Fi only (#160). Off by default. */
     val dailyCheck: Boolean = false,
     /** Send relay traffic through a SOCKS proxy such as Orbot/Tor (#161). Off by default. */
@@ -130,6 +127,9 @@ data class SocialData(
 ) {
     /** The proxy to use, or null when it is off or its address is not usable: never a silent direct fallback while on. */
     val relayProxy: RelayProxy? get() = if (proxyEnabled) RelayProxy.of(proxyHost, proxyPort) else null
+
+    /** The address of the shared ride behind saved ride [savedId]: followed or published by the rider. */
+    fun rideAddressFor(savedId: String): NostrAddress? = followedFor(savedId)?.address?.takeIf { it.kind == RideEvent.KIND } ?: publishedFor(savedId)?.address
 
     fun authorFor(pubkey: String): AuthorProfile? = authors.firstOrNull { it.pubkey == pubkey }
     fun withAuthor(a: AuthorProfile) = copy(authors = (listOf(a) + authors.filter { it.pubkey != a.pubkey }).take(MAX_AUTHORS))
