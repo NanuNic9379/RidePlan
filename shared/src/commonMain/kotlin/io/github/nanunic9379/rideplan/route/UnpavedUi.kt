@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.route_avoid_unpaved
-import io.github.nanunic9379.rideplan.resources.route_curves_lowered
+import io.github.nanunic9379.rideplan.resources.route_curves_lowered_to
 import io.github.nanunic9379.rideplan.resources.route_unpaved_allow
 import io.github.nanunic9379.rideplan.resources.route_unpaved_allow_desc
 import io.github.nanunic9379.rideplan.resources.route_unpaved_avoid
@@ -60,7 +60,7 @@ fun UnpavedChoice(selected: Unpaved, onPick: (Unpaved) -> Unit) {
 }
 
 /**
- * Tells the rider the route was computed one curves level lower than asked (#9): at the top level
+ * Tells the rider the route was computed lower than asked (#9, #141), and names the level used: at the top level
  * the curvy route kept going through unpaved roads.
  */
 @Composable
@@ -69,7 +69,7 @@ fun CurvesLoweredNote(info: RouteInfo) {
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(AppIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            stringResource(Res.string.route_curves_lowered),
+            stringResource(Res.string.route_curves_lowered_to, curvesLabel(info.options.curves)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

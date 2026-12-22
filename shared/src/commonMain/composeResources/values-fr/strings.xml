@@ -611,6 +611,8 @@
     <string name="route_bike_none">Aucune moto au garage : ajoutes-en une dans Toi › Garage.</string>
     <string name="route_bike_small">Sous 150 cm³, pas d’autoroutes ni de rocades autoroutières. C’est la loi : avec cette moto, elles sont toujours évitées.</string>
     <string name="route_motorroads">Éviter les voies rapides</string>
+    <string name="route_by_date">Itinéraire pour le jour de la sortie</string>
+    <string name="route_by_date_sub">Avec une date sur la sortie, les zones à horaires et les fermetures de ce jour (jour de la semaine, heure) sont respectées. Calculé pour un départ à 09:00 ; le calcul peut être plus long.</string>
     <string name="route_motorroads_sub">Sous 150 cm³, les routes au panneau bleu te sont interdites. Activé : le trajet est calculé comme pour un cyclomoteur, sans préférence pour les virages. Désactivé : le trajet garde ses virages et la fiche du trajet signale ces routes.</string>
     <string name="route_presets">Tes préréglages</string>
     <string name="route_preset_save">Enregistrer</string>
@@ -956,7 +958,7 @@
     <string name="route_unpaved_avoid_desc">Routes goudronnées dès que possible. Piste seulement s’il n’y a pas d’autre chemin.</string>
     <string name="route_unpaved_allow_desc">Les pistes et chemins de terre comptent comme les autres routes : bien pour un trail par beau temps.</string>
     <string name="route_unpaved_prefer_desc">Aventure : les pistes et chemins de terre sont recherchés là où ils existent. Vérifiez qu’ils conviennent à votre moto et à la météo.</string>
-    <string name="route_curves_lowered">L’itinéraire le plus sinueux passait encore par des routes non goudronnées, celui-ci utilise donc un niveau de virages en moins.</string>
+    <string name="route_curves_lowered_to">L’itinéraire le plus sinueux passait encore par des routes non goudronnées, celui-ci utilise donc un niveau de virages plus bas : « %1$s ».</string>
     <string name="offroad_toggle">Routes non goudronnées et fermées</string>
     <string name="offroad_legend_unpaved">Route non goudronnée</string>
     <string name="offroad_legend_no_access">Fermée à la circulation</string>
@@ -2448,6 +2450,7 @@
     <string name="err_destination_no_position">RidePlan ne trouve pas où vous êtes et ne peut donc pas planifier le trajet. Activez la localisation et réessayez.</string>
     <string name="err_destination_busy">Un lieu est arrivé d’une autre appli, mais l’écran affiche déjà autre chose. Terminez ou fermez-le, puis rouvrez le lieu.</string>
     <string name="whats_new_831_default_nav">RidePlan peut maintenant être votre appli de navigation par défaut : les lieux et itinéraires de Contacts, WhatsApp ou d’un navigateur s’y ouvrent. Choisissez-la dans Paramètres Android › Applications › Applications par défaut. Un interrupteur dans les Réglages la désactive.</string>
+    <string name="whats_new_850_ride_day_routing">Donne une date à la sortie et l’itinéraire tient compte de ce jour : les zones et fermetures valables seulement à certaines heures, comme les matins de semaine, sont respectées. Un réglage dans les réglages d’itinéraire le désactive. De plus, si le réglage le plus sinueux passe encore par du gravier, RidePlan essaie jusqu’à deux niveaux plus bas et la fiche de la sortie dit lequel a été utilisé.</string>
     <string name="maintenance_spark_plugs">Bougies</string>
     <string name="maintenance_air_filter">Filtre à air</string>
     <string name="maintenance_valves">Jeu aux soupapes</string>

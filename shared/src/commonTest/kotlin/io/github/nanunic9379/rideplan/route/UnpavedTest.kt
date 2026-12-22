@@ -224,4 +224,54 @@ class UnpavedTest {
             assertNull(out.loweredFrom)
         }
     }
+
+    @Test
+    fun aRouteStillDirtyAtMoreEndsAtSome() {
+        val asked = ArrayList<RouteOptions>()
+        val dirty = result(30.0, 10_000.0 to 12_000.0)
+        val stillDirty = result(29.0, 10_000.0 to 11_500.0)
+        val clean = result(27.0)
+        val out = CurvesFallback.route(curvyMax) {
+            asked += it
+            when (it.curves) {
+                Curves.MAX -> dirty
+                Curves.MORE -> stillDirty
+                else -> clean
+            }
+        }
+        assertEquals(listOf(Curves.MAX, Curves.MORE, Curves.SOME), asked.map { it.curves })
+        assertEquals(clean, out.result)
+        assertEquals(Curves.SOME, out.options.curves)
+        assertEquals(Curves.MAX, out.loweredFrom)
+    }
+
+    @Test
+    fun theChainStopsAtSomeAndKeepsTheCleanestRoute() {
+        val asked = ArrayList<RouteOptions>()
+        val dirty = result(30.0, 10_000.0 to 12_000.0)
+        val better = result(29.0, 10_000.0 to 11_500.0)
+        // Some is no better than More: More stays, and nothing below Some is ever asked.
+        val out = CurvesFallback.route(curvyMax) {
+            asked += it
+            if (it.curves == Curves.MAX) dirty else better
+        }
+        assertEquals(listOf(Curves.MAX, Curves.MORE, Curves.SOME), asked.map { it.curves })
+        assertEquals(Curves.MORE, out.options.curves)
+        assertEquals(Curves.MAX, out.loweredFrom)
+    }
+
+    @Test
+    fun aFailingThirdTryKeepsTheLowerRoute() {
+        val dirty = result(30.0, 10_000.0 to 12_000.0)
+        val better = result(29.0, 10_000.0 to 11_500.0)
+        val out = CurvesFallback.route(curvyMax) {
+            when (it.curves) {
+                Curves.MAX -> dirty
+                Curves.MORE -> better
+                else -> error("no route")
+            }
+        }
+        assertEquals(better, out.result)
+        assertEquals(Curves.MORE, out.options.curves)
+    }
 }

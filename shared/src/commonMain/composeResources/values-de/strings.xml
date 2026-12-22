@@ -610,6 +610,8 @@
     <string name="route_bike_none">Kein Motorrad in der Garage: füge eins unter Du › Garage hinzu.</string>
     <string name="route_bike_small">Unter 150 cm³ keine Autobahnen und autobahnähnlichen Ringstraßen. Das ist Gesetz: mit diesem Motorrad werden sie immer vermieden.</string>
     <string name="route_motorroads">Kraftfahrstraßen meiden</string>
+    <string name="route_by_date">Route für den Tourtag</string>
+    <string name="route_by_date_sub">Ist für die Tour ein Datum gesetzt, werden zeitlich begrenzte Zonen und Sperrungen dieses Tages (Wochentag, Uhrzeit) beachtet. Berechnet für einen Start um 09:00; die Berechnung kann länger dauern.</string>
     <string name="route_motorroads_sub">Unter 150 cm³ sind Straßen mit dem blauen Schild für dich gesperrt. An: die Route wird wie für ein Moped geplant, ohne Kurvenvorliebe. Aus: die Route behält ihre Kurven und das Tourenblatt warnt vor diesen Straßen.</string>
     <string name="route_presets">Deine Vorlagen</string>
     <string name="route_preset_save">Speichern</string>
@@ -955,7 +957,7 @@
     <string name="route_unpaved_avoid_desc">Wo immer möglich asphaltierte Straßen. Schotter nur, wenn es keinen anderen Weg gibt.</string>
     <string name="route_unpaved_allow_desc">Schotter- und Feldwege zählen wie jede andere Straße: gut für eine Reiseenduro bei gutem Wetter.</string>
     <string name="route_unpaved_prefer_desc">Abenteuer: Schotter- und Feldwege werden gesucht, wo es sie gibt. Prüfe, ob sie zu deinem Motorrad und dem Wetter passen.</string>
-    <string name="route_curves_lowered">Die kurvigste Route führte weiter über unbefestigte Straßen, daher nutzt diese eine Kurvenstufe weniger.</string>
+    <string name="route_curves_lowered_to">Die kurvigste Route führte weiter über unbefestigte Straßen, daher nutzt diese eine niedrigere Kurvenstufe: „%1$s“.</string>
     <string name="offroad_toggle">Unbefestigte und gesperrte Straßen</string>
     <string name="offroad_legend_unpaved">Unbefestigte Straße</string>
     <string name="offroad_legend_no_access">Für den Verkehr gesperrt</string>
@@ -2441,6 +2443,7 @@
     <string name="err_destination_no_position">RidePlan findet deinen Standort nicht und kann den Weg deshalb nicht planen. Schalte den Standort ein und versuche es noch einmal.</string>
     <string name="err_destination_busy">Aus einer anderen App kam ein Ort, aber auf dem Bildschirm ist schon etwas offen. Beende oder schließe es und öffne den Ort dann noch einmal.</string>
     <string name="whats_new_831_default_nav">RidePlan kann jetzt deine Standard-Navigations-App sein: Orte und Wegbeschreibungen aus Kontakten, WhatsApp oder einem Browser öffnen sich hier. Wähle es unter Android-Einstellungen › Apps › Standard-Apps. Ein Schalter in den Einstellungen schaltet es aus.</string>
+    <string name="whats_new_850_ride_day_routing">Gib einer Tour ein Datum, und die Route berücksichtigt diesen Tag: Zonen und Sperrungen, die nur zu bestimmten Zeiten gelten, etwa an Werktagmorgen, werden beachtet. Ein Schalter in den Routeneinstellungen schaltet es aus. Führt die kurvigste Einstellung weiter über Schotter, probiert RidePlan außerdem bis zu zwei Stufen darunter, und das Tourblatt sagt, welche Stufe genutzt wurde.</string>
     <string name="maintenance_spark_plugs">Zündkerzen</string>
     <string name="maintenance_air_filter">Luftfilter</string>
     <string name="maintenance_valves">Ventilspiel</string>
