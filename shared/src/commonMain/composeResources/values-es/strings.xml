@@ -2455,5 +2455,5 @@
     <string name="err_destination_not_found">No se encontró esa dirección. Prueba a buscar el lugar en el mapa.</string>
     <string name="err_destination_no_position">RidePlan no encuentra dónde estás, así que no puede planificar el camino. Activa la ubicación y vuelve a intentarlo.</string>
     <string name="err_destination_busy">Llegó un lugar desde otra app, pero ya hay algo en pantalla. Termínalo o ciérralo y abre el lugar de nuevo.</string>
-    <string name="whats_new_816_default_nav">RidePlan ya puede ser tu app de navegación predeterminada: los lugares e indicaciones de Contactos, WhatsApp o un navegador se abren en ella. Elígela en Ajustes de Android › Apps › Apps predeterminadas. Un interruptor en Ajustes la desactiva.</string>
+    <string name="whats_new_820_default_nav">RidePlan ya puede ser tu app de navegación predeterminada: los lugares e indicaciones de Contactos, WhatsApp o un navegador se abren en ella. Elígela en Ajustes de Android › Apps › Apps predeterminadas. Un interruptor en Ajustes la desactiva.</string>
 </resources>

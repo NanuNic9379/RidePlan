@@ -2449,5 +2449,5 @@
     <string name="err_destination_not_found">That address was not found. Try searching the place on the map.</string>
     <string name="err_destination_no_position">RidePlan could not find where you are, so it cannot plan the way there. Turn on location and try again.</string>
     <string name="err_destination_busy">A place arrived from another app, but something is already on screen. Finish or close it, then open the place again.</string>
-    <string name="whats_new_816_default_nav">RidePlan can now be your default navigation app: places and directions from Contacts, WhatsApp or a browser open in it. Choose it in Android Settings › Apps › Default apps. A switch in Settings turns it off.</string>
+    <string name="whats_new_820_default_nav">RidePlan can now be your default navigation app: places and directions from Contacts, WhatsApp or a browser open in it. Choose it in Android Settings › Apps › Default apps. A switch in Settings turns it off.</string>
 </resources>
