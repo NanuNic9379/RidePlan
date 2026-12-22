@@ -979,6 +979,11 @@
     <string name="nav_ztl">Mögliche ZTL in %1$s: Beachte die Schilder</string>
     <string name="nav_ztl_inside">Du bist vielleicht in einer ZTL: Beachte die Schilder</string>
     <string name="nav_say_ztl">Mögliche Zone mit eingeschränktem Verkehr voraus. Beachte die Schilder.</string>
+    <string name="nav_average_speed">Abschnittskontrolle in %1$s</string>
+    <string name="nav_average_speed_end">Abschnittskontrolle endet in %1$s</string>
+    <string name="nav_say_average_speed">Abschnittskontrolle voraus. Halte das Tempo gleichmäßig.</string>
+    <string name="nav_say_average_speed_limit">Abschnittskontrolle voraus, Limit %1$d. Halte das Tempo gleichmäßig.</string>
+    <string name="nav_say_average_speed_end">Ende der Abschnittskontrolle.</string>
     <string name="speed_camera_marker_title">Fester Blitzer</string>
     <string name="speed_camera_marker_details">In OpenStreetMap erfasster fester Blitzer. Die Kartendaten können unvollständig oder veraltet sein.</string>
     <string name="speed_camera_limit">Erfasstes Tempolimit: %1$d km/h</string>
@@ -1071,6 +1076,8 @@
     <string name="pip_title">Fenster beim Verlassen</string>
     <string name="pip_text">Wenn du RidePlan während der Navigation verlässt, bleibt die nächste Abbiegung in einem kleinen schwebenden Fenster sichtbar. Tippe darauf, um zurückzukehren.</string>
     <string name="ztl_warning_off">Aus</string>
+    <string name="average_speed_warning_title">Warnungen vor Abschnittskontrolle</string>
+    <string name="average_speed_warning_note">Am Anfang und Ende einer Tutor-Strecke in Italien, aus OpenStreetMap, mit dem Limit, wenn erfasst. Kartendaten können fehlen oder veraltet sein: Beachte immer die Schilder.</string>
     <string name="nav_hairpin_ahead">Enge Kehre voraus</string>
     <string name="nav_hairpins_series">Mehrere enge Kehren auf den nächsten %1$s km</string>
     <string name="whats_new_title">Neuigkeiten</string>
@@ -1317,19 +1324,19 @@
     <string name="tour_new_ride_title">Neue Tour starten</string>
     <string name="tour_new_ride_text">Plane sie auf der Karte, öffne eine GPX-Datei oder füge einen Link ein, den dir jemand geschickt hat. Deine Touren bleiben hier in drei Gruppen: erhalten, geplant und gefahren.</string>
     <string name="tour_plan_title">Tour auf der Karte planen</string>
-    <string name="tour_plan_text">Suche einen Ort nach Namen, auch ohne Netz, oder tippe auf die Karte, um Stopps hinzuzufügen: Die Route folgt den Straßen. Wähle einen Fahrmodus, und dein Motorrad bestimmt die Regeln, zum Beispiel keine Autobahn unter 150 cm³. Deine gespeicherten Orte oben sind einen Tipp entfernt, und mit der Ebenen-Schaltfläche schaltest du Tankstellen, Fotospots, unbefestigte Straßen und mehr ein.</string>
+    <string name="tour_plan_text">Suche einen Ort nach Namen, auch ohne Netz, oder tippe auf die Karte, um Stopps hinzuzufügen: Die Route folgt den Straßen. Wähle einen Fahrmodus, und dein Motorrad bestimmt die Regeln, zum Beispiel keine Autobahn unter 150 cm³, nur wo das Land sie verbietet. Deine gespeicherten Orte oben sind einen Tipp entfernt, und mit der Ebenen-Schaltfläche schaltest du Tankstellen, Fotospots, unbefestigte Straßen und mehr ein.</string>
     <string name="tour_navigate_title">Navigieren</string>
     <string name="tour_navigate_text">Das Tourenblatt zeigt Zeit, Distanz, das Wetter unterwegs und die Hinweise, die wichtig sind. „Los“ startet die Sprachführung mit deiner Ankunftszeit am nächsten Stopp und einer Warnung, wenn die Reichweite knapp wird. Straßendaten und Karte der Strecke vor dir kommen während der Fahrt von selbst und werden am Ende entfernt. „Als gefahren markieren“ speichert die Ausfahrt im Fahrtenbuch.</string>
     <string name="tour_share_title">Teilen, GPX und private Zonen</string>
     <string name="tour_share_text">Teile eine Tour als QR-Code oder Link, oder exportiere eine GPX-Datei für dein Navi: die Route, die aufgezeichnete Spur oder beides. Der Fahrtag und die gemiedenen Straßen bleiben dabei. Lege dein Zuhause als private Zone an, dann wird es aus allem herausgeschnitten, was du teilst.</string>
     <string name="tour_group_title">In der Gruppe fahren</string>
-    <string name="tour_group_text">Bei einer Gruppenfahrt listet die Schaltfläche Gruppe jeden Fahrer mit Foto und Tempo, und die Fahrer erscheinen auf der Tourenkarte. Ohne Netz tauchen Motorräder in deiner Nähe trotzdem über Bluetooth auf. Fahre zu jemandem, der angehalten hat, oder nimm den schnellsten Weg zum Ziel, danach geht es zurück zur Gruppenroute. Wer zu Hause ist, kann euch per Link verfolgen.</string>
+    <string name="tour_group_text">Bei einer Gruppenfahrt listet die Schaltfläche Gruppe jeden Fahrer mit Foto und Tempo, und die Fahrer erscheinen auf der Tourenkarte. Ohne Netz tauchen Motorräder in deiner Nähe trotzdem über Bluetooth auf. Fahre zu jemandem, der angehalten hat, oder nimm den schnellsten Weg zum Ziel, danach geht es zurück zur Gruppenroute. Wer zu Hause ist, kann euch per Link verfolgen. Außerhalb einer Fahrt teilt die Teilen-Schaltfläche auf der Gruppenkarte deine Position für eine Zeit, die du wählst, mit einer Erinnerung 5 Minuten vor dem Ende. Teilst du nur dein Gebiet, sehen die anderen einen ungefähren Kreis.</string>
     <string name="tour_garage_title">Garage, Reifen und Wartung</string>
     <string name="tour_garage_text">Lege deine Motorräder unter Du, Garage an, mit den Reifen und dem Tag der Montage. Trage den Kilometerstand ein, und RidePlan erinnert dich, wenn Kette, Öl, Reifen oder Bremsen fällig sind. Jedes Motorrad hat ein Wartungsheft: Trage jede Wartung mit den Arbeiten, dem Datum, dem Kilometerstand und dem Ausführenden ein.</string>
     <string name="tour_outing_title">Jede Ausfahrt, Kurve für Kurve</string>
     <string name="tour_outing_text">Schalte Kurven und Schräglage unter Einstellungen, Fahrstatistik, ein, und jede navigierte Ausfahrt bekommt eine eigene Seite: die Straße nach Schräglage eingefärbt, eine Wiedergabe zum Durchspulen und die Fahrbahn. Tippe auf eine Kurvennummer und sieh Schräglage, Tempo und Bremsen auf einer Zeitlinie. Schätzungen des Handys zum Zurückschauen, keine Note.</string>
     <string name="tour_stats_title">Statistik und Verlauf</string>
-    <string name="tour_stats_text">Unter Du öffnen die drei Kacheln deine Statistik: km Monat für Monat und wie sich dein Fahren von Ausfahrt zu Ausfahrt verändert. Filtere nach Motorrad oder Fahrbahn.</string>
+    <string name="tour_stats_text">Unter Du öffnen die drei Kacheln deine Statistik: km Monat für Monat und wie sich dein Fahren von Ausfahrt zu Ausfahrt verändert. Filtere nach Motorrad oder Fahrbahn. Das RidePlan-Widget für den Startbildschirm zeigt diese Zahlen auch: Schalte es in den Einstellungen unter Menschen und Datenschutz ein und füge es dann über den Launcher hinzu.</string>
     <string name="tour_report_title">PDF-Fahrtbericht</string>
     <string name="tour_report_text">Am Ende einer Navigation kann RidePlan ein PDF mit Strecke, Zeiten und jeder Kurve erstellen. Es entsteht auf dem Handy und geht nirgendwohin, außer du teilst es.</string>
     <string name="tour_crash_title">Sturzalarm</string>
@@ -1345,7 +1352,7 @@
     <string name="tour_know_title">Gut zu wissen über eine Tour</string>
     <string name="tour_know_text">Vor der Abfahrt prüft das Tourenblatt die Route für dich: für Motorräder gesperrte Straßen, im Winter gesperrte Pässe, verkehrsbeschränkte Zonen (ZTL), Regeln der Länder, ein langes Stück ohne Tankstelle und eine Ankunft nach Sonnenuntergang. Jede Warnung lässt sich in den Einstellungen unter Planung ausschalten.</string>
     <string name="tour_warnings_title">Warnungen während der Fahrt</string>
-    <string name="tour_warnings_text">Die Navigation meldet sich, wenn es darauf ankommt: knappe Reichweite, feste Blitzer, wo erlaubt, eine ZTL voraus und enge Kehren. Die Karte zeigt eine Warnung nach der anderen, die dringendste zuerst. In den Einstellungen unter Unterwegs wählst du, wie Kehren angesagt werden, und stellst eine Pausenerinnerung nach 1,5, 2 oder 3 Stunden Fahrt ein.</string>
+    <string name="tour_warnings_text">Die Navigation meldet sich, wenn es darauf ankommt: knappe Reichweite, feste Blitzer und Tutor-Abschnittskontrollen, wo erlaubt, eine ZTL voraus und enge Kehren. Die Karte zeigt eine Warnung nach der anderen, die dringendste zuerst. In den Einstellungen unter Unterwegs wählst du, wie Kehren angesagt werden, und stellst eine Pausenerinnerung nach 1,5, 2 oder 3 Stunden Fahrt ein.</string>
     <string name="tour_fuel_title">Sprit, Reichweite und Kosten</string>
     <string name="tour_fuel_text">Trage Tankgröße und Verbrauch deines Motorrads in der Garage ein, dann zeigt RidePlan die Tankstellen entlang der Tour, warnt dich, wenn ein Abschnitt länger als deine Reichweite ist, und schätzt Sprit und Maut. Die Preise werden täglich aktualisiert, ein selbst eingetippter Preis wird nie geändert. Die Maut ist nur grob geschätzt: prüfe die echten Beträge.</string>
     <string name="tour_weather_title">Wetter entlang der Route</string>
@@ -1363,7 +1370,7 @@
     <string name="tour_nostr_key_title">Dein Schlüssel und öffentliche Touren</string>
     <string name="tour_nostr_key_text">Für gemeinsames Fahren brauchst du weder Schlüssel noch Konto. Ein Schlüssel ist nur nötig, um eine Tour öffentlich zu veröffentlichen, in den Einstellungen unter Menschen und Datenschutz, Auf Nostr veröffentlichen, standardmäßig aus. Der Schlüssel bleibt in einer Signer-App wie Amber: RidePlan sieht ihn nie, bewahre diese App und ihr Backup also gut auf und gib den privaten Schlüssel nie weiter. Eine veröffentlichte Tour ist öffentlich und lässt sich nicht wirklich löschen. Live-Teilen nutzt nie deinen Schlüssel: Jede Sitzung nimmt einen Wegwerfschlüssel.</string>
     <string name="tour_nostr_relays_title">Relays: die Standardwerte genügen</string>
-    <string name="tour_nostr_relays_text">Relays sind öffentliche Server, die Nachrichten weiterreichen. RidePlan startet mit vieren von verschiedenen Betreibern, und das reicht fast allen. Sie sehen deine IP-Adresse und wann du sendest, aber nie, was Live-Standorte sagen. Nur wenn du weißt, warum, kannst du Relays in den Einstellungen unter Menschen und Datenschutz, Auf Nostr veröffentlichen, Erweitert hinzufügen, entfernen oder zurücksetzen. Ohne Relay in der Liste ist Live-Teilen nicht verfügbar.</string>
+    <string name="tour_nostr_relays_text">Relays sind öffentliche Server, die Nachrichten weiterreichen. RidePlan startet mit vieren von verschiedenen Betreibern, und das reicht fast allen. Sie sehen deine IP-Adresse und wann du sendest, aber nie, was Live-Standorte sagen. Nur wenn du weißt, warum, kannst du Relays in den Einstellungen unter Menschen und Datenschutz, Auf Nostr veröffentlichen, Erweitert hinzufügen, entfernen oder zurücksetzen. Ohne Relay in der Liste ist Live-Teilen nicht verfügbar. Am selben Ort kannst du gefolgte Touren einmal täglich über WLAN prüfen lassen und den Relay-Verkehr über Orbot (Tor) leiten.</string>
     <string name="tour_reopen_hint">Du kannst diese Tour unter Einstellungen, Info und Updates erneut öffnen.</string>
     <string name="lean_how_button">So wird es berechnet</string>
     <string name="lean_how_title">So werden diese Werte berechnet</string>
@@ -2067,6 +2074,7 @@
     <string name="settings_syn_theme">dunkel, Dunkelmodus, hell, Nachtmodus, Aussehen</string>
     <string name="settings_syn_toll">Autobahn, Maut, Kosten, Preis, Gebühr</string>
     <string name="settings_syn_track_mode">Rennstrecke, Runde, Runden, Rundenzeiten, Circuit</string>
+    <string name="settings_syn_average_speed">Tutor, Abschnittskontrolle, Durchschnittsgeschwindigkeit, Autobahn, Limit</string>
     <string name="settings_syn_trends">Statistik, Verlauf, Fortschritt, Diagramme</string>
     <string name="settings_syn_units">Meilen, Kilometer, km, mph, Geschwindigkeit</string>
     <string name="settings_syn_voice">Mikrofon, Sprache, Headset, sprechen, Assistent</string>
@@ -2337,7 +2345,7 @@
     <string name="whats_new_767_odometer">Du kannst jetzt die Kilometer im Kilometerz\u00e4hler deines Standardmotorrads z\u00e4hlen, ohne Fahrten zu speichern: Er z\u00e4hlt immer, solange er eingeschaltet ist. Die alte Option \u201eNur Kilometerz\u00e4hler\u201c entf\u00e4llt. Beide Schalter findest du in den Einstellungen unter \u201eW\u00e4hrend der Fahrt\u201c.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
-    <string name="ride_display_note">Navigation mit wenigen großen Zahlen über der Vollbild-Karte, für das Handy am Lenker. Wähle ein Profil (Essenziell, Touring, Sport, Gruppe); du kannst es auch während der Fahrt mit der Schaltfläche Wechseln ändern: Navigation, Sprache und Aufzeichnung laufen immer weiter.</string>
+    <string name="ride_display_note">Navigation mit wenigen großen Zahlen über der Vollbild-Karte, für das Handy am Lenker. Wähle ein Profil (Essenziell, Touring, Sport, Gruppe); du kannst es auch während der Fahrt ändern, indem du unten auf seinen Namen tippst: Navigation, Sprache und Aufzeichnung laufen immer weiter.</string>
     <string name="settings_syn_ride_display">Cockpit, Armaturenbrett, große Zahlen, Geschwindigkeit, Lenker, Profil, Widgets</string>
     <string name="ride_display_profile_essential">Essenziell</string>
     <string name="ride_display_profile_touring">Touring</string>
@@ -2347,7 +2355,6 @@
     <string name="ride_display_profile_touring_note">+ nächster Halt und Reichweite</string>
     <string name="ride_display_profile_sport_note">Großes Tempo und Limit</string>
     <string name="ride_display_profile_group_note">Tempo und deine Freunde</string>
-    <string name="ride_display_change">%1$s · Wechseln</string>
     <string name="ride_display_change_desc">Profil wechseln. Jetzt: %1$s</string>
     <string name="ride_display_sheet_title">Profil des Ride Display</string>
     <string name="ride_display_sheet_hint">Die Navigation läuft weiter: Nur die Anzeige ändert sich.</string>
@@ -2370,7 +2377,7 @@
     <string name="ride_display_group_menu">Gruppenmenü</string>
     <string name="ride_display_cover">Albumcover</string>
     <string name="tour_ride_display_title">Ride Display</string>
-    <string name="tour_ride_display_text">Ein ruhigerer Navigationsbildschirm: Die Karte bleibt voll, mit wenigen großen Zahlen an den Rändern. Wähle mit der Schaltfläche Wechseln Essenziell, Touring, Sport oder Gruppe (bei einer Gruppenfahrt), auch während der Fahrt: Navigation und Aufzeichnung laufen weiter. Das Startprofil steht unter Einstellungen, Während der Fahrt, Ride Display; Stumm, Sprache, Stopp überspringen, Gruppe und Beenden findest du im Menü. Außerdem wählst du für jede Anzeige, welche Daten am Rand stehen: Einstellungen, Unterwegs, Fahranzeige (nur im Stand).</string>
+    <string name="tour_ride_display_text">Ein ruhigerer Navigationsbildschirm: Die Karte bleibt voll, mit wenigen großen Zahlen an den Rändern. Tippe unten auf den Profilnamen und wähle Essenziell, Touring, Sport oder Gruppe (bei einer Gruppenfahrt), auch während der Fahrt: Navigation und Aufzeichnung laufen weiter. Das Startprofil steht unter Einstellungen, Während der Fahrt, Ride Display; Stumm, Sprache, Stopp überspringen, Gruppe und Beenden findest du im Menü. Außerdem wählst du für jede Anzeige, welche Daten am Rand stehen: Einstellungen, Unterwegs, Fahranzeige (nur im Stand).</string>
     <string name="whats_new_780_ride_display">Der Navigationsbildschirm ist jetzt das Ride Display: die Karte in voller Größe und wenige große Zahlen an den Rändern, mit den Profilen Essenziell, Touring, Sport und Gruppe, die du während der Fahrt wechseln kannst. Stumm, Sprache, Stopp überspringen, Gruppe und Beenden sind im Menü; die alte Ansicht gibt es nicht mehr.</string>
     <string name="opening_animation_title">Startanimation</string>
     <string name="opening_animation_text">Eine kurze Animation des RidePlan-Logos, wenn die App über ihr Symbol startet. Tippe darauf, um sie zu überspringen. Sie läuft nie, wenn du zur App zurückkehrst, einen Link öffnest oder navigierst.</string>
@@ -2785,4 +2792,5 @@
     <string name="road_data_missing_later">Jetzt nicht</string>
     <string name="whats_new_864_background_road_data">Straßendaten werden jetzt im Hintergrund geladen, wenn du eine Tour speicherst, importierst oder öffnest: im WLAN immer, über mobile Daten nur bis zu deinem Limit, mit einer Fortschrittsbenachrichtigung. Die Routenkarte zeigt bereit, lädt, wartet auf WLAN oder kein Platz, mit der Schaltfläche Jetzt herunterladen, und Navigieren fragt nach, bevor es ohne Daten startet. Gespeicherte Touren behalten ihre Daten bis zum Tourtag oder bis zur Ankunft. Abschalten unter Straßendaten automatisch holen in Einstellungen, Karte und Daten.</string>
     <string name="whats_new_865_touring_mode">Neuer Touring-Fahrmodus für Zweier-Fahrten oder viel Gepäck: einige Kurven, Maut und Ortschaften vermieden, Feldwege und Zufahrtsstraßen gemieden, Autobahnen nur wenn sie Zeit sparen. Wähle ihn bei den Fahrmodi im Tourenblatt oder in den Routeneinstellungen. Steile Anstiege und enge Straßen erkennt er nicht: die Straßendaten enthalten sie nicht.</string>
+    <string name="whats_new_866_average_speed">Tutor-Strecken: Die Navigation warnt jetzt am Anfang und am Ende einer Abschnittskontrolle in Italien, nennt das Limit, wenn OpenStreetMap es kennt, und zeichnet die Strecke auf der Karte. Abschalten unter Warnungen vor Abschnittskontrolle in Einstellungen, Unterwegs.</string>
 </resources>

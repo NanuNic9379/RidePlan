@@ -523,6 +523,7 @@ class RouteService(context: Context) {
             closures = all.flatMap { it.closures }.distinctBy { it.id },
             cameras = all.flatMap { it.cameras }.distinctBy { it.id },
             ztl = all.mapNotNull { it.ztl }.takeIf { it.isNotEmpty() }?.flatten()?.distinctBy { it.id },
+            averageSpeed = all.mapNotNull { it.averageSpeed }.takeIf { it.isNotEmpty() }?.flatten()?.distinctBy { it.id },
         )
     }
 

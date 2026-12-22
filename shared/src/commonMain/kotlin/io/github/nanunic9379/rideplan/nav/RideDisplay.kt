@@ -128,7 +128,6 @@ import io.github.nanunic9379.rideplan.resources.now_playing_controls_pause
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_play
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_reduce
 import io.github.nanunic9379.rideplan.resources.now_playing_controls_show
-import io.github.nanunic9379.rideplan.resources.ride_display_change
 import io.github.nanunic9379.rideplan.resources.ride_display_change_desc
 import io.github.nanunic9379.rideplan.resources.ride_display_chip_arrival
 import io.github.nanunic9379.rideplan.resources.ride_display_chip_group
@@ -508,7 +507,6 @@ fun BoxScope.RideDisplayLayer(
     val limitPlaced = RideDisplayItem.SPEED_LIMIT in layout.items
     val bottomRoom = RideTouch + 16.dp
     val name = stringResource(profile.nameRes())
-    val changeLabel = stringResource(Res.string.ride_display_change, name)
     val changeDescription = stringResource(Res.string.ride_display_change_desc, name)
     val controls: @Composable () -> Unit = {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -516,7 +514,7 @@ fun BoxScope.RideDisplayLayer(
                 onClick = onChange, accent = true,
                 modifier = (if (landscape) Modifier.width(210.dp) else Modifier.weight(1f)).semantics { contentDescription = changeDescription },
             ) {
-                Text(changeLabel, style = TextStyle(fontSize = if (landscape) 19.sp else 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name, style = TextStyle(fontSize = if (landscape) 19.sp else 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             RideButton(onClick = onMenu, accent = false, modifier = Modifier.size(RideTouch)) {
                 Icon(AppIcons.More, contentDescription = stringResource(Res.string.ride_display_menu), tint = Color.White)

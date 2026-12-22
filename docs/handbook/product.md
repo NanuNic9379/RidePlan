@@ -62,6 +62,7 @@ Flows in detail: [Data flows](data-flows.md).
 | Voice commands | Repeat, next stop, how far, nearest fuel, skip the stop, mute, unmute, end navigation, share my position / stop sharing (group rides); recognized on the phone only, microphone (the intercom's when connected) opened only after a tap or a headset button press | [PRIVACY.md](../PRIVACY.md) |
 | Surface and bans | Unpaved stretches and roads banned to motorcycles flagged on the ride; map layer of unpaved and closed roads | [surface-and-bans.md](../surface-and-bans.md) |
 | ZTL zones | Restricted traffic zones mapped on OpenStreetMap: warning on the ride for the departure time, alternative route that avoids the zone, warning while navigating (distance set in Settings, also off the route) | [ztl.md](../ztl.md) |
+| Average-speed (Tutor) sections | Italy only: start and end warning while navigating, with the limit when mapped, and the stretch on the map; from OSM `enforcement=average_speed` relations (`data/road_notes.py`); switch in Settings, Riding | [SPEED-CAMERAS.md](../SPEED-CAMERAS.md) |
 | Country rules | Warnings (vignettes, tolls, rules) for the countries a ride crosses | [COUNTRY-RULES.md](../COUNTRY-RULES.md) |
 | Seasonal closures, speed cameras | Closures from road notes; fixed speed cameras only where the law allows it (Italy) | [pass-closures-and-speed-cameras.md](../pass-closures-and-speed-cameras.md) |
 | Stops and versions | Stop kinds, plans (purpose, time, pause, note), ride sheet, versioned updates | [stops-ride-sheet.md](../stops-ride-sheet.md), [ride-versions.md](../ride-versions.md) |
@@ -113,6 +114,23 @@ only while a widget is placed. "Hide data on home screen widgets" blanks the val
 starts GPS, location or network work and a tap never starts recording or navigation by itself.
 The summary and the set-ups live in a private preferences file that is excluded from every backup,
 so a widget restored on a new phone asks to be set up again.
+
+## Ride Display (#638, #641, #707)
+
+Navigation shows the map at full size with a few large figures at the edges. Four profiles choose the
+data: Essential (turn, speed, arrival), Touring (adds next stop and range), Sport (big speed and
+limit) and Group (speed and the riders; offered only during a group ride). The default profile is in
+Settings, Riding, Ride Display; it can also be switched while riding without stopping navigation or
+recording. Mute, voice, skip stop, group and end are in the menu button.
+
+**Ride screens** (Settings, Riding, Ride screens) lets the rider choose, for each screen, which data
+sits in each of the four slots (two at the top, two at the bottom) and its size: Compact (value only),
+Standard (name and value) or Extended (also takes the slot beside it), starting from a preset such as
+City. The defaults never change: a customised screen is a copy, and **Use default screen** or Reset
+brings the original back. Editing is locked during navigation and while moving (it unlocks a few
+seconds after stopping). A layout the app cannot read falls back to the default while riding. Lean
+angle is listed but unavailable: the app has no live sensor for it. Code: `cockpit/RideLayouts.kt`,
+`personal/RideLayoutPages.kt`.
 
 ## Battery saver
 

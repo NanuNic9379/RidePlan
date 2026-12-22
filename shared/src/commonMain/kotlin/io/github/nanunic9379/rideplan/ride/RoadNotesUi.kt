@@ -96,6 +96,8 @@ import io.github.nanunic9379.rideplan.route.Ztl
 import io.github.nanunic9379.rideplan.route.ZtlAlong
 import io.github.nanunic9379.rideplan.route.ZtlMap
 import io.github.nanunic9379.rideplan.route.ZtlOnRide
+import io.github.nanunic9379.rideplan.route.AverageSpeedAlong
+import io.github.nanunic9379.rideplan.route.AverageSpeedOnRide
 import io.github.nanunic9379.rideplan.route.ZtlTime
 import io.github.nanunic9379.rideplan.route.ZtlVehicle
 import io.github.nanunic9379.rideplan.route.ZtlVerdict
@@ -128,8 +130,10 @@ internal data class NotesOnRide(
     val cameras: List<CameraOnRide>,
     /** ZTL zones and roads on the ride (#287); empty also when the file has no ZTL data. */
     val ztl: List<ZtlOnRide> = emptyList(),
+    /** Average-speed (Tutor) sections on the ride (#155); empty also when the file has none. */
+    val averageSpeed: List<AverageSpeedOnRide> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = closures.isEmpty() && cameras.isEmpty() && ztl.isEmpty()
+    val isEmpty: Boolean get() = closures.isEmpty() && cameras.isEmpty() && ztl.isEmpty() && averageSpeed.isEmpty()
 }
 /**
  * The road notes along [line], computed off the main thread; null while loading and when the
@@ -147,6 +151,7 @@ internal fun rememberNotesOnRide(line: List<LatLon>, totalKm: Double?, load: (su
                     RoadNotesAlong.closures(line, file.closures, totalKm),
                     RoadNotesAlong.allowed(RoadNotesAlong.cameras(line, file.cameras, totalKm)),
                     file.ztl?.let { ZtlAlong.onRide(line, it, totalKm) }.orEmpty(),
+                    file.averageSpeed?.let { AverageSpeedAlong.onRide(line, it, totalKm) }.orEmpty(),
                 )
             }
         } catch (e: CancellationException) {

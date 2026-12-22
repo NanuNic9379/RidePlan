@@ -979,6 +979,11 @@
     <string name="nav_ztl">Possibile ZTL tra %1$s: controlla i cartelli</string>
     <string name="nav_ztl_inside">Potresti essere in una ZTL: controlla i cartelli</string>
     <string name="nav_say_ztl">Possibile zona a traffico limitato più avanti. Controlla i cartelli.</string>
+    <string name="nav_average_speed">Tratto Tutor tra %1$s</string>
+    <string name="nav_average_speed_end">Fine del tratto Tutor tra %1$s</string>
+    <string name="nav_say_average_speed">Tratto a velocità media in arrivo. Mantieni una velocità costante.</string>
+    <string name="nav_say_average_speed_limit">Tratto a velocità media in arrivo, limite %1$d. Mantieni una velocità costante.</string>
+    <string name="nav_say_average_speed_end">Fine del tratto a velocità media.</string>
     <string name="speed_camera_marker_title">Autovelox fisso</string>
     <string name="speed_camera_marker_details">Autovelox fisso mappato in OpenStreetMap. I dati potrebbero essere incompleti o non aggiornati.</string>
     <string name="speed_camera_limit">Limite di velocità indicato: %1$d km/h</string>
@@ -1071,6 +1076,8 @@
     <string name="pip_title">Finestra piccola in uscita</string>
     <string name="pip_text">Durante la navigazione, uscendo da RidePlan la prossima svolta resta in una piccola finestra mobile. Toccala per tornare.</string>
     <string name="ztl_warning_off">Disattivati</string>
+    <string name="average_speed_warning_title">Avvisi tratto Tutor</string>
+    <string name="average_speed_warning_note">All'inizio e alla fine di un tratto Tutor in Italia, da OpenStreetMap, con il limite se mappato. I dati mappa possono mancare o essere vecchi: controlla sempre i cartelli.</string>
     <string name="nav_hairpin_ahead">Tornante stretto in arrivo</string>
     <string name="nav_hairpins_series">Diversi tornanti stretti nei prossimi %1$s km</string>
     <string name="whats_new_title">Novità</string>
@@ -1317,19 +1324,19 @@
     <string name="tour_new_ride_title">Inizia un nuovo giro</string>
     <string name="tour_new_ride_text">Pianificalo sulla mappa, apri un file GPX o incolla un link che ti hanno mandato. I tuoi giri restano qui in tre gruppi: ricevuti, da fare e fatti.</string>
     <string name="tour_plan_title">Pianifica un giro sulla mappa</string>
-    <string name="tour_plan_text">Cerca un luogo per nome, anche senza rete, o tocca la mappa per aggiungere tappe: il percorso segue le strade. Scegli una modalità di guida e la tua moto imposta le regole, per esempio niente autostrade sotto i 150 cc. I luoghi salvati in alto sono a un tocco, e il pulsante dei livelli accende distributori, punti foto, strade sterrate e altro.</string>
+    <string name="tour_plan_text">Cerca un luogo per nome, anche senza rete, o tocca la mappa per aggiungere tappe: il percorso segue le strade. Scegli una modalità di guida e la tua moto imposta le regole, per esempio niente autostrade sotto i 150 cc, solo dove il Paese le vieta. I luoghi salvati in alto sono a un tocco, e il pulsante dei livelli accende distributori, punti foto, strade sterrate e altro.</string>
     <string name="tour_navigate_title">Navigazione</string>
     <string name="tour_navigate_text">La scheda del giro mostra tempo, distanza, meteo lungo la strada e gli avvisi utili. «Vai» avvia la guida vocale con l'orario di arrivo alla prossima tappa e un avviso quando l'autonomia è bassa. Dati stradali e mappa del tratto davanti a te arrivano da soli mentre guidi e vengono rimossi alla fine. «Segna come fatto» salva l'uscita nel diario delle uscite.</string>
     <string name="tour_share_title">Condividi, GPX e zone private</string>
     <string name="tour_share_text">Condividi un giro con un codice QR o un link, oppure esporta un file GPX per il navigatore: il percorso, la traccia registrata o entrambi. Il giorno del giro e le strade evitate restano con lui. Aggiungi casa come zona privata e viene esclusa da tutto ciò che condividi.</string>
     <string name="tour_group_title">In gruppo</string>
-    <string name="tour_group_text">Durante un giro in gruppo il pulsante Gruppo elenca ogni motociclista con foto e velocità, e i compagni compaiono sulla mappa del giro. Senza rete, le moto vicine a te appaiono comunque via Bluetooth. Raggiungi chi si è fermato o prendi la strada più veloce verso l'arrivo, poi torna al percorso del gruppo. Chi è a casa può seguirvi con un link.</string>
+    <string name="tour_group_text">Durante un giro in gruppo il pulsante Gruppo elenca ogni motociclista con foto e velocità, e i compagni compaiono sulla mappa del giro. Senza rete, le moto vicine a te appaiono comunque via Bluetooth. Raggiungi chi si è fermato o prendi la strada più veloce verso l'arrivo, poi torna al percorso del gruppo. Chi è a casa può seguirvi con un link. Fuori da un giro, il pulsante di condivisione sulla mappa del gruppo condivide la tua posizione per il tempo che scegli, con un promemoria 5 minuti prima della fine. Se condividi solo la zona, gli altri vedono un cerchio approssimativo.</string>
     <string name="tour_garage_title">Garage, gomme e manutenzione</string>
     <string name="tour_garage_text">Aggiungi le tue moto in Tu, Garage, con le gomme e il giorno in cui le hai montate. Indica il contachilometri e RidePlan ti ricorda quando sono in scadenza catena, olio, gomme o freni. Ogni moto ha un libretto: registra ogni intervento con cosa hai fatto, quando, a quanti km e chi l'ha fatto.</string>
     <string name="tour_outing_title">Ogni uscita, curva per curva</string>
     <string name="tour_outing_text">Attiva Curve e piega in Impostazioni, Statistiche di guida, e ogni uscita navigata ha la sua pagina: la strada colorata secondo la piega, un replay da scorrere e il fondo. Tocca il numero di una curva per vedere piega, velocità e frenata su un'unica linea del tempo. Stime del telefono per ripensarci, non un punteggio.</string>
     <string name="tour_stats_title">Statistiche e andamento</string>
-    <string name="tour_stats_text">In Tu, i tre riquadri aprono le tue statistiche: km mese per mese e come cambia la tua guida da un'uscita all'altra. Filtra per moto o fondo.</string>
+    <string name="tour_stats_text">In Tu, i tre riquadri aprono le tue statistiche: km mese per mese e come cambia la tua guida da un'uscita all'altra. Filtra per moto o fondo. Il widget di RidePlan per la schermata Home mostra anche questi numeri: attivalo in Impostazioni, Persone e privacy, poi aggiungilo dal launcher.</string>
     <string name="tour_report_title">Resoconto PDF del giro</string>
     <string name="tour_report_text">Alla fine di una navigazione RidePlan può creare un PDF con distanza, tempi e ogni curva. Viene creato sul telefono e non va da nessuna parte se non lo condividi.</string>
     <string name="tour_crash_title">Allarme caduta</string>
@@ -1345,7 +1352,7 @@
     <string name="tour_know_title">Da sapere su un giro</string>
     <string name="tour_know_text">Prima di partire la scheda del giro controlla il percorso per te: strade vietate alle moto, passi chiusi d'inverno, zone a traffico limitato (ZTL), regole dei paesi, un lungo tratto senza carburante e un arrivo dopo il tramonto. Ogni avviso si può disattivare in Impostazioni, Pianificazione.</string>
     <string name="tour_warnings_title">Avvisi mentre guidi</string>
-    <string name="tour_warnings_text">La navigazione ti avvisa quando serve: autonomia bassa, autovelox fissi dove consentiti, una ZTL in arrivo e tornanti stretti. La mappa mostra un avviso alla volta, il più urgente per primo. In Impostazioni, In sella scegli come annunciare i tornanti e imposti un promemoria pausa dopo 1,5, 2 o 3 ore di guida.</string>
+    <string name="tour_warnings_text">La navigazione ti avvisa quando serve: autonomia bassa, autovelox fissi e tratti Tutor dove consentiti, una ZTL in arrivo e tornanti stretti. La mappa mostra un avviso alla volta, il più urgente per primo. In Impostazioni, In sella scegli come annunciare i tornanti e imposti un promemoria pausa dopo 1,5, 2 o 3 ore di guida.</string>
     <string name="tour_fuel_title">Carburante, autonomia e costi</string>
     <string name="tour_fuel_text">Aggiungi serbatoio e consumo della tua moto nel garage e RidePlan mostra i distributori lungo il giro, ti avvisa quando un tratto supera la tua autonomia e stima carburante e pedaggi. I prezzi si aggiornano ogni giorno e un prezzo scritto da te non viene mai cambiato. I pedaggi sono stime approssimative: controlla quelli reali.</string>
     <string name="tour_weather_title">Meteo lungo il percorso</string>
@@ -1363,7 +1370,7 @@
     <string name="tour_nostr_key_title">La tua chiave e i giri pubblici</string>
     <string name="tour_nostr_key_text">Per fare un giro insieme non servono chiave né account. La chiave serve solo per pubblicare un giro in pubblico, in Impostazioni, Persone e privacy, Pubblica su Nostr, spento di default. La chiave resta in un'app di firma come Amber: RidePlan non la vede mai, quindi conserva bene quell'app e il suo backup e non condividere mai la chiave privata. Un giro pubblicato è pubblico e non si può davvero cancellare. La condivisione dal vivo non usa mai la tua chiave: ogni sessione ne usa una usa e getta.</string>
     <string name="tour_nostr_relays_title">Relay: vanno bene quelli predefiniti</string>
-    <string name="tour_nostr_relays_text">I relay sono server pubblici che inoltrano i messaggi. RidePlan parte con quattro, gestiti da operatori diversi, e bastano a quasi tutti. Vedono il tuo indirizzo IP e quando invii, ma mai cosa dicono le posizioni dal vivo. Solo se sai perché, puoi aggiungere, togliere o ripristinare i relay in Impostazioni, Persone e privacy, Pubblica su Nostr, Avanzate. Senza nessun relay nell'elenco la condivisione dal vivo non è disponibile.</string>
+    <string name="tour_nostr_relays_text">I relay sono server pubblici che inoltrano i messaggi. RidePlan parte con quattro, gestiti da operatori diversi, e bastano a quasi tutti. Vedono il tuo indirizzo IP e quando invii, ma mai cosa dicono le posizioni dal vivo. Solo se sai perché, puoi aggiungere, togliere o ripristinare i relay in Impostazioni, Persone e privacy, Pubblica su Nostr, Avanzate. Senza nessun relay nell'elenco la condivisione dal vivo non è disponibile. Nello stesso posto puoi far controllare i giri seguiti una volta al giorno con il Wi-Fi e far passare il traffico dei relay da Orbot (Tor).</string>
     <string name="tour_reopen_hint">Puoi riaprire questo tour da Impostazioni, Info e aggiornamenti.</string>
     <string name="lean_how_button">Come si calcola</string>
     <string name="lean_how_title">Come si calcolano questi dati</string>
@@ -2067,6 +2074,7 @@
     <string name="settings_syn_theme">scuro, tema scuro, chiaro, modalità notte, aspetto</string>
     <string name="settings_syn_toll">autostrada, casello, costo, prezzo, pedaggio</string>
     <string name="settings_syn_track_mode">circuito, giro, giri, pista, tempi sul giro</string>
+    <string name="settings_syn_average_speed">tutor, velocità media, controllo di tratta, autostrada, limite</string>
     <string name="settings_syn_trends">statistiche, storico, progressi, grafici</string>
     <string name="settings_syn_units">miglia, chilometri, km, mph, velocità</string>
     <string name="settings_syn_voice">microfono, parlato, cuffie, parla, assistente</string>
@@ -2337,7 +2345,7 @@
     <string name="whats_new_767_odometer">Ora puoi contare i km sul contachilometri della moto predefinita senza salvare alcun giro: il contachilometri conta sempre finch\u00e9 \u00e8 acceso. La vecchia opzione \u201cSolo contachilometri\u201d non c\u2019\u00e8 pi\u00f9. Trovi i due interruttori in Impostazioni, nella sezione \u201cDurante il giro\u201d.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
-    <string name="ride_display_note">Navigazione con poche cifre grandi sopra la mappa a tutto schermo, per il telefono sul manubrio. Scegli un profilo (Essenziale, Touring, Sport, Gruppo); puoi cambiarlo anche mentre guidi con il pulsante Cambia: navigazione, voce e registrazione non si fermano mai.</string>
+    <string name="ride_display_note">Navigazione con poche cifre grandi sopra la mappa a tutto schermo, per il telefono sul manubrio. Scegli un profilo (Essenziale, Touring, Sport, Gruppo); puoi cambiarlo anche mentre guidi toccando il suo nome in basso: navigazione, voce e registrazione non si fermano mai.</string>
     <string name="settings_syn_ride_display">cockpit, cruscotto, cifre grandi, velocità, manubrio, profilo, widget</string>
     <string name="ride_display_profile_essential">Essenziale</string>
     <string name="ride_display_profile_touring">Touring</string>
@@ -2347,7 +2355,6 @@
     <string name="ride_display_profile_touring_note">+ prossima sosta e autonomia</string>
     <string name="ride_display_profile_sport_note">Velocità grande e limite</string>
     <string name="ride_display_profile_group_note">Velocità e i tuoi amici</string>
-    <string name="ride_display_change">%1$s · Cambia</string>
     <string name="ride_display_change_desc">Cambia profilo. Ora: %1$s</string>
     <string name="ride_display_sheet_title">Profilo del Ride Display</string>
     <string name="ride_display_sheet_hint">La navigazione continua: cambia solo cosa vedi.</string>
@@ -2370,7 +2377,7 @@
     <string name="ride_display_group_menu">Menu del gruppo</string>
     <string name="ride_display_cover">Copertina dell’album</string>
     <string name="tour_ride_display_title">Ride Display</string>
-    <string name="tour_ride_display_text">Una schermata di navigazione più calma: la mappa resta intera, con poche cifre grandi ai bordi. Scegli Essenziale, Touring, Sport o Gruppo (durante un giro di gruppo) con il pulsante Cambia, anche mentre guidi: navigazione e registrazione non si fermano. Il profilo di partenza è in Impostazioni, Durante il giro, Ride Display; muto, voce, salta tappa, gruppo e fine sono nel pulsante del menu. Puoi anche scegliere quali dati stanno ai bordi di ogni schermata: Impostazioni, In sella, Schermata di guida (solo da fermo).</string>
+    <string name="tour_ride_display_text">Una schermata di navigazione più calma: la mappa resta intera, con poche cifre grandi ai bordi. Scegli Essenziale, Touring, Sport o Gruppo (durante un giro di gruppo) toccando il suo nome in basso, anche mentre guidi: navigazione e registrazione non si fermano. Il profilo di partenza è in Impostazioni, Durante il giro, Ride Display; muto, voce, salta tappa, gruppo e fine sono nel pulsante del menu. Puoi anche scegliere quali dati stanno ai bordi di ogni schermata: Impostazioni, In sella, Schermata di guida (solo da fermo).</string>
     <string name="whats_new_780_ride_display">La schermata di navigazione è ora il Ride Display: la mappa a tutto schermo e poche cifre grandi ai bordi, con i profili Essenziale, Touring, Sport e Gruppo che puoi cambiare mentre guidi. Muto, voce, salta tappa, gruppo e fine sono nel suo menu; la vecchia schermata non c’è più.</string>
     <string name="opening_animation_title">Animazione di apertura</string>
     <string name="opening_animation_text">Una breve animazione del logo di RidePlan quando l’app parte dalla sua icona. Toccala per saltarla. Non parte mai quando torni all’app, apri un link o durante la navigazione.</string>
@@ -2785,4 +2792,5 @@
     <string name="road_data_missing_later">Non ora</string>
     <string name="whats_new_864_background_road_data">I dati stradali ora si scaricano in background quando salvi, importi o apri un giro: sempre con il Wi-Fi, con i dati mobili solo entro il tuo limite, con una notifica di avanzamento. La scheda del percorso mostra pronti, in download, in attesa del Wi-Fi o spazio insufficiente, con il pulsante Scarica ora, e Naviga chiede conferma se mancano i dati. I giri salvati tengono i dati fino al giorno del giro, o fino all'arrivo. Si disattiva con Dati stradali automatici in Impostazioni, Mappa e dati.</string>
     <string name="whats_new_865_touring_mode">Nuova modalità Turismo per moto in due o con i bagagli: qualche curva, pedaggi e centri abitati evitati, sterrati e strade di servizio esclusi, autostrade solo se fanno risparmiare tempo. La scegli tra le modalità di guida nella scheda del giro o nelle impostazioni del percorso. Non vede pendenze forti né strade strette: i dati stradali non le contengono.</string>
+    <string name="whats_new_866_average_speed">Tratti Tutor: la navigazione ora avvisa all'inizio e alla fine di un tratto a velocità media in Italia, dice il limite se c'è su OpenStreetMap e disegna il tratto sulla mappa. Si disattiva con Avvisi tratto Tutor in Impostazioni, In sella.</string>
 </resources>

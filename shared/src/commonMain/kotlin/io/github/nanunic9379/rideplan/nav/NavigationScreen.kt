@@ -325,6 +325,8 @@ fun NavigationScreen(
     hairpinWarnings: HairpinWarningMode = HairpinWarningMode.SOUND,
     /** Warn this many metres before a possible ZTL (#287); zero = off. */
     ztlWarningM: Int = 500,
+    /** Warn at the start and end of an average-speed (Tutor) section (#155). */
+    averageSpeedWarnings: Boolean = true,
     /** Warn once when the arrival moves past sunset (#231). */
     sunsetWarnings: Boolean = true,
     fuelStations: (suspend (List<LatLon>) -> List<FuelStation>?)? = null,
@@ -473,11 +475,13 @@ fun NavigationScreen(
     val notes = rememberNotesOnRide(session.ride.line, totalKm = null, roadNotes)
     val cameras = notes?.cameras.orEmpty()
     val ztl = notes?.ztl.orEmpty()
+    val averageSpeed = notes?.averageSpeed.orEmpty().takeIf { averageSpeedWarnings }.orEmpty()
     // Zones off the route too (#287): a detour or a wrong turn can lead into one.
     val allZtl = rememberAllZtl(roadNotes)
     // Battery saver (#172): the screen also wakes before the hairpins and cameras it warns about.
-    val alertPoints = remember(hairpinEvents, hairpinWarnings, cameras) {
-        (if (hairpinWarnings == HairpinWarningMode.OFF) emptyList() else hairpinEvents.map { it.fromM }) + cameras.map { it.km * 1000 }
+    val alertPoints = remember(hairpinEvents, hairpinWarnings, cameras, averageSpeed) {
+        (if (hairpinWarnings == HairpinWarningMode.OFF) emptyList() else hairpinEvents.map { it.fromM }) + cameras.map { it.km * 1000 } +
+            averageSpeed.flatMap { listOf(it.fromKm * 1000, it.toKm * 1000) }
     }
     SideEffect { session.alertPointsM = alertPoints }
     val pose = rememberRiderPose(update, session.navigator.route.line, glide = !session.saving)
@@ -543,6 +547,7 @@ fun NavigationScreen(
         ZtlZonesLayer(allZtl)
         NavLayers(session.ride, session.navigator.route.line, pose, showDot = !locked, guide = session.guide?.route?.line?.points.orEmpty())
         ZtlLayer(ztl)
+        AverageSpeedLayer(averageSpeed)
         SpeedCameraLayer(cameras)
         friends?.let { FriendMarkerLayers(it.friends, glide = !session.saving) }
     }
@@ -706,6 +711,7 @@ fun NavigationScreen(
                     }
                 }
                 SpeedCameraBanner(session, cameras, platform)
+                AverageSpeedBanner(session, averageSpeed, platform)
                 ZtlBanner(session, ztl, allZtl, platform, ztlWarningM)
                 SunsetBanner(session, navRide.stops.lastOrNull()?.point, platform, sunsetWarnings)
                 friends?.let { FriendWarningBanners(it) }

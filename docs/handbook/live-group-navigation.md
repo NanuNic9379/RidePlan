@@ -107,6 +107,22 @@ These are presentation heuristics over sparse, quantized updates, not a safety s
 rider's exact current location. A missing relay, disconnected phone, sparse GPS or private zone can
 make a marker stale.
 
+## Sharing outside a ride (room sharing, #617, #722)
+
+A rider can share their position with a ride's group without navigating, for a time they choose
+(30 min, 1 hour, until tonight; 24 h at most), exactly or only the area. It needs the "Share my
+position in groups" switch (the button is hidden when it is off), respects private zones and keeps no
+history. Code: `live/RoomShare.kt`, `RoomShareUi.kt`, `androidApp/.../RoomShareService.kt`.
+
+- **Entry point**: a button under the riders switch on the map of a ride with a group starts it (with
+  the same explanation and start sheet as the ride page) or, while sharing with that group, stops it.
+- **End reminder**: about 5 minutes before the end a notification offers **+1 hour**, which restarts
+  from now and never goes past 23:59 or the 24 h cap. No reminder when less than 5 minutes are left;
+  prolonging moves it, stopping or the end drops it.
+- **Approximate members**: a member who shares only the area is drawn as a dashed circle of about
+  5 km around the snapped point, labelled approximate, with no distance. There is no protocol change:
+  an area position has no speed and both coordinates on a grid-cell centre.
+
 ## Failure and resource behavior
 
 - No relay configured: no receive subscription and no sharing action.

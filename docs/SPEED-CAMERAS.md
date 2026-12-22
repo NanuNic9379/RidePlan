@@ -102,3 +102,14 @@ show zones only, (4) move the country into `SPEED_CAMERA_WARNINGS_COUNTRIES` and
 - [Vias institute, Warning systems for speed cameras, report 2023-R-16-EN](https://www.vias.be/en/research/notre-publications/waarschuwingssystemen-voor-snelheidscameras/):
   has the international table of laws and fines; not read in full, the best next source.
 - [StVO §23](https://www.gesetze-im-internet.de/stvo_2013/__23.html).
+
+## Average-speed (Tutor) sections (#155)
+
+Italy only, same border rule as the cameras. `data/road_notes.py --average-speed FILE.opl` keeps the
+OSM relations `type=enforcement` + `enforcement=average_speed` with exactly one `from` and one `to`
+member node (and the relation's `maxspeed`) as `averageSpeed` in `road-notes.json`; relations are not
+exported as GeoJSON, so the workflows pass them as OPL text. In navigation the app warns at the start
+and at the end (banner and voice, one warning slot with the cameras), says the limit when tagged, and
+draws the stretch of the ride between the two gantries. Only when the ride follows the section in its
+measured direction. Switch: Settings, Riding, Average-speed section warnings. Map data can be missing:
+always check the signs.

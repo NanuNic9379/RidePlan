@@ -26,6 +26,8 @@ data class RoadNotes(
     val cameras: List<SpeedCamera>,
     /** ZTL zones (#287); null when the file has none (built before #287): then nothing is said about ZTL. */
     val ztl: List<Ztl>? = null,
+    /** Average-speed (Tutor) sections (#155); null when the file has none (built before #155): then nothing is said about them. */
+    val averageSpeed: List<AverageSpeedSection>? = null,
 ) {
     companion object {
         /** The only format this app reads; a new one is ignored instead of misread. */
@@ -47,7 +49,18 @@ data class RoadNotes(
             val closures = (root["closures"] as? JsonArray).orEmpty().mapNotNull { runCatching { it.jsonObject.toClosure() }.getOrNull() }
             val cameras = (root["cameras"] as? JsonArray).orEmpty().mapNotNull { runCatching { it.jsonObject.toCamera() }.getOrNull() }
             val ztl = (root["ztl"] as? JsonArray)?.mapNotNull { runCatching { it.jsonObject.toZtl() }.getOrNull() }
-            return RoadNotes((root["osmDate"] as? JsonPrimitive)?.content.orEmpty(), closures, cameras, ztl)
+            val averageSpeed = (root["averageSpeed"] as? JsonArray)?.mapNotNull { runCatching { it.jsonObject.toAverageSpeed() }.getOrNull() }
+            return RoadNotes((root["osmDate"] as? JsonPrimitive)?.content.orEmpty(), closures, cameras, ztl, averageSpeed)
+        }
+
+        private fun JsonObject.toAverageSpeed(): AverageSpeedSection {
+            fun point(key: String) = getValue(key).jsonArray.let { LatLon(it[1].jsonPrimitive.double, it[0].jsonPrimitive.double) }
+            return AverageSpeedSection(
+                id = getValue("id").jsonPrimitive.content,
+                from = point("from"),
+                to = point("to"),
+                maxspeedKmh = (get("maxspeed") as? JsonPrimitive)?.content?.let(SpeedCamera::parseMaxspeed),
+            )
         }
 
         private fun JsonObject.toClosure(): Closure? {
@@ -126,6 +139,13 @@ data class SpeedCamera(val id: String, val point: LatLon, val maxspeedKmh: Int? 
         }
     }
 }
+
+/**
+ * An average-speed ("Tutor") section (OSM `type=enforcement` relation, `enforcement=average_speed`),
+ * from the gantry at [from] to the one at [to]. [maxspeedKmh]: null when not tagged or not readable.
+ * The stretch itself is the ride's own line between the two points ([AverageSpeedAlong]).
+ */
+data class AverageSpeedSection(val id: String, val from: LatLon, val to: LatLon, val maxspeedKmh: Int? = null)
 
 /**
  * Where to find road-notes.json and how to check it, when the manifest (cells.json) lists it.

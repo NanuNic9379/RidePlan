@@ -980,6 +980,11 @@
     <string name="nav_ztl">Possible ZTL in %1$s: check the signs</string>
     <string name="nav_ztl_inside">You may be inside a ZTL: check the signs</string>
     <string name="nav_say_ztl">Possible limited traffic zone ahead. Check the signs.</string>
+    <string name="nav_average_speed">Average-speed section in %1$s</string>
+    <string name="nav_average_speed_end">Average-speed section ends in %1$s</string>
+    <string name="nav_say_average_speed">Average-speed section ahead. Keep your speed steady.</string>
+    <string name="nav_say_average_speed_limit">Average-speed section ahead, limit %1$d. Keep your speed steady.</string>
+    <string name="nav_say_average_speed_end">End of the average-speed section.</string>
     <string name="speed_camera_marker_title">Fixed speed camera</string>
     <string name="speed_camera_marker_details">This fixed camera is mapped in OpenStreetMap. Map data may be incomplete or out of date.</string>
     <string name="speed_camera_limit">Tagged speed limit: %1$d km/h</string>
@@ -1072,6 +1077,8 @@
     <string name="pip_title">Small window on exit</string>
     <string name="pip_text">While navigating, leaving RidePlan keeps the next turn in a small floating window. Tap it to come back.</string>
     <string name="ztl_warning_off">Off</string>
+    <string name="average_speed_warning_title">Average-speed section warnings</string>
+    <string name="average_speed_warning_note">At the start and end of a Tutor section in Italy, from OpenStreetMap, with its limit when mapped. Map data can be missing or out of date: always check the signs.</string>
     <string name="nav_hairpin_ahead">Tight hairpin ahead</string>
     <string name="nav_hairpins_series">Several tight hairpins over the next %1$s km</string>
     <string name="whats_new_title">What’s new</string>
@@ -1318,19 +1325,19 @@
     <string name="tour_new_ride_title">Start a new ride</string>
     <string name="tour_new_ride_text">Plan one on the map, open a GPX file or paste a link someone sent you. Your rides are kept here in three groups: received, to do and done.</string>
     <string name="tour_plan_title">Plan a ride on the map</string>
-    <string name="tour_plan_text">Search a place by name, even offline, or tap the map to add stops: the route follows the roads. Pick a riding mode and your bike sets the rules, for example no motorways under 150 cc. Your saved places at the top are one tap away, and the layers button switches fuel stops, photo spots, unpaved roads and more.</string>
+    <string name="tour_plan_text">Search a place by name, even offline, or tap the map to add stops: the route follows the roads. Pick a riding mode and your bike sets the rules, for example no motorways under 150 cc, only where the country forbids them. Your saved places at the top are one tap away, and the layers button switches fuel stops, photo spots, unpaved roads and more.</string>
     <string name="tour_navigate_title">Navigate</string>
     <string name="tour_navigate_text">The ride sheet shows time, distance, the weather along the way and the warnings worth knowing. Go starts voice guidance with your arrival time at the next stop and a warning when fuel range is low. Road data and map ahead arrive by themselves while you ride and are removed at the end. Mark as done saves the outing in the ride log.</string>
     <string name="tour_share_title">Share, GPX and private zones</string>
     <string name="tour_share_text">Share a ride as a QR code or a link, or export a GPX file for your satnav: the route, the recorded track or both. The ride day and the roads you avoided stay with it. Add home as a private zone and it is cut out of everything you share.</string>
     <string name="tour_group_title">Riding in a group</string>
-    <string name="tour_group_text">During a group ride the Group button lists every rider with photo and speed, and the riders show on the ride map. With no signal, bikes close to you still appear over Bluetooth. Ride to someone who stopped, or take the fastest way to the finish, then go back to the group route. Family at home can follow you with a link.</string>
+    <string name="tour_group_text">During a group ride the Group button lists every rider with photo and speed, and the riders show on the ride map. With no signal, bikes close to you still appear over Bluetooth. Ride to someone who stopped, or take the fastest way to the finish, then go back to the group route. Family at home can follow you with a link. Outside a ride, the share button on the group's map shares your position for a time you choose, with a reminder 5 minutes before it ends. If you share only your area, the others see a rough circle.</string>
     <string name="tour_garage_title">Garage, tires and maintenance</string>
     <string name="tour_garage_text">Add your bikes in You, Garage, with the tires and the day you fitted them. Set the odometer and RidePlan reminds you when chain, oil, tires or brakes are due. Each bike has a logbook: record every service with what you did, when, at what km and who did it.</string>
     <string name="tour_outing_title">Each outing, curve by curve</string>
     <string name="tour_outing_text">Turn on Curves and lean in Settings, Ride statistics, and every navigated outing gets its own page: the road coloured by lean, a replay you can scrub and the road surface. Tap a curve number to see lean, speed and braking on one time line. Phone estimates for looking back, not a score.</string>
     <string name="tour_stats_title">Statistics and trend</string>
-    <string name="tour_stats_text">In You, the three tiles open your statistics: km month by month and how your riding changes from one outing to the next. Filter by bike or road surface.</string>
+    <string name="tour_stats_text">In You, the three tiles open your statistics: km month by month and how your riding changes from one outing to the next. Filter by bike or road surface. The RidePlan widget for your home screen shows these numbers too: turn it on in Settings, People and privacy, then add it from the launcher.</string>
     <string name="tour_report_title">PDF ride report</string>
     <string name="tour_report_text">At the end of a navigation RidePlan can make a PDF with distance, times and every curve. It is made on the phone and goes nowhere unless you share it.</string>
     <string name="tour_crash_title">Crash alert</string>
@@ -1346,7 +1353,7 @@
     <string name="tour_know_title">Things to know about a ride</string>
     <string name="tour_know_text">Before you leave, the ride sheet checks the route for you: roads closed to motorcycles, passes closed in winter, restricted zones (ZTL), country rules, a long stretch without fuel and an arrival after sunset. Each warning can be switched off in Settings, Planning.</string>
     <string name="tour_warnings_title">Warnings while you ride</string>
-    <string name="tour_warnings_text">Navigation speaks up when it matters: low fuel range, fixed speed cameras where allowed, a ZTL ahead and tight hairpins. The map shows one warning at a time, the most urgent first. In Settings, Riding you choose how hairpins are announced and set a break reminder after 1.5, 2 or 3 hours of riding.</string>
+    <string name="tour_warnings_text">Navigation speaks up when it matters: low fuel range, fixed speed cameras and Tutor average-speed sections where allowed, a ZTL ahead and tight hairpins. The map shows one warning at a time, the most urgent first. In Settings, Riding you choose how hairpins are announced and set a break reminder after 1.5, 2 or 3 hours of riding.</string>
     <string name="tour_fuel_title">Fuel, range and costs</string>
     <string name="tour_fuel_text">Add tank size and consumption to your bike in the garage and RidePlan shows the fuel stations along the ride, warns you when a stretch is longer than your range and estimates fuel and tolls. Prices are updated every day and a price you type yourself is never changed. Tolls are rough estimates: check the real ones.</string>
     <string name="tour_weather_title">Weather along the route</string>
@@ -1364,7 +1371,7 @@
     <string name="tour_nostr_key_title">Your key and public rides</string>
     <string name="tour_nostr_key_text">To ride together you need no key and no account. A key is needed only to publish a ride publicly, in Settings, People and privacy, Publish on Nostr, which is off by default. The key stays in a signer app such as Amber: RidePlan never sees it, so keep that app and its backup safe and never share the private key. A published ride is public and cannot be really deleted. Live sharing never uses your key: each session uses a throwaway one.</string>
     <string name="tour_nostr_relays_title">Relays: the defaults are fine</string>
-    <string name="tour_nostr_relays_text">Relays are public servers that pass messages along. RidePlan starts with four, run by different operators, and that is enough for almost everyone. They see your IP address and when you send, but never what live positions say. Only if you know why, you can add, remove or restore relays in Settings, People and privacy, Publish on Nostr, Advanced. With no relay in the list, live sharing is not available.</string>
+    <string name="tour_nostr_relays_text">Relays are public servers that pass messages along. RidePlan starts with four, run by different operators, and that is enough for almost everyone. They see your IP address and when you send, but never what live positions say. Only if you know why, you can add, remove or restore relays in Settings, People and privacy, Publish on Nostr, Advanced. With no relay in the list, live sharing is not available. In the same place you can have followed rides checked once a day on Wi-Fi, and send relay traffic through Orbot (Tor).</string>
     <string name="tour_reopen_hint">You can open this tour again from Settings, About and updates.</string>
     <string name="lean_how_button">How is this calculated</string>
     <string name="lean_how_title">How these figures are calculated</string>
@@ -2068,6 +2075,7 @@
     <string name="settings_syn_theme">dark, dark mode, light, night mode, appearance</string>
     <string name="settings_syn_toll">motorway, highway, cost, price, tariff</string>
     <string name="settings_syn_track_mode">circuit, lap, laps, race track, lap times</string>
+    <string name="settings_syn_average_speed">tutor, average speed, section control, speed enforcement, motorway</string>
     <string name="settings_syn_trends">statistics, history, progress, charts</string>
     <string name="settings_syn_units">miles, kilometres, km, mph, speed</string>
     <string name="settings_syn_voice">microphone, speech, headset, talk, assistant</string>
@@ -2338,7 +2346,7 @@
     <string name="whats_new_767_odometer">You can now count km on the odometer of your default bike without saving any ride: the odometer always counts while it is on. The old \u201cOdometer only\u201d setting is gone. Find both switches in Settings, under \u201cWhile riding\u201d.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
-    <string name="ride_display_note">Navigation with a few large figures over the full map, for a phone on the handlebar. Pick a profile (Essential, Touring, Sport, Group); you can also change it while riding with the Change button: navigation, voice and recording never stop.</string>
+    <string name="ride_display_note">Navigation with a few large figures over the full map, for a phone on the handlebar. Pick a profile (Essential, Touring, Sport, Group); you can also change it while riding by tapping its name at the bottom: navigation, voice and recording never stop.</string>
     <string name="settings_syn_ride_display">cockpit, dashboard, large figures, speed, handlebar, profile, widgets</string>
     <string name="ride_display_profile_essential">Essential</string>
     <string name="ride_display_profile_touring">Touring</string>
@@ -2348,7 +2356,6 @@
     <string name="ride_display_profile_touring_note">+ next stop and range</string>
     <string name="ride_display_profile_sport_note">Big speed and limit</string>
     <string name="ride_display_profile_group_note">Speed and your friends</string>
-    <string name="ride_display_change">%1$s · Change</string>
     <string name="ride_display_change_desc">Change profile. Now: %1$s</string>
     <string name="ride_display_sheet_title">Ride Display profile</string>
     <string name="ride_display_sheet_hint">Navigation continues: only what you see changes.</string>
@@ -2371,7 +2378,7 @@
     <string name="ride_display_group_menu">Group menu</string>
     <string name="ride_display_cover">Album cover</string>
     <string name="tour_ride_display_title">Ride Display</string>
-    <string name="tour_ride_display_text">A calmer navigation screen: the map stays full, with a few large figures at the edges. Pick Essential, Touring, Sport or Group (during a group ride) with the Change button, even while riding: navigation and recording never stop. The default profile is in Settings, Riding, Ride Display; mute, voice, skip stop, group and end are in the menu button. You can also choose which data sit at the edges for each screen: Settings, Riding, Ride screens (only when stopped).</string>
+    <string name="tour_ride_display_text">A calmer navigation screen: the map stays full, with a few large figures at the edges. Pick Essential, Touring, Sport or Group (during a group ride) by tapping its name at the bottom, even while riding: navigation and recording never stop. The default profile is in Settings, Riding, Ride Display; mute, voice, skip stop, group and end are in the menu button. You can also choose which data sit at the edges for each screen: Settings, Riding, Ride screens (only when stopped).</string>
     <string name="whats_new_780_ride_display">The navigation screen is now the Ride Display: the map at full size and a few large figures at the edges, with Essential, Touring, Sport and Group profiles you can change while riding. Mute, voice, skip stop, group and end are in its menu; the old layout is gone.</string>
     <string name="opening_animation_title">Opening animation</string>
     <string name="opening_animation_text">A short animation of the RidePlan logo when the app starts from its icon. Tap it to skip. It never plays when you come back to the app, open a link or while navigating.</string>
@@ -2786,4 +2793,5 @@
     <string name="road_data_missing_later">Not now</string>
     <string name="whats_new_864_background_road_data">Road data is now fetched in the background when you save, import or open a ride: always on Wi-Fi, and on mobile data only up to your limit, with a progress notification. The route card shows ready, downloading, waiting for Wi-Fi or no space, with a Download now button, and Navigate asks before starting without data. Saved rides keep their data until the ride day, or until you arrive. Turn it off with Get road data automatically in Settings, Map and data.</string>
     <string name="whats_new_865_touring_mode">New Touring riding mode for two-up or loaded bikes: some bends, tolls and towns avoided, tracks and service roads kept off, motorways only when they save time. Pick it among the riding modes in the ride sheet or the route settings. It cannot see steep grades or narrow lanes: the road data has none.</string>
+    <string name="whats_new_866_average_speed">Tutor sections: navigation now warns at the start and at the end of an average-speed section in Italy, says its limit when OpenStreetMap has it, and draws the stretch on the map. Turn it off with Average-speed section warnings in Settings, Riding.</string>
 </resources>

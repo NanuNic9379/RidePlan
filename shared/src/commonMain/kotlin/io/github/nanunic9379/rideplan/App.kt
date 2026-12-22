@@ -444,6 +444,7 @@ fun App(
                         autoRecenter = settings?.autoRecenter ?: true,
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
                         ztlWarningM = settings?.ztlWarningM ?: 500,
+                        averageSpeedWarnings = settings?.averageSpeedWarnings ?: true,
                         sunsetWarnings = settings?.sunsetWarnings ?: true,
                         fuelStations = routeActions?.fuelStations,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
