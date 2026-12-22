@@ -343,6 +343,7 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             804,
             listOf(Highlight(AppIcons.Pin, Res.string.whats_new_804_photo_spots)),
+        ),
         // Rides across several areas of road data: the areas and their sizes shown before the download, space checked (#664).
         WhatsNewRelease(
             816,
