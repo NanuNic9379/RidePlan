@@ -2563,5 +2563,5 @@
     <string name="ride_layout_chosen">Scelto</string>
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s ripristinata</string>
-    <string name="whats_new_838_ride_layouts">Scegli i dati del tuo Ride Display: per ogni schermata decidi cosa sta ai quattro bordi della mappa e la sua dimensione (compatto, standard, esteso). La mappa e la svolta restano a schermo intero, le schermate predefinite non cambiano mai e si modifica solo da fermo. Lo trovi in Impostazioni, In sella, Schermata di guida.</string>
+    <string name="whats_new_839_ride_layouts">Scegli i dati del tuo Ride Display: per ogni schermata decidi cosa sta ai quattro bordi della mappa e la sua dimensione (compatto, standard, esteso). La mappa e la svolta restano a schermo intero, le schermate predefinite non cambiano mai e si modifica solo da fermo. Lo trovi in Impostazioni, In sella, Schermata di guida.</string>
 </resources>

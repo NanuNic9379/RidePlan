@@ -2563,5 +2563,5 @@
     <string name="ride_layout_chosen">Gewählt</string>
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s zurückgesetzt</string>
-    <string name="whats_new_838_ride_layouts">Wähle die Daten deines Ride Displays: Lege für jede Anzeige fest, was an den vier Kartenrändern steht und wie groß es ist (kompakt, standard, erweitert). Karte und Abbiegung bleiben im Vollbild, die Standardanzeigen ändern sich nie, bearbeiten geht nur im Stand. Zu finden unter Einstellungen, Unterwegs, Fahranzeige.</string>
+    <string name="whats_new_839_ride_layouts">Wähle die Daten deines Ride Displays: Lege für jede Anzeige fest, was an den vier Kartenrändern steht und wie groß es ist (kompakt, standard, erweitert). Karte und Abbiegung bleiben im Vollbild, die Standardanzeigen ändern sich nie, bearbeiten geht nur im Stand. Zu finden unter Einstellungen, Unterwegs, Fahranzeige.</string>
 </resources>

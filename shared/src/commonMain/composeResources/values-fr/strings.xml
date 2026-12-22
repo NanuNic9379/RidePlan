@@ -2574,5 +2574,5 @@
     <string name="ride_layout_chosen">Choisi</string>
     <string name="ride_layout_slot_desc">%1$s : %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s rétabli</string>
-    <string name="whats_new_838_ride_layouts">Choisis les données de ton Ride Display : pour chaque écran, décide ce qui se trouve aux quatre bords de la carte et sa taille (compact, standard, étendu). La carte et le virage restent en plein écran, les écrans par défaut ne changent jamais et on ne modifie qu’à l’arrêt. Tu le trouves dans Réglages, En selle, Écran de conduite.</string>
+    <string name="whats_new_839_ride_layouts">Choisis les données de ton Ride Display : pour chaque écran, décide ce qui se trouve aux quatre bords de la carte et sa taille (compact, standard, étendu). La carte et le virage restent en plein écran, les écrans par défaut ne changent jamais et on ne modifie qu’à l’arrêt. Tu le trouves dans Réglages, En selle, Écran de conduite.</string>
 </resources>
