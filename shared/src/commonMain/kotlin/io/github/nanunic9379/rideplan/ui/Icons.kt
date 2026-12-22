@@ -281,7 +281,7 @@ object AppIcons {
             "M12,20c-3.87,0 -7,-3.13 -7,-7s3.13,-7 7,-7 7,3.13 7,7 -3.13,7 -7,7z",
     )
 
-    /** Vector paths avoid Android Compose's unsupported SVG resource decoder. */
+    /** A place with a picture (#607): purple pin, picture frame with a mountain. Not the photographer's blue. */
     val PhotoSpotMarker: ImageVector = ImageVector.Builder(
         name = "PhotoSpotMarker",
         defaultWidth = 48.dp,
@@ -291,16 +291,29 @@ object AppIcons {
     )
         .addPath(
             pathData = addPathNodes("M24,2 C12.4,2 3,11.4 3,23 C3,36.2 24,55 24,55 C24,55 45,36.2 45,23 C45,11.4 35.6,2 24,2 Z"),
-            fill = SolidColor(Color(0xFFB84D91)),
+            fill = SolidColor(Color(0xFFA63D83)),
         )
+        .addPath(pathData = addPathNodes("M12,13 H36 C37.1,13 38,13.9 38,15 V31 C38,32.1 37.1,33 36,33 H12 C10.9,33 10,32.1 10,31 V15 C10,13.9 10.9,13 12,13 Z"), fill = SolidColor(Color.White))
+        .addPath(pathData = addPathNodes("M12,31 L20,20 L25,26 L29,21.5 L36,31 Z"), fill = SolidColor(Color(0xFFA63D83)))
+        .addPath(pathData = addPathNodes("M31,16 C32.4,16 33.5,17.1 33.5,18.5 C33.5,19.9 32.4,21 31,21 C29.6,21 28.5,19.9 28.5,18.5 C28.5,17.1 29.6,16 31,16 Z"), fill = SolidColor(Color(0xFFA63D83)))
+        .build()
+
+    /** A photographer who says "I am here" (#607): blue pin, a person holding a camera. */
+    val PhotographerMarker: ImageVector = ImageVector.Builder(
+        name = "PhotographerMarker",
+        defaultWidth = 48.dp,
+        defaultHeight = 56.dp,
+        viewportWidth = 48f,
+        viewportHeight = 56f,
+    )
         .addPath(
-            pathData = addPathNodes("M16,18 H18.5 L20.5,15.5 H27.5 L29.5,18 H32 C33.66,18 35,19.34 35,21 V29 C35,30.66 33.66,32 32,32 H16 C14.34,32 13,30.66 13,29 V21 C13,19.34 14.34,18 16,18 Z"),
-            fill = SolidColor(Color.White),
+            pathData = addPathNodes("M24,2 C12.4,2 3,11.4 3,23 C3,36.2 24,55 24,55 C24,55 45,36.2 45,23 C45,11.4 35.6,2 24,2 Z"),
+            fill = SolidColor(Color(0xFF1F5F8B)),
         )
-        .addPath(
-            pathData = addPathNodes("M24,20 C21.24,20 19,22.24 19,25 C19,27.76 21.24,30 24,30 C26.76,30 29,27.76 29,25 C29,22.24 26.76,20 24,20 Z"),
-            fill = SolidColor(Color(0xFF8C2E68)),
-        )
+        .addPath(pathData = addPathNodes("M20,12 C22.2,12 24,13.8 24,16 C24,18.2 22.2,20 20,20 C17.8,20 16,18.2 16,16 C16,13.8 17.8,12 20,12 Z"), fill = SolidColor(Color.White))
+        .addPath(pathData = addPathNodes("M10,34 C10,26 30,26 30,34 Z"), fill = SolidColor(Color.White))
+        .addPath(pathData = addPathNodes("M29,19 H31 L32,17.5 H36 L37,19 H38 C38.6,19 39,19.4 39,20 V27 C39,27.6 38.6,28 38,28 H29 C28.4,28 28,27.6 28,27 V20 C28,19.4 28.4,19 29,19 Z"), fill = SolidColor(Color.White))
+        .addPath(pathData = addPathNodes("M33.5,21 C34.6,21 35.5,21.9 35.5,23 C35.5,24.1 34.6,25 33.5,25 C32.4,25 31.5,24.1 31.5,23 C31.5,21.9 32.4,21 33.5,21 Z"), fill = SolidColor(Color(0xFF1F5F8B)))
         .build()
 
     val FuelMarker = poiMarker(

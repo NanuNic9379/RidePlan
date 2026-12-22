@@ -172,6 +172,29 @@ class MainActivity : ComponentActivity() {
         picturePicked = null
     }
 
+    /** Pictures of photo places (#606): the same system photo picker, stored privately under the place's id. */
+    private var spotPicked: CompletableDeferred<Uri?>? = null
+    private val spotPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        spotPicked?.complete(uri)
+        spotPicked = null
+    }
+
+    private suspend fun pickSpotPhoto(id: String): Boolean {
+        val wait = CompletableDeferred<Uri?>().also { spotPicked = it }
+        val launched = runCatching {
+            spotPicker.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }.isSuccess
+        val uri = (if (launched) wait.await() else null) ?: return false
+        return withContext(Dispatchers.IO) { PhotoSpotFiles.store(contentResolver, filesDir, id, uri) }
+    }
+
+    private fun photoSpotPhotos() = io.github.nanunic9379.rideplan.personal.PhotoSpotPhotos(
+        pick = ::pickSpotPhoto,
+        load = { id -> withContext(Dispatchers.IO) { PhotoSpotFiles.load(filesDir, id) } },
+        download = { url -> withContext(Dispatchers.IO) { PhotoSpotFiles.download(url) } },
+        delete = { id -> PhotoSpotFiles.delete(filesDir, id) },
+    )
+
     private suspend fun pickPicture(): io.github.nanunic9379.rideplan.live.RiderPicture? {
         val wait = CompletableDeferred<Uri?>().also { picturePicked = it }
         val launched = runCatching {
@@ -569,6 +592,7 @@ class MainActivity : ComponentActivity() {
                 },
             ),
             wipeDevice = ::wipeDevice,
+            photoSpotPhotos = photoSpotPhotos(),
             updates = updateActions(lifecycleScope),
             backgroundUpdateChecksAvailable = BuildConfig.FLAVOR == "github" && !BuildConfig.DEBUG,
             region = android.content.res.Resources.getSystem().configuration.locales[0].country.ifEmpty { null },
@@ -1198,6 +1222,7 @@ class MainActivity : ComponentActivity() {
         routeSettings().let { rides.options = it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
         File(cacheDir, "shared").deleteRecursively()
         File(filesDir, "recording").deleteRecursively()
+        PhotoSpotFiles.wipe(filesDir)
         AndroidRideReports.reportsDir(this).deleteRecursively()
         AndroidRideReports.archiveDir(this).deleteRecursively()
         rideReports.forget()
