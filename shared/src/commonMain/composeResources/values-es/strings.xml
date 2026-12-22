@@ -1351,7 +1351,7 @@
     <string name="tour_days_title">Viajes largos por días</string>
     <string name="tour_days_text">¿Planeas más de un día? Días divide la ruta para que cada jornada acabe donde duermes: fija un límite diario en km u horas de conducción o toca tus paradas para dormir. Cada día se puede compartir como su propio archivo GPX.</string>
     <string name="tour_offline_title">Rodar sin cobertura</string>
-    <string name="tour_offline_text">Cuando empiezas a navegar, RidePlan descarga solo los datos de carreteras y el mapa del tramo que viene, primero el más cercano, y los borra al terminar. Los lugares se buscan en los datos de carreteras de tu móvil, así que la búsqueda funciona también sin cobertura. En Ajustes, Mapa y datos puedes detener la descarga con datos móviles.</string>
+    <string name="tour_offline_text">Cuando empiezas a navegar, RidePlan descarga solo los datos de carreteras y el mapa del tramo que viene, primero el más cercano, y los borra al terminar. Los lugares se buscan en los datos de carreteras de tu móvil, así que la búsqueda funciona también sin cobertura. En Ajustes, Mapa y datos puedes detener la descarga con datos móviles. Las rutas que guardas reciben sus datos de carreteras en segundo plano, con Wi-Fi, y los conservan hasta el día de la ruta.</string>
     <string name="tour_voice_title">Manos libres</string>
     <string name="tour_voice_text">Activa Comandos de voz en Ajustes, En ruta. Mientras navegas, toca el micrófono o pulsa el botón de tus auriculares y di, por ejemplo: repetir, próxima parada o gasolinera más cercana. El reconocimiento funciona en el móvil y ningún audio sale de él; si no está disponible en tu móvil, el ajuste explica por qué.</string>
     <string name="tour_nostr_what_title">Cómo funciona compartir: Nostr</string>
@@ -2789,4 +2789,5 @@
     <string name="road_data_missing_title">Los datos de carreteras no están listos</string>
     <string name="road_data_missing_text">Esta ruta necesita datos de carreteras que aún no están en tu teléfono. Sin ellos la navegación no puede empezar. ¿Descargarlos ahora?</string>
     <string name="road_data_missing_later">Ahora no</string>
+    <string name="whats_new_864_background_road_data">Los datos de carreteras ahora se descargan en segundo plano cuando guardas, importas o abres una ruta: siempre con Wi-Fi, y con datos móviles solo hasta tu límite, con una notificación de progreso. La tarjeta de la ruta muestra listos, descargando, esperando al Wi-Fi o sin espacio, con el botón Descargar ahora, y Navegar pregunta antes de empezar sin datos. Las rutas guardadas conservan sus datos hasta el día de la ruta, o hasta que llegas. Se desactiva en Datos de carreteras automáticos, en Ajustes, Mapa y datos.</string>
 </resources>

@@ -63,6 +63,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_857_ride_layouts
 import io.github.nanunic9379.rideplan.resources.whats_new_858_motorway_countries
 import io.github.nanunic9379.rideplan.resources.whats_new_860_comment_moderation
 import io.github.nanunic9379.rideplan.resources.whats_new_861_author_hides
+import io.github.nanunic9379.rideplan.resources.whats_new_864_background_road_data
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
@@ -427,6 +428,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             861,
             listOf(Highlight(AppIcons.VisibilityOff, Res.string.whats_new_861_author_hides)),
+        ),
+        // Road data of saved rides is fetched in the background (Wi-Fi, or mobile data up to the limit), with a status card and a Navigate prompt (#418).
+        WhatsNewRelease(
+            864,
+            listOf(Highlight(AppIcons.Download, Res.string.whats_new_864_background_road_data)),
         ),
     )
 

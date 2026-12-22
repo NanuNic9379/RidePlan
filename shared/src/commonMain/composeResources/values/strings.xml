@@ -1351,7 +1351,7 @@
     <string name="tour_days_title">Long trips in days</string>
     <string name="tour_days_text">Planning more than one day? Days splits the ride so each day ends where you sleep: set a daily limit in km or riding hours, or tap your overnight stops. Each day can be shared as its own GPX file.</string>
     <string name="tour_offline_title">Riding without signal</string>
-    <string name="tour_offline_text">When you start navigating, RidePlan fetches the road data and the map ahead of you by itself, nearest stretch first, and removes them when you finish. Places are searched in the road data on your phone, so searching works without signal too. In Settings, Map and data you can stop the fetching on mobile data.</string>
+    <string name="tour_offline_text">When you start navigating, RidePlan fetches the road data and the map ahead of you by itself, nearest stretch first, and removes them when you finish. Places are searched in the road data on your phone, so searching works without signal too. In Settings, Map and data you can stop the fetching on mobile data. Rides you save get their road data in the background, on Wi-Fi, and keep it until the ride day.</string>
     <string name="tour_voice_title">Hands-free</string>
     <string name="tour_voice_text">Turn on Voice commands in Settings, Riding. While navigating, tap the microphone or press your headset button and say, for example: repeat, next stop or nearest fuel. Recognition runs on the phone and no audio leaves it; if it is not available on your phone, the setting says why.</string>
     <string name="tour_nostr_what_title">How sharing works: Nostr</string>
@@ -2779,4 +2779,5 @@
     <string name="road_data_missing_title">Road data is not ready</string>
     <string name="road_data_missing_text">This ride needs road data that is not on your phone yet. Without it navigation cannot start. Download it now?</string>
     <string name="road_data_missing_later">Not now</string>
+    <string name="whats_new_864_background_road_data">Road data is now fetched in the background when you save, import or open a ride: always on Wi-Fi, and on mobile data only up to your limit, with a progress notification. The route card shows ready, downloading, waiting for Wi-Fi or no space, with a Download now button, and Navigate asks before starting without data. Saved rides keep their data until the ride day, or until you arrive. Turn it off with Get road data automatically in Settings, Map and data.</string>
 </resources>

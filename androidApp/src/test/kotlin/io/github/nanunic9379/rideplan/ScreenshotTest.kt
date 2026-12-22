@@ -57,6 +57,7 @@ import io.github.nanunic9379.rideplan.ride.SharePreview
 import io.github.nanunic9379.rideplan.ride.SharePreviewText
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.AreasDownloadPreview
+import io.github.nanunic9379.rideplan.route.RoadDataStatesPreview
 import io.github.nanunic9379.rideplan.route.TurnSign
 import io.github.nanunic9379.rideplan.social.HiddenContentPreview
 import io.github.nanunic9379.rideplan.social.ModerationReportPreview
@@ -220,6 +221,9 @@ abstract class ScreenshotCases {
 
     @Test
     fun areasDownload() = variants("areas-download") { AreasDownloadPreview() }
+
+    @Test
+    fun roadDataStates() = variants("road-data-states") { RoadDataStatesPreview() }
 
     @Test
     fun areasDownloadNoSpace() = variants("areas-download-no-space") { AreasDownloadPreview(freeBytes = 600_000_000) }

@@ -182,7 +182,7 @@
     <string name="save">Enregistrer</string>
     <string name="done_title">Quand l’as-tu faite ?</string>
     <string name="welcome_title">Bienvenue dans RidePlan</string>
-    <string name="welcome_text">Prépare tes balades à moto. Tout reste sur ton téléphone : pas de compte.</string>
+    <string name="welcome_text">Prépare tes balades à moto. Tout reste sur votre téléphone : pas de compte.</string>
     <string name="welcome_name">Comment t’appelle-t-on ?</string>
     <string name="welcome_bike">Quelle moto as-tu ?</string>
     <string name="welcome_start">Commencer</string>
@@ -559,7 +559,7 @@
     <string name="crash_report_share">Partager</string>
     <string name="crash_report_dismiss">Ignorer</string>
     <string name="crash_report_switch">Enregistrer les rapports de plantage</string>
-    <string name="crash_report_switch_text">Garde le dernier plantage uniquement sur ton téléphone pour que tu puisses le partager. Jamais envoyé automatiquement.</string>
+    <string name="crash_report_switch_text">Garde le dernier plantage uniquement sur votre téléphone pour que tu puisses le partager. Jamais envoyé automatiquement.</string>
     <string name="crash_report_share_row">Partager le dernier rapport de plantage</string>
     <string name="soon_title">Bientôt</string>
     <string name="soon_friends">Amis et groupes</string>
@@ -742,7 +742,7 @@
     <string name="sheet_roads_switch">Km péage et non goudronnés</string>
     <string name="sheet_roads_help">Combien de km de l’itinéraire calculé sont à péage et non goudronnés, dans la fiche du trajet et dans le texte partagé.</string>
     <string name="sunset_switch">Alerte coucher du soleil</string>
-    <string name="sunset_help">La fiche du trajet indique quand tu arrives après le coucher du soleil, et la navigation te prévient une fois si l’arrivée dépasse le coucher du soleil. Le soleil est calculé sur ton téléphone, sans réseau.</string>
+    <string name="sunset_help">La fiche du trajet indique quand tu arrives après le coucher du soleil, et la navigation te prévient une fois si l’arrivée dépasse le coucher du soleil. Le soleil est calculé sur votre téléphone, sans réseau.</string>
     <string name="sheet_after_sunset">Tu arrives après le coucher du soleil (%1$s)</string>
     <string name="nav_sunset">À ce rythme, tu arrives après le coucher du soleil (%1$s)</string>
     <string name="weather_switch">Météo le long de la sortie</string>
@@ -1351,7 +1351,7 @@
     <string name="tour_days_title">Longs voyages en plusieurs jours</string>
     <string name="tour_days_text">Vous planifiez plus d'une journée ? Jours découpe la balade pour que chaque journée finisse là où vous dormez : fixez une limite par jour en km ou en heures de route, ou touchez vos étapes de nuit. Chaque jour peut être partagé comme son propre fichier GPX.</string>
     <string name="tour_offline_title">Rouler sans réseau</string>
-    <string name="tour_offline_text">Quand vous lancez la navigation, RidePlan récupère tout seul les données routières et la carte du tronçon à venir, le plus proche d'abord, et les retire à la fin. Les lieux se cherchent dans les données routières de votre téléphone, la recherche marche donc aussi sans réseau. Dans Réglages, Carte et données, vous pouvez arrêter le chargement avec les données mobiles.</string>
+    <string name="tour_offline_text">Quand vous lancez la navigation, RidePlan récupère tout seul les données routières et la carte du tronçon à venir, le plus proche d'abord, et les retire à la fin. Les lieux se cherchent dans les données routières de votre téléphone, la recherche marche donc aussi sans réseau. Dans Réglages, Carte et données, vous pouvez arrêter le chargement avec les données mobiles. Les trajets que vous enregistrez reçoivent leurs données routières en arrière-plan, en Wi-Fi, et les gardent jusqu'au jour du trajet.</string>
     <string name="tour_voice_title">Mains libres</string>
     <string name="tour_voice_text">Activez Commandes vocales dans Réglages, En selle. Pendant la navigation, touchez le micro ou appuyez sur le bouton de votre casque et dites par exemple : répéter, prochaine étape ou station la plus proche. La reconnaissance se fait sur le téléphone et aucun son n'en sort ; si elle n'est pas disponible sur votre téléphone, le réglage en explique la raison.</string>
     <string name="tour_nostr_what_title">Comment fonctionne le partage : Nostr</string>
@@ -1708,7 +1708,7 @@
     <string name="route_diff_hide">Masquer</string>
     <string name="route_diff_never">Ne plus avertir</string>
     <string name="route_diff_switch">Avertir si trajet modifié</string>
-    <string name="route_diff_help">Quand un trajet reçu par lien ou QR est calculé sur ton téléphone avec une longueur différente de celle de l’organisateur, la fiche du trajet le signale avec la raison probable.</string>
+    <string name="route_diff_help">Quand un trajet reçu par lien ou QR est calculé sur votre téléphone avec une longueur différente de celle de l’organisateur, la fiche du trajet le signale avec la raison probable.</string>
     <string name="prices_auto_switch">Mettre à jour les prix</string>
     <string name="prices_auto_help">Une fois par jour, l'app télécharge un petit fichier public avec les prix moyens de l'essence (Weekly Oil Bulletin de l'UE, MIMIT pour l'Italie) et les tarifs de péage pour les motos. Rien vous concernant n'est envoyé. Avec les données routières en Wi-Fi uniquement, elle attend le Wi-Fi. Désactivé : les valeurs intégrées à l'app sont utilisées. Un prix que vous saisissez n'est jamais remplacé.</string>
     <string name="toll_money">%1$s %2$s</string>
@@ -2611,7 +2611,7 @@
     <string name="mnt_garage_due">%1$d en retard</string>
     <string name="mnt_garage_soon">%1$d bientôt</string>
     <string name="mnt_notifications_title">Avis d'entretien</string>
-    <string name="mnt_notifications_text">Un avis quand un élément approche ou est en retard, après une sortie et quand tu ouvres l'appli. Jamais pendant que tu roules. Tout est calculé sur ton téléphone. L'autorisation de notification est demandée quand tu l'actives.</string>
+    <string name="mnt_notifications_text">Un avis quand un élément approche ou est en retard, après une sortie et quand tu ouvres l'appli. Jamais pendant que tu roules. Tout est calculé sur votre téléphone. L'autorisation de notification est demandée quand tu l'actives.</string>
     <string name="mnt_notice_soon_title">%1$s : bientôt</string>
     <string name="mnt_notice_due_title">%1$s : en retard</string>
     <string name="mnt_notice_body">%1$s · %2$s · %3$s</string>
@@ -2780,13 +2780,14 @@
     <string name="widget_hide_title">Masquer les données des widgets</string>
     <string name="widget_hide_text">Affiche •• à la place de tes chiffres sur chaque widget, au cas où d’autres personnes verraient ton écran d’accueil.</string>
     <string name="settings_syn_widget_hide">widget, masquer, privé, accueil, écran</string>
-    <string name="whats_new_838_widgets">Un widget RidePlan pour ton écran d’accueil. Ajoute-le depuis le lanceur, choisis ce qu’il montre (dernière sortie, kilomètres de la semaine ou du mois, prochaine sortie prévue, compteur et entretien de la moto) et change-le quand tu veux par un appui long, Reconfigurer. Il n’affiche que des chiffres et des dates enregistrés sur ton téléphone, jamais un lieu, et reste désactivé tant que tu n’actives pas « Widgets de l’écran d’accueil » dans les Réglages, sous « Personnes et confidentialité ».</string>
+    <string name="whats_new_838_widgets">Un widget RidePlan pour ton écran d’accueil. Ajoute-le depuis le lanceur, choisis ce qu’il montre (dernière sortie, kilomètres de la semaine ou du mois, prochaine sortie prévue, compteur et entretien de la moto) et change-le quand tu veux par un appui long, Reconfigurer. Il n’affiche que des chiffres et des dates enregistrés sur votre téléphone, jamais un lieu, et reste désactivé tant que tu n’actives pas « Widgets de l’écran d’accueil » dans les Réglages, sous « Personnes et confidentialité ».</string>
     <string name="whats_new_842_areas">Les longs trajets qui passent des frontières fonctionnent maintenant : quand un trajet a besoin des données routières de plusieurs zones, RidePlan liste les zones avec la taille de chacune et le total avant le téléchargement, vérifie que le téléphone a assez d’espace libre et les télécharge ensemble. Votre réglage des données mobiles est respecté.</string>
-    <string name="road_data_waiting_wifi">En attente du Wi-Fi. %1$s dépasse ta limite de données mobiles (%2$s). Le téléchargement démarre dès que tu es en Wi-Fi.</string>
+    <string name="road_data_waiting_wifi">En attente du Wi-Fi. %1$s dépasse votre limite de données mobiles (%2$s). Le téléchargement démarre dès que vous êtes en Wi-Fi.</string>
     <string name="road_data_download_now">Télécharger maintenant</string>
     <string name="road_data_downloading_bg">Téléchargement des données routières · %1$s</string>
     <string name="road_data_ready">Données routières prêtes. Ce trajet fonctionne hors ligne.</string>
     <string name="road_data_missing_title">Les données routières ne sont pas prêtes</string>
-    <string name="road_data_missing_text">Ce trajet a besoin de données routières qui ne sont pas encore sur ton téléphone. Sans elles la navigation ne peut pas démarrer. Les télécharger maintenant ?</string>
+    <string name="road_data_missing_text">Ce trajet a besoin de données routières qui ne sont pas encore sur votre téléphone. Sans elles la navigation ne peut pas démarrer. Les télécharger maintenant ?</string>
     <string name="road_data_missing_later">Pas maintenant</string>
+    <string name="whats_new_864_background_road_data">Les données routières sont désormais récupérées en arrière-plan quand vous enregistrez, importez ou ouvrez un trajet : toujours en Wi-Fi, et en données mobiles seulement jusqu'à votre limite, avec une notification de progression. La carte du trajet indique prêtes, en cours, en attente du Wi-Fi ou plus de place, avec le bouton Télécharger maintenant, et Naviguer demande confirmation s'il manque des données. Les trajets enregistrés gardent leurs données jusqu'au jour du trajet, ou jusqu'à votre arrivée. Se désactive dans Données routières automatiques, dans Réglages, Carte et données.</string>
 </resources>

@@ -231,20 +231,10 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null, 
             RouteState.Computing -> Waiting(stringResource(Res.string.route_computing))
             is RouteState.NotCovered -> NotCoveredText(shown)
             is RouteState.NeedsData -> if (background is RoadDataStatus.Downloading) BackgroundDownload(background)
-            else if ((shown.waitingForWifi || background is RoadDataStatus.WaitingForWifi) && !lacksSpace(shown.download, shown.freeBytes)) StatusCard(
-                icon = AppIcons.Download,
-                text = stringResource(Res.string.road_data_waiting_wifi, formatBytes(shown.download.bytes), formatBytes(AutoData.SMALL_BYTES)),
-                container = MaterialTheme.colorScheme.tertiaryContainer,
-                content = MaterialTheme.colorScheme.onTertiaryContainer,
-            ) {
-                AreaList(shown.download)
-                if (actions != null) {
-                    // Forced: the rider accepts mobile data for this one.
-                    TextButton(onClick = { actions.downloadOnMobile(shown.download) }, modifier = Modifier.heightIn(min = Touch.Min)) {
-                        Text(stringResource(Res.string.road_data_download_now))
-                    }
-                }
-            } else StatusCard(
+            else if ((shown.waitingForWifi || background is RoadDataStatus.WaitingForWifi) && !lacksSpace(shown.download, shown.freeBytes)) WifiWaitCard(
+                shown.download.bytes,
+                onDownloadNow = actions?.let { a -> { a.downloadOnMobile(shown.download) } },
+            ) { AreaList(shown.download) } else StatusCard(
                 icon = AppIcons.Download,
                 text = if (shown.onMobile) stringResource(Res.string.route_mobile_ask, formatBytes(shown.download.bytes))
                     else stringResource(Res.string.route_needs_data, dataName(shown.download), formatBytes(shown.download.bytes)) + " " + spaceNote(shown.download),
@@ -333,6 +323,34 @@ fun RouteSection(state: RouteState, actions: RouteActions?, ride: Ride? = null, 
     }
     if (state == RouteState.Idle && ride != null && ride.stops.size > 2) {
         Text(stringResource(Res.string.route_alternatives_two_stops), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Over the mobile-data limit (#418): says it waits for Wi-Fi; "Download now" forces it for this one. */
+@Composable
+internal fun WifiWaitCard(bytes: Long, onDownloadNow: (() -> Unit)?, extra: @Composable () -> Unit = {}) {
+    StatusCard(
+        icon = AppIcons.Download,
+        text = stringResource(Res.string.road_data_waiting_wifi, formatBytes(bytes), formatBytes(AutoData.SMALL_BYTES)),
+        container = MaterialTheme.colorScheme.tertiaryContainer,
+        content = MaterialTheme.colorScheme.onTertiaryContainer,
+    ) {
+        extra()
+        if (onDownloadNow != null) {
+            TextButton(onClick = onDownloadNow, modifier = Modifier.heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.road_data_download_now))
+            }
+        }
+    }
+}
+
+/** The road data states of the route card, for the screenshot tests (#418). Sizes are made up; the strings are the real ones. */
+@Composable
+fun RoadDataStatesPreview() {
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        WifiWaitCard(212_000_000, onDownloadNow = {})
+        BackgroundDownload(RoadDataStatus.Downloading(89_000_000, 212_000_000))
+        Text(stringResource(Res.string.road_data_ready), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
