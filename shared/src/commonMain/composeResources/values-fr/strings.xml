@@ -2516,4 +2516,11 @@
     </plurals>
     <string name="tour_photo_spots_title">Photographes et lieux avec photo</string>
     <string name="tour_photo_spots_text">Deux types de repère : le bleu est un photographe qui dit « je suis ici », avec qui, où et jusqu’à quand. Le violet est un lieu avec une photo, toujours visible, depuis le téléphone ou un lien. Pour en ajouter : Réglages, Photo spots, Choisir un lieu sur la carte. Chaque type a son interrupteur dans les couches de la carte.</string>
+    <string name="widget_summary_title">Widgets de l’écran d’accueil</string>
+    <string name="widget_summary_text">Permet à RidePlan d’enregistrer un petit résumé pour ses widgets : totaux de kilomètres, ta dernière sortie, le jour et la longueur de la prochaine sortie prévue et le compteur de ta moto. Seulement des chiffres et des dates, jamais un lieu, et tout reste sur ce téléphone. Un widget n’apparaît que lorsque tu l’ajoutes depuis le lanceur.</string>
+    <string name="settings_syn_widget_summary">widget, accueil, écran, lanceur, résumé</string>
+    <string name="widget_hide_title">Masquer les données des widgets</string>
+    <string name="widget_hide_text">Affiche •• à la place de tes chiffres sur chaque widget, au cas où d’autres personnes verraient ton écran d’accueil.</string>
+    <string name="settings_syn_widget_hide">widget, masquer, privé, accueil, écran</string>
+    <string name="whats_new_812_widgets">Un widget RidePlan pour ton écran d’accueil. Ajoute-le depuis le lanceur, choisis ce qu’il montre (dernière sortie, kilomètres de la semaine ou du mois, prochaine sortie prévue, compteur et entretien de la moto) et change-le quand tu veux par un appui long, Reconfigurer. Il n’affiche que des chiffres et des dates enregistrés sur ton téléphone, jamais un lieu, et reste désactivé tant que tu n’actives pas « Widgets de l’écran d’accueil » dans les Réglages, sous « Personnes et confidentialité ».</string>
 </resources>

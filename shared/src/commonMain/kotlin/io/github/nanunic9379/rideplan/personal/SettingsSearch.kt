@@ -66,6 +66,8 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_now_playing
 import io.github.nanunic9379.rideplan.resources.settings_syn_photo_spots
 import io.github.nanunic9379.rideplan.resources.settings_syn_pip
 import io.github.nanunic9379.rideplan.resources.settings_syn_room_share
+import io.github.nanunic9379.rideplan.resources.settings_syn_widget_hide
+import io.github.nanunic9379.rideplan.resources.settings_syn_widget_summary
 import io.github.nanunic9379.rideplan.resources.room_share_setting_help
 import io.github.nanunic9379.rideplan.resources.room_share_setting_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_place_search
@@ -108,6 +110,10 @@ import io.github.nanunic9379.rideplan.resources.weather_help
 import io.github.nanunic9379.rideplan.resources.weather_switch
 import io.github.nanunic9379.rideplan.resources.wifi_only
 import io.github.nanunic9379.rideplan.resources.wifi_only_text
+import io.github.nanunic9379.rideplan.resources.widget_hide_text
+import io.github.nanunic9379.rideplan.resources.widget_hide_title
+import io.github.nanunic9379.rideplan.resources.widget_summary_text
+import io.github.nanunic9379.rideplan.resources.widget_summary_title
 import io.github.nanunic9379.rideplan.resources.ztl_warning_note
 import io.github.nanunic9379.rideplan.resources.ztl_warning_title
 import io.github.nanunic9379.rideplan.ride.Dest
@@ -231,6 +237,16 @@ object SettingEntries {
         toggle = switchOf({ it.openingAnimation }) { copy(openingAnimation = it) },
     )
 
+    val WidgetSummary = SettingEntry(
+        "widget_summary", SettingsSection.PEOPLE, Res.string.widget_summary_title, Res.string.widget_summary_text, Res.string.settings_syn_widget_summary,
+        toggle = switchOf({ it.widgetSummary }) { copy(widgetSummary = it) },
+        available = { it?.homeWidgets != null },
+    )
+    val WidgetHide = SettingEntry(
+        "widget_hide", SettingsSection.PEOPLE, Res.string.widget_hide_title, Res.string.widget_hide_text, Res.string.settings_syn_widget_hide,
+        toggle = switchOf({ it.widgetHideSensitive }) { copy(widgetHideSensitive = it) },
+        available = { it?.homeWidgets != null },
+    )
     val RoomShare = SettingEntry(
         "room_share", SettingsSection.PEOPLE, Res.string.room_share_setting_title, Res.string.room_share_setting_help, Res.string.settings_syn_room_share,
         available = { it?.roomShare != null },
@@ -244,7 +260,7 @@ object SettingEntries {
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
-        RoomShare, Privacy, Nostr,
+        RoomShare, WidgetSummary, WidgetHide, Privacy, Nostr,
     )
 }
 

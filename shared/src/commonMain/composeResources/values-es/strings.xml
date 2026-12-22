@@ -2516,4 +2516,11 @@
     </plurals>
     <string name="tour_photo_spots_title">Fotógrafos y lugares con foto</string>
     <string name="tour_photo_spots_text">Dos tipos de marcador: el azul es un fotógrafo que dice «estoy aquí», con quién, dónde y hasta cuándo. El morado es un lugar con una foto, que siempre se ve, del teléfono o de un enlace. Para añadir uno: Ajustes, Photo spots, Elegir un lugar en el mapa. Cada tipo tiene su interruptor en las capas del mapa.</string>
+    <string name="widget_summary_title">Widgets de la pantalla de inicio</string>
+    <string name="widget_summary_text">Permite que RidePlan guarde un pequeño resumen para sus widgets: totales de kilómetros, tu última ruta, el día y la longitud de la próxima ruta planificada y el cuentakilómetros de tu moto. Solo números y fechas, nunca un lugar, y se queda en este teléfono. Un widget aparece solo cuando lo añades desde el launcher.</string>
+    <string name="settings_syn_widget_summary">widget, inicio, pantalla, launcher, resumen</string>
+    <string name="widget_hide_title">Ocultar datos en los widgets</string>
+    <string name="widget_hide_text">Muestra •• en lugar de tus números en cada widget, por si otras personas ven tu pantalla de inicio.</string>
+    <string name="settings_syn_widget_hide">widget, ocultar, privado, inicio, pantalla</string>
+    <string name="whats_new_812_widgets">Un widget de RidePlan para tu pantalla de inicio. Añádelo desde el launcher, elige qué muestra (última ruta, kilómetros de la semana o del mes, próxima ruta planificada, cuentakilómetros y revisión de la moto) y cámbialo cuando quieras con una pulsación larga, Reconfigurar. Solo muestra números y fechas guardados en tu teléfono, nunca un lugar, y está apagado hasta que actives “Widgets de la pantalla de inicio” en Ajustes, en “Personas y privacidad”.</string>
 </resources>

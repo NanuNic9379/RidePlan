@@ -158,6 +158,31 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- The launcher widget (#643): one widget, set up by the rider. It reads only a small summary the
+             app saved; it never starts location, GPS or network work. The receiver is exported because
+             the launcher sends it the standard widget broadcasts. -->
+        <receiver
+            android:name=".widget.RidePlanWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_widget_info" />
+        </receiver>
+        <!-- Set-up of a widget, opened by the launcher when it is placed and from "Reconfigure". Exported:
+             the launcher starts it; it only reads the widget id and saves choices on this phone. -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:label="@string/widget_setup_title"
+            android:theme="@style/Theme.RidePlan">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- The GPX to share (#5): only the cache/shared folder, read-only and only for the chosen app. -->
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -964,6 +964,21 @@ private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform
             )
             SettingDivider()
         }
+        // Launcher widgets (#643): the summary they read is saved only when this is on; "hide" blanks their values.
+        if (platform?.homeWidgets != null) {
+            SettingRow(
+                SettingEntries.WidgetSummary,
+                checked = s.widgetSummary,
+                onChecked = { v -> store.editSettings { copy(widgetSummary = v) } },
+            )
+            SettingDivider()
+            SettingRow(
+                SettingEntries.WidgetHide,
+                checked = s.widgetHideSensitive,
+                onChecked = { v -> store.editSettings { copy(widgetHideSensitive = v) } },
+            )
+            SettingDivider()
+        }
         SettingRow(SettingEntries.Privacy, onClick = { rides.open(Dest.Privacy) })
         platform?.nostr?.let {
             SettingDivider()

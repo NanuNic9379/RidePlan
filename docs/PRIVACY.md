@@ -159,6 +159,16 @@ undoing **Mark as done** or deleting the ride removes its outings too; **Delete 
 removes everything, the kept raw data included. Turning off **Curves and lean** stops the recording of
 lean and of the temporary file from the next outing.
 
+## Home screen widgets
+
+The RidePlan widget exists only if you add it from the launcher. It shows a small summary that the
+app saves on the phone only after you turn on **Home screen widgets** in Settings: kilometre totals,
+the day and distance of your last ride, the day and length of the next planned ride, and the
+estimated odometer and next service of your default bike. It never contains a position, a place name,
+a route or a map; a planned ride's name is left out when it could point to a place or to a private
+zone. The widget never uses location, GPS or the network. **Hide data on home screen widgets** shows
+•• instead of the values. The summary is excluded from backups, and turning the setting off deletes it.
+
 ## Sharing
 
 When you share a ride (GPX file, or QR and link) you decide who to send it to. Start and finish

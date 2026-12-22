@@ -45,6 +45,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import io.github.nanunic9379.rideplan.ride.RideShortcut
+import io.github.nanunic9379.rideplan.widget.HomeWidgets
+import io.github.nanunic9379.rideplan.widget.WidgetIntents
 import io.github.nanunic9379.rideplan.personal.RideShortcutActions
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -74,6 +76,7 @@ import io.github.nanunic9379.rideplan.personal.WhatsNewActions
 import io.github.nanunic9379.rideplan.personal.WhatsNewCatalog
 import io.github.nanunic9379.rideplan.ride.GpxExport
 import io.github.nanunic9379.rideplan.ride.ImportActions
+import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.PlaceResult
 import io.github.nanunic9379.rideplan.ride.LatLon
@@ -461,6 +464,8 @@ class MainActivity : ComponentActivity() {
         val fresh = session.store == null
         store = session.store ?: profileStore().also { session.store = it }
         RideDetectionRuntime.attach(store)
+        // Launcher widgets (#643): the summary they read follows the profile, only when the rider allowed it.
+        HomeWidgets.watch(this, store, lifecycleScope)
         if (fresh) {
             // A recording left by a navigation that never ended (the app was killed) goes now (#296 A6).
             lifecycleScope.launch(Dispatchers.IO) {
@@ -630,6 +635,7 @@ class MainActivity : ComponentActivity() {
             placeFetch = WeatherFetch.place,
             nearby = nearbyAccess(),
             roomShare = roomShareActions(),
+            homeWidgets = io.github.nanunic9379.rideplan.personal.HomeWidgetActions,
             pickPicture = ::pickPicture,
             prices = session.prices.updates,
             rawRide = RawRideActions(
@@ -803,6 +809,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             ACTION_OPEN_RIDE -> openRideFromShortcut(intent.getStringExtra(EXTRA_RIDE_ID))
+            WidgetIntents.ACTION -> openFromWidget(intent)
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
                 if (uri.scheme == "content" || uri.scheme == "file") load { RideIntake.fromUri(this, uri) }
                 else load { RideIntake.fromText(uri.toString()) }
@@ -956,6 +963,23 @@ class MainActivity : ComponentActivity() {
             return
         }
         ShortcutManagerCompat.requestPinShortcut(this, rideShortcutInfo(rideId, name.ifBlank { getString(R.string.app_name) }), null)
+    }
+
+    /**
+     * A tap on a launcher widget (#643): only a screen opens. Nothing starts recording, GPS or
+     * navigation by itself; during a navigation the screen on top stays as it is.
+     */
+    private fun openFromWidget(intent: Intent) {
+        if (rides.navigating) return
+        when (intent.getStringExtra(WidgetIntents.EXTRA_TARGET)) {
+            "start" -> rides.tab(Page.MAP)
+            "next_ride" -> openRideFromShortcut(intent.getStringExtra(WidgetIntents.EXTRA_RIDE_ID))
+            "garage" -> {
+                rides.tab(Page.YOU)
+                rides.open(Dest.Garage)
+            }
+            else -> Unit
+        }
     }
 
     /** A tapped ride shortcut: the ride if it still exists, otherwise the Rides list and a short message. */

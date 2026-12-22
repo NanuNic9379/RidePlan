@@ -249,6 +249,14 @@ data class AppSettings(
      * off; reduced motion, Battery Saver and a screen reader skip it anyway.
      */
     val openingAnimation: Boolean = true,
+    /**
+     * Save a small summary (km totals, last ride, next planned ride, bike estimate) for the launcher
+     * widgets (#643). Off until the rider turns it on, with their first widget or here: numbers and
+     * dates only, never a place.
+     */
+    val widgetSummary: Boolean = false,
+    /** Blank the values of every launcher widget (#643): the widget shows "••" instead. */
+    val widgetHideSensitive: Boolean = false,
     /** Map colours: by default they follow daylight where you are, not the app theme. */
     val mapColors: MapColors = MapColors.DAYLIGHT,
     /** Road data only on Wi-Fi: it can weigh tens of MB. */

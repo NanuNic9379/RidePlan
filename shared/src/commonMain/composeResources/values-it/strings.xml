@@ -2505,4 +2505,11 @@
     </plurals>
     <string name="tour_photo_spots_title">Fotografi e luoghi con foto</string>
     <string name="tour_photo_spots_text">Due tipi di segnaposto: blu è un fotografo che dice “sono qui”, con chi, dove e fino a quando. Viola è un luogo con una foto, che si vede sempre, dal telefono o da un link. Per aggiungerne uno: Impostazioni, Photo spot, Scegli un luogo sulla mappa. Ogni tipo ha il suo interruttore nei livelli della mappa.</string>
+    <string name="widget_summary_title">Widget della schermata Home</string>
+    <string name="widget_summary_text">Permette a RidePlan di salvare un piccolo riepilogo per i suoi widget: totali dei chilometri, l’ultimo giro, il giorno e la lunghezza del prossimo giro pianificato e il contachilometri della moto. Solo numeri e date, mai un luogo, e resta su questo telefono. Un widget compare solo quando lo aggiungi dal launcher.</string>
+    <string name="settings_syn_widget_summary">widget, home, schermata, launcher, riepilogo</string>
+    <string name="widget_hide_title">Nascondi i dati nei widget</string>
+    <string name="widget_hide_text">Mostra •• al posto dei tuoi numeri su ogni widget, nel caso altri vedano la tua schermata Home.</string>
+    <string name="settings_syn_widget_hide">widget, nascondi, privato, home, schermata</string>
+    <string name="whats_new_812_widgets">Un widget di RidePlan per la schermata Home. Aggiungilo dal launcher, scegli cosa mostra (ultimo giro, chilometri della settimana o del mese, prossimo giro pianificato, contachilometri e tagliando della moto) e cambialo quando vuoi con una pressione lunga, Riconfigura. Mostra solo numeri e date salvati sul telefono, mai un luogo, ed è spento finché non attivi “Widget della schermata Home” nelle Impostazioni, sotto “Persone e privacy”.</string>
 </resources>

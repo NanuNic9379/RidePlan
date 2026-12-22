@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher widget (#643), "Follow wallpaper" theme. Before Android 12: the app's light colours here
+         and its dark ones in values-night. From Android 12 (values-v31): the wallpaper's Material You colours. -->
+    <color name="widget_surface">#FFFFF8F5</color>
+    <color name="widget_text">#FF221A15</color>
+    <color name="widget_subtle">#FF6B5B50</color>
+    <color name="widget_accent">#FF9C4400</color>
+    <color name="widget_on_accent">#FFFFFFFF</color>
+</resources>

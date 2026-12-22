@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The RidePlan launcher widget (#643): one widget, 2x1 up to 4x2 cells (the slots follow the size).
+  The system refreshes it once a day at most; the app also draws it when it saves a new summary.
+  widgetFeatures = reconfigurable: long-press, Reconfigure (Android 12 and later).
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:maxResizeWidth="320dp"
+    android:maxResizeHeight="140dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="86400000"
+    android:initialLayout="@layout/home_widget_loading"
+    android:configure="io.github.nanunic9379.rideplan.widget.WidgetConfigActivity"
+    android:widgetFeatures="reconfigurable"
+    android:widgetCategory="home_screen"
+    android:description="@string/widget_description" />
