@@ -39,7 +39,7 @@ The diagram lists the main fields only; the code is the authority
 
 ## Road conditions
 
-Step 1 of Road Intelligence (#623): manual, offline, no backend, no automatic rerouting. No UI yet.
+Step 1 of Road Intelligence (#623): manual, offline, no backend, no automatic rerouting. UI: Report button in the Ride Display, markers on the map, list and detail in the ride sheet; switches in Settings, Riding.
 
 - **Report**: category, severity (low/medium/high), position, travel direction (null = both),
   created/expiry time, source (`MANUAL`, `IMPORTED` reserved), optional note, author id (a local
