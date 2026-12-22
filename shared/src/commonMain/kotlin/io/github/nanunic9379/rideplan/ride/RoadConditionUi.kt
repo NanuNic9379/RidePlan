@@ -182,7 +182,7 @@ val RoadConditionItem.conditionKey: String
 
 // ---- words ------------------------------------------------------------------------------------
 
-private fun categoryRes(c: ConditionCategory): StringResource = when (c) {
+internal fun categoryRes(c: ConditionCategory): StringResource = when (c) {
     ConditionCategory.UNSPECIFIED -> Res.string.road_condition_cat_unspecified
     ConditionCategory.POTHOLE -> Res.string.road_condition_cat_pothole
     ConditionCategory.LOOSE_MATERIAL -> Res.string.road_condition_cat_loose
@@ -192,7 +192,7 @@ private fun categoryRes(c: ConditionCategory): StringResource = when (c) {
     ConditionCategory.OTHER -> Res.string.road_condition_cat_other
 }
 
-private fun severityRes(s: ConditionSeverity): StringResource = when (s) {
+internal fun severityRes(s: ConditionSeverity): StringResource = when (s) {
     ConditionSeverity.LOW -> Res.string.road_condition_sev_low
     ConditionSeverity.MEDIUM -> Res.string.road_condition_sev_medium
     ConditionSeverity.HIGH -> Res.string.road_condition_sev_high
@@ -433,7 +433,7 @@ private fun Fact(label: StringResource, value: String) {
 }
 
 @Composable
-private fun Tag(text: String, strong: Boolean) {
+internal fun Tag(text: String, strong: Boolean) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = Radius.Tag,

@@ -203,6 +203,24 @@ itself (progress, then the trip starts), waiting for Wi-Fi (with "Download on mo
 point, Cancel). A sheet with time, distance, arrival and the mode (Fast, Balanced, Curvy) shows only when
 there is something to choose. Place names stay on the phone. The decision logic is `QuickTripFlow`.
 
+## Road report data: export and import (#739)
+
+Settings, Riding, under "Road condition reports" (only while they are on): a "Road report data" page with the
+counts (live, finished, imported) and two buttons, laid out like Backup. It is not part of the profile backup.
+
+- **Export** opens a sheet. Default: live reports the rider made. Finished reports, reports imported from others
+  and notes are opt-in. The rider id and the reviews are never written, and no ride track. Positions stay exact
+  (the sheet warns about reports made near home or a garage). The file name (`road-reports-YYYY-MM-DD.json`) and
+  size are shown before "Share..." (system share sheet, same route as GPX) or "Save to file" (document picker).
+- **Import** reads a file, shows a preview (to add, already on the phone, expired, unreadable) and writes nothing
+  until the rider taps Import; an Undo snackbar follows. Imported reports get source Imported and confidence 40%,
+  never count as a confirmation, and keep their expiry (never longer than a new report of that kind).
+- **Skipped**: same id; same category within 30 m with a compatible heading (same tolerance as route matching);
+  expired or finished; unreadable entries (counted). The store cap of 2,000 holds: finished reports on the phone
+  make room first, the rest is left out.
+- **Errors**: nothing to export, not a road reports file, file from a newer format, nothing new to import. None
+  changes data.
+
 ## Planned, not shipped
 
 Listed in the README and in the issues; none of these should be read as available:

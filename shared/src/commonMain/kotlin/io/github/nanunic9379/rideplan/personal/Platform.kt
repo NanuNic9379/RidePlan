@@ -118,6 +118,8 @@ class PlatformActions(
     val photoSpotPhotos: PhotoSpotPhotos? = null,
     /** Launcher widgets (#643); null = not offered (iOS for now). */
     val homeWidgets: HomeWidgetActions? = null,
+    /** Save and pick a road reports file (#739); null = only sharing is offered. */
+    val roadReportFiles: RoadReportFileActions? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)
@@ -404,4 +406,17 @@ class RideReportActions(
     val openExisting: (name: String) -> Unit,
     /** Shares the matching PDF from the configured folder. */
     val shareExisting: (name: String) -> Unit,
+)
+
+/** A file the rider chose to import: its [name] and its [text] (read up to a safe size). */
+class PickedFile(val name: String, val text: String)
+
+/**
+ * Files for the road report export and import (#739), both through the system document picker so
+ * RidePlan needs no storage permission. [save]: the rider chooses where; [done] says whether it was
+ * written. [pick]: [done] gets null when the rider cancelled.
+ */
+class RoadReportFileActions(
+    val save: (name: String, text: String, done: (Boolean) -> Unit) -> Unit,
+    val pick: (done: (PickedFile?) -> Unit) -> Unit,
 )

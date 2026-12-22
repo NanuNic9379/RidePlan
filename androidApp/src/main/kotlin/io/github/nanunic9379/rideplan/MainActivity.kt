@@ -59,6 +59,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import io.github.nanunic9379.rideplan.profile.BackupActions
+import io.github.nanunic9379.rideplan.route.RoadConditionExchange
 import io.github.nanunic9379.rideplan.profile.BackupNotice
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.ProfileStore
@@ -71,7 +72,9 @@ import io.github.nanunic9379.rideplan.route.MotorwayCountries
 import io.github.nanunic9379.rideplan.personal.LanguageActions
 import io.github.nanunic9379.rideplan.personal.MapDataActions
 import io.github.nanunic9379.rideplan.personal.Links
+import io.github.nanunic9379.rideplan.personal.PickedFile
 import io.github.nanunic9379.rideplan.personal.PlatformActions
+import io.github.nanunic9379.rideplan.personal.RoadReportFileActions
 import io.github.nanunic9379.rideplan.personal.CrashReportActions
 import io.github.nanunic9379.rideplan.personal.ProblemReport
 import io.github.nanunic9379.rideplan.personal.MediaAccessActions
@@ -339,6 +342,54 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Road report export and import (#739): the system document picker, no storage permission. */
+    private var roadReportText: String? = null
+    private var roadReportSaved: ((Boolean) -> Unit)? = null
+    private var roadReportPicked: ((PickedFile?) -> Unit)? = null
+
+    private val saveRoadReports = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val text = roadReportText
+        val done = roadReportSaved
+        roadReportText = null
+        roadReportSaved = null
+        if (uri == null || text == null) return@registerForActivityResult
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) } }.isSuccess
+            }
+            done?.invoke(ok)
+        }
+    }
+
+    private val pickRoadReports = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val done = roadReportPicked
+        roadReportPicked = null
+        if (uri == null || done == null) return@registerForActivityResult
+        lifecycleScope.launch {
+            val picked = withContext(Dispatchers.IO) {
+                runCatching {
+                    // A file is untrusted input: read at most a little more than the largest one accepted.
+                    val limit = RoadConditionExchange.MAX_FILE_CHARS + 1
+                    val bytes = contentResolver.openInputStream(uri)!!.use { input ->
+                        val out = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        while (out.size() < limit) {
+                            val n = input.read(buffer, 0, minOf(buffer.size, limit - out.size()))
+                            if (n < 0) break
+                            out.write(buffer, 0, n)
+                        }
+                        out.toByteArray()
+                    }
+                    val name = contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: "road-reports.json"
+                    PickedFile(name, bytes.decodeToString())
+                }.getOrNull()
+            }
+            // A file that cannot be read at all is handled like one that is not a road reports file.
+            done(picked ?: PickedFile("road-reports.json", ""))
+        }
+    }
+
     /** "Export all rides" (#21): one .zip with a GPX per ride, where the user chooses. */
     private val exportRides = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -600,6 +651,17 @@ class MainActivity : ComponentActivity() {
                 model = ProblemReport.model(Build.MANUFACTURER, Build.MODEL),
             ),
             exportAll = { exportRides.launch("rideplan-rides.zip") },
+            roadReportFiles = RoadReportFileActions(
+                save = { name, text, done ->
+                    roadReportText = text
+                    roadReportSaved = done
+                    saveRoadReports.launch(name)
+                },
+                pick = { done ->
+                    roadReportPicked = done
+                    pickRoadReports.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                },
+            ),
             language = if (Build.VERSION.SDK_INT >= 33) languageActions() else null,
             mapData = MapDataActions(
                 list = { router.mapData() },
@@ -1237,7 +1299,11 @@ class MainActivity : ComponentActivity() {
             val send = if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
             else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
             send.apply {
-                type = if (files.all { it.first.endsWith(".csv") }) "text/csv" else "application/gpx+xml"
+                type = when {
+                    files.all { it.first.endsWith(".csv") } -> "text/csv"
+                    files.all { it.first.endsWith(".json") } -> "application/json"
+                    else -> "application/gpx+xml"
+                }
                 clipData = ClipData.newRawUri(null, uris[0]).also { clip -> uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) } }
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }

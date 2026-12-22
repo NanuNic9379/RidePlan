@@ -53,6 +53,9 @@ import io.github.nanunic9379.rideplan.resources.cheap_fuel_switch
 import io.github.nanunic9379.rideplan.resources.prices_auto_help
 import io.github.nanunic9379.rideplan.resources.prices_auto_switch
 import io.github.nanunic9379.rideplan.resources.privacy_title
+import io.github.nanunic9379.rideplan.resources.road_data_help
+import io.github.nanunic9379.rideplan.resources.road_data_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_road_data
 import io.github.nanunic9379.rideplan.resources.raw_ride_text
 import io.github.nanunic9379.rideplan.resources.raw_ride_toggle
 import io.github.nanunic9379.rideplan.resources.reduce_motion_text
@@ -188,6 +191,10 @@ object SettingEntries {
         "road_reports_voice", SettingsSection.RIDING, Res.string.road_reports_voice_title, Res.string.road_reports_voice_note,
         toggle = switchOf({ it.roadConditionVoice }) { copy(roadConditionVoice = it) },
     )
+    val RoadReportData = SettingEntry(
+        "road_report_data", SettingsSection.RIDING, Res.string.road_data_title, Res.string.road_data_help, Res.string.settings_syn_road_data,
+        page = Dest.RoadReportData,
+    )
     val TrackMode = SettingEntry("track_mode", SettingsSection.RIDING, Res.string.track_mode_title, Res.string.track_mode_switch_sub, Res.string.settings_syn_track_mode)
     val AutoRecenter = SettingEntry(
         "auto_recenter", SettingsSection.RIDING, Res.string.auto_recenter_title, Res.string.auto_recenter_text, Res.string.settings_syn_auto_recenter,
@@ -307,7 +314,7 @@ object SettingEntries {
     val Moderation = SettingEntry("moderation", SettingsSection.PEOPLE, Res.string.moderation_title, null, Res.string.settings_syn_moderation, page = Dest.Moderation) { it?.nostr != null }
 
     val all: List<SettingEntry> = listOf(
-        AutoRide, Emergency, BreakReminder, Hairpin, Ztl, AverageSpeed, RoadReports, RoadReportsVoice, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideLayouts, Pip, Voice, NowPlaying,
+        AutoRide, Emergency, BreakReminder, Hairpin, Ztl, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideLayouts, Pip, Voice, NowPlaying,
         Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Toll, Prices, CheapFuel, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,

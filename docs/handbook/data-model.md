@@ -52,6 +52,11 @@ Step 1 of Road Intelligence (#623): manual, offline, no backend, no automatic re
   riders' opinions picks CONFIRMED, DISPUTED or back to ACTIVE; RESOLVED and EXPIRED are final.
 - **Confidence** (0..1): 0.5 manual (0.4 imported, 0.3 to-complete), +0.15 per other rider confirming,
   -0.2 per other rider disputing. The author confirming their own report changes nothing.
+- **Export/import file** (#739, `RoadConditionExchange`): the same JSON as the local store, version 1, plus
+  `format: "rideplan.road-conditions"` and `exportedAt`. The local store file now carries the marker too (older
+  files without it still load). Export removes `authorId` and `reviews` always, `note` unless asked. Import
+  requires the marker, rejects a newer `version`, skips bad entries, and stores reports as `IMPORTED`, `ACTIVE`,
+  no author, no reviews, expiry capped at a fresh report's default, creation time not in the future.
 - **Matching to a route** (`RoadConditionsAlong`, #734): a live report within 30 m of the route line whose
   direction fits the way the route passes it (60 degrees tolerance, as for speed cameras) is returned with
   its metres along the route. `merge` puts these, the OSM unpaved stretches (`RoadSurfaces`) and the banned

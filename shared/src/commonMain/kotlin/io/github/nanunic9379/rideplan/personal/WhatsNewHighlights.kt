@@ -70,6 +70,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_866_average_speed
 import io.github.nanunic9379.rideplan.resources.whats_new_867_widget_redesign
 import io.github.nanunic9379.rideplan.resources.whats_new_868_cheap_fuel
 import io.github.nanunic9379.rideplan.resources.whats_new_870_quick_trips
+import io.github.nanunic9379.rideplan.resources.whats_new_872_road_report_data
 import io.github.nanunic9379.rideplan.resources.whats_new_869_maintenance_card
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
@@ -475,6 +476,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             870,
             listOf(Highlight(AppIcons.Pin, Res.string.whats_new_870_quick_trips)),
+        ),
+        // Export and import of road condition reports from Settings, Riding: no rider id, imported ones at 40% confidence, undo (#739).
+        WhatsNewRelease(
+            872,
+            listOf(Highlight(AppIcons.Document, Res.string.whats_new_872_road_report_data)),
         ),
     )
 

@@ -6,10 +6,16 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 
-/** The file of road conditions on the phone: a [version] and the reports. New fields always have a default. */
+/**
+ * The file of road conditions on the phone, and the file riders export (#739): a [format] marker
+ * (so a random JSON file is rejected quickly), a [version] and the reports. [exportedAt] is only
+ * set in an exported file. New fields always have a default.
+ */
 @Serializable
 data class RoadConditionFile(
+    val format: String = RoadConditionStore.FORMAT,
     val version: Int = RoadConditionStore.CURRENT_VERSION,
+    val exportedAt: Long? = null,
     val conditions: List<RoadCondition> = emptyList(),
 )
 
@@ -34,6 +40,27 @@ class RoadConditionStore(
     /** Adds several at once (one write); same ids replace. */
     fun addAll(items: List<RoadCondition>) = change { list -> list.filter { o -> items.none { it.id == o.id } } + items }
 
+    /**
+     * Adds imported reports (#739) without going over [MAX_STORED]: when there is no room the oldest
+     * finished reports go first, then what does not fit is left out. Same ids replace. Returns what
+     * was [Placed.added] and what had to be [Placed.evicted] (so an undo can put it back).
+     */
+    fun addWithinCap(items: List<RoadCondition>): Placed {
+        val fresh = items.distinctBy { it.id }
+        val replaced = conditions.filter { o -> fresh.any { it.id == o.id } }
+        val kept = conditions.filter { o -> fresh.none { it.id == o.id } }
+        val over = kept.size + fresh.size - MAX_STORED
+        val evicted = if (over > 0) kept.filter { !it.status.isLive }.sortedBy { it.finishedAt ?: it.createdAt }.take(over) else emptyList()
+        val room = MAX_STORED - (kept.size - evicted.size)
+        val added = fresh.take(room.coerceAtLeast(0))
+        if (added.isEmpty() && evicted.isEmpty()) return Placed(emptyList(), emptyList(), replaced)
+        change { _ -> kept.filter { k -> evicted.none { it.id == k.id } } + added }
+        return Placed(added, evicted, replaced)
+    }
+
+    /** What [addWithinCap] did. */
+    data class Placed(val added: List<RoadCondition>, val evicted: List<RoadCondition>, val replaced: List<RoadCondition>)
+
     /** Applies [block] to the condition [id]; a null result or an unknown id changes nothing. Returns whether it changed. */
     fun update(id: String, block: (RoadCondition) -> RoadCondition?): Boolean {
         val old = conditions.firstOrNull { it.id == id } ?: return false
@@ -44,6 +71,9 @@ class RoadConditionStore(
     }
 
     fun remove(id: String) = change { list -> list.filter { it.id != id } }
+
+    /** Removes several at once (one write). */
+    fun removeAll(ids: Set<String>) = change { list -> list.filter { it.id !in ids } }
 
     /** Live reports at the moment of the call. */
     fun live(): List<RoadCondition> = conditions.filter { it.isLive(now()) }
@@ -67,7 +97,7 @@ class RoadConditionStore(
         val fresh = block(conditions)
         if (fresh == conditions) return
         conditions = fresh
-        write(encode(RoadConditionFile(CURRENT_VERSION, fresh)))
+        write(encode(RoadConditionFile(version = CURRENT_VERSION, conditions = fresh)))
     }
 
     private fun load(): List<RoadCondition> {
@@ -85,6 +115,9 @@ class RoadConditionStore(
 
     companion object {
         const val CURRENT_VERSION = 1
+
+        /** The marker every road-reports file carries (#739). */
+        const val FORMAT = "rideplan.road-conditions"
         const val MAX_STORED = 2000
         const val KEEP_FINISHED_DAYS = 30
 
@@ -107,6 +140,9 @@ class RoadConditionStore(
         private val STEPS: Map<Int, (JsonObject) -> JsonObject> = mapOf(
             0 to { o -> o },
         )
+
+        /** An object of an older [from] version brought up to [CURRENT_VERSION] (a newer one is returned as it is). */
+        internal fun upgrade(file: JsonObject, from: Int): JsonObject = migrate(file, from, CURRENT_VERSION, STEPS)
 
         /** Runs the [steps] from [from] up to [to], setting the version at the end; a newer file is returned as it is. */
         internal fun migrate(file: JsonObject, from: Int, to: Int, steps: Map<Int, (JsonObject) -> JsonObject>): JsonObject {
