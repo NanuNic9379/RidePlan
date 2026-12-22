@@ -2916,6 +2916,90 @@
     <string name="road_reports_voice_title">Straßenzustand ansagen</string>
     <string name="road_reports_voice_note">Standardmäßig aus: Die Warnung voraus erscheint nur auf dem Bildschirm.</string>
     <string name="settings_syn_road_reports">Schlagloch, Öl, Split, Baustelle, Gefahr, Meldung, Straßenzustand, nass</string>
+    <string name="road_data_title">Daten der Straßenmeldungen</string>
+    <string name="road_data_help">Deine Meldungen exportieren oder importieren</string>
+    <string name="settings_syn_road_data">exportieren, importieren, teilen, Schlagloch, Meldungen, Datei, json, Sicherung</string>
+    <string name="road_data_live">aktiv</string>
+    <string name="road_data_finished">beendet</string>
+    <string name="road_data_imported">importiert</string>
+    <string name="road_data_privacy">Die Meldungen bleiben auf deinem Handy. Es wird nichts gesendet, bis du eine Datei teilst.</string>
+    <string name="road_data_export">Meldungen exportieren</string>
+    <string name="road_data_import">Aus Datei importieren</string>
+    <string name="road_data_footer">Beendete Meldungen werden 30 Tage nach ihrem Ende entfernt. Die neuesten 2.000 bleiben erhalten.</string>
+    <string name="road_data_latest">Zuletzt importiert</string>
+    <string name="road_data_reported">Gemeldet am %1$s · läuft ab am %2$s</string>
+    <string name="road_data_confidence">Verlässlichkeit %1$s</string>
+    <string name="road_data_source_imported">Importiert</string>
+    <string name="road_export_title">Straßenmeldungen exportieren</string>
+    <string name="road_export_which">Welche Meldungen</string>
+    <string name="road_export_live">Aktive Meldungen</string>
+    <string name="road_export_all">Alle, auch beendete</string>
+    <string name="road_export_imported">Von anderen importierte Meldungen einschließen</string>
+    <string name="road_export_imported_off">Aus: nur deine eigenen</string>
+    <string name="road_export_imported_on">An: auch Meldungen aus einer Datei</string>
+    <string name="road_export_contents">Was in der Datei steht</string>
+    <string name="road_export_notes">Notizen</string>
+    <string name="road_export_notes_sub">Freitext kann mehr verraten, als du willst</string>
+    <string name="road_export_fixed">Keine Fahrer-ID, keine Bewertungen, keine Fahrtspur. Die Positionen bleiben genau.</string>
+    <string name="road_export_home">Eine Meldung nahe deinem Zuhause oder einer Garage zeigt genau, wo sie liegt.</string>
+    <string name="road_export_size">etwa %1$d KB</string>
+    <string name="road_export_share">Teilen…</string>
+    <string name="road_export_save">In Datei speichern</string>
+    <string name="road_export_saved">Meldungen gespeichert</string>
+    <string name="road_export_save_failed">Die Datei konnte nicht gespeichert werden</string>
+    <string name="road_import_title">Straßenmeldungen importieren</string>
+    <string name="road_import_added">werden hinzugefügt</string>
+    <string name="road_import_dups">schon auf diesem Handy</string>
+    <string name="road_import_expired">abgelaufen, übersprungen</string>
+    <string name="road_import_unreadable">unlesbar, übersprungen</string>
+    <string name="road_import_preview">Vorschau</string>
+    <string name="road_import_more">und %1$d weitere</string>
+    <string name="road_import_note">Als Importiert hinzugefügt, Verlässlichkeit %1$s. Sie zählen nie als Bestätigung deiner Meldungen.</string>
+    <string name="road_import_over">%1$d weitere passen nicht: Das Handy behält die neuesten 2.000.</string>
+    <string name="road_import_cancel">Abbrechen</string>
+    <string name="road_import_done">%1$d importiert · %2$d doppelt · %3$d übersprungen</string>
+    <string name="road_empty_title">Noch keine Meldungen zum Exportieren</string>
+    <string name="road_empty_text">Meldungen, die du unterwegs speicherst, erscheinen hier. Abgelaufene werden nicht exportiert.</string>
+    <string name="road_wrong_title">Das ist keine Datei mit Straßenmeldungen</string>
+    <string name="road_wrong_text">RidePlan konnte sie nicht lesen. Wähle eine Datei, die aus Daten der Straßenmeldungen exportiert wurde.</string>
+    <string name="road_wrong_again">Andere Datei wählen</string>
+    <string name="road_newer_title">Von einem neueren RidePlan erstellt</string>
+    <string name="road_newer_text">Diese Datei nutzt Format v%1$d. Aktualisiere RidePlan, um sie zu importieren. Es wurde nichts geändert.</string>
+    <string name="road_none_title">Nichts zu importieren</string>
+    <string name="road_none_other">Keine Meldung dieser Datei kann hinzugefügt werden. Es wurde nichts geändert.</string>
+    <string name="whats_new_872_road_report_data">Daten der Straßenmeldungen: In Einstellungen, Unterwegs, unter Meldungen zum Straßenzustand, kannst du deine Meldungen jetzt in eine Datei exportieren und wieder importieren, zum Beispiel auf einem neuen Handy. Die Datei enthält nie deine Fahrer-ID, Bewertungen oder Fahrtspur, Notizen nur, wenn du sie einschaltest. Importierte Meldungen sind als Importiert mit 40 % Verlässlichkeit markiert und zählen nie als Bestätigung. Doppelte und abgelaufene werden übersprungen, und du kannst einen Import rückgängig machen.</string>
+    <plurals name="road_data_count">
+        <item quantity="one">%1$d Meldung auf diesem Handy</item>
+        <item quantity="other">%1$d Meldungen auf diesem Handy</item>
+    </plurals>
+    <plurals name="road_data_count_change">
+        <item quantity="one">%1$d → %2$d Meldung auf diesem Handy</item>
+        <item quantity="other">%1$d → %2$d Meldungen auf diesem Handy</item>
+    </plurals>
+    <plurals name="road_export_live_sub">
+        <item quantity="one">%1$d Meldung, die noch aktiv ist</item>
+        <item quantity="other">%1$d Meldungen, die noch aktiv sind</item>
+    </plurals>
+    <plurals name="road_export_all_sub">
+        <item quantity="one">%1$d Meldung</item>
+        <item quantity="other">%1$d Meldungen</item>
+    </plurals>
+    <plurals name="road_export_file_info">
+        <item quantity="one">RidePlan-Straßenmeldungen, Format v1 · %1$d Meldung · %2$s</item>
+        <item quantity="other">RidePlan-Straßenmeldungen, Format v1 · %1$d Meldungen · %2$s</item>
+    </plurals>
+    <plurals name="road_import_exported">
+        <item quantity="one">Exportiert am %2$s · Format v%3$d · %1$d Meldung</item>
+        <item quantity="other">Exportiert am %2$s · Format v%3$d · %1$d Meldungen</item>
+    </plurals>
+    <plurals name="road_import_button">
+        <item quantity="one">%1$d Meldung importieren</item>
+        <item quantity="other">%1$d Meldungen importieren</item>
+    </plurals>
+    <plurals name="road_none_text">
+        <item quantity="one">Die eine Meldung in dieser Datei ist abgelaufen oder schon auf diesem Handy.</item>
+        <item quantity="other">Alle %1$d Meldungen in dieser Datei sind abgelaufen oder schon auf diesem Handy.</item>
+    </plurals>
     <string name="whats_new_867_widget_redesign">Neues Startbildschirm-Widget: klarere Kopfzeile mit dem RidePlan-Zeichen, Symbole und größere Beschriftungen, hell und dunkel. Neues Kraftstoff-Preset mit sicherer Reichweite, Kraftstoff und geschätzten Kosten der nächsten Tour, ob ein Tankstopp nötig ist und den km seit dem letzten Tanken (tippe beim Navigieren auf Getankt). Benutzerdefiniert startet mit einer fertigen Mischung und zeigt „+ Hinzufügen“ in leeren Feldern. Nur Zahlen: keine Orte.</string>
     <string name="whats_new_871_road_reports">Meldungen zum Straßenzustand: Mit der Schaltfläche Melden im Ride Display speicherst du Schlagloch, Öl oder Baustelle mit einem Tipp. Sie bleiben auf deinem Handy, zeigen Quelle, Verlässlichkeit und Ablauf, erscheinen auf der Karte und im Fahrtenblatt und warnen dich, wenn du dort wieder fährst. Schalter unter Einstellungen, Unterwegs.</string>
     <string name="cheap_fuel_switch">Günstigste Tankstopps</string>

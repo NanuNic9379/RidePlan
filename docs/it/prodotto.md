@@ -149,6 +149,20 @@ minuti, il consumo all'ora.
 - La scelta delle strade con curve si basa su un punteggio approssimativo per strada in Valhalla; il
   confronto sul campo con Kurviger è ancora aperto (#75).
 
+## Dati delle segnalazioni: esporta e importa (#739)
+
+Impostazioni, In sella, sotto "Segnalazioni sullo stato della strada" (solo se attive): la pagina "Dati delle
+segnalazioni" con i conteggi (attive, concluse, importate) e due pulsanti, come in Backup. Non fa parte del backup del profilo.
+
+- **Esporta**: di default le segnalazioni attive fatte dal pilota. Concluse, importate da altri e note sono opzionali.
+  Id del pilota e conferme non finiscono mai nel file, né la traccia del giro. Le posizioni restano esatte (la
+  schermata avvisa per le segnalazioni fatte vicino a casa o al garage). Nome e dimensione del file (`road-reports-AAAA-MM-GG.json`)
+  si vedono prima di "Condividi..." o "Salva su file".
+- **Importa**: anteprima (da aggiungere, già presenti, scadute, illeggibili), nulla viene scritto finché non tocchi
+  Importa; poi uno snackbar con Annulla. Le importate hanno fonte Importata e affidabilità 40%, non contano mai come conferma.
+- **Saltate**: stesso id; stessa categoria entro 30 m con direzione compatibile; scadute o concluse; voci illeggibili (contate).
+  Il limite di 2.000 resta: le concluse sul telefono fanno posto per prime.
+
 ## In programma, non disponibile
 
 Nessuna di queste funzioni va considerata disponibile:

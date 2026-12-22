@@ -2917,6 +2917,90 @@
     <string name="road_reports_voice_title">Say road condition warnings</string>
     <string name="road_reports_voice_note">Off by default: the warning ahead is only shown on screen.</string>
     <string name="settings_syn_road_reports">pothole, oil, gravel, roadworks, hazard, report, road condition, wet</string>
+    <string name="road_data_title">Road report data</string>
+    <string name="road_data_help">Export or import your reports</string>
+    <string name="settings_syn_road_data">export, import, share, pothole, reports, file, json, backup</string>
+    <string name="road_data_live">live</string>
+    <string name="road_data_finished">finished</string>
+    <string name="road_data_imported">imported</string>
+    <string name="road_data_privacy">Reports stay on your phone. Nothing is sent anywhere until you choose to share a file.</string>
+    <string name="road_data_export">Export reports</string>
+    <string name="road_data_import">Import from file</string>
+    <string name="road_data_footer">Finished reports are removed 30 days after they end. The newest 2,000 are kept.</string>
+    <string name="road_data_latest">Latest imported</string>
+    <string name="road_data_reported">Reported %1$s · expires %2$s</string>
+    <string name="road_data_confidence">Confidence %1$s</string>
+    <string name="road_data_source_imported">Imported</string>
+    <string name="road_export_title">Export road reports</string>
+    <string name="road_export_which">Which reports</string>
+    <string name="road_export_live">Live reports</string>
+    <string name="road_export_all">All, including finished</string>
+    <string name="road_export_imported">Include reports imported from others</string>
+    <string name="road_export_imported_off">Off: only the ones you made</string>
+    <string name="road_export_imported_on">On: also reports that came from a file</string>
+    <string name="road_export_contents">What goes in the file</string>
+    <string name="road_export_notes">Notes</string>
+    <string name="road_export_notes_sub">Free text can say more than you mean to</string>
+    <string name="road_export_fixed">No rider id, no reviews, no ride track. Positions stay exact.</string>
+    <string name="road_export_home">A report made near your home or a garage shows exactly where it is.</string>
+    <string name="road_export_size">about %1$d KB</string>
+    <string name="road_export_share">Share…</string>
+    <string name="road_export_save">Save to file</string>
+    <string name="road_export_saved">Road reports saved</string>
+    <string name="road_export_save_failed">Could not save the file</string>
+    <string name="road_import_title">Import road reports</string>
+    <string name="road_import_added">will be added</string>
+    <string name="road_import_dups">already on this phone</string>
+    <string name="road_import_expired">expired, skipped</string>
+    <string name="road_import_unreadable">unreadable, skipped</string>
+    <string name="road_import_preview">Preview</string>
+    <string name="road_import_more">and %1$d more</string>
+    <string name="road_import_note">Added as Imported, confidence %1$s. They never count as a confirmation of yours.</string>
+    <string name="road_import_over">%1$d more do not fit: the phone keeps the newest 2,000.</string>
+    <string name="road_import_cancel">Cancel</string>
+    <string name="road_import_done">%1$d imported · %2$d duplicates · %3$d skipped</string>
+    <string name="road_empty_title">No reports to export yet</string>
+    <string name="road_empty_text">Reports you save while riding show up here. Expired ones are not exported.</string>
+    <string name="road_wrong_title">This is not a road reports file</string>
+    <string name="road_wrong_text">RidePlan could not read it. Pick a file exported from Road report data.</string>
+    <string name="road_wrong_again">Choose another file</string>
+    <string name="road_newer_title">Made by a newer RidePlan</string>
+    <string name="road_newer_text">This file uses format v%1$d. Update RidePlan to import it. Nothing was changed.</string>
+    <string name="road_none_title">Nothing to import</string>
+    <string name="road_none_other">No report in this file can be added. Nothing was changed.</string>
+    <string name="whats_new_872_road_report_data">Road report data: in Settings, Riding, under Road condition reports, you can now export your reports to a file and import them back, for example on a new phone. The file never contains your rider id, reviews or ride track, and notes only if you switch them on. Imported reports are marked Imported with 40% confidence and never count as a confirmation. Duplicates and expired reports are skipped, and you can undo an import.</string>
+    <plurals name="road_data_count">
+        <item quantity="one">%1$d report on this phone</item>
+        <item quantity="other">%1$d reports on this phone</item>
+    </plurals>
+    <plurals name="road_data_count_change">
+        <item quantity="one">%1$d → %2$d report on this phone</item>
+        <item quantity="other">%1$d → %2$d reports on this phone</item>
+    </plurals>
+    <plurals name="road_export_live_sub">
+        <item quantity="one">%1$d report that is still active</item>
+        <item quantity="other">%1$d reports that are still active</item>
+    </plurals>
+    <plurals name="road_export_all_sub">
+        <item quantity="one">%1$d report</item>
+        <item quantity="other">%1$d reports</item>
+    </plurals>
+    <plurals name="road_export_file_info">
+        <item quantity="one">RidePlan road reports, format v1 · %1$d report · %2$s</item>
+        <item quantity="other">RidePlan road reports, format v1 · %1$d reports · %2$s</item>
+    </plurals>
+    <plurals name="road_import_exported">
+        <item quantity="one">Exported %2$s · format v%3$d · %1$d report</item>
+        <item quantity="other">Exported %2$s · format v%3$d · %1$d reports</item>
+    </plurals>
+    <plurals name="road_import_button">
+        <item quantity="one">Import %1$d report</item>
+        <item quantity="other">Import %1$d reports</item>
+    </plurals>
+    <plurals name="road_none_text">
+        <item quantity="one">The one report in this file has expired or is already on this phone.</item>
+        <item quantity="other">All %1$d reports in this file have expired or are already on this phone.</item>
+    </plurals>
     <string name="whats_new_867_widget_redesign">Home screen widget redesign: a clearer header with the RidePlan mark, icons and larger labels, light and dark. New Fuel preset with your safe range, the fuel and estimated cost of your next ride, whether it needs a refuel stop, and the km since your last refuel (tap Refueled while navigating). Custom starts with a ready mix and shows “+ Add” in empty slots. Numbers only: no places.</string>
     <string name="whats_new_871_road_reports">Road condition reports: a Report button on the Ride Display saves a pothole, oil or roadworks with one tap. Reports stay on your phone, show source, confidence and expiry, appear on the map and in the ride sheet, and warn you when you ride there again. Switches in Settings, Riding.</string>
     <string name="cheap_fuel_switch">Cheapest fuel stops</string>

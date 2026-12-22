@@ -105,7 +105,45 @@ class RoadConditionReporter(
         }
     }
 
+    /** How many reports are on the phone, for the "Road report data" page (#739). */
+    fun counts(): RoadReportCounts {
+        revision
+        val t = now()
+        val all = store.conditions
+        val live = all.count { it.isLive(t) }
+        return RoadReportCounts(total = all.size, live = live, finished = all.size - live, imported = all.count { it.source == ConditionSource.IMPORTED })
+    }
+
+    /** The file the rider would get with [options], for the file name and size shown before sharing. */
+    fun exportFile(options: ExportOptions): ExportFile = RoadConditionExchange.export(store.conditions, options, now())
+
+    /** How many reports [options] select, without building the file. */
+    fun exportCount(options: ExportOptions): Int = RoadConditionExchange.select(conditions, options, now()).size
+
+    /** Reads an import file and says what it would do; nothing is written. */
+    fun previewImport(text: String): ImportParse = RoadConditionExchange.preview(text, store.conditions, now())
+
+    /** Stores what [preview] found. The result is what an [undoImport] needs. */
+    fun importReports(preview: ImportPreview): ImportReceipt {
+        val placed = store.addWithinCap(preview.toAdd)
+        revision++
+        return ImportReceipt(placed.added, placed.evicted, preview.duplicates, preview.expired + preview.unreadable + preview.overCap)
+    }
+
+    /** Takes an import back: the added reports go, the finished ones that made room return. */
+    fun undoImport(receipt: ImportReceipt) {
+        store.removeAll(receipt.added.mapTo(HashSet()) { it.id })
+        if (receipt.evicted.isNotEmpty()) store.addAll(receipt.evicted)
+        revision++
+    }
+
     companion object {
         const val DOUBLE_TAP_MS = 3_000L
     }
 }
+
+/** What is on the phone: [live] and [finished] add up to [total]; [imported] are counted in both. */
+data class RoadReportCounts(val total: Int, val live: Int, val finished: Int, val imported: Int)
+
+/** What an import did: [duplicates] and [skipped] (expired, unreadable, no room) feed the snackbar. */
+data class ImportReceipt(val added: List<RoadCondition>, val evicted: List<RoadCondition>, val duplicates: Int, val skipped: Int)
