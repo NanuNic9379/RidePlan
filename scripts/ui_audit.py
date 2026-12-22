@@ -1596,7 +1596,7 @@ def open_outing(dev):
     dev.pause(3.0)
 
 
-def open_first_curve(dev, shot_lean=None, shot_list=None):
+def open_first_curve(dev, shot_lean=None, shot_list=None, index=0):
     """Outing page > Curve e piega > all curves > the first curve; lands on its detail."""
     tap_text(dev, T("lean_title"), mode="search")
     dev.pause(2.0)
@@ -1611,7 +1611,7 @@ def open_first_curve(dev, shot_lean=None, shot_list=None):
     row = find_all(dev.dump(), re.compile(r"\u00b0"), "search")
     if not row:
         raise LookupError("no curve row")
-    dev.tap_node(row[0], count=False)
+    dev.tap_node(row[min(index, len(row) - 1)], count=False)
     dev.pause(2.5)
 
 
@@ -1946,7 +1946,20 @@ def flow_ig_charts(dev, rep):
         dev.to_top()
         open_outing(dev)
         open_first_curve(dev)
-        hit, nodes = dev.scroll_to(T("curve_history_title"), mode="search", tries=8)
+        # Only a curve found again in other outings has a history: try the next curves of the list until one has it.
+        for idx in range(1, 9):
+            hit, nodes = dev.scroll_to(T("curve_history_title"), mode="search", tries=5)
+            if hit:
+                break
+            dev.back()
+            dev.pause(1.5)
+            row = find_all(dev.dump(), re.compile(r"\u00b0"), "search")
+            if idx >= len(row):
+                break
+            dev.tap_node(row[idx], count=False)
+            dev.pause(2.5)
+        else:
+            hit = None
         if not hit:
             raise LookupError("curve history chart not found")
         snap(dev, "curve_history_chart", 1.5)
@@ -1968,7 +1981,7 @@ def flow_ig_offline(dev, rep):
         dev.wait_for(T("ride_go"), 240, enabled=True, interval=3.0)  # the road data of the area is downloaded to calculate the route
         dev.pause(2.0)
         snap(dev, "offline_0_route_ready", 1.0)
-        tap_text(dev, T("nav_you"), mode="full")
+        dev.back()  # the route stays calculated: the road data of the area stays on the phone while the ride is open
         dev.pause(1.5)
         nav_settings(dev)
         dev.tap_label(T("settings_group_maps"), 10, count=False)
