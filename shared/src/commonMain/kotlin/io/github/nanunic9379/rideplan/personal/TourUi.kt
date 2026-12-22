@@ -112,6 +112,8 @@ import io.github.nanunic9379.rideplan.resources.tour_offline_title
 import io.github.nanunic9379.rideplan.resources.tour_open
 import io.github.nanunic9379.rideplan.resources.tour_outing_text
 import io.github.nanunic9379.rideplan.resources.tour_outing_title
+import io.github.nanunic9379.rideplan.resources.tour_photo_spots_text
+import io.github.nanunic9379.rideplan.resources.tour_photo_spots_title
 import io.github.nanunic9379.rideplan.resources.tour_plan_text
 import io.github.nanunic9379.rideplan.resources.tour_plan_title
 import io.github.nanunic9379.rideplan.resources.tour_progress
@@ -173,6 +175,7 @@ enum class TourStep(val key: String, val chapter: TourChapter, val target: TourT
     CRASH("crash", TourChapter.BASICS, null, null, TourMock.CRASH),
 
     LAYERS("layers", TourChapter.MORE, TourTarget.LAYERS, Page.MAP, null),
+    PHOTO_SPOTS("photo_spots", TourChapter.MORE, null, null, null),
     ROUTE_OPTIONS("route_options", TourChapter.MORE, null, null, TourMock.PLAN),
     KNOW("know", TourChapter.MORE, null, null, TourMock.RIDE_SHEET),
     WARNINGS("warnings", TourChapter.MORE, null, null, null),
@@ -269,6 +272,7 @@ private val TourStep.title: StringResource
         TourStep.KNOW -> Res.string.tour_know_title
         TourStep.WARNINGS -> Res.string.tour_warnings_title
         TourStep.FUEL -> Res.string.tour_fuel_title
+        TourStep.PHOTO_SPOTS -> Res.string.tour_photo_spots_title
         TourStep.WEATHER -> Res.string.tour_weather_title
         TourStep.DAYS -> Res.string.tour_days_title
         TourStep.OFFLINE -> Res.string.tour_offline_title
@@ -298,6 +302,7 @@ private val TourStep.text: StringResource
         TourStep.KNOW -> Res.string.tour_know_text
         TourStep.WARNINGS -> Res.string.tour_warnings_text
         TourStep.FUEL -> Res.string.tour_fuel_text
+        TourStep.PHOTO_SPOTS -> Res.string.tour_photo_spots_text
         TourStep.WEATHER -> Res.string.tour_weather_text
         TourStep.DAYS -> Res.string.tour_days_text
         TourStep.OFFLINE -> Res.string.tour_offline_text
@@ -327,6 +332,7 @@ private val TourStep.icon: ImageVector
         TourStep.KNOW -> AppIcons.Info
         TourStep.WARNINGS -> AppIcons.Shield
         TourStep.FUEL -> AppIcons.Fuel
+        TourStep.PHOTO_SPOTS -> AppIcons.PhotoSpotMarker
         TourStep.WEATHER -> AppIcons.Cloud
         TourStep.DAYS -> AppIcons.Calendar
         TourStep.OFFLINE -> AppIcons.Download

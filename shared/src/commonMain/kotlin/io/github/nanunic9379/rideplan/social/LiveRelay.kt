@@ -65,6 +65,9 @@ class LiveRelay(
     /** Valid events from any relay, each id once. Hot: only events arriving while collected are seen. */
     val events: SharedFlow<NostrEvent> = incoming.asSharedFlow()
 
+    /** How many collectors [events] has right now: the flow is hot, so tests wait for this before sending. */
+    internal val eventCollectors: StateFlow<Int> get() = incoming.subscriptionCount
+
     /** Relays with an open socket and the current subscription sent. */
     val connected: StateFlow<Set<String>> get() = connectedUrls.asStateFlow()
     private val connectedUrls = MutableStateFlow<Set<String>>(emptySet())

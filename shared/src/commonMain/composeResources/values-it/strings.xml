@@ -2577,4 +2577,6 @@
         <item quantity="one">%1$d mese dall'ultima volta</item>
         <item quantity="other">%1$d mesi dall'ultima volta</item>
     </plurals>
+    <string name="tour_photo_spots_title">Fotografi e luoghi con foto</string>
+    <string name="tour_photo_spots_text">Due tipi di segnaposto: blu è un fotografo che dice “sono qui”, con chi, dove e fino a quando. Viola è un luogo con una foto, che si vede sempre, dal telefono o da un link. Per aggiungerne uno: Impostazioni, Photo spot, Scegli un luogo sulla mappa. Ogni tipo ha il suo interruttore nei livelli della mappa.</string>
 </resources>
