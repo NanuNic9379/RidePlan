@@ -59,35 +59,16 @@ object GithubUpdater {
         // the app is closed, which would discard a completed background download.
         val dir = File(context.filesDir, "updates").apply { mkdirs() }
         val file = File(dir, release.apkName)
-        val partial = File(dir, "${release.apkName}.part")
         // One update at a time: older APKs and interrupted downloads are dropped.
-        dir.listFiles()?.forEach { if (it != file) it.delete() }
+        ApkStream.clearOthers(dir, file)
         val conn = open(release.apkUrl)
-        val actual: String
         try {
             if (conn.responseCode != HttpURLConnection.HTTP_OK) throw UpdateException(UpdateError.DOWNLOAD_HTTP, "HTTP ${conn.responseCode}")
             val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.size
-            actual = conn.inputStream.use { input ->
-                partial.outputStream().use { output -> ApkStream.copyHashed(input, output, total, onProgress) }
-            }
+            return conn.inputStream.use { input -> ApkStream.store(input, file, release.sha256, total, onProgress) }
         } finally {
             conn.disconnect()
         }
-        try {
-            ApkStream.requireChecksum(actual, release.sha256)
-        } catch (e: UpdateException) {
-            partial.delete()
-            throw e
-        }
-        if (file.exists() && !file.delete()) {
-            partial.delete()
-            throw IOException("Could not replace downloaded APK")
-        }
-        if (!partial.renameTo(file)) {
-            partial.delete()
-            throw IOException("Could not finalize downloaded APK")
-        }
-        return file
     }
 
     /** Hands the APK to Android. The system asks for confirmation (see [InstallResultReceiver]). */
