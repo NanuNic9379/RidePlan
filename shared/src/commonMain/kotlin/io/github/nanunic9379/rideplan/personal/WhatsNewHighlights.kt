@@ -73,6 +73,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_872_road_report_data
 import io.github.nanunic9379.rideplan.resources.whats_new_869_maintenance_card
 import io.github.nanunic9379.rideplan.resources.whats_new_870_quick_trips
 import io.github.nanunic9379.rideplan.resources.whats_new_871_road_reports
+import io.github.nanunic9379.rideplan.resources.whats_new_873_report_files
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
@@ -487,6 +488,12 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             872,
             listOf(Highlight(AppIcons.Document, Res.string.whats_new_872_road_report_data)),
+        ),
+        // Ride reports: GPX and ZIP next to the PDF in the chosen folder, folder error, cloud guidance (#761).
+        WhatsNewRelease(
+            873,
+            listOf(Highlight(AppIcons.Document, Res.string.whats_new_873_report_files)),
+
         ),
     )
 

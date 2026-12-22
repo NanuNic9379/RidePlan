@@ -1339,7 +1339,7 @@
     <string name="tour_stats_title">Statistiche e andamento</string>
     <string name="tour_stats_text">In Tu, i tre riquadri aprono le tue statistiche: km mese per mese e come cambia la tua guida da un'uscita all'altra. Filtra per moto o fondo. Il widget di RidePlan per la schermata Home mostra anche questi numeri: attivalo in Impostazioni, Persone e privacy, poi aggiungilo dal launcher.</string>
     <string name="tour_report_title">Resoconto PDF del giro</string>
-    <string name="tour_report_text">Alla fine di una navigazione RidePlan può creare un PDF con distanza, tempi e ogni curva. Viene creato sul telefono e non va da nessuna parte se non lo condividi.</string>
+    <string name="tour_report_text">Alla fine di una navigazione RidePlan può creare un PDF con distanza, tempi e ogni curva. Viene creato sul telefono e non va da nessuna parte se non lo condividi. Con Sempre può salvare anche il GPX e uno ZIP nella tua cartella; per Google Drive o Dropbox usa Condividi.</string>
     <string name="tour_crash_title">Allarme caduta</string>
     <string name="tour_crash_text">Mentre navighi, RidePlan può avvisare i contatti che scegli se rileva una caduta. Prima un conto alla rovescia e un grande pulsante Sto bene ti permettono di fermarlo. Lo attivi in Impostazioni, In sella, Allarme caduta.</string>
     <string name="tour_show_more">Mostra altre funzioni</string>
@@ -1494,6 +1494,22 @@
     <string name="report_keep_text">Curve e piega di ogni giro restano nel diario, per confrontare i giri. Spento: il diario tiene solo la strada e i tempi. Puoi sempre cambiarlo alla fine di ogni giro.</string>
     <string name="report_folder">Cartella dei report</string>
     <string name="report_folder_none">Non ancora scelta</string>
+    <string name="report_ready_cloud">Google Drive o Dropbox? Tocca Condividi e scegli l’app.</string>
+    <string name="report_folder_error_title">Android non permette questa cartella</string>
+    <string name="report_folder_error_text">Le app non possono scrivere in Download, nella radice della memoria o nella radice di una scheda SD. Scegli invece una sottocartella, per esempio Documents/RidePlan.</string>
+    <string name="report_folder_error_hint">Il report continuerà a chiedertelo finché non scegli una cartella.</string>
+    <string name="report_folder_error_later">Non ora</string>
+    <string name="report_folder_error_choose">Scegli cartella</string>
+    <string name="report_save_what">Cosa salvare</string>
+    <string name="report_save_pdf">Report PDF</string>
+    <string name="report_save_pdf_note">Sempre salvato</string>
+    <string name="report_save_gpx">Traccia GPX</string>
+    <string name="report_save_gpx_note">Le tue zone private vengono tagliate</string>
+    <string name="report_save_zip">ZIP con tutto</string>
+    <string name="report_save_zip_note">PDF e GPX in un solo file</string>
+    <string name="report_cloud_title">Archiviazione cloud</string>
+    <string name="report_cloud_share">Google Drive e Dropbox non si possono scegliere come cartella. Usa Condividi nella finestra del report.</string>
+    <string name="report_cloud_sync">Per la sincronizzazione automatica nel cloud, fai copiare questa cartella a Syncthing o FolderSync.</string>
     <string name="report_pdf_summary">Riepilogo</string>
     <string name="report_pdf_track">La strada percorsa</string>
     <string name="report_pdf_curves">Curve</string>
@@ -2068,7 +2084,7 @@
     <string name="settings_syn_privacy">backup, esporta, elimina, dati, gdpr, posizione</string>
     <string name="settings_syn_raw_ride">tracciato gps, debug, segnalazione, dati grezzi</string>
     <string name="settings_syn_reduce_motion">animazioni, transizioni, accessibilità, movimento</string>
-    <string name="settings_syn_report">pdf, esporta, riepilogo, fine giro</string>
+    <string name="settings_syn_report">pdf, gpx, zip, esporta, riepilogo, fine giro, cartella, cloud, drive, dropbox, nextcloud, syncthing</string>
     <string name="settings_syn_route_diff">lunghezza diversa, giro condiviso, qr, link</string>
     <string name="settings_syn_sheet_roads">sterrato, ghiaia, fuoristrada, strade a pedaggio</string>
     <string name="settings_syn_sunset">buio, notte, tramonto, crepuscolo, luce</string>
@@ -3002,6 +3018,7 @@
     </plurals>
     <string name="whats_new_867_widget_redesign">Widget per la Home rinnovato: intestazione più chiara con il logo RidePlan, icone ed etichette più grandi, chiaro e scuro. Nuovo preset Carburante con autonomia sicura, carburante e costo stimato del prossimo giro, se serve una sosta e i km dall’ultimo rifornimento (tocca Fatto il pieno durante la navigazione). Personalizzato parte con un mix pronto e mostra “+ Aggiungi” nei riquadri vuoti. Solo numeri: nessun luogo.</string>
     <string name="whats_new_871_road_reports">Segnalazioni sullo stato della strada: un pulsante Segnala nel Ride Display salva con un tocco una buca, dell’olio o dei lavori. Restano sul telefono, mostrano fonte, affidabilità e scadenza, compaiono sulla mappa e nella scheda del giro, e ti avvisano quando ripassi da lì. Interruttori in Impostazioni, In sella.</string>
+    <string name="whats_new_873_report_files">I report dei giri ora salvano più del PDF: con Sempre, RidePlan può mettere nella cartella scelta anche il GPX del giro, con le tue zone private tagliate, e uno ZIP con entrambi. La notifica elenca ogni file e Condividi li invia tutti. Se Android rifiuta una cartella, un messaggio chiaro ti dice cosa scegliere; se la cartella non funziona a fine giro ricevi comunque il report da salvare o condividere. Google Drive e Dropbox non si possono scegliere come cartella: usa Condividi. Impostazioni, Report del giro.</string>
     <string name="cheap_fuel_switch">Rifornimenti più economici</string>
     <string name="cheap_fuel_help">Suggerisce dove fare benzina spendendo meno, senza mai superare l'autonomia del tuo serbatoio. Usa il prezzo della benzina comunicato da ogni distributore sul percorso (per ora Italia e Francia). Una sosta è suggerita solo se fa risparmiare almeno 1 € con una deviazione di 3 km o meno. Condivide il download con Prezzi sempre aggiornati. Non viene inviato nulla su di te.</string>
     <string name="settings_syn_cheap_fuel">benzina, carburante, economico, prezzo, distributore, risparmio, rifornimento</string>

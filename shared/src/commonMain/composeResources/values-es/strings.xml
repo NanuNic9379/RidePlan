@@ -1340,7 +1340,7 @@
     <string name="tour_stats_title">Estadísticas y tendencia</string>
     <string name="tour_stats_text">En Tú, los tres recuadros abren tus estadísticas: km mes a mes y cómo cambia tu conducción de una salida a otra. Filtra por moto o por firme. El widget de RidePlan para la pantalla de inicio muestra también estos números: actívalo en Ajustes, Personas y privacidad y luego añádelo desde el launcher.</string>
     <string name="tour_report_title">Informe PDF de la ruta</string>
-    <string name="tour_report_text">Al final de una navegación RidePlan puede crear un PDF con distancia, tiempos y cada curva. Se crea en el teléfono y no va a ninguna parte si no lo compartes.</string>
+    <string name="tour_report_text">Al final de una navegación RidePlan puede crear un PDF con distancia, tiempos y cada curva. Se crea en el teléfono y no va a ninguna parte si no lo compartes. Con Siempre también puede guardar el GPX y un ZIP en tu carpeta; para Google Drive o Dropbox usa Compartir.</string>
     <string name="tour_crash_title">Alerta de caída</string>
     <string name="tour_crash_text">Mientras navegas, RidePlan puede avisar a los contactos que elijas si detecta una caída. Antes, una cuenta atrás y un gran botón Estoy bien te dejan pararla. La activas en Ajustes, En ruta, Alerta de caída.</string>
     <string name="tour_show_more">Mostrar más funciones</string>
@@ -1495,6 +1495,22 @@
     <string name="report_keep_text">Las curvas y la inclinación de cada ruta se quedan en el diario, para comparar rutas. Desactivado: el diario guarda solo la carretera y los tiempos. Puedes cambiarlo al final de cada ruta.</string>
     <string name="report_folder">Carpeta de informes</string>
     <string name="report_folder_none">Aún no elegida</string>
+    <string name="report_ready_cloud">¿Google Drive o Dropbox? Toca Compartir y elige la app.</string>
+    <string name="report_folder_error_title">Android no permite esta carpeta</string>
+    <string name="report_folder_error_text">Las apps no pueden escribir en Descargas, en la raíz del almacenamiento ni en la raíz de una tarjeta SD. Elige en su lugar una subcarpeta, por ejemplo Documents/RidePlan.</string>
+    <string name="report_folder_error_hint">El informe seguirá preguntando hasta que elijas una carpeta.</string>
+    <string name="report_folder_error_later">Ahora no</string>
+    <string name="report_folder_error_choose">Elegir carpeta</string>
+    <string name="report_save_what">Qué guardar</string>
+    <string name="report_save_pdf">Informe PDF</string>
+    <string name="report_save_pdf_note">Siempre se guarda</string>
+    <string name="report_save_gpx">Track GPX</string>
+    <string name="report_save_gpx_note">Se recortan tus zonas privadas</string>
+    <string name="report_save_zip">ZIP con todo</string>
+    <string name="report_save_zip_note">PDF y GPX en un solo archivo</string>
+    <string name="report_cloud_title">Almacenamiento en la nube</string>
+    <string name="report_cloud_share">Google Drive y Dropbox no se pueden elegir como carpeta. Usa Compartir en el cuadro del informe.</string>
+    <string name="report_cloud_sync">Para sincronizar automáticamente con la nube, deja que Syncthing o FolderSync copie esta carpeta.</string>
     <string name="report_pdf_summary">Resumen</string>
     <string name="report_pdf_track">La carretera recorrida</string>
     <string name="report_pdf_curves">Curvas</string>
@@ -2075,7 +2091,7 @@
     <string name="settings_syn_privacy">copia de seguridad, exportar, borrar, datos, rgpd, ubicación</string>
     <string name="settings_syn_raw_ride">registro gps, depuración, informe de error, datos en bruto</string>
     <string name="settings_syn_reduce_motion">animaciones, transiciones, accesibilidad, movimiento</string>
-    <string name="settings_syn_report">pdf, exportar, resumen, fin de la ruta</string>
+    <string name="settings_syn_report">pdf, gpx, zip, exportar, resumen, fin de la ruta, carpeta, nube, drive, dropbox, nextcloud, syncthing</string>
     <string name="settings_syn_route_diff">longitud distinta, ruta compartida, qr, enlace</string>
     <string name="settings_syn_sheet_roads">sin asfaltar, grava, tierra, offroad, carreteras de peaje</string>
     <string name="settings_syn_sunset">oscuridad, noche, anochecer, puesta de sol, luz</string>
@@ -3020,6 +3036,7 @@
     </plurals>
     <string name="whats_new_867_widget_redesign">Widget de la pantalla de inicio renovado: cabecera más clara con el logo de RidePlan, iconos y etiquetas más grandes, claro y oscuro. Nuevo preset Combustible con autonomía segura, combustible y coste estimado de tu próxima ruta, si necesita una parada y los km desde el último repostaje (toca Repostado al navegar). Personalizado empieza con una mezcla lista y muestra «+ Añadir» en los espacios vacíos. Solo números: sin lugares.</string>
     <string name="whats_new_871_road_reports">Avisos del estado de la carretera: un botón Avisar en el Ride Display guarda con un toque un bache, aceite u obras. Se quedan en tu móvil, muestran fuente, fiabilidad y caducidad, aparecen en el mapa y en la hoja de la ruta, y te avisan cuando vuelvas a pasar. Interruptores en Ajustes, En ruta.</string>
+    <string name="whats_new_873_report_files">Los informes de las rutas ahora guardan más que el PDF: con Siempre, RidePlan también puede poner en la carpeta elegida el GPX de la ruta, sin tus zonas privadas, y un ZIP con ambos. La notificación enumera cada archivo y Compartir los envía todos. Si Android rechaza una carpeta, un mensaje claro te dice qué elegir; si la carpeta falla al terminar la ruta, igualmente recibes el informe para guardarlo o compartirlo. Google Drive y Dropbox no se pueden elegir como carpeta: usa Compartir. Ajustes, Informe de la ruta.</string>
     <string name="cheap_fuel_switch">Repostajes más baratos</string>
     <string name="cheap_fuel_help">Sugiere dónde repostar para gastar menos, sin superar nunca la autonomía de tu depósito. Usa el precio de la gasolina que comunicó cada gasolinera de la ruta (por ahora Italia y Francia). Solo se sugiere una parada si ahorra al menos 1 € con un desvío de 3 km o menos. Comparte la descarga con Actualizar precios. No se envía nada sobre ti.</string>
     <string name="settings_syn_cheap_fuel">gasolina, combustible, barato, precio, gasolinera, ahorro, repostar</string>

@@ -15,6 +15,7 @@
     <string name="ride_report_channel">Informes de rutas</string>
     <string name="ride_report_saved">Informe de la ruta guardado</string>
     <string name="ride_report_saved_text">%1$s, en %2$s</string>
+    <string name="ride_report_saved_many">%1$d archivos, en %2$s</string>
     <string name="ride_report_open">Abrir</string>
     <string name="ride_report_share">Compartir</string>
     <string name="auto_ride_channel">Detección de rutas y caídas</string>

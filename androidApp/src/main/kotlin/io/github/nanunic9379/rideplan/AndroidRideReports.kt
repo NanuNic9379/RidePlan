@@ -19,15 +19,22 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import io.github.nanunic9379.rideplan.log.RideReportPdf
+import io.github.nanunic9379.rideplan.personal.FolderPick
+import io.github.nanunic9379.rideplan.personal.ReportExtras
 import io.github.nanunic9379.rideplan.personal.ReportFile
+import io.github.nanunic9379.rideplan.personal.ReportFolderRules
+import io.github.nanunic9379.rideplan.personal.ReportWriteCheck
 import io.github.nanunic9379.rideplan.personal.RideReportActions
 import io.github.nanunic9379.rideplan.personal.SavedRideReport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 /**
  * The ride report PDF on Android (#344). The PDF is written to a private temporary file in the
@@ -39,7 +46,7 @@ import java.util.Date
  */
 class AndroidRideReports(private val activity: ComponentActivity) {
     private var toSave: ReportFile? = null
-    private var folderPicked: ((Boolean) -> Unit)? = null
+    private var folderPicked: ((FolderPick) -> Unit)? = null
 
     private val saveLauncher = activity.registerForActivityResult(ActivityResultContracts.CreateDocument(PDF)) { uri ->
         val file = toSave
@@ -52,16 +59,18 @@ class AndroidRideReports(private val activity: ComponentActivity) {
     private val folderLauncher = activity.registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         val done = folderPicked
         folderPicked = null
-        if (uri != null) {
-            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            val kept = runCatching { activity.contentResolver.takePersistableUriPermission(uri, flags) }.isSuccess
-            if (kept) {
-                release(prefs().getString(FOLDER, null)?.let(Uri::parse)?.takeIf { it != uri })
-                prefs().edit().putString(FOLDER, uri.toString()).apply()
-                askNotifications()
-            }
-            done?.invoke(kept)
-        } else done?.invoke(false)
+        if (uri == null) { done?.invoke(FolderPick.CANCELLED); return@registerForActivityResult }
+        // Android 11+ keeps the app out of Download, the top of a storage volume and Android/data (#761).
+        val forbidden = Build.VERSION.SDK_INT >= 30 && uri.authority == EXTERNAL_STORAGE &&
+            runCatching { ReportFolderRules.refused(DocumentsContract.getTreeDocumentId(uri)) }.getOrDefault(false)
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        val kept = !forbidden && runCatching { activity.contentResolver.takePersistableUriPermission(uri, flags) }.isSuccess
+        if (kept) {
+            release(prefs().getString(FOLDER, null)?.let(Uri::parse)?.takeIf { it != uri })
+            prefs().edit().putString(FOLDER, uri.toString()).apply()
+            askNotifications()
+        }
+        done?.invoke(if (kept) FolderPick.CHOSEN else FolderPick.REFUSED)
     }
 
     /** The notification is how "Always" tells the rider where the PDF went: ask once for it. */
@@ -72,8 +81,8 @@ class AndroidRideReports(private val activity: ComponentActivity) {
         save = { file -> toSave = file; runCatching { saveLauncher.launch(file.name) } },
         share = ::share,
         folder = { folder()?.let(::folderName) },
-        pickFolder = { done -> folderPicked = done; runCatching { folderLauncher.launch(null) }.onFailure { folderPicked = null; done(false) } },
-        saveToFolder = { file -> withContext(Dispatchers.IO) { saveToFolder(file) } },
+        pickFolder = { done -> folderPicked = done; runCatching { folderLauncher.launch(null) }.onFailure { folderPicked = null; done(FolderPick.CANCELLED) } },
+        saveToFolder = { file, extras -> withContext(Dispatchers.IO) { saveToFolder(file, extras) } },
         forgetFolder = ::forget,
         reportsForRide = { rideId -> withContext(Dispatchers.IO) { listReports(rideId) } },
         existingInFolder = { name -> withContext(Dispatchers.IO) { existingDocument(name) != null } },
@@ -98,8 +107,10 @@ class AndroidRideReports(private val activity: ComponentActivity) {
     }.getOrNull() ?: tree.lastPathSegment.orEmpty().substringAfterLast(':').substringAfterLast('/')
 
     /** Finds the exact PDF in the selected output folder; reports are written directly under it. */
-    private fun existingDocument(name: String): Uri? {
-        val tree = folder() ?: return null
+    private fun existingDocument(name: String): Uri? = folder()?.let { findInFolder(it, name, PDF) }
+
+    /** A file called [name] directly under [tree], of type [mime] when given (the extra files are matched by name alone). */
+    private fun findInFolder(tree: Uri, name: String, mime: String? = null): Uri? {
         return runCatching {
             val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
             activity.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE), null, null, null)?.use { c ->
@@ -107,7 +118,7 @@ class AndroidRideReports(private val activity: ComponentActivity) {
                 val nameColumn = c.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
                 val mimeColumn = c.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
                 while (c.moveToNext()) {
-                    if (c.getString(nameColumn) == name && c.getString(mimeColumn) == PDF) {
+                    if (c.getString(nameColumn) == name && (mime == null || c.getString(mimeColumn) == mime)) {
                         return@runCatching DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(idColumn))
                     }
                 }
@@ -184,27 +195,69 @@ class AndroidRideReports(private val activity: ComponentActivity) {
         activity.startActivity(Intent.createChooser(sendIntent(uri), null))
     }
 
-    private fun saveToFolder(file: ReportFile): Boolean {
+    /**
+     * Saves the PDF and then the extra files into the chosen folder (#761), in one flat folder with
+     * the same base name. Every write is checked and retried once; false means the folder is gone or
+     * a file did not make it, and the rider gets the folder error. Runs off the main thread.
+     */
+    private fun saveToFolder(file: ReportFile, extras: ReportExtras): Boolean {
         val tree = folder() ?: return false
-        val existing = existingDocument(file.name)
-        if (existing != null) {
-            runCatching {
-                activity.contentResolver.openOutputStream(existing, "wt")!!.use { out -> File(file.path).inputStream().use { it.copyTo(out) } }
-            }.getOrElse { return false }
-            notifySaved(existing, file.name, folderName(tree))
-            return true
+        val pdf = runCatching { File(file.path).readBytes() }.getOrNull() ?: return false
+        val saved = mutableListOf<SavedFile>()
+        val pdfUri = writeDocument(tree, file.name, PDF, pdf) ?: return false
+        saved += SavedFile(pdfUri, file.name, PDF)
+        val gpx = extras.gpx?.toByteArray(Charsets.UTF_8)
+        if (gpx != null && extras.gpxName != null) {
+            saved += SavedFile(writeDocument(tree, extras.gpxName!!, GPX, gpx) ?: return false, extras.gpxName!!, GPX)
         }
-        val uri = runCatching {
-            val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-            val created = DocumentsContract.createDocument(activity.contentResolver, parent, PDF, file.name) ?: return false
-            activity.contentResolver.openOutputStream(created, "wt")!!.use { out -> File(file.path).inputStream().use { it.copyTo(out) } }
-            created
-        }.getOrNull() ?: return false
-        notifySaved(uri, file.name, folderName(tree))
+        if (extras.zipName != null && gpx != null) {
+            val base = ReportExtras.baseName(file.name)
+            val zip = zip("$base.gpx" to gpx, file.name to pdf)
+            saved += SavedFile(writeDocument(tree, extras.zipName!!, ZIP, zip) ?: return false, extras.zipName!!, ZIP)
+        }
+        notifySaved(saved, folderName(tree))
         return true
     }
 
-    private fun notifySaved(uri: Uri, name: String, folder: String) {
+    private class SavedFile(val uri: Uri, val name: String, val mime: String)
+
+    private fun zip(vararg entries: Pair<String, ByteArray>): ByteArray {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { z -> entries.forEach { (name, bytes) -> z.putNextEntry(ZipEntry(name)); z.write(bytes); z.closeEntry() } }
+        return out.toByteArray()
+    }
+
+    /** Creates (or overwrites) [name] under [tree]; checks what arrived and tries once more before giving up. */
+    private fun writeDocument(tree: Uri, name: String, mime: String, bytes: ByteArray): Uri? {
+        repeat(2) {
+            val uri = runCatching {
+                val target = findInFolder(tree, name) ?: run {
+                    val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                    DocumentsContract.createDocument(activity.contentResolver, parent, mime, name)
+                }
+                target?.takeIf { writeVerified(it, bytes) }
+            }.getOrNull()
+            if (uri != null) return uri
+        }
+        return null
+    }
+
+    /**
+     * Writes [bytes]; a throwing write fails (and is retried by the caller). The size the provider
+     * reports afterwards only fails it when it is above 0 and different: cloud providers report
+     * nothing or 0 until the upload ends, and that counts as written.
+     */
+    private fun writeVerified(uri: Uri, bytes: ByteArray): Boolean {
+        activity.contentResolver.openOutputStream(uri, "wt")?.use { out -> out.write(bytes); out.flush() } ?: return false
+        val size = runCatching {
+            activity.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
+            }
+        }.getOrNull()
+        return ReportWriteCheck.accepted(size, bytes.size.toLong())
+    }
+
+    private fun notifySaved(files: List<SavedFile>, folder: String) {
         val manager = activity.getSystemService(NotificationManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -212,25 +265,41 @@ class AndroidRideReports(private val activity: ComponentActivity) {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, activity.getString(R.string.ride_report_channel), NotificationManager.IMPORTANCE_DEFAULT),
         )
+        val pdf = files.first()
         val view = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, PDF)
+            setDataAndType(pdf.uri, PDF)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        val share = Intent.createChooser(sendIntent(uri), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // Open shows the PDF; Share sends every file that was saved (#761).
+        val share = Intent.createChooser(sendIntent(files), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val immutable = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val open = PendingIntent.getActivity(activity, 31, view, immutable)
         val send = PendingIntent.getActivity(activity, 32, share, immutable)
+        val summary = if (files.size == 1) activity.getString(R.string.ride_report_saved_text, pdf.name, folder)
+        else activity.getString(R.string.ride_report_saved_many, files.size, folder)
+        val big = (listOf(folder) + files.map { it.name }).joinToString("\n")
         val n = NotificationCompat.Builder(activity, CHANNEL)
             .setSmallIcon(R.drawable.ic_nav_notification)
             .setContentTitle(activity.getString(R.string.ride_report_saved))
-            .setContentText(activity.getString(R.string.ride_report_saved_text, name, folder))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(activity.getString(R.string.ride_report_saved_text, name, folder)))
+            .setContentText(summary)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(if (files.size == 1) summary else big))
             .setContentIntent(open)
             .setAutoCancel(true)
             .addAction(0, activity.getString(R.string.ride_report_open), open)
             .addAction(0, activity.getString(R.string.ride_report_share), send)
             .build()
         runCatching { manager.notify(NOTIFICATION_ID, n) }
+    }
+
+    private fun sendIntent(files: List<SavedFile>): Intent {
+        if (files.size == 1) return sendIntent(files[0].uri)
+        val uris = ArrayList(files.map { it.uri })
+        return Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            type = "*/*"
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            clipData = ClipData.newRawUri(null, uris[0]).also { clip -> uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) } }
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
 
     private fun sendIntent(uri: Uri) = Intent(Intent.ACTION_SEND).apply {
@@ -261,6 +330,9 @@ class AndroidRideReports(private val activity: ComponentActivity) {
 
     companion object {
         private const val PDF = "application/pdf"
+        private const val GPX = "application/gpx+xml"
+        private const val ZIP = "application/zip"
+        private const val EXTERNAL_STORAGE = "com.android.externalstorage.documents"
         private const val FOLDER = "folder"
         private const val CHANNEL = "ride_reports"
         private const val NOTIFICATION_ID = 344

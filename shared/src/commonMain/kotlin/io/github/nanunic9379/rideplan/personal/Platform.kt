@@ -379,6 +379,9 @@ data class SavedRideReport(
     }
 }
 
+/** What the folder picker came back with (#761). */
+enum class FolderPick { CHOSEN, CANCELLED, REFUSED }
+
 /**
  * The ride report PDF (#344). It is made on the phone and nothing leaves it unless the rider saves
  * or shares the file; the app also keeps a private copy for comparison on the outing page.
@@ -392,10 +395,13 @@ class RideReportActions(
     val share: (ReportFile) -> Unit,
     /** Name of the folder for "Always create the PDF", while the app may still write there; null otherwise. */
     val folder: () -> String?,
-    /** Asks the rider for that folder (system picker); [done] says whether one was chosen. */
-    val pickFolder: (done: (Boolean) -> Unit) -> Unit,
-    /** Saves into the folder and posts a notification to open or share it; false when the folder cannot be used. */
-    val saveToFolder: suspend (ReportFile) -> Boolean,
+    /** Asks the rider for that folder (system picker); [done] says whether one was chosen, none, or Android refused it. */
+    val pickFolder: (done: (FolderPick) -> Unit) -> Unit,
+    /**
+     * Saves the PDF and the [ReportExtras] into the folder and posts a notification to open or
+     * share them; false when the folder cannot be used or a write failed (#761).
+     */
+    val saveToFolder: suspend (ReportFile, ReportExtras) -> Boolean,
     /** Forgets the folder and gives back the permission. */
     val forgetFolder: () -> Unit,
     /** Lists the locally archived report PDFs for a ride. */

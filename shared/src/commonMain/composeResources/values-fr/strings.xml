@@ -1340,7 +1340,7 @@
     <string name="tour_stats_title">Statistiques et tendance</string>
     <string name="tour_stats_text">Dans Moi, les trois tuiles ouvrent vos statistiques : km mois par mois et comment votre conduite évolue d'une sortie à l'autre. Filtrez par moto ou chaussée. Le widget RidePlan pour l'écran d'accueil affiche aussi ces chiffres : activez-le dans Réglages, Personnes et confidentialité, puis ajoutez-le depuis le lanceur.</string>
     <string name="tour_report_title">Rapport PDF de la balade</string>
-    <string name="tour_report_text">À la fin d’une navigation, RidePlan peut créer un PDF avec la distance, les temps et chaque virage. Il est créé sur le téléphone et ne va nulle part si vous ne le partagez pas.</string>
+    <string name="tour_report_text">À la fin d’une navigation, RidePlan peut créer un PDF avec la distance, les temps et chaque virage. Il est créé sur le téléphone et ne va nulle part si vous ne le partagez pas. Avec Toujours, il peut aussi enregistrer le GPX et un ZIP dans votre dossier ; pour Google Drive ou Dropbox, utilisez Partager.</string>
     <string name="tour_crash_title">Alerte chute</string>
     <string name="tour_crash_text">Pendant la navigation, RidePlan peut prévenir les contacts de votre choix s'il détecte une chute. D'abord, un compte à rebours et un grand bouton Je vais bien vous laissent l'arrêter. Vous l'activez dans Réglages, En selle, Alerte chute.</string>
     <string name="tour_show_more">Voir plus de fonctions</string>
@@ -1495,6 +1495,22 @@
     <string name="report_keep_text">Les virages et l'angle de chaque balade restent dans le journal, pour comparer les balades. Désactivé : le journal ne garde que la route et les temps. Vous pouvez le changer à la fin de chaque balade.</string>
     <string name="report_folder">Dossier des rapports</string>
     <string name="report_folder_none">Pas encore choisi</string>
+    <string name="report_ready_cloud">Google Drive ou Dropbox ? Touchez Partager et choisissez l’app.</string>
+    <string name="report_folder_error_title">Android n’autorise pas ce dossier</string>
+    <string name="report_folder_error_text">Les apps ne peuvent pas écrire dans Téléchargements, à la racine du stockage ni à la racine d’une carte SD. Choisissez plutôt un sous-dossier, par exemple Documents/RidePlan.</string>
+    <string name="report_folder_error_hint">Le rapport redemandera tant que vous n’aurez pas choisi un dossier.</string>
+    <string name="report_folder_error_later">Pas maintenant</string>
+    <string name="report_folder_error_choose">Choisir un dossier</string>
+    <string name="report_save_what">Ce qu’il faut enregistrer</string>
+    <string name="report_save_pdf">Rapport PDF</string>
+    <string name="report_save_pdf_note">Toujours enregistré</string>
+    <string name="report_save_gpx">Trace GPX</string>
+    <string name="report_save_gpx_note">Vos zones privées sont retirées</string>
+    <string name="report_save_zip">ZIP avec tout</string>
+    <string name="report_save_zip_note">PDF et GPX dans un seul fichier</string>
+    <string name="report_cloud_title">Stockage cloud</string>
+    <string name="report_cloud_share">Google Drive et Dropbox ne peuvent pas être choisis comme dossier. Utilisez Partager dans la fenêtre du rapport.</string>
+    <string name="report_cloud_sync">Pour une synchronisation cloud automatique, laissez Syncthing ou FolderSync copier ce dossier.</string>
     <string name="report_pdf_summary">Résumé</string>
     <string name="report_pdf_track">La route parcourue</string>
     <string name="report_pdf_curves">Virages</string>
@@ -2075,7 +2091,7 @@
     <string name="settings_syn_privacy">sauvegarde, exporter, supprimer, données, rgpd, position</string>
     <string name="settings_syn_raw_ride">journal gps, débogage, rapport de bug, données brutes</string>
     <string name="settings_syn_reduce_motion">animations, transitions, accessibilité, mouvement</string>
-    <string name="settings_syn_report">pdf, exporter, résumé, fin de sortie</string>
+    <string name="settings_syn_report">pdf, gpx, zip, exporter, résumé, fin de sortie, dossier, cloud, drive, dropbox, nextcloud, syncthing</string>
     <string name="settings_syn_route_diff">longueur différente, sortie partagée, qr, lien</string>
     <string name="settings_syn_sheet_roads">non goudronné, gravier, piste, hors piste, routes à péage</string>
     <string name="settings_syn_sunset">nuit, obscurité, crépuscule, coucher du soleil, lumière</string>
@@ -3020,6 +3036,7 @@
     </plurals>
     <string name="whats_new_867_widget_redesign">Widget d’écran d’accueil repensé : en-tête plus clair avec le logo RidePlan, icônes et libellés plus grands, clair et sombre. Nouveau préréglage Carburant avec l’autonomie sûre, le carburant et le coût estimé de la prochaine sortie, si un arrêt est nécessaire et les km depuis le dernier plein (touchez Plein fait pendant la navigation). Personnalisé part d’un mélange prêt et affiche « + Ajouter » dans les cases vides. Des chiffres seulement : aucun lieu.</string>
     <string name="whats_new_871_road_reports">Signalements de l’état de la route : un bouton Signaler dans le Ride Display enregistre d’un toucher un nid-de-poule, de l’huile ou des travaux. Ils restent sur ton téléphone, montrent source, fiabilité et expiration, apparaissent sur la carte et dans la fiche de sortie, et t’avertissent quand tu repasses par là. Interrupteurs dans Réglages, En selle.</string>
+    <string name="whats_new_873_report_files">Les rapports de sortie enregistrent désormais plus que le PDF : avec Toujours, RidePlan peut aussi déposer dans le dossier choisi le GPX de la sortie, sans vos zones privées, et un ZIP avec les deux. La notification liste chaque fichier et Partager les envoie tous. Si Android refuse un dossier, un message clair indique quoi choisir ; si le dossier échoue en fin de sortie, vous recevez quand même le rapport à enregistrer ou partager. Google Drive et Dropbox ne peuvent pas être choisis comme dossier : utilisez Partager. Réglages, Rapport de sortie.</string>
     <string name="cheap_fuel_switch">Pleins les moins chers</string>
     <string name="cheap_fuel_help">Suggère où faire le plein pour dépenser moins, sans jamais dépasser l'autonomie de votre réservoir. Utilise le prix de l'essence déclaré par chaque station du parcours (pour l'instant l'Italie et la France). Un arrêt n'est proposé que s'il fait économiser au moins 1 € avec un détour de 3 km ou moins. Partage le téléchargement avec Mise à jour des prix. Rien sur vous n'est envoyé.</string>
     <string name="settings_syn_cheap_fuel">essence, carburant, pas cher, prix, station, économie, plein</string>

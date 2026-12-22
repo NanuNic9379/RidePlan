@@ -15,6 +15,7 @@
     <string name="ride_report_channel">Report dei giri</string>
     <string name="ride_report_saved">Report del giro salvato</string>
     <string name="ride_report_saved_text">%1$s, in %2$s</string>
+    <string name="ride_report_saved_many">%1$d file, in %2$s</string>
     <string name="ride_report_open">Apri</string>
     <string name="ride_report_share">Condividi</string>
     <string name="auto_ride_channel">Rilevamento di giri e cadute</string>
