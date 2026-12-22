@@ -70,6 +70,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_831_default_nav
 import io.github.nanunic9379.rideplan.resources.whats_new_841_moderation
 import io.github.nanunic9379.rideplan.resources.whats_new_850_track_closures
 import io.github.nanunic9379.rideplan.resources.whats_new_838_widgets
+import io.github.nanunic9379.rideplan.resources.whats_new_851_ride_day_routing
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -385,6 +386,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             850,
             listOf(Highlight(AppIcons.Snowflake, Res.string.whats_new_850_track_closures)),
+        ),
+        // Routes honour timed zones and closures of the ride day, with a switch in the route settings (#150), and curves go down to Some on gravel (#141).
+        WhatsNewRelease(
+            851,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_851_ride_day_routing)),
         ),
         // Choose the data of each Ride Display screen: four slots with a size, edited only when stopped (#641).
         WhatsNewRelease(

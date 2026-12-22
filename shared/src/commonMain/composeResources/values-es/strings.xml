@@ -611,6 +611,8 @@
     <string name="route_bike_none">No hay motos en el garaje: añade una en Tú › Garaje.</string>
     <string name="route_bike_small">Por debajo de 150 cc nada de autopistas ni circunvalaciones de autopista. Es la ley: con esta moto se evitan siempre.</string>
     <string name="route_motorroads">Evitar vías rápidas</string>
+    <string name="route_by_date">Ruta para el día de la salida</string>
+    <string name="route_by_date_sub">Con una fecha en la salida, se respetan las zonas con horario y los cierres de ese día (día de la semana, hora). Calculada para salir a las 09:00; el cálculo puede tardar más.</string>
     <string name="route_motorroads_sub">Por debajo de 150 cc las carreteras con la señal azul están cerradas para ti. Activado: la ruta se calcula como para un ciclomotor, sin preferencia por las curvas. Desactivado: la ruta mantiene sus curvas y la ficha de la ruta avisa de estas carreteras.</string>
     <string name="route_presets">Tus preajustes</string>
     <string name="route_preset_save">Guardar este</string>
@@ -956,7 +958,7 @@
     <string name="route_unpaved_avoid_desc">Carreteras asfaltadas siempre que sea posible. Tierra solo si no hay otro camino.</string>
     <string name="route_unpaved_allow_desc">Las pistas de grava y tierra cuentan como cualquier otra carretera: bien para una trail con buen tiempo.</string>
     <string name="route_unpaved_prefer_desc">Aventura: se buscan pistas de grava y tierra donde las haya. Comprueba que sean aptas para tu moto y el tiempo.</string>
-    <string name="route_curves_lowered">La ruta más curvada seguía pasando por caminos sin asfaltar, así que esta usa un nivel de curvas menos.</string>
+    <string name="route_curves_lowered_to">La ruta más curvada seguía pasando por caminos sin asfaltar, así que esta usa un nivel de curvas más bajo: «%1$s».</string>
     <string name="offroad_toggle">Caminos sin asfaltar y cerrados</string>
     <string name="offroad_legend_unpaved">Camino sin asfaltar</string>
     <string name="offroad_legend_no_access">Cerrado al tráfico</string>
@@ -2524,6 +2526,7 @@
     <string name="err_destination_busy">Llegó un lugar desde otra app, pero ya hay algo en pantalla. Termínalo o ciérralo y abre el lugar de nuevo.</string>
     <string name="whats_new_831_default_nav">RidePlan ya puede ser tu app de navegación predeterminada: los lugares e indicaciones de Contactos, WhatsApp o un navegador se abren en ella. Elígela en Ajustes de Android › Apps › Apps predeterminadas. Un interruptor en Ajustes la desactiva.</string>
     <string name="whats_new_850_track_closures">Los tracks importados ahora se comprueban por cierres de temporada: un GPX por un puerto cerrado el día de tu ruta, como el Stelvio en invierno, aparece en los avisos, con el punto del track.</string>
+    <string name="whats_new_851_ride_day_routing">Pon una fecha a la salida y la ruta tiene en cuenta ese día: se respetan las zonas y cierres que solo valen a ciertas horas, como las mañanas laborables. Un interruptor en los ajustes de ruta lo desactiva. Además, si el ajuste más curvado sigue pasando por grava, RidePlan prueba hasta dos niveles más bajos y la ficha de la salida dice cuál ha usado.</string>
     <string name="maintenance_spark_plugs">Bujías</string>
     <string name="maintenance_air_filter">Filtro de aire</string>
     <string name="maintenance_valves">Holgura de válvulas</string>

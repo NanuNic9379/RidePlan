@@ -611,6 +611,8 @@
     <string name="route_bike_none">No bike in the garage: add one in You › Garage.</string>
     <string name="route_bike_small">Under 150 cc no motorways or motorway ring roads. It is the law: they are always avoided with this bike.</string>
     <string name="route_motorroads">Keep off motorroads</string>
+    <string name="route_by_date">Route for the ride day</string>
+    <string name="route_by_date_sub">With a date set on the ride, timed zones and closures of that day (weekday, time) are honoured. Planned for a 09:00 start; the road can take longer to compute.</string>
     <string name="route_motorroads_sub">Under 150 cc, main roads with the blue sign are closed to you. On: the road is planned like for a moped, without a curve preference. Off: the road keeps its curves and the ride sheet warns about these roads.</string>
     <string name="route_presets">Your presets</string>
     <string name="route_preset_save">Save this</string>
@@ -956,7 +958,7 @@
     <string name="route_unpaved_avoid_desc">Paved roads wherever possible. Gravel only when there is no other way.</string>
     <string name="route_unpaved_allow_desc">Gravel and dirt roads count like any other road: fine for a dual-sport bike in good weather.</string>
     <string name="route_unpaved_prefer_desc">Adventure: gravel and dirt roads are sought out where they exist. Check they suit your bike and the weather.</string>
-    <string name="route_curves_lowered">The most curvy route kept using unpaved roads, so this one uses one curves level lower.</string>
+    <string name="route_curves_lowered_to">The most curvy route kept using unpaved roads, so this one uses a lower curves level: “%1$s”.</string>
     <string name="offroad_toggle">Unpaved and closed roads</string>
     <string name="offroad_legend_unpaved">Unpaved road</string>
     <string name="offroad_legend_no_access">Closed to traffic</string>
@@ -2518,6 +2520,7 @@
     <string name="err_destination_busy">A place arrived from another app, but something is already on screen. Finish or close it, then open the place again.</string>
     <string name="whats_new_831_default_nav">RidePlan can now be your default navigation app: places and directions from Contacts, WhatsApp or a browser open in it. Choose it in Android Settings › Apps › Default apps. A switch in Settings turns it off.</string>
     <string name="whats_new_850_track_closures">Imported tracks are now checked for seasonal closures: a GPX over a pass closed on your ride day, like the Stelvio in winter, is flagged in the warnings, with where on the track it is.</string>
+    <string name="whats_new_851_ride_day_routing">Give a ride a date and the route now takes that day into account: zones and closures that only apply at certain times, like weekday mornings, are honoured. A switch in the route settings turns it off. Also, when the most curvy setting still sends you over gravel, RidePlan tries the next level down twice, and the ride sheet tells you which level it used.</string>
     <string name="maintenance_spark_plugs">Spark plugs</string>
     <string name="maintenance_air_filter">Air filter</string>
     <string name="maintenance_valves">Valve clearance</string>
