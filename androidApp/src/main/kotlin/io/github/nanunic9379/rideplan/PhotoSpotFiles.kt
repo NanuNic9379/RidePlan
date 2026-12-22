@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
+import io.github.nanunic9379.rideplan.profile.InstagramLink
 import io.github.nanunic9379.rideplan.profile.PhotoLinks
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -69,8 +70,32 @@ internal object PhotoSpotFiles {
         return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
     }
 
+    /** The picture behind [url]; an Instagram post link goes through its public media and embed addresses. */
+    fun download(url: String): ByteArray? {
+        val media = InstagramLink.mediaUrl(url) ?: return downloadPicture(url)
+        downloadPicture(media)?.let { return it }
+        val page = InstagramLink.embedUrl(url)?.let { downloadText(it) } ?: return null
+        return InstagramLink.pictureInEmbed(page)?.let { downloadPicture(it) }
+    }
+
+    private fun downloadText(url: String): String? = runCatching {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = PhotoLinks.CONNECT_TIMEOUT_MS
+            readTimeout = PhotoLinks.READ_TIMEOUT_MS
+            useCaches = false
+            setRequestProperty("User-Agent", "RidePlan")
+            setRequestProperty("Accept", "text/html")
+        }
+        try {
+            if (conn.responseCode != HttpURLConnection.HTTP_OK) return@runCatching null
+            conn.inputStream.use { it.readNBytes(1_000_000).toString(Charsets.UTF_8) }
+        } finally {
+            conn.disconnect()
+        }
+    }.getOrNull()
+
     /** The picture behind [url], or null when it is not allowed, too big, slow, or not an image. */
-    fun download(url: String): ByteArray? = runCatching {
+    private fun downloadPicture(url: String): ByteArray? = runCatching {
         var current = url
         repeat(MAX_REDIRECTS + 1) {
             if (!PhotoLinks.isAllowed(current)) return null

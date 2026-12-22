@@ -97,6 +97,46 @@ object PhotoLinks {
     }
 }
 
+/**
+ * Instagram post links are web pages, not pictures. Without a login or API token the public
+ * `/p/<code>/media/?size=l` address redirects to the picture itself, and the public `/embed/` page
+ * carries the same picture as a fallback (checked with curl, no cookies, any User-Agent).
+ */
+object InstagramLink {
+    private val hosts = setOf("instagram.com", "www.instagram.com", "m.instagram.com", "instagr.am", "www.instagr.am")
+    private val kinds = setOf("p", "reel", "reels", "tv")
+    private val code = Regex("[A-Za-z0-9_-]{5,40}")
+
+    /** The post's short code for an address like instagram.com/p/CODE/, /reel/CODE, instagr.am/p/CODE?x=y, or null. */
+    fun postCode(url: String): String? {
+        if (!PhotoLinks.isAllowed(url)) return null
+        val rest = url.removePrefix("https://")
+        val host = rest.substringBefore('/').substringBefore('?').substringBefore('#').substringBefore(':').lowercase()
+        if (host !in hosts) return null
+        val segments = rest.substringAfter('/', "").substringBefore('?').substringBefore('#').split('/').filter { it.isNotEmpty() }
+        // Posts on a profile look like /<user>/p/CODE/ or /<user>/reel/CODE/.
+        val at = segments.indexOfFirst { it in kinds }
+        if (at < 0 || at > 1) return null
+        return segments.getOrNull(at + 1)?.takeIf { code.matches(it) }
+    }
+
+    fun isInstagram(url: String): Boolean = postCode(url) != null
+
+    /** The address that redirects to the picture of the post. */
+    fun mediaUrl(url: String): String? = postCode(url)?.let { "https://www.instagram.com/p/$it/media/?size=l" }
+
+    /** The public embed page of the post, used when the media address does not answer. */
+    fun embedUrl(url: String): String? = postCode(url)?.let { "https://www.instagram.com/p/$it/embed/" }
+
+    /** The picture address inside an embed page, or null when the page has none. */
+    fun pictureInEmbed(html: String): String? {
+        val tag = Regex("""<img[^>]*class="[^"]*EmbeddedMediaImage[^"]*"[^>]*>""").find(html)?.value ?: return null
+        val src = Regex("""src="([^"]+)"""").find(tag)?.groupValues?.get(1) ?: return null
+        val clean = src.replace("&amp;", "&").replace("&#038;", "&")
+        return clean.takeIf { PhotoLinks.isAllowed(it) }
+    }
+}
+
 /** The spots the map draws: enabled ones whose own layer switch is on (#607). */
 fun ProfileData.visiblePhotoSpots(): List<PhotoSpot> = photoSpots.filter {
     it.enabled && if (it.effectiveKind == PhotoSpotKind.PHOTOGRAPHER) settings.photographerSpots else settings.photoSpots
