@@ -1,0 +1,148 @@
+package io.github.nanunic9379.rideplan.widget
+
+import android.content.Context
+import android.text.format.DateFormat
+import io.github.nanunic9379.rideplan.R
+import io.github.nanunic9379.rideplan.profile.Measures
+import io.github.nanunic9379.rideplan.profile.Units
+import io.github.nanunic9379.rideplan.profile.of
+import io.github.nanunic9379.rideplan.profile.symbol
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/** The words of a widget: its values in the rider's language and units, and its empty states. */
+class WidgetText(private val context: Context, private val miles: Boolean, private val locale: Locale = Locale.getDefault()) {
+    private val units = if (miles) Units.MILES else Units.KM
+    private val comma = Measures.decimalComma(locale.language)
+
+    fun label(slot: WidgetSlot?): String = context.getString(
+        when (slot) {
+            WidgetSlot.LAST_RIDE_DISTANCE -> R.string.widget_slot_last_ride_distance
+            WidgetSlot.LAST_RIDE_DURATION -> R.string.widget_slot_last_ride_duration
+            WidgetSlot.LAST_RIDE_DATE -> R.string.widget_slot_last_ride_date
+            WidgetSlot.KM_WEEK -> R.string.widget_slot_km_week
+            WidgetSlot.KM_MONTH -> R.string.widget_slot_km_month
+            WidgetSlot.KM_YEAR -> R.string.widget_slot_km_year
+            WidgetSlot.TOTAL_RIDES -> R.string.widget_slot_total_rides
+            WidgetSlot.BIKE_ODOMETER -> R.string.widget_slot_bike_odometer
+            WidgetSlot.NEXT_SERVICE -> R.string.widget_slot_next_service
+            WidgetSlot.NEXT_RIDE_NAME -> R.string.widget_slot_next_ride_name
+            WidgetSlot.NEXT_RIDE_DISTANCE -> R.string.widget_slot_next_ride_distance
+            WidgetSlot.NEXT_RIDE_DAY -> R.string.widget_slot_next_ride_day
+            null -> R.string.widget_slot_unknown
+        },
+    )
+
+    fun group(group: WidgetSlotGroup): String = context.getString(
+        when (group) {
+            WidgetSlotGroup.RIDES -> R.string.widget_group_rides
+            WidgetSlotGroup.TOTALS -> R.string.widget_group_totals
+            WidgetSlotGroup.BIKE -> R.string.widget_group_bike
+            WidgetSlotGroup.NEXT_RIDE -> R.string.widget_group_next_ride
+        },
+    )
+
+    fun preset(preset: WidgetPreset): String = context.getString(
+        when (preset) {
+            WidgetPreset.START -> R.string.widget_preset_start
+            WidgetPreset.LAST_RIDE -> R.string.widget_preset_last_ride
+            WidgetPreset.NEXT_RIDE -> R.string.widget_preset_next_ride
+            WidgetPreset.BIKE -> R.string.widget_preset_bike
+            WidgetPreset.CUSTOM -> R.string.widget_preset_custom
+        },
+    )
+
+    fun presetNote(preset: WidgetPreset): String = context.getString(
+        when (preset) {
+            WidgetPreset.START -> R.string.widget_preset_start_note
+            WidgetPreset.LAST_RIDE -> R.string.widget_preset_last_ride_note
+            WidgetPreset.NEXT_RIDE -> R.string.widget_preset_next_ride_note
+            WidgetPreset.BIKE -> R.string.widget_preset_bike_note
+            WidgetPreset.CUSTOM -> R.string.widget_preset_custom_note
+        },
+    )
+
+    fun tap(tap: WidgetTap): String = context.getString(
+        when (tap) {
+            WidgetTap.OPEN_APP -> R.string.widget_tap_app
+            WidgetTap.START_RIDE -> R.string.widget_tap_start
+            WidgetTap.NEXT_RIDE -> R.string.widget_tap_next_ride
+            WidgetTap.GARAGE -> R.string.widget_tap_garage
+        },
+    )
+
+    fun tapNote(tap: WidgetTap): String = context.getString(
+        when (tap) {
+            WidgetTap.OPEN_APP -> R.string.widget_tap_app_note
+            WidgetTap.START_RIDE -> R.string.widget_tap_start_note
+            WidgetTap.NEXT_RIDE -> R.string.widget_tap_next_ride_note
+            WidgetTap.GARAGE -> R.string.widget_tap_garage_note
+        },
+    )
+
+    fun theme(theme: WidgetTheme): String = context.getString(
+        when (theme) {
+            WidgetTheme.LIGHT -> R.string.widget_theme_light
+            WidgetTheme.DARK -> R.string.widget_theme_dark
+            WidgetTheme.WALLPAPER -> R.string.widget_theme_wallpaper
+        },
+    )
+
+    /** The value of [slot] as the widget shows it; [hidden] blanks real values, never an honest empty state. */
+    fun value(slot: WidgetSlot?, value: WidgetValue, today: Int, hidden: Boolean): String {
+        if (value is WidgetValue.Empty) return empty(value.reason)
+        if (hidden) return BLANK
+        return when (value) {
+            is WidgetValue.Distance -> distance(slot, value)
+            is WidgetValue.Duration -> duration(value.seconds)
+            is WidgetValue.Day -> day(value.epochDay, today)
+            is WidgetValue.Count -> value.n.toString()
+            is WidgetValue.Text -> value.text
+            WidgetValue.PlannedRide -> context.getString(R.string.widget_planned_ride)
+            is WidgetValue.Empty -> empty(value.reason)
+        }
+    }
+
+    fun empty(reason: WidgetEmpty): String = context.getString(
+        when (reason) {
+            WidgetEmpty.NO_RIDES -> R.string.widget_empty_rides
+            WidgetEmpty.NOTHING_PLANNED -> R.string.widget_empty_planned
+            WidgetEmpty.NO_BIKE -> R.string.widget_empty_bike
+            WidgetEmpty.NO_SERVICE -> R.string.widget_empty_service
+            WidgetEmpty.UNKNOWN_SLOT -> R.string.widget_empty_unknown
+        },
+    )
+
+    private fun distance(slot: WidgetSlot?, value: WidgetValue.Distance): String {
+        if (slot == WidgetSlot.NEXT_SERVICE && value.km <= 0) return context.getString(R.string.widget_service_due)
+        // The last ride is told to the tenth ("86.2 km"); totals and estimates in whole numbers.
+        val oneRide = slot == WidgetSlot.LAST_RIDE_DISTANCE
+        val text = when {
+            value.estimate -> Measures.roundDistance(value.km, units)
+            oneRide -> "${Measures.number(units.of(value.km), 1, comma)} ${units.symbol}"
+            else -> Measures.distance(value.km, units, comma)
+        }
+        return if (value.estimate) "~$text" else text
+    }
+
+    private fun duration(seconds: Int): String {
+        val minutes = (seconds + 30) / 60
+        return if (minutes < 60) context.getString(R.string.widget_minutes, minutes)
+        else context.getString(R.string.widget_hours_minutes, minutes / 60, minutes % 60)
+    }
+
+    /** "Today", "Tomorrow", or "14 Dec" in the phone's language. */
+    fun day(epochDay: Int, today: Int): String = when (epochDay) {
+        today -> context.getString(R.string.widget_today)
+        today + 1 -> context.getString(R.string.widget_tomorrow)
+        else -> SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .format(epochDay * 86_400_000L)
+    }
+
+    companion object {
+        /** Shown instead of a value when the data is hidden. */
+        const val BLANK = "••"
+    }
+}
