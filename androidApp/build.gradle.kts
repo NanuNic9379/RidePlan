@@ -148,7 +148,8 @@ android {
 }
 
 dependencies {
-    add("githubImplementation", libs.androidx.work.runtime)
+    // WorkManager: the update check (GitHub flavor only) and the daily check of followed rides (#160).
+    implementation(libs.androidx.work.runtime)
 }
 
 roborazzi {

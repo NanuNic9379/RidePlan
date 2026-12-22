@@ -131,4 +131,8 @@
     <string name="widget_cancel">Cancelar</string>
     <string name="widget_next">Siguiente</string>
     <string name="widget_done">Listo</string>
+    <string name="followed_rides_channel">Rutas seguidas</string>
+    <string name="followed_rides_title">Una ruta seguida tiene una versión nueva</string>
+    <string name="followed_rides_one">«%1$s» tiene una versión nueva. Ábrela para actualizarla.</string>
+    <string name="followed_rides_many">%1$d rutas seguidas tienen una versión nueva. Ábrelas para actualizarlas.</string>
 </resources>

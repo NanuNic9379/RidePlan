@@ -2653,6 +2653,14 @@
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s zurückgesetzt</string>
     <string name="whats_new_857_ride_layouts">Wähle die Daten deines Ride Displays: Lege für jede Anzeige fest, was an den vier Kartenrändern steht und wie groß es ist (kompakt, standard, erweitert). Karte und Abbiegung bleiben im Vollbild, die Standardanzeigen ändern sich nie, bearbeiten geht nur im Stand. Zu finden unter Einstellungen, Unterwegs, Fahranzeige.</string>
+    <string name="nostr_daily_check">Verfolgte Touren täglich prüfen</string>
+    <string name="nostr_daily_check_text">Einmal am Tag im WLAN, zu einer zufälligen Zeit, nie während der Navigation. Eine Anfrage pro Relay für alle Touren. Du bekommst eine Benachrichtigung; nichts ändert sich, bis du die Tour öffnest.</string>
+    <string name="nostr_proxy">Relay-Verkehr über einen Proxy senden</string>
+    <string name="nostr_proxy_text">Ein SOCKS-Proxy wie Orbot (Tor), nur für Relays. Karten und Downloads sind nicht betroffen. Läuft der Proxy nicht, sind Relays nicht erreichbar.</string>
+    <string name="nostr_proxy_host">Proxy-Adresse</string>
+    <string name="nostr_proxy_port">Port</string>
+    <string name="nostr_proxy_invalid">Gib eine Adresse und einen Port von 1 bis 65535 ein</string>
+    <string name="whats_new_852_followed_rides">RidePlan kann die Touren, denen du folgst, einmal am Tag im WLAN prüfen und dir sagen, wenn die Autorin oder der Autor eine neue Version veröffentlicht. Es ist aus, bis du es in den Nostr-Einstellungen einschaltest. Dort kannst du den Relay-Verkehr auch über Orbot (Tor) leiten.</string>
     <string name="place_online_off">Online-Details sind aus. Schalte sie in den Einstellungen unter Planung ein.</string>
     <string name="place_details_online_help">Wenn du einen Aussichtspunkt öffnest, geht seine gerundete Position an OpenStreetMap und, für ein Foto, an Wikimedia. Aus: Das Blatt zeigt nur, was die Karte enthält.</string>
     <string name="settings_syn_place_details">Aussichtspunkt, Foto, Wikipedia, OpenStreetMap, Internet, Details</string>

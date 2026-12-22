@@ -131,4 +131,8 @@
     <string name="widget_cancel">Abbrechen</string>
     <string name="widget_next">Weiter</string>
     <string name="widget_done">Fertig</string>
+    <string name="followed_rides_channel">Verfolgte Touren</string>
+    <string name="followed_rides_title">Eine verfolgte Tour hat eine neue Version</string>
+    <string name="followed_rides_one">„%1$s“ hat eine neue Version. Öffne sie zum Aktualisieren.</string>
+    <string name="followed_rides_many">%1$d verfolgte Touren haben eine neue Version. Öffne sie zum Aktualisieren.</string>
 </resources>

@@ -2664,6 +2664,14 @@
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s restablecida</string>
     <string name="whats_new_857_ride_layouts">Elige los datos de tu Ride Display: para cada pantalla decide qué va en los cuatro bordes del mapa y su tamaño (compacto, estándar, extendido). El mapa y el giro siguen a pantalla completa, las pantallas predeterminadas no cambian nunca y solo se edita parado. Lo encuentras en Ajustes, En ruta, Pantalla de conducción.</string>
+    <string name="nostr_daily_check">Comprobar las rutas seguidas cada día</string>
+    <string name="nostr_daily_check_text">Una vez al día con Wi-Fi, a una hora aleatoria, nunca mientras navegas. Una sola petición por relé para todas las rutas. Recibes una notificación; nada cambia hasta que abres la ruta.</string>
+    <string name="nostr_proxy">Enviar el tráfico de los relés por un proxy</string>
+    <string name="nostr_proxy_text">Un proxy SOCKS como Orbot (Tor), solo para los relés. Los mapas y las descargas no cambian. Si el proxy no está activo, no se llega a los relés.</string>
+    <string name="nostr_proxy_host">Dirección del proxy</string>
+    <string name="nostr_proxy_port">Puerto</string>
+    <string name="nostr_proxy_invalid">Introduce una dirección y un puerto del 1 al 65535</string>
+    <string name="whats_new_852_followed_rides">RidePlan puede comprobar una vez al día, con Wi-Fi, las rutas que sigues y avisarte cuando su autor publique una versión nueva. Está desactivado hasta que lo actives en los ajustes de Nostr. Desde ahí también puedes enviar el tráfico de los relés por Orbot (Tor).</string>
     <string name="place_online_off">Los detalles en línea están desactivados. Actívalos en Ajustes, en Planificación.</string>
     <string name="place_details_online_help">Al abrir un mirador, su posición redondeada va a OpenStreetMap y, para la foto, a Wikimedia. Desactivado: la ficha solo muestra lo que tiene el mapa.</string>
     <string name="settings_syn_place_details">mirador, foto, wikipedia, openstreetmap, internet, detalles</string>

@@ -132,4 +132,8 @@
     <string name="widget_cancel">Cancel</string>
     <string name="widget_next">Next</string>
     <string name="widget_done">Done</string>
+    <string name="followed_rides_channel">Followed rides</string>
+    <string name="followed_rides_title">A followed ride has a new version</string>
+    <string name="followed_rides_one">“%1$s” has a new version. Open it to update.</string>
+    <string name="followed_rides_many">%1$d followed rides have a new version. Open them to update.</string>
 </resources>
