@@ -1,7 +1,30 @@
 package io.github.nanunic9379.rideplan.nav
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.unit.sp
+import io.github.nanunic9379.rideplan.resources.ztl_card_status_active
+import io.github.nanunic9379.rideplan.resources.ztl_card_status_unknown
+import io.github.nanunic9379.rideplan.resources.ztl_rule_checked
+import io.github.nanunic9379.rideplan.resources.nav_ztl_ahead
+import io.github.nanunic9379.rideplan.resources.nav_ztl_unnamed_ahead
+import io.github.nanunic9379.rideplan.resources.nav_ztl_inside_title
+import io.github.nanunic9379.rideplan.resources.nav_ztl_inside_text
+import io.github.nanunic9379.rideplan.resources.nav_ztl_check
+import io.github.nanunic9379.rideplan.resources.nav_ztl_reroute
+import io.github.nanunic9379.rideplan.resources.nav_ztl_dismiss
+import io.github.nanunic9379.rideplan.ride.ztlExemptText
+import io.github.nanunic9379.rideplan.route.AvoidedRoad
+import io.github.nanunic9379.rideplan.route.ZtlVerdict
+import io.github.nanunic9379.rideplan.ui.Touch
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -21,8 +44,6 @@ import io.github.nanunic9379.rideplan.personal.distanceText
 import io.github.nanunic9379.rideplan.personal.localMinutesOfDay
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.nav_say_ztl
-import io.github.nanunic9379.rideplan.resources.nav_ztl
-import io.github.nanunic9379.rideplan.resources.nav_ztl_inside
 import io.github.nanunic9379.rideplan.ride.ZtlColor
 import io.github.nanunic9379.rideplan.ride.lineJson
 import io.github.nanunic9379.rideplan.route.Ztl
@@ -53,23 +74,46 @@ internal fun ZtlLayer(zones: List<ZtlOnRide>) {
 }
 
 /** What the ZTL banner shows: the zone, how far, inside or not, and whether the voice says it now. */
-private data class ZtlAlert(val id: String, val distanceM: Double, val inside: Boolean, val announce: Boolean)
+private data class ZtlAlert(
+    val id: String,
+    val zone: Ztl,
+    val distanceM: Double,
+    val inside: Boolean,
+    val announce: Boolean,
+    val verdict: ZtlVerdict,
+    /** The area to keep out of a new route; null when the zone is not ahead (inside it) or cannot be avoided. */
+    val area: AvoidedRoad?,
+)
+
+/** Below this speed the rider may be asked to tap (#287): never while riding. */
+internal const val ZTL_TAP_BELOW_KMH = 20.0
 
 /**
- * "Possible ZTL in 300 m: check the signs" under the turn banner while a zone the map data says
- * is restricted (or whose rules cannot be read) is within [warnM] ahead ([ZtlWatch] on the route,
- * [ZtlNearbyWatch] on every zone of the file while off the route or rerouting); the voice says
- * each zone once, unless the rider muted it. [warnM] zero turns the warnings off. The wording
- * never promises that access is allowed or forbidden.
+ * The Ride Display alert for a restricted zone ahead (#287), the family of the pothole and oil
+ * warnings: a large distance, the zone, one status line, and "check the signs". It fires only for
+ * zones the mapped rules say are active or cannot be read ([ZtlWatch] on the route,
+ * [ZtlNearbyWatch] on every zone of the file while off the route or rerouting); a zone open to the
+ * bike's class stays silent. The voice says each zone once, unless the rider muted it. [warnM] zero
+ * turns the warnings off. "Reroute around" appears only under [ZTL_TAP_BELOW_KMH] or stopped, so
+ * nothing needs a tap while riding. The wording never promises that access is allowed or forbidden.
  */
 @Composable
-internal fun ZtlBanner(session: NavigationSession, zones: List<ZtlOnRide>, allZones: List<Ztl>, platform: NavigationPlatform, warnM: Int = ZtlWatch.WARN_M.toInt()) {
+internal fun ZtlBanner(
+    session: NavigationSession,
+    zones: List<ZtlOnRide>,
+    allZones: List<Ztl>,
+    platform: NavigationPlatform,
+    warnM: Int = ZtlWatch.WARN_M.toInt(),
+    vehicle: ZtlVehicle = ZtlVehicle.MOTORCYCLE,
+) {
     if (warnM <= 0 || (zones.isEmpty() && allZones.isEmpty())) return
+    val language = Locale.current.language
     // Zones already named by the voice, on or off the route, also across a new route.
     val announced = remember(allZones) { HashSet<String>() }
-    val watch = remember(zones, warnM) { ZtlWatch(zones, ZtlVehicle.MOTORCYCLE, warnM.toDouble()) }
-    val nearby = remember(allZones, warnM) { ZtlNearbyWatch(allZones, ZtlVehicle.MOTORCYCLE, warnM.toDouble(), announced) }
+    val watch = remember(zones, warnM, vehicle) { ZtlWatch(zones, vehicle, warnM.toDouble()) }
+    val nearby = remember(allZones, warnM, vehicle) { ZtlNearbyWatch(allZones, vehicle, warnM.toDouble(), announced) }
     var ahead by remember(watch, nearby) { mutableStateOf<ZtlAlert?>(null) }
+    val dismissed = remember(watch, nearby) { mutableStateListOf<String>() }
     val u = session.update
     LaunchedEffect(watch, nearby, u) {
         val now = ZtlTime.now(Clock.System.now().toEpochMilliseconds(), localMinutesOfDay())
@@ -77,9 +121,15 @@ internal fun ZtlBanner(session: NavigationSession, zones: List<ZtlOnRide>, allZo
             u == null -> null
             // Off the planned line (a detour, a wrong turn, a new route being computed): look around the rider.
             u.offRoute || session.rerouting -> withContext(Dispatchers.Default) { nearby.update(u.position, u.bearing, now) }
-                ?.let { ZtlAlert(it.zone.id, it.distanceM, it.inside, it.announce) }
+                ?.let {
+                    val area = it.entry?.takeIf { _ -> !it.inside }?.let { p -> ZtlOnRide(it.zone, 0.0, 0.0, p, emptyList(), p).avoided(language) }
+                    ZtlAlert(it.zone.id, it.zone, it.distanceM, it.inside, it.announce, it.verdict, area)
+                }
             else -> watch.update(u.alongM, now)?.let {
-                ZtlAlert(it.zone.zone.id, it.distanceM, it.inside, it.announce && announced.add(it.zone.zone.id))
+                ZtlAlert(
+                    it.zone.zone.id, it.zone.zone, it.distanceM, it.inside, it.announce && announced.add(it.zone.zone.id), it.verdict,
+                    it.zone.takeIf { z -> !it.inside && z.avoidable }?.avoided(language),
+                )
             }
         }
     }
@@ -88,15 +138,71 @@ internal fun ZtlBanner(session: NavigationSession, zones: List<ZtlOnRide>, allZo
     LaunchedEffect(a.id, a.announce) {
         if (a.announce && !session.muted) platform.speak(say)
     }
-    val scheme = MaterialTheme.colorScheme
+    if (a.id in dismissed) return
+    val slow = u?.speedMps?.let { it * 3.6 < ZTL_TAP_BELOW_KMH } == true
+    val area = a.area
+    val onReroute = if (slow && area != null && session.navigator.route.canReroute && !session.rerouting) ({ session.rerouteAround(area); dismissed += a.id }) else null
     NavWarningSlot(NavWarning.ZTL) {
-        Surface(color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(top = 6.dp)) {
-            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(AppIcons.Warning, contentDescription = null, modifier = Modifier.size(20.dp))
+        ZtlAlertCard(
+            a.zone.name(language), a.zone, vehicle, a.verdict, a.inside, distanceText(a.distanceM / 1000),
+            onReroute = onReroute, onDismiss = { dismissed += a.id },
+        )
+    }
+}
+
+/**
+ * The alert itself, without any state (also drawn by the screenshots): [distance] large, the
+ * zone, "Active now · Motorcycles: not exempt", and the one reminder. [onReroute] null = no buttons.
+ */
+@Composable
+internal fun ZtlAlertCard(
+    name: String?,
+    zone: Ztl,
+    vehicle: ZtlVehicle,
+    verdict: ZtlVerdict,
+    inside: Boolean,
+    distance: String,
+    onReroute: (() -> Unit)?,
+    onDismiss: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Surface(color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer, shape = MaterialTheme.shapes.large) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Icon(AppIcons.Warning, contentDescription = null, modifier = Modifier.size(36.dp))
+                Column {
+                    if (inside) {
+                        Text(stringResource(Res.string.nav_ztl_inside_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.nav_ztl_inside_text), style = MaterialTheme.typography.bodyMedium)
+                    } else {
+                        Text(distance, fontSize = 32.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(
+                            if (name != null) stringResource(Res.string.nav_ztl_ahead, name) else stringResource(Res.string.nav_ztl_unnamed_ahead),
+                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            stringResource(
+                                if (verdict == ZtlVerdict.UNKNOWN) Res.string.ztl_card_status_unknown else Res.string.ztl_card_status_active,
+                                ztlExemptText(zone, vehicle, verdict),
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+        }
+        if (!inside) {
+            Surface(color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer, shape = MaterialTheme.shapes.medium) {
                 Text(
-                    if (a.inside) stringResource(Res.string.nav_ztl_inside) else stringResource(Res.string.nav_ztl, distanceText(a.distanceM / 1000)),
-                    style = MaterialTheme.typography.titleSmall,
+                    zone.ruleChecked?.let { stringResource(Res.string.ztl_rule_checked, it) + ". " }.orEmpty() + stringResource(Res.string.nav_ztl_check),
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 )
+            }
+        }
+        if (onReroute != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = onReroute, modifier = Modifier.weight(1f).heightIn(min = Touch.Glove)) { Text(stringResource(Res.string.nav_ztl_reroute)) }
+                OutlinedButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Touch.Glove)) { Text(stringResource(Res.string.nav_ztl_dismiss)) }
             }
         }
     }

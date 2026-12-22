@@ -32,6 +32,8 @@ import io.github.nanunic9379.rideplan.resources.layers_fuel
 import io.github.nanunic9379.rideplan.resources.layers_offline_notice
 import io.github.nanunic9379.rideplan.resources.layers_title
 import io.github.nanunic9379.rideplan.resources.layers_viewpoints
+import io.github.nanunic9379.rideplan.resources.layers_lez
+import io.github.nanunic9379.rideplan.resources.layers_lez_sub
 import io.github.nanunic9379.rideplan.resources.layers_ztl
 import io.github.nanunic9379.rideplan.resources.offroad_toggle
 import io.github.nanunic9379.rideplan.resources.photo_spots_title
@@ -111,6 +113,16 @@ fun MapLayersSheet(
             }
             SwitchRow(AppIcons.Block, stringResource(Res.string.layers_ztl), null, settings.ztlOnMap) { v ->
                 onSettings { it.copy(ztlOnMap = v) }
+            }
+            // Low-emission zones (#287): their own layer, information only, so a rider can have either one without the other.
+            SwitchRow(AppIcons.Block, stringResource(Res.string.layers_lez), stringResource(Res.string.layers_lez_sub), settings.lezOnMap) { v ->
+                onSettings { it.copy(lezOnMap = v) }
+            }
+            if (settings.ztlOnMap || settings.lezOnMap) {
+                // The key to the outlines stays with their switches, never colour alone.
+                Box(Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 8.dp)) {
+                    io.github.nanunic9379.rideplan.ride.ZtlLegend(showLez = settings.lezOnMap)
+                }
             }
             SwitchRow(AppIcons.Wifi, stringResource(Res.string.layers_offline_notice), null, settings.offlineMapNotice) { v ->
                 onSettings { it.copy(offlineMapNotice = v) }

@@ -29,7 +29,15 @@ class ZtlNearbyWatch(
     }
 
     /** The zone around or ahead of the rider, [distanceM] to it (0 when inside). */
-    data class Near(val zone: Ztl, val distanceM: Double, val inside: Boolean, val verdict: ZtlVerdict, val announce: Boolean)
+    data class Near(
+        val zone: Ztl,
+        val distanceM: Double,
+        val inside: Boolean,
+        val verdict: ZtlVerdict,
+        val announce: Boolean,
+        /** Where the rider would enter the zone (the rider's own position when inside). */
+        val entry: LatLon? = null,
+    )
 
     /**
      * [position]: the GPS position; [bearing]: the course in degrees (0 = north), null when
@@ -42,14 +50,14 @@ class ZtlNearbyWatch(
             .map { it.zone }
             .filter { it.check(vehicle, now).let { v -> v == ZtlVerdict.ACTIVE || v == ZtlVerdict.UNKNOWN } }
         if (near.isEmpty()) return null
-        inside(near, position)?.let { z -> return Near(z, 0.0, true, z.check(vehicle, now), announce = false) }
+        inside(near, position)?.let { z -> return Near(z, 0.0, true, z.check(vehicle, now), announce = false, entry = position) }
         if (bearing == null) return null
         var d = STEP_M
         while (d <= warnM + 0.1) {
             val p = destination(position, bearing, d)
             inside(near, p)?.let { z ->
                 val first = announced.add(z.id)
-                return Near(z, d, false, z.check(vehicle, now), announce = first)
+                return Near(z, d, false, z.check(vehicle, now), announce = first, entry = p)
             }
             d += STEP_M
         }

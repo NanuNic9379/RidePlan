@@ -63,6 +63,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nanunic9379.rideplan.profile.Bike
+import io.github.nanunic9379.rideplan.resources.ride_summary_no_ztl
+import io.github.nanunic9379.rideplan.resources.route_avoid_ztl_note
+import io.github.nanunic9379.rideplan.resources.route_avoid_ztl_sub
+import io.github.nanunic9379.rideplan.resources.route_avoid_ztl
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.card_collapse
 import io.github.nanunic9379.rideplan.resources.card_expand
@@ -165,7 +169,7 @@ internal class RideSheetEnv(
 // ---- what the ride sheet itself shows -------------------------------------------------------
 
 /** What a ride avoids, in the order the one-line summary names it. */
-internal enum class AvoidKind { MOTORWAYS, TOLLS, UNPAVED, FERRIES, TOWNS }
+internal enum class AvoidKind { MOTORWAYS, TOLLS, UNPAVED, FERRIES, TOWNS, ZTL }
 
 /** The "avoid" choices that are on in [options]: a bike under 150 cc has motorways off by law. */
 internal fun avoidedKinds(options: RouteOptions): List<AvoidKind> = buildList {
@@ -174,6 +178,7 @@ internal fun avoidedKinds(options: RouteOptions): List<AvoidKind> = buildList {
     if (options.unpaved == Unpaved.AVOID) add(AvoidKind.UNPAVED)
     if (options.avoidFerries) add(AvoidKind.FERRIES)
     if (options.avoidTowns) add(AvoidKind.TOWNS)
+    if (options.avoidZtl) add(AvoidKind.ZTL)
 }
 
 /** "No motorways · no unpaved": the active avoid choices on one line. */
@@ -189,6 +194,7 @@ internal fun optionsSummary(options: RouteOptions): String {
                 AvoidKind.UNPAVED -> Res.string.ride_summary_no_unpaved
                 AvoidKind.FERRIES -> Res.string.ride_summary_no_ferries
                 AvoidKind.TOWNS -> Res.string.ride_summary_no_towns
+                AvoidKind.ZTL -> Res.string.ride_summary_no_ztl
             },
         )
     }
@@ -398,7 +404,7 @@ private fun OptionsPage(env: RideSheetEnv, onCustom: () -> Unit) {
         Column {
             SectionTitle(stringResource(Res.string.route_avoid))
             // Towns stay in the fine tuning: it is a best-effort preference, not a plain "avoid".
-            listOf(AvoidKind.MOTORWAYS, AvoidKind.TOLLS, AvoidKind.UNPAVED, AvoidKind.FERRIES).forEach { kind ->
+            listOf(AvoidKind.MOTORWAYS, AvoidKind.TOLLS, AvoidKind.UNPAVED, AvoidKind.ZTL, AvoidKind.FERRIES).forEach { kind ->
                 val isLast = kind == AvoidKind.FERRIES
                 when (kind) {
                     AvoidKind.MOTORWAYS -> OptionSwitch(
@@ -413,9 +419,22 @@ private fun OptionsPage(env: RideSheetEnv, onCustom: () -> Unit) {
                         applyOptions(options.copy(unpaved = if (it) Unpaved.AVOID else Unpaved.ALLOW))
                     }
                     AvoidKind.FERRIES -> OptionSwitch(stringResource(Res.string.route_avoid_ferries), options.avoidFerries, !env.busy, last = isLast) { applyOptions(options.copy(avoidFerries = it)) }
+                    AvoidKind.ZTL -> OptionSwitch(
+                        stringResource(Res.string.route_avoid_ztl),
+                        options.avoidZtl,
+                        !env.busy,
+                        note = stringResource(Res.string.route_avoid_ztl_sub),
+                        last = isLast,
+                    ) { applyOptions(options.copy(avoidZtl = it)) }
                     AvoidKind.TOWNS -> Unit
                 }
             }
+            Text(
+                stringResource(Res.string.route_avoid_ztl_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
     }
     val days = remember(ride) { if (Stages.active(ride)) Stages.split(ride).size.coerceAtLeast(1) else 1 }

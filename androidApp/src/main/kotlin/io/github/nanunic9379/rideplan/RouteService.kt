@@ -524,6 +524,7 @@ class RouteService(context: Context) {
             cameras = all.flatMap { it.cameras }.distinctBy { it.id },
             ztl = all.mapNotNull { it.ztl }.takeIf { it.isNotEmpty() }?.flatten()?.distinctBy { it.id },
             averageSpeed = all.mapNotNull { it.averageSpeed }.takeIf { it.isNotEmpty() }?.flatten()?.distinctBy { it.id },
+            lez = all.mapNotNull { it.lez }.takeIf { it.isNotEmpty() }?.flatten()?.distinctBy { it.id },
         )
     }
 

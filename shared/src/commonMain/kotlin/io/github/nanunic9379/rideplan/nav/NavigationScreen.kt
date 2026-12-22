@@ -328,6 +328,8 @@ fun NavigationScreen(
     hairpinWarnings: HairpinWarningMode = HairpinWarningMode.SOUND,
     /** Warn this many metres before a possible ZTL (#287); zero = off. */
     ztlWarningM: Int = 500,
+    /** Whose ZTL rules apply: a 50 cc moped reads the moped rules (#287). */
+    ztlVehicle: io.github.nanunic9379.rideplan.route.ZtlVehicle = io.github.nanunic9379.rideplan.route.ZtlVehicle.MOTORCYCLE,
     /** Warn at the start and end of an average-speed (Tutor) section (#155). */
     averageSpeedWarnings: Boolean = true,
     /** Warn once when the arrival moves past sunset (#231). */
@@ -586,7 +588,7 @@ fun NavigationScreen(
             pitch = 45.0,
         ),
     ) {
-        ZtlZonesLayer(allZtl)
+        ZtlZonesLayer(allZtl, ztlVehicle)
         NavLayers(session.ride, session.navigator.route.line, pose, showDot = !locked, guide = session.guide?.route?.line?.points.orEmpty())
         ZtlLayer(ztl)
         AverageSpeedLayer(averageSpeed)
@@ -760,7 +762,7 @@ fun NavigationScreen(
                 }
                 SpeedCameraBanner(session, cameras, platform)
                 AverageSpeedBanner(session, averageSpeed, platform)
-                ZtlBanner(session, ztl, allZtl, platform, ztlWarningM)
+                ZtlBanner(session, ztl, allZtl, platform, ztlWarningM, ztlVehicle)
                 if (reporter != null) RoadConditionBanner(session, conditionsAhead, platform, roadConditionVoice)
                 SunsetBanner(session, navRide.stops.lastOrNull()?.point, platform, sunsetWarnings)
                 friends?.let { FriendWarningBanners(it) }
