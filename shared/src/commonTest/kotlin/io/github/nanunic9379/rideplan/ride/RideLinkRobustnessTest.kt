@@ -36,4 +36,17 @@ class RideLinkRobustnessTest {
         val e = assertFailsWith<ImportException> { RideLink.decode("rideplan://r?d=" + "A".repeat(RideLink.MAX_PAYLOAD + 1)) }
         assertEquals(ImportError.LINK_BROKEN, e.error)
     }
+
+    @Test
+    fun linkSurvivesMessengerRewrites() {
+        val data = link.substringAfter('#')
+        val expected = RideLink.decode(link).ride.stops.size
+        for (variant in listOf(
+            "https://nanunic9379.github.io/RidePlan/r/%23$data",
+            "HTTPS://NANUNIC9379.GITHUB.IO/RidePlan/r/#$data",
+            "RidePlan://r?d=$data",
+            "Join my ride: rideplan://r?d=$data.",
+            "<https://nanunic9379.github.io/RidePlan/r/#$data>",
+        )) assertEquals(expected, RideImport.parse(variant).stops.size, variant)
+    }
 }
