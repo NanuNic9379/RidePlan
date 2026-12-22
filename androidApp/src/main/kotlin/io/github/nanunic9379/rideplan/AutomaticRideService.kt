@@ -164,17 +164,20 @@ object RideDetectionRuntime {
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     private fun createStore(context: Context): ProfileStore {
-        val file = File(context.filesDir, "profile.json")
+        val files = io.github.nanunic9379.rideplan.profile.ProfileFiles(context.filesDir)
+        // One writer thread: the file is written off the main thread, the last state wins (#flush on the exits).
+        val writer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "profile-writer").apply { isDaemon = true } }
         return ProfileStore(
-            read = { file.takeIf(File::exists)?.readText() },
-            write = { text ->
-                val tmp = File(context.filesDir, "profile.json.tmp")
-                tmp.writeText(text)
-                if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
-            },
-            backup = { text -> File(context.filesDir, "profile-rovinato-${System.currentTimeMillis()}.json").writeText(text) },
+            read = files::read,
+            write = files::write,
+            backup = { text -> files.setAside(text) },
             now = System::currentTimeMillis,
-        )
+            fallbacks = files::fallbacks,
+            executor = { task -> writer.execute(task) },
+        ).also { store ->
+            // A later screen can tell the rider; for now the log is the only trace.
+            store.recovery?.let { android.util.Log.w("ProfileStore", "profile file was damaged at start: $it") }
+        }
     }
 }
 
@@ -350,6 +353,7 @@ class AutomaticRideService : Service() {
         if (instance === this) instance = null
         emergencyActions?.close()
         scope.cancel()
+        runCatching { RideDetectionRuntime.store(this).flush() }
         super.onDestroy()
     }
 

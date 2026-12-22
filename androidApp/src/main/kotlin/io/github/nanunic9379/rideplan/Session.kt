@@ -54,9 +54,7 @@ class Session(app: Application) : AndroidViewModel(app) {
         val conditions = io.github.nanunic9379.rideplan.route.RoadConditionStore(
             read = { file.takeIf { it.exists() }?.readText() },
             write = { text ->
-                val tmp = java.io.File(dir, "road_conditions.json.tmp")
-                tmp.writeText(text)
-                if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+                io.github.nanunic9379.rideplan.profile.DurableFile(file, keepBackup = true).write(text)
             },
             // A file that cannot be read is kept aside, not lost.
             backup = { text -> java.io.File(dir, "road_conditions.corrupt.json").writeText(text) },

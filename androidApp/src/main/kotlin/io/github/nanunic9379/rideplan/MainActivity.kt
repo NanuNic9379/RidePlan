@@ -1201,9 +1201,7 @@ class MainActivity : ComponentActivity() {
         val social = io.github.nanunic9379.rideplan.social.SocialStore(
             read = { file.takeIf { it.exists() }?.readText() },
             write = { text ->
-                val tmp = File(filesDir, "nostr.json.tmp")
-                tmp.writeText(text)
-                if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+                io.github.nanunic9379.rideplan.profile.DurableFile(file, keepBackup = true).write(text)
             },
         )
         val pool = FollowedRidesWorker.relayPool(social)
@@ -1734,8 +1732,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStop() {
+        // The writer thread may not get to run if the process is killed in the background.
+        runCatching { RideDetectionRuntime.store(this).flush() }
+        super.onStop()
+    }
+
     override fun onDestroy() {
         navigation.close()
+        runCatching { RideDetectionRuntime.store(this).flush() }
         super.onDestroy()
     }
 
