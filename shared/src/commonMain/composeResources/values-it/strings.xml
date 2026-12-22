@@ -624,6 +624,9 @@
     <string name="route_mode_curvy">Curve</string>
     <string name="route_mode_curvy_desc">Cerca passi, provinciali e strade tortuose. Il giro si allunga: è proprio quello che vuoi.</string>
     <string name="route_mode_curvy_does">Curve: massimo · Autostrade e pedaggi: evitati · Centri abitati: evitati se possibile</string>
+    <string name="route_mode_touring">Turismo</string>
+    <string name="route_mode_touring_desc">Strade tranquille per moto in due o con i bagagli. Evita sterrati, strade di servizio e centri abitati.</string>
+    <string name="route_mode_touring_does">Curve: qualcuna · Pedaggi: evitati · Centri abitati: evitati se possibile · Sterrati e strade di servizio: evitati · Autostrade: solo se fanno risparmiare tempo</string>
     <string name="route_custom">Personalizzato</string>
     <string name="route_fine_title">Regola di fino</string>
     <string name="route_avoid">Evita</string>
@@ -2788,5 +2791,6 @@
     <string name="road_data_missing_text">Questo giro ha bisogno di dati stradali che non sono ancora sul telefono. Senza non si può avviare la navigazione. Li scarico ora?</string>
     <string name="road_data_missing_later">Non ora</string>
     <string name="whats_new_864_background_road_data">I dati stradali ora si scaricano in background quando salvi, importi o apri un giro: sempre con il Wi-Fi, con i dati mobili solo entro il tuo limite, con una notifica di avanzamento. La scheda del percorso mostra pronti, in download, in attesa del Wi-Fi o spazio insufficiente, con il pulsante Scarica ora, e Naviga chiede conferma se mancano i dati. I giri salvati tengono i dati fino al giorno del giro, o fino all'arrivo. Si disattiva con Dati stradali automatici in Impostazioni, Mappa e dati.</string>
+    <string name="whats_new_865_touring_mode">Nuova modalità Turismo per moto in due o con i bagagli: qualche curva, pedaggi e centri abitati evitati, sterrati e strade di servizio esclusi, autostrade solo se fanno risparmiare tempo. La scegli tra le modalità di guida nella scheda del giro o nelle impostazioni del percorso. Non vede pendenze forti né strade strette: i dati stradali non le contengono.</string>
     <string name="whats_new_866_average_speed">Tratti Tutor: la navigazione ora avvisa all'inizio e alla fine di un tratto a velocità media in Italia, dice il limite se c'è su OpenStreetMap e disegna il tratto sulla mappa. Si disattiva con Avvisi tratto Tutor in Impostazioni, In sella.</string>
 </resources>

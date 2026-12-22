@@ -625,6 +625,9 @@
     <string name="route_mode_curvy">Virages</string>
     <string name="route_mode_curvy_desc">Cherche les cols, les petites routes et les routes sinueuses. La balade s’allonge : c’est le but.</string>
     <string name="route_mode_curvy_does">Virages : au maximum · Autoroutes et péages : évités · Agglomérations : évitées si possible</string>
+    <string name="route_mode_touring">Touring</string>
+    <string name="route_mode_touring_desc">Routes tranquilles pour rouler à deux ou chargé. Évite les pistes, les voies de service et les centres-villes.</string>
+    <string name="route_mode_touring_does">Virages : quelques-uns · Péages : évités · Agglomérations : évitées si possible · Pistes et voies de service : évitées · Autoroutes : seulement si elles font gagner du temps</string>
     <string name="route_custom">Personnalisé</string>
     <string name="route_fine_title">Réglages fins</string>
     <string name="route_avoid">Éviter</string>
@@ -2799,5 +2802,6 @@
     <string name="road_data_missing_text">Ce trajet a besoin de données routières qui ne sont pas encore sur votre téléphone. Sans elles la navigation ne peut pas démarrer. Les télécharger maintenant ?</string>
     <string name="road_data_missing_later">Pas maintenant</string>
     <string name="whats_new_864_background_road_data">Les données routières sont désormais récupérées en arrière-plan quand vous enregistrez, importez ou ouvrez un trajet : toujours en Wi-Fi, et en données mobiles seulement jusqu'à votre limite, avec une notification de progression. La carte du trajet indique prêtes, en cours, en attente du Wi-Fi ou plus de place, avec le bouton Télécharger maintenant, et Naviguer demande confirmation s'il manque des données. Les trajets enregistrés gardent leurs données jusqu'au jour du trajet, ou jusqu'à votre arrivée. Se désactive dans Données routières automatiques, dans Réglages, Carte et données.</string>
+    <string name="whats_new_865_touring_mode">Nouveau mode Touring pour rouler à deux ou chargé : quelques virages, péages et agglomérations évités, pistes et voies de service écartées, autoroutes seulement si elles font gagner du temps. Choisissez-le parmi les modes de conduite dans la fiche du trajet ou les réglages de route. Il ne voit ni les fortes pentes ni les routes étroites : les données routières n'en contiennent pas.</string>
     <string name="whats_new_866_average_speed">Tronçons Tutor : la navigation avertit désormais au début et à la fin d'un tronçon à vitesse moyenne en Italie, annonce sa limite si OpenStreetMap la connaît et dessine le tronçon sur la carte. Se désactive dans Alertes de tronçon à vitesse moyenne, dans Réglages, En selle.</string>
 </resources>

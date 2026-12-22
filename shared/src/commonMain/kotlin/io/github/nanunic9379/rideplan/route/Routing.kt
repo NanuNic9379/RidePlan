@@ -201,6 +201,9 @@ object ValhallaRoute {
     /** Seconds added for entering a service road when towns are avoided (#30). */
     const val TOWN_SERVICE_PENALTY = 60
 
+    /** Touring (#152): service roads (car parks, yards, narrow access lanes) cost 5 minutes to enter. */
+    const val TOURING_SERVICE_PENALTY = 300
+
     /**
      * Seconds added for entering a road open only to reach a destination there (access =
      * destination / private / delivery, residents-only zones): the engine default is 600. The
@@ -303,7 +306,7 @@ object ValhallaRoute {
                     // Valhalla has no "town" penalty: residential living streets and service
                     // roads are what a route crosses inside a town, so they are made expensive.
                     put("use_living_streets", 0.0)
-                    put("service_penalty", TOWN_SERVICE_PENALTY)
+                    put("service_penalty", if (options.mode == RidingMode.TOURING) TOURING_SERVICE_PENALTY else TOWN_SERVICE_PENALTY)
                 }
             })
         })

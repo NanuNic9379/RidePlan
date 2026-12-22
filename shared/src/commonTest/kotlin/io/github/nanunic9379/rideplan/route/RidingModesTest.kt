@@ -72,6 +72,21 @@ class RidingModesTest {
     }
 
     @Test
+    fun touringKeepsTracksAndServiceRoadsOff() {
+        val o = RidingMode.TOURING.options
+        assertFalse(o.custom)
+        assertEquals(RidingMode.TOURING, o.copy(mode = null).withInferredMode().mode)
+        val r = request(o)
+        assertTrue(""""use_curvature":0.6""" in r)
+        assertTrue(""""use_tracks":0.0""" in r)
+        assertTrue(""""use_highways":0.5""" in r)
+        assertTrue(""""service_penalty":${ValhallaRoute.TOURING_SERVICE_PENALTY}""" in r)
+        assertTrue(""""use_tolls":0.0""" in r)
+        // Balanced is unchanged: it never gets the Touring service penalty.
+        assertTrue(""""service_penalty"""" !in request(RidingMode.BALANCED.options))
+    }
+
+    @Test
     fun smallBikeLocksMotorways() {
         val scooter = Bike("s", "SH 125", engine = Engine.UP_TO_150)
         val o = RidingMode.FAST.options.forBike(scooter)

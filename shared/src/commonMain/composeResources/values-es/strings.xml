@@ -625,6 +625,9 @@
     <string name="route_mode_curvy">Curvas</string>
     <string name="route_mode_curvy_desc">Busca puertos, carreteras secundarias y sinuosas. La ruta se alarga: es justo lo que quieres.</string>
     <string name="route_mode_curvy_does">Curvas: al máximo · Autopistas y peajes: evitados · Pueblos: evitados si es posible</string>
+    <string name="route_mode_touring">Turismo</string>
+    <string name="route_mode_touring_desc">Carreteras tranquilas para ir con paquete o equipaje. Evita pistas, vías de servicio y centros de pueblos.</string>
+    <string name="route_mode_touring_does">Curvas: algunas · Peajes: evitados · Pueblos: evitados si es posible · Pistas y vías de servicio: evitadas · Autopistas: solo si ahorran tiempo</string>
     <string name="route_custom">Personalizado</string>
     <string name="route_fine_title">Ajuste fino</string>
     <string name="route_avoid">Evitar</string>
@@ -2799,5 +2802,6 @@
     <string name="road_data_missing_text">Esta ruta necesita datos de carreteras que aún no están en tu teléfono. Sin ellos la navegación no puede empezar. ¿Descargarlos ahora?</string>
     <string name="road_data_missing_later">Ahora no</string>
     <string name="whats_new_864_background_road_data">Los datos de carreteras ahora se descargan en segundo plano cuando guardas, importas o abres una ruta: siempre con Wi-Fi, y con datos móviles solo hasta tu límite, con una notificación de progreso. La tarjeta de la ruta muestra listos, descargando, esperando al Wi-Fi o sin espacio, con el botón Descargar ahora, y Navegar pregunta antes de empezar sin datos. Las rutas guardadas conservan sus datos hasta el día de la ruta, o hasta que llegas. Se desactiva en Datos de carreteras automáticos, en Ajustes, Mapa y datos.</string>
+    <string name="whats_new_865_touring_mode">Nuevo modo Turismo para ir con paquete o equipaje: algunas curvas, peajes y pueblos evitados, pistas y vías de servicio descartadas, autopistas solo si ahorran tiempo. Elígelo entre los modos de conducción en la hoja de la ruta o en los ajustes de ruta. No ve pendientes fuertes ni carreteras estrechas: los datos de carreteras no las incluyen.</string>
     <string name="whats_new_866_average_speed">Tramos Tutor: la navegación ahora avisa al inicio y al final de un tramo de velocidad media en Italia, dice su límite si OpenStreetMap lo tiene y dibuja el tramo en el mapa. Se desactiva en Avisos de tramo de velocidad media, en Ajustes, En ruta.</string>
 </resources>

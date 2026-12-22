@@ -73,6 +73,8 @@ import io.github.nanunic9379.rideplan.resources.route_mode_balanced_desc
 import io.github.nanunic9379.rideplan.resources.route_mode_balanced_does
 import io.github.nanunic9379.rideplan.resources.route_mode_curvy_desc
 import io.github.nanunic9379.rideplan.resources.route_mode_curvy_does
+import io.github.nanunic9379.rideplan.resources.route_mode_touring_desc
+import io.github.nanunic9379.rideplan.resources.route_mode_touring_does
 import io.github.nanunic9379.rideplan.resources.route_mode_fast_desc
 import io.github.nanunic9379.rideplan.resources.route_mode_fast_does
 import io.github.nanunic9379.rideplan.resources.route_motorroads
@@ -408,6 +410,7 @@ private fun ModeDescription(mode: RidingMode) {
         RidingMode.FAST -> Res.string.route_mode_fast_desc to Res.string.route_mode_fast_does
         RidingMode.BALANCED -> Res.string.route_mode_balanced_desc to Res.string.route_mode_balanced_does
         RidingMode.CURVY -> Res.string.route_mode_curvy_desc to Res.string.route_mode_curvy_does
+        RidingMode.TOURING -> Res.string.route_mode_touring_desc to Res.string.route_mode_touring_does
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(desc), style = MaterialTheme.typography.bodyMedium)

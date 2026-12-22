@@ -20,6 +20,13 @@ enum class RidingMode {
 
     /** As many bends as possible; motorways, tolls and towns avoided where possible. */
     CURVY,
+
+    /**
+     * Two-up with luggage (#152): some bends, tolls and towns avoided, tracks and service roads
+     * kept off, motorways when they save time. Valhalla's tiles carry no grade or road width, so
+     * steep ramps and single-lane roads cannot be avoided directly (docs/ROUTING.md).
+     */
+    TOURING,
     ;
 
     /** The switches this mode sets. */
@@ -27,6 +34,7 @@ enum class RidingMode {
         get() = when (this) {
             FAST -> RouteOptions(mode = FAST)
             BALANCED -> RouteOptions(curves = Curves.SOME, avoidTolls = true, mode = BALANCED)
+            TOURING -> RouteOptions(curves = Curves.SOME, avoidTolls = true, avoidTowns = true, mode = TOURING)
             CURVY -> RouteOptions(curves = Curves.MAX, avoidHighways = true, avoidTolls = true, avoidTowns = true, mode = CURVY)
         }
 
@@ -39,6 +47,7 @@ enum class RidingMode {
             FAST -> null
             BALANCED -> 0.25
             CURVY -> 0.1
+            TOURING -> 0.5
         }
 
     companion object {
@@ -49,9 +58,9 @@ enum class RidingMode {
 
 /**
  * Modes that are not available yet (#30) and so are not shown anywhere (#497): they need routing
- * data that is not verified (scenic road tags, road width and surface, the ride log matched to roads).
+ * data that is not verified (scenic road tags, road surface, the ride log matched to roads).
  */
-enum class ComingMode { SCENIC, TOURING, NEW_ROADS, DIRT }
+enum class ComingMode { SCENIC, NEW_ROADS, DIRT }
 
 /**
  * True when the switches no longer match the chosen mode (or no mode was ever chosen). The unpaved

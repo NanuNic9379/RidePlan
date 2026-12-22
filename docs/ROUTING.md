@@ -26,6 +26,8 @@ Every route uses `costing: motorcycle`. The `motorcycle` costing options built b
 | `use_tolls` | avoid tolls | 0 | toll roads cost +2 |
 | `use_ferry` | avoid ferries | 0 | ferries very expensive |
 | `use_living_streets`, `service_penalty` | avoid towns | 0, 60 s | living streets ×3 + 500 s, service roads +60 s |
+| `use_highways` | Touring mode, motorways allowed | 0.5 | motorway +4 (between Normal and Balanced) |
+| `service_penalty` | Touring mode (towns avoided) | 300 s | service roads +5 min instead of +60 s |
 | `exclude_highways` | under 150 cc | true | **hard ban** on motorway-class roads (needs `allow_hard_exclusions`, set in `RouteService`) |
 | location `search_filter.max_road_class` | under 150 cc | `trunk` | no stop is snapped onto a motorway |
 
@@ -252,3 +254,37 @@ shown for a bike under 150 cc) turns it off: the ban then applies everywhere, as
 The DE, AT and CH minimums were read from the table in `CountryRules` (checked by hand in #78);
 the AT and CH article numbers above are from the statutes' own texts and were not re-opened on
 the official site in #148, so re-check them before relying on them in new countries.
+
+## #152: Touring mode (two-up, luggage)
+
+Wish: a route without 15% ramps and single-lane hairpin roads. What the data allows:
+
+**Checked in the engine (3.9.2) and the tiles RidePlan builds:**
+- *Grade*: Valhalla edges can carry `weighted_grade`, but only when the tile build had elevation
+  data (Skadi/SRTM tiles). RidePlan's builds have none (see "What drives the curves": no
+  elevation). Even with grade data, the `motorcycle` costing has no `use_hills` and no grade
+  penalty (they exist for bicycle, pedestrian and `motor_scooter` only). So steep roads **cannot be
+  penalised**; no option is sent for it.
+- *Width / lanes*: edges have a road class, `use` and `surface`, but no width. Single-lane and
+  narrow roads are not visible; the class is the proxy (`tertiary`, `unclassified` and
+  `residential` are the narrow ones, with no way to tell them from wide ones).
+- *Hairpins*: only through `curvature` (an averaged score, see above): one hairpin on a long edge
+  is not seen.
+
+**What the Touring mode does** (`RidingMode.TOURING`, one tile like the other modes):
+
+| Switch | Value | Why |
+|---|---|---|
+| `use_curvature` | 0.6 (Some) | pleasant roads without the ×2.5 to ×7 pull towards the narrowest twisty ones that More and Max give |
+| `use_tracks` | 0 (unpaved Avoid, default) | tracks cost ×4 plus 5 min to enter |
+| `service_penalty` | 300 s | service roads (yards, car parks, narrow access lanes) |
+| towns avoided | on | `use_living_streets` 0: narrow historic streets |
+| `use_tolls` | 0 | tolls avoided |
+| `use_highways` | 0.5 | a motorway when it saves real time, loaded bikes tire on long minor-road days |
+
+If the rider allows unpaved roads the track setting follows that choice (their switch wins).
+The mode sheet text says what it avoids and does not claim to avoid steep or narrow roads.
+
+**Field check (not done yet, by the owner):** three known two-up rides, compare Touring with
+Balanced: km, minutes, and whether the route takes tracks, service roads, or roads that are too
+steep or narrow for the load. Notes go here.
