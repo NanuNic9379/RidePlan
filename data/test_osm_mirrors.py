@@ -66,6 +66,71 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Flaky(http.server.BaseHTTPRequestHandler):
+    """Serves DATA with Range support; the first plain request is cut off half way (#657)."""
+    data = b""
+    ranges = []
+    cut = True
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        cls = type(self)
+        if self.path.endswith(".md5"):
+            body = (hashlib.md5(cls.data).hexdigest() + "  f\n").encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        rng = self.headers.get("Range")
+        start = int(rng.split("=")[1].rstrip("-")) if rng else 0
+        cls.ranges.append(start)
+        part = cls.data[start:]
+        self.send_response(206 if rng else 200)
+        if rng:
+            self.send_header("Content-Range", f"bytes {start}-{len(cls.data) - 1}/{len(cls.data)}")
+        self.send_header("Content-Length", str(len(part)))
+        self.end_headers()
+        if cls.cut and not rng:
+            self.wfile.write(part[: len(part) // 2])
+            self.wfile.flush()
+            self.close_connection = True
+            return
+        self.wfile.write(part)
+
+
+@unittest.skipUnless(shutil.which("bash") and shutil.which("curl") and shutil.which("md5sum"), "bash, curl, md5sum needed")
+class FetchResume(unittest.TestCase):
+    """An interrupted download continues where it stopped, from the same source, and is checked (#657)."""
+
+    def test_cut_download_resumes_and_checksum_is_verified(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            for name in ("fetch.sh", "osm_mirrors.py"):
+                shutil.copy(os.path.join(HERE, name), tmp)
+            Flaky.data = os.urandom(200_000)
+            Flaky.ranges = []
+            Flaky.cut = True
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Flaky)
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            env = dict(os.environ, WSLENV="FETCH_TRIES:FETCH_DELAY", FETCH_TRIES="3", FETCH_DELAY="1")
+            r = subprocess.run([os.environ.get("TEST_BASH", "bash"), "fetch.sh",
+                                f"http://127.0.0.1:{httpd.server_address[1]}/f.pbf", "out.pbf", "required"],
+                               env=env, cwd=tmp, capture_output=True, text=True, timeout=120)
+            httpd.shutdown()
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("checksum ok", r.stdout)
+            self.assertIn(" MB/s", r.stdout)
+            self.assertEqual(Flaky.ranges[0], 0)
+            self.assertTrue(any(n > 0 for n in Flaky.ranges[1:]), Flaky.ranges)  # a Range request, not a restart
+            with open(os.path.join(tmp, "out.pbf"), "rb") as f:
+                self.assertEqual(f.read(), Flaky.data)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 @unittest.skipUnless(shutil.which("bash") and shutil.which("curl") and shutil.which("md5sum"), "bash, curl, md5sum needed")
 class FetchSourceSelection(unittest.TestCase):
     @classmethod

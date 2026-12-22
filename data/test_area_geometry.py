@@ -197,6 +197,36 @@ class SelectTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             routing_areas.select(self.areas, "", cron="0 0 * * *")
 
+    def test_stale_builds_only_old_areas_most_downloaded_first(self):
+        import datetime
+        now = datetime.datetime(2026, 12, 22, tzinfo=datetime.timezone.utc)
+        areas = [{"id": i, "sources": ["u"], "download_mb": mb, "groups": ["north"]}
+                 for i, mb in (("a", 100), ("b", 900), ("c", 50), ("d", 10))]
+        stats = {"a": {"published_at": "2026-12-01T00:00:00Z", "downloads": 50},   # 21 days, popular
+                 "b": {"published_at": "2026-12-20T00:00:00Z", "downloads": 90},   # 2 days: fresh
+                 "c": {"published_at": "2026-12-12T00:00:00Z", "downloads": 1}}    # 10 days, rare: allowed 14
+        skipped = []
+        ids = routing_areas.select(areas, "stale", stats=stats, stale_days=7, now=now, skipped=skipped)
+        self.assertEqual(["a", "d"], ids)  # d was never built
+        self.assertEqual(["b", "c"], sorted(s[0] for s in skipped))
+        text = routing_areas.summary(ids, skipped)
+        self.assertIn("| b |", text)
+        self.assertIn("Skipped", text)
+
+    def test_stale_without_dates_stops_and_named_areas_ignore_age(self):
+        with self.assertRaises(SystemExit):
+            routing_areas.select(self.areas, "stale")
+        self.assertEqual(["malta"], routing_areas.select(self.areas, "malta"))
+
+    def test_scheduled_run_skips_fresh_areas_of_its_batch(self):
+        import datetime
+        now = datetime.datetime(2026, 12, 22, tzinfo=datetime.timezone.utc)
+        first = routing_areas.select(self.areas, "", cron="0 3 1 * *")
+        fresh = {i: {"published_at": "2026-12-20T00:00:00Z", "downloads": 5} for i in first}
+        fresh[first[0]]["published_at"] = "2026-10-01T00:00:00Z"
+        ids = routing_areas.select(self.areas, "", cron="0 3 1 * *", stats=fresh, now=now)
+        self.assertEqual([first[0]], ids)
+
     def test_empty_input_builds_nothing(self):
         self.assertEqual([], routing_areas.select(self.areas, " , "))
 
