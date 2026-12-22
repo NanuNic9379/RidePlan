@@ -82,6 +82,8 @@ jobs:
             cp "$f" "out/RidePlan-$VERSION-$abi.apk"
           done
           ls -la out
+          # Checksums to verify a download (#390): sha256sum -c SHA256SUMS.txt
+          (cd out && sha256sum RidePlan-*.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
           python3 scripts/report_apk_size.py out/*.apk
           python3 - "$VERSION" <<'PY'
           import hashlib
@@ -116,8 +118,12 @@ jobs:
             echo "- \`x86_64\`: emulators and a few tablets."
             echo
             echo "If RidePlan is already installed from a Release, the app offers the update by itself."
+            echo
+            echo "**Verify the download**: compare the SHA-256 of the file with \`SHA256SUMS.txt\` (\`sha256sum -c SHA256SUMS.txt\`)."
+            echo "The signing certificate is listed in [SECURITY.md](https://github.com/NanuNic9379/RidePlan/blob/main/SECURITY.md#verifying-the-apk)."
+            echo "Android asks to allow \"install unknown apps\" for any app outside Google Play: that is normal."
           } > notes.md
-          gh release create "v$VERSION" out/*.apk out/rideplan-update.json \
+          gh release create "v$VERSION" out/*.apk out/SHA256SUMS.txt out/rideplan-update.json \
             --target "$GITHUB_SHA" \
             --title "RidePlan $VERSION (beta)" \
             --notes-file notes.md \

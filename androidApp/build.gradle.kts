@@ -82,6 +82,10 @@ android {
                 storePassword = System.getenv("RIDEPLAN_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("RIDEPLAN_KEY_ALIAS")
                 keyPassword = System.getenv("RIDEPLAN_KEY_PASSWORD")
+                // v2 and v3 (#390): v3 carries the key-rotation lineage, so the key can be replaced later
+                // without breaking updates. v1 is not needed: minSdk is above 24.
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
