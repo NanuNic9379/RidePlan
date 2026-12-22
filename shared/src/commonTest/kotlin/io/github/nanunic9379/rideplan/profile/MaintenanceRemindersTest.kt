@@ -87,9 +87,75 @@ class MaintenanceRemindersTest {
     fun genericValuesExistOnlyWhereTheyAreSafe() {
         assertEquals(24, genericRule(MaintenanceTask.FORK_OIL)!!.everyMonths)
         assertEquals(12, genericRule(MaintenanceTask.BATTERY)!!.everyMonths)
-        assertNull(genericRule(MaintenanceTask.SPARK_PLUGS))
-        assertNull(genericRule(MaintenanceTask.VALVES))
-        assertNull(genericRule(MaintenanceTask.AIR_FILTER))
+        assertEquals(12_000, genericRule(MaintenanceTask.SPARK_PLUGS)!!.everyKm)
+        assertEquals(24_000, genericRule(MaintenanceTask.VALVES)!!.everyKm)
+        assertEquals(12_000, genericRule(MaintenanceTask.AIR_FILTER)!!.everyKm)
+        assertEquals(12, genericRule(MaintenanceTask.AIR_FILTER)!!.everyMonths)
+        assertNull(genericRule(MaintenanceTask.SPARK_PLUGS)!!.everyMonths)
+    }
+
+    @Test
+    fun valvesPlugsAndAirFilterNeedTheManualAndAreNotFollowedByDefault() {
+        val manual = MaintenanceTask.entries.filter { it.needsManual }.toSet()
+        assertEquals(setOf(MaintenanceTask.VALVES, MaintenanceTask.SPARK_PLUGS, MaintenanceTask.AIR_FILTER), manual)
+        val followed = bike().followedRules.map { it.task }
+        assertTrue(manual.none { it in followed })
+    }
+
+    @Test
+    fun theGarageCardShowsTheThreeClosestServices() {
+        val b = bike(
+            rules = listOf(
+                oil(lastKm = 13_240),
+                MaintenanceRule(MaintenanceTask.TIRES, everyKm = 10_000, lastKm = 4_000),
+                MaintenanceRule(MaintenanceTask.BRAKE_PADS, everyKm = 10_000, lastKm = 9_000),
+            ),
+        )
+        val next = b.nextServices(now)
+        assertEquals(3, next.size)
+        assertEquals(next.sortedWith(compareByDescending<ReminderStatus> { it.level.ordinal }.thenByDescending { it.progress }), next)
+        assertEquals(1, b.nextServices(now, limit = 1).size)
+    }
+
+    @Test
+    fun theGarageCardIsEmptyWhenTheBikeRemindersAreOff() {
+        assertTrue(bike().copy(maintenanceReminders = false).nextServices(now).isEmpty())
+    }
+
+    @Test
+    fun doneTodayPreviewMovesTheStartingPointWithoutTouchingTheBike() {
+        val b = bike(rules = listOf(oil(lastKm = 13_240)))
+        val after = b.afterDone(MaintenanceTask.ENGINE_OIL, now)!!
+        assertEquals(b.odometerKm, after.lastKm)
+        assertEquals(now, after.lastAt)
+        assertTrue(b.maintenanceLog.isEmpty())
+    }
+
+    @Test
+    fun suggestedValuesBringBackStoppedItemsAndKeepWhatWasDone() {
+        val changed = MaintenanceRule(MaintenanceTask.ENGINE_OIL, everyKm = 9_000, lastKm = 5_000, lastAt = 7L, source = IntervalSource.OWN)
+        val b = bike(rules = listOf(changed)).let { start ->
+            start.copy(maintenanceStopped = start.followedRules.map { it.task })
+        }
+        assertTrue(b.followedRules.isEmpty())
+        val back = b.withSuggestedValues()
+        val oil = back.followedRules.first { it.task == MaintenanceTask.ENGINE_OIL }
+        assertEquals(6_000, oil.everyKm)
+        assertEquals(12, oil.everyMonths)
+        assertEquals(5_000, oil.lastKm)
+        assertEquals(7L, oil.lastAt)
+        assertEquals(IntervalSource.GENERIC, oil.source)
+        assertTrue(back.followedRules.size > 1)
+    }
+
+    @Test
+    fun resetToSuggestedKeepsTheLastTimeAndIgnoresItemsWithoutSuggestion() {
+        val own = MaintenanceRule(MaintenanceTask.VALVES, everyKm = 30_000, lastKm = 1_000, source = IntervalSource.MANUAL)
+        val reset = own.resetToSuggested()
+        assertEquals(24_000, reset.everyKm)
+        assertEquals(1_000, reset.lastKm)
+        val none = MaintenanceRule(MaintenanceTask.GENERAL_SERVICE, everyKm = 1)
+        assertEquals(10_000, none.resetToSuggested().everyKm)
     }
 
     @Test
