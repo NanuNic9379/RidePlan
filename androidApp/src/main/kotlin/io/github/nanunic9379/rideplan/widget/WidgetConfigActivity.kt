@@ -34,6 +34,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -145,7 +146,7 @@ private fun SetupScreen(
     val text = remember(units) { WidgetText(context, units == Units.MILES) }
     BackHandler { if (step > 1) step -= 1 else onCancel() }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()) {
+    SetupSurface {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(stringResource(R.string.widget_setup_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.widget_setup_step, step, STEPS, stepName(step)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -172,6 +173,14 @@ private fun SetupScreen(
     }
 }
 
+/** Root of the set-up screen: a Surface sets the on-surface content colour, so plain text is readable in dark mode too. */
+@Composable
+internal fun SetupSurface(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Column(Modifier.safeDrawingPadding(), content = content)
+    }
+}
+
 @Composable
 private fun stepName(step: Int): String = stringResource(
     when (step) {
@@ -182,7 +191,7 @@ private fun stepName(step: Int): String = stringResource(
 )
 
 @Composable
-private fun PresetStep(text: WidgetText, config: WidgetConfig, pick: (WidgetPreset) -> Unit) {
+internal fun PresetStep(text: WidgetText, config: WidgetConfig, pick: (WidgetPreset) -> Unit) {
     Text(stringResource(R.string.widget_preset_intro), style = MaterialTheme.typography.bodyMedium)
     WidgetPreset.entries.forEach { preset ->
         Choice(text.preset(preset), text.presetNote(preset), config.presetValue == preset) { pick(preset) }

@@ -7,10 +7,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.nanunic9379.rideplan.ui.RidePlanTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import io.github.nanunic9379.rideplan.widget.PresetStep
+import io.github.nanunic9379.rideplan.widget.SetupSurface
 import io.github.nanunic9379.rideplan.widget.WidgetConfig
 import io.github.nanunic9379.rideplan.widget.WidgetModels
 import io.github.nanunic9379.rideplan.widget.WidgetPreset
@@ -68,6 +74,28 @@ class WidgetScreenshotTest {
         }
         composeRule.waitForIdle()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/widget-presets-en.png", TOLERANCE)
+    }
+
+    /** The set-up screen in dark mode (#695 feedback): the title and the intro must be light on the dark background. */
+    @Test
+    fun setupDark() {
+        val context = RuntimeEnvironment.getApplication()
+        val today = 20_000
+        val summary = WidgetPreviewData.sample(today, miles = false)
+        val config = WidgetConfig.of(WidgetPreset.BIKE)
+        composeRule.setContent {
+            RidePlanTheme(dark = true) {
+                androidx.compose.foundation.layout.Box(Modifier.height(780.dp)) { SetupSurface {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Text(stringResource(R.string.widget_setup_title), style = MaterialTheme.typography.headlineSmall)
+                        WidgetPreview(WidgetModels.build(WidgetText(context, false), context, config, summary, true, WidgetSize.S4X2, today), WidgetSize.S4X2)
+                        PresetStep(WidgetText(context, false), config) {}
+                    }
+                } }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/widget-setup-dark-en.png", TOLERANCE)
     }
 
     private companion object {
