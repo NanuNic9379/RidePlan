@@ -1,28 +1,85 @@
 # Worldwide coverage of offline data (#14)
 
-Status as of December 2026 (Europe areas: #661). Numbers marked *measured* come from the published Release and
+Status as of 22 December 2026 (Europe areas: #661; build analysis: #653). Numbers marked *measured* come from the published Release and
 the workflow logs; numbers marked *estimate* are scaled from them and must be checked on the
 first real build.
 
 ## What is published today
 
-**Only Italy, only road data (routing).** The map is still online (see `OFFLINE-MAP.md`, #1).
+Road data (routing) for **6 of the 27 areas**; the map is still online (see `OFFLINE-MAP.md`, #1).
+Every build is its own immutable Release `routing-<area>-<run id>-<attempt>` (#653); the index
+`areas.json` on the `routing-index-data` branch points at the latest complete build of each area.
+Numbers below are *measured* from the Releases (`gh release view`), the workflow runs
+(`gh api .../actions/runs/<id>/jobs`) and `data/area_geometry.py` (read on 2026-12-22).
 
-| Item | Value |
-|---|---|
-| Workflow | `.github/workflows/routing-data.yml`, manual (`workflow_dispatch`), monthly (`schedule`, #70) or on changes to `data/routing-data.json` / `data/routing_data.py` |
-| Source | `italy-latest.osm.pbf` from the openstreetmap.fr mirror (Geofabrik size: 2.1 GB) |
-| Engine | Valhalla 3.9.2 in Docker, same version as valhalla-mobile 0.6.6 in the app |
-| Build time | 21 min 34 s on the free `ubuntu-latest` runner, with 12 GB of swap added (*measured*, run 45261258357) |
-| Output | Release `routing-data`: `cells.json` + 176 zip packs = **686 MB** (*measured*) |
-| Packs | 158 cells of 1 degree (level 1) + 18 blocks of 4 degrees with main roads (level 0) |
-| Cell sizes | 58 cells over 1 MB, median 9.2 MB, largest 43.8 MB; 100 tiny cells are sea with ferry lines |
-| On the phone | 1.71 GB if every pack is extracted (about 2.5 times the download) |
-| Downloads so far | 381 asset downloads in total (*measured*, 2026-11-24) |
-| OSM data date | 2026-11-23 |
+| Area | Build (Release tag) | Built (UTC) | Packs | Size | Biggest pack | Job time |
+|---|---|---|---:|---:|---:|---:|
+| `it` Italy | `routing-it-51008172230-1` | 2026-12-22 | 128 | 693 MB | 43.9 MB | 27 min |
+| `alps` Alps | `routing-alps-50913684874-1` | 2026-12-21 | 68 | 581 MB | 35.0 MB | 43 min |
+| `balkans` Balkans and Greece | `routing-balkans-50953320670-1` | 2026-12-22 | 191 | 780 MB | 19.3 MB | 63 min |
+| `tr` Turkey | `routing-tr-50902469244-1` | 2026-12-21 | 163 | 430 MB | 19.3 MB | 20 min |
+| `switzerland` Switzerland | `routing-switzerland-51011350932-1` | 2026-12-22 | 26 | 187 MB | 36.7 MB | 18 min |
+| `malta` Malta | `routing-malta-50953320670-1` | 2026-12-22 | 7 | 3.9 MB | 3.2 MB | 3 min |
+| **Sum of the six** | | | | **2,676 MB** | | |
 
-Ratios to scale from: routing packs are **about 0.33 times the PBF**, extracted tiles about
-**0.8 times the PBF**.
+* "Packs" counts the files of the Release (cell packs, `cells.json`, fuel lists); "Size" is the
+  sum of all of them. Italy has 128 files because the cells moved from 1 to 2 degrees since the
+  first build (176 files, 686 MB, November 2026); the old fixed Release `routing-data` is still
+  read by old app versions.
+* Earlier builds of the same areas are still on GitHub (Balkans 742 MB on 2026-12-21, Italy
+  693 MB the same day); the app only uses the build the index names.
+* Switzerland's first build (run 50953320670) failed after 21 min; the rerun (run 51011350932)
+  succeeded.
+* Tool versions: Valhalla 3.9.2 in Docker, the same as valhalla-mobile 0.6.6 in the app.
+  Workflows: `routing-data.yml` (Italy), `routing-areas.yml` (every other area), by hand or
+  monthly (#70).
+
+### Total Europe size
+
+| | Size | Status |
+|---|---:|---|
+| Built so far (6 areas) | 2.68 GB | *measured* |
+| Not built yet: 21 areas (`iberia`, `france-north`, `france-south`, `benelux`, `uk-ireland`, `germany-nw`, `germany-east`, `germany-south`, `czechia-slovakia`, `austria-hungary`, `poland`, `nordics`, `norway`, `iceland`, `baltics`, `russia-west`, `russia-south`, `romania`, `ukraine-belarus`, `caucasus`, `cyprus`) | about 11 GB | *estimate*: 35.4 GB of cut files (table below) times 0.3 |
+| Europe, all 27 areas | **about 13 GB** | *estimate* |
+
+The 0.3 is not tight. The packs of the four built areas that are not Italy are 0.26 (Switzerland),
+0.36 (Balkans), 0.43 (Malta) and 0.61 (Turkey) times the estimated cut file, so the unbuilt
+areas may come to 9-21 GB and Europe to 12-24 GB. Treat 13 GB as the low end until the
+`west` and `north` batches are built. The sizes of two touching areas do not add up to the land
+they cover: they overlap on purpose (next section), so the sum counts the border strips twice.
+
+### Overlap between the built areas
+
+From the outlines in `data/routing-areas.json` (`python3 data/area_geometry.py overlaps ...`;
+width = how deep both outlines reach, capped at 100 km). The rule is at least 25 km along the
+whole shared border (#660). These are outline widths: the packs of both areas hold roads there.
+
+| Pair | Overlap width | Note |
+|---|---:|---|
+| `it` / `alps` | 100 km (cap) | the Alps outline is narrow on the Trieste karst (exception listed) |
+| `it` / `switzerland` | 46 km | |
+| `alps` / `switzerland` | 100 km (cap) | the Alps outline leaves out the Geneva basin (exception listed) |
+| `alps` / `balkans` | 62 km | |
+| `balkans` / `it` | 100 km (cap) | Apulia is in both (Bari - Durres ferry) |
+| `balkans` / `tr` | 59 km | the Thrace land border is wide; thin only over the Aegean sea |
+| `malta` | none | an island; no neighbour area |
+
+Italy, the Alps and Switzerland are the biggest overlap: a ride from Milan to Zurich is in one
+area (the smallest holding both stops is chosen), so nothing is downloaded twice for it.
+
+Ratios to scale from (Italy, measured): routing packs are **about 0.33 times the PBF**;
+extracted tiles about **0.8 times the PBF**.
+
+### What a build costs on the free runner (measured)
+
+* **Alps, run 46739595507 (2026-12-01, analysis #653)**: job 1 h 24 min, of which **download
+  61 min** (Geofabrik is slow), filter 1.4 min, Valhalla build 7.5 min, cells 8.4 min, publish
+  2 min. Compute is cheap; download and publish dominate. That led to the mirror list
+  (`data/osm_mirrors.py`, #683).
+* **Alps again, run 50913684874 (2026-12-21)**: job 43 min with the faster download.
+* **Runner disk**: 145 GB root with about 94 GB free after cleanup, although the docs say 14 GB.
+* The other measured job times are in the table above (Balkans 63 min for 780 MB of packs,
+  Italy 27 min for 693 MB).
 
 ## Limits that shape the plan
 
@@ -45,7 +102,7 @@ Geofabrik PBF sizes on 2026-11-24 and the scaled outputs (*estimate*):
 | Area | PBF | Routing packs | Routing on phone (all) | 1-degree cells | Releases needed (≤ 499 packs) |
 |---|---|---|---|---|---|
 | Italy (today) | 2.1 GB | 0.69 GB (*measured*) | 1.7 GB | 158 | 1 |
-| Alps | 2.2 GB | 0.7 GB | 1.8 GB | ~130 | 1 |
+| Alps | 2.2 GB | 0.58 GB (*measured*) | 1.8 GB | ~130 | 1 |
 | Germany | 4.6 GB | 1.5 GB | 3.7 GB | ~110 | 1 |
 | France | 4.8 GB | 1.6 GB | 3.8 GB | ~150 | 1 |
 | Europe | 33.1 GB | ~11 GB | ~27 GB | ~2,000 | ≥ 5 |
@@ -160,8 +217,8 @@ Balkans; GitHub Releases while Europe-only; one free runner per area.
     other areas in `routing/areas/<id>`; a new build wipes only its own area;
   * "Data on the phone" lists one item per area (named only when there are several);
   * old app versions keep reading `routing-data/cells.json`, which is not touched.
-* **Expected Alps build** (*estimate* from Italy): about 25-35 min on the free runner,
-  about 0.75 GB of packs, about 130-150 cells, about 1.9 GB if every pack is extracted.
+* **Alps build** (*measured*, run 50913684874, 2026-12-21): 43 min on the free runner, 68 files,
+  581 MB of packs (the first estimate was 25-35 min and 0.75 GB).
 
 ### Rides across areas (`CrossArea.kt`)
 
@@ -224,7 +281,7 @@ inside Istanbul, Thessaloniki - Istanbul (junction in Thrace).
 
 ## Europe: 25 areas (#661)
 
-Phase 1 covers Europe with the areas below, each its own build on one free runner. They are written
+Phase 1 covers Europe with the areas below (the figures in the Time column are *estimates*; the measured ones are at the top), each its own build on one free runner. They are written
 by `data/europe_areas.py` (run by hand, needs `shapely`; never by a workflow) into
 `data/routing-areas.json` and `data/outlines/<id>.poly`. Italy (`it`) and the Alps (`alps`) keep
 their extract and outline; the Balkans (`balkans`) and Turkey (`tr`) keep their ids and old
