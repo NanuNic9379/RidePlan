@@ -1,63 +1,91 @@
 #!/usr/bin/env bash
-# Download one file with retries, backoff and resume (#653). Used for every OpenStreetMap extract
-# and outline (Geofabrik, openstreetmap.fr): run 50881082777 lost the Balkans build to a single
-# "curl: (7) Failed to connect to download.geofabrik.de".
+# Download one file with retries, backoff, resume and mirrors (#653). Used for every OpenStreetMap
+# extract and outline (Geofabrik, openstreetmap.fr): run 50881082777 lost the Balkans build to one
+# "curl: (7) Failed to connect to download.geofabrik.de", run 50953320670 the Switzerland one after
+# 16 minutes of the same error from the GitHub runner.
 #
 #   bash data/fetch.sh URL OUT [MD5]      MD5: required | optional | none (default none)
 #
-# * each attempt resumes what the last one left (curl -C -), and curl itself retries every error
-#   a few times (--retry-all-errors);
-# * between attempts the wait doubles: FETCH_DELAY (30 s), 60 s, 120 s... up to FETCH_TRIES (6) attempts;
-# * MD5: the checksum the mirror publishes next to the extract (URL.md5). A file that does not match
-#   (an extract replaced on the mirror while resuming, a broken transfer) is deleted and fetched
-#   again from scratch. "optional": a missing .md5 is not an error, a wrong one still is.
+# * sources: URL first, then the verified mirrors of data/osm_mirrors.py (and FETCH_EXTRA_SOURCES,
+#   space separated). A source that refuses the connection or times out (curl 6, 7, 28) is left at
+#   once for the next one, and a round that tried them all waits before the next: FETCH_DELAY
+#   (30 s), 60 s, 120 s... up to FETCH_TRIES (5) rounds. The log says which source gave the file;
+# * a partial file is resumed (curl -C -) only from the source that wrote it;
+# * MD5: the checksum published next to the extract (SOURCE.md5), checked on the source used. A mirror
+#   must publish one when MD5 is not none. A file that does not match is deleted and fetched again.
+#   "optional": a missing .md5 on the first source is not an error, a wrong one still is.
 set -u
 url=$1
 out=$2
 md5=${3:-none}
-tries=${FETCH_TRIES:-6}
+tries=${FETCH_TRIES:-5}
 delay=${FETCH_DELAY:-30}
+here=$(dirname "$0")
 # --speed-limit/--speed-time abort a transfer that stalls (under 1 KB/s for 2 minutes), so a hung
-# connection becomes a retry instead of a job that waits until its timeout.
-curl_args=(-sSfL --connect-timeout 30 --speed-limit 1024 --speed-time 120 --retry 3 --retry-all-errors --retry-delay 10)
+# connection becomes a retry instead of a job that waits until its timeout. The retries are the
+# loop's: a dead host must not hold the job for minutes before the next source is tried.
+curl_args=(-sSfL --connect-timeout 15 --speed-limit 1024 --speed-time 120 --retry 2 --retry-delay 5)
 
+sources=$(python3 "$here/osm_mirrors.py" sources "$url" 2>/dev/null) || sources=$url
+sources="$sources ${FETCH_EXTRA_SOURCES:-}"
+
+# Sets $md5_status: 0 ok, 1 checksum unreachable, 2 wrong file. $1: source URL, $2: its index.
 check_md5() {
-  [ "$md5" = none ] && return 0
-  if ! curl "${curl_args[@]}" -o "$out.md5" "$url.md5"; then
+  local src=$1 idx=$2 mode=$md5 rc=0
+  [ "$mode" = none ] && return 0
+  [ "$idx" -gt 1 ] && mode=required
+  curl "${curl_args[@]}" -o "$out.md5" "$src.md5" || rc=$?
+  if [ "$rc" != 0 ]; then
     rm -f "$out.md5"
-    if [ "$md5" = optional ]; then echo "no checksum for $url"; return 0; fi
-    echo "cannot download $url.md5"
+    if [ "$mode" = optional ] && [ "$rc" != 6 ] && [ "$rc" != 7 ] && [ "$rc" != 28 ]; then
+      echo "no checksum for $src"; return 0
+    fi
+    echo "cannot download $src.md5 (curl $rc)"
     return 1
   fi
   want=$(cut -d' ' -f1 "$out.md5" | tr -d '\r\n')
   got=$(md5sum "$out" | cut -d' ' -f1)
   rm -f "$out.md5"
   if [ "$want" != "$got" ]; then
-    echo "checksum differs for $url (want $want, got $got)"
+    echo "checksum differs for $src (want $want, got $got)"
     return 2
   fi
   echo "checksum ok: $out"
 }
 
 wait_s=$delay
-have=0  # 1: the file is complete, only its checksum is still missing
+part_src=  # the source that wrote the file now on disk
+have=0     # 1: that file is complete, only its checksum is still missing
 rm -f "$out"  # a file left by an earlier step is never trusted
-for i in $(seq 1 "$tries"); do
-  if [ "$have" = 1 ] || curl "${curl_args[@]}" -C - -o "$out" "$url"; then
-    have=1
-    check_md5
-    case $? in
-      0) exit 0 ;;
-      2) rm -f "$out"; have=0 ;;  # wrong file: start again from zero
-    esac
-  else
-    echo "attempt $i/$tries failed for $url"
-  fi
-  if [ "$i" -lt "$tries" ]; then
+for round in $(seq 1 "$tries"); do
+  idx=0
+  for src in $sources; do
+    idx=$((idx + 1))
+    [ "$src" = "$part_src" ] || { rm -f "$out"; part_src=; have=0; }
+    rc=0
+    if [ "$have" = 0 ]; then curl "${curl_args[@]}" -C - -o "$out" "$src" || rc=$?; fi
+    if [ "$rc" = 0 ]; then
+      echo "downloaded $out from $src"
+      have=1
+      part_src=$src
+      check_md5 "$src" "$idx"
+      case $? in
+        0) exit 0 ;;
+        2) rm -f "$out"; part_src=; have=0 ;;  # wrong file: start again from zero
+      esac
+    else
+      part_src=$src
+      case $rc in
+        6|7|28) echo "round $round/$tries: $src unreachable (curl $rc), next source" ;;
+        *) echo "round $round/$tries: $src failed (curl $rc), next source" ;;
+      esac
+    fi
+  done
+  if [ "$round" -lt "$tries" ]; then
     echo "waiting ${wait_s} s"
     sleep "$wait_s"
     wait_s=$((wait_s * 2))
   fi
 done
-echo "giving up on $url after $tries attempts"
+echo "giving up on $url after $tries rounds"
 exit 1
