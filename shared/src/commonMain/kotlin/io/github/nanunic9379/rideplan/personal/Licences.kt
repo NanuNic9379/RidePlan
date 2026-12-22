@@ -24,6 +24,7 @@ object Licences {
         Entry("AndroidX Activity", "Apache-2.0", "https://developer.android.com/jetpack/androidx", "androidx.activity"),
         Entry("AndroidX WorkManager", "Apache-2.0", "https://developer.android.com/jetpack/androidx", "androidx.work"),
         Entry("AndroidX Core SplashScreen", "Apache-2.0", "https://developer.android.com/jetpack/androidx", "androidx.core"),
+        Entry("AndroidX Glance", "Apache-2.0", "https://developer.android.com/jetpack/androidx", "androidx.glance"),
         Entry("MapLibre Compose", "BSD-3-Clause", "https://github.com/maplibre/maplibre-compose", "org.maplibre.compose"),
         Entry("MapLibre Native", "BSD-2-Clause", "https://github.com/maplibre/maplibre-native"),
         Entry("Valhalla", "MIT", "https://github.com/valhalla/valhalla"),
