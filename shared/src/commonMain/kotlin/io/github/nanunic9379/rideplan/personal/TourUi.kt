@@ -100,6 +100,8 @@ import io.github.nanunic9379.rideplan.resources.tour_nostr_moderation_text
 import io.github.nanunic9379.rideplan.resources.tour_nostr_moderation_title
 import io.github.nanunic9379.rideplan.resources.tour_nostr_key_title
 import io.github.nanunic9379.rideplan.resources.tour_nostr_relays_text
+import io.github.nanunic9379.rideplan.resources.tour_ride_feedback_text
+import io.github.nanunic9379.rideplan.resources.tour_ride_feedback_title
 import io.github.nanunic9379.rideplan.resources.tour_nostr_relays_title
 import io.github.nanunic9379.rideplan.resources.tour_nostr_what_text
 import io.github.nanunic9379.rideplan.resources.tour_nostr_what_title
@@ -190,6 +192,7 @@ enum class TourStep(val key: String, val chapter: TourChapter, val target: TourT
     NOSTR_KEY("nostr_key", TourChapter.MORE, null, null, null),
     NOSTR_RELAYS("nostr_relays", TourChapter.MORE, null, null, TourMock.RELAYS),
     NOSTR_MODERATION("nostr_moderation", TourChapter.MORE, null, null, null),
+    RIDE_FEEDBACK("ride_feedback", TourChapter.MORE, null, null, null),
 }
 
 /** When the guided tour is offered and how each step shows. */
@@ -283,6 +286,7 @@ private val TourStep.title: StringResource
         TourStep.NOSTR_KEY -> Res.string.tour_nostr_key_title
         TourStep.NOSTR_RELAYS -> Res.string.tour_nostr_relays_title
         TourStep.NOSTR_MODERATION -> Res.string.tour_nostr_moderation_title
+        TourStep.RIDE_FEEDBACK -> Res.string.tour_ride_feedback_title
     }
 
 private val TourStep.text: StringResource
@@ -313,6 +317,7 @@ private val TourStep.text: StringResource
         TourStep.NOSTR_KEY -> Res.string.tour_nostr_key_text
         TourStep.NOSTR_RELAYS -> Res.string.tour_nostr_relays_text
         TourStep.NOSTR_MODERATION -> Res.string.tour_nostr_moderation_text
+        TourStep.RIDE_FEEDBACK -> Res.string.tour_ride_feedback_text
     }
 
 private val TourStep.icon: ImageVector
@@ -343,6 +348,7 @@ private val TourStep.icon: ImageVector
         TourStep.NOSTR_KEY -> AppIcons.Lock
         TourStep.NOSTR_RELAYS -> AppIcons.Storage
         TourStep.NOSTR_MODERATION -> AppIcons.Flag
+        TourStep.RIDE_FEEDBACK -> AppIcons.Star
     }
 
 /** The first-launch question: start the tour or leave it for later. Not blocking. */

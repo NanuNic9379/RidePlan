@@ -129,15 +129,16 @@ object RideMapNetwork {
         if (request.usage == MapResourceLoadRequest.Usage.Offline && glyphStart(request.url)?.let { it >= RideMap.GLYPHS_KEPT } == true) {
             return MapResourceLoad.NoContent(null, Instant.fromEpochMilliseconds(System.currentTimeMillis()))
         }
-        return gate.withPermit { withContext(Dispatchers.IO) { fetch(request) } }
+        return gate.withPermit { withContext(Dispatchers.IO) { fetch(request.url, request.priorEtag, request.range) } }
     }
 
     private fun glyphStart(url: String): Int? = if (url.startsWith(HOST)) RideMap.glyphRangeStart(url) else null
 
-    private fun fetch(request: MapResourceLoadRequest): MapResourceLoad {
-        seen(request.url)
+    /** One request, with every outcome mapped to a [MapResourceLoad]; never throws (#129). */
+    internal fun fetch(url: String, priorEtag: String?, range: LongRange?): MapResourceLoad {
+        seen(url)
         val connection = try {
-            URL(request.url).openConnection() as HttpURLConnection
+            URL(url).openConnection() as HttpURLConnection
         } catch (e: IOException) {
             return MapResourceLoad.Failed(MapResourceError.Other, e.message ?: "bad address")
         }
@@ -145,8 +146,8 @@ object RideMapNetwork {
             connection.connectTimeout = 15_000
             connection.readTimeout = 30_000
             connection.setRequestProperty("User-Agent", userAgent)
-            request.priorEtag?.let { connection.setRequestProperty("If-None-Match", it) }
-            request.range?.let { connection.setRequestProperty("Range", "bytes=${it.first}-${it.last}") }
+            priorEtag?.let { connection.setRequestProperty("If-None-Match", it) }
+            range?.let { connection.setRequestProperty("Range", "bytes=${it.first}-${it.last}") }
             val code = connection.responseCode
             val expires = expiresOf(connection)
             val modified = connection.lastModified.takeIf { it > 0 }?.let { Instant.fromEpochMilliseconds(it) }
