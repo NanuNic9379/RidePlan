@@ -191,6 +191,11 @@ Known gaps:
 - **Per-country rules** (#15): the 150 cc threshold is the Italian one; see #148 below for the other countries.
 - **Per-section avoidance** (#148 out of scope): one forbidding country switches the ban on for the whole route.
 
+## Ride day and the curves fallback (#150, #141)
+
+- A ride with a saved date sends Valhalla `date_time` (`type` 1, depart at, `YYYY-MM-DDT09:00`, local time of the first stop), so timed zones and conditional closures of that weekday apply. The ride keeps only a day, so a 09:00 start is assumed. Switch: "Route for the ride day" in the route settings (`RouteOptions.byRideDate`, link code `z` when off).
+- `CurvesFallback` goes Max, then Lots, then More while the route just computed still has 300 m or more of unpaved road in the middle; a lower level is kept only if it cuts at least 100 m against the best route so far. The ride sheet names the level used.
+
 ## #148: motorway ban per country
 
 A bike under 150 cc used to avoid motorways on every route. Now the ban (`noMotorways`, which

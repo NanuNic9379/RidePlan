@@ -510,6 +510,8 @@ fun RideDetailPage(
                 }
             }
         }
+        // Stars and comments of a ride that lives on Nostr (#194, #195): its own page, each part with a switch.
+        if (nostr != null && received == null) io.github.nanunic9379.rideplan.social.RideFeedbackRow(nostr, saved, rides)
         Text(
             stringResource(Res.string.detail_footer, sourceText(saved.toRide()), dateText(saved.savedAt)),
             style = MaterialTheme.typography.bodySmall,

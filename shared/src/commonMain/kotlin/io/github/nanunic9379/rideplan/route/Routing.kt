@@ -129,6 +129,12 @@ data class RouteOptions(
      * with a bike under 150 cc, see `forBike`. Switchable in the route settings.
      */
     val motorwaysByCountry: Boolean = true,
+    /**
+     * Route as on the ride's day (#150): when the ride has a saved date the engine gets a
+     * departure time ([ValhallaRoute.DEPARTURE_TIME]) and honours timed restrictions and
+     * conditional closures of that day. Off: the road is the same on every day.
+     */
+    val byRideDate: Boolean = true,
 ) {
     /** The road is routed with the moped profile (#77). */
     val motorScooter: Boolean get() = noMotorways && avoidMotorroads
@@ -203,6 +209,15 @@ object ValhallaRoute {
      */
     const val DESTINATION_ONLY_PENALTY = 1800
 
+    /**
+     * Local departure time sent with the ride day (#150): the ride has only a day, so a morning
+     * time is assumed, when timed zones and weekday closures are in force.
+     */
+    const val DEPARTURE_TIME = "09:00"
+
+    /** Valhalla `date_time.value` of [day] (days since 1970-01-01): "2026-12-24T09:00". */
+    fun dateTime(day: Int): String = io.github.nanunic9379.rideplan.ride.RideDate.iso(day) + "T" + DEPARTURE_TIME
+
     /** `top_speed` of the moped profile (20 to 120, default 45): what a bike under 150 cc really does (#77). */
     const val MOPED_TOP_SPEED_KMH = 110
 
@@ -227,6 +242,8 @@ object ValhallaRoute {
         alternatives: Int = 0,
         /** Overrides the mode's `use_highways`, see [FastestRoute]. */
         highwayBias: Double? = null,
+        /** The ride day (#150, [Ride.date]): with [RouteOptions.byRideDate] it becomes Valhalla `date_time`. */
+        day: Int? = null,
     ): String = buildJsonObject {
         put("locations", buildJsonArray {
             stops.forEachIndexed { i, stop ->
@@ -248,6 +265,13 @@ object ValhallaRoute {
         })
         val costing = if (options.motorScooter) "motor_scooter" else "motorcycle"
         put("costing", costing)
+        if (day != null && options.byRideDate) {
+            // Depart at (type 1) that local time of the first stop: weekday-dependent restrictions apply.
+            put("date_time", buildJsonObject {
+                put("type", 1)
+                put("value", dateTime(day))
+            })
+        }
         if (alternatives > 0 && stops.size == 2) put("alternates", alternatives.coerceIn(1, 3))
         put("costing_options", buildJsonObject {
             put(costing, buildJsonObject {

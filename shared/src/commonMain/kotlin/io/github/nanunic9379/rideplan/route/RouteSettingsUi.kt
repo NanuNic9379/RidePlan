@@ -57,6 +57,8 @@ import io.github.nanunic9379.rideplan.resources.route_avoid_ferries
 import io.github.nanunic9379.rideplan.resources.route_avoid_motorways
 import io.github.nanunic9379.rideplan.resources.route_avoid_tolls
 import io.github.nanunic9379.rideplan.resources.route_avoid_towns
+import io.github.nanunic9379.rideplan.resources.route_by_date
+import io.github.nanunic9379.rideplan.resources.route_by_date_sub
 import io.github.nanunic9379.rideplan.resources.route_avoid_towns_sub
 import io.github.nanunic9379.rideplan.resources.route_bike
 import io.github.nanunic9379.rideplan.resources.route_bike_default
@@ -218,6 +220,17 @@ fun RouteSettingsSheet(
                         note = stringResource(Res.string.route_avoid_towns_sub),
                         last = true,
                     ) { draft = draft.copy(avoidTowns = it) }
+                }
+
+                // Timed zones and closures of the ride day (#150): only matters once the ride has a date.
+                Column {
+                    OptionSwitch(
+                        stringResource(Res.string.route_by_date),
+                        draft.byRideDate,
+                        enabled = true,
+                        note = stringResource(Res.string.route_by_date_sub),
+                        last = true,
+                    ) { draft = draft.copy(byRideDate = it) }
                 }
 
                 Column(Modifier.bringIntoViewRequester(fineSection), verticalArrangement = Arrangement.spacedBy(10.dp)) {
