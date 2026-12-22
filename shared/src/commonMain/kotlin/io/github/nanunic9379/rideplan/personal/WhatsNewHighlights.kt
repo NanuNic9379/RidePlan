@@ -64,6 +64,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
 import io.github.nanunic9379.rideplan.resources.whats_new_831_default_nav
+import io.github.nanunic9379.rideplan.resources.whats_new_850_track_closures
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -353,6 +354,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             831,
             listOf(Highlight(AppIcons.Route, Res.string.whats_new_831_default_nav)),
+        ),
+        // A track over a pass closed on the ride day is flagged in the track warnings, like a computed ride (#145).
+        WhatsNewRelease(
+            850,
+            listOf(Highlight(AppIcons.Snowflake, Res.string.whats_new_850_track_closures)),
         ),
     )
 

@@ -60,6 +60,9 @@ import io.github.nanunic9379.rideplan.route.CountryWarnings
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.TollRates
 import io.github.nanunic9379.rideplan.route.TrackBans
+import io.github.nanunic9379.rideplan.route.TrackClosures
+import io.github.nanunic9379.rideplan.route.unroutedTrack
+import io.github.nanunic9379.rideplan.resources.track_closed_title
 import io.github.nanunic9379.rideplan.route.TollEstimateSection
 import io.github.nanunic9379.rideplan.route.moneyText
 import io.github.nanunic9379.rideplan.route.rememberTollEstimate
@@ -162,15 +165,21 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     }
 
     // Roads closed to the bike: an imported track drawn as it is (#9), or a computed route that
-    // still touches a motorroad (#77).
+    // still touches a motorroad (#77). A track over a pass closed on the ride day is flagged here too (#145).
     val noMotorways = inputs.bike?.avoidsMotorways == true
     val ban = rememberBanCheck(ride, noMotorways, actions?.checkTrack)
+    val roadsApply = actions?.roadNotes != null && !ride.straightLines && !planning
+    val notes = rememberNotesOnRide(if (roadsApply) ride.line else emptyList(), ride.lengthKm, actions?.roadNotes.takeIf { roadsApply })
+    val language = Locale.current.language
+    val trackClosed = if (ride.unroutedTrack) TrackClosures.closedOn(notes?.closures.orEmpty(), rideMonthDay(ride), rideDayStarts(ride)) else emptyList()
     val recompute: ((TrackBans) -> Unit)? = actions?.takeIf { !inputs.busy }?.let { a -> { bans -> a.editStops(state.recomputeTrack(ride, bans.stretches)) } }
-    if (ban is BanCheck.Done && !ban.bans.isEmpty) {
+    val banned = (ban as? BanCheck.Done)?.takeIf { !it.bans.isEmpty }
+    if (banned != null || trackClosed.isNotEmpty()) {
         items += KnowItem(
             "bans", AppIcons.Block, bad,
-            stringResource(Res.string.track_bans_title), banLine(ban.bans),
-        ) { TrackBansContent(ban, onRecompute = recompute) }
+            stringResource(if (banned != null) Res.string.track_bans_title else Res.string.track_closed_title),
+            if (banned != null) banLine(banned.bans) else closureTitle(trackClosed.first(), language),
+        ) { TrackBansContent(banned ?: BanCheck.Running, onRecompute = recompute, closed = trackClosed, ride = ride) }
     }
     if (ride.motorroads.isNotEmpty()) {
         val motorroads = TrackBans(ride.motorroads, 0.0, 0.0)
@@ -214,9 +223,6 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     }
 
     // Seasonal closures, restricted zones and cameras (#13, #287), and the roads the route avoids.
-    val roadsApply = actions?.roadNotes != null && !ride.straightLines && !planning
-    val notes = rememberNotesOnRide(if (roadsApply) ride.line else emptyList(), ride.lengthKm, actions?.roadNotes.takeIf { roadsApply })
-    val language = Locale.current.language
     val closures = notes?.closures.orEmpty()
     if (closures.isNotEmpty() || ride.avoid.isNotEmpty()) {
         val title = when {
@@ -281,7 +287,7 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
 }
 
 @Composable
-private fun closureTitle(c: io.github.nanunic9379.rideplan.route.ClosureOnRide, language: String): String {
+internal fun closureTitle(c: io.github.nanunic9379.rideplan.route.ClosureOnRide, language: String): String {
     val name = c.closure.name(language) ?: stringResource(Res.string.closure_unnamed)
     val rule = c.rule
     return when {
