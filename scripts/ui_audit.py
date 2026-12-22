@@ -1264,6 +1264,7 @@ def ig_profile():
         surfaces[str(d_ms)] = "DAMP" if k == 3 else "DRY"
         notes[str(d_ms)] = notes_text[k]
         outings.append(gen.build_outing(shape, "ig-passi", d_ms, d_ms + 9 * 3_600_000, 0.9 + 0.03 * k, 100 + k))
+    gen.share_curves(outings)
     prof["rides"] = [
         {
             "id": "ig-passi", "name": "Giro dei passi", "savedAt": now - 60 * day, "km": passi["km"], "seconds": passi["seconds"],
