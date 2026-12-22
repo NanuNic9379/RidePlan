@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.update_action
@@ -52,6 +53,9 @@ fun UpdateBanner(
             when (state) {
                 is UpdateUi.Available -> {
                     Text(stringResource(Res.string.update_available_title, state.versionName), style = MaterialTheme.typography.titleMedium)
+                    state.notes?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
                     Text(stringResource(Res.string.update_available_text))
                     Actions(primary = stringResource(Res.string.update_action), onPrimary = onUpdate, onDismiss = onDismiss)
                 }

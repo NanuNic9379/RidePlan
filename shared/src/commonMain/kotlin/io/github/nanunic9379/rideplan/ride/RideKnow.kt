@@ -223,7 +223,8 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     }
 
     // Seasonal closures, restricted zones and cameras (#13, #287), and the roads the route avoids.
-    val closures = notes?.closures.orEmpty()
+    // A closure the track-ban card already lists for an unrouted track is not listed twice (#145).
+    val closures = TrackClosures.without(notes?.closures.orEmpty(), trackClosed)
     if (closures.isNotEmpty() || ride.avoid.isNotEmpty()) {
         val title = when {
             closures.size == 1 -> closureTitle(closures.first(), language)

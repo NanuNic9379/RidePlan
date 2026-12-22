@@ -105,4 +105,15 @@ class TrackClosuresTest {
     fun noClosuresMeansNothingToFlag() {
         assertTrue(TrackClosures.closedOn(emptyList(), december).isEmpty())
     }
+
+    @Test
+    fun aFlaggedClosureIsNotListedTwice() {
+        val other = closure("w7", north(46.4, 46.45), "Passo estivo", mapOf("motor_vehicle:conditional" to "no @ (Jun-Aug)"))
+        val all = found(north(46.0, 46.5), stelvio, other)
+        val flagged = TrackClosures.closedOn(all, december)
+        assertEquals(listOf("Passo dello Stelvio"), flagged.map { it.closure.name("it") })
+        // The separate closures card keeps only what the ban block does not show.
+        assertEquals(listOf("Passo estivo"), TrackClosures.without(all, flagged).map { it.closure.name("it") })
+        assertEquals(all, TrackClosures.without(all, emptyList()))
+    }
 }
