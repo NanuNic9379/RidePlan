@@ -535,7 +535,8 @@
     <string name="area_norway">Norvège</string>
     <string name="area_iceland">Islande et îles Féroé</string>
     <string name="area_baltics">Estonie, Lettonie et Lituanie</string>
-    <string name="area_russia_west">Russie du nord-ouest et centrale</string>
+    <string name="area_russia_northwest">Russie du nord-ouest</string>
+    <string name="area_russia_central">Russie centrale</string>
     <string name="area_russia_south">Russie du sud et Volga</string>
     <string name="area_romania">Roumanie et Moldavie</string>
     <string name="area_ukraine_belarus">Ukraine et Biélorussie</string>

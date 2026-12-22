@@ -790,45 +790,76 @@
       "build_mb": 616
     },
     {
-      "id": "russia-west",
-      "name": "Russia north-west and centre",
-      "release": "routing-russia-west",
+      "id": "russia-northwest",
+      "name": "Russia north-west",
+      "release": "routing-russia-northwest",
       "groups": [
         "europe",
         "north"
       ],
       "core": [
-        "northwestern-fed-district",
-        "central-fed-district"
+        "northwestern-fed-district"
       ],
       "carry": [
+        "central-fed-district",
         "volga-fed-district",
-        "south-fed-district",
         "nord-norge",
         "svalbard-janmayen",
-        "belarus",
-        "ukraine"
+        "belarus"
       ],
       "clip": true,
       "sources": [
         "https://download.geofabrik.de/russia/northwestern-fed-district/northwestern-fed-district-latest.osm.pbf",
         "https://download.geofabrik.de/russia/central-fed-district/central-fed-district-latest.osm.pbf",
         "https://download.geofabrik.de/russia/volga-fed-district/volga-fed-district-latest.osm.pbf",
-        "https://download.geofabrik.de/russia/south-fed-district/south-fed-district-latest.osm.pbf",
         "https://download.geofabrik.de/europe/norway/nord-norge/nord-norge-latest.osm.pbf",
         "https://download.geofabrik.de/europe/norway/svalbard-janmayen/svalbard-janmayen-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/belarus/belarus-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/ukraine/ukraine-latest.osm.pbf"
+        "https://download.geofabrik.de/europe/belarus/belarus-latest.osm.pbf"
       ],
-      "poly": "data/outlines/russia-west.poly",
+      "poly": "data/outlines/russia-northwest.poly",
       "bbox": [
         26.4,
-        49.1,
+        55.2,
         72.6,
         82.6
       ],
-      "download_mb": 4312,
-      "build_mb": 1773
+      "download_mb": 3105,
+      "build_mb": 830
+    },
+    {
+      "id": "russia-central",
+      "name": "Russia centre",
+      "release": "routing-russia-central",
+      "groups": [
+        "europe",
+        "north"
+      ],
+      "core": [
+        "central-fed-district"
+      ],
+      "carry": [
+        "volga-fed-district",
+        "south-fed-district",
+        "belarus",
+        "ukraine"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/central-fed-district/central-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/volga-fed-district/volga-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/south-fed-district/south-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/belarus/belarus-latest.osm.pbf",
+        "https://download.geofabrik.de/europe/ukraine/ukraine-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/russia-central.poly",
+      "bbox": [
+        30.1,
+        49.1,
+        48.3,
+        60.0
+      ],
+      "download_mb": 3237,
+      "build_mb": 1035
     },
     {
       "id": "russia-south",
@@ -2475,8 +2506,8 @@
       "neighbours": [
         "central-asia",
         "ru-siberia",
-        "russia-south",
-        "russia-west"
+        "russia-northwest",
+        "russia-south"
       ],
       "est_min": 26
     },
@@ -3784,9 +3815,9 @@
     "my-sumatra/philippines": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "nordics/norway": "the land border is wide; the thin places are the Skagerrak and the Pasvik valley, narrow land between Finland and Russia",
     "nordics/poland": "they meet only at sea (no road crosses): the thin places are water",
-    "norway/russia-west": "the only road crossing (Storskog) is on the Pasvik valley, a strip of land a few km wide",
+    "norway/russia-northwest": "the only road crossing (Storskog) is on the Pasvik valley, a strip of land a few km wide",
     "ru-far-east/us-alaska-hawaii": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
-    "ru-urals/russia-west": "land border, strip 52 km wide; 33 of 3449 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
+    "ru-urals/russia-northwest": "land border, strip 52 km wide; 33 of 3449 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
     "sa-andes/sa-north": "land border, strip 100 km wide; 24 of 9664 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
     "sa-andes/sa-south": "land border, strip 60 km wide; 74 of 6657 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
     "us-great-lakes/us-mid-atlantic": "land border, strip 48 km wide; 37 of 2476 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
