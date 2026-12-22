@@ -47,7 +47,12 @@ object RideLink {
     }
 
     /** The web link (after "#") or the one the web page passes to the app (rideplan://r?d=...). */
-    private val pattern = Regex("""(?:nanunic9379\.github\.io/RidePlan/r/?#|rideplan://r/?\?d=)([A-Za-z0-9_-]*)""")
+    // Messengers and some browsers upper-case the scheme or host, or turn "#" into "%23" (#388): accepted too.
+    // The payload alphabet is untouched, so the data itself is still matched case-sensitively.
+    private val pattern = Regex(
+        """(?:nanunic9379\.github\.io/RidePlan/r/?(?:#|%23)|rideplan://r/?\?d=)([A-Za-z0-9_-]*)""",
+        RegexOption.IGNORE_CASE,
+    )
 
     fun isLink(text: String): Boolean = pattern.containsMatchIn(text)
 
