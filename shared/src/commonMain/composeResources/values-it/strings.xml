@@ -961,6 +961,7 @@
     <string name="offroad_legend_no_access">Chiusa al traffico</string>
     <string name="offroad_legend_note">Dati di OpenStreetMap, possono essere incompleti.</string>
     <string name="track_bans_title">Questa traccia usa strade non consentite alla tua moto</string>
+    <string name="track_closed_title">Questa traccia passa su una strada chiusa nel giorno del giro</string>
     <string name="track_bans_motorway">%1$s in autostrada, vietata sotto i 150 cc</string>
     <string name="track_bans_no_access">%1$s su strade chiuse alle moto</string>
     <string name="track_bans_roads">Strade: %1$s</string>
@@ -2441,6 +2442,7 @@
     <string name="err_destination_no_position">RidePlan non riesce a capire dove sei, quindi non può pianificare la strada. Attiva la posizione e riprova.</string>
     <string name="err_destination_busy">Da un’altra app è arrivato un luogo, ma sullo schermo c’è già qualcosa. Finisci o chiudi quello che hai aperto, poi riapri il luogo.</string>
     <string name="whats_new_831_default_nav">RidePlan può essere la tua app di navigazione predefinita: luoghi e indicazioni da Contatti, WhatsApp o un browser si aprono qui. La scegli in Impostazioni di Android › App › App predefinite. Un interruttore nelle Impostazioni la disattiva.</string>
+    <string name="whats_new_850_track_closures">Le tracce importate ora vengono controllate per le chiusure stagionali: un GPX su un passo chiuso nel giorno del giro, come lo Stelvio d’inverno, compare negli avvisi, con il punto della traccia.</string>
     <string name="maintenance_spark_plugs">Candele</string>
     <string name="maintenance_air_filter">Filtro aria</string>
     <string name="maintenance_valves">Gioco valvole</string>
