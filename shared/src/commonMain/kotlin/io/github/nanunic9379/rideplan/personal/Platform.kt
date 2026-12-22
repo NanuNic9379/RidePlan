@@ -116,10 +116,15 @@ class PlatformActions(
     val roomShare: io.github.nanunic9379.rideplan.live.RoomShareActions? = null,
     /** Pictures of photo places (#606): from the phone's gallery or from a link; null = not offered. */
     val photoSpotPhotos: PhotoSpotPhotos? = null,
+    /** Launcher widgets (#643); null = not offered (iOS for now). */
+    val homeWidgets: HomeWidgetActions? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)
 }
+
+/** The phone has launcher widgets (#643): the widget settings are shown. */
+data object HomeWidgetActions
 
 /** Pins a launcher shortcut that opens one saved ride; Android asks the rider to confirm. */
 class RideShortcutActions(val pin: (rideId: String, name: String) -> Unit)
