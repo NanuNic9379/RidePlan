@@ -24,6 +24,8 @@ data class RideFeedback(
     val follows: Set<String>,
     /** At least one relay replied. */
     val answered: Boolean,
+    /** Comments the ride's author hid under their own ride (a signed list), when the switch is on. */
+    val hiddenByAuthor: Set<String> = emptySet(),
 )
 
 private const val MAX_FEEDBACK_EVENTS = 300
@@ -59,6 +61,7 @@ suspend fun NostrService.loadFeedback(address: NostrAddress): RideFeedback? {
         val contactKeys = contacts?.first.orEmpty().filter { it.pubkey == me }.maxByOrNull { it.createdAt }
             ?.let { ContactList.follows(it, me.orEmpty()) }.orEmpty()
         val follows = contactKeys + data.followed.map { it.pubkey }
+        val hiddenByAuthor = if (data.comments) loadAuthorHidden(address, relays) else emptySet()
         val parsedRatings = ratings?.first.orEmpty().filter(filter::allow).mapNotNull { RatingEvent.parse(it, address) }
         // The rating just sent may not be on the relays yet: the one kept on this phone counts if it is newer.
         val own = me?.let { data.myRatings[address.coordinate] }?.takeIf { it.pubkey == me }
@@ -69,6 +72,7 @@ suspend fun NostrService.loadFeedback(address: NostrAddress): RideFeedback? {
             ratings = RideRatings.summarize(allRatings, follows, me),
             comments = CommentEvent.order(parsedComments, follows, data.deletedEvents.toSet()),
             follows = follows,
+            hiddenByAuthor = hiddenByAuthor,
             answered = listOfNotNull(ratings?.second, comments?.second, contacts?.second).any { it > 0 },
         )
     }

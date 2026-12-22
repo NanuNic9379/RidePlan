@@ -350,6 +350,7 @@ fun SharedRidePage(nostr: NostrService, store: ProfileStore, rides: RideScreenSt
 
         if (data.comments) {
             val comments = feedback?.comments.orEmpty()
+            val hiddenByAuthor = feedback?.hiddenByAuthor.orEmpty() + nostr.moderation.ownHiddenFor(address.coordinate)
             SectionLabel(stringResource(Res.string.feedback_comments_title, comments.size))
             if (comments.isEmpty()) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
@@ -368,7 +369,11 @@ fun SharedRidePage(nostr: NostrService, store: ProfileStore, rides: RideScreenSt
                 RowGroup {
                     comments.forEachIndexed { i, comment ->
                         if (i > 0) GroupDivider()
-                        CommentRow(nostr, comment, mine = comment.pubkey == me, followed = comment.pubkey in (feedback?.follows ?: emptySet()), onDelete = { deleting = comment })
+                        CommentRow(nostr, comment, mine = comment.pubkey == me, followed = comment.pubkey in (feedback?.follows ?: emptySet()),
+                            hiddenByAuthor = comment.id in hiddenByAuthor,
+                            ownRide = address.takeIf { it.pubkey == me },
+                            onMessage = { text -> scope.launch { snackbar.showSnackbar(text) } },
+                            onDelete = { deleting = comment })
                     }
                 }
                 if (me != null) {
@@ -416,7 +421,7 @@ private fun StarRow(stars: Int, size: Int) {
 }
 
 @Composable
-private fun CommentRow(nostr: NostrService, comment: RideComment, mine: Boolean, followed: Boolean, onDelete: () -> Unit) {
+private fun CommentRow(nostr: NostrService, comment: RideComment, mine: Boolean, followed: Boolean, hiddenByAuthor: Boolean, ownRide: NostrAddress?, onMessage: (String) -> Unit, onDelete: () -> Unit) {
     var name by remember(comment.pubkey) { mutableStateOf(shortKey(Nip19.npub(comment.pubkey))) }
     LaunchedEffect(comment.pubkey) { nostr.authorProfile(comment.pubkey)?.nickname?.takeIf { it.isNotBlank() }?.let { name = it } }
     val you = stringResource(Res.string.feedback_you)
@@ -424,7 +429,8 @@ private fun CommentRow(nostr: NostrService, comment: RideComment, mine: Boolean,
     var menu by remember { mutableStateOf(false) }
     var moderating by remember { mutableStateOf(false) }
     var shownAnyway by remember(comment.id) { mutableStateOf(false) }
-    val why = if (mine) null else nostr.contentFilter.reasonFor(comment.id, comment.pubkey)
+    val why = (if (mine) null else nostr.contentFilter.reasonFor(comment.id, comment.pubkey))
+        ?: HiddenReason.HIDDEN_BY_AUTHOR.takeIf { hiddenByAuthor && nostr.moderation.data.followAuthors }
     if (why != null && !shownAnyway) {
         HiddenContent(
             ModerationSubject.COMMENT, why, nostr.moderation.reportCount(comment.id, comment.pubkey),
@@ -465,7 +471,7 @@ private fun CommentRow(nostr: NostrService, comment: RideComment, mine: Boolean,
             ModerationMoreButton { moderating = true }
         }
         if (moderating) {
-            ModerationSheet(nostr, ModerationTarget(ModerationSubject.COMMENT, comment.pubkey, comment.id), onDismiss = { moderating = false })
+            ModerationSheet(nostr, ModerationTarget(ModerationSubject.COMMENT, comment.pubkey, comment.id, ownRide = ownRide), onDismiss = { moderating = false }, onMessage = onMessage)
         }
     }
 }
