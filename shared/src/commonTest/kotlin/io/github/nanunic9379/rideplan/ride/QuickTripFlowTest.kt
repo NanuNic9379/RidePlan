@@ -152,4 +152,14 @@ class QuickTripFlowTest {
         assertEquals(listOf(a, b), draft.withPlace("Home", a).points)
         assertEquals(listOf("Home", "Work"), draft.withPlace("Home", a).ride().stops.map { it.name })
     }
+
+    @Test
+    fun `a trip asked from outside waits behind the cancel strip unless the rider already waited`() {
+        assertTrue(QuickTripFlow.guards(external = true, waited = false))
+        assertFalse(QuickTripFlow.guards(external = true, waited = true))
+        assertFalse(QuickTripFlow.guards(external = false, waited = false))
+        assertEquals(4_000L, QuickTripFlow.GUARD_MS)
+        assertTrue(QuickTripFlow.waits(QuickTripFlow.Step.Downloading(1, 2)))
+        assertFalse(QuickTripFlow.waits(QuickTripFlow.Step.Working))
+    }
 }

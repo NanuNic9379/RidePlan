@@ -32,6 +32,84 @@ class WidgetModelTest {
         is WidgetNode.Cell -> listOf(node.label, node.value)
         is WidgetNode.Line -> listOf(node.label, node.value)
         is WidgetNode.AddTile -> listOf(node.label)
+        is WidgetNode.PlaceTile -> listOf(node.name)
+        is WidgetNode.Tap -> texts(node.child)
+    }
+
+    private fun taps(node: WidgetNode): List<WidgetNode.Tap> = when (node) {
+        is WidgetNode.Tap -> listOf(node)
+        is WidgetNode.Col -> node.items.flatMap(::taps)
+        is WidgetNode.Row -> node.items.flatMap(::taps)
+        else -> emptyList()
+    }
+
+    private val saved = WidgetPlaces(
+        enabled = true,
+        places = listOf(
+            WidgetPlace("a", "Home", "home"), WidgetPlace("b", "Work", "work"), WidgetPlace("c", "Garage", "garage"),
+            WidgetPlace("d", "Lake", "viewpoint"), WidgetPlace("e", "Mario", "food"), WidgetPlace("f", "Loop", "star"), WidgetPlace("g", "Camp", "pin"),
+        ),
+    )
+
+    private fun places(size: WidgetSize, places: WidgetPlaces? = saved, config: WidgetConfig = WidgetConfig.of(WidgetPreset.PLACES)) =
+        WidgetModels.build(WidgetText(context, false), context, config, null, false, size, today, places = places)
+
+    @Test
+    fun `places tiles follow the size caps and the Home row order`() {
+        val caps = mapOf(WidgetSize.S2X1 to 1, WidgetSize.S2X2 to 3, WidgetSize.S4X1 to 3, WidgetSize.S4X2 to 6, WidgetSize.S4X3 to 7)
+        for ((size, cap) in caps) {
+            val ids = taps(places(size).root).map { (it.target as? WidgetTarget.Place)?.placeId }.filterNotNull()
+            assertEquals(size.name, saved.places.map { it.id }.take(cap), ids)
+        }
+    }
+
+    @Test
+    fun `a tile carries only the place id and a spoken name`() {
+        val tap = taps(places(WidgetSize.S4X1).root).first()
+        assertEquals(WidgetTarget.Place("a"), tap.target)
+        assertEquals("Go to Home", tap.description)
+    }
+
+    @Test
+    fun `4x2 ends with an Add tile while there is room`() {
+        val few = saved.copy(places = saved.places.take(5))
+        val targets = taps(places(WidgetSize.S4X2, few).root).map { it.target }
+        assertEquals(WidgetTarget.PlacesPage, targets.last())
+        assertEquals(6, targets.size)
+        assertFalse(taps(places(WidgetSize.S4X2, saved).root).any { it.target == WidgetTarget.PlacesPage })
+    }
+
+    @Test
+    fun `hidden names show a pin and a number`() {
+        val hidden = WidgetConfig.of(WidgetPreset.PLACES).copy(hidePlaceNames = true)
+        val model = places(WidgetSize.S4X1, config = hidden)
+        assertEquals(listOf("Place 1", "Place 2", "Place 3"), all(model).filter { it.startsWith("Place") })
+        assertFalse(all(model).any { it == "Home" })
+        assertTrue(taps(model.root).all { (it.child as WidgetNode.PlaceTile).icon == WidgetIcon.PLACE_PIN })
+        // The tap still goes to the right place.
+        assertEquals(WidgetTarget.Place("a"), taps(model.root).first().target)
+    }
+
+    @Test
+    fun `the hide-all setting also hides place names`() {
+        val model = places(WidgetSize.S4X1, saved.copy(hideAll = true))
+        assertFalse(all(model).any { it == "Home" })
+    }
+
+    @Test
+    fun `places are empty and off states`() {
+        val empty = places(WidgetSize.S4X2, saved.copy(places = emptyList()))
+        assertTrue(all(empty).contains("No saved places yet."))
+        assertEquals(listOf(WidgetTarget.PlacesPage), taps(empty.root).map { it.target })
+        assertTrue(all(places(WidgetSize.S4X2, WidgetPlaces(enabled = false))).contains("Saved places are turned off in Settings."))
+        assertTrue(taps(places(WidgetSize.S4X2, WidgetPlaces(enabled = false)).root).isEmpty())
+    }
+
+    @Test
+    fun `a custom widget mixes numbers and places and needs no summary for places only`() {
+        val config = WidgetConfig.of(WidgetPreset.CUSTOM).copy(slots = listOf(WidgetPlaceSlots.slotId("c"), WidgetSlot.PLACE_NEXT.id, WidgetSlot.PLACE_NEXT.id))
+        val model = WidgetModels.build(WidgetText(context, false), context, config, null, false, WidgetSize.S4X1, today, places = saved)
+        assertEquals(listOf("c", "a", "b"), taps(model.root).map { (it.target as WidgetTarget.Place).placeId })
     }
 
     private fun headers(node: WidgetNode): List<WidgetNode.Header> = when (node) {

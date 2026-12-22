@@ -310,8 +310,11 @@ object WidgetModels {
         return when {
             places == null -> WidgetCell(goTo, context.getString(R.string.widget_places_pending), muted = true, icon = WidgetIcon.PLACE_PIN)
             !places.enabled -> WidgetCell(goTo, context.getString(R.string.widget_places_off_short), muted = true, icon = WidgetIcon.PLACE_PIN)
-            resolved.place == null -> WidgetCell(context.getString(R.string.widget_add), "", addPlace = true)
-            else -> WidgetCell(resolved.place.name, "", place = placeCellOf(context, resolved.place, WidgetPlaceLayout.number(index), config.hidePlaceNames || places.hideAll))
+            else -> {
+                val place = resolved.place
+                if (place == null) WidgetCell(context.getString(R.string.widget_add), "", addPlace = true)
+                else WidgetCell(place.name, "", place = placeCellOf(context, place, WidgetPlaceLayout.number(index), config.hidePlaceNames || places.hideAll))
+            }
         }
     }
 
