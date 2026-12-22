@@ -112,6 +112,8 @@ class PlatformActions(
     val rideShortcut: RideShortcutActions? = null,
     /** Group positions between nearby bikes over Bluetooth (#201); null = not offered (iOS for now). */
     val nearby: io.github.nanunic9379.rideplan.live.NearbyBluetoothActions? = null,
+    /** Sharing the position with a ride group outside navigation (#617); null = not offered (iOS for now). */
+    val roomShare: io.github.nanunic9379.rideplan.live.RoomShareActions? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)

@@ -60,6 +60,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
+import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -329,6 +330,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             793,
             listOf(Highlight(AppIcons.Play, Res.string.whats_new_793_opening)),
+        ),
+        // Share your live position with a ride group outside a ride: time-limited, opt-in, with a visible notification (#617).
+        WhatsNewRelease(
+            797,
+            listOf(Highlight(AppIcons.Group, Res.string.whats_new_797_room_share)),
         ),
     )
 

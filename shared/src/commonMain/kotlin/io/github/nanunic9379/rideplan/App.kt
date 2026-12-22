@@ -138,6 +138,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.layout.onSizeChanged
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.room_share_ended
 import io.github.nanunic9379.rideplan.resources.plan_title
 import io.github.nanunic9379.rideplan.resources.ride_default_name
 import io.github.nanunic9379.rideplan.resources.plan_locating
@@ -274,6 +275,22 @@ fun App(
       ) {
         val snackbar = remember { SnackbarHostState() }
         val ride = rides.ride
+        // Sharing in a room outside a ride (#617) lives only while its switch is on, and the rider is told when it ends.
+        if (liveShare != null) {
+            val roomShareOn = settings?.roomShare == true
+            LaunchedEffect(liveShare, roomShareOn) {
+                if (!roomShareOn) liveShare.stopRoomSharing(io.github.nanunic9379.rideplan.live.ShareStop.DISABLED)
+            }
+            val roomEnded = stringResource(Res.string.room_share_ended)
+            val stop = liveShare.lastStop
+            LaunchedEffect(stop) {
+                if (stop != null && liveShare.lastStopWasRoom) {
+                    liveShare.lastStop = null
+                    liveShare.lastStopWasRoom = false
+                    snackbar.showSnackbar(roomEnded)
+                }
+            }
+        }
         // Every opened ride ends up in "Your rides" and stays up to date (route, preferences, name).
         // A ride received by link waits in "Received" until you keep or discard it (#48, #21).
         // A ride being planned (#33) is saved only on "Done", when the plan ends.
@@ -469,6 +486,9 @@ fun App(
                 }
                 }
                 if (!inPictureInPicture) overlay()
+              }
+              if (liveShare != null && !rides.navigating && !inPictureInPicture) {
+                  io.github.nanunic9379.rideplan.live.RoomSharePill(liveShare, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 4.dp))
               }
                 val reportActions = platform?.rideReport
                 val waiting = pendingReport

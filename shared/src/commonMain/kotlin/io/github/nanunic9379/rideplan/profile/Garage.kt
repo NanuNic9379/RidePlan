@@ -305,6 +305,17 @@ data class AppSettings(
      * default: it asks for the nearby-devices permission and costs some battery.
      */
     val nearbyBluetooth: Boolean = false,
+    /**
+     * "Share my position" in a room (a ride group) outside a ride (#617). Off by default: sharing
+     * is always the rider's choice, for a time they pick; turning this off stops any sharing.
+     */
+    val roomShare: Boolean = false,
+    /** How long a new sharing in a room lasts unless the rider picks another (#617). */
+    val roomShareDuration: io.github.nanunic9379.rideplan.live.RoomShareDuration = io.github.nanunic9379.rideplan.live.RoomShareDuration.ONE_HOUR,
+    /** How exactly a new sharing in a room is sent unless the rider picks another (#617). */
+    val roomSharePrecision: io.github.nanunic9379.rideplan.live.SharePrecision = io.github.nanunic9379.rideplan.live.SharePrecision.EXACT,
+    /** The rider read the explanation shown before the first sharing in a room (#617). */
+    val roomShareExplained: Boolean = false,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */
     val autoRecenter: Boolean = true,
     /** Keep a small floating window with the next turn when the rider leaves the app while navigating (#439). */

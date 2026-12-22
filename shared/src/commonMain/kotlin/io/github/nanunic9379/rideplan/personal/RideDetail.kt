@@ -362,7 +362,14 @@ fun RideDetailPage(
             )
         }
         RideUpdateCard(store, saved)
-        groups?.groupFor(id)?.let { group -> RideGroupCard(group, onLeave = { groups.leave(id) }) }
+        groups?.groupFor(id)?.let { group ->
+            RideGroupCard(group, onLeave = { groups.leave(id) })
+            // Sharing the position outside a ride (#617): only with its switch on, and where the phone can.
+            io.github.nanunic9379.rideplan.live.RoomShareCard(
+                platform?.roomShare, store.data.settings, id, name,
+                onExplained = { store.editSettings { copy(roomShareExplained = true) } },
+            )
+        }
         // The route draws itself once when the page opens (the system "remove animations" setting skips it).
         val drawn = remember(saved.id) { Animatable(0f) }
         LaunchedEffect(saved.id) { drawn.animateTo(1f, Motion.draw()) }

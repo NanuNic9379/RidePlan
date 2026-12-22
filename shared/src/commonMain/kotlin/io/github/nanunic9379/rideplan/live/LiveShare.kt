@@ -42,6 +42,15 @@ data class ShareStatus(
     val offline: Boolean = true,
     /** Positions also go over Bluetooth to bikes in range (#201). */
     val nearby: Boolean = false,
+    /** Sharing in a room outside a ride (#617): it ends at [endsAtMs], not at the finish of a navigation. */
+    val room: Boolean = false,
+    /** [room] only: when it ends, on the hub's monotonic clock. */
+    val endsAtMs: Long? = null,
+    /** [room] only: when it ends, wall clock (epoch ms), to show as a time of day. */
+    val endsAtWallMs: Long? = null,
+    /** [room] only: the name of the room (the ride) shown while sharing. */
+    val roomName: String? = null,
+    val precision: SharePrecision = SharePrecision.EXACT,
 )
 
 /**
@@ -66,6 +75,10 @@ class LiveShareHub(
     },
     /** Where positions are encrypted and sent, off the main thread; tests pass their own dispatcher. */
     private val sendContext: CoroutineContext = Dispatchers.Default,
+    /** Wall clock, epoch ms: only for times of day shown to the rider (#617). */
+    private val wallClock: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() },
+    /** Milliseconds from a wall-clock time to the end of that local day (#617). */
+    private val msToDayEnd: (Long) -> Long = { RoomSharePolicy.msToEndOfDay(it, io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes(it)) },
 ) {
     /** Set by the app as soon as the stores are open; null = nothing to share. */
     var source: LiveShareSource? = null
@@ -83,6 +96,16 @@ class LiveShareHub(
 
     /** Called when [status] changes, e.g. to update the navigation notification. */
     var onChange: (() -> Unit)? = null
+
+    /**
+     * Called when sharing in a room outside a ride starts or is extended (the status), and with
+     * null when it ends, whatever the reason (#617). The platform keeps its location updates and
+     * the visible notice in step with it, also while the app is in the background.
+     */
+    var onRoomChange: ((ShareStatus?) -> Unit)? = null
+
+    /** The last sharing that ended was a room sharing (#617): the app tells the rider once. */
+    var lastStopWasRoom = false
 
     /** Battery saver during navigation (#172): one position at the longest interval. */
     var batterySaver = false
@@ -171,9 +194,79 @@ class LiveShareHub(
         return true
     }
 
+    /**
+     * Starts sending this rider's position to the group of [savedId] outside navigation (#617),
+     * for [durationMs] (never more than [RoomSharePolicy.MAX_DURATION_MS]) with [precision].
+     * It ends by itself ([ShareStop.EXPIRED]), with [stopSharing], or when Settings turn it off;
+     * navigation starting or ending does not touch it. False when the ride has no group or relay.
+     */
+    fun startRoomSharing(savedId: String, roomName: String?, durationMs: Long, precision: SharePrecision): Boolean {
+        stopSharing(ShareStop.BY_RIDER, remember = false)
+        val group = groupFor(savedId) ?: return false
+        val positions = acquire(group) ?: return false
+        val length = durationMs.coerceIn(1L, RoomSharePolicy.MAX_DURATION_MS)
+        sending = positions
+        sendingGroup = group.id
+        positions.picture = currentPicture()
+        schedule = ShareSchedule(precision)
+        lastStop = null
+        lastStopWasRoom = false
+        val started = clock()
+        status = ShareStatus(
+            savedId, started, offline = positions.connected.value.isEmpty(), nearby = nearby != null,
+            room = true, endsAtMs = started + length, endsAtWallMs = wallClock() + length, roomName = roomName, precision = precision,
+        )
+        armExpiry(length)
+        onChange?.invoke()
+        onRoomChange?.invoke(status)
+        return true
+    }
+
+    /** Stops a room sharing only (#617); a sharing started from a navigation is left alone. */
+    fun stopRoomSharing(reason: ShareStop) {
+        if (status?.room == true) stopSharing(reason)
+    }
+
+    /** Prolongs a room sharing by [stepMs] from now, within the day and the maximum; false when it cannot go further. */
+    fun extendRoomSharing(stepMs: Long = RoomSharePolicy.EXTEND_STEPS_MS): Boolean {
+        val current = status?.takeIf { it.room } ?: return false
+        val end = current.endsAtMs ?: return false
+        val now = clock()
+        val wall = wallClock()
+        val newEnd = RoomSharePolicy.extendedEnd(end, now, stepMs, msToDayEnd(wall))
+        if (newEnd <= end) return false
+        status = current.copy(endsAtMs = newEnd, endsAtWallMs = wall + (newEnd - now))
+        armExpiry(newEnd - now)
+        onChange?.invoke()
+        onRoomChange?.invoke(status)
+        return true
+    }
+
+    /** True when [extendRoomSharing] would give more time. */
+    fun canExtendRoomSharing(stepMs: Long = RoomSharePolicy.EXTEND_STEPS_MS): Boolean {
+        val end = status?.takeIf { it.room }?.endsAtMs ?: return false
+        return RoomSharePolicy.canExtend(end, clock(), stepMs, msToDayEnd(wallClock()))
+    }
+
+    /** Milliseconds left of a room sharing; null when none is going. */
+    fun roomRemainingMs(): Long? {
+        val end = status?.takeIf { it.room }?.endsAtMs ?: return null
+        return (end - clock()).coerceAtLeast(0)
+    }
+
+    private fun armExpiry(inMs: Long) {
+        timer?.cancel()
+        timer = scope.launch {
+            delay(inMs)
+            stopSharing(ShareStop.EXPIRED)
+        }
+    }
+
     /** Stops sending; the friends on the map stay. [remember]: show [reason] to the rider. */
     fun stopSharing(reason: ShareStop, remember: Boolean = true) {
-        if (status == null) return
+        val ending = status ?: return
+        // A room sharing is not tied to a navigation (#617): only its own end stops it.
+        if (ending.room && (reason == ShareStop.NAVIGATION_ENDED || reason == ShareStop.ARRIVED)) return
         timer?.cancel()
         timer = null
         val id = sendingGroup
@@ -183,9 +276,13 @@ class LiveShareHub(
         sending = null
         sendingGroup = null
         status = null
-        if (remember) lastStop = reason
+        if (remember) {
+            lastStop = reason
+            lastStopWasRoom = ending.room
+        }
         if (id != null) release(id)
         onChange?.invoke()
+        if (ending.room) onRoomChange?.invoke(null)
     }
 
     /** The finish of the ride was reached. */
@@ -196,7 +293,9 @@ class LiveShareHub(
         val current = status ?: return
         val positions = sending ?: return
         val now = clock()
-        SharePolicy.stopReason(current.startedAtMs, now, arrived = false)?.let { stopSharing(it); return }
+        val over = if (current.room) RoomSharePolicy.stopReason(current.endsAtMs, now)
+        else SharePolicy.stopReason(current.startedAtMs, now, arrived = false)
+        over?.let { stopSharing(it); return }
         val connected = positions.connected.value.isNotEmpty()
         val zones = runCatching { source?.zones?.invoke() }.getOrNull().orEmpty()
         // Bikes in range hear every position too: no reason to slow down without a relay (#201).

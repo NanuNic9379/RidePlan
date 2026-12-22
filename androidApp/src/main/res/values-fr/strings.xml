@@ -39,4 +39,9 @@
     <string name="detect_crash_notification_permission">Autorisez les notifications : l’alerte de chute y affiche le bouton « Je vais bien ».</string>
     <string name="ride_shortcut_disabled">Cette sortie a été supprimée.</string>
     <string name="ride_shortcut_missing">Cette sortie n’est plus dans vos sorties.</string>
+    <string name="room_share_channel">Partage de position</string>
+    <string name="room_share_notification_title">Vous partagez votre position</string>
+    <string name="room_share_notification_text">Avec %1$s · jusqu’à %2$s</string>
+    <string name="room_share_notification_stop">Arrêter</string>
+    <string name="room_share_notification_extend">+1 heure</string>
 </resources>

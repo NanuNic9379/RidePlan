@@ -39,4 +39,9 @@
     <string name="detect_crash_notification_permission">Erlaube Benachrichtigungen: Der Sturzalarm zeigt dort die Taste „Mir geht es gut“.</string>
     <string name="ride_shortcut_disabled">Diese Tour wurde gelöscht.</string>
     <string name="ride_shortcut_missing">Diese Tour ist nicht mehr in deinen Touren.</string>
+    <string name="room_share_channel">Positionsfreigabe</string>
+    <string name="room_share_notification_title">Du teilst deine Position</string>
+    <string name="room_share_notification_text">Mit %1$s · bis %2$s</string>
+    <string name="room_share_notification_stop">Stopp</string>
+    <string name="room_share_notification_extend">+1 Stunde</string>
 </resources>

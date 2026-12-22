@@ -199,6 +199,38 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    /**
+     * Sharing the position with a ride group outside navigation (#617): the permissions it needs,
+     * and the service that reads the location and shows the notification while it lasts. Both are
+     * tied to the hub, so the sharing ends the same way whoever stops it (the rider, the end time,
+     * the switch in Settings, the notification).
+     */
+    private fun roomShareActions(): io.github.nanunic9379.rideplan.live.RoomShareActions {
+        val hub = session.liveShare
+        val app = applicationContext
+        val power = getSystemService(android.os.PowerManager::class.java)
+        RoomShareService.onFix = { fix ->
+            // Outside navigation the phone's battery saver sets the pace (#172).
+            if (!rides.navigating) hub.batterySaver = power?.isPowerSaveMode == true
+            hub.onFix(fix)
+        }
+        RoomShareService.onStopRequested = { hub.stopRoomSharing(io.github.nanunic9379.rideplan.live.ShareStop.BY_RIDER) }
+        RoomShareService.onExtendRequested = { hub.extendRoomSharing() }
+        RoomShareService.onStartFailed = { hub.stopRoomSharing(io.github.nanunic9379.rideplan.live.ShareStop.BY_RIDER) }
+        hub.onRoomChange = { status ->
+            if (status == null) RoomShareService.hide(app)
+            else RoomShareService.show(app, RoomShareService.Notice(status.roomName.orEmpty(), status.endsAtWallMs ?: 0L))
+        }
+        return io.github.nanunic9379.rideplan.live.RoomShareActions(
+            request = {
+                // The notification is part of the promise (always visible, with Stop): without it nothing is shared.
+                navigation.requestLocation() &&
+                    (Build.VERSION.SDK_INT < 33 || checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED)
+            },
+            hub = hub,
+        )
+    }
+
     private fun emergencyAccess(): EmergencyAccess? {
         if (!packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TELEPHONY)) return null
         return EmergencyAccess(
@@ -569,6 +601,7 @@ class MainActivity : ComponentActivity() {
             fetchCircuit = WeatherFetch::circuit,
             placeFetch = WeatherFetch.place,
             nearby = nearbyAccess(),
+            roomShare = roomShareActions(),
             pickPicture = ::pickPicture,
             prices = session.prices.updates,
             rawRide = RawRideActions(
