@@ -3,15 +3,18 @@ package io.github.nanunic9379.rideplan.widget
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** The starting points offered when a launcher widget is placed (#643). Only a starting point for the slots. */
+/**
+ * The starting points offered when a launcher widget is placed (#643). Only a starting point for the slots.
+ * The first slots are what a 4x2 widget shows; the later ones fill the extra rows of a taller widget.
+ */
 enum class WidgetPreset(val id: String, val slots: List<WidgetSlot>, val tap: WidgetTap) {
-    START("start", listOf(WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH), WidgetTap.START_RIDE),
-    LAST_RIDE("last_ride", listOf(WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.LAST_RIDE_DURATION, WidgetSlot.LAST_RIDE_DATE, WidgetSlot.KM_MONTH), WidgetTap.OPEN_APP),
-    NEXT_RIDE("next_ride", listOf(WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.NEXT_RIDE_NAME), WidgetTap.NEXT_RIDE),
-    BIKE("bike", listOf(WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE, WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.LAST_RIDE_DURATION), WidgetTap.GARAGE),
+    START("start", listOf(WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH, WidgetSlot.KM_YEAR, WidgetSlot.TOTAL_RIDES, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE, WidgetSlot.LAST_RIDE_DURATION, WidgetSlot.LAST_RIDE_DATE), WidgetTap.START_RIDE),
+    LAST_RIDE("last_ride", listOf(WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.LAST_RIDE_DURATION, WidgetSlot.LAST_RIDE_DATE, WidgetSlot.KM_MONTH, WidgetSlot.KM_WEEK, WidgetSlot.KM_YEAR, WidgetSlot.TOTAL_RIDES, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE, WidgetSlot.SAFE_RANGE), WidgetTap.OPEN_APP),
+    NEXT_RIDE("next_ride", listOf(WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.NEXT_RIDE_NAME, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.SAFE_RANGE, WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.BIKE_ODOMETER), WidgetTap.NEXT_RIDE),
+    BIKE("bike", listOf(WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE, WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.LAST_RIDE_DURATION, WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH, WidgetSlot.KM_YEAR, WidgetSlot.TOTAL_RIDES, WidgetSlot.SAFE_RANGE, WidgetSlot.KM_SINCE_REFUEL), WidgetTap.GARAGE),
 
     /** Range, fuel and cost of the next ride and whether it needs a stop (#695): numbers only, no places. */
-    FUEL("fuel", listOf(WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP), WidgetTap.GARAGE),
+    FUEL("fuel", listOf(WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.GARAGE),
 
     /** A realistic mix to start from; the rider changes any slot, and an unfilled one shows "+ Add". */
     CUSTOM("custom", listOf(WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.OPEN_APP);
@@ -88,15 +91,37 @@ enum class WidgetSize(val maxSlots: Int) {
     S2X2(3),
     S4X1(3),
     S4X2(6),
+
+    /** 4 columns, 3 rows: one more row of tiles than 4x2. */
+    S4X3(9),
+
+    /** 4 columns, 4 rows or more: two more rows than 4x2. */
+    S4X4(12),
     ;
 
+    /** A 4x3 or taller widget: its content is spread over the whole height. */
+    val tall: Boolean get() = this == S4X3 || this == S4X4
+
+    /** The height of the set-up preview (and of the size passed when nothing better is known), in dp. */
+    val nominalHeightDp: Int get() = when (this) {
+        S2X1, S4X1 -> 70
+        S2X2, S4X2 -> 128
+        S4X3 -> 190
+        S4X4 -> 270
+    }
+
+    /** Rows of tiles under the hero value (or under the button) of a preset on a tall widget. */
+    val extraRows: Int get() = if (this == S4X4) 3 else 2
+
     companion object {
-        /** From the launcher's cell count (see [cellsOf]); a bigger widget counts as 4×2. */
+        /** From the launcher's cell count (see [cellsOf]); a wider one counts as 4 columns, a taller one as 4×4. */
         fun ofCells(columns: Int, rows: Int): WidgetSize = when {
             columns <= 2 && rows <= 1 -> S2X1
             columns <= 2 -> S2X2
             rows <= 1 -> S4X1
-            else -> S4X2
+            rows == 2 -> S4X2
+            rows == 3 -> S4X3
+            else -> S4X4
         }
 
         /** Launcher cells of a widget [dp] long: the usual (70 × n) − 30 rule of the widget guide. */
@@ -107,7 +132,7 @@ enum class WidgetSize(val maxSlots: Int) {
 }
 
 /** The most slots a widget keeps, whatever its size now: they come back when it grows. */
-const val WIDGET_MAX_SLOTS = 6
+const val WIDGET_MAX_SLOTS = 12
 
 /**
  * What one widget on the home screen was set up to show, saved under its Android widget id (#643).

@@ -27,6 +27,7 @@ class WidgetModelTest {
         is WidgetNode.Col -> node.items.flatMap(::texts)
         is WidgetNode.Row -> node.items.flatMap(::texts)
         is WidgetNode.Gap -> emptyList()
+        is WidgetNode.Flex -> emptyList()
         is WidgetNode.Header -> emptyList()
         is WidgetNode.Cell -> listOf(node.label, node.value)
         is WidgetNode.Line -> listOf(node.label, node.value)
@@ -124,6 +125,58 @@ class WidgetModelTest {
         assertEquals(3, labels(WidgetSize.S2X2).size)
         assertEquals(3, labels(WidgetSize.S4X1).size)
         assertEquals(6, labels(WidgetSize.S4X2).size)
+    }
+
+    private fun cellValues(node: WidgetNode): List<WidgetNode.Cell> = when (node) {
+        is WidgetNode.Cell -> listOf(node)
+        is WidgetNode.Col -> node.items.flatMap(::cellValues)
+        is WidgetNode.Row -> node.items.flatMap(::cellValues)
+        else -> emptyList()
+    }
+
+    private fun tallBuild(preset: WidgetPreset, size: WidgetSize, config: WidgetConfig = WidgetConfig.of(preset), fontScale: Float = 1f, summary: WidgetSummary? = sample) =
+        WidgetModels.build(WidgetText(context, false), context, config, summary, true, size, today, fontScale = fontScale)
+
+    @Test
+    fun `a tall widget fills the height with more rows of tiles`() {
+        for (preset in WidgetPreset.entries) {
+            val root = tallBuild(preset, WidgetSize.S4X3).root as WidgetNode.Col
+            assertTrue(preset.id, root.fill)
+            assertTrue(preset.id, root.items.any { it is WidgetNode.Flex })
+        }
+        // BIKE: hero plus two rows of three at 4x3, three rows at 4x4 (the 4x2 widget has one).
+        assertEquals(1 + 3 * 2, cellValues(tallBuild(WidgetPreset.BIKE, WidgetSize.S4X3).root).size)
+        assertEquals(1 + 3 * 3, cellValues(tallBuild(WidgetPreset.BIKE, WidgetSize.S4X4).root).size)
+        assertEquals(1 + 3, cellValues(build(WidgetConfig.of(WidgetPreset.BIKE), sample).root).size)
+        assertEquals(WidgetRole.HERO, cellValues(tallBuild(WidgetPreset.BIKE, WidgetSize.S4X3).root).first().role)
+        // Custom has no hero: three rows at 4x3, four at 4x4, the unfilled ones as "+ Add".
+        val custom = tallBuild(WidgetPreset.CUSTOM, WidgetSize.S4X3).root
+        assertEquals(9 - 4, all(WidgetModel(custom, WidgetTheme.DARK)).count { it == "Add" })
+        assertEquals(12 - 4, all(tallBuild(WidgetPreset.CUSTOM, WidgetSize.S4X4)).count { it == "Add" })
+    }
+
+    @Test
+    fun `a widget saved before the tall sizes fills the new rows from its preset`() {
+        val old = WidgetConfig.of(WidgetPreset.BIKE).copy(slots = WidgetPreset.BIKE.slots.take(4).map { it.id })
+        val cells = cellValues(tallBuild(WidgetPreset.BIKE, WidgetSize.S4X3, old).root)
+        assertEquals(7, cells.size)
+        assertEquals(7, cells.map { it.label }.toSet().size)
+    }
+
+    @Test
+    fun `a large font drops rows instead of cutting text off`() {
+        assertEquals(2, WidgetModels.fitRows(190, 1f, true, 2, 0))
+        assertEquals(3, WidgetModels.fitRows(270, 1f, true, 3, 0))
+        assertEquals(0, WidgetModels.fitRows(190, 2f, true, 2, 0))
+        assertEquals(1, WidgetModels.fitRows(270, 2f, true, 3, 0))
+        assertEquals(1, WidgetModels.fitRows(100, 2f, false, 3, 1))
+    }
+
+    @Test
+    fun `a tall widget centres a note in the free height`() {
+        val root = tallBuild(WidgetPreset.BIKE, WidgetSize.S4X3, summary = null).root as WidgetNode.Col
+        assertTrue(root.fill)
+        assertEquals(2, root.items.count { it is WidgetNode.Flex })
     }
 
     @Test

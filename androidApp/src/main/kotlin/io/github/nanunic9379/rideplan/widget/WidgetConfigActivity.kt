@@ -227,6 +227,7 @@ internal fun SlotStep(
     change: (WidgetConfig) -> Unit,
 ) {
     Text(stringResource(R.string.widget_slots_intro), style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(R.string.widget_slots_taller), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (config.slots.isEmpty()) {
         Text(stringResource(R.string.widget_slots_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -350,13 +351,9 @@ private fun SmallButton(glyph: String, description: String, enabled: Boolean, on
 internal fun WidgetPreview(model: WidgetModel, size: WidgetSize) {
     val context = LocalContext.current
     val palette = WidgetPalette.of(model.theme)
-    val (w, h) = when (size) {
-        // Typical phone sizes of the launcher grid (the guide's minimums are a little smaller).
-        WidgetSize.S2X1 -> 156 to 70
-        WidgetSize.S2X2 -> 156 to 128
-        WidgetSize.S4X1 -> 320 to 70
-        WidgetSize.S4X2 -> 320 to 128
-    }
+    // Typical phone sizes of the launcher grid (the guide's minimums are a little smaller).
+    val w = if (size == WidgetSize.S2X1 || size == WidgetSize.S2X2) 156 else 320
+    val h = size.nominalHeightDp
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.widget_preview_title, size.name.removePrefix("S").lowercase()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box(
@@ -453,7 +450,10 @@ private fun PreviewNode(node: WidgetNode, palette: WidgetPalette) {
             Spacer(Modifier.width(4.dp))
             WText(node.value, maxLines = 1, color = if (node.muted) subtle else text, fontSize = (if (node.muted) 12 else WidgetStyle.LINE_SP).sp, fontWeight = FontWeight.Bold)
         }
-        is WidgetNode.Col -> Column(Modifier.fillMaxWidth()) { node.items.forEach { PreviewNode(it, palette) } }
+        is WidgetNode.Col -> Column(if (node.fill) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
+            node.items.forEach { if (it is WidgetNode.Flex) Spacer(Modifier.weight(1f)) else PreviewNode(it, palette) }
+        }
+        is WidgetNode.Flex -> Unit
         is WidgetNode.Row -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             node.items.forEachIndexed { index, item ->
                 Box(Modifier.weight(1f).padding(end = if (index < node.items.lastIndex) WidgetStyle.CELL_GAP_DP.dp else 0.dp)) { PreviewNode(item, palette) }

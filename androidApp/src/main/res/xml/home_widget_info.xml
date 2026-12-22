@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The RidePlan launcher widget (#643): one widget, 2x1 up to 4x2 cells (the slots follow the size).
+  The RidePlan launcher widget (#643): one widget, 2x1 up to 4x4 cells and taller (the slots follow the size; a tall widget spreads more rows over its height).
   The system refreshes it once a day at most; the app also draws it when it saves a new summary.
   widgetFeatures = reconfigurable: long-press, Reconfigure (Android 12 and later).
 -->
@@ -10,7 +10,7 @@
     android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
     android:maxResizeWidth="320dp"
-    android:maxResizeHeight="140dp"
+    android:maxResizeHeight="320dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
