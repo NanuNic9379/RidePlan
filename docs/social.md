@@ -179,7 +179,9 @@ geocaches, kind 37516, and workouts, kind 1301, neither fits). Proposal:
 
 - **Addressable** kind (30000-39999): same author + same `d` = replaced, which gives the versioned
   ride update from the analysis ("v3, landslide on the SP12") for free. `30455` is unused in the NIPs
-  list but **provisional**; a short NIP could be proposed later.
+  list but **provisional**; a short NIP could be proposed later. The draft text (tags, content,
+  geohashes, limits, versions, related kinds, kind-number migration) is in
+  [nip-draft-ride-event.md](nip-draft-ride-event.md); it is not submitted to the NIPs repository yet.
 - **`content` is the RidePlan link** already used by QR: compact (a few KB, at most 150 track points
   or only the stops), already tested and privacy-filtered, and any Nostr client shows it as a link that
   opens the web page/app. The full GPX is not put in the event: a long GPX is hundreds of KB, while
