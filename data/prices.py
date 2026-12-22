@@ -1,6 +1,7 @@
 """Fuel prices and motorcycle toll rates for the ride estimates (#436). Standard library only.
 
-    python3 data/prices.py build OUT.json [--previous PREVIOUS.json] [--mimit FILE] [--bulletin FILE]
+    python3 data/prices.py build OUT.json [--previous=PREVIOUS.json] [--mimit=FILE] [--bulletin=FILE]
+                                          [--registry=FILE] [--stations=DIR]
 
 Builds the small prices.json the app downloads at most once a day from the "prices-data" branch:
 - Petrol (Euro-super 95) per litre, in EUR, for each EU country from the EU Weekly Oil Bulletin
@@ -8,6 +9,11 @@ Builds the small prices.json the app downloads at most once a day from the "pric
 - Italy from the MIMIT open data "prezzi carburanti" (IODL 2.0): the median self-service petrol
   price of every station at 8:00 of the extraction day, more recent than the bulletin.
 - Motorcycle toll rates from data/toll-rates.json, kept by hand (no open source, data/PRICES.md).
+
+With --stations=DIR (and the MIMIT registry, --registry=FILE or downloaded) it also writes the
+per-station Italy price tiles of #743 into DIR/it/ (format in data/PRICES.md); the workflow
+publishes them next to prices.json on the same branch. Tiles are optional: if they cannot be
+built, prices.json is still published.
 
 A source that cannot be read leaves its countries to --previous (the file published last time),
 so one bad day does not drop prices. Without any fuel price the build fails and nothing is
@@ -28,6 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOLLS = os.path.join(HERE, "toll-rates.json")
 
 MIMIT_URL = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv"
+MIMIT_REGISTRY_URL = "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv"
 # "Prices with taxes, latest prices": the document id stays, the file name changes every week.
 BULLETIN_URL = "https://energy.ec.europa.eu/document/download/264c2d0f-f161-4ea3-a777-78faae59bea0_en"
 
@@ -65,6 +72,20 @@ TOLL_RANGE = (0.005, 0.5)
 # Fewer stations than this in the MIMIT file means a broken or partial export.
 MIMIT_MIN_STATIONS = 1000
 
+# Per-station price tiles (#743), format in data/PRICES.md.
+STATIONS_SCHEMA = 1
+TILE_DEG = 1  # a tile is a 1 degree x 1 degree square, named "<floor lat>_<floor lon>"
+E5 = 100000  # coordinates are stored in 1e-5 degrees
+# A price older than this at the extraction is not published (the app also ignores it: 14 days).
+MAX_PRICE_AGE_DAYS = 14
+# Italy with a margin: a registry row outside it has a wrong or swapped coordinate.
+ITALY_BOX = (35.3, 47.2, 6.4, 18.9)  # min lat, max lat, min lon, max lon
+# A price outside this band around the median is a typing error of the station.
+OUTLIER_BAND = (0.6, 1.6)
+# Fewer priced stations than this means a broken or partial export.
+STATIONS_MIN = 5000
+BRAND_MAX_LEN = 40
+
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "RidePlan-prices (GitHub Actions)"})
@@ -97,6 +118,208 @@ def parse_mimit(text):
     if len(prices) < MIMIT_MIN_STATIONS:
         raise ValueError("MIMIT: only %d petrol prices" % len(prices))
     return date, round(statistics.median(prices), 3)
+
+
+def _csv_rows(text, what):
+    """(extraction date, header, rows) of a MIMIT CSV: "Estrazione del <date>", a header, then rows."""
+    lines = text.splitlines()
+    if len(lines) < 3 or not lines[0].startswith("Estrazione del "):
+        raise ValueError("%s: no extraction date on the first line" % what)
+    date = datetime.date.fromisoformat(lines[0][len("Estrazione del "):].strip()[:10])
+    return date, lines[1].split("|"), (line.split("|") for line in lines[2:])
+
+
+def _column(header, name, what):
+    try:
+        return header.index(name)
+    except ValueError:
+        raise ValueError("%s: unexpected columns %r" % (what, header))
+
+
+def _comm_date(text):
+    """The date of a "dd/mm/yyyy hh:mm:ss" dtComu, None when it cannot be read."""
+    try:
+        return datetime.datetime.strptime(text.strip()[:10], "%d/%m/%Y").date()
+    except ValueError:
+        return None
+
+
+def parse_station_prices(text):
+    """(extraction date, {station id: (price, date)}): the latest self-service petrol price of each
+    station. A station without a self-service price is left out (#743 uses the self-service price).
+    Raises ValueError."""
+    date, header, rows = _csv_rows(text, "MIMIT prices")
+    sid = _column(header, "idImpianto", "MIMIT prices")
+    fuel = _column(header, "descCarburante", "MIMIT prices")
+    price = _column(header, "prezzo", "MIMIT prices")
+    selfc = _column(header, "isSelf", "MIMIT prices")
+    comm = _column(header, "dtComu", "MIMIT prices")
+    out = {}
+    for cols in rows:
+        if len(cols) < len(header) or cols[fuel] != "Benzina" or cols[selfc] != "1":
+            continue
+        try:
+            station = int(cols[sid])
+            p = round(float(cols[price]), 3)
+        except ValueError:
+            continue
+        when = _comm_date(cols[comm])
+        if when is None or when > date or not PETROL_RANGE[0] <= p <= PETROL_RANGE[1]:
+            continue
+        if (date - when).days > MAX_PRICE_AGE_DAYS:
+            continue
+        if station not in out or when > out[station][1]:
+            out[station] = (p, when)
+    return date, out
+
+
+def parse_registry(text):
+    """{station id: (lat, lon, brand)} of the active stations of anagrafica_impianti_attivi.csv.
+    Rows with a coordinate outside Italy are dropped. Raises ValueError."""
+    _, header, rows = _csv_rows(text, "MIMIT registry")
+    sid = _column(header, "idImpianto", "MIMIT registry")
+    brand = _column(header, "Bandiera", "MIMIT registry")
+    lat = _column(header, "Latitudine", "MIMIT registry")
+    lon = _column(header, "Longitudine", "MIMIT registry")
+    out = {}
+    for cols in rows:
+        if len(cols) < len(header):
+            continue
+        try:
+            station = int(cols[sid])
+            la = float(cols[lat].replace(",", "."))
+            lo = float(cols[lon].replace(",", "."))
+        except ValueError:
+            continue
+        if not (ITALY_BOX[0] <= la <= ITALY_BOX[1] and ITALY_BOX[2] <= lo <= ITALY_BOX[3]):
+            continue
+        out[station] = (la, lo, cols[brand].strip()[:BRAND_MAX_LEN])
+    return out
+
+
+def tile_key(lat_e5, lon_e5):
+    """The tile "<lat>_<lon>" of a point in 1e-5 degrees (floor of the degrees)."""
+    return "%d_%d" % (lat_e5 // E5, lon_e5 // E5)
+
+
+def build_stations(price_text, registry_text, source_date=None, min_stations=STATIONS_MIN):
+    """({tile key: tile document}, index document) of the Italy price tiles. Raises ValueError.
+
+    A station is published when the registry has its position and the price file has a plausible
+    self-service petrol price at most MAX_PRICE_AGE_DAYS old at the extraction.
+    """
+    extracted, priced = parse_station_prices(price_text)
+    registry = parse_registry(registry_text)
+    joined = {sid: (registry[sid], pr) for sid, pr in priced.items() if sid in registry}
+    if len(joined) < min_stations:
+        raise ValueError("MIMIT stations: only %d priced stations with a position" % len(joined))
+    median = statistics.median(pr[0] for _, pr in joined.values())
+    low, high = median * OUTLIER_BAND[0], median * OUTLIER_BAND[1]
+    tiles = {}
+    for sid in sorted(joined):
+        (la, lo, brand), (p, when) = joined[sid]
+        if not low <= p <= high:
+            continue
+        lat_e5, lon_e5 = round(la * E5), round(lo * E5)
+        key = tile_key(lat_e5, lon_e5)
+        tile = tiles.setdefault(key, {"brands": [], "stations": []})
+        if brand not in tile["brands"]:
+            tile["brands"].append(brand)
+        tile["stations"].append([sid, lat_e5 % E5, lon_e5 % E5, round(p * 1000),
+                                 (extracted - when).days, tile["brands"].index(brand)])
+    attribution = SOURCES["mimit"]
+    docs = {}
+    for key, tile in sorted(tiles.items()):
+        docs[key] = {
+            "schema": STATIONS_SCHEMA, "country": "IT", "tile": key,
+            "extracted": extracted.isoformat(), "fuel": "petrol", "self": True,
+            "brands": tile["brands"], "stations": tile["stations"],
+            "source": "mimit",
+        }
+    index = {
+        "schema": STATIONS_SCHEMA, "country": "IT", "extracted": extracted.isoformat(),
+        "generated": source_date or extracted.isoformat(), "tileDeg": TILE_DEG,
+        "fuel": "petrol", "self": True,
+        "tiles": {k: len(d["stations"]) for k, d in docs.items()},
+        "sources": {"mimit": attribution},
+        "attribution": "Prezzi: MIMIT, Osservatorio prezzi carburanti, IODL 2.0. Rielaborati da RidePlan: "
+                       "solo benzina self-service, coordinate arrotondate a 1e-5 gradi, divisi in tessere di 1 grado.",
+    }
+    problems = validate_station_index(index)
+    for key, doc in docs.items():
+        problems += validate_station_tile(doc)
+    if problems:
+        raise ValueError("; ".join(problems[:10]))
+    return docs, index
+
+
+def validate_station_tile(doc):
+    """What is wrong with a station tile: empty when it can be published."""
+    problems = []
+    key = doc.get("tile")
+    if doc.get("schema") != STATIONS_SCHEMA:
+        problems.append("tile schema")
+    if doc.get("country") != "IT" or doc.get("fuel") != "petrol" or doc.get("self") is not True:
+        problems.append("tile %s header" % key)
+    if not isinstance(doc.get("extracted"), str) or not _date_ok(doc["extracted"]) or len(doc["extracted"]) != 10:
+        problems.append("tile %s extracted" % key)
+    if doc.get("source") not in SOURCES:
+        problems.append("tile %s source" % key)
+    brands = doc.get("brands")
+    if not isinstance(brands, list) or not all(isinstance(b, str) and len(b) <= BRAND_MAX_LEN for b in brands):
+        problems.append("tile %s brands" % key)
+        return problems
+    stations = doc.get("stations")
+    if not isinstance(stations, list) or not stations:
+        problems.append("tile %s stations" % key)
+        return problems
+    seen = set()
+    for row in stations:
+        ok = (isinstance(row, list) and len(row) == 6 and all(isinstance(v, int) and not isinstance(v, bool) for v in row)
+              and 0 <= row[1] <= E5 and 0 <= row[2] <= E5
+              and PETROL_RANGE[0] * 1000 <= row[3] <= PETROL_RANGE[1] * 1000
+              and 0 <= row[4] <= MAX_PRICE_AGE_DAYS and 0 <= row[5] < len(brands) and row[0] > 0)
+        if not ok or row[0] in seen:
+            problems.append("tile %s row %r" % (key, row))
+        else:
+            seen.add(row[0])
+    return problems
+
+
+def validate_station_index(index):
+    """What is wrong with the stations index: empty when it can be published."""
+    problems = []
+    if index.get("schema") != STATIONS_SCHEMA or index.get("country") != "IT" or index.get("tileDeg") != TILE_DEG:
+        problems.append("index header")
+    for field in ("extracted", "generated"):
+        if not _date_ok(index.get(field)) or len(index[field]) != 10:
+            problems.append("index %s" % field)
+    tiles = index.get("tiles")
+    if not isinstance(tiles, dict) or not tiles:
+        problems.append("index tiles")
+    else:
+        for key, n in tiles.items():
+            parts = key.split("_")
+            if len(parts) != 2 or not all(p.lstrip("-").isdigit() for p in parts) or not isinstance(n, int) or n < 1:
+                problems.append("index tile %r" % key)
+    if "mimit" not in (index.get("sources") or {}) or not index.get("attribution"):
+        problems.append("index attribution")
+    return problems
+
+
+def write_stations(directory, docs, index):
+    """Writes DIR/it/index.json and DIR/it/<tile>.json (compact JSON)."""
+    out = os.path.join(directory, "it")
+    os.makedirs(out, exist_ok=True)
+    for name in os.listdir(out):
+        if name.endswith(".json"):
+            os.remove(os.path.join(out, name))
+    for key, doc in docs.items():
+        with open(os.path.join(out, key + ".json"), "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(index, f, ensure_ascii=False, indent=1)
+        f.write("\n")
 
 
 def _xlsx_rows(data):
@@ -254,12 +477,26 @@ def main(argv):
         except ValueError:
             previous = None
     mimit = bulletin = None
+    mimit_text = None
     try:
         raw = _read(opts["mimit"]) if "mimit" in opts else fetch(MIMIT_URL)
-        mimit = parse_mimit(raw.decode("utf-8", errors="replace"))
+        mimit_text = raw.decode("utf-8", errors="replace")
+        mimit = parse_mimit(mimit_text)
         print("MIMIT: %s petrol %.3f" % mimit)
     except Exception as e:  # noqa: BLE001 - one source down must not stop the other
         print("MIMIT not used: %s" % e, file=sys.stderr)
+    if "stations" in opts:
+        # Optional: a failure leaves the tiles published last time (the workflow keeps them).
+        try:
+            if mimit_text is None:
+                raise ValueError("no MIMIT price file")
+            raw = _read(opts["registry"]) if "registry" in opts else fetch(MIMIT_REGISTRY_URL)
+            docs, index = build_stations(mimit_text, raw.decode("utf-8", errors="replace"),
+                                         datetime.date.today().isoformat())
+            write_stations(opts["stations"], docs, index)
+            print("Stations: %s, %d tiles, %d stations" % (index["extracted"], len(docs), sum(index["tiles"].values())))
+        except Exception as e:  # noqa: BLE001
+            print("Station tiles not built: %s" % e, file=sys.stderr)
     try:
         raw = _read(opts["bulletin"]) if "bulletin" in opts else fetch(BULLETIN_URL)
         bulletin = parse_bulletin(raw)
