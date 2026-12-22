@@ -2564,5 +2564,5 @@
     <string name="settings_syn_moderation">report mute block hide spam abuse flag blocked people</string>
     <string name="tour_nostr_moderation_title">Report, mute, hide</string>
     <string name="tour_nostr_moderation_text">What others share has a ⋮ menu. Report warns people publicly: the report carries your name. Mute hides a person on this phone only, and they are not told. If 3 people you follow report the same thing, it is hidden for you, and “Show anyway” is one tap away. The switch and the muted list are in Settings, Publish on Nostr, Moderation.</string>
-    <string name="whats_new_838_moderation">You can now report a shared ride, mute a person or hide a single item from its ⋮ menu. Reports are public on relays. What 3 people you follow have reported is hidden for you, with “Show anyway” one tap away. The muted list stays on your phone, and a switch in Settings turns the hiding off.</string>
+    <string name="whats_new_841_moderation">You can now report a shared ride, mute a person or hide a single item from its ⋮ menu. Reports are public on relays. What 3 people you follow have reported is hidden for you, with “Show anyway” one tap away. The muted list stays on your phone, and a switch in Settings turns the hiding off.</string>
 </resources>
