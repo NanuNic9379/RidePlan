@@ -1,12 +1,15 @@
 package io.github.nanunic9379.rideplan.personal
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,6 +40,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.BikeType
@@ -58,7 +64,11 @@ import io.github.nanunic9379.rideplan.profile.TyreFitting
 import io.github.nanunic9379.rideplan.profile.RideStats
 import io.github.nanunic9379.rideplan.profile.appliesTo
 import io.github.nanunic9379.rideplan.profile.civilDate
+import io.github.nanunic9379.rideplan.profile.NewBikeOdometer
+import io.github.nanunic9379.rideplan.profile.OdometerConsent
 import io.github.nanunic9379.rideplan.profile.ReminderCounts
+import io.github.nanunic9379.rideplan.profile.ReminderLevel
+import io.github.nanunic9379.rideplan.profile.nextServices
 import io.github.nanunic9379.rideplan.profile.reminderCounts
 import io.github.nanunic9379.rideplan.profile.intervalShown
 import io.github.nanunic9379.rideplan.profile.isDue
@@ -155,6 +165,10 @@ import io.github.nanunic9379.rideplan.resources.maintenance_shaft_oil
 import io.github.nanunic9379.rideplan.resources.maintenance_tires
 import io.github.nanunic9379.rideplan.resources.maintenance_title
 import io.github.nanunic9379.rideplan.resources.mnt_garage_due
+import io.github.nanunic9379.rideplan.resources.mnt_next_services
+import io.github.nanunic9379.rideplan.resources.mnt_open
+import io.github.nanunic9379.rideplan.resources.bike_count_rides
+import io.github.nanunic9379.rideplan.resources.bike_count_rides_text
 import io.github.nanunic9379.rideplan.resources.mnt_garage_soon
 import io.github.nanunic9379.rideplan.resources.mnt_title
 import io.github.nanunic9379.rideplan.resources.maintenance_unknown
@@ -298,11 +312,14 @@ fun GaragePage(store: ProfileStore, rides: RideScreenState) {
     val data = store.data
     SubPage(stringResource(Res.string.garage_title), onBack = { rides.back() }) {
         if (data.bikes.isEmpty()) EmptyState(stringResource(Res.string.garage_empty_title), stringResource(Res.string.garage_empty))
-        else RowGroup {
-            data.bikes.forEachIndexed { i, b ->
-                if (i > 0) SettingDivider()
-                BikeRow(b, isDefault = b.id == data.defaultBike?.id, now = store.time()) { rides.open(Dest.BikePage(b.id)) }
-            }
+        else data.bikes.forEach { b ->
+            BikeCard(
+                b,
+                isDefault = b.id == data.defaultBike?.id,
+                now = store.time(),
+                onOpenBike = { rides.open(Dest.BikePage(b.id)) },
+                onOpenMaintenance = { rides.open(Dest.MaintenanceList(b.id)) },
+            )
         }
         RowGroup {
             SettingRow(stringResource(Res.string.garage_add), icon = AppIcons.Add, onClick = { rides.open(Dest.BikePage(null)) })
@@ -312,30 +329,60 @@ fun GaragePage(store: ProfileStore, rides: RideScreenState) {
 }
 
 /**
- * One bike of the garage, in the look of a settings row (#499): its name, at the end "Default" or
- * its type; a line under the name only when maintenance is due.
+ * One bike of the garage (#499, #611): its name, at the end "Default" or its type, then what is
+ * overdue or coming up in words, and the next services with how far each one is. Reminders off,
+ * or nothing to follow: only the header. The header opens the bike, the button its maintenance.
  */
 @Composable
-private fun BikeRow(bike: Bike, isDefault: Boolean, now: Long, onClick: () -> Unit) {
+private fun BikeCard(bike: Bike, isDefault: Boolean, now: Long, onOpenBike: () -> Unit, onOpenMaintenance: () -> Unit) {
     val counts = bike.reminderCounts(now)
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = Touch.Glove).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        RowIcon(AppIcons.Moto)
-        Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
-            Text(bike.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            // Words, not only colour: what is overdue and what is coming up (#611).
-            reminderCountsText(counts)?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = if (counts.due > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+    val next = bike.nextServices(now)
+    val units = LocalUnits.current
+    val colors = MaterialTheme.colorScheme
+    Card(colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = Touch.Glove).clickable(role = Role.Button, onClick = onOpenBike).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            RowIcon(AppIcons.Moto)
+            Text(bike.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            if (isDefault) Text(stringResource(Res.string.bike_default_tag), style = MaterialTheme.typography.labelLarge, color = colors.primary)
+            else Text(bikeTypeText(bike.type), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 120.dp))
+            Icon(AppIcons.Chevron, contentDescription = null, tint = colors.onSurfaceVariant)
+        }
+        if (next.isNotEmpty()) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                // Words, not only colour: what is overdue and what is coming up.
+                reminderCountsText(counts)?.let {
+                    Text(it, style = MaterialTheme.typography.labelLarge, color = if (counts.due > 0) colors.error else colors.onSurfaceVariant)
+                }
+                Text(stringResource(Res.string.mnt_next_services), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                next.forEach { s ->
+                    val tone = when (s.level) {
+                        ReminderLevel.DUE -> colors.error
+                        ReminderLevel.SOON -> colors.tertiary
+                        ReminderLevel.OK -> colors.primary
+                    }
+                    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(maintenanceTaskName(s.rule.task), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            Text(reminderLeftText(s, units), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = tone)
+                        }
+                        Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(colors.surfaceVariant)) {
+                            Box(Modifier.fillMaxWidth(s.progress.coerceIn(0.02f, 1f)).height(4.dp).clip(RoundedCornerShape(2.dp)).background(tone))
+                        }
+                    }
+                }
+                FilledTonalButton(onClick = onOpenMaintenance, shape = Radius.Control, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = Touch.Glove)) {
+                    Text(stringResource(Res.string.mnt_open))
+                }
             }
         }
-        if (isDefault) Text(stringResource(Res.string.bike_default_tag), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        else Text(bikeTypeText(bike.type), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 120.dp))
-        Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+/** Why the consent of the background detection is asked on the bike page: the switch, or saving a new bike with the count on. */
+private enum class ConsentFor { SWITCH, SAVE }
 
 /** A setting that is typed: the row shows the value, the sheet has the field. */
 @Composable
@@ -372,7 +419,7 @@ private fun FieldSettingRow(
  * the range follows from tank × use.
  */
 @Composable
-fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
+fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection: RideDetectionActions? = null) {
     val data = store.data
     val old = data.bikes.firstOrNull { it.id == id }
     var name by remember(id) { mutableStateOf(old?.name.orEmpty()) }
@@ -385,6 +432,9 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
     var cylinders by remember(id) { mutableStateOf(old?.cylinders) }
     var layout by remember(id) { mutableStateOf(old?.layout ?: EngineLayout.UNKNOWN) }
     var tyres by remember(id) { mutableStateOf(old?.tyres.orEmpty()) }
+    // A new bike counts the km of its rides (#611); an existing one keeps its choice. Turning it on asks for the consent.
+    var countRides by remember(id) { mutableStateOf(NewBikeOdometer.initial(old)) }
+    var consentFor by remember { mutableStateOf<ConsentFor?>(null) }
     var odometer by remember(id) { mutableStateOf(old?.odometerKm?.takeIf { it > 0 }?.let { units.of(it.toDouble()).roundToInt().toString() }.orEmpty()) }
     // Shown and typed in the units of the settings (#15), stored in litres and km. An unchanged
     // field keeps the stored value, so opening and saving never drifts through the conversion.
@@ -414,7 +464,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
         maintenanceSnoozedUntilKm = old?.maintenanceSnoozedUntilKm.orEmpty(),
         maintenanceLog = old?.maintenanceLog.orEmpty(),
         tyres = tyres.trim(),
-        odometerFromRides = old?.odometerFromRides ?: false,
+        odometerFromRides = countRides,
         tankLitres = if (tank == tank0) old?.tankLitres else parseDecimal(tank)?.let(fuel::tankToLitres),
         kmPerLitre = if (use == use0) old?.kmPerLitre else parseDecimal(use)?.let(fuel::economyToKmPerLitre),
         electricRangeKm = if (electric == electric0) old?.electricRangeKm else parseDecimal(electric)?.let(units::toKm),
@@ -422,6 +472,13 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
     // The logbook and the maintenance list change the odometer from their own pages: take it over.
     LaunchedEffect(old?.odometerKm) {
         old?.odometerKm?.takeIf { it > 0 }?.let { odometer = units.of(it.toDouble()).roundToInt().toString() }
+    }
+    val saveWith: (Boolean) -> Unit = { count ->
+        val bike = draft.copy(id = old?.id ?: ProfileData.newId(), odometerFromRides = count)
+        store.update { it.saveBike(bike, isDefault) }
+        // A new default bike that counts its rides starts the background count (consent was asked before).
+        if (count && old == null && isDefault) detection?.odometerChanged(true)
+        rides.back()
     }
     SubPage(old?.name ?: stringResource(Res.string.bike_new), onBack = { rides.back() }) {
         OutlinedTextField(
@@ -559,13 +616,17 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
             onFinalDrive = { finalDrive = it },
             onCooling = { cooling = it },
             onOdometer = { odometer = it.filter(Char::isDigit).take(8) },
+            countRides = countRides,
+            onCountRides = { on ->
+                if (on && detection != null && OdometerConsent.needsAsking(turningOn = true, consented = detection.consented)) consentFor = ConsentFor.SWITCH
+                else countRides = on
+            },
         )
 
         Button(
             onClick = {
-                val bike = draft.copy(id = old?.id ?: ProfileData.newId())
-                store.update { it.saveBike(bike, isDefault) }
-                rides.back()
+                if (countRides && old == null && detection != null && OdometerConsent.needsAsking(turningOn = true, consented = detection.consented)) consentFor = ConsentFor.SAVE
+                else saveWith(countRides)
             },
             enabled = name.isNotBlank(),
             modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
@@ -582,6 +643,19 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?) {
                 Text(stringResource(Res.string.bike_delete), Modifier.padding(start = 8.dp))
             }
         }
+    }
+    consentFor?.let { why ->
+        OdometerConsentDialog(
+            onConfirm = {
+                consentFor = null
+                if (why == ConsentFor.SWITCH) detection?.odometerChanged(true)
+                if (why == ConsentFor.SAVE) saveWith(NewBikeOdometer.saved(wanted = true, consented = false, consentGiven = true)) else countRides = true
+            },
+            onDismiss = {
+                consentFor = null
+                if (why == ConsentFor.SAVE) saveWith(NewBikeOdometer.saved(wanted = true, consented = false, consentGiven = false))
+            },
+        )
     }
     if (confirmDelete && old != null) {
         AlertDialog(
@@ -621,6 +695,8 @@ private fun MaintenanceGroup(
     onFinalDrive: (FinalDrive) -> Unit,
     onCooling: (Cooling) -> Unit,
     onOdometer: (String) -> Unit,
+    countRides: Boolean,
+    onCountRides: (Boolean) -> Unit,
 ) {
     val units = LocalUnits.current
     SettingGroup(stringResource(Res.string.maintenance_title)) {
@@ -646,6 +722,13 @@ private fun MaintenanceGroup(
             onChange = onOdometer,
             keyboard = KeyboardType.Number,
             suffix = units.symbol,
+        )
+        SettingDivider()
+        SettingRow(
+            stringResource(Res.string.bike_count_rides),
+            checked = countRides,
+            onChecked = onCountRides,
+            explanation = stringResource(Res.string.bike_count_rides_text),
         )
     }
     // The list and the logbook are pages of a saved bike.

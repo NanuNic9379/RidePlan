@@ -66,3 +66,17 @@ fun ProfileData.migrateOdometerOnly(detectionWasOn: Boolean): ProfileData {
 object OdometerConsent {
     fun needsAsking(turningOn: Boolean, consented: Boolean): Boolean = turningOn && !consented
 }
+
+/**
+ * The odometer count of a bike being edited (#611): a NEW bike starts with it on, so the maintenance
+ * list advances by itself; an existing bike keeps what it had. Turning it on still goes through
+ * [OdometerConsent]: a new bike saved with it on and no consent yet is saved with it off if the
+ * rider says "Not now".
+ */
+object NewBikeOdometer {
+    fun initial(old: Bike?): Boolean = old?.odometerFromRides ?: true
+
+    /** What is saved: the wish of the rider, unless the consent was needed and refused. */
+    fun saved(wanted: Boolean, consented: Boolean, consentGiven: Boolean): Boolean =
+        wanted && (consented || consentGiven)
+}

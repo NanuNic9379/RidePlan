@@ -69,6 +69,13 @@ fun Bike.reminderStatuses(now: Long): List<ReminderStatus> =
     followedRules.mapNotNull { it.status(odometerKm, now) }
         .sortedWith(compareByDescending<ReminderStatus> { it.level.ordinal }.thenByDescending { it.progress })
 
+/** How many items the Garage card of a bike shows. */
+const val NEXT_SERVICES_SHOWN = 3
+
+/** The closest services of the bike for its Garage card (#611): nothing when its reminders are off. */
+fun Bike.nextServices(now: Long, limit: Int = NEXT_SERVICES_SHOWN): List<ReminderStatus> =
+    if (!maintenanceReminders) emptyList() else reminderStatuses(now).take(limit)
+
 /** What the badge counts: overdue and coming up. Zero when this bike's reminders are off. */
 data class ReminderCounts(val due: Int, val soon: Int) {
     val total: Int get() = due + soon
@@ -102,6 +109,26 @@ fun Bike.markedDone(task: MaintenanceTask, id: String, now: Long): Bike {
     val (items, preset) = taskStart(task)
     val all = if (preset != null) preset.items(finalDrive, cooling) else items
     return withRecord(MaintenanceRecord(id = id, odometerKm = odometerKm, completedAt = now, items = all, preset = preset))
+}
+
+/** The item as it will be after "Done today": the new starting point, to preview what changes. Null when it is not followed. */
+fun Bike.afterDone(task: MaintenanceTask, now: Long): MaintenanceRule? =
+    markedDone(task, "preview", now).followedRules.firstOrNull { it.task == task }
+
+/** The rule with the suggested interval back, keeping the last time it was done; unchanged when there is no suggestion. */
+fun MaintenanceRule.resetToSuggested(): MaintenanceRule =
+    genericRule(task)?.copy(lastKm = lastKm, lastAt = lastAt, source = IntervalSource.GENERIC) ?: this
+
+/**
+ * "Use suggested values" on an empty list: the standard items are followed again with their
+ * suggested intervals. What was done (km and dates) and the logbook are kept.
+ */
+fun Bike.withSuggestedValues(): Bike {
+    val standard = defaultMaintenanceRules(finalDrive, cooling).map { it.task }.toSet()
+    return copy(
+        maintenanceStopped = emptyList(),
+        maintenance = maintenance.map { if (it.task in standard) it.resetToSuggested() else it },
+    )
 }
 
 /** Takes back [markedDone]: the intervals, the logbook and the odometer as they were in [before]. */
