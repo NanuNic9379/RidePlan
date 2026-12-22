@@ -12,6 +12,7 @@ Plan the ride, share it with whoever you want, no account and no company in betw
 > The app updates itself from the Releases (GitHub version).
 > Android asks to "install unknown apps" for any APK outside Google Play: that is normal. A Play Protect
 > "harmful app" warning is not; see [how to verify the APK and what to report](SECURITY.md#installing-the-apk-which-warning-is-it).
+> On Android 13+ the music controls need one extra step for sideloaded installs ("Allow restricted settings" in App info, then notification access): see [SECURITY.md](SECURITY.md#installing-the-apk-which-warning-is-it).
 
 <p>
   <img src="docs/screenshots/ride-map.png" width="260" alt="A ride on the map with distance, time, navigate button and country warnings">
