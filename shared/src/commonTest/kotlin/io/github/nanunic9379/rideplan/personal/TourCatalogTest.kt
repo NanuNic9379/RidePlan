@@ -31,7 +31,7 @@ class TourCatalogTest {
         val basics = TourCatalog.steps(TourChapter.BASICS).size
         val more = TourCatalog.steps(TourChapter.MORE).size
         assertTrue(basics in 10..13, "The basics have $basics steps: keep them between 10 and 13")
-        assertTrue(more in 8..14, "More features has $more steps: keep it between 8 and 14")
+        assertTrue(more in 8..16, "More features has $more steps: keep it between 8 and 16")
         assertEquals(TourStep.entries.size, basics + more)
     }
 

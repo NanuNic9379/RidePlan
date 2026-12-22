@@ -2514,4 +2514,6 @@
         <item quantity="one">%1$d month after the last time</item>
         <item quantity="other">%1$d months after the last time</item>
     </plurals>
+    <string name="tour_photo_spots_title">Photographers and photo places</string>
+    <string name="tour_photo_spots_text">Two kinds of pin: blue is a photographer saying “I am here”, with who, where and until when. Purple is a place with a photo, which always shows, from your phone or from a link. To add one, open Settings, Photo spots, Choose a place on the map. Each kind has its own switch in Map layers.</string>
 </resources>
