@@ -100,6 +100,20 @@ In the app every setting is one line (`SettingRow`): its name and a switch or it
 | Crash alert and emergency contacts | Off | Set up by the rider; see [Security and privacy](security-privacy.md) |
 | Publish on Nostr | Off | Public sharing, external signer; see [social.md](../social.md) |
 
+## Home screen widget (Android, #643)
+
+One RidePlan widget, from 2x1 to 4x2 cells, that the rider sets up when placing it and again from
+long-press, Reconfigure (Android 12 and later). Steps: a preset (Start ride, Last ride, Next ride, Bike,
+Custom), the data of each slot, and the tap action, hide option and theme. Each widget keeps its own
+set-up, so two widgets can show different things. It draws only a small summary the app saves
+(km totals, last ride, next planned ride, bike odometer and service estimate, marked "~"): numbers
+and dates, never a place, a route or a position. The summary is saved only after the rider turns on
+"Home screen widgets" in Settings (off by default; the set-up screen offers it), and it is written
+only while a widget is placed. "Hide data on home screen widgets" blanks the values. The widget never
+starts GPS, location or network work and a tap never starts recording or navigation by itself.
+The summary and the set-ups live in a private preferences file that is excluded from every backup,
+so a widget restored on a new phone asks to be set up again.
+
 ## Battery saver
 
 During navigation the battery goes mostly to the screen, then to drawing the map, then to the GPS.
