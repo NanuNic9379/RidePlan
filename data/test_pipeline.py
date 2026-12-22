@@ -151,6 +151,51 @@ def camera(osm_id, lon, lat):
                        "geometry": {"type": "Point", "coordinates": [lon, lat]}})
 
 
+class CameraDirectionTest(unittest.TestCase):
+    def tagged(self, osm_id, **tags):
+        line = json.dumps({"type": "Feature", "id": osm_id, "properties": {"highway": "speed_camera", **tags},
+                           "geometry": {"type": "Point", "coordinates": [9.19, 45.46]}})
+        return road_notes.notes([line])[1][0]
+
+    def test_direction_is_kept_as_tagged_and_optional(self):
+        self.assertEqual("90", self.tagged("n1", direction="90")["direction"])
+        self.assertEqual("NE", self.tagged("n2", direction="NE")["direction"])
+        self.assertEqual("both", self.tagged("n3", direction="both")["direction"])
+        self.assertEqual("forward", self.tagged("n4", direction="forward")["direction"])
+        self.assertNotIn("direction", self.tagged("n5", maxspeed="50"))
+
+    # Way w1 runs north along x=9.19 through n11 (the camera) and n12; w2 runs east through n21.
+    OPL = [
+        "n10 x9.19 y45.45", "n11 x9.19 y45.46", "n12 x9.19 y45.47",
+        "n20 x9.18 y45.46", "n21 x9.19 y45.46", "n22 x9.20 y45.46",
+        "w1 Thighway=primary Nn10,n11,n12",
+        "w2 Thighway=residential Nn20,n21,n22",
+        "w3 Tbuilding=yes Nn10,n12",
+    ]
+
+    def test_way_bearings_from_the_parent_way(self):
+        b = road_notes.way_bearings(self.OPL[:3] + ["w1 Thighway=primary Nn10,n11,n12"])
+        self.assertAlmostEqual(0.0, b["n11"], places=3)
+        self.assertAlmostEqual(0.0, b["n10"], places=3)
+        e = road_notes.way_bearings([self.OPL[3], self.OPL[4], self.OPL[5], self.OPL[7]])
+        self.assertAlmostEqual(90.0, e["n21"], places=1)
+
+    def test_junction_with_disagreeing_ways_is_unknown(self):
+        nodes = self.OPL[:6]
+        crossing = nodes + ["w1 Thighway=primary Nn10,n11,n12", "w2 Thighway=residential Nn20,n11,n22"]
+        self.assertNotIn("n11", road_notes.way_bearings(crossing))
+        # a way that is not a highway (w3, a building) does not count
+        self.assertAlmostEqual(0.0, road_notes.way_bearings(self.OPL)["n10"], places=3)
+
+    def test_forward_and_backward_become_degrees(self):
+        cams = [{"id": "n11", "direction": "forward"}, {"id": "n11", "direction": "backward"},
+                {"id": "n11", "direction": "both"}, {"id": "n99", "direction": "forward"},
+                {"id": "n11", "direction": "90"}, {"id": "n11"}]
+        road_notes.resolve_relative_directions(cams, {"n11": 350.0})
+        self.assertEqual(["350", "170", "both", "forward", "90"], [c["direction"] for c in cams[:5]])
+        self.assertNotIn("direction", cams[5])
+
+
 class CamerasTest(unittest.TestCase):
     def test_only_italian_cameras_and_every_closure(self):
         keep = road_notes.camera_country_check(road_notes.load_borders())

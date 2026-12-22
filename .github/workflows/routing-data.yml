@@ -108,8 +108,17 @@ jobs:
           # relations and their member nodes go to road_notes.py as OPL text.
           osmium tags-filter osm/all.osm.pbf r/enforcement=average_speed -o osm/average.osm.pbf
           osmium cat osm/average.osm.pbf -f opl -o osm/average.opl
+          # Camera direction "forward"/"backward" needs the parent way: the highways that contain a
+          # camera node, with their nodes, as OPL. Best effort: without it the word stays unknown.
+          osmium tags-filter osm/all.osm.pbf n/highway=speed_camera -o osm/cameras.osm.pbf
+          osmium cat osm/cameras.osm.pbf -f opl | cut -d' ' -f1 | grep '^n' > osm/camera-ids.txt || true
+          osmium getparents osm/all.osm.pbf -i osm/camera-ids.txt -o osm/camera-parents.osm.pbf || true
+          osmium cat osm/camera-parents.osm.pbf -f opl | grep '^w' | cut -d' ' -f1 > osm/camera-way-ids.txt || true
+          osmium getid -r osm/all.osm.pbf -i osm/camera-way-ids.txt -o osm/camera-ways.osm.pbf -f pbf --overwrite \
+            || rm -f osm/camera-ways.osm.pbf
+          osmium cat osm/camera-ways.osm.pbf -f opl -o osm/camera-ways.opl --overwrite || true
           python3 data/road_notes.py osm/notes.geojsonseq notes/road-notes.json "${{ steps.osm.outputs.date }}" \
-            --average-speed osm/average.opl
+            --average-speed osm/average.opl --ways osm/camera-ways.opl
           rm osm/notes.osm.pbf osm/notes.geojsonseq osm/average.osm.pbf osm/average.opl
           ls -la notes
       # Place index for search while planning (#90): towns, passes, peaks and a few named places,
