@@ -625,6 +625,9 @@
     <string name="route_mode_curvy">Curvas</string>
     <string name="route_mode_curvy_desc">Busca puertos, carreteras secundarias y sinuosas. La ruta se alarga: es justo lo que quieres.</string>
     <string name="route_mode_curvy_does">Curvas: al máximo · Autopistas y peajes: evitados · Pueblos: evitados si es posible</string>
+    <string name="route_mode_touring">Turismo</string>
+    <string name="route_mode_touring_desc">Carreteras tranquilas para ir con paquete o equipaje. Evita pistas, vías de servicio y centros de pueblos.</string>
+    <string name="route_mode_touring_does">Curvas: algunas · Peajes: evitados · Pueblos: evitados si es posible · Pistas y vías de servicio: evitadas · Autopistas: solo si ahorran tiempo</string>
     <string name="route_custom">Personalizado</string>
     <string name="route_fine_title">Ajuste fino</string>
     <string name="route_avoid">Evitar</string>

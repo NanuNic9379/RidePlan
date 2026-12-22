@@ -625,6 +625,9 @@
     <string name="route_mode_curvy">Curvy</string>
     <string name="route_mode_curvy_desc">Looks for passes, back roads and twisty roads. The ride gets longer: that is the point.</string>
     <string name="route_mode_curvy_does">Bends: maximum · Motorways and tolls: avoided · Towns: avoided where possible</string>
+    <string name="route_mode_touring">Touring</string>
+    <string name="route_mode_touring_desc">Relaxed roads for two-up or loaded bikes. Steers clear of tracks, service roads and town centres.</string>
+    <string name="route_mode_touring_does">Bends: some · Tolls: avoided · Towns: avoided where possible · Tracks and service roads: avoided · Motorways: only when they save time</string>
     <string name="route_custom">Custom</string>
     <string name="route_fine_title">Fine tuning</string>
     <string name="route_avoid">Avoid</string>

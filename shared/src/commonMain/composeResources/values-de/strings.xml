@@ -624,6 +624,9 @@
     <string name="route_mode_curvy">Kurvig</string>
     <string name="route_mode_curvy_desc">Sucht Pässe, Nebenstraßen und kurvige Strecken. Die Tour wird länger: genau das willst du.</string>
     <string name="route_mode_curvy_does">Kurven: maximal · Autobahnen und Maut: vermieden · Ortschaften: wenn möglich vermieden</string>
+    <string name="route_mode_touring">Touring</string>
+    <string name="route_mode_touring_desc">Entspannte Straßen für Zweier-Fahrten und viel Gepäck. Meidet Feldwege, Zufahrtsstraßen und Ortskerne.</string>
+    <string name="route_mode_touring_does">Kurven: einige · Maut: vermieden · Ortschaften: wenn möglich vermieden · Feldwege und Zufahrtsstraßen: vermieden · Autobahnen: nur wenn sie Zeit sparen</string>
     <string name="route_custom">Angepasst</string>
     <string name="route_fine_title">Feinabstimmung</string>
     <string name="route_avoid">Vermeiden</string>

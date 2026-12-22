@@ -42,7 +42,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -96,6 +98,7 @@ import io.github.nanunic9379.rideplan.resources.route_custom
 import io.github.nanunic9379.rideplan.resources.route_mode_balanced
 import io.github.nanunic9379.rideplan.resources.route_mode_curvy
 import io.github.nanunic9379.rideplan.resources.route_mode_fast
+import io.github.nanunic9379.rideplan.resources.route_mode_touring
 import io.github.nanunic9379.rideplan.resources.stop_edit_hint
 import io.github.nanunic9379.rideplan.route.RidingMode
 import io.github.nanunic9379.rideplan.route.RouteActions
@@ -196,7 +199,7 @@ internal fun optionsSummary(options: RouteOptions): String {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RideModeChips(options: RouteOptions, enabled: Boolean, onPick: (RidingMode) -> Unit, onCustom: () -> Unit) {
-    val modes = listOf(RidingMode.CURVY, RidingMode.FAST, RidingMode.BALANCED)
+    val modes = listOf(RidingMode.CURVY, RidingMode.FAST, RidingMode.BALANCED, RidingMode.TOURING)
     FlowRow(
         Modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -214,6 +217,7 @@ internal fun modeName(mode: RidingMode): StringResource = when (mode) {
     RidingMode.CURVY -> Res.string.route_mode_curvy
     RidingMode.FAST -> Res.string.route_mode_fast
     RidingMode.BALANCED -> Res.string.route_mode_balanced
+    RidingMode.TOURING -> Res.string.route_mode_touring
 }
 
 @Composable
@@ -506,7 +510,7 @@ private fun DaysPage(env: RideSheetEnv) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ModeTiles(options: RouteOptions, enabled: Boolean, onPick: (RidingMode) -> Unit, onCustom: () -> Unit) {
-    val tiles = listOf(RideModeTile.CURVES, RideModeTile.FAST, RideModeTile.BALANCED, RideModeTile.CUSTOM)
+    val tiles = listOf(RideModeTile.CURVES, RideModeTile.FAST, RideModeTile.BALANCED, RideModeTile.TOURING, RideModeTile.CUSTOM)
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         tiles.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -614,6 +618,7 @@ internal enum class RideModeTile(val mode: RidingMode?) {
     CURVES(RidingMode.CURVY),
     FAST(RidingMode.FAST),
     BALANCED(RidingMode.BALANCED),
+    TOURING(RidingMode.TOURING),
     CUSTOM(null),
 }
 
@@ -623,6 +628,7 @@ internal fun RideModeTile.look(colors: androidx.compose.material3.ColorScheme, d
     RideModeTile.CURVES -> TileLook(colors.primaryContainer, if (dark) Color(0xFF6B4A33) else Color.White, if (dark) Color(0xFFB07A55) else Color(0xFFE2A57A), colors.primary, colors.onPrimaryContainer)
     RideModeTile.FAST -> TileLook(colors.tertiaryContainer, if (dark) Color(0xFF3B4D56) else Color.White, if (dark) Color(0xFF6E8794) else Color(0xFFB9C7CF), colors.tertiary, colors.onTertiaryContainer)
     RideModeTile.BALANCED -> TileLook(if (dark) Color(0xFF2B3224) else Color(0xFFE6EBDF), if (dark) Color(0xFF4A5640) else Color.White, if (dark) Color(0xFF8FA578) else Color(0xFFA9BE92), if (dark) Color(0xFF3A4630) else Color(0xFFCFDABF), if (dark) Color(0xFFDDE8CF) else Color(0xFF1F2A14))
+    RideModeTile.TOURING -> TileLook(if (dark) Color(0xFF332C22) else Color(0xFFF1E9DA), if (dark) Color(0xFF5A4E3C) else Color.White, if (dark) Color(0xFFA8916A) else Color(0xFFD2BE97), if (dark) Color(0xFF45392A) else Color(0xFFE3D5B8), if (dark) Color(0xFFEBDDC2) else Color(0xFF2B2013))
     RideModeTile.CUSTOM -> TileLook(colors.surfaceContainer, colors.outlineVariant, colors.outline, colors.surface, colors.onSurface)
 }
 
@@ -666,6 +672,17 @@ private fun RideModeTile.draw(scope: DrawScope, look: TileLook) = with(scope) {
             drawPath(road, look.road, style = Stroke(8f))
             drawCircle(look.mark, 6f, Offset(130f, 38f))
             drawLine(Color(0xFF8FA578), Offset(130f, 44f), Offset(130f, 52f), strokeWidth = 2f)
+        }
+        // A wide, gentle road with a dashed centre line and a luggage box.
+        RideModeTile.TOURING -> {
+            val road = Path().apply {
+                moveTo(-10f, 70f)
+                cubicTo(40f, 70f, 70f, 40f, 110f, 44f)
+                cubicTo(140f, 47f, 160f, 30f, 180f, 26f)
+            }
+            drawPath(road, look.road, style = Stroke(16f, cap = StrokeCap.Round))
+            drawPath(road, look.mark, style = Stroke(2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))))
+            drawRoundRect(look.mark, Offset(118f, 14f), Size(28f, 18f), CornerRadius(4f, 4f))
         }
         // Three sliders.
         RideModeTile.CUSTOM -> {

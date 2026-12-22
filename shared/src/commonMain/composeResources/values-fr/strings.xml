@@ -625,6 +625,9 @@
     <string name="route_mode_curvy">Virages</string>
     <string name="route_mode_curvy_desc">Cherche les cols, les petites routes et les routes sinueuses. La balade s’allonge : c’est le but.</string>
     <string name="route_mode_curvy_does">Virages : au maximum · Autoroutes et péages : évités · Agglomérations : évitées si possible</string>
+    <string name="route_mode_touring">Touring</string>
+    <string name="route_mode_touring_desc">Routes tranquilles pour rouler à deux ou chargé. Évite les pistes, les voies de service et les centres-villes.</string>
+    <string name="route_mode_touring_does">Virages : quelques-uns · Péages : évités · Agglomérations : évitées si possible · Pistes et voies de service : évitées · Autoroutes : seulement si elles font gagner du temps</string>
     <string name="route_custom">Personnalisé</string>
     <string name="route_fine_title">Réglages fins</string>
     <string name="route_avoid">Éviter</string>

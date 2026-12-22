@@ -624,6 +624,9 @@
     <string name="route_mode_curvy">Curve</string>
     <string name="route_mode_curvy_desc">Cerca passi, provinciali e strade tortuose. Il giro si allunga: è proprio quello che vuoi.</string>
     <string name="route_mode_curvy_does">Curve: massimo · Autostrade e pedaggi: evitati · Centri abitati: evitati se possibile</string>
+    <string name="route_mode_touring">Turismo</string>
+    <string name="route_mode_touring_desc">Strade tranquille per moto in due o con i bagagli. Evita sterrati, strade di servizio e centri abitati.</string>
+    <string name="route_mode_touring_does">Curve: qualcuna · Pedaggi: evitati · Centri abitati: evitati se possibile · Sterrati e strade di servizio: evitati · Autostrade: solo se fanno risparmiare tempo</string>
     <string name="route_custom">Personalizzato</string>
     <string name="route_fine_title">Regola di fino</string>
     <string name="route_avoid">Evita</string>
