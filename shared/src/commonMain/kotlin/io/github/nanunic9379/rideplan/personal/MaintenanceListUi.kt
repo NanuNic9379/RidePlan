@@ -43,7 +43,10 @@ import io.github.nanunic9379.rideplan.profile.ReminderLevel
 import io.github.nanunic9379.rideplan.profile.ReminderStatus
 import io.github.nanunic9379.rideplan.profile.SNOOZE_KM
 import io.github.nanunic9379.rideplan.profile.Units
+import io.github.nanunic9379.rideplan.profile.afterDone
 import io.github.nanunic9379.rideplan.profile.appliesTo
+import io.github.nanunic9379.rideplan.profile.needsManual
+import io.github.nanunic9379.rideplan.profile.withSuggestedValues
 import io.github.nanunic9379.rideplan.profile.followedRules
 import io.github.nanunic9379.rideplan.profile.genericRule
 import io.github.nanunic9379.rideplan.profile.intervalShown
@@ -120,6 +123,7 @@ fun MaintenanceListPage(store: ProfileStore, rides: RideScreenState, bikeId: Str
     val units = LocalUnits.current
     val now = store.time()
     var picked by remember { mutableStateOf<MaintenanceTask?>(null) }
+    var confirming by remember { mutableStateOf<MaintenanceTask?>(null) }
     var askKm by remember { mutableStateOf(false) }
     SubPage(stringResource(Res.string.mnt_title), onBack = { rides.back() }) {
         if (bike == null) return@SubPage
@@ -153,10 +157,14 @@ fun MaintenanceListPage(store: ProfileStore, rides: RideScreenState, bikeId: Str
             Text(stringResource(Res.string.mnt_km_not_counted), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (statuses.isEmpty()) {
-            Text(stringResource(Res.string.mnt_empty), style = MaterialTheme.typography.bodyLarge)
+            EmptyList(
+                onSuggested = { store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == bikeId) it.withSuggestedValues() else it }) } },
+                onChoose = { rides.open(Dest.MaintenanceAdd(bikeId)) },
+            )
         }
         statuses.forEach { s ->
-            ReminderCard(s, units, dim = !bike.maintenanceReminders) { picked = s.rule.task }
+            val canDone = bike.maintenanceReminders && s.level != ReminderLevel.OK
+            ReminderCard(s, units, dim = !bike.maintenanceReminders, onDone = if (canDone) ({ confirming = s.rule.task }) else null) { picked = s.rule.task }
         }
         Text(stringResource(Res.string.mnt_generic_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -167,6 +175,48 @@ fun MaintenanceListPage(store: ProfileStore, rides: RideScreenState, bikeId: Str
                 Text(stringResource(Res.string.maintenance_log))
             }
         }
+    }
+    val doneTask = confirming
+    if (bike != null && doneTask != null) {
+        val name = maintenanceTaskName(doneTask)
+        val recorded = stringResource(Res.string.mnt_done_recorded, name)
+        val after = bike.afterDone(doneTask, now)
+        AlertDialog(
+            onDismissRequest = { confirming = null },
+            title = { Text(stringResource(Res.string.mnt_done_confirm_title, name)) },
+            text = {
+                Text(
+                    stringResource(
+                        Res.string.mnt_done_confirm_text,
+                        dateText(now),
+                        kmText(bike.odometerKm, units),
+                        after?.let { ruleIntervalText(it, units) } ?: "",
+                    ),
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        confirming = null
+                        val before = bike
+                        store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == bikeId) it.markedDone(doneTask, ProfileData.newId(), store.time()) else it }) }
+                        undoSnackbar(recorded) {
+                            store.update { d -> d.copy(bikes = d.bikes.map { if (it.id == bikeId) it.undoDone(before) else it }) }
+                        }
+                    },
+                    shape = Radius.Control,
+                    modifier = Modifier.heightIn(min = Touch.Min),
+                ) { Text(stringResource(Res.string.mnt_done_confirm_yes)) }
+            },
+            dismissButton = {
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { confirming = null; rides.open(Dest.LogbookForm(bikeId, null, doneTask)) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                        Text(stringResource(Res.string.mnt_done_details))
+                    }
+                    TextButton(onClick = { confirming = null }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) }
+                }
+            },
+        )
     }
     val task = picked
     if (bike != null && task != null) {
@@ -237,7 +287,7 @@ private fun OdometerDialog(bike: Bike, units: Units, onDismiss: () -> Unit, onSa
 
 /** One item: its name and state in words (never colour alone), a bar of how much is used, and how far it is. */
 @Composable
-private fun ReminderCard(status: ReminderStatus, units: Units, dim: Boolean, onClick: () -> Unit) {
+private fun ReminderCard(status: ReminderStatus, units: Units, dim: Boolean, onDone: (() -> Unit)? = null, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val (container, bar) = when (status.level) {
         ReminderLevel.DUE -> colors.errorContainer to colors.error
@@ -267,6 +317,29 @@ private fun ReminderCard(status: ReminderStatus, units: Units, dim: Boolean, onC
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
+            // One tap for what is due or coming up (#611): the rider confirms, and can undo afterwards.
+            if (onDone != null) {
+                Button(onClick = onDone, shape = Radius.Control, modifier = Modifier.padding(top = 4.dp).heightIn(min = Touch.Min)) {
+                    Text(stringResource(Res.string.mnt_done_today))
+                }
+            }
+        }
+    }
+}
+
+/** No item followed: one tap starts the suggested set, or the rider picks the items. */
+@Composable
+private fun EmptyList(onSuggested: () -> Unit, onChoose: () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(Res.string.mnt_empty_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(Res.string.mnt_empty_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = onSuggested, shape = Radius.Control, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove)) {
+                Text(stringResource(Res.string.mnt_use_suggested))
+            }
+            OutlinedButton(onClick = onChoose, shape = Radius.Control, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove)) {
+                Text(stringResource(Res.string.mnt_choose_myself))
+            }
         }
     }
 }
@@ -289,7 +362,12 @@ fun MaintenanceAddPage(store: ProfileStore, rides: RideScreenState, bikeId: Stri
                 val generic = genericRule(task)
                 SettingRow(
                     maintenanceTaskName(task),
-                    explanation = if (generic != null) stringResource(Res.string.mnt_add_generic, ruleIntervalText(generic, units)) else stringResource(Res.string.mnt_add_none),
+                    value = generic?.let { g -> g.everyKm?.let { "${intervalShown(it, units)} ${units.symbol}" } ?: g.everyMonths?.let { pluralStringResource(Res.plurals.mnt_months, it, it) } },
+                    explanation = when {
+                        generic == null -> stringResource(Res.string.mnt_add_none)
+                        task.needsManual -> stringResource(Res.string.mnt_add_check_manual, ruleIntervalText(generic, units))
+                        else -> stringResource(Res.string.mnt_add_generic, ruleIntervalText(generic, units))
+                    },
                     onClick = { rides.open(Dest.MaintenanceEdit(bikeId, task)) },
                 )
             }
@@ -373,6 +451,18 @@ fun MaintenanceEditPage(store: ProfileStore, rides: RideScreenState, bikeId: Str
             sources.indexOf(source),
             note = stringResource(Res.string.mnt_edit_source_note),
         ) { source = sources[it] }
+        genericRule(task)?.let { suggested ->
+            if (suggested.everyKm != everyKm || suggested.everyMonths != everyMonths || source != IntervalSource.GENERIC) {
+                TextButton(
+                    onClick = {
+                        kmText = suggested.everyKm?.let { intervalShown(it, units).toString() }.orEmpty()
+                        monthsText = suggested.everyMonths?.toString().orEmpty()
+                        source = IntervalSource.GENERIC
+                    },
+                    modifier = Modifier.heightIn(min = Touch.Min),
+                ) { Text(stringResource(Res.string.mnt_reset_suggested)) }
+            }
+        }
         val preview = draft.previewText()
         Text(
             if (valid) preview else stringResource(Res.string.mnt_edit_needs_interval),

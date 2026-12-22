@@ -47,7 +47,7 @@ inglese): da motociclista a motociclista senza server nostri, prima di tutto off
    lo scarti. Una nuova versione di un giro ("v3: frana sulla SP12") può sostituire la precedente.
    Facoltativo: pubblicare un giro su Nostr.
 7. **Ripensare al giro.** Giri fatti, diario delle uscite registrate e, se i sensori sono attivi, curve e
-   piega dopo il giro. Garage con promemoria di manutenzione. Copia di sicurezza e ripristino del
+   piega dopo il giro. Garage con promemoria di manutenzione: la scheda di ogni moto mostra i prossimi tre interventi con quanto manca, e “Fatto oggi” scrive la voce nel libretto con un tocco, con Annulla. Gli intervalli sono valori suggeriti da controllare sul manuale; valvole, candele e filtro aria si aggiungono solo da “Aggiungi voce”. Niente gira mentre guidi. Copia di sicurezza e ripristino del
    profilo.
 
 Al primo avvio l'app propone un breve tour guidato, che si riapre da Tu, Info e aggiornamenti.

@@ -144,4 +144,19 @@ class RideOdometerTest {
         // Off never asks.
         assertFalse(OdometerConsent.needsAsking(turningOn = false, consented = false))
     }
+
+    @Test
+    fun aNewBikeCountsRidesButAnExistingOneKeepsItsChoice() {
+        assertTrue(NewBikeOdometer.initial(null))
+        assertTrue(NewBikeOdometer.initial(bikeA.copy(odometerFromRides = true)))
+        assertFalse(NewBikeOdometer.initial(bikeA.copy(odometerFromRides = false)))
+    }
+
+    @Test
+    fun aNewBikeWithoutConsentIsSavedOffWhenTheRiderRefuses() {
+        assertTrue(NewBikeOdometer.saved(wanted = true, consented = true, consentGiven = false))
+        assertTrue(NewBikeOdometer.saved(wanted = true, consented = false, consentGiven = true))
+        assertFalse(NewBikeOdometer.saved(wanted = true, consented = false, consentGiven = false))
+        assertFalse(NewBikeOdometer.saved(wanted = false, consented = true, consentGiven = true))
+    }
 }
