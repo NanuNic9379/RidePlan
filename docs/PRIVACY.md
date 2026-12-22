@@ -273,6 +273,20 @@ Photo spots are published separately from rides. Their exact coordinates are alw
 choose whether to include the spot name, description and HTTPS photo link. RidePlan never uploads
 or hosts the linked photos. Sharing an `naddr` lets another rider import the spot into their own map.
 
+**Checking followed rides, and a proxy for relays.** When you check your followed rides, RidePlan
+opens one connection to each relay and sends one request that names all of them (not one request per
+ride), so a relay learns your rides together and not when you opened each one. The optional daily
+check (Settings, Publish on Nostr; off by default) does the same once a day, only on Wi-Fi, at a random
+time and never while you navigate; it asks for the notification permission, changes nothing on its own,
+and posts a notification when a followed ride has a new version. It uses WorkManager, which may add
+the `RECEIVE_BOOT_COMPLETED` permission to the app so it can keep its schedule after a reboot. Under
+Advanced you can send relay traffic through a SOCKS proxy such as Orbot (Tor): enter its address and
+port (Orbot listens on `127.0.0.1`, port `9050`). The relay name is resolved by the proxy, so relays no
+longer see your IP address and your phone's DNS does not see the relay. It covers relay traffic only:
+maps, road data, weather and updates still go directly. If the proxy is on but not running or not
+valid, relays are not reached: RidePlan never falls back to a direct connection. The proxy can still
+see which relays you talk to, and Tor does not hide what you publish, which is public.
+
 ## GDPR
 
 RidePlan does not operate a server or collect the request metadata listed above. External services

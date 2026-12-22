@@ -60,12 +60,14 @@ enum class PublishResult { ACCEPTED, REJECTED, NO_ANSWER }
  * Asking for stored events: done at the end of stored events (EOSE) or when the relay closes
  * the subscription. [answered] is true once the relay replied in any way to the request.
  */
-class FetchExchange(private val filter: NostrFilter, private val subscription: String, private val maxEvents: Int = 20) : RelayExchange {
+class FetchExchange(private val filters: List<NostrFilter>, private val subscription: String, private val maxEvents: Int = 20) : RelayExchange {
+    constructor(filter: NostrFilter, subscription: String, maxEvents: Int = 20) : this(listOf(filter), subscription, maxEvents)
+
     val events = mutableListOf<NostrEvent>()
     var answered = false
         private set
 
-    override fun start() = listOf(ClientMessage.req(subscription, filter))
+    override fun start() = listOf(ClientMessage.req(subscription, *filters.toTypedArray()))
 
     override fun receive(message: RelayMessage): Boolean = when (message) {
         is RelayMessage.Event -> {
@@ -88,7 +90,13 @@ class FetchExchange(private val filter: NostrFilter, private val subscription: S
  * Talks to several relays at once, each with its own time limit. No connection stays open:
  * every call opens the sockets, does one exchange and closes them.
  */
-class RelayPool(private val transport: RelayTransport, private val timeoutMs: Long = 10_000) {
+class RelayPool(
+    private val transport: RelayTransport,
+    private val timeoutMs: Long = 10_000,
+    /** True while relay traffic goes through a SOCKS proxy (Tor needs longer to open a circuit). */
+    private val proxied: () -> Boolean = { false },
+    private val proxiedTimeoutMs: Long = 40_000,
+) {
 
     /** Sends [event] to every relay; the result per relay. */
     suspend fun publish(event: NostrEvent, relays: List<String>): Map<String, PublishResult> = coroutineScope {
@@ -113,6 +121,24 @@ class RelayPool(private val transport: RelayTransport, private val timeoutMs: Lo
         Fetched(all.flatMap { it.events }, all.count { it.answered })
     }
 
+    /**
+     * One REQ per relay carrying one filter for every address in [filters] (#161): relays see a
+     * single connection and a single subscription per check, however many rides are followed.
+     */
+    suspend fun fetchAll(filters: List<NostrFilter>, relays: List<String>, maxEvents: Int = 20 * filters.size.coerceAtLeast(1)): Fetched {
+        if (filters.isEmpty()) return Fetched(emptyList(), 0)
+        val all = coroutineScope {
+            relays.mapIndexed { i, url ->
+                async {
+                    val ex = FetchExchange(filters, "rp$i", maxEvents)
+                    run(url, ex, closing = { ex.closeMessage() })
+                    ex
+                }
+            }.awaitAll()
+        }
+        return Fetched(all.flatMap { it.events }, all.count { it.answered })
+    }
+
     data class Fetched(val events: List<NostrEvent>, val answered: Int)
 
     private sealed interface Signal {
@@ -131,7 +157,7 @@ class RelayPool(private val transport: RelayTransport, private val timeoutMs: Lo
             })
         }.getOrNull() ?: return
         try {
-            withTimeoutOrNull(timeoutMs) {
+            withTimeoutOrNull(if (proxied()) proxiedTimeoutMs else timeoutMs) {
                 while (true) {
                     when (val s = signals.receive()) {
                         Signal.Open -> exchange.start().forEach { socket.send(it) }

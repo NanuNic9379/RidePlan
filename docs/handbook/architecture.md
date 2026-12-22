@@ -65,6 +65,7 @@ Source: [`components.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 |---|---|---|
 | Location | One-shot fix for explicit map centering/planning when requested; foreground service of type `location` with a notification ("Stop navigation") for continuous navigation fixes | No continuous/background location outside navigation. Group sending is an explicit opt-in within navigation. |
 | Update check | WorkManager periodic work (`UpdateCheckWorker`), GitHub flavor | Every 12 hours when online, only after the rider opts in and grants notifications. Network only. |
+| Followed rides check | WorkManager periodic work (`FollowedRidesWorker`), all flavors | About once a day, unmetered network only, random delay, never while navigating, only after the rider opts in (Nostr settings) and grants notifications. One REQ per relay for all followed rides; notifies, never changes a ride. Rules in `DailyCheck`. |
 | Update download | Worker (`UpdateDownloadWorker`) | Started by the rider's Update tap; survives the app UI going away. Downloads and verifies the APK; the install itself is confirmed by the rider in the system dialog. |
 | Road data and map downloads | Coroutines in `Session` | Wi-Fi only by default. Ride maps stop themselves if they would pass 3,000 tiles or 50 MB. |
 | Media controls bubble | `NotificationListenerService` | Optional; Android binds it only after the rider grants access. |
