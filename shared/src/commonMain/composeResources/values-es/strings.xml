@@ -1355,7 +1355,7 @@
     <string name="tour_warnings_title">Avisos mientras conduces</string>
     <string name="tour_warnings_text">La navegación avisa cuando importa: poca autonomía, radares fijos y tramos Tutor donde se permiten, una ZTL más adelante y horquillas cerradas. El mapa muestra un aviso cada vez, el más urgente primero. En Ajustes, En ruta eliges cómo se anuncian las horquillas y activas un recordatorio de descanso tras 1,5, 2 o 3 horas de conducción.</string>
     <string name="tour_fuel_title">Combustible, autonomía y costes</string>
-    <string name="tour_fuel_text">Añade el depósito y el consumo de tu moto en el garaje y RidePlan muestra las gasolineras de la ruta, te avisa cuando un tramo supera tu autonomía y estima combustible y peajes. Los precios se actualizan cada día y un precio que escribas tú nunca se cambia. Los peajes son estimaciones aproximadas: comprueba los reales.</string>
+    <string name="tour_fuel_text">Añade el depósito y el consumo de tu moto en el garaje y RidePlan muestra las gasolineras de la ruta, te avisa cuando un tramo supera tu autonomía y estima combustible y peajes. Los precios se actualizan cada día y un precio que escribas tú nunca se cambia. Los peajes son estimaciones aproximadas: comprueba los reales. Donde hay precios por gasolinera (Italia), la hoja de la ruta también sugiere la parada más barata si ahorra al menos 1 €; puedes desactivarlo en Ajustes.</string>
     <string name="tour_weather_title">El tiempo por el camino</string>
     <string name="tour_weather_text">Abre una ruta y la previsión se carga sola: lluvia, temperatura y viento en cada parada a la hora a la que llegas, con un aviso cuando hace frío. Cambia el día para ver otra previsión. A Open-Meteo solo van puntos redondeados, la previsión queda para usarla sin conexión y puedes desactivarla en Ajustes.</string>
     <string name="tour_days_title">Viajes largos por días</string>
@@ -2805,4 +2805,41 @@
     <string name="whats_new_865_touring_mode">Nuevo modo Turismo para ir con paquete o equipaje: algunas curvas, peajes y pueblos evitados, pistas y vías de servicio descartadas, autopistas solo si ahorran tiempo. Elígelo entre los modos de conducción en la hoja de la ruta o en los ajustes de ruta. No ve pendientes fuertes ni carreteras estrechas: los datos de carreteras no las incluyen.</string>
     <string name="whats_new_866_average_speed">Tramos Tutor: la navegación ahora avisa al inicio y al final de un tramo de velocidad media en Italia, dice su límite si OpenStreetMap lo tiene y dibuja el tramo en el mapa. Se desactiva en Avisos de tramo de velocidad media, en Ajustes, En ruta.</string>
     <string name="whats_new_867_widget_redesign">Widget de la pantalla de inicio renovado: cabecera más clara con el logo de RidePlan, iconos y etiquetas más grandes, claro y oscuro. Nuevo preset Combustible con autonomía segura, combustible y coste estimado de tu próxima ruta, si necesita una parada y los km desde el último repostaje (toca Repostado al navegar). Personalizado empieza con una mezcla lista y muestra «+ Añadir» en los espacios vacíos. Solo números: sin lugares.</string>
+    <string name="cheap_fuel_switch">Repostajes más baratos</string>
+    <string name="cheap_fuel_help">Sugiere dónde repostar para gastar menos, sin superar nunca la autonomía de tu depósito. Usa el precio de la gasolina que comunicó cada gasolinera de la ruta (por ahora Italia: precio autoservicio, ministerio MIMIT). Solo se sugiere una parada si ahorra al menos 1 € con un desvío de 3 km o menos. Comparte la descarga con Actualizar precios. No se envía nada sobre ti.</string>
+    <string name="settings_syn_cheap_fuel">gasolina, combustible, barato, precio, gasolinera, ahorro, repostar</string>
+    <string name="cheap_fuel_stop_line">en el %1$s · desvío %2$s</string>
+    <string name="cheap_fuel_per_litre">€/L gasolina</string>
+    <string name="cheap_fuel_cheapest">La más barata de la ruta</string>
+    <string name="cheap_fuel_price_of">Precio del %1$s</string>
+    <string name="cheap_fuel_check_pump">Comprueba en el surtidor</string>
+    <string name="cheap_fuel_saving">Ahorras unos %1$s respecto a la primera gasolinera útil (%2$s €/L en el %3$s)</string>
+    <string name="cheap_fuel_add_stop">Añadir como parada</string>
+    <string name="cheap_fuel_source">Precios de MIMIT (IODL 2.0), a las 8:00 del %1$s. Nunca planeamos un tramo más largo que tu autonomía segura para ahorrar.</string>
+    <string name="cheap_fuel_old_note">Pasados 14 días solo mostramos la media nacional.</string>
+    <string name="cheap_fuel_none_title">Precios por gasolinera no disponibles para esta ruta</string>
+    <string name="cheap_fuel_none_text">Usamos el precio medio nacional. Las gasolineras de la ruta siguen en el mapa, sin precio.</string>
+    <string name="cheap_fuel_offline_title">Sin precios por gasolinera en el teléfono</string>
+    <string name="cheap_fuel_offline_text">Se descargan cuando estás conectado (con Wi-Fi si los datos de carretera son solo por Wi-Fi). Hasta entonces usamos el precio medio nacional.</string>
+    <string name="cheap_fuel_map_tag">Precios del %1$s</string>
+    <string name="cheap_fuel_updated">Actualizado el %1$s</string>
+    <string name="cheap_fuel_detour">%1$s de desvío</string>
+    <string name="cheap_fuel_area_average">Media en esta ruta</string>
+    <string name="cheap_fuel_map_source">Fuente: MIMIT (IODL 2.0). El precio puede haber cambiado.</string>
+    <string name="cheap_fuel_chip_cd">%1$s euros por litro en %2$s</string>
+    <string name="cheap_fuel_hint_title">Próximo repostaje barato</string>
+    <string name="cheap_fuel_hint_line">%1$s, en %2$s</string>
+    <string name="cheap_fuel_hint_price">%1$s €/L · ahorras unos %2$s</string>
+    <string name="cheap_fuel_dismiss">Ignorar</string>
+    <string name="cheap_fuel_display_title">Repostaje barato</string>
+    <string name="cheap_fuel_display_price">%1$s €/L · %2$s</string>
+    <string name="whats_new_868_cheap_fuel">Repostajes más baratos: en Italia la hoja de la ruta ahora sugiere dónde repostar gastando menos, con el precio que cada gasolinera comunicó al ministerio, el ahorro y el desvío. Solo aparece si ahorra al menos 1 € con un desvío de 3 km o menos, nunca más allá de tu autonomía, y en el mapa las gasolineras de tu ruta muestran el precio. La navegación y Ride Display pueden recordarte el próximo repostaje barato. Se desactiva en Ajustes, Planificación.</string>
+    <plurals name="cheap_fuel_title">
+        <item quantity="one">Parada más barata</item>
+        <item quantity="other">Paradas más baratas</item>
+    </plurals>
+    <plurals name="cheap_fuel_old">
+        <item quantity="one">Precios de hace %1$d día (%2$s). Comprueba en el surtidor.</item>
+        <item quantity="other">Precios de hace %1$d días (%2$s). Comprueba en el surtidor.</item>
+    </plurals>
 </resources>

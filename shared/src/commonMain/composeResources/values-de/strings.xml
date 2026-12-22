@@ -1354,7 +1354,7 @@
     <string name="tour_warnings_title">Warnungen während der Fahrt</string>
     <string name="tour_warnings_text">Die Navigation meldet sich, wenn es darauf ankommt: knappe Reichweite, feste Blitzer und Tutor-Abschnittskontrollen, wo erlaubt, eine ZTL voraus und enge Kehren. Die Karte zeigt eine Warnung nach der anderen, die dringendste zuerst. In den Einstellungen unter Unterwegs wählst du, wie Kehren angesagt werden, und stellst eine Pausenerinnerung nach 1,5, 2 oder 3 Stunden Fahrt ein.</string>
     <string name="tour_fuel_title">Sprit, Reichweite und Kosten</string>
-    <string name="tour_fuel_text">Trage Tankgröße und Verbrauch deines Motorrads in der Garage ein, dann zeigt RidePlan die Tankstellen entlang der Tour, warnt dich, wenn ein Abschnitt länger als deine Reichweite ist, und schätzt Sprit und Maut. Die Preise werden täglich aktualisiert, ein selbst eingetippter Preis wird nie geändert. Die Maut ist nur grob geschätzt: prüfe die echten Beträge.</string>
+    <string name="tour_fuel_text">Trage Tankgröße und Verbrauch deines Motorrads in der Garage ein, dann zeigt RidePlan die Tankstellen entlang der Tour, warnt dich, wenn ein Abschnitt länger als deine Reichweite ist, und schätzt Sprit und Maut. Die Preise werden täglich aktualisiert, ein selbst eingetippter Preis wird nie geändert. Die Maut ist nur grob geschätzt: prüfe die echten Beträge. Wo es Preise je Tankstelle gibt (Italien), schlägt das Tourenblatt auch den günstigsten Stopp vor, wenn er mindestens 1 € spart; das kannst du in den Einstellungen abschalten.</string>
     <string name="tour_weather_title">Wetter entlang der Route</string>
     <string name="tour_weather_text">Öffne eine Tour und die Vorhersage lädt von selbst: Regen, Temperatur und Wind an jedem Stopp zu der Zeit, zu der du dort ankommst, mit einer Warnung bei Kälte. Wechsle den Tag, um eine andere Vorhersage zu sehen. Nur gerundete Punkte gehen an Open-Meteo, die Vorhersage bleibt offline verfügbar, und du kannst sie in den Einstellungen ausschalten.</string>
     <string name="tour_days_title">Lange Reisen in Tagen</string>
@@ -2794,4 +2794,41 @@
     <string name="whats_new_865_touring_mode">Neuer Touring-Fahrmodus für Zweier-Fahrten oder viel Gepäck: einige Kurven, Maut und Ortschaften vermieden, Feldwege und Zufahrtsstraßen gemieden, Autobahnen nur wenn sie Zeit sparen. Wähle ihn bei den Fahrmodi im Tourenblatt oder in den Routeneinstellungen. Steile Anstiege und enge Straßen erkennt er nicht: die Straßendaten enthalten sie nicht.</string>
     <string name="whats_new_866_average_speed">Tutor-Strecken: Die Navigation warnt jetzt am Anfang und am Ende einer Abschnittskontrolle in Italien, nennt das Limit, wenn OpenStreetMap es kennt, und zeichnet die Strecke auf der Karte. Abschalten unter Warnungen vor Abschnittskontrolle in Einstellungen, Unterwegs.</string>
     <string name="whats_new_867_widget_redesign">Neues Startbildschirm-Widget: klarere Kopfzeile mit dem RidePlan-Zeichen, Symbole und größere Beschriftungen, hell und dunkel. Neues Kraftstoff-Preset mit sicherer Reichweite, Kraftstoff und geschätzten Kosten der nächsten Tour, ob ein Tankstopp nötig ist und den km seit dem letzten Tanken (tippe beim Navigieren auf Getankt). Benutzerdefiniert startet mit einer fertigen Mischung und zeigt „+ Hinzufügen“ in leeren Feldern. Nur Zahlen: keine Orte.</string>
+    <string name="cheap_fuel_switch">Günstigste Tankstopps</string>
+    <string name="cheap_fuel_help">Schlägt vor, wo du tanken kannst, um weniger auszugeben, nie über die Reichweite deines Tanks hinaus. Es nutzt den Benzinpreis, den jede Tankstelle an der Strecke gemeldet hat (vorerst Italien: Selbstbedienungspreis, Ministerium MIMIT). Ein Stopp wird nur vorgeschlagen, wenn er mindestens 1 € spart und der Umweg höchstens 3 km beträgt. Teilt sich den Download mit Preise aktualisieren. Nichts über dich wird gesendet.</string>
+    <string name="settings_syn_cheap_fuel">Benzin, Kraftstoff, günstig, Preis, Tankstelle, sparen, Tanken</string>
+    <string name="cheap_fuel_stop_line">bei %1$s · Umweg %2$s</string>
+    <string name="cheap_fuel_per_litre">€/L Benzin</string>
+    <string name="cheap_fuel_cheapest">Günstigste an der Strecke</string>
+    <string name="cheap_fuel_price_of">Preis vom %1$s</string>
+    <string name="cheap_fuel_check_pump">An der Zapfsäule prüfen</string>
+    <string name="cheap_fuel_saving">Du sparst etwa %1$s gegenüber der ersten sinnvollen Tankstelle (%2$s €/L bei %3$s)</string>
+    <string name="cheap_fuel_add_stop">Als Stopp hinzufügen</string>
+    <string name="cheap_fuel_source">Preise von MIMIT (IODL 2.0), Stand %1$s, 8:00 Uhr. Wir planen nie einen Abschnitt über deine sichere Reichweite hinaus, nur um zu sparen.</string>
+    <string name="cheap_fuel_old_note">Nach 14 Tagen zeigen wir nur den nationalen Durchschnitt.</string>
+    <string name="cheap_fuel_none_title">Preise je Tankstelle sind für diese Strecke nicht verfügbar</string>
+    <string name="cheap_fuel_none_text">Wir verwenden den nationalen Durchschnittspreis. Die Tankstellen an der Strecke bleiben auf der Karte, ohne Preis.</string>
+    <string name="cheap_fuel_offline_title">Keine Tankstellenpreise auf diesem Handy</string>
+    <string name="cheap_fuel_offline_text">Sie werden geladen, wenn du online bist (im WLAN, wenn Straßendaten nur im WLAN geladen werden). Bis dahin nutzen wir den nationalen Durchschnittspreis.</string>
+    <string name="cheap_fuel_map_tag">Preise vom %1$s</string>
+    <string name="cheap_fuel_updated">Aktualisiert am %1$s</string>
+    <string name="cheap_fuel_detour">%1$s Umweg</string>
+    <string name="cheap_fuel_area_average">Durchschnitt an dieser Strecke</string>
+    <string name="cheap_fuel_map_source">Quelle: MIMIT (IODL 2.0). Der Preis kann sich geändert haben.</string>
+    <string name="cheap_fuel_chip_cd">%1$s Euro pro Liter bei %2$s</string>
+    <string name="cheap_fuel_hint_title">Nächste günstige Tankstelle</string>
+    <string name="cheap_fuel_hint_line">%1$s, in %2$s</string>
+    <string name="cheap_fuel_hint_price">%1$s €/L · du sparst etwa %2$s</string>
+    <string name="cheap_fuel_dismiss">Ignorieren</string>
+    <string name="cheap_fuel_display_title">Günstig tanken</string>
+    <string name="cheap_fuel_display_price">%1$s €/L · %2$s</string>
+    <string name="whats_new_868_cheap_fuel">Günstigste Tankstopps: In Italien schlägt das Tourenblatt jetzt vor, wo du günstiger tankst, mit dem Preis, den jede Tankstelle dem Ministerium gemeldet hat, samt Ersparnis und Umweg. Es erscheint nur, wenn es mindestens 1 € spart und der Umweg höchstens 3 km beträgt, nie über deine Reichweite hinaus, und auf der Karte zeigen die Tankstellen deiner Strecke den Preis. Navigation und Ride Display können dich an die nächste günstige Tankstelle erinnern. Abschalten unter Einstellungen, Planung.</string>
+    <plurals name="cheap_fuel_title">
+        <item quantity="one">Günstigster Stopp</item>
+        <item quantity="other">Günstigste Stopps</item>
+    </plurals>
+    <plurals name="cheap_fuel_old">
+        <item quantity="one">Preise sind %1$d Tag alt (%2$s). An der Zapfsäule prüfen.</item>
+        <item quantity="other">Preise sind %1$d Tage alt (%2$s). An der Zapfsäule prüfen.</item>
+    </plurals>
 </resources>

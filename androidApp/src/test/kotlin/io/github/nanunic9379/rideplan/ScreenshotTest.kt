@@ -47,6 +47,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.nav.CheapFuelHintPreview
+import io.github.nanunic9379.rideplan.nav.RideDisplayCheapFuelPreview
+import io.github.nanunic9379.rideplan.ride.CheapFuelNoDataPreview
+import io.github.nanunic9379.rideplan.ride.CheapFuelOldPreview
+import io.github.nanunic9379.rideplan.ride.CheapFuelSheetPreview
+import io.github.nanunic9379.rideplan.ride.FuelPriceDetailPreview
 import io.github.nanunic9379.rideplan.ride.PlanDraft
 import io.github.nanunic9379.rideplan.ride.PlanTopBar
 import io.github.nanunic9379.rideplan.ride.RideKnowPreview
@@ -218,6 +224,25 @@ abstract class ScreenshotCases {
 
     @Test
     fun rideKnow() = variants("ride-know") { RideKnowPreview() }
+
+    // The cheapest fuel stops (#743): ride sheet, old prices, no data, map detail, navigation hint, Ride Display hint.
+    @Test
+    fun cheapFuelSheet() = variants("cheap-fuel-sheet") { CheapFuelSheetPreview() }
+
+    @Test
+    fun cheapFuelOld() = variants("cheap-fuel-old") { CheapFuelOldPreview() }
+
+    @Test
+    fun cheapFuelNoData() = variants("cheap-fuel-no-data") { CheapFuelNoDataPreview() }
+
+    @Test
+    fun cheapFuelDetail() = variants("cheap-fuel-detail") { FuelPriceDetailPreview() }
+
+    @Test
+    fun cheapFuelHint() = variants("cheap-fuel-hint") { CheapFuelHintPreview() }
+
+    @Test
+    fun cheapFuelRideDisplay() = variants("cheap-fuel-ride-display") { RideDisplayCheapFuelPreview() }
 
     @Test
     fun areasDownload() = variants("areas-download") { AreasDownloadPreview() }

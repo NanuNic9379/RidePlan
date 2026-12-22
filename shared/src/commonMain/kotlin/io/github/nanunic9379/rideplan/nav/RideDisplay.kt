@@ -500,6 +500,8 @@ fun BoxScope.RideDisplayLayer(
     onGroup: () -> Unit,
     /** Shown above the controls only while the map is not following the rider. */
     onRecenter: (() -> Unit)?,
+    /** The next cheap fill-up (#743), above the controls; null = none. */
+    extra: (@Composable () -> Unit)? = null,
     /** What the slots hold: the factory layout of [profile] unless the rider made a copy (#641). */
     layout: RideScreenLayout = RideLayouts.default(profile),
 ) {
@@ -550,6 +552,7 @@ fun BoxScope.RideDisplayLayer(
                     Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
                 }
             }
+            extra?.let { Box(Modifier.width(300.dp)) { it() } }
             controls()
         }
         return
@@ -565,6 +568,7 @@ fun BoxScope.RideDisplayLayer(
                 Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
             }
         }
+        extra?.invoke()
         controls()
     }
 }

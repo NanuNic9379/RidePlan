@@ -43,6 +43,8 @@ import io.github.nanunic9379.rideplan.resources.external_links_switch
 import io.github.nanunic9379.rideplan.resources.settings_syn_external_links
 import io.github.nanunic9379.rideplan.resources.place_search_online_help
 import io.github.nanunic9379.rideplan.resources.place_search_online_switch
+import io.github.nanunic9379.rideplan.resources.cheap_fuel_help
+import io.github.nanunic9379.rideplan.resources.cheap_fuel_switch
 import io.github.nanunic9379.rideplan.resources.prices_auto_help
 import io.github.nanunic9379.rideplan.resources.prices_auto_switch
 import io.github.nanunic9379.rideplan.resources.privacy_title
@@ -82,6 +84,7 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_widget_summary
 import io.github.nanunic9379.rideplan.resources.room_share_setting_help
 import io.github.nanunic9379.rideplan.resources.room_share_setting_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_place_search
+import io.github.nanunic9379.rideplan.resources.settings_syn_cheap_fuel
 import io.github.nanunic9379.rideplan.resources.settings_syn_prices
 import io.github.nanunic9379.rideplan.resources.settings_syn_privacy
 import io.github.nanunic9379.rideplan.resources.settings_syn_raw_ride
@@ -225,6 +228,10 @@ object SettingEntries {
         "prices", SettingsSection.PLANNING, Res.string.prices_auto_switch, Res.string.prices_auto_help, Res.string.settings_syn_prices,
         toggle = switchOf({ it.autoPrices }) { copy(autoPrices = it) },
     )
+    val CheapFuel = SettingEntry(
+        "cheap_fuel", SettingsSection.PLANNING, Res.string.cheap_fuel_switch, Res.string.cheap_fuel_help, Res.string.settings_syn_cheap_fuel,
+        toggle = switchOf({ it.cheapFuel }) { copy(cheapFuel = it) },
+    )
     val SheetRoads = SettingEntry(
         "sheet_roads", SettingsSection.PLANNING, Res.string.sheet_roads_switch, Res.string.sheet_roads_help, Res.string.settings_syn_sheet_roads,
         toggle = switchOf({ it.roadMixOnSheet }) { copy(roadMixOnSheet = it) },
@@ -288,7 +295,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, Ztl, AverageSpeed, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Toll, Prices, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Toll, Prices, CheapFuel, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,

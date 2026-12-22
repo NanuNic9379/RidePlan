@@ -796,6 +796,13 @@ private fun PlanningSettings(store: ProfileStore) {
             onChecked = { v -> store.editSettings { copy(autoPrices = v) } },
         )
         SettingDivider()
+        // The cheapest fuel stops (#743): one switch, it shares the download of the prices above.
+        SettingRow(
+            SettingEntries.CheapFuel,
+            checked = s.cheapFuel,
+            onChecked = { v -> store.editSettings { copy(cheapFuel = v) } },
+        )
+        SettingDivider()
         SettingRow(
             SettingEntries.SheetRoads,
             checked = s.roadMixOnSheet,

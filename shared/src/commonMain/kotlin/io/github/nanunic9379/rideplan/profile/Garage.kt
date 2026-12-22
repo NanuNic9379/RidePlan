@@ -340,6 +340,12 @@ data class AppSettings(
      * Off: the values built into the app. A price typed by the rider always wins.
      */
     val autoPrices: Boolean = true,
+    /**
+     * The cheapest fuel stops along a ride (#743): prices of the stations on the route, a stop
+     * suggested only when it saves at least 1 EUR with a detour of 3 km or less, and chips on the
+     * map. Needs [autoPrices] for the download. Off: nothing changes.
+     */
+    val cheapFuel: Boolean = true,
     /** Show toll and unpaved km of the computed route on the ride sheet and in its shared text (#85). */
     val roadMixOnSheet: Boolean = true,
     /**

@@ -22,7 +22,7 @@ rider with no servers of ours, offline first, open formats (GPX), no data collec
    motorways, tolls, ferries and unpaved roads (avoid, allow or prefer) can be changed by hand. The bike
    chosen in the garage adds its rules (engine size: under 150 cc motorways are a hard ban).
 3. **Prepare.** The ride shows distance and time, fuel stations and range from the tank size and
-   consumption, unpaved stretches and roads banned to motorcycles, per-country warnings, possible ZTL
+   consumption (in Italy also the cheapest refuel stop by station prices), unpaved stretches and roads banned to motorcycles, per-country warnings, possible ZTL
    (restricted traffic) zones, stops with
    duration and meeting times, and a ride sheet for the group. Long rides can be split into days with
    overnight stops.
@@ -90,6 +90,7 @@ In the app every setting is one line (`SettingRow`): its name and a switch or it
 | Remove unused map data | Never | After 30, 60 or 90 days without use; only data that can be downloaded again is removed |
 | Speed cameras | On | Only where allowed (Italy) |
 | Fuel stations on the map | On | Adding one to the ride is a separate action |
+| Cheapest fuel stops | On | Italy only for now. Needs "Update prices". The ride sheet suggests the cheapest refuel stops from the price each station on the route reported to the ministry (MIMIT, self-service petrol), only when they save at least 1 € with a detour of 3 km or less (to the station and back) and never beyond 85 % of the tank range. Prices older than 3 days carry "check at the pump", older than 14 days are ignored. The station price tiles are downloaded like the average prices (once a day, only on Wi-Fi when "Download only on Wi-Fi" is on); which tiles is decided on the phone, so no position is sent. Chips with the price appear on the stations of the active route, and navigation and the Ride Display can remind you of the next cheap fill-up (never spoken, dismissible). See [PRICES.md](../../data/PRICES.md) |
 | Break reminder | 2 h | Off, 1.5 h, 2 h or 3 h of riding |
 | Hairpin warnings | Sound | Off, sound or voice; bends with a radius under 25 m |
 | Battery saver while navigating | Automatic | Off, automatic (20% battery or less, not charging) or always. See [Battery saver](#battery-saver) |

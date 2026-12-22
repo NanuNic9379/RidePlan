@@ -44,7 +44,7 @@ object Licences {
         Entry("Geofabrik extracts", "ODbL 1.0", "https://download.geofabrik.de"),
         Entry("Natural Earth", "Public domain", "https://www.naturalearthdata.com"),
         Entry("European Commission, Weekly Oil Bulletin (fuel prices)", "CC BY 4.0", "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"),
-        Entry("MIMIT, prezzi carburanti (fuel prices in Italy)", "IODL 2.0", "https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti"),
+        Entry("MIMIT, prezzi carburanti (fuel prices in Italy, also per station; compacted and split into tiles by RidePlan)", "IODL 2.0", "https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti"),
         Entry("Vosk speech models (downloaded on request)", "Apache-2.0", "https://alphacephei.com/vosk/models"),
         Entry("Weather data by Open-Meteo.com (fetched on request)", "CC BY 4.0", "https://open-meteo.com"),
     )

@@ -57,6 +57,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -332,6 +333,9 @@ fun NavigationScreen(
     /** Warn once when the arrival moves past sunset (#231). */
     sunsetWarnings: Boolean = true,
     fuelStations: (suspend (List<LatLon>) -> List<FuelStation>?)? = null,
+    /** Petrol prices of the stations along the ride (#743), and whether "Cheapest fuel stops" is on. */
+    stationPrices: (suspend (List<LatLon>) -> io.github.nanunic9379.rideplan.route.StationPriceResult?)? = null,
+    cheapFuel: Boolean = false,
     nowPlayingEnabled: Boolean = false,
     /** Voice commands (#227): the microphone button, when the rider turned them on and the phone can recognize speech offline. */
     voiceEnabled: Boolean = false,
@@ -433,6 +437,27 @@ fun NavigationScreen(
     DisposableEffect(session, buttonOn, voiceButton) {
         platform.setVoiceButton(if (buttonOn) ({ session.listen() }) else null, voiceButton != VoiceButton.SINGLE)
         onDispose { platform.setVoiceButton(null) }
+    }
+    // The next cheap fill-up (#743): the cheapest plan from where the rider is, replanned every 2 km
+    // and when the range changes; only its next stop within reach, never spoken, dismissible.
+    val fuelBike = defaultBike ?: bikes.firstOrNull()
+    val cheapView = io.github.nanunic9379.rideplan.ride.rememberCheapFuel(navRide, fuelBike, cheapFuel, fuelStations, stationPrices)
+    val cheapPricing = (cheapView as? io.github.nanunic9379.rideplan.ride.CheapFuelView.Ready)?.pricing
+    val dismissedCheap = remember(navRide) { mutableStateListOf<Int>() }
+    val cheapKmBucket = ((update?.alongM ?: 0.0) / 2000).toInt()
+    val cheapRangeBucket = ((session.rangeLeftKm ?: 0.0) / 5).toInt()
+    val cheapSuggestion by produceState<io.github.nanunic9379.rideplan.route.FuelSuggestion?>(null, cheapPricing, cheapKmBucket, cheapRangeBucket, fuelBike) {
+        val pricing = cheapPricing
+        val along = update?.alongM
+        val left = session.rangeLeftKm
+        val range = fuelBike?.rangeKm?.toDouble()
+        val kmpl = fuelBike?.kmPerLitre
+        value = if (pricing == null || along == null || left == null || range == null || kmpl == null || fuelBike.engine == io.github.nanunic9379.rideplan.profile.Engine.ELECTRIC) null
+        else withContext(Dispatchers.Default) { io.github.nanunic9379.rideplan.route.CheapFuel.from(pricing, navRide.lengthKm, along / 1000, left, range, kmpl) }
+    }
+    val cheapHint = (update?.alongM ?: 0.0).let { along ->
+        io.github.nanunic9379.rideplan.route.CheapFuel.hint(cheapSuggestion, along / 1000, dismissedCheap.toSet())
+            ?.let { CheapFuelHint(it, cheapSuggestion?.savingEur ?: 0.0) }
     }
     val nextFuel = fuelStops?.firstOrNull { it.km * 1000 > (session.update?.alongM ?: 0.0) + 100 }
     // Low range (#109): the last station that can be reached before a long stretch without fuel.
@@ -712,6 +737,12 @@ fun NavigationScreen(
                         }
                     }
                 }
+                // Without the Ride Display layer (the small window) the hint is a card under the banner.
+                if (!rideOn) CalmOf(cheapHint) { h ->
+                    NavWarningSlot(NavWarning.CHEAP_FUEL) {
+                        CheapFuelHintCard(h, (update?.alongM ?: 0.0) / 1000, { dismissedCheap.add(h.stop.at.price.id) })
+                    }
+                }
                 SpeedCameraBanner(session, cameras, platform)
                 AverageSpeedBanner(session, averageSpeed, platform)
                 ZtlBanner(session, ztl, allZtl, platform, ztlWarningM)
@@ -746,6 +777,9 @@ fun NavigationScreen(
                 onMenu = { menuSheet = true },
                 onGroup = { groupPanel = true },
                 onRecenter = if (follow) null else ({ overview = false; focus = null; everyone = false; follow = true }),
+                extra = cheapHint?.let { h ->
+                    { RideDisplayCheapFuel(h, (update?.alongM ?: 0.0) / 1000, { dismissedCheap.add(h.stop.at.price.id) }) }
+                },
             )
             // A friend off the screen is pinned to its edge with the gap along the route (design 11).
             if (rideOn && friends != null && friends.friends.isNotEmpty()) FriendEdgeIndicators(

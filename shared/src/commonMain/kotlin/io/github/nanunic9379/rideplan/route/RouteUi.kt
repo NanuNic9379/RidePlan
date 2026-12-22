@@ -156,6 +156,11 @@ class RouteActions(
      */
     val fuelStationsIn: (suspend (FuelMap.Area) -> List<FuelStation>?)? = null,
     /**
+     * Petrol prices of the stations along a line (#743), from the tiles on the phone (downloaded
+     * under the rules of the average prices, #436). Null = the feature is off or not offered.
+     */
+    val stationPrices: (suspend (List<io.github.nanunic9379.rideplan.ride.LatLon>) -> StationPriceResult?)? = null,
+    /**
      * Seasonal closures and fixed speed cameras (#13), from the file on the phone; null = not
      * known (no file): then nothing is said. Cameras are left out when the rider turned them off.
      */
