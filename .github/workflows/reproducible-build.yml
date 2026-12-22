@@ -1,0 +1,92 @@
+name: Reproducible build check
+
+# Builds the release APKs twice on separate clean GitHub-hosted runners and compares them
+# without the signature (#185). Only GitHub-hosted runners, no secrets, no pull_request_target:
+# the build is unsigned by us (debug key, different on each runner), so only the content is compared.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "androidApp/build.gradle.kts"
+      - "androidApp/proguard-rules.pro"
+      - "shared/build.gradle.kts"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - "gradle/**"
+      - "scripts/compare_apks.py"
+      - ".github/workflows/reproducible-build.yml"
+  schedule:
+    - cron: "17 4 * * 1" # weekly, Monday
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.flavor }} (${{ matrix.run }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [github, fdroid]
+        run: [a, b]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true # a clean build, nothing restored from a previous one
+      - name: NDK (same as the release workflow)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" > /dev/null
+      - name: Build release
+        env:
+          RIDEPLAN_VERSION_CODE: "1000"
+        run: >-
+          ./gradlew --console=plain --no-build-cache --no-configuration-cache
+          :androidApp:assemble${{ matrix.flavor == 'github' && 'Github' || 'Fdroid' }}Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.flavor }}-${{ matrix.run }}
+          path: androidApp/build/outputs/apk/${{ matrix.flavor }}/release/*.apk
+          retention-days: 7
+
+  compare:
+    name: Compare ${{ matrix.flavor }}
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [github, fdroid]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: apk-${{ matrix.flavor }}-*
+          path: apks
+      - name: Compare APKs without signature
+        run: |
+          fail=0
+          for f in apks/apk-${{ matrix.flavor }}-a/*.apk; do
+            n=$(basename "$f")
+            echo "== $n"
+            sha256sum "$f" apks/apk-${{ matrix.flavor }}-b/"$n"
+            python3 -I scripts/compare_apks.py "$f" apks/apk-${{ matrix.flavor }}-b/"$n" || fail=1
+          done
+          echo "all_ok=$((1-fail))" >> "$GITHUB_ENV"
+          exit $fail
+      - name: Details with diffoscope
+        if: failure()
+        run: |
+          pip install diffoscope >/dev/null 2>&1 || true
+          for f in apks/apk-${{ matrix.flavor }}-a/*.apk; do
+            n=$(basename "$f")
+            diffoscope --text - "$f" apks/apk-${{ matrix.flavor }}-b/"$n" | head -c 200000 || true
+          done
