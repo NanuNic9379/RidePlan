@@ -184,6 +184,12 @@ data class Bike(
     val tyres: String = "",
     /** Add the km of the rides recorded for this bike to its odometer (#573), see [RideOdometer]. */
     val odometerFromRides: Boolean = false,
+    /**
+     * The last "Refuelled" tap while navigating (#695): the odometer at that moment (null when the
+     * odometer was not set) and when. Phone and backup only, shown as "km since refuel" on the widget.
+     */
+    val lastRefuelKm: Int? = null,
+    val lastRefuelAt: Long? = null,
 ) {
     /** Kilometres on a full tank (or charge); null when it is not known. */
     val rangeKm: Int?
@@ -391,6 +397,10 @@ data class AppSettings(
     val ztlWarningM: Int = 500,
     /** Warn at the start and end of an average-speed (Tutor) section in Italy (#155). */
     val averageSpeedWarnings: Boolean = true,
+    /** The Report button on the Ride Display and the road-condition warnings ahead (#732, #735, epic #623). */
+    val roadConditionReports: Boolean = true,
+    /** Say the warning about a reported road condition ahead aloud (#735); off: it is only shown. */
+    val roadConditionVoice: Boolean = false,
     /** Periodic GitHub update notifications; requires explicit opt-in and Android notification permission. */
     val backgroundUpdateChecks: Boolean = false,
     /** "Updated" badge on the rides of the list that got a newer version, until "Got it" (#87). */

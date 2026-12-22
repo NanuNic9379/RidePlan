@@ -5,13 +5,16 @@ import kotlinx.serialization.json.Json
 
 /** The starting points offered when a launcher widget is placed (#643). Only a starting point for the slots. */
 enum class WidgetPreset(val id: String, val slots: List<WidgetSlot>, val tap: WidgetTap) {
-    START("start", listOf(WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.KM_WEEK), WidgetTap.START_RIDE),
+    START("start", listOf(WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH), WidgetTap.START_RIDE),
     LAST_RIDE("last_ride", listOf(WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.LAST_RIDE_DURATION, WidgetSlot.LAST_RIDE_DATE, WidgetSlot.KM_MONTH), WidgetTap.OPEN_APP),
-    NEXT_RIDE("next_ride", listOf(WidgetSlot.NEXT_RIDE_NAME, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY), WidgetTap.NEXT_RIDE),
-    BIKE("bike", listOf(WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.GARAGE),
+    NEXT_RIDE("next_ride", listOf(WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.NEXT_RIDE_NAME), WidgetTap.NEXT_RIDE),
+    BIKE("bike", listOf(WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE, WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.LAST_RIDE_DURATION), WidgetTap.GARAGE),
 
-    /** Starts empty: the rider fills every slot. */
-    CUSTOM("custom", emptyList(), WidgetTap.OPEN_APP);
+    /** Range, fuel and cost of the next ride and whether it needs a stop (#695): numbers only, no places. */
+    FUEL("fuel", listOf(WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP), WidgetTap.GARAGE),
+
+    /** A realistic mix to start from; the rider changes any slot, and an unfilled one shows "+ Add". */
+    CUSTOM("custom", listOf(WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.OPEN_APP);
 
     companion object {
         /** An unknown id (a newer version wrote it) is [CUSTOM], never a crash. */
@@ -20,7 +23,7 @@ enum class WidgetPreset(val id: String, val slots: List<WidgetSlot>, val tap: Wi
 }
 
 /** Where the widget's data comes from, grouped as in the picker. */
-enum class WidgetSlotGroup { RIDES, TOTALS, BIKE, NEXT_RIDE }
+enum class WidgetSlotGroup { RIDES, TOTALS, BIKE, FUEL, NEXT_RIDE }
 
 /**
  * One piece of data a slot can show (#643): only what the app really has, and never a place, a
@@ -36,6 +39,12 @@ enum class WidgetSlot(val id: String, val group: WidgetSlotGroup) {
     TOTAL_RIDES("total_rides", WidgetSlotGroup.TOTALS),
     BIKE_ODOMETER("bike_odometer", WidgetSlotGroup.BIKE),
     NEXT_SERVICE("next_service", WidgetSlotGroup.BIKE),
+    SAFE_RANGE("safe_range", WidgetSlotGroup.FUEL),
+    FUEL_NEXT_RIDE("fuel_next_ride", WidgetSlotGroup.FUEL),
+    COST_NEXT_RIDE("cost_next_ride", WidgetSlotGroup.FUEL),
+    REFUEL_STOP("refuel_stop", WidgetSlotGroup.FUEL),
+    KM_SINCE_REFUEL("km_since_refuel", WidgetSlotGroup.FUEL),
+    TANK_SIZE("tank_size", WidgetSlotGroup.FUEL),
     NEXT_RIDE_NAME("next_ride_name", WidgetSlotGroup.NEXT_RIDE),
     NEXT_RIDE_DISTANCE("next_ride_distance", WidgetSlotGroup.NEXT_RIDE),
     NEXT_RIDE_DAY("next_ride_day", WidgetSlotGroup.NEXT_RIDE),
@@ -76,8 +85,8 @@ enum class WidgetTheme(val id: String) {
 /** The widget sizes of the launcher grid: columns × rows. */
 enum class WidgetSize(val maxSlots: Int) {
     S2X1(1),
-    S2X2(4),
-    S4X1(4),
+    S2X2(3),
+    S4X1(3),
     S4X2(6),
     ;
 

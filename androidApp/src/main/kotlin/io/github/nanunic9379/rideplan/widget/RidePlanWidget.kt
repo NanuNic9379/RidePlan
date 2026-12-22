@@ -11,7 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
@@ -33,10 +36,13 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.github.nanunic9379.rideplan.MainActivity
+import io.github.nanunic9379.rideplan.R
 import io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes
 
 /**
@@ -64,8 +70,8 @@ class RidePlanWidget : GlanceAppWidget() {
         val palette = WidgetPalette.of(model.model.theme)
         val click = clickAction(context, widgetId, model.config, model.summary, model.model.needsSetup)
         Box(
-            modifier = GlanceModifier.fillMaxSize().background(palette.surface.glance()).cornerRadius(20.dp).padding(10.dp).clickable(click),
-            contentAlignment = Alignment.CenterStart,
+            modifier = GlanceModifier.fillMaxSize().background(palette.surface.glance()).cornerRadius(20.dp).padding(WidgetStyle.PADDING_DP.dp).clickable(click),
+            contentAlignment = Alignment.TopStart,
         ) {
             Node(model.model.root, palette)
         }
@@ -95,30 +101,86 @@ class RidePlanWidget : GlanceAppWidget() {
                 node.text,
                 maxLines = if (node.role == WidgetRole.NOTE) 3 else 1,
                 style = TextStyle(
-                    color = if (node.muted || node.role == WidgetRole.LABEL || node.role == WidgetRole.NOTE) palette.subtle.glance() else palette.text.glance(),
-                    fontSize = when (node.role) {
-                        WidgetRole.HERO -> 26.sp
-                        WidgetRole.TITLE -> 20.sp
-                WidgetRole.COMPACT -> 17.sp
-                        WidgetRole.VALUE -> if (node.muted) 12.sp else 14.sp
-                        WidgetRole.LABEL -> 10.sp
-                        WidgetRole.NOTE -> 13.sp
-                    },
-                    fontWeight = if (node.role == WidgetRole.LABEL || node.role == WidgetRole.NOTE || node.muted) FontWeight.Normal else FontWeight.Bold,
+                    color = if (node.muted || node.role == WidgetRole.LABEL) palette.subtle.glance() else palette.text.glance(),
+                    fontSize = WidgetStyle.size(node.role, node.muted).sp,
+                    fontWeight = weight(node.role, node.muted),
                 ),
             )
             is WidgetNode.Gap -> Spacer(GlanceModifier.height(node.dp.dp))
             is WidgetNode.Button -> Box(
-                modifier = GlanceModifier.background(palette.accent.glance()).cornerRadius(18.dp).padding(horizontal = 10.dp, vertical = 8.dp),
+                modifier = GlanceModifier.background(palette.accent.glance()).cornerRadius(18.dp).padding(horizontal = 12.dp, vertical = WidgetStyle.BUTTON_VPAD_DP.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(node.text, maxLines = 1, style = TextStyle(color = palette.onAccent.glance(), fontSize = 13.sp, fontWeight = FontWeight.Bold))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    node.icon?.let { Icon(it, palette.onAccent, WidgetStyle.BUTTON_ICON_DP) ; Spacer(GlanceModifier.width(5.dp)) }
+                    Text(node.text, maxLines = 1, style = TextStyle(color = palette.onAccent.glance(), fontSize = WidgetStyle.BUTTON_SP.sp, fontWeight = FontWeight.Bold))
+                }
+            }
+            is WidgetNode.Header -> Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = GlanceModifier.size(WidgetStyle.LOGO_DP.dp)) {
+                    Image(ImageProvider(R.drawable.widget_logo_bg), null, GlanceModifier.fillMaxSize(), colorFilter = ColorFilter.tint(palette.accent.glance()))
+                    Image(ImageProvider(R.drawable.widget_logo_fg), null, GlanceModifier.fillMaxSize(), colorFilter = ColorFilter.tint(palette.onAccent.glance()))
+                }
+                Spacer(GlanceModifier.width(6.dp))
+                Text(
+                    node.context,
+                    maxLines = 1,
+                    modifier = GlanceModifier.defaultWeight(),
+                    style = TextStyle(color = palette.text.glance(), fontSize = WidgetStyle.HEADER_SP.sp, fontWeight = FontWeight.Medium),
+                )
+                if (node.locked) { Icon(WidgetIcon.LOCK, palette.subtle, WidgetStyle.HEADER_ICON_DP); Spacer(GlanceModifier.width(3.dp)) }
+                if (node.trailing.isNotEmpty()) {
+                    Text(node.trailing, maxLines = 1, style = TextStyle(color = palette.subtle.glance(), fontSize = WidgetStyle.TRAILING_SP.sp))
+                }
+            }
+            is WidgetNode.Cell -> Column(modifier = GlanceModifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    node.icon?.let { Icon(it, palette.subtle, WidgetStyle.LABEL_ICON_DP); Spacer(GlanceModifier.width(3.dp)) }
+                    Text(node.label, maxLines = 1, style = TextStyle(color = palette.subtle.glance(), fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium))
+                }
+                Text(
+                    node.value,
+                    maxLines = 1,
+                    style = TextStyle(
+                        color = if (node.muted) palette.subtle.glance() else palette.text.glance(),
+                        fontSize = WidgetStyle.size(node.role, node.muted).sp,
+                        fontWeight = weight(node.role, node.muted),
+                    ),
+                )
+            }
+            is WidgetNode.AddTile -> Box(
+                modifier = GlanceModifier.fillMaxWidth().height((if (node.compact) WidgetStyle.TILE_COMPACT_DP else WidgetStyle.TILE_DP).dp).background(palette.tile.glance()).cornerRadius(10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(WidgetIcon.PLUS, palette.accent, WidgetStyle.LABEL_ICON_DP)
+                    Spacer(GlanceModifier.width(3.dp))
+                    Text(node.label, maxLines = 1, style = TextStyle(color = palette.accent.glance(), fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Bold))
+                }
+            }
+            is WidgetNode.Line -> Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                node.icon?.let { Icon(it, palette.subtle, WidgetStyle.LABEL_ICON_DP); Spacer(GlanceModifier.width(4.dp)) }
+                Text(node.label, maxLines = 1, modifier = GlanceModifier.defaultWeight(), style = TextStyle(color = palette.subtle.glance(), fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium))
+                Text(node.value, maxLines = 1, style = TextStyle(color = if (node.muted) palette.subtle.glance() else palette.text.glance(), fontSize = (if (node.muted) 12 else WidgetStyle.LINE_SP).sp, fontWeight = FontWeight.Bold))
             }
             is WidgetNode.Col -> Column(modifier = GlanceModifier.fillMaxWidth()) { node.items.forEach { Node(it, palette) } }
             is WidgetNode.Row -> Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                node.items.forEach { item -> Box(modifier = GlanceModifier.defaultWeight()) { Node(item, palette) } }
+                node.items.forEachIndexed { index, item ->
+                    Box(modifier = GlanceModifier.defaultWeight().padding(end = if (index < node.items.lastIndex) WidgetStyle.CELL_GAP_DP.dp else 0.dp)) { Node(item, palette) }
+                }
             }
         }
+    }
+
+    @Composable
+    private fun Icon(icon: WidgetIcon, color: WidgetColor, dp: Int) {
+        Image(ImageProvider(icon.res), null, GlanceModifier.size(dp.dp), colorFilter = ColorFilter.tint(color.glance()))
+    }
+
+    private fun weight(role: WidgetRole, muted: Boolean): FontWeight = when {
+        muted || role == WidgetRole.LABEL -> FontWeight.Medium
+        role == WidgetRole.NOTE -> FontWeight.Medium
+        else -> FontWeight.Bold
     }
 
     companion object {

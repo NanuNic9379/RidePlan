@@ -19,15 +19,17 @@ class WidgetPalette(
     val subtle: WidgetColor,
     val accent: WidgetColor,
     val onAccent: WidgetColor,
+    /** The tint of an unfilled "+ Add" tile: Glance has no dashed borders. */
+    val tile: WidgetColor,
 ) {
     companion object {
         private fun fixed(argb: Long) = WidgetColor(Color(argb), null)
         private fun res(id: Int) = WidgetColor(null, id)
 
-        private val Light = WidgetPalette(fixed(0xFFFFF8F5), fixed(0xFF221A15), fixed(0xFF6B5B50), fixed(0xFF9C4400), fixed(0xFFFFFFFF))
-        private val Dark = WidgetPalette(fixed(0xFF19120E), fixed(0xFFF5E6DA), fixed(0xFFC9B5A6), fixed(0xFFFF8A1F), fixed(0xFF2B1100))
+        private val Light = WidgetPalette(fixed(0xFFFFF8F5), fixed(0xFF221A15), fixed(0xFF6B5B50), fixed(0xFF9C4400), fixed(0xFFFFFFFF), fixed(0xFFF6E4D8))
+        private val Dark = WidgetPalette(fixed(0xFF19120E), fixed(0xFFF5E6DA), fixed(0xFFC9B5A6), fixed(0xFFFF8A1F), fixed(0xFF2B1100), fixed(0xFF2E2118))
         private val Wallpaper = WidgetPalette(
-            res(R.color.widget_surface), res(R.color.widget_text), res(R.color.widget_subtle), res(R.color.widget_accent), res(R.color.widget_on_accent),
+            res(R.color.widget_surface), res(R.color.widget_text), res(R.color.widget_subtle), res(R.color.widget_accent), res(R.color.widget_on_accent), res(R.color.widget_tile),
         )
 
         fun of(theme: WidgetTheme): WidgetPalette = when (theme) {

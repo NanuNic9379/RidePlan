@@ -101,11 +101,22 @@ In the app every setting is one line (`SettingRow`): its name and a switch or it
 | Crash alert and emergency contacts | Off | Set up by the rider; see [Security and privacy](security-privacy.md) |
 | Publish on Nostr | Off | Public sharing, external signer; see [social.md](../social.md) |
 
-## Home screen widget (Android, #643)
+## Home screen widget (Android, #643, #695)
 
 One RidePlan widget, from 2x1 to 4x2 cells, that the rider sets up when placing it and again from
 long-press, Reconfigure (Android 12 and later). Steps: a preset (Start ride, Last ride, Next ride, Bike,
-Custom), the data of each slot, and the tap action, hide option and theme. Each widget keeps its own
+Fuel, Custom), the data of each slot, and the tap action, hide option and theme. Every widget has a
+header (RidePlan mark, context such as the bike or "Last ride · 20 Dec", and "~ est." with the time of
+the last update), an icon and a label above each value, in light or dark. Custom starts with a ready mix
+(this week, this month, odometer, next service); an unfilled slot is a "+ Add" tile and a custom widget
+with no slot says "Choose what to show". Step 2 keeps the live preview on top and lists the data by
+category with icons. The Fuel preset shows the safe range (tank × km per litre × 0.85 from the Garage),
+the litres and estimated cost of the next planned ride (typed price, else the built-in average of the
+countries crossed, offline; only the final numbers reach the widget, never a country), whether the ride
+is longer than the safe range ("Refuel stop") and the km since the last refuel. That last number comes
+from the "Refueled" tap while navigating, which now saves the bike's odometer and the time on the phone
+(`Bike.lastRefuelKm`, `lastRefuelAt`, backup only). Missing data is said, never a zero: "Set up in
+Garage", "No price", "No ride", "No refuel yet". Each widget keeps its own
 set-up, so two widgets can show different things. It draws only a small summary the app saves
 (km totals, last ride, next planned ride, bike odometer and service estimate, marked "~"): numbers
 and dates, never a place, a route or a position. The summary is saved only after the rider turns on

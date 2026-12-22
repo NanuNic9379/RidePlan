@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan
 
 import android.content.ComponentName
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.res.stringResource
 import io.github.nanunic9379.rideplan.widget.PresetStep
 import io.github.nanunic9379.rideplan.widget.SetupSurface
+import io.github.nanunic9379.rideplan.widget.SlotStep
 import io.github.nanunic9379.rideplan.widget.WidgetConfig
+import io.github.nanunic9379.rideplan.widget.WidgetSlot
+import io.github.nanunic9379.rideplan.widget.WidgetSummary
+import io.github.nanunic9379.rideplan.widget.WidgetTheme
 import io.github.nanunic9379.rideplan.widget.WidgetModels
 import io.github.nanunic9379.rideplan.widget.WidgetPreset
 import io.github.nanunic9379.rideplan.widget.WidgetPreview
@@ -52,20 +57,29 @@ class WidgetScreenshotTest {
         }
     }).around(composeRule)
 
-    @Test
-    fun presets() {
+    private val utc = java.util.TimeZone.getTimeZone("UTC")
+
+    /** 09:41 UTC on the example day: the header shows a fixed time. */
+    private fun summary(today: Int): WidgetSummary {
+        android.provider.Settings.System.putString(RuntimeEnvironment.getApplication().contentResolver, android.provider.Settings.System.TIME_12_24, "24")
+        return sample24(today)
+    }
+
+    private fun sample24(today: Int) = WidgetPreviewData.sample(today, miles = false, updatedAt = today * 86_400_000L + 9 * 3_600_000L + 41 * 60_000L)
+
+    private fun configFor(preset: WidgetPreset, dark: Boolean): WidgetConfig =
+        WidgetConfig.of(preset).copy(theme = (if (dark) WidgetTheme.DARK else WidgetTheme.LIGHT).id)
+
+    private fun presets(name: String, dark: Boolean, sizes: List<WidgetSize>) {
         val context = RuntimeEnvironment.getApplication()
         val today = 20_000
-        val summary = WidgetPreviewData.sample(today, miles = false)
+        val summary = summary(today)
         composeRule.setContent {
-            RidePlanTheme(dark = false) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (size in listOf(WidgetSize.S4X2, WidgetSize.S2X2, WidgetSize.S4X1, WidgetSize.S2X1)) {
+            RidePlanTheme(dark = dark) {
+                Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (size in sizes) {
                         for (preset in WidgetPreset.entries) {
-                            val config = if (preset == WidgetPreset.CUSTOM) {
-                                WidgetConfig.of(preset).copy(slots = listOf("km_week", "km_month", "total_rides", "bike_odometer"))
-                            } else WidgetConfig.of(preset)
-                            val model = WidgetModels.build(WidgetText(context, false), context, config, summary, true, size, today)
+                            val model = WidgetModels.build(WidgetText(context, false, zone = utc), context, configFor(preset, dark), summary, true, size, today)
                             WidgetPreview(model, size)
                         }
                     }
@@ -73,8 +87,76 @@ class WidgetScreenshotTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onRoot().captureRoboImage("src/test/screenshots/widget-presets-en.png", TOLERANCE)
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/$name", TOLERANCE)
     }
+
+    /** Every preset at 4x2 and 2x2, light (#695). */
+    @Test fun presetsLargeLight() = presets("widget-presets-large-light-en.png", dark = false, sizes = listOf(WidgetSize.S4X2, WidgetSize.S2X2))
+
+    @Test fun presetsLargeDark() = presets("widget-presets-large-dark-en.png", dark = true, sizes = listOf(WidgetSize.S4X2, WidgetSize.S2X2))
+
+    /** Every preset at 4x1 and 2x1. */
+    @Test fun presetsSmallLight() = presets("widget-presets-small-light-en.png", dark = false, sizes = listOf(WidgetSize.S4X1, WidgetSize.S2X1))
+
+    @Test fun presetsSmallDark() = presets("widget-presets-small-dark-en.png", dark = true, sizes = listOf(WidgetSize.S4X1, WidgetSize.S2X1))
+
+    /** Custom: the ready mix, one slot filled, none filled, and the fuel empty states (#695). */
+    private fun customAndEmpty(name: String, dark: Boolean) {
+        val context = RuntimeEnvironment.getApplication()
+        val today = 20_000
+        val summary = summary(today)
+        val theme = (if (dark) WidgetTheme.DARK else WidgetTheme.LIGHT).id
+        val text = WidgetText(context, false, zone = utc)
+        fun model(config: WidgetConfig, data: WidgetSummary?, size: WidgetSize = WidgetSize.S4X2) =
+            WidgetModels.build(text, context, config.copy(theme = theme), data, true, size, today)
+        val noFuel = summary.copy(bike = summary.bike!!.copy(safeRangeKm = null, tankLitres = null), nextRide = summary.nextRide!!.copy(litres = null, cost = null))
+        composeRule.setContent {
+            RidePlanTheme(dark = dark) {
+                Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WidgetPreview(model(WidgetConfig.of(WidgetPreset.CUSTOM), summary), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetConfig.of(WidgetPreset.CUSTOM), summary, WidgetSize.S4X1), WidgetSize.S4X1)
+                    WidgetPreview(model(WidgetConfig(preset = "custom", slots = listOf("km_week")), summary), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetConfig(preset = "custom"), summary), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetConfig.of(WidgetPreset.FUEL), noFuel), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetConfig.of(WidgetPreset.FUEL), summary.copy(nextRide = null)), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetConfig.of(WidgetPreset.BIKE).copy(hideSensitive = true), summary), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetConfig.of(WidgetPreset.LAST_RIDE), null), WidgetSize.S4X2)
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/$name", TOLERANCE)
+    }
+
+    @Test fun customAndEmptyLight() = customAndEmpty("widget-custom-empty-light-en.png", dark = false)
+
+    @Test fun customAndEmptyDark() = customAndEmpty("widget-custom-empty-dark-en.png", dark = true)
+
+    /** Step 2: the live preview on top and the catalogue grouped by category, with a Fuel group (#695). */
+    private fun picker(name: String, dark: Boolean) {
+        val context = RuntimeEnvironment.getApplication()
+        val today = 20_000
+        val summary = summary(today)
+        val config = WidgetConfig.of(WidgetPreset.CUSTOM).withSlot(3, WidgetSlot.SAFE_RANGE)
+        val text = WidgetText(context, false, zone = utc)
+        composeRule.setContent {
+            RidePlanTheme(dark = dark) {
+                androidx.compose.foundation.layout.Box(Modifier.height(1500.dp)) { SetupSurface {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(stringResource(R.string.widget_setup_title), style = MaterialTheme.typography.titleLarge)
+                        WidgetPreview(WidgetModels.build(text, context, config.copy(theme = (if (dark) WidgetTheme.DARK else WidgetTheme.LIGHT).id), summary, true, WidgetSize.S4X2, today), WidgetSize.S4X2)
+                        SlotStep(text, config, summary, today, 2, {}, {})
+                    }
+                } }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/$name", TOLERANCE)
+    }
+
+    @Test fun pickerLight() = picker("widget-picker-light-en.png", dark = false)
+
+    @Test fun pickerDark() = picker("widget-picker-dark-en.png", dark = true)
 
     /** The set-up screen in dark mode (#695 feedback): the title and the intro must be light on the dark background. */
     @Test

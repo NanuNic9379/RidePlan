@@ -719,6 +719,7 @@ class MainActivity : ComponentActivity() {
                 friendsFeed = remember { DebugFriends.feed(intent) ?: session.liveShare.feed },
                 liveShare = session.liveShare,
                 inPictureInPicture = inPictureInPicture,
+                roadConditions = session.roadConditions,
                 openingIntro = session.openingIntro,
                 onOpeningIntroDone = { session.openingIntro = false },
                 overlay = {

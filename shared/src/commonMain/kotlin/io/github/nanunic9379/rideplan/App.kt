@@ -72,6 +72,7 @@ import io.github.nanunic9379.rideplan.resources.pin_take_me_there
 import io.github.nanunic9379.rideplan.resources.speed_camera_marker_title
 import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.profile.unitsFor
+import io.github.nanunic9379.rideplan.profile.markRefuelled
 import io.github.nanunic9379.rideplan.personal.MainNavBar
 import io.github.nanunic9379.rideplan.personal.PersonalArea
 import io.github.nanunic9379.rideplan.personal.recogniseOutings
@@ -246,6 +247,8 @@ fun App(
     liveShare: io.github.nanunic9379.rideplan.live.LiveShareHub? = null,
     /** The app is in the small floating window (#439): navigation shows only the next turn. */
     inPictureInPicture: Boolean = false,
+    /** Road-condition reports (#732, epic #623); null = not available on this platform. */
+    roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter? = null,
     /**
      * The opening animation plays over the app, which loads underneath meanwhile; the platform
      * decides when (a cold start from the launcher icon, see [io.github.nanunic9379.rideplan.ui.OpeningIntroGate]).
@@ -262,6 +265,8 @@ fun App(
         }
     }
     val settings = store?.data?.settings
+    // The road-condition reports live in their own file but travel with the backup and go with a wipe (#732).
+    SideEffect { store?.roadConditions = roadConditions?.backup }
     // Fuel prices and toll rates (#436): the downloaded file, at most once a day, or the built-in values.
     val priceUpdates = platform?.prices
     val autoPrices = settings?.autoPrices != false
@@ -452,11 +457,15 @@ fun App(
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
                         ztlWarningM = settings?.ztlWarningM ?: 500,
                         averageSpeedWarnings = settings?.averageSpeedWarnings ?: true,
+                        roadConditions = roadConditions,
+                        roadConditionReports = settings?.roadConditionReports ?: true,
+                        roadConditionVoice = settings?.roadConditionVoice ?: false,
                         sunsetWarnings = settings?.sunsetWarnings ?: true,
                         fuelStations = routeActions?.fuelStations,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
                         voiceEnabled = settings?.voiceCommands == true,
                         voiceButton = settings?.voiceButton ?: io.github.nanunic9379.rideplan.profile.VoiceButton.DOUBLE,
+                        onRefuelled = { store?.update { it.markRefuelled(ride.bikeId, Clock.System.now().toEpochMilliseconds()) } },
                         bikes = store?.data?.bikes.orEmpty(),
                         defaultBike = store?.data?.bikeFor(ride),
                         recordLean = settings?.leanStats == true,
@@ -504,10 +513,10 @@ fun App(
                             }
                         } } else null,
                     )
-                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces)
@@ -518,6 +527,10 @@ fun App(
               if (liveShare != null && !rides.navigating && !inPictureInPicture) {
                   io.github.nanunic9379.rideplan.live.RoomSharePill(liveShare, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 4.dp))
               }
+                // Quick reports still to complete when a ride is over (#733).
+                if (roadConditions != null && settings?.roadConditionReports != false) {
+                    io.github.nanunic9379.rideplan.nav.RoadConditionFinishHost(roadConditions, rides.navigating)
+                }
                 val reportActions = platform?.rideReport
                 val waiting = pendingReport
                 if (store != null && reportActions != null && waiting != null && !rides.navigating) {
@@ -576,6 +589,9 @@ fun App(
 @Composable
 private fun MapScreen(
     rides: RideScreenState,
+    /** The stored road-condition reports and the "Road conditions" switch (#732, #736). */
+    roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter?,
+    roadConditionReports: Boolean,
     store: ProfileStore?,
     importActions: ImportActions?,
     routeActions: RouteActions?,
@@ -622,9 +638,13 @@ private fun MapScreen(
     var pendingPinName by remember { mutableStateOf<String?>(null) }
     // Every mapped ZTL, ride or not (#287), and the one tapped.
     val allZtl = rememberAllZtl(routeActions?.roadNotes)
-    // TODO(#623): the road-condition store is wired in by the report-button PR; until then only the road data's unpaved stretches are listed.
-    val roadConditions = RoadConditionsInput.NONE
-    val conditionItems = rememberRoadConditionItems(ride, roadConditions, plan != null)
+    // Reports come from the store of the report button (#732); with its switch off no report is shown, the unpaved stretches stay.
+    val conditionsInput = RoadConditionsInput(
+        conditions = if (roadConditionReports) roadConditions?.conditions.orEmpty() else emptyList(),
+        riderId = store?.data?.profile?.id.orEmpty(),
+        update = roadConditions?.let { r -> { id, change -> r.update(id, change) } },
+    )
+    val conditionItems = rememberRoadConditionItems(ride, conditionsInput, plan != null)
     var selectedCondition by remember { mutableStateOf<String?>(null) }
     var selectedZtl by remember { mutableStateOf<Ztl?>(null) }
     // The ZTL lines are one layer of the Explore map (#500); a ride on screen always shows its own.
@@ -1005,7 +1025,7 @@ private fun MapScreen(
                         // A ride the phone recorded (#391) is a GPX of two unnamed ends, born with its
                         // outing: its first outing carries the track (#526). savedAt moves on a
                         // rename, so the first outing is the mark, not the save time.
-                        roadConditions = roadConditions,
+                        roadConditions = conditionsInput,
                         recorded = store?.let { st ->
                             val saved = st.data.rides.firstOrNull { it.id == rides.savedId }
                                 ?.takeIf { s -> ride.source == io.github.nanunic9379.rideplan.ride.Ride.Source.GPX && s.stops.size == 2 && s.stops.all { it.name == null } }
@@ -1208,7 +1228,7 @@ private fun MapScreen(
                     )
                 }
                 selectedCamera?.let { camera -> SpeedCameraInfoDialog(camera) { selectedCamera = null } }
-                conditionItems.firstOrNull { it.conditionKey == selectedCondition }?.let { RoadConditionDetailSheet(it, roadConditions) { selectedCondition = null } }
+                conditionItems.firstOrNull { it.conditionKey == selectedCondition }?.let { RoadConditionDetailSheet(it, conditionsInput) { selectedCondition = null } }
                 selectedZtl?.let { zone -> ZtlInfoDialog(zone) { selectedZtl = null } }
                 if (plan != null && ride != null && loopSetup != null) {
                     LoopSheet(

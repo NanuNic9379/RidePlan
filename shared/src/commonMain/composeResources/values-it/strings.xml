@@ -2879,4 +2879,42 @@
         <item quantity="one">%1$d contestazione di altri piloti</item>
         <item quantity="other">%1$d contestazioni di altri piloti</item>
     </plurals>
+    <!-- Segnalazioni sullo stato della strada (#732, #733, #735) -->
+    <string name="report_button_desc">Segnala un problema sulla strada qui</string>
+    <string name="report_picker_title">Segnalata. Che cos'è?</string>
+    <string name="report_picker_hint">Facoltativo: tocca una categoria, oppure ignora. Si chiude da sola in 5 s.</string>
+    <string name="report_cat_pothole">Buca</string>
+    <string name="report_cat_loose">Ghiaia / materiale sciolto</string>
+    <string name="report_cat_asphalt">Asfalto rovinato</string>
+    <string name="report_cat_oil">Olio / bagnato</string>
+    <string name="report_cat_roadworks">Lavori in corso</string>
+    <string name="report_cat_other">Altro</string>
+    <string name="report_cat_unspecified">Da scegliere</string>
+    <string name="report_saved">Segnalazione salvata</string>
+    <string name="report_undo">Annulla</string>
+    <string name="report_sev_low">Lieve</string>
+    <string name="report_sev_medium">Media</string>
+    <string name="report_sev_high">Grave</string>
+    <string name="report_finish_title">Completa le segnalazioni</string>
+    <plurals name="report_finish_note">
+        <item quantity="one">%1$d segnalazione rapida aspetta i dettagli. Sei fermo: puoi farlo ora o più tardi.</item>
+        <item quantity="other">%1$d segnalazioni rapide aspettano i dettagli. Sei fermo: puoi farlo ora o più tardi.</item>
+    </plurals>
+    <string name="report_note_hint">Aggiungi una nota (facoltativa)</string>
+    <string name="report_finish_save">Salva</string>
+    <string name="report_discard">Scarta</string>
+    <string name="report_later">Più tardi</string>
+    <plurals name="report_age_days">
+        <item quantity="one">%1$d giorno fa</item>
+        <item quantity="other">%1$d giorni fa</item>
+    </plurals>
+    <string name="nav_condition">%1$s tra %2$s</string>
+    <string name="nav_condition_detail">%1$s · segnalata %2$s</string>
+    <string name="nav_say_condition">%1$s più avanti</string>
+    <string name="road_reports_title">Segnalazioni sullo stato della strada</string>
+    <string name="road_reports_note">Un pulsante Segnala sul Ride Display salva con un tocco un problema sulla strada, come una buca o dell'olio. Le segnalazioni restano sul telefono e ti avvisano quando percorri di nuovo la stessa strada.</string>
+    <string name="road_reports_voice_title">Annuncia a voce le condizioni della strada</string>
+    <string name="road_reports_voice_note">Spento di default: l'avviso in anticipo compare solo sullo schermo.</string>
+    <string name="settings_syn_road_reports">buca, olio, ghiaia, lavori, pericolo, segnalazione, stato della strada, bagnato</string>
+    <string name="whats_new_867_widget_redesign">Widget per la Home rinnovato: intestazione più chiara con il logo RidePlan, icone ed etichette più grandi, chiaro e scuro. Nuovo preset Carburante con autonomia sicura, carburante e costo stimato del prossimo giro, se serve una sosta e i km dall’ultimo rifornimento (tocca Fatto il pieno durante la navigazione). Personalizzato parte con un mix pronto e mostra “+ Aggiungi” nei riquadri vuoti. Solo numeri: nessun luogo.</string>
 </resources>
