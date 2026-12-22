@@ -21,6 +21,7 @@ data class ReleaseInfo(
     val apkUrl: String,
     val sha256: String,
     val size: Long,
+    val notes: String? = null,
 ) {
     val versionName: String get() = tag.removePrefix("v")
 }
@@ -46,7 +47,7 @@ object GithubUpdater {
             if (conn.responseCode != HttpURLConnection.HTTP_OK) throw IOException("GitHub update manifest HTTP ${conn.responseCode}")
             val text = conn.inputStream.bufferedReader().use { it.readText() }
             val found = UpdateManifest.parse(text, BuildConfig.VERSION_CODE, Build.SUPPORTED_ABIS.toList()) ?: return null
-            return ReleaseInfo(found.tag, found.apkName, found.apkUrl, found.sha256, found.size)
+            return ReleaseInfo(found.tag, found.apkName, found.apkUrl, found.sha256, found.size, found.notes)
         } finally {
             conn.disconnect()
         }
