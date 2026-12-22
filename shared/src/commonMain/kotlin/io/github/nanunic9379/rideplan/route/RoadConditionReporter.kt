@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.profile.RoadConditionBackup
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.PrivateZone
 
 /**
  * Making and finishing road-condition reports while riding (#732, #733) on top of the
@@ -19,6 +20,8 @@ class RoadConditionReporter(
     private val authorId: () -> String?,
     private val now: () -> Long,
     private val newId: () -> String,
+    /** The rider's private zones (#6): no exported report is inside one. */
+    private val zones: () -> List<PrivateZone> = { emptyList() },
 ) {
     private var revision by mutableIntStateOf(0)
 
@@ -115,10 +118,10 @@ class RoadConditionReporter(
     }
 
     /** The file the rider would get with [options], for the file name and size shown before sharing. */
-    fun exportFile(options: ExportOptions): ExportFile = RoadConditionExchange.export(store.conditions, options, now())
+    fun exportFile(options: ExportOptions): ExportFile = RoadConditionExchange.export(store.conditions, options, now(), zones())
 
     /** How many reports [options] select, without building the file. */
-    fun exportCount(options: ExportOptions): Int = RoadConditionExchange.select(conditions, options, now()).size
+    fun exportCount(options: ExportOptions): Int = RoadConditionExchange.select(conditions, options, now(), zones()).size
 
     /** Reads an import file and says what it would do; nothing is written. */
     fun previewImport(text: String): ImportParse = RoadConditionExchange.preview(text, store.conditions, now())

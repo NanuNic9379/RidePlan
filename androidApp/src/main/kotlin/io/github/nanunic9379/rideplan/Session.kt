@@ -67,6 +67,7 @@ class Session(app: Application) : AndroidViewModel(app) {
             authorId = { store?.data?.profile?.id },
             now = System::currentTimeMillis,
             newId = { io.github.nanunic9379.rideplan.profile.ProfileData.newId() },
+            zones = { store?.data?.privateZones.orEmpty() },
         )
     }
     /**

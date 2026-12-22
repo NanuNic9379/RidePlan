@@ -160,6 +160,7 @@ internal class RideSheetEnv(
     val fallbackName: String,
     val shareFiles: ((List<Pair<String, String>>) -> Unit)?,
     val saved: @Composable () -> Unit,
+    val zones: List<PrivateZone> = emptyList(),
 )
 
 // ---- what the ride sheet itself shows -------------------------------------------------------
@@ -501,6 +502,7 @@ private fun DaysPage(env: RideSheetEnv) {
         fallbackName = env.fallbackName,
         onChange = { state.ride = it },
         share = env.shareFiles,
+        zones = env.zones,
     )
 }
 

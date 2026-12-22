@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.PrivateZone
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -77,10 +78,14 @@ object RoadConditionExchange {
 
     // ---- Export ------------------------------------------------------------------------
 
-    /** The reports [options] select at [nowMs], oldest first. Reports still waiting for their details never go out. */
-    fun select(all: List<RoadCondition>, options: ExportOptions, nowMs: Long): List<RoadCondition> =
+    /**
+     * The reports [options] select at [nowMs], oldest first. Reports still waiting for their details
+     * never go out, and neither does one inside a private zone of [zones] (#6): it would say where the rider lives.
+     */
+    fun select(all: List<RoadCondition>, options: ExportOptions, nowMs: Long, zones: List<PrivateZone> = emptyList()): List<RoadCondition> =
         all.filter { c ->
             c.status != ConditionStatus.PENDING &&
+                zones.none { it.contains(LatLon(c.lat, c.lon)) } &&
                 (options.includeFinished || c.isLive(nowMs)) &&
                 (options.includeImported || c.source == ConditionSource.MANUAL)
         }.sortedBy { it.createdAt }
@@ -90,8 +95,8 @@ object RoadConditionExchange {
         c.copy(authorId = null, reviews = emptyList(), note = if (includeNotes) c.note else null)
 
     /** The export file for [options]. */
-    fun export(all: List<RoadCondition>, options: ExportOptions, nowMs: Long): ExportFile {
-        val items = select(all, options, nowMs).map { redact(it, options.includeNotes) }
+    fun export(all: List<RoadCondition>, options: ExportOptions, nowMs: Long, zones: List<PrivateZone> = emptyList()): ExportFile {
+        val items = select(all, options, nowMs, zones).map { redact(it, options.includeNotes) }
         val text = RoadConditionStore.encode(RoadConditionFile(exportedAt = nowMs, conditions = items))
         return ExportFile(fileName(nowMs), text, items.size, text.encodeToByteArray().size)
     }
