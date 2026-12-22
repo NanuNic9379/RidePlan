@@ -26,6 +26,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -92,6 +96,7 @@ import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.live_menu_label
 import io.github.nanunic9379.rideplan.resources.nav_exit
+import io.github.nanunic9379.rideplan.resources.nav_skip_stop
 import io.github.nanunic9379.rideplan.resources.nav_mute
 import io.github.nanunic9379.rideplan.resources.nav_overview
 import io.github.nanunic9379.rideplan.resources.nav_recenter
@@ -111,8 +116,6 @@ import io.github.nanunic9379.rideplan.resources.ride_display_chip_group
 import io.github.nanunic9379.rideplan.resources.ride_display_chip_next_stop
 import io.github.nanunic9379.rideplan.resources.ride_display_chip_range
 import io.github.nanunic9379.rideplan.resources.ride_display_chip_speed
-import io.github.nanunic9379.rideplan.resources.ride_display_classic
-import io.github.nanunic9379.rideplan.resources.ride_display_classic_note
 import io.github.nanunic9379.rideplan.resources.ride_display_cover
 import io.github.nanunic9379.rideplan.resources.ride_display_estimate
 import io.github.nanunic9379.rideplan.resources.ride_display_gps_lost
@@ -200,7 +203,21 @@ internal fun rememberCockpitSnapshot(session: NavigationSession, bike: Bike?, fr
     return snapshot
 }
 
-/** A chip is a piece of the layer of data: a border, a label, a figure and words. Never touchable. */
+/** The Ride Display palette (design "Ride Display esploso"): dark glass on the map, one orange accent. */
+internal object RideInk {
+    val Glass = Color(0xE00E0D0B)
+    val Line = Color(0xFF6B655A)
+    val Label = Color(0xFFE3DED3)
+    val Accent = Color(0xFFFFB366)
+    val Button = Color(0xFF1C1A17)
+    val Over = Color(0xFFD92D20)
+}
+
+/**
+ * A chip is a piece of the layer of data: dark glass, a small label, one big figure and a line of
+ * words under it (design: 13 / [figureSize] / 14 sp). Never touchable. [tilde] marks a figure that
+ * is always an estimate, in the figure itself; the words say it too.
+ */
 @Composable
 private fun RideChip(
     label: String,
@@ -208,48 +225,47 @@ private fun RideChip(
     state: ChipState,
     modifier: Modifier = Modifier,
     detail: String? = null,
-    figureSize: Int = 32,
+    figureSize: Int = 30,
+    tilde: Boolean = false,
+    fill: Color = RideInk.Glass,
+    ink: Color = Color.White,
+    sub: Color = RideInk.Label,
 ) {
-    val scheme = MaterialTheme.colorScheme
+    // A long figure ("3:54 AM") takes a smaller size rather than being cut.
+    val figureSize = if (figure.length > 5 && figureSize > 30) 30 else figureSize
     val old = state == ChipState.STALE || state == ChipState.UNAVAILABLE
-    val ink = if (old) scheme.onSurface.copy(alpha = 0.78f) else scheme.onSurface
     val words = when (state) {
         ChipState.ESTIMATED -> stringResource(Res.string.ride_display_estimate)
         ChipState.UNAVAILABLE -> stringResource(Res.string.ride_display_unavailable)
         else -> null
     }
     val shape = Radius.Card
-    val line = scheme.onSurface
     // Old and unknown values get a dashed border: a different shape, not only a different colour.
     val border = if (old) Modifier.drawBehind {
         drawRoundRect(
-            line, cornerRadius = CornerRadius(16.dp.toPx()),
+            RideInk.Line, cornerRadius = CornerRadius(16.dp.toPx()),
             style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))),
         )
-    } else Modifier.border(BorderStroke(2.dp, line), shape)
+    } else Modifier.border(BorderStroke(2.dp, RideInk.Line), shape)
     val spoken = listOfNotNull(label, if (state == ChipState.UNAVAILABLE) null else figure, detail, words).joinToString(", ")
     Surface(
         modifier = modifier.then(border).semantics(mergeDescendants = true) { contentDescription = spoken },
         shape = shape,
-        color = scheme.surface.copy(alpha = if (old) 0.9f else 0.96f),
-        contentColor = ink,
-        shadowElevation = 4.dp,
+        color = fill,
+        contentColor = if (old) ink.copy(alpha = 0.78f) else ink,
     ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-            Text(
-                listOfNotNull(label, words.takeIf { state == ChipState.ESTIMATED }).joinToString(" · "),
-                style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                (if (state == ChipState.ESTIMATED) "~" else "") + figure,
-                style = TabularFigures.merge(TextStyle(fontSize = figureSize.sp, fontWeight = FontWeight.Medium, lineHeight = (figureSize + 4).sp)),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            val sub = when (state) {
-                ChipState.UNAVAILABLE -> detail ?: words
-                else -> detail
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Text(label, style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = sub), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.Bottom) {
+                if (tilde && state != ChipState.UNAVAILABLE) Text("~", style = TabularFigures.merge(TextStyle(fontSize = (figureSize * 0.6f).sp, fontWeight = FontWeight.ExtraBold)))
+                Text(
+                    figure,
+                    style = TabularFigures.merge(TextStyle(fontSize = figureSize.sp, fontWeight = FontWeight.ExtraBold, lineHeight = (figureSize + 2).sp)),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
             }
-            if (sub != null) Text(sub, style = MaterialTheme.typography.labelLarge.merge(TabularFigures), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val line = if (state == ChipState.UNAVAILABLE) detail ?: words else detail ?: words.takeIf { tilde }
+            if (line != null) Text(line, style = TabularFigures.merge(TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = sub)), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -272,32 +288,33 @@ private fun SpeedChip(snapshot: CockpitSnapshot, gpsLost: Boolean, modifier: Mod
     val limit = snapshot.speedLimitKmh
     val shown = speedShown(speed.current, limit.current, units)
     val unit = stringResource(if (units == Units.MILES) Res.string.nav_speed_mph else Res.string.nav_speed_kmh)
-    Column(modifier, horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        shown.limit?.let { LimitSign(it, shown.over, unit) }
+    val speedLabel = stringResource(Res.string.ride_display_chip_speed)
+    Column(modifier, horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        shown.limit?.let { LimitSign(it, shown.over, unit, size = 80.dp) }
         if (shown.speed != null) {
             val over = shown.over
             Surface(
                 shape = Radius.Card,
-                color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                contentColor = if (over) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurface,
-                shadowElevation = 4.dp,
-                modifier = Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface), Radius.Card)
-                    .semantics(mergeDescendants = true) { contentDescription = "${shown.speed} $unit" },
+                color = if (over) RideInk.Over else RideInk.Glass,
+                contentColor = Color.White,
+                modifier = Modifier.width(148.dp).border(BorderStroke(2.dp, if (over) Color.White else RideInk.Line), Radius.Card)
+                    .semantics(mergeDescendants = true) { contentDescription = "$speedLabel ${shown.speed} $unit" },
             ) {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                    Text(stringResource(Res.string.ride_display_chip_speed), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = RideInk.Label))
                     Text(
                         "${shown.speed}",
-                        style = TabularFigures.merge(TextStyle(fontSize = 56.sp, fontWeight = FontWeight.Medium, lineHeight = 60.sp)),
+                        style = TabularFigures.merge(TextStyle(fontSize = 56.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 58.sp)),
                         maxLines = 1,
                     )
-                    Text(unit, style = MaterialTheme.typography.labelLarge)
+                    Text(unit, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = RideInk.Label))
                 }
             }
         } else {
             RideChip(
-                stringResource(Res.string.ride_display_chip_speed), "—", ChipState.UNAVAILABLE,
+                stringResource(Res.string.ride_display_chip_speed), "—", ChipState.UNAVAILABLE, Modifier.width(148.dp),
                 detail = if (gpsLost || speed.state == CockpitState.UNAVAILABLE) stringResource(Res.string.ride_display_no_gps) else null,
-                figureSize = 48,
+                figureSize = 40,
             )
         }
     }
@@ -319,7 +336,7 @@ private fun ArrivalChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier
         durationText(info.remainingSeconds),
         snapshot.remainingM.value?.let { distanceText(it) },
     ).joinToString(" · ")
-    RideChip(label, clock, state, modifier, detail = if (state == ChipState.STALE) seenText(age) else left)
+    RideChip(label, clock, state, modifier.width(170.dp), detail = if (state == ChipState.STALE) seenText(age) else left, figureSize = 38)
 }
 
 @Composable
@@ -336,7 +353,7 @@ private fun NextStopChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifie
     val asOf = localMinutesOfDay() - (if (state == ChipState.STALE) ((age ?: 0L) / 60_000L).toInt() else 0)
     val clock = info.seconds?.let { StopPlan.timeText(NavEta.clockAfter(asOf, it), is24HourClock()) }
     val detail = if (state == ChipState.STALE) seenText(age) else listOfNotNull(distanceText(info.distanceM), clock).joinToString(" · ")
-    RideChip(label, info.name ?: "#${info.number}", state, modifier.widthIn(max = 190.dp), detail = detail, figureSize = 22)
+    RideChip(label, info.name ?: "#${info.number}", state, modifier.width(146.dp), detail = detail, figureSize = 21)
 }
 
 @Composable
@@ -350,8 +367,9 @@ private fun RangeChip(snapshot: CockpitSnapshot, modifier: Modifier = Modifier) 
     }
     val state = range.chipState()
     RideChip(
-        label, distanceText(km * 1000.0), state, modifier,
+        label, distanceText(km * 1000.0), state, modifier.width(150.dp),
         detail = if (state == ChipState.STALE) seenText(range.ageMs(snapshot.atMs)) else null,
+        figureSize = 30, tilde = true,
     )
 }
 
@@ -373,18 +391,36 @@ private fun GroupChip(snapshot: CockpitSnapshot, onClick: () -> Unit, modifier: 
     // The one chip that can be touched besides Change and Menu: it opens the compact panel.
     RideChip(
         label, "${info.total}", state,
-        modifier.heightIn(min = RideTouch).clickable(role = Role.Button, onClickLabel = stringResource(Res.string.ride_display_group_riders, info.total), onClick = onClick),
-        detail = detail, figureSize = 32,
+        modifier.width(170.dp).heightIn(min = RideTouch).clickable(role = Role.Button, onClickLabel = stringResource(Res.string.ride_display_group_riders, info.total), onClick = onClick),
+        detail = detail, figureSize = 44,
     )
 }
 
-/** GPS lost (#638): said in words, under the banner, with when the last position was known. */
+/** A small status pill under the banner (design 13): glass, 2 dp line, 14 sp bold. Not touchable. */
+@Composable
+private fun StatusPill(text: String, modifier: Modifier = Modifier, dot: Color? = null) {
+    Row(
+        modifier.height(32.dp).background(RideInk.Glass, CircleShape).border(BorderStroke(2.dp, RideInk.Line), CircleShape).padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (dot != null) Box(Modifier.size(10.dp).background(dot, CircleShape))
+        Text(text, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White), maxLines = 1)
+    }
+}
+
+/**
+ * GPS under the banner (#638): a small "GPS" pill while the signal is good; when it is lost, the
+ * words and when the last position was known (never only a colour), as before.
+ */
 @Composable
 internal fun GpsLostPill(session: NavigationSession, snapshot: CockpitSnapshot, modifier: Modifier = Modifier) {
     if (session.update == null || session.paused || session.permission == false) return
     val age = session.fixAgeMs() ?: return
     // The snapshot ticks once a second (five with the saver), which also re-evaluates this.
-    if (snapshot.atMs == 0L || age <= CockpitRegistry.GPS_MAX_AGE_MS) return
+    if (snapshot.atMs == 0L || age <= CockpitRegistry.GPS_MAX_AGE_MS) {
+        StatusPill("GPS", modifier, dot = Color(0xFF7BD88F))
+        return
+    }
     Surface(
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -410,6 +446,8 @@ fun BoxScope.RideDisplayLayer(
     profile: RideDisplayProfile,
     landscape: Boolean,
     gpsLost: Boolean,
+    /** Height of the screen area: the stop and range chips sit at the design's fractions of it. */
+    height: androidx.compose.ui.unit.Dp,
     onChange: () -> Unit,
     onMenu: () -> Unit,
     onGroup: () -> Unit,
@@ -418,28 +456,30 @@ fun BoxScope.RideDisplayLayer(
 ) {
     val items = RideDisplayLayout.items(profile, snapshot)
     val controlsWidth = if (landscape) Modifier.width(320.dp) else Modifier.fillMaxWidth()
+    val bottomRoom = RideTouch + 16.dp
     Column(
-        Modifier.align(Alignment.BottomStart).padding(bottom = RideTouch + 12.dp),
+        Modifier.align(Alignment.BottomStart).padding(bottom = bottomRoom),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (RideDisplayItem.SPEED in items) SpeedChip(snapshot, gpsLost)
     }
     Column(
-        Modifier.align(Alignment.BottomEnd).padding(bottom = RideTouch + 12.dp),
+        Modifier.align(Alignment.BottomEnd).padding(bottom = bottomRoom),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.End,
     ) {
         if (RideDisplayItem.GROUP in items) GroupChip(snapshot, onGroup)
-        if (RideDisplayItem.RANGE in items) RangeChip(snapshot)
-        if (RideDisplayItem.NEXT_STOP in items) NextStopChip(snapshot)
         if (RideDisplayItem.ARRIVAL in items) ArrivalChip(snapshot)
     }
+    // The corridor in front of the arrow stays free: the stop chip is on the left, the range on the right.
+    if (RideDisplayItem.NEXT_STOP in items) NextStopChip(snapshot, Modifier.align(Alignment.TopStart).offset(y = height * 0.34f))
+    if (RideDisplayItem.RANGE in items) RangeChip(snapshot, Modifier.align(Alignment.TopEnd).offset(y = height * 0.47f))
     Column(
         Modifier.align(if (landscape) Alignment.BottomEnd else Alignment.BottomStart).then(controlsWidth),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (onRecenter != null) {
-            Button(onClick = onRecenter, Modifier.heightIn(min = RideTouch).align(Alignment.End), shape = Radius.Control) {
+            Button(onClick = onRecenter, Modifier.heightIn(min = RideTouch).align(Alignment.End), shape = Radius.Card) {
                 Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
             }
         }
@@ -447,20 +487,31 @@ fun BoxScope.RideDisplayLayer(
             val name = stringResource(profile.nameRes())
             val label = stringResource(Res.string.ride_display_change, name)
             val description = stringResource(Res.string.ride_display_change_desc, name)
-            FilledTonalButton(
-                onClick = onChange,
-                modifier = Modifier.weight(1f).heightIn(min = RideTouch).semantics { contentDescription = description },
-                shape = Radius.Control,
-            ) { Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            FilledTonalIconButton(onClick = onMenu, modifier = Modifier.size(RideTouch), shape = Radius.Control) {
-                Icon(AppIcons.More, contentDescription = stringResource(Res.string.ride_display_menu))
+            RideButton(onClick = onChange, accent = true, modifier = Modifier.weight(1f).semantics { contentDescription = description }) {
+                Text(label, style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            RideButton(onClick = onMenu, accent = false, modifier = Modifier.size(RideTouch)) {
+                Icon(AppIcons.More, contentDescription = stringResource(Res.string.ride_display_menu), tint = Color.White)
             }
         }
     }
 }
 
+/** The two bottom buttons of the design: 64 dp high, dark, a 2 dp line (orange for "Change"). */
+@Composable
+private fun RideButton(onClick: () -> Unit, accent: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(
+        modifier.heightIn(min = RideTouch)
+            .background(RideInk.Button, Radius.Card)
+            .border(BorderStroke(2.dp, if (accent) RideInk.Accent else RideInk.Line), Radius.Card)
+            .clip(Radius.Card)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
 /**
- * "Change": three or four big choices and the Classic navigation switch (#639). Choosing a
+ * "Change": three or four big choices (#639). Choosing a
  * profile applies it at once and closes the sheet; nothing here touches the navigation.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -469,7 +520,6 @@ internal fun RideProfileSheet(
     profile: RideDisplayProfile,
     groupActive: Boolean,
     onProfile: (RideDisplayProfile) -> Unit,
-    onClassic: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -489,31 +539,13 @@ internal fun RideProfileSheet(
                 if (selected) Button(onClick = { onProfile(p) }, modifier = mod, shape = Radius.Control, content = content)
                 else FilledTonalButton(onClick = { onProfile(p) }, modifier = mod, shape = Radius.Control, content = content)
             }
-            SwitchRow(stringResource(Res.string.ride_display_classic), stringResource(Res.string.ride_display_classic_note), checked = false, onChecked = { onClassic() })
         }
-    }
-}
-
-@Composable
-private fun SwitchRow(title: String, note: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = RideTouch)
-            .clickable(role = Role.Switch) { onChecked(!checked) }
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(note, style = MaterialTheme.typography.bodyMedium)
-        }
-        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
 /**
- * "Menu" (#616): what the scattered buttons of the classic screen were, in one place: route and
- * recenter, voice, mute, group and exit. Big rows, no typing.
+ * "Menu" (#616): the buttons that are not on the map, in one place: route and
+ * recenter, voice, mute, skip stop, group and exit. Big rows, no typing.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -528,7 +560,8 @@ internal fun RideMenuSheet(
     onMute: () -> Unit,
     onVoice: () -> Unit,
     onGroupMenu: () -> Unit,
-    onClassic: () -> Unit,
+    /** Skips the next stop (null when there is none, or while the route is being recalculated). */
+    onSkipStop: (() -> Unit)?,
     onExit: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -546,11 +579,13 @@ internal fun RideMenuSheet(
                 Icon(AppIcons.Mic, contentDescription = null, tint = if (listening) MaterialTheme.colorScheme.error else androidx.compose.material3.LocalContentColor.current)
                 Text(stringResource(Res.string.voice_button), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
             }
+            if (onSkipStop != null) FilledTonalButton(onClick = onSkipStop, modifier = row, shape = Radius.Control) {
+                Text(stringResource(Res.string.nav_skip_stop), style = MaterialTheme.typography.titleMedium)
+            }
             if (groupMenu) FilledTonalButton(onClick = onGroupMenu, modifier = row, shape = Radius.Control) {
                 Icon(AppIcons.Group, contentDescription = null)
                 Text(stringResource(Res.string.live_menu_label), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium)
             }
-            SwitchRow(stringResource(Res.string.ride_display_classic), stringResource(Res.string.ride_display_classic_note), checked = false, onChecked = { onClassic() })
             Button(
                 onClick = onExit,
                 modifier = row,
@@ -641,10 +676,10 @@ fun RideMusicBubble(
             }
         }
     }
-    val ring = if (info.isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+    val ring = if (info.isPlaying) RideInk.Accent else RideInk.Line
     if (!fold.expanded) {
         Box(
-            modifier.size(RideBubble).border(BorderStroke(3.dp, ring), CircleShape).padding(3.dp).clip(CircleShape).combinedClickable(
+            modifier.size(RideBubble).background(RideInk.Button, CircleShape).border(BorderStroke(3.dp, ring), CircleShape).padding(3.dp).clip(CircleShape).combinedClickable(
                 onClickLabel = stringResource(Res.string.now_playing_controls_show),
                 onLongClickLabel = stringResource(Res.string.now_playing_controls_hide),
                 role = Role.Button,
@@ -662,33 +697,37 @@ fun RideMusicBubble(
                 }
             }
         },
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = 4.dp,
+        shape = RoundedCornerShape(20.dp),
+        color = Color(0xF00E0D0B),
+        contentColor = Color.White,
+        border = BorderStroke(2.dp, RideInk.Accent),
     ) {
-        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(Res.string.now_playing_controls_reduce), role = Role.Button) { fold = fold.folded() },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                cover(40.dp)
+                cover(44.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(info.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    info.artist?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    Text(info.title, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    info.artist?.let { Text(it, style = TextStyle(fontSize = 13.sp, color = RideInk.Label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
+                OutlinedButton(
                     onClick = { fold = fold.touched(); onToggle() }, enabled = info.canToggle,
-                    modifier = Modifier.size(RideTouch), shape = CircleShape,
+                    modifier = Modifier.weight(1f).height(RideTouch), shape = Radius.Card,
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = RideInk.Button, contentColor = Color.White),
+                    border = BorderStroke(2.dp, RideInk.Accent),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                 ) {
                     Icon(if (info.isPlaying) AppIcons.Pause else AppIcons.Play, contentDescription = if (info.isPlaying) pauseLabel else playLabel)
                 }
-                Button(
+                OutlinedButton(
                     onClick = { fold = fold.touched(); onNext() }, enabled = info.canSkipNext,
-                    modifier = Modifier.size(RideTouch), shape = CircleShape,
+                    modifier = Modifier.weight(1f).height(RideTouch), shape = Radius.Card,
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = RideInk.Button, contentColor = Color.White),
+                    border = BorderStroke(2.dp, RideInk.Line),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                 ) { Text("⏭", Modifier.semantics { contentDescription = nextLabel }, style = MaterialTheme.typography.titleLarge) }
             }

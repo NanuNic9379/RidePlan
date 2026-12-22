@@ -2308,10 +2308,8 @@
     <string name="whats_new_767_odometer">You can now count km on the odometer of your default bike without saving any ride: the odometer always counts while it is on. The old \u201cOdometer only\u201d setting is gone. Find both switches in Settings, under \u201cWhile riding\u201d.</string>
     <!-- Ride Display (#638) -->
     <string name="ride_display_title">Ride Display</string>
-    <string name="ride_display_note">Navigation with a few large figures over the full map, for a phone on the handlebar. Pick a profile (Essential, Touring, Sport, Group) and change it while riding: navigation, voice and recording never stop. Off = the classic navigation screen, one tap away from the Change button.</string>
+    <string name="ride_display_note">Navigation with a few large figures over the full map, for a phone on the handlebar. Pick a profile (Essential, Touring, Sport, Group); you can also change it while riding with the Change button: navigation, voice and recording never stop.</string>
     <string name="settings_syn_ride_display">cockpit, dashboard, large figures, speed, handlebar, profile, widgets</string>
-    <string name="ride_display_default_profile">Ride Display profile</string>
-    <string name="ride_display_default_profile_note">The profile the Ride Display uses. You can change it while riding with the Change button.</string>
     <string name="ride_display_profile_essential">Essential</string>
     <string name="ride_display_profile_touring">Touring</string>
     <string name="ride_display_profile_sport">Sport</string>
@@ -2324,8 +2322,6 @@
     <string name="ride_display_change_desc">Change profile. Now: %1$s</string>
     <string name="ride_display_sheet_title">Ride Display profile</string>
     <string name="ride_display_sheet_hint">Navigation continues: only what you see changes.</string>
-    <string name="ride_display_classic">Classic navigation</string>
-    <string name="ride_display_classic_note">The familiar view with all the buttons</string>
     <string name="ride_display_menu">Menu</string>
     <string name="ride_display_menu_title">Navigation menu</string>
     <string name="ride_display_chip_speed">Speed</string>
@@ -2345,8 +2341,8 @@
     <string name="ride_display_group_menu">Group menu</string>
     <string name="ride_display_cover">Album cover</string>
     <string name="tour_ride_display_title">Ride Display</string>
-    <string name="tour_ride_display_text">A calmer navigation screen: the map stays full, with a few large figures at the edges. Pick Essential, Touring, Sport or Group (during a group ride) with the Change button, even while riding: navigation and recording never stop. Turn it on in Settings, Riding, Ride Display; “Classic navigation” in the Change sheet brings back the old screen.</string>
-    <string name="whats_new_780_ride_display">New Ride Display: a calmer navigation screen with the map at full size and a few large figures at the edges, with Essential, Touring, Sport and Group profiles you can change while riding. It is off until you turn it on in Settings, under “Riding”; “Classic navigation” in its Change sheet goes back to the usual screen in one tap.</string>
+    <string name="tour_ride_display_text">A calmer navigation screen: the map stays full, with a few large figures at the edges. Pick Essential, Touring, Sport or Group (during a group ride) with the Change button, even while riding: navigation and recording never stop. The default profile is in Settings, Riding, Ride Display; mute, voice, skip stop, group and end are in the menu button.</string>
+    <string name="whats_new_780_ride_display">The navigation screen is now the Ride Display: the map at full size and a few large figures at the edges, with Essential, Touring, Sport and Group profiles you can change while riding. Mute, voice, skip stop, group and end are in its menu; the old layout is gone.</string>
     <string name="opening_animation_title">Opening animation</string>
     <string name="opening_animation_text">A short animation of the RidePlan logo when the app starts from its icon. Tap it to skip. It never plays when you come back to the app, open a link or while navigating.</string>
     <string name="settings_syn_opening_animation">intro, splash, start, logo, animation</string>

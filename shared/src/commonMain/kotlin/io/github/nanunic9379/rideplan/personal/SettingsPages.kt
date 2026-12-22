@@ -111,8 +111,6 @@ import io.github.nanunic9379.rideplan.resources.battery_saver_auto
 import io.github.nanunic9379.rideplan.resources.battery_saver_note
 import io.github.nanunic9379.rideplan.resources.battery_saver_off
 import io.github.nanunic9379.rideplan.resources.battery_saver_on
-import io.github.nanunic9379.rideplan.resources.ride_display_default_profile
-import io.github.nanunic9379.rideplan.resources.ride_display_default_profile_note
 import io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile
 import io.github.nanunic9379.rideplan.nav.rideDisplayProfileName
 import io.github.nanunic9379.rideplan.resources.auto_recenter_text
@@ -623,21 +621,12 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
             saverChoices.indexOf(s.batterySaver).coerceAtLeast(0),
         ) { i -> store.editSettings { copy(batterySaver = saverChoices[i]) } }
         SettingDivider()
-        SettingRow(
+        val rideProfiles = listOf(RideDisplayProfile.ESSENTIAL, RideDisplayProfile.TOURING, RideDisplayProfile.SPORT)
+        ChoiceSettingRow(
             SettingEntries.RideDisplay,
-            checked = s.rideDisplayEnabled,
-            onChecked = { v -> store.editSettings { copy(rideDisplayEnabled = v) } },
-        )
-        if (s.rideDisplayEnabled) {
-            SettingDivider()
-            val profiles = listOf(RideDisplayProfile.ESSENTIAL, RideDisplayProfile.TOURING, RideDisplayProfile.SPORT)
-            ChoiceSettingRow(
-                stringResource(Res.string.ride_display_default_profile),
-                profiles.map { rideDisplayProfileName(it) },
-                profiles.indexOf(RideDisplayProfile.fromId(s.rideDisplayProfile)).coerceAtLeast(0),
-                note = stringResource(Res.string.ride_display_default_profile_note),
-            ) { i -> store.editSettings { copy(rideDisplayProfile = profiles[i].id) } }
-        }
+            rideProfiles.map { rideDisplayProfileName(it) },
+            rideProfiles.indexOf(RideDisplayProfile.fromId(s.rideDisplayProfile)).coerceAtLeast(0),
+        ) { i -> store.editSettings { copy(rideDisplayProfile = rideProfiles[i].id) } }
         if (platform?.pictureInPictureAvailable == true) {
             SettingDivider()
             SettingRow(

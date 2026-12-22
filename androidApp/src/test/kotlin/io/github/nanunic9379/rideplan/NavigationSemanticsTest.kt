@@ -36,7 +36,7 @@ class NavigationSemanticsTest {
     fun theNextManeuverIsALiveRegion() {
         composeRule.setContent {
             RidePlanTheme(dark = false) {
-                TurnBanner(TurnSign.RIGHT, "350 m", "Turn right onto Via Roma", then = null, expanded = true, onToggle = {})
+                TurnBanner(TurnSign.RIGHT, "350 m", "Turn right onto Via Roma", then = null)
             }
         }
         val node = composeRule.onNode(hasText("Turn right onto Via Roma")).fetchSemanticsNode()

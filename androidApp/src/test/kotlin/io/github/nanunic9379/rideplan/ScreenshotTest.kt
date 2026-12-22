@@ -20,7 +20,26 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.nanunic9379.rideplan.cockpit.CockpitInput
+import io.github.nanunic9379.rideplan.cockpit.CockpitSnapshotProvider
+import io.github.nanunic9379.rideplan.cockpit.NavInput
+import io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile
+import io.github.nanunic9379.rideplan.live.FriendView
+import io.github.nanunic9379.rideplan.nav.NavUpdate
+import io.github.nanunic9379.rideplan.nav.PlacedManeuver
+import io.github.nanunic9379.rideplan.nav.RideDisplayLayer
+import io.github.nanunic9379.rideplan.nav.RideMusicBubble
+import io.github.nanunic9379.rideplan.nav.StopMark
 import io.github.nanunic9379.rideplan.nav.TurnBanner
+import io.github.nanunic9379.rideplan.nav.NowPlayingInfo
+import androidx.compose.foundation.layout.fillMaxSize
+import io.github.nanunic9379.rideplan.route.Maneuver
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PlanDraft
 import io.github.nanunic9379.rideplan.ride.PlanTopBar
@@ -63,7 +82,43 @@ abstract class ScreenshotCases {
 
     @Test
     fun turnBanner() = variants("turn-banner") {
-        TurnBanner(TurnSign.RIGHT, "350 m", "Turn right onto Via Roma", then = null, expanded = true, onToggle = {})
+        TurnBanner(TurnSign.RIGHT, "350 m", "Turn right onto Via Roma", then = null)
+    }
+
+    /** The Ride Display on a phone-sized dark "map": the banner, the chips, the music bubble (design "Ride Display esploso"). */
+    @Test
+    fun rideDisplay() {
+        val turn = Maneuver(10, "Turn right.", 30, 50, km = 2.0, seconds = 200.0, verbalAlert = "Turn right.")
+        val update = NavUpdate(
+            position = LatLon(45.0, 9.0), onRoute = true, offRoute = false, offsetM = 0.0, alongM = 1000.0, remainingM = 18_000.0,
+            remainingSeconds = 2880.0, next = PlacedManeuver(1, turn, 1300.0), distanceToNextM = 300.0, then = null,
+            speedMps = 62 / 3.6, speedLimitKmh = 70, bearing = 0.0, announcements = emptyList(), reroute = false, finished = false, lastArrival = null,
+        )
+        val stop = StopMark(1, Stop("Bar Alpina", LatLon(45.1, 9.0)), 8000.0, arrival = true, finish = false)
+        val nav = NavInput(update = update, fixAgeMs = 0L, nextStop = stop, nextStopSeconds = 420.0, pauseMinutes = 0, rangeLeftKm = 140.0, paused = false)
+        val friends = listOf(FriendView("a", "Anna", LatLon(45.0, 9.0), 70, stopped = false, ageMs = 1_000L, stale = false, straightM = 100.0, gapM = 100.0))
+        val touring = CockpitSnapshotProvider.build(CockpitInput(10_000L, nav))
+        val group = CockpitSnapshotProvider.build(CockpitInput(10_000L, nav, friends = friends))
+        var profile by mutableStateOf(RideDisplayProfile.TOURING)
+        composeRule.setContent {
+            RidePlanTheme(dark = true) {
+                Box(Modifier.size(411.dp, 891.dp).background(Color(0xFF111111))) {
+                    Box(Modifier.fillMaxWidth().padding(8.dp)) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma") }
+                    Box(Modifier.fillMaxSize().padding(8.dp)) {
+                        RideMusicBubble(NowPlayingInfo("Song", "Artist", isPlaying = true), spin = false, onToggle = {}, onNext = {}, onHide = {}, modifier = Modifier.align(Alignment.TopStart).offset(y = 150.dp))
+                        RideDisplayLayer(
+                            if (profile == RideDisplayProfile.GROUP) group else touring, profile, landscape = false, gpsLost = false, height = 875.dp,
+                            onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null,
+                        )
+                    }
+                }
+            }
+        }
+        for ((name, p) in listOf("touring" to RideDisplayProfile.TOURING, "group" to RideDisplayProfile.GROUP)) {
+            profile = p
+            composeRule.waitForIdle()
+            composeRule.onRoot().captureRoboImage("src/test/screenshots/ride-display-$name-$lang.png", TOLERANCE)
+        }
     }
 
     @Test

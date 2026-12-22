@@ -292,109 +292,6 @@ private object NavColors {
 private val ButtonHeight = 64.dp
 
 /**
- * The now playing bubble (#431): a round icon until tapped, then the track and its controls, which
- * fold back to the icon [NOW_PLAYING_COLLAPSE_MS] after the last touch or with the fold button.
- * A long press on the icon calls [onHide] (until the next track, see [NowPlayingHide]).
- * Public so :androidApp tests can drive it.
- */
-@Composable
-fun NowPlayingBubble(
-    info: NowPlayingInfo,
-    onToggle: () -> Unit,
-    onNext: () -> Unit,
-    onHide: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val playLabel = stringResource(Res.string.now_playing_controls_play)
-    val pauseLabel = stringResource(Res.string.now_playing_controls_pause)
-    val nextLabel = stringResource(Res.string.now_playing_controls_next)
-    var fold by remember { mutableStateOf(NowPlayingFold()) }
-    // Each touch is a new value, so the wait starts again; it ends folded whatever the time says (see NowPlayingFold).
-    LaunchedEffect(fold) {
-        if (!fold.expanded) return@LaunchedEffect
-        delay(NOW_PLAYING_COLLAPSE_MS)
-        fold = fold.folded()
-    }
-    if (!fold.expanded) {
-        Surface(
-            modifier = modifier.size(56.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 4.dp,
-        ) {
-            Box(
-                Modifier.fillMaxSize().clip(CircleShape).combinedClickable(
-                    onClickLabel = stringResource(Res.string.now_playing_controls_show),
-                    onLongClickLabel = stringResource(Res.string.now_playing_controls_hide),
-                    role = Role.Button,
-                    onLongClick = onHide,
-                    onClick = { fold = fold.touched() },
-                ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(AppIcons.MusicNote, contentDescription = stringResource(Res.string.now_playing_controls_show))
-            }
-        }
-        return
-    }
-    Surface(
-        modifier = modifier.widthIn(max = 340.dp).pointerInput(Unit) {
-            // Any touch on the open controls, a drag included, restarts the wait.
-            awaitPointerEventScope {
-                while (true) {
-                    if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) fold = fold.touched()
-                }
-            }
-        },
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 4.dp,
-    ) {
-        Row(
-            Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                listOfNotNull(info.title, info.artist?.takeIf { it.isNotBlank() }).joinToString(" · "),
-                Modifier.widthIn(max = 140.dp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Button(
-                onClick = { fold = fold.touched(); onToggle() },
-                enabled = info.canToggle,
-                modifier = Modifier.size(ButtonHeight),
-                shape = CircleShape,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-            ) {
-                Text(
-                    if (info.isPlaying) "Ⅱ" else "▶",
-                    Modifier.semantics { contentDescription = if (info.isPlaying) pauseLabel else playLabel },
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
-            Button(
-                onClick = { fold = fold.touched(); onNext() },
-                enabled = info.canSkipNext,
-                modifier = Modifier.size(ButtonHeight),
-                shape = CircleShape,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-            ) {
-                Text("⏭", Modifier.semantics { contentDescription = nextLabel }, style = MaterialTheme.typography.titleLarge)
-            }
-            // Folds back to the round icon, which sits at this end of the screen.
-            IconButton(onClick = { fold = fold.folded() }, modifier = Modifier.size(ButtonHeight)) {
-                Icon(AppIcons.Chevron, contentDescription = stringResource(Res.string.now_playing_controls_reduce))
-            }
-        }
-    }
-}
-
-/**
  * Turn-by-turn navigation of [ride] (#5): the map follows you and turns with the road, the
  * banner shows the next maneuver, the voice announces it. Location is used only while
  * navigating, also with the screen off or another app open (#65), with an ongoing notification.
@@ -467,14 +364,11 @@ fun NavigationScreen(
     onNearbyBluetooth: (Boolean) -> Unit = {},
     /** Battery saver (#172): off, automatic at low battery, or always. */
     batterySaver: io.github.nanunic9379.rideplan.profile.BatterySaverMode = io.github.nanunic9379.rideplan.profile.BatterySaverMode.OFF,
-    /** The app is in the small floating window (#439): only the next turn is shown, the rest keeps running. */
-    /** Ride Display (#638): few large figures over the full map. Off = the classic screen, unchanged. */
-    rideDisplay: Boolean = false,
+    /** Ride Display (#638): few large figures over the full map. It is the navigation screen. */
     rideDisplayProfile: io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile = io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile.ESSENTIAL,
     /** The rider chose another profile (#639): only a setting changes, never the navigation. */
     onRideDisplayProfile: (io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile) -> Unit = {},
-    /** "Classic navigation" switch of the profile sheet and the menu. */
-    onRideDisplay: (Boolean) -> Unit = {},
+    /** The app is in the small floating window (#439): only the next turn is shown, the rest keeps running. */
     inPictureInPicture: Boolean = false,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
@@ -596,7 +490,7 @@ fun NavigationScreen(
     )
     // Ride Display (#638): the data layer is built only while it is on and the app is not in the small window.
     val groupActive = shareHub != null || friends != null
-    val rideOn = rideDisplay && !inPictureInPicture
+    val rideOn = !inPictureInPicture
     val rideProfile = io.github.nanunic9379.rideplan.cockpit.RideDisplayLayout.effective(rideDisplayProfile, groupActive)
     val cockpit = rememberCockpitSnapshot(session, defaultBike ?: bikes.firstOrNull(), friends?.friends, active = rideOn)
     var profileSheet by remember { mutableStateOf(false) }
@@ -648,7 +542,6 @@ fun NavigationScreen(
     // Set by "Route": the whole ride is framed once the follow loop below has stopped,
     // otherwise its per-frame camera updates would cancel the animation straight away.
     var overview by remember { mutableStateOf(false) }
-    var maneuverExpanded by remember { mutableStateOf(false) }
     // Set by a tap on a friend in the list (#200): that friend and you are framed once.
     var focus by remember { mutableStateOf<List<LatLon>?>(null) }
     LaunchedEffect(state) {
@@ -720,7 +613,6 @@ fun NavigationScreen(
     // A long press on the round icon hides it until the next track (#431); Settings turns it off for good.
     var nowPlayingHide by remember(ride) { mutableStateOf(NowPlayingHide()) }
     val density = LocalDensity.current
-    var mediaOffset by remember(ride, density) { mutableStateOf(Offset(0f, with(density) { 168.dp.toPx() })) }
     Box(Modifier.fillMaxSize()) {
         // Scale bar and compass below the manoeuvre banner instead of over it (#300).
         MaplibreMap(
@@ -740,14 +632,13 @@ fun NavigationScreen(
         CapFontScale(TextScale.NAVIGATION_MAX) { BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
             // Landscape: banner and bar on the left, the road stays visible on the right.
             val panel = if (maxWidth > maxHeight) Modifier.width(380.dp) else Modifier.fillMaxWidth()
-            var barHeight by remember { mutableStateOf(0.dp) }
-            val bannerRoom = (maxHeight - barHeight - 8.dp).coerceAtLeast(maxHeight * 0.4f)
+            val bannerRoom = (maxHeight - 8.dp).coerceAtLeast(maxHeight * 0.4f)
             val bannerFit = if (shareHeight) Modifier.heightIn(max = bannerRoom).verticalScroll(rememberScrollState()) else Modifier
             val navWarnings = remember { NavWarnings() }
             CompositionLocalProvider(LocalNavWarnings provides navWarnings) {
             Column(Modifier.align(Alignment.TopStart).then(panel).then(bannerFit)) {
-                Banner(session, onExit, maneuverExpanded, { maneuverExpanded = !maneuverExpanded }, calm = rideOn)
-                if (rideOn) GpsLostPill(session, cockpit, Modifier.padding(top = 6.dp))
+                Banner(session, onExit)
+                GpsLostPill(session, cockpit, Modifier.padding(top = 6.dp))
                 // While riding only calm fades (#463): nothing slides or grows under the rider's eye.
                 AnimatedVisibility(session.breakReminderDue, enter = Motion.calmIn, exit = Motion.calmOut) {
                     NavWarningSlot(NavWarning.BREAK) {
@@ -812,80 +703,27 @@ fun NavigationScreen(
             }
             }
             if (nowPlayingEnabled && nowPlaying != null && nowPlayingHide.shows(nowPlaying)) {
-                if (rideOn) RideMusicBubble(
+                RideMusicBubble(
                     info = nowPlaying,
                     spin = !Motion.reduced && !session.saving,
                     onToggle = platform::toggleNowPlaying,
                     onNext = platform::skipNowPlaying,
                     onHide = { nowPlayingHide = nowPlayingHide.hide(nowPlaying) },
                     // Fixed at the left (#616): not draggable, clear of the route that climbs from the arrow.
-                    modifier = Modifier.align(Alignment.CenterStart),
-                ) else NowPlayingBubble(
-                    info = nowPlaying,
-                    onToggle = platform::toggleNowPlaying,
-                    onNext = platform::skipNowPlaying,
-                    onHide = { nowPlayingHide = nowPlayingHide.hide(nowPlaying) },
-                    modifier = Modifier.align(Alignment.TopEnd)
-                        .offset { IntOffset(mediaOffset.x.toInt(), mediaOffset.y.toInt()) }
-                        .pointerInput(maxWidth, maxHeight) {
-                            detectDragGestures { change, drag ->
-                                change.consume()
-                                val minX = -(maxWidth.toPx() - 64f).coerceAtLeast(0f)
-                                val maxY = (maxHeight.toPx() - 156.dp.toPx()).coerceAtLeast(0f)
-                                mediaOffset = Offset(
-                                    (mediaOffset.x + drag.x).coerceIn(minX, 0f),
-                                    (mediaOffset.y + drag.y).coerceIn(0f, maxY),
-                                )
-                            }
-                        },
+                    modifier = Modifier.align(Alignment.TopStart).offset(y = maxHeight * 0.17f),
                 )
             }
             if (rideOn) RideDisplayLayer(
                 snapshot = cockpit,
                 profile = rideProfile,
                 landscape = maxWidth > maxHeight,
+                height = maxHeight,
                 gpsLost = (session.fixAgeMs() ?: 0L) > io.github.nanunic9379.rideplan.cockpit.CockpitRegistry.GPS_MAX_AGE_MS,
                 onChange = { profileSheet = true },
                 onMenu = { menuSheet = true },
                 onGroup = { groupPanel = true },
                 onRecenter = if (follow) null else ({ overview = false; focus = null; everyone = false; follow = true }),
-            ) else Column(
-                Modifier.align(Alignment.BottomStart).then(panel).then(
-                    if (shareHeight) Modifier
-                        .heightIn(max = maxHeight * 0.6f)
-                        .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
-                        .verticalScroll(rememberScrollState(), reverseScrolling = true)
-                    else Modifier,
-                ),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalAlignment = Alignment.End,
-            ) {
-                val groupMenu = shareHub != null || friends != null
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (groupMenu) GroupMenuButton(
-                        riders = friends?.friends?.size ?: 0,
-                        sharing = shareHub?.status?.savedId == savedId && shareHub?.status != null,
-                        onClick = { groupMenuOpen = true },
-                    )
-                    if (follow) {
-                        FilledTonalButton(
-                            onClick = {
-                                follow = false
-                                focus = null
-                                everyone = false
-                                overview = true
-                            },
-                            modifier = Modifier.heightIn(min = ButtonHeight),
-                            shape = Radius.Control,
-                        ) { Text(stringResource(Res.string.nav_overview), style = MaterialTheme.typography.titleMedium) }
-                    } else {
-                        Button(onClick = { overview = false; focus = null; everyone = false; follow = true },modifier = Modifier.heightIn(min = ButtonHeight), shape = Radius.Control) {
-                            Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-                }
-                BottomBar(session, { onAskExit(true) }, voiceEnabled && platform.voiceInput != null, Modifier.fillMaxWidth())
-            }
+            )
         } }
         // Over the map, not instead of it: voice, recording and the camera keep running.
         if (inPictureInPicture) PipNavigation(session)
@@ -985,7 +823,6 @@ fun NavigationScreen(
         profile = rideProfile,
         groupActive = groupActive,
         onProfile = { onRideDisplayProfile(it); profileSheet = false },
-        onClassic = { profileSheet = false; onRideDisplay(false) },
         onDismiss = { profileSheet = false },
     )
     if (rideOn && menuSheet) RideMenuSheet(
@@ -1005,7 +842,7 @@ fun NavigationScreen(
         onMute = { menuSheet = false; session.toggleMute() },
         onVoice = { menuSheet = false; session.listen() },
         onGroupMenu = { menuSheet = false; groupMenuOpen = true },
-        onClassic = { menuSheet = false; onRideDisplay(false) },
+        onSkipStop = if (session.navigator.nextStop != null && !session.rerouting) ({ menuSheet = false; session.skipNextStop() }) else null,
         onExit = { menuSheet = false; onAskExit(true) },
         onDismiss = { menuSheet = false },
     )
@@ -1380,7 +1217,7 @@ private fun List<LatLon>.lineGeoJson(): String = if (size >= 2) lineJson(this) e
  * otherwise an arrow and the distance to the nearest point ahead on the track.
  */
 @Composable
-private fun OffTrack(session: NavigationSession, u: NavUpdate, onToggle: () -> Unit, expanded: Boolean) {
+private fun OffTrack(session: NavigationSession, u: NavUpdate) {
     val scheme = MaterialTheme.colorScheme
     val g = session.guideUpdate
     val next = g?.next
@@ -1393,8 +1230,6 @@ private fun OffTrack(session: NavigationSession, u: NavUpdate, onToggle: () -> U
             text = if (last) stringResource(Res.string.nav_rejoin_track) else next.maneuver.instruction,
             street = if (last) null else next.maneuver.streets.firstOrNull(),
             then = g.then,
-            expanded = expanded,
-            onToggle = onToggle,
         )
         return
     }
@@ -1417,9 +1252,7 @@ private fun OffTrack(session: NavigationSession, u: NavUpdate, onToggle: () -> U
  * shrinks on a tap), and the next stop leaves for a chip of its own.
  */
 @Composable
-private fun Banner(session: NavigationSession, onExit: () -> Unit, expandedIn: Boolean, onToggleIn: () -> Unit, calm: Boolean = false) {
-    val expanded = expandedIn && !calm
-    val onToggle = if (calm) ({}) else onToggleIn
+private fun Banner(session: NavigationSession, onExit: () -> Unit) {
     val u = session.update
     val route = session.navigator.route
     val scheme = MaterialTheme.colorScheme
@@ -1436,19 +1269,16 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit, expandedIn: B
         u == null -> Message(stringResource(Res.string.nav_waiting_gps), scheme.surface, scheme.onSurface)
         session.rerouting -> Message(stringResource(Res.string.nav_rerouting), scheme.tertiaryContainer, scheme.onTertiaryContainer)
         u.offRoute && session.rerouteFailed -> Message(stringResource(Res.string.nav_reroute_failed), scheme.errorContainer, scheme.onErrorContainer)
-        u.offRoute && !route.canReroute -> OffTrack(session, u, onToggle, expanded)
-        u.finished -> TurnBanner(TurnSign.ARRIVE, distanceText(u.remainingM), stringResource(Res.string.nav_arrived_title), null, expanded, onToggle, alwaysThen = calm)
+        u.offRoute && !route.canReroute -> OffTrack(session, u)
+        u.finished -> TurnBanner(TurnSign.ARRIVE, distanceText(u.remainingM), stringResource(Res.string.nav_arrived_title), null)
         u.next != null && u.distanceToNextM != null -> TurnBanner(
             sign = u.next.maneuver.sign,
             distance = distanceText(u.distanceToNextM),
             text = u.next.maneuver.instruction,
             street = u.next.maneuver.streets.firstOrNull(),
             then = u.then,
-            expanded = expanded,
-            onToggle = onToggle,
-            alwaysThen = calm,
         )
-        else -> TurnBanner(TurnSign.STRAIGHT, distanceText(u.remainingM), stringResource(Res.string.nav_follow_track), null, expanded, onToggle, alwaysThen = calm)
+        else -> TurnBanner(TurnSign.STRAIGHT, distanceText(u.remainingM), stringResource(Res.string.nav_follow_track), null)
     }
     val arrival = u?.lastArrival
     if (u != null && arrival != null && !arrival.finish && u.alongM - arrival.along < 300) {
@@ -1460,76 +1290,55 @@ private fun Banner(session: NavigationSession, onExit: () -> Unit, expandedIn: B
             )
         }
     }
-    val nextStop = session.navigator.nextStop
-    if (!calm && u != null && nextStop != null) {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-        ) {
-            Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                    Text(nextStop.stop.name ?: stringResource(Res.string.nav_stop_number, nextStop.index + 1), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(distanceText((nextStop.along - u.alongM).coerceAtLeast(0.0)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                // Big enough to hit with gloves on.
-                FilledTonalButton(
-                    onClick = session::skipNextStop,
-                    enabled = !session.rerouting,
-                    modifier = Modifier.padding(vertical = 6.dp).heightIn(min = ButtonHeight),
-                    shape = Radius.Control,
-                ) { Text(stringResource(Res.string.nav_skip_stop)) }
-            }
-        }
-    }
 }
 
-/** Public only so the screenshot tests in :androidApp can render it. */
+/**
+ * The turn banner of the Ride Display (#616, design 1-4): full width, one size and one place, white
+ * with dark text for the most contrast in sunlight. The distance is the biggest figure at the top;
+ * the road to take is one line; the "then" strip is there only when there is a next turn.
+ * Public only so the screenshot tests in :androidApp can render it.
+ */
 @Composable
 fun TurnBanner(
     sign: TurnSign,
     distance: String,
     text: String,
     then: PlacedManeuver?,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    /** Road to take: collapsed, the arrow already says which way, so only the name is shown. */
+    /** Road to take: the arrow already says which way, so only the name is shown. */
     street: String? = null,
-    /** Ride Display (#616): fixed size and place, and the "then" strip is always there when there is one. */
-    alwaysThen: Boolean = false,
 ) {
-    val scheme = MaterialTheme.colorScheme
-    // Dark on light, light on dark: the most contrast in direct sunlight. Orange stays the route's.
-    Surface(color = scheme.inverseSurface, contentColor = scheme.inverseOnSurface, shape = MaterialTheme.shapes.large, shadowElevation = 4.dp, modifier = if (alwaysThen) Modifier else Modifier.clickable(onClick = onToggle)) {
+    val ink = RideBannerInk
+    Surface(color = Color.White, contentColor = ink, shape = Radius.Card, shadowElevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
         Column {
-            Row(Modifier.padding(if (expanded) 12.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TurnArrow(sign, scheme.inverseOnSurface, Modifier.size(if (expanded) 64.dp else 40.dp))
-                Column(Modifier.padding(start = 12.dp)) {
+            Row(Modifier.heightIn(min = 96.dp).padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                TurnArrow(sign, ink, Modifier.size(56.dp))
+                Column(Modifier.padding(start = 16.dp)) {
                     // The distance to the turn rolls down as it changes; the speed below does not,
                     // as a number that moves every second would be harder to read at a glance.
-                    Figure(distance, TextStyle(fontSize = if (expanded) 36.sp else 26.sp, fontWeight = FontWeight.Medium, lineHeight = if (expanded) 40.sp else 30.sp).merge(TabularFigures))
+                    Figure(distance, TextStyle(fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 46.sp).merge(TabularFigures))
                     Text(
-                        if (expanded || street.isNullOrBlank()) text else street,
-                        style = if (expanded) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
-                        maxLines = if (expanded) 3 else 2,
+                        if (street.isNullOrBlank()) text else street,
+                        style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF3A352D)),
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         // TalkBack reads the next maneuver when it changes; the distance is left out as it changes every second (#117).
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
             }
-            if ((expanded || alwaysThen) && then != null) {
-                Surface(color = scheme.inverseOnSurface.copy(alpha = 0.12f), contentColor = scheme.inverseOnSurface) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(Res.string.nav_then), style = MaterialTheme.typography.titleSmall)
-                        TurnArrow(then.maneuver.sign, scheme.inverseOnSurface, Modifier.padding(start = 8.dp).size(28.dp))
+            if (then != null) {
+                Surface(color = Color(0xFFE3DED3), contentColor = ink) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 34.dp).padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(Res.string.nav_then), style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold))
+                        TurnArrow(then.maneuver.sign, ink, Modifier.padding(start = 10.dp).size(24.dp))
                     }
                 }
             }
         }
     }
 }
+
+private val RideBannerInk = Color(0xFF0E0D0B)
 
 @Composable
 private fun Message(text: String, color: Color, content: Color, actions: (@Composable () -> Unit)? = null) {
@@ -1541,119 +1350,25 @@ private fun Message(text: String, color: Color, content: Color, actions: (@Compo
     }
 }
 
-/** Speed, what is left to the finish, mute and exit. */
-@Composable
-private fun BottomBar(session: NavigationSession, onExit: () -> Unit, voice: Boolean, modifier: Modifier) {
-    val u = session.update
-    Surface(modifier, shape = MaterialTheme.shapes.large, shadowElevation = 4.dp) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (u != null) {
-                val units = LocalUnits.current
-                val shown = speedShown(u.speedMps, u.speedLimitKmh, units)
-                val nowMin = localMinutesOfDay()
-                val h24 = is24HourClock()
-                val nextMark = session.navigator.nextStop
-                val nextSeconds = nextMark?.let { session.navigator.secondsBetween(u.alongM, it.along) }
-                if (nextMark != null) {
-                    val eta = nextSeconds?.let { NavEta.clockAfter(nowMin, it) }
-                    val planned = nextMark.stop.plan?.time
-                    val status = if (eta != null) NavEta.status(eta, planned) else NavEta.Status.NONE
-                    val statusColor = when (status) {
-                        NavEta.Status.LATE -> MaterialTheme.colorScheme.error
-                        NavEta.Status.EARLY -> NavColors.Early
-                        else -> MaterialTheme.colorScheme.onSurface
-                    }
-                    val name = nextMark.stop.name ?: stringResource(Res.string.nav_stop_number, nextMark.index + 1)
-                    val distance = distanceText((nextMark.along - u.alongM).coerceAtLeast(0.0))
-                    val clock = eta?.let { StopPlan.timeText(it, h24) }
-                    val plan = planned?.let { stringResource(Res.string.nav_eta_plan, StopPlan.timeText(it, h24)) }
-                    val delta = if (eta != null) NavEta.deltaText(eta, planned) else null
-                    val planPart = plan?.let { p -> "($p" + (delta?.let { " · $it min" } ?: "") + ")" }
-                    Text(
-                        listOfNotNull(name, distance, clock, planPart).joinToString(" · "),
-                        style = MaterialTheme.typography.titleMedium.merge(TabularFigures),
-                        color = statusColor,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                val unit = stringResource(if (units == Units.MILES) Res.string.nav_speed_mph else Res.string.nav_speed_kmh)
-                val speedColor by animateColorAsState(
-                    if (shown.over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                    Motion.feedback(),
-                    label = "speed",
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column {
-                        Figure(
-                            shown.speed?.toString() ?: "–",
-                            style = TabularFigures.merge(TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Medium, lineHeight = 36.sp)),
-                            color = speedColor,
-                        )
-                        Text(unit, style = MaterialTheme.typography.labelMedium)
-                    }
-                    shown.limit?.let { limit ->
-                        Spacer(Modifier.width(12.dp))
-                        LimitSign(limit, shown.over, unit)
-                    }
-                    Spacer(Modifier.width(20.dp))
-                    Column(Modifier.weight(1f)) {
-                        val parts = listOfNotNull(distanceText(u.remainingM), u.remainingSeconds?.let { durationText(it) })
-                        Text(parts.joinToString(" · "), style = MaterialTheme.typography.titleLarge.merge(TabularFigures))
-                        val finishClock = u.remainingSeconds?.let {
-                            StopPlan.timeText(NavEta.finishClock(nowMin, it, NavEta.pauseMinutes(session.navigator.upcomingStops)), h24)
-                        }
-                        Text(
-                            if (finishClock != null) stringResource(Res.string.nav_to_finish_at, finishClock) else stringResource(Res.string.nav_to_finish),
-                            style = MaterialTheme.typography.labelLarge.merge(TabularFigures),
-                        )
-                    }
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = session::toggleMute, Modifier.weight(1f).heightIn(min = ButtonHeight), shape = Radius.Control) {
-                    Text(stringResource(if (session.muted) Res.string.nav_unmute else Res.string.nav_mute), style = MaterialTheme.typography.titleMedium)
-                }
-                if (voice) {
-                    val label = stringResource(if (session.listening) Res.string.voice_listening else Res.string.voice_button)
-                    FilledTonalIconButton(
-                        onClick = session::listen,
-                        modifier = Modifier.size(ButtonHeight).semantics { contentDescription = label },
-                        shape = Radius.Control,
-                    ) { Icon(AppIcons.Mic, null, tint = if (session.listening) MaterialTheme.colorScheme.error else LocalContentColor.current) }
-                }
-                Button(
-                    onClick = onExit,
-                    modifier = Modifier.weight(1f).heightIn(min = ButtonHeight),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
-                    shape = Radius.Control,
-                ) {
-                    Text(stringResource(Res.string.nav_exit), style = MaterialTheme.typography.titleMedium)
-                }
-            }
-        }
-    }
-}
-
 /** Round speed limit sign (#31); filled red when riding faster than the limit. No sound. */
 @Composable
-internal fun LimitSign(limit: Int, over: Boolean, unit: String) {
+internal fun LimitSign(limit: Int, over: Boolean, unit: String, size: androidx.compose.ui.unit.Dp = 54.dp) {
     val description = stringResource(Res.string.nav_speed_limit, "$limit $unit") +
         if (over) ", " + stringResource(Res.string.nav_speed_over) else ""
     // A road sign has a fixed shape: with large text (#118) the whole sign grows with the text,
     // as far as the navigation overlay lets it (TextScale.NAVIGATION_MAX), so the digits stay inside.
     val grow = LocalDensity.current.fontScale.coerceIn(1f, TextScale.NAVIGATION_MAX)
     Box(
-        Modifier.size(54.dp * grow)
+        Modifier.size(size * grow)
             .background(if (over) NavColors.LimitRing else NavColors.LimitFace, CircleShape)
-            .border(6.dp, NavColors.LimitRing, CircleShape)
+            .border(size * 0.11f, NavColors.LimitRing, CircleShape)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Text(
             "$limit",
             color = if (over) NavColors.LimitOverText else NavColors.LimitText,
-            fontSize = if (limit >= 100) 18.sp else 22.sp,
+            fontSize = (if (limit >= 100) 18 else 22).sp * (size.value / 54f),
             fontWeight = FontWeight.Bold,
             maxLines = 1,
         )

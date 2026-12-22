@@ -102,21 +102,38 @@ class RideDisplayTest {
 
     @Test
     fun theChoiceSurvivesTheProfileFile() {
-        val settings = AppSettings(rideDisplayEnabled = true, rideDisplayProfile = RideDisplayProfile.SPORT.id)
+        val settings = AppSettings(rideDisplayProfile = RideDisplayProfile.SPORT.id)
         val back = ProfileStore.decode(ProfileStore.encode(ProfileData.fresh(0).copy(settings = settings))).settings
-        assertTrue(back.rideDisplayEnabled)
         assertEquals(RideDisplayProfile.SPORT, RideDisplayProfile.fromId(back.rideDisplayProfile))
     }
 
     @Test
-    fun aFileFromBeforeTheRideDisplayLoadsWithItOff() {
+    fun aFileFromBeforeTheRideDisplayLoadsWithEssential() {
         val old = ProfileStore.encode(ProfileData.fresh(0))
-            .replace(Regex(""","rideDisplayEnabled":(true|false)"""), "")
             .replace(Regex(""","rideDisplayProfile":"[a-z]*""""), "")
         assertFalse(old.contains("rideDisplay"))
         val loaded = ProfileStore.decode(old).settings
-        assertFalse(loaded.rideDisplayEnabled)
         assertEquals(RideDisplayProfile.ESSENTIAL, RideDisplayProfile.fromId(loaded.rideDisplayProfile))
+    }
+
+    @Test
+    fun theOldLayoutSwitchIsIgnoredAndTheProfileKept() {
+        // Files written while the Ride Display was optional: on or off, the one screen is the Ride Display now.
+        for (flag in listOf("true", "false")) {
+            val json = ProfileStore.encode(ProfileData.fresh(0))
+                .replace(""""rideDisplayProfile":"essential"""", """"rideDisplayEnabled":$flag,"rideDisplayProfile":"touring"""")
+            assertTrue(json.contains("rideDisplayEnabled"))
+            val loaded = ProfileStore.decode(json).settings
+            assertEquals(RideDisplayProfile.TOURING, RideDisplayProfile.fromId(loaded.rideDisplayProfile))
+        }
+    }
+
+    @Test
+    fun theOldLayoutSwitchIsNotWrittenAnyMore() {
+        val json = ProfileStore.encode(ProfileData.fresh(0))
+        assertFalse(json.contains("rideDisplayEnabled"))
+        val rewritten = ProfileStore.encode(ProfileStore.decode(json.replace(""""rideDisplayProfile":"essential"""", """"rideDisplayEnabled":true,"rideDisplayProfile":"essential"""")))
+        assertFalse(rewritten.contains("rideDisplayEnabled"))
     }
 
     @Test
@@ -124,10 +141,5 @@ class RideDisplayTest {
         val json = ProfileStore.encode(ProfileData.fresh(0)).replace(""""rideDisplayProfile":"essential"""", """"rideDisplayProfile":"track","rideDisplayFuture":1""")
         val loaded = ProfileStore.decode(json).settings
         assertEquals(RideDisplayProfile.ESSENTIAL, RideDisplayProfile.fromId(loaded.rideDisplayProfile))
-    }
-
-    @Test
-    fun theRideDisplayIsOffByDefault() {
-        assertFalse(AppSettings().rideDisplayEnabled)
     }
 }
