@@ -134,6 +134,9 @@ jobs:
         run: |
           python3 data/build_report.py mark report download
           mkdir -p osm
+          # Stagger the first requests: the 6 parallel jobs must not open their downloads on
+          # Geofabrik in the same second (it refuses runner IPs that ask too much, curl 7).
+          sleep $(( ${{ strategy.job-index }} % 6 * 20 ))
           # One extract, or several merged into one build (#270: Apulia and the Balkans together,
           # so the Bari - Durres ferry joins both shores; areas never join across the sea).
           n=0
@@ -141,7 +144,8 @@ jobs:
             n=$((n + 1))
             # Retries with backoff and resume (#653: one failed connection to Geofabrik lost a whole
             # build). Geofabrik publishes a checksum next to every extract: a broken download is
-            # fetched again, and stops the build after the last attempt.
+            # fetched again, and stops the build after the last attempt. When Geofabrik refuses
+            # the connection, fetch.sh moves on at once to the verified openstreetmap.fr mirror.
             bash data/fetch.sh "$url" "osm/part$n.osm.pbf" optional
           done
           if [ "$n" = 1 ]; then
