@@ -103,6 +103,51 @@ class RoomShareHubTest {
     }
 
     @Test
+    fun theReminderComesFiveMinutesBeforeTheEndAndOnlyOnce() {
+        val reminders = mutableListOf<Boolean>()
+        hub.onRoomReminder = { _, canExtend -> reminders += canExtend }
+        hub.startRoomSharing("ride-1", "Saturday ride", 30 * MIN, SharePrecision.EXACT)
+        settle()
+        advance(25 * MIN - 1)
+        assertTrue(reminders.isEmpty())
+        advance(1)
+        assertEquals(listOf(true), reminders)
+        advance(5 * MIN)
+        assertEquals(1, reminders.size)
+        assertNull(hub.status)
+    }
+
+    @Test
+    fun prolongingMovesTheReminderAndStoppingDropsIt() {
+        val reminders = mutableListOf<Boolean>()
+        hub.onRoomReminder = { _, canExtend -> reminders += canExtend }
+        hub.startRoomSharing("ride-1", null, 30 * MIN, SharePrecision.EXACT)
+        settle()
+        advance(20 * MIN)
+        assertTrue(hub.extendRoomSharing())
+        // The end is now 80 min from the start: the old reminder at 25 min must not fire.
+        advance(10 * MIN)
+        assertTrue(reminders.isEmpty())
+        advance(45 * MIN)
+        assertEquals(1, reminders.size)
+        hub.startRoomSharing("ride-1", null, 30 * MIN, SharePrecision.EXACT)
+        settle()
+        hub.stopSharing(ShareStop.BY_RIDER)
+        advance(40 * MIN)
+        assertEquals(1, reminders.size, "a stopped sharing is not reminded")
+    }
+
+    @Test
+    fun aSharingShorterThanTheReminderGetsNone() {
+        val reminders = mutableListOf<Boolean>()
+        hub.onRoomReminder = { _, canExtend -> reminders += canExtend }
+        hub.startRoomSharing("ride-1", null, 4 * MIN, SharePrecision.EXACT)
+        settle()
+        advance(4 * MIN)
+        assertTrue(reminders.isEmpty())
+    }
+
+    @Test
     fun aFixAfterTheEndStopsItToo() {
         hub.startRoomSharing("ride-1", null, 30 * MIN, SharePrecision.EXACT)
         settle()

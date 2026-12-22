@@ -138,4 +138,7 @@
     <string name="road_data_channel">Datos de carreteras</string>
     <string name="road_data_title">Descargando datos de carreteras · %1$d%%</string>
     <string name="road_data_progress">%1$s de %2$s</string>
+    <string name="room_share_reminder_channel">Compartir tu posición</string>
+    <string name="room_share_reminder_title">Termina en 5 minutos</string>
+    <string name="room_share_reminder_text">En 5 minutos dejarás de compartir tu posición con %1$s.</string>
 </resources>

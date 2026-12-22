@@ -2770,6 +2770,8 @@
     <string name="widget_hide_text">Mostra •• al posto dei tuoi numeri su ogni widget, nel caso altri vedano la tua schermata Home.</string>
     <string name="settings_syn_widget_hide">widget, nascondi, privato, home, schermata</string>
     <string name="whats_new_838_widgets">Un widget di RidePlan per la schermata Home. Aggiungilo dal launcher, scegli cosa mostra (ultimo giro, chilometri della settimana o del mese, prossimo giro pianificato, contachilometri e tagliando della moto) e cambialo quando vuoi con una pressione lunga, Riconfigura. Mostra solo numeri e date salvati sul telefono, mai un luogo, ed è spento finché non attivi “Widget della schermata Home” nelle Impostazioni, sotto “Persone e privacy”.</string>
+    <string name="friend_approximate">posizione approssimata</string>
+    <string name="whats_new_863_room_share_followups">La condivisione della posizione con un gruppo ha tre novità: un pulsante sulla mappa del giro per avviarla o fermarla, una notifica 5 minuti prima della fine con l’azione “+1 ora”, e chi condivide solo la zona ora appare come un cerchio tratteggiato di circa 5 km, indicato come approssimato.</string>
     <string name="whats_new_842_areas">I giri che attraversano più paesi ora funzionano: quando un giro richiede i dati stradali di più aree, RidePlan elenca le aree con la dimensione di ciascuna e il totale prima di scaricare, controlla che il telefono abbia abbastanza spazio libero e le scarica insieme. Rispetta l’impostazione sui dati mobili.</string>
     <string name="road_data_waiting_wifi">In attesa del Wi-Fi. %1$s supera il limite dei dati mobili (%2$s). Si scarica quando ti colleghi al Wi-Fi.</string>
     <string name="road_data_download_now">Scarica ora</string>

@@ -496,7 +496,7 @@ fun App(
                             }
                         } } else null,
                     )
-                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
@@ -588,6 +588,8 @@ private fun MapScreen(
     friendsFeed: io.github.nanunic9379.rideplan.live.FriendsFeed? = null,
     /** Ride groups (#197) for "Ride together" in the share dialog. */
     rideGroups: io.github.nanunic9379.rideplan.social.RideGroups? = null,
+    /** Sharing the position with the ride group outside a ride (#617); null = not on this platform. */
+    roomShare: io.github.nanunic9379.rideplan.live.RoomShareActions? = null,
     /** Fuel prices and toll rates for the estimates (#436). */
     prices: io.github.nanunic9379.rideplan.route.PriceBook = io.github.nanunic9379.rideplan.route.PriceBooks.BUILT_IN,
     /** Whether the phone has signal (#99); null = unknown, no notice. */
@@ -1162,6 +1164,15 @@ private fun MapScreen(
                         onToggle = { store.update { it.copy(settings = it.settings.copy(friendsOnRideMap = !friendsOnMap)) } },
                         modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp),
                     )
+                    // Sharing the position with this group outside a ride (#617), under the riders' switch.
+                    val savedRide = store.data.rides.firstOrNull { it.id == rides.savedId }
+                    if (savedRide != null) {
+                        io.github.nanunic9379.rideplan.live.RoomShareMapButton(
+                            roomShare, store.data.settings, savedRide.id, io.github.nanunic9379.rideplan.profile.title(savedRide),
+                            onExplained = { store.update { it.copy(settings = it.settings.copy(roomShareExplained = true)) } },
+                            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 12.dp + Touch.Glove + 8.dp, end = 12.dp),
+                        )
+                    }
                 }
                 if (ride != null && selectedStop != null) {
                     StopToolbar(

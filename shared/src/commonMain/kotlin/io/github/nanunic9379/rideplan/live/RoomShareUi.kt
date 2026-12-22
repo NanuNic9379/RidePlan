@@ -74,6 +74,7 @@ import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -152,6 +153,47 @@ fun RoomShareCard(
     )
     if (starting) RoomShareStartSheet(actions, settings, savedId, roomName, onDismiss = { starting = false })
     if (managing) RoomShareManageSheet(hub, onDismiss = { managing = false })
+}
+
+/**
+ * The same sharing from the map of a ride with a group (#617): one button over the map that
+ * starts it (the same explanation and start sheet as the ride page) or, while this ride's group is
+ * being shared with, stops it at once. Drawn only with the switch in Settings on.
+ */
+@Composable
+fun RoomShareMapButton(
+    actions: RoomShareActions?,
+    settings: AppSettings,
+    savedId: String,
+    roomName: String,
+    onExplained: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (actions == null || !settings.roomShare) return
+    val hub = actions.hub
+    val mine = hub.status?.takeIf { it.room && it.savedId == savedId }
+    var starting by remember { mutableStateOf(false) }
+    var explaining by remember { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+    val label = stringResource(if (mine != null) Res.string.room_share_stop else Res.string.room_share_title)
+    Surface(
+        onClick = { if (mine != null) hub.stopSharing(ShareStop.BY_RIDER) else if (settings.roomShareExplained) starting = true else explaining = true },
+        shape = Radius.Control,
+        color = if (mine != null) scheme.errorContainer else scheme.surfaceContainerHigh,
+        contentColor = if (mine != null) scheme.onErrorContainer else scheme.onSurface,
+        shadowElevation = 3.dp,
+        modifier = modifier.heightIn(min = Touch.Glove),
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(AppIcons.Group, contentDescription = null, modifier = Modifier.size(24.dp))
+            Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+    if (explaining) RoomShareExplanation(
+        onContinue = { explaining = false; onExplained(); starting = true },
+        onDismiss = { explaining = false },
+    )
+    if (starting) RoomShareStartSheet(actions, settings, savedId, roomName, onDismiss = { starting = false })
 }
 
 /** Shown once, before the first sharing: five lines on who sees what, and how it ends. */
