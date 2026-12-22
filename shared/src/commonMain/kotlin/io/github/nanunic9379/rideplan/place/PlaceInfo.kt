@@ -307,6 +307,9 @@ class PlaceDetails(val info: PlaceInfo?, val photo: PlacePhoto?, val image: Byte
 /** Kept for the session: a pin opened twice does not ask again, and works offline the second time. */
 object PlaceCache {
     private const val MAX = 24
+
+    /** The VK mirror needs about 7.5 s for the small query, so 7 s gave up just before it answered. */
+    const val ATTEMPT_MS = 12_000L
     private val infos = LinkedHashMap<String, PlaceInfo?>()
     private val photos = LinkedHashMap<String, PlacePhoto?>()
     private val images = LinkedHashMap<String, ByteArray>()
@@ -333,7 +336,7 @@ object PlaceCache {
      * with its own short [attemptMs] limit, and tries again once after [pauseMs] when all failed.
      * The worst case is about 2 x [attemptMs] + [pauseMs], not minutes as with one server after another.
      */
-    suspend fun load(at: LatLon, fetch: PlaceFetch, attemptMs: Long = 7_000L, rounds: Int = 2, pauseMs: Long = 1_000L): Outcome {
+    suspend fun load(at: LatLon, fetch: PlaceFetch, attemptMs: Long = ATTEMPT_MS, rounds: Int = 2, pauseMs: Long = 1_000L): Outcome {
         val key = PlaceLookup.coord(at.lat) + "," + PlaceLookup.coord(at.lon)
         if (infos.containsKey(key)) return infos[key]?.let { Outcome.Found(it) } ?: Outcome.NothingThere
         for (round in 0 until rounds) {

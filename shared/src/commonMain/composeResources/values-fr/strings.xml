@@ -1652,7 +1652,7 @@
     <string name="place_photo_open">Photo du lieu. Ouvre l’image entière.</string>
     <string name="place_online_switch">Charger détails et photo en ligne</string>
     <string name="place_loading">Recherche des détails…</string>
-    <string name="place_no_more">Détails non disponibles.</string>
+    <string name="place_no_more">Pas de détails supplémentaires pour ce lieu.</string>
     <string name="place_unreachable">Sources en ligne injoignables. Vérifie la connexion et réessaie.</string>
     <string name="toll_title">Péages estimés</string>
     <string name="toll_estimate">Péages : environ %1$s pour %2$s d’autoroute à péage (moto).</string>
@@ -2149,7 +2149,7 @@
     <string name="nostr_profile_authors_text">Sur les trajets que tu suis, affiche le pseudo, la moto et les liens de l'auteur. Désactivé, aucun profil n'est lu.</string>
     <string name="nostr_author_open">Ouvrir %1$s</string>
     <string name="whats_new_628_profile">Tu peux maintenant ajouter à ton profil public un pseudo, ta moto et, seulement si tu veux, des liens vers Instagram, Facebook ou ton site. Les trajets que tu suis montrent qui les a faits. C'est dans les réglages Nostr, où tu peux aussi le désactiver.</string>
-    <string name="whats_new_629_place_sheet">Touche un spot photo ou un point de vue : une fiche s’ouvre avec ce que sait OpenStreetMap (description, altitude, direction de la vue, horaires et liens) et une photo avec son auteur et sa licence quand il y en a une. Elle ne se charge que lorsque tu l’ouvres, et un interrupteur dans la fiche permet de la couper. Planifier est aussi plus calme : le style de conduite se choisit une seule fois, après les étapes, et les repères carburant et points de vue restent hors de la carte tant que tu ne les actives pas dans les couches de la carte.</string>
+    <string name="whats_new_629_place_sheet">Touche un spot photo ou un point de vue : une fiche s’ouvre avec ce que sait OpenStreetMap (description, altitude, direction de la vue, horaires et liens) et une photo avec son auteur et sa licence quand il y en a une. Elle ne se charge que lorsque tu l’ouvres, et un interrupteur dans Réglages permet de la couper. Planifier est aussi plus calme : le style de conduite se choisit une seule fois, après les étapes, et les repères carburant et points de vue restent hors de la carte tant que tu ne les actives pas dans les couches de la carte.</string>
     <!-- How you ride (#593) -->
     <string name="how_title">Ta façon de rouler</string>
     <string name="how_tab_technique">Technique</string>
@@ -2526,4 +2526,8 @@
     </plurals>
     <string name="tour_photo_spots_title">Photographes et lieux avec photo</string>
     <string name="tour_photo_spots_text">Deux types de repère : le bleu est un photographe qui dit « je suis ici », avec qui, où et jusqu’à quand. Le violet est un lieu avec une photo, toujours visible, depuis le téléphone ou un lien. Pour en ajouter : Réglages, Photo spots, Choisir un lieu sur la carte. Chaque type a son interrupteur dans les couches de la carte.</string>
+    <string name="place_online_off">Les détails en ligne sont désactivés. Active-les dans Réglages, sous Planification.</string>
+    <string name="place_details_online_help">Quand tu ouvres un point de vue, sa position arrondie part vers OpenStreetMap et, pour la photo, vers Wikimedia. Désactivé : la fiche montre seulement ce que contient la carte.</string>
+    <string name="settings_syn_place_details">point de vue, photo, wikipedia, openstreetmap, internet, détails</string>
+    <string name="whats_new_848_instagram_photos">Les liens Instagram des spots photo affichent désormais leur image : RidePlan demande à Instagram la photo de la publication, seulement quand les photos liées sont activées, et « Ouvrir le lien d’origine » reste toujours là. L’interrupteur des détails de points de vue est passé dans Réglages, sous Planification, et la fiche indique quand il n’y a pas de détails au lieu d’une erreur de connexion. Les détails se chargent aussi dans les villes chargées, où les sources en ligne étaient trop lentes.</string>
 </resources>

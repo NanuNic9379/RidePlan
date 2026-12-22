@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -51,7 +50,7 @@ import io.github.nanunic9379.rideplan.resources.place_hours
 import io.github.nanunic9379.rideplan.resources.place_loading
 import io.github.nanunic9379.rideplan.resources.place_no_more
 import io.github.nanunic9379.rideplan.resources.place_unreachable
-import io.github.nanunic9379.rideplan.resources.place_online_switch
+import io.github.nanunic9379.rideplan.resources.place_online_off
 import io.github.nanunic9379.rideplan.resources.place_osm_credit
 import io.github.nanunic9379.rideplan.resources.place_photo_credit
 import io.github.nanunic9379.rideplan.resources.place_photo_open
@@ -62,13 +61,13 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 
-private const val LOOKUP_TIMEOUT_MS = 20_000L
+private const val LOOKUP_TIMEOUT_MS = 35_000L
 
 /**
  * The sheet of a tapped viewpoint (#589): what the tile says (name, distance), then what OpenStreetMap
  * knows (description, elevation, direction, hours, links) and, when the element names a Wikimedia
  * Commons file or a Wikidata image, a preview with its author and licence. Everything online is
- * asked only now, never for every pin; with [onlineOn] off, or no [fetch], the sheet shows only
+ * asked only now, never for every pin; with [onlineOn] off (the switch is in Settings), or no [fetch], the sheet shows only
  * what the map holds. A second opening comes from [PlaceCache].
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,7 +79,6 @@ internal fun PlaceSheet(
     fromRoute: String?,
     fetch: PlaceFetch?,
     onlineOn: Boolean,
-    onOnlineChange: (Boolean) -> Unit,
     onAddStop: (() -> Unit)?,
     onTakeMeThere: (() -> Unit)?,
     onDismiss: () -> Unit,
@@ -184,15 +182,8 @@ internal fun PlaceSheet(
                     Text(stringResource(Res.string.pin_take_me_there))
                 }
             }
-            if (fetch != null) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(stringResource(Res.string.place_online_switch), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = onlineOn, onCheckedChange = onOnlineChange)
-                }
+            if (fetch != null && !onlineOn) {
+                Text(stringResource(Res.string.place_online_off), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
                 stringResource(Res.string.place_osm_credit),

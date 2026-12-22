@@ -38,9 +38,15 @@ object WeatherFetch {
      * Wikimedia Commons (API and thumbnails).
      */
     val place = io.github.nanunic9379.rideplan.place.PlaceFetch(
-        text = { url -> requirePlaceUrl(url); plainGet(url, 256 * 1024, readMs = 6_000, connectMs = 4_000) },
+        text = { url -> requirePlaceUrl(url); plainGet(url, PLACE_TEXT_MAX_BYTES, readMs = 14_000, connectMs = 6_000) },
         bytes = { url -> requirePlaceUrl(url); getBytes(url, 4 * 1024 * 1024, readMs = 20_000) },
     )
+
+    /**
+     * The OSM API map fallback of a dense city block (Bari: 300 to 830 KB) is bigger than the old
+     * 256 KB cap, which made every source fail and the sheet say it was offline.
+     */
+    private const val PLACE_TEXT_MAX_BYTES = 3 * 1024 * 1024
 
     private val PLACE_HOSTS = setOf("overpass-api.de", "maps.mail.ru", "api.openstreetmap.org", "commons.wikimedia.org", "www.wikidata.org", "upload.wikimedia.org", "thumb.wikimedia.org")
 
