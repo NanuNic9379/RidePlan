@@ -2,11 +2,18 @@ package io.github.nanunic9379.rideplan.update
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.nio.file.Files
 import java.security.MessageDigest
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** #129: the byte-level part of the update download. */
 class ApkStreamTest {
@@ -49,5 +56,67 @@ class ApkStreamTest {
         val e = assertFailsWith<UpdateException> { ApkStream.requireChecksum("aa", "bb") }
         assertEquals(UpdateError.CHECKSUM, e.reason)
         ApkStream.requireChecksum("aa", "aa")
+    }
+
+    private val dir: File = Files.createTempDirectory("apk-stream").toFile()
+
+    @AfterTest
+    fun cleanup() {
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun `a verified download replaces the old file and leaves no partial one`() {
+        val apk = File(dir, "rideplan.apk").apply { writeText("old") }
+        val data = ByteArray(100_000) { (it % 11).toByte() }
+        val stored = ApkStream.store(ByteArrayInputStream(data), apk, sha(data), data.size.toLong()) {}
+        assertEquals(apk, stored)
+        assertContentEquals(data, apk.readBytes())
+        assertFalse(File(dir, "rideplan.apk.part").exists())
+    }
+
+    @Test
+    fun `a checksum mismatch removes the partial file and keeps nothing`() {
+        val apk = File(dir, "rideplan.apk")
+        val e = assertFailsWith<UpdateException> {
+            ApkStream.store(ByteArrayInputStream(ByteArray(1000)), apk, "0".repeat(64), 1000L) {}
+        }
+        assertEquals(UpdateError.CHECKSUM, e.reason)
+        assertFalse(apk.exists())
+        assertFalse(File(dir, "rideplan.apk.part").exists())
+    }
+
+    @Test
+    fun `a download that breaks halfway removes the partial file`() {
+        val apk = File(dir, "rideplan.apk")
+        val broken = object : InputStream() {
+            var sent = 0
+            override fun read(): Int = throw IOException("reset")
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (sent > 0) throw IOException("connection reset")
+                sent = 100
+                return 100
+            }
+        }
+        assertFailsWith<IOException> { ApkStream.store(broken, apk, "x", 1000L) {} }
+        assertFalse(apk.exists())
+        assertFalse(File(dir, "rideplan.apk.part").exists())
+    }
+
+    @Test
+    fun `a bad download does not touch the APK already there`() {
+        val apk = File(dir, "rideplan.apk").apply { writeText("good") }
+        assertFailsWith<UpdateException> { ApkStream.store(ByteArrayInputStream(ByteArray(10)), apk, "0".repeat(64), 10L) {} }
+        assertEquals("good", apk.readText())
+    }
+
+    @Test
+    fun `clearOthers keeps only the wanted file`() {
+        val keep = File(dir, "new.apk").apply { writeText("n") }
+        File(dir, "old.apk").writeText("o")
+        File(dir, "new.apk.part").writeText("p")
+        ApkStream.clearOthers(dir, keep)
+        assertEquals(listOf("new.apk"), dir.list()!!.toList())
+        assertTrue(keep.exists())
     }
 }
