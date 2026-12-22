@@ -100,6 +100,16 @@ class WidgetScreenshotTest {
 
     @Test fun presetsSmallDark() = presets("widget-presets-small-dark-en.png", dark = true, sizes = listOf(WidgetSize.S4X1, WidgetSize.S2X1))
 
+    /** German has the longest labels (#748): every preset and size again. */
+    @Test @Config(qualifiers = "de-w411dp-h2700dp-xxhdpi")
+    fun presetsLargeLightDe() = presets("widget-presets-large-light-de.png", dark = false, sizes = listOf(WidgetSize.S4X2, WidgetSize.S2X2))
+
+    @Test @Config(qualifiers = "de-w411dp-h2700dp-xxhdpi")
+    fun presetsLargeDarkDe() = presets("widget-presets-large-dark-de.png", dark = true, sizes = listOf(WidgetSize.S4X2, WidgetSize.S2X2))
+
+    @Test @Config(qualifiers = "de-w411dp-h2700dp-xxhdpi")
+    fun presetsSmallLightDe() = presets("widget-presets-small-light-de.png", dark = false, sizes = listOf(WidgetSize.S4X1, WidgetSize.S2X1))
+
     /** Custom: the ready mix, one slot filled, none filled, and the fuel empty states (#695). */
     private fun customAndEmpty(name: String, dark: Boolean) {
         val context = RuntimeEnvironment.getApplication()

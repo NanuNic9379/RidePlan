@@ -21,7 +21,32 @@ class WidgetText(
     private val units = if (miles) Units.MILES else Units.KM
     private val comma = Measures.decimalComma(locale.language)
 
-    fun label(slot: WidgetSlot?): String = context.getString(
+    /** The label of [slot]; [short] gives the one-word form for the 2x2 widget, when there is one (#748). */
+    fun label(slot: WidgetSlot?, short: Boolean = false): String {
+        if (short) shortLabel(slot)?.let { return context.getString(it) }
+        return context.getString(fullLabel(slot))
+    }
+
+    private fun shortLabel(slot: WidgetSlot?): Int? = when (slot) {
+        WidgetSlot.LAST_RIDE_DISTANCE -> R.string.widget_slot_last_ride_distance_short
+        WidgetSlot.LAST_RIDE_DATE -> R.string.widget_slot_last_ride_date_short
+        WidgetSlot.KM_WEEK -> R.string.widget_slot_km_week_short
+        WidgetSlot.KM_MONTH -> R.string.widget_slot_km_month_short
+        WidgetSlot.KM_YEAR -> R.string.widget_slot_km_year_short
+        WidgetSlot.BIKE_ODOMETER -> R.string.widget_slot_bike_odometer_short
+        WidgetSlot.NEXT_SERVICE -> R.string.widget_slot_next_service_short
+        WidgetSlot.SAFE_RANGE -> R.string.widget_slot_safe_range_short
+        WidgetSlot.FUEL_NEXT_RIDE -> R.string.widget_slot_fuel_next_ride_short
+        WidgetSlot.COST_NEXT_RIDE -> R.string.widget_slot_cost_next_ride_short
+        WidgetSlot.REFUEL_STOP -> R.string.widget_slot_refuel_stop_short
+        WidgetSlot.KM_SINCE_REFUEL -> R.string.widget_slot_km_since_refuel_short
+        WidgetSlot.NEXT_RIDE_NAME -> R.string.widget_slot_next_ride_name_short
+        WidgetSlot.NEXT_RIDE_DISTANCE -> R.string.widget_slot_next_ride_distance_short
+        WidgetSlot.NEXT_RIDE_DAY -> R.string.widget_slot_next_ride_day_short
+        else -> null
+    }
+
+    private fun fullLabel(slot: WidgetSlot?): Int =
         when (slot) {
             WidgetSlot.LAST_RIDE_DISTANCE -> R.string.widget_slot_last_ride_distance
             WidgetSlot.LAST_RIDE_DURATION -> R.string.widget_slot_last_ride_duration
@@ -42,8 +67,8 @@ class WidgetText(
             WidgetSlot.NEXT_RIDE_DISTANCE -> R.string.widget_slot_next_ride_distance
             WidgetSlot.NEXT_RIDE_DAY -> R.string.widget_slot_next_ride_day
             null -> R.string.widget_slot_unknown
-        },
-    )
+        }
+
 
     fun group(group: WidgetSlotGroup): String = context.getString(
         when (group) {
@@ -104,7 +129,7 @@ class WidgetText(
     )
 
     /** The value of [slot] as the widget shows it; [hidden] blanks real values, never an honest empty state. */
-    fun value(slot: WidgetSlot?, value: WidgetValue, today: Int, hidden: Boolean): String {
+    fun value(slot: WidgetSlot?, value: WidgetValue, today: Int, hidden: Boolean, short: Boolean = false): String {
         if (value is WidgetValue.Empty) return empty(value.reason)
         if (hidden) return BLANK
         return when (value) {
@@ -113,7 +138,7 @@ class WidgetText(
             is WidgetValue.Day -> day(value.epochDay, today)
             is WidgetValue.Count -> value.n.toString()
             is WidgetValue.Text -> value.text
-            WidgetValue.PlannedRide -> context.getString(R.string.widget_planned_ride)
+            WidgetValue.PlannedRide -> context.getString(if (short) R.string.widget_planned_ride_short else R.string.widget_planned_ride)
             is WidgetValue.Litres -> litres(value)
             is WidgetValue.Cost -> context.getString(R.string.widget_cost, cost(value.eur))
             is WidgetValue.RefuelStop -> context.getString(if (value.needed) R.string.widget_refuel_needed else R.string.widget_refuel_not_needed)

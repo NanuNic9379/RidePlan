@@ -165,4 +165,21 @@
     <string name="room_share_reminder_channel">Partage de position</string>
     <string name="room_share_reminder_title">Se termine dans 5 minutes</string>
     <string name="room_share_reminder_text">Dans 5 minutes, tu cesseras de partager ta position avec %1$s.</string>
+    <!-- Short forms for the 2x2 widget, where a long label would be cut off (#748) -->
+    <string name="widget_slot_last_ride_distance_short">Dernière</string>
+    <string name="widget_slot_last_ride_date_short">Date</string>
+    <string name="widget_slot_km_week_short">Semaine</string>
+    <string name="widget_slot_km_month_short">Mois</string>
+    <string name="widget_slot_km_year_short">Année</string>
+    <string name="widget_slot_bike_odometer_short">Km</string>
+    <string name="widget_slot_next_service_short">Entretien</string>
+    <string name="widget_slot_safe_range_short">Portée</string>
+    <string name="widget_slot_fuel_next_ride_short">Carburant</string>
+    <string name="widget_slot_cost_next_ride_short">Coût</string>
+    <string name="widget_slot_refuel_stop_short">Plein</string>
+    <string name="widget_slot_km_since_refuel_short">Depuis</string>
+    <string name="widget_slot_next_ride_name_short">Prochaine</string>
+    <string name="widget_slot_next_ride_distance_short">Longueur</string>
+    <string name="widget_slot_next_ride_day_short">Jour</string>
+    <string name="widget_planned_ride_short">Prévue</string>
 </resources>
