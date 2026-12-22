@@ -748,6 +748,7 @@
     <string name="weather_advice_ice">Du verglas est possible \u00e0 l'ombre : abordez doucement les virages \u00e0 l'ombre.</string>
     <string name="weather_advice_rain">La pluie est probable : gardez votre tenue de pluie \u00e0 port\u00e9e de main.</string>
     <string name="weather_footer">Pr\u00e9visions d'Open-Meteo pour l'heure \u00e0 laquelle vous passez ici.</string>
+    <string name="weather_credit">Données météo d'Open-Meteo.com (CC BY 4.0)</string>
     <string name="purpose_meeting">Rendez-vous</string>
     <string name="purpose_fuel">Essence</string>
     <string name="purpose_coffee">Café</string>
@@ -1647,6 +1648,7 @@
     <string name="place_website">Site web</string>
     <string name="place_wikipedia">Wikipédia</string>
     <string name="place_photo_credit">Photo : %1$s</string>
+    <string name="place_osm_credit">© Contributeurs d'OpenStreetMap</string>
     <string name="place_photo_open">Photo du lieu. Ouvre l’image entière.</string>
     <string name="place_online_switch">Charger détails et photo en ligne</string>
     <string name="place_loading">Recherche des détails…</string>

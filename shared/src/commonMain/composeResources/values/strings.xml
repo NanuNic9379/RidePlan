@@ -748,6 +748,7 @@
     <string name="weather_advice_ice">Ice is possible in the shade: take shaded corners gently.</string>
     <string name="weather_advice_rain">Rain is likely: keep your rain gear within reach.</string>
     <string name="weather_footer">Forecast from Open-Meteo for the time you pass here.</string>
+    <string name="weather_credit">Weather data by Open-Meteo.com (CC BY 4.0)</string>
     <string name="purpose_meeting">Meeting point</string>
     <string name="purpose_fuel">Fuel</string>
     <string name="purpose_coffee">Coffee</string>
@@ -1647,6 +1648,7 @@
     <string name="place_website">Website</string>
     <string name="place_wikipedia">Wikipedia</string>
     <string name="place_photo_credit">Photo: %1$s</string>
+    <string name="place_osm_credit">© OpenStreetMap contributors</string>
     <string name="place_photo_open">Photo of the place. Opens the full image.</string>
     <string name="place_online_switch">Load details and photo online</string>
     <string name="place_loading">Looking up details…</string>

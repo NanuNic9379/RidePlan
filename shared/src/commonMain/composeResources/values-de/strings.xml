@@ -747,6 +747,7 @@
     <string name="weather_advice_ice">Im Schatten ist Eis m\u00f6glich: nimm Kurven im Schatten vorsichtig.</string>
     <string name="weather_advice_rain">Regen ist wahrscheinlich: halte die Regenkleidung griffbereit.</string>
     <string name="weather_footer">Vorhersage von Open-Meteo f\u00fcr die Zeit, zu der du hier vorbeikommst.</string>
+    <string name="weather_credit">Wetterdaten von Open-Meteo.com (CC BY 4.0)</string>
     <string name="purpose_meeting">Treffpunkt</string>
     <string name="purpose_fuel">Tanken</string>
     <string name="purpose_coffee">Kaffee</string>
@@ -1646,6 +1647,7 @@
     <string name="place_website">Website</string>
     <string name="place_wikipedia">Wikipedia</string>
     <string name="place_photo_credit">Foto: %1$s</string>
+    <string name="place_osm_credit">© OpenStreetMap-Mitwirkende</string>
     <string name="place_photo_open">Foto des Ortes. Öffnet das ganze Bild.</string>
     <string name="place_online_switch">Details und Foto online laden</string>
     <string name="place_loading">Details werden gesucht…</string>
