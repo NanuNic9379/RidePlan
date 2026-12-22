@@ -114,15 +114,23 @@ private val DefaultFollowed: Set<MaintenanceTask> = setOf(
 )
 
 /**
- * A starting value for a reminder the rider adds (#611), or null when it varies too much between
- * bikes to guess (spark plugs, air filter, valves): then the rider writes the number of the manual.
+ * A suggested starting value for a reminder the rider adds (#611). Valves, spark plugs and the
+ * air filter vary a lot between bikes: they are only offered in "Add item", never followed by
+ * default, and [needsManual] tells the rider to check the manual of the bike.
  */
 fun genericRule(task: MaintenanceTask): MaintenanceRule? = when (task) {
     MaintenanceTask.FORK_OIL -> MaintenanceRule(task, everyMonths = 24)
     MaintenanceTask.BATTERY -> MaintenanceRule(task, everyMonths = 12)
     MaintenanceTask.INSPECTION -> MaintenanceRule(task, everyMonths = 24)
+    MaintenanceTask.VALVES -> MaintenanceRule(task, everyKm = 24000)
+    MaintenanceTask.SPARK_PLUGS -> MaintenanceRule(task, everyKm = 12000)
+    MaintenanceTask.AIR_FILTER -> MaintenanceRule(task, everyKm = 12000, everyMonths = 12)
     else -> defaultMaintenanceRules(FinalDrive.UNKNOWN, Cooling.UNKNOWN).firstOrNull { it.task == task }
 }
+
+/** Items whose interval changes a lot between bikes: the suggestion says "check the manual". */
+val MaintenanceTask.needsManual: Boolean
+    get() = this == MaintenanceTask.VALVES || this == MaintenanceTask.SPARK_PLUGS || this == MaintenanceTask.AIR_FILTER
 
 /** A missing baseline is due immediately so the first service date can be recorded. */
 fun MaintenanceRule.isDue(odometerKm: Int, now: Long): Boolean {

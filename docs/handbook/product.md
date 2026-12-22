@@ -38,7 +38,7 @@ rider with no servers of ours, offline first, open formats (GPX), no data collec
    waits in "Received" until you keep or discard it. A new version of a ride ("v3: landslide on the
    SP12") can replace the old one. Optional: publish a ride on Nostr.
 7. **Look back.** Rides ridden, recorded outings and, if the sensors are enabled, curves and lean
-   after the ride. Garage with maintenance reminders. Backup and restore of the profile file.
+   after the ride. Garage with maintenance reminders: each bike card shows its next three services with how far they are, and "Done today" writes an item in the logbook in one tap, with Undo. Intervals are suggested values to check in the manual; valves, spark plugs and the air filter are only offered in "Add item". Nothing runs while riding. Backup and restore of the profile file.
 
 On first start the app offers a short guided tour, which can be reopened from You, About and updates.
 
