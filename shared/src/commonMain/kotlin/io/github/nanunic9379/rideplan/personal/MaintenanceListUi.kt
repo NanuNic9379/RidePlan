@@ -118,12 +118,19 @@ private fun levelText(level: ReminderLevel): String = stringResource(
 
 /** The maintenance list of one bike (#611): each item with how far it is, most urgent first. */
 @Composable
-fun MaintenanceListPage(store: ProfileStore, rides: RideScreenState, bikeId: String, undoSnackbar: (String, () -> Unit) -> Unit) {
+fun MaintenanceListPage(
+    store: ProfileStore,
+    rides: RideScreenState,
+    bikeId: String,
+    undoSnackbar: (String, () -> Unit) -> Unit,
+    /** The "Done today" confirm already open, for the screenshot tests. */
+    confirmFirst: MaintenanceTask? = null,
+) {
     val bike = store.data.bikes.firstOrNull { it.id == bikeId }
     val units = LocalUnits.current
     val now = store.time()
     var picked by remember { mutableStateOf<MaintenanceTask?>(null) }
-    var confirming by remember { mutableStateOf<MaintenanceTask?>(null) }
+    var confirming by remember { mutableStateOf(confirmFirst) }
     var askKm by remember { mutableStateOf(false) }
     SubPage(stringResource(Res.string.mnt_title), onBack = { rides.back() }) {
         if (bike == null) return@SubPage

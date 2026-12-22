@@ -55,7 +55,7 @@ fun GarageMaintenancePreview() {
 
 /** The maintenance list of the first bike, for the screenshot tests (#611); [empty] shows the start screen. */
 @Composable
-fun MaintenanceListPreview(empty: Boolean = false) {
+fun MaintenanceListPreview(empty: Boolean = false, confirming: Boolean = false) {
     val store = remember {
         previewStore(
             previewBikes().take(1).map {
@@ -64,7 +64,7 @@ fun MaintenanceListPreview(empty: Boolean = false) {
         )
     }
     val rides = remember { RideScreenState() }
-    MaintenanceListPage(store, rides, "v7") { _, _ -> }
+    MaintenanceListPage(store, rides, "v7", { _, _ -> }, confirmFirst = if (confirming) MaintenanceTask.ENGINE_OIL else null)
 }
 
 /** The "add item" page of the first bike (valves, spark plugs and air filter with "check the manual"), for the screenshot tests (#611). */

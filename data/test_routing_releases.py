@@ -171,6 +171,26 @@ class PublishTest(unittest.TestCase):
             self.assertEqual(("release", "edit"), order[-1])
             self.assertEqual("cells.json", os.path.basename(gh.commands("release", "upload")[-1][3]))
 
+    def test_a_refused_target_commit_falls_back_to_the_default_branch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = build_dir(tmp)
+            gh = FakeGitHub()
+            real = gh.__call__
+
+            def refusing(*args):
+                if args[:2] == ("release", "create") and "--target" in args:
+                    gh.calls.append(args)
+                    return done(err="HTTP 403: Resource not accessible by integration", code=1)
+                return real(*args)
+
+            routing_releases.publish("routing-alps-1-1", "t", files, target="abc", run=refusing,
+                                     sleep=quiet, log=quiet)
+            creates = gh.commands("release", "create")
+            self.assertEqual(2, len(creates))
+            self.assertIn("--target", creates[0])
+            self.assertNotIn("--target", creates[1])
+            self.assertFalse(gh.releases["routing-alps-1-1"]["draft"])
+
     def test_a_published_release_is_never_touched(self):
         with tempfile.TemporaryDirectory() as tmp:
             files = build_dir(tmp)

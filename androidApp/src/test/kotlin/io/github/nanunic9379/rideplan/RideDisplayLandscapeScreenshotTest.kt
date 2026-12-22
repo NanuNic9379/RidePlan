@@ -76,7 +76,7 @@ abstract class RideDisplayLandscapeCases {
                             NowPlayingInfo("Song", "Artist", isPlaying = true), spin = false, onToggle = {}, onNext = {}, onHide = {},
                             modifier = Modifier.align(Alignment.TopStart).offset(x = 168.dp, y = 80.dp),
                         )
-                        RideDisplayLayer(snapshot, RideDisplayProfile.TOURING, landscape = true, gpsLost = false, height = 395.dp, onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null)
+                        RideDisplayLayer(snapshot, RideDisplayProfile.TOURING, landscape = true, gpsLost = false, height = 395.dp, onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, onReport = {})
                     }
                 }
             }

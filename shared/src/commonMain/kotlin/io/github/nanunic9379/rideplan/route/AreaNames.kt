@@ -22,7 +22,8 @@ import io.github.nanunic9379.rideplan.resources.area_nordics
 import io.github.nanunic9379.rideplan.resources.area_norway
 import io.github.nanunic9379.rideplan.resources.area_iceland
 import io.github.nanunic9379.rideplan.resources.area_baltics
-import io.github.nanunic9379.rideplan.resources.area_russia_west
+import io.github.nanunic9379.rideplan.resources.area_russia_central
+import io.github.nanunic9379.rideplan.resources.area_russia_northwest
 import io.github.nanunic9379.rideplan.resources.area_russia_south
 import io.github.nanunic9379.rideplan.resources.area_romania
 import io.github.nanunic9379.rideplan.resources.area_ukraine_belarus
@@ -70,7 +71,8 @@ internal fun areaDisplayName(id: String, fallback: String): String = when (id) {
     "norway" -> stringResource(Res.string.area_norway)
     "iceland" -> stringResource(Res.string.area_iceland)
     "baltics" -> stringResource(Res.string.area_baltics)
-    "russia-west" -> stringResource(Res.string.area_russia_west)
+    "russia-northwest" -> stringResource(Res.string.area_russia_northwest)
+    "russia-central" -> stringResource(Res.string.area_russia_central)
     "russia-south" -> stringResource(Res.string.area_russia_south)
     "romania" -> stringResource(Res.string.area_romania)
     "ukraine-belarus" -> stringResource(Res.string.area_ukraine_belarus)

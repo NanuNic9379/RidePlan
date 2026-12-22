@@ -172,8 +172,8 @@ import kotlin.time.Clock
 /** Every touch target of the Ride Display: gloves (#638). */
 private val RideTouch = 64.dp
 
-/** Height of the bottom controls with their gaps: friends are pinned above it. */
-internal val RideDisplayControlsHeight = RideTouch + 16.dp
+/** Height of the bottom controls with their gaps: friends are pinned above it. The Report button (#732) is a little taller than a glove target. */
+internal val RideDisplayControlsHeight = ReportButtonSize + 16.dp
 
 /** The folded music bubble: a round cover, as big as a glove target. */
 private val RideBubble = 64.dp
@@ -502,10 +502,14 @@ fun BoxScope.RideDisplayLayer(
     onRecenter: (() -> Unit)?,
     /** What the slots hold: the factory layout of [profile] unless the rider made a copy (#641). */
     layout: RideScreenLayout = RideLayouts.default(profile),
+    /** The Report button (#732) in the corner of every layout; null = road condition reports are off. */
+    onReport: (() -> Unit)? = null,
+    /** False until the position is known: the button is there but cannot save a report from nowhere. */
+    reportEnabled: Boolean = true,
 ) {
     val covered = RideLayouts.covered(layout)
     val limitPlaced = RideDisplayItem.SPEED_LIMIT in layout.items
-    val bottomRoom = RideTouch + 16.dp
+    val bottomRoom = (if (onReport != null) ReportButtonSize else RideTouch) + 16.dp
     val name = stringResource(profile.nameRes())
     val changeDescription = stringResource(Res.string.ride_display_change_desc, name)
     val controls: @Composable () -> Unit = {
@@ -519,6 +523,7 @@ fun BoxScope.RideDisplayLayer(
             RideButton(onClick = onMenu, accent = false, modifier = Modifier.size(RideTouch)) {
                 Icon(AppIcons.More, contentDescription = stringResource(Res.string.ride_display_menu), tint = Color.White)
             }
+            if (onReport != null) ReportButton(onReport, reportEnabled)
         }
     }
     /** The chip of one slot; nothing for an empty or covered slot or a value with nothing to say. */

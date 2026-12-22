@@ -128,7 +128,7 @@ abstract class ScreenshotCases {
                         )
                         RideDisplayLayer(
                             if (profile == RideDisplayProfile.GROUP) group else touring, profile, landscape = false, gpsLost = false, height = h - 16.dp,
-                            onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null,
+                            onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, onReport = {},
                         )
                         if (profile == RideDisplayProfile.GROUP) FriendEdgeIndicators(
                             friends = friends.filter { it.id == "s" },
@@ -170,7 +170,7 @@ abstract class ScreenshotCases {
                     Box(Modifier.fillMaxSize().padding(8.dp)) {
                         RideDisplayLayer(
                             snapshot, RideDisplayProfile.TOURING, landscape = false, gpsLost = false, height = h - 16.dp,
-                            onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, layout = layout,
+                            onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, onReport = {}, layout = layout,
                         )
                     }
                 }
@@ -196,6 +196,19 @@ abstract class ScreenshotCases {
         composeRule.waitForIdle()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/ride-display-group-panel-$lang.png", TOLERANCE)
     }
+
+    // Road condition reports (#732, #733, #735).
+    @Test
+    fun reportPicker() = variants("report-picker") { io.github.nanunic9379.rideplan.nav.ReportPickerPreview() }
+
+    @Test
+    fun reportToast() = variants("report-toast") { io.github.nanunic9379.rideplan.nav.ReportToastPreview() }
+
+    @Test
+    fun finishReports() = variants("report-finish") { io.github.nanunic9379.rideplan.nav.FinishReportsPreview() }
+
+    @Test
+    fun roadConditionWarning() = variants("road-condition-warning") { io.github.nanunic9379.rideplan.nav.RoadConditionWarningPreview() }
 
     @Test
     fun updateBanner() = variants("update-banner") {
@@ -236,6 +249,9 @@ abstract class ScreenshotCases {
 
     @Test
     fun maintenanceListEmpty() = variants("maintenance-list-empty") { MaintenanceListPreview(empty = true) }
+
+    @Test
+    fun maintenanceDoneConfirm() = variants("maintenance-done-confirm") { MaintenanceListPreview(confirming = true) }
 
     @Test
     fun maintenanceAdd() = variants("maintenance-add") { MaintenanceAddPreview() }
