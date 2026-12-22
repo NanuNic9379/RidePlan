@@ -361,6 +361,21 @@ and rides vanishing when few people seed them. Not usable for a motorcycle app.
   with their own rules (e.g. relays that require NIP-42 auth or that moderate) can be chosen as
   defaults.
 
+
+### Ratings and comments as built (#194, #195)
+
+- **Rating**: kind 7 with `a` (ride address), `p`, `k`, `rating` (1-5), one `rt` tag per label
+  (`nice_road`, `views`, `good_surface`, `light_traffic`, `beginner`, `challenging`, `avoid_wet`)
+  and content `+` (3 stars and up) or `-`. The newest event of a key replaces its older ones; the
+  ride's own author is not counted. Asked once per ride at the next app open after a ride that
+  followed a shared ride, never while riding; "Don't ask me again" turns the question off.
+- **Comment**: kind 1111, `A`/`K`/`P` root tags and the same as `a`/`k`/`p` (the list is flat),
+  plain text up to 500 characters. Deleted with a NIP-09 request (`e` + `k` 1111) and hidden at once
+  on the phone; relays may keep a copy.
+- "People you follow" = the rider's NIP-02 contacts (kind 3) plus the authors of followed rides;
+  they come first in both lists.
+- Switches in Settings, Publish on Nostr: ratings, ask after a ride, comments (off = no list, no
+  field, nothing sent). Moderation (#196) plugs in through `NostrService.contentFilter`.
 ## 6. Legal and privacy
 
 - **What becomes public**: every published ride, rating, comment, photo and profile is public,

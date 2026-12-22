@@ -63,6 +63,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
+import io.github.nanunic9379.rideplan.resources.whats_new_ride_feedback
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -347,6 +348,12 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             814,
             listOf(Highlight(AppIcons.Garage, Res.string.whats_new_814_maintenance)),
+        ),
+        // Rate shared rides after riding them and comment on them; each has its own switch (#194, #195).
+        WhatsNewRelease(
+            831,
+            listOf(Highlight(AppIcons.Star, Res.string.whats_new_ride_feedback)),
+            offersTour = true,
         ),
     )
 

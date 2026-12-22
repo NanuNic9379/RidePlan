@@ -89,7 +89,22 @@ data class SocialData(
     val authors: List<AuthorProfile> = emptyList(),
     /** Show the backup and restore entries of the key kept on this phone (#96). On by default. */
     val keyBackup: Boolean = true,
+    /** Show the stars of shared rides and let the rider rate them (#194). On by default. */
+    val ratings: Boolean = true,
+    /** Ask for a rating at the next app open after a ride that followed a shared ride (#194). */
+    val askAfterRide: Boolean = true,
+    /** Show and write comments on shared rides (#195). Off = no list and no field. */
+    val comments: Boolean = true,
+    /** Coordinates of the shared rides already asked about: never asked twice for one ride. */
+    val ratingAsked: List<String> = emptyList(),
+    /** The rider's own latest rating of each shared ride, by address, so the page shows it at once. */
+    val myRatings: Map<String, RideRating> = emptyMap(),
+    /** Comments the rider deleted: hidden on this phone at once, whatever the relays do. */
+    val deletedEvents: List<String> = emptyList(),
 ) {
+    /** The address of the shared ride behind saved ride [savedId]: followed or published by the rider. */
+    fun rideAddressFor(savedId: String): NostrAddress? = followedFor(savedId)?.address?.takeIf { it.kind == RideEvent.KIND } ?: publishedFor(savedId)?.address
+
     fun authorFor(pubkey: String): AuthorProfile? = authors.firstOrNull { it.pubkey == pubkey }
     fun withAuthor(a: AuthorProfile) = copy(authors = (listOf(a) + authors.filter { it.pubkey != a.pubkey }).take(MAX_AUTHORS))
 

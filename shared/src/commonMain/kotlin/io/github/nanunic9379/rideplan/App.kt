@@ -526,6 +526,14 @@ fun App(
                         TourOfferDialog(onStart = { answerTour(true) }, onLater = { answerTour(false) })
                     }
                 }
+                if (store != null && store.data.profile.welcomed && platform?.nostr != null) {
+                    // Never while riding or over the welcome, What's New and the tour offer.
+                    io.github.nanunic9379.rideplan.social.RatingPromptHost(
+                        platform.nostr, store,
+                        allowed = !openingIntro && !rides.navigating && !rides.tourOpen && platform.whatsNew?.isOpen != true && !store.data.settings.tourPending,
+                        snackbar = snackbar,
+                    )
+                }
                 if (touring) TourOverlay(rides, tourTargets, onClose = { rides.tourOpen = false })
                 if (openingIntro) io.github.nanunic9379.rideplan.ui.OpeningIntro(onFinished = onOpeningIntroDone)
             }
