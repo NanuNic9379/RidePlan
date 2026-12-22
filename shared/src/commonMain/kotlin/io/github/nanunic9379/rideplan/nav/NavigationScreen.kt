@@ -368,6 +368,8 @@ fun NavigationScreen(
     rideDisplayProfile: io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile = io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile.ESSENTIAL,
     /** The rider chose another profile (#639): only a setting changes, never the navigation. */
     onRideDisplayProfile: (io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile) -> Unit = {},
+    /** The rider's own copies of the screens (#641), as saved; blank = the factory layouts. A damaged copy rides on the default. */
+    rideDisplayLayouts: String = "",
     /** The app is in the small floating window (#439): only the next turn is shown, the rest keeps running. */
     inPictureInPicture: Boolean = false,
 ) {
@@ -492,6 +494,9 @@ fun NavigationScreen(
     val groupActive = shareHub != null || friends != null
     val rideOn = !inPictureInPicture
     val rideProfile = io.github.nanunic9379.rideplan.cockpit.RideDisplayLayout.effective(rideDisplayProfile, groupActive)
+    val rideLayout = remember(rideDisplayLayouts, rideProfile) {
+        io.github.nanunic9379.rideplan.cockpit.RideLayoutBook.decode(rideDisplayLayouts).layoutFor(rideProfile)
+    }
     val cockpit = rememberCockpitSnapshot(session, defaultBike ?: bikes.firstOrNull(), friends?.friends, active = rideOn)
     var profileSheet by remember { mutableStateOf(false) }
     var menuSheet by remember { mutableStateOf(false) }
@@ -721,6 +726,7 @@ fun NavigationScreen(
             if (rideOn) RideDisplayLayer(
                 snapshot = cockpit,
                 profile = rideProfile,
+                layout = rideLayout,
                 landscape = maxWidth > maxHeight,
                 height = maxHeight,
                 gpsLost = (session.fixAgeMs() ?: 0L) > io.github.nanunic9379.rideplan.cockpit.CockpitRegistry.GPS_MAX_AGE_MS,

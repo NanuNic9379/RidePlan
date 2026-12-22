@@ -120,12 +120,15 @@ fun PersonalArea(
                     Dest.DeleteAll -> DeleteAllPage(store, rides, backup, platform)
                     Dest.Settings -> SettingsPage(store, rides, platform)
                     is Dest.SettingsGroup -> SettingsGroupPage(top.section, store, rides, platform)
+                    Dest.RideLayouts -> RideLayoutsPage(store, rides, platform)
+                    is Dest.RideLayoutEdit -> RideLayoutEditPage(store, rides, platform, top.profile)
                     Dest.Emergency -> EmergencyPage(store, rides, platform?.emergency, platform?.rideDetection)
                     Dest.Language -> LanguagePage(rides, platform)
                     Dest.MapData -> MapDataPage(rides, platform, store)
                     Dest.Info -> InfoPage(store, rides, platform, snackbar)
                     Dest.Licences -> LicencesPage(rides, platform)
                     Dest.Nostr -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.NostrSettingsPage(it, rides, platform.openUrl) }
+                    Dest.Moderation -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.ModerationSettingsPage(it, rides) }
                     Dest.KeySave -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeySavePage(it, rides, platform.keyBackup) }
                     Dest.KeyRestore -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeyRestorePage(it, rides, platform.keyBackup) }
                     Dest.KeyAdvanced -> platform?.nostr?.let { io.github.nanunic9379.rideplan.social.KeyAdvancedPage(it, rides, platform.keyBackup) }

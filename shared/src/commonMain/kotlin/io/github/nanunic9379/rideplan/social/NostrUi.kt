@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.social
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +45,8 @@ import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.close
+import io.github.nanunic9379.rideplan.resources.moderation_row_text
+import io.github.nanunic9379.rideplan.resources.moderation_title
 import io.github.nanunic9379.rideplan.resources.nostr_add_relay
 import io.github.nanunic9379.rideplan.resources.nostr_check
 import io.github.nanunic9379.rideplan.resources.nostr_checking
@@ -270,6 +273,9 @@ fun NostrSettingsPage(nostr: NostrService, rides: RideScreenState, openUrl: (Str
 
         SectionLabel(stringResource(Res.string.nostr_follow_title))
         FollowBox(nostr, rides, enabled = data.enabled)
+        RowGroup {
+            NavRow(AppIcons.Flag, stringResource(Res.string.moderation_title), stringResource(Res.string.moderation_row_text), onClick = { rides.open(Dest.Moderation) })
+        }
         // The technical options, one tap away (#522): the relays and the relay list.
         var advanced by remember { mutableStateOf(false) }
         RowGroup {
@@ -470,7 +476,18 @@ fun NostrRideSection(nostr: NostrService, store: ProfileStore, saved: SavedRide,
             checkOutcome = nostr.checkUpdate(saved.id)
             busy = false
         }
-        AuthorProfileLine(nostr, followed.pubkey, openUrl)
+        var moderating by remember { mutableStateOf(false) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { AuthorProfileLine(nostr, followed.pubkey, openUrl) }
+            ModerationMoreButton { moderating = true }
+        }
+        if (moderating) {
+            ModerationSheet(
+                nostr,
+                ModerationTarget(ModerationSubject.RIDE, followed.pubkey, followed.address.coordinate, isAddress = true),
+                onDismiss = { moderating = false },
+            )
+        }
         val checked = followed.checkedAt.takeIf { it > 0 }?.let { dateText(it) }
         Text(stringResource(Res.string.nostr_followed_from, shortKey(Nip19.npub(followed.pubkey)), followed.lastVersion, checked ?: "–"), style = MaterialTheme.typography.bodyMedium)
         checkOutcome?.takeUnless { it is FollowOutcome.NeedsRelayApproval }?.let {

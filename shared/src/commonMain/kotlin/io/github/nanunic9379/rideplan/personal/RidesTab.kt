@@ -157,6 +157,10 @@ import io.github.nanunic9379.rideplan.resources.setting_updated_badge_sub
 import io.github.nanunic9379.rideplan.resources.tag_received
 import io.github.nanunic9379.rideplan.resources.tag_updated
 import io.github.nanunic9379.rideplan.ride.Dest
+import io.github.nanunic9379.rideplan.social.HiddenContent
+import io.github.nanunic9379.rideplan.social.ModerationRefresh
+import io.github.nanunic9379.rideplan.social.ModerationSubject
+import androidx.compose.runtime.mutableStateListOf
 import io.github.nanunic9379.rideplan.ride.ImportActions
 import io.github.nanunic9379.rideplan.ride.ImportStatus
 import io.github.nanunic9379.rideplan.ride.LinkDialog
@@ -262,6 +266,10 @@ fun RidesTab(
 ) {
     val data = store.data
     val q = rides.query
+    // Rides received from Nostr follow the moderation rules (#196); "Show anyway" lasts until the list is left.
+    val nostr = platform?.nostr
+    val shownAnyway = remember { mutableStateListOf<String>() }
+    ModerationRefresh(nostr)
     var sortSheet by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(q.text.isNotEmpty()) }
     var actionsFor by remember { mutableStateOf<String?>(null) }
@@ -421,6 +429,18 @@ fun RidesTab(
             }
             val first = index
             itemsIndexed(list, key = { _, it -> it.id }) { i, saved ->
+                val followed = if (nostr != null && saved.received != null) nostr.data.followedFor(saved.id) else null
+                val hiddenBecause = followed?.takeIf { saved.id !in shownAnyway }
+                    ?.let { f -> nostr?.moderation?.isHidden(f.address.coordinate, f.pubkey)?.let { why -> f to why } }
+                if (hiddenBecause != null && nostr != null) {
+                    val (f, why) = hiddenBecause
+                    HiddenContent(
+                        ModerationSubject.RIDE, why, nostr.moderation.reportCount(f.address.coordinate, f.pubkey),
+                        onShow = { shownAnyway += saved.id },
+                        modifier = listItem(Modifier.padding(horizontal = 16.dp).staggerIn(first + i, stagger)),
+                    )
+                    return@itemsIndexed
+                }
                 RideRow(
                     saved,
                     titles[saved.id].orEmpty(),

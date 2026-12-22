@@ -59,6 +59,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_629_place_sheet
 import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.resources.whats_new_814_maintenance
+import io.github.nanunic9379.rideplan.resources.whats_new_857_ride_layouts
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
@@ -66,6 +67,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
 import io.github.nanunic9379.rideplan.resources.whats_new_ride_feedback
 import io.github.nanunic9379.rideplan.resources.whats_new_831_default_nav
+import io.github.nanunic9379.rideplan.resources.whats_new_841_moderation
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -360,12 +362,23 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             840,
             listOf(Highlight(AppIcons.Star, Res.string.whats_new_ride_feedback)),
+        ),
+        // Report, mute and hide on shared rides: a public NIP-56 report, a local muted list, and a switch for hiding what 3 people you follow reported (#196).
+        WhatsNewRelease(
+            841,
+            listOf(Highlight(AppIcons.Flag, Res.string.whats_new_841_moderation)),
             offersTour = true,
         ),
         // Instagram links show their picture; the viewpoint details switch lives in Settings; details load in busy cities.
         WhatsNewRelease(
             848,
             listOf(Highlight(AppIcons.Pin, Res.string.whats_new_848_instagram_photos)),
+        ),
+        // Choose the data of each Ride Display screen: four slots with a size, edited only when stopped (#641).
+        WhatsNewRelease(
+            857,
+            listOf(Highlight(AppIcons.Tune, Res.string.whats_new_857_ride_layouts)),
+            offersTour = true,
         ),
     )
 
