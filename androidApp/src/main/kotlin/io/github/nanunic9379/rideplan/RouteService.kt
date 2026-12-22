@@ -58,6 +58,7 @@ import io.github.nanunic9379.rideplan.route.TrackBans
 import io.github.nanunic9379.rideplan.route.ValhallaTrackCheck
 import io.github.nanunic9379.rideplan.route.ValhallaMotorroads
 import io.github.nanunic9379.rideplan.route.BanStretch
+import io.github.nanunic9379.rideplan.route.RouteStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -207,7 +208,7 @@ class RouteService(context: Context) {
         return result.areas
     }
 
-    private fun readIndex(url: String): String = get(url).use { it.readCapped(MAX_INDEX_BYTES) }.decodeToString()
+    private fun readIndex(url: String): String = get(url).use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString()
 
     /**
      * Road data already on the phone that routes the ride, with no network. [strict]: only an
@@ -317,7 +318,7 @@ class RouteService(context: Context) {
                 val digest = MessageDigest.getInstance("SHA-256")
                 get((pack.release?.let(::releaseUrl) ?: base) + pack.file).use { raw ->
                     val start = done
-                    val hashed = DigestInputStream(CountingStream(raw) { progress(start + it) }, digest)
+                    val hashed = DigestInputStream(RouteStream.CountingStream(raw) { progress(start + it) }, digest)
                     // Do not close the zip stream: it would close the source before the hash is complete.
                     val zip = ZipInputStream(hashed)
                     while (true) {
@@ -387,12 +388,12 @@ class RouteService(context: Context) {
             // Several cells of a block read the same file: one download (null: it failed, not tried again).
             val bytes = if (fuel.file in fetched) fetched[fuel.file] else {
                 val got = try {
-                    get(base + fuel.file).use { it.readCapped(MAX_FUEL_BYTES) }
+                    get(base + fuel.file).use { RouteStream.readCapped(it, MAX_FUEL_BYTES) }
                 } catch (e: IOException) {
                     null
                 }
                 val ok = got?.takeIf {
-                    MessageDigest.getInstance("SHA-256").digest(it).joinToString("") { b -> "%02x".format(b) } == fuel.sha256
+                    RouteStream.sha256Hex(it) == fuel.sha256
                 }
                 fetched[fuel.file] = ok
                 ok
@@ -476,7 +477,7 @@ class RouteService(context: Context) {
         try {
             area.root.mkdirs()
             val listed = cells?.roadNotes
-            val bytes = get(base + (listed?.file ?: RoadNotes.FILE)).use { it.readCapped(RoadNotes.MAX_BYTES) }
+            val bytes = get(base + (listed?.file ?: RoadNotes.FILE)).use { RouteStream.readCapped(it, RoadNotes.MAX_BYTES) }
             if (listed != null) {
                 val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
                 if (!listed.accepts(bytes.size.toLong(), sha)) return
@@ -532,7 +533,7 @@ class RouteService(context: Context) {
         val part = File(area.root, PlaceIndex.FILE + ".part")
         try {
             area.root.mkdirs()
-            val bytes = get(base + listed.file).use { it.readCapped(PlaceIndex.MAX_BYTES) }
+            val bytes = get(base + listed.file).use { RouteStream.readCapped(it, PlaceIndex.MAX_BYTES) }
             val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
             if (!listed.accepts(bytes.size.toLong(), sha)) return
             val first = GZIPInputStream(bytes.inputStream()).bufferedReader().use { it.readLine() }
@@ -564,7 +565,7 @@ class RouteService(context: Context) {
                 val base = releaseUrl(release)
                 // The local manifest may predate #90: the published one says where the index is.
                 val listed = local.cells?.places ?: runCatching {
-                    RoutingCells.parse(get(base + "cells.json").use { it.readCapped(MAX_INDEX_BYTES) }.decodeToString()).places
+                    RoutingCells.parse(get(base + "cells.json").use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString()).places
                 }.getOrNull()
                 listed?.let { downloadPlaces(area, base, it) }
             }
@@ -635,25 +636,10 @@ class RouteService(context: Context) {
     fun download(region: RoutingRegion, isActive: () -> Boolean, progress: (Long) -> Unit) {
         if (dir.usableSpace < region.tarBytes + 200_000_000) throw RouteException(RouteError.NO_SPACE)
         val part = File(dir, region.id + ".tar.part")
-        val digest = MessageDigest.getInstance("SHA-256")
         try {
             get(BuildConfig.ROUTING_DATA_URL + region.file).use { raw ->
-                val hashed = DigestInputStream(CountingStream(raw, progress), digest)
-                // Do not close the gzip stream: it would close the source before the hash is complete.
-                val gz = GZIPInputStream(hashed, 1 shl 16)
-                val buf = ByteArray(1 shl 16)
-                part.outputStream().buffered(1 shl 16).use { out ->
-                    while (true) {
-                        if (!isActive()) throw CancellationException()
-                        val n = gz.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                    }
-                }
-                while (hashed.read(buf) >= 0) Unit
+                RouteStream.unpackVerified(raw, part, region.sha256, isActive, progress)
             }
-            val sha = digest.digest().joinToString("") { "%02x".format(it) }
-            if (sha != region.sha256) throw RouteException(RouteError.CHECKSUM)
             closeEngine()
             tar(region).delete()
             if (!part.renameTo(tar(region))) throw IOException("rename")
@@ -1055,31 +1041,4 @@ class RouteService(context: Context) {
     }
 
     private class NotFound : IOException("HTTP 404")
-
-    private fun InputStream.readCapped(max: Int): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
-        val buf = ByteArray(1 shl 14)
-        while (true) {
-            val n = read(buf)
-            if (n < 0) break
-            out.write(buf, 0, n)
-            if (out.size() > max) throw IOException("file too big")
-        }
-        return out.toByteArray()
-    }
-
-    private class CountingStream(private val inner: InputStream, private val progress: (Long) -> Unit) : InputStream() {
-        private var count = 0L
-        private var reported = 0L
-        override fun read(): Int = inner.read().also { if (it >= 0) add(1) }
-        override fun read(b: ByteArray, off: Int, len: Int): Int = inner.read(b, off, len).also { if (it > 0) add(it.toLong()) }
-        override fun close() = inner.close()
-        private fun add(n: Long) {
-            count += n
-            if (count - reported >= 1_000_000) {
-                reported = count
-                progress(count)
-            }
-        }
-    }
 }
