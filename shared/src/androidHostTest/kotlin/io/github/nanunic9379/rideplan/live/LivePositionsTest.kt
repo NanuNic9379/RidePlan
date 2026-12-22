@@ -116,6 +116,11 @@ class LivePositionsTest {
             conns.flatMap { c -> c.subs.values.flatMap { f -> (f["#t"] as? JsonArray)?.map { it.jsonPrimitive.content }.orEmpty() } }.toSet()
         }
 
+        /** True when every open connection (all members, all relays) has a subscription on [topic]: the union alone could be satisfied by one member. */
+        fun everyoneSubscribedTo(topic: String): Boolean = synchronized(lock) {
+            conns.isNotEmpty() && conns.all { c -> c.subs.values.any { f -> (f["#t"] as? JsonArray)?.any { it.jsonPrimitive.content == topic } == true } }
+        }
+
         fun publishedEvents(): List<NostrEvent> = synchronized(lock) {
             sent.map { Json.parseToJsonElement(it).jsonArray }.filter { it[0].jsonPrimitive.content == "EVENT" }.map { NostrEvent.from(it[1])!! }
         }
@@ -306,7 +311,7 @@ class LivePositionsTest {
         now += LiveGroupKeys.WINDOW_SECONDS
         assertNotEquals(keys.topic(w), keys.topic(w + 1))
         alice.rotate(); bob.rotate()
-        withTimeout(5_000) { while (fake.subscribedTopics() != setOf(keys.topic(w + 1), keys.topic(w))) delay(10) }
+        withTimeout(5_000) { while (!fake.everyoneSubscribedTo(keys.topic(w + 1)) || fake.subscribedTopics() != setOf(keys.topic(w + 1), keys.topic(w))) delay(10) }
         assertTrue(fake.transcript.any { it.startsWith("[\"CLOSE\"") })
         alice.send(milan.copy(lat = 45.47))
         val p = inbox.next()
