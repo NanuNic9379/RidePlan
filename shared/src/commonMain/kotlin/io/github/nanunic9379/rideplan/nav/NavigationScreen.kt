@@ -382,6 +382,12 @@ fun NavigationScreen(
     rideDisplayLayouts: String = "",
     /** The app is in the small floating window (#439): only the next turn is shown, the rest keeps running. */
     inPictureInPicture: Boolean = false,
+    /** The road-condition reports (#732, epic #623); null = not available on this platform. */
+    roadConditions: io.github.nanunic9379.rideplan.route.RoadConditionReporter? = null,
+    /** The rider's switch for the Report button and the warnings ahead. */
+    roadConditionReports: Boolean = true,
+    /** Say the warning ahead aloud (#735); off by default. */
+    roadConditionVoice: Boolean = false,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
     val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
@@ -503,12 +509,21 @@ fun NavigationScreen(
     val cameras = notes?.cameras.orEmpty()
     val ztl = notes?.ztl.orEmpty()
     val averageSpeed = notes?.averageSpeed.orEmpty().takeIf { averageSpeedWarnings }.orEmpty()
+    // Reported road conditions on this route (#735), matched off the main thread like the hairpins.
+    val reporter = roadConditions?.takeIf { roadConditionReports }
+    val liveConditions = reporter?.live().orEmpty()
+    val conditionsAhead by produceState(emptyList<io.github.nanunic9379.rideplan.route.ConditionOnRide>(), line, liveConditions) {
+        value = if (liveConditions.isEmpty()) emptyList() else withContext(Dispatchers.Default) {
+            io.github.nanunic9379.rideplan.route.RoadConditionsAlong.match(line, liveConditions, nowMs())
+        }
+    }
+    val reportCapture = remember(reporter) { reporter?.let { ReportCapture(it) } }
     // Zones off the route too (#287): a detour or a wrong turn can lead into one.
     val allZtl = rememberAllZtl(roadNotes)
     // Battery saver (#172): the screen also wakes before the hairpins and cameras it warns about.
-    val alertPoints = remember(hairpinEvents, hairpinWarnings, cameras, averageSpeed) {
+    val alertPoints = remember(hairpinEvents, hairpinWarnings, cameras, averageSpeed, conditionsAhead) {
         (if (hairpinWarnings == HairpinWarningMode.OFF) emptyList() else hairpinEvents.map { it.fromM }) + cameras.map { it.km * 1000 } +
-            averageSpeed.flatMap { listOf(it.fromKm * 1000, it.toKm * 1000) }
+            averageSpeed.flatMap { listOf(it.fromKm * 1000, it.toKm * 1000) } + conditionsAhead.map { it.m }
     }
     SideEffect { session.alertPointsM = alertPoints }
     val pose = rememberRiderPose(update, session.navigator.route.line, glide = !session.saving)
@@ -746,6 +761,7 @@ fun NavigationScreen(
                 SpeedCameraBanner(session, cameras, platform)
                 AverageSpeedBanner(session, averageSpeed, platform)
                 ZtlBanner(session, ztl, allZtl, platform, ztlWarningM)
+                if (reporter != null) RoadConditionBanner(session, conditionsAhead, platform, roadConditionVoice)
                 SunsetBanner(session, navRide.stops.lastOrNull()?.point, platform, sunsetWarnings)
                 friends?.let { FriendWarningBanners(it) }
                 io.github.nanunic9379.rideplan.live.DetourBanner(session, Modifier.padding(top = 6.dp))
@@ -780,7 +796,12 @@ fun NavigationScreen(
                 extra = cheapHint?.let { h ->
                     { RideDisplayCheapFuel(h, (update?.alongM ?: 0.0) / 1000, { dismissedCheap.add(h.stop.at.price.id) }) }
                 },
+                onReport = reportCapture?.let { capture ->
+                    { update?.let { capture.tap(it.position, it.bearing) } }
+                },
+                reportEnabled = update != null,
             )
+            if (rideOn && reportCapture != null) ReportOverlay(reportCapture, RideDisplayControlsHeight)
             // A friend off the screen is pinned to its edge with the gap along the route (design 11).
             if (rideOn && friends != null && friends.friends.isNotEmpty()) FriendEdgeIndicators(
                 friends = friends.friends,
@@ -895,6 +916,24 @@ fun NavigationScreen(
 
     // Ride Display sheets (#638, #639). They only change settings and the camera: the session, the
     // voice and the recording are never touched by choosing a profile or the classic view.
+    // Finish the quick reports while stopped (#733): not while the picker or the toast is up, and
+    // "Later" waits for the next stop.
+    if (reporter != null && reportCapture != null) {
+        val stopped = update?.speedMps?.let { it < STOPPED_MPS } == true
+        var settled by remember { mutableStateOf(false) }
+        var later by remember { mutableStateOf(false) }
+        LaunchedEffect(stopped) {
+            if (stopped) {
+                delay(STOPPED_MS)
+                settled = true
+            } else {
+                settled = false
+                later = false
+            }
+        }
+        val pending = reporter.pending()
+        if (rideOn && settled && !later && reportCapture.idle && pending.isNotEmpty()) FinishReports(reporter, pending) { later = true }
+    }
     if (rideOn && profileSheet) RideProfileSheet(
         profile = rideProfile,
         groupActive = groupActive,
@@ -1238,6 +1277,10 @@ private const val RECENTER_MS = 700.0
 
 /** Quiet time after the last map gesture before the camera goes back to the rider (#423). */
 private const val AUTO_RECENTER_MS = 8_000L
+
+/** Below this speed the rider counts as stopped (#733); after [STOPPED_MS] of it the quick reports are offered for completion. */
+private const val STOPPED_MPS = 1.0
+private const val STOPPED_MS = 6_000L
 /** Margin around a friend framed from the list (#200), degrees: a few hundred metres. */
 private const val FOCUS_PAD_DEG = 0.003
 private const val NAV_PITCH = 45.0

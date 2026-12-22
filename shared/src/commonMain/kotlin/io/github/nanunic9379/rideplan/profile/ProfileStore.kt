@@ -39,9 +39,16 @@ class ProfileStore(
 
     fun time(): Long = now()
 
+    /**
+     * Where the road-condition reports live (#732): their own file, so they are not here, but a
+     * backup carries them and a wipe clears them. Set by the app when it opens the reports.
+     */
+    var roadConditions: RoadConditionBackup? = null
+
     /** Delete everything (#21): a fresh profile, written over the old file. */
     fun wipe() {
         backupNotice = null
+        roadConditions?.clear()
         // Everything goes, also what a newer version wrote.
         raw = null
         update { it.wiped(now()) }
@@ -52,7 +59,9 @@ class ProfileStore(
 
     /** The text to save as a backup (#43): the same format as the file on the phone. */
     fun backupText(password: String? = null): String =
-        if (password.isNullOrEmpty()) encode(data) else BackupCrypto.encrypt(encode(data), password)
+        encode(data.copy(roadConditions = roadConditions?.export().orEmpty())).let { text ->
+            if (password.isNullOrEmpty()) text else BackupCrypto.encrypt(text, password)
+        }
 
     /** An encrypted backup just picked, waiting for its password (#174); null = none. */
     var passwordNeeded by mutableStateOf<String?>(null)
@@ -87,8 +96,10 @@ class ProfileStore(
      * If the file is not a RidePlan backup it throws and touches nothing.
      */
     fun restore(text: String): Int {
-        val (merged, added) = data.merge(decode(text))
+        val backup = decode(text)
+        val (merged, added) = data.merge(backup)
         update { merged }
+        roadConditions?.import(backup.roadConditions)
         return added
     }
 
@@ -130,6 +141,15 @@ class ProfileStore(
         fun encode(data: ProfileData): String = json.encodeToString(ProfileData.serializer(), data)
         fun decode(text: String): ProfileData = json.decodeFromString(ProfileData.serializer(), text).migrated()
     }
+}
+
+/** The road-condition reports kept outside the profile file (#732), as the backup sees them. */
+interface RoadConditionBackup {
+    fun export(): List<io.github.nanunic9379.rideplan.route.RoadCondition>
+
+    /** Adds the reports the phone does not have yet; the ones it has stay as they are. */
+    fun import(items: List<io.github.nanunic9379.rideplan.route.RoadCondition>)
+    fun clear()
 }
 
 /** How the profile backup went (#43). */

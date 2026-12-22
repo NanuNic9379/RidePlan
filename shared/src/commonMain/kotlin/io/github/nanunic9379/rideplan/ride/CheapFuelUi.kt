@@ -284,8 +284,8 @@ internal fun StopCard(number: Int?, p: PricedStation, isCheapest: Boolean) {
                     Text(
                         stringResource(
                             Res.string.cheap_fuel_stop_line,
-                            distanceUnit() + " " + distanceNumber(p.km),
-                            distanceText(p.detourKm),
+                            distanceUnit() + "\u00A0" + distanceNumber(p.km),
+                            distanceText(p.detourKm).replace(' ', '\u00A0'),
                         ),
                         style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
                     )

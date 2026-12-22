@@ -5,6 +5,11 @@ import io.github.nanunic9379.rideplan.profile.showRidingTrends
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.auto_data_text
 import io.github.nanunic9379.rideplan.resources.average_speed_warning_note
+import io.github.nanunic9379.rideplan.resources.road_reports_title
+import io.github.nanunic9379.rideplan.resources.road_reports_note
+import io.github.nanunic9379.rideplan.resources.road_reports_voice_title
+import io.github.nanunic9379.rideplan.resources.road_reports_voice_note
+import io.github.nanunic9379.rideplan.resources.settings_syn_road_reports
 import io.github.nanunic9379.rideplan.resources.average_speed_warning_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_average_speed
 import io.github.nanunic9379.rideplan.resources.auto_data_title
@@ -175,6 +180,14 @@ object SettingEntries {
         "average_speed", SettingsSection.RIDING, Res.string.average_speed_warning_title, Res.string.average_speed_warning_note, Res.string.settings_syn_average_speed,
         toggle = switchOf({ it.averageSpeedWarnings }) { copy(averageSpeedWarnings = it) },
     )
+    val RoadReports = SettingEntry(
+        "road_reports", SettingsSection.RIDING, Res.string.road_reports_title, Res.string.road_reports_note, Res.string.settings_syn_road_reports,
+        toggle = switchOf({ it.roadConditionReports }) { copy(roadConditionReports = it) },
+    )
+    val RoadReportsVoice = SettingEntry(
+        "road_reports_voice", SettingsSection.RIDING, Res.string.road_reports_voice_title, Res.string.road_reports_voice_note,
+        toggle = switchOf({ it.roadConditionVoice }) { copy(roadConditionVoice = it) },
+    )
     val TrackMode = SettingEntry("track_mode", SettingsSection.RIDING, Res.string.track_mode_title, Res.string.track_mode_switch_sub, Res.string.settings_syn_track_mode)
     val AutoRecenter = SettingEntry(
         "auto_recenter", SettingsSection.RIDING, Res.string.auto_recenter_title, Res.string.auto_recenter_text, Res.string.settings_syn_auto_recenter,
@@ -294,7 +307,7 @@ object SettingEntries {
     val Moderation = SettingEntry("moderation", SettingsSection.PEOPLE, Res.string.moderation_title, null, Res.string.settings_syn_moderation, page = Dest.Moderation) { it?.nostr != null }
 
     val all: List<SettingEntry> = listOf(
-        AutoRide, Emergency, BreakReminder, Hairpin, Ztl, AverageSpeed, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideLayouts, Pip, Voice, NowPlaying,
+        AutoRide, Emergency, BreakReminder, Hairpin, Ztl, AverageSpeed, RoadReports, RoadReportsVoice, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideLayouts, Pip, Voice, NowPlaying,
         Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Toll, Prices, CheapFuel, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
