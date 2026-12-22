@@ -2484,7 +2484,7 @@
     <string name="mnt_notice_soon_title">%1$s: in scadenza</string>
     <string name="mnt_notice_due_title">%1$s: scaduto</string>
     <string name="mnt_notice_body">%1$s · %2$s · %3$s</string>
-    <string name="whats_new_812_maintenance">Una lista di manutenzione per ogni moto: quanto manca a ogni intervento, un avviso a fine giro o quando apri l’app, e le tue voci e i tuoi intervalli. Gli avvisi sono spenti finché non li accendi in Impostazioni, sotto “Durante il giro”.</string>
+    <string name="whats_new_814_maintenance">Una lista di manutenzione per ogni moto: quanto manca a ogni intervento, un avviso a fine giro o quando apri l’app, e le tue voci e i tuoi intervalli. Gli avvisi sono spenti finché non li accendi in Impostazioni, sotto “Durante il giro”.</string>
     <plurals name="mnt_days_left">
         <item quantity="one">fra %1$d giorno</item>
         <item quantity="other">fra %1$d giorni</item>

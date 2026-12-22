@@ -2485,7 +2485,7 @@
     <string name="mnt_notice_soon_title">%1$s: coming up</string>
     <string name="mnt_notice_due_title">%1$s: overdue</string>
     <string name="mnt_notice_body">%1$s · %2$s · %3$s</string>
-    <string name="whats_new_812_maintenance">A maintenance list for each bike: how far every item is from its next service, a notice at the end of a ride or when you open the app, and your own items and intervals. The notices are off until you turn them on in Settings, under “While riding”.</string>
+    <string name="whats_new_814_maintenance">A maintenance list for each bike: how far every item is from its next service, a notice at the end of a ride or when you open the app, and your own items and intervals. The notices are off until you turn them on in Settings, under “While riding”.</string>
     <plurals name="mnt_days_left">
         <item quantity="one">in %1$d day</item>
         <item quantity="other">in %1$d days</item>

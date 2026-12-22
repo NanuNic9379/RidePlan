@@ -2491,7 +2491,7 @@
     <string name="mnt_notice_soon_title">%1$s: próximo</string>
     <string name="mnt_notice_due_title">%1$s: vencido</string>
     <string name="mnt_notice_body">%1$s · %2$s · %3$s</string>
-    <string name="whats_new_812_maintenance">Una lista de mantenimiento para cada moto: cuánto falta para cada intervención, un aviso al terminar la ruta o al abrir la app, y tus propios elementos e intervalos. Los avisos están apagados hasta que los actives en Ajustes, en “Durante la ruta”.</string>
+    <string name="whats_new_814_maintenance">Una lista de mantenimiento para cada moto: cuánto falta para cada intervención, un aviso al terminar la ruta o al abrir la app, y tus propios elementos e intervalos. Los avisos están apagados hasta que los actives en Ajustes, en “Durante la ruta”.</string>
     <plurals name="mnt_days_left">
         <item quantity="one">en %1$d día</item>
         <item quantity="many">en %1$d días</item>

@@ -2491,7 +2491,7 @@
     <string name="mnt_notice_soon_title">%1$s : bientôt</string>
     <string name="mnt_notice_due_title">%1$s : en retard</string>
     <string name="mnt_notice_body">%1$s · %2$s · %3$s</string>
-    <string name="whats_new_812_maintenance">Une liste d’entretien pour chaque moto : où en est chaque élément avant son prochain entretien, un avis après la sortie ou à l’ouverture de l’appli, et tes propres éléments et intervalles. Les avis sont désactivés tant que tu ne les actives pas dans Réglages, sous « Pendant la sortie ».</string>
+    <string name="whats_new_814_maintenance">Une liste d’entretien pour chaque moto : où en est chaque élément avant son prochain entretien, un avis après la sortie ou à l’ouverture de l’appli, et tes propres éléments et intervalles. Les avis sont désactivés tant que tu ne les actives pas dans Réglages, sous « Pendant la sortie ».</string>
     <plurals name="mnt_days_left">
         <item quantity="one">dans %1$d jour</item>
         <item quantity="many">dans %1$d jours</item>

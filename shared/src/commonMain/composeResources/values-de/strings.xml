@@ -2484,7 +2484,7 @@
     <string name="mnt_notice_soon_title">%1$s: bald fällig</string>
     <string name="mnt_notice_due_title">%1$s: überfällig</string>
     <string name="mnt_notice_body">%1$s · %2$s · %3$s</string>
-    <string name="whats_new_812_maintenance">Eine Wartungsliste für jedes Motorrad: wie weit jeder Punkt von der nächsten Wartung entfernt ist, ein Hinweis nach der Fahrt oder beim Öffnen der App, dazu eigene Punkte und Intervalle. Die Hinweise sind aus, bis du sie in den Einstellungen unter „Während der Fahrt“ einschaltest.</string>
+    <string name="whats_new_814_maintenance">Eine Wartungsliste für jedes Motorrad: wie weit jeder Punkt von der nächsten Wartung entfernt ist, ein Hinweis nach der Fahrt oder beim Öffnen der App, dazu eigene Punkte und Intervalle. Die Hinweise sind aus, bis du sie in den Einstellungen unter „Während der Fahrt“ einschaltest.</string>
     <plurals name="mnt_days_left">
         <item quantity="one">in %1$d Tag</item>
         <item quantity="other">in %1$d Tagen</item>
