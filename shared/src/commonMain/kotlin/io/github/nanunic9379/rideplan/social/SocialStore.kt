@@ -89,6 +89,8 @@ data class SocialData(
     val authors: List<AuthorProfile> = emptyList(),
     /** Show the backup and restore entries of the key kept on this phone (#96). On by default. */
     val keyBackup: Boolean = true,
+    /** Report, mute and hide (#196): the muted list, who you follow and the reports seen. */
+    val moderation: ModerationData = ModerationData(),
 ) {
     fun authorFor(pubkey: String): AuthorProfile? = authors.firstOrNull { it.pubkey == pubkey }
     fun withAuthor(a: AuthorProfile) = copy(authors = (listOf(a) + authors.filter { it.pubkey != a.pubkey }).take(MAX_AUTHORS))

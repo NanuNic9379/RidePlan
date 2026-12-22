@@ -111,6 +111,7 @@ class RideDisplayTest {
     fun aFileFromBeforeTheRideDisplayLoadsWithEssential() {
         val old = ProfileStore.encode(ProfileData.fresh(0))
             .replace(Regex(""","rideDisplayProfile":"[a-z]*""""), "")
+            .replace(Regex(""","rideDisplayLayouts":"[^"]*""""), "")
         assertFalse(old.contains("rideDisplay"))
         val loaded = ProfileStore.decode(old).settings
         assertEquals(RideDisplayProfile.ESSENTIAL, RideDisplayProfile.fromId(loaded.rideDisplayProfile))

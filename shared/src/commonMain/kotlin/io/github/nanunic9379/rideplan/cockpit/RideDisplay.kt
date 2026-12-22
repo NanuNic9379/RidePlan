@@ -25,8 +25,14 @@ enum class RideDisplayProfile(val id: String) {
     }
 }
 
-/** A piece of data the Ride Display can draw as a chip at the edge of the map. */
-enum class RideDisplayItem { SPEED, ARRIVAL, NEXT_STOP, RANGE, GROUP }
+/**
+ * A piece of data the Ride Display can draw as a chip at the edge of the map. [id] is what the
+ * saved layouts store (#641). [SPEED_LIMIT] is the round sign alone; while no slot holds it, the
+ * speed chip carries it as before.
+ */
+enum class RideDisplayItem(val id: String) {
+    SPEED("speed"), ARRIVAL("arrival"), NEXT_STOP("next_stop"), RANGE("range"), GROUP("group"), SPEED_LIMIT("speed_limit"),
+}
 
 /** How a chip is drawn: always also with words, never by colour alone. */
 enum class ChipState {
