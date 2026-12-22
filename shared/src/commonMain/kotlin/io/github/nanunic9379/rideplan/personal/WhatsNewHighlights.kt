@@ -64,6 +64,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
 import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
 import io.github.nanunic9379.rideplan.resources.whats_new_ride_feedback
+import io.github.nanunic9379.rideplan.resources.whats_new_831_default_nav
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -348,6 +349,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             814,
             listOf(Highlight(AppIcons.Garage, Res.string.whats_new_814_maintenance)),
+        ),
+        // RidePlan can be the default navigation app: geo and navigation links, shared map links open in it (#699).
+        WhatsNewRelease(
+            831,
+            listOf(Highlight(AppIcons.Route, Res.string.whats_new_831_default_nav)),
         ),
         // Rate shared rides after riding them and comment on them; each has its own switch (#194, #195).
         WhatsNewRelease(

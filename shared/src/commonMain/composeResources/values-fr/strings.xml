@@ -2512,6 +2512,16 @@
     <string name="tour_ride_feedback_title">Noter et commenter les parcours partagés</string>
     <string name="tour_ride_feedback_text">Sur la page d’un parcours partagé sur Nostr, vous voyez ses étoiles et ce que d’autres ont écrit, d’abord les personnes que vous suivez. Après l’avoir roulé, vous pouvez le noter de 1 à 5 étoiles avec quelques étiquettes et laisser un commentaire. Notes et commentaires sont publics et liés à votre clé. Chacun a son interrupteur dans Réglages, sous Publier sur Nostr.</string>
     <string name="whats_new_ride_feedback">Notez les parcours partagés après les avoir faits et lisez ce que d’autres ont écrit : étoiles, étiquettes et commentaires sur la page du parcours, les personnes que vous suivez d’abord. Notes et commentaires ont leurs interrupteurs dans les réglages Nostr, et RidePlan ne demande une note qu’à la prochaine ouverture de l’appli, jamais pendant que vous roulez.</string>
+    <!-- Places and directions from other apps (#699) -->
+    <string name="external_links_switch">Ouvrir les liens de navigation d’autres applis</string>
+    <string name="external_links_help">Les lieux et itinéraires envoyés par Contacts, WhatsApp, un navigateur ou une appli de cartes s’ouvrent dans RidePlan, planifiés depuis votre position. Pour en faire l’appli par défaut, ouvrez Paramètres Android › Applications › Applications par défaut. Désactivé : RidePlan affiche un court message et ne fait rien.</string>
+    <string name="settings_syn_external_links">appli par défaut, appli de navigation, lien geo, partager la position, WhatsApp, contacts, lien Google Maps, ouvrir avec</string>
+    <string name="err_external_links_off">Un lieu a été envoyé à RidePlan, mais « Ouvrir les liens de navigation d’autres applis » est désactivé. Vous pouvez l’activer dans les Réglages.</string>
+    <string name="err_destination_needs_network">Pour trouver cette adresse, RidePlan a besoin d’internet et de la « Recherche de lieux en ligne » activée. Réessayez avec du réseau, ou cherchez le lieu sur la carte.</string>
+    <string name="err_destination_not_found">Adresse introuvable. Essayez de chercher le lieu sur la carte.</string>
+    <string name="err_destination_no_position">RidePlan ne trouve pas où vous êtes et ne peut donc pas planifier le trajet. Activez la localisation et réessayez.</string>
+    <string name="err_destination_busy">Un lieu est arrivé d’une autre appli, mais l’écran affiche déjà autre chose. Terminez ou fermez-le, puis rouvrez le lieu.</string>
+    <string name="whats_new_831_default_nav">RidePlan peut maintenant être votre appli de navigation par défaut : les lieux et itinéraires de Contacts, WhatsApp ou d’un navigateur s’y ouvrent. Choisissez-la dans Paramètres Android › Applications › Applications par défaut. Un interrupteur dans les Réglages la désactive.</string>
     <string name="maintenance_spark_plugs">Bougies</string>
     <string name="maintenance_air_filter">Filtre à air</string>
     <string name="maintenance_valves">Jeu aux soupapes</string>

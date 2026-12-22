@@ -2506,6 +2506,16 @@
     <string name="tour_ride_feedback_title">Rate and comment on shared rides</string>
     <string name="tour_ride_feedback_text">On the page of a ride shared on Nostr you see its stars and what other riders wrote, those you follow first. After riding it, you can rate it with 1 to 5 stars and a few tags, and leave a comment. Ratings and comments are public and tied to your key. Each has its own switch in Settings, under Publish on Nostr.</string>
     <string name="whats_new_ride_feedback">Rate shared rides after riding them and read what other riders wrote: stars, tags and comments on the ride page, people you follow first. Ratings and comments have their own switches in the Nostr settings, and RidePlan asks for a rating only when you next open the app, never while you ride.</string>
+    <!-- Places and directions from other apps (#699) -->
+    <string name="external_links_switch">Open navigation links from other apps</string>
+    <string name="external_links_help">Places and directions sent by Contacts, WhatsApp, a browser or a maps app open in RidePlan, planned from where you are. To make RidePlan the default, open Android Settings › Apps › Default apps. Off: RidePlan shows a short message and does nothing.</string>
+    <string name="settings_syn_external_links">default app, navigation app, geo link, share location, WhatsApp, contacts, Google Maps link, open with</string>
+    <string name="err_external_links_off">A place was sent to RidePlan, but “Open navigation links from other apps” is off. You can turn it on in Settings.</string>
+    <string name="err_destination_needs_network">To find this address RidePlan needs the internet and “Online place search” turned on. Try again with signal, or search the place on the map.</string>
+    <string name="err_destination_not_found">That address was not found. Try searching the place on the map.</string>
+    <string name="err_destination_no_position">RidePlan could not find where you are, so it cannot plan the way there. Turn on location and try again.</string>
+    <string name="err_destination_busy">A place arrived from another app, but something is already on screen. Finish or close it, then open the place again.</string>
+    <string name="whats_new_831_default_nav">RidePlan can now be your default navigation app: places and directions from Contacts, WhatsApp or a browser open in it. Choose it in Android Settings › Apps › Default apps. A switch in Settings turns it off.</string>
     <string name="maintenance_spark_plugs">Spark plugs</string>
     <string name="maintenance_air_filter">Air filter</string>
     <string name="maintenance_valves">Valve clearance</string>

@@ -2505,6 +2505,16 @@
     <string name="tour_ride_feedback_title">Valuta e commenta i giri condivisi</string>
     <string name="tour_ride_feedback_text">Nella pagina di un giro condiviso su Nostr vedi le stelle e cosa hanno scritto gli altri, prima chi segui. Dopo averlo fatto puoi valutarlo da 1 a 5 stelle con qualche etichetta e lasciare un commento. Valutazioni e commenti sono pubblici e legati alla tua chiave. Ognuno ha il suo interruttore in Impostazioni, sotto Pubblica su Nostr.</string>
     <string name="whats_new_ride_feedback">Valuta i giri condivisi dopo averli fatti e leggi cosa hanno scritto gli altri: stelle, etichette e commenti nella pagina del giro, prima le persone che segui. Valutazioni e commenti hanno i loro interruttori nelle impostazioni Nostr, e RidePlan chiede una valutazione solo alla prossima apertura dell’app, mai mentre guidi.</string>
+    <!-- Places and directions from other apps (#699) -->
+    <string name="external_links_switch">Apri i link di navigazione da altre app</string>
+    <string name="external_links_help">Luoghi e indicazioni inviati da Contatti, WhatsApp, un browser o un’app di mappe si aprono in RidePlan, pianificati da dove ti trovi. Per renderla l’app predefinita apri Impostazioni di Android › App › App predefinite. Spento: RidePlan mostra un breve messaggio e non fa nulla.</string>
+    <string name="settings_syn_external_links">app predefinita, app di navigazione, link geo, condividi posizione, WhatsApp, contatti, link Google Maps, apri con</string>
+    <string name="err_external_links_off">Un luogo è stato inviato a RidePlan, ma “Apri i link di navigazione da altre app” è spento. Puoi accenderlo nelle Impostazioni.</string>
+    <string name="err_destination_needs_network">Per trovare questo indirizzo RidePlan ha bisogno di internet e della “Ricerca luoghi online” accesa. Riprova con il segnale, oppure cerca il luogo sulla mappa.</string>
+    <string name="err_destination_not_found">Indirizzo non trovato. Prova a cercare il luogo sulla mappa.</string>
+    <string name="err_destination_no_position">RidePlan non riesce a capire dove sei, quindi non può pianificare la strada. Attiva la posizione e riprova.</string>
+    <string name="err_destination_busy">Da un’altra app è arrivato un luogo, ma sullo schermo c’è già qualcosa. Finisci o chiudi quello che hai aperto, poi riapri il luogo.</string>
+    <string name="whats_new_831_default_nav">RidePlan può essere la tua app di navigazione predefinita: luoghi e indicazioni da Contatti, WhatsApp o un browser si aprono qui. La scegli in Impostazioni di Android › App › App predefinite. Un interruttore nelle Impostazioni la disattiva.</string>
     <string name="maintenance_spark_plugs">Candele</string>
     <string name="maintenance_air_filter">Filtro aria</string>
     <string name="maintenance_valves">Gioco valvole</string>
