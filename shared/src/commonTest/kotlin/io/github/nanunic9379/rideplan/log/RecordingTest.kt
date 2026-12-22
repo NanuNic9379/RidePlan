@@ -348,4 +348,42 @@ class RecordingTest {
         assertEquals(MotionSamples.MAX_SAMPLES, memory.size)
         assertTrue(memory.truncated)
     }
+
+    @Test
+    fun aRideSealedByADestroyedServiceIsRecoveredWithAllItsData() {
+        val files = MemoryFiles()
+        val rec = RideRecording(files)
+        rec.begin()
+        ride(rec, 30)
+        assertTrue(rec.seal())
+        assertTrue(RideRecording.recoverPending(files))
+        val data = assertNotNull(RideRecording.load(files))
+        assertEquals(30, data.fixes.size)
+        assertEquals(600, data.motion.size)
+    }
+
+    @Test
+    fun aRideKilledBeforeTheSealIsRecoveredToo() {
+        val files = MemoryFiles()
+        val rec = RideRecording(files)
+        rec.begin()
+        ride(rec, 10)
+        // As if the process died after the file was flushed but before it was renamed.
+        rec.seal()
+        files.files[RideRecording.TEMP] = files.files.remove(RideRecording.DONE)!!
+        assertTrue(RideRecording.recoverPending(files))
+        assertNull(files.read(RideRecording.TEMP))
+        assertEquals(10, assertNotNull(RideRecording.load(files)).fixes.size)
+    }
+
+    @Test
+    fun nothingToRecoverWhenThereIsNoRecordingOrOnlyAHeader() {
+        val files = MemoryFiles()
+        assertFalse(RideRecording.recoverPending(files))
+        val rec = RideRecording(files)
+        rec.begin()
+        files.files[RideRecording.TEMP] = files.files.getValue(RideRecording.TEMP).copyOf(RecordingCodec.HEADER_BYTES)
+        assertFalse(RideRecording.recoverPending(files))
+        assertNull(files.read(RideRecording.TEMP))
+    }
 }

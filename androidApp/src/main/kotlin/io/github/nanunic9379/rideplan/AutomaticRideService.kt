@@ -68,6 +68,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -314,7 +315,9 @@ class AutomaticRideService : Service() {
         }
         getSystemService(NotificationManager::class.java)?.cancel(PAUSED_NOTIFICATION_ID)
         started = true
-        RideRecording.discardStale(files)
+        // A ride the system cut short (service destroyed, app killed) is analysed and saved now.
+        RideRecording.recoverPending(files)
+        scope.launch { recoverPendingRide() }
         navigationPaused = NavigationService.navigationActive
         applyPlan(next)
         if (!navigationPaused) {
@@ -342,7 +345,15 @@ class AutomaticRideService : Service() {
     override fun onDestroy() {
         mainHandler.removeCallbacks(tick)
         // The system stops the service in the middle of a ride: save what was recorded, do not lose the km (#609).
-        if (confirmed && recorder != null) runCatching { kotlinx.coroutines.runBlocking { endMovement(wasRide = true) } }
+        if (confirmed && recorder != null) {
+            // Only flush and seal the raw file here: building the track from up to ~430k samples is
+            // too heavy for the main thread. The next service start finishes it (recoverPendingRide).
+            val sealed = runCatching { raw?.seal() == true }.getOrDefault(false)
+            if (!sealed) {
+                // No raw file (little to analyse): save in memory data, but never wait long on main.
+                runCatching { kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(DESTROY_WAIT_MS) { endMovement(wasRide = true) } } }
+            }
+        }
         stopLocation()
         RideDetectionRuntime.actions?.updateSpeed(null)
         stopMotion()
@@ -559,6 +570,25 @@ class AutomaticRideService : Service() {
         }
     }
 
+    /** Guards the sealed recording ([RideRecording.DONE]): one analysis at a time, one file. */
+    private val doneLock = kotlinx.coroutines.sync.Mutex()
+
+    /** Analyses and saves a ride left sealed by a service that was destroyed before it could (#609). */
+    private suspend fun recoverPendingRide() = doneLock.withLock {
+        if (files.size(RideRecording.DONE) == null) return@withLock
+        val s = RideDetectionRuntime.store(this).data.settings
+        val ended = File(File(filesDir, "automatic_recording"), RideRecording.DONE).lastModified()
+        val now = if (ended > 0) ended else System.currentTimeMillis()
+        val stored = withContext(Dispatchers.Default) {
+            val data = RideRecording.load(files) ?: return@withContext null
+            val rec = TrackRecorder().also { r -> data.fixes.forEach(r::add) }
+            val lean = if (s.leanStats) data.motion.takeIf { it.size > 0 }?.also { if (!data.complete) it.markTruncated() } else null
+            buildRecordedTrack(rec, "", now, now, lean, noSensors = false, trimStillTail = true)
+        }
+        RideRecording.settle(files, s.keepRawRide)
+        if (stored != null) persist(stored)
+    }
+
     /** The movement is over: a confirmed recorded ride is saved, everything else is let go. */
     private suspend fun endMovement(wasRide: Boolean = confirmed) {
         stopMotion()
@@ -570,7 +600,7 @@ class AutomaticRideService : Service() {
         raw = null
         movement.reset()
         var stored: OutingTrack? = null
-        if (wasRide && currentRecorder != null) {
+        if (wasRide && currentRecorder != null) doneLock.withLock {
             val sealed = currentRaw?.seal() == true
             val data = if (sealed) RideRecording.load(files) else null
             val leanMotion = if (settings?.leanStats == true) data?.motion?.takeIf { it.size > 0 } ?: currentMotion else null
@@ -605,7 +635,7 @@ class AutomaticRideService : Service() {
             source = Ride.Source.GPX,
         )
         // Town of each end (#612), offline only; a failure just leaves the ride without places.
-        val places = runCatching { withContext(Dispatchers.IO) { RouteService(this@AutomaticRideService).placesNear(listOf(points.first(), points.last())) } }.getOrNull()
+        val places = runCatching { withContext(Dispatchers.IO) { RouteServices.shared(applicationContext).placesNear(listOf(points.first(), points.last())) } }.getOrNull()
         RideDetectionRuntime.store(this).update { data ->
             // A road a saved ride already has is another time done of it, unless the rider turned that off (#577).
             data.saveBackgroundOuting(ride, track, keepRoute, now, places?.getOrNull(0), places?.getOrNull(1))
@@ -684,6 +714,8 @@ class AutomaticRideService : Service() {
         private const val ACTION_CRASH_CANCEL = "io.github.nanunic9379.rideplan.CANCEL_AUTOMATIC_CRASH"
         private const val STATUS_TICK_MS = 30_000L
         private const val MAX_ACCURACY_M = 40f
+        /** Longest wait on the main thread for saving a ride in [onDestroy]. */
+        private const val DESTROY_WAIT_MS = 3_000L
         @Volatile private var instance: AutomaticRideService? = null
 
         /** The service runs and holds its foreground notification. */
