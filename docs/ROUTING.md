@@ -188,4 +188,36 @@ Known gaps:
 - **Low-power electric bikes**: in Italy electric motorcycles under 11 kW have the same
   motorway ban. The garage has one "electric" class, which is treated like over 150 cc. A power
   class (or a "below 11 kW" switch) would close it.
-- **Per-country rules** (#15): the 150 cc threshold is the Italian one.
+- **Per-country rules** (#15): the 150 cc threshold is the Italian one; see #148 below for the other countries.
+- **Per-section avoidance** (#148 out of scope): one forbidding country switches the ban on for the whole route.
+
+## #148: motorway ban per country
+
+A bike under 150 cc used to avoid motorways on every route. Now the ban (`noMotorways`, which
+sends `use_highways` 0 and `exclude_highways`, and the #77 `motor_scooter` costing with the
+motorroad check) is set only when a country the route crosses forbids the bike. The switch
+"Motorways by country" in the route settings (`RouteOptions.motorwaysByCountry`, on by default,
+shown for a bike under 150 cc) turns it off: the ban then applies everywhere, as before.
+
+- **Countries**: `MotorwayCountries.of(stops)` takes `Countries.at` of every stop plus the countries
+  crossed by the straight lines between the stops. After the route is computed the real road is
+  checked too (`Countries.crossed`); if it wandered into a forbidding country the route is
+  computed again with the ban. A stop outside every known country keeps the ban (safe side).
+- **Rule**: `CountryRules.forbidsSmallBike`. The garage only has the class "up to 150 cc", so the
+  bike is read as a 125 class bike (design speed at least `SMALL_BIKE_SPEED_KMH` = 90 km/h):
+  a cc rule (`motorwayMinCc`) bans it; a speed rule (`motorwayMinSpeedKmh`) bans it only if the
+  minimum is above 90.
+- **Where it applies**: the whole route (per-section avoidance is not done); the ride sheet's
+  country list says which country forbids the bike ("MotorwaysAvoidedForBike").
+
+| Country | Field | Rule | Source |
+|---|---|---|---|
+| IT | `motorwayMinCc` 120 | motorcycles under 150 cc banned; from 120 cc allowed since L. 177/2024, adults only, so a bike of the class is still treated as banned | Codice della strada art. 175 c. 2 and 2-bis, https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art175 |
+| DE | `motorwayMinSpeedKmh` 60 | design speed (bauartbedingte Höchstgeschwindigkeit) above 60 km/h | StVO § 18 (1), https://www.gesetze-im-internet.de/stvo_2013/__18.html |
+| AT | `motorwayMinSpeedKmh` 60 | design speed at least 60 km/h | StVO 1960 § 46 (1), https://www.ris.bka.gv.at (Straßenverkehrsordnung 1960, § 46) |
+| CH | `motorwayMinSpeedKmh` 80 | motor vehicles able to reach at least 80 km/h | SSV (Signalisationsverordnung) Art. 35 Abs. 1, https://www.fedlex.admin.ch/eli/cc/1979/237_237_237/de |
+| FR | none | only mopeds under 50 cc are barred (Code de la route R421-2) | https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006842313 |
+
+The DE, AT and CH minimums were read from the table in `CountryRules` (checked by hand in #78);
+the AT and CH article numbers above are from the statutes' own texts and were not re-opened on
+the official site in #148, so re-check them before relying on them in new countries.

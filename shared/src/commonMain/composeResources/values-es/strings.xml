@@ -612,6 +612,8 @@
     <string name="route_bike_small">Por debajo de 150 cc nada de autopistas ni circunvalaciones de autopista. Es la ley: con esta moto se evitan siempre.</string>
     <string name="route_motorroads">Evitar vías rápidas</string>
     <string name="route_motorroads_sub">Por debajo de 150 cc las carreteras con la señal azul están cerradas para ti. Activado: la ruta se calcula como para un ciclomotor, sin preferencia por las curvas. Desactivado: la ruta mantiene sus curvas y la ficha de la ruta avisa de estas carreteras.</string>
+    <string name="route_motorways_by_country">Autopistas por país</string>
+    <string name="route_motorways_by_country_sub">Por debajo de 150 cc las autopistas se evitan solo en los países que las prohíben a tu moto, por ejemplo Italia. Desactivado: se evitan en todos los países.</string>
     <string name="route_presets">Tus preajustes</string>
     <string name="route_preset_save">Guardar este</string>
     <string name="route_preset_title">Guardar como preajuste</string>
@@ -777,6 +779,7 @@
     <string name="country_note_toll_some">Peaje en algunas carreteras, puentes o túneles</string>
     <string name="country_note_min_cc">Autopistas prohibidas por debajo de %1$d cc</string>
     <string name="country_note_min_speed">Autopistas solo para vehículos de más de %1$s</string>
+    <string name="country_note_bike_motorways">Autopistas evitadas: este país las prohíbe a tu moto</string>
     <string name="country_rules_unchecked">Normas a fecha de %1$s, aún no revisadas por una persona: confírmalas antes de salir.</string>
     <string name="country_ad">Andorra</string>
     <string name="country_al">Albania</string>
@@ -2587,6 +2590,7 @@
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s restablecida</string>
     <string name="whats_new_857_ride_layouts">Elige los datos de tu Ride Display: para cada pantalla decide qué va en los cuatro bordes del mapa y su tamaño (compacto, estándar, extendido). El mapa y el giro siguen a pantalla completa, las pantallas predeterminadas no cambian nunca y solo se edita parado. Lo encuentras en Ajustes, En ruta, Pantalla de conducción.</string>
+    <string name="whats_new_858_motorway_countries">Tu moto de menos de 150 cc ahora evita las autopistas solo en los países que se las prohíben, como Italia, y ya no en todas partes. Una ruta por Alemania, Austria o Suiza puede usarlas, y una ruta que cruza Italia sigue evitándolas. Desactívalo en Ajustes, Ruta, para evitarlas en todas partes.</string>
     <string name="place_online_off">Los detalles en línea están desactivados. Actívalos en Ajustes, en Planificación.</string>
     <string name="place_details_online_help">Al abrir un mirador, su posición redondeada va a OpenStreetMap y, para la foto, a Wikimedia. Desactivado: la ficha solo muestra lo que tiene el mapa.</string>
     <string name="settings_syn_place_details">mirador, foto, wikipedia, openstreetmap, internet, detalles</string>

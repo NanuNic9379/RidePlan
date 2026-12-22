@@ -60,6 +60,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_730_key_backup
 import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.resources.whats_new_814_maintenance
 import io.github.nanunic9379.rideplan.resources.whats_new_857_ride_layouts
+import io.github.nanunic9379.rideplan.resources.whats_new_858_motorway_countries
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
@@ -385,6 +386,11 @@ object WhatsNewHighlights {
             857,
             listOf(Highlight(AppIcons.Tune, Res.string.whats_new_857_ride_layouts)),
             offersTour = true,
+        ),
+        // A bike under 150 cc avoids motorways only in the countries that forbid them for it; a switch in the route settings (#148).
+        WhatsNewRelease(
+            858,
+            listOf(Highlight(AppIcons.Map, Res.string.whats_new_858_motorway_countries)),
         ),
     )
 

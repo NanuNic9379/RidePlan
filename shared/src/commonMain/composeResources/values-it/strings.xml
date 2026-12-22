@@ -611,6 +611,8 @@
     <string name="route_bike_small">Sotto i 150 cc niente autostrade e tangenziali autostradali. È la legge: le evito sempre con questa moto.</string>
     <string name="route_motorroads">Evita le strade extraurbane principali</string>
     <string name="route_motorroads_sub">Sotto i 150 cc le strade con il cartello blu sono vietate. Attivo: il percorso è calcolato come per un ciclomotore, senza preferenza per le curve. Disattivo: il percorso tiene le curve e la scheda del giro avvisa di queste strade.</string>
+    <string name="route_motorways_by_country">Autostrade per Paese</string>
+    <string name="route_motorways_by_country_sub">Sotto i 150 cc le autostrade sono evitate solo nei Paesi che le vietano alla tua moto, per esempio l’Italia. Disattivo: evitate in ogni Paese.</string>
     <string name="route_presets">I tuoi preset</string>
     <string name="route_preset_save">Salva questo</string>
     <string name="route_preset_title">Salva come preset</string>
@@ -776,6 +778,7 @@
     <string name="country_note_toll_some">Pedaggio su alcune strade, ponti o gallerie</string>
     <string name="country_note_min_cc">Autostrade vietate sotto i %1$d cc</string>
     <string name="country_note_min_speed">Autostrade solo per veicoli più veloci di %1$s</string>
+    <string name="country_note_bike_motorways">Autostrade evitate: in questo Paese la tua moto non può percorrerle</string>
     <string name="country_rules_unchecked">Regole aggiornate al %1$s, non ancora verificate da una persona: controllale prima di partire.</string>
     <string name="country_ad">Andorra</string>
     <string name="country_al">Albania</string>
@@ -2576,6 +2579,7 @@
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s ripristinata</string>
     <string name="whats_new_857_ride_layouts">Scegli i dati del tuo Ride Display: per ogni schermata decidi cosa sta ai quattro bordi della mappa e la sua dimensione (compatto, standard, esteso). La mappa e la svolta restano a schermo intero, le schermate predefinite non cambiano mai e si modifica solo da fermo. Lo trovi in Impostazioni, In sella, Schermata di guida.</string>
+    <string name="whats_new_858_motorway_countries">La tua moto sotto i 150 cc evita le autostrade solo nei Paesi che le vietano, come l’Italia, e non più ovunque. Un giro in Germania, Austria o Svizzera può usarle, mentre un giro che attraversa l’Italia continua a evitarle. Disattivalo in Impostazioni, Percorso, per evitarle ovunque.</string>
     <string name="place_online_off">I dettagli online sono spenti. Accendili in Impostazioni, sotto Pianificazione.</string>
     <string name="place_details_online_help">Quando apri un belvedere, la sua posizione arrotondata va a OpenStreetMap e, per la foto, a Wikimedia. Spento: la scheda mostra solo ciò che c’è sulla mappa.</string>
     <string name="settings_syn_place_details">belvedere, foto, wikipedia, openstreetmap, internet, dettagli</string>

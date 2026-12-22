@@ -123,6 +123,12 @@ data class RouteOptions(
      * the moped profile has no curve preference. Switchable in the route settings.
      */
     val avoidMotorroads: Boolean = true,
+    /**
+     * Under 150 cc, ban motorways only where a crossed country forbids them for the bike (#148,
+     * [CountryRules.forbidsSmallBike]). Off: always, whatever the country. Only has an effect
+     * with a bike under 150 cc, see `forBike`. Switchable in the route settings.
+     */
+    val motorwaysByCountry: Boolean = true,
 ) {
     /** The road is routed with the moped profile (#77). */
     val motorScooter: Boolean get() = noMotorways && avoidMotorroads

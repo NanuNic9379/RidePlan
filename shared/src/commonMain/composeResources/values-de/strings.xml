@@ -611,6 +611,8 @@
     <string name="route_bike_small">Unter 150 cm³ keine Autobahnen und autobahnähnlichen Ringstraßen. Das ist Gesetz: mit diesem Motorrad werden sie immer vermieden.</string>
     <string name="route_motorroads">Kraftfahrstraßen meiden</string>
     <string name="route_motorroads_sub">Unter 150 cm³ sind Straßen mit dem blauen Schild für dich gesperrt. An: die Route wird wie für ein Moped geplant, ohne Kurvenvorliebe. Aus: die Route behält ihre Kurven und das Tourenblatt warnt vor diesen Straßen.</string>
+    <string name="route_motorways_by_country">Autobahnen je Land</string>
+    <string name="route_motorways_by_country_sub">Unter 150 cm³ werden Autobahnen nur in Ländern gemieden, die sie für dein Motorrad sperren, zum Beispiel Italien. Aus: in jedem Land gemieden.</string>
     <string name="route_presets">Deine Vorlagen</string>
     <string name="route_preset_save">Speichern</string>
     <string name="route_preset_title">Als Vorlage speichern</string>
@@ -776,6 +778,7 @@
     <string name="country_note_toll_some">Maut auf einigen Straßen, Brücken oder Tunneln</string>
     <string name="country_note_min_cc">Autobahn verboten unter %1$d cm³</string>
     <string name="country_note_min_speed">Autobahn nur für Fahrzeuge schneller als %1$s</string>
+    <string name="country_note_bike_motorways">Autobahnen gemieden: Dieses Land sperrt sie für dein Motorrad</string>
     <string name="country_rules_unchecked">Regeln Stand %1$s, noch nicht von einer Person geprüft: vor der Abfahrt bestätigen.</string>
     <string name="country_ad">Andorra</string>
     <string name="country_al">Albanien</string>
@@ -2576,6 +2579,7 @@
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s zurückgesetzt</string>
     <string name="whats_new_857_ride_layouts">Wähle die Daten deines Ride Displays: Lege für jede Anzeige fest, was an den vier Kartenrändern steht und wie groß es ist (kompakt, standard, erweitert). Karte und Abbiegung bleiben im Vollbild, die Standardanzeigen ändern sich nie, bearbeiten geht nur im Stand. Zu finden unter Einstellungen, Unterwegs, Fahranzeige.</string>
+    <string name="whats_new_858_motorway_countries">Dein Motorrad unter 150 cm³ meidet Autobahnen jetzt nur noch in Ländern, die sie dafür sperren, etwa Italien, und nicht mehr überall. Eine Fahrt in Deutschland, Österreich oder der Schweiz darf sie nutzen, eine Fahrt durch Italien meidet sie weiterhin. Zum Meiden überall schalte es unter Einstellungen, Route, aus.</string>
     <string name="place_online_off">Online-Details sind aus. Schalte sie in den Einstellungen unter Planung ein.</string>
     <string name="place_details_online_help">Wenn du einen Aussichtspunkt öffnest, geht seine gerundete Position an OpenStreetMap und, für ein Foto, an Wikimedia. Aus: Das Blatt zeigt nur, was die Karte enthält.</string>
     <string name="settings_syn_place_details">Aussichtspunkt, Foto, Wikipedia, OpenStreetMap, Internet, Details</string>

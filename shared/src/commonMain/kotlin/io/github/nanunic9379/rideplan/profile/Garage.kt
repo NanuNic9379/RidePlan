@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.profile
 
+import io.github.nanunic9379.rideplan.route.CountryRules
+import io.github.nanunic9379.rideplan.route.MotorwayCountries
 import io.github.nanunic9379.rideplan.route.RouteOptions
 import kotlinx.serialization.Serializable
 import kotlin.math.roundToInt
@@ -225,9 +227,16 @@ fun Bike.tyresValidOn(day: Long): Boolean =
 /**
  * The route options a ride really uses with [bike]: the bike's rules win over preferences.
  * Under 150 cc motorways are switched off and also banned outright in the engine (#8).
+ *
+ * [countries] are the countries the ride crosses (#148, see [MotorwayCountries]): with
+ * [RouteOptions.motorwaysByCountry] on, the ban applies only when one of them forbids the bike
+ * ([CountryRules.forbidsSmallBike]). Null or empty (not known) keeps the ban, the safe side.
  */
-fun RouteOptions.forBike(bike: Bike?): RouteOptions =
-    if (bike?.avoidsMotorways == true) copy(avoidHighways = true, noMotorways = true) else this
+fun RouteOptions.forBike(bike: Bike?, countries: List<String>? = null): RouteOptions {
+    if (bike?.avoidsMotorways != true) return this
+    if (motorwaysByCountry && !countries.isNullOrEmpty() && !CountryRules.anyForbidsSmallBike(countries)) return this
+    return copy(avoidHighways = true, noMotorways = true)
+}
 
 /**
  * Reads a decimal number typed by hand: comma or point, spaces ignored. Null when it is not a

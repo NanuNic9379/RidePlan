@@ -16,6 +16,9 @@ sealed interface CountryNote {
     data class MotorwayMinCc(val cc: Int) : CountryNote
 
     data class MotorwayMinSpeed(val kmh: Int) : CountryNote
+
+    /** The country keeps the rider's bike (under 150 cc) off its motorways, so the route avoids them (#148). */
+    data object MotorwaysAvoidedForBike : CountryNote
 }
 
 /** A crossed country and its notes; [rules] null = not in the table. */
@@ -56,17 +59,19 @@ data class CountryWarnings(
          * Warnings for the [countries] a ride crosses. [home] (the phone's country, may be null)
          * gets no notes: its rider already knows its rules. A ride only at home says nothing.
          */
-        fun of(countries: List<String>, home: String?): CountryWarnings {
+        fun of(countries: List<String>, home: String?, smallBike: Boolean = false): CountryWarnings {
             val homeCode = home?.uppercase()?.ifEmpty { null }
             if (countries.isEmpty() || (countries.size == 1 && countries[0] == homeCode)) return NONE
             val notices = countries.filter { it != homeCode }.mapNotNull { code ->
                 val rules = CountryRules.of(code) ?: return@mapNotNull null
-                notes(rules).takeIf { it.isNotEmpty() }?.let { CountryNotice(code, it, rules) }
+                (notes(rules) + listOfNotNull(CountryNote.MotorwaysAvoidedForBike.takeIf { smallBike && rules.forbidsSmallBike }))
+                    .takeIf { it.isNotEmpty() }?.let { CountryNotice(code, it, rules) }
             }
             return CountryWarnings(countries, notices)
         }
 
         /** Countries crossed by [line] and their warnings. */
-        fun forLine(line: List<LatLon>, home: String?): CountryWarnings = of(Countries.crossed(line), home)
+        fun forLine(line: List<LatLon>, home: String?, smallBike: Boolean = false): CountryWarnings =
+            of(Countries.crossed(line), home, smallBike)
     }
 }

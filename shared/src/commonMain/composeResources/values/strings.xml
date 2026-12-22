@@ -612,6 +612,8 @@
     <string name="route_bike_small">Under 150 cc no motorways or motorway ring roads. It is the law: they are always avoided with this bike.</string>
     <string name="route_motorroads">Keep off motorroads</string>
     <string name="route_motorroads_sub">Under 150 cc, main roads with the blue sign are closed to you. On: the road is planned like for a moped, without a curve preference. Off: the road keeps its curves and the ride sheet warns about these roads.</string>
+    <string name="route_motorways_by_country">Motorways by country</string>
+    <string name="route_motorways_by_country_sub">Under 150 cc, motorways are avoided only in the countries that forbid them for your bike, for example Italy. Off: avoided in every country.</string>
     <string name="route_presets">Your presets</string>
     <string name="route_preset_save">Save this</string>
     <string name="route_preset_title">Save as preset</string>
@@ -777,6 +779,7 @@
     <string name="country_note_toll_some">Tolls on some roads, bridges or tunnels</string>
     <string name="country_note_min_cc">Motorways forbidden under %1$d cc</string>
     <string name="country_note_min_speed">Motorways only for vehicles faster than %1$s</string>
+    <string name="country_note_bike_motorways">Motorways avoided: this country keeps your bike off them</string>
     <string name="country_rules_unchecked">Rules as of %1$s, not yet checked by a person: confirm them before you leave.</string>
     <string name="country_ad">Andorra</string>
     <string name="country_al">Albania</string>
@@ -2577,6 +2580,7 @@
     <string name="ride_layout_slot_desc">%1$s: %2$s, %3$s</string>
     <string name="ride_layout_reset_done">%1$s reset</string>
     <string name="whats_new_857_ride_layouts">Choose the data of your Ride Display: for each screen, pick what sits at the four edges of the map and its size (compact, standard, extended). The map and the turn stay full screen, the default screens never change, and you can edit only when stopped. Find it in Settings, Riding, Ride screens.</string>
+    <string name="whats_new_858_motorway_countries">Your bike under 150 cc now avoids motorways only in the countries that forbid them for it, such as Italy, and no longer everywhere. A ride in Germany, Austria or Switzerland can use them, and a ride that crosses Italy still avoids them. Switch it off under Settings, Route, to avoid them everywhere.</string>
     <string name="place_online_off">Online details are off. Turn them on in Settings, under Planning.</string>
     <string name="place_details_online_help">When you open a viewpoint, its rounded position goes to OpenStreetMap and, for a photo, to Wikimedia. Off: the sheet shows only what the map holds.</string>
     <string name="settings_syn_place_details">viewpoint, photo, wikipedia, openstreetmap, internet, details</string>
