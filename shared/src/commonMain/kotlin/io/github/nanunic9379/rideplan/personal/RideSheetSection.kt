@@ -207,7 +207,7 @@ fun RideSheetSection(
         }
     } else null
     val weather = fetchWeather.takeIf { store.data.settings.weatherForecast }
-    val weatherPlan = if (weather != null) rememberWeatherPlan(saved, ride, table, now) else null
+    val weatherPlan = if (weather != null) rememberWeatherPlan(saved, ride, table, now, store.data.privateZones) else null
     if (weather != null && weatherPlan != null) RideWeatherSection(store, saved, ride, weatherPlan, weather)
     val labels = sheetLabels()
     val roadsLine = RideSheet.roadsLine(labels, saved.km, tollKm, unpavedKm)

@@ -4,6 +4,7 @@ import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.Sketch
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.PrivateZone
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -118,6 +119,9 @@ data class RideReportDoc(
     val real: List<LatLon>,
     /** Lean at each point of [real]; null when the ride has none. */
     val leanAt: List<Int?>?,
+    /** The first (last) recorded point is inside a private zone: its marker is not drawn, it would show the zone's edge. */
+    val startHidden: Boolean = false,
+    val endHidden: Boolean = false,
     /** Curve number and where its marker goes. */
     val markers: List<Pair<Int, LatLon>>,
     val legendStart: String,
@@ -360,6 +364,10 @@ object RideReport {
     /**
      * The content of the report of [track]: [title] of the ride and [subtitle] (date, bike), in
      * [units], with a decimal comma when [comma]. [planned] is the planned road, if any.
+     *
+     * The PDF is a file that leaves the phone, so nothing inside a private zone of [zones] is
+     * printed: track and planned points there are dropped, so are the curves that touch a zone
+     * (their marker and coordinates), and the start or finish marker is hidden when it was cut.
      */
     fun build(
         track: OutingTrack,
@@ -369,10 +377,19 @@ object RideReport {
         units: Units,
         comma: Boolean,
         w: ReportWords,
+        zones: List<PrivateZone>,
     ): RideReportDoc {
         val s = track.summary
         val lean = track.lean?.takeIf { it.status == LeanStatus.OK }
-        val curves = TrackLayout.numbered(lean?.curves.orEmpty())
+        fun hidden(p: LatLon) = zones.any { it.contains(p) }
+        val points = track.decoded()
+        val visible = points.map { !hidden(it.point) }
+        val allCurves = TrackLayout.numbered(lean?.curves.orEmpty())
+        // A curve that starts, ends or passes in a zone would print where the zone is.
+        val curves = allCurves.filterNot { c ->
+            (c.hasPlace && hidden(LatLon(c.lat, c.lon))) ||
+                TrackLayout.curveRange(points, c)?.any { !visible[it] } == true
+        }
         fun speed(kmh: Double) = Measures.speedText(kmh, units)
         fun number(x: Double) = Measures.number(x, 1, comma)
         val speedUnit = if (units == Units.MILES) "mph" else "km/h"
@@ -382,7 +399,7 @@ object RideReport {
             ReportFact(w.total, duration(s.totalS, w)),
             ReportFact(w.average, speed(s.averageKmh)),
             ReportFact(w.top, speed(s.maxKmh)),
-            ReportFact(w.curves, "${curves.size}"),
+            ReportFact(w.curves, "${allCurves.size}"),
         )
         fun side(label: String, list: List<CurveStat>): ReportFact {
             val st = CurveSheet.side(list)
@@ -392,7 +409,6 @@ object RideReport {
         val buckets = lean?.bucketsS.orEmpty()
         val shares = percents(buckets)
         val bars = buckets.indices.map { ReportBar(LeanScale.label(it), shares[it], it) }
-        val points = track.decoded()
         val reportCurves = curves.mapIndexed { i, c ->
             val n = i + 1
             val showBrake = c.brake >= CurveSheet.MIN_BRAKE
@@ -455,9 +471,11 @@ object RideReport {
                 ReportLegend(w.legendMissing),
             ),
             trackTitle = w.track,
-            planned = planned,
-            real = points.map { it.point },
-            leanAt = track.lean?.leanPoints(points)?.takeIf { it.size == points.size },
+            planned = planned.filterNot(::hidden),
+            real = points.filterIndexed { i, _ -> visible[i] }.map { it.point },
+            leanAt = track.lean?.leanPoints(points)?.takeIf { it.size == points.size }?.filterIndexed { i, _ -> visible[i] },
+            startHidden = visible.firstOrNull() == false,
+            endHidden = visible.lastOrNull() == false,
             markers = curves.mapIndexedNotNull { i, c -> if (c.hasPlace) (i + 1) to LatLon(c.lat, c.lon) else null },
             legendStart = w.start,
             legendEnd = w.end,

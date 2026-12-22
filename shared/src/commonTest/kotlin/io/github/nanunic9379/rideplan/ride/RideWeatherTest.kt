@@ -55,6 +55,15 @@ class RideWeatherTest {
     }
 
     @Test
+    fun aStopInsideAPrivateZoneIsNotAskedAbout() {
+        val zone = PrivateZone("h", "Home", home.lat, home.lon, 500)
+        val samples = RideWeather.samples(table, ride.stops, midnight, listOf(zone))
+        assertEquals(listOf(1, 3), samples.map { it.stop })
+        val url = RideWeather.url(samples)!!
+        assertFalse(url.contains("latitude=45.5"), url)
+    }
+
+    @Test
     fun roundingSnapsToTheGrid() {
         assertEquals(45.5, RideWeather.round(45.46427, RideWeather.COARSE_STEP))
         assertEquals(9.2, RideWeather.round(9.18951, RideWeather.COARSE_STEP))
@@ -65,7 +74,7 @@ class RideWeatherTest {
 
     @Test
     fun samplesAreRoundedStopsAtTheirTimes() {
-        val samples = RideWeather.samples(table, ride.stops, midnight)
+        val samples = RideWeather.samples(table, ride.stops, midnight, emptyList())
         // The via point of the map is not a stop of the sheet.
         assertEquals(listOf(0, 1, 3), samples.map { it.stop })
         // Start and finish on the coarse grid, the pass on the fine one: never the exact points.
@@ -81,14 +90,14 @@ class RideWeatherTest {
     @Test
     fun noTimesNoSamples() {
         val plain = ride.copy(stops = ride.stops.map { it.copy(plan = null) })
-        assertTrue(RideWeather.samples(Timetable.of(plain, km = 300.0, seconds = 6 * 3600.0), plain.stops, midnight).isEmpty())
+        assertTrue(RideWeather.samples(Timetable.of(plain, km = 300.0, seconds = 6 * 3600.0), plain.stops, midnight, emptyList()).isEmpty())
     }
 
     @Test
     fun manyStopsAreThinnedKeepingStartAndFinish() {
         val stops = (0 until 40).map { Stop("S$it", LatLon(45.0 + it * 0.1, 9.0), plan = if (it == 0) StopPlan(time = 480) else null) }
         val long = Ride("Long", emptyList(), stops, Ride.Source.PLANNED)
-        val samples = RideWeather.samples(Timetable.of(long, km = 800.0, seconds = 10 * 3600.0), stops, midnight)
+        val samples = RideWeather.samples(Timetable.of(long, km = 800.0, seconds = 10 * 3600.0), stops, midnight, emptyList())
         assertEquals(RideWeather.MAX_POINTS, samples.size)
         assertEquals(0, samples.first().stop)
         assertEquals(39, samples.last().stop)
@@ -107,7 +116,7 @@ class RideWeatherTest {
 
     @Test
     fun urlCarriesOnlyRoundedPointsAndDays() {
-        val samples = RideWeather.samples(table, ride.stops, midnight)
+        val samples = RideWeather.samples(table, ride.stops, midnight, emptyList())
         val url = assertNotNull(RideWeather.url(samples))
         assertTrue(url.startsWith(RideWeather.BASE_URL + "?latitude=45.5,46.55,46.1&longitude=9.2,10.45,9.6&"), url)
         assertTrue("&start_date=2026-12-12&end_date=2026-12-12" in url, url)
@@ -213,11 +222,11 @@ class RideWeatherTest {
 
     @Test
     fun keyChangesWithTheDayOrTimes() {
-        val samples = RideWeather.samples(table, ride.stops, midnight)
+        val samples = RideWeather.samples(table, ride.stops, midnight, emptyList())
         val key = RideWeather.key(day, samples)
-        assertEquals(key, RideWeather.key(day, RideWeather.samples(table, ride.stops, midnight)))
+        assertEquals(key, RideWeather.key(day, RideWeather.samples(table, ride.stops, midnight, emptyList())))
         assertFalse(key == RideWeather.key(day + 1, samples))
-        val later = RideWeather.samples(table, ride.stops, midnight + 2 * 3_600_000L)
+        val later = RideWeather.samples(table, ride.stops, midnight + 2 * 3_600_000L, emptyList())
         assertFalse(key == RideWeather.key(day, later))
         val f = RideForecast(0, day, key, emptyList())
         assertEquals(key, f.key)
@@ -225,7 +234,7 @@ class RideWeatherTest {
 
     @Test
     fun shouldFetchByItself() {
-        val samples = RideWeather.samples(table, ride.stops, midnight)
+        val samples = RideWeather.samples(table, ride.stops, midnight, emptyList())
         val key = RideWeather.key(day, samples)
         val now = utc("2026-12-12T10:00:00Z")
         val fresh = RideForecast(now - 3_600_000L, day, key, emptyList())
@@ -238,7 +247,7 @@ class RideWeatherTest {
         assertFalse(RideWeather.shouldFetch(fresh, key, now, hasSamples = true))
         // Another day (the day arrows) or other times or stops: ask again.
         assertTrue(RideWeather.shouldFetch(fresh, RideWeather.key(day + 1, samples), now, hasSamples = true))
-        val later = RideWeather.samples(table, ride.stops, midnight + 2 * 3_600_000L)
+        val later = RideWeather.samples(table, ride.stops, midnight + 2 * 3_600_000L, emptyList())
         assertTrue(RideWeather.shouldFetch(fresh, RideWeather.key(day, later), now, hasSamples = true))
         // Old: just before the threshold it is kept, from the threshold it is asked again.
         val at = now - RideWeather.REFRESH_AFTER_MILLIS

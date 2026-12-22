@@ -186,11 +186,12 @@ fun Ride.withOvernight(index: Int, overnight: Boolean): Ride {
 /** GPX files of the days (#12): one per day, with unique file names. */
 object StageExport {
     /** [dayName]: "Day 2" in the app language. */
-    fun files(ride: Ride, stages: List<Stage>, fallbackName: String, dayName: (Int) -> String): List<Pair<String, String>> {
+    fun files(ride: Ride, stages: List<Stage>, zones: List<PrivateZone>, fallbackName: String, dayName: (Int) -> String): List<Pair<String, String>> {
         val base = ride.name ?: fallbackName
         val used = mutableSetOf<String>()
-        return stages.map { stage ->
-            val day = stage.toRide(ride, "$base - ${dayName(stage.day)}")
+        // Zones are cut from each day, so the start of day 1 and the overnights inside a zone stay home.
+        return stages.mapNotNull { stage ->
+            val day = ShareScrub.ride(stage.toRide(ride, "$base - ${dayName(stage.day)}"), zones) ?: return@mapNotNull null
             val stem = GpxExport.fileName(day, fallbackName).removeSuffix(".gpx")
             var name = "$stem.gpx"
             var n = 2

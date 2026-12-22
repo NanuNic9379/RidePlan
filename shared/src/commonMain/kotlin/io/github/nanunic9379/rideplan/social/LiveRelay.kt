@@ -106,7 +106,7 @@ class LiveRelay(
             val socket = runCatching {
                 transport.connect(url, object : RelayListener {
                     override fun onOpen() { signals.trySend(Signal.Open) }
-                    override fun onMessage(text: String) { signals.trySend(Signal.Text(text)) }
+                    override fun onMessage(text: String) { if (text.length <= MAX_MESSAGE_CHARS) signals.trySend(Signal.Text(text)) }
                     override fun onClosed() { signals.trySend(Signal.Closed) }
                 })
             }.getOrNull()
@@ -182,6 +182,8 @@ class LiveRelay(
     }
 
     companion object {
+        /** A relay message longer than this (characters) is dropped unread: a position event is a few hundred. */
+        internal const val MAX_MESSAGE_CHARS = 128 * 1024
         private const val MAX_SEEN = 4096
     }
 }

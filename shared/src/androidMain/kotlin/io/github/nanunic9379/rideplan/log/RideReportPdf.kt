@@ -164,8 +164,8 @@ object RideReportPdf {
             c.drawPath(path(run.points), p)
         }
         for (a in TrackLayout.arrows(real, TrackView(), w, h)) arrow(c, a)
-        real.firstOrNull()?.let { s -> c.drawCircle(s.x, s.y, 5f, fill(INK)); c.drawCircle(s.x, s.y, 2.2f, fill(android.graphics.Color.WHITE)) }
-        real.lastOrNull()?.let { e -> c.drawRect(e.x - 4.5f, e.y - 4.5f, e.x + 4.5f, e.y + 4.5f, fill(INK)) }
+        real.firstOrNull()?.takeUnless { doc.startHidden }?.let { s -> c.drawCircle(s.x, s.y, 5f, fill(INK)); c.drawCircle(s.x, s.y, 2.2f, fill(android.graphics.Color.WHITE)) }
+        real.lastOrNull()?.takeUnless { doc.endHidden }?.let { e -> c.drawRect(e.x - 4.5f, e.y - 4.5f, e.x + 4.5f, e.y + 4.5f, fill(INK)) }
         val r = RideReport.markerRadius(doc.markers.size)
         val num = text(r * 1.05f, INK, bold = true).apply { textAlign = Paint.Align.CENTER }
         // The first curves on top where markers overlap.
@@ -198,8 +198,8 @@ object RideReportPdf {
             c.drawText(text, x + 27f, y, label)
             x += 27f + label.measureText(text) + 16f
         }
-        item(doc.legendStart) { lx, ly -> c.drawCircle(lx + 11f, ly, 5f, fill(INK)); c.drawCircle(lx + 11f, ly, 2.2f, fill(android.graphics.Color.WHITE)) }
-        item(doc.legendEnd) { lx, ly -> c.drawRect(lx + 6.5f, ly - 4.5f, lx + 15.5f, ly + 4.5f, fill(INK)) }
+        if (!doc.startHidden) item(doc.legendStart) { lx, ly -> c.drawCircle(lx + 11f, ly, 5f, fill(INK)); c.drawCircle(lx + 11f, ly, 2.2f, fill(android.graphics.Color.WHITE)) }
+        if (!doc.endHidden) item(doc.legendEnd) { lx, ly -> c.drawRect(lx + 6.5f, ly - 4.5f, lx + 15.5f, ly + 4.5f, fill(INK)) }
         if (doc.planned.size >= 2) item(doc.legendPlanned) { lx, ly -> c.drawLine(lx, ly, lx + 22f, ly, stroke(PLANNED, 1.6f, dash = floatArrayOf(5f, 4f))) }
         if (doc.leanAt?.any { it == null } == true) item(doc.legendNoLean) { lx, ly -> c.drawLine(lx, ly, lx + 22f, ly, stroke(PLANNED, 2.1f, dash = floatArrayOf(1.5f, 3f))) }
     }
@@ -272,8 +272,9 @@ object RideReportPdf {
         }
     }
 
+    /** Three decimals (about 100 m): enough to find the bend, too coarse to pin a home or a doorstep. */
     private fun fix(p: io.github.nanunic9379.rideplan.ride.LatLon) =
-        "${"%.5f".format(java.util.Locale.US, p.lat)}, ${"%.5f".format(java.util.Locale.US, p.lon)}"
+        "${"%.3f".format(java.util.Locale.US, p.lat)}, ${"%.3f".format(java.util.Locale.US, p.lon)}"
 
     /** A curve's trace on a grey box, to scale (same metres per point both ways) with a scale bar. */
     private fun trace(c: Canvas, doc: RideReportDoc, k: ReportCurve, map: RectF) {

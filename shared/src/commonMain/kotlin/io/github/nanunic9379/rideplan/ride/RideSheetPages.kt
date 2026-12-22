@@ -159,6 +159,8 @@ internal class RideSheetEnv(
     val tollRates: Map<String, TollRates.Rate>,
     val fallbackName: String,
     val shareFiles: ((List<Pair<String, String>>) -> Unit)?,
+    /** The private zones: day GPX files leave them out. */
+    val zones: List<PrivateZone>,
     val saved: @Composable () -> Unit,
 )
 
@@ -501,6 +503,7 @@ private fun DaysPage(env: RideSheetEnv) {
         fallbackName = env.fallbackName,
         onChange = { state.ride = it },
         share = env.shareFiles,
+        zones = env.zones,
     )
 }
 

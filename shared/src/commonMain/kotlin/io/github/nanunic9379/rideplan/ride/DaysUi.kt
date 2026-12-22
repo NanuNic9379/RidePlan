@@ -82,6 +82,7 @@ fun DaysSection(
     fallbackName: String,
     onChange: (Ride) -> Unit,
     share: ((List<Pair<String, String>>) -> Unit)?,
+    zones: List<PrivateZone>,
 ) {
     if (ride.line.size < 2) return
     val cap = ride.dayCap?.takeIf { it.valid }
@@ -116,14 +117,14 @@ fun DaysSection(
 
         if (Stages.active(ride) && days.isNotEmpty()) {
             days.forEach { day ->
-                DayRow(ride, day, fallbackName, share)
+                DayRow(ride, day, fallbackName, share, zones)
             }
             if (share != null && days.size > 1) {
                 FilledTonalButton(
                     onClick = {
                         scope.launch {
                             val names = days.associate { it.day to getString(Res.string.day_title, it.day) }
-                            share(StageExport.files(ride, days, fallbackName) { names.getValue(it) })
+                            share(StageExport.files(ride, days, zones, fallbackName) { names.getValue(it) })
                         }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
@@ -214,7 +215,7 @@ private fun OvernightChips(ride: Ride, enabled: Boolean, onChange: (Ride) -> Uni
 
 /** "Day 2 · 207 km · ~3 h 50 min", from where to where, and its own GPX. */
 @Composable
-private fun DayRow(ride: Ride, day: Stage, fallbackName: String, share: ((List<Pair<String, String>>) -> Unit)?) {
+private fun DayRow(ride: Ride, day: Stage, fallbackName: String, share: ((List<Pair<String, String>>) -> Unit)?, zones: List<PrivateZone>) {
     val dayName = stringResource(Res.string.day_title, day.day)
     val from = day.stops.first().name?.substringBefore(',')
         ?: day.startStop?.let { stringResource(Res.string.detail_stop_n, it + 1) }
@@ -236,7 +237,7 @@ private fun DayRow(ride: Ride, day: Stage, fallbackName: String, share: ((List<P
         }
         if (share != null) {
             IconButton(
-                onClick = { share(StageExport.files(ride, listOf(day), fallbackName) { dayName }) },
+                onClick = { share(StageExport.files(ride, listOf(day), zones, fallbackName) { dayName }) },
                 modifier = Modifier.size(Touch.Min),
             ) { Icon(AppIcons.Share, contentDescription = stringResource(Res.string.day_share, day.day)) }
         }

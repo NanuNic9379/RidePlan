@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.route
 
+import io.github.nanunic9379.rideplan.ride.ShareScrub
+import io.github.nanunic9379.rideplan.ride.PrivateZone
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlinx.serialization.json.Json
@@ -77,9 +79,9 @@ object RoadConditionExchange {
 
     // ---- Export ------------------------------------------------------------------------
 
-    /** The reports [options] select at [nowMs], oldest first. Reports still waiting for their details never go out. */
-    fun select(all: List<RoadCondition>, options: ExportOptions, nowMs: Long): List<RoadCondition> =
-        all.filter { c ->
+    /** The reports [options] select at [nowMs], oldest first, without those inside a private zone and with the day only as their time ([ShareScrub.conditions]). Reports still waiting for their details never go out. */
+    fun select(all: List<RoadCondition>, options: ExportOptions, nowMs: Long, zones: List<PrivateZone>): List<RoadCondition> =
+        ShareScrub.conditions(all, zones).filter { c ->
             c.status != ConditionStatus.PENDING &&
                 (options.includeFinished || c.isLive(nowMs)) &&
                 (options.includeImported || c.source == ConditionSource.MANUAL)
@@ -90,8 +92,8 @@ object RoadConditionExchange {
         c.copy(authorId = null, reviews = emptyList(), note = if (includeNotes) c.note else null)
 
     /** The export file for [options]. */
-    fun export(all: List<RoadCondition>, options: ExportOptions, nowMs: Long): ExportFile {
-        val items = select(all, options, nowMs).map { redact(it, options.includeNotes) }
+    fun export(all: List<RoadCondition>, options: ExportOptions, nowMs: Long, zones: List<PrivateZone>): ExportFile {
+        val items = select(all, options, nowMs, zones).map { redact(it, options.includeNotes) }
         val text = RoadConditionStore.encode(RoadConditionFile(exportedAt = nowMs, conditions = items))
         return ExportFile(fileName(nowMs), text, items.size, text.encodeToByteArray().size)
     }

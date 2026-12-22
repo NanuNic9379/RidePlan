@@ -45,7 +45,7 @@ object GithubUpdater {
         }
         try {
             if (conn.responseCode != HttpURLConnection.HTTP_OK) throw IOException("GitHub update manifest HTTP ${conn.responseCode}")
-            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            val text = conn.inputStream.use { io.github.nanunic9379.rideplan.route.RouteStream.readCapped(it, 262_144) }.decodeToString()
             val found = UpdateManifest.parse(text, BuildConfig.VERSION_CODE, Build.SUPPORTED_ABIS.toList()) ?: return null
             return ReleaseInfo(found.tag, found.apkName, found.apkUrl, found.sha256, found.size, found.notes)
         } finally {

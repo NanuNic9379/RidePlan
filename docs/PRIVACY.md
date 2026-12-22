@@ -21,14 +21,14 @@ as with any web page, the phone's IP address and the time of the request.
 | You navigate: the map ahead of you is fetched for use without signal | OpenFreeMap (`tiles.openfreemap.org`) | The map tiles along the ride |
 | You download the road data of an area (roads, fuel stations, road notes) | GitHub (Releases of this repository; the list of areas from `raw.githubusercontent.com`, the `routing-index-data` branch, `areas.json`) | The file name of the area; the list of areas is the same public file for everyone |
 | Fuel prices and toll rates update (on by default, at most once a day, only on Wi-Fi when "road data only on Wi-Fi" is on; Settings > "Update fuel prices and toll rates" turns it off) | GitHub (`raw.githubusercontent.com`, the `prices-data` branch of this repository, `prices.json`; for the cheapest fuel stops also `stations/it/index.json` and the price tiles `stations/it/<lat>_<lon>.json`) | Nothing: a plain download of the same public files for everyone, with no identifier, location or ride. The app chooses on the phone which 1-degree tiles a route crosses; the server only sees the name of a tile, like any file request |
-| You tap "Get forecast" on a ride sheet (Settings > "Weather along the ride" hides it) | Open-Meteo (`api.open-meteo.com`) | The ride's stops rounded to a grid (start and finish to 0.1 degrees, about 11 km; stops in between to 0.05 degrees, about 5 km), the days the ride covers and the list of weather values asked: no ride name, no route, no identifier. Open-Meteo keeps web server logs, which may include these coordinates, for up to 90 days |
+| You tap "Get forecast" on a ride sheet (Settings > "Weather along the ride" hides it) | Open-Meteo (`api.open-meteo.com`) | The ride's stops rounded to a grid (start and finish to 0.1 degrees, about 11 km; stops in between to 0.05 degrees, about 5 km; a stop inside a private zone is not sent, so the start area is not revealed), the days the ride covers and the list of weather values asked: no ride name, no route, no identifier. Open-Meteo keeps web server logs, which may include these coordinates, for up to 90 days |
 | You add a circuit in Track mode (off by default) | Overpass API (`overpass-api.de`, OpenStreetMap data) | Once per circuit, the place where you set its start/finish line rounded to 0.001 degrees (about 100 m), to check that OpenStreetMap has a race track there: no name, no ride, no identifier. Sessions and lap times stay on the phone and are never sent |
 | You open the sheet of a viewpoint or photo spot (the sheet's "Load details and photo online" switch turns it off) | Overpass API (`overpass-api.de`, or its mirror `maps.mail.ru` when the main server is busy, then the OpenStreetMap API `api.openstreetmap.org` as a last resort); for the photo, Wikidata (`www.wikidata.org`) and Wikimedia Commons (`commons.wikimedia.org`, `upload.wikimedia.org`) | The position of the spot (not yours), rounded to about a metre, then the name of the Wikidata item or Commons file it links to. Nothing is fetched until you open the sheet |
 | Update check (GitHub version only; foreground checks are automatic when enabled, background checks are optional and run about every 12 hours) | GitHub (`api.github.com`) | No data beyond the request for the latest version; GitHub sees the phone's IP address and request time |
 | You tap Publish on Nostr (off by default) | The Nostr relays in your list (by default `relay.damus.io`, `nos.lol`, `relay.primal.net`, `offchain.pub`) | The ride as shared (private zones and first and last km removed), its name, your summary, your Nostr public key: **public** |
 | You follow a ride on Nostr and open or check it | Your relays and the relays named in its address | The address of the ride (author key and ride id) |
 | You publish a photo spot on Nostr | The Nostr relays in your list | Its exact coordinates, only the name, description and photo link you selected, and your Nostr public key: **public** |
-| You import a photo spot from Nostr | Your relays and the relays named in its address | The spot address (author key and spot id) |
+| You import a photo spot from Nostr | Your relays and the relays named in its address | The spot address (author key and spot id). The picture link of an imported spot is never loaded by itself; only "Open the original link" opens it |
 | You send a report from the ⋮ menu of something shared | The Nostr relays in your list | A NIP-56 report (kind 1984) naming the item, its author, the reason and your Nostr public key: **public** |
 | Hiding what people you follow reported (on by default; Settings, Publish on Nostr, Moderation) | The Nostr relays in your list | Your own contact list and the reports of the people in it are read; nothing of yours is sent. Muting, and hiding one item, happen only on the phone and are never published |
 | You open or navigate a ride that has a ride group and relays configured | The Nostr relays in your list | A subscription to the group's rotating topic tag, to receive your friends' positions: no position of yours |
@@ -181,8 +181,13 @@ When you share a ride (GPX file, or QR and link) you decide who to send it to. S
 are often your home or garage, so before anything leaves the phone the app can blur them:
 
 - **Private zones.** In the profile you can mark places such as home or the garage as private
-  zones (500 m, 750 m or 1 km). They are applied to every way of sharing (GPX file, QR, link, and
-  Nostr), on by default: track points inside a zone are dropped, a start or finish
+  zones (500 m, 750 m or 1 km). They are applied, on by default, to: the GPX file, the QR and
+  link, publishing on Nostr, your live position, the day-by-day GPX files, the GPX files of "Export
+  all rides" (a share, not the backup: the backup file is separate and keeps everything), the GPX
+  and the PDF of the ride report (track, planned road, curve markers and curve coordinates; a curve
+  that touches a zone is left out and the start or finish marker is not drawn when it was cut), the
+  road reports file (reports inside a zone are left out and their times are rounded to the day)
+  and the weather request (a stop inside a zone is not asked about). Track points inside a zone are dropped, a start or finish
   inside a zone is moved to the first point of the ride outside every zone and loses its name, and
   other stops inside a zone are removed. A ride calculated on the phone is then shared as the cut
   track, so whoever opens it does not recalculate the road from your door.
@@ -225,8 +230,10 @@ ride, and only then does your position leave the phone.
   the group and do not store. RidePlan runs no server.
 - **What relays can see.** Your IP address, when each message is sent and its size, a topic tag
   that changes every 10 minutes, and a signing key made for this sharing session and then thrown
-  away (never your Nostr identity). They cannot read the position, the name or the speed, and they
-  cannot link two topic windows without the group key.
+  away (never your Nostr identity). That key stays the same for the whole session, so a relay can
+  tell that the messages of one share come from the same sender, for as long as the share lasts
+  (together with your IP address, unless you use the proxy below). They cannot read the position,
+  the name or the speed. Nothing is sent when the app cannot read your private zones.
 - **Riders nearby over Bluetooth (off by default, Android).** In the group menu during navigation you
   can turn on "Riders nearby over Bluetooth", so bikes within Bluetooth range still see each other
   without mobile data. While sharing is on, the phone broadcasts the same position, encrypted with
@@ -287,7 +294,8 @@ the `RECEIVE_BOOT_COMPLETED` permission to the app so it can keep its schedule a
 Advanced you can send relay traffic through a SOCKS proxy such as Orbot (Tor): enter its address and
 port (Orbot listens on `127.0.0.1`, port `9050`). The relay name is resolved by the proxy, so relays no
 longer see your IP address and your phone's DNS does not see the relay. It covers relay traffic only:
-maps, road data, weather and updates still go directly. If the proxy is on but not running or not
+maps, road data, weather and updates still go directly. Sharing your position with the group goes
+through the same proxy, read each time a connection opens. If the proxy is on but not running or not
 valid, relays are not reached: RidePlan never falls back to a direct connection. The proxy can still
 see which relays you talk to, and Tor does not hide what you publish, which is public.
 

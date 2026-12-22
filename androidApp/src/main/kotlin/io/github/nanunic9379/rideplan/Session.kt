@@ -67,6 +67,7 @@ class Session(app: Application) : AndroidViewModel(app) {
             authorId = { store?.data?.profile?.id },
             now = System::currentTimeMillis,
             newId = { io.github.nanunic9379.rideplan.profile.ProfileData.newId() },
+            zones = { store?.data?.privateZones.orEmpty() },
         )
     }
     /**
@@ -80,7 +81,11 @@ class Session(app: Application) : AndroidViewModel(app) {
      * Live positions of ride groups (#199, #200): here so that sharing goes on when the activity
      * is recreated in the middle of a navigation. Closed with the app.
      */
-    val liveShare by lazy { io.github.nanunic9379.rideplan.live.LiveShareHub(OkHttpRelayTransport(), viewModelScope) }
+    val liveShare by lazy { io.github.nanunic9379.rideplan.live.LiveShareHub(
+        // Same proxy rule as the followed-rides check, read when each connection opens: live sharing never goes direct past the Nostr proxy setting.
+        OkHttpRelayTransport(proxy = { FollowedRidesWorker.proxyOf(FollowedRidesWorker.socialStore(app).data) }),
+        viewModelScope,
+    ) }
     /** Bluetooth between nearby bikes (#201): one radio for the app, used only while the rider's switch is on. */
     val nearbyRadio by lazy { AndroidNearbyRadio(app) }
     /** Fuel prices and toll rates downloaded at most once a day (#436). */

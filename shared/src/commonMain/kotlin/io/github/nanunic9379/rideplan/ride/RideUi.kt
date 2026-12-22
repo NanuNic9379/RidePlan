@@ -765,7 +765,7 @@ fun RideSheet(
     RideSheetPages(
         RideSheetEnv(
             state, ride, title, busy, routeActions, bike, bikes, know, fuelCost, tollEstimate, onTollEstimate, tollRates,
-            title, actions?.shareFiles, saved,
+            title, actions?.shareFiles, zones, saved,
         ),
     )
     val sheetLabel = stringResource(Res.string.ride_sheet_label)
