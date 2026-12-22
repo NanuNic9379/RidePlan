@@ -1,6 +1,6 @@
 """Road notes for the app (#13, #287): seasonal closures, fixed speed cameras and ZTL zones. Standard library only.
 
-  python road_notes.py IN.geojsonseq OUT.json OSM_DATE [BORDERS]
+  python road_notes.py IN.geojsonseq OUT.json OSM_DATE [BORDERS] [--average-speed IN.opl]
 
 IN is `osmium export -f geojsonseq --add-unique-id=type_id` of the ways and nodes kept by the
 "Road notes" step of routing-data.yml. Out of those only two things are written:
@@ -20,6 +20,14 @@ IN is `osmium export -f geojsonseq --add-unique-id=type_id` of the ways and node
     ZTL / "zona a traffico limitato". The access tags are kept as they are (access, motor_vehicle, motorcycle,
     vehicle, moped and their `:conditional` forms): the app reads schedules and vehicles. A road
     that is a ZTL is not also written as a closure. OSM coverage is partial: see docs/ztl.md.
+
+  - averageSpeed (#155): Italian average-speed ("Tutor") sections, OSM relations `type=enforcement` +
+    `enforcement=average_speed` with a `from` and a `to` member node (the two gantries). Relations are
+    not exported by osmium as GeoJSON, so they come from `--average-speed`, an OPL file (`osmium cat
+    -f opl`) of the relations and their members. Only the two end points and the tagged `maxspeed`
+    are kept; the stretch is the ride's own line between them. A relation without exactly one `from`
+    and one `to` node is skipped, like one whose start is not in Italy (same border rule as cameras).
+    Without --average-speed the key is left out of the file: the app then says nothing about Tutor.
 
 The optional BORDERS argument is the CountryBorders.kt to read (default: the app's own file).
 """
@@ -196,6 +204,63 @@ def camera(tags):
     return tags.get("highway") == "speed_camera"
 
 
+def opl_unescape(text):
+    """OPL escapes spaces, commas, `=`, `@`... as %hex%."""
+    return re.sub(r"%([0-9a-fA-F]+)%", lambda m: chr(int(m.group(1), 16)), text)
+
+
+def opl_tags(field):
+    tags = {}
+    for pair in field.split(",") if field else []:
+        key, _, value = pair.partition("=")
+        tags[opl_unescape(key)] = opl_unescape(value)
+    return tags
+
+
+AVERAGE_SPEED_MEMBER = re.compile(r"^([nwr])(\d+)@(.*)$")
+
+
+def average_speed(lines, keep=lambda lon, lat: True):
+    """Average-speed sections (#155) of an OPL file with the relations and their member nodes.
+
+    One item per relation: {"id": "r123", "from": [lon, lat], "to": [lon, lat], "maxspeed": "130"}.
+    """
+    nodes, relations = {}, []
+    for line in lines:
+        line = line.rstrip("\n")
+        if not line or line[0] not in "nr":
+            continue
+        fields = line.split(" ")
+        kind, osm_id = fields[0][0], fields[0][1:]
+        by_letter = {f[0]: f[1:] for f in fields[1:] if f}
+        if kind == "n":
+            if "x" in by_letter and "y" in by_letter and by_letter["x"] and by_letter["y"]:
+                nodes[osm_id] = (float(by_letter["x"]), float(by_letter["y"]))
+        else:
+            relations.append((osm_id, opl_tags(by_letter.get("T", "")), by_letter.get("M", "")))
+    sections = []
+    for osm_id, tags, members in relations:
+        if tags.get("type") != "enforcement" or tags.get("enforcement") != "average_speed":
+            continue
+        ends = {"from": [], "to": []}
+        for member in members.split(",") if members else []:
+            m = AVERAGE_SPEED_MEMBER.match(member)
+            if m and m.group(1) == "n" and opl_unescape(m.group(3)) in ends:
+                ends[opl_unescape(m.group(3))].append(m.group(2))
+        if len(ends["from"]) != 1 or len(ends["to"]) != 1:
+            continue
+        start, end = nodes.get(ends["from"][0]), nodes.get(ends["to"][0])
+        if start is None or end is None or start == end or not keep(*start):
+            continue
+        item = {"id": f"r{osm_id}", "from": [round(start[0], DIGITS), round(start[1], DIGITS)],
+                "to": [round(end[0], DIGITS), round(end[1], DIGITS)]}
+        if tags.get("maxspeed"):
+            item["maxspeed"] = tags["maxspeed"]
+        sections.append(item)
+    sections.sort(key=lambda a: a["id"])
+    return sections
+
+
 def rounded(coords):
     return [[round(c[0], DIGITS), round(c[1], DIGITS)] for c in coords]
 
@@ -255,16 +320,29 @@ def notes_all(lines, keep_camera=lambda lon, lat: True):
 
 
 def main(argv):
-    if len(argv) not in (4, 5):
+    args = list(argv)
+    opl = None
+    if "--average-speed" in args:
+        i = args.index("--average-speed")
+        if i + 1 >= len(args):
+            sys.exit(__doc__)
+        opl = args[i + 1]
+        del args[i:i + 2]
+    if len(args) not in (4, 5):
         sys.exit(__doc__)
-    src, out, osm_date = argv[1:4]
-    keep = camera_country_check(load_borders(*argv[4:]))
+    src, out, osm_date = args[1:4]
+    keep = camera_country_check(load_borders(*args[4:]))
     with open(src, encoding="utf-8") as f:
         closures, cameras, ztl = notes_all(f, keep)
+    document = {"format": FORMAT, "osmDate": osm_date, "closures": closures, "cameras": cameras, "ztl": ztl}
+    tutor = None
+    if opl is not None:
+        with open(opl, encoding="utf-8") as f:
+            tutor = document["averageSpeed"] = average_speed(f, keep)
     with open(out, "w", encoding="utf-8") as f:
-        json.dump({"format": FORMAT, "osmDate": osm_date, "closures": closures, "cameras": cameras, "ztl": ztl},
-                  f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{len(closures)} seasonal closures, {len(cameras)} speed cameras, {len(ztl)} ZTL")
+        json.dump(document, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"{len(closures)} seasonal closures, {len(cameras)} speed cameras, {len(ztl)} ZTL"
+          + ("" if tutor is None else f", {len(tutor)} average-speed sections"))
 
 
 if __name__ == "__main__":

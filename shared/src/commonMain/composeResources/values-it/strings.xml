@@ -976,6 +976,11 @@
     <string name="nav_ztl">Possibile ZTL tra %1$s: controlla i cartelli</string>
     <string name="nav_ztl_inside">Potresti essere in una ZTL: controlla i cartelli</string>
     <string name="nav_say_ztl">Possibile zona a traffico limitato più avanti. Controlla i cartelli.</string>
+    <string name="nav_average_speed">Tratto Tutor tra %1$s</string>
+    <string name="nav_average_speed_end">Fine del tratto Tutor tra %1$s</string>
+    <string name="nav_say_average_speed">Tratto a velocità media in arrivo. Mantieni una velocità costante.</string>
+    <string name="nav_say_average_speed_limit">Tratto a velocità media in arrivo, limite %1$d. Mantieni una velocità costante.</string>
+    <string name="nav_say_average_speed_end">Fine del tratto a velocità media.</string>
     <string name="speed_camera_marker_title">Autovelox fisso</string>
     <string name="speed_camera_marker_details">Autovelox fisso mappato in OpenStreetMap. I dati potrebbero essere incompleti o non aggiornati.</string>
     <string name="speed_camera_limit">Limite di velocità indicato: %1$d km/h</string>
@@ -1068,6 +1073,8 @@
     <string name="pip_title">Finestra piccola in uscita</string>
     <string name="pip_text">Durante la navigazione, uscendo da RidePlan la prossima svolta resta in una piccola finestra mobile. Toccala per tornare.</string>
     <string name="ztl_warning_off">Disattivati</string>
+    <string name="average_speed_warning_title">Avvisi tratto Tutor</string>
+    <string name="average_speed_warning_note">All'inizio e alla fine di un tratto Tutor in Italia, da OpenStreetMap, con il limite se mappato. I dati mappa possono mancare o essere vecchi: controlla sempre i cartelli.</string>
     <string name="nav_hairpin_ahead">Tornante stretto in arrivo</string>
     <string name="nav_hairpins_series">Diversi tornanti stretti nei prossimi %1$s km</string>
     <string name="whats_new_title">Novità</string>
@@ -1342,7 +1349,7 @@
     <string name="tour_know_title">Da sapere su un giro</string>
     <string name="tour_know_text">Prima di partire la scheda del giro controlla il percorso per te: strade vietate alle moto, passi chiusi d'inverno, zone a traffico limitato (ZTL), regole dei paesi, un lungo tratto senza carburante e un arrivo dopo il tramonto. Ogni avviso si può disattivare in Impostazioni, Pianificazione.</string>
     <string name="tour_warnings_title">Avvisi mentre guidi</string>
-    <string name="tour_warnings_text">La navigazione ti avvisa quando serve: autonomia bassa, autovelox fissi dove consentiti, una ZTL in arrivo e tornanti stretti. La mappa mostra un avviso alla volta, il più urgente per primo. In Impostazioni, In sella scegli come annunciare i tornanti e imposti un promemoria pausa dopo 1,5, 2 o 3 ore di guida.</string>
+    <string name="tour_warnings_text">La navigazione ti avvisa quando serve: autonomia bassa, autovelox fissi e tratti Tutor dove consentiti, una ZTL in arrivo e tornanti stretti. La mappa mostra un avviso alla volta, il più urgente per primo. In Impostazioni, In sella scegli come annunciare i tornanti e imposti un promemoria pausa dopo 1,5, 2 o 3 ore di guida.</string>
     <string name="tour_fuel_title">Carburante, autonomia e costi</string>
     <string name="tour_fuel_text">Aggiungi serbatoio e consumo della tua moto nel garage e RidePlan mostra i distributori lungo il giro, ti avvisa quando un tratto supera la tua autonomia e stima carburante e pedaggi. I prezzi si aggiornano ogni giorno e un prezzo scritto da te non viene mai cambiato. I pedaggi sono stime approssimative: controlla quelli reali.</string>
     <string name="tour_weather_title">Meteo lungo il percorso</string>
@@ -2064,6 +2071,7 @@
     <string name="settings_syn_theme">scuro, tema scuro, chiaro, modalità notte, aspetto</string>
     <string name="settings_syn_toll">autostrada, casello, costo, prezzo, pedaggio</string>
     <string name="settings_syn_track_mode">circuito, giro, giri, pista, tempi sul giro</string>
+    <string name="settings_syn_average_speed">tutor, velocità media, controllo di tratta, autostrada, limite</string>
     <string name="settings_syn_trends">statistiche, storico, progressi, grafici</string>
     <string name="settings_syn_units">miglia, chilometri, km, mph, velocità</string>
     <string name="settings_syn_voice">microfono, parlato, cuffie, parla, assistente</string>
@@ -2781,4 +2789,5 @@
     <string name="road_data_missing_text">Questo giro ha bisogno di dati stradali che non sono ancora sul telefono. Senza non si può avviare la navigazione. Li scarico ora?</string>
     <string name="road_data_missing_later">Non ora</string>
     <string name="whats_new_864_background_road_data">I dati stradali ora si scaricano in background quando salvi, importi o apri un giro: sempre con il Wi-Fi, con i dati mobili solo entro il tuo limite, con una notifica di avanzamento. La scheda del percorso mostra pronti, in download, in attesa del Wi-Fi o spazio insufficiente, con il pulsante Scarica ora, e Naviga chiede conferma se mancano i dati. I giri salvati tengono i dati fino al giorno del giro, o fino all'arrivo. Si disattiva con Dati stradali automatici in Impostazioni, Mappa e dati.</string>
+    <string name="whats_new_866_average_speed">Tratti Tutor: la navigazione ora avvisa all'inizio e alla fine di un tratto a velocità media in Italia, dice il limite se c'è su OpenStreetMap e disegna il tratto sulla mappa. Si disattiva con Avvisi tratto Tutor in Impostazioni, In sella.</string>
 </resources>

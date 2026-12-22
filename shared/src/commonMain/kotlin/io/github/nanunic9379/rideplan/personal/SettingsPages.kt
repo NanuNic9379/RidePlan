@@ -594,6 +594,12 @@ private fun RidingSettings(store: ProfileStore, rides: RideScreenState, platform
             ztlChoices.indexOf(s.ztlWarningM).takeIf { it >= 0 } ?: 2,
         ) { i -> store.editSettings { copy(ztlWarningM = ztlChoices[i]) } }
         SettingDivider()
+        SettingRow(
+            SettingEntries.AverageSpeed,
+            checked = s.averageSpeedWarnings,
+            onChecked = { v -> store.editSettings { copy(averageSpeedWarnings = v) } },
+        )
+        SettingDivider()
         // Track mode (#476): off by default; while it is on, You shows the track sessions.
         SettingRow(
             SettingEntries.TrackMode,

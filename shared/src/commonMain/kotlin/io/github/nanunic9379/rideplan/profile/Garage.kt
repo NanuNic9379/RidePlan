@@ -389,6 +389,8 @@ data class AppSettings(
     val hairpinWarnings: HairpinWarningMode = HairpinWarningMode.SOUND,
     /** How far before a possible ZTL (#287) the navigation warns, in metres; zero turns it off. */
     val ztlWarningM: Int = 500,
+    /** Warn at the start and end of an average-speed (Tutor) section in Italy (#155). */
+    val averageSpeedWarnings: Boolean = true,
     /** Periodic GitHub update notifications; requires explicit opt-in and Android notification permission. */
     val backgroundUpdateChecks: Boolean = false,
     /** "Updated" badge on the rides of the list that got a newer version, until "Got it" (#87). */

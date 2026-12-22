@@ -65,6 +65,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_860_comment_moderation
 import io.github.nanunic9379.rideplan.resources.whats_new_861_author_hides
 import io.github.nanunic9379.rideplan.resources.whats_new_863_room_share_followups
 import io.github.nanunic9379.rideplan.resources.whats_new_864_background_road_data
+import io.github.nanunic9379.rideplan.resources.whats_new_866_average_speed
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
@@ -439,6 +440,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             864,
             listOf(Highlight(AppIcons.Download, Res.string.whats_new_864_background_road_data)),
+        ),
+        // Average-speed (Tutor) sections in Italy: warnings at the start and end, the stretch on the map (#155).
+        WhatsNewRelease(
+            866,
+            listOf(Highlight(AppIcons.Warning, Res.string.whats_new_866_average_speed)),
         ),
     )
 
