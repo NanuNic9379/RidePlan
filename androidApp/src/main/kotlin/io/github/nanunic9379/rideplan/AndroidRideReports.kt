@@ -23,6 +23,7 @@ import io.github.nanunic9379.rideplan.personal.FolderPick
 import io.github.nanunic9379.rideplan.personal.ReportExtras
 import io.github.nanunic9379.rideplan.personal.ReportFile
 import io.github.nanunic9379.rideplan.personal.ReportFolderRules
+import io.github.nanunic9379.rideplan.personal.ReportWriteCheck
 import io.github.nanunic9379.rideplan.personal.RideReportActions
 import io.github.nanunic9379.rideplan.personal.SavedRideReport
 import kotlinx.coroutines.Dispatchers
@@ -241,13 +242,19 @@ class AndroidRideReports(private val activity: ComponentActivity) {
         return null
     }
 
-    /** Writes [bytes] and compares them with the size the provider reports; an empty or short file is a failure. */
+    /**
+     * Writes [bytes]; a throwing write fails (and is retried by the caller). The size the provider
+     * reports afterwards only fails it when it is above 0 and different: cloud providers report
+     * nothing or 0 until the upload ends, and that counts as written.
+     */
     private fun writeVerified(uri: Uri, bytes: ByteArray): Boolean {
         activity.contentResolver.openOutputStream(uri, "wt")?.use { out -> out.write(bytes); out.flush() } ?: return false
-        val size = activity.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
-            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
-        }
-        return size == null || size == bytes.size.toLong()
+        val size = runCatching {
+            activity.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
+            }
+        }.getOrNull()
+        return ReportWriteCheck.accepted(size, bytes.size.toLong())
     }
 
     private fun notifySaved(files: List<SavedFile>, folder: String) {

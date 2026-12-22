@@ -86,4 +86,12 @@ class ReportExtrasTest {
         assertFalse(ReportFolderRules.refused("primary:Download/RidePlan"))
         assertFalse(ReportFolderRules.refused("primary:Android/media"))
     }
+
+    @Test
+    fun writeSizeCheckTrustsAsynchronousProviders() {
+        assertTrue(ReportWriteCheck.accepted(1000L, 1000L), "matching size")
+        assertTrue(ReportWriteCheck.accepted(null, 1000L), "unknown size is unverified, not failed")
+        assertTrue(ReportWriteCheck.accepted(0L, 1000L), "a cloud folder may report 0 until the upload ends")
+        assertFalse(ReportWriteCheck.accepted(400L, 1000L), "a size above 0 that differs is a failure")
+    }
 }

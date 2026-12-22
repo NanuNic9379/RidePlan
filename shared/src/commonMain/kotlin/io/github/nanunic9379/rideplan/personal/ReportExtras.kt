@@ -60,3 +60,12 @@ object ReportFolderRules {
             parts.getOrNull(1)?.let { it.equals("data", ignoreCase = true) || it.equals("obb", ignoreCase = true) } == true
     }
 }
+
+/**
+ * Whether a finished write counts as good (#761). A provider that uploads later (Nextcloud and other
+ * cloud folders) reports no size or 0 until it is done, so those count as written, unverified; only a
+ * size above 0 that differs from what was written is a failure. A write that throws is checked by the caller.
+ */
+object ReportWriteCheck {
+    fun accepted(reportedSize: Long?, written: Long): Boolean = reportedSize == null || reportedSize <= 0L || reportedSize == written
+}
