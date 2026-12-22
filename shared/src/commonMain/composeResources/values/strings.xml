@@ -644,6 +644,8 @@
     <string name="route_by_date">Route for the ride day</string>
     <string name="route_by_date_sub">With a date set on the ride, timed zones and closures of that day (weekday, time) are honoured. Planned for a 09:00 start; the road can take longer to compute.</string>
     <string name="route_motorroads_sub">Under 150 cc, main roads with the blue sign are closed to you. On: the road is planned like for a moped, without a curve preference. Off: the road keeps its curves and the ride sheet warns about these roads.</string>
+    <string name="route_motorways_by_country">Motorways by country</string>
+    <string name="route_motorways_by_country_sub">Under 150 cc, motorways are avoided only in the countries that forbid them for your bike, for example Italy. Off: avoided in every country.</string>
     <string name="route_presets">Your presets</string>
     <string name="route_preset_save">Save this</string>
     <string name="route_preset_title">Save as preset</string>
@@ -809,6 +811,7 @@
     <string name="country_note_toll_some">Tolls on some roads, bridges or tunnels</string>
     <string name="country_note_min_cc">Motorways forbidden under %1$d cc</string>
     <string name="country_note_min_speed">Motorways only for vehicles faster than %1$s</string>
+    <string name="country_note_bike_motorways">Motorways avoided: this country keeps your bike off them</string>
     <string name="country_rules_unchecked">Rules as of %1$s, not yet checked by a person: confirm them before you leave.</string>
     <string name="country_ad">Andorra</string>
     <string name="country_al">Albania</string>
@@ -2692,6 +2695,7 @@
     <string name="nostr_proxy_port">Port</string>
     <string name="nostr_proxy_invalid">Enter an address and a port from 1 to 65535</string>
     <string name="whats_new_852_followed_rides">RidePlan can check the rides you follow once a day, on Wi-Fi, and tell you when the author publishes a new version. It is off until you turn it on in the Nostr settings. You can also send relay traffic through Orbot (Tor) from there.</string>
+    <string name="whats_new_858_motorway_countries">Your bike under 150 cc now avoids motorways only in the countries that forbid them for it, such as Italy, and no longer everywhere. A ride in Germany, Austria or Switzerland can use them, and a ride that crosses Italy still avoids them. Switch it off under Settings, Route, to avoid them everywhere.</string>
     <string name="place_online_off">Online details are off. Turn them on in Settings, under Planning.</string>
     <string name="place_details_online_help">When you open a viewpoint, its rounded position goes to OpenStreetMap and, for a photo, to Wikimedia. Off: the sheet shows only what the map holds.</string>
     <string name="settings_syn_place_details">viewpoint, photo, wikipedia, openstreetmap, internet, details</string>

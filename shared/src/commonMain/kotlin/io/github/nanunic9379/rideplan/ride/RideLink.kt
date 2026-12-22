@@ -358,6 +358,7 @@ object RideLink {
                 "u".takeIf { o.unpaved == Unpaved.ALLOW },
                 "d".takeIf { o.unpaved == Unpaved.PREFER },
                 "m".takeIf { !o.avoidMotorroads },
+                "c".takeIf { !o.motorwaysByCountry },
                 "z".takeIf { !o.byRideDate },
             )
         ).joinToString(",")
@@ -372,6 +373,7 @@ object RideLink {
             avoidFerries = "f" in parts,
             avoidTowns = "n" in parts,
             avoidMotorroads = "m" !in parts,
+            motorwaysByCountry = "c" !in parts,
             byRideDate = "z" !in parts,
             unpaved = when {
                 "d" in parts -> Unpaved.PREFER

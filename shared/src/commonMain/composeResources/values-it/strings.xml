@@ -643,6 +643,8 @@
     <string name="route_by_date">Percorso per il giorno del giro</string>
     <string name="route_by_date_sub">Con una data sul giro, le zone a orario e le chiusure di quel giorno (giorno della settimana, ora) sono rispettate. Calcolato per una partenza alle 09:00; il calcolo può richiedere più tempo.</string>
     <string name="route_motorroads_sub">Sotto i 150 cc le strade con il cartello blu sono vietate. Attivo: il percorso è calcolato come per un ciclomotore, senza preferenza per le curve. Disattivo: il percorso tiene le curve e la scheda del giro avvisa di queste strade.</string>
+    <string name="route_motorways_by_country">Autostrade per Paese</string>
+    <string name="route_motorways_by_country_sub">Sotto i 150 cc le autostrade sono evitate solo nei Paesi che le vietano alla tua moto, per esempio l’Italia. Disattivo: evitate in ogni Paese.</string>
     <string name="route_presets">I tuoi preset</string>
     <string name="route_preset_save">Salva questo</string>
     <string name="route_preset_title">Salva come preset</string>
@@ -808,6 +810,7 @@
     <string name="country_note_toll_some">Pedaggio su alcune strade, ponti o gallerie</string>
     <string name="country_note_min_cc">Autostrade vietate sotto i %1$d cc</string>
     <string name="country_note_min_speed">Autostrade solo per veicoli più veloci di %1$s</string>
+    <string name="country_note_bike_motorways">Autostrade evitate: in questo Paese la tua moto non può percorrerle</string>
     <string name="country_rules_unchecked">Regole aggiornate al %1$s, non ancora verificate da una persona: controllale prima di partire.</string>
     <string name="country_ad">Andorra</string>
     <string name="country_al">Albania</string>
@@ -2691,6 +2694,7 @@
     <string name="nostr_proxy_port">Porta</string>
     <string name="nostr_proxy_invalid">Inserisci un indirizzo e una porta da 1 a 65535</string>
     <string name="whats_new_852_followed_rides">RidePlan può controllare una volta al giorno, con il Wi-Fi, i giri che segui e avvisarti quando l’autore pubblica una nuova versione. È spento finché non lo attivi nelle impostazioni di Nostr. Da lì puoi anche instradare il traffico dei relay tramite Orbot (Tor).</string>
+    <string name="whats_new_858_motorway_countries">La tua moto sotto i 150 cc evita le autostrade solo nei Paesi che le vietano, come l’Italia, e non più ovunque. Un giro in Germania, Austria o Svizzera può usarle, mentre un giro che attraversa l’Italia continua a evitarle. Disattivalo in Impostazioni, Percorso, per evitarle ovunque.</string>
     <string name="place_online_off">I dettagli online sono spenti. Accendili in Impostazioni, sotto Pianificazione.</string>
     <string name="place_details_online_help">Quando apri un belvedere, la sua posizione arrotondata va a OpenStreetMap e, per la foto, a Wikimedia. Spento: la scheda mostra solo ciò che c’è sulla mappa.</string>
     <string name="settings_syn_place_details">belvedere, foto, wikipedia, openstreetmap, internet, dettagli</string>

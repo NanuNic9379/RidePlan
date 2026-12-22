@@ -22,6 +22,7 @@ import io.github.nanunic9379.rideplan.personal.LocalUnits
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.country_note_bike_motorways
 import io.github.nanunic9379.rideplan.resources.country_note_min_cc
 import io.github.nanunic9379.rideplan.resources.country_note_min_speed
 import io.github.nanunic9379.rideplan.resources.country_note_toll_motorways
@@ -195,6 +196,7 @@ internal fun noteText(note: CountryNote): String = when (note) {
     CountryNote.VignetteUnclear -> stringResource(Res.string.country_note_vignette_unclear)
     CountryNote.TollMotorways -> stringResource(Res.string.country_note_toll_motorways)
     CountryNote.TollSome -> stringResource(Res.string.country_note_toll_some)
+    CountryNote.MotorwaysAvoidedForBike -> stringResource(Res.string.country_note_bike_motorways)
     is CountryNote.MotorwayMinCc -> stringResource(Res.string.country_note_min_cc, note.cc)
     is CountryNote.MotorwayMinSpeed -> {
         val units = LocalUnits.current

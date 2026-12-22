@@ -124,6 +124,12 @@ data class RouteOptions(
      */
     val avoidMotorroads: Boolean = true,
     /**
+     * Under 150 cc, ban motorways only where a crossed country forbids them for the bike (#148,
+     * [CountryRules.forbidsSmallBike]). Off: always, whatever the country. Only has an effect
+     * with a bike under 150 cc, see `forBike`. Switchable in the route settings.
+     */
+    val motorwaysByCountry: Boolean = true,
+    /**
      * Route as on the ride's day (#150): when the ride has a saved date the engine gets a
      * departure time ([ValhallaRoute.DEPARTURE_TIME]) and honours timed restrictions and
      * conditional closures of that day. Off: the road is the same on every day.

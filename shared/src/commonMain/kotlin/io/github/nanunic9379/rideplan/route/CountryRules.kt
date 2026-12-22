@@ -33,6 +33,16 @@ data class CountryRules(
     /** A person checked every field against [source]. */
     val verified: Boolean = false,
 ) {
+    /**
+     * Whether this country keeps a bike of the "up to 150 cc" class (#8) off its motorways (#148).
+     * The garage only knows the class, not the exact cc, so the bike is read as a 125 class bike:
+     * a cc rule ([motorwayMinCc], Italy) counts as a ban, because some bikes of the class are
+     * below it; a speed rule ([motorwayMinSpeedKmh], DE, AT, CH) bans the bike only when the speed
+     * is above [SMALL_BIKE_SPEED_KMH], so a 125 may ride there.
+     */
+    val forbidsSmallBike: Boolean
+        get() = motorwayMinCc != null || (motorwayMinSpeedKmh ?: 0) > SMALL_BIKE_SPEED_KMH
+
     enum class Answer { YES, NO, UNCLEAR }
 
     enum class Tolls {
@@ -51,6 +61,16 @@ data class CountryRules(
 
     companion object {
         const val COMPILED = "2026-11"
+
+        /**
+         * Design speed assumed for a bike of the "up to 150 cc" class, km/h (#148): a 125 cc
+         * motorcycle is built for 90 km/h or more. Above the Swiss minimum (80), so a 125 passes
+         * the speed rules of DE (60), AT (60) and CH (80), which only close motorways to mopeds.
+         */
+        const val SMALL_BIKE_SPEED_KMH = 90
+
+        /** True when any of [countries] (ISO codes) keeps a bike of the "up to 150 cc" class off its motorways. */
+        fun anyForbidsSmallBike(countries: List<String>): Boolean = countries.any { of(it)?.forbidsSmallBike == true }
 
         /** Month of the hand check of the Alps countries (#78). */
         const val VERIFIED = "2026-12"
@@ -71,7 +91,7 @@ data class CountryRules(
                 speedCameraWarningsLegal = Answer.NO, source = "https://www.ch.ch/de/autobahnvignette", checked = VERIFIED, verified = true,
             ),
             // Austria: motorcycle vignette (1 day and 10 days, 2 months, year; digital only from 2027), extra toll on some passes and
-            // tunnels (Brenner, Tauern, Arlberg...). Motorways for vehicles faster than 60 km/h.
+            // tunnels (Brenner, Tauern, Arlberg...). Motorways for vehicles with a design speed of at least 60 km/h (StVO 1960 par. 46, #148).
             CountryRules(
                 "AT", vignette = Answer.YES, tolls = Tolls.SOME, motorwayMinSpeedKmh = 60,
                 source = "https://www.oesterreich.gv.at/en/themen/mobilitaet/kfz/10/Vignette-und-Maut/Vignette-fuer-Fahrzeuge-bis-3,5-t.html",

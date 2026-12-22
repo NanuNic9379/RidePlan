@@ -166,7 +166,8 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
 
     // Roads closed to the bike: an imported track drawn as it is (#9), or a computed route that
     // still touches a motorroad (#77). A track over a pass closed on the ride day is flagged here too (#145).
-    val noMotorways = inputs.bike?.avoidsMotorways == true
+    // The route says whether motorways were banned for it (#148: only where a crossed country forbids the bike); an imported track keeps the safe rule.
+    val noMotorways = inputs.bike?.avoidsMotorways == true && ride.route?.options?.noMotorways != false
     val ban = rememberBanCheck(ride, noMotorways, actions?.checkTrack)
     val roadsApply = actions?.roadNotes != null && !ride.straightLines && !planning
     val notes = rememberNotesOnRide(if (roadsApply) ride.line else emptyList(), ride.lengthKm, actions?.roadNotes.takeIf { roadsApply })
@@ -250,7 +251,7 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     val home = Locale.current.region
     val line = ride.line
     val borders by produceState<CountryWarnings?>(null, line, home) {
-        value = withContext(Dispatchers.Default) { CountryWarnings.forLine(line, home) }
+        value = withContext(Dispatchers.Default) { CountryWarnings.forLine(line, home, smallBike = ride.route?.options?.noMotorways == true) }
     }
     borders?.let { warnings ->
         if (warnings.notices.isNotEmpty()) {
