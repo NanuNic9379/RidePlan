@@ -231,7 +231,7 @@ internal fun CheapFuelSection(view: CheapFuelView, onAdd: ((StationOnRide) -> Un
                     Text(
                         stringResource(
                             Res.string.cheap_fuel_saving, moneyText(s.savingEur), priceText(s.baselineFirst.price.perLitre),
-                            distanceUnit() + " " + distanceNumber(s.baselineFirst.km),
+                            distanceUnit() + "\u00A0" + distanceNumber(s.baselineFirst.km),
                         ),
                         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                         style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
@@ -284,8 +284,8 @@ internal fun StopCard(number: Int?, p: PricedStation, isCheapest: Boolean) {
                     Text(
                         stringResource(
                             Res.string.cheap_fuel_stop_line,
-                            distanceUnit() + " " + distanceNumber(p.km),
-                            distanceText(p.detourKm),
+                            distanceUnit() + "\u00A0" + distanceNumber(p.km),
+                            distanceText(p.detourKm).replace(' ', '\u00A0'),
                         ),
                         style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
                     )
@@ -351,7 +351,7 @@ internal fun FuelPriceDetail(p: PricedStation, average: Double?, isCheapest: Boo
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             PriceTag(stringResource(Res.string.cheap_fuel_updated, priceDateText(p.price.date)), warn = p.age == PriceAge.WARN)
-            PriceTag(stringResource(Res.string.cheap_fuel_detour, distanceText(p.detourKm)))
+            PriceTag(stringResource(Res.string.cheap_fuel_detour, distanceText(p.detourKm).replace(' ', '\u00A0')))
             if (isCheapest) PriceTag(stringResource(Res.string.cheap_fuel_cheapest), good = true)
             if (p.age == PriceAge.WARN) PriceTag(stringResource(Res.string.cheap_fuel_check_pump), warn = true)
         }
