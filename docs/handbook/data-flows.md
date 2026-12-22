@@ -120,7 +120,7 @@ Source: [`release-ci.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 | Workflow | Purpose |
 |---|---|
 | `ci.yml` | Data script tests, Valhalla version check, Gradle build of debug and GitHub release APKs, host tests, APK size budget, Android emulator launch smoke. Text-only changes are skipped. The iPhone job runs only by hand. |
-| `android-permissions.yml` | Compares the merged manifest permissions with the allowlists. |
+| `ci.yml` (job "Merged manifest allowlist") | Compares the merged manifest permissions with the allowlists. |
 | `release.yml` | On every app-affecting push to `main`: signed APKs per ABI, `rideplan-update.json`, GitHub Release `v0.1.N`. Needs the signing secrets. |
 | `routing-data.yml`, `routing-areas.yml` | Road data builds described above. |
 | `dependency-verification.yml` | Manual: regenerates `gradle/verification-metadata.xml` on clean Linux and macOS runners, keeping entries other hosts added. |

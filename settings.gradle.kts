@@ -10,8 +10,10 @@ pluginManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
-        mavenCentral()
+        // Plugin markers (e.g. io.github.takahirom.roborazzi) live on the Plugin Portal: ask it
+        // before Maven Central so a miss on Central is not the only path to resolution.
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 
