@@ -23,8 +23,24 @@ object UpdateRules {
      */
     fun pickApk(assetNames: List<String>, supportedAbis: List<String>): String? =
         supportedAbis.firstNotNullOfOrNull { abi ->
-            assetNames.firstOrNull { it.endsWith("-$abi.apk") }
+            assetNames.firstOrNull { isSafeApkName(it, abi) }
         }
+
+    /**
+     * Whether a manifest's file name is a plain "<name>-<abi>.apk": letters, digits, dot, underscore
+     * and hyphen only, no path separator and no "..". The name becomes a file name on the phone.
+     */
+    fun isSafeApkName(name: String, abi: String): Boolean =
+        abi.isNotEmpty() && abi.all { it.isLetterOrDigit() || it == '_' || it == '-' } &&
+            !name.contains("..") && Regex("^[A-Za-z0-9._-]+-" + Regex.escape(abi) + "\\.apk$").matches(name)
+
+    /** The only place an update may be downloaded from: this project's GitHub release assets. */
+    const val DOWNLOAD_URL_PREFIX = "https://github.com/NanuNic9379/RidePlan/releases/download/"
+
+    /** Whether [url] is a release asset of this repository's GitHub releases, ending in [apkName]. */
+    fun isTrustedDownloadUrl(url: String, apkName: String): Boolean =
+        url.startsWith(DOWNLOAD_URL_PREFIX) && !url.contains("..") && !url.contains('?') && !url.contains('#') &&
+            !url.contains('\\') && url.endsWith("/$apkName")
 
     /** SHA-256 from GitHub's "digest" field ("sha256:<64 hex digits>"), lowercase. */
     fun sha256FromDigest(digest: String?): String? =

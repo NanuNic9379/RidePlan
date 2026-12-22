@@ -40,9 +40,12 @@ object UpdateManifest {
         val asset = byName.getValue(name)
         val digest = (asset["digest"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull?.ifEmpty { null }
         val sha = UpdateRules.sha256FromDigest(digest) ?: return null
+        // The file name and the address come from the network: only this project's release assets are used.
+        val url = asset.getValue("browser_download_url").jsonPrimitive.content
+        if (!UpdateRules.isTrustedDownloadUrl(url, name)) return null
         val size = (asset["size"] as? JsonPrimitive)?.longOrNull ?: -1L
         val notes = (json["notes"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull
             ?.trim()?.take(MAX_NOTES)?.ifEmpty { null }
-        return ManifestRelease(tag, name, asset.getValue("browser_download_url").jsonPrimitive.content, sha, size, notes)
+        return ManifestRelease(tag, name, url, sha, size, notes)
     }
 }
