@@ -221,6 +221,10 @@ sealed interface Dest {
     /** One group of the settings (#516), opened from the list of groups. */
     data class SettingsGroup(val section: SettingsSection) : Dest
     data object Emergency : Dest
+    /** The screens of the Ride Display and what each shows (#641). */
+    data object RideLayouts : Dest
+    /** The editor of one Ride Display screen (#641). */
+    data class RideLayoutEdit(val profile: io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile) : Dest
     data object Language : Dest
     data object MapData : Dest
     data object Info : Dest

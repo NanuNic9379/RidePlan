@@ -98,6 +98,9 @@ import io.github.nanunic9379.rideplan.resources.toll_estimate_help
 import io.github.nanunic9379.rideplan.resources.toll_estimate_switch
 import io.github.nanunic9379.rideplan.resources.track_mode_switch_sub
 import io.github.nanunic9379.rideplan.resources.track_mode_title
+import io.github.nanunic9379.rideplan.resources.ride_layout_entry_note
+import io.github.nanunic9379.rideplan.resources.ride_layout_syn
+import io.github.nanunic9379.rideplan.resources.ride_layout_title
 import io.github.nanunic9379.rideplan.resources.trends_switch
 import io.github.nanunic9379.rideplan.resources.trends_switch_text
 import io.github.nanunic9379.rideplan.resources.units_note
@@ -161,6 +164,10 @@ object SettingEntries {
     )
     val RideDisplay = SettingEntry(
         "ride_display", SettingsSection.RIDING, Res.string.ride_display_title, Res.string.ride_display_note, Res.string.settings_syn_ride_display,
+    )
+    val RideLayouts = SettingEntry(
+        "ride_layouts", SettingsSection.RIDING, Res.string.ride_layout_title, Res.string.ride_layout_entry_note, Res.string.ride_layout_syn,
+        page = Dest.RideLayouts,
     )
     val Voice = SettingEntry("voice", SettingsSection.RIDING, Res.string.voice_commands_title, Res.string.voice_commands_text, Res.string.settings_syn_voice) { it != null }
     val NowPlaying = SettingEntry("now_playing", SettingsSection.RIDING, Res.string.now_playing_title, Res.string.now_playing_text, Res.string.settings_syn_now_playing) { it?.mediaAccess != null }
@@ -239,7 +246,7 @@ object SettingEntries {
     val Nostr = SettingEntry("nostr", SettingsSection.PEOPLE, Res.string.nostr_title, null, Res.string.settings_syn_nostr, page = Dest.Nostr) { it?.nostr != null }
 
     val all: List<SettingEntry> = listOf(
-        AutoRide, Emergency, BreakReminder, Hairpin, Ztl, TrackMode, AutoRecenter, BatterySaver, RideDisplay, Pip, Voice, NowPlaying,
+        AutoRide, Emergency, BreakReminder, Hairpin, Ztl, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideLayouts, Pip, Voice, NowPlaying,
         Loop, PlaceSearch, Weather, Sunset, Toll, Prices, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
