@@ -273,7 +273,7 @@ class RouteService(context: Context) {
      * them. [holder]: fetched by itself for it (#418), see the other [download].
      */
     fun download(plan: AreasDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null) {
-        if (dir.usableSpace < plan.tileBytes + 200_000_000) throw RouteException(RouteError.NO_SPACE)
+        if (!StorageFull.hasRoom(dir.usableSpace, plan.tileBytes)) throw RouteException(RouteError.NO_SPACE)
         var done = 0L
         for (part in plan.parts) {
             if (part.packs.isEmpty()) continue
@@ -290,7 +290,7 @@ class RouteService(context: Context) {
      * [releaseAndClean] once nothing needs them. Null: the rider asked, they stay (#266 aside).
      */
     fun download(plan: CellsDownload, isActive: () -> Boolean, progress: (Long) -> Unit, holder: String? = null) {
-        if (dir.usableSpace < plan.tileBytes + 200_000_000) throw RouteException(RouteError.NO_SPACE)
+        if (!StorageFull.hasRoom(dir.usableSpace, plan.tileBytes)) throw RouteException(RouteError.NO_SPACE)
         val area = files(plan.area)
         require(RoutingAreas.RELEASE.matches(plan.release)) { "Invalid release" }
         val base = releaseUrl(plan.release)
@@ -314,6 +314,8 @@ class RouteService(context: Context) {
             val fuelFiles = HashMap<String, ByteArray?>()
             for (pack in plan.packs) {
                 staging.deleteRecursively()
+                // Checked again before each unpack: other downloads may have used the space meanwhile.
+                if (!StorageFull.hasRoom(dir.usableSpace, pack.bytes)) throw RouteException(RouteError.NO_SPACE)
                 staging.mkdirs()
                 val digest = MessageDigest.getInstance("SHA-256")
                 get((pack.release?.let(::releaseUrl) ?: base) + pack.file).use { raw ->
@@ -634,7 +636,7 @@ class RouteService(context: Context) {
      * the SHA-256 of the published file. If anything goes wrong nothing half-done is left.
      */
     fun download(region: RoutingRegion, isActive: () -> Boolean, progress: (Long) -> Unit) {
-        if (dir.usableSpace < region.tarBytes + 200_000_000) throw RouteException(RouteError.NO_SPACE)
+        if (!StorageFull.hasRoom(dir.usableSpace, region.tarBytes)) throw RouteException(RouteError.NO_SPACE)
         val part = File(dir, region.id + ".tar.part")
         try {
             get(BuildConfig.ROUTING_DATA_URL + region.file).use { raw ->

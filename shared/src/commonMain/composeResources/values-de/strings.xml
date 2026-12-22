@@ -104,6 +104,10 @@
     <string name="route_missing_countries">Noch nicht abgedeckt: %1$s. RidePlan hat dort keine Straßendaten, deshalb bleibt die Tour als gerade Linie gezeichnet.</string>
     <string name="route_missing_between">Alle Stopps haben Straßendaten, aber der Weg dazwischen führt durch %1$s, noch nicht abgedeckt: Die Tour bleibt als gerade Linie gezeichnet.</string>
     <string name="route_outside_stop_n">Stopp %1$d</string>
+    <string name="route_areas_title">Diese Fahrt braucht %1$d Gebiete mit Straßendaten:</string>
+    <string name="route_areas_total">Gesamt</string>
+    <string name="route_area_on_phone">schon auf dem Telefon</string>
+    <string name="route_area_no_space">Nicht genug freier Speicher: etwa %1$s nötig plus %2$s Reserve, %3$s frei. Gib etwas Speicher frei und versuche es erneut.</string>
     <string name="route_needs_space">Belegt etwa %1$s auf dem Telefon.</string>
     <string name="route_done_note">Route auf dem Telefon berechnet · OpenStreetMap-Daten vom %1$s</string>
     <string name="route_retry">Erneut versuchen</string>
@@ -141,6 +145,7 @@
     <string name="region_it_centro">Mittelitalien</string>
     <string name="region_it_sud">Süditalien</string>
     <string name="region_around_ride">dieses Gebiet</string>
+    <string name="region_around_ride_many">diese %1$d Gebiete</string>
     <string name="region_it_calabria_sicilia">Kalabrien und Sizilien</string>
     <string name="region_it_sardegna">Sardinien</string>
     <plurals name="ride_stops">
@@ -511,6 +516,31 @@
     <string name="mapdata_cells_area">Straßen rund um deine Touren: %1$s</string>
     <string name="area_it">Italien</string>
     <string name="area_alps">Alpen</string>
+    <string name="area_switzerland">Schweiz</string>
+    <string name="area_tr">Türkei</string>
+    <string name="area_balkans">Balkan und Griechenland</string>
+    <string name="area_iberia">Spanien und Portugal</string>
+    <string name="area_france_north">Nordfrankreich</string>
+    <string name="area_france_south">Südfrankreich</string>
+    <string name="area_benelux">Belgien, Niederlande und Luxemburg</string>
+    <string name="area_uk_ireland">Vereinigtes Königreich und Irland</string>
+    <string name="area_germany_nw">Nordwestdeutschland</string>
+    <string name="area_germany_east">Ostdeutschland</string>
+    <string name="area_germany_south">Süddeutschland</string>
+    <string name="area_czechia_slovakia">Tschechien und Slowakei</string>
+    <string name="area_austria_hungary">Österreich und Ungarn</string>
+    <string name="area_poland">Polen</string>
+    <string name="area_nordics">Dänemark, Schweden und Finnland</string>
+    <string name="area_norway">Norwegen</string>
+    <string name="area_iceland">Island und Färöer</string>
+    <string name="area_baltics">Estland, Lettland und Litauen</string>
+    <string name="area_russia_west">Nordwest- und Zentralrussland</string>
+    <string name="area_russia_south">Südrussland und Wolga</string>
+    <string name="area_romania">Rumänien und Moldau</string>
+    <string name="area_ukraine_belarus">Ukraine und Belarus</string>
+    <string name="area_caucasus">Georgien, Armenien und Aserbaidschan</string>
+    <string name="area_cyprus">Zypern</string>
+    <string name="area_malta">Malta</string>
     <string name="mapdata_note">Wenn du Straßendaten löschst, lädt RidePlan sie erneut, wenn du dort eine Tour öffnest.</string>
     <string name="mapdata_delete_title">Diese Straßendaten löschen?</string>
     <string name="info_title">Info und Updates</string>
@@ -2738,4 +2768,5 @@
     <string name="whats_new_838_widgets">Ein RidePlan-Widget für deinen Startbildschirm. Füge es im Launcher hinzu, wähle, was es zeigt (letzte Tour, Kilometer dieser Woche oder dieses Monats, nächste geplante Tour, Kilometerstand und Service des Motorrads) und ändere es jederzeit mit langem Drücken, Neu konfigurieren. Es zeigt nur Zahlen und Daten, die auf deinem Handy gespeichert sind, nie einen Ort, und ist aus, bis du in den Einstellungen unter „Menschen und Datenschutz“ „Widgets auf dem Startbildschirm“ einschaltest.</string>
     <string name="friend_approximate">ungefähre Position</string>
     <string name="whats_new_863_room_share_followups">Das Teilen deiner Position mit einer Tourengruppe hat drei Neuerungen: eine Schaltfläche auf der Tourkarte zum Starten oder Beenden, eine Benachrichtigung 5 Minuten vor dem Ende mit der Aktion „+1 Stunde“ und Mitglieder, die nur ihr Gebiet teilen, erscheinen jetzt als gestrichelter Kreis von etwa 5 km, als ungefähr gekennzeichnet.</string>
+    <string name="whats_new_842_areas">Lange Fahrten über Grenzen hinweg funktionieren jetzt: Braucht eine Fahrt Straßendaten aus mehreren Gebieten, listet RidePlan vor dem Download die Gebiete mit ihrer Größe und der Gesamtgröße auf, prüft, ob dein Telefon genug freien Speicher hat, und lädt sie zusammen herunter. Deine Einstellung zu mobilen Daten gilt dabei.</string>
 </resources>

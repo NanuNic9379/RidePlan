@@ -75,6 +75,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_850_track_closures
 import io.github.nanunic9379.rideplan.resources.whats_new_838_widgets
 import io.github.nanunic9379.rideplan.resources.whats_new_851_ride_day_routing
 import io.github.nanunic9379.rideplan.resources.whats_new_852_followed_rides
+import io.github.nanunic9379.rideplan.resources.whats_new_842_areas
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -380,6 +381,11 @@ object WhatsNewHighlights {
             841,
             listOf(Highlight(AppIcons.Flag, Res.string.whats_new_841_moderation)),
             offersTour = true,
+        ),
+        // Rides across several areas of road data: the areas and their sizes shown before the download, space checked (#664).
+        WhatsNewRelease(
+            842,
+            listOf(Highlight(AppIcons.Download, Res.string.whats_new_842_areas)),
         ),
         // Instagram links show their picture; the viewpoint details switch lives in Settings; details load in busy cities.
         WhatsNewRelease(

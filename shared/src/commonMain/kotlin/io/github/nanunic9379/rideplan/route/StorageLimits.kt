@@ -11,6 +11,16 @@ object StorageFull {
 
     private val MARKERS = listOf("ENOSPC", "No space left on device", "EDQUOT", "Disk quota exceeded")
 
+    /** Free space kept besides the data itself, for the unpacked copy and the app's own files. */
+    const val HEADROOM_BYTES = 200_000_000L
+
+    /**
+     * True when [freeBytes] holds [expectedBytes] of data plus [HEADROOM_BYTES]. A negative
+     * [freeBytes] means the phone did not say: then nothing is refused up front.
+     */
+    fun hasRoom(freeBytes: Long, expectedBytes: Long): Boolean =
+        freeBytes < 0 || freeBytes >= expectedBytes + HEADROOM_BYTES
+
     /** How deep the chain of causes is followed; a cycle or a very long chain stops there. */
     private const val MAX_CAUSES = 8
 

@@ -82,4 +82,17 @@ class StorageLimitsTest {
         assertEquals(RoutingMemory.MIN_CACHE_BYTES, RoutingMemory.cacheBytes(8L * 1024 * RoutingMemory.MB, lowRam = true).toLong())
         assertEquals(RoutingMemory.MIN_CACHE_BYTES, RoutingMemory.cacheBytes(0, lowRam = false).toLong())
     }
+
+    @Test
+    fun refuses_up_front_when_the_data_does_not_fit() {
+        val need = 500_000_000L
+        assertFalse(StorageFull.hasRoom(need + StorageFull.HEADROOM_BYTES - 1, need))
+        assertTrue(StorageFull.hasRoom(need + StorageFull.HEADROOM_BYTES, need))
+        assertFalse(StorageFull.hasRoom(0, need))
+    }
+
+    @Test
+    fun an_unknown_free_space_is_not_refused() {
+        assertTrue(StorageFull.hasRoom(-1, 5_000_000_000L))
+    }
 }
