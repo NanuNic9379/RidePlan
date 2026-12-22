@@ -16,10 +16,15 @@ data class ManifestRelease(
     val apkUrl: String,
     val sha256: String,
     val size: Long,
+    /** Short "what's new" text from the manifest (#182), or null. */
+    val notes: String? = null,
 )
 
 /** Reads the release manifest (rideplan-update.json), without platform code. */
 object UpdateManifest {
+    /** The banner shows a short text only: anything longer is cut. */
+    const val MAX_NOTES = 200
+
     /**
      * The release to offer, or null when it is not newer than [installedVersionCode], has no APK for
      * [supportedAbis], or has no usable SHA-256 digest (no install without a checksum). A manifest
@@ -36,6 +41,8 @@ object UpdateManifest {
         val digest = (asset["digest"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull?.ifEmpty { null }
         val sha = UpdateRules.sha256FromDigest(digest) ?: return null
         val size = (asset["size"] as? JsonPrimitive)?.longOrNull ?: -1L
-        return ManifestRelease(tag, name, asset.getValue("browser_download_url").jsonPrimitive.content, sha, size)
+        val notes = (json["notes"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull
+            ?.trim()?.take(MAX_NOTES)?.ifEmpty { null }
+        return ManifestRelease(tag, name, asset.getValue("browser_download_url").jsonPrimitive.content, sha, size, notes)
     }
 }
