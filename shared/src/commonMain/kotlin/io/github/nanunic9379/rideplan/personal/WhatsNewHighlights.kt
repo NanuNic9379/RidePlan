@@ -61,6 +61,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_767_odometer
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
 import io.github.nanunic9379.rideplan.resources.whats_new_797_room_share
+import io.github.nanunic9379.rideplan.resources.whats_new_804_photo_spots
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.StringResource
 
@@ -335,6 +336,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             797,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_797_room_share)),
+        ),
+        // Photographer spots and photo places are two kinds with their own pins and sheets (#606, #607).
+        WhatsNewRelease(
+            804,
+            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_804_photo_spots)),
         ),
     )
 

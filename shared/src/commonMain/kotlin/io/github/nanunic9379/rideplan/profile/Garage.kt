@@ -328,8 +328,12 @@ data class AppSettings(
     val backgroundUpdateChecks: Boolean = false,
     /** "Updated" badge on the rides of the list that got a newer version, until "Got it" (#87). */
     val updatedBadge: Boolean = true,
-    /** Show locally saved photographer spots on the map (#254). */
-    val photoSpots: Boolean = false,
+    /** Show saved places with a photo on the map (#254, #607). Saving the first one turns it on. */
+    val photoSpots: Boolean = true,
+    /** Show where photographers say they are on the map (#607). Saving the first one turns it on. */
+    val photographerSpots: Boolean = true,
+    /** Download the pictures that photo places link to; off = a placeholder and the link only (#606). */
+    val photoSpotLinkedImages: Boolean = true,
     /** Show the current Android media session while navigating. Media text is never saved. */
     val nowPlayingBubble: Boolean = false,
     /** Voice commands during navigation (#227): off until the rider turns them on. */

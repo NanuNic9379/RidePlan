@@ -147,7 +147,13 @@ import io.github.nanunic9379.rideplan.resources.explore_locate_failed
 import io.github.nanunic9379.rideplan.resources.photo_spots_tap_map
 import io.github.nanunic9379.rideplan.resources.stop_edit_done
 import io.github.nanunic9379.rideplan.ride.LatLon
+import kotlin.time.Clock
 import io.github.nanunic9379.rideplan.personal.NewPhotoSpotSheet
+import io.github.nanunic9379.rideplan.personal.PhotoSpotSheet
+import io.github.nanunic9379.rideplan.profile.PhotoSpotKind
+import io.github.nanunic9379.rideplan.profile.SpotWindow
+import io.github.nanunic9379.rideplan.profile.savePhotoSpotAndShow
+import io.github.nanunic9379.rideplan.profile.visiblePhotoSpots
 import io.github.nanunic9379.rideplan.ride.pointsJson
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.CircularProgressIndicator
@@ -474,10 +480,10 @@ fun App(
                             }
                         } } else null,
                     )
-                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
+                    AppScreen.RIDE_MAP -> MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces)
@@ -546,6 +552,7 @@ private fun MapScreen(
     /** Explore with the bottom bar under the map: it already keeps clear of the system bar. */
     tabs: Boolean,
     openPhotoUrl: ((String) -> Unit)? = null,
+    photoSpotPhotos: io.github.nanunic9379.rideplan.personal.PhotoSpotPhotos? = null,
     resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
     /** The app theme: the map uses it only when it cannot tell day from night. */
     appDark: Boolean = false,
@@ -649,7 +656,7 @@ private fun MapScreen(
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends, detailed = true) }
-        store?.takeIf { it.data.settings.photoSpots }?.data?.photoSpots?.filter { it.enabled }?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it) }
+        store?.data?.visiblePhotoSpots()?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it) }
         // Saved places as fixed pins with the icon the rider chose (#501), on the Explore map only.
         if (ride == null) store?.takeIf { it.data.settings.quickPlaces }?.let { SavedPlaceLayers(it.data.places) { pin -> selectedPin = pin } }
     }
@@ -764,8 +771,8 @@ private fun MapScreen(
                 rides.choosingPhotoSpot && point != null -> { rides.photoSpotCoordinate = point; rides.choosingPhotoSpot = false; true }
                 tappedCamera != null -> { selectedCamera = tappedCamera; selected = null; true }
                 selected != null -> { selected = null; true }
-                point != null && rides.plan == null && store?.data?.settings?.photoSpots == true &&
-                    pinAtTap(point, store.data.photoSpots.filter { it.enabled }, { it.point }, DpSize(48.dp, 56.dp))
+                point != null && rides.plan == null && store != null &&
+                    pinAtTap(point, store.data.visiblePhotoSpots(), { it.point }, DpSize(48.dp, 56.dp))
                         .also { selectedPhotoSpot = it } != null -> true
                 // A tap inside a ZTL explains the amber line (long press still adds a stop there).
                 point != null && rides.plan == null -> {
@@ -1226,8 +1233,8 @@ private fun MapScreen(
                     DisposableEffect(Unit) {
                         onDispose { state.setCameraPosition(state.cameraPosition.let { CameraPosition(center = it.center, zoom = it.zoom, bearing = it.bearing, pitch = it.pitch) }) }
                     }
-                    NewPhotoSpotSheet(point, onDismiss = { rides.photoSpotCoordinate = null }, modifier = Modifier.align(Alignment.BottomCenter), onSave = { spot ->
-                        store?.update { it.savePhotoSpot(spot) }
+                    NewPhotoSpotSheet(point, photoSpotPhotos, onDismiss = { rides.photoSpotCoordinate = null }, modifier = Modifier.align(Alignment.BottomCenter), onSave = { spot ->
+                        store?.update { it.savePhotoSpotAndShow(spot) }
                         rides.photoSpotCoordinate = null
                     })
                 }
@@ -1348,30 +1355,32 @@ private fun MapScreen(
         )
     }
     selectedPhotoSpot?.let { spot ->
-        // A photo spot opens the same place sheet as a viewpoint (#589): its own notes, then OpenStreetMap's.
+        // Photographer spots and photo places have their own sheet (#606, #607).
         val point = LatLon(spot.lat, spot.lon)
         val here = me ?: lastKnownPosition()
-        PlaceSheet(
-            MapPin(PinKind.VIEWPOINT, point, spot.name, null),
-            stringResource(Res.string.pin_viewpoint),
-            MapPinInfo.awayText(here, point, LocalUnits.current, decimalComma()),
-            ride?.line?.takeIf { it.size > 1 }?.let {
+        PhotoSpotSheet(
+            spot,
+            away = MapPinInfo.awayText(here, point, LocalUnits.current, decimalComma()),
+            fromRoute = ride?.line?.takeIf { it.size > 1 }?.let {
                 io.github.nanunic9379.rideplan.profile.Measures.shortDistance(
                     io.github.nanunic9379.rideplan.log.OutingFacts.distanceToLineM(point, it), LocalUnits.current, decimalComma(),
                 )
             },
-            fetch = placeFetch,
-            onlineOn = store?.data?.settings?.placeDetailsOnline != false,
-            onOnlineChange = { on -> store?.update { it.copy(settings = it.settings.copy(placeDetailsOnline = on)) } },
+            photos = photoSpotPhotos,
+            linkedImages = store?.data?.settings?.photoSpotLinkedImages != false,
+            onOpenUrl = openPhotoUrl,
             onAddStop = if (plan != null) ({
                 selectedPhotoSpot = null
                 selected = null
                 replan { it.withTap(point) }
             }) else null,
-            onTakeMeThere = null,
+            onTakeMeThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
+                selectedPhotoSpot = null
+                pendingPinName = spot.name
+                rides.startPlan(here)
+                replan { it.withTap(point) }
+            }) else null,
             onDismiss = { selectedPhotoSpot = null },
-            note = spot.details.ifBlank { null },
-            onOpenLink = spot.photoUrl?.let { url -> { openPhotoUrl?.invoke(url); selectedPhotoSpot = null } },
         )
     }
 }
@@ -1429,14 +1438,31 @@ private fun MyPositionLayer(me: LatLon) {
     )
 }
 
-/** Saved photographer places are drawn only when the global setting and each point are enabled. */
+/**
+ * Saved photographer spots and photo places (#607): two layers with two different markers. A
+ * photographer whose time window is over is drawn paler, so what is live stands out.
+ */
 @Composable
 private fun PhotoSpotLayers(spots: List<PhotoSpot>) {
+    val now = Clock.System.now().toEpochMilliseconds()
+    val photographers = spots.filter { it.effectiveKind == PhotoSpotKind.PHOTOGRAPHER }
+    val live = photographers.filter { it.windowAt(now) != SpotWindow.ENDED }
+    val over = photographers.filter { it.windowAt(now) == SpotWindow.ENDED }
+    val places = spots.filter { it.effectiveKind == PhotoSpotKind.PHOTO }
+    SpotMarkerLayer("photo-spots", places, AppIcons.PhotoSpotMarker, 1f)
+    SpotMarkerLayer("photographer-spots", live, AppIcons.PhotographerMarker, 1f)
+    SpotMarkerLayer("photographer-spots-over", over, AppIcons.PhotographerMarker, 0.45f)
+}
+
+@Composable
+private fun SpotMarkerLayer(id: String, spots: List<PhotoSpot>, icon: androidx.compose.ui.graphics.vector.ImageVector, opacity: Float) {
+    if (spots.isEmpty()) return
     val source = rememberGeoJsonSource(GeoJsonData.JsonString(pointsJson(spots.map { it.point })))
     SymbolLayer(
-        id = "photo-spots",
+        id = id,
         source = source,
-        iconImage = image(rememberVectorPainter(AppIcons.PhotoSpotMarker), size = DpSize(48.dp, 56.dp)),
+        iconImage = image(rememberVectorPainter(icon), size = DpSize(48.dp, 56.dp)),
+        iconOpacity = const(opacity),
         iconAnchor = const(SymbolAnchor.Bottom),
         iconAllowOverlap = const(true),
         iconIgnorePlacement = const(true),

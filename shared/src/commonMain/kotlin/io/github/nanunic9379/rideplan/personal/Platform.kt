@@ -114,6 +114,8 @@ class PlatformActions(
     val nearby: io.github.nanunic9379.rideplan.live.NearbyBluetoothActions? = null,
     /** Sharing the position with a ride group outside navigation (#617); null = not offered (iOS for now). */
     val roomShare: io.github.nanunic9379.rideplan.live.RoomShareActions? = null,
+    /** Pictures of photo places (#606): from the phone's gallery or from a link; null = not offered. */
+    val photoSpotPhotos: PhotoSpotPhotos? = null,
 ) {
     /** Outcome of the last export, to show on the Data & privacy page. */
     var exportNotice by mutableStateOf<Boolean?>(null)

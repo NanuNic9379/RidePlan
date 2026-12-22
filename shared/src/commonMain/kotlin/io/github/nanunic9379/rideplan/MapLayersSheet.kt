@@ -35,6 +35,9 @@ import io.github.nanunic9379.rideplan.resources.layers_viewpoints
 import io.github.nanunic9379.rideplan.resources.layers_ztl
 import io.github.nanunic9379.rideplan.resources.offroad_toggle
 import io.github.nanunic9379.rideplan.resources.photo_spots_title
+import io.github.nanunic9379.rideplan.resources.photo_spots_layer_help
+import io.github.nanunic9379.rideplan.resources.photographer_spots_title
+import io.github.nanunic9379.rideplan.resources.photographer_spots_layer_help
 import io.github.nanunic9379.rideplan.resources.places_title
 import io.github.nanunic9379.rideplan.resources.speed_cameras
 import io.github.nanunic9379.rideplan.route.OffroadColors
@@ -91,7 +94,10 @@ fun MapLayersSheet(
             SwitchRow(AppIcons.Pin, stringResource(Res.string.places_title), null, settings.quickPlaces) { v ->
                 onSettings { it.copy(quickPlaces = v) }
             }
-            SwitchRow(AppIcons.PhotoSpotMarker, stringResource(Res.string.photo_spots_title), null, settings.photoSpots, preserveIconColors = true) { v ->
+            SwitchRow(AppIcons.PhotographerMarker, stringResource(Res.string.photographer_spots_title), stringResource(Res.string.photographer_spots_layer_help), settings.photographerSpots, preserveIconColors = true) { v ->
+                onSettings { it.copy(photographerSpots = v) }
+            }
+            SwitchRow(AppIcons.PhotoSpotMarker, stringResource(Res.string.photo_spots_title), stringResource(Res.string.photo_spots_layer_help), settings.photoSpots, preserveIconColors = true) { v ->
                 onSettings { it.copy(photoSpots = v) }
             }
             SwitchRow(AppIcons.FuelMarker, stringResource(Res.string.layers_fuel), null, settings.fuelStationsOnMap, preserveIconColors = true) { v ->
