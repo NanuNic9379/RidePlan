@@ -2634,5 +2634,12 @@
     <string name="tour_nostr_moderation_title">Report, mute, hide</string>
     <string name="tour_nostr_moderation_text">What others share has a ⋮ menu. Report warns people publicly: the report carries your name. Mute hides a person on this phone only, and they are not told. If 3 people you follow report the same thing, it is hidden for you, and “Show anyway” is one tap away. The switch and the muted list are in Settings, Publish on Nostr, Moderation.</string>
     <string name="whats_new_841_moderation">You can now report a shared ride, mute a person or hide a single item from its ⋮ menu. Reports are public on relays. What 3 people you follow have reported is hidden for you, with “Show anyway” one tap away. The muted list stays on your phone, and a switch in Settings turns the hiding off.</string>
+    <string name="widget_summary_title">Home screen widgets</string>
+    <string name="widget_summary_text">Lets RidePlan save a small summary for its home screen widgets: kilometre totals, your last ride, the day and length of the next planned ride, and your bike’s odometer. Numbers and dates only, never a place, and it stays on this phone. A widget appears only when you add it from the launcher.</string>
+    <string name="settings_syn_widget_summary">widget, widgets, home screen, launcher, summary</string>
+    <string name="widget_hide_title">Hide data on home screen widgets</string>
+    <string name="widget_hide_text">Shows •• instead of your numbers on every widget, in case others can see your home screen.</string>
+    <string name="settings_syn_widget_hide">widget, hide, private, blank, home screen</string>
+    <string name="whats_new_838_widgets">A RidePlan widget for your home screen. Add it from the launcher, pick what it shows (last ride, kilometres this week or month, next planned ride, bike odometer and service) and change it any time with a long press, Reconfigure. It only shows numbers and dates saved on your phone, never a place, and it is off until you turn on “Home screen widgets” in Settings, under “People and privacy”.</string>
     <string name="whats_new_842_areas">Long rides across borders now work: when a ride needs road data from several areas, RidePlan lists the areas with the size of each one and the total before you download, checks that your phone has enough free space, and downloads them together. It follows your mobile data setting.</string>
 </resources>

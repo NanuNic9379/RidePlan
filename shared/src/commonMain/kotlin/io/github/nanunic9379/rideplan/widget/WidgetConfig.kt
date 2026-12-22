@@ -1,0 +1,165 @@
+package io.github.nanunic9379.rideplan.widget
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** The starting points offered when a launcher widget is placed (#643). Only a starting point for the slots. */
+enum class WidgetPreset(val id: String, val slots: List<WidgetSlot>, val tap: WidgetTap) {
+    START("start", listOf(WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.KM_WEEK), WidgetTap.START_RIDE),
+    LAST_RIDE("last_ride", listOf(WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.LAST_RIDE_DURATION, WidgetSlot.LAST_RIDE_DATE, WidgetSlot.KM_MONTH), WidgetTap.OPEN_APP),
+    NEXT_RIDE("next_ride", listOf(WidgetSlot.NEXT_RIDE_NAME, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY), WidgetTap.NEXT_RIDE),
+    BIKE("bike", listOf(WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.GARAGE),
+
+    /** Starts empty: the rider fills every slot. */
+    CUSTOM("custom", emptyList(), WidgetTap.OPEN_APP);
+
+    companion object {
+        /** An unknown id (a newer version wrote it) is [CUSTOM], never a crash. */
+        fun of(id: String?): WidgetPreset = entries.firstOrNull { it.id == id } ?: CUSTOM
+    }
+}
+
+/** Where the widget's data comes from, grouped as in the picker. */
+enum class WidgetSlotGroup { RIDES, TOTALS, BIKE, NEXT_RIDE }
+
+/**
+ * One piece of data a slot can show (#643): only what the app really has, and never a place, a
+ * route preview or a position. The [id] is what is saved, so it never changes.
+ */
+enum class WidgetSlot(val id: String, val group: WidgetSlotGroup) {
+    LAST_RIDE_DISTANCE("last_ride_distance", WidgetSlotGroup.RIDES),
+    LAST_RIDE_DURATION("last_ride_duration", WidgetSlotGroup.RIDES),
+    LAST_RIDE_DATE("last_ride_date", WidgetSlotGroup.RIDES),
+    KM_WEEK("km_week", WidgetSlotGroup.TOTALS),
+    KM_MONTH("km_month", WidgetSlotGroup.TOTALS),
+    KM_YEAR("km_year", WidgetSlotGroup.TOTALS),
+    TOTAL_RIDES("total_rides", WidgetSlotGroup.TOTALS),
+    BIKE_ODOMETER("bike_odometer", WidgetSlotGroup.BIKE),
+    NEXT_SERVICE("next_service", WidgetSlotGroup.BIKE),
+    NEXT_RIDE_NAME("next_ride_name", WidgetSlotGroup.NEXT_RIDE),
+    NEXT_RIDE_DISTANCE("next_ride_distance", WidgetSlotGroup.NEXT_RIDE),
+    NEXT_RIDE_DAY("next_ride_day", WidgetSlotGroup.NEXT_RIDE),
+    ;
+
+    companion object {
+        /** null for an id this version does not know: the slot then shows its empty state. */
+        fun of(id: String?): WidgetSlot? = entries.firstOrNull { it.id == id }
+    }
+}
+
+/** What a tap on the widget opens. None of them starts recording or GPS by itself. */
+enum class WidgetTap(val id: String) {
+    OPEN_APP("app"),
+    START_RIDE("start"),
+    NEXT_RIDE("next_ride"),
+    GARAGE("garage"),
+    ;
+
+    companion object {
+        fun of(id: String?): WidgetTap = entries.firstOrNull { it.id == id } ?: OPEN_APP
+    }
+}
+
+enum class WidgetTheme(val id: String) {
+    LIGHT("light"),
+    DARK("dark"),
+
+    /** Material You colours from the wallpaper (Android 12+), else the phone's light or dark. */
+    WALLPAPER("wallpaper"),
+    ;
+
+    companion object {
+        fun of(id: String?): WidgetTheme = entries.firstOrNull { it.id == id } ?: WALLPAPER
+    }
+}
+
+/** The widget sizes of the launcher grid: columns × rows. */
+enum class WidgetSize(val maxSlots: Int) {
+    S2X1(1),
+    S2X2(4),
+    S4X1(4),
+    S4X2(6),
+    ;
+
+    companion object {
+        /** From the launcher's cell count (see [cellsOf]); a bigger widget counts as 4×2. */
+        fun ofCells(columns: Int, rows: Int): WidgetSize = when {
+            columns <= 2 && rows <= 1 -> S2X1
+            columns <= 2 -> S2X2
+            rows <= 1 -> S4X1
+            else -> S4X2
+        }
+
+        /** Launcher cells of a widget [dp] long: the usual (70 × n) − 30 rule of the widget guide. */
+        fun cellsOf(dp: Int): Int = ((dp + 30) / 70).coerceAtLeast(1)
+
+        fun ofDp(widthDp: Int, heightDp: Int): WidgetSize = ofCells(cellsOf(widthDp), cellsOf(heightDp))
+    }
+}
+
+/** The most slots a widget keeps, whatever its size now: they come back when it grows. */
+const val WIDGET_MAX_SLOTS = 6
+
+/**
+ * What one widget on the home screen was set up to show, saved under its Android widget id (#643).
+ * Slots, preset and the rest are saved as text ids, so a value written by a newer or older version
+ * never breaks the widget: [slotsFor] shows an unknown slot as empty.
+ */
+@Serializable
+data class WidgetConfig(
+    val version: Int = 1,
+    val preset: String = WidgetPreset.CUSTOM.id,
+    val slots: List<String> = emptyList(),
+    val tap: String = WidgetTap.OPEN_APP.id,
+    /** Blank the values on the home screen (the rider's choice for this widget). */
+    val hideSensitive: Boolean = false,
+    val theme: String = WidgetTheme.WALLPAPER.id,
+) {
+    val presetValue: WidgetPreset get() = WidgetPreset.of(preset)
+    val tapValue: WidgetTap get() = WidgetTap.of(tap)
+    val themeValue: WidgetTheme get() = WidgetTheme.of(theme)
+
+    /**
+     * The slots a widget of [size] shows, in order. A null entry is a slot this version does not
+     * know. Slots past the size stay saved ([slots]) and come back when the widget grows.
+     */
+    fun slotsFor(size: WidgetSize): List<WidgetSlot?> = slots.take(size.maxSlots).map(WidgetSlot::of)
+
+    /** The slots with [slot] set at [index]; an index past the end adds it, up to [WIDGET_MAX_SLOTS]. */
+    fun withSlot(index: Int, slot: WidgetSlot): WidgetConfig = when {
+        index in slots.indices -> copy(slots = slots.toMutableList().also { it[index] = slot.id })
+        slots.size < WIDGET_MAX_SLOTS -> copy(slots = slots + slot.id)
+        else -> this
+    }
+
+    fun withoutSlot(index: Int): WidgetConfig =
+        if (index in slots.indices) copy(slots = slots.filterIndexed { i, _ -> i != index }) else this
+
+    /** Moves the slot at [from] to [to]. */
+    fun movedSlot(from: Int, to: Int): WidgetConfig {
+        if (from !in slots.indices || to !in slots.indices || from == to) return this
+        val list = slots.toMutableList()
+        list.add(to, list.removeAt(from))
+        return copy(slots = list)
+    }
+
+    /** A preset's own slots and tap, keeping the rider's options (hide, theme). */
+    fun withPreset(preset: WidgetPreset): WidgetConfig =
+        copy(preset = preset.id, slots = preset.slots.map { it.id }, tap = preset.tap.id)
+
+    fun encode(): String = json.encodeToString(serializer(), this)
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
+
+        /** The preset's defaults as a new widget starts. */
+        fun of(preset: WidgetPreset): WidgetConfig = WidgetConfig().withPreset(preset)
+
+        /** The saved text; null for nothing or for text that is not a widget config (the widget then asks to be set up). */
+        fun decode(text: String?): WidgetConfig? {
+            if (text.isNullOrBlank()) return null
+            return runCatching { json.decodeFromString(serializer(), text) }.getOrNull()
+                ?.let { it.copy(slots = it.slots.take(WIDGET_MAX_SLOTS)) }
+        }
+    }
+}
