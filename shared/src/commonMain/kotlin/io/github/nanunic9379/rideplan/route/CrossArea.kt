@@ -23,8 +23,12 @@ data class AreaLeg(
     val after: LatLon? = null,
 ) {
     init {
-        require(first in 0..last) { "Empty leg" }
+        // A leg through an area between two others holds no stop of the ride: last = first - 1.
+        require(first >= 0 && last >= first - 1) { "Bad leg" }
     }
+
+    /** A leg through an area that holds none of the ride's stops, only its two junctions. */
+    val passesThrough: Boolean get() = last < first
 
     /** The points this leg is routed through: the junctions around the ride's own stops. */
     fun points(all: List<LatLon>): List<LatLon> =
@@ -71,8 +75,9 @@ object CrossArea {
      * Each leg goes as far as its area holds the stops in a row; the area holding more of them
      * in a row comes first, then the smaller one. Where the next stop is in the next area too,
      * the ride changes area at that stop; otherwise at a junction ([junction]).
-     * A single leg when one area holds every stop. Null when a stop is in no area, or when two
-     * areas in a row have no overlap to pass from one to the other.
+     * A single leg when one area holds every stop. Where two areas in a row do not overlap, the
+     * ride goes through up to [MAX_BETWEEN] areas in between ([through]), each a leg with no stop
+     * ([AreaLeg.passesThrough]). Null when a stop is in no area, or no such way exists.
      */
     fun split(areas: List<RoutingArea>, points: List<LatLon>): List<AreaLeg>? {
         if (points.isEmpty()) return null
@@ -105,14 +110,45 @@ object CrossArea {
                         val rest = from(e, null, listOf(b)) ?: continue
                         return listOf(AreaLeg(a.id, start, e, before = before)) + rest
                     }
-                    val j = junction(a, b, points[e], points[e + 1]) ?: continue
-                    val rest = from(e + 1, j, listOf(b)) ?: continue
-                    return listOf(AreaLeg(a.id, start, e, before = before, after = j)) + rest
+                    val way = through(areas, a, b, points[e], points[e + 1]) ?: continue
+                    val rest = from(e + 1, way.last().second, listOf(b)) ?: continue
+                    // The areas in between hold no stop: a leg of their own with its two junctions.
+                    val middle = way.dropLast(1).mapIndexed { k, (c, j) ->
+                        AreaLeg(c.id, e + 1, e, before = j, after = way[k + 1].second)
+                    }
+                    return listOf(AreaLeg(a.id, start, e, before = before, after = way.first().second)) + middle + rest
                 }
             }
             return null
         }
         return from(0, null, held[0])
+    }
+
+    /** How many areas the ride may cross with no stop of its own in them (Milan - Munich: the Alps). */
+    const val MAX_BETWEEN = 2
+
+    /**
+     * How the ride goes from area [a] (which holds [from]) to area [b] (which holds [to]) when the
+     * two do not need to overlap: directly, or through areas in between (Paris is in the north of
+     * France and Madrid in Iberia, with the south of France between them). Each element is the
+     * area entered and the hidden junction where the ride enters it: the last is [b]. Areas in
+     * between are tried the nearest to [to] first; at most [MAX_BETWEEN] of them. Null if none.
+     */
+    internal fun through(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): List<Pair<RoutingArea, LatLon>>? {
+        fun go(cur: RoutingArea, at: LatLon, used: Set<String>, left: Int): List<Pair<RoutingArea, LatLon>>? {
+            junction(cur, b, at, to)?.let { return listOf(b to it) }
+            if (left == 0) return null
+            val here = distanceKm(at, to)
+            val next = areas.filter { it.id != b.id && it.id != cur.id && it.id !in used }
+                .mapNotNull { c -> junction(cur, c, at, to)?.takeIf { distanceKm(it, to) < here }?.let { c to it } }
+                .sortedBy { (_, j) -> distanceKm(j, to) }
+            for ((c, j) in next) {
+                val rest = go(c, j, used + c.id, left - 1) ?: continue
+                return listOf(c to j) + rest
+            }
+            return null
+        }
+        return go(a, from, setOf(a.id), MAX_BETWEEN)
     }
 
     /**
@@ -317,7 +353,7 @@ object CrossArea {
                 ?.copy(area = p.area.id, release = p.area.release) ?: return null
             parts[leg.area] = parts[leg.area]?.let { it.copy(packs = (it.packs + d.packs).distinctBy { pack -> pack.id }) } ?: d
         }
-        return AreasDownload(parts.values.toList(), legs)
+        return AreasDownload(parts.values.toList(), legs, published.filter { p -> legs.any { it.area == p.area.id } }.associate { it.area.id to it.area.name })
     }
 
     /**
@@ -341,7 +377,15 @@ object CrossArea {
  * The download for a ride across areas (#14): one [CellsDownload] per area, each into its own
  * folder, and the legs to route once the data is there.
  */
-data class AreasDownload(val parts: List<CellsDownload>, val legs: List<AreaLeg>) : DataDownload {
+data class AreasDownload(
+    val parts: List<CellsDownload>,
+    val legs: List<AreaLeg>,
+    /** Area id to its name, for the list the rider sees before downloading (#664). */
+    val names: Map<String, String> = emptyMap(),
+) : DataDownload {
+    /** The areas of the ride with what each one downloads ([AreaShare.bytes] 0: already on the phone). */
+    val shares: List<AreaShare> get() = parts.map { AreaShare(it.area, names[it.area] ?: it.area, it.bytes) }
+
     override val bytes: Long get() = parts.sumOf { it.bytes }
     override val tileBytes: Long get() = parts.sumOf { it.tileBytes }
 
@@ -356,4 +400,9 @@ data class AreasDownload(val parts: List<CellsDownload>, val legs: List<AreaLeg>
                 RoutingData.Across.Part(RoutingData.Cells(part.cells, part.area), leg)
             },
         )
+}
+
+/** One area of a ride that crosses several (#664): its id, the name from the index and the size of its download. */
+data class AreaShare(val id: String, val name: String, val bytes: Long) {
+    val onPhone: Boolean get() = bytes == 0L
 }

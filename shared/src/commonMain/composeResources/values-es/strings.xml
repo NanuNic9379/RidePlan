@@ -104,6 +104,10 @@
     <string name="route_missing_countries">Zonas aún sin cobertura: %1$s. RidePlan no tiene datos de carreteras allí, así que la ruta sigue dibujada en línea recta.</string>
     <string name="route_missing_between">Todas las paradas tienen datos de carreteras, pero el camino entre ellas cruza %1$s, zona aún sin cobertura: la ruta sigue dibujada en línea recta.</string>
     <string name="route_outside_stop_n">parada %1$d</string>
+    <string name="route_areas_title">Este recorrido necesita %1$d zonas de datos de carreteras:</string>
+    <string name="route_areas_total">Total</string>
+    <string name="route_area_on_phone">ya está en el teléfono</string>
+    <string name="route_area_no_space">No hay espacio libre suficiente: hacen falta unos %1$s más %2$s de margen y quedan %3$s. Libera espacio e inténtalo de nuevo.</string>
     <string name="route_needs_space">Ocupa unos %1$s en el teléfono.</string>
     <string name="route_done_note">Ruta calculada en el teléfono · datos de OpenStreetMap del %1$s</string>
     <string name="route_retry">Reintentar</string>
@@ -141,6 +145,7 @@
     <string name="region_it_centro">el centro de Italia</string>
     <string name="region_it_sud">el sur de Italia</string>
     <string name="region_around_ride">esta zona</string>
+    <string name="region_around_ride_many">estas %1$d zonas</string>
     <string name="region_it_calabria_sicilia">Calabria y Sicilia</string>
     <string name="region_it_sardegna">Cerdeña</string>
     <plurals name="ride_stops">
@@ -512,6 +517,31 @@
     <string name="mapdata_cells_area">Carreteras alrededor de tus rutas: %1$s</string>
     <string name="area_it">Italia</string>
     <string name="area_alps">Alpes</string>
+    <string name="area_switzerland">Suiza</string>
+    <string name="area_tr">Turquía</string>
+    <string name="area_balkans">Balcanes y Grecia</string>
+    <string name="area_iberia">España y Portugal</string>
+    <string name="area_france_north">Francia norte</string>
+    <string name="area_france_south">Francia sur</string>
+    <string name="area_benelux">Bélgica, Países Bajos y Luxemburgo</string>
+    <string name="area_uk_ireland">Reino Unido e Irlanda</string>
+    <string name="area_germany_nw">Alemania noroeste</string>
+    <string name="area_germany_east">Alemania este</string>
+    <string name="area_germany_south">Alemania sur</string>
+    <string name="area_czechia_slovakia">Chequia y Eslovaquia</string>
+    <string name="area_austria_hungary">Austria y Hungría</string>
+    <string name="area_poland">Polonia</string>
+    <string name="area_nordics">Dinamarca, Suecia y Finlandia</string>
+    <string name="area_norway">Noruega</string>
+    <string name="area_iceland">Islandia e Islas Feroe</string>
+    <string name="area_baltics">Estonia, Letonia y Lituania</string>
+    <string name="area_russia_west">Rusia noroeste y centro</string>
+    <string name="area_russia_south">Rusia sur y Volga</string>
+    <string name="area_romania">Rumanía y Moldavia</string>
+    <string name="area_ukraine_belarus">Ucrania y Bielorrusia</string>
+    <string name="area_caucasus">Georgia, Armenia y Azerbaiyán</string>
+    <string name="area_cyprus">Chipre</string>
+    <string name="area_malta">Malta</string>
     <string name="mapdata_note">Si eliminas los datos de carreteras, RidePlan los vuelve a descargar cuando abras una ruta allí.</string>
     <string name="mapdata_delete_title">¿Eliminar estos datos de carreteras?</string>
     <string name="info_title">Información y actualizaciones</string>
@@ -2747,4 +2777,5 @@
     <string name="widget_hide_text">Muestra •• en lugar de tus números en cada widget, por si otras personas ven tu pantalla de inicio.</string>
     <string name="settings_syn_widget_hide">widget, ocultar, privado, inicio, pantalla</string>
     <string name="whats_new_838_widgets">Un widget de RidePlan para tu pantalla de inicio. Añádelo desde el launcher, elige qué muestra (última ruta, kilómetros de la semana o del mes, próxima ruta planificada, cuentakilómetros y revisión de la moto) y cámbialo cuando quieras con una pulsación larga, Reconfigurar. Solo muestra números y fechas guardados en tu teléfono, nunca un lugar, y está apagado hasta que actives “Widgets de la pantalla de inicio” en Ajustes, en “Personas y privacidad”.</string>
+    <string name="whats_new_842_areas">Los recorridos largos que cruzan fronteras ya funcionan: cuando un recorrido necesita datos de carreteras de varias zonas, RidePlan muestra las zonas con el tamaño de cada una y el total antes de descargar, comprueba que el teléfono tenga espacio libre suficiente y las descarga juntas. Respeta tu ajuste de datos móviles.</string>
 </resources>

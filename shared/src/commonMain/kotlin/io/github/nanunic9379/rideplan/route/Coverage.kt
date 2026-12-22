@@ -62,3 +62,12 @@ internal fun NotCoveredText(state: RouteState.NotCovered) {
 /** Space used on the phone after a download: about 2.5 times the download itself. */
 @Composable
 internal fun spaceNote(download: DataDownload): String = stringResource(Res.string.route_needs_space, formatBytes(download.tileBytes))
+
+/** Space the phone must keep free besides the data itself, as the download checks it. */
+internal const val FREE_MARGIN_BYTES = 200_000_000L
+
+/** What a download needs free on the phone: the data once unpacked, and a margin. */
+internal fun neededSpace(download: DataDownload): Long = download.tileBytes + FREE_MARGIN_BYTES
+
+/** True when the free space is known and too small for the download (#664). */
+internal fun lacksSpace(download: DataDownload, freeBytes: Long?): Boolean = freeBytes != null && freeBytes < neededSpace(download)

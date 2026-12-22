@@ -93,10 +93,14 @@ class CrossAreaRealOutlinesTest {
     }
 
     @Test
-    fun milanToMunichWithNoStopInTheAlpsCannotBeSplit() {
-        // Italy and Germany South do not overlap: only the Alps (no stop of the ride) bridge them.
+    fun milanToMunichWithNoStopInTheAlpsIsBridgedByAnAreaBetween() {
+        // Italy and Germany South do not overlap: an area with no stop of the ride bridges them (#664).
         assertTrue(byId.getValue("it").covers(milan) && byId.getValue("germany-south").covers(munich))
-        assertNull(CrossArea.split(areas, listOf(milan, munich)))
+        val legs = checked(listOf(milan, munich))
+        assertEquals(listOf("it", "austria-hungary", "germany-south"), legs.map { it.area })
+        assertEquals(listOf(0 to 0, 1 to 0, 1 to 1), legs.map { it.first to it.last })
+        assertTrue(legs[1].passesThrough)
+        assertEquals(2, legs.count { it.after != null })
     }
 
     @Test
@@ -109,8 +113,12 @@ class CrossAreaRealOutlinesTest {
     }
 
     @Test
-    fun parisToMadridWithNoStopInSouthernFranceCannotBeSplit() {
-        assertNull(CrossArea.split(areas, listOf(paris, madrid)))
+    fun parisToMadridWithNoStopInSouthernFranceIsBridgedByAnAreaBetween() {
+        val legs = checked(listOf(paris, madrid))
+        assertEquals(listOf("france-north", "france-south", "iberia"), legs.map { it.area })
+        assertEquals(listOf(0 to 0, 1 to 0, 1 to 1), legs.map { it.first to it.last })
+        assertTrue(legs[1].passesThrough)
+        assertEquals(2, legs.count { it.after != null })
     }
 
     @Test
