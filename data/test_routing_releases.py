@@ -280,6 +280,20 @@ class DiscoveryTest(unittest.TestCase):
                              {e["id"]: e["release"] for e in data["areas"]})
 
 
+class StatsTest(unittest.TestCase):
+    """Build date and downloads of the build the app reads (#665)."""
+
+    def test_stats_of_the_latest_build_sum_the_downloads(self):
+        old = rel("routing-alps-1-1", "2026-11-01T00:00:00Z")
+        new = rel("routing-alps-2-1", "2026-12-01T00:00:00Z")
+        old["assets"][0]["download_count"] = 100
+        new["assets"][0]["download_count"] = 7
+        new["assets"][1]["download_count"] = 3
+        areas = [{"id": "alps", "release": "routing-alps"}, {"id": "tr", "release": "routing-tr"}]
+        got = routing_releases.stats([old, new], areas)
+        self.assertEqual({"alps": {"published_at": "2026-12-01T00:00:00Z", "downloads": 10}}, got)
+
+
 class CleanupTest(unittest.TestCase):
     def test_keeps_the_newest_two_and_never_the_fixed_releases(self):
         releases = [rel("routing-alps"), rel("routing-alps-1-1", "2026-10-01T00:00:00Z"),
