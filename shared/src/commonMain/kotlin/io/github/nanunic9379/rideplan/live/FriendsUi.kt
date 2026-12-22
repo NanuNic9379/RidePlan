@@ -53,6 +53,7 @@ import io.github.nanunic9379.rideplan.resources.friend_age_hours
 import io.github.nanunic9379.rideplan.resources.friend_age_min
 import io.github.nanunic9379.rideplan.resources.friend_age_now
 import io.github.nanunic9379.rideplan.resources.friend_ahead
+import io.github.nanunic9379.rideplan.resources.friend_approximate
 import io.github.nanunic9379.rideplan.resources.friend_away
 import io.github.nanunic9379.rideplan.resources.friend_behind
 import io.github.nanunic9379.rideplan.resources.friend_no_signal
@@ -93,6 +94,8 @@ import org.maplibre.compose.expressions.dsl.format
 import org.maplibre.compose.expressions.dsl.span
 import org.maplibre.compose.expressions.value.SymbolAnchor
 import org.maplibre.compose.layers.CircleLayer
+import org.maplibre.compose.layers.FillLayer
+import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.GeoJsonSource
@@ -257,15 +260,60 @@ internal fun friendsJson(friends: List<FriendView>, label: (FriendView) -> Strin
 @Composable
 fun FriendMarkerLayers(positions: List<FriendView>, detailed: Boolean = false, glide: Boolean = true) {
     val friends = rememberGlidingFriends(positions, animate = glide && !Motion.reduced)
+    val approximateText = stringResource(Res.string.friend_approximate)
     val labels = friends.associate { f ->
-        f.id to friendMarkerLabel(f, detailed, friendAgeText(f.ageMs), if (detailed) friendDistanceText(f) else null)
+        f.id to friendMarkerLabel(f, detailed, friendAgeText(f.ageMs), if (detailed) friendDistanceText(f) else null, approximateText)
     }
-    val json = remember(friends, labels) { friendsJson(friends) { labels[it.id] ?: it.nickname } }
+    // Only the area (#617): a dashed circle and a label instead of a marker, so no exact point is implied.
+    val (areas, exact) = friends.partition { it.approximate }
+    val json = remember(exact, labels) { friendsJson(exact) { labels[it.id] ?: it.nickname } }
     val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
     FriendLayers("friends-fresh", source, stale = false, opacity = 1f)
     FriendLayers("friends-stale", source, stale = true, opacity = 0.45f)
+    val areaSource = rememberGeoJsonSource(GeoJsonData.JsonString(remember(areas) { friendAreasJson(areas) }))
+    val areaLabels = rememberGeoJsonSource(GeoJsonData.JsonString(remember(areas, labels) { friendsJson(areas) { labels[it.id] ?: it.nickname } }))
+    FriendAreaLayers(areaSource, areaLabels)
     // One small layer per friend with a picture: a handful of riders at most.
-    friends.filter { it.picture != null }.forEach { f -> key(f.id) { FriendPictureLayer(f, source) } }
+    exact.filter { it.picture != null }.forEach { f -> key(f.id) { FriendPictureLayer(f, source) } }
+}
+
+/** GeoJSON of the dashed circles of the members who share only the area (#617): a polygon each, with its colour. */
+internal fun friendAreasJson(areas: List<FriendView>): String {
+    if (areas.isEmpty()) return EMPTY_FEATURES
+    return areas.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { f ->
+        val ring = RoomSharePolicy.circleRing(f.point.lat, f.point.lon).joinToString(",", "[", "]") { (lon, lat) -> "[$lon,$lat]" }
+        """{"type":"Feature","properties":{"c":"${riderColor(f.nickname).hex()}","k":${JsonPrimitive(f.id)},"s":"${if (f.stale) "1" else "0"}"},""" +
+            """"geometry":{"type":"Polygon","coordinates":[$ring]}}"""
+    }
+}
+
+@Composable
+private fun FriendAreaLayers(areas: GeoJsonSource, labels: GeoJsonSource) {
+    FillLayer(
+        id = "friends-area-fill",
+        source = areas,
+        color = feature["c"].convertToColor(),
+        opacity = const(0.18f),
+    )
+    LineLayer(
+        id = "friends-area-line",
+        source = areas,
+        color = feature["c"].convertToColor(),
+        dasharray = const(listOf<Number>(2, 2)),
+        width = const(2.dp),
+    )
+    SymbolLayer(
+        id = "friends-area-label",
+        source = labels,
+        textField = format(span(feature["l"].asString())),
+        textFont = const(listOf("Noto Sans Regular")),
+        textSize = const(13.sp),
+        textColor = const(FriendInk),
+        textHaloColor = const(Color.White),
+        textHaloWidth = const(2.dp),
+        textAllowOverlap = const(true),
+        textIgnorePlacement = const(true),
+    )
 }
 
 @Composable
@@ -345,10 +393,11 @@ fun friendSpeedText(f: FriendView): String? {
 @Composable
 internal fun FriendRow(f: FriendView, showSpeed: Boolean, onGoTo: (() -> Unit)? = null, onClick: () -> Unit) {
     val age = friendAgeText(f.ageMs)
-    val distance = friendDistanceText(f)
+    val distance = friendDistanceText(f).takeIf { !f.approximate }
     val speed = if (showSpeed) friendSpeedText(f) else null
     val status = when {
         f.stale -> stringResource(Res.string.friend_no_signal)
+        f.approximate -> stringResource(Res.string.friend_approximate)
         f.stopped -> stringResource(Res.string.friend_stopped)
         else -> null
     }

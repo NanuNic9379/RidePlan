@@ -51,6 +51,8 @@ data class FriendView(
     val cruiseKmh: Int? = null,
     /** The profile picture they share with the group; null = none, drawn with [initial]. */
     val picture: RiderPicture? = null,
+    /** Shared as "only the area" (#617): [point] is the middle of a cell of about 5 km, not where they are. */
+    val approximate: Boolean = false,
 ) {
     /** One or two letters from the nickname, for a friend without a picture. */
     val initial: String get() = riderInitials(nickname)
@@ -153,6 +155,7 @@ class FriendsState(private val config: FriendsConfig = FriendsConfig()) {
                 gapM = if (along != null && myAlongM != null) along - myAlongM else null,
                 cruiseKmh = cruise[p.id]?.kmh(nowMs),
                 picture = pictures[p.id],
+                approximate = RoomSharePolicy.isApproximate(p.lat, p.lon, p.speedKmh),
             )
         }.sortedWith(compareByDescending<FriendView> { it.gapM ?: Double.NEGATIVE_INFINITY }.thenBy { it.straightM ?: Double.MAX_VALUE })
         val warnings = ArrayList<FriendWarning>()
@@ -291,10 +294,15 @@ data class GroupWarningPrefs(val shown: Boolean = true, val spoken: Boolean = tr
  * the news is old: glanceable. On the ride map ([detailed] true) also the age and the [distance]
  * from you when known: "Anna · 2 min ago · 3.4 km".
  */
-fun friendMarkerLabel(f: FriendView, detailed: Boolean, age: String, distance: String?): String = when {
-    detailed -> listOfNotNull(f.nickname, age, distance).joinToString(" · ")
-    f.stale -> "${f.nickname} · $age"
-    else -> f.nickname
+fun friendMarkerLabel(f: FriendView, detailed: Boolean, age: String, distance: String?, approximate: String? = null): String {
+    // Only the area (#617): say so, and no distance: it would be to the middle of the area.
+    val area = approximate?.takeIf { f.approximate }
+    return when {
+        detailed -> listOfNotNull(f.nickname, area, age, distance.takeIf { area == null }).joinToString(" · ")
+        area != null -> listOfNotNull(f.nickname, area, age.takeIf { f.stale }).joinToString(" · ")
+        f.stale -> "${f.nickname} · $age"
+        else -> f.nickname
+    }
 }
 
 /** Whole minutes in [ageMs], for "2 min ago". */

@@ -135,4 +135,7 @@
     <string name="followed_rides_title">Una ruta seguida tiene una versión nueva</string>
     <string name="followed_rides_one">«%1$s» tiene una versión nueva. Ábrela para actualizarla.</string>
     <string name="followed_rides_many">%1$d rutas seguidas tienen una versión nueva. Ábrelas para actualizarlas.</string>
+    <string name="room_share_reminder_channel">Compartir tu posición</string>
+    <string name="room_share_reminder_title">Termina en 5 minutos</string>
+    <string name="room_share_reminder_text">En 5 minutos dejarás de compartir tu posición con %1$s.</string>
 </resources>

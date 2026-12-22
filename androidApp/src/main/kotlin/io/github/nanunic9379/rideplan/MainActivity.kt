@@ -260,6 +260,7 @@ class MainActivity : ComponentActivity() {
             if (status == null) RoomShareService.hide(app)
             else RoomShareService.show(app, RoomShareService.Notice(status.roomName.orEmpty(), status.endsAtWallMs ?: 0L))
         }
+        hub.onRoomReminder = { status, canExtend -> RoomShareService.remind(app, status.roomName.orEmpty(), canExtend) }
         return io.github.nanunic9379.rideplan.live.RoomShareActions(
             request = {
                 // The notification is part of the promise (always visible, with Stop): without it nothing is shared.
