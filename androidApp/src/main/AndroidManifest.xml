@@ -104,6 +104,40 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="rideplan" android:host="r" />
             </intent-filter>
+            <!-- Other apps open a place or ask for directions (#699): a geo: link from Contacts,
+                 Calendar or WhatsApp, and the google.navigation: link of navigation requests. These
+                 make RidePlan a choice in "Open with" and a possible default navigation app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="geo" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="google.navigation" />
+            </intent-filter>
+            <!-- Google Maps web links (#699). Google owns these domains, so they cannot be verified
+                 App Links: they only show RidePlan in the chooser, never open it by themselves. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="maps.google.com" />
+                <data android:host="maps.app.goo.gl" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="www.google.com" />
+                <data android:host="google.com" />
+                <data android:pathPrefix="/maps" />
+            </intent-filter>
             <!-- GPX, KML, KMZ files shared or opened from another app, #27. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

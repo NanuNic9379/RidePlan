@@ -2440,4 +2440,14 @@
     <string name="photo_spot_take_me_there">Take me there</string>
     <string name="photo_spot_where_photos">Where the photos will be</string>
     <string name="whats_new_804_photo_spots">A photographer’s position and a place with a photo now have their own pins on the map: blue for “photographer here” with who, where and until when, purple for a place with a photo that always shows. Both can be switched off in Map layers.</string>
+    <!-- Places and directions from other apps (#699) -->
+    <string name="external_links_switch">Open navigation links from other apps</string>
+    <string name="external_links_help">Places and directions sent by Contacts, WhatsApp, a browser or a maps app open in RidePlan, planned from where you are. To make RidePlan the default, open Android Settings › Apps › Default apps. Off: RidePlan shows a short message and does nothing.</string>
+    <string name="settings_syn_external_links">default app, navigation app, geo link, share location, WhatsApp, contacts, Google Maps link, open with</string>
+    <string name="err_external_links_off">A place was sent to RidePlan, but “Open navigation links from other apps” is off. You can turn it on in Settings.</string>
+    <string name="err_destination_needs_network">To find this address RidePlan needs the internet and “Online place search” turned on. Try again with signal, or search the place on the map.</string>
+    <string name="err_destination_not_found">That address was not found. Try searching the place on the map.</string>
+    <string name="err_destination_no_position">RidePlan could not find where you are, so it cannot plan the way there. Turn on location and try again.</string>
+    <string name="err_destination_busy">A place arrived from another app, but something is already on screen. Finish or close it, then open the place again.</string>
+    <string name="whats_new_816_default_nav">RidePlan can now be your default navigation app: places and directions from Contacts, WhatsApp or a browser open in it. Choose it in Android Settings › Apps › Default apps. A switch in Settings turns it off.</string>
 </resources>

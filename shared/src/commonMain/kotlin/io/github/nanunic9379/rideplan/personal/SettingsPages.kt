@@ -739,6 +739,13 @@ private fun PlanningSettings(store: ProfileStore) {
             onChecked = { v -> store.editSettings { copy(onlinePlaceSearch = v) } },
         )
         SettingDivider()
+        // Places and directions other apps pass to RidePlan (#699); the help line says how to make it the default app.
+        SettingRow(
+            SettingEntries.ExternalLinks,
+            checked = s.openExternalLinks,
+            onChecked = { v -> store.editSettings { copy(openExternalLinks = v) } },
+        )
+        SettingDivider()
         SettingRow(
             SettingEntries.Weather,
             checked = s.weatherForecast,

@@ -2439,4 +2439,14 @@
     <string name="photo_spot_take_me_there">Portami qui</string>
     <string name="photo_spot_where_photos">Dove saranno le foto</string>
     <string name="whats_new_804_photo_spots">La posizione di un fotografo e un luogo con una foto hanno ora segnaposto diversi sulla mappa: blu per “fotografo qui” con chi, dove e fino a quando, viola per un luogo con una foto che si vede sempre. Entrambi si spengono nei livelli della mappa.</string>
+    <!-- Places and directions from other apps (#699) -->
+    <string name="external_links_switch">Apri i link di navigazione da altre app</string>
+    <string name="external_links_help">Luoghi e indicazioni inviati da Contatti, WhatsApp, un browser o un’app di mappe si aprono in RidePlan, pianificati da dove ti trovi. Per renderla l’app predefinita apri Impostazioni di Android › App › App predefinite. Spento: RidePlan mostra un breve messaggio e non fa nulla.</string>
+    <string name="settings_syn_external_links">app predefinita, app di navigazione, link geo, condividi posizione, WhatsApp, contatti, link Google Maps, apri con</string>
+    <string name="err_external_links_off">Un luogo è stato inviato a RidePlan, ma “Apri i link di navigazione da altre app” è spento. Puoi accenderlo nelle Impostazioni.</string>
+    <string name="err_destination_needs_network">Per trovare questo indirizzo RidePlan ha bisogno di internet e della “Ricerca luoghi online” accesa. Riprova con il segnale, oppure cerca il luogo sulla mappa.</string>
+    <string name="err_destination_not_found">Indirizzo non trovato. Prova a cercare il luogo sulla mappa.</string>
+    <string name="err_destination_no_position">RidePlan non riesce a capire dove sei, quindi non può pianificare la strada. Attiva la posizione e riprova.</string>
+    <string name="err_destination_busy">Da un’altra app è arrivato un luogo, ma sullo schermo c’è già qualcosa. Finisci o chiudi quello che hai aperto, poi riapri il luogo.</string>
+    <string name="whats_new_816_default_nav">RidePlan può essere la tua app di navigazione predefinita: luoghi e indicazioni da Contatti, WhatsApp o un browser si aprono qui. La scegli in Impostazioni di Android › App › App predefinite. Un interruttore nelle Impostazioni la disattiva.</string>
 </resources>
