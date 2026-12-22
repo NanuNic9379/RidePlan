@@ -65,14 +65,6 @@ object RideFilter {
         RideChip.RECEIVED -> r.received != null
     }
 
-    /**
-     * Whether the length chip of the title row shows (#597): the rides fall in at least two of the
-     * [LengthFilter.bands], or the chip is in use (a length or the favourites) so it can be cleared.
-     */
-    fun showsLengthChip(rides: List<SavedRide>, q: RideQuery): Boolean =
-        !q.length.isAny || q.chip == RideChip.FAVOURITES ||
-            LengthFilter.bands.count { band -> rides.any { band.matches(it.km) } } >= 2
-
     /** How many rides each chip would show. */
     fun counts(rides: List<SavedRide>): Map<RideChip, Int> =
         RideChip.entries.associateWith { chip -> rides.count { matchesChip(it, chip) } }

@@ -308,7 +308,6 @@
     <string name="rides_search">Touren, Orte, Notizen suchen</string>
     <string name="rides_search_clear">Suche löschen</string>
     <string name="rides_sort">Sortieren und filtern</string>
-    <string name="rides_length_all">Alle</string>
     <string name="rides_length_custom">Eigene…</string>
     <string name="rides_length_remove">Filter entfernen</string>
     <string name="len_range_chip">%1$s–%2$s %3$s</string>

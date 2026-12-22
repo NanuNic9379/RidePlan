@@ -309,7 +309,6 @@
     <string name="rides_search">Search rides, places, notes</string>
     <string name="rides_search_clear">Clear search</string>
     <string name="rides_sort">Sort and filter</string>
-    <string name="rides_length_all">All</string>
     <string name="rides_length_custom">Custom…</string>
     <string name="rides_length_remove">Remove the filter</string>
     <string name="len_range_chip">%1$s–%2$s %3$s</string>

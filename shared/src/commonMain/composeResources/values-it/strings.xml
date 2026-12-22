@@ -308,7 +308,6 @@
     <string name="rides_search">Cerca giri, posti, note</string>
     <string name="rides_search_clear">Cancella ricerca</string>
     <string name="rides_sort">Ordina e filtra</string>
-    <string name="rides_length_all">Tutti</string>
     <string name="rides_length_custom">Su misura…</string>
     <string name="rides_length_remove">Togli il filtro</string>
     <string name="len_range_chip">%1$s–%2$s %3$s</string>
