@@ -18,7 +18,7 @@ updates:
       # maplibre-compose is 0.x and breaks between minors: it gets its own PR, never grouped.
       maplibre:
         patterns: ["org.maplibre.*"]
-      # compose-material3 stays on the same alpha line (see ignore below).
+      # compose-material3 is stable now and follows Compose Multiplatform.
       compose:
         patterns: ["org.jetbrains.compose*", "org.jetbrains.kotlin.plugin.compose"]
       kotlin:
@@ -36,6 +36,3 @@ updates:
       # OkHttp 5.x is a major migration: stay on 4.x until it is done on purpose (#123).
       - dependency-name: "com.squareup.okhttp3:*"
         update-types: ["version-update:semver-major"]
-      # The Material 3 alpha line is pinned: only patch/alpha bumps of the current line.
-      - dependency-name: "org.jetbrains.compose.material3:*"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
