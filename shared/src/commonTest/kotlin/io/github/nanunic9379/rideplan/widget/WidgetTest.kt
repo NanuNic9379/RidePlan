@@ -76,7 +76,10 @@ class WidgetTest {
         assertEquals(6, config.slotsFor(WidgetSize.S4X2).size)
         // Shrinking is only a view: the saved list is untouched.
         assertEquals(6, WidgetConfig.decode(config.encode())!!.slots.size)
-        assertEquals(config, config.withSlot(6, WidgetSlot.KM_WEEK))
+        // The extra rows of a taller widget show the slots past the sixth.
+        assertEquals(6, config.slotsFor(WidgetSize.S4X3).size)
+        assertEquals(7, config.withSlot(6, WidgetSlot.KM_WEEK).slotsFor(WidgetSize.S4X3).size)
+        assertEquals(6, config.withSlot(6, WidgetSlot.KM_WEEK).slotsFor(WidgetSize.S4X2).size)
     }
 
     @Test
@@ -101,7 +104,9 @@ class WidgetTest {
         assertEquals(WidgetSize.S2X2, WidgetSize.ofDp(110, 110))
         assertEquals(WidgetSize.S4X1, WidgetSize.ofDp(250, 40))
         assertEquals(WidgetSize.S4X2, WidgetSize.ofDp(250, 110))
-        assertEquals(WidgetSize.S4X2, WidgetSize.ofDp(400, 400))
+        assertEquals(WidgetSize.S4X3, WidgetSize.ofDp(250, 190))
+        assertEquals(WidgetSize.S4X4, WidgetSize.ofDp(250, 260))
+        assertEquals(WidgetSize.S4X4, WidgetSize.ofDp(400, 400))
     }
 
     @Test

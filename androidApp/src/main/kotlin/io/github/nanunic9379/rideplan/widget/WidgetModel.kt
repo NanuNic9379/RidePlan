@@ -29,10 +29,14 @@ enum class WidgetIcon(@DrawableRes val res: Int) {
 /** The layout of a widget as a small tree: two renderers (Glance and Compose) draw the same tree. */
 sealed interface WidgetNode {
     data class Text(val text: String, val role: WidgetRole, val muted: Boolean = false) : WidgetNode
-    data class Col(val items: List<WidgetNode>) : WidgetNode
+    /** [fill]: the column takes the whole height of the widget and [Flex] items share the space left over (4x3 and taller). */
+    data class Col(val items: List<WidgetNode>, val fill: Boolean = false) : WidgetNode
     data class Row(val items: List<WidgetNode>) : WidgetNode
     data class Button(val text: String, val icon: WidgetIcon? = null) : WidgetNode
     data class Gap(val dp: Int) : WidgetNode
+
+    /** Flexible space inside a [Col] with `fill`: the free height is shared equally between the flex items. */
+    data object Flex : WidgetNode
 
     /** The logo mark and where the widget is from; [trailing] is "~ est. · 09:41" (or just the time), [locked] adds a lock. */
     data class Header(val context: String, val trailing: String, val locked: Boolean) : WidgetNode
@@ -73,10 +77,12 @@ object WidgetModels {
         allowed: Boolean,
         size: WidgetSize,
         today: Int,
+        heightDp: Int = size.nominalHeightDp,
+        fontScale: Float = context.resources.configuration.fontScale,
     ): WidgetModel {
         val app = context.getString(R.string.widget_label)
         if (config == null) {
-            return WidgetModel(withHeader(WidgetNode.Header(app, "", false), note(context.getString(R.string.widget_needs_setup))), WidgetTheme.WALLPAPER, needsSetup = true)
+            return WidgetModel(withHeader(WidgetNode.Header(app, "", false), note(context.getString(R.string.widget_needs_setup)), size.tall), WidgetTheme.WALLPAPER, needsSetup = true)
         }
         val preset = config.presetValue
         val theme = if ((preset == WidgetPreset.BIKE || preset == WidgetPreset.FUEL) && config.themeValue == WidgetTheme.WALLPAPER) WidgetTheme.DARK else config.themeValue
@@ -86,29 +92,42 @@ object WidgetModels {
         if (config.slots.isEmpty()) {
             // An empty custom widget has one clear call to action; a preset always has slots.
             val choose = WidgetNode.Col(listOf(WidgetNode.Gap(4), WidgetNode.Button(context.getString(R.string.widget_choose))))
-            return WidgetModel(withHeader(WidgetNode.Header(app, "", false), choose), theme, needsSetup = true)
+            return WidgetModel(withHeader(WidgetNode.Header(app, "", false), choose, size.tall), theme, needsSetup = true)
         }
         val hidden = config.hideSensitive || summary?.hideAll == true
         if (summary == null) {
             val message = context.getString(if (allowed) R.string.widget_open_app_first else R.string.widget_turn_on)
             val body = if (preset == WidgetPreset.START) WidgetNode.Col(listOf(WidgetNode.Button(startLabel, WidgetIcon.PLAY), WidgetNode.Gap(4), note(message)))
             else note(message)
-            return WidgetModel(withHeader(WidgetNode.Header(contextOf(preset, null, text, context, hidden, today), "", false), body), theme)
+            return WidgetModel(withHeader(WidgetNode.Header(contextOf(preset, null, text, context, hidden, today), "", false), body, size.tall), theme)
         }
         // A fuel widget with no tank or consumption says what to add, with the way to the Garage.
         if (preset == WidgetPreset.FUEL && summary.bike?.safeRangeKm == null && size != WidgetSize.S2X1) {
             val body = WidgetNode.Col(
                 listOf(note(context.getString(R.string.widget_fuel_set_up)), WidgetNode.Gap(6), WidgetNode.Button(context.getString(R.string.widget_open_garage), WidgetIcon.PUMP)),
             )
-            return WidgetModel(withHeader(WidgetNode.Header(contextOf(preset, summary, text, context, hidden, today), time(summary, text, false, locked = hidden), hidden), body), theme)
+            return WidgetModel(withHeader(WidgetNode.Header(contextOf(preset, summary, text, context, hidden, today), time(summary, text, false, locked = hidden), hidden), body, size.tall), theme)
         }
-        val slots = config.slotsFor(size)
+        // A tall widget shows as many extra rows as its height holds at the rider's font size.
+        val tall = size.tall
+        val rows = if (tall) fitRows(heightDp, fontScale, withLead = preset != WidgetPreset.CUSTOM, max = size.extraRows + (if (preset == WidgetPreset.CUSTOM) 1 else 0), min = if (preset == WidgetPreset.CUSTOM || preset == WidgetPreset.START) 1 else 0) else 0
+        val perRow = perRow(fontScale)
+        val capacity = when {
+            !tall -> size.maxSlots
+            preset == WidgetPreset.CUSTOM || preset == WidgetPreset.START -> perRow * rows
+            else -> 1 + perRow * rows
+        }
+        val configured = config.slotsFor(size).take(capacity)
+        // A widget saved before the tall sizes has only the first slots of its preset: the preset's later ones fill the new rows.
+        val slots = if (tall && preset != WidgetPreset.CUSTOM) {
+            configured + preset.slots.filter { it.id !in config.slots }.map { it as WidgetSlot? }.take((capacity - configured.size).coerceAtLeast(0))
+        } else configured
         val cells = slots.mapIndexed { index, slot ->
             val value = WidgetValues.valueOf(slot, summary, today)
             val estimate = !hidden && isEstimate(value)
             // The 2x2 widget has little width: short labels there; short "Planned" wherever the value shares a row.
             // Wider sizes keep the full label unless it is long (German "Kilometerstand"); a hero value has room for any.
-            val hero = index == 0 && size == WidgetSize.S4X2 && preset != WidgetPreset.START && preset != WidgetPreset.CUSTOM
+            val hero = index == 0 && (size == WidgetSize.S4X2 || tall) && preset != WidgetPreset.START && preset != WidgetPreset.CUSTOM
             val full = text.label(slot)
             val label = if (size == WidgetSize.S2X2 || (!hero && size != WidgetSize.S2X1 && full.length > 12)) text.label(slot, short = true) else full
             WidgetCell(
@@ -121,15 +140,15 @@ object WidgetModels {
         }
         // A custom widget never shows a blank: every unfilled slot of this size is a "+ Add" tile.
         val tiles = if (preset == WidgetPreset.CUSTOM) {
-            List((size.maxSlots - cells.size).coerceAtLeast(0)) { WidgetCell(context.getString(R.string.widget_add), "", add = true) }
+            List((capacity - cells.size).coerceAtLeast(0)) { WidgetCell(context.getString(R.string.widget_add), "", add = true) }
         } else emptyList()
         val header = WidgetNode.Header(
             contextOf(preset, summary, text, context, hidden, today),
             if (size == WidgetSize.S2X1 || size == WidgetSize.S2X2) "" else time(summary, text, cells.any { it.estimate }, locked = hidden),
             hidden,
         )
-        val body = layout(preset, size, cells + tiles, startLabel, context.getString(R.string.widget_navigate))
-        return WidgetModel(withHeader(header, body), theme)
+        val body = layout(preset, size, cells + tiles, startLabel, context.getString(R.string.widget_navigate), rows, perRow)
+        return WidgetModel(withHeader(header, body, tall), theme)
     }
 
     private fun isEstimate(value: WidgetValue): Boolean = when (value) {
@@ -176,8 +195,25 @@ object WidgetModels {
         null -> null
     }
 
-    private fun withHeader(header: WidgetNode.Header, body: WidgetNode): WidgetNode =
-        WidgetNode.Col(listOf(header, WidgetNode.Gap(5), body))
+    /** On a tall widget a filling body goes straight under the header; a short note or button is centred in the free height. */
+    private fun withHeader(header: WidgetNode.Header, body: WidgetNode, tall: Boolean = false): WidgetNode = when {
+        tall && body is WidgetNode.Col && body.fill -> WidgetNode.Col(listOf(header, WidgetNode.Flex) + body.items, fill = true)
+        tall -> WidgetNode.Col(listOf(header, WidgetNode.Flex, body, WidgetNode.Flex), fill = true)
+        else -> WidgetNode.Col(listOf(header, WidgetNode.Gap(5), body))
+    }
+
+    /**
+     * How many rows of tiles (between [min] and [max]) fit under the header in [heightDp] at [fontScale]:
+     * a rough height of every part, in dp, so a large font drops a row instead of cutting text off.
+     */
+    internal fun fitRows(heightDp: Int, fontScale: Float, withLead: Boolean, max: Int, min: Int): Int {
+        val f = fontScale.coerceAtLeast(1f)
+        val header = maxOf(WidgetStyle.LOGO_DP.toFloat(), 1.2f * WidgetStyle.HEADER_SP * f)
+        val lead = if (withLead) 1.2f * (WidgetStyle.size(WidgetRole.LABEL, false) + WidgetStyle.size(WidgetRole.HERO, false)) * f + 5 else 0f
+        val row = 1.2f * (WidgetStyle.size(WidgetRole.LABEL, false) + WidgetStyle.size(WidgetRole.VALUE, false)) * f + 5
+        val free = heightDp - 2 * WidgetStyle.PADDING_DP - header - lead - 5
+        return (free / row).toInt().coerceIn(min, max)
+    }
 
     private fun note(text: String): WidgetNode = WidgetNode.Text(text, WidgetRole.NOTE)
 
@@ -194,7 +230,7 @@ object WidgetModels {
             listOf(WidgetNode.Row(items), WidgetNode.Gap(5))
         }.dropLast(1)
 
-    internal fun layout(preset: WidgetPreset, size: WidgetSize, cells: List<WidgetCell>, startLabel: String, navigateLabel: String): WidgetNode {
+    internal fun layout(preset: WidgetPreset, size: WidgetSize, cells: List<WidgetCell>, startLabel: String, navigateLabel: String, tallRows: Int = size.extraRows, tallPerRow: Int = 3): WidgetNode {
         val perRow = 3
         val button = WidgetNode.Button(startLabel, WidgetIcon.PLAY)
         return when (size) {
@@ -208,6 +244,7 @@ object WidgetModels {
                 (if (preset == WidgetPreset.START) listOf(button, WidgetNode.Gap(4)) else emptyList()) +
                     (if (preset == WidgetPreset.START) cells.take(2) else cells.take(3)).flatMap { listOf(lineNode(it), WidgetNode.Gap(3)) }.dropLast(1),
             )
+            WidgetSize.S4X3, WidgetSize.S4X4 -> tall(preset, cells, button, navigateLabel, tallRows, tallPerRow)
             WidgetSize.S4X2 -> when (preset) {
                 WidgetPreset.START -> WidgetNode.Col(listOf(button, WidgetNode.Gap(6), WidgetNode.Row(cells.take(3).map { cellNode(it) })))
                 WidgetPreset.CUSTOM -> WidgetNode.Col(rows(cells, perRow))
@@ -215,6 +252,35 @@ object WidgetModels {
             }
         }
     }
+
+    /**
+     * The 4x3 and 4x4 widget: the 4x2 layout with more rows of tiles, spread over the whole height so nothing sits
+     * crammed at the top. Custom has no hero: only rows. START has its button, then rows.
+     */
+    private fun tall(preset: WidgetPreset, cells: List<WidgetCell>, button: WidgetNode, navigateLabel: String, rows: Int, perRow: Int): WidgetNode {
+        val items = mutableListOf<WidgetNode>()
+        fun add(node: WidgetNode) { if (items.isNotEmpty()) items += WidgetNode.Flex; items += node }
+        fun tileRow(nodes: List<WidgetNode>) = WidgetNode.Row(nodes + List((perRow - nodes.size).coerceAtLeast(0)) { WidgetNode.Text("", WidgetRole.LABEL) })
+        when (preset) {
+            WidgetPreset.CUSTOM -> cells.chunked(perRow).take(rows).forEach { add(tileRow(it.map { c -> cellNode(c) })) }
+            WidgetPreset.START -> { add(button); cells.chunked(perRow).take(rows).forEach { add(tileRow(it.map { c -> cellNode(c) })) } }
+            else -> {
+                cells.firstOrNull()?.let { add(cellNode(it, WidgetRole.HERO)) }
+                val rest = cells.drop(1)
+                // The Navigate button takes the place of the third detail of the first row.
+                val lead = (perRow - 1).coerceAtLeast(1)
+                val first = if (preset == WidgetPreset.NEXT_RIDE) listOf(tileRow(rest.take(lead).map { cellNode(it) } + WidgetNode.Button(navigateLabel))) else emptyList()
+                val others = (if (preset == WidgetPreset.NEXT_RIDE) rest.drop(lead) else rest).chunked(perRow).map { tileRow(it.map { c -> cellNode(c) }) }
+                (first + others).take(rows).forEach { add(it) }
+            }
+        }
+        // Only the lead value fits (a very large font): it sits in the middle of the free height.
+        if (items.size == 1) items += WidgetNode.Flex
+        return WidgetNode.Col(items, fill = true)
+    }
+
+    /** Tiles per row on a tall widget: a large font makes the columns too narrow for three. */
+    internal fun perRow(fontScale: Float): Int = if (fontScale > 1.3f) 2 else 3
 
     /** A large first value with one row of details under it: only on a 4x2 widget, where there is room. */
     private fun hero(preset: WidgetPreset, cells: List<WidgetCell>, navigateLabel: String): WidgetNode {

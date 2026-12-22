@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import io.github.nanunic9379.rideplan.ui.RidePlanTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -70,17 +73,19 @@ class WidgetScreenshotTest {
     private fun configFor(preset: WidgetPreset, dark: Boolean): WidgetConfig =
         WidgetConfig.of(preset).copy(theme = (if (dark) WidgetTheme.DARK else WidgetTheme.LIGHT).id)
 
-    private fun presets(name: String, dark: Boolean, sizes: List<WidgetSize>) {
+    private fun presets(name: String, dark: Boolean, sizes: List<WidgetSize>, fontScale: Float = 1f) {
         val context = RuntimeEnvironment.getApplication()
         val today = 20_000
         val summary = summary(today)
         composeRule.setContent {
-            RidePlanTheme(dark = dark) {
-                Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (size in sizes) {
-                        for (preset in WidgetPreset.entries) {
-                            val model = WidgetModels.build(WidgetText(context, false, zone = utc), context, configFor(preset, dark), summary, true, size, today)
-                            WidgetPreview(model, size)
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                RidePlanTheme(dark = dark) {
+                    Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (size in sizes) {
+                            for (preset in WidgetPreset.entries) {
+                                val model = WidgetModels.build(WidgetText(context, false, zone = utc), context, configFor(preset, dark), summary, true, size, today, fontScale = fontScale)
+                                WidgetPreview(model, size)
+                            }
                         }
                     }
                 }
@@ -109,6 +114,49 @@ class WidgetScreenshotTest {
 
     @Test @Config(qualifiers = "de-w411dp-h2700dp-xxhdpi")
     fun presetsSmallLightDe() = presets("widget-presets-small-light-de.png", dark = false, sizes = listOf(WidgetSize.S4X1, WidgetSize.S2X1))
+
+    /** Every preset at 4x3 and 4x4: the content fills the whole height (#759), at font scale 1 and 2. */
+    private fun tall(size: WidgetSize, dark: Boolean, fontScale: Float, lang: String) =
+        presets("widget-${size.name.removePrefix("S").lowercase()}-${if (dark) "dark" else "light"}-$lang${if (fontScale > 1f) "-x2" else ""}.png", dark, listOf(size), fontScale)
+
+    @Test fun tall3Light() = tall(WidgetSize.S4X3, false, 1f, "en")
+    @Test fun tall3Dark() = tall(WidgetSize.S4X3, true, 1f, "en")
+    @Test fun tall4Light() = tall(WidgetSize.S4X4, false, 1f, "en")
+    @Test fun tall4Dark() = tall(WidgetSize.S4X4, true, 1f, "en")
+    @Test fun tall3LightX2() = tall(WidgetSize.S4X3, false, 2f, "en")
+    @Test fun tall3DarkX2() = tall(WidgetSize.S4X3, true, 2f, "en")
+    @Test fun tall4LightX2() = tall(WidgetSize.S4X4, false, 2f, "en")
+    @Test fun tall4DarkX2() = tall(WidgetSize.S4X4, true, 2f, "en")
+
+    @Test @Config(qualifiers = "de-w411dp-h2700dp-xxhdpi") fun tall3LightDe() = tall(WidgetSize.S4X3, false, 1f, "de")
+    @Test @Config(qualifiers = "de-w411dp-h2700dp-xxhdpi") fun tall4LightDe() = tall(WidgetSize.S4X4, false, 1f, "de")
+    @Test @Config(qualifiers = "de-w411dp-h2700dp-xxhdpi") fun tall3LightDeX2() = tall(WidgetSize.S4X3, false, 2f, "de")
+    @Test @Config(qualifiers = "de-w411dp-h2700dp-xxhdpi") fun tall4LightDeX2() = tall(WidgetSize.S4X4, false, 2f, "de")
+
+    /** Custom at 4x3 and 4x4: three and four rows of tiles, the unfilled ones as "+ Add" (#759). */
+    private fun customTall(name: String, dark: Boolean) {
+        val context = RuntimeEnvironment.getApplication()
+        val today = 20_000
+        val summary = summary(today)
+        val theme = (if (dark) WidgetTheme.DARK else WidgetTheme.LIGHT).id
+        val text = WidgetText(context, false, zone = utc)
+        val filled = WidgetConfig.of(WidgetPreset.CUSTOM).withSlot(4, WidgetSlot.SAFE_RANGE).withSlot(5, WidgetSlot.TOTAL_RIDES).withSlot(6, WidgetSlot.KM_YEAR)
+        composeRule.setContent {
+            RidePlanTheme(dark = dark) {
+                Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (size in listOf(WidgetSize.S4X3, WidgetSize.S4X4)) {
+                        for (config in listOf(WidgetConfig.of(WidgetPreset.CUSTOM), filled)) {
+                            WidgetPreview(WidgetModels.build(text, context, config.copy(theme = theme), summary, true, size, today), size)
+                        }
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/$name", TOLERANCE)
+    }
+
+    @Test fun customTallLight() = customTall("widget-custom-tall-light-en.png", dark = false)
 
     /** Custom: the ready mix, one slot filled, none filled, and the fuel empty states (#695). */
     private fun customAndEmpty(name: String, dark: Boolean) {

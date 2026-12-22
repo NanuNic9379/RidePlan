@@ -136,6 +136,7 @@
     <string name="widget_preview_title">Anteprima nella dimensione del widget (%1$s)</string>
     <string name="widget_preset_intro">Scegli un punto di partenza. Nel passo successivo puoi cambiare ogni riquadro.</string>
     <string name="widget_slots_intro">Scegli il dato di ogni riquadro. Tocca un riquadro per sostituirlo, oppure aggiungine uno dalla lista qui sotto. I riquadri oltre la dimensione del widget restano salvati.</string>
+    <string name="widget_slots_taller">I widget più alti mostrano più riquadri: la prima riga è il widget 4×2, le righe successive compaiono a 4×3 e 4×4.</string>
     <string name="widget_slots_empty">Ancora nessun riquadro. Aggiungi un dato dalla lista qui sotto.</string>
     <string name="widget_move_up">Sposta su</string>
     <string name="widget_move_down">Sposta giù</string>
