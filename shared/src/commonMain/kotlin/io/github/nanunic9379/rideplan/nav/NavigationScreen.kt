@@ -334,6 +334,8 @@ fun NavigationScreen(
     averageSpeedWarnings: Boolean = true,
     /** Warn once when the arrival moves past sunset (#231). */
     sunsetWarnings: Boolean = true,
+    /** The sunset and cold hints (#231): shown on the screen, said once per ride unless muted, "count as dark" lead, the cold threshold and the saved forecast. */
+    warningHints: NavWarningHints = NavWarningHints(),
     fuelStations: (suspend (List<LatLon>) -> List<FuelStation>?)? = null,
     /** Petrol prices of the stations along the ride (#743), and whether "Cheapest fuel stops" is on. */
     stationPrices: (suspend (List<LatLon>) -> io.github.nanunic9379.rideplan.route.StationPriceResult?)? = null,
@@ -772,7 +774,8 @@ fun NavigationScreen(
                 AverageSpeedBanner(session, averageSpeed, platform)
                 ZtlBanner(session, ztl, allZtl, platform, ztlWarningM, ztlVehicle)
                 if (reporter != null) RoadConditionBanner(session, conditionsAhead, platform, roadConditionVoice)
-                SunsetBanner(session, navRide.stops.lastOrNull()?.point, platform, sunsetWarnings)
+                SunsetBanner(session, navRide.stops.lastOrNull()?.point, platform, sunsetWarnings && warningHints.banner, warningHints.darkLeadMinutes, warningHints.voice)
+                ColdBanner(session, navRide, warningHints.forecast, warningHints.coldC.toDouble(), platform, warningHints.cold && warningHints.banner, warningHints.voice)
                 friends?.let { FriendWarningBanners(it) }
                 io.github.nanunic9379.rideplan.live.DetourBanner(session, Modifier.padding(top = 6.dp))
                 shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }

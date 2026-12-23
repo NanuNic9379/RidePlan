@@ -42,6 +42,9 @@ enum class NavWarning(val safety: Boolean) {
     DETOUR(false),
     BREAK(false),
     SUNSET(false),
+
+    /** The cold or ice point of the forecast is within 25 km ahead (#231). */
+    COLD(false),
     SHARE_STOPPED(false),
     /** The next cheap fill-up (#743): information, never urgent, the last to be shown. */
     CHEAP_FUEL(false),

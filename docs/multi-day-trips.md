@@ -20,6 +20,9 @@
 - **Moving a stop** by dragging it on the map keeps its overnight mark and its plan (#10).
   An unnamed overnight still shows in the overnight chips ("Stop 3") so it can be unmarked.
 
+- **Sunset and cold per day** (`ride/DayPlan.kt`, #231): each day has its own clock, date and sunset, and the
+  ride sheet gives one verdict per day; see [sunset-and-cold.md](sunset-and-cold.md).
+
 ## Left: short and long variants with a rejoin point
 
 ### What riders ask for

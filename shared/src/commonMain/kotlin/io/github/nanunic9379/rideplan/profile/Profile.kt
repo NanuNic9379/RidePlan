@@ -499,6 +499,23 @@ data class ProfileData(
         if (fresh.sameRouteAs(r)) r else fresh.copy(version = nextVersion(r, fresh, null, now))
     }
 
+    /**
+     * Moves the planned time of each stop of [indices] by [minutes] (negative = earlier, wrapping
+     * around midnight), as one change of the ride (#231). Stops without a planned time stay as
+     * they are. Moving back by the opposite amount restores the times exactly.
+     */
+    fun shiftStopTimes(id: String, indices: Collection<Int>, minutes: Int, now: Long): ProfileData = change(id) { r ->
+        val stops = r.stops.toMutableList()
+        for (i in indices) {
+            val stop = stops.getOrNull(i) ?: continue
+            val plan = stop.toStop().plan ?: continue
+            val time = plan.time ?: continue
+            stops[i] = SavedStop.of(stop.toStop().copy(plan = plan.copy(time = io.github.nanunic9379.rideplan.ride.LeaveEarlier.shifted(time, minutes))))
+        }
+        val fresh = r.copy(stops = stops)
+        if (fresh.sameRouteAs(r)) r else fresh.copy(version = nextVersion(r, fresh, null, now))
+    }
+
     /** The day the rider plans to ride [id] (#167); a new day is a new version for the group (#79). */
     fun setRideDate(id: String, day: Int?, now: Long): ProfileData = change(id) { r ->
         val fresh = r.copy(date = day)

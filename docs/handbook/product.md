@@ -69,6 +69,7 @@ Flows in detail: [Data flows](data-flows.md).
 | Seasonal closures, speed cameras | Closures from road notes; fixed speed cameras only where the law allows it (Italy) | [pass-closures-and-speed-cameras.md](../pass-closures-and-speed-cameras.md) |
 | Stops and versions | Stop kinds, plans (purpose, time, pause, note), ride sheet, versioned updates | [stops-ride-sheet.md](../stops-ride-sheet.md), [ride-versions.md](../ride-versions.md) |
 | Multi-day | Balanced days with overnight stops, daily cap | [multi-day-trips.md](../multi-day-trips.md) |
+| Sunset and cold warnings | One card on the ride sheet before leaving: arrival after sunset (computed on the phone for the ride's date) and cold or ice from the forecast, with "Fix it" (leave earlier with preview and Undo, a gear checklist) and a timeline of light and temperature along the route. One verdict per day of a multi-day trip. On the Ride Display, a banner and one voice prompt per ride when the cold point is within 25 km. Thresholds are presets in Settings | [sunset-and-cold.md](../sunset-and-cold.md) |
 | Import and export | GPX in and out, KML and Google Maps link in, QR and link out. GPX carries no timestamps | [Data flows](data-flows.md#sharing-and-importing-a-ride) |
 | Nostr | Optional public publishing of rides and photo spots, new versions of followed rides; the key stays in an external signer app | [social.md](../social.md) |
 | Updates | GitHub flavor checks the latest Release, verifies APK SHA-256 and signer history, then hands it to Android's installer | [Data flows](data-flows.md#update-download-and-install) |
@@ -93,6 +94,10 @@ In the app every setting is one line (`SettingRow`): its name and a switch or it
 | Speed cameras | On | Only where allowed (Italy) |
 | Fuel stations on the map | On | Adding one to the ride is a separate action |
 | Cheapest fuel stops | On | Italy and France for now. Needs "Update prices". The ride sheet suggests the cheapest refuel stops from the price each station on the route reported to the ministry (MIMIT in Italy, the French open data in France; the French price is the cheaper of E10 and SP95), only when they save at least 1 € with a detour of 3 km or less (to the station and back) and never beyond 85 % of the tank range. Prices older than 3 days carry "check at the pump", older than 14 days are ignored. The station price tiles are downloaded like the average prices (once a day, only on Wi-Fi when "Download only on Wi-Fi" is on); which tiles is decided on the phone, so no position is sent. Chips with the price appear on the stations of the active route, and navigation and the Ride Display can remind you of the next cheap fill-up (never spoken, dismissible). See [PRICES.md](https://github.com/NanuNic9379/RidePlan/blob/main/data/PRICES.md) |
+| Sunset warnings | On | The ride sheet says when you arrive after dark, for the ride's own date; navigation warns once if the arrival moves past it. "Count as dark": at sunset (default), 15 or 30 min before |
+| Cold warnings | On | Cold and ice risk on the ride sheet and a hint on the Ride Display when the cold point is within 25 km. Needs "Weather along the ride". "Warn me at or below": 3, 5 (default) or 8 °C; ice risk is fixed at 1 °C |
+| Hints on the Ride Display | On | The sunset and cold banner under the turn arrow |
+| Say each hint once | On | The hint is also spoken once per ride; follows the voice mute button |
 | Break reminder | 2 h | Off, 1.5 h, 2 h or 3 h of riding |
 | Hairpin warnings | Sound | Off, sound or voice; bends with a radius under 25 m |
 | Battery saver while navigating | Automatic | Off, automatic (20% battery or less, not charging) or always. See [Battery saver](#battery-saver) |

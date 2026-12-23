@@ -33,14 +33,21 @@ object SunsetWatch {
      * phone's midnight of the first day ([localMidnight]).
      * Arrivals of later days are minutes past that midnight, so each day is judged on its own date.
      */
-    fun forSheet(table: Timetable, stops: List<Stop>, midnightMillis: Long): SheetWarning? {
-        for (row in table.rows) {
-            if (row.index == 0) continue
-            val arrival = row.arrival ?: continue
-            val stop = stops.getOrNull(row.index) ?: continue
-            val at = midnightMillis + arrival * MINUTE_MILLIS
+    fun forSheet(table: Timetable, stops: List<Stop>, midnightMillis: Long, leadMinutes: Int = 0): SheetWarning? =
+        forArrivals(table.rows.associate { it.index to it.arrival }, stops, midnightMillis, leadMinutes)
+
+    /**
+     * The first stop, in index order and after the first one, whose arrival ([arrivals]: minutes
+     * after [midnightMillis], by stop index) counts as dark: after sunset at that stop, or within
+     * [leadMinutes] before it (the rider's "count as dark" preset, #231).
+     */
+    fun forArrivals(arrivals: Map<Int, Int?>, stops: List<Stop>, midnightMillis: Long, leadMinutes: Int = 0, from: Int = 1): SheetWarning? {
+        for ((index, arrival) in arrivals.entries.sortedBy { it.key }) {
+            if (index < from || arrival == null) continue
+            val stop = stops.getOrNull(index) ?: continue
+            val at = midnightMillis + arrival * MINUTE_MILLIS + leadMinutes * MINUTE_MILLIS
             val sunset = SolarTimes.sunsetOfNight(at, stop.point) ?: continue
-            return SheetWarning(row.index, sunset)
+            return SheetWarning(index, sunset)
         }
         return null
     }
@@ -51,9 +58,9 @@ object SunsetWatch {
      * dark (nothing to warn about) or the arrival is in daylight. [shown]: the warning is on
      * screen, so the ETA is read a few minutes later to stop it flickering around the sunset.
      */
-    fun forNavigation(nowMillis: Long, etaMillis: Long, position: LatLon, destination: LatLon, shown: Boolean = false): Long? {
+    fun forNavigation(nowMillis: Long, etaMillis: Long, position: LatLon, destination: LatLon, shown: Boolean = false, leadMinutes: Int = 0): Long? {
         if (SolarTimes.isDark(nowMillis, position)) return null
-        val eta = etaMillis + if (shown) HYSTERESIS_MINUTES * MINUTE_MILLIS else 0L
+        val eta = etaMillis + leadMinutes * MINUTE_MILLIS + if (shown) HYSTERESIS_MINUTES * MINUTE_MILLIS else 0L
         val sunset = SolarTimes.sunsetOfNight(eta, destination) ?: return null
         return sunset.takeIf { it > nowMillis }
     }

@@ -389,6 +389,19 @@ data class AppSettings(
      * when on, nothing is fetched until the rider taps "Get forecast".
      */
     val weatherForecast: Boolean = true,
+    /**
+     * "Ice risk", "cold" and their hint in navigation (#231), from the forecast. Needs
+     * [weatherForecast]: without a forecast nothing can be said about the cold.
+     */
+    val coldWarnings: Boolean = true,
+    /** Cold at or below this many degrees Celsius: 3, 5 or 8 (#231). */
+    val coldThresholdC: Int = 5,
+    /** The ride counts as dark this many minutes before sunset: 0, 15 or 30 (#231). */
+    val darkLeadMinutes: Int = 0,
+    /** The sunset and cold hints as a banner under the turn arrow in navigation (#231). */
+    val rideHints: Boolean = true,
+    /** Each hint is also said once per ride, unless the voice is muted (#231). */
+    val rideHintsVoice: Boolean = true,
     /** Riding time before a break reminder, in minutes; zero turns it off. */
     val breakReminderMinutes: Int = 120,
     /** Riders' current and cruising speed in the group menu during navigation (#433). */

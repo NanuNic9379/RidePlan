@@ -75,6 +75,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_869_maintenance_card
 import io.github.nanunic9379.rideplan.resources.whats_new_870_quick_trips
 import io.github.nanunic9379.rideplan.resources.whats_new_871_road_reports
 import io.github.nanunic9379.rideplan.resources.whats_new_873_report_files
+import io.github.nanunic9379.rideplan.resources.whats_new_876_sunset_cold
 import io.github.nanunic9379.rideplan.resources.whats_new_875_places_widget
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
@@ -506,6 +507,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             875,
             listOf(Highlight(AppIcons.Pin, Res.string.whats_new_875_places_widget)),
+        ),
+        // Sunset and cold warnings per day: one card with Fix it, the timeline, per-day verdicts, presets and the cold hint on the Ride Display (#231).
+        WhatsNewRelease(
+            876,
+            listOf(Highlight(AppIcons.Snowflake, Res.string.whats_new_876_sunset_cold)),
         ),
     )
 

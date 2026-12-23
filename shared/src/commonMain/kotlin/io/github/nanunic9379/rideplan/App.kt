@@ -141,6 +141,7 @@ import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.route.RouteState
 import io.github.nanunic9379.rideplan.route.withRefuelStop
 import io.github.nanunic9379.rideplan.route.SpeedCamera
+import io.github.nanunic9379.rideplan.nav.NavWarningHints
 import io.github.nanunic9379.rideplan.nav.NavigationPlatform
 import io.github.nanunic9379.rideplan.nav.NavigationScreen
 import io.github.nanunic9379.rideplan.ui.RidePlanTheme
@@ -470,6 +471,15 @@ fun App(
                         roadConditionReports = settings?.roadConditionReports ?: true,
                         roadConditionVoice = settings?.roadConditionVoice ?: false,
                         sunsetWarnings = settings?.sunsetWarnings ?: true,
+                        warningHints = NavWarningHints(
+                            cold = settings?.coldWarnings ?: true,
+                            banner = settings?.rideHints ?: true,
+                            voice = settings?.rideHintsVoice ?: true,
+                            coldC = io.github.nanunic9379.rideplan.ride.WarnThresholds.of(settings?.coldThresholdC ?: 5, settings?.darkLeadMinutes ?: 0).coldC,
+                            darkLeadMinutes = io.github.nanunic9379.rideplan.ride.WarnThresholds.of(settings?.coldThresholdC ?: 5, settings?.darkLeadMinutes ?: 0).darkLeadMinutes,
+                            // The forecast kept with the saved ride, for the cold hint: none when the cold check or the weather is off.
+                            forecast = if (settings?.weatherForecast == false) emptyList() else store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.forecast?.stops.orEmpty(),
+                        ),
                         fuelStations = routeActions?.fuelStations,
                         stationPrices = routeActions?.stationPrices,
                         cheapFuel = settings?.cheapFuel == true && settings.autoPrices,
@@ -1057,6 +1067,7 @@ private fun MapScreen(
                         onRouteDiffWarning = store?.let { s -> { on: Boolean -> s.update { it.copy(settings = it.settings.copy(routeDiffWarning = on)) } } },
                         tollRates = prices.tolls,
                         sunsetWarnings = store?.data?.settings?.sunsetWarnings == true,
+                        darkLeadMinutes = store?.data?.settings?.darkLeadMinutes ?: 0,
                         onKeep = store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.takeIf { it.received != null }
                             ?.let { saved -> { store.update { d -> d.keep(saved.id) } } },
                         // A ride the phone recorded (#391) is a GPX of two unnamed ends, born with its

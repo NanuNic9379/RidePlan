@@ -113,6 +113,8 @@ internal class KnowInputs(
     val fuelCost: FuelCostSettings?,
     /** Reported road conditions (#736); the unpaved stretches of the road data are listed even without any. */
     val roadConditions: RoadConditionsInput = RoadConditionsInput.NONE,
+    /** "Count as dark" lead before sunset, in minutes (#231). */
+    val darkLeadMinutes: Int = 0,
     /** Restricted zones in planning (#287): whose rules apply, the switch, the one-time offer and honesty sheet. */
     val ztl: ZtlPlanning = ZtlPlanning(),
 )
@@ -137,13 +139,16 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     val h24 = is24HourClock()
 
     // Arriving after sunset, from the planned times (#231).
-    val sunset = remember(ride.stops, ride.route, inputs.sunsetWarnings) {
+    val sunset = remember(ride.stops, ride.route, ride.date, inputs.sunsetWarnings, inputs.darkLeadMinutes) {
         if (!inputs.sunsetWarnings) return@remember null
         val table = Timetable.of(ride)
         if (!table.hasTimes) return@remember null
         val now = Clock.System.now().toEpochMilliseconds()
         val offset = localUtcOffsetMinutes(now)
-        val found = SunsetWatch.forSheet(table, ride.stops, SunsetWatch.localMidnight(now, offset)) ?: return@remember null
+        // The ride's own day when it has one (#231), else today.
+        val day = ride.date?.takeIf { it >= RideWeather.localDay(now, offset) }
+        val midnight = if (day != null) RideWeather.midnightOf(day, offset) else SunsetWatch.localMidnight(now, offset)
+        val found = SunsetWatch.forSheet(table, ride.stops, midnight, inputs.darkLeadMinutes) ?: return@remember null
         Triple(SunsetWatch.clockMinutes(found.sunsetMillis, offset), table.rows.getOrNull(found.stopIndex)?.arrival, found)
     }
     if (sunset != null) {
