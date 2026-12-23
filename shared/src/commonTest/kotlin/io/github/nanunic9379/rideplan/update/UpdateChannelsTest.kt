@@ -53,8 +53,16 @@ class UpdateChannelsTest {
     @Test
     fun `the old beta that is still latest is not a stable version`() {
         val old = """{"tag_name":"v0.1.341","assets":[${asset("v0.1.341", "RidePlan-0.1.341-arm64-v8a.apk")}]}"""
-        assertEquals(UpdateOutcome.NoStableYet, UpdateManifest.evaluateStable(old, 300, abis))
-        assertEquals(UpdateOutcome.NoStableYet, UpdateManifest.evaluateStable(stableManifest(channel = "beta"), 300, abis))
+        assertEquals(UpdateOutcome.NoStableYet, UpdateManifest.evaluateStable(old, 300, abis, channelsEnabled = true))
+        assertEquals(UpdateOutcome.NoStableYet, UpdateManifest.evaluateStable(stableManifest(channel = "beta"), 300, abis, channelsEnabled = true))
+    }
+
+    @Test
+    fun `with the channels off the latest beta is an update`() {
+        val old = """{"tag_name":"v0.1.341","assets":[${asset("v0.1.341", "RidePlan-0.1.341-arm64-v8a.apk")}]}"""
+        assertTrue(UpdateManifest.evaluateStable(old, 300, abis, channelsEnabled = false) is UpdateOutcome.Available)
+        assertTrue(UpdateManifest.evaluateStable(stableManifest(channel = "beta", code = 345), 340, abis, channelsEnabled = false) is UpdateOutcome.Available)
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateStable(old, 341, abis, channelsEnabled = false))
     }
 
     @Test

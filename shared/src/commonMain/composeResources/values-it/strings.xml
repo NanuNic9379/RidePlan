@@ -3516,4 +3516,5 @@
         <item quantity="other">Prezzo: il più economico dei %1$d distributori dal %2$s al %3$s, prima del punto di riserva.</item>
     </plurals>
     <string name="ride_plan_go_day">Vai al giorno %1$d</string>
+    <string name="update_beta_switch_title">Aggiornamenti beta</string>
 </resources>

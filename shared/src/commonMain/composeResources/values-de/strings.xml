@@ -3516,4 +3516,5 @@
         <item quantity="other">Preis: die günstigste von %1$d Tankstellen von %2$s bis %3$s, vor dem Reservepunkt.</item>
     </plurals>
     <string name="ride_plan_go_day">Los: Tag %1$d</string>
+    <string name="update_beta_switch_title">Beta-Updates</string>
 </resources>
