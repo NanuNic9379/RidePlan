@@ -441,6 +441,14 @@ data class AppSettings(
      * map. Needs [autoPrices] for the download. Off: nothing changes.
      */
     val cheapFuel: Boolean = true,
+    /**
+     * The Ride plan card (fuel part): when a ride is longer than the range of the bike it suggests the stops, explains
+     * each one and shows them on the map, and navigation prefers them. Off: no card, no stops, nothing changes. Works
+     * with the prices of [cheapFuel] (the stations the stops are chosen from).
+     */
+    val suggestFuelStops: Boolean = true,
+    /** The price chips of every station in the reserve windows of the route preview (the old map): off by default. */
+    val showAllStations: Boolean = false,
     /** Show toll and unpaved km of the computed route on the ride sheet and in its shared text (#85). */
     val roadMixOnSheet: Boolean = true,
     /**

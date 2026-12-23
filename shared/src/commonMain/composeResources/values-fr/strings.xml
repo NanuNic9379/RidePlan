@@ -3465,4 +3465,66 @@
     <string name="whats_new_884_bike_history_pdf">Historique de la moto en PDF : sur la page de l’historique, « Exporter en PDF » crée un récapitulatif A4 avec le carnet d’entretien, ce que vous avez lu sur les sites officiels et les points à regarder, à partager avec un acheteur ou un garage. Vous choisissez d’y mettre ou non les coûts, les noms des garages, les notes et la plaque complète. Il est créé sur votre téléphone et ne va nulle part tant que vous ne le partagez pas.</string>
     <string name="day_done_line">Jour %1$d sur %2$d terminé, demain %3$s</string>
     <string name="day_done_line_no_time">Jour %1$d sur %2$d terminé</string>
+
+    <string name="ride_plan_title">Plan du trajet</string>
+    <string name="ride_plan_fuel_title">Trop long pour un plein</string>
+    <string name="ride_plan_days_title">Long pour une seule journée</string>
+    <string name="ride_plan_add">Ajouter au trajet</string>
+    <string name="ride_plan_see">Voir le plan</string>
+    <string name="ride_plan_not_now">Pas maintenant</string>
+    <string name="ride_plan_nothing_added">Rien n’est ajouté tant que vous n’appuyez pas. « Pas maintenant » laisse le trajet tel quel.</string>
+    <string name="ride_plan_stop_row">Plein à %1$s, %2$s · %3$s €/l</string>
+    <string name="ride_plan_reserve_at">La réserve commencerait à %1$s.</string>
+    <string name="ride_plan_stop_own">Déjà une étape de votre trajet.</string>
+    <string name="ride_plan_no_station">Aucune station entre %1$s et %2$s : faites le plein à %3$s, %4$s.</string>
+    <string name="ride_plan_gap">Aucune station entre %1$s et %2$s : faites le plein avant ce tronçon.</string>
+    <string name="ride_plan_why_title">Pourquoi cette station</string>
+    <string name="ride_plan_why_reserve">Réserve : votre réserve commencerait à %1$s. Cette station est %2$s avant.</string>
+    <string name="ride_plan_why_price_one">Prix : la seule station de %1$s à %2$s.</string>
+    <string name="ride_plan_why_price_earlier">Prix : il n’y a pas de station de %1$s à %2$s, c’est donc la dernière avant.</string>
+    <string name="ride_plan_why_route_on">Sur le chemin : sur l’itinéraire, sans détour.</string>
+    <string name="ride_plan_why_route_off">Sur le chemin : à %1$s de l’itinéraire, un détour de %2$s aller-retour.</string>
+    <string name="ride_plan_others">Autres stations de la zone</string>
+    <string name="ride_plan_use">Choisir</string>
+    <string name="ride_plan_remove">Retirer cette étape</string>
+    <string name="ride_plan_stop_title">Plein %1$s : %2$s</string>
+    <string name="ride_plan_stop_meta">%1$s · %2$s €/l</string>
+    <string name="ride_plan_stop_meta_day">Jour %1$d · %2$s · %3$s €/l</string>
+    <string name="ride_plan_day_header">Jour %1$d · %2$s · %3$s</string>
+    <string name="ride_plan_day_no_fuel">Aucun plein nécessaire.</string>
+    <string name="ride_plan_footer_days">Chaque jour commence avec le plein : faites-le en fin de journée ou le lendemain matin.</string>
+    <string name="ride_plan_footer_one">Le plan part d’un réservoir plein.</string>
+    <string name="ride_plan_price_unit">%1$s €/l</string>
+    <string name="ride_plan_other_name">%1$s, %2$s</string>
+    <string name="ride_plan_fuel_switch">Suggérer des pleins</string>
+    <string name="ride_plan_fuel_help">Quand un trajet dépasse votre autonomie. La carte Plan du trajet suggère les étapes, explique chacune et les montre sur la carte ; la navigation les privilégie. Elle utilise les prix des stations de « Pleins les moins chers ». Rien n’est ajouté tant que vous n’appuyez pas.</string>
+    <string name="ride_plan_days_switch">Suggérer des jours</string>
+    <string name="ride_plan_days_help">Quand un trajet est long pour une seule journée</string>
+    <string name="ride_plan_stations_switch">Afficher toutes les stations sur la carte</string>
+    <string name="ride_plan_stations_help">Prix de chaque station près de l’itinéraire</string>
+    <string name="settings_syn_ride_plan">plan du trajet, jours, découper, long trajet, pleins, faire le plein, réservoir, autonomie, réserve, stations, carte, prix</string>
+    <string name="ride_plan_added">Ajouté au trajet</string>
+    <string name="ride_plan_hint_title">Plein prévu</string>
+    <string name="ride_plan_hint_price">%1$s €/l · étape prévue</string>
+    <string name="ride_plan_display_in">Plein dans %1$s</string>
+    <string name="ride_plan_display_line">%1$s · %2$s €/l · étape prévue</string>
+    <string name="ride_plan_voice">Plein prévu dans %1$s.</string>
+    <string name="whats_new_886_ride_plan">Plan du trajet : quand un trajet est long pour une journée ou dépasse l’autonomie de votre moto, une carte de l’aperçu le dit et suggère les jours et les pleins, chacun avec sa raison (la station la moins chère avant le point de réserve). La carte n’affiche plus un prix sur chaque station, seulement les étapes prévues, marquées A, B, C, et les fins de journée. Ajoutez-les au trajet en un geste, avec un seul retour en arrière, changez de station ou retirez une étape. La navigation utilise l’étape prévue pour l’alerte carburant et la voix. Interrupteurs dans Réglages, Planification.</string>
+    <plurals name="ride_plan_fuel_body">
+        <item quantity="one">Votre moto fait environ %1$s avant la réserve. Suggestion : %2$d plein.</item>
+        <item quantity="other">Votre moto fait environ %1$s avant la réserve. Suggestion : %2$d pleins.</item>
+    </plurals>
+    <plurals name="ride_plan_days_body">
+        <item quantity="one">%1$s de route. Suggestion : %2$d jour d’environ %3$s, qui finit avant la nuit.</item>
+        <item quantity="other">%1$s de route. Suggestion : %2$d jours d’environ %3$s, chacun finit avant la nuit.</item>
+    </plurals>
+    <plurals name="ride_plan_summary">
+        <item quantity="one">%1$d plein</item>
+        <item quantity="other">%1$d pleins</item>
+    </plurals>
+    <plurals name="ride_plan_why_price_many">
+        <item quantity="one">Prix : la moins chère des %1$d stations de %2$s à %3$s, avant le point de réserve.</item>
+        <item quantity="other">Prix : la moins chère des %1$d stations de %2$s à %3$s, avant le point de réserve.</item>
+    </plurals>
+    <string name="ride_plan_go_day">Aller au jour %1$d</string>
 </resources>

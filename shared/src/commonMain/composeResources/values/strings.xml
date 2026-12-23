@@ -3447,4 +3447,66 @@
     <string name="whats_new_884_bike_history_pdf">Bike history as a PDF: on the bike history page, “Export PDF” makes an A4 summary with the logbook, what you read on the official sites and the facts worth a look, to share with a buyer or a workshop. You choose whether costs, workshop names, notes and the full plate go in. It is made on your phone and goes nowhere until you share it.</string>
     <string name="day_done_line">Day %1$d of %2$d done, tomorrow %3$s</string>
     <string name="day_done_line_no_time">Day %1$d of %2$d done</string>
+
+    <string name="ride_plan_title">Ride plan</string>
+    <string name="ride_plan_fuel_title">Too long for one tank</string>
+    <string name="ride_plan_days_title">Long for one day</string>
+    <string name="ride_plan_add">Add to the ride</string>
+    <string name="ride_plan_see">See the plan</string>
+    <string name="ride_plan_not_now">Not now</string>
+    <string name="ride_plan_nothing_added">Nothing is added until you tap. “Not now” keeps the ride as it is.</string>
+    <string name="ride_plan_stop_row">Fuel at %1$s, %2$s · %3$s €/l</string>
+    <string name="ride_plan_reserve_at">Reserve would start at %1$s.</string>
+    <string name="ride_plan_stop_own">Already a stop of your ride.</string>
+    <string name="ride_plan_no_station">No station between %1$s and %2$s: fill up at %3$s, %4$s.</string>
+    <string name="ride_plan_gap">No station between %1$s and %2$s: fill up before this stretch.</string>
+    <string name="ride_plan_why_title">Why this station</string>
+    <string name="ride_plan_why_reserve">Reserve: your reserve would start at %1$s. This is %2$s before it.</string>
+    <string name="ride_plan_why_price_one">Price: the only station from %1$s to %2$s.</string>
+    <string name="ride_plan_why_price_earlier">Price: there is no station from %1$s to %2$s, so this is the last one before.</string>
+    <string name="ride_plan_why_route_on">On the way: on the route, no detour.</string>
+    <string name="ride_plan_why_route_off">On the way: %1$s off the route, a detour of %2$s there and back.</string>
+    <string name="ride_plan_others">Other stations in the window</string>
+    <string name="ride_plan_use">Use</string>
+    <string name="ride_plan_remove">Remove this stop</string>
+    <string name="ride_plan_stop_title">Fuel stop %1$s: %2$s</string>
+    <string name="ride_plan_stop_meta">%1$s · %2$s €/l</string>
+    <string name="ride_plan_stop_meta_day">Day %1$d · %2$s · %3$s €/l</string>
+    <string name="ride_plan_day_header">Day %1$d · %2$s · %3$s</string>
+    <string name="ride_plan_day_no_fuel">No fuel stop needed.</string>
+    <string name="ride_plan_footer_days">Each day starts with a full tank: fill up at the day end or the next morning.</string>
+    <string name="ride_plan_footer_one">The plan starts from a full tank.</string>
+    <string name="ride_plan_price_unit">%1$s €/l</string>
+    <string name="ride_plan_other_name">%1$s, %2$s</string>
+    <string name="ride_plan_fuel_switch">Suggest fuel stops</string>
+    <string name="ride_plan_fuel_help">When a ride is longer than your range. The Ride plan card suggests the stops, says why each one is there and shows them on the map; navigation prefers them. It uses the station prices of Cheapest fuel stops. Nothing is added until you tap.</string>
+    <string name="ride_plan_days_switch">Suggest days</string>
+    <string name="ride_plan_days_help">When a ride is long for one day</string>
+    <string name="ride_plan_stations_switch">Show all stations on the map</string>
+    <string name="ride_plan_stations_help">Prices of every station near the route</string>
+    <string name="settings_syn_ride_plan">ride plan, days, split, long ride, fuel stops, refuel, tank, range, reserve, stations, map, prices</string>
+    <string name="ride_plan_added">Added to the ride</string>
+    <string name="ride_plan_hint_title">Planned fuel stop</string>
+    <string name="ride_plan_hint_price">%1$s €/l · planned stop</string>
+    <string name="ride_plan_display_in">Fuel in %1$s</string>
+    <string name="ride_plan_display_line">%1$s · %2$s €/l · planned stop</string>
+    <string name="ride_plan_voice">Planned fuel stop in %1$s.</string>
+    <string name="whats_new_886_ride_plan">Ride plan: when a ride is long for one day or longer than your bike’s range, one card on the route preview says so and suggests the days and the fuel stops, each with its reason (the cheapest station before the reserve point). The map no longer shows a price on every station, only the planned stops, marked A, B, C, and the day ends. Add them to the ride in one tap, with one undo, change a station or remove a stop. Navigation uses the planned stop for the fuel hint and the voice. Switches in Settings, Planning.</string>
+    <plurals name="ride_plan_fuel_body">
+        <item quantity="one">Your bike does about %1$s before the reserve. Suggested: %2$d fuel stop.</item>
+        <item quantity="other">Your bike does about %1$s before the reserve. Suggested: %2$d fuel stops.</item>
+    </plurals>
+    <plurals name="ride_plan_days_body">
+        <item quantity="one">%1$s of riding. Suggested: %2$d day of about %3$s, ending before dark.</item>
+        <item quantity="other">%1$s of riding. Suggested: %2$d days of about %3$s, each ending before dark.</item>
+    </plurals>
+    <plurals name="ride_plan_summary">
+        <item quantity="one">%1$d fuel stop</item>
+        <item quantity="other">%1$d fuel stops</item>
+    </plurals>
+    <plurals name="ride_plan_why_price_many">
+        <item quantity="one">Price: the cheapest of the %1$d stations from %2$s to %3$s, before the reserve point.</item>
+        <item quantity="other">Price: the cheapest of the %1$d stations from %2$s to %3$s, before the reserve point.</item>
+    </plurals>
+    <string name="ride_plan_go_day">Go day %1$d</string>
 </resources>

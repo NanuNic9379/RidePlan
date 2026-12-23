@@ -322,6 +322,9 @@ class RideScreenState {
     /** The original track back, after [recomputeTrack]; null when there is none. */
     fun undoTrackRecompute(): Ride? = trackOriginal.also { trackOriginal = null }
     private var navigatingState by mutableStateOf(false)
+
+    /** "Go day N" of the Ride plan: navigation rides only that day's slice of the ride; null = the whole ride. */
+    var navDay by mutableStateOf<Int?>(null)
     /**
      * Turn-by-turn navigation of the ride on screen (#5). Starting it ends a track session first
      * (#476), before navigation takes over the GPS and the sensors.
@@ -782,6 +785,8 @@ fun RideSheet(
     roadConditions: RoadConditionsInput = RoadConditionsInput.NONE,
     /** Restricted zones in planning (#287). */
     ztl: ZtlPlanning = ZtlPlanning(),
+    /** The Ride plan card: days and fuel stops the ride needs; null = nothing to suggest. */
+    ridePlan: RidePlanInput? = null,
 ) {
     val ride = state.ride ?: return
     val route = state.route
@@ -903,6 +908,9 @@ fun RideSheet(
             if (recorded != null) {
                 // A recorded ride is about what happened: no riding modes, no options card, no import.
                 KnowCard(know.count, onKnow = { state.sheetPage = RidePage.KNOW })
+            }
+            if (recorded == null && ridePlan != null && route == RouteState.Idle) {
+                RidePlanCard(ridePlan.plan, ridePlan.onAdd, ridePlan.onSee, ridePlan.onNotNow, proposal = ridePlan.proposal)
             }
             if (recorded == null && canRoute && routeActions != null) {
                 RideModeChips(

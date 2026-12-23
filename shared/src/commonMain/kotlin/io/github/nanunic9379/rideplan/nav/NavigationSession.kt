@@ -421,6 +421,10 @@ class NavigationSession(
     /** The fuel stations along the road (#109), for "nearest fuel" (#227); empty when none are known. */
     var fuelStations: List<StationOnRide> = emptyList()
 
+    /** The planned fuel stops of the Ride plan, and the km of range the reserve takes: "nearest fuel" prefers a planned stop in the reserve window. */
+    var plannedFuel: List<StationOnRide> = emptyList()
+    var reserveKm: Double = 0.0
+
     /** The microphone is open (#227). */
     var listening by mutableStateOf(false)
         private set
@@ -915,7 +919,11 @@ class NavigationSession(
             VoiceCommand.HOW_FAR -> if (u == null) reply(VoiceReply.NoPosition) else reply(VoiceReply.HowFar(u.remainingM, navigator.etaSecondsToFinish(u.alongM)))
             VoiceCommand.NEAREST_FUEL -> {
                 // Ahead on the road: a station just passed is not worth turning back for.
-                val next = fuelStations.filter { it.km * 1000 > (u?.alongM ?: 0.0) - 50 }.minByOrNull { it.km }
+                val nearest = fuelStations.filter { it.km * 1000 > (u?.alongM ?: 0.0) - 50 }.minByOrNull { it.km }
+                val planned = if (u == null || plannedFuel.isEmpty()) null else rangeLeftKm?.let { left ->
+                    io.github.nanunic9379.rideplan.route.RidePlanAdvisor.nextPlanned(plannedFuel, u.alongM / 1000, u.alongM / 1000 + left - reserveKm)
+                }
+                val next = planned ?: nearest
                 if (u == null) reply(VoiceReply.NoPosition)
                 else if (next == null) reply(VoiceReply.NoFuel)
                 else reply(VoiceReply.NearestFuel(next.station.label, (next.km * 1000 - u.alongM).coerceAtLeast(0.0)))
