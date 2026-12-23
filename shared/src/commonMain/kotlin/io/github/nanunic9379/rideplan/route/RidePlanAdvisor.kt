@@ -6,6 +6,9 @@ import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.ride.stopsEditable
 
+/** The station has a price; a station of the no-price fallback ([RidePlanAdvisor.unpriced]) has none. */
+val PricedStation.hasPrice: Boolean get() = !price.perLitre.isNaN()
+
 /** One day of the ride in km along the route (the whole ride is one day when it is not split). */
 data class DaySpan(val day: Int, val startKm: Double, val endKm: Double, val seconds: Double = 0.0)
 
@@ -92,8 +95,8 @@ object RidePlanAdvisor {
     /**
      * The plan of a ride. [days]: the spans of the days (one span for the whole ride). [fullLegKm]: [FuelModel.fullLegKm],
      * null for a bike without a range (no plan). [riderStops]: stations the rider already has as stops. [chosen]: the
-     * station (by id) the rider picked for a slot, from the window's choices. [dismissed]: stations (by id) whose stop
-     * the rider removed from the plan. [isOpen]: false for a station known to be closed. [enabled]: the switch.
+     * station (by id) the rider picked for a slot, from the window's choices. [dismissed]: stations (by id) the rider removed from the plan: the plan
+     * is made again without them, so a later stop moves with the removal (a stop of the rider's own is never dropped). [isOpen]: false for a station known to be closed. [enabled]: the switch.
      */
     fun plan(
         stations: List<PricedStation>,
@@ -107,7 +110,8 @@ object RidePlanAdvisor {
     ): RidePlan {
         val leg = fullLegKm?.takeIf { it > 0 && it.isFinite() }
         if (!enabled || leg == null || days.isEmpty()) return RidePlan(leg ?: 0.0, days, emptyList(), emptyList())
-        val usable = FuelPlanner.candidates(stations).filter(isOpen)
+        // A removed stop is gone from the candidates: the plan is made again, so the stops after it move with it.
+        val usable = FuelPlanner.candidates(stations).filter(isOpen).filter { it.price.id !in dismissed }
         val rider = riderStops.sortedBy { it.km }
         val raw = ArrayList<FuelStopPlan>()
         val gaps = ArrayList<FuelGap>()
@@ -142,9 +146,16 @@ object RidePlanAdvisor {
                 reserve = cursor + leg
             }
         }
-        val shown = raw.filter { it.station.price.id !in dismissed || it.kept }
-            .mapIndexed { i, s -> s.copy(letter = 'A' + i % 26) }
-        return RidePlan(leg, days, shown, gaps)
+        return RidePlan(leg, days, raw.mapIndexed { i, s -> s.copy(letter = 'A' + i % 26) }, gaps)
+    }
+
+    /**
+     * The stations of the ride without any price (no price tiles, or the price switch is off): the plan then falls
+     * back to the reserve points of [FuelReservePoints.refills], the last station before each, with no price said.
+     * Their ids are negative, so they never meet a real price id.
+     */
+    fun unpriced(stations: List<StationOnRide>): List<PricedStation> = stations.sortedBy { it.km }.mapIndexed { i, s ->
+        PricedStation(s, StationPrice(-(i + 1), s.station.point, Double.NaN, "", ""), 0)
     }
 
     /** The days of [ride] in km of a route of [totalKm]: its stages when it is split into days, else one span. */

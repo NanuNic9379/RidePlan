@@ -3535,5 +3535,29 @@
         <item quantity="other">Precio: la más barata de las %1$d gasolineras de %2$s a %3$s, antes del punto de reserva.</item>
     </plurals>
     <string name="ride_plan_go_day">Ir al día %1$d</string>
+    <string name="ride_plan_day_arrive">llegada %1$s</string>
+    <string name="ride_plan_day_sunset">puesta de sol %1$s</string>
+    <string name="ride_plan_day_why_title">Por qué el día termina aquí</string>
+    <string name="ride_plan_move_title">Mover el final</string>
+    <string name="ride_plan_move_none">No hay otra parada ni población cerca del final de este día. Añade en el mapa una parada donde quieras dormir.</string>
+    <string name="ride_plan_reason_balanced">Equilibrio: los días se reparten el tiempo de conducción por igual.</string>
+    <string name="ride_plan_reason_daylight">Luz: llegas a las %1$s, la puesta de sol es a las %2$s. Son %3$s de margen, el mínimo es %4$s.</string>
+    <string name="ride_plan_reason_fuel">Combustible: tu reserva empezaría %1$s antes del final, así que repostas en %2$s (%3$s) y llegas con el margen completo.</string>
+    <string name="ride_plan_reason_fuel_next">El primer combustible de mañana está a %1$s de la salida.</string>
+    <string name="ride_plan_reason_fuel_station">una gasolinera</string>
+    <string name="ride_plan_reason_cold">Frío: %1$s está en el día %2$d, a %3$s de la salida, alcanzado hacia las %4$s (%5$s previstos a las %6$s).</string>
+    <string name="ride_plan_reason_pace_slower">Tu ritmo: por tus rutas pasadas eres un %1$s más lento que el mapa, así que el día dura %2$s y no %3$s.</string>
+    <string name="ride_plan_reason_pace_faster">Tu ritmo: por tus rutas pasadas eres un %1$s más rápido que el mapa, así que el día dura %2$s y no %3$s.</string>
+    <string name="ride_plan_shift_fuel_earlier">Combustible: con el final previsto tu reserva empezaría en %3$s, después de la última gasolinera. El final se adelanta de %1$s a %2$s, a tiempo para repostar.</string>
+    <string name="ride_plan_shift_cold_later">Frío: %1$s previstos a las %2$s, a %3$s de la salida del día %4$d. El día sale %5$s más tarde, a las %6$s, cuando hace más calor.</string>
+    <string name="ride_plan_shift_cold_end">Frío: %1$s previstos a las %2$s, a %3$s de la salida del día %4$d. Lo recorres el día anterior, en las horas más cálidas: el final pasa de %5$s a %6$s.</string>
+    <string name="ride_plan_shift_cold_kept">Frío: %1$s previstos a las %2$s, a %3$s de la salida del día %4$d. Ni salir más tarde ni mover el final lo evita, así que el plan lo mantiene: abrígate.</string>
+    <string name="ride_plan_stop_row_free">Combustible en %1$s, %2$s</string>
+    <string name="ride_plan_stop_meta_free">%1$s</string>
+    <string name="ride_plan_stop_meta_day_free">Día %1$d · %2$s</string>
+    <string name="ride_plan_why_price_none">Precio: no hay precios para este tramo, así que es la última gasolinera de %1$s a %2$s antes del punto de reserva.</string>
+    <string name="ride_plan_end_moved">Final del día movido</string>
+    <string name="day_done_mark">Marcar el día como hecho</string>
+    <string name="whats_new_887_ride_plan_days">El plan del viaje, día a día: toca un día del plan para ver por qué termina ahí (luz, combustible, frío, tu propio ritmo) y mueve su final a una parada o población cercana. Cada día muestra su llegada y la puesta de sol, y las poblaciones dan nombre a los finales de día. Con «Ir al día N» la distancia y la llegada son las del día; al terminar, márcalo como hecho y sigue con el siguiente. Los días siguen tu reserva de combustible y el frío de la previsión, y lo que cambias se planifica de nuevo.</string>
     <string name="update_beta_switch_title">Actualizaciones beta</string>
 </resources>

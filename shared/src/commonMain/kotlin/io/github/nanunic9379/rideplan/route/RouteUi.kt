@@ -156,6 +156,11 @@ class RouteActions(
      */
     val fuelStationsIn: (suspend (FuelMap.Area) -> List<FuelStation>?)? = null,
     /**
+     * The towns near the road of a ride (#820), offline from the place indexes on the phone, for the
+     * day ends of the Ride plan; null = not offered (the plan then names stops and kilometres).
+     */
+    val townsAlong: (suspend (io.github.nanunic9379.rideplan.ride.Ride) -> List<io.github.nanunic9379.rideplan.ride.Town>)? = null,
+    /**
      * Petrol prices of the stations along a line (#743), from the tiles on the phone (downloaded
      * under the rules of the average prices, #436). Null = the feature is off or not offered.
      */

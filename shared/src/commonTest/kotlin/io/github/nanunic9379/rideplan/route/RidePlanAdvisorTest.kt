@@ -120,8 +120,13 @@ class RidePlanAdvisorTest {
         assertEquals(other.price.id, used.station.price.id)
         // An id that is not in the window is ignored.
         assertEquals(base.station.price.id, RidePlanAdvisor.plan(all, one(400.0), 280.0, chosen = mapOf(base.slot to 12345)).stops.single().station.price.id)
+        // Removing a stop plans again without that station: the next best of the window takes its place.
         val removed = RidePlanAdvisor.plan(all, one(400.0), 280.0, dismissed = setOf(base.station.price.id))
-        assertTrue(removed.stops.isEmpty())
+        assertEquals(1, removed.stops.size)
+        assertTrue(removed.stops.single().station.price.id != base.station.price.id)
+        // With every station of the window removed the plan moves the stop earlier or reports the gap.
+        val none = RidePlanAdvisor.plan(all, one(400.0), 280.0, dismissed = all.map { it.price.id }.toSet())
+        assertTrue(none.stops.isEmpty() && none.gaps.isNotEmpty())
     }
 
     @Test

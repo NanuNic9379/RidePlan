@@ -3516,5 +3516,29 @@
         <item quantity="other">Prezzo: il più economico dei %1$d distributori dal %2$s al %3$s, prima del punto di riserva.</item>
     </plurals>
     <string name="ride_plan_go_day">Vai al giorno %1$d</string>
+    <string name="ride_plan_day_arrive">arrivo %1$s</string>
+    <string name="ride_plan_day_sunset">tramonto %1$s</string>
+    <string name="ride_plan_day_why_title">Perché la tappa finisce qui</string>
+    <string name="ride_plan_move_title">Sposta la fine</string>
+    <string name="ride_plan_move_none">Nessun’altra sosta o città vicino alla fine di questa tappa. Aggiungi sulla mappa una sosta dove vuoi dormire.</string>
+    <string name="ride_plan_reason_balanced">Equilibrio: le tappe si dividono il tempo di guida in modo uniforme.</string>
+    <string name="ride_plan_reason_daylight">Luce: arrivi alle %1$s, il tramonto è alle %2$s. Sono %3$s di margine, il minimo è %4$s.</string>
+    <string name="ride_plan_reason_fuel">Carburante: la riserva scatterebbe %1$s prima della fine, quindi fai il pieno a %2$s (%3$s) e arrivi con il margine pieno.</string>
+    <string name="ride_plan_reason_fuel_next">Il primo carburante di domani è a %1$s dalla partenza.</string>
+    <string name="ride_plan_reason_fuel_station">un distributore</string>
+    <string name="ride_plan_reason_cold">Freddo: %1$s è nella tappa %2$d, a %3$s dalla partenza, raggiunto verso le %4$s (previsti %5$s alle %6$s).</string>
+    <string name="ride_plan_reason_pace_slower">Il tuo passo: dai tuoi giri passati sei circa %1$s più lento della mappa, quindi la tappa dura %2$s e non %3$s.</string>
+    <string name="ride_plan_reason_pace_faster">Il tuo passo: dai tuoi giri passati sei circa %1$s più veloce della mappa, quindi la tappa dura %2$s e non %3$s.</string>
+    <string name="ride_plan_shift_fuel_earlier">Carburante: con la fine prevista la riserva scatterebbe a %3$s, dopo l’ultimo distributore. La fine si sposta da %1$s a %2$s, in tempo per fare il pieno.</string>
+    <string name="ride_plan_shift_cold_later">Freddo: previsti %1$s alle %2$s, a %3$s dalla partenza della tappa %4$d. La tappa parte %5$s dopo, alle %6$s, quando fa più caldo.</string>
+    <string name="ride_plan_shift_cold_end">Freddo: previsti %1$s alle %2$s, a %3$s dalla partenza della tappa %4$d. Lo percorri il giorno prima, nelle ore più calde: la fine si sposta da %5$s a %6$s.</string>
+    <string name="ride_plan_shift_cold_kept">Freddo: previsti %1$s alle %2$s, a %3$s dalla partenza della tappa %4$d. Né una partenza né una fine più tarda lo evitano, quindi il piano lo tiene: copriti bene.</string>
+    <string name="ride_plan_stop_row_free">Benzina a %1$s, %2$s</string>
+    <string name="ride_plan_stop_meta_free">%1$s</string>
+    <string name="ride_plan_stop_meta_day_free">Giorno %1$d · %2$s</string>
+    <string name="ride_plan_why_price_none">Prezzo: per questo tratto non ci sono prezzi, quindi è l’ultimo distributore da %1$s a %2$s prima della riserva.</string>
+    <string name="ride_plan_end_moved">Fine tappa spostata</string>
+    <string name="day_done_mark">Segna la tappa come fatta</string>
+    <string name="whats_new_887_ride_plan_days">Piano del giro, tappa per tappa: tocca una tappa nel piano per vedere perché finisce lì (luce, carburante, freddo, il tuo passo) e sposta la sua fine su una sosta o una città vicina. Ogni tappa mostra arrivo e tramonto, e le città danno il nome alle fini tappa. Con “Vai alla tappa N” distanza e arrivo sono quelli della tappa; alla fine segnala la tappa come fatta e prosegui con la prossima. Le tappe seguono la riserva di carburante e il freddo della previsione, e quello che cambi viene ripianificato.</string>
     <string name="update_beta_switch_title">Aggiornamenti beta</string>
 </resources>
