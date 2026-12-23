@@ -12,7 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.resources.menu_add_home_screen
+import io.github.nanunic9379.rideplan.resources.menu_more
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
@@ -82,8 +87,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = null,
     searchPlaces: (suspend (String) -> List<PlaceResult>)? = null,
+    shortcuts: io.github.nanunic9379.rideplan.personal.PlaceShortcutActions? = null,
 ) {
     val places = store.data.places
+    // "Add to home screen" (#755): only while the rider has launcher shortcuts and Go to on.
+    val canPin = shortcuts != null && store.data.settings.launcherShortcuts && store.data.settings.quickPlaces
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<SavedPlace?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -106,6 +114,17 @@ fun SavedPlacesSection(store: ProfileStore, locate: (suspend () -> LatLon?)? = n
                 }
                 TextButton(onClick = { store.update { it.deletePlace(p.id) } }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(Res.string.zones_delete))
+                }
+                if (canPin && shortcuts != null) {
+                    var menu by remember { mutableStateOf(false) }
+                    Box {
+                        IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp)) {
+                            Icon(AppIcons.More, contentDescription = stringResource(Res.string.menu_more))
+                        }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            MenuItem(AppIcons.Phone, stringResource(Res.string.menu_add_home_screen)) { menu = false; shortcuts.pin(p.id, p.name) }
+                        }
+                    }
                 }
             }
         }

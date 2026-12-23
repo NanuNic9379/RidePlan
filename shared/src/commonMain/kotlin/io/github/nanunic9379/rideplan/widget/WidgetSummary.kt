@@ -287,6 +287,8 @@ object WidgetValues {
                 summary.nextRide?.let { it.name?.let(WidgetValue::Text) ?: WidgetValue.PlannedRide } ?: WidgetValue.Empty(WidgetEmpty.NOTHING_PLANNED)
             WidgetSlot.NEXT_RIDE_DISTANCE -> summary.nextRide?.let { WidgetValue.Distance(it.km) } ?: WidgetValue.Empty(WidgetEmpty.NOTHING_PLANNED)
             WidgetSlot.NEXT_RIDE_DAY -> summary.nextRide?.let { WidgetValue.Day(it.day) } ?: WidgetValue.Empty(WidgetEmpty.NOTHING_PLANNED)
+            // A "Go to" slot has no number: it is drawn from the saved places (#755).
+            WidgetSlot.PLACE_NEXT -> WidgetValue.Empty(WidgetEmpty.UNKNOWN_SLOT)
         }
     }
 

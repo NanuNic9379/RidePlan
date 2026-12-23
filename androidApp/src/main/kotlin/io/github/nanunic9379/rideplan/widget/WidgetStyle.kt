@@ -15,6 +15,14 @@ object WidgetStyle {
     const val BUTTON_VPAD_DP = 5
     const val LINE_SP = 15
 
+    /** "Go to" tiles (#755): the two-line tile of 4x2 and taller, and the one-line chips of the small sizes. */
+    const val PLACE_TILE_DP = 40
+    const val PLACE_CHIP_2X1_DP = 40
+    const val PLACE_CHIP_2X2_DP = 24
+    const val PLACE_CHIP_4X1_DP = 30
+    const val PLACE_ICON_DP = 16
+    const val PLACE_SP = 13
+
     /** Text sizes in sp: labels 12 (was 10), values 17 (was 14), the hero value 26 (was 26). */
     fun size(role: WidgetRole, muted: Boolean): Int = when (role) {
         WidgetRole.HERO -> if (muted) 17 else 26

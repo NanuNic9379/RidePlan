@@ -138,6 +138,33 @@ starts GPS, location or network work and a tap never starts recording or navigat
 The summary and the set-ups live in a private preferences file that is excluded from every backup,
 so a widget restored on a new phone asks to be set up again.
 
+### Saved places on the home screen (#755)
+
+The widget can hold "Go to" tiles for the saved places (#170). The set-up has a **Places** preset, and
+Custom widgets have a **Places** group in the slot picker ("Next saved place", the first one not already
+on the widget, or a named place). Tiles follow the order of the Home row and the size: 1, 3, 3, 6, 9 and
+12 tiles at 2x1, 2x2, 4x1, 4x2, 4x3 and 4x4. 2x1, 2x2 and 4x1 draw one-line chips; 4x2 and taller draw
+tiles with the pin the rider picked above the name, and an "Add" tile while there is room. With no
+places the widget offers "Add a place" (opens Saved places); with the existing "Go to" switch off it says
+so. There is no separate master switch.
+
+A tile starts a quick trip from the rider's position in Fast mode, the same flow as the Rides page. It
+is the first widget tap that starts navigation, so it is guarded: the intent is explicit (our own
+activity), carries only the place id (`PlaceShortcut`), and the app looks the place up; a deleted place
+opens Saved places and says "The place is no longer saved". When the road data is on the phone the trip
+opens the Ride Display after a 4-second Cancel strip (a tap in a pocket can be undone); otherwise the
+sheet of the quick trip shows the download with progress, no GPS (Try again, Choose another start),
+waiting for Wi-Fi, no space and area not covered. During a navigation the tap changes nothing.
+The names and pins are saved for the widget in the private widget preferences (never the coordinates),
+only while a widget is placed. **Hide place names** (per widget, and "Hide data on home screen widgets")
+shows a pin and "Place 1", "Place 2" instead.
+
+**Launcher shortcuts** (Settings, off by default) adds dynamic shortcuts for the first four places to the
+app icon's long-press menu, and a place's menu on the Saved places page offers "Add to home screen" to
+pin one. Both refresh when a place is saved, renamed, reordered or deleted (`keepPlaceShortcutsInSync`,
+same pattern as ride shortcuts); a pinned shortcut of a deleted place is disabled with "The place is no
+longer saved", and all of them are turned off with "Turned off in Settings" when the switch goes off.
+
 ## Ride Display (#638, #641, #707)
 
 Navigation shows the map at full size with a few large figures at the edges. Four profiles choose the

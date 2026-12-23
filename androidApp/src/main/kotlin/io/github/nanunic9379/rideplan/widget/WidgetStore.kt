@@ -50,12 +50,25 @@ class WidgetStore(context: Context) {
         changed()
     }
 
+    /** The saved places the "Go to" tiles read (#755): null until the app wrote them. */
+    fun places(): WidgetPlaces? = WidgetPlaces.decode(prefs.getString(PLACES, null))
+
+    /** The text of the places just saved, to skip a write when nothing changed. */
+    fun savedPlacesText(): String? = prefs.getString(PLACES, null)
+
+    /** [places] null: no widget needs them (or none is placed), so no name is kept. */
+    fun savePlaces(places: WidgetPlaces?) {
+        prefs.edit().apply { if (places == null) remove(PLACES) else putString(PLACES, places.encode()) }.apply()
+        changed()
+    }
+
     private fun changed() { version.value += 1 }
 
     companion object {
         private const val FILE = "home_widgets"
         private const val SUMMARY = "summary"
         private const val ALLOWED = "summary_allowed"
+        private const val PLACES = "places"
         private fun configKey(id: Int) = "config_$id"
 
         /** Counts every change: a widget being drawn collects it and draws again. */

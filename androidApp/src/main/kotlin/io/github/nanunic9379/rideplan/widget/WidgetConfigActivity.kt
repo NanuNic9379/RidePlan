@@ -109,11 +109,9 @@ class WidgetConfigActivity : ComponentActivity() {
     }
 
     private fun done(widgets: WidgetStore, profile: ProfileStore, config: WidgetConfig, allow: Boolean) {
-        if (allow) {
-            if (!profile.data.settings.widgetSummary) profile.update { it.copy(settings = it.settings.copy(widgetSummary = true)) }
-            // The widgets draw it as soon as it is saved.
-            HomeWidgets.writeNow(this, profile)
-        }
+        if (allow && !profile.data.settings.widgetSummary) profile.update { it.copy(settings = it.settings.copy(widgetSummary = true)) }
+        // The widgets draw the summary and the saved places as soon as they are saved.
+        HomeWidgets.writeNow(this, profile)
         widgets.saveConfig(widgetId, config)
         lifecycleScope.launch {
             RidePlanWidget.refresh(this@WidgetConfigActivity, widgetId)
@@ -144,6 +142,10 @@ private fun SetupScreen(
     val now = System.currentTimeMillis()
     val today = ((now + localUtcOffsetMinutes(now) * 60_000L).floorDiv(86_400_000L)).toInt()
     val summary = real ?: WidgetPreviewData.sample(today, units == Units.MILES, now)
+    // The saved places the widget will show; with none yet, an example so the design can be seen (#755).
+    val savedPlaces = WidgetPlaces.from(profile.data)
+    val examplePlaces = savedPlaces.enabled && savedPlaces.places.isEmpty() && (config.presetValue == WidgetPreset.PLACES || config.slots.any { WidgetPlaceSlots.isPlace(it) })
+    val previewPlaces = if (examplePlaces) WidgetPreviewData.samplePlaces(context) else savedPlaces
     val text = remember(units) { WidgetText(context, units == Units.MILES) }
     BackHandler { if (step > 1) step -= 1 else onCancel() }
 
@@ -152,9 +154,11 @@ private fun SetupScreen(
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.widget_setup_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.widget_setup_step, step, STEPS, stepName(step)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            val model = WidgetModels.build(text, context, config, summary, allowed = true, size = size, today = today)
+            val model = WidgetModels.build(text, context, config, summary, allowed = true, size = size, today = today, places = previewPlaces)
             WidgetPreview(model, size)
-            if (real == null) {
+            if (examplePlaces) {
+                Text(stringResource(R.string.widget_preview_sample_places), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (real == null && config.presetValue != WidgetPreset.PLACES) {
                 Text(stringResource(R.string.widget_preview_sample), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -162,7 +166,7 @@ private fun SetupScreen(
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             when (step) {
                 1 -> PresetStep(text, config) { preset -> config = config.withPreset(preset).copy(hideSensitive = config.hideSensitive, theme = config.theme); selected = null }
-                2 -> SlotStep(text, config, summary, today, selected, { selected = it }, { config = it })
+                2 -> SlotStep(text, config, summary, today, selected, { selected = it }, { config = it }, savedPlaces.places)
                 else -> OptionStep(text, config, allow, { config = it }, { allow = it })
             }
         }
@@ -214,6 +218,7 @@ private fun groupIcon(group: WidgetSlotGroup): WidgetIcon = when (group) {
     WidgetSlotGroup.BIKE -> WidgetIcon.GAUGE
     WidgetSlotGroup.FUEL -> WidgetIcon.PUMP
     WidgetSlotGroup.NEXT_RIDE -> WidgetIcon.FLAG
+    WidgetSlotGroup.PLACES -> WidgetIcon.PLACE_PIN
 }
 
 @Composable
@@ -225,7 +230,13 @@ internal fun SlotStep(
     selected: Int?,
     select: (Int?) -> Unit,
     change: (WidgetConfig) -> Unit,
+    places: List<WidgetPlace> = emptyList(),
 ) {
+    // The Places preset follows the saved places by itself: nothing to pick (#755).
+    if (config.presetValue == WidgetPreset.PLACES) {
+        Text(stringResource(R.string.widget_slots_places), style = MaterialTheme.typography.bodyMedium)
+        return
+    }
     Text(stringResource(R.string.widget_slots_intro), style = MaterialTheme.typography.bodyMedium)
     Text(stringResource(R.string.widget_slots_taller), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (config.slots.isEmpty()) {
@@ -233,6 +244,8 @@ internal fun SlotStep(
     }
     config.slots.forEachIndexed { index, id ->
         val slot = WidgetSlot.of(id)
+        val named = (WidgetPlaceSlots.parse(id) as? WidgetPlaceSlot.Named)?.placeId
+        val place = named?.let { n -> places.firstOrNull { it.id == n } }
         val isSelected = selected == index
         Card(
             colors = CardDefaults.cardColors(containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant),
@@ -240,11 +253,11 @@ internal fun SlotStep(
             modifier = Modifier.fillMaxWidth().semantics { this.selected = isSelected },
         ) {
             Row(Modifier.fillMaxWidth().clickable { select(if (isSelected) null else index) }.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                SlotIcon(WidgetModels.iconOf(slot), MaterialTheme.colorScheme.primary)
+                SlotIcon(if (named != null) WidgetIcon.ofPlace(place?.icon) else WidgetModels.iconOf(slot), MaterialTheme.colorScheme.primary)
                 Column(Modifier.weight(1f).padding(vertical = 10.dp, horizontal = 10.dp)) {
-                    Text("${index + 1}. ${text.label(slot)}", fontWeight = FontWeight.Medium)
+                    Text("${index + 1}. ${if (named != null) place?.name ?: stringResource(R.string.widget_slot_place_next) else text.label(slot)}", fontWeight = FontWeight.Medium)
                     Text(
-                        text.value(slot, WidgetValues.valueOf(slot, summary, today), today, hidden = false),
+                        if (slot == WidgetSlot.PLACE_NEXT || named != null) stringResource(R.string.widget_go_to_this_place) else text.value(slot, WidgetValues.valueOf(slot, summary, today), today, hidden = false),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -270,19 +283,27 @@ internal fun SlotStep(
             SlotIcon(groupIcon(group), MaterialTheme.colorScheme.primary)
             Text(text.group(group), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
-        WidgetSlot.entries.filter { it.group == group }.forEach { slot ->
+        // The Places group: the next free place, then each saved place by name, in the order of the Home row (#755).
+        val options = if (group == WidgetSlotGroup.PLACES) {
+            listOf(Triple(WidgetSlot.PLACE_NEXT.id, stringResource(R.string.widget_slot_place_next), WidgetIcon.PLACE_PIN)) +
+                places.map { Triple(WidgetPlaceSlots.slotId(it.id), it.name, WidgetIcon.ofPlace(it.icon)) }
+        } else {
+            WidgetSlot.entries.filter { it.group == group }.map { Triple(it.id, text.label(it), WidgetModels.iconOf(it) ?: WidgetIcon.PLACE_PIN) }
+        }
+        options.forEach { (slotId, label, icon) ->
             val enabled = selected != null || !full
+            val slot = WidgetSlot.of(slotId)
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = enabled) {
-                    change(config.withSlot(selected ?: config.slots.size, slot))
+                    change(config.withSlotId(selected ?: config.slots.size, slotId))
                     select(null)
                 }.defaultMinSize(minHeight = 48.dp).padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SlotIcon(WidgetModels.iconOf(slot), if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline)
-                Text(text.label(slot), Modifier.weight(1f).padding(horizontal = 10.dp), color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline)
+                SlotIcon(icon, if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline)
+                Text(label, Modifier.weight(1f).padding(horizontal = 10.dp), color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(
-                    text.value(slot, WidgetValues.valueOf(slot, summary, today), today, hidden = false),
+                    if (group == WidgetSlotGroup.PLACES) stringResource(R.string.widget_go_to_this_place) else text.value(slot, WidgetValues.valueOf(slot, summary, today), today, hidden = false),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -294,11 +315,21 @@ internal fun SlotStep(
 
 @Composable
 private fun OptionStep(text: WidgetText, config: WidgetConfig, allow: Boolean, change: (WidgetConfig) -> Unit, setAllow: (Boolean) -> Unit) {
-    Text(stringResource(R.string.widget_tap_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-    WidgetTap.entries.forEach { tap -> Choice(text.tap(tap), text.tapNote(tap), config.tapValue == tap) { change(config.copy(tap = tap.id)) } }
+    // A Places widget has no widget-wide tap: every tile starts its own trip (#755).
+    val placesOnly = config.presetValue == WidgetPreset.PLACES
+    val hasPlaces = placesOnly || config.slots.any { WidgetPlaceSlots.isPlace(it) }
+    if (!placesOnly) {
+        Text(stringResource(R.string.widget_tap_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        WidgetTap.entries.forEach { tap -> Choice(text.tap(tap), text.tapNote(tap), config.tapValue == tap) { change(config.copy(tap = tap.id)) } }
+    }
     Text(stringResource(R.string.widget_options_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-    SwitchRow(stringResource(R.string.widget_hide_title), stringResource(R.string.widget_hide_note), config.hideSensitive) { change(config.copy(hideSensitive = it)) }
-    SwitchRow(stringResource(R.string.widget_allow_title), stringResource(R.string.widget_allow_note), allow, setAllow)
+    if (hasPlaces) {
+        SwitchRow(stringResource(R.string.widget_hide_places_title), stringResource(R.string.widget_hide_places_note), config.hidePlaceNames) { change(config.copy(hidePlaceNames = it)) }
+    }
+    if (!placesOnly) {
+        SwitchRow(stringResource(R.string.widget_hide_title), stringResource(R.string.widget_hide_note), config.hideSensitive) { change(config.copy(hideSensitive = it)) }
+        SwitchRow(stringResource(R.string.widget_allow_title), stringResource(R.string.widget_allow_note), allow, setAllow)
+    }
     Text(stringResource(R.string.widget_theme_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         WidgetTheme.entries.forEach { theme ->
@@ -435,7 +466,8 @@ private fun PreviewNode(node: WidgetNode, palette: WidgetPalette) {
             )
         }
         is WidgetNode.AddTile -> Box(
-            Modifier.fillMaxWidth().height((if (node.compact) WidgetStyle.TILE_COMPACT_DP else WidgetStyle.TILE_DP).dp).clip(RoundedCornerShape(10.dp)).background(palette.tile.compose(context)),
+            Modifier.fillMaxWidth().height((node.heightDp ?: if (node.compact) WidgetStyle.TILE_COMPACT_DP else WidgetStyle.TILE_DP).dp)
+                .clip(RoundedCornerShape(if (node.heightDp != null && node.compact) (node.heightDp / 2).dp else if (node.heightDp != null) 14.dp else 10.dp)).background(palette.tile.compose(context)),
             contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -444,6 +476,24 @@ private fun PreviewNode(node: WidgetNode, palette: WidgetPalette) {
                 WText(node.label, maxLines = 1, color = accent, fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Bold)
             }
         }
+        is WidgetNode.PlaceTile -> Box(
+            Modifier.fillMaxWidth().height(node.heightDp.dp).clip(RoundedCornerShape(if (node.chip) (node.heightDp / 2).dp else 14.dp)).background(palette.tile.compose(context)).padding(horizontal = if (node.chip) 10.dp else 8.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (node.chip) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PreviewIcon(node.icon, accent, WidgetStyle.PLACE_ICON_DP)
+                    Spacer(Modifier.width(6.dp))
+                    WText(node.name, Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = text, fontSize = WidgetStyle.PLACE_SP.sp, fontWeight = FontWeight.Medium)
+                }
+            } else {
+                Column {
+                    PreviewIcon(node.icon, accent, WidgetStyle.PLACE_ICON_DP)
+                    WText(node.name, Modifier.fillMaxWidth(), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = text, fontSize = WidgetStyle.PLACE_SP.sp, fontWeight = FontWeight.Medium)
+                }
+            }
+        }
+        is WidgetNode.Tap -> Box(Modifier.fillMaxWidth()) { PreviewNode(node.child, palette) }
         is WidgetNode.Line -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             node.icon?.let { PreviewIcon(it, subtle, WidgetStyle.LABEL_ICON_DP); Spacer(Modifier.width(4.dp)) }
             WText(node.label, Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = subtle, fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium)
@@ -464,6 +514,16 @@ private fun PreviewNode(node: WidgetNode, palette: WidgetPalette) {
 
 /** Example numbers for the preview before the app has saved a summary: clearly marked as an example. */
 object WidgetPreviewData {
+    /** Example places for the set-up preview of a rider with none saved yet (#755): clearly marked as an example. */
+    fun samplePlaces(context: android.content.Context): WidgetPlaces = WidgetPlaces(
+        enabled = true,
+        places = listOf(
+            WidgetPlace("example-1", context.getString(R.string.widget_example_home), io.github.nanunic9379.rideplan.profile.PlaceIcon.HOME.key),
+            WidgetPlace("example-2", context.getString(R.string.widget_example_work), io.github.nanunic9379.rideplan.profile.PlaceIcon.WORK.key),
+            WidgetPlace("example-3", context.getString(R.string.widget_example_garage), io.github.nanunic9379.rideplan.profile.PlaceIcon.GARAGE.key),
+        ),
+    )
+
     fun sample(today: Int, miles: Boolean, updatedAt: Long = 0): WidgetSummary = WidgetSummary(
         miles = miles,
         rideCount = 38,

@@ -39,12 +39,15 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.github.nanunic9379.rideplan.InternalEntry
 import io.github.nanunic9379.rideplan.R
 import io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes
+import io.github.nanunic9379.rideplan.ride.PlaceShortcut
 
 /**
  * The one RidePlan launcher widget (#643). It draws the summary the app saved ([WidgetStore]) and
@@ -88,7 +91,7 @@ class RidePlanWidget : GlanceAppWidget() {
         val now = System.currentTimeMillis()
         val today = ((now + localUtcOffsetMinutes(now) * 60_000L).floorDiv(86_400_000L)).toInt()
         val text = WidgetText(context, summary?.miles == true)
-        return Current(WidgetModels.build(text, context, config, summary, store.summaryAllowed, size, today, heightDp, insets = insets), config, summary)
+        return Current(WidgetModels.build(text, context, config, summary, store.summaryAllowed, size, today, heightDp, insets = insets, places = store.places()), config, summary)
     }
 
     private fun clickAction(context: Context, widgetId: Int, config: WidgetConfig?, summary: WidgetSummary?, needsSetup: Boolean) =
@@ -151,7 +154,7 @@ class RidePlanWidget : GlanceAppWidget() {
                 )
             }
             is WidgetNode.AddTile -> Box(
-                modifier = GlanceModifier.fillMaxWidth().height((if (node.compact) WidgetStyle.TILE_COMPACT_DP else WidgetStyle.TILE_DP).dp).background(palette.tile.glance()).cornerRadius(10.dp),
+                modifier = GlanceModifier.fillMaxWidth().height((node.heightDp ?: if (node.compact) WidgetStyle.TILE_COMPACT_DP else WidgetStyle.TILE_DP).dp).background(palette.tile.glance()).cornerRadius(if (node.heightDp != null && node.compact) (node.heightDp / 2).dp else if (node.heightDp != null) 14.dp else 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -159,6 +162,31 @@ class RidePlanWidget : GlanceAppWidget() {
                     Spacer(GlanceModifier.width(3.dp))
                     Text(node.label, maxLines = 1, style = TextStyle(color = palette.accent.glance(), fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Bold))
                 }
+            }
+            is WidgetNode.PlaceTile -> Box(
+                modifier = GlanceModifier.fillMaxWidth().height(node.heightDp.dp).background(palette.tile.glance()).cornerRadius(if (node.chip) (node.heightDp / 2).dp else 14.dp).padding(horizontal = if (node.chip) 10.dp else 8.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (node.chip) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(node.icon, palette.accent, WidgetStyle.PLACE_ICON_DP)
+                        Spacer(GlanceModifier.width(6.dp))
+                        Text(node.name, maxLines = 1, modifier = GlanceModifier.defaultWeight(), style = TextStyle(color = palette.text.glance(), fontSize = WidgetStyle.PLACE_SP.sp, fontWeight = FontWeight.Medium))
+                    }
+                } else {
+                    Column {
+                        Icon(node.icon, palette.accent, WidgetStyle.PLACE_ICON_DP)
+                        Text(node.name, maxLines = 1, modifier = GlanceModifier.fillMaxWidth(), style = TextStyle(color = palette.text.glance(), fontSize = WidgetStyle.PLACE_SP.sp, fontWeight = FontWeight.Medium))
+                    }
+                }
+            }
+            is WidgetNode.Tap -> {
+                val context = LocalContext.current
+                val intent = when (val target = node.target) {
+                    is WidgetTarget.Place -> WidgetIntents.goTo(context, target.placeId)
+                    WidgetTarget.PlacesPage -> WidgetIntents.places(context)
+                }
+                Box(modifier = GlanceModifier.fillMaxWidth().semantics { contentDescription = node.description }.clickable(actionStartActivity(intent))) { Node(node.child, palette) }
             }
             is WidgetNode.Line -> Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 node.icon?.let { Icon(it, palette.subtle, WidgetStyle.LABEL_ICON_DP); Spacer(GlanceModifier.width(4.dp)) }
@@ -255,6 +283,28 @@ object WidgetIntents {
     const val ACTION = "io.github.nanunic9379.rideplan.WIDGET_TAP"
     const val EXTRA_TARGET = "widget_target"
     const val EXTRA_RIDE_ID = "widget_ride_id"
+
+    /** The target of a tap on the "Add" tile or the empty state of the Places widget (#755). */
+    const val TARGET_PLACES = "places"
+
+    /**
+     * A tile of the Places widget (#755): the first widget tap that starts something. The intent goes through the
+     * non-exported entry activity, carries the place id only and nothing else: no name, no coordinates. The app looks the
+     * place up when it is tapped; a place deleted meanwhile is handled there. The address makes every tile its own
+     * pending intent.
+     */
+    fun goTo(context: Context, placeId: String): Intent =
+        InternalEntry.wrap(context, Intent())
+            .setAction(PlaceShortcut.ACTION)
+            .putExtra(PlaceShortcut.EXTRA_PLACE_ID, placeId)
+            .setData(Uri.Builder().scheme("rideplan-widget").authority("go").appendPath(placeId).build())
+
+    /** Opens the Saved places page, to add the first or one more place. */
+    fun places(context: Context): Intent =
+        InternalEntry.wrap(context, Intent())
+            .setAction(ACTION)
+            .putExtra(EXTRA_TARGET, TARGET_PLACES)
+            .setData(Uri.parse("rideplan-widget://places"))
 
     /** Goes through the non-exported entry activity: MainActivity ignores [ACTION] from anywhere else. */
     fun open(context: Context, widgetId: Int, tap: WidgetTap, nextRideId: String?): Intent =

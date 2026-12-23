@@ -145,7 +145,7 @@
     <string name="widget_catalog_replace">Remplacer la case %1$d par…</string>
     <string name="widget_catalog_full">Le widget garde jusqu’à %1$d cases. Retires-en une pour en ajouter une autre.</string>
     <string name="widget_catalog_add">Ajouter une donnée</string>
-    <string name="widget_catalog_note">~ indique une estimation. Les lieux n’apparaissent jamais sur l’écran d’accueil, seulement des distances, des dates et des nombres.</string>
+    <string name="widget_catalog_note">~ indique une estimation. Les chiffres montrent des dates et des distances ; les lieux enregistrés n’apparaissent que dans les tuiles Lieux, et vous pouvez masquer leurs noms.</string>
     <string name="widget_tap_title">Quand tu touches le widget</string>
     <string name="widget_options_title">Options</string>
     <string name="widget_hide_title">Masquer les données sensibles</string>
@@ -184,4 +184,27 @@
     <string name="widget_slot_next_ride_distance_short">Longueur</string>
     <string name="widget_slot_next_ride_day_short">Jour</string>
     <string name="widget_planned_ride_short">Prévue</string>
+    <string name="widget_preset_places">Lieux</string>
+    <string name="widget_preset_places_note">Vos lieux enregistrés en tuiles d’un appui. Un appui lance le trajet depuis votre position.</string>
+    <string name="widget_group_places">Lieux</string>
+    <string name="widget_slot_place_next">Prochain lieu enregistré</string>
+    <string name="widget_go_to">Aller à</string>
+    <string name="widget_go_to_place">Aller à %1$s</string>
+    <string name="widget_go_to_this_place">Aller à ce lieu</string>
+    <string name="widget_place_hidden">Lieu %1$d</string>
+    <string name="widget_places_empty">Aucun lieu enregistré.</string>
+    <string name="widget_places_add">Ajouter un lieu</string>
+    <string name="widget_places_add_short">Ajouter</string>
+    <string name="widget_places_off">Les lieux enregistrés sont désactivés dans les Réglages.</string>
+    <string name="widget_places_off_short">Lieux off</string>
+    <string name="widget_places_pending">Ouvrez RidePlan</string>
+    <string name="widget_slots_places">Le widget Lieux affiche vos lieux enregistrés dans l’ordre de la ligne Aller à. Choisissez Personnalisé pour mélanger lieux et chiffres.</string>
+    <string name="widget_hide_places_title">Masquer les noms des lieux</string>
+    <string name="widget_hide_places_note">Affiche une épingle et un numéro au lieu du nom. L’appui fonctionne toujours.</string>
+    <string name="widget_preview_sample_places">Lieux d’exemple : le widget affichera vos lieux enregistrés.</string>
+    <string name="widget_example_home">Maison</string>
+    <string name="widget_example_work">Travail</string>
+    <string name="widget_example_garage">Garage</string>
+    <string name="place_shortcut_deleted">Le lieu n’est plus enregistré</string>
+    <string name="place_shortcut_off">Désactivé dans les Réglages</string>
 </resources>
