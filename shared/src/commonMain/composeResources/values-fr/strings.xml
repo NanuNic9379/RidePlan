@@ -3654,4 +3654,15 @@
         <item quantity="other">%1$d groupes quittés</item>
     </plurals>
     <string name="whats_new_891_groups_leave">Groupes : appuyez longuement sur un groupe pour en choisir plusieurs et les quitter ensemble, avec Annuler juste après. La ligne Groupes de Vous indique maintenant combien de groupes vous avez, et la ligne Bientôt a disparu.</string>
+    <!-- Member card on the map (#863) -->
+    <string name="member_card_live">en direct, vu %1$s</string>
+    <string name="member_card_seen">vu %1$s</string>
+    <string name="member_card_area">zone approximative, vu %1$s</string>
+    <string name="member_card_go">Y aller</string>
+    <string name="member_card_open_group">Ouvrir le groupe</string>
+    <string name="member_card_area_note">Seule une zone approximative est partagée : l’itinéraire va donc à son centre.</string>
+    <string name="member_details_setting_title">Détails du membre au toucher</string>
+    <string name="member_details_setting_help">Touchez sur la carte un membre du groupe ou un compagnon de route pour voir qui c’est, la fraîcheur de sa position et sa distance, et pour planifier le chemin jusqu’à lui. L’ouvrir n’envoie rien à personne. Désactivé : les repères ne réagissent pas au toucher.</string>
+    <string name="settings_syn_member_details">membre, ami, repère, toucher, détails, y aller, itinéraire vers un ami, groupe, fiche</string>
+    <string name="whats_new_892_member_card">Touchez sur la carte un membre du groupe ou un ami : une fiche montre qui c’est, la fraîcheur de sa position et sa distance, avec Y aller pour planifier le chemin et Ouvrir le groupe. Rien n’est envoyé à personne. À désactiver dans Réglages, Personnes et confidentialité, Détails du membre au toucher.</string>
 </resources>

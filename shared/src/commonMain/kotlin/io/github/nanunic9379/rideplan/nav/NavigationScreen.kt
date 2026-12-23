@@ -371,6 +371,8 @@ fun NavigationScreen(
     /** Detours from the group route in the group menu (#407); the switch next to them calls [onGroupDetours]. */
     groupDetours: Boolean = true,
     onGroupDetours: (Boolean) -> Unit = {},
+    /** A tap on a rider on the map opens their card (#863). */
+    memberDetails: Boolean = true,
     /** "Stopped" and "fell behind" warnings (#200), shown and said; switches in the group menu. */
     groupWarnings: GroupWarningPrefs = GroupWarningPrefs(),
     onGroupWarnings: (GroupWarningPrefs) -> Unit = {},
@@ -614,6 +616,7 @@ fun NavigationScreen(
     var groupMenuOpen by remember { mutableStateOf(false) }
     var showSpeeds by remember(riderSpeeds) { mutableStateOf(riderSpeeds) }
     var showDetours by remember(groupDetours) { mutableStateOf(groupDetours) }
+    var tappedRider by remember { mutableStateOf<String?>(null) }
     var showFollow by remember(followLinks) { mutableStateOf(followLinks) }
     // Bluetooth between nearby bikes (#201): only for a ride with a group, while the switch is on
     // and the permissions are granted. Asked only when the rider turns it on.
@@ -650,7 +653,7 @@ fun NavigationScreen(
         ZtlLayer(ztl)
         AverageSpeedLayer(averageSpeed)
         SpeedCameraLayer(cameras)
-        friends?.let { FriendMarkerLayers(it.friends, glide = !session.saving) }
+        friends?.let { FriendMarkerLayers(it.friends, glide = !session.saving, onTap = if (memberDetails) ({ id -> tappedRider = id }) else null) }
     }
     // Follows the rider until the map is moved by hand or "Route" is tapped (#37).
     var follow by remember { mutableStateOf(true) }
@@ -904,6 +907,20 @@ fun NavigationScreen(
         } }
         // Over the map, not instead of it: voice, recording and the camera keep running.
         if (inPictureInPicture) PipNavigation(session)
+    }
+
+    // The card of a rider tapped on the map (#863). "Go there" is the detour of the group menu (#407), so it follows its switch.
+    val riderCard = io.github.nanunic9379.rideplan.live.MemberCard.find(tappedRider, friends?.friends.orEmpty()) { null }
+    if (riderCard != null && memberDetails) {
+        io.github.nanunic9379.rideplan.live.MemberCardSheet(
+            info = riderCard,
+            onGoThere = if (showDetours) ({
+                tappedRider = null
+                session.goToRider(riderCard.view.id, riderCard.view.nickname, io.github.nanunic9379.rideplan.live.MemberCard.routeTarget(riderCard.view))
+            }) else null,
+            onOpenGroup = null,
+            onDismiss = { tappedRider = null },
+        )
     }
 
     if (groupMenuOpen && (shareHub != null || friends != null)) {

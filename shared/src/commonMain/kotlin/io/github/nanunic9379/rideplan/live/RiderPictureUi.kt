@@ -62,13 +62,13 @@ fun rememberPictureBitmap(picture: RiderPicture?): ImageBitmap? =
  * text (#118).
  */
 @Composable
-fun RiderBadge(nickname: String, picture: RiderPicture?, size: Dp, modifier: Modifier = Modifier, faded: Boolean = false) {
+fun RiderBadge(nickname: String, picture: RiderPicture?, size: Dp, modifier: Modifier = Modifier, faded: Boolean = false, colorSeed: String = nickname) {
     val bitmap = rememberPictureBitmap(picture)
     val m = modifier.size(size).alpha(if (faded) 0.45f else 1f)
     if (bitmap != null) {
         Image(bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = m.clip(CircleShape))
     } else {
-        Surface(shape = CircleShape, color = riderColor(nickname), contentColor = Color.White, modifier = m) {
+        Surface(shape = CircleShape, color = riderColor(colorSeed), contentColor = Color.White, modifier = m) {
             Box(contentAlignment = Alignment.Center) {
                 val initials = riderInitials(nickname)
                 val style = if (initials.length > 1 && size < 56.dp) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge

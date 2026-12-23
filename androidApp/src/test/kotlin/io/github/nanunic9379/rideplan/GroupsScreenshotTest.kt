@@ -25,6 +25,7 @@ import io.github.nanunic9379.rideplan.live.GroupRenewPreview
 import io.github.nanunic9379.rideplan.live.GroupsEmptyPreview
 import io.github.nanunic9379.rideplan.live.GroupsListPreview
 import io.github.nanunic9379.rideplan.live.GroupsMapPreview
+import io.github.nanunic9379.rideplan.live.MemberCardPreview
 import io.github.nanunic9379.rideplan.live.RideGroupAttachedPreview
 import io.github.nanunic9379.rideplan.live.RideGroupOfferPreview
 import io.github.nanunic9379.rideplan.personal.GroupsSelectingPreview
@@ -67,6 +68,8 @@ abstract class GroupsScreenshotCases {
     @Test fun groupDetailSharing() = variants("groups-detail-sharing") { GroupDetailPreview(sharing = true) }
     @Test fun groupRenew() = variants("groups-renew") { GroupRenewPreview() }
     @Test fun groupsOnMap() = variants("groups-map") { GroupsMapPreview() }
+    @Test fun memberCard() = variants("member-card") { MemberCardPreview(area = false) }
+    @Test fun memberCardArea() = variants("member-card-area") { MemberCardPreview(area = true) }
     @Test fun rideGroupAttached() = variants("groups-ride-attached") { RideGroupAttachedPreview() }
     @Test fun rideGroupOffer() = variants("groups-ride-offer") { RideGroupOfferPreview() }
 
