@@ -462,6 +462,16 @@ data class AppSettings(
     val coldThresholdC: Int = 5,
     /** The ride counts as dark this many minutes before sunset: 0, 15 or 30 (#231). */
     val darkLeadMinutes: Int = 0,
+    /**
+     * "Long for one day: split it into days?" on the route preview (#885), when the riding time is
+     * above [suggestSplitHours] or the day would end after sunset. Off: the card never appears and
+     * the Days switch works as before.
+     */
+    val suggestSplit: Boolean = true,
+    /** Hours of riding a day above which a ride counts as long: 4 to 10, in half hours (#885). */
+    val suggestSplitHours: Double = 7.0,
+    /** Routes where the rider chose "Keep one day" (#885), by their route key, newest last. */
+    val splitKeptRoutes: List<String> = emptyList(),
     /** The sunset and cold hints as a banner under the turn arrow in navigation (#231). */
     val rideHints: Boolean = true,
     /** Each hint is also said once per ride, unless the voice is muted (#231). */
