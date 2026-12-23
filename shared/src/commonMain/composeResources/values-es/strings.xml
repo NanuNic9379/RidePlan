@@ -2909,8 +2909,8 @@
     </plurals>
     <!-- Avisos del estado de la carretera (#732, #733, #735) -->
     <string name="report_button_desc">Avisar de un problema en la carretera aquí</string>
-    <string name="report_picker_title">Avisado. ¿Qué es?</string>
-    <string name="report_picker_hint">Opcional: toca una categoría o ignóralo. Se cierra solo en 5 s.</string>
+    <string name="report_picker_title">¿Qué es?</string>
+    <string name="report_picker_hint">Toca una categoría para guardar el aviso. Se cierra en 5 s sin guardar.</string>
     <string name="report_cat_pothole">Bache</string>
     <string name="report_cat_loose">Gravilla / material suelto</string>
     <string name="report_cat_asphalt">Asfalto dañado</string>

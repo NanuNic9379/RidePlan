@@ -2909,8 +2909,8 @@
     </plurals>
     <!-- Signalements de l’état de la route (#732, #733, #735) -->
     <string name="report_button_desc">Signaler un problème sur la route ici</string>
-    <string name="report_picker_title">Signalé. De quoi s’agit-il ?</string>
-    <string name="report_picker_hint">Facultatif : touche une catégorie ou ignore. Se ferme tout seul en 5 s.</string>
+    <string name="report_picker_title">De quoi s’agit-il ?</string>
+    <string name="report_picker_hint">Touche une catégorie pour enregistrer le signalement. Se ferme en 5 s sans enregistrer.</string>
     <string name="report_cat_pothole">Nid-de-poule</string>
     <string name="report_cat_loose">Gravillons / matériau meuble</string>
     <string name="report_cat_asphalt">Asphalte abîmé</string>
