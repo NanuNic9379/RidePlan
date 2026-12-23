@@ -50,7 +50,8 @@ class RoadConditionStore(
         val replaced = conditions.filter { o -> fresh.any { it.id == o.id } }
         val kept = conditions.filter { o -> fresh.none { it.id == o.id } }
         val over = kept.size + fresh.size - MAX_STORED
-        val evicted = if (over > 0) kept.filter { !it.status.isLive }.sortedBy { it.finishedAt ?: it.createdAt }.take(over) else emptyList()
+        val t = now()
+        val evicted = if (over > 0) kept.filter { !it.isLive(t) }.sortedBy { it.finishedAt ?: it.createdAt }.take(over) else emptyList()
         val room = MAX_STORED - (kept.size - evicted.size)
         val added = fresh.take(room.coerceAtLeast(0))
         if (added.isEmpty() && evicted.isEmpty()) return Placed(emptyList(), emptyList(), replaced)
@@ -76,7 +77,7 @@ class RoadConditionStore(
     fun removeAll(ids: Set<String>) = change { list -> list.filter { it.id !in ids } }
 
     /** Live reports at the moment of the call. */
-    fun live(): List<RoadCondition> = conditions.filter { it.isLive(now()) }
+    fun live(): List<RoadCondition> = RoadCondition.liveAt(conditions, now())
 
     /**
      * Housekeeping: live reports past their expiry become EXPIRED; finished ones (resolved or

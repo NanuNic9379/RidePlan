@@ -51,7 +51,7 @@ object RoadConditionsAlong {
      */
     fun match(line: List<LatLon>, conditions: List<RoadCondition>, nowMs: Long, totalKm: Double? = null): List<ConditionOnRide> {
         if (line.size < 2 || conditions.isEmpty()) return emptyList()
-        val live = conditions.filter { it.isLive(nowMs) }
+        val live = RoadCondition.liveAt(conditions, nowMs)
         if (live.isEmpty()) return emptyList()
         val geo = FuelAlong.Geometry(line, totalKm)
         val grid = FuelAlong.SegmentGrid(line)

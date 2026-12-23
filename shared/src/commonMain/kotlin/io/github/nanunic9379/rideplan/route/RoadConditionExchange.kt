@@ -128,7 +128,7 @@ object RoadConditionExchange {
         val exportedAt = (root["exportedAt"] as? JsonPrimitive)?.contentOrNull?.toLongOrNull()
 
         val localIds = local.mapTo(HashSet()) { it.id }
-        val localLive = local.filter { it.isLive(nowMs) }
+        val localLive = RoadCondition.liveAt(local, nowMs)
         val accepted = ArrayList<RoadCondition>()
         val acceptedIds = HashSet<String>()
         var duplicates = 0
@@ -143,7 +143,7 @@ object RoadConditionExchange {
             accepted += imported(c, nowMs)
         }
         // The cap: finished reports on the phone make room first, as in the normal housekeeping.
-        val finished = local.count { !it.status.isLive }
+        val finished = local.count { !it.isLive(nowMs) }
         val room = (maxStored - local.size + finished).coerceAtLeast(0)
         val toAdd = accepted.take(room)
         return ImportParse.Ready(

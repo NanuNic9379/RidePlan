@@ -165,7 +165,7 @@ object WidgetSummaries {
 
     /**
      * The ride's name only when it cannot give a place away: it is the rider's own text, not made
-     * of a town of the ride, and the ride does not start or end in a private zone. Otherwise the
+     * of a town of the ride, and none of its stops is in a private zone. Otherwise the
      * widget says "Planned ride".
      */
     internal fun safeName(ride: SavedRide, data: ProfileData): String? {
@@ -173,10 +173,7 @@ object WidgetSummaries {
         val lower = name.lowercase()
         val places = listOfNotNull(ride.startPlace, ride.endPlace).map { it.lowercase() }.filter { it.isNotBlank() }
         if (places.any { it in lower }) return null
-        if (ride.stops.isNotEmpty() && listOf(ride.stops.first(), ride.stops.last()).any { stop ->
-                data.privateZones.any { it.contains(io.github.nanunic9379.rideplan.ride.LatLon(stop.lat, stop.lon)) }
-            }
-        ) return null
+        if (ride.stops.any { io.github.nanunic9379.rideplan.ride.ShareScrub.inside(it.lat, it.lon, data.privateZones) }) return null
         // Names made by the app from the two ends ("Milano - Como") are never shown.
         if (name.contains(" - ") || name.contains("→")) return null
         return name.take(MAX_NAME)
