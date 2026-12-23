@@ -147,7 +147,7 @@ class WidgetModelTest {
     @Test
     fun `values come out in the language of the phone`() {
         val shown = all(build(WidgetConfig.of(WidgetPreset.LAST_RIDE), sample))
-        assertTrue(shown.toString(), shown.containsAll(listOf("86.2 km", "2 h 05", "212\u00A0km")))
+        assertTrue(shown.toString(), shown.containsAll(listOf("86.2 km", "2\u00A0h 05", "212\u00A0km")))
         val bike = all(build(WidgetConfig.of(WidgetPreset.BIKE), sample))
         assertTrue(bike.toString(), bike.containsAll(listOf("~12480\u00A0km", "~520\u00A0km")))
     }
