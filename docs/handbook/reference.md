@@ -46,7 +46,7 @@
 - No signed iPhone app; the iPhone CI job is paused and the iPhone routing engine is not wired.
 - Nostr is optional: publishing, following and encrypted group live positions work; finding rides
   from the community is still planned.
-- Field comparison of curves with Kurviger is open (#75); a v1.0 field-test on a real phone is open (#63).
+- Field comparison of curves with Kurviger is open (#75); the two-week release-candidate field ride before v1.0 is open (#792).
 - Data-source licence and terms review (#180), a full release and maintenance guide (#181) and a refresh of
   older design notes (#119) are tracked separately. The older design notes are kept as history: for how the
   app is built and released, trust the code, the README and the workflow files.

@@ -141,7 +141,7 @@ minuti, il consumo all'ora.
 
 ## Limiti noti
 
-- È software in beta. I criteri per la versione v1.0 sono in [RELEASES.md](../RELEASES.md).
+- È software in beta. La versione v1.0 è prevista per il 15 marzo 2027; i criteri sono in [RELEASES.md](../RELEASES.md).
 - Solo Android. Nessuna app per iPhone firmata.
 - I dati stradali offline esistono solo per le aree configurate e costruite finora (Italia e Alpi): fuori
   da queste un giro non si può calcolare offline. Le [Release](https://github.com/NanuNic9379/RidePlan/releases)
