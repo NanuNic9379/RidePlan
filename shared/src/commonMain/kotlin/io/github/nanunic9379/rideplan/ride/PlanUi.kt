@@ -61,6 +61,8 @@ import io.github.nanunic9379.rideplan.resources.plan_search_next
 import io.github.nanunic9379.rideplan.resources.plan_search_offline_none
 import io.github.nanunic9379.rideplan.resources.place_kind_castle
 import io.github.nanunic9379.rideplan.resources.place_kind_city
+import io.github.nanunic9379.rideplan.resources.place_kind_country
+import io.github.nanunic9379.rideplan.resources.place_kind_region
 import io.github.nanunic9379.rideplan.resources.place_kind_hamlet
 import io.github.nanunic9379.rideplan.resources.place_kind_lake
 import io.github.nanunic9379.rideplan.resources.place_kind_pass
@@ -329,6 +331,8 @@ private fun placeDetail(place: PlaceResult): String? {
     val label = stringResource(
         when (kind) {
             PlaceKind.CITY -> Res.string.place_kind_city
+            PlaceKind.COUNTRY -> Res.string.place_kind_country
+            PlaceKind.REGION -> Res.string.place_kind_region
             PlaceKind.TOWN -> Res.string.place_kind_town
             PlaceKind.VILLAGE -> Res.string.place_kind_village
             PlaceKind.HAMLET -> Res.string.place_kind_hamlet

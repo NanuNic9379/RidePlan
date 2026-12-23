@@ -98,7 +98,7 @@ python3 data/valhalla_version.py --check
 The world place index (`places-world.tsv.gz`, GeoNames, #90) is built by its own workflow,
 `places-world.yml` (manual run, then the 5th of each month at 04:00 UTC), and published with
 `world.json` on the `places-data` branch. It does not depend on any area build. Run it once after
-merging; check the size in the job log (about 3.5 MB, the cap is 20 MB) and that `world.json`
+merging; check the size in the job log (about 11.0 MB, the cap is 20 MB; it needs the 420 MB `allCountries` dump) and that `world.json`
 exists on the branch.
 
 The scheduled workflows run monthly on the first day at 02:00 UTC for Italy and 03:00 UTC for

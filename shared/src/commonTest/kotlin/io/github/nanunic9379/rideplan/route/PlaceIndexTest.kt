@@ -137,6 +137,11 @@ class PlaceIndexTest {
         59.32938	18.06871	city		Stockholm|Stoccolma|Estocolmo
         41.15	16.78	town		Modugno
         46.4669	10.3704	town		Bormio
+        46.53333	10.45	pass	2758	Passo dello Stelvio|Stilfser Joch|Stelvio Pass
+        43.41667	11.0	region		Toscana|Tuscany|Toskana
+        45.4	10.9	town		Toscana Nuova
+        62.0	15.0	country		Sverige|Sweden|Svezia
+        1.0	1.0	galaxy		Future kind
     """.trimIndent()
 
     private class Found(val hits: List<PlaceIndex.Hit>, val indexed: Boolean)
@@ -196,5 +201,36 @@ class PlaceIndexTest {
         assertNull(PlaceIndexFile.world("""{"file":"../x.tsv.gz","bytes":10,"sha256":"$sha"}"""))
         assertNull(PlaceIndexFile.world("""{"file":"places-world.tsv.gz","bytes":10,"sha256":"short"}"""))
         assertNull(PlaceIndexFile.world("not json"))
+    }
+
+    @Test
+    fun aPassIsFoundByItsLocalAndItsEnglishName() {
+        assertEquals(PlaceKind.PASS, sources("passo dello stelvio").hits.first().kind)
+        // The generic word typed last is dropped when nothing matches as typed.
+        val loose = sources("stelvio pass", areas = emptyList(), world = world.replace("|Stelvio Pass", ""))
+        assertEquals("Passo dello Stelvio", loose.hits.single().name)
+        assertEquals(2758, loose.hits.single().ele)
+    }
+
+    @Test
+    fun aRegionIsFoundByAnyLanguageAndBeatsATownOfSimilarName() {
+        assertEquals(listOf(PlaceKind.REGION, PlaceKind.TOWN), sources("toscana", areas = emptyList()).hits.map { it.kind })
+        assertEquals("Tuscany (Toscana)", sources("tuscany").hits.first().name)
+        assertEquals(PlaceKind.REGION, sources("toskana").hits.first().kind)
+    }
+
+    @Test
+    fun aCountryIsFoundByItsItalianName() {
+        val hit = sources("svezia").hits.single()
+        assertEquals(PlaceKind.COUNTRY, hit.kind)
+        assertEquals("Svezia (Sverige)", hit.name)
+        assertEquals(LatLon(62.0, 15.0), hit.point)
+    }
+
+    @Test
+    fun aKindThisVersionDoesNotKnowIsSkippedNotAnError() {
+        val found = sources("future")
+        assertTrue(found.hits.isEmpty())
+        assertTrue(found.indexed)
     }
 }
