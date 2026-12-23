@@ -712,8 +712,8 @@ private fun MapScreen(
     navigation: NavigationPlatform? = null,
     /** Explore with the bottom bar under the map: it already keeps clear of the system bar. */
     tabs: Boolean,
-    openPhotoUrl: ((String) -> Unit)? = null,
-    photoSpotPhotos: io.github.nanunic9379.rideplan.personal.PhotoSpotPhotos? = null,
+    openPhotoUrl: ((String) -> Unit)?,
+    photoSpotPhotos: io.github.nanunic9379.rideplan.personal.PhotoSpotPhotos?,
     resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
     /** The app theme: the map uses it only when it cannot tell day from night. */
     appDark: Boolean = false,

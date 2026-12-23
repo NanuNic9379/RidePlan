@@ -103,4 +103,27 @@ class PhotoSpotTest {
         assertTrue(withPhotographer.settings.photographerSpots)
         assertFalse(withPhotographer.settings.photoSpots)
     }
+
+    @Test
+    fun editingASpotToTheOtherKindShowsItsLayer() {
+        // #844: a photographer spot turned into a photo place while that layer is off was saved but never drawn.
+        val before = data(spot("a", PhotoSpotKind.PHOTOGRAPHER)).let { it.copy(settings = it.settings.copy(photoSpots = false)) }
+        val edited = spot("a", PhotoSpotKind.PHOTO, url = "https://example.org/a.jpg")
+        assertTrue(before.savePhotoSpot(edited).visiblePhotoSpots().isEmpty())
+        assertEquals(listOf("a"), before.savePhotoSpotAndShow(edited).visiblePhotoSpots().map { it.id })
+    }
+
+    @Test
+    fun switchingASpotOnShowsItsLayer() {
+        val off = data(spot("a", PhotoSpotKind.PHOTOGRAPHER).copy(enabled = false)).let { it.copy(settings = it.settings.copy(photographerSpots = false)) }
+        val on = off.savePhotoSpotAndShow(off.photoSpots.first().copy(enabled = true))
+        assertEquals(listOf("a"), on.visiblePhotoSpots().map { it.id })
+    }
+
+    @Test
+    fun savingASwitchedOffSpotLeavesLayersAlone() {
+        val off = data().let { it.copy(settings = it.settings.copy(photoSpots = false, photographerSpots = false)) }
+        val saved = off.savePhotoSpotAndShow(spot("a", PhotoSpotKind.PHOTOGRAPHER).copy(enabled = false))
+        assertFalse(saved.settings.photographerSpots)
+    }
 }
