@@ -357,7 +357,7 @@ internal fun WidgetPreview(model: WidgetModel, size: WidgetSize) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.widget_preview_title, size.name.removePrefix("S").lowercase()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box(
-            Modifier.width(w.dp).height(h.dp).clip(RoundedCornerShape(20.dp)).background(palette.surface.compose(context)).padding(WidgetStyle.PADDING_DP.dp),
+            Modifier.width(w.dp).height(h.dp).clip(RoundedCornerShape(WidgetInsets.DEFAULT.cornerDp.dp)).background(palette.surface.compose(context)).padding(horizontal = WidgetInsets.DEFAULT.horizontalDp.dp, vertical = WidgetInsets.DEFAULT.forHeight(h).verticalDp.dp),
             contentAlignment = Alignment.TopStart,
         ) {
             PreviewNode(model.root, palette)
