@@ -71,6 +71,7 @@ import io.github.nanunic9379.rideplan.resources.track_mode_title
 import io.github.nanunic9379.rideplan.resources.track_session_running
 import io.github.nanunic9379.rideplan.resources.track_sessions_title
 import io.github.nanunic9379.rideplan.resources.update_auto_title
+import io.github.nanunic9379.rideplan.resources.ride_plan_title
 import io.github.nanunic9379.rideplan.resources.settings_planning_costs
 import io.github.nanunic9379.rideplan.resources.settings_planning_routes
 import io.github.nanunic9379.rideplan.resources.settings_riding_screen
@@ -918,6 +919,26 @@ private fun PlanningSettings(store: ProfileStore) {
             checked = s.rideHintsVoice,
             enabled = s.rideHints,
             onChecked = { v -> store.editSettings { copy(rideHintsVoice = v) } },
+        )
+    }
+    // The Ride plan (fuel part): stops suggested when a ride is longer than the range, and the old price chips.
+    SettingGroup(stringResource(Res.string.ride_plan_title)) {
+        SettingRow(
+            SettingEntries.SuggestDays,
+            checked = s.suggestSplit,
+            onChecked = { v -> store.editSettings { copy(suggestSplit = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.SuggestFuelStops,
+            checked = s.suggestFuelStops,
+            onChecked = { v -> store.editSettings { copy(suggestFuelStops = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.ShowAllStations,
+            checked = s.showAllStations,
+            onChecked = { v -> store.editSettings { copy(showAllStations = v) } },
         )
     }
     SettingGroup(stringResource(Res.string.settings_planning_costs)) {

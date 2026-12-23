@@ -121,3 +121,47 @@ private fun chip(
         },
     )
 }
+
+/**
+ * GeoJSON of the planned fuel stops (Ride plan): one point for each, "l" its letter (A, B, C), "s" its slot in the plan
+ * (what a tap gives back).
+ */
+internal fun plannedStopsJson(stops: List<io.github.nanunic9379.rideplan.route.FuelStopPlan>): String {
+    if (stops.isEmpty()) return """{"type":"FeatureCollection","features":[]}"""
+    return stops.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { s ->
+        val p = s.station.station.station.point
+        """{"type":"Feature","properties":{"s":${s.slot},"l":"${s.letter}"},"geometry":{"type":"Point","coordinates":[${p.lon},${p.lat}]}}"""
+    }
+}
+
+private val LetterFill = Color(0xFFFFD27A)
+private val LetterInk = Color(0xFF241A12)
+
+/** The planned fuel stops on the route preview: an amber marker with its letter. A tap gives the slot to [onTap]. */
+@Composable
+internal fun PlannedFuelLayers(json: String, onTap: (Int) -> Unit) {
+    val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
+    CircleLayer(
+        id = "planned-fuel-markers",
+        source = source,
+        color = const(LetterFill),
+        radius = const(13.dp),
+        strokeColor = const(LetterInk),
+        strokeWidth = const(2.dp),
+    )
+    SymbolLayer(
+        id = "planned-fuel-letters",
+        source = source,
+        textField = format(span(feature["l"].asString())),
+        textFont = const(listOf("Noto Sans Regular")),
+        textSize = const(14.sp),
+        textColor = const(LetterInk),
+        textAllowOverlap = const(true),
+        textIgnorePlacement = const(true),
+        hitPadding = 10.dp,
+        onClick = { features ->
+            val tapped = features.firstOrNull()?.properties?.get("s")?.jsonPrimitive?.intOrNull
+            if (tapped == null) ClickResult.Pass else { onTap(tapped); ClickResult.Consume }
+        },
+    )
+}

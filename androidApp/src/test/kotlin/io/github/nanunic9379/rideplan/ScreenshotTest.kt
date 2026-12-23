@@ -50,6 +50,12 @@ import androidx.compose.ui.graphics.Color
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.nav.CheapFuelHintPreview
 import io.github.nanunic9379.rideplan.nav.RideDisplayCheapFuelPreview
+import io.github.nanunic9379.rideplan.nav.PlannedFuelHintPreview
+import io.github.nanunic9379.rideplan.nav.RideDisplayPlannedFuelPreview
+import io.github.nanunic9379.rideplan.ride.RidePlanCardPreview
+import io.github.nanunic9379.rideplan.ride.RidePlanFuelOnlyPreview
+import io.github.nanunic9379.rideplan.ride.RidePlanSheetPreview
+import io.github.nanunic9379.rideplan.ride.FuelStopDetailPreview
 import io.github.nanunic9379.rideplan.ride.CheapFuelNoDataPreview
 import io.github.nanunic9379.rideplan.ride.CheapFuelOldPreview
 import io.github.nanunic9379.rideplan.ride.CheapFuelSheetPreview
@@ -360,6 +366,25 @@ abstract class ScreenshotCases {
 
     @Test
     fun cheapFuelRideDisplay() = variants("cheap-fuel-ride-display") { RideDisplayCheapFuelPreview() }
+
+    // Ride plan: the card, the plan sheet, a fuel stop's why, and the planned stop in navigation.
+    @Test
+    fun ridePlanCard() = variants("ride-plan-card") { RidePlanCardPreview() }
+
+    @Test
+    fun ridePlanFuelOnly() = variants("ride-plan-fuel-only") { RidePlanFuelOnlyPreview() }
+
+    @Test
+    fun ridePlanSheet() = variants("ride-plan-sheet") { RidePlanSheetPreview() }
+
+    @Test
+    fun ridePlanStopDetail() = variants("ride-plan-stop-detail") { FuelStopDetailPreview() }
+
+    @Test
+    fun ridePlanNavHint() = variants("ride-plan-nav-hint") { PlannedFuelHintPreview() }
+
+    @Test
+    fun ridePlanRideDisplay() = variants("ride-plan-ride-display") { RideDisplayPlannedFuelPreview() }
 
     // Road condition (#736, #737): the list in the ride sheet and the two details.
     @Test
