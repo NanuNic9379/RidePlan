@@ -76,12 +76,12 @@ private fun examplePlanned(): PlannedDays {
     val ride = Ride(null, emptyList(), listOf(Stop("Modugno", LatLon(41.1, 16.8)), Stop("Albino", LatLon(45.8, 9.8))), Ride.Source.PLANNED)
     val first = DayEndReason(
         1, DayEndReason.Daylight(15 * 60 + 30, 17 * 60 + 2, 92, 45),
-        DayEndReason.Fuel(42.0, "Termoli", 238.0, 131.0), null, DayEndReason.Pace(6, 5.6 * 3600, 5.28 * 3600),
+        DayEndReason.Fuel(125.0, "Termoli", 238.0, 131.0), null, DayEndReason.Pace(6, 335 * 60.0, 316 * 60.0),
         listOf(ShiftNote.ColdStartLater(1, 2, 60, 10 * 60, 38.0, 3.0, 8 * 60 + 40)),
     )
     val days = listOf(
         exampleDay(1, place("Modugno", 0.0, 0), place("Pescara", 405.0), 0.0, 405.0, 5 * 3600.0 + 16 * 60, 15 * 60 + 30, 17 * 60 + 2, first, listOf(
-            DayMoves.Candidate(null, null, 372.0, false, town = "Termoli", point = LatLon(42.0, 15.0), insertAt = 1),
+            DayMoves.Candidate(null, null, 372.0, false, town = "Vasto", point = LatLon(42.1, 14.7), insertAt = 1),
             DayMoves.Candidate(null, null, 405.0, true, town = "Pescara", point = LatLon(42.4, 14.2), insertAt = 1),
             DayMoves.Candidate(1, "Albergo Sole, Francavilla", 431.0, false, town = "Francavilla al Mare"),
         )),
