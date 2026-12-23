@@ -87,6 +87,9 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_now_playing
 import io.github.nanunic9379.rideplan.resources.settings_syn_photo_spots
 import io.github.nanunic9379.rideplan.resources.settings_syn_pip
 import io.github.nanunic9379.rideplan.resources.settings_syn_room_share
+import io.github.nanunic9379.rideplan.resources.settings_syn_launcher_shortcuts
+import io.github.nanunic9379.rideplan.resources.launcher_shortcuts_text
+import io.github.nanunic9379.rideplan.resources.launcher_shortcuts_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_widget_hide
 import io.github.nanunic9379.rideplan.resources.settings_syn_widget_summary
 import io.github.nanunic9379.rideplan.resources.room_share_setting_help
@@ -328,6 +331,11 @@ object SettingEntries {
         toggle = switchOf({ it.widgetHideSensitive }) { copy(widgetHideSensitive = it) },
         available = { it?.homeWidgets != null },
     )
+    val LauncherShortcuts = SettingEntry(
+        "launcher_shortcuts", SettingsSection.PEOPLE, Res.string.launcher_shortcuts_title, Res.string.launcher_shortcuts_text, Res.string.settings_syn_launcher_shortcuts,
+        toggle = switchOf({ it.launcherShortcuts }) { copy(launcherShortcuts = it) },
+        available = { it?.placeShortcuts != null },
+    )
     val RoomShare = SettingEntry(
         "room_share", SettingsSection.PEOPLE, Res.string.room_share_setting_title, Res.string.room_share_setting_help, Res.string.settings_syn_room_share,
         available = { it?.roomShare != null },
@@ -343,7 +351,7 @@ object SettingEntries {
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
-        RoomShare, WidgetSummary, WidgetHide, Privacy, Nostr, Moderation,
+        RoomShare, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,
     )
 }
 

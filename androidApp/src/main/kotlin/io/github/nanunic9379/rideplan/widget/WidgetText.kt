@@ -66,6 +66,7 @@ class WidgetText(
             WidgetSlot.NEXT_RIDE_NAME -> R.string.widget_slot_next_ride_name
             WidgetSlot.NEXT_RIDE_DISTANCE -> R.string.widget_slot_next_ride_distance
             WidgetSlot.NEXT_RIDE_DAY -> R.string.widget_slot_next_ride_day
+            WidgetSlot.PLACE_NEXT -> R.string.widget_slot_place_next
             null -> R.string.widget_slot_unknown
         }
 
@@ -77,6 +78,7 @@ class WidgetText(
             WidgetSlotGroup.BIKE -> R.string.widget_group_bike
             WidgetSlotGroup.FUEL -> R.string.widget_group_fuel
             WidgetSlotGroup.NEXT_RIDE -> R.string.widget_group_next_ride
+            WidgetSlotGroup.PLACES -> R.string.widget_group_places
         },
     )
 
@@ -88,6 +90,7 @@ class WidgetText(
             WidgetPreset.BIKE -> R.string.widget_preset_bike
             WidgetPreset.FUEL -> R.string.widget_preset_fuel
             WidgetPreset.CUSTOM -> R.string.widget_preset_custom
+            WidgetPreset.PLACES -> R.string.widget_preset_places
         },
     )
 
@@ -99,6 +102,7 @@ class WidgetText(
             WidgetPreset.BIKE -> R.string.widget_preset_bike_note
             WidgetPreset.FUEL -> R.string.widget_preset_fuel_note
             WidgetPreset.CUSTOM -> R.string.widget_preset_custom_note
+            WidgetPreset.PLACES -> R.string.widget_preset_places_note
         },
     )
 

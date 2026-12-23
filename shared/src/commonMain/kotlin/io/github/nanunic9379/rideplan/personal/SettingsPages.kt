@@ -1076,6 +1076,15 @@ private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform
             )
             SettingDivider()
         }
+        // Launcher shortcuts to the first saved places (#755): off until turned on, since some launchers index their names.
+        if (platform?.placeShortcuts != null) {
+            SettingRow(
+                SettingEntries.LauncherShortcuts,
+                checked = s.launcherShortcuts,
+                onChecked = { v -> store.editSettings { copy(launcherShortcuts = v) } },
+            )
+            SettingDivider()
+        }
         SettingRow(SettingEntries.Privacy, onClick = { rides.open(Dest.Privacy) })
         platform?.nostr?.let {
             SettingDivider()

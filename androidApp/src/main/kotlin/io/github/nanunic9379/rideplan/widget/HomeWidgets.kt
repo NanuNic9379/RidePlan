@@ -61,7 +61,19 @@ object HomeWidgets {
                 changed = true
             }
         }
+        if (syncPlaces(context, store, data, force)) changed = true
         if (changed) RidePlanWidget.refresh(context)
+    }
+
+    /**
+     * Saves the places the "Go to" tiles read (#755): the names, pins and ids, never the coordinates. They depend on the
+     * "Go to" switch (Saved places on the map), not on the widget summary; with no widget placed nothing is kept.
+     */
+    private fun syncPlaces(context: Context, store: WidgetStore, data: io.github.nanunic9379.rideplan.profile.ProfileData, force: Boolean): Boolean {
+        val wanted = if (force || placed(context) > 0) WidgetPlaces.from(data) else null
+        if (store.savedPlacesText() == wanted?.encode()) return false
+        store.savePlaces(wanted)
+        return true
     }
 
     /** How many RidePlan widgets are on the home screen. */

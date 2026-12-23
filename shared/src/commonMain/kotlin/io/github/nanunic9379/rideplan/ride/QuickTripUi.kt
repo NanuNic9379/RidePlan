@@ -37,7 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,6 +62,7 @@ import io.github.nanunic9379.rideplan.resources.quick_download_size
 import io.github.nanunic9379.rideplan.resources.quick_downloading_detail
 import io.github.nanunic9379.rideplan.resources.quick_downloading_title
 import io.github.nanunic9379.rideplan.resources.quick_failed_title
+import io.github.nanunic9379.rideplan.resources.quick_guard_text
 import io.github.nanunic9379.rideplan.resources.quick_locating
 import io.github.nanunic9379.rideplan.resources.quick_missing_manual
 import io.github.nanunic9379.rideplan.resources.quick_missing_title
@@ -368,6 +371,10 @@ fun QuickTripHost(
     var noGps by remember { mutableStateOf(false) }
     // The rider touched the mode: the road waits for "Start" even if Fast is picked again.
     var chose by remember { mutableStateOf(false) }
+    // Asked from a widget or a shortcut (#755): a ready trip waits behind a Cancel strip, unless the rider already waited on the sheet.
+    var external by remember { mutableStateOf(false) }
+    var waited by remember { mutableStateOf(false) }
+    var guarding by remember { mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     fun begin(target: SavedPlace) {
@@ -399,7 +406,12 @@ fun QuickTripHost(
     LaunchedEffect(request) {
         val target = request ?: return@LaunchedEffect
         rides.quickRequest = null
+        val outside = rides.quickFromOutside
+        rides.quickFromOutside = false
         if (rides.plan != null || rides.ride != null || rides.navigating) return@LaunchedEffect
+        external = outside
+        waited = false
+        guarding = false
         rides.quickOrigin = rides.page
         begin(target)
     }
@@ -409,9 +421,14 @@ fun QuickTripHost(
     val mode = QuickTripFlow.modeOf(rides.options)
     val onRoad = rides.quickTrip && rides.plan != null && !rides.navigating
 
-    // The road is ready and nothing is left to choose: straight to the Ride Display.
+    LaunchedEffect(step) { if (QuickTripFlow.waits(step)) waited = true }
+    // The road is ready and nothing is left to choose: straight to the Ride Display (after the Cancel strip when asked from outside).
     LaunchedEffect(step, mode, onRoad, chose) {
         if (onRoad && QuickTripFlow.startsAtOnce(step, mode, chose)) {
+            if (QuickTripFlow.guards(external, waited)) {
+                guarding = true
+                try { delay(QuickTripFlow.GUARD_MS) } finally { guarding = false }
+            }
             place = null
             rides.finishPlan(target.name)
             rides.navigating = true
@@ -428,6 +445,10 @@ fun QuickTripHost(
         if (!rides.quickTrip && !locating && !noGps) place = null
     }
 
+    if (guarding) {
+        Box(modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) { QuickTripGuard(target, ::leave) }
+        return
+    }
     val view: QuickTripView? = when {
         locating -> QuickTripView.Locating
         noGps -> QuickTripView.NoGps
@@ -468,8 +489,45 @@ fun QuickTripHost(
 
 private const val SLOW_MS = 700L
 
+/**
+ * The strip of a trip asked from a widget or a launcher shortcut (#755): "Starting trip to Home" with Cancel, for
+ * [QuickTripFlow.GUARD_MS] before the Ride Display opens, so a tap in a pocket can be undone.
+ */
+@Composable
+fun QuickTripGuard(place: SavedPlace, onCancel: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 14.dp),
+        shape = Radius.Control,
+        color = MaterialTheme.colorScheme.inverseSurface,
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        shadowElevation = 6.dp,
+    ) {
+        Row(Modifier.heightIn(min = Touch.Min).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(Res.string.quick_guard_text, place.name),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            androidx.compose.material3.TextButton(
+                onClick = onCancel,
+                modifier = Modifier.heightIn(min = Touch.Min),
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.inversePrimary),
+            ) { Text(stringResource(Res.string.route_cancel), style = MaterialTheme.typography.labelLarge) }
+        }
+    }
+}
+
 /** What "Go to" does with a saved place from any page: the host takes it from here (#170). */
 fun RideScreenState.goTo(place: SavedPlace) {
+    quickFromOutside = false
+    quickRequest = place
+}
+
+/** The same, asked from a widget tile or a launcher shortcut (#755): the trip waits behind the Cancel strip. */
+fun RideScreenState.goToFromOutside(place: SavedPlace) {
+    quickFromOutside = true
     quickRequest = place
 }
 

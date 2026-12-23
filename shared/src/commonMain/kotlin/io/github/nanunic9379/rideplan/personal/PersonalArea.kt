@@ -116,7 +116,7 @@ fun PersonalArea(
                     is Dest.OutingDetail -> OutingDetailPage(store, rides, top.rideId, top.day, top.section, platform?.rideReport)
                     is Dest.Curve ->CurveSheetPage(store, rides, top.rideId, top.day, top.number)
                     Dest.Zones -> ZonesPage(store, rides)
-                    Dest.Places -> PlacesPage(store, rides, navigation, searchPlaces)
+                    Dest.Places -> PlacesPage(store, rides, navigation, searchPlaces, platform?.placeShortcuts)
                     Dest.PhotoSpots -> PhotoSpotsPage(store, rides, platform?.openUrl, platform?.nostr, importActions?.shareText, platform?.photoSpotPhotos)
                     Dest.Privacy -> PrivacyPage(store, rides, backup, platform)
                     Dest.DeleteAll -> DeleteAllPage(store, rides, backup, platform)

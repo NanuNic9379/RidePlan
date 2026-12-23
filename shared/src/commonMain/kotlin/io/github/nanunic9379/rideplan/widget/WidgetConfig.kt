@@ -16,6 +16,12 @@ enum class WidgetPreset(val id: String, val slots: List<WidgetSlot>, val tap: Wi
     /** Range, fuel and cost of the next ride and whether it needs a stop (#695): numbers only, no places. */
     FUEL("fuel", listOf(WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.GARAGE),
 
+    /**
+     * "Go to" tiles (#755): the saved places in the order of the Home row, one tap each. The slots only mark
+     * how many tiles a taller widget may show; which place each one is comes from [WidgetPlaceLayout].
+     */
+    PLACES("places", List(WIDGET_MAX_SLOTS) { WidgetSlot.PLACE_NEXT }, WidgetTap.OPEN_APP),
+
     /** A realistic mix to start from; the rider changes any slot, and an unfilled one shows "+ Add". */
     CUSTOM("custom", listOf(WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.OPEN_APP);
 
@@ -26,7 +32,12 @@ enum class WidgetPreset(val id: String, val slots: List<WidgetSlot>, val tap: Wi
 }
 
 /** Where the widget's data comes from, grouped as in the picker. */
-enum class WidgetSlotGroup { RIDES, TOTALS, BIKE, FUEL, NEXT_RIDE }
+enum class WidgetSlotGroup {
+    RIDES, TOTALS, BIKE, FUEL, NEXT_RIDE,
+
+    /** "Go to" (#755): a tile that starts a trip to a saved place. */
+    PLACES,
+}
 
 /**
  * One piece of data a slot can show (#643): only what the app really has, and never a place, a
@@ -51,6 +62,9 @@ enum class WidgetSlot(val id: String, val group: WidgetSlotGroup) {
     NEXT_RIDE_NAME("next_ride_name", WidgetSlotGroup.NEXT_RIDE),
     NEXT_RIDE_DISTANCE("next_ride_distance", WidgetSlotGroup.NEXT_RIDE),
     NEXT_RIDE_DAY("next_ride_day", WidgetSlotGroup.NEXT_RIDE),
+
+    /** The first saved place not already on this widget (#755). A named place is the text id `place:<id>` ([WidgetPlaceSlots]). */
+    PLACE_NEXT("place_next", WidgetSlotGroup.PLACES),
     ;
 
     companion object {
@@ -148,6 +162,8 @@ data class WidgetConfig(
     /** Blank the values on the home screen (the rider's choice for this widget). */
     val hideSensitive: Boolean = false,
     val theme: String = WidgetTheme.WALLPAPER.id,
+    /** Show a pin and a number instead of the name of each place (#755): for a home screen others can see. */
+    val hidePlaceNames: Boolean = false,
 ) {
     val presetValue: WidgetPreset get() = WidgetPreset.of(preset)
     val tapValue: WidgetTap get() = WidgetTap.of(tap)
@@ -160,9 +176,12 @@ data class WidgetConfig(
     fun slotsFor(size: WidgetSize): List<WidgetSlot?> = slots.take(size.maxSlots).map(WidgetSlot::of)
 
     /** The slots with [slot] set at [index]; an index past the end adds it, up to [WIDGET_MAX_SLOTS]. */
-    fun withSlot(index: Int, slot: WidgetSlot): WidgetConfig = when {
-        index in slots.indices -> copy(slots = slots.toMutableList().also { it[index] = slot.id })
-        slots.size < WIDGET_MAX_SLOTS -> copy(slots = slots + slot.id)
+    fun withSlot(index: Int, slot: WidgetSlot): WidgetConfig = withSlotId(index, slot.id)
+
+    /** The same with a saved slot text: a [WidgetSlot.id], or a named place (#755, [WidgetPlaceSlots.slotId]). */
+    fun withSlotId(index: Int, slotId: String): WidgetConfig = when {
+        index in slots.indices -> copy(slots = slots.toMutableList().also { it[index] = slotId })
+        slots.size < WIDGET_MAX_SLOTS -> copy(slots = slots + slotId)
         else -> this
     }
 
