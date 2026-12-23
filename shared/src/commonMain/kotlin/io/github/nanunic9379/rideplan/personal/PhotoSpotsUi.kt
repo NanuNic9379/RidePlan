@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.profile.savePhotoSpotAndShow
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -145,7 +146,7 @@ fun PhotoSpotsPage(store: ProfileStore, rides: RideScreenState, openUrl: ((Strin
             RowGroup {
                 val photographer = spot.effectiveKind == PhotoSpotKind.PHOTOGRAPHER
                 SwitchRow(if (photographer) AppIcons.PhotographerMarker else AppIcons.PhotoSpotMarker, spot.name, spot.details.ifBlank { (spot.photoUrl ?: spot.galleryUrl).orEmpty() }, spot.enabled, preserveIconColors = true) { enabled ->
-                    store.update { it.savePhotoSpot(spot.copy(enabled = enabled)) }
+                    store.update { it.savePhotoSpotAndShow(spot.copy(enabled = enabled)) }
                 }
                 GroupDivider()
                 NavRow(null, stringResource(Res.string.photo_spots_edit), "${spot.lat}, ${spot.lon}", onClick = { editing = spot })
@@ -205,7 +206,7 @@ fun PhotoSpotsPage(store: ProfileStore, rides: RideScreenState, openUrl: ((Strin
         photos = photos,
         onDismiss = { editing = null },
         onSave = { saved ->
-            store.update { it.savePhotoSpot(saved) }
+            store.update { it.savePhotoSpotAndShow(saved) }
             editing = null
         },
     ) }
