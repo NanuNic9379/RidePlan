@@ -28,6 +28,8 @@ data class RoadNotes(
     val ztl: List<Ztl>? = null,
     /** Average-speed (Tutor) sections (#155); null when the file has none (built before #155): then nothing is said about them. */
     val averageSpeed: List<AverageSpeedSection>? = null,
+    /** Low-emission zones (#287), information only; null when the file has none (older builds). */
+    val lez: List<Lez>? = null,
 ) {
     companion object {
         /** The only format this app reads; a new one is ignored instead of misread. */
@@ -50,7 +52,8 @@ data class RoadNotes(
             val cameras = (root["cameras"] as? JsonArray).orEmpty().mapNotNull { runCatching { it.jsonObject.toCamera() }.getOrNull() }
             val ztl = (root["ztl"] as? JsonArray)?.mapNotNull { runCatching { it.jsonObject.toZtl() }.getOrNull() }
             val averageSpeed = (root["averageSpeed"] as? JsonArray)?.mapNotNull { runCatching { it.jsonObject.toAverageSpeed() }.getOrNull() }
-            return RoadNotes((root["osmDate"] as? JsonPrimitive)?.content.orEmpty(), closures, cameras, ztl, averageSpeed)
+            val lez = (root["lez"] as? JsonArray)?.mapNotNull { runCatching { it.jsonObject.toLez() }.getOrNull() }
+            return RoadNotes((root["osmDate"] as? JsonPrimitive)?.content.orEmpty(), closures, cameras, ztl, averageSpeed, lez)
         }
 
         private fun JsonObject.toAverageSpeed(): AverageSpeedSection {
@@ -78,11 +81,27 @@ data class RoadNotes(
             )
         }
 
+        private fun JsonObject.points(key: String) = (get(key) as? JsonArray).orEmpty().map { pt ->
+            val a = pt.jsonArray
+            LatLon(a[1].jsonPrimitive.double, a[0].jsonPrimitive.double)
+        }
+
+        private fun JsonObject.text(key: String) = (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+
+        private fun JsonObject.toLez(): Lez? {
+            val line = points("line")
+            val ring = points("ring")
+            if (line.size < 2 && ring.size < 4) return null
+            return Lez(
+                id = getValue("id").jsonPrimitive.content,
+                ring = ring,
+                line = if (ring.size >= 4) emptyList() else line,
+                tags = (get("tags") as? JsonObject).strings(),
+                names = (get("names") as? JsonObject).strings(),
+            )
+        }
+
         private fun JsonObject.toZtl(): Ztl? {
-            fun points(key: String) = (get(key) as? JsonArray).orEmpty().map { pt ->
-                val a = pt.jsonArray
-                LatLon(a[1].jsonPrimitive.double, a[0].jsonPrimitive.double)
-            }
             val line = points("line")
             val ring = points("ring")
             if (line.size < 2 && ring.size < 4) return null
@@ -93,6 +112,12 @@ data class RoadNotes(
                 tags = (get("tags") as? JsonObject).strings(),
                 names = (get("names") as? JsonObject).strings(),
                 highway = (get("highway") as? JsonPrimitive)?.content,
+                // The checked city rule (#287): every key optional, files of older builds lack them.
+                motorcycleRule = ZtlExemption.parse(text("motorcycleRule")),
+                mopedRule = ZtlExemption.parse(text("mopedRule")),
+                ruleNote = text("ruleNote"),
+                ruleSource = text("ruleSource"),
+                ruleChecked = text("ruleChecked"),
             )
         }
 

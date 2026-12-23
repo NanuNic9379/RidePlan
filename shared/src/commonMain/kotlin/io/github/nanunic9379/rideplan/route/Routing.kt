@@ -135,6 +135,12 @@ data class RouteOptions(
      * conditional closures of that day. Off: the road is the same on every day.
      */
     val byRideDate: Boolean = true,
+    /**
+     * Keep the route out of the restricted zones (ZTL) that are active or unreadable at the
+     * departure (#287). Off by default. Done by the app, not the engine, which does not enforce
+     * ZTL hours: route, find the zones on it, route again with those areas excluded.
+     */
+    val avoidZtl: Boolean = false,
 ) {
     /** The road is routed with the moped profile (#77). */
     val motorScooter: Boolean get() = noMotorways && avoidMotorroads

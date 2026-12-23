@@ -70,6 +70,28 @@ class BackgroundDetectionTest {
     }
 
     @Test
+    fun idleDropsGpsOnlyWhereTheMotionSensorWakesIt() {
+        val withSensor = DetectionPower(hasMotionTrigger = true)
+        val without = DetectionPower()
+        withSensor.start(0)
+        without.start(0)
+        assertTrue(withSensor.usesGps)
+        assertTrue(without.usesGps)
+        withSensor.onTick(DetectionPower.IDLE_AFTER_MS, busy = false)
+        without.onTick(DetectionPower.IDLE_AFTER_MS, busy = false)
+        assertFalse(withSensor.usesGps)
+        // No sensor: the 60 s GPS fallback stays, or a ride could never start.
+        assertTrue(without.usesGps)
+        // The sensor firing, or a passive fix at riding speed, brings GPS back.
+        withSensor.onMotionTrigger(500_000)
+        assertTrue(withSensor.usesGps)
+        withSensor.onTick(500_000 + DetectionPower.IDLE_AFTER_MS, busy = false)
+        assertFalse(withSensor.usesGps)
+        withSensor.onSpeed(900_000, 12.0)
+        assertTrue(withSensor.usesGps)
+    }
+
+    @Test
     fun neverSlowsDownDuringARideOrACrashAlert() {
         val p = DetectionPower()
         p.start(0)

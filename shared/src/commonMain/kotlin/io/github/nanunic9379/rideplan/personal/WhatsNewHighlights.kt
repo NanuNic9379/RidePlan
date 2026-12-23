@@ -70,11 +70,12 @@ import io.github.nanunic9379.rideplan.resources.whats_new_866_average_speed
 import io.github.nanunic9379.rideplan.resources.whats_new_867_widget_redesign
 import io.github.nanunic9379.rideplan.resources.whats_new_868_cheap_fuel
 import io.github.nanunic9379.rideplan.resources.whats_new_872_road_report_data
+import io.github.nanunic9379.rideplan.resources.whats_new_874_ztl
 import io.github.nanunic9379.rideplan.resources.whats_new_869_maintenance_card
 import io.github.nanunic9379.rideplan.resources.whats_new_870_quick_trips
 import io.github.nanunic9379.rideplan.resources.whats_new_871_road_reports
 import io.github.nanunic9379.rideplan.resources.whats_new_873_report_files
-import io.github.nanunic9379.rideplan.resources.whats_new_874_sunset_cold
+import io.github.nanunic9379.rideplan.resources.whats_new_876_sunset_cold
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
 import io.github.nanunic9379.rideplan.resources.whats_new_793_opening
@@ -496,10 +497,15 @@ object WhatsNewHighlights {
             listOf(Highlight(AppIcons.Document, Res.string.whats_new_873_report_files)),
 
         ),
-        // Sunset and cold warnings per day: one card with Fix it, the timeline, per-day verdicts, presets and the cold hint on the Ride Display (#231).
+        // Restricted zones (ZTL): soft fill and outline on the map, checked city rules, avoid switch, calmer Ride Display alert, low-emission zones, moped bikes (#287).
         WhatsNewRelease(
             874,
-            listOf(Highlight(AppIcons.Snowflake, Res.string.whats_new_874_sunset_cold)),
+            listOf(Highlight(AppIcons.Warning, Res.string.whats_new_874_ztl)),
+        ),
+        // Sunset and cold warnings per day: one card with Fix it, the timeline, per-day verdicts, presets and the cold hint on the Ride Display (#231).
+        WhatsNewRelease(
+            876,
+            listOf(Highlight(AppIcons.Snowflake, Res.string.whats_new_876_sunset_cold)),
         ),
     )
 

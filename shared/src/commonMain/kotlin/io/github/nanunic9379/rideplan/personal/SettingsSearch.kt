@@ -139,6 +139,16 @@ import io.github.nanunic9379.rideplan.resources.widget_hide_text
 import io.github.nanunic9379.rideplan.resources.widget_hide_title
 import io.github.nanunic9379.rideplan.resources.widget_summary_text
 import io.github.nanunic9379.rideplan.resources.widget_summary_title
+import io.github.nanunic9379.rideplan.resources.ztl_set_avoid
+import io.github.nanunic9379.rideplan.resources.ztl_set_avoid_sub
+import io.github.nanunic9379.rideplan.resources.ztl_set_lez
+import io.github.nanunic9379.rideplan.resources.ztl_set_lez_sub
+import io.github.nanunic9379.rideplan.resources.ztl_set_map
+import io.github.nanunic9379.rideplan.resources.ztl_set_map_sub
+import io.github.nanunic9379.rideplan.resources.ztl_set_plan
+import io.github.nanunic9379.rideplan.resources.ztl_set_plan_sub
+import io.github.nanunic9379.rideplan.resources.ztl_trust_lead
+import io.github.nanunic9379.rideplan.resources.ztl_trust_title
 import io.github.nanunic9379.rideplan.resources.ztl_warning_note
 import io.github.nanunic9379.rideplan.resources.ztl_warning_title
 import io.github.nanunic9379.rideplan.ride.Dest
@@ -187,6 +197,20 @@ object SettingEntries {
     val BreakReminder = SettingEntry("break_reminder", SettingsSection.RIDING, Res.string.break_reminder_title, Res.string.break_reminder_note, Res.string.settings_syn_break_reminder)
     val Hairpin = SettingEntry("hairpin", SettingsSection.RIDING, Res.string.hairpin_warnings_title, Res.string.hairpin_warnings_note, Res.string.settings_syn_hairpin)
     val Ztl = SettingEntry("ztl", SettingsSection.RIDING, Res.string.ztl_warning_title, Res.string.ztl_warning_note)
+    val ZtlMap = SettingEntry(
+        "ztl_map", SettingsSection.RIDING, Res.string.ztl_set_map, Res.string.ztl_set_map_sub,
+        toggle = switchOf({ it.ztlOnMap }) { copy(ztlOnMap = it) },
+    )
+    val ZtlPlanning = SettingEntry(
+        "ztl_planning", SettingsSection.RIDING, Res.string.ztl_set_plan, Res.string.ztl_set_plan_sub,
+        toggle = switchOf({ it.ztlPlanning }) { copy(ztlPlanning = it) },
+    )
+    val ZtlAvoid = SettingEntry("ztl_avoid", SettingsSection.RIDING, Res.string.ztl_set_avoid, Res.string.ztl_set_avoid_sub)
+    val ZtlLez = SettingEntry(
+        "ztl_lez", SettingsSection.RIDING, Res.string.ztl_set_lez, Res.string.ztl_set_lez_sub,
+        toggle = switchOf({ it.lezOnMap }) { copy(lezOnMap = it) },
+    )
+    val ZtlTrust = SettingEntry("ztl_trust", SettingsSection.RIDING, Res.string.ztl_trust_title, Res.string.ztl_trust_lead)
     val AverageSpeed = SettingEntry(
         "average_speed", SettingsSection.RIDING, Res.string.average_speed_warning_title, Res.string.average_speed_warning_note, Res.string.settings_syn_average_speed,
         toggle = switchOf({ it.averageSpeedWarnings }) { copy(averageSpeedWarnings = it) },
@@ -334,7 +358,7 @@ object SettingEntries {
     val Moderation = SettingEntry("moderation", SettingsSection.PEOPLE, Res.string.moderation_title, null, Res.string.settings_syn_moderation, page = Dest.Moderation) { it?.nostr != null }
 
     val all: List<SettingEntry> = listOf(
-        AutoRide, Emergency, BreakReminder, Hairpin, Ztl, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideLayouts, Pip, Voice, NowPlaying,
+        AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideLayouts, Pip, Voice, NowPlaying,
         Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,

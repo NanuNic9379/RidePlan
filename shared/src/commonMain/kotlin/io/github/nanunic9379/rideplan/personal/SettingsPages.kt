@@ -124,6 +124,7 @@ import io.github.nanunic9379.rideplan.resources.hairpin_warnings_off
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_sound
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_title
 import io.github.nanunic9379.rideplan.resources.hairpin_warnings_voice
+import io.github.nanunic9379.rideplan.resources.ztl_group_title
 import io.github.nanunic9379.rideplan.resources.ztl_warning_note
 import io.github.nanunic9379.rideplan.resources.ztl_warning_off
 import io.github.nanunic9379.rideplan.resources.ztl_warning_title
@@ -605,13 +606,6 @@ private fun RidingSettings(
             hairpinChoices.indexOf(s.hairpinWarnings).coerceAtLeast(0),
         ) { i -> store.editSettings { copy(hairpinWarnings = hairpinChoices[i]) } }
         SettingDivider()
-        val ztlChoices = listOf(0, 300, 500, 1000)
-        ChoiceSettingRow(
-            SettingEntries.Ztl,
-            listOf(stringResource(Res.string.ztl_warning_off)) + ztlChoices.drop(1).map { distanceText(it / 1000.0) },
-            ztlChoices.indexOf(s.ztlWarningM).takeIf { it >= 0 } ?: 2,
-        ) { i -> store.editSettings { copy(ztlWarningM = ztlChoices[i]) } }
-        SettingDivider()
         SettingRow(
             SettingEntries.AverageSpeed,
             checked = s.averageSpeedWarnings,
@@ -668,6 +662,45 @@ private fun RidingSettings(
     }
     // What keeps the ride detection from working, once, under its switch, only when there is a problem.
     platform?.rideDetection?.takeIf { it.active }?.let { DetectionNoticeCard(it) }
+
+    // Restricted zones (#287): one group, a switch for each part, so the map layer can stay while the alerts go, or the reverse.
+    var trustOpen by remember { mutableStateOf(false) }
+    if (trustOpen) io.github.nanunic9379.rideplan.ride.ZtlTrustSheet { trustOpen = false }
+    SettingGroup(stringResource(Res.string.ztl_group_title)) {
+        SettingRow(
+            SettingEntries.ZtlMap,
+            checked = s.ztlOnMap,
+            onChecked = { v -> store.editSettings { copy(ztlOnMap = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.ZtlPlanning,
+            checked = s.ztlPlanning,
+            onChecked = { v -> store.editSettings { copy(ztlPlanning = v) } },
+        )
+        SettingDivider()
+        // The same switch as in Route options: the rider's default for new routes.
+        SettingRow(
+            SettingEntries.ZtlAvoid,
+            checked = rides.defaultOptions.avoidZtl,
+            onChecked = { v -> rides.setDefaultOptions(rides.defaultOptions.copy(avoidZtl = v)); rides.defaultOptions = rides.defaultOptions.copy(avoidZtl = v) },
+        )
+        SettingDivider()
+        val ztlChoices = listOf(0, 300, 500, 1000)
+        ChoiceSettingRow(
+            SettingEntries.Ztl,
+            listOf(stringResource(Res.string.ztl_warning_off)) + ztlChoices.drop(1).map { distanceText(it / 1000.0) },
+            ztlChoices.indexOf(s.ztlWarningM).takeIf { it >= 0 } ?: 2,
+        ) { i -> store.editSettings { copy(ztlWarningM = ztlChoices[i]) } }
+        SettingDivider()
+        SettingRow(
+            SettingEntries.ZtlLez,
+            checked = s.lezOnMap,
+            onChecked = { v -> store.editSettings { copy(lezOnMap = v) } },
+        )
+        SettingDivider()
+        SettingRow(SettingEntries.ZtlTrust, onClick = { trustOpen = true })
+    }
 
     SettingGroup(stringResource(Res.string.settings_riding_screen)) {
         SettingRow(

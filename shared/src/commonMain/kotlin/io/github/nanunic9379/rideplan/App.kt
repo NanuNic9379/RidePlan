@@ -98,9 +98,14 @@ import io.github.nanunic9379.rideplan.route.RoadConditionItem
 import io.github.nanunic9379.rideplan.ride.RoadConditionsInput
 import io.github.nanunic9379.rideplan.ride.rememberRoadConditionItems
 import io.github.nanunic9379.rideplan.ride.RoadNotesLayers
-import io.github.nanunic9379.rideplan.ride.ZtlInfoDialog
+import io.github.nanunic9379.rideplan.ride.LezSheet
+import io.github.nanunic9379.rideplan.ride.LezZonesLayer
+import io.github.nanunic9379.rideplan.ride.ZtlPlanning
+import io.github.nanunic9379.rideplan.ride.ZtlSheet
 import io.github.nanunic9379.rideplan.ride.ZtlZonesLayer
-import io.github.nanunic9379.rideplan.ride.rememberAllZtl
+import io.github.nanunic9379.rideplan.ride.rememberRoadZones
+import io.github.nanunic9379.rideplan.profile.ztlVehicle
+import io.github.nanunic9379.rideplan.route.Lez
 import io.github.nanunic9379.rideplan.route.Ztl
 import io.github.nanunic9379.rideplan.route.ZtlMap
 import io.github.nanunic9379.rideplan.ride.rememberNotesOnRide
@@ -365,7 +370,7 @@ fun App(
             // The way to the start of a ride (#402) is not a ride of its own: it is not kept.
             if (ride != null && store != null && rides.plan == null && rides.approachTo == null && !rides.quickTrip) {
                 val now = store.time()
-                store.update { d ->
+                store.update(durable = true) { d ->
                     val (fresh, id) = if (rides.isPreview) d.receive(ride, now) else d.save(ride, rides.savedId, now)
                     rides.savedId = id
                     fresh
@@ -460,6 +465,7 @@ fun App(
                         autoRecenter = settings?.autoRecenter ?: true,
                         hairpinWarnings = settings?.hairpinWarnings ?: io.github.nanunic9379.rideplan.profile.HairpinWarningMode.SOUND,
                         ztlWarningM = settings?.ztlWarningM ?: 500,
+                        ztlVehicle = store?.data?.bikeFor(ride).ztlVehicle,
                         averageSpeedWarnings = settings?.averageSpeedWarnings ?: true,
                         roadConditions = roadConditions,
                         roadConditionReports = settings?.roadConditionReports ?: true,
@@ -654,7 +660,9 @@ private fun MapScreen(
     // "Take me there" waits for the road to the pin, then starts navigating (#401).
     var pendingPinName by remember { mutableStateOf<String?>(null) }
     // Every mapped ZTL, ride or not (#287), and the one tapped.
-    val allZtl = rememberAllZtl(routeActions?.roadNotes)
+    val roadZones = rememberRoadZones(routeActions?.roadNotes)
+    val allZtl = roadZones.ztl
+    val allLez = roadZones.lez
     // Reports come from the store of the report button (#732); with its switch off no report is shown, the unpaved stretches stay.
     val conditionsInput = RoadConditionsInput(
         conditions = if (roadConditionReports) roadConditions?.conditions.orEmpty() else emptyList(),
@@ -664,8 +672,13 @@ private fun MapScreen(
     val conditionItems = rememberRoadConditionItems(ride, conditionsInput, plan != null)
     var selectedCondition by remember { mutableStateOf<String?>(null) }
     var selectedZtl by remember { mutableStateOf<Ztl?>(null) }
+    var selectedLez by remember { mutableStateOf<Lez?>(null) }
+    // Whose ZTL rules apply: the bike of the ride on screen, else the default one (a 50 cc moped reads the moped rules).
+    val ztlVehicle = store?.data?.bikeFor(ride).ztlVehicle
     // The ZTL lines are one layer of the Explore map (#500); a ride on screen always shows its own.
     val showZtl = store?.data?.settings?.ztlOnMap != false || ride != null
+    // Low-emission zones are a layer of their own, information only (#287).
+    val showLez = store?.data?.settings?.lezOnMap != false && ride == null
     // The map layers sheet (#500) behind the round button on the right.
     var layersOpen by remember { mutableStateOf(false) }
     // Explore opens around the current position when the phone already has a fix, otherwise
@@ -739,7 +752,8 @@ private fun MapScreen(
             onClusterTap = { fuelClusterTap = it },
         )
         if (ride == null && offroad) OffroadLayers(roadColors)
-        if (showZtl) ZtlZonesLayer(allZtl)
+        if (showLez) LezZonesLayer(allLez)
+        if (showZtl) ZtlZonesLayer(allZtl, ztlVehicle)
         if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
         if (cheapJson != null) FuelPriceLayers(cheapJson, darkMap) { selectedPriceId = it }
         loopFound?.let { LoopLayers(it) }
@@ -869,7 +883,9 @@ private fun MapScreen(
                 // A tap inside a ZTL explains the amber line (long press still adds a stop there).
                 point != null && rides.plan == null -> {
                     selectedZtl = ztlAtTap(point)
-                    selectedZtl != null
+                    // No ZTL here: a low-emission zone under the tap, information only.
+                    selectedLez = if (selectedZtl == null && showLez && state.cameraPosition.zoom >= ZtlMap.MIN_ZOOM) ZtlMap.lezAt(allLez, point) else null
+                    selectedZtl != null || selectedLez != null
                 }
                 // Setting up a loop (#168): a tap moves its start.
                 rides.plan != null && rides.loop != null && point != null -> { if (rides.loop?.searching != true) replan { it.withStart(point) }; true }
@@ -1058,6 +1074,19 @@ private fun MapScreen(
                         // outing: its first outing carries the track (#526). savedAt moves on a
                         // rename, so the first outing is the mark, not the save time.
                         roadConditions = conditionsInput,
+                        ztl = ZtlPlanning(
+                            vehicle = ztlVehicle,
+                            warn = store?.data?.settings?.ztlPlanning != false,
+                            avoidOffered = store?.data?.settings?.ztlAvoidOffered != false,
+                            trustSeen = store?.data?.settings?.ztlTrustSeen != false,
+                            onAvoidOffer = { accepted ->
+                                store?.update { it.copy(settings = it.settings.copy(ztlAvoidOffered = true)) }
+                                // "Always avoid": the switch of the route options, for this ride and the next ones.
+                                if (accepted) routeActions?.applyRideSettings(rides.options.copy(avoidZtl = true), ride.bikeId, true)
+                            },
+                            onTrustSeen = { store?.update { it.copy(settings = it.settings.copy(ztlTrustSeen = true)) } },
+                            dataDate = roadZones.date,
+                        ),
                         recorded = store?.let { st ->
                             val saved = st.data.rides.firstOrNull { it.id == rides.savedId }
                                 ?.takeIf { s -> ride.source == io.github.nanunic9379.rideplan.ride.Ride.Source.GPX && s.stops.size == 2 && s.stops.all { it.name == null } }
@@ -1246,7 +1275,8 @@ private fun MapScreen(
                 }
                 selectedCamera?.let { camera -> SpeedCameraInfoDialog(camera) { selectedCamera = null } }
                 conditionItems.firstOrNull { it.conditionKey == selectedCondition }?.let { RoadConditionDetailSheet(it, conditionsInput) { selectedCondition = null } }
-                selectedZtl?.let { zone -> ZtlInfoDialog(zone) { selectedZtl = null } }
+                selectedZtl?.let { zone -> ZtlSheet(zone, ztlVehicle, roadZones.date) { selectedZtl = null } }
+                selectedLez?.let { zone -> LezSheet(zone, roadZones.date) { selectedLez = null } }
                 if (plan != null && ride != null && loopSetup != null) {
                     LoopSheet(
                         loopSetup,

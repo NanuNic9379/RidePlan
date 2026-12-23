@@ -51,12 +51,17 @@ class ProfileStore(
     var data by mutableStateOf(load())
         private set
 
-    fun update(change: (ProfileData) -> ProfileData) {
+    /**
+     * Applies [change]. With [durable] the file is written before this returns, for what must not
+     * be lost if the process is killed right after (a saved ride): never left waiting in the queue.
+     */
+    fun update(durable: Boolean = false, change: (ProfileData) -> ProfileData) {
         val changed = lock.withLock {
             val fresh = change(data)
             if (fresh == data) false else { data = fresh; pending = fresh; true }
         }
         if (changed) persist()
+        if (durable) flush()
     }
 
     private fun persist() {

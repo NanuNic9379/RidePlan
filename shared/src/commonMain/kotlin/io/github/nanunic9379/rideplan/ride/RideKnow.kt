@@ -115,6 +115,8 @@ internal class KnowInputs(
     val roadConditions: RoadConditionsInput = RoadConditionsInput.NONE,
     /** "Count as dark" lead before sunset, in minutes (#231). */
     val darkLeadMinutes: Int = 0,
+    /** Restricted zones in planning (#287): whose rules apply, the switch, the one-time offer and honesty sheet. */
+    val ztl: ZtlPlanning = ZtlPlanning(),
 )
 
 /**
@@ -254,14 +256,14 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
             stringResource(if (closures.isNotEmpty()) Res.string.know_closure_line else Res.string.know_avoided_line),
         ) { RoadNotesSection(state, actions, setOf(RoadPart.CLOSURES)) }
     } else if (notes != null) clear += stringResource(Res.string.know_clear_closures)
-    val ztl = notes?.ztl.orEmpty()
+    val ztl = notes?.ztl.orEmpty().takeIf { inputs.ztl.warn }.orEmpty()
     if (ztl.isNotEmpty()) {
         items += KnowItem(
             "ztl", AppIcons.Warning, ZtlColor,
             pluralStringResource(Res.plurals.know_ztl_title, ztl.size, ztl.size),
             stringResource(Res.string.know_ztl_line),
-        ) { RoadNotesSection(state, actions, setOf(RoadPart.ZTL)) }
-    } else if (notes != null) clear += stringResource(Res.string.know_clear_ztl)
+        ) { RoadNotesSection(state, actions, setOf(RoadPart.ZTL), inputs.ztl) }
+    } else if (notes != null && inputs.ztl.warn) clear += stringResource(Res.string.know_clear_ztl)
 
     // The countries the ride crosses and their rules (#15).
     val home = Locale.current.region

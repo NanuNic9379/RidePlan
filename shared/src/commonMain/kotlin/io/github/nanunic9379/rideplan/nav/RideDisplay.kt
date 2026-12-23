@@ -1,6 +1,9 @@
 package io.github.nanunic9379.rideplan.nav
 
 import androidx.compose.animation.AnimatedContent
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
@@ -47,6 +50,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -213,12 +217,22 @@ internal fun rememberCockpitSnapshot(session: NavigationSession, bike: Bike?, fr
     var snapshot by remember(session) { mutableStateOf(CockpitSnapshot.Empty) }
     val bikeNow by rememberUpdatedState(bike)
     val friendsNow by rememberUpdatedState(friends)
-    LaunchedEffect(session, active) {
-        if (!active) return@LaunchedEffect
+    // Nothing is built while the app is stopped (screen off or another app on top): ON_STOP / ON_START.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var visible by remember(lifecycle) { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) visible = true else if (event == Lifecycle.Event.ON_STOP) visible = false
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(session, active, visible) {
+        if (!active || !visible) return@LaunchedEffect
         while (true) {
             val now = Clock.System.now().toEpochMilliseconds()
             snapshot = CockpitSnapshotProvider.build(CockpitInput(now, session.cockpitNav(), bikeNow, friendsNow))
-            delay(CockpitUpdatePolicy.intervalMs(surfaceVisible = true, batterySaving = session.saving) ?: return@LaunchedEffect)
+            delay(CockpitUpdatePolicy.intervalMs(surfaceVisible = visible, batterySaving = session.saving) ?: return@LaunchedEffect)
         }
     }
     return snapshot
