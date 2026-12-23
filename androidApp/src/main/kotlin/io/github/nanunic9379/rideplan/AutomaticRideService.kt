@@ -672,7 +672,7 @@ class AutomaticRideService : Service() {
         )
         // Town of each end (#612), offline only; a failure just leaves the ride without places.
         val places = runCatching { withContext(Dispatchers.IO) { RouteServices.shared(applicationContext).placesNear(listOf(points.first(), points.last())) } }.getOrNull()
-        RideDetectionRuntime.store(this).update { data ->
+        RideDetectionRuntime.store(this).update(durable = true) { data ->
             // A road a saved ride already has is another time done of it, unless the rider turned that off (#577).
             data.saveBackgroundOuting(ride, track, keepRoute, now, places?.getOrNull(0), places?.getOrNull(1))
         }
