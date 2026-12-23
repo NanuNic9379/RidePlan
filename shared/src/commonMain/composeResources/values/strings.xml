@@ -3606,6 +3606,14 @@
     <string name="groups_setting_help">Shows Groups in People and on the map, and lets you create or join groups outside a ride. Off: they disappear and any sharing stops. Your groups stay saved on this phone and rides work as before.</string>
     <string name="settings_syn_groups">groups, group, friends, invite, share position, live location, crew, people</string>
     <string name="room_share_manage_sub">Prolong by 1 hour, or stop</string>
+    <string name="share_live_pill_desc">Sharing with %1$s, %2$s left. Tap for details.</string>
+    <string name="share_live_card_app">RidePlan · live position</string>
+    <string name="share_live_card_with">Sharing with %1$s</string>
+    <string name="share_live_prolong">Prolong 1 h</string>
+    <string name="share_live_state_sending">Sending your position</string>
+    <string name="share_live_state_held">Held back in a private zone</string>
+    <string name="share_live_state_waiting">Waiting for a connection</string>
+    <string name="whats_new_890_live_pill">Live position sharing is in the top corner while it is on: a small pill with the time left. Tap it to see who gets your position, prolong it by 1 hour or stop.</string>
     <string name="whats_new_889_groups">Groups: create a group and invite friends by QR or link without planning a ride, share your position with it for a time you choose, and see its members on the map, one colour per group. A ride can borrow a group, and a group stays yours after it. Switch it on in Settings, People and privacy, Groups.</string>
     <plurals name="groups_people">
         <item quantity="one">%1$d person</item>

@@ -3605,6 +3605,14 @@
     <string name="groups_setting_help">Mostra Gruppi in Persone e sulla mappa e permette di creare o unirsi a gruppi fuori da un giro. Spento: spariscono e ogni condivisione si ferma. I tuoi gruppi restano salvati su questo telefono e i giri funzionano come prima.</string>
     <string name="settings_syn_groups">gruppi, gruppo, amici, invito, condividi posizione, posizione live, compagni, persone</string>
     <string name="room_share_manage_sub">Prolunga di 1 ora, o interrompi</string>
+    <string name="share_live_pill_desc">Condivisione con %1$s, mancano %2$s. Tocca per i dettagli.</string>
+    <string name="share_live_card_app">RidePlan · posizione live</string>
+    <string name="share_live_card_with">Condividi con %1$s</string>
+    <string name="share_live_prolong">Prolunga di 1 h</string>
+    <string name="share_live_state_sending">Sto inviando la tua posizione</string>
+    <string name="share_live_state_held">Trattenuta in una zona privata</string>
+    <string name="share_live_state_waiting">In attesa di connessione</string>
+    <string name="whats_new_890_live_pill">La condivisione della posizione live sta nell’angolo in alto mentre è attiva: una piccola pillola con il tempo che resta. Toccala per vedere chi riceve la tua posizione, prolungarla di 1 ora o fermarla.</string>
     <string name="whats_new_889_groups">Gruppi: crea un gruppo e invita gli amici con QR o link senza pianificare un giro, condividi la tua posizione con il gruppo per il tempo che scegli e vedi i membri sulla mappa, un colore per gruppo. Un giro può usare un gruppo, che resta tuo anche dopo. Attivalo in Impostazioni, Persone e privacy, Gruppi.</string>
     <plurals name="groups_people">
         <item quantity="one">%1$d persona</item>
