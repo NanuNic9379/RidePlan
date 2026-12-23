@@ -15,7 +15,7 @@
     <string name="ride_report_channel">Rapports de balade</string>
     <string name="ride_report_saved">Rapport de balade enregistré</string>
     <string name="ride_report_saved_text">%1$s, dans %2$s</string>
-    <string name="ride_report_saved_many">%1$d fichiers, dans %2$s</string>
+    <string name="ride_report_saved_many">%1$d fichiers, dans %2$s</string>
     <string name="ride_report_open">Ouvrir</string>
     <string name="ride_report_share">Partager</string>
     <string name="auto_ride_channel">Détection des trajets et des chutes</string>
@@ -94,8 +94,8 @@
     <string name="widget_empty_service">Pas de plan d’entretien</string>
     <string name="widget_empty_unknown">–</string>
     <string name="widget_service_due">À faire</string>
-    <string name="widget_minutes">%1$d min</string>
-    <string name="widget_hours_minutes">%1$d h %2$02d</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_hours_minutes">%1$d h %2$02d</string>
     <string name="widget_today">Aujourd’hui</string>
     <string name="widget_tomorrow">Demain</string>
     <string name="widget_needs_setup">Touche pour configurer ce widget.</string>
@@ -119,7 +119,7 @@
     <string name="widget_cost">~€ %1$s</string>
     <string name="widget_refuel_needed">Nécessaire</string>
     <string name="widget_refuel_not_needed">Inutile</string>
-    <string name="widget_in_days">Dans %1$d jours</string>
+    <string name="widget_in_days">Dans %1$d jours</string>
     <string name="widget_est_mark">~ est.</string>
     <string name="widget_label_est">%1$s · est.</string>
     <string name="widget_context_with">%1$s · %2$s</string>
@@ -129,7 +129,7 @@
     <string name="widget_fuel_set_up">Ajoute le réservoir et les km par litre dans le Garage pour voir ton autonomie.</string>
     <string name="widget_open_garage">Ouvrir le Garage</string>
     <string name="widget_setup_title">Configurer le widget RidePlan</string>
-    <string name="widget_setup_step">Étape %1$d sur %2$d · %3$s</string>
+    <string name="widget_setup_step">Étape %1$d sur %2$d · %3$s</string>
     <string name="widget_step_preset">Modèle</string>
     <string name="widget_step_slots">Cases</string>
     <string name="widget_step_options">Appui et options</string>
@@ -142,8 +142,8 @@
     <string name="widget_move_up">Monter</string>
     <string name="widget_move_down">Descendre</string>
     <string name="widget_remove">Retirer</string>
-    <string name="widget_catalog_replace">Remplacer la case %1$d par…</string>
-    <string name="widget_catalog_full">Le widget garde jusqu’à %1$d cases. Retires-en une pour en ajouter une autre.</string>
+    <string name="widget_catalog_replace">Remplacer la case %1$d par…</string>
+    <string name="widget_catalog_full">Le widget garde jusqu’à %1$d cases. Retires-en une pour en ajouter une autre.</string>
     <string name="widget_catalog_add">Ajouter une donnée</string>
     <string name="widget_catalog_note">~ indique une estimation. Les chiffres montrent des dates et des distances ; les lieux enregistrés n’apparaissent que dans les tuiles Lieux, et vous pouvez masquer leurs noms.</string>
     <string name="widget_tap_title">Quand tu touches le widget</string>
@@ -160,7 +160,7 @@
     <string name="followed_rides_channel">Balades suivies</string>
     <string name="followed_rides_title">Une balade suivie a une nouvelle version</string>
     <string name="followed_rides_one">« %1$s » a une nouvelle version. Ouvrez-la pour la mettre à jour.</string>
-    <string name="followed_rides_many">%1$d balades suivies ont une nouvelle version. Ouvrez-les pour les mettre à jour.</string>
+    <string name="followed_rides_many">%1$d balades suivies ont une nouvelle version. Ouvrez-les pour les mettre à jour.</string>
     <string name="road_data_channel">Données routières</string>
     <string name="road_data_title">Téléchargement des données routières · %1$d %%</string>
     <string name="road_data_progress">%1$s sur %2$s</string>

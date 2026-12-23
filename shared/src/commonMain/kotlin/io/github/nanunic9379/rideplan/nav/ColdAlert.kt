@@ -93,7 +93,7 @@ private fun coldLine(ride: Ride, hint: ColdAhead.Hint): String {
 /** "0 °C", or "32 °F" for riders in miles. */
 @Composable
 private fun temperatureShort(c: Double): String =
-    if (LocalUnits.current == Units.MILES) "${(c * 9 / 5 + 32).roundToInt()} °F" else "${c.roundToInt()} °C"
+    if (LocalUnits.current == Units.MILES) "${(c * 9 / 5 + 32).roundToInt()}\u00A0°F" else "${c.roundToInt()}\u00A0°C"
 
 /** The card of the cold hint: a cold-coloured border, a snowflake, a short title and the where. */
 @Composable

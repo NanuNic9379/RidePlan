@@ -16,17 +16,17 @@ class MeasuresTest {
     /** The width of the offline ride map, in the rider's units. */
     @Test
     fun roundDistance() {
-        assertEquals("5 km", Measures.roundDistance(5.0, Units.KM))
-        assertEquals("3 mi", Measures.roundDistance(5.0, Units.MILES))
-        assertEquals("10 km", Measures.roundDistance(9.6, Units.KM))
-        assertEquals("1 mi", Measures.roundDistance(1.609344, Units.MILES))
+        assertEquals("5\u00A0km", Measures.roundDistance(5.0, Units.KM))
+        assertEquals("3\u00A0mi", Measures.roundDistance(5.0, Units.MILES))
+        assertEquals("10\u00A0km", Measures.roundDistance(9.6, Units.KM))
+        assertEquals("1\u00A0mi", Measures.roundDistance(1.609344, Units.MILES))
     }
 
     /** The rough speed of the ride sheet (#81). */
     @Test
     fun speedText() {
-        assertEquals("50 km/h", Measures.speedText(50.0, Units.KM))
-        assertEquals("31 mph", Measures.speedText(50.0, Units.MILES))
+        assertEquals("50\u00A0km/h", Measures.speedText(50.0, Units.KM))
+        assertEquals("31\u00A0mph", Measures.speedText(50.0, Units.MILES))
     }
 
     @Test
@@ -77,28 +77,28 @@ class MeasuresTest {
 
     @Test
     fun distances() {
-        assertEquals("8.4 km", Measures.distance(8.4, Units.KM, comma = false))
-        assertEquals("8,4 km", Measures.distance(8.4, Units.KM, comma = true))
-        assertEquals("126 km", Measures.distance(125.6, Units.KM, comma = true))
+        assertEquals("8.4\u00A0km", Measures.distance(8.4, Units.KM, comma = false))
+        assertEquals("8,4\u00A0km", Measures.distance(8.4, Units.KM, comma = true))
+        assertEquals("126\u00A0km", Measures.distance(125.6, Units.KM, comma = true))
         // 9.97 rounds to 10: whole number, not "10.0".
-        assertEquals("10 km", Measures.distance(9.97, Units.KM, comma = false))
-        assertEquals("62 mi", Measures.distance(100.0, Units.MILES, comma = false))
-        assertEquals("5.0 mi", Measures.distance(8.04672, Units.MILES, comma = false))
-        assertEquals("3,1 mi", Measures.distance(5.0, Units.MILES, comma = true))
+        assertEquals("10\u00A0km", Measures.distance(9.97, Units.KM, comma = false))
+        assertEquals("62\u00A0mi", Measures.distance(100.0, Units.MILES, comma = false))
+        assertEquals("5.0\u00A0mi", Measures.distance(8.04672, Units.MILES, comma = false))
+        assertEquals("3,1\u00A0mi", Measures.distance(5.0, Units.MILES, comma = true))
         assertEquals("124", Measures.lengthNumber(200.0, Units.MILES, comma = false))
     }
 
     @Test
     fun navigationDistances() {
-        assertEquals("450 m", Measures.shortDistance(447.0, Units.KM, comma = false))
-        assertEquals("0 m", Measures.shortDistance(-3.0, Units.KM, comma = false))
+        assertEquals("450\u00A0m", Measures.shortDistance(447.0, Units.KM, comma = false))
+        assertEquals("0\u00A0m", Measures.shortDistance(-3.0, Units.KM, comma = false))
         // 996 m would be "1000 m": it becomes km.
-        assertEquals("1.0 km", Measures.shortDistance(996.0, Units.KM, comma = false))
-        assertEquals("2,3 km", Measures.shortDistance(2300.0, Units.KM, comma = true))
-        assertEquals("330 ft", Measures.shortDistance(100.0, Units.MILES, comma = false))
-        assertEquals("0.1 mi", Measures.shortDistance(161.0, Units.MILES, comma = false))
-        assertEquals("1.2 mi", Measures.shortDistance(2000.0, Units.MILES, comma = false))
-        assertEquals("19 mi", Measures.shortDistance(30_000.0, Units.MILES, comma = false))
+        assertEquals("1.0\u00A0km", Measures.shortDistance(996.0, Units.KM, comma = false))
+        assertEquals("2,3\u00A0km", Measures.shortDistance(2300.0, Units.KM, comma = true))
+        assertEquals("330\u00A0ft", Measures.shortDistance(100.0, Units.MILES, comma = false))
+        assertEquals("0.1\u00A0mi", Measures.shortDistance(161.0, Units.MILES, comma = false))
+        assertEquals("1.2\u00A0mi", Measures.shortDistance(2000.0, Units.MILES, comma = false))
+        assertEquals("19\u00A0mi", Measures.shortDistance(30_000.0, Units.MILES, comma = false))
     }
 
     @Test
@@ -156,5 +156,36 @@ class MeasuresTest {
         // The range does not depend on the units: 4 gal × 47.04 mpg = 188 mi = 303 km.
         val bike = Bike("b", "Bike", tankLitres = FuelUnits.US.tankToLitres(4.0), kmPerLitre = FuelUnits.US.economyToKmPerLitre(47.043))
         assertEquals(303, bike.rangeKm)
+    }
+
+    @Test
+    fun groupedUsesTheSeparatorOfTheLanguage() {
+        assertEquals("18.420", Measures.grouped(18_420, "de"))
+        assertEquals("18.420", Measures.grouped(18_420, "it"))
+        assertEquals("18.420", Measures.grouped(18_420, "es"))
+        assertEquals("18,420", Measures.grouped(18_420, "en"))
+        assertEquals("18\u202F420", Measures.grouped(18_420, "fr"))
+        assertEquals("18\u202F420", Measures.grouped(18_420, "fr-CA"))
+        assertEquals("1.234.567", Measures.grouped(1_234_567, "de"))
+        assertEquals("999", Measures.grouped(999, "de"))
+        assertEquals("0", Measures.grouped(0, "en"))
+        assertEquals("-1,200", Measures.grouped(-1_200, "en"))
+    }
+
+    @Test
+    fun moneyFollowsTheLanguage() {
+        for (language in listOf("de", "fr", "it", "es")) assertEquals("12,50\u00A0€", Measures.money(12.5, "EUR", language))
+        assertEquals("€12.50", Measures.money(12.5, "EUR", "en"))
+        assertEquals("12\u00A0€", Measures.money(12.0, "EUR", "de", decimals = 0))
+        assertEquals("€12", Measures.money(12.0, "EUR", "en", decimals = 0))
+        assertEquals("12,50\u00A0CHF", Measures.money(12.5, "CHF", "de"))
+        assertEquals("CHF\u00A012.50", Measures.money(12.5, "CHF", "en"))
+    }
+
+    @Test
+    fun aNumberAndItsUnitNeverSplit() {
+        assertEquals("5\u00A0km", Measures.roundDistance(5.0, Units.KM))
+        assertEquals("8,4\u00A0km", Measures.distance(8.4, Units.KM, comma = true))
+        assertEquals("50\u00A0km/h", Measures.speedText(50.0, Units.KM))
     }
 }

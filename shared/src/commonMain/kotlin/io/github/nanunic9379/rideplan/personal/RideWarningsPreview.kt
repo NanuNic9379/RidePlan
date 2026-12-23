@@ -174,9 +174,9 @@ fun WarningThresholdsPreview() {
         Text(stringResource(Res.string.dark_at_title), style = MaterialTheme.typography.titleSmall)
         ChoiceGrid(listOf(stringResource(Res.string.dark_at_sunset), stringResource(Res.string.dark_at_15), stringResource(Res.string.dark_at_30)), 0) { _: Int -> }
         Text(stringResource(Res.string.cold_at_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-        ChoiceGrid(WarnThresholds.COLD_PRESETS.map { "$it °C" }, 1) { _: Int -> }
+        ChoiceGrid(WarnThresholds.COLD_PRESETS.map { "$it\u00A0°C" }, 1) { _: Int -> }
         Text(
-            stringResource(Res.string.cold_at_note, "1 °C"),
+            stringResource(Res.string.cold_at_note, "1\u00A0°C"),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

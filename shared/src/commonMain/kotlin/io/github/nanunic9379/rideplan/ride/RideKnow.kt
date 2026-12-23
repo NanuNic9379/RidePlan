@@ -286,7 +286,7 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     if (inputs.tollEstimate && toll != null) {
         items += KnowItem(
             "tolls", AppIcons.Route, cool,
-            stringResource(Res.string.know_toll_title, moneyText(toll.roundedCost.toString(), toll.currency)),
+            stringResource(Res.string.know_toll_title, moneyText(toll.roundedCost, toll.currency)),
             stringResource(Res.string.know_toll_line, distanceText(toll.pricedKm)),
         ) { TollEstimateSection(ride, inputs.tollEstimate, inputs.onTollEstimate, inputs.tollRates) }
     }

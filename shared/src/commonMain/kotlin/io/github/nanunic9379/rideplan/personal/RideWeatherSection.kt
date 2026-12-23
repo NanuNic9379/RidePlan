@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.resources.open_link_label
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -146,7 +148,7 @@ internal fun rememberWeatherPlan(saved: SavedRide, ride: Ride, table: Timetable,
 /** "4 °C", or "39 °F" for riders in miles. */
 @Composable
 internal fun temperatureText(c: Double): String =
-    if (LocalUnits.current == Units.MILES) "${(c * 9 / 5 + 32).roundToInt()} °F" else "${c.roundToInt()} °C"
+    if (LocalUnits.current == Units.MILES) "${(c * 9 / 5 + 32).roundToInt()}\u00A0°F" else "${c.roundToInt()}\u00A0°C"
 
 /** "4–14 °C", or "39–57 °F" for riders in miles; one figure when both round the same. */
 @Composable
@@ -494,12 +496,14 @@ private fun WeatherDetailSheet(ride: Ride, w: StopWeather, offsetMinutes: Int, h
                 modifier = Modifier.padding(top = 4.dp),
             )
             val weatherUri = androidx.compose.ui.platform.LocalUriHandler.current
+            val openLabel = stringResource(Res.string.open_link_label)
             Text(
                 stringResource(Res.string.weather_credit),
                 style = MaterialTheme.typography.bodySmall,
                 color = muted,
                 modifier = Modifier.padding(bottom = 16.dp)
-                    .clickable { runCatching { weatherUri.openUri("https://open-meteo.com/") } },
+                    .heightIn(min = Touch.Min).wrapContentHeight(Alignment.CenterVertically)
+                    .clickable(role = Role.Button, onClickLabel = openLabel) { runCatching { weatherUri.openUri("https://open-meteo.com/") } },
             )
         }
     }
