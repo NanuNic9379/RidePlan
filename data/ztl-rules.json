@@ -1,0 +1,135 @@
+[
+  {
+    "city": "Roma",
+    "match": {
+      "namePattern": "tridente|\\bA1\\b",
+      "bbox": [
+        12.35,
+        41.78,
+        12.62,
+        42.0
+      ]
+    },
+    "motorcycle": "not_allowed",
+    "moped": "not_allowed",
+    "note": "ZTL Tridente (A1): motorcycles and mopeds may enter only if they belong to an authorised category with a free permit. Other Rome ZTLs are not covered.",
+    "source": "https://romamobilita.it/servizi-al-pubblico/moto-e-motocicli-in-ztl-tridente-a1/",
+    "checked": "2026-12-23"
+  },
+  {
+    "city": "Milano",
+    "match": {
+      "namePattern": "area\\s*c\\b|cerchia dei bastioni",
+      "bbox": [
+        9.04,
+        45.38,
+        9.28,
+        45.54
+      ]
+    },
+    "motorcycle": "partial",
+    "moped": "partial",
+    "note": "Area C: motorcycles and mopeds pay no ticket, but two-stroke and diesel Euro 0-1 are barred. Euro 2-3 two-stroke and diesel and Euro 0-2 four-stroke petrol bans are postponed to 1 Oct 2027.",
+    "source": "https://www.areacmilano.it/en",
+    "checked": "2026-12-23"
+  },
+  {
+    "city": "Firenze",
+    "match": {
+      "bbox": [
+        11.15,
+        43.72,
+        11.35,
+        43.84
+      ]
+    },
+    "motorcycle": "allowed",
+    "moped": "allowed",
+    "note": "Two-wheel mopeds and motorcycles may pass all ZTL sectors without a permit. Camera-controlled pedestrian areas need a free white-list registration.",
+    "source": "https://mobilita.comune.fi.it/export/sites/mobilita/materiali/muoversi/2011-M-04192_aggiornata_al_2018-04-05.pdf",
+    "checked": "2026-12-23"
+  },
+  {
+    "city": "Torino",
+    "match": {
+      "namePattern": "centrale",
+      "bbox": [
+        7.55,
+        44.98,
+        7.78,
+        45.14
+      ]
+    },
+    "motorcycle": "partial",
+    "moped": "partial",
+    "note": "ZTL Centrale: mopeds and motorcycles are exempt from the permit during the ban (Mon-Fri 7:30-10:30). Emission conditions may apply to exempt vehicles.",
+    "source": "https://www.comune.torino.it/schede-informative/ztl-centrale",
+    "checked": "2026-12-23"
+  },
+  {
+    "city": "Napoli",
+    "match": {
+      "namePattern": "centro antico",
+      "bbox": [
+        14.1,
+        40.78,
+        14.4,
+        40.92
+      ]
+    },
+    "motorcycle": "allowed",
+    "moped": "allowed",
+    "note": "ZTL Centro Antico: motorcycles and mopeds may pass, only through the four gates of the zone.",
+    "source": "https://www.comune.napoli.it/articolo_tematico/trasporti-mobilita/ztl-e-aree-pedonali/ztl-del-centro-antico/",
+    "checked": "2026-12-23"
+  },
+  {
+    "city": "Napoli",
+    "match": {
+      "namePattern": "mezzocannone|piazza del ges",
+      "bbox": [
+        14.1,
+        40.78,
+        14.4,
+        40.92
+      ]
+    },
+    "motorcycle": "not_allowed",
+    "moped": "not_allowed",
+    "note": "ZTL Mezzocannone and the Piazza del Gesu pedestrian area: motorcycles and mopeds barred unless authorised.",
+    "source": "https://www.comune.napoli.it/articolo_tematico/trasporti-mobilita/ztl-e-aree-pedonali/ztl-del-centro-antico/",
+    "checked": "2026-12-23"
+  },
+  {
+    "city": "Padova",
+    "match": {
+      "bbox": [
+        11.82,
+        45.37,
+        11.95,
+        45.44
+      ]
+    },
+    "motorcycle": "allowed",
+    "moped": "allowed",
+    "note": "ZTL Centro Storico: circulation is allowed to mopeds and two- and three-wheel motorcycles (ordinance 2023/62/0437). Pedestrian areas inside have their own limits.",
+    "source": "https://www.comune.padova.it/sites/default/files/attachment/ZTL.pdf",
+    "checked": "2026-12-23"
+  },
+  {
+    "city": "Verona",
+    "match": {
+      "bbox": [
+        10.9,
+        45.4,
+        11.05,
+        45.48
+      ]
+    },
+    "motorcycle": "allowed",
+    "moped": "allowed",
+    "note": "ZTL: bicycles, mopeds and two- and three-wheel motorcycles always circulate freely.",
+    "source": "https://www.comune.verona.it/Novita/Notizie/La-Zona-a-Traffico-Limitato-di-Verona",
+    "checked": "2026-12-23"
+  }
+]

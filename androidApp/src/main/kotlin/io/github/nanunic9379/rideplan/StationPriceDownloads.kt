@@ -127,12 +127,7 @@ class StationPriceDownloads(
     private fun keep(name: String, text: String) {
         val file = File(dir, name)
         file.parentFile?.mkdirs()
-        val tmp = File(dir, "$name.tmp")
-        tmp.writeText(text)
-        if (!tmp.renameTo(file)) {
-            file.delete()
-            if (!tmp.renameTo(file)) throw IOException("cannot keep $name")
-        }
+        io.github.nanunic9379.rideplan.profile.DurableFile(file).write(text)
     }
 
     private fun get(name: String, maxBytes: Int): String {

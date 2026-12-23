@@ -37,6 +37,27 @@ class UpdateRulesTest {
     }
 
     @Test
+    fun safeApkNames() {
+        assertTrue(UpdateRules.isSafeApkName("RidePlan-0.1.5-arm64-v8a.apk", "arm64-v8a"))
+        assertFalse(UpdateRules.isSafeApkName("RidePlan-0.1.5-arm64-v8a.apk", "x86_64"))
+        assertFalse(UpdateRules.isSafeApkName("../RidePlan-0.1.5-arm64-v8a.apk", "arm64-v8a"))
+        assertFalse(UpdateRules.isSafeApkName("x/RidePlan-0.1.5-arm64-v8a.apk", "arm64-v8a"))
+        assertFalse(UpdateRules.isSafeApkName("RidePlan..5-arm64-v8a.apk", "arm64-v8a"))
+        assertFalse(UpdateRules.isSafeApkName("-arm64-v8a.apk", "arm64-v8a"))
+        assertFalse(UpdateRules.isSafeApkName("RidePlan-0.1.5-arm64-v8a.apk\n", "arm64-v8a"))
+        assertNull(UpdateRules.pickApk(listOf("../x-arm64-v8a.apk"), listOf("arm64-v8a")))
+    }
+
+    @Test
+    fun trustedDownloadUrls() {
+        val ok = "https://github.com/NanuNic9379/RidePlan/releases/download/v0.1.5/RidePlan-0.1.5-arm64-v8a.apk"
+        assertTrue(UpdateRules.isTrustedDownloadUrl(ok, "RidePlan-0.1.5-arm64-v8a.apk"))
+        assertFalse(UpdateRules.isTrustedDownloadUrl(ok, "Other-arm64-v8a.apk"))
+        assertFalse(UpdateRules.isTrustedDownloadUrl(ok + "?x=1", "RidePlan-0.1.5-arm64-v8a.apk"))
+        assertFalse(UpdateRules.isTrustedDownloadUrl("https://github.com/NanuNic9379/RidePlan-evil/releases/download/v1/a-x.apk", "a-x.apk"))
+    }
+
+    @Test
     fun digest() {
         val hex = "AB".repeat(32)
         assertEquals("ab".repeat(32), UpdateRules.sha256FromDigest("sha256:$hex"))

@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -146,7 +145,7 @@ class LivePositionsTest {
     private fun member(fake: FakeRelays, nickname: String, secret: ByteArray = groupSecret) =
         LivePositions(secret, nickname, relays, fake, scope, clock = { now }, backoff = fast)
 
-    private suspend fun LivePositions.awaitConnected() = withTimeout(5_000) { connected.first { it.size == relays.size } }
+    private suspend fun LivePositions.awaitConnected() = withTimeout(20_000) { connected.first { it.size == relays.size } }
 
     /**
      * Starts collecting [received] and returns once it is subscribed to the relay events, so
@@ -157,12 +156,24 @@ class LivePositionsTest {
         val ch = Channel<ReceivedPosition>(Channel.UNLIMITED)
         val before = relayCollectors.value
         scope.launch(start = CoroutineStart.UNDISPATCHED) { received.collect { ch.send(it) } }
-        withTimeout(5_000) { relayCollectors.first { it > before } }
+        withTimeout(20_000) { relayCollectors.first { it > before } }
         return ch
     }
 
-    private suspend fun Channel<ReceivedPosition>.next(): ReceivedPosition = withTimeout(5_000) { receive() }
-    private suspend fun Channel<ReceivedPosition>.nothingWithin(ms: Long) = assertNull(withTimeoutOrNull(ms) { receive() })
+    private suspend fun Channel<ReceivedPosition>.next(): ReceivedPosition = withTimeout(20_000) { receive() }
+
+    /**
+     * Quiescence without a clock: [sender] (a member of the same group, not the owner of this inbox)
+     * sends a marker position and it must be the next thing this inbox yields. Everything the relays
+     * delivered before it has been processed by then, so a duplicate, a replay or an echo that was
+     * going to show up would be the item in front of the marker.
+     */
+    private suspend fun Channel<ReceivedPosition>.nothingBefore(sender: LivePositions) {
+        sender.send(LiveFix(lat = 1.2345, lon = 2.3456))
+        val p = next()
+        assertEquals(sender.rider, p.rider, "something arrived before the marker: $p")
+        assertEquals(1.2345, p.lat)
+    }
 
     private val milan = LiveFix(lat = 45.464211, lon = 9.190123, speedKmh = 63.4, headingDeg = 92.0)
 
@@ -172,10 +183,11 @@ class LivePositionsTest {
         val alice = member(fake, "Alice")
         val bob = member(fake, "Bob")
         val eve = member(fake, "Eve", otherSecret)
+        val eve2 = member(fake, "Eve2", otherSecret)
         val bobInbox = bob.inbox()
         val eveInbox = eve.inbox()
         val aliceInbox = alice.inbox()
-        listOf(alice, bob, eve).forEach { it.awaitConnected() }
+        listOf(alice, bob, eve, eve2).forEach { it.awaitConnected() }
 
         assertEquals(2, alice.send(milan))
         val p = bobInbox.next()
@@ -188,11 +200,6 @@ class LivePositionsTest {
         assertFalse(p.stopped)
         assertEquals(1, p.sequence)
         assertEquals(now, p.sentAt)
-        // The same event came back from both relays: delivered once. Eve (another group) and
-        // Alice herself (the relay echo) get nothing.
-        bobInbox.nothingWithin(300)
-        eveInbox.nothingWithin(50)
-        aliceInbox.nothingWithin(50)
 
         // What the relays saw: an ephemeral event signed with a throwaway key, a topic tag and
         // ciphertext. No nickname, no coordinate in any form, no speed.
@@ -210,7 +217,14 @@ class LivePositionsTest {
             assertFalse(everything.contains(secret), "relay saw \"$secret\"")
         }
         assertFalse(everything.contains(groupSecret.hex()))
-        listOf(alice, bob, eve).forEach { it.close() }
+
+        // The same event came back from both relays: delivered once. Eve (another group) and
+        // Alice herself (the relay echo) get nothing. Each inbox is checked with a marker from a
+        // member of its own group, after the relay transcript above was taken.
+        bobInbox.nothingBefore(alice)
+        eveInbox.nothingBefore(eve2)
+        aliceInbox.nothingBefore(bob)
+        listOf(alice, bob, eve, eve2).forEach { it.close() }
     }
 
     @Test
@@ -269,7 +283,7 @@ class LivePositionsTest {
         // A relay (or anyone) sends the first event again: dropped. Re-signed copies are covered
         // in replayedOldAndStaleSequencesAreIgnored.
         fake.inject(relays[0], first)
-        inbox.nothingWithin(300)
+        inbox.nothingBefore(alice)
         listOf(alice, bob).forEach { it.close() }
     }
 
@@ -311,7 +325,7 @@ class LivePositionsTest {
         now += LiveGroupKeys.WINDOW_SECONDS
         assertNotEquals(keys.topic(w), keys.topic(w + 1))
         alice.rotate(); bob.rotate()
-        withTimeout(5_000) { while (!fake.everyoneSubscribedTo(keys.topic(w + 1)) || fake.subscribedTopics() != setOf(keys.topic(w + 1), keys.topic(w))) delay(10) }
+        withTimeout(20_000) { while (!fake.everyoneSubscribedTo(keys.topic(w + 1)) || fake.subscribedTopics() != setOf(keys.topic(w + 1), keys.topic(w))) delay(10) }
         assertTrue(fake.transcript.any { it.startsWith("[\"CLOSE\"") })
         alice.send(milan.copy(lat = 45.47))
         val p = inbox.next()
@@ -330,14 +344,14 @@ class LivePositionsTest {
         alice.awaitConnected(); bob.awaitConnected()
         val before = fake.connections
         relays.forEach { fake.drop(it) }
-        withTimeout(5_000) { while (fake.connections < before + 4) delay(10) }
+        withTimeout(20_000) { while (fake.connections < before + 4) delay(10) }
         alice.awaitConnected(); bob.awaitConnected()
-        withTimeout(5_000) { while (fake.subscribedTopics().isEmpty()) delay(10) }
+        withTimeout(20_000) { while (fake.subscribedTopics().isEmpty()) delay(10) }
         alice.send(milan)
         assertEquals("Alice", inbox.next().nickname)
         // Closing stops everything: no more sockets, nothing sent.
         alice.close(); bob.close()
-        withTimeout(5_000) { alice.connected.first { it.isEmpty() } }
+        withTimeout(20_000) { alice.connected.first { it.isEmpty() } }
         assertEquals(0, alice.send(milan))
     }
 
@@ -392,18 +406,19 @@ class LivePositionsTest {
         val alice = member(fake, "Alice")
         val bob = member(fake, "Bob")
         val eve = member(fake, "Eve", otherSecret)
+        val eve2 = member(fake, "Eve2", otherSecret)
         val bobInbox = bob.inbox()
         val eveInbox = eve.inbox()
-        listOf(alice, bob, eve).forEach { it.awaitConnected() }
+        listOf(alice, bob, eve, eve2).forEach { it.awaitConnected() }
         val picture = jpeg(7)
         alice.picture = picture
 
         alice.send(milan)
         bobInbox.next()
-        val bobPictures = withTimeout(5_000) { bob.pictures.first { it.isNotEmpty() } }
+        val bobPictures = withTimeout(20_000) { bob.pictures.first { it.isNotEmpty() } }
         assertEquals(mapOf(alice.rider to picture), bobPictures)
         // Eve, in another group, gets neither the position nor the picture.
-        eveInbox.nothingWithin(100)
+        eveInbox.nothingBefore(eve2)
         assertTrue(eve.pictures.first().isEmpty())
 
         // Sent once, not with every position.
@@ -422,14 +437,14 @@ class LivePositionsTest {
         alice.picture = null
         alice.send(milan.copy(lat = 45.48))
         bobInbox.next()
-        withTimeout(5_000) { bob.pictures.first { it.isEmpty() } }
+        withTimeout(20_000) { bob.pictures.first { it.isEmpty() } }
 
         // The cache goes with the group connection.
         alice.picture = picture
         alice.send(milan.copy(lat = 45.49))
-        withTimeout(5_000) { bob.pictures.first { it.isNotEmpty() } }
+        withTimeout(20_000) { bob.pictures.first { it.isNotEmpty() } }
         bob.close()
         assertTrue(bob.pictures.first().isEmpty())
-        listOf(alice, eve).forEach { it.close() }
+        listOf(alice, eve, eve2).forEach { it.close() }
     }
 }

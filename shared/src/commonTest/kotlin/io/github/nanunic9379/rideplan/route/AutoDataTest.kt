@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.profile.MobileDownloads
 import io.github.nanunic9379.rideplan.profile.SavedRide
+import io.github.nanunic9379.rideplan.profile.SavedStop
 import io.github.nanunic9379.rideplan.ride.LatLon
 import kotlin.math.floor
 import kotlin.test.Test
@@ -402,5 +403,53 @@ class AutoDataTest {
         assertEquals(listOf("it"), part.areaIds())
         val across = AreasDownload(listOf(part, CellsDownload(italy, emptyList(), wipe = false, area = "alps", release = "routing-alps")), emptyList())
         assertEquals(listOf("it"), across.areaIds())
+    }
+
+    // --- Multi-day trips keep their data to the last day; GPX tracks are planned along the track ---
+
+    private fun trip(id: String, date: Int, overnights: Int) = SavedRide(
+        id = id, name = null, savedAt = 0L, km = 0.0, source = "GPX", date = date,
+        stops = (0..overnights + 1).map { i ->
+            SavedStop(null, 40.0 + i * 0.5, 16.0, overnight = i in 1..overnights)
+        },
+    )
+
+    @Test
+    fun oneDayRideLosesDataAfterItsDay() {
+        val ride = trip("a", 100, overnights = 0)
+        assertEquals(1, AutoData.days(ride))
+        assertEquals(setOf("ride:a"), AutoData.savedHolders(listOf(ride), today = 100))
+        assertEquals(emptySet(), AutoData.savedHolders(listOf(ride), today = 101))
+    }
+
+    @Test
+    fun threeDayRideKeepsDataUntilItsThirdDay() {
+        val ride = trip("a", 100, overnights = 2)
+        assertEquals(3, AutoData.days(ride))
+        assertEquals(102, AutoData.lastDay(ride))
+        for (today in 100..102) assertEquals(setOf("ride:a"), AutoData.savedHolders(listOf(ride), today), "day $today")
+        assertEquals(emptySet(), AutoData.savedHolders(listOf(ride), today = 103))
+    }
+
+    @Test
+    fun trackWithTwoStopsIsPlannedAlongTheBend() {
+        // Start and end on the same latitude; the track dips 300 km south in between.
+        val a = LatLon(40.5, 12.5)
+        val b = LatLon(40.5, 17.5)
+        val bend = (0..20).map { i ->
+            val t = i / 20.0
+            LatLon(40.5 - 3.0 * (1 - kotlin.math.abs(2 * t - 1)), 12.5 + 5.0 * t)
+        }
+        val ride = io.github.nanunic9379.rideplan.ride.Ride(
+            "tet", bend, listOf(io.github.nanunic9379.rideplan.ride.Stop(null, a), io.github.nanunic9379.rideplan.ride.Stop(null, b)),
+            io.github.nanunic9379.rideplan.ride.Ride.Source.GPX,
+        )
+        val straight = italy.touched(listOf(a, b)).map { it.id }.toSet()
+        val along = italy.touched(AutoData.planPoints(ride)).map { it.id }.toSet()
+        assertFalse(cell(15, 37) in straight)
+        assertTrue(cell(15, 37) in along)
+        assertTrue(cell(12, 40) in along && cell(17, 40) in along)
+        // Without a line the stops are used, as before.
+        assertEquals(listOf(a, b), AutoData.planPoints(ride.copy(track = emptyList())))
     }
 }

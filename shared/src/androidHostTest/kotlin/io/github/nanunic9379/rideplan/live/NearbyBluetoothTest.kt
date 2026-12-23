@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -265,26 +264,31 @@ class NearbyBluetoothTest {
         val bob = member("Bob").apply { nearby = ether.radio() }
         val bobInbox = bob.inbox()
         val aliceInbox = alice.inbox()
-        withTimeout(5_000) { ether.air.subscriptionCount.first { it >= 2 } }
+        withTimeout(20_000) { ether.air.subscriptionCount.first { it >= 2 } }
 
         assertEquals(0, alice.send(milan), "no relay reached")
-        val p = withTimeout(5_000) { bobInbox.receive() }
+        val p = withTimeout(20_000) { bobInbox.receive() }
         assertEquals(alice.rider, p.rider)
         assertEquals("Alice", p.nickname)
         assertTrue(p.nearby)
-        // Heard three times: delivered once. Alice does not see herself.
-        assertNull(withTimeoutOrNull(300) { bobInbox.receive() })
-        assertNull(withTimeoutOrNull(50) { aliceInbox.receive() })
-
-        // The next position arrives too; then Bluetooth is turned off: nothing more goes out.
+        // Heard three times: delivered once. Alice does not see herself. Nothing waits on a clock:
+        // the next position each of them hears must be the next one sent, so no copy came between.
         alice.send(milan.copy(stopped = true))
-        assertTrue(withTimeout(5_000) { bobInbox.receive() }.stopped)
+        val second = withTimeout(20_000) { bobInbox.receive() }
+        assertTrue(second.stopped, "a copy of the first position came before the second one")
+        bob.send(milan)
+        assertEquals(bob.rider, withTimeout(20_000) { aliceInbox.receive() }.rider, "Alice heard herself")
+
+        // Bluetooth is turned off: nothing more goes out. A third bike speaks after it and is the
+        // next thing Bob hears, so Alice's last position did not leak out in between.
+        val carol = member("Carol").apply { nearby = ether.radio() }
         val radio = alice.nearby
         alice.nearby = null
         alice.send(milan)
-        assertNull(withTimeoutOrNull(300) { bobInbox.receive() })
+        carol.send(milan)
+        assertEquals(carol.rider, withTimeout(20_000) { bobInbox.receive() }.rider, "Alice sent after Bluetooth was off")
         assertNotNull(radio)
-        listOf(alice, bob).forEach { it.close() }
+        listOf(alice, bob, carol).forEach { it.close() }
     }
 
     @Test

@@ -18,7 +18,6 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.route.AutoData
 import io.github.nanunic9379.rideplan.route.AreasDownload
 import io.github.nanunic9379.rideplan.route.CellsDownload
@@ -57,7 +56,8 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val store = RideDetectionRuntime.store(app)
         val settings = store.data.settings
         val ride = store.data.rides.firstOrNull { it.id == rideId } ?: return Result.success()
-        val points = ride.stops.map { LatLon(it.lat, it.lon) }
+        // Along the saved track when there is one (a GPX with two stops), else between the stops.
+        val points = AutoData.planPoints(ride.toRide())
         if (points.size < 2) return Result.success()
         val router = RouteServices.shared(app)
         val holder = AutoData.savedHolder(rideId)

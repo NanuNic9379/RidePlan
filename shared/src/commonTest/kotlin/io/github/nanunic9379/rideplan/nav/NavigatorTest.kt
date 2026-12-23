@@ -350,4 +350,66 @@ class NavigatorTest {
         assertEquals(TurnSign.KEEP_LEFT, TurnSign.of(24))
         assertEquals(TurnSign.STRAIGHT, TurnSign.of(8))
     }
+
+    private val dayShape = (0..40).map { at(it * 100.0) }
+
+    private fun tourRide(overnight: Boolean = true) = routedRide(
+        dayShape,
+        listOf(
+            Stop("A", at(0.0)), Stop("B", at(1000.0)), Stop("C", at(2000.0), overnight = overnight), Stop("D", at(4000.0)),
+        ),
+        maneuvers = emptyList(),
+    )
+
+    
+    fun firstFixMidTrackSkipsEarlierStopsSilently() {
+        val nav = Navigator(NavRoute(tourRide()))
+        val first = nav.update(fix(at(2500.0), 0))
+        assertTrue(first.announcements.none { it is Announcement.Arrived })
+        assertEquals("D", nav.upcomingStops.firstOrNull()?.stop?.name)
+        val arrived = nav.ride(::at, 2550.0, 4000.0, t0 = 1).flatMap { it.announcements }.filterIsInstance<Announcement.Arrived>()
+        assertEquals(listOf("D"), arrived.map { it.stop.stop.name })
+    }
+
+    
+    fun startingAtTheStartStillAnnouncesEveryStop() {
+        val nav = Navigator(NavRoute(tourRide()))
+        val arrived = nav.ride(::at, 0.0, 4000.0).flatMap { it.announcements }.filterIsInstance<Announcement.Arrived>()
+        assertEquals(listOf("B", "C", "D"), arrived.map { it.stop.stop.name })
+    }
+
+    
+    fun rerouteFromAFarStartHeadsForTheStopsAheadOfThePhone() {
+        val nav = Navigator(NavRoute(tourRide()))
+        // 500 m beside the road at km 2.5: never on the track, so no place along it is known.
+        val u = nav.update(fix(at(2500.0, 500.0), 0))
+        assertFalse(u.onRoute)
+        assertEquals(listOf("D"), nav.remainingStops().map { it.name })
+        assertEquals(listOf("D"), nav.remainingStops(excludingStopIndex = 1).map { it.name })
+    }
+
+    
+    fun rerouteAtTheStartKeepsEveryStop() {
+        val nav = Navigator(NavRoute(tourRide()))
+        nav.update(fix(at(0.0), 0))
+        assertEquals(listOf("B", "C", "D"), nav.remainingStops().map { it.name })
+    }
+
+    
+    fun dayEndIsTheNextOvernightStop() {
+        val nav = Navigator(NavRoute(tourRide()))
+        nav.update(fix(at(500.0), 0))
+        val end = assertNotNull(nav.dayEnd(500.0))
+        assertEquals("C", end.stop.stop.name)
+        // 500 s for 4 km: 1.5 km to the overnight stop.
+        near(187.5, end.seconds, 0.5)
+    }
+
+    
+    fun dayEndIsNullWithoutAnOvernightStopAhead() {
+        assertNull(Navigator(NavRoute(tourRide(overnight = false))).dayEnd(0.0))
+        val nav = Navigator(NavRoute(tourRide()))
+        nav.ride(::at, 0.0, 2500.0)
+        assertNull(nav.dayEnd(2500.0))
+    }
 }

@@ -6,6 +6,7 @@ import io.github.nanunic9379.rideplan.ride.ImportError
 import io.github.nanunic9379.rideplan.ride.ImportException
 import io.github.nanunic9379.rideplan.ride.RideArchive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -76,5 +77,24 @@ class RideIntakeTest {
     @Test
     fun `shared text without a link or route is refused`() {
         assertTrue(errorOf { RideIntake.fromText("hello") } in setOf(ImportError.UNKNOWN_FORMAT, ImportError.NO_STOPS))
+    }
+
+    @Test
+    fun `file links and this apps own providers are refused`() {
+        val own = "io.github.nanunic9379.rideplan"
+        assertFalse(RideIntake.mayRead(Uri.parse("file:///data/data/$own/files/profile.json"), own))
+        assertFalse(RideIntake.mayRead(Uri.parse("content://$own.files/shared/ride.gpx"), own))
+        assertFalse(RideIntake.mayRead(Uri.parse("content://$own.debug.files/shared/ride.gpx"), own))
+        assertFalse(RideIntake.mayRead(Uri.parse("content://$own/x"), own))
+        assertFalse(RideIntake.mayRead(Uri.parse("content://user@$own.files/x"), own))
+        assertFalse(RideIntake.mayRead(Uri.parse("https://example.org/x.gpx"), own))
+        assertTrue(RideIntake.mayRead(Uri.parse("content://com.android.providers.downloads.documents/document/1"), own))
+        assertTrue(RideIntake.mayRead(Uri.parse("content://media/external/file/12"), own))
+    }
+
+    @Test
+    fun `reading a file link throws instead of opening it`() {
+        val uri = Uri.parse("file:///data/local/tmp/x.gpx")
+        assertEquals(ImportError.FILE_UNREADABLE, errorOf { RideIntake.fromUri(context, uri) })
     }
 }
