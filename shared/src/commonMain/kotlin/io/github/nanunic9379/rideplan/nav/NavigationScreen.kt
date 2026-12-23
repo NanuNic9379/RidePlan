@@ -676,7 +676,12 @@ fun NavigationScreen(
         MaplibreMap(
             modifier = Modifier.fillMaxSize(),
             state = state,
-            renderOptions = if (session.saving) SaverRender else RenderOptions.Standard,
+            // 30 fps while the camera follows the rider, full rate only while a hand moves the map.
+            renderOptions = when {
+                session.saving -> SaverRender
+                follow -> NavRender
+                else -> RenderOptions.Standard
+            },
         ) { include(NavMapOverlay) }
         if (locked && pose.position != null) RiderChevron(Modifier.fillMaxSize())
         // Clock and battery stay readable over a light map (#300).
@@ -1098,6 +1103,10 @@ fun NavigationScreen(
 /** The map capped at [BatterySaver.MAP_FPS] while the battery saver is on (#172). */
 private val SaverRender = RenderOptions(RenderOptions.Standard) { maximumFps = BatterySaver.MAP_FPS }
 
+/** The map while it follows the rider: nothing moves faster than the 1 Hz GPS fixes, so 30 fps is enough. */
+private val NavRender = RenderOptions(RenderOptions.Standard) { maximumFps = NAV_MAP_FPS }
+private const val NAV_MAP_FPS = 30
+
 /** "Battery saver on" under the banner (#172), with a button that turns it off for this ride. */
 @Composable
 private fun BatterySaverChip(onTurnOff: () -> Unit, modifier: Modifier = Modifier) {
@@ -1217,12 +1226,14 @@ private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boo
     }
     val ridden = rememberGeoJsonSource(all)
     val remaining = rememberGeoJsonSource(ahead)
-    val stops = rememberGeoJsonSource(GeoJsonData.JsonString(pointsJson(ride.stops.drop(1).map { it.point })))
+    val stopsData = remember(ride) { GeoJsonData.JsonString(pointsJson(ride.stops.drop(1).map { it.point })) }
+    val stops = rememberGeoJsonSource(stopsData)
     LineLayer(id = "nav-ridden-casing", source = ridden, color = const(NavColors.RouteCasing), width = const(10.dp))
     LineLayer(id = "nav-ridden", source = ridden, color = const(NavColors.Ridden), width = const(6.dp))
     LineLayer(id = "nav-route", source = remaining, color = const(NavColors.Route), width = const(6.dp))
     // The road back to a GPX track (#108), under the stops and the rider.
-    val back = rememberGeoJsonSource(GeoJsonData.JsonString(guide.lineGeoJson()))
+    val backData = remember(guide) { GeoJsonData.JsonString(guide.lineGeoJson()) }
+    val back = rememberGeoJsonSource(backData)
     LineLayer(id = "nav-guide", source = back, color = const(NavColors.Guide), width = const(5.dp))
     CircleLayer(
         id = "nav-stops", source = stops, color = const(NavColors.Stop), radius = const(7.dp),
@@ -1234,9 +1245,9 @@ private fun NavLayers(ride: Ride, line: RouteLine, pose: RiderPose, showDot: Boo
 /** The position dot: its own composable, so only it is redrawn on every frame. */
 @Composable
 private fun RiderDot(pose: RiderPose, visible: Boolean) {
-    val position = rememberGeoJsonSource(
-        GeoJsonData.JsonString(pointsJson(if (visible) listOfNotNull(pose.position) else emptyList())),
-    )
+    val at = pose.position
+    val data = remember(visible, at) { GeoJsonData.JsonString(pointsJson(if (visible) listOfNotNull(at) else emptyList())) }
+    val position = rememberGeoJsonSource(data)
     CircleLayer(
         id = "nav-me", source = position, color = const(NavColors.Me), radius = const(10.dp),
         strokeColor = const(NavColors.MeStroke), strokeWidth = const(3.dp),
@@ -1278,7 +1289,8 @@ private fun RiderChevron(modifier: Modifier) {
 private val RIDER_SIZE = 30.dp
 /** Where the follow link goes in its share text (#453). */
 private const val FOLLOW_LINK_SLOT = "@@link@@"
-private const val PROGRESS_STEP_M = 8.0
+/** The remaining-route line is rebuilt every this many metres (battery: it is a whole GeoJSON string). */
+private const val PROGRESS_STEP_M = 75.0
 private const val RECENTER_MS = 700.0
 
 /** Quiet time after the last map gesture before the camera goes back to the rider (#423). */
