@@ -127,7 +127,11 @@
     <string name="widget_choose">Scegli cosa mostrare</string>
     <string name="widget_add">Aggiungi</string>
     <string name="widget_fuel_set_up">Aggiungi serbatoio e km per litro nel Garage per vedere l’autonomia.</string>
-    <string name="widget_open_garage">Apri il Garage</string>
+    <string name="widget_action_plan_first">Pianifica il tuo primo giro</string>
+    <string name="widget_action_plan">Pianifica un giro</string>
+    <string name="widget_action_add_bike">Aggiungi la tua moto</string>
+    <string name="widget_group_plan_fuel">Pianifica un giro per vedere carburante e costo.</string>
+    <string name="widget_empty_described">%1$s: %2$s</string>
     <string name="widget_setup_title">Configura il widget RidePlan</string>
     <string name="widget_setup_step">Passo %1$d di %2$d · %3$s</string>
     <string name="widget_step_preset">Modello</string>

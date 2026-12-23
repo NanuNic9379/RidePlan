@@ -14,6 +14,7 @@ object WidgetStyle {
     const val BUTTON_SP = 13
     const val BUTTON_VPAD_DP = 5
     const val LINE_SP = 15
+    const val LINK_SP = 13
 
     /** "Go to" tiles (#755): the two-line tile of 4x2 and taller, and the one-line chips of the small sizes. */
     const val PLACE_TILE_DP = 40
