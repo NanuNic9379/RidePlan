@@ -114,7 +114,7 @@ internal fun rememberCheapFuel(
     val line = ride?.line.orEmpty()
     val totalKm = ride?.lengthKm ?: 0.0
     val applies = enabled && ride != null && !ride.straightLines && stations != null && prices != null
-    val range = FuelRange.fullKm(bike)
+    val range = FuelRange.fuelKm(bike)
     val kmPerLitre = bike?.kmPerLitre?.takeIf { bike.engine != Engine.ELECTRIC }
     val view by produceState<CheapFuelView>(CheapFuelView.Off, line, totalKm, applies, range, kmPerLitre) {
         if (!applies || stations == null || prices == null) {

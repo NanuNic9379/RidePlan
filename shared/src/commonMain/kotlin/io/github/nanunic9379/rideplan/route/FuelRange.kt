@@ -60,18 +60,17 @@ object FuelRange {
     /** Share of the nominal range that is counted as usable. */
     const val USABLE = 0.85
 
-    /** The usable part of a [fullKm] range, in whole km: the one place [USABLE] is applied to a range. */
+    /** The usable part of a nominal range, in whole km: the one place [USABLE] is applied to a range. */
     fun usable(fullKm: Double): Double = (fullKm * USABLE).roundToInt().toDouble()
 
-    /**
-     * The range of [bike] on a full tank, as nominal km; null when it is not known or the bike is electric (fuel stops
-     * mean nothing to it). The one read of the bike's range for everything about fuel.
-     */
-    fun fullKm(bike: Bike?): Double? =
-        bike?.takeIf { it.engine != Engine.ELECTRIC }?.rangeKm?.takeIf { it > 0 }?.toDouble()
+    /** The range of [bike] on a full tank (or charge), as nominal km, for every bike that has one, electric too. The one read of `Bike.rangeKm`. */
+    fun rangeKm(bike: Bike?): Double? = bike?.rangeKm?.takeIf { it > 0 }?.toDouble()
+
+    /** The range of [bike] on a full tank of fuel: [rangeKm] but null for an electric bike, which has no fuel stations, prices or litres. */
+    fun fuelKm(bike: Bike?): Double? = rangeKm(bike)?.takeIf { bike?.engine != Engine.ELECTRIC }
 
     /** The usable range of [bike] on a full tank (the [USABLE] share): what the sheet, the widget and navigation compare a stretch with. */
-    fun usableKm(bike: Bike?): Double? = fullKm(bike)?.let(::usable)
+    fun usableKm(bike: Bike?): Double? = rangeKm(bike)?.let(::usable)
 
     /** The km [bike] can ride when a trip starts: its tank estimate (#878) when it has one, else a full tank. Null when [usableKm] is. */
     fun startLeft(bike: Bike?): Double? {
@@ -80,9 +79,9 @@ object FuelRange {
     }
 
     /** The countdown for [bike] while navigating, from [startLeft]; null without a usable range. */
-    fun rangeLeft(bike: Bike?): RangeLeft? = fullKm(bike)?.let { RangeLeft(it, startLeft(bike)) }
+    fun rangeLeft(bike: Bike?): RangeLeft? = rangeKm(bike)?.let { RangeLeft(it, startLeft(bike)) }
 
-    /** The stretches of [report] longer than the usable range of [bike]; none for an unknown range or an electric bike. */
+    /** The stretches of [report] longer than the usable range of [bike]; none for an unknown range. */
     fun overRange(report: FuelReport, bike: Bike?): List<FuelStretch> =
         usableKm(bike)?.let(report::overRange).orEmpty()
 

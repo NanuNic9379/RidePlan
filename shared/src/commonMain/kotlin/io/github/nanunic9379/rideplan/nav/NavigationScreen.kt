@@ -460,7 +460,7 @@ fun NavigationScreen(
         val pricing = cheapPricing
         val along = update?.alongM
         val left = session.rangeLeftKm
-        val range = FuelRange.fullKm(fuelBike)
+        val range = FuelRange.fuelKm(fuelBike)
         val kmpl = fuelBike?.kmPerLitre
         value = if (pricing == null || along == null || left == null || range == null || kmpl == null) null
         else withContext(Dispatchers.Default) { io.github.nanunic9379.rideplan.route.CheapFuel.from(pricing, navRide.lengthKm, along / 1000, left, range, kmpl) }

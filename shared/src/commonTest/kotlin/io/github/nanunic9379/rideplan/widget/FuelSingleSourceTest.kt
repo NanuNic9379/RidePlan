@@ -47,17 +47,20 @@ class FuelSingleSourceTest {
     }
 
     @Test
-    fun `an electric bike gets no fuel verdict anywhere`() {
+    fun `an electric bike gets the same range verdict everywhere and no fuel output`() {
         val e = bike(Engine.ELECTRIC)
-        assertNull(FuelRange.fullKm(e))
-        assertNull(FuelRange.usableKm(e))
-        assertNull(FuelRange.startLeft(e))
-        assertNull(FuelRange.rangeLeft(e))
-        assertNull(FuelRange.needsRefuel(e, 900.0))
-        assertFalse(sheetOver(e, 900.0))
-        assertNull(navOver(e, 900.0))
-        assertFalse(widgetNeedsStop(e, 900.0) == true)
+        assertEquals(150.0, FuelRange.rangeKm(e))
+        assertEquals(128.0, FuelRange.usableKm(e))
+        assertEquals(128.0, FuelRange.startLeft(e))
+        for (km in listOf(50.0, 127.0, 128.0, 129.0, 500.0)) {
+            val expected = km > 128.0
+            assertEquals(expected, sheetOver(e, km), "sheet at $km km")
+            assertEquals(expected, widgetNeedsStop(e, km), "widget at $km km")
+            assertEquals(expected, navOver(e, km), "navigation at $km km")
+        }
+        assertNull(FuelRange.fuelKm(e))
         assertNull(FuelEstimate.forBike(100.0, e, 1.8, null))
+        assertEquals(272.0, FuelRange.fuelKm(bike())?.let(FuelRange::usable))
     }
 
     @Test
