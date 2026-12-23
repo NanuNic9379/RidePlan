@@ -29,4 +29,10 @@ object FuelModel {
         val left = FuelRange.startLeft(bike) ?: return null
         return (left - reserveKm(bike)).coerceIn(0.0, full)
     }
+
+    /**
+     * The km along the route where the reserve begins for a rider at [alongKm] with [leftKm] of usable range left (the
+     * count of [RangeLeft], reserve included). Already behind the rider (< [alongKm]) when the reserve is crossed.
+     */
+    fun reserveAlongKm(bike: Bike?, alongKm: Double, leftKm: Double): Double = alongKm + leftKm - reserveKm(bike)
 }

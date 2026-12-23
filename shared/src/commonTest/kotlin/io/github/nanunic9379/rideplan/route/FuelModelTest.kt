@@ -18,6 +18,16 @@ class FuelModelTest {
     }
 
     @Test
+    fun reserveStartsWhereTheRangeLeftMinusTheReserveRunsOut() {
+        // 340 km usable, 85 of them reserve: 300 km left at km 50 means the reserve begins at km 265.
+        assertEquals(265.0, FuelModel.reserveAlongKm(bike, 50.0, 300.0))
+        // Already inside the reserve: behind the rider.
+        assertTrue(FuelModel.reserveAlongKm(bike, 50.0, 60.0) < 50.0)
+        // Without a tank figure the reserve is the empty point.
+        assertEquals(110.0, FuelModel.reserveAlongKm(null, 50.0, 60.0))
+    }
+
+    @Test
     fun noRangeNoLegs() {
         val none = Bike(id = "b", name = "B")
         assertNull(FuelModel.fullLegKm(none))

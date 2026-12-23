@@ -38,7 +38,7 @@ class CheapFuelHintTest {
     @Test
     fun theHintCarriesTheStopAndTheSaving() {
         val s = suggestion(stop(100.0, 1))
-        val next = assertNotNull(CheapFuel.hint(s, 70.0, emptySet()))
+        val next = assertNotNull(CheapFuel.hint(s, 70.0, emptySet(), reserveAlongKm = 0.0))
         val hint = CheapFuelHint(next, s.savingEur)
         assertSame(next, hint.stop)
         assertEquals(1.5, hint.savingEur)
@@ -46,13 +46,13 @@ class CheapFuelHintTest {
 
     @Test
     fun noSuggestionNoHint() {
-        assertNull(CheapFuel.hint(null, 0.0, emptySet()))
+        assertNull(CheapFuel.hint(null, 0.0, emptySet(), reserveAlongKm = 0.0))
     }
 
     @Test
     fun theHintStaysOnTheSameStopUntilPassedThenMovesOn() {
         val s = suggestion(stop(100.0, 1), stop(150.0, 2))
-        val seen = listOf(60.0, 90.0, 99.0, 100.0, 120.0).map { CheapFuel.hint(s, it, emptySet())?.at?.price?.id }
+        val seen = listOf(60.0, 90.0, 99.0, 100.0, 120.0).map { CheapFuel.hint(s, it, emptySet(), reserveAlongKm = 0.0)?.at?.price?.id }
         assertEquals(listOf(1, 1, 1, 2, 2), seen)
     }
 
@@ -60,9 +60,9 @@ class CheapFuelHintTest {
     fun dismissingTheNextStopHidesTheHintUntilItIsPassedThenTheFollowingOneShows() {
         val s = suggestion(stop(100.0, 1), stop(130.0, 2))
         // The hint is always the first stop ahead: dismissed, nothing replaces it yet.
-        assertNull(CheapFuel.hint(s, 80.0, setOf(1)))
-        assertEquals(2, CheapFuel.hint(s, 101.0, setOf(1))?.at?.price?.id)
-        assertNull(CheapFuel.hint(s, 101.0, setOf(1, 2)))
+        assertNull(CheapFuel.hint(s, 80.0, setOf(1), reserveAlongKm = 0.0))
+        assertEquals(2, CheapFuel.hint(s, 101.0, setOf(1), reserveAlongKm = 0.0)?.at?.price?.id)
+        assertNull(CheapFuel.hint(s, 101.0, setOf(1, 2), reserveAlongKm = 0.0))
     }
 
     @Test
