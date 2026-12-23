@@ -3521,5 +3521,29 @@
         <item quantity="other">Preis: die günstigste von %1$d Tankstellen von %2$s bis %3$s, vor dem Reservepunkt.</item>
     </plurals>
     <string name="ride_plan_go_day">Los: Tag %1$d</string>
+    <string name="ride_plan_day_arrive">Ankunft %1$s</string>
+    <string name="ride_plan_day_sunset">Sonnenuntergang %1$s</string>
+    <string name="ride_plan_day_why_title">Warum der Tag hier endet</string>
+    <string name="ride_plan_move_title">Ende verschieben</string>
+    <string name="ride_plan_move_none">Kein anderer Halt und keine andere Stadt in der Nähe des Tagesendes. Füge auf der Karte einen Halt hinzu, an dem du schlafen möchtest.</string>
+    <string name="ride_plan_reason_balanced">Ausgleich: Die Tage teilen sich die Fahrzeit gleichmäßig.</string>
+    <string name="ride_plan_reason_daylight">Tageslicht: Du kommst um %1$s an, der Sonnenuntergang ist um %2$s. Das sind %3$s Reserve, das Minimum ist %4$s.</string>
+    <string name="ride_plan_reason_fuel">Kraftstoff: Deine Reserve würde %1$s vor dem Ende beginnen, also tankst du bei %2$s (%3$s) und kommst mit vollem Puffer an.</string>
+    <string name="ride_plan_reason_fuel_next">Der erste Kraftstoff von morgen ist %1$s nach dem Start.</string>
+    <string name="ride_plan_reason_fuel_station">eine Tankstelle</string>
+    <string name="ride_plan_reason_cold">Kälte: %1$s liegt auf Tag %2$d, %3$s nach dem Start, erreicht gegen %4$s (%5$s vorhergesagt um %6$s).</string>
+    <string name="ride_plan_reason_pace_slower">Dein Tempo: nach deinen bisherigen Fahrten bist du etwa %1$s langsamer als die Karte, der Tag dauert also %2$s statt %3$s.</string>
+    <string name="ride_plan_reason_pace_faster">Dein Tempo: nach deinen bisherigen Fahrten bist du etwa %1$s schneller als die Karte, der Tag dauert also %2$s statt %3$s.</string>
+    <string name="ride_plan_shift_fuel_earlier">Kraftstoff: Beim geplanten Ende würde deine Reserve bei %3$s beginnen, hinter der letzten Tankstelle. Das Ende rückt von %1$s auf %2$s vor, rechtzeitig zum Tanken.</string>
+    <string name="ride_plan_shift_cold_later">Kälte: %1$s vorhergesagt um %2$s, %3$s nach dem Start von Tag %4$d. Der Tag beginnt %5$s später, um %6$s, wenn es wärmer ist.</string>
+    <string name="ride_plan_shift_cold_end">Kälte: %1$s vorhergesagt um %2$s, %3$s nach dem Start von Tag %4$d. Du fährst sie stattdessen am Vortag in den wärmeren Stunden: Das Ende rückt von %5$s auf %6$s.</string>
+    <string name="ride_plan_shift_cold_kept">Kälte: %1$s vorhergesagt um %2$s, %3$s nach dem Start von Tag %4$d. Ein späterer Start oder ein späteres Ende vermeidet sie nicht, der Plan behält sie bei: zieh dich warm an.</string>
+    <string name="ride_plan_stop_row_free">Tanken bei %1$s, %2$s</string>
+    <string name="ride_plan_stop_meta_free">%1$s</string>
+    <string name="ride_plan_stop_meta_day_free">Tag %1$d · %2$s</string>
+    <string name="ride_plan_why_price_none">Preis: Für diesen Abschnitt gibt es keine Preise, also ist dies die letzte Tankstelle von %1$s bis %2$s vor dem Reservepunkt.</string>
+    <string name="ride_plan_end_moved">Tagesende verschoben</string>
+    <string name="day_done_mark">Tag als erledigt markieren</string>
+    <string name="whats_new_887_ride_plan_days">Ride plan, Tag für Tag: Tippe im Plan auf einen Tag, um zu sehen, warum er dort endet (Tageslicht, Kraftstoff, Kälte, dein eigenes Tempo), und verschiebe sein Ende auf einen nahen Halt oder eine Stadt. Jeder Tag zeigt Ankunft und Sonnenuntergang, und Städte benennen die Tagesenden. Bei „Tag N starten“ gelten Entfernung und Ankunft für den Tag; am Tagesende markierst du ihn als erledigt und fährst mit dem nächsten weiter. Die Tage folgen deiner Kraftstoffreserve und der Kälte der Vorhersage, und was du änderst, wird neu geplant.</string>
     <string name="update_beta_switch_title">Beta-Updates</string>
 </resources>

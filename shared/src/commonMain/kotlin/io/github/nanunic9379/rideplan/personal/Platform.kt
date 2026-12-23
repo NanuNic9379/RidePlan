@@ -241,7 +241,7 @@ class WhatsNewActions(
 }
 
 /**
- * Release codes are the official version codes (v0.1.<code>). Debug builds use the same code without +100.
+ * Release codes are the official version codes (v0.M.<code>). Debug builds use the same code without +100.
  * What's New opens after an update only when it brings something riders should know about: at least
  * one release with highlights newer than the one last seen. An update of fixes alone records the new
  * version silently. Never on a fresh install (the guided tour is offered there). It lists the

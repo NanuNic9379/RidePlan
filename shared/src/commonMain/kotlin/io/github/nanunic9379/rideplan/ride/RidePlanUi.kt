@@ -2,6 +2,9 @@ package io.github.nanunic9379.rideplan.ride
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +29,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,10 +46,39 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nanunic9379.rideplan.personal.distanceNumber
+import io.github.nanunic9379.rideplan.personal.is24HourClock
+import io.github.nanunic9379.rideplan.personal.temperatureText
+import io.github.nanunic9379.rideplan.route.hasPrice
+import io.github.nanunic9379.rideplan.ui.ChoiceGrid
+import io.github.nanunic9379.rideplan.ui.TabularFigures
+import kotlin.math.abs
 import io.github.nanunic9379.rideplan.personal.distanceText
 import io.github.nanunic9379.rideplan.personal.distanceUnit
 import io.github.nanunic9379.rideplan.resources.Res
+import io.github.nanunic9379.rideplan.resources.day_on_road
+import io.github.nanunic9379.rideplan.resources.detail_stop_n
 import io.github.nanunic9379.rideplan.resources.ride_plan_add
+import io.github.nanunic9379.rideplan.resources.ride_plan_move_none
+import io.github.nanunic9379.rideplan.resources.ride_plan_move_title
+import io.github.nanunic9379.rideplan.resources.ride_plan_day_arrive
+import io.github.nanunic9379.rideplan.resources.ride_plan_day_sunset
+import io.github.nanunic9379.rideplan.resources.ride_plan_day_why_title
+import io.github.nanunic9379.rideplan.resources.ride_plan_reason_balanced
+import io.github.nanunic9379.rideplan.resources.ride_plan_reason_cold
+import io.github.nanunic9379.rideplan.resources.ride_plan_reason_daylight
+import io.github.nanunic9379.rideplan.resources.ride_plan_reason_fuel
+import io.github.nanunic9379.rideplan.resources.ride_plan_reason_fuel_next
+import io.github.nanunic9379.rideplan.resources.ride_plan_reason_fuel_station
+import io.github.nanunic9379.rideplan.resources.ride_plan_reason_pace_faster
+import io.github.nanunic9379.rideplan.resources.ride_plan_reason_pace_slower
+import io.github.nanunic9379.rideplan.resources.ride_plan_shift_cold_end
+import io.github.nanunic9379.rideplan.resources.ride_plan_shift_cold_kept
+import io.github.nanunic9379.rideplan.resources.ride_plan_shift_cold_later
+import io.github.nanunic9379.rideplan.resources.ride_plan_shift_fuel_earlier
+import io.github.nanunic9379.rideplan.resources.ride_plan_stop_row_free
+import io.github.nanunic9379.rideplan.resources.ride_plan_stop_meta_free
+import io.github.nanunic9379.rideplan.resources.ride_plan_stop_meta_day_free
+import io.github.nanunic9379.rideplan.resources.ride_plan_why_price_none
 import io.github.nanunic9379.rideplan.resources.ride_plan_day_header
 import io.github.nanunic9379.rideplan.resources.ride_plan_days_body
 import io.github.nanunic9379.rideplan.resources.ride_plan_days_title
@@ -211,25 +249,31 @@ internal fun RidePlanSheet(
     onDismiss: () -> Unit,
     onNotNow: () -> Unit,
     onGoDay: ((Int) -> Unit)? = null,
+    days: PlanDaysInput? = null,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        RidePlanSheetBody(plan, onAdd, onOpenStop, onNotNow, onGoDay)
+        RidePlanSheetBody(plan, onAdd, onOpenStop, onNotNow, onGoDay, days)
     }
 }
 
 @Composable
-internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop: (Int) -> Unit, onNotNow: () -> Unit, onGoDay: ((Int) -> Unit)? = null) {
+internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop: (Int) -> Unit, onNotNow: () -> Unit, onGoDay: ((Int) -> Unit)? = null, days: PlanDaysInput? = null, initiallyOpen: Int? = null) {
     val scheme = MaterialTheme.colorScheme
+    var openDay by remember { mutableStateOf(initiallyOpen) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
             Text(stringResource(Res.string.ride_plan_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             Text(pluralStringResource(Res.plurals.ride_plan_summary, plan.stops.size, plan.stops.size), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
         }
-        Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val several = plan.days.size > 1
             for (day in plan.days) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (several) {
+                    val planned = days?.planned?.days?.firstOrNull { it.day == day.day }
+                    if (planned != null && several) {
+                        PlanDayRow(planned, open = openDay == day.day, onClick = { openDay = if (openDay == day.day) null else day.day })
+                        if (openDay == day.day && !planned.last) PlanDayDetail(planned, days.planned, days.onMove)
+                    } else if (several) {
                         Text(
                             stringResource(Res.string.ride_plan_day_header, day.day, distanceText(day.endKm - day.startKm), durationText(day.seconds)),
                             style = MaterialTheme.typography.titleSmall,
@@ -273,7 +317,8 @@ private fun StopRow(s: FuelStopPlan, onClick: () -> Unit) {
             LetterBadge(s.letter)
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(Res.string.ride_plan_stop_row, stationName(s.station), planKm(s.dayKm()), priceText(s.station.price.perLitre)),
+                    if (s.station.hasPrice) stringResource(Res.string.ride_plan_stop_row, stationName(s.station), planKm(s.dayKm()), priceText(s.station.price.perLitre))
+                    else stringResource(Res.string.ride_plan_stop_row_free, stationName(s.station), planKm(s.dayKm())),
                     style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
@@ -314,8 +359,12 @@ internal fun FuelStopDetail(stop: FuelStopPlan, days: Int, onUse: (PricedStation
             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() },
         )
         Text(
-            if (days > 1) stringResource(Res.string.ride_plan_stop_meta_day, stop.day, planKm(stop.dayKm()), priceText(s.price.perLitre))
-            else stringResource(Res.string.ride_plan_stop_meta, planKm(stop.dayKm()), priceText(s.price.perLitre)),
+            when {
+                !s.hasPrice && days > 1 -> stringResource(Res.string.ride_plan_stop_meta_day_free, stop.day, planKm(stop.dayKm()))
+                !s.hasPrice -> stringResource(Res.string.ride_plan_stop_meta_free, planKm(stop.dayKm()))
+                days > 1 -> stringResource(Res.string.ride_plan_stop_meta_day, stop.day, planKm(stop.dayKm()), priceText(s.price.perLitre))
+                else -> stringResource(Res.string.ride_plan_stop_meta, planKm(stop.dayKm()), priceText(s.price.perLitre))
+            },
             style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
         )
         Text(stringResource(Res.string.ride_plan_why_title), style = MaterialTheme.typography.titleSmall, color = scheme.primary)
@@ -331,6 +380,7 @@ internal fun FuelStopDetail(stop: FuelStopPlan, days: Int, onUse: (PricedStation
                 val to = distanceNumber(stop.dayKm(stop.reserveKm))
                 Text(
                     when {
+                        !s.hasPrice -> stringResource(Res.string.ride_plan_why_price_none, from, to)
                         stop.why == FuelStopWhy.MOVED_EARLIER -> stringResource(Res.string.ride_plan_why_price_earlier, from, to)
                         stop.choices.size <= 1 -> stringResource(Res.string.ride_plan_why_price_one, from, to)
                         else -> pluralStringResource(Res.plurals.ride_plan_why_price_many, stop.choices.size, stop.choices.size, from, to)
@@ -362,6 +412,154 @@ internal fun FuelStopDetail(stop: FuelStopPlan, days: Int, onUse: (PricedStation
         }
         if (!stop.kept) {
             TextButton(onClick = onRemove, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.ride_plan_remove)) }
+        }
+    }
+}
+
+/** What the plan sheet needs for the days: the days with their reasons, and what "Move the end" does. */
+class PlanDaysInput(val planned: PlannedDays, val onMove: (day: Int, to: DayMoves.Candidate) -> Unit)
+
+/** A place of a day: its name, else the stop number, else where on the road. */
+@Composable
+private fun placeText(p: PlanPlace): String =
+    p.name ?: p.index?.let { stringResource(Res.string.detail_stop_n, it + 1) } ?: stringResource(Res.string.day_on_road, planKm(p.km))
+
+/** "405 km · 5 h 16 · arrive 15:30 · sunset 17:02": the day's figures with the rider's pace. */
+@Composable
+private fun dayFigures(d: PlanDay): String {
+    val h24 = is24HourClock()
+    return listOfNotNull(
+        distanceText(d.km),
+        durationText(d.seconds),
+        d.arriveMinutes?.let { stringResource(Res.string.ride_plan_day_arrive, StopPlan.timeText(it, h24)) },
+        d.sunsetMinutes?.let { stringResource(Res.string.ride_plan_day_sunset, StopPlan.timeText(it, h24)) },
+    ).joinToString(" · ")
+}
+
+/** One day of the plan: its number, where it goes and its figures; a day that ends before the finish opens its reasons. */
+@Composable
+private fun PlanDayRow(d: PlanDay, open: Boolean, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val modifier = if (d.last) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().heightIn(min = Touch.Min).clickable(role = Role.Button, onClick = onClick)
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(24.dp).background(scheme.onSurface, Radius.Tag), contentAlignment = Alignment.Center) {
+            Text("${d.day}", color = scheme.surface, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text("${placeText(d.from)} \u2192 ${placeText(d.to)}", style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(dayFigures(d), style = MaterialTheme.typography.bodySmall.merge(TabularFigures), color = scheme.onSurfaceVariant)
+        }
+        if (!d.last) Icon(AppIcons.Chevron, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** Why a day ends where it does and where the end can move: the reasons of the layers and the nearby towns and stops. */
+@Composable
+internal fun PlanDayDetail(d: PlanDay, planned: PlannedDays, onMove: (Int, DayMoves.Candidate) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val reasons = d.reason?.let { planReasonLines(it, planned) }.orEmpty().ifEmpty { listOf(AppIcons.Route to stringResource(Res.string.ride_plan_reason_balanced)) }
+    Column(Modifier.padding(start = 34.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.ride_plan_day_why_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
+        reasons.forEach { (icon, text) ->
+            Row(verticalAlignment = Alignment.Top) {
+                Icon(icon, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp).padding(top = 2.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            }
+        }
+        Text(stringResource(Res.string.ride_plan_move_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
+        if (d.moves.isEmpty()) {
+            Text(stringResource(Res.string.ride_plan_move_none), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        } else {
+            val labels = d.moves.map { moveLabel(it) }
+            ChoiceGrid(labels, d.moves.indexOfFirst { it.current }, minCellHeight = Touch.Min, onSelect = { i -> if (!d.moves[i].current) onMove(d.day, d.moves[i]) })
+        }
+    }
+}
+
+/** "Albergo Sole, Foggia · km 405": a candidate end. */
+@Composable
+private fun moveLabel(c: DayMoves.Candidate): String {
+    val name = c.name?.substringBefore(',')?.trim()?.takeIf { it.isNotEmpty() }
+    val place = when {
+        name != null && c.town != null && !name.contains(c.town, ignoreCase = true) -> "$name, ${c.town}"
+        name != null -> name
+        c.town != null -> c.town
+        c.index != null -> stringResource(Res.string.detail_stop_n, c.index + 1)
+        else -> stringResource(Res.string.day_on_road, planKm(c.km))
+    }
+    return "${place.take(28)} \u00B7 ${planKm(c.km)}"
+}
+
+/** The reasons of a day end in plain words, one line each with the icon of its layer; the shifts of the fuel and cold layers say what they moved. */
+@Composable
+internal fun planReasonLines(reason: DayEndReason, planned: PlannedDays): List<Pair<ImageVector, String>> {
+    val h24 = is24HourClock()
+    val shifts = reason.shifts
+    return buildList {
+        reason.daylight?.let { d ->
+            add(
+                AppIcons.Sun to stringResource(
+                    Res.string.ride_plan_reason_daylight,
+                    StopPlan.timeText(d.arriveMinutes, h24), StopPlan.timeText(d.sunsetMinutes, h24),
+                    durationText(d.marginMinutes * 60.0), durationText(d.minMarginMinutes * 60.0),
+                ),
+            )
+        }
+        shifts.filterIsInstance<ShiftNote.FuelMovedEarlier>().forEach { n ->
+            add(AppIcons.Fuel to stringResource(Res.string.ride_plan_shift_fuel_earlier, planKm(n.fromKm), planKm(n.toKm), planKm(n.reserveKm)))
+        }
+        reason.fuel?.let { f ->
+            val line = stringResource(
+                Res.string.ride_plan_reason_fuel,
+                distanceText(f.reserveBeforeEndKm), f.fillName ?: stringResource(Res.string.ride_plan_reason_fuel_station), planKm(f.fillKm),
+            )
+            val next = f.nextFuelKm?.let { " " + stringResource(Res.string.ride_plan_reason_fuel_next, distanceText(it)) }.orEmpty()
+            add(AppIcons.Fuel to line + next)
+        }
+        val coldNotes = shifts.filter { it is ShiftNote.ColdStartLater || it is ShiftNote.ColdEndMoved || it is ShiftNote.ColdKept }
+        coldNotes.forEach { n ->
+            when (n) {
+                is ShiftNote.ColdStartLater -> add(
+                    AppIcons.Snowflake to stringResource(
+                        Res.string.ride_plan_shift_cold_later,
+                        temperatureText(n.tempC), StopPlan.timeText(n.forecastMinutes, h24), distanceText(n.coldKmAfterStart), n.nextDay,
+                        durationText(n.delayMinutes * 60.0), StopPlan.timeText(n.newStartMinutes, h24),
+                    ),
+                )
+                is ShiftNote.ColdEndMoved -> add(
+                    AppIcons.Snowflake to stringResource(
+                        Res.string.ride_plan_shift_cold_end,
+                        temperatureText(n.tempC), StopPlan.timeText(n.forecastMinutes, h24), distanceText(n.coldKmAfterStart), n.nextDay,
+                        planKm(n.fromKm), planKm(n.toKm),
+                    ),
+                )
+                is ShiftNote.ColdKept -> add(
+                    AppIcons.Snowflake to stringResource(
+                        Res.string.ride_plan_shift_cold_kept,
+                        temperatureText(n.tempC), StopPlan.timeText(n.forecastMinutes, h24), distanceText(n.coldKmAfterStart), n.nextDay,
+                    ),
+                )
+                else -> Unit
+            }
+        }
+        if (coldNotes.isEmpty()) reason.cold?.let { c ->
+            val name = planned.ride.stops.getOrNull(c.stop)?.name?.substringBefore(',') ?: stringResource(Res.string.detail_stop_n, c.stop + 1)
+            add(
+                AppIcons.Snowflake to stringResource(
+                    Res.string.ride_plan_reason_cold,
+                    name, c.nextDay, distanceText(c.kmAfterStart), c.reachMinutes?.let { StopPlan.timeText(it, h24) } ?: "\u2013",
+                    temperatureText(c.tempC), StopPlan.timeText(c.forecastMinutes, h24),
+                ),
+            )
+        }
+        reason.pace?.let { p ->
+            add(
+                AppIcons.Timer to stringResource(
+                    if (p.percent > 0) Res.string.ride_plan_reason_pace_slower else Res.string.ride_plan_reason_pace_faster,
+                    "${abs(p.percent)} %", durationText(p.seconds), durationText(p.mapSeconds),
+                ),
+            )
         }
     }
 }

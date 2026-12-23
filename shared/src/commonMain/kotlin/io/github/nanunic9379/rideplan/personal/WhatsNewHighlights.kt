@@ -81,6 +81,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_880_world_places
 import io.github.nanunic9379.rideplan.resources.whats_new_882_bike_history
 import io.github.nanunic9379.rideplan.resources.whats_new_884_bike_history_pdf
 import io.github.nanunic9379.rideplan.resources.whats_new_886_ride_plan
+import io.github.nanunic9379.rideplan.resources.whats_new_887_ride_plan_days
 import io.github.nanunic9379.rideplan.resources.whats_new_888_music_bubble
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
 import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
@@ -110,7 +111,7 @@ class Highlight(val icon: ImageVector, val text: StringResource)
 class WhatsNewRelease(val code: Int, val items: List<Highlight>, val offersTour: Boolean = false)
 
 /**
- * Every release with highlights, keyed by its official version code (v0.1.<code>), oldest first.
+ * Every release with highlights, keyed by its official version code (v0.M.<code>), oldest first.
  * What's New opens after an update only when a release here is newer than the one last seen (see
  * [WhatsNewCatalog]); an update with no entry here opens nothing.
  * The one table to touch when a release brings a change riders notice (a new feature, a visible
@@ -568,7 +569,12 @@ object WhatsNewHighlights {
             886,
             listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_886_ride_plan)),
         ),
-        // Music bubble on the Ride Display: drag it to a safe spot, it opens into a slim bar (#836; 887 is taken by the ride plan days).
+        // The Ride plan's days: reasons, Move the end, towns, arrival and sunset, Mark day as done.
+        WhatsNewRelease(
+            887,
+            listOf(Highlight(AppIcons.Calendar, Res.string.whats_new_887_ride_plan_days)),
+        ),
+        // Music bubble on the Ride Display: drag it to a safe spot, it opens into a slim bar (#836).
         WhatsNewRelease(
             888,
             listOf(Highlight(AppIcons.Play, Res.string.whats_new_888_music_bubble)),
