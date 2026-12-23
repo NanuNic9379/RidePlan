@@ -99,9 +99,11 @@ jobs:
           status=0
           for f in androidApp/build/outputs/apk/github/release/*.apk; do
             out=$("$APKSIGNER" verify -v --print-certs "$f") || { echo "::error::apksigner failed on $f"; status=1; continue; }
-            echo "$out" | grep -E "Verified using|Number of signers"
+            echo "$out" | grep -E "Verified using|Number of signers|certificate SHA-256 digest"
             if [ -n "$expected" ]; then
-              actual=$(echo "$out" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d ': ' | tr 'A-F' 'a-f')
+              # Newer apksigner names the signer differently when v3 is present ("Signer #1", "Signer (minSdkVersion=...)"),
+              # so take the first certificate digest line whatever its prefix.
+              actual=$(echo "$out" | grep -m1 -E 'certificate SHA-256 digest: ' | sed 's/.*certificate SHA-256 digest: //' | tr -d ': \r' | tr 'A-F' 'a-f')
               [ "$actual" = "$expected" ] || { echo "::error::$f is signed by $actual, not the certificate published in SECURITY.md ($expected)"; status=1; }
             fi
             for scheme in v2 v3; do
