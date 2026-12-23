@@ -35,7 +35,7 @@ import kotlin.time.Clock
  * hides the banner and keeps the voice quiet.
  */
 @Composable
-internal fun SunsetBanner(session: NavigationSession, finish: LatLon?, platform: NavigationPlatform, enabled: Boolean) {
+internal fun SunsetBanner(session: NavigationSession, finish: LatLon?, platform: NavigationPlatform, enabled: Boolean, leadMinutes: Int = 0, voice: Boolean = true) {
     if (!enabled || finish == null) return
     var sunset by remember(finish) { mutableStateOf<Long?>(null) }
     // The voice speaks once, whatever the ETA does around the sunset afterwards.
@@ -46,7 +46,7 @@ internal fun SunsetBanner(session: NavigationSession, finish: LatLon?, platform:
         sunset = if (u == null || seconds == null) null else {
             val now = Clock.System.now().toEpochMilliseconds()
             val eta = now + ((seconds + NavEta.pauseMinutes(session.navigator.upcomingStops) * 60.0) * 1000).toLong()
-            SunsetWatch.forNavigation(now, eta, u.position, finish, shown = sunset != null)
+            SunsetWatch.forNavigation(now, eta, u.position, finish, shown = sunset != null, leadMinutes = leadMinutes)
         }
     }
     val at = sunset ?: return
@@ -55,7 +55,7 @@ internal fun SunsetBanner(session: NavigationSession, finish: LatLon?, platform:
     LaunchedEffect(Unit) {
         if (!announced) {
             announced = true
-            if (!session.muted) platform.speak(text)
+            if (voice && !session.muted) platform.speak(text)
         }
     }
     val scheme = MaterialTheme.colorScheme

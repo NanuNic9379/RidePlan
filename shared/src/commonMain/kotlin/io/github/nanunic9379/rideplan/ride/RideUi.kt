@@ -742,6 +742,8 @@ fun RideSheet(
     onRouteDiffWarning: ((Boolean) -> Unit)? = null,
     /** "Arrives after sunset" (#231) is one of the things to know. */
     sunsetWarnings: Boolean = false,
+    /** "Count as dark" lead before sunset, in minutes (#231). */
+    darkLeadMinutes: Int = 0,
     /** Keeps a ride received by link in "Your rides" (#48); null = nothing to keep. */
     onKeep: (() -> Unit)? = null,
     /** A ride the phone recorded (#526): its outing figures, Statistics and Ride it again; null = a planned ride. */
@@ -757,7 +759,7 @@ fun RideSheet(
     val know = rememberKnow(
         KnowInputs(
             state, routeActions, bike, busy, tollEstimate, onTollEstimate, tollRates,
-            routeDiffWarning, onRouteDiffWarning, actions?.openFile, sunsetWarnings, fuelCost, roadConditions,
+            routeDiffWarning, onRouteDiffWarning, actions?.openFile, sunsetWarnings, fuelCost, roadConditions, darkLeadMinutes,
         ),
     )
     var linkDialog by remember { mutableStateOf(false) }

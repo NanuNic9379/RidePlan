@@ -197,24 +197,49 @@ fun RideSheetSection(
         listOfNotNull(totals, table.finish?.let { stringResource(Res.string.sheet_finish, "~" + StopPlan.timeText(it, is24HourClock())) }).joinToString(" · "),
         style = MaterialTheme.typography.bodyMedium,
     )
-    // The weather has its own card (#167), just above "Things to know" (#522) and loading as soon
-    // as the sheet opens: only where the phone can fetch a forecast and the rider has not turned
-    // it off. "Things to know" keeps the sunset warning and the roads.
-    val sunsetClock = if (store.data.settings.sunsetWarnings) {
-        val offset = localUtcOffsetMinutes(now)
-        SunsetWatch.forSheet(table, ride.stops, SunsetWatch.localMidnight(now, offset))?.let {
-            StopPlan.timeText(SunsetWatch.clockMinutes(it.sunsetMillis, offset), is24HourClock())
-        }
-    } else null
+    // The warnings of the ride (#231) are one card above "Things to know": arriving after sunset
+    // and cold or ice, for each day of a multi-day trip. The weather has its own card (#167) below,
+    // loading as soon as the sheet opens, only where the phone can fetch a forecast and the rider
+    // has not turned it off.
     val weather = fetchWeather.takeIf { store.data.settings.weatherForecast }
     val weatherPlan = if (weather != null) rememberWeatherPlan(saved, ride, table, now) else null
-    if (weather != null && weatherPlan != null) RideWeatherSection(store, saved, ride, weatherPlan, weather)
+    val fetchState = remember(saved.id) { WeatherFetchState() }
+    val warnings = rememberSheetWarnings(store, saved, ride, table, weatherPlan, fetchState, fetchWeather != null, now)
+    var fixDay by remember(saved.id) { mutableStateOf<Int?>(null) }
+    var alongDay by remember(saved.id) { mutableStateOf<Int?>(null) }
+    var moved by remember(saved.id) { mutableStateOf<Pair<List<Int>, Int>?>(null) }
+    moved?.let { (indices, minutes) ->
+        TimesMovedLine(-minutes) {
+            store.update { it.shiftStopTimes(saved.id, indices, -minutes, store.time()) }
+            moved = null
+        }
+    }
+    SheetWarningsCard(
+        warnings,
+        WarnActions(
+            onFix = { fixDay = it },
+            onAlong = { alongDay = it },
+            onSetStart = { editing = 0 },
+            onRetry = {
+                fetchState.failedKey = null
+                fetchState.attempt++
+            },
+        ),
+    )
+    fixDay?.let { day ->
+        FixSheet(warnings, day, onLeaveEarlier = { minutes, indices ->
+            store.update { it.shiftStopTimes(saved.id, indices, minutes, store.time()) }
+            moved = indices to minutes
+        }, onDismiss = { fixDay = null })
+    }
+    alongDay?.let { day ->
+        RouteTimelineSheet(warnings, day, timelineSegments(warnings, day, saved, weatherPlan), onDismiss = { alongDay = null })
+    }
     val labels = sheetLabels()
     val roadsLine = RideSheet.roadsLine(labels, saved.km, tollKm, unpavedKm)
-    val knowCount = if (sunsetClock != null) 1 else 0
-    if (sunsetClock != null || roadsLine != null) {
+    if (roadsLine != null) {
         var knowOpen by remember(saved.id) { mutableStateOf(false) }
-        KnowCard(knowCount, onKnow = { knowOpen = !knowOpen })
+        KnowCard(0, onKnow = { knowOpen = !knowOpen })
         Column(
             Modifier.then(if (knowOpen) Modifier else Modifier.layout { measurable, constraints ->
                 measurable.measure(constraints)
@@ -222,10 +247,10 @@ fun RideSheetSection(
             }),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (sunsetClock != null) SheetWarningLine(AppIcons.Moon, stringResource(Res.string.sheet_after_sunset, sunsetClock))
-            roadsLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            Text(roadsLine, style = MaterialTheme.typography.bodyMedium)
         }
     }
+    if (weather != null && weatherPlan != null) RideWeatherSection(store, saved, ride, weatherPlan, weather, fetchState, thresholdsOf(store).coldC.toDouble())
     if (table.roughSpeed && table.hasTimes) {
         Text(stringResource(Res.string.sheet_rough, Measures.speedText(Timetable.ROUGH_KMH, LocalUnits.current)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -69,6 +69,12 @@ import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.AreasDownloadPreview
 import io.github.nanunic9379.rideplan.personal.GarageMaintenancePreview
 import io.github.nanunic9379.rideplan.personal.RoadReportDataPreview
+import io.github.nanunic9379.rideplan.personal.ColdHintPreview
+import io.github.nanunic9379.rideplan.personal.RideFixPreview
+import io.github.nanunic9379.rideplan.personal.RideTimelinePreview
+import io.github.nanunic9379.rideplan.personal.RideWarningsPreview
+import io.github.nanunic9379.rideplan.personal.WarnPreviewCase
+import io.github.nanunic9379.rideplan.personal.WarningThresholdsPreview
 import io.github.nanunic9379.rideplan.personal.RoadReportExportPreview
 import io.github.nanunic9379.rideplan.personal.RoadReportImportPreview
 import io.github.nanunic9379.rideplan.personal.RoadReportWrongFilePreview
@@ -305,6 +311,37 @@ abstract class ScreenshotCases {
 
     @Test
     fun quickTripNoGps() = variants("quick-trip-no-gps") { QuickTripPreview(QuickTripPreviewState.NO_GPS) }
+
+    // Sunset and cold warnings (#231): the card in its cases, Fix it, the timeline, the Ride Display hint and the presets.
+    @Test
+    fun sunsetColdCard() = variants("sunset-cold-card") { RideWarningsPreview(WarnPreviewCase.MAIN) }
+
+    @Test
+    fun sunsetColdOfflineKept() = variants("sunset-cold-offline-kept") { RideWarningsPreview(WarnPreviewCase.OFFLINE_KEPT) }
+
+    @Test
+    fun sunsetColdOfflineNone() = variants("sunset-cold-offline-none") { RideWarningsPreview(WarnPreviewCase.OFFLINE_NONE) }
+
+    @Test
+    fun sunsetColdTooFar() = variants("sunset-cold-too-far") { RideWarningsPreview(WarnPreviewCase.TOO_FAR) }
+
+    @Test
+    fun sunsetColdNoTimes() = variants("sunset-cold-no-times") { RideWarningsPreview(WarnPreviewCase.NO_TIMES) }
+
+    @Test
+    fun sunsetColdMultiDay() = variants("sunset-cold-multi-day") { RideWarningsPreview(WarnPreviewCase.MULTI_DAY) }
+
+    @Test
+    fun sunsetColdFix() = variants("sunset-cold-fix") { RideFixPreview() }
+
+    @Test
+    fun sunsetColdTimeline() = variants("sunset-cold-timeline") { RideTimelinePreview() }
+
+    @Test
+    fun sunsetColdRideDisplay() = variants("sunset-cold-ride-display") { ColdHintPreview() }
+
+    @Test
+    fun sunsetColdThresholds() = variants("sunset-cold-thresholds") { WarningThresholdsPreview() }
 
     @Test
     fun roadReportData() = variants("road-report-data") { RoadReportDataPreview() }

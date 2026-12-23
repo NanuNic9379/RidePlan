@@ -290,6 +290,13 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.nanunic9379.rideplan.resources.cold_at_note
+import io.github.nanunic9379.rideplan.resources.cold_at_title
+import io.github.nanunic9379.rideplan.resources.dark_at_15
+import io.github.nanunic9379.rideplan.resources.dark_at_30
+import io.github.nanunic9379.rideplan.resources.dark_at_note
+import io.github.nanunic9379.rideplan.resources.dark_at_sunset
+import io.github.nanunic9379.rideplan.resources.dark_at_title
 
 /** Data & privacy (#21): what leaves the phone, the backup, export, and deleting everything. */
 @Composable
@@ -812,10 +819,56 @@ private fun PlanningSettings(store: ProfileStore) {
             onChecked = { v -> store.editSettings { copy(weatherForecast = v) } },
         )
         SettingDivider()
+        // Sunset and cold (#231): each has its own switch; the thresholds are presets, not free numbers.
+        val dark = io.github.nanunic9379.rideplan.ride.WarnThresholds.DARK_PRESETS
+        val cold = io.github.nanunic9379.rideplan.ride.WarnThresholds.COLD_PRESETS
+        val th = io.github.nanunic9379.rideplan.ride.WarnThresholds.of(s.coldThresholdC, s.darkLeadMinutes)
         SettingRow(
             SettingEntries.Sunset,
             checked = s.sunsetWarnings,
             onChecked = { v -> store.editSettings { copy(sunsetWarnings = v) } },
+            options = {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.dark_at_title), style = MaterialTheme.typography.titleSmall)
+                    ChoiceGrid(
+                        listOf(stringResource(Res.string.dark_at_sunset), stringResource(Res.string.dark_at_15), stringResource(Res.string.dark_at_30)),
+                        dark.indexOf(th.darkLeadMinutes), enabled = s.sunsetWarnings,
+                    ) { i: Int -> store.editSettings { copy(darkLeadMinutes = dark[i]) } }
+                    Text(stringResource(Res.string.dark_at_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.Cold,
+            checked = s.coldWarnings,
+            onChecked = { v -> store.editSettings { copy(coldWarnings = v) } },
+            options = {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.cold_at_title), style = MaterialTheme.typography.titleSmall)
+                    ChoiceGrid(
+                        cold.map { temperatureText(it.toDouble()) },
+                        cold.indexOf(th.coldC), enabled = s.coldWarnings,
+                    ) { i: Int -> store.editSettings { copy(coldThresholdC = cold[i]) } }
+                    Text(
+                        stringResource(Res.string.cold_at_note, temperatureText(io.github.nanunic9379.rideplan.ride.RideWeather.ICE_C)),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.RideHints,
+            checked = s.rideHints,
+            onChecked = { v -> store.editSettings { copy(rideHints = v) } },
+        )
+        SettingDivider()
+        SettingRow(
+            SettingEntries.RideHintsVoice,
+            checked = s.rideHintsVoice,
+            enabled = s.rideHints,
+            onChecked = { v -> store.editSettings { copy(rideHintsVoice = v) } },
         )
     }
     SettingGroup(stringResource(Res.string.settings_planning_costs)) {

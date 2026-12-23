@@ -80,6 +80,7 @@ import io.github.nanunic9379.rideplan.resources.weather_updated_days
 import io.github.nanunic9379.rideplan.resources.weather_updated_hours
 import io.github.nanunic9379.rideplan.resources.weather_updated_min
 import io.github.nanunic9379.rideplan.resources.weather_updated_now
+import io.github.nanunic9379.rideplan.ride.DayPlan
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideForecast
 import io.github.nanunic9379.rideplan.ride.RideWeather
@@ -112,6 +113,10 @@ internal class WeatherPlan(
     val samples: List<RideWeather.Sample>,
     val key: String,
     val assumedStart: Boolean,
+    /** The days of the ride with their own clocks (#231); the times of [samples] come from them. */
+    val days: List<DayPlan> = emptyList(),
+    /** The phone's midnight of the first ride day, in UTC epoch millis. */
+    val firstMidnight: Long = 0L,
 ) {
     /** The kept forecast, when it was asked for exactly this ride, day and times. */
     fun current(forecast: RideForecast?): RideForecast? = forecast?.takeIf { it.key == key }
@@ -131,14 +136,15 @@ internal fun rememberWeatherPlan(saved: SavedRide, ride: Ride, table: Timetable,
             Timetable.of(started, saved.km, saved.seconds?.toDouble(), saved.legSeconds)
         }
         val todayMidnight = RideWeather.midnightOf(today, offset)
-        val samples = RideWeather.reachable(RideWeather.samples(times, ride.stops, midnight), todayMidnight)
-        WeatherPlan(today, day, offset, samples, RideWeather.key(day, samples), assumed)
+        val days = DayPlan.of(if (assumed) ride.copy(stops = listOf(ride.stops.first().let { f -> f.copy(plan = (f.plan ?: StopPlan()).copy(time = RideWeather.DEFAULT_START_MINUTES)) }) + ride.stops.drop(1)) else ride, times)
+        val samples = RideWeather.reachable(RideWeather.samplesAt(days.fold(emptyMap()) { acc, d -> acc + d.minutes }, ride.stops, midnight), todayMidnight)
+        WeatherPlan(today, day, offset, samples, RideWeather.key(day, samples), assumed, days, midnight)
     }
 }
 
 /** "4 °C", or "39 °F" for riders in miles. */
 @Composable
-private fun temperatureText(c: Double): String =
+internal fun temperatureText(c: Double): String =
     if (LocalUnits.current == Units.MILES) "${(c * 9 / 5 + 32).roundToInt()} °F" else "${c.roundToInt()} °C"
 
 /** "4–14 °C", or "39–57 °F" for riders in miles; one figure when both round the same. */
@@ -153,11 +159,11 @@ private fun temperatureRange(minC: Double, maxC: Double): String {
 }
 
 @Composable
-private fun heightText(m: Double): String =
+internal fun heightText(m: Double): String =
     if (LocalUnits.current == Units.MILES) "${(m / 0.3048).roundToInt()} ft" else "${m.roundToInt()} m"
 
 @Composable
-private fun stopName(ride: Ride, index: Int): String =
+internal fun stopName(ride: Ride, index: Int): String =
     ride.stops.getOrNull(index)?.name?.substringBefore(',')?.takeIf { it.isNotBlank() } ?: stopRole(index, ride.stops.size)
 
 /** Millimetres with one decimal at most, no locale: "0", "1.2". */
@@ -185,6 +191,14 @@ private fun updatedText(minutes: Long): String = when {
     else -> stringResource(Res.string.weather_updated_days, (minutes / (24 * 60)).toInt())
 }
 
+/** What the forecast request of the ride sheet is doing, shared by the weather card and the warnings card (#231). */
+@androidx.compose.runtime.Stable
+internal class WeatherFetchState {
+    var loading by mutableStateOf<String?>(null)
+    var failedKey by mutableStateOf<String?>(null)
+    var attempt by mutableStateOf(0)
+}
+
 /** A warning line of the ride sheet, as the sunset one (#231). */
 @Composable
 internal fun SheetWarningLine(icon: ImageVector, text: String) {
@@ -208,12 +222,15 @@ internal fun RideWeatherSection(
     ride: Ride,
     plan: WeatherPlan,
     fetch: suspend (String) -> String,
+    state: WeatherFetchState,
+    coldC: Double = RideWeather.COLD_C,
 ) {
     // The request being loaded ("key#attempt"), and the key whose last try failed: tagged so a
-    // cancelled request cannot clear the state of the one that replaced it.
-    var loading by remember(saved.id) { mutableStateOf<String?>(null) }
-    var failedKey by remember(saved.id) { mutableStateOf<String?>(null) }
-    var attempt by remember(saved.id) { mutableStateOf(0) }
+    // cancelled request cannot clear the state of the one that replaced it. They live in [state]
+    // so the warnings card of the sheet (#231) knows whether the forecast is on its way.
+    var loading by state::loading
+    var failedKey by state::failedKey
+    var attempt by state::attempt
     var detail by remember(saved.id) { mutableStateOf<Int?>(null) }
     val request = "${plan.key}#$attempt"
     val latestForecast by rememberUpdatedState(saved.forecast)
@@ -314,7 +331,7 @@ internal fun RideWeatherSection(
                 Text(stringResource(Res.string.weather_stale), style = MaterialTheme.typography.bodyMedium, color = colors.error)
             }
             WeatherSummaryLines(ride, shown, units)
-            val chips = WeatherReading.chips(shown)
+            val chips = WeatherReading.chips(shown, coldC)
             if (chips.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     chips.forEach { WarningChip(it) }
@@ -322,7 +339,7 @@ internal fun RideWeatherSection(
             }
             if (kept != null && kept.stops.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    kept.stops.forEach { w -> WeatherStopCard(ride, w, plan.offsetMinutes, h24, units) { detail = w.stop } }
+                    kept.stops.forEach { w -> WeatherStopCard(ride, w, plan.offsetMinutes, h24, units, coldC) { detail = w.stop } }
                 }
             }
             TextButton(
@@ -332,7 +349,7 @@ internal fun RideWeatherSection(
         }
     }
     val open = detail?.let { index -> kept?.stops?.firstOrNull { it.stop == index } }
-    if (open != null) WeatherDetailSheet(ride, open, plan.offsetMinutes, h24, units) { detail = null }
+    if (open != null) WeatherDetailSheet(ride, open, plan.offsetMinutes, h24, units, coldC) { detail = null }
 }
 
 /** "Dry, 4–14 °C" and "Wind up to 35 km/h", or the rain variant. */
@@ -391,7 +408,7 @@ private fun WarningChip(chip: WeatherChip) {
 
 /** One compact card of the strip: time, place, temperature, rain and wind. Tap for the details. */
 @Composable
-private fun WeatherStopCard(ride: Ride, w: StopWeather, offsetMinutes: Int, h24: Boolean, units: Units, onClick: () -> Unit) {
+private fun WeatherStopCard(ride: Ride, w: StopWeather, offsetMinutes: Int, h24: Boolean, units: Units, coldC: Double, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val muted = colors.onSurfaceVariant
     Surface(shape = Radius.Control, color = colors.surfaceContainerHighest, modifier = Modifier.width(120.dp)) {
@@ -404,9 +421,9 @@ private fun WeatherStopCard(ride: Ride, w: StopWeather, offsetMinutes: Int, h24:
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(weatherIcon(WeatherReading.group(w.code)), contentDescription = null, tint = muted, modifier = Modifier.size(18.dp))
                 Text(
-                    temperatureText(w.tempC),
+                    temperatureText(RideWeather.tempAt(w)),
                     style = MaterialTheme.typography.titleLarge,
-                    color = if (w.tempC <= RideWeather.COLD_C) colors.error else colors.onSurface,
+                    color = if (RideWeather.tempAt(w) <= coldC) colors.error else colors.onSurface,
                     maxLines = 1,
                 )
             }
@@ -426,7 +443,7 @@ private fun WeatherStopCard(ride: Ride, w: StopWeather, offsetMinutes: Int, h24:
 /** The details of one stop: figures, one line of advice where relevant, and where the forecast comes from. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WeatherDetailSheet(ride: Ride, w: StopWeather, offsetMinutes: Int, h24: Boolean, units: Units, onDismiss: () -> Unit) {
+private fun WeatherDetailSheet(ride: Ride, w: StopWeather, offsetMinutes: Int, h24: Boolean, units: Units, coldC: Double, onDismiss: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
@@ -445,7 +462,7 @@ private fun WeatherDetailSheet(ride: Ride, w: StopWeather, offsetMinutes: Int, h
                 }
             }
             w.elevationM?.let { DetailLine(stringResource(Res.string.weather_label_elevation), heightText(it)) }
-            DetailLine(stringResource(Res.string.weather_label_temperature), temperatureText(w.tempC))
+            DetailLine(stringResource(Res.string.weather_label_temperature), temperatureText(RideWeather.tempAt(w)))
             val chance = w.rainChance
             val rain = when {
                 chance != null -> stringResource(Res.string.weather_rain_chance_mm, chance, mmText(w.rainMm))
@@ -455,7 +472,7 @@ private fun WeatherDetailSheet(ride: Ride, w: StopWeather, offsetMinutes: Int, h
             rain?.let { DetailLine(stringResource(Res.string.weather_label_rain), it) }
             DetailLine(stringResource(Res.string.weather_label_wind), Measures.speedText(w.windKmh, units))
             w.gustKmh?.let { DetailLine(stringResource(Res.string.weather_label_gusts), Measures.speedText(it, units)) }
-            WeatherReading.advice(w)?.let {
+            WeatherReading.advice(w, coldC)?.let {
                 Text(
                     stringResource(
                         when (it) {

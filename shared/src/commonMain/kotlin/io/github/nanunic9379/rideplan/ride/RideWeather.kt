@@ -27,6 +27,11 @@ data class StopWeather(
     val windKmh: Double = 0.0,
     val gustKmh: Double? = null,
     val elevationM: Double? = null,
+    /**
+     * The height of the stop itself (#231), when known, to correct the forecast of the grid point
+     * to the road ([RideWeather.tempAt]); null = use the forecast as it is.
+     */
+    val pointElevationM: Double? = null,
     /** Open-Meteo's WMO `weather_code` of the hour, for the condition icon; null in older kept forecasts. */
     val code: Int? = null,
 )
@@ -92,8 +97,11 @@ object RideWeather {
     /** Gusts from this speed, in km/h, are worth a warning on a motorcycle. */
     const val GUST_KMH = 50.0
 
-    /** One stop to ask about: its index in the ride, the rounded point and the arrival time. */
-    data class Sample(val stop: Int, val lat: Double, val lon: Double, val at: Long)
+    /** Air cools by about this much per 1000 m of height (the standard lapse rate, #231). */
+    const val LAPSE_C_PER_KM = 6.5
+
+    /** One stop to ask about: its index in the ride, the rounded point, the arrival time and its own height when known. */
+    data class Sample(val stop: Int, val lat: Double, val lon: Double, val at: Long, val pointElevationM: Double? = null)
 
     /** The hourly series of one point, as Open-Meteo returns it. Missing values are NaN. */
     class Series(
@@ -143,14 +151,22 @@ object RideWeather {
      * at its departure), rounded. [midnightMillis]: the phone's midnight of the ride day; times
      * past midnight belong to the next days. At most [MAX_POINTS], start and finish always kept.
      */
-    fun samples(table: Timetable, stops: List<Stop>, midnightMillis: Long): List<Sample> {
-        val all = table.rows.mapNotNull { row ->
-            val stop = stops.getOrNull(row.index) ?: return@mapNotNull null
-            if (!shownOnSheet(row.index, stops.size, stop)) return@mapNotNull null
-            val minutes = (if (row.index == 0) row.departure ?: row.arrival else row.arrival) ?: return@mapNotNull null
-            val ends = row.index == 0 || row.index == stops.lastIndex
+    fun samples(table: Timetable, stops: List<Stop>, midnightMillis: Long, elevations: (Int) -> Double? = { null }): List<Sample> =
+        samplesAt(table.rows.associate { row -> row.index to (if (row.index == 0) row.departure ?: row.arrival else row.arrival) }, stops, midnightMillis, elevations)
+
+    /**
+     * [samples] from the minutes after the first day's midnight at which the group is at each stop
+     * (a multi-day trip has its own clock each day, [DayPlan]); a stop without minutes is left out.
+     * [elevations]: the height of a stop by index, when known (#231).
+     */
+    fun samplesAt(minutesAt: Map<Int, Int?>, stops: List<Stop>, midnightMillis: Long, elevations: (Int) -> Double? = { null }): List<Sample> {
+        val all = minutesAt.entries.sortedBy { it.key }.mapNotNull { (index, minutes) ->
+            val stop = stops.getOrNull(index) ?: return@mapNotNull null
+            if (!shownOnSheet(index, stops.size, stop)) return@mapNotNull null
+            if (minutes == null) return@mapNotNull null
+            val ends = index == 0 || index == stops.lastIndex
             val step = if (ends) COARSE_STEP else FINE_STEP
-            Sample(row.index, round(stop.point.lat, step), round(stop.point.lon, step), midnightMillis + minutes * MINUTE_MILLIS)
+            Sample(index, round(stop.point.lat, step), round(stop.point.lon, step), midnightMillis + minutes * MINUTE_MILLIS, elevations(index))
         }
         if (all.size <= MAX_POINTS) return all
         // Evenly spread, the first and last included.
@@ -277,6 +293,7 @@ object RideWeather {
                 windKmh = sr.wind[best].takeIf { !it.isNaN() } ?: 0.0,
                 gustKmh = sr.gust[best].takeIf { !it.isNaN() },
                 elevationM = sr.elevation,
+                pointElevationM = s.pointElevationM,
                 code = sr.code.getOrNull(best)?.takeIf { !it.isNaN() }?.roundToLong()?.toInt(),
             )
         }
@@ -286,7 +303,22 @@ object RideWeather {
 
     fun isWindy(w: StopWeather): Boolean = maxOf(w.gustKmh ?: 0.0, w.windKmh) >= GUST_KMH
 
-    /** The coldest stop at or below [COLD_C] (#231), or null when the ride stays warmer. */
-    fun cold(stops: List<StopWeather>): Cold? =
-        stops.filter { it.tempC <= COLD_C }.minByOrNull { it.tempC }?.let { Cold(it.stop, it.tempC, it.at, it.tempC <= ICE_C) }
+    /**
+     * The temperature at the stop itself (#231): the forecast of the grid point corrected by about
+     * [LAPSE_C_PER_KM] per kilometre between the grid point's height and the stop's. Without both
+     * heights the forecast is used as it is.
+     */
+    fun tempAt(w: StopWeather): Double = correct(w.tempC, w.elevationM, w.pointElevationM)
+
+    /** [tempC] of a grid point at [gridM] moved to a point at [pointM]; unchanged when either height is unknown. */
+    fun correct(tempC: Double, gridM: Double?, pointM: Double?): Double =
+        if (gridM == null || pointM == null) tempC else tempC - (pointM - gridM) / 1000.0 * LAPSE_C_PER_KM
+
+    /** Whether [tempAt] moved the figure: the value is then shown as "about". */
+    fun corrected(w: StopWeather): Boolean = w.elevationM != null && w.pointElevationM != null
+
+    /** The coldest stop at or below [coldC] (#231), or null when the ride stays warmer. */
+    fun cold(stops: List<StopWeather>, coldC: Double = COLD_C): Cold? =
+        stops.filter { tempAt(it) <= coldC }.minByOrNull { tempAt(it) }
+            ?.let { Cold(it.stop, tempAt(it), it.at, tempAt(it) <= ICE_C) }
 }

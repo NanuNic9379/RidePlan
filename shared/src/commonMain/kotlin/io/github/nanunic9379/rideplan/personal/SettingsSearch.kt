@@ -144,6 +144,14 @@ import io.github.nanunic9379.rideplan.resources.ztl_warning_title
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.SettingsSection
 import org.jetbrains.compose.resources.StringResource
+import io.github.nanunic9379.rideplan.resources.cold_help
+import io.github.nanunic9379.rideplan.resources.cold_switch
+import io.github.nanunic9379.rideplan.resources.ride_hints_help
+import io.github.nanunic9379.rideplan.resources.ride_hints_switch
+import io.github.nanunic9379.rideplan.resources.ride_hints_voice_help
+import io.github.nanunic9379.rideplan.resources.ride_hints_voice_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_cold
+import io.github.nanunic9379.rideplan.resources.settings_syn_ride_hints
 
 /** A switch that the search results can flip without opening the page (#559). */
 class SettingToggle(val read: (AppSettings) -> Boolean, val write: (AppSettings, Boolean) -> AppSettings)
@@ -240,6 +248,18 @@ object SettingEntries {
         "sunset", SettingsSection.PLANNING, Res.string.sunset_switch, Res.string.sunset_help, Res.string.settings_syn_sunset,
         toggle = switchOf({ it.sunsetWarnings }) { copy(sunsetWarnings = it) },
     )
+    val Cold = SettingEntry(
+        "cold", SettingsSection.PLANNING, Res.string.cold_switch, Res.string.cold_help, Res.string.settings_syn_cold,
+        toggle = switchOf({ it.coldWarnings }) { copy(coldWarnings = it) },
+    )
+    val RideHints = SettingEntry(
+        "ride_hints", SettingsSection.PLANNING, Res.string.ride_hints_switch, Res.string.ride_hints_help, Res.string.settings_syn_ride_hints,
+        toggle = switchOf({ it.rideHints }) { copy(rideHints = it) },
+    )
+    val RideHintsVoice = SettingEntry(
+        "ride_hints_voice", SettingsSection.PLANNING, Res.string.ride_hints_voice_switch, Res.string.ride_hints_voice_help, Res.string.settings_syn_ride_hints,
+        toggle = switchOf({ it.rideHintsVoice }) { copy(rideHintsVoice = it) },
+    )
     val Toll = SettingEntry(
         "toll", SettingsSection.PLANNING, Res.string.toll_estimate_switch, Res.string.toll_estimate_help, Res.string.settings_syn_toll,
         toggle = switchOf({ it.tollEstimate }) { copy(tollEstimate = it) },
@@ -315,7 +335,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, Ztl, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Toll, Prices, CheapFuel, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,

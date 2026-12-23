@@ -51,8 +51,8 @@ object WeatherReading {
         if (rainStop == null && group == WeatherGroup.RAIN) group = WeatherGroup.CLOUDY
         if (rainStop != null && (group == null || group < WeatherGroup.RAIN) && stops.any { it.code != null }) group = WeatherGroup.RAIN
         return WeatherSummary(
-            tempMinC = stops.minOf { it.tempC },
-            tempMaxC = stops.maxOf { it.tempC },
+            tempMinC = stops.minOf { RideWeather.tempAt(it) },
+            tempMaxC = stops.maxOf { RideWeather.tempAt(it) },
             rainStop = rainStop,
             windKmh = windiest?.windKmh ?: 0.0,
             windStop = windiest?.stop,
@@ -61,16 +61,16 @@ object WeatherReading {
     }
 
     /** The warnings to show, in order: ice or cold, strong gusts, rain. */
-    fun chips(stops: List<StopWeather>): List<WeatherChip> = buildList {
-        RideWeather.cold(stops)?.let { add(if (it.ice) WeatherChip.ICE else WeatherChip.COLD) }
+    fun chips(stops: List<StopWeather>, coldC: Double = RideWeather.COLD_C): List<WeatherChip> = buildList {
+        RideWeather.cold(stops, coldC)?.let { add(if (it.ice) WeatherChip.ICE else WeatherChip.COLD) }
         if (stops.any { RideWeather.isWindy(it) }) add(WeatherChip.GUSTS)
         if (stops.any { (it.rainChance ?: 0) >= RideWeather.RAIN_CHANCE }) add(WeatherChip.RAIN)
     }
 
     /** The advice for one stop, or null when nothing is needed. */
-    fun advice(w: StopWeather): WeatherAdvice? = when {
-        w.tempC <= RideWeather.ICE_C -> WeatherAdvice.ICE
-        w.tempC <= RideWeather.COLD_C -> WeatherAdvice.COLD_LAYER
+    fun advice(w: StopWeather, coldC: Double = RideWeather.COLD_C): WeatherAdvice? = when {
+        RideWeather.tempAt(w) <= RideWeather.ICE_C -> WeatherAdvice.ICE
+        RideWeather.tempAt(w) <= coldC -> WeatherAdvice.COLD_LAYER
         RideWeather.isRainy(w) -> WeatherAdvice.RAIN_GEAR
         else -> null
     }
