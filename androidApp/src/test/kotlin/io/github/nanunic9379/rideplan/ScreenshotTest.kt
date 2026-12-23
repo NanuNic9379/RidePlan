@@ -474,6 +474,12 @@ abstract class ScreenshotCases {
     fun garageMaintenance() = variants("garage-maintenance") { GarageMaintenancePreview() }
 
     @Test
+    fun bikeHistory() = variants("bike-history") { io.github.nanunic9379.rideplan.personal.BikeHistoryPreview() }
+
+    @Test
+    fun officialCheck() = variants("official-check") { io.github.nanunic9379.rideplan.personal.OfficialCheckPreview() }
+
+    @Test
     fun maintenanceList() = variants("maintenance-list") { MaintenanceListPreview() }
 
     @Test

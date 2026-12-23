@@ -465,6 +465,8 @@ fun LogbookFormPage(store: ProfileStore, rides: RideScreenState, bikeId: String,
                             doneBy = doneBy,
                             shopName = if (doneBy == DoneBy.SHOP) shop.trim() else "",
                             cost = parseDecimal(cost),
+                            // Set when the entry is created, kept when it is edited.
+                            savedAt = existing?.savedAt ?: if (existing == null) store.time() else null,
                         )
                         store.update { data -> data.copy(bikes = data.bikes.map { if (it.id == bikeId) it.withRecord(record) else it }) }
                         rides.back()
