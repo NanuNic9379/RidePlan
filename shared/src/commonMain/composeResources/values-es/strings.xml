@@ -3287,4 +3287,22 @@
     <string name="launcher_shortcuts_text">Mantén pulsado el icono de RidePlan para ir a tus 4 primeros lugares guardados, y fija un lugar en la pantalla de inicio desde la página Lugares guardados. Algunos launchers muestran los nombres en su búsqueda. El acceso directo solo lleva el lugar, nunca las coordenadas. Desactivado hasta que lo actives.</string>
     <string name="settings_syn_launcher_shortcuts">accesos directos, launcher, pulsación larga, pantalla de inicio, lugares guardados, ir a, fijar</string>
     <string name="whats_new_875_places_widget">Los lugares guardados en la pantalla de inicio. Añade el nuevo widget Lugares, o un bloque “Ir a” en un widget Personalizado, y un toque inicia el viaje desde donde estás. Si los datos de carreteras están en el móvil, se abre el Ride Display tras una franja de 4 segundos con Cancelar; si no, se descargan antes. Los widgets muestran los nombres de los lugares salvo que actives Ocultar nombres de lugares. En Ajustes puedes activar los Accesos directos del launcher para mantener pulsado el icono de la app, o fijar un lugar desde Lugares guardados.</string>
+    <string name="group_link_title">Enlace del grupo</string>
+    <string name="group_link_text">Quien tenga el enlace puede unirse al grupo y verlo en el mapa. Si llegó a las personas equivocadas, crea uno nuevo.</string>
+    <string name="group_link_make">Crear enlace nuevo</string>
+    <string name="group_link_sheet_title">¿Crear un enlace nuevo?</string>
+    <string name="group_link_old">El enlace antiguo y el QR dejan de funcionar, y los enlaces de seguimiento también.</string>
+    <string name="group_link_give">Los motoristas deben recibir el enlace nuevo.</string>
+    <string name="group_link_ask">Quien aún tenga el enlace antiguo verá un aviso para que te pida el nuevo.</string>
+    <string name="group_link_keep">Mantener el enlace actual</string>
+    <string name="group_renewed">El enlace de este grupo se ha renovado. Pide el nuevo a quien organiza.</string>
+    <string name="group_quiet">Hace un rato que no se ve a nadie. Si quien organiza creó un enlace nuevo, pídelo.</string>
+    <string name="follow_read_only">Quien sigue puede mirar, no enviar.</string>
+    <string name="group_link_setting_title">Renovar el enlace del grupo</string>
+    <string name="group_link_setting_help">Muestra «Enlace del grupo» en la página de una ruta que organizas, con un botón para crear un enlace nuevo: el enlace antiguo, su QR y los enlaces de seguimiento dejan de funcionar. Desactivado: el botón se oculta.</string>
+    <string name="group_link_ask_title">Preguntarme después de cada ruta</string>
+    <string name="group_link_ask_help">Después de una ruta de grupo que organizaste, pregunta si crear un enlace nuevo para la siguiente. Desactivado por defecto.</string>
+    <string name="settings_syn_group_link">enlace del grupo, renovar, enlace nuevo, qr, invitación, revocar, grupo, organizador</string>
+    <string name="settings_syn_group_link_ask">preguntar después de la ruta, enlace nuevo, enlace del grupo, renovar, organizador</string>
+    <string name="whats_new_877_group_link">Enlace del grupo: si organizas una ruta de grupo, puedes crear un enlace nuevo que detiene el antiguo, su QR y los enlaces de seguimiento, y a quien aún tenga el antiguo se le avisa de que te lo pida. Los enlaces de seguimiento ahora solo permiten mirar. Actívalo en Ajustes, Personas y privacidad.</string>
 </resources>

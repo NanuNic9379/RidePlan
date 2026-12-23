@@ -3269,4 +3269,22 @@
     <string name="launcher_shortcuts_text">Halte das RidePlan-Symbol gedrückt, um zu deinen ersten 4 gespeicherten Orten zu fahren, und hefte einen Ort auf der Seite Gespeicherte Orte an den Startbildschirm. Manche Launcher zeigen die Namen in ihrer Suche. Die Verknüpfung enthält nur den Ort, nie die Koordinaten. Aus, bis du sie einschaltest.</string>
     <string name="settings_syn_launcher_shortcuts">verknüpfungen, launcher, gedrückt halten, startbildschirm, gespeicherte orte, fahre zu, anheften</string>
     <string name="whats_new_875_places_widget">Gespeicherte Orte auf dem Startbildschirm. Füge das neue Orte-Widget oder eine „Fahre zu“-Kachel in einem eigenen Widget hinzu, und ein Tipp startet die Fahrt von deinem Standort. Sind die Straßendaten auf dem Handy, öffnet sich das Ride Display nach einer 4-Sekunden-Leiste mit Abbrechen; sonst werden sie zuerst geladen. Widgets zeigen Ortsnamen, außer du schaltest Ortsnamen ausblenden ein. In den Einstellungen kannst du Launcher-Verknüpfungen einschalten, um das App-Symbol gedrückt zu halten, oder einen Ort unter Gespeicherte Orte anheften.</string>
+    <string name="group_link_title">Gruppenlink</string>
+    <string name="group_link_text">Wer den Link hat, kann der Gruppe beitreten und sie auf der Karte sehen. Ist er in falsche Hände geraten, erstelle einen neuen.</string>
+    <string name="group_link_make">Neuen Link erstellen</string>
+    <string name="group_link_sheet_title">Neuen Link erstellen?</string>
+    <string name="group_link_old">Der alte Link und der QR-Code funktionieren nicht mehr, die Links zum Mitverfolgen ebenfalls nicht.</string>
+    <string name="group_link_give">Die Fahrer müssen den neuen Link bekommen.</string>
+    <string name="group_link_ask">Wer noch den alten Link hat, bekommt den Hinweis, dich nach dem neuen zu fragen.</string>
+    <string name="group_link_keep">Aktuellen Link behalten</string>
+    <string name="group_renewed">Der Link dieser Gruppe wurde erneuert. Frag den Organisator nach dem neuen.</string>
+    <string name="group_quiet">Schon länger war niemand zu sehen. Falls der Organisator einen neuen Link erstellt hat, frag danach.</string>
+    <string name="follow_read_only">Wer mitverfolgt, kann zuschauen, aber nichts senden.</string>
+    <string name="group_link_setting_title">Gruppenlink erneuern</string>
+    <string name="group_link_setting_help">Zeigt „Gruppenlink“ auf der Seite einer Tour, die du organisierst, mit einer Taste für einen neuen Link: Der alte Link, sein QR-Code und die Links zum Mitverfolgen funktionieren dann nicht mehr. Aus: Die Taste ist versteckt.</string>
+    <string name="group_link_ask_title">Nach jeder Fahrt fragen</string>
+    <string name="group_link_ask_help">Fragt nach einer Gruppenfahrt, die du organisiert hast, ob für die nächste ein neuer Link erstellt werden soll. Standardmäßig aus.</string>
+    <string name="settings_syn_group_link">Gruppenlink, erneuern, neuer Link, QR, Einladung, widerrufen, Gruppe, Organisator</string>
+    <string name="settings_syn_group_link_ask">nach der Fahrt fragen, neuer Link, Gruppenlink, erneuern, Organisator</string>
+    <string name="whats_new_877_group_link">Gruppenlink: Wenn du eine Gruppenfahrt organisierst, kannst du einen neuen Link erstellen, der den alten Link, seinen QR-Code und die Links zum Mitverfolgen stoppt; wer noch den alten hat, wird aufgefordert, dich zu fragen. Links zum Mitverfolgen erlauben jetzt nur noch Zuschauen. Einschalten unter Einstellungen, Personen und Datenschutz.</string>
 </resources>

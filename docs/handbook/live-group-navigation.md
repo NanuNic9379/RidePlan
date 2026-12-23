@@ -145,3 +145,22 @@ Relevant tests: `commonTest/.../live/SharePolicyTest.kt`, `FriendsStateTest.kt`,
 - `shared/src/commonMain/.../social/LiveRelay.kt` — relay sockets and event transport.
 - `shared/src/commonMain/.../nav/NavigationSession.kt` — navigation fix and lifecycle integration.
 - `docs/PRIVACY.md` — rider-facing privacy summary; `docs/social.md` — Nostr design history.
+
+## Renewing the group link, and read-only follow links
+
+- **Make new link** (`RideGroups.renew`, UI in `ride/RideGroupUi.kt`): only for the organiser, only with
+  the Settings switch "Renew the group link" on. The confirmation sheet lists what happens; on
+  confirm the old group is announced with `LiveShareHub.announceRenewal` (a `RenewedNoticeCodec`
+  event on the old topic, best effort, same transport as every live message so the Tor/Nostr proxy
+  rules of live sharing hold), then the key is replaced and the QR of the ride with the new key opens.
+  A private-zone cut applies to that QR like to any share. Nothing renews by itself; "Ask me after
+  each ride" only opens the same sheet after a ride the organiser rode.
+- **Riders on the old link**: `LivePositions.renewed` becomes true when a genuine notice is heard and
+  the group menu says to ask the organiser (`GroupEmptyNote.RENEWED`); with no notice and nobody heard
+  for 10 minutes it says nobody has been seen for a while (`QUIET`).
+- **Read-only follow links**: `LiveGroupKeys` derives a write key (HKDF info `member write key`) that
+  members use to tag every position (`g`); the follow link keeps only the conversation and topic keys, so
+  existing `f1` links still open and the web page needs no change. Members that no longer accept
+  unsigned positions will drop what a follower makes. `PositionCodec.ACCEPT_UNSIGNED_POSITIONS` (true
+  for one release, with a TODO) keeps positions from older apps. Bluetooth frames are not tagged (the
+  frame is full, and a sender must be in radio range).

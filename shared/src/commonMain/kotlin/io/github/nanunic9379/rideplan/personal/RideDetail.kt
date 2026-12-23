@@ -99,7 +99,9 @@ import io.github.nanunic9379.rideplan.ride.QrDialog
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.OutingSection
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.GroupLinkRenewalHost
 import io.github.nanunic9379.rideplan.ride.RideGroupCard
+import io.github.nanunic9379.rideplan.ride.RideGroupKey
 import io.github.nanunic9379.rideplan.ride.RideLink
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.ShareDialog
@@ -191,11 +193,7 @@ internal fun RideShareHost(
             gpxMode = store.data.settings.gpxMode,
         ) { out, asLink, together, mode ->
             onDismiss()
-            // The saved km of a computed road go with the stops (#105), unless the ends were cut.
-            val sender = if (saved.routeShape != null && out.stops == ride.stops && out.straightLines) {
-                RideLink.SenderRoute(saved.km, noMotorways = store.data.bikeFor(saved)?.avoidsMotorways == true)
-            } else null
-            if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: rides.options, groupKeyToShare(groups, id, together, store.data.profile.name), sender)
+            if (asLink) qr = savedRideLink(store, rides, saved, out, groupKeyToShare(groups, id, together, store.data.profile.name))
             else {
                 store.update { it.copy(settings = it.settings.copy(gpxMode = mode)) }
                 share(out, name, mode)
@@ -203,6 +201,18 @@ internal fun RideShareHost(
         }
     }
     qr?.let { QrDialog(it, actions?.shareText, onDismiss = { qr = null }) }
+}
+
+/**
+ * The link or QR text of [saved] as it may leave the phone ([out], after the private zones), with [group]'s
+ * key when it is a group ride. The saved km of a computed road go with the stops (#105), unless the ends were cut.
+ */
+internal fun savedRideLink(store: ProfileStore, rides: RideScreenState, saved: SavedRide, out: Ride, group: RideGroupKey?): String {
+    val ride = saved.toRide()
+    val sender = if (saved.routeShape != null && out.stops == ride.stops && out.straightLines) {
+        RideLink.SenderRoute(saved.km, noMotorways = store.data.bikeFor(saved)?.avoidsMotorways == true)
+    } else null
+    return RideLink.encode(out, ride.ownOptions ?: rides.options, group, sender)
 }
 
 /**
@@ -260,6 +270,7 @@ fun RideDetailPage(
     var rename by remember { mutableStateOf(false) }
     var pickDay by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
+    var renewing by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<DetailSheet?>(null) }
     if (rename) RenameDialog(saved.name.orEmpty(), onDismiss = { rename = false }, onSave = { n -> rename = false; store.update { it.rename(id, n) } })
     if (pickDay) DayPicker(onDismiss = { pickDay = false }, onPick = { day ->
@@ -270,6 +281,7 @@ fun RideDetailPage(
     val share = actions?.shareGpx
     val groups = platform?.nostr?.groups
     RideShareHost(store, rides, actions, platform, saved.takeIf { sharing }, onDismiss = { sharing = false })
+    GroupLinkRenewalHost(store, rides, actions, platform, saved.takeIf { renewing }, onClose = { renewing = false })
 
     val nostr = platform?.nostr?.takeIf { it.data.enabled }
     // A followed ride still looks for a newer version once when its page opens, as before the
@@ -363,7 +375,12 @@ fun RideDetailPage(
         }
         RideUpdateCard(store, saved)
         groups?.groupFor(id)?.let { group ->
-            RideGroupCard(group, onLeave = { groups.leave(id) })
+            RideGroupCard(
+                group,
+                onLeave = { groups.leave(id) },
+                // Only the organiser, and only with the switch in Settings on.
+                onRenew = if (group.organizer && store.data.settings.groupLinkRenewal) ({ renewing = true }) else null,
+            )
             // Sharing the position outside a ride (#617): only with its switch on, and where the phone can.
             io.github.nanunic9379.rideplan.live.RoomShareCard(
                 platform?.roomShare, store.data.settings, id, name,

@@ -301,7 +301,8 @@ handbook](handbook/live-group-navigation.md) for the implementation and lifecycl
 
 - **Keys from the group secret** (32 random bytes, #197), HKDF-SHA256:
   `prk = Extract(salt "rideplan-live-v1", secret)`, `conversationKey = Expand(prk, "nip44-v2 conversation key", 32)`,
-  `topicKey = Expand(prk, "topic key", 32)`. NIP-44 normally takes the conversation key from ECDH
+  `topicKey = Expand(prk, "topic key", 32)`, `writeKey = Expand(prk, "member write key", 32)`
+  (never in a follow link: the link has the first two only). NIP-44 normally takes the conversation key from ECDH
   between two keys; a group has no pair, so it comes from the secret. Everything after the
   conversation key is plain NIP-44 v2 (random nonce, ChaCha20, HMAC-SHA256, padding) and passes the
   official test vectors.
@@ -313,7 +314,15 @@ handbook](handbook/live-group-navigation.md) for the implementation and lifecycl
   current and the previous window and resubscribe at each boundary.
 - **Payload** (JSON inside the ciphertext): version, sender pubkey (must equal the event's: stops
   re-signing someone else's ciphertext), nickname (max 32 chars), sequence, sent-at seconds,
-  lat/lon in 1e-4 degrees (about 11 m), speed bucket of 10 km/h, heading in 16 sectors, stopped flag.
+  lat/lon in 1e-4 degrees (about 11 m), speed bucket of 10 km/h, heading in 16 sectors, stopped flag,
+  and `g`: the first 16 bytes (hex) of `HMAC-SHA256(writeKey, "pos|" + the other fields)`. A follow
+  link can build ciphertexts that decrypt but not this tag, so members drop a position with a wrong
+  tag always, and one with no tag only while `PositionCodec.ACCEPT_UNSIGNED_POSITIONS` is true (older
+  apps do not sign; a TODO drops that after one release). Old apps and the follow page ignore `g`.
+- **Renewed notice**: kind **24713**, same encryption and topic, payload `{v, pk, t, rn: 1, g}` with
+  `g` over `"renewed|v|pk|t"`: published by the organiser on the old link before its key is replaced
+  ("Make new link"); riders listening on it show "ask the organiser for the new link". It never
+  carries the new link. Best effort: ephemeral, so only riders connected at that moment hear it.
 - **Receiving**: event signature, topic of the window before/now/after, NIP-44 MAC, sender match,
   sent-at no older than 5 min and no more than 2 min ahead, sequence strictly increasing per sender.
 - **Relays**: `LiveRelay` keeps one websocket per relay, dedupes by event id, reconnects with
