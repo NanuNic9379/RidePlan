@@ -269,8 +269,6 @@ jobs:
       # Fails before publishing if the area breaks a Release limit (2 GiB per file, 1000 files).
       - name: Grid cells
         run: |
-          # ls only lists the log and sorts toolchain directories: the names are plain, so SC2012 is a false positive.
-          # shellcheck disable=SC2012
           python3 data/build_report.py mark report cells
           # Outline of the extract (#60): packs that do not meet it (ferry ends) are not published.
           # Without it (download failed) the bbox of the area is used instead.
