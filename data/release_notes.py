@@ -71,8 +71,9 @@ def build_notes(pr, fallback_subject):
 
 
 def banner_note(title, rider):
-    """Short text for the update banner: the rider line if any, otherwise the title."""
-    return shorten(rider or title)
+    """Short text for the update banner: only the rider line. A PR title is developer wording
+    ("CI: ...", "Fix ...") and never reaches the rider; without a rider line the banner has no text."""
+    return shorten(rider) if rider else ""
 
 
 def select_prune(tags, keep):
