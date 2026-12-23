@@ -15,6 +15,8 @@ downloaded first; the world areas never). A scheduled run passes its cron line: 
 a month's areas are spread over four days instead of one queue of 25 builds; since #665 it builds
 only the areas of its batch that are stale (SCHEDULE_STALE_DAYS), so an area rebuilt by hand a
 few days ago is skipped. The skipped areas are listed in the run summary.
+The lines of WORLD_SCHEDULE (days that are not Europe's) build one continent of the world each,
+the areas never published or older than WORLD_STALE_DAYS (quarterly refresh).
 
 Every area is an independent build with its own cells.json (cells of different builds never mix).
 Since immutable releases (#653) every build is a new Release, routing-<id>-<run>-<attempt>
@@ -50,7 +52,8 @@ LEGACY = "it"
 # The areas of the rest of the world (#666, data/world_areas.py) are in this group. Nothing builds them
 # unless the dispatch names them: an area id, "world" or one of its continent groups (world-na, world-sa,
 # world-af, world-as, world-oc, and world-us, world-ca, world-ru, world-cn, world-in, world-br). "all",
-# "new", "stale" and the monthly schedule skip them, so adding 59 areas never queues 59 builds by itself.
+# "new", "stale" and the Europe schedule skip them, so adding 59 areas never queues 59 builds by itself.
+# Only the WORLD_SCHEDULE lines below build them by themselves, one continent per line.
 OPT_IN = "world"
 
 # Monthly schedule (#662): cron line of routing-areas.yml -> the group it builds. Areas in none
@@ -61,6 +64,21 @@ SCHEDULE = {
     "0 3 15 * *": "north",
     "0 3 22 * *": "southeast",
 }
+
+# World schedule: cron line of routing-areas.yml -> the continent group it builds, on days Europe
+# does not use (1, 8, 15, 22), so a world run never queues behind or on top of a European batch
+# (the concurrency group keeps only one pending run). Every line runs monthly but builds only the
+# areas never published (a first build that failed or was never done is picked up within a month)
+# or older than WORLD_STALE_DAYS, so each area is rebuilt about once a quarter. Asia (25 areas) is
+# on the 25th, the longest batch, with the most days before the next European run on the 1st.
+WORLD_SCHEDULE = {
+    "0 3 4 * *": "world-na",
+    "0 3 11 * *": "world-sa",
+    "0 3 18 * *": "world-af",
+    "0 3 25 * *": "world-as",
+    "0 3 28 * *": "world-oc",
+}
+WORLD_STALE_DAYS = 90
 
 # Freshness policy (#665). The age an area may reach before a scheduled run rebuilds it: this many
 # days for the most downloaded half of the areas, twice as many for the rest (few people download
@@ -127,12 +145,13 @@ def parse_time(text):
     return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def stale_ids(ids, stats, days, now=None):
+def stale_ids(ids, stats, days, now=None, rare_factor=None):
     """(stale ids, skipped) among `ids`: stale = no published build, or one older than the allowed
     age. `stats`: {id: {"published_at": ISO time, "downloads": n}} (routing_releases.stats). The
     allowed age is `days` for the areas downloaded at least as often as the median, twice as long
-    for the others. skipped: [(id, age in days, allowed days, downloads)]."""
+    for the others (`rare_factor` replaces the 2, e.g. 1 for the world schedule). skipped: [(id, age in days, allowed days, downloads)]."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
+    factor = RARELY_DOWNLOADED_FACTOR if rare_factor is None else rare_factor
     counts = sorted(stats.get(i, {}).get("downloads", 0) for i in ids)
     median = counts[len(counts) // 2] if counts else 0
     picked, skipped = [], []
@@ -142,7 +161,7 @@ def stale_ids(ids, stats, days, now=None):
             picked.append(i)
             continue
         age = (now - parse_time(st["published_at"])).total_seconds() / 86400
-        allowed = days if st.get("downloads", 0) >= median else days * RARELY_DOWNLOADED_FACTOR
+        allowed = days if st.get("downloads", 0) >= median else days * factor
         if age > allowed:
             picked.append(i)
         else:
@@ -162,7 +181,15 @@ def select(areas_list, wanted, published=(), cron="", stats=None, stale_days=7, 
     # What "all", "new", "stale" and the schedule build: not the opt-in areas (#666).
     can = [i for i in named if OPT_IN not in by_id[i].get("groups", [])]
     groups = {g for a in areas_list for g in a.get("groups", [])}
-    if cron:
+    if cron in WORLD_SCHEDULE:
+        # A continent of the world: never published or older than WORLD_STALE_DAYS (no
+        # "rarely downloaded" extra wait: the whole world follows the same quarter).
+        picked = [i for i in named if WORLD_SCHEDULE[cron] in by_id[i].get("groups", [])]
+        if stats is not None:
+            picked, left = stale_ids(picked, stats, WORLD_STALE_DAYS, now, rare_factor=1)
+            if skipped is not None:
+                skipped += left
+    elif cron:
         if cron not in SCHEDULE:
             sys.exit(f"unknown schedule: {cron!r}")
         batches = set(SCHEDULE.values())
