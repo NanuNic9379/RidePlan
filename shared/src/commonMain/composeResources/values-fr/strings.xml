@@ -565,9 +565,6 @@
     <string name="crash_report_switch">Enregistrer les rapports de plantage</string>
     <string name="crash_report_switch_text">Garde le dernier plantage uniquement sur ton téléphone pour que tu puisses le partager. Jamais envoyé automatiquement.</string>
     <string name="crash_report_share_row">Partager le dernier rapport de plantage</string>
-    <string name="soon_title">Bientôt</string>
-    <string name="soon_friends">Amis et groupes</string>
-    <string name="soon_friends_text">Où sont les autres pendant la balade</string>
     <plurals name="rides_hidden_by_filter">
         <item quantity="one">%1$d balade masquée par le filtre</item>
         <item quantity="other">%1$d balades masquées par le filtre</item>
@@ -3576,7 +3573,7 @@
     <string name="groups_create">Créer un groupe</string>
     <string name="groups_have_link">J’ai un lien d’invitation</string>
     <string name="groups_empty_hint">Vous pouvez aussi ouvrir un lien ou scanner un QR code d’un ami : RidePlan vous demande si vous voulez rejoindre.</string>
-    <string name="groups_list_hint">Groupes que vous avez créés ou rejoints. Touchez-en un pour voir qui en fait partie et partager votre position.</string>
+    <string name="groups_list_hint">Groupes que vous avez créés ou rejoints. Touchez-en un pour voir qui en fait partie et partager votre position. Appuyez longuement pour sélectionner.</string>
     <string name="groups_row_empty">Invitez vos amis, partagez où vous êtes</string>
     <string name="groups_row_sharing">%1$s · vous partagez, encore %2$s</string>
     <string name="groups_row_idle">%1$s · vous ne partagez pas</string>
@@ -3629,4 +3626,24 @@
         <item quantity="one">%1$d personne</item>
         <item quantity="other">%1$d personnes</item>
     </plurals>
+    <!-- Leave several groups -->
+    <string name="groups_select_row">Sélectionner le groupe</string>
+    <string name="groups_select_hint">Touchez pour ajouter ou retirer des groupes. Quitter vous fait sortir de tous.</string>
+    <string name="groups_leave_action">Quitter</string>
+    <string name="groups_leave_selected">Quitter les groupes sélectionnés</string>
+    <plurals name="groups_count">
+        <item quantity="one">%1$d groupe</item>
+        <item quantity="other">%1$d groupes</item>
+    </plurals>
+    <plurals name="groups_leave_many_title">
+        <item quantity="one">Quitter %1$d groupe ?</item>
+        <item quantity="other">Quitter %1$d groupes ?</item>
+    </plurals>
+    <string name="groups_leave_many_text">Les clés des groupes sont supprimées de ce téléphone. Pour en rejoindre un à nouveau, rouvrez son lien d’invitation ou son QR code. Vous pouvez annuler juste après.</string>
+    <string name="groups_leave_sharing">Vous partagez votre position avec %1$s. Le partage s’arrête quand vous quittez.</string>
+    <plurals name="snack_groups_left">
+        <item quantity="one">Groupe quitté</item>
+        <item quantity="other">%1$d groupes quittés</item>
+    </plurals>
+    <string name="whats_new_891_groups_leave">Groupes : appuyez longuement sur un groupe pour en choisir plusieurs et les quitter ensemble, avec Annuler juste après. La ligne Groupes de Vous indique maintenant combien de groupes vous avez, et la ligne Bientôt a disparu.</string>
 </resources>

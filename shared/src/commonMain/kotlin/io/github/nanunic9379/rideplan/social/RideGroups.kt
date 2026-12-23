@@ -4,6 +4,13 @@ import androidx.compose.runtime.Stable
 import io.github.nanunic9379.rideplan.ride.RideGroup
 import io.github.nanunic9379.rideplan.ride.RideGroupKey
 
+/** The groups a batch leave took away, with their places, ride links and names heard: what Undo needs. */
+data class LeftGroups(
+    val groups: List<IndexedValue<RideGroup>>,
+    val links: Map<String, String>,
+    val members: Map<String, List<String>>,
+)
+
 /**
  * Ride groups (#197, part of #16; on their own since #835), kept in [SocialStore] (nostr.json: on
  * this phone only, never in the backup). A group is its own record: name, secret and the rider's
@@ -147,6 +154,23 @@ class RideGroups(private val store: SocialStore, private val now: () -> Long) {
 
     /** Leaves [groupId]: its secret is deleted and every ride that carried it is detached. */
     fun leaveGroup(groupId: String) = store.update { it.withoutGroup(groupId) }
+
+    /**
+     * Leaves every group of [groupIds] in one store write. Returns what was taken away, so [restore]
+     * can put it back; null when the rider held none of them.
+     */
+    fun leaveGroups(groupIds: Set<String>): LeftGroups? {
+        val d = store.data
+        val gone = d.groups.withIndex().filter { it.value.savedId in groupIds }
+        if (gone.isEmpty()) return null
+        val ids = gone.mapTo(HashSet()) { it.value.savedId }
+        val left = LeftGroups(gone, d.groupLinks.filterValues { it in ids }, d.groupMembers.filterKeys { it in ids })
+        store.update { it.withoutGroups(ids) }
+        return left
+    }
+
+    /** Undo of [leaveGroups]: the groups come back in their places, with their keys. Sharing is not restarted. */
+    fun restore(left: LeftGroups, rideIds: Set<String>? = null) = store.update { it.withGroupsRestored(left, rideIds) }
 
     /** Deleted rides lose their link to a group; the group itself stays (#835). */
     fun keepOnly(savedIds: Set<String>) = store.update { d -> d.copy(groupLinks = d.groupLinks.filterKeys { it in savedIds }) }

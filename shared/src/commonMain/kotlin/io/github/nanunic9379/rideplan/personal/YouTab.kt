@@ -65,17 +65,17 @@ import io.github.nanunic9379.rideplan.resources.profile_picture_share_sub
 import io.github.nanunic9379.rideplan.resources.profile_picture_title
 import io.github.nanunic9379.rideplan.resources.profile_your_bike
 import io.github.nanunic9379.rideplan.resources.settings_title
-import io.github.nanunic9379.rideplan.resources.soon_friends
-import io.github.nanunic9379.rideplan.resources.soon_friends_text
-import io.github.nanunic9379.rideplan.resources.soon_title
 import io.github.nanunic9379.rideplan.resources.stat_km
 import io.github.nanunic9379.rideplan.resources.stat_longest
 import io.github.nanunic9379.rideplan.resources.stat_outings
 import io.github.nanunic9379.rideplan.resources.you_anon
 import io.github.nanunic9379.rideplan.resources.you_privacy
+import io.github.nanunic9379.rideplan.live.leftText
+import io.github.nanunic9379.rideplan.live.ticking
 import io.github.nanunic9379.rideplan.resources.groups_row_empty
 import io.github.nanunic9379.rideplan.resources.groups_title
-import io.github.nanunic9379.rideplan.resources.groups_unnamed
+import io.github.nanunic9379.rideplan.resources.groups_count
+import io.github.nanunic9379.rideplan.resources.groups_row_sharing
 import io.github.nanunic9379.rideplan.resources.you_since
 import io.github.nanunic9379.rideplan.resources.you_things
 import io.github.nanunic9379.rideplan.resources.track_sessions_title
@@ -178,46 +178,57 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
             }
         }
 
-        SectionLabel(stringResource(Res.string.you_privacy))
-        RowGroup {
-            // Groups on their own (#835): only with their switch on, and where the phone can share.
-            val groups = platform?.nostr?.groups?.takeIf { data.settings.groupsOn && platform.roomShare != null }
-            if (groups != null) {
-                val unnamed = stringResource(Res.string.groups_unnamed)
-                val names = groups.all().joinToString(", ") { it.name.ifBlank { unnamed } }
-                NavRow(
-                    AppIcons.Group,
-                    stringResource(Res.string.groups_title),
-                    names.ifBlank { stringResource(Res.string.groups_row_empty) },
-                    onClick = { rides.open(Dest.Groups) },
-                )
-                GroupDivider()
-            }
+        // Groups on their own (#835): only with their switch on, and where the phone can share.
+        val groups = platform?.nostr?.groups?.takeIf { data.settings.groupsOn && platform.roomShare != null }
+        val hub = platform?.roomShare?.hub
+        if (groups != null) ticking()
+        val sharing = hub?.status?.takeIf { it.room }
+        PrivacySection(
+            groups = groups?.let { GroupsRow(it.all().size, sharing?.let { hub?.roomRemainingMs() ?: 0L }) },
+            places = data.places.size,
+            zones = data.privateZones.size,
+            onOpen = { rides.open(it) },
+        )
+    }
+}
+
+/** What the Groups row of [PrivacySection] says: how many groups, and for how long the rider is still sharing with one. */
+internal data class GroupsRow(val count: Int, val sharingLeftMs: Long? = null)
+
+/**
+ * "Privacy and data": the groups (with their switch on), the saved places and the private zones,
+ * then the line that nothing leaves the phone. Only the counts come in, so it can be drawn alone.
+ */
+@Composable
+internal fun PrivacySection(groups: GroupsRow?, places: Int, zones: Int, onOpen: (Dest) -> Unit) {
+    SectionLabel(stringResource(Res.string.you_privacy))
+    RowGroup {
+        if (groups != null) {
+            val count = pluralStringResource(Res.plurals.groups_count, groups.count, groups.count)
+            // A count like the rows next to it; while sharing, the same line the group list uses.
             NavRow(
-                AppIcons.Pin,
-                stringResource(Res.string.places_title),
-                pluralStringResource(Res.plurals.places_count, data.places.size, data.places.size),
-                onClick = { rides.open(Dest.Places) },
+                AppIcons.Group,
+                stringResource(Res.string.groups_title),
+                when {
+                    groups.count == 0 -> stringResource(Res.string.groups_row_empty)
+                    groups.sharingLeftMs != null -> stringResource(Res.string.groups_row_sharing, count, leftText(groups.sharingLeftMs))
+                    else -> count
+                },
+                onClick = { onOpen(Dest.Groups) },
             )
             GroupDivider()
-            NavRow(
-                AppIcons.Pin,
-                stringResource(Res.string.zones_title),
-                pluralStringResource(Res.plurals.zones_count, data.privateZones.size, data.privateZones.size),
-                onClick = { rides.open(Dest.Zones) },
-            )
         }
-
-        ComingSoon()
-
-        Row(
-            Modifier.padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(AppIcons.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-            Text(stringResource(Res.string.profile_local), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        NavRow(AppIcons.Pin, stringResource(Res.string.places_title), pluralStringResource(Res.plurals.places_count, places, places), onClick = { onOpen(Dest.Places) })
+        GroupDivider()
+        NavRow(AppIcons.Pin, stringResource(Res.string.zones_title), pluralStringResource(Res.plurals.zones_count, zones, zones), onClick = { onOpen(Dest.Zones) })
+    }
+    Row(
+        Modifier.padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(AppIcons.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Text(stringResource(Res.string.profile_local), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -297,20 +308,6 @@ internal fun DetectionNoticeCard(detection: RideDetectionActions) {
         TextButton(onClick = { detection.fix(notice) }, modifier = Modifier.heightIn(min = Touch.Min)) {
             Text(stringResource(Res.string.detect_notice_fix))
         }
-    }
-}
-
-/** What will come (#16): a quiet section, shown but not usable, with no card around it. */
-@Composable
-private fun ComingSoon() {
-    Column(Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(Res.string.soon_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-        )
-        NavRow(AppIcons.Group, stringResource(Res.string.soon_friends), stringResource(Res.string.soon_friends_text), enabled = false, onClick = null)
     }
 }
 

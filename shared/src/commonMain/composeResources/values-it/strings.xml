@@ -564,9 +564,6 @@
     <string name="crash_report_switch">Salva i rapporti di errore</string>
     <string name="crash_report_switch_text">Tiene l’ultimo errore solo sul telefono, così puoi condividerlo. Mai inviato in automatico.</string>
     <string name="crash_report_share_row">Condividi l’ultimo rapporto di errore</string>
-    <string name="soon_title">In arrivo</string>
-    <string name="soon_friends">Amici e gruppi</string>
-    <string name="soon_friends_text">Dove sono gli altri durante il giro</string>
     <plurals name="rides_hidden_by_filter">
         <item quantity="one">%1$d giro nascosto dal filtro</item>
         <item quantity="other">%1$d giri nascosti dal filtro</item>
@@ -3557,7 +3554,7 @@
     <string name="groups_create">Crea un gruppo</string>
     <string name="groups_have_link">Ho un link d’invito</string>
     <string name="groups_empty_hint">Puoi anche aprire un link o scansionare un QR di un amico: RidePlan ti chiede se vuoi unirti.</string>
-    <string name="groups_list_hint">Gruppi che hai creato o a cui ti sei unito. Tocca un gruppo per vedere chi c’è e condividere la tua posizione.</string>
+    <string name="groups_list_hint">Gruppi che hai creato o a cui ti sei unito. Tocca un gruppo per vedere chi c’è e condividere la tua posizione. Tieni premuto per selezionare.</string>
     <string name="groups_row_empty">Invita gli amici, condividi dove sei</string>
     <string name="groups_row_sharing">%1$s · stai condividendo, %2$s rimasti</string>
     <string name="groups_row_idle">%1$s · non condividi</string>
@@ -3610,4 +3607,24 @@
         <item quantity="one">%1$d persona</item>
         <item quantity="other">%1$d persone</item>
     </plurals>
+    <!-- Leave several groups -->
+    <string name="groups_select_row">Seleziona gruppo</string>
+    <string name="groups_select_hint">Tocca per aggiungere o togliere gruppi. Esci ti porta fuori da tutti.</string>
+    <string name="groups_leave_action">Esci</string>
+    <string name="groups_leave_selected">Esci dai gruppi selezionati</string>
+    <plurals name="groups_count">
+        <item quantity="one">%1$d gruppo</item>
+        <item quantity="other">%1$d gruppi</item>
+    </plurals>
+    <plurals name="groups_leave_many_title">
+        <item quantity="one">Uscire da %1$d gruppo?</item>
+        <item quantity="other">Uscire da %1$d gruppi?</item>
+    </plurals>
+    <string name="groups_leave_many_text">Le chiavi dei gruppi vengono eliminate da questo telefono. Per rientrare in uno, riapri il suo link d’invito o il QR. Puoi annullare subito dopo.</string>
+    <string name="groups_leave_sharing">Stai condividendo la tua posizione con %1$s. La condivisione si ferma quando esci.</string>
+    <plurals name="snack_groups_left">
+        <item quantity="one">Hai lasciato il gruppo</item>
+        <item quantity="other">Hai lasciato %1$d gruppi</item>
+    </plurals>
+    <string name="whats_new_891_groups_leave">Gruppi: tieni premuto un gruppo per sceglierne più d’uno e uscirne insieme, con Annulla subito dopo. La riga Gruppi in Tu ora mostra quanti gruppi hai, e la riga In arrivo non c’è più.</string>
 </resources>

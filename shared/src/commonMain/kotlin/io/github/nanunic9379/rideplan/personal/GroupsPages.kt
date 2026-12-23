@@ -1,6 +1,30 @@
 package io.github.nanunic9379.rideplan.personal
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import io.github.nanunic9379.rideplan.profile.RideSelection
+import io.github.nanunic9379.rideplan.social.RideGroups
+import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.ui.Radius
+import io.github.nanunic9379.rideplan.ui.Touch
+import io.github.nanunic9379.rideplan.resources.rides_selected
+import io.github.nanunic9379.rideplan.resources.rides_select_exit
+import io.github.nanunic9379.rideplan.resources.snack_groups_left
+import io.github.nanunic9379.rideplan.resources.groups_leave_many_title
+import io.github.nanunic9379.rideplan.resources.groups_leave_many_text
+import io.github.nanunic9379.rideplan.resources.groups_leave_sharing
+import io.github.nanunic9379.rideplan.resources.groups_leave_action
+import io.github.nanunic9379.rideplan.resources.groups_row_idle
+import io.github.nanunic9379.rideplan.resources.groups_people
+import io.github.nanunic9379.rideplan.resources.groups_leave_selected
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,7 +69,6 @@ import io.github.nanunic9379.rideplan.resources.groups_create_title
 import io.github.nanunic9379.rideplan.resources.groups_joined
 import io.github.nanunic9379.rideplan.resources.groups_new
 import io.github.nanunic9379.rideplan.resources.groups_people
-import io.github.nanunic9379.rideplan.resources.groups_row_idle
 import io.github.nanunic9379.rideplan.resources.groups_row_sharing
 import io.github.nanunic9379.rideplan.resources.groups_title
 import io.github.nanunic9379.rideplan.resources.route_cancel
@@ -74,25 +97,139 @@ internal fun groupSubtitle(groupId: String, people: Int, platform: PlatformActio
 /** Everybody the rider knows to be in the group: the rider and the names heard so far. */
 internal fun peopleIn(groups: io.github.nanunic9379.rideplan.social.RideGroups, groupId: String): Int = 1 + groups.membersSeen(groupId).size
 
-/** Groups (#835): the list, or what a group is and the two ways in. */
+/**
+ * Leaves every group of [ids] together: the sharing to one of them ends first, as when one group
+ * is left, then all of them go in one store write. The snackbar's Undo puts the groups back from a
+ * snapshot, in their places; it does not start sharing again. [sharingGroupId]: the group the
+ * rider is sharing with now, if any. [rideIds]: the saved rides that still exist, so Undo does not
+ * link a group to a ride deleted meanwhile.
+ */
+internal fun leaveSelectedGroups(
+    groups: RideGroups,
+    ids: Set<String>,
+    sharingGroupId: String?,
+    stopSharing: () -> Unit,
+    message: String,
+    undoSnackbar: (String, () -> Unit) -> Unit,
+    rideIds: Set<String>? = null,
+) {
+    val held = ids.filterTo(HashSet()) { groups.byId(it) != null }
+    if (held.isEmpty()) return
+    if (sharingGroupId != null && sharingGroupId in held) stopSharing()
+    val left = groups.leaveGroups(held) ?: return
+    undoSnackbar(message) { groups.restore(left, rideIds) }
+}
+
+/** Groups (#835): the list, or what a group is and the two ways in. A long press picks groups to leave. */
 @Composable
-fun GroupsPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?, importActions: ImportActions?) {
+fun GroupsPage(
+    store: ProfileStore,
+    rides: RideScreenState,
+    platform: PlatformActions?,
+    importActions: ImportActions?,
+    undoSnackbar: (String, () -> Unit) -> Unit = { _, _ -> },
+) {
     val groups = platform?.nostr?.groups
+    val hub = platform?.roomShare?.hub
     var link by remember { mutableStateOf(false) }
+    var confirmLeave by remember { mutableStateOf(false) }
+    val all = groups?.all().orEmpty()
+    val selection = rides.groupSelection
+    // A group that went away (left on another page, or by Undo of something else) cannot stay picked.
+    LaunchedEffect(all.map { it.groupId }) { rides.groupSelection = rides.groupSelection.keepOnly(all.mapTo(HashSet()) { it.groupId }) }
+    DisposableEffect(Unit) { onDispose { rides.groupSelection = RideSelection() } }
+    val picking = selection.active && groups != null
     SubPage(
-        stringResource(Res.string.groups_title),
-        onBack = { rides.back() },
-        actions = { if (groups != null) TextButton(onClick = { rides.open(Dest.GroupNew) }) { Text(stringResource(Res.string.groups_new)) } },
+        if (picking) pluralStringResource(Res.plurals.rides_selected, selection.count, selection.count) else stringResource(Res.string.groups_title),
+        onBack = { if (picking) rides.groupSelection = RideSelection() else rides.back() },
+        backIcon = if (picking) AppIcons.Close else AppIcons.Back,
+        backLabel = if (picking) stringResource(Res.string.rides_select_exit) else null,
+        actions = {
+            if (picking) LeaveGroupsAction(onClick = { confirmLeave = true })
+            else if (groups != null) {
+                TextButton(onClick = { rides.open(Dest.GroupNew) }) { Text(stringResource(Res.string.groups_new)) }
+            }
+        },
     ) {
-        val all = groups?.all().orEmpty()
         if (all.isEmpty()) {
             GroupsEmptyContent(onCreate = { rides.open(Dest.GroupNew) }, onHaveLink = { link = true })
         } else {
             val rows = all.map { g -> GroupRow(g.groupId, groupTitle(g), groupSubtitle(g.groupId, peopleIn(groups!!, g.groupId), platform)) }
-            GroupsListContent(rows, onOpen = { rides.open(Dest.GroupDetail(it)) })
+            GroupsListContent(
+                rows,
+                onOpen = { rides.open(Dest.GroupDetail(it)) },
+                selection = selection,
+                onSelect = { rides.groupSelection = rides.groupSelection.toggle(it) },
+            )
         }
     }
     if (link && importActions != null) LinkDialog(importActions, onDismiss = { link = false })
+    if (confirmLeave && picking) {
+        val n = selection.count
+        val message = pluralStringResource(Res.plurals.snack_groups_left, n, n)
+        val sharingId = hub?.status?.groupId
+        val sharingNames = all.filter { it.groupId in selection && it.groupId == sharingId }.map { groupTitle(it) }
+        LeaveGroupsDialog(
+            count = n,
+            sharingNames = sharingNames,
+            onConfirm = {
+                confirmLeave = false
+                val ids = selection.ids
+                rides.groupSelection = RideSelection()
+                if (groups != null) leaveSelectedGroups(
+                    groups, ids, sharingId, { hub?.stopSharing(ShareStop.BY_RIDER) }, message, undoSnackbar,
+                    rideIds = store.data.rides.mapTo(HashSet()) { it.id },
+                )
+            },
+            onDismiss = { confirmLeave = false },
+        )
+    }
+}
+
+/** Leave, in the top bar while groups are picked: red, with the door icon and its own spoken name. */
+@Composable
+internal fun LeaveGroupsAction(onClick: () -> Unit) {
+    val label = stringResource(Res.string.groups_leave_selected)
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.heightIn(min = Touch.Min).semantics { contentDescription = label },
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+    ) {
+        Icon(AppIcons.Leave, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(Res.string.groups_leave_action))
+    }
+}
+
+/** One question for all the picked groups; a group the rider is sharing with is named, as sharing stops with it. */
+@Composable
+internal fun LeaveGroupsDialog(count: Int, sharingNames: List<String>, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(pluralStringResource(Res.plurals.groups_leave_many_title, count, count)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(Res.string.groups_leave_many_text))
+                sharingNames.forEach { name ->
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = Radius.Control) {
+                        Text(
+                            stringResource(Res.string.groups_leave_sharing, name),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.groups_leave_action), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) }
+        },
+    )
 }
 
 /** New group: a name and your name in it; the invite opens right after. */
@@ -213,3 +350,32 @@ private fun rideLine(saved: io.github.nanunic9379.rideplan.profile.SavedRide): S
     saved.date?.let { add(dateText(it * 86_400_000L)) }
     add(distanceText(saved.km))
 }.joinToString(" · ")
+
+/** The Groups page with three groups picked, one of them sharing; [dialog] adds the question. For the screenshot tests. */
+@Composable
+fun GroupsSelectingPreview(dialog: Boolean) {
+    val crew = "g-1a2b3c4d"
+    val bari = "g-9c8d7e6f"
+    val people = listOf(2, 3, 4, 5, 7, 9).associateWith { pluralStringResource(Res.plurals.groups_people, it, it) }
+    val idle = people.mapValues { (_, text) -> stringResource(Res.string.groups_row_idle, text) }
+    val rows = listOf(
+        GroupRow("g-0", "Bari - Roma", idle.getValue(4)),
+        GroupRow(crew, "Sunday Crew", stringResource(Res.string.groups_row_sharing, people.getValue(4), "52 min")),
+        GroupRow("g-2", "Group", idle.getValue(2)),
+        GroupRow("g-3", "Mountain buddies", idle.getValue(7)),
+        GroupRow(bari, "Bari - Roma", idle.getValue(3)),
+        GroupRow("g-5", "Weekend", idle.getValue(5)),
+        GroupRow("g-6", "Dolomiti", idle.getValue(9)),
+    )
+    val selection = RideSelection(setOf(crew, "g-2", bari))
+    SubPage(
+        pluralStringResource(Res.plurals.rides_selected, selection.count, selection.count),
+        onBack = {},
+        backIcon = AppIcons.Close,
+        backLabel = stringResource(Res.string.rides_select_exit),
+        actions = { LeaveGroupsAction(onClick = {}) },
+    ) {
+        GroupsListContent(rows, onOpen = {}, selection = selection)
+    }
+    if (dialog) LeaveGroupsDialog(count = selection.count, sharingNames = listOf("Sunday Crew"), onConfirm = {}, onDismiss = {})
+}

@@ -119,7 +119,7 @@ fun PersonalArea(
                     is Dest.OutingDetail -> OutingDetailPage(store, rides, top.rideId, top.day, top.section, platform?.rideReport)
                     is Dest.Curve ->CurveSheetPage(store, rides, top.rideId, top.day, top.number)
                     Dest.Zones -> ZonesPage(store, rides)
-                    Dest.Groups -> GroupsPage(store, rides, platform, importActions)
+                    Dest.Groups -> GroupsPage(store, rides, platform, importActions, undoSnackbar)
                     Dest.GroupNew -> GroupNewPage(store, rides, platform)
                     is Dest.GroupDetail -> GroupDetailPage(store, rides, platform, importActions, top.id, top.joined, top.invite)
                     Dest.Places -> PlacesPage(store, rides, navigation, searchPlaces, platform?.placeShortcuts)
