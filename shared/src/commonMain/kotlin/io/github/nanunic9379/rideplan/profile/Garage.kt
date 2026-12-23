@@ -566,6 +566,9 @@ data class AppSettings(
     val photoSpotLinkedImages: Boolean = true,
     /** Show the current Android media session while navigating. Media text is never saved. */
     val nowPlayingBubble: Boolean = false,
+    /** Where the music bubble rests on the Ride Display (#836): the dock centre as "x:y" screen fractions, one per orientation; empty = the default spot. */
+    val nowPlayingDockPortrait: String = "",
+    val nowPlayingDockLandscape: String = "",
     /** Voice commands during navigation (#227): off until the rider turns them on. */
     val voiceCommands: Boolean = false,
     /** The headset or intercom media button opens the microphone during navigation (#227). */

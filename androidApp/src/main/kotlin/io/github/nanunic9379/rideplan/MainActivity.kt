@@ -533,6 +533,7 @@ class MainActivity : ComponentActivity() {
             findLoops = ::findLoops,
             fuelStations = { line -> withContext(Dispatchers.IO) { router.fuelNear(line) } },
             fuelStationsIn = { area -> withContext(Dispatchers.IO) { router.fuelIn(area) } },
+            townsAlong = { ride -> withContext(Dispatchers.IO) { router.townsAlong(ride) } },
             stationPrices = { line -> session.stationPrices.along(line) },
             roadNotes = {
                 withContext(Dispatchers.IO) { router.roadNotes(fetch = !mustAskForMobile()) }

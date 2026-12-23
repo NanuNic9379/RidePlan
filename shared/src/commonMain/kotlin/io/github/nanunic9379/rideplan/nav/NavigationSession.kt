@@ -318,8 +318,6 @@ class NavigationSession(
     private val shareId: String? = null,
     /** Battery saver (#172): off, automatic at low battery, or always. */
     private val batterySaver: BatterySaverMode = BatterySaverMode.OFF,
-    /** Start navigating on this day of a multi-day ride (#821); null or 1 = from the start. */
-    private val startDay: Int? = null,
 ) {
     /** The road really ridden (#299): in memory until the ride is marked as done. */
     private val recorder = TrackRecorder()
@@ -342,15 +340,8 @@ class NavigationSession(
     var alert by mutableStateOf<EmergencyAlert?>(null)
         private set
     private var alertJob: Job? = null
-    var navigator by mutableStateOf(firstNavigator())
+    var navigator by mutableStateOf(Navigator(NavRoute(original)))
         private set
-    /** Arrived at the end of a day that is not the last (#821): the screen says it once, in a line, never while moving and never aloud. */
-    var dayDone by mutableStateOf<DayDone?>(null)
-        private set
-    /** The last day already said, so a day end is shown once. */
-    private var doneDay = (startDay ?: 1) - 1
-    private var dayEndsOf: Navigator? = null
-    private var dayEnds = DayEnds.NONE
     var update by mutableStateOf<NavUpdate?>(null)
         private set
     var muted by mutableStateOf(false)
@@ -581,29 +572,6 @@ class NavigationSession(
         arrived = false
     }
 
-    fun dismissDayDone() {
-        dayDone = null
-    }
-
-    /** The first navigator: on the day to start (#821) the first fix looks for the road from where that day begins. */
-    private fun firstNavigator(): Navigator {
-        val route = NavRoute(original)
-        val day = startDay?.takeIf { it > 1 } ?: return Navigator(route)
-        val from = DayEnds.of(route, original).ends.firstOrNull { it.day == day - 1 }?.alongM ?: return Navigator(route)
-        return Navigator(route, startAlongM = (from - DayEnds.ARRIVE_M * 4).coerceAtLeast(0.0))
-    }
-
-    private fun checkDayEnd(u: NavUpdate) {
-        if (dayEndsOf !== navigator) {
-            dayEnds = DayEnds.of(navigator.route, original)
-            dayEndsOf = navigator
-        }
-        if (!u.onRoute || arrived) return
-        val end = dayEnds.arrived(u.alongM, rideMotion, doneDay) ?: return
-        doneDay = end.day
-        dayDone = end
-    }
-
     fun dismissBreakReminder() {
         breakReminder.dismiss()
         breakReminderDue = false
@@ -649,7 +617,6 @@ class NavigationSession(
             limitsRidden += io.github.nanunic9379.rideplan.log.UrbanCorners.Limit(fix.timeMs, u.speedLimitKmh)
         }
         if (u.onRoute) rerouteFailed = false
-        checkDayEnd(u)
         var finished = false
         // On the way to a rider (#407) their place is not the finish: reaching them brings the group route back.
         val toRider = detour as? Detour.ToRider

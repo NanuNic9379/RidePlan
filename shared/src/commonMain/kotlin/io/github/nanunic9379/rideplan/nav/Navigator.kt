@@ -201,8 +201,6 @@ data class NavUpdate(
 class Navigator(
     val route: NavRoute,
     private val config: NavConfig = NavConfig(),
-    /** Where the rider starts on the line, metres: the first fix looks for the road from here on (the day to start, #821). */
-    private val startAlongM: Double = 0.0,
 ) {
     private var along: Double? = null
     private var awaySince: Long? = null
@@ -389,7 +387,6 @@ class Navigator(
         val limit = config.offRouteM + accuracy
         val last = along
         if (last == null) {
-            if (startAlongM > 0.0) line.firstNear(fix.point, limit, startAlongM)?.let { return it }
             return line.firstNear(fix.point, limit) ?: line.snap(fix.point)
         }
         val ahead = maxOf(1000.0, (speed ?: config.defaultSpeedMps) * 60)

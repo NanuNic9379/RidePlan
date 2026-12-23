@@ -199,6 +199,8 @@ import io.github.nanunic9379.rideplan.resources.mapdata_used
 import io.github.nanunic9379.rideplan.resources.mapdata_auto
 import io.github.nanunic9379.rideplan.resources.mapdata_auto_note
 import io.github.nanunic9379.rideplan.resources.now_playing_access_hint
+import io.github.nanunic9379.rideplan.resources.now_playing_position_reset
+import io.github.nanunic9379.rideplan.resources.now_playing_position_reset_done
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_continue
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_text
 import io.github.nanunic9379.rideplan.resources.now_playing_privacy_title
@@ -294,6 +296,7 @@ import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -805,6 +808,23 @@ private fun RidingSettings(
                 },
                 facts = if (s.nowPlayingBubble && !media.granted.value) listOf(stringResource(Res.string.now_playing_access_hint)) else emptyList(),
             )
+            if (s.nowPlayingBubble) {
+                // The bubble can be dragged on the Ride Display (#836): one row to bring it back to its default spot.
+                var positionReset by remember { mutableStateOf(false) }
+                LaunchedEffect(positionReset) {
+                    if (!positionReset) return@LaunchedEffect
+                    delay(3_000)
+                    positionReset = false
+                }
+                SettingDivider()
+                SettingRow(
+                    title = stringResource(if (positionReset) Res.string.now_playing_position_reset_done else Res.string.now_playing_position_reset),
+                    onClick = {
+                        store.editSettings { copy(nowPlayingDockPortrait = "", nowPlayingDockLandscape = "") }
+                        positionReset = true
+                    },
+                )
+            }
         }
     }
     if (showMediaDisclosure) {

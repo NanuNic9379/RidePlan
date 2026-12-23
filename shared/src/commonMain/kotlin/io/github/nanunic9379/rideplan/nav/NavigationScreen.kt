@@ -345,6 +345,10 @@ fun NavigationScreen(
     /** The Ride plan's fuel stops (Settings, Ride plan): the reserve hint, the voice and the break card prefer a planned stop. */
     suggestFuelStops: Boolean = true,
     nowPlayingEnabled: Boolean = false,
+    /** Where the music bubble rests (#836): the dock centre as "x:y" screen fractions, one per orientation; empty = the default spot. */
+    nowPlayingDockPortrait: String = "",
+    nowPlayingDockLandscape: String = "",
+    onNowPlayingDock: (landscape: Boolean, dock: String) -> Unit = { _, _ -> },
     /** Voice commands (#227): the microphone button, when the rider turned them on and the phone can recognize speech offline. */
     voiceEnabled: Boolean = false,
     /** Which press of the headset media button opens the microphone (#227). */
@@ -398,8 +402,10 @@ fun NavigationScreen(
     roadConditionVoice: Boolean = false,
     /** One line about an overdue or coming-up service before a ride and at arrival; never while riding. */
     maintenanceOnRideDisplay: Boolean = true,
-    /** Start on this day of a multi-day ride (#821); null = from the start. */
-    startDay: Int? = null,
+    /** The ride is one day of a multi-day ride (Go day N, #829) and not the last: arriving closes the day, not the ride. */
+    daySlice: DayDone? = null,
+    /** Starts the next day, after the rider marked this one as done. */
+    onNextDay: (() -> Unit)? = null,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
     val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
@@ -434,7 +440,6 @@ fun NavigationScreen(
             sharing = shareHub,
             shareId = savedId,
             batterySaver = batterySaver,
-            startDay = startDay,
         )
     }
     val latestArrived by rememberUpdatedState(onArrived)
@@ -750,6 +755,8 @@ fun NavigationScreen(
             // The banner grows with the street name: the chips and the music bubble start below its real bottom.
             var bannerPx by remember { mutableStateOf(0) }
             val bannerBottom = if (bannerPx > 0) with(density) { bannerPx.toDp() } else 80.dp
+            // Where the Ride Display's elements are: the music bubble keeps clear of them (#836).
+            val rideZones = remember { RideZones() }
             val panel = if (landscape) Modifier.width(380.dp) else Modifier.fillMaxWidth()
             val bannerRoom = (maxHeight - 8.dp).coerceAtLeast(maxHeight * 0.4f)
             val bannerFit = if (shareHeight) Modifier.heightIn(max = bannerRoom).verticalScroll(rememberScrollState()) else Modifier
@@ -758,7 +765,7 @@ fun NavigationScreen(
             SideEffect { navWarnings.motion = rideMotion }
             CompositionLocalProvider(LocalNavWarnings provides navWarnings) {
             Column(Modifier.align(Alignment.TopStart).then(if (landscape) Modifier.fillMaxWidth() else panel).then(bannerFit)) {
-                Box(Modifier.onSizeChanged { bannerPx = it.height }) { Banner(session, onExit, compact = landscape) }
+                Box(Modifier.onSizeChanged { bannerPx = it.height }.rideZone(rideZones, "banner")) { Banner(session, onExit, compact = landscape) }
                 // Landscape (design): the banner spans the screen, what comes under it sits in the middle
                 // between the two columns of chips.
                 Column(if (landscape) Modifier.width(340.dp).align(Alignment.CenterHorizontally) else Modifier.fillMaxWidth()) {
@@ -847,8 +854,10 @@ fun NavigationScreen(
                     onToggle = platform::toggleNowPlaying,
                     onNext = platform::skipNowPlaying,
                     onHide = { nowPlayingHide = nowPlayingHide.hide(nowPlaying) },
-                    // Fixed at the left (#616): not draggable, clear of the route that climbs from the arrow.
-                    modifier = Modifier.align(Alignment.TopStart).offset(x = if (landscape) 168.dp else 0.dp, y = if (landscape) bannerBottom + 4.dp else maxHeight * 0.17f),
+                    zones = rideZones,
+                    savedDock = if (landscape) nowPlayingDockLandscape else nowPlayingDockPortrait,
+                    onDockSaved = { onNowPlayingDock(landscape, it) },
+                    speedKmh = { update?.speedMps?.let { it * 3.6 } },
                 )
             }
             if (rideOn) RideDisplayLayer(
@@ -870,6 +879,7 @@ fun NavigationScreen(
                 },
                 reportEnabled = update != null,
                 topInset = bannerBottom,
+                zones = rideZones,
             )
             if (rideOn && reportCapture != null) ReportOverlay(reportCapture, RideDisplayControlsHeight)
             // A friend off the screen is pinned to its edge with the gap along the route (design 11).
@@ -1084,7 +1094,15 @@ fun NavigationScreen(
         )
     }
 
-    if (session.arrived && continueWith != null) {
+    var dayMarked by remember(session) { mutableStateOf(false) }
+    if (session.arrived && daySlice != null) {
+        DayDoneDialog(
+            daySlice, dayMarked,
+            onMark = { dayMarked = true },
+            onNextDay = { session.dismissArrival(); onNextDay?.invoke() },
+            onExit = { session.dismissArrival(); onExit() },
+        )
+    } else if (session.arrived && continueWith != null) {
         AlertDialog(
             onDismissRequest = session::dismissArrival,
             title = { Text(stringResource(Res.string.take_me_arrived_title)) },
@@ -1159,7 +1177,6 @@ fun NavigationScreen(
     }
 
     // The end of a day that is not the finish (#821): one line, once, never while moving.
-    session.dayDone?.takeIf { !session.arrived }?.let { done -> DayDoneDialog(done, session::dismissDayDone, onExit) }
 
     session.alert?.let { a -> CrashAlert(a, emergency, session, platform) }
 }
@@ -1559,14 +1576,14 @@ private fun Message(text: String, color: Color, content: Color, actions: (@Compo
 
 /** Round speed limit sign (#31); filled red when riding faster than the limit. No sound. */
 @Composable
-internal fun LimitSign(limit: Int, over: Boolean, unit: String, size: androidx.compose.ui.unit.Dp = 54.dp) {
+internal fun LimitSign(limit: Int, over: Boolean, unit: String, size: androidx.compose.ui.unit.Dp = 54.dp, modifier: Modifier = Modifier) {
     val description = stringResource(Res.string.nav_speed_limit, "$limit $unit") +
         if (over) ", " + stringResource(Res.string.nav_speed_over) else ""
     // A road sign has a fixed shape: with large text (#118) the whole sign grows with the text,
     // as far as the navigation overlay lets it (TextScale.NAVIGATION_MAX), so the digits stay inside.
     val grow = LocalDensity.current.fontScale.coerceIn(1f, TextScale.NAVIGATION_MAX)
     Box(
-        Modifier.size(size * grow)
+        modifier.size(size * grow)
             .background(if (over) NavColors.LimitRing else NavColors.LimitFace, CircleShape)
             .border(size * 0.11f, NavColors.LimitRing, CircleShape)
             .semantics { contentDescription = description },

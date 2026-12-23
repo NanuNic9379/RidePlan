@@ -1,14 +1,11 @@
 package io.github.nanunic9379.rideplan.nav
 
-/** The now playing controls fold back to their round icon this long after the last touch (#431). */
-internal const val NOW_PLAYING_COLLAPSE_MS = 30_000L
-
 /**
  * The now playing bubble during navigation (#431): a small round icon until it is tapped, then the
- * controls until [NOW_PLAYING_COLLAPSE_MS] pass without a touch on them, or until the rider folds them.
+ * controls until the fold wait (8 s, see RideMusicBubble) passes without a touch on them, or until the rider folds them.
  *
  * There is no clock in here on purpose. Every touch makes a new value ([touches] counts them), the
- * screen waits [NOW_PLAYING_COLLAPSE_MS] for each value with the same clock that runs its effects and
+ * screen waits the fold wait for each value with the same clock that runs its effects and
  * then folds unconditionally. The first version compared a second clock after the wait and did
  * nothing when the two disagreed: the value did not change, so the wait never started again and the
  * controls stayed open for good.

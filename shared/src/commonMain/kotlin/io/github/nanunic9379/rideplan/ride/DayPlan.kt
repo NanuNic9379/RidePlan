@@ -32,9 +32,9 @@ class DayPlan(
     companion object {
         private const val DAY = StopPlan.MINUTES_PER_DAY
 
-        /** The days of [ride]: one without overnights or a cap, else one per stage of [Stages.split]. */
-        fun of(ride: Ride, table: Timetable): List<DayPlan> {
-            val stages = if (Stages.active(ride)) Stages.split(ride) else emptyList()
+        /** The days of [ride]: one without overnights or a cap, else one per stage of [Stages.split] (with the [towns] its ends were named for). */
+        fun of(ride: Ride, table: Timetable, towns: List<Town> = emptyList()): List<DayPlan> {
+            val stages = if (Stages.active(ride)) Stages.split(ride, towns = towns) else emptyList()
             if (stages.size <= 1) return listOf(single(ride, table))
             return multi(ride, table, stages)
         }
