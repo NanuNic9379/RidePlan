@@ -145,6 +145,7 @@ fun BikeHistoryPage(
     bikeId: String,
     phoneCountry: String?,
     openUrl: ((String) -> Unit)?,
+    canExport: Boolean = false,
 ) {
     val bike = store.data.bikes.firstOrNull { it.id == bikeId }
     if (bike == null) {
@@ -229,6 +230,13 @@ fun BikeHistoryPage(
         SectionLabel(stringResource(Res.string.bh_timeline_title), Modifier.padding(start = 4.dp))
         entries.forEach { entry -> TimelineRow(entry) }
         Text(stringResource(Res.string.bh_privacy), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        if (canExport) {
+            Button(
+                onClick = { rides.open(Dest.BikeHistoryExport(bike.id)) },
+                shape = Radius.Control,
+                modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
+            ) { Text(stringResource(Res.string.bhx_button)) }
+        }
     }
 }
 

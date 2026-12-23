@@ -47,7 +47,7 @@ internal fun SunsetBanner(session: NavigationSession, finish: LatLon?, platform:
     LaunchedEffect(u) {
         val dayEnd = u?.let { session.navigator.dayEnd(it.alongM) }
         val seconds = dayEnd?.seconds ?: u?.remainingSeconds
-        val pauses = dayEnd?.pauseMinutes ?: NavEta.pauseMinutes(session.navigator.upcomingStops)
+        val pauses = dayEnd?.pauseMinutes ?: session.navigator.pauseMinutesAhead()
         sunset = if (u == null || seconds == null) null else {
             val now = Clock.System.now().toEpochMilliseconds()
             val eta = now + ((seconds + pauses * 60.0) * 1000).toLong()

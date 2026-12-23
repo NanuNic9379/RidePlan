@@ -48,9 +48,6 @@ object NavEta {
         }
     }
 
-    /** Pauses still to take at [upcoming] stops: they delay the finish. */
-    fun pauseMinutes(upcoming: List<StopMark>): Int = upcoming.sumOf { it.stop.plan?.pauseMinutes ?: 0 }
-
     /** The finish: riding time left plus the [pauseMinutes] still to take. */
     fun finishClock(nowMinutes: Int, remainingSeconds: Double, pauseMinutes: Int): Int =
         clockAfter(nowMinutes, remainingSeconds + pauseMinutes * 60.0)

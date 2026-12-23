@@ -2,7 +2,9 @@ package io.github.nanunic9379.rideplan.nav
 
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.cockpit.EtaInfo
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.route.Maneuver
 import io.github.nanunic9379.rideplan.route.RoutingRegion
 import io.github.nanunic9379.rideplan.route.TurnSign
@@ -411,5 +413,45 @@ class NavigatorTest {
         val nav = Navigator(NavRoute(tourRide()))
         nav.ride(::at, 0.0, 2500.0)
         assertNull(nav.dayEnd(2500.0))
+    }
+
+    private fun pausedRide(overnight: Boolean = false) = routedRide(
+        dayShape,
+        listOf(
+            Stop("A", at(0.0)),
+            Stop("B", at(1000.0), plan = StopPlan(pauseMinutes = 20)),
+            Stop("C", at(2000.0), overnight = overnight, plan = StopPlan(pauseMinutes = 30)),
+            Stop("D", at(4000.0)),
+        ),
+        maneuvers = emptyList(),
+    )
+
+    @Test
+    fun spokenHowFarAgreesWithTheEtaChip() {
+        val nav = Navigator(NavRoute(pausedRide()))
+        val u = nav.update(fix(at(500.0), 0))
+        // The chip: riding time left plus the pauses still to take (the figure EtaInfo carries).
+        val chip = EtaInfo(assertNotNull(u.remainingSeconds), nav.pauseMinutesAhead())
+        val spoken = assertNotNull(nav.etaSecondsToFinish(u.alongM))
+        near(chip.remainingSeconds + chip.pauseMinutes * 60.0, spoken, 0.001)
+        // 500 s for 4 km: 437.5 s left, plus 50 minutes of pauses.
+        near(437.5 + 50 * 60.0, spoken, 0.5)
+    }
+
+    @Test
+    fun pausesAlreadyTakenLeaveTheEta() {
+        val nav = Navigator(NavRoute(pausedRide()))
+        nav.ride(::at, 0.0, 1500.0)
+        assertEquals(30, nav.pauseMinutesAhead())
+        near(312.5 + 30 * 60.0, assertNotNull(nav.etaSecondsToFinish(1500.0)), 0.5)
+    }
+
+    @Test
+    fun dayEndCountsOnlyThePausesBeforeIt() {
+        val nav = Navigator(NavRoute(pausedRide(overnight = true)))
+        nav.update(fix(at(500.0), 0))
+        val end = assertNotNull(nav.dayEnd(500.0))
+        assertEquals(20, end.pauseMinutes)
+        near(187.5, end.seconds, 0.5)
     }
 }
