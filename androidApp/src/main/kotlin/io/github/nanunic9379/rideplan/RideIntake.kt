@@ -21,7 +21,22 @@ import java.net.URL
 object RideIntake {
     private const val MAX_BYTES = RideArchive.MAX_BYTES
 
+    /**
+     * Whether a file link from another app may be read: never `file:` (local files of this app or the
+     * phone), and never a `content:` address of this app's own providers (an explicit intent could
+     * otherwise point it at its own shared files). [ownPackage] is the application id.
+     */
+    fun mayRead(uri: Uri, ownPackage: String): Boolean = mayRead(uri.scheme, uri.authority, ownPackage)
+
+    internal fun mayRead(scheme: String?, authority: String?, ownPackage: String): Boolean {
+        if (!scheme.equals("content", ignoreCase = true)) return false
+        val host = authority?.substringAfterLast('@')?.substringBefore(':')?.lowercase() ?: return false
+        val own = ownPackage.lowercase()
+        return host != own && !host.startsWith("$own.")
+    }
+
     fun fromUri(context: Context, uri: Uri): Ride {
+        if (!mayRead(uri, context.packageName)) throw ImportException(ImportError.FILE_UNREADABLE)
         val bytes = try {
             read(context, uri)
         } catch (e: java.io.IOException) {

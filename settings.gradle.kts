@@ -10,6 +10,8 @@ pluginManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
+        // Order matters: gradle/verification-metadata.xml holds the Maven Central checksums of
+        // plugin markers, the Plugin Portal serves differing poms for some. Keep Central first.
         mavenCentral()
         gradlePluginPortal()
     }

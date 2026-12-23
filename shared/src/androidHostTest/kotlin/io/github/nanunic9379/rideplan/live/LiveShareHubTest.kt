@@ -13,9 +13,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -189,10 +189,10 @@ class LiveShareHubTest {
     }
 
     @Test
-    fun noFeedWithoutAGroup() {
+    fun noFeedWithoutAGroup() = runTest {
         val ride = Ride(null, listOf(LatLon(45.1, 9.0), LatLon(45.2, 9.0)), emptyList(), Ride.Source.GPX)
-        runBlocking { hub.feed.positions(ride, null).collect {} }
-        runBlocking { hub.feed.positions(ride, "other").collect {} }
+        hub.feed.positions(ride, null).collect {}
+        hub.feed.positions(ride, "other").collect {}
         assertEquals(0, relays.connections)
     }
 }

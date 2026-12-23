@@ -82,14 +82,14 @@ default.
   pieces with the same name and rule (a pass is many OSM ways) within 2 km become one entry. km
   follow the engine's length, like the fuel stations.
 - Ride sheet (`ride/RoadNotesUi.kt`, under Fuel): one entry per pass with its km, the sentence with
-  the period, the original tag, and the check for the ride date: rides have no date, so it is
-  today unless the rider picks another day ("Change date", today or later). Closed that day /
+  the period, the original tag, and the check for the ride date: it uses the ride's saved day (#79),
+  or today when the ride has none, unless the rider picks another day ("Change date", today or later). Closed that day /
   closed at some hours that day / outside the period "but opening dates change with the snow".
 - "Route avoiding it": the ride is routed again with a 50 m square around the middle of the
   closed stretch sent as Valhalla `exclude_polygons` (`Ride.avoid`, `ValhallaRoute.request`;
   well under Valhalla's default 10 km perimeter limit). The sheet then shows "The route avoids X"
-  with "Ride over it again". `Ride.avoid` is not saved: reopening a saved ride offers the warning
-  again. If no other road exists the engine fails as for any impossible route; the rider undoes.
+  with "Ride over it again". `Ride.avoid` is saved with the ride (and carried by links, QR and GPX files), so the avoided pass stays avoided
+  when the ride is reopened. If no other road exists the engine fails as for any impossible route; the rider undoes.
 - Map: closed stretches drawn in the theme's error colour over the ride's line.
 
 ### Speed cameras
@@ -128,9 +128,9 @@ joined pieces, out and back, km scaling, cameras near/far/twice, country filter 
 - Data side: add `"roadNotes": {"file", "bytes", "sha256"}` to `cells.json` in the workflow, so the
   phone verifies the file (the app already reads it). Left out here so as not to re-run the
   routing-data build.
-- Ride dates: rides have no date field; the picked date lives only while the sheet is open. When
-  rides get a date (trips of #12), use it.
-- Optional: send `date_time` to Valhalla so the engine itself honours `*:conditional` (see below).
+- Ride dates: done (#79, #150): rides have a saved day, the check uses it, and the picked date in the sheet only overrides it while the sheet is open.
+- Average-speed sections (`enforcement` relations) are not in the file.
+- Done (#150): the ride's day is sent to Valhalla as `date_time`, so the engine itself honours `*:conditional` (see below and docs/ROUTING.md).
 - Only Italy's data exists; other countries need the legal table below confirmed first.
 
 ## Original analysis
@@ -156,7 +156,7 @@ Alternative considered: let Valhalla itself apply the conditional restrictions (
 `*:conditional` time restrictions in the tiles and honours them when the request has a
 `date_time`). Cheaper, but the rider gets a silently different route with no explanation, and
 seasonal rules written as `seasonal=yes` or `opening_hours` are not used by the engine. Better
-as a later addition (send `date_time` when the ride has a date) than as the only mechanism.
+as an addition (sending `date_time` when the ride has a date, done in #150) than as the only mechanism.
 
 Caveat: OSM coverage is uneven. Stelvio, Gavia, Nivolet and most Alpine passes are tagged, many
 minor passes are not, and real opening dates change with the snow every year. The warning must
