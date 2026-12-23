@@ -496,6 +496,7 @@ fun App(
                             darkLeadMinutes = io.github.nanunic9379.rideplan.ride.WarnThresholds.of(settings?.coldThresholdC ?: 5, settings?.darkLeadMinutes ?: 0).darkLeadMinutes,
                             // The forecast kept with the saved ride, for the cold hint: none when the cold check or the weather is off.
                             forecast = if (settings?.weatherForecast == false) emptyList() else store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.forecast?.stops.orEmpty(),
+                            route = if (settings?.weatherForecast == false) emptyList() else store?.data?.rides?.firstOrNull { it.id == rides.savedId }?.forecast?.route.orEmpty(),
                         ),
                         fuelStations = routeActions?.fuelStations,
                         stationPrices = routeActions?.stationPrices,

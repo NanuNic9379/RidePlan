@@ -784,7 +784,7 @@ fun NavigationScreen(
                 ZtlBanner(session, ztl, allZtl, platform, ztlWarningM, ztlVehicle)
                 if (reporter != null) RoadConditionBanner(session, conditionsAhead)
                 SunsetBanner(session, navRide.stops.lastOrNull()?.point, sunsetWarnings && warningHints.banner, warningHints.darkLeadMinutes)
-                ColdBanner(session, navRide, warningHints.forecast, warningHints.coldC.toDouble(), warningHints.cold && warningHints.banner)
+                ColdBanner(session, navRide, warningHints.forecast, warningHints.coldC.toDouble(), warningHints.cold && warningHints.banner, warningHints.route)
                 friends?.let { FriendWarningBanners(it) }
                 io.github.nanunic9379.rideplan.live.DetourBanner(session, Modifier.padding(top = 6.dp))
                 shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }

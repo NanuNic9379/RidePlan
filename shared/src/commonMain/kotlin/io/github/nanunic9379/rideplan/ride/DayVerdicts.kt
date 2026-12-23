@@ -110,6 +110,19 @@ object ColdAhead {
             val ahead = at - alongKm
             if (ahead < 0 || ahead > AHEAD_KM) null else Hint(w.stop, ahead, temp, temp <= RideWeather.ICE_C)
         }.minByOrNull { it.km }
+
+    /**
+     * The coldest place within [AHEAD_KM] ahead of the rider on the weather along the route:
+     * judged at the time the rider gets there ([etaAt]: when the rider is at a distance along
+     * the route, from the time model), so a late rider reads a later forecast hour and the
+     * pass between two stops counts. [stopAt] names the ride stop nearest to a distance along
+     * the route (the hint says "on <stop>"); its index is [Hint.stop].
+     */
+    fun pickRoute(model: WeatherModel, alongM: Double, etaAt: (Double) -> Long, stopAt: (Double) -> Int?, coldC: Double): Hint? {
+        val cold = model.coldestAhead(alongM, coldC, etaAt, AHEAD_KM * 1000.0) ?: return null
+        val stop = stopAt(cold.alongM) ?: return null
+        return Hint(stop, (cold.alongM - alongM) / 1000.0, cold.tempC, cold.tempC <= RideWeather.ICE_C)
+    }
 }
 
 /** Why the cold check says what it says on the ride sheet (#231); the edge cases of the canvas. */
