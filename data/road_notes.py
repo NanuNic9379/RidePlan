@@ -20,6 +20,11 @@ IN is `osmium export -f geojsonseq --add-unique-id=type_id` of the ways and node
     ZTL / "zona a traffico limitato". The access tags are kept as they are (access, motor_vehicle, motorcycle,
     vehicle, moped and their `:conditional` forms): the app reads schedules and vehicles. A road
     that is a ZTL is not also written as a closure. OSM coverage is partial: see docs/ztl.md.
+    Where data/ztl-rules.json (hand-checked, official municipal sources) has a rule for the zone, the
+    item also carries motorcycleRule, mopedRule, ruleCity, ruleNote, ruleSource and ruleChecked.
+  - lez (#287): low-emission zones, OSM `boundary=low_emission_zone` (one item per outer ring, same
+    shape as ztl rings, with `names` and the raw access tags). Information only.
+    Format of both: docs/data-format-road-notes.md.
 
   - averageSpeed (#155): Italian average-speed ("Tutor") sections, OSM relations `type=enforcement` +
     `enforcement=average_speed` with a `from` and a `to` member node (the two gantries). Relations are
@@ -78,6 +83,10 @@ CAMERA_COUNTRY = "IT"
 
 # Outside Italy's coarse outline but this close to it, and in no other country: still Italy.
 COAST_KM = 1.0
+
+# Hand-checked motorcycle rules per city (#287). See docs/data-format-road-notes.md.
+RULES = Path(__file__).resolve().parent / "ztl-rules.json"
+RULE_VALUES = ("allowed", "not_allowed", "partial")
 
 BORDERS = Path(__file__).resolve().parent.parent / \
     "shared/src/commonMain/kotlin/io/github/nanunic9379/rideplan/route/CountryBorders.kt"
@@ -265,6 +274,61 @@ def rounded(coords):
     return [[round(c[0], DIGITS), round(c[1], DIGITS)] for c in coords]
 
 
+def load_rules(path=RULES):
+    """The rules of ztl-rules.json, each with its name pattern compiled. Exits on a bad file."""
+    rules = json.loads(Path(path).read_text(encoding="utf-8"))
+    for rule in rules:
+        match = rule["match"]
+        pattern = match.get("namePattern")
+        rule["_re"] = re.compile(pattern, re.I) if pattern else None
+    return rules
+
+
+def first_point(item):
+    points = item.get("ring") or item.get("line") or [[0, 0]]
+    return points[0]
+
+
+def rule_for(item, rules):
+    """The first rule that matches a ztl item, or None (no rule: the app says nothing about motorcycles).
+
+    A rule matches when the OSM id of the item (without the `#n` ring suffix) is in match.relations,
+    or when match.namePattern is found in one of the item's names, or when the rule has only a bbox.
+    A bbox, if present, must contain the first point of the item for a pattern or bbox-only match.
+    """
+    osm_id = str(item["id"]).split("#")[0]
+    names = list((item.get("names") or {}).values())
+    for rule in rules:
+        match = rule["match"]
+        if osm_id in match.get("relations", []):
+            return rule
+        box = match.get("bbox")
+        if box:
+            lon, lat = first_point(item)
+            if not (box[0] <= lon <= box[2] and box[1] <= lat <= box[3]):
+                continue
+        if rule.get("_re") is not None:
+            if any(rule["_re"].search(n) for n in names):
+                return rule
+        elif box:
+            return rule
+    return None
+
+
+def apply_rules(ztl, rules):
+    """Adds the optional rule fields to every ztl item that has a matching rule."""
+    for item in ztl:
+        rule = rule_for(item, rules)
+        if rule:
+            item["motorcycleRule"] = rule["motorcycle"]
+            item["mopedRule"] = rule["moped"]
+            item["ruleCity"] = rule["city"]
+            item["ruleNote"] = rule["note"]
+            item["ruleSource"] = rule["source"]
+            item["ruleChecked"] = rule["checked"]
+    return ztl
+
+
 def notes(lines, keep_camera=lambda lon, lat: True):
     """Closures and cameras of the GeoJSON lines; cameras only where keep_camera(lon, lat)."""
     return notes_all(lines, keep_camera)[:2]
@@ -272,7 +336,12 @@ def notes(lines, keep_camera=lambda lon, lat: True):
 
 def notes_all(lines, keep_camera=lambda lon, lat: True):
     """Closures, cameras and ZTL zones of the GeoJSON lines."""
-    closures, cameras, ztl = [], [], []
+    return notes_full(lines, keep_camera)[:3]
+
+
+def notes_full(lines, keep_camera=lambda lon, lat: True):
+    """Closures, cameras, ZTL zones and low-emission zones (lez) of the GeoJSON lines."""
+    closures, cameras, ztl, lez = [], [], [], []
     for line in lines:
         line = line.strip().lstrip("\x1e")  # geojsonseq may start each record with RS
         if not line:
@@ -281,6 +350,17 @@ def notes_all(lines, keep_camera=lambda lon, lat: True):
         tags = feature.get("properties") or {}
         geometry = feature.get("geometry") or {}
         osm_id = feature.get("id")
+        if tags.get("boundary") == "low_emission_zone" and geometry.get("type") in ("Polygon", "MultiPolygon"):
+            outers = [geometry["coordinates"][0]] if geometry["type"] == "Polygon" \
+                else [polygon[0] for polygon in geometry["coordinates"]]
+            outers = [ring for ring in outers if len(ring) >= 4]
+            for i, ring in enumerate(outers):
+                item = {"id": osm_id if len(outers) == 1 else f"{osm_id}#{i + 1}", "ring": rounded(ring),
+                        "tags": {k: tags[k] for k in ZTL_KEYS if k in tags}}
+                names = {k: tags[k] for k in NAME_KEYS if k in tags}
+                if names:
+                    item["names"] = names
+                lez.append(item)
         if geometry.get("type") == "Point" and camera(tags):
             lon, lat = geometry["coordinates"]
             if not keep_camera(lon, lat):
@@ -316,7 +396,8 @@ def notes_all(lines, keep_camera=lambda lon, lat: True):
     closures.sort(key=lambda c: str(c["id"]))
     cameras.sort(key=lambda c: str(c["id"]))
     ztl.sort(key=lambda z: str(z["id"]))
-    return closures, cameras, ztl
+    lez.sort(key=lambda z: str(z["id"]))
+    return closures, cameras, ztl, lez
 
 
 def main(argv):
@@ -333,15 +414,17 @@ def main(argv):
     src, out, osm_date = args[1:4]
     keep = camera_country_check(load_borders(*args[4:]))
     with open(src, encoding="utf-8") as f:
-        closures, cameras, ztl = notes_all(f, keep)
-    document = {"format": FORMAT, "osmDate": osm_date, "closures": closures, "cameras": cameras, "ztl": ztl}
+        closures, cameras, ztl, lez = notes_full(f, keep)
+    apply_rules(ztl, load_rules())
+    document = {"format": FORMAT, "osmDate": osm_date, "closures": closures, "cameras": cameras, "ztl": ztl,
+                "lez": lez}
     tutor = None
     if opl is not None:
         with open(opl, encoding="utf-8") as f:
             tutor = document["averageSpeed"] = average_speed(f, keep)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(document, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{len(closures)} seasonal closures, {len(cameras)} speed cameras, {len(ztl)} ZTL"
+    print(f"{len(closures)} seasonal closures, {len(cameras)} speed cameras, {len(ztl)} ZTL ({sum('motorcycleRule' in z for z in ztl)} with a rule), {len(lez)} LEZ"
           + ("" if tutor is None else f", {len(tutor)} average-speed sections"))
 
 
