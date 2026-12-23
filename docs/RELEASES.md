@@ -1,6 +1,6 @@
 # Release plan
 
-Every merge to `main` still publishes a beta APK (`v0.1.N`). On top of that, the work is grouped
+Every merge to `main` still publishes a beta APK (`v0.M.N`). On top of that, the work is grouped
 into planned releases, one GitHub milestone each, ordered by issue priority (P1 first, then P2,
 then P3). A planned release is cut when its milestone has no open issues; the dates are targets,
 not promises.
@@ -58,7 +58,7 @@ other's versions.
 
 | | Stable | Beta |
 |---|---|---|
-| Release tag | `vX.Y.Z` (X at least 1) | `v0.1.N` |
+| Release tag | `vX.Y.Z` (X at least 1) | `v0.M.N` |
 | GitHub flag | not a pre-release, marked **latest** | **pre-release** |
 | Made by | `promote.yml`, by hand | `release.yml`, on every merge to `main` |
 | The app reads | `/releases/latest/download/rideplan-update.json` | the newest 10 Releases from the GitHub API, the highest `version_code` among the pre-releases (about one call every 12 hours) |
@@ -77,8 +77,8 @@ A Stable version is a tested beta, **copied, not rebuilt**: the APK bytes, the s
 version code stay exactly what was tested.
 
 1. Ride the beta you want to promote (see [field-test.md](field-test.md)).
-2. Actions > **Promote** > Run workflow: `beta_tag` = `v0.1.340`, `version` = `1.0.0`
-   (`gh workflow run promote.yml -f beta_tag=v0.1.340 -f version=1.0.0`).
+2. Actions > **Promote** > Run workflow: `beta_tag` = `v0.2.340`, `version` = `1.0.0`
+   (`gh workflow run promote.yml -f beta_tag=v0.2.340 -f version=1.0.0`).
 3. The workflow stops if the beta is missing, is not a pre-release, was promoted before, is not
    newer than the last Stable, or the version already exists. It checks `SHA256SUMS.txt`, the build
    attestation and the signer certificate pinned in `SECURITY.md`, then creates Release `vX.Y.Z`
@@ -88,7 +88,7 @@ version code stay exactly what was tested.
 4. Promote an early version soon after the channels ship: until the first Stable exists, the
    Stable channel says "No Stable version yet" and new installs follow Beta.
 
-Pruning (`release.yml`, #182) only ever deletes `v0.1.N` pre-releases beyond the newest 30; a Stable
+Pruning (`release.yml`, #182) only ever deletes `v0.M.N` pre-releases (any minor) beyond the newest 30; a Stable
 Release is never a candidate. Promote a beta while it is still inside that window.
 
 ### Existing and new installs

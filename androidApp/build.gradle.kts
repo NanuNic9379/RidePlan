@@ -46,6 +46,11 @@ val commitCount: Int = providers.environmentVariable("RIDEPLAN_VERSION_CODE").or
 val officialOffset: Int = if (providers.environmentVariable("RIDEPLAN_OFFICIAL_RELEASE").orNull == "true") 100 else 0
 val appVersionCode: Int = commitCount + officialOffset
 
+/** Major.minor of versionName ("0.2"): one source of truth, gradle.properties, also read by release.yml (#831). */
+val appVersionMajorMinor: String = providers.gradleProperty("rideplan.versionMajorMinor").get().also {
+    require(Regex("""\d+\.\d+""").matches(it)) { "rideplan.versionMajorMinor must look like 0.2, not '$it'" }
+}
+
 /**
  * Release signing key: it comes only from environment variables (pipeline secrets).
  * Never in the repo. Without it, the release is signed with the debug key and does not update from the Releases.
@@ -73,7 +78,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = appVersionCode
-        versionName = "0.1.$appVersionCode"
+        versionName = "$appVersionMajorMinor.$appVersionCode"
         // Road data for route calculation (#3), "routing-data" Release from routing-data.yml
         buildConfigField("String", "ROUTING_DATA_URL", "\"https://github.com/NanuNic9379/RidePlan/releases/download/routing-data/\"")
         buildConfigField("String", "VALHALLA_VERSION", "\"${libs.versions.valhalla.engine.get()}\"")
