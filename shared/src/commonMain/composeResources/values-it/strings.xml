@@ -3444,4 +3444,6 @@
     <string name="bhx_pdf_disclaimer">Questa pagina elenca ciò che il proprietario ha annotato in RidePlan e ciò che ha letto sui siti ufficiali. Non è un certificato. RidePlan non vede né verifica i dati, e il proprietario può modificarli. Percorsi, luoghi e orari dei giri non sono mai inclusi.</string>
     <string name="bhx_pdf_page">Pagina %1$s di %2$s</string>
     <string name="whats_new_884_bike_history_pdf">Storico moto in PDF: nella pagina dello storico, “Esporta PDF” crea un riepilogo A4 con il libretto, ciò che hai letto sui siti ufficiali e i fatti da guardare, da condividere con un acquirente o un’officina. Scegli se includere costi, nomi delle officine, note e targa completa. Viene creato sul telefono e non va da nessuna parte finché non lo condividi.</string>
+    <string name="day_done_line">Tappa %1$d di %2$d fatta, domani %3$s</string>
+    <string name="day_done_line_no_time">Tappa %1$d di %2$d fatta</string>
 </resources>

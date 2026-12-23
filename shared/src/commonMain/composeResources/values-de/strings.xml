@@ -3444,4 +3444,6 @@
     <string name="bhx_pdf_disclaimer">Diese Seite listet auf, was der Besitzer in RidePlan festgehalten und auf offiziellen Seiten gelesen hat. Sie ist kein Zertifikat. RidePlan sieht und prüft die Daten nicht, und der Besitzer kann sie ändern. Routen, Orte und Fahrtzeiten sind nie enthalten.</string>
     <string name="bhx_pdf_page">Seite %1$s von %2$s</string>
     <string name="whats_new_884_bike_history_pdf">Motorrad-Verlauf als PDF: Auf der Verlaufsseite erstellt „PDF exportieren“ eine A4-Übersicht mit Logbuch, dem, was du auf den offiziellen Seiten gelesen hast, und den Auffälligkeiten, zum Teilen mit einem Käufer oder einer Werkstatt. Du wählst, ob Kosten, Werkstattnamen, Notizen und das vollständige Kennzeichen enthalten sind. Es wird auf deinem Handy erstellt und geht nirgendwohin, bis du es teilst.</string>
+    <string name="day_done_line">Tag %1$d von %2$d geschafft, morgen %3$s</string>
+    <string name="day_done_line_no_time">Tag %1$d von %2$d geschafft</string>
 </resources>

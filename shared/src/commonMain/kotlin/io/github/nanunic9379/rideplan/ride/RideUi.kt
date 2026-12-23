@@ -331,7 +331,23 @@ class RideScreenState {
         set(value) {
             if (value && circuitSession?.active == true) circuitSession?.finish()
             navigatingState = value
+            if (!value) navigationDay = null
         }
+    /** The day of a multi-day ride the navigation starts on (#821); null = from the start. Cleared when navigation ends. */
+    var navigationDay by mutableStateOf<Int?>(null)
+        private set
+    /**
+     * Starts navigating the ride on screen on [day] (1 = first), for the "Go day N" button of the
+     * plan sheet (#821). The first fix is matched on the road from where that day begins; the
+     * remaining distance, time and ETA are those of the day (see [io.github.nanunic9379.rideplan.nav.Navigator.dayEnd]).
+     * A day outside the ride's days, or a ride without days, starts from the beginning.
+     */
+    fun startDay(day: Int) {
+        val ride = ride
+        val days = if (ride != null && Stages.active(ride)) Stages.split(ride).size else 1
+        navigationDay = day.takeIf { it in 2..days }
+        navigating = true
+    }
     /** The track session running or just ended (#476); null when there is none. */
     var circuitSession by mutableStateOf<io.github.nanunic9379.rideplan.track.CircuitSessionRunner?>(null)
     /**

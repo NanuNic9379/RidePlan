@@ -395,6 +395,8 @@ fun NavigationScreen(
     roadConditionVoice: Boolean = false,
     /** One line about an overdue or coming-up service before a ride and at arrival; never while riding. */
     maintenanceOnRideDisplay: Boolean = true,
+    /** Start on this day of a multi-day ride (#821); null = from the start. */
+    startDay: Int? = null,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
     val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
@@ -429,6 +431,7 @@ fun NavigationScreen(
             sharing = shareHub,
             shareId = savedId,
             batterySaver = batterySaver,
+            startDay = startDay,
         )
     }
     val latestArrived by rememberUpdatedState(onArrived)
@@ -1110,6 +1113,9 @@ fun NavigationScreen(
             },
         )
     }
+
+    // The end of a day that is not the finish (#821): one line, once, never while moving.
+    session.dayDone?.takeIf { !session.arrived }?.let { done -> DayDoneDialog(done, session::dismissDayDone, onExit) }
 
     session.alert?.let { a -> CrashAlert(a, emergency, session, platform) }
 }
