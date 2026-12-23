@@ -65,6 +65,7 @@ class LivePositions(
     private val pictureCodec = PictureCodec(keys, key)
     private val renewedCodec = RenewedNoticeCodec(keys, key)
     private val renewedHeard = MutableStateFlow(false)
+    private val presenceCodec = PresenceRequestCodec(keys, key)
     private val announcer = PictureAnnouncer()
     private var pictureSequence = 0L
     private val ownPicture = MutableStateFlow<RiderPicture?>(null)
@@ -132,6 +133,7 @@ class LivePositions(
                         if (renewedCodec.open(item, clock(), verifier)) renewedHeard.value = true
                         null
                     }
+                    item.kind == PresenceRequestCodec.KIND -> null
                     item.kind == PictureCodec.KIND -> {
                         pictureCodec.open(item, clock(), verifier)?.let { r -> pictureCache.update { it.with(r) } }
                         null
@@ -159,6 +161,40 @@ class LivePositions(
                 emit(p)
             }
         }
+    }
+
+    /**
+     * Called when another rider of the group asks who is sharing (#861); the hub answers with a
+     * position if this rider is sharing. Never called for this session's own requests.
+     */
+    @kotlin.concurrent.Volatile var onPresenceRequest: (() -> Unit)? = null
+    private var requestListener: kotlinx.coroutines.Job? = null
+
+    /**
+     * Starts hearing "who is there?" requests, whether or not anybody collects [received]: a rider
+     * who only shares must answer too. Once is enough; it stops with [close].
+     */
+    fun answerPresenceRequests() {
+        if (requestListener != null) return
+        requestListener = scope.launch(relay.job) {
+            relay.events.collect { e ->
+                if (e.kind == PresenceRequestCodec.KIND && e.pubkey != key.pubkey && presenceCodec.open(e, clock(), verifier)) onPresenceRequest?.invoke()
+            }
+        }
+    }
+
+    /**
+     * Asks the group who is sharing right now (#861): every member who is sharing answers with a
+     * position at once. Waits up to [waitMs] until a relay is connected. Best effort; how many relays took it.
+     */
+    suspend fun requestPresence(waitMs: Long = 10_000L): Int {
+        var waited = 0L
+        while (connected.value.isEmpty() && waited < waitMs) {
+            delay(200)
+            waited += 200
+        }
+        if (connected.value.isEmpty()) return 0
+        return runCatching { relay.publish(presenceCodec.seal(clock())) }.getOrDefault(0)
     }
 
     /**
@@ -265,5 +301,5 @@ class LivePositions(
         const val RENEWAL_GAP_MS = 1_500L
     }
 
-    private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND, PictureCodec.KIND, RenewedNoticeCodec.KIND), t = keys.listeningTopics(now)))
+    private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND, PictureCodec.KIND, RenewedNoticeCodec.KIND, PresenceRequestCodec.KIND), t = keys.listeningTopics(now)))
 }
