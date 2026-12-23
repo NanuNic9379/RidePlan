@@ -2208,73 +2208,136 @@
       "est_min": 25
     },
     {
-      "id": "af-maghreb",
-      "name": "Morocco, Algeria, Tunisia, Libya, Mauritania, Canary Islands",
-      "release": "routing-af-maghreb",
+      "id": "af-morocco",
+      "name": "Morocco, Western Sahara, Mauritania, Canary Islands",
+      "release": "routing-af-morocco",
       "groups": [
         "world",
         "world-af"
       ],
       "core": [
         "morocco",
-        "algeria",
-        "tunisia",
-        "libya",
         "mauritania",
         "canary-islands"
       ],
       "carry": [
-        "andalucia",
-        "mali",
-        "niger",
-        "senegal-and-gambia"
+        "andalucia"
       ],
       "clip": true,
       "sources": [
         "https://download.geofabrik.de/africa/morocco/morocco-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/algeria/algeria-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/tunisia/tunisia-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf",
         "https://download.geofabrik.de/africa/mauritania/mauritania-latest.osm.pbf",
         "https://download.geofabrik.de/africa/canary-islands/canary-islands-latest.osm.pbf",
-        "https://download.geofabrik.de/europe/spain/andalucia/andalucia-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/mali/mali-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/niger/niger-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/senegal-and-gambia/senegal-and-gambia-latest.osm.pbf"
+        "https://download.geofabrik.de/europe/spain/andalucia/andalucia-latest.osm.pbf"
       ],
-      "poly": "data/outlines/af-maghreb.poly",
+      "poly": "data/outlines/af-morocco.poly",
       "bbox": [
         -19.0,
-        14.3,
-        25.4,
-        37.8
+        14.7,
+        -1.0,
+        36.4
       ],
-      "download_mb": 1366,
-      "build_mb": 866,
+      "download_mb": 538,
+      "build_mb": 363,
       "neighbours": [
-        "af-central",
-        "af-northeast",
-        "af-west",
+        "af-algeria",
+        "af-west-atlantic",
         "iberia"
       ],
-      "est_min": 27
+      "est_min": 17
     },
     {
-      "id": "af-northeast",
-      "name": "Egypt, Sudan, Ethiopia and the Horn",
-      "release": "routing-af-northeast",
+      "id": "af-algeria",
+      "name": "Algeria",
+      "release": "routing-af-algeria",
       "groups": [
         "world",
         "world-af"
       ],
       "core": [
-        "egypt",
-        "sudan",
-        "south-sudan",
-        "eritrea",
-        "djibouti",
-        "ethiopia",
-        "somalia"
+        "algeria"
+      ],
+      "carry": [
+        "morocco",
+        "mauritania",
+        "libya",
+        "tunisia",
+        "niger",
+        "mali"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/algeria/algeria-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/morocco/morocco-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/mauritania/mauritania-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/tunisia/tunisia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/niger/niger-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/mali/mali-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-algeria.poly",
+      "bbox": [
+        -9.1,
+        18.6,
+        12.4,
+        37.8
+      ],
+      "download_mb": 998,
+      "build_mb": 351,
+      "neighbours": [
+        "af-libya",
+        "af-morocco",
+        "af-sahel",
+        "af-west-atlantic"
+      ],
+      "est_min": 19
+    },
+    {
+      "id": "af-libya",
+      "name": "Libya and Tunisia",
+      "release": "routing-af-libya",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "libya",
+        "tunisia"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/tunisia/tunisia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-libya.poly",
+      "bbox": [
+        7.5,
+        19.4,
+        25.4,
+        37.8
+      ],
+      "download_mb": 162,
+      "build_mb": 162,
+      "neighbours": [
+        "af-algeria",
+        "af-central-north",
+        "af-egypt",
+        "af-sahel",
+        "af-sudan"
+      ],
+      "est_min": 13
+    },
+    {
+      "id": "af-egypt",
+      "name": "Egypt",
+      "release": "routing-af-egypt",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "egypt"
       ],
       "carry": [
         "libya",
@@ -2284,32 +2347,113 @@
       "clip": true,
       "sources": [
         "https://download.geofabrik.de/africa/egypt/egypt-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/sudan/sudan-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/south-sudan/south-sudan-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/eritrea/eritrea-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/djibouti/djibouti-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/ethiopia/ethiopia-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/somalia/somalia-latest.osm.pbf",
         "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf",
         "https://download.geofabrik.de/asia/israel-and-palestine/israel-and-palestine-latest.osm.pbf",
         "https://download.geofabrik.de/asia/jordan/jordan-latest.osm.pbf"
       ],
-      "poly": "data/outlines/af-northeast.poly",
+      "poly": "data/outlines/af-egypt.poly",
       "bbox": [
-        21.7,
-        -1.9,
-        52.5,
+        24.2,
+        21.6,
+        37.2,
         32.6
       ],
-      "download_mb": 1105,
-      "build_mb": 907,
+      "download_mb": 411,
+      "build_mb": 212,
       "neighbours": [
-        "af-central",
-        "af-east",
-        "af-maghreb",
+        "af-libya",
+        "af-sudan",
         "levant-iraq"
       ],
-      "est_min": 26
+      "est_min": 15
+    },
+    {
+      "id": "af-sudan",
+      "name": "Sudan and South Sudan",
+      "release": "routing-af-sudan",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "sudan",
+        "south-sudan"
+      ],
+      "carry": [
+        "libya",
+        "egypt",
+        "eritrea",
+        "ethiopia",
+        "chad",
+        "central-african-republic"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/sudan/sudan-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/south-sudan/south-sudan-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/egypt/egypt-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/eritrea/eritrea-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/ethiopia/ethiopia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/chad/chad-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/central-african-republic/central-african-republic-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-sudan.poly",
+      "bbox": [
+        21.4,
+        3.4,
+        39.7,
+        22.6
+      ],
+      "download_mb": 1014,
+      "build_mb": 384,
+      "neighbours": [
+        "af-central-north",
+        "af-congo",
+        "af-east",
+        "af-egypt",
+        "af-horn",
+        "af-libya",
+        "arabia"
+      ],
+      "est_min": 20
+    },
+    {
+      "id": "af-horn",
+      "name": "Eritrea, Ethiopia, Djibouti and Somalia",
+      "release": "routing-af-horn",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "eritrea",
+        "ethiopia",
+        "djibouti",
+        "somalia"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/eritrea/eritrea-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/ethiopia/ethiopia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/djibouti/djibouti-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/somalia/somalia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-horn.poly",
+      "bbox": [
+        32.9,
+        -1.9,
+        52.5,
+        18.4
+      ],
+      "download_mb": 346,
+      "build_mb": 346,
+      "neighbours": [
+        "af-east",
+        "af-sudan"
+      ],
+      "est_min": 16
     },
     {
       "id": "af-east",
@@ -2360,16 +2504,17 @@
       "download_mb": 3081,
       "build_mb": 1608,
       "neighbours": [
-        "af-central",
-        "af-northeast",
-        "af-south"
+        "af-congo",
+        "af-horn",
+        "af-southeast",
+        "af-sudan"
       ],
       "est_min": 45
     },
     {
-      "id": "af-west",
-      "name": "West Africa",
-      "release": "routing-af-west",
+      "id": "af-west-gulf",
+      "name": "Nigeria, Benin, Togo, Ghana, Ivory Coast",
+      "release": "routing-af-west-gulf",
       "groups": [
         "world",
         "world-af"
@@ -2379,20 +2524,13 @@
         "benin",
         "togo",
         "ghana",
-        "ivory-coast",
-        "burkina-faso",
-        "mali",
-        "niger",
-        "senegal-and-gambia",
-        "guinea",
-        "guinea-bissau",
-        "sierra-leone",
-        "liberia",
-        "cape-verde"
+        "ivory-coast"
       ],
       "carry": [
-        "cameroon",
+        "niger",
+        "burkina-faso",
         "chad",
+        "cameroon",
         "equatorial-guinea"
       ],
       "clip": true,
@@ -2402,111 +2540,349 @@
         "https://download.geofabrik.de/africa/togo/togo-latest.osm.pbf",
         "https://download.geofabrik.de/africa/ghana/ghana-latest.osm.pbf",
         "https://download.geofabrik.de/africa/ivory-coast/ivory-coast-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/burkina-faso/burkina-faso-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/mali/mali-latest.osm.pbf",
         "https://download.geofabrik.de/africa/niger/niger-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/burkina-faso/burkina-faso-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/chad/chad-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/cameroon/cameroon-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/equatorial-guinea/equatorial-guinea-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-west-gulf.poly",
+      "bbox": [
+        -8.7,
+        2.6,
+        15.1,
+        14.3
+      ],
+      "download_mb": 1572,
+      "build_mb": 1084,
+      "neighbours": [
+        "af-central-north",
+        "af-central-west",
+        "af-sahel",
+        "af-west-atlantic"
+      ],
+      "est_min": 31
+    },
+    {
+      "id": "af-sahel",
+      "name": "Niger and Burkina Faso",
+      "release": "routing-af-sahel",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "niger",
+        "burkina-faso"
+      ],
+      "carry": [
+        "libya"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/niger/niger-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/burkina-faso/burkina-faso-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-sahel.poly",
+      "bbox": [
+        -5.6,
+        9.3,
+        16.1,
+        23.9
+      ],
+      "download_mb": 245,
+      "build_mb": 169,
+      "neighbours": [
+        "af-algeria",
+        "af-central-north",
+        "af-libya",
+        "af-west-atlantic",
+        "af-west-gulf"
+      ],
+      "est_min": 13
+    },
+    {
+      "id": "af-west-atlantic",
+      "name": "Mali, Senegal, Gambia, Guinea, Guinea-Bissau, Sierra Leone, Liberia, Cape Verde",
+      "release": "routing-af-west-atlantic",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "mali",
+        "senegal-and-gambia",
+        "guinea",
+        "guinea-bissau",
+        "sierra-leone",
+        "liberia",
+        "cape-verde"
+      ],
+      "carry": [
+        "mauritania",
+        "ivory-coast",
+        "niger",
+        "burkina-faso"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/mali/mali-latest.osm.pbf",
         "https://download.geofabrik.de/africa/senegal-and-gambia/senegal-and-gambia-latest.osm.pbf",
         "https://download.geofabrik.de/africa/guinea/guinea-latest.osm.pbf",
         "https://download.geofabrik.de/africa/guinea-bissau/guinea-bissau-latest.osm.pbf",
         "https://download.geofabrik.de/africa/sierra-leone/sierra-leone-latest.osm.pbf",
         "https://download.geofabrik.de/africa/liberia/liberia-latest.osm.pbf",
         "https://download.geofabrik.de/africa/cape-verde/cape-verde-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/cameroon/cameroon-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/chad/chad-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/equatorial-guinea/equatorial-guinea-latest.osm.pbf"
+        "https://download.geofabrik.de/africa/mauritania/mauritania-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/ivory-coast/ivory-coast-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/niger/niger-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/burkina-faso/burkina-faso-latest.osm.pbf"
       ],
-      "poly": "data/outlines/af-west.poly",
+      "poly": "data/outlines/af-west-atlantic.poly",
       "bbox": [
         -26.4,
         -0.7,
-        16.4,
-        25.1
+        4.7,
+        25.5
       ],
-      "download_mb": 2077,
-      "build_mb": 1747,
+      "download_mb": 790,
+      "build_mb": 537,
       "neighbours": [
-        "af-central",
-        "af-maghreb"
+        "af-algeria",
+        "af-morocco",
+        "af-sahel",
+        "af-west-gulf"
       ],
-      "est_min": 41
+      "est_min": 20
     },
     {
-      "id": "af-central",
-      "name": "Central Africa and Angola",
-      "release": "routing-af-central",
+      "id": "af-central-north",
+      "name": "Chad, Cameroon, Central African Republic",
+      "release": "routing-af-central-north",
       "groups": [
         "world",
         "world-af"
       ],
       "core": [
-        "cameroon",
         "chad",
-        "central-african-republic",
-        "congo-democratic-republic",
-        "congo-brazzaville",
-        "gabon",
-        "equatorial-guinea",
-        "angola",
-        "sao-tome-and-principe"
+        "cameroon",
+        "central-african-republic"
       ],
       "carry": [
         "libya",
-        "sudan",
+        "niger",
+        "gabon",
+        "congo-brazzaville",
+        "equatorial-guinea"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/chad/chad-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/cameroon/cameroon-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/central-african-republic/central-african-republic-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/niger/niger-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/gabon/gabon-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/congo-brazzaville/congo-brazzaville-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/equatorial-guinea/equatorial-guinea-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-central-north.poly",
+      "bbox": [
+        8.3,
+        1.3,
+        27.5,
+        23.9
+      ],
+      "download_mb": 685,
+      "build_mb": 472,
+      "neighbours": [
+        "af-central-west",
+        "af-congo",
+        "af-libya",
+        "af-sahel",
+        "af-sudan",
+        "af-west-gulf"
+      ],
+      "est_min": 19
+    },
+    {
+      "id": "af-congo",
+      "name": "Democratic Republic of the Congo",
+      "release": "routing-af-congo",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "congo-democratic-republic"
+      ],
+      "carry": [
         "south-sudan",
-        "namibia",
-        "botswana",
+        "central-african-republic",
+        "angola",
+        "congo-brazzaville",
         "zambia"
       ],
       "clip": true,
       "sources": [
-        "https://download.geofabrik.de/africa/cameroon/cameroon-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/chad/chad-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/central-african-republic/central-african-republic-latest.osm.pbf",
         "https://download.geofabrik.de/africa/congo-democratic-republic/congo-democratic-republic-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/congo-brazzaville/congo-brazzaville-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/gabon/gabon-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/equatorial-guinea/equatorial-guinea-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/angola/angola-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/sao-tome-and-principe/sao-tome-and-principe-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/libya/libya-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/sudan/sudan-latest.osm.pbf",
         "https://download.geofabrik.de/africa/south-sudan/south-sudan-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/namibia/namibia-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/botswana/botswana-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/central-african-republic/central-african-republic-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/angola/angola-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/congo-brazzaville/congo-brazzaville-latest.osm.pbf",
         "https://download.geofabrik.de/africa/zambia/zambia-latest.osm.pbf"
       ],
-      "poly": "data/outlines/af-central.poly",
+      "poly": "data/outlines/af-congo.poly",
       "bbox": [
-        5.1,
-        -18.4,
+        11.5,
+        -13.9,
         31.4,
-        23.9
+        5.8
       ],
-      "download_mb": 1853,
-      "build_mb": 1098,
+      "download_mb": 1029,
+      "build_mb": 472,
       "neighbours": [
+        "af-central-north",
+        "af-central-west",
         "af-east",
-        "af-maghreb",
-        "af-northeast",
-        "af-south",
-        "af-west"
+        "af-southeast",
+        "af-sudan"
       ],
-      "est_min": 32
+      "est_min": 21
     },
     {
-      "id": "af-south",
-      "name": "Southern Africa and Madagascar",
-      "release": "routing-af-south",
+      "id": "af-central-west",
+      "name": "Angola, Gabon, Congo, Equatorial Guinea, Sao Tome and Principe",
+      "release": "routing-af-central-west",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "angola",
+        "gabon",
+        "congo-brazzaville",
+        "equatorial-guinea",
+        "sao-tome-and-principe"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/angola/angola-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/gabon/gabon-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/congo-brazzaville/congo-brazzaville-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/equatorial-guinea/equatorial-guinea-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/sao-tome-and-principe/sao-tome-and-principe-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-central-west.poly",
+      "bbox": [
+        5.1,
+        -18.1,
+        24.1,
+        4.2
+      ],
+      "download_mb": 152,
+      "build_mb": 152,
+      "neighbours": [
+        "af-central-north",
+        "af-congo",
+        "af-southeast",
+        "af-southwest",
+        "af-west-gulf"
+      ],
+      "est_min": 13
+    },
+    {
+      "id": "af-southafrica",
+      "name": "South Africa, Lesotho, Eswatini",
+      "release": "routing-af-southafrica",
       "groups": [
         "world",
         "world-af"
       ],
       "core": [
         "south-africa-and-lesotho",
-        "swaziland",
+        "swaziland"
+      ],
+      "carry": [
         "namibia",
         "botswana",
         "zimbabwe",
+        "mozambique"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/south-africa-and-lesotho/south-africa-and-lesotho-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/swaziland/swaziland-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/namibia/namibia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/botswana/botswana-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/zimbabwe/zimbabwe-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/mozambique/mozambique-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-southafrica.poly",
+      "bbox": [
+        15.6,
+        -47.6,
+        39.3,
+        -21.8
+      ],
+      "download_mb": 1167,
+      "build_mb": 605,
+      "neighbours": [
+        "af-southeast",
+        "af-southwest"
+      ],
+      "est_min": 23
+    },
+    {
+      "id": "af-southwest",
+      "name": "Namibia, Botswana, Zimbabwe",
+      "release": "routing-af-southwest",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
+        "namibia",
+        "botswana",
+        "zimbabwe"
+      ],
+      "carry": [
+        "angola"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/africa/namibia/namibia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/botswana/botswana-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/zimbabwe/zimbabwe-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/angola/angola-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/af-southwest.poly",
+      "bbox": [
+        9.7,
+        -30.2,
+        33.1,
+        -15.5
+      ],
+      "download_mb": 412,
+      "build_mb": 329,
+      "neighbours": [
+        "af-central-west",
+        "af-southafrica",
+        "af-southeast"
+      ],
+      "est_min": 16
+    },
+    {
+      "id": "af-southeast",
+      "name": "Zambia, Malawi, Mozambique, Madagascar and the Indian Ocean islands",
+      "release": "routing-af-southeast",
+      "groups": [
+        "world",
+        "world-af"
+      ],
+      "core": [
         "zambia",
         "malawi",
         "mozambique",
@@ -2515,36 +2891,43 @@
         "comores",
         "seychelles"
       ],
-      "carry": [],
+      "carry": [
+        "angola",
+        "namibia",
+        "botswana",
+        "zimbabwe"
+      ],
       "clip": true,
       "sources": [
-        "https://download.geofabrik.de/africa/south-africa-and-lesotho/south-africa-and-lesotho-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/swaziland/swaziland-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/namibia/namibia-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/botswana/botswana-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/zimbabwe/zimbabwe-latest.osm.pbf",
         "https://download.geofabrik.de/africa/zambia/zambia-latest.osm.pbf",
         "https://download.geofabrik.de/africa/malawi/malawi-latest.osm.pbf",
         "https://download.geofabrik.de/africa/mozambique/mozambique-latest.osm.pbf",
         "https://download.geofabrik.de/africa/madagascar/madagascar-latest.osm.pbf",
         "https://download.geofabrik.de/africa/mauritius/mauritius-latest.osm.pbf",
         "https://download.geofabrik.de/africa/comores/comores-latest.osm.pbf",
-        "https://download.geofabrik.de/africa/seychelles/seychelles-latest.osm.pbf"
+        "https://download.geofabrik.de/africa/seychelles/seychelles-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/angola/angola-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/namibia/namibia-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/botswana/botswana-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/zimbabwe/zimbabwe-latest.osm.pbf"
       ],
-      "poly": "data/outlines/af-south.poly",
+      "poly": "data/outlines/af-southeast.poly",
       "bbox": [
-        9.7,
-        -47.6,
+        21.6,
+        -27.0,
         64.7,
         -3.1
       ],
-      "download_mb": 1986,
-      "build_mb": 1986,
+      "download_mb": 1488,
+      "build_mb": 1111,
       "neighbours": [
-        "af-central",
-        "af-east"
+        "af-central-west",
+        "af-congo",
+        "af-east",
+        "af-southafrica",
+        "af-southwest"
       ],
-      "est_min": 44
+      "est_min": 31
     },
     {
       "id": "ru-urals",
@@ -3488,7 +3871,7 @@
       "download_mb": 1044,
       "build_mb": 413,
       "neighbours": [
-        "af-northeast",
+        "af-egypt",
         "arabia",
         "iran",
         "tr"
@@ -3508,6 +3891,7 @@
         "yemen"
       ],
       "carry": [
+        "sudan",
         "jordan",
         "iraq"
       ],
@@ -3515,6 +3899,7 @@
       "sources": [
         "https://download.geofabrik.de/asia/gcc-states/gcc-states-latest.osm.pbf",
         "https://download.geofabrik.de/asia/yemen/yemen-latest.osm.pbf",
+        "https://download.geofabrik.de/africa/sudan/sudan-latest.osm.pbf",
         "https://download.geofabrik.de/asia/jordan/jordan-latest.osm.pbf",
         "https://download.geofabrik.de/asia/iraq/iraq-latest.osm.pbf"
       ],
@@ -3525,12 +3910,13 @@
         61.0,
         32.6
       ],
-      "download_mb": 428,
-      "build_mb": 324,
+      "download_mb": 637,
+      "build_mb": 326,
       "neighbours": [
+        "af-sudan",
         "levant-iraq"
       ],
-      "est_min": 16
+      "est_min": 17
     },
     {
       "id": "iran",
@@ -3881,8 +4267,11 @@
     }
   ],
   "overlap_exceptions": {
-    "af-maghreb/af-west": "land border, strip 73 km wide; 10 of 15503 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
-    "af-northeast/arabia": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "af-algeria/iberia": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "af-central-north/af-west-gulf": "land border, strip 60 km wide; 9 of 4268 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "af-egypt/arabia": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "af-horn/arabia": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "af-sudan/arabia": "land border, strip 47 km wide; 74 of 1033 places (7%) are thin, where the strip tapers at a coast or where a third area starts",
     "alps/czechia-slovakia": "not neighbours: a sliver of the Alps outline near Vienna meets the Slovak strip; austria-hungary joins both",
     "alps/it": "the Alps outline (Geofabrik) is narrow on the Trieste karst; the overlap is wide everywhere else",
     "alps/switzerland": "the Alps outline (Geofabrik) leaves out the Geneva basin; Switzerland lies inside both elsewhere",

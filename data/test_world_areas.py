@@ -18,7 +18,7 @@ import world_areas  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 AREAS = os.path.join(HERE, "routing-areas.json")
 G = "https://download.geofabrik.de/"
-CONTINENTS = {"world-na": 17, "world-sa": 8, "world-af": 6, "world-as": 25, "world-oc": 6}
+CONTINENTS = {"world-na": 17, "world-sa": 8, "world-af": 16, "world-as": 25, "world-oc": 6}
 
 # Places every world area together must cover (lon, lat): capitals, big cities, border towns, islands.
 PROBES = {
@@ -183,7 +183,7 @@ class WorldCatalogueTest(unittest.TestCase):
         outlines = area_geometry.load_outlines(AREAS)
         for name, area_id in {"Anchorage": "us-alaska-hawaii", "Chicago": "us-great-lakes", "Houston": "us-south-central",
                               "Toronto": "ca-central", "Mexico City": "mexico", "Sao Paulo": "br-southeast",
-                              "Buenos Aires": "sa-argentina", "Lagos": "af-west", "Cape Town": "af-south",
+                              "Buenos Aires": "sa-argentina", "Lagos": "af-west-gulf", "Cape Town": "af-southafrica",
                               "Moscow": None, "Novosibirsk": "ru-siberia", "Delhi": "in-north", "Beijing": "cn-north",
                               "Tokyo": "japan", "Jakarta": "id-java", "Sydney": "au-east", "Auckland": "nz"}.items():
             if area_id:
@@ -298,8 +298,8 @@ class OverlapTest(unittest.TestCase):
         for pair in ["ca-central/us-great-lakes", "ca-west/us-pnw", "ca-east/us-northeast", "mexico/us-south-central",
                   "mexico/us-california", "us-great-lakes/us-plains", "us-mid-atlantic/us-southeast",
                   "us-northeast/us-mid-atlantic", "br-south/sa-argentina", "in-north/pakistan-afghan", "in-east/in-south",
-                  "af-east/af-south", "af-west/af-central", "cn-north/ru-far-east", "central-asia/ru-urals",
-                  "au-centre/au-east", "au-centre/au-west", "iran/tr", "caucasus/iran", "levant-iraq/tr", "af-maghreb/iberia"]:
+                  "af-east/af-southeast", "af-west-gulf/af-central-north", "cn-north/ru-far-east", "central-asia/ru-urals",
+                  "au-centre/au-east", "au-centre/au-west", "iran/tr", "caucasus/iran", "levant-iraq/tr", "af-morocco/iberia"]:
             k = "/".join(sorted(pair.split("/")))
             self.assertTrue(k in self.pairs, k)
             self.assertGreaterEqual(self.pairs[k]["depth"], area_geometry.DEEP_KM, k)
