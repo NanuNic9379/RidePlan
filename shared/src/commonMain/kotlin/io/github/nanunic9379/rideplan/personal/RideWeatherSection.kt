@@ -87,6 +87,8 @@ import io.github.nanunic9379.rideplan.ride.PrivateZone
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideForecast
 import io.github.nanunic9379.rideplan.ride.RideWeather
+import io.github.nanunic9379.rideplan.ride.RouteWeather
+import io.github.nanunic9379.rideplan.route.RouteIndex
 import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ride.StopWeather
 import io.github.nanunic9379.rideplan.ride.SunsetWatch
@@ -140,7 +142,12 @@ internal fun rememberWeatherPlan(saved: SavedRide, ride: Ride, table: Timetable,
         }
         val todayMidnight = RideWeather.midnightOf(today, offset)
         val days = DayPlan.of(if (assumed) ride.copy(stops = listOf(ride.stops.first().let { f -> f.copy(plan = (f.plan ?: StopPlan()).copy(time = RideWeather.DEFAULT_START_MINUTES)) }) + ride.stops.drop(1)) else ride, times)
-        val samples = RideWeather.reachable(RideWeather.samplesAt(days.fold(emptyMap()) { acc, d -> acc + d.minutes }, ride.stops, midnight, zones), todayMidnight)
+        val minutes = days.fold(emptyMap<Int, Int?>()) { acc, d -> acc + d.minutes }
+        // The road itself, to ask about the weather between the stops too (PR 9): only with a route line.
+        val index = saved.shape.takeIf { it.size >= 2 && (saved.routeShape != null || saved.track.size >= 4) }?.let { RouteIndex(it) }
+        val stopAlong = index?.let { ix -> ride.stops.map { ix.alongOf(it.point)?.alongM } }
+        val between = if (index != null) RouteWeather.samples(index, ride.stops, minutes, midnight, zones) else emptyList()
+        val samples = RideWeather.reachable(RideWeather.samplesAt(minutes, ride.stops, midnight, zones, alongs = { i -> stopAlong?.getOrNull(i) }) + between, todayMidnight)
         WeatherPlan(today, day, offset, samples, RideWeather.key(day, samples), assumed, days, midnight)
     }
 }
@@ -253,10 +260,11 @@ internal fun RideWeatherSection(
         try {
             val series = RideWeather.parse(fetch(url))
             val stops = series?.let { RideWeather.pick(samples, it) }.orEmpty()
+            val route = series?.let { RideWeather.pickRoute(samples, it) }.orEmpty()
             if (stops.isEmpty()) failedKey = plan.key
             else {
                 failedKey = null
-                store.update { it.setForecast(saved.id, RideForecast(store.time(), plan.day, plan.key, stops)) }
+                store.update { it.setForecast(saved.id, RideForecast(store.time(), plan.day, plan.key, stops, route)) }
             }
         } catch (e: CancellationException) {
             throw e

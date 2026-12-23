@@ -47,7 +47,15 @@ data class RideForecast(
     val date: Int,
     val key: String,
     val stops: List<StopWeather>,
-)
+    /**
+     * The same forecast along the route, one short hourly run per point (stops and points between
+     * them, [RoutePointWeather]); empty in forecasts kept before it. Read through [WeatherModel].
+     */
+    val route: List<RoutePointWeather> = emptyList(),
+) {
+    /** The weather along the route, or null when this forecast was kept without it. */
+    fun model(): WeatherModel? = route.takeIf { it.isNotEmpty() }?.let { WeatherModel(it) }
+}
 
 /**
  * Weather along the ride (#167) and the cold warning (#231), from Open-Meteo's free forecast
@@ -100,8 +108,8 @@ object RideWeather {
     /** Air cools by about this much per 1000 m of height (the standard lapse rate, #231). */
     const val LAPSE_C_PER_KM = 6.5
 
-    /** One stop to ask about: its index in the ride, the rounded point, the arrival time and its own height when known. */
-    data class Sample(val stop: Int, val lat: Double, val lon: Double, val at: Long, val pointElevationM: Double? = null)
+    /** One point to ask about: its index in the ride ([RouteWeather.ROUTE_ONLY] for a point between stops), the rounded point, the arrival time, its own height and its place along the route when known. */
+    data class Sample(val stop: Int, val lat: Double, val lon: Double, val at: Long, val pointElevationM: Double? = null, val alongM: Double? = null)
 
     /** The hourly series of one point, as Open-Meteo returns it. Missing values are NaN. */
     class Series(
@@ -162,7 +170,7 @@ object RideWeather {
      * (a multi-day trip has its own clock each day, [DayPlan]); a stop without minutes is left out.
      * [elevations]: the height of a stop by index, when known (#231).
      */
-    fun samplesAt(minutesAt: Map<Int, Int?>, stops: List<Stop>, midnightMillis: Long, zones: List<PrivateZone> = emptyList(), elevations: (Int) -> Double? = { null }): List<Sample> {
+    fun samplesAt(minutesAt: Map<Int, Int?>, stops: List<Stop>, midnightMillis: Long, zones: List<PrivateZone> = emptyList(), elevations: (Int) -> Double? = { null }, alongs: (Int) -> Double? = { null }): List<Sample> {
         val all = minutesAt.entries.sortedBy { it.key }.mapNotNull { (index, minutes) ->
             val stop = stops.getOrNull(index) ?: return@mapNotNull null
             if (zones.any { it.contains(stop.point) }) return@mapNotNull null
@@ -170,7 +178,7 @@ object RideWeather {
             if (minutes == null) return@mapNotNull null
             val ends = index == 0 || index == stops.lastIndex
             val step = if (ends) COARSE_STEP else FINE_STEP
-            Sample(index, round(stop.point.lat, step), round(stop.point.lon, step), midnightMillis + minutes * MINUTE_MILLIS, elevations(index))
+            Sample(index, round(stop.point.lat, step), round(stop.point.lon, step), midnightMillis + minutes * MINUTE_MILLIS, elevations(index), alongs(index))
         }
         if (all.size <= MAX_POINTS) return all
         // Evenly spread, the first and last included.
@@ -281,6 +289,7 @@ object RideWeather {
         val pts = points(samples)
         if (series.size != pts.size) return emptyList()
         return samples.mapNotNull { s ->
+            if (s.stop < 0) return@mapNotNull null
             val sr = series[pts.indexOf(s.lat to s.lon)]
             var best = -1
             for (i in sr.times.indices) {
@@ -301,6 +310,19 @@ object RideWeather {
                 code = sr.code.getOrNull(best)?.takeIf { !it.isNaN() }?.roundToLong()?.toInt(),
             )
         }
+    }
+
+    /**
+     * The hourly runs along the route: one per sample with a place on it (stops and the points
+     * between them), for [WeatherModel]. A point whose series has nothing near its time is left out.
+     */
+    fun pickRoute(samples: List<Sample>, series: List<Series>): List<RoutePointWeather> {
+        val pts = points(samples)
+        if (series.size != pts.size) return emptyList()
+        return samples.mapNotNull { s ->
+            val along = s.alongM ?: return@mapNotNull null
+            RouteWeather.window(series[pts.indexOf(s.lat to s.lon)], s.at, along)
+        }.sortedBy { it.alongM }
     }
 
     fun isRainy(w: StopWeather): Boolean = (w.rainChance ?: 0) >= RAIN_CHANCE || w.rainMm >= RAIN_MM

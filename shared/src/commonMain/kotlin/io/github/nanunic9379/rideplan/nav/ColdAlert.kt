@@ -32,10 +32,14 @@ import io.github.nanunic9379.rideplan.resources.nav_cold_say
 import io.github.nanunic9379.rideplan.resources.nav_cold_title
 import io.github.nanunic9379.rideplan.ride.ColdAhead
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.RoutePointWeather
 import io.github.nanunic9379.rideplan.ride.StopWeather
+import io.github.nanunic9379.rideplan.ride.WeatherModel
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Clock
 
 /**
  * What the sunset and cold hints of navigation need (#231). [cold]: the cold warnings are on;
@@ -49,6 +53,8 @@ data class NavWarningHints(
     val coldC: Int = 5,
     val darkLeadMinutes: Int = 0,
     val forecast: List<StopWeather> = emptyList(),
+    /** The weather along the route kept with the forecast (empty for forecasts kept before it). */
+    val route: List<RoutePointWeather> = emptyList(),
 )
 
 /**
@@ -64,11 +70,25 @@ internal fun ColdBanner(
     forecast: List<StopWeather>,
     coldC: Double,
     enabled: Boolean,
+    route: List<RoutePointWeather> = emptyList(),
 ) {
-    if (!enabled || forecast.isEmpty()) return
+    if (!enabled || (forecast.isEmpty() && route.isEmpty())) return
     val along = session.update?.alongM ?: return
     val marks = session.navigator.route.stops
-    val hint = ColdAhead.pick(forecast, along / 1000.0, { i -> marks.firstOrNull { it.index == i }?.along?.div(1000.0) }, coldC) ?: return
+    val model = remember(route) { WeatherModel(route).takeUnless { it.isEmpty } }
+    val time = session.navigator.route.time
+    val hint = if (model != null && time != null) {
+        // Along the route at the time the rider gets there; the forecast hour moves with a late rider.
+        val now = Clock.System.now().toEpochMilliseconds()
+        ColdAhead.pickRoute(
+            model, along,
+            etaAt = { a -> now + (time.etaSeconds(along, a) * 1000).toLong() },
+            stopAt = { a -> marks.minByOrNull { abs(it.along - a) }?.index },
+            coldC = coldC,
+        )
+    } else {
+        ColdAhead.pick(forecast, along / 1000.0, { i -> marks.firstOrNull { it.index == i }?.along?.div(1000.0) }, coldC)
+    } ?: return
     val title = stringResource(if (hint.ice) Res.string.nav_cold_ice_title else Res.string.nav_cold_title)
     val line = coldLine(ride, hint)
     val say = stringResource(Res.string.nav_cold_say, title, line)

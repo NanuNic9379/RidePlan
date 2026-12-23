@@ -15,7 +15,7 @@ import java.net.URL
  * the User-Agent. Throws when offline or on any error: the ride sheet then says "unavailable".
  */
 object WeatherFetch {
-    private const val MAX_BYTES = 512 * 1024
+    private const val MAX_BYTES = 2 * 1024 * 1024
 
     suspend fun get(url: String): String {
         require(url.startsWith(RideWeather.BASE_URL + "?")) { "not a forecast URL" }
