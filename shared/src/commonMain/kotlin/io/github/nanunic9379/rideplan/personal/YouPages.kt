@@ -87,6 +87,9 @@ import io.github.nanunic9379.rideplan.profile.title
 import io.github.nanunic9379.rideplan.profile.toKm
 import io.github.nanunic9379.rideplan.profile.tyreFitting
 import io.github.nanunic9379.rideplan.profile.tyresValidOn
+import io.github.nanunic9379.rideplan.profile.PLATE_MAX_LENGTH
+import io.github.nanunic9379.rideplan.profile.VIN_MAX_LENGTH
+import io.github.nanunic9379.rideplan.profile.hasHistory
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.bike_adventure
 import io.github.nanunic9379.rideplan.resources.bike_boxer_short
@@ -120,6 +123,14 @@ import io.github.nanunic9379.rideplan.resources.bike_scooter
 import io.github.nanunic9379.rideplan.resources.bike_small_rule
 import io.github.nanunic9379.rideplan.resources.bike_sport
 import io.github.nanunic9379.rideplan.resources.bike_tyres
+import io.github.nanunic9379.rideplan.resources.bh_title
+import io.github.nanunic9379.rideplan.resources.bh_bike_group
+import io.github.nanunic9379.rideplan.resources.bh_bike_plate
+import io.github.nanunic9379.rideplan.resources.bh_bike_plate_text
+import io.github.nanunic9379.rideplan.resources.bh_bike_vin
+import io.github.nanunic9379.rideplan.resources.bh_bike_country
+import io.github.nanunic9379.rideplan.resources.bh_bike_country_hint
+import io.github.nanunic9379.rideplan.resources.bh_bike_country_text
 import io.github.nanunic9379.rideplan.resources.bike_tyres_fitted
 import io.github.nanunic9379.rideplan.resources.bike_tyres_fitted_km
 import io.github.nanunic9379.rideplan.resources.bike_tyres_hint
@@ -464,6 +475,9 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
     var cylinders by remember(id) { mutableStateOf(old?.cylinders) }
     var layout by remember(id) { mutableStateOf(old?.layout ?: EngineLayout.UNKNOWN) }
     var tyres by remember(id) { mutableStateOf(old?.tyres.orEmpty()) }
+    var plate by remember(id) { mutableStateOf(old?.plate.orEmpty()) }
+    var vin by remember(id) { mutableStateOf(old?.vin.orEmpty()) }
+    var registeredIn by remember(id) { mutableStateOf(old?.registeredIn.orEmpty()) }
     // A new bike counts the km of its rides (#611); an existing one keeps its choice. Turning it on asks for the consent.
     var countRides by remember(id) { mutableStateOf(NewBikeOdometer.initial(old)) }
     var consentFor by remember { mutableStateOf<ConsentFor?>(null) }
@@ -503,6 +517,10 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
         maintenanceSnoozedUntilKm = old?.maintenanceSnoozedUntilKm.orEmpty(),
         maintenanceLog = old?.maintenanceLog.orEmpty(),
         tyres = tyres.trim(),
+        plate = plate.trim(),
+        vin = vin.trim(),
+        registeredIn = registeredIn.trim().takeIf { it.length == 2 },
+        officialChecks = old?.officialChecks.orEmpty(),
         odometerFromRides = countRides,
         tankLitres = if (tank == tank0) old?.tankLitres else parseDecimal(tank)?.let(fuel::tankToLitres),
         kmPerLitre = if (use == use0) old?.kmPerLitre else parseDecimal(use)?.let(fuel::economyToKmPerLitre),
@@ -672,12 +690,40 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
             )
         }
 
+        // Plate, frame number and country of registration (bike history): phone and backup only.
+        SettingGroup(stringResource(Res.string.bh_bike_group)) {
+            FieldSettingRow(
+                stringResource(Res.string.bh_bike_plate),
+                plate,
+                onChange = { plate = it.take(PLATE_MAX_LENGTH).uppercase() },
+                keyboard = KeyboardType.Text,
+                explanation = stringResource(Res.string.bh_bike_plate_text),
+            )
+            SettingDivider()
+            FieldSettingRow(
+                stringResource(Res.string.bh_bike_vin),
+                vin,
+                onChange = { vin = it.take(VIN_MAX_LENGTH).uppercase() },
+                keyboard = KeyboardType.Text,
+            )
+            SettingDivider()
+            FieldSettingRow(
+                stringResource(Res.string.bh_bike_country),
+                registeredIn,
+                onChange = { registeredIn = it.filter(Char::isLetter).take(2).uppercase() },
+                keyboard = KeyboardType.Text,
+                hint = stringResource(Res.string.bh_bike_country_hint),
+                explanation = stringResource(Res.string.bh_bike_country_text),
+            )
+        }
+
         // The logbook is a page of its own and this form is rebuilt when it comes back: what was
         // edited here is saved before leaving, so nothing typed is lost (an existing bike only).
         val commitDraft: () -> Unit = {
             if (old != null && name.isNotBlank()) store.update { it.saveBike(draft.copy(id = old.id), isDefault) }
         }
         MaintenanceGroup(
+            historyOn = data.settings.bikeHistory,
             rides = rides,
             commitDraft = commitDraft,
             old = old,
@@ -845,6 +891,7 @@ private fun FuelLeftGroup(
  */
 @Composable
 private fun MaintenanceGroup(
+    historyOn: Boolean,
     rides: RideScreenState,
     commitDraft: () -> Unit,
     old: Bike?,
@@ -913,6 +960,17 @@ private fun MaintenanceGroup(
                     rides.open(Dest.Logbook(old.id))
                 },
             )
+            // The bike history (switch in Settings): offered once there is something to tell.
+            if (historyOn && old.hasHistory) {
+                SettingDivider()
+                SettingRow(
+                    stringResource(Res.string.bh_title),
+                    onClick = {
+                        commitDraft()
+                        rides.open(Dest.BikeHistory(old.id))
+                    },
+                )
+            }
         }
     }
 }

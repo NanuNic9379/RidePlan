@@ -209,6 +209,10 @@ sealed interface Dest {
     data class MaintenanceAdd(val bikeId: String) : Dest
     /** The intervals of one item of that list. */
     data class MaintenanceEdit(val bikeId: String, val task: io.github.nanunic9379.rideplan.profile.MaintenanceTask) : Dest
+    /** The history of a bike: logbook and official checks in one timeline. */
+    data class BikeHistory(val bikeId: String) : Dest
+    /** Writing down what the rider read on an official site. */
+    data class OfficialCheck(val bikeId: String, val kind: io.github.nanunic9379.rideplan.profile.OfficialCheckKind) : Dest
     /** One entry of a bike's logbook. */
     data class LogbookEntry(val bikeId: String, val entryId: String) : Dest
     data object Log : Dest
