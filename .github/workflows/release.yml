@@ -1,7 +1,9 @@
 name: Release
 
 # On every merge to main: signed APKs, one per processor, published as a beta Release "v0.1.N"
-# (N = number of commits + 100), marked as a pre-release (#183). They download directly, without
+# (N = number of commits + 100). Until the first Stable release the channels are off
+# (UpdateChannels.ENABLED): each build is a normal Release marked "latest", which every installed
+# copy follows; afterwards builds go back to pre-releases (--prerelease) (#183). They download directly, without
 # login, and the app uses them to update itself (#30). A tested beta becomes the Stable version
 # "vX.Y.Z" with promote.yml: the same files copied, never rebuilt. GitHub's "latest" Release is
 # therefore always the newest Stable one.
@@ -213,7 +215,7 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "RidePlan $VERSION (beta)" \
             --notes-file notes.md \
-            --prerelease
+            --latest
 
       # Keep the last KEEP_RELEASES app Releases (#182). Only tags matching ^v0\.1\.\d+$ are
       # ever candidates (data/release_notes.py), so routing-* Releases and tags and every Stable
