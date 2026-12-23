@@ -163,6 +163,20 @@ class RoadNotesAlongTest {
     }
 
     @Test
+    fun directionFilterWrapsAroundNorthAndKeepsUnknownValues() {
+        // Ride heading 10 degrees: "N", "350" and "NW"-ish values are within 60, the opposite is not.
+        assertTrue(RoadNotesAlong.directionMatches("N", 10.0))
+        assertTrue(RoadNotesAlong.directionMatches("350", 10.0))
+        assertTrue(RoadNotesAlong.directionMatches("NNW", 10.0))
+        assertTrue(!RoadNotesAlong.directionMatches("S", 10.0))
+        assertTrue(!RoadNotesAlong.directionMatches("SE", 350.0))
+        assertTrue(RoadNotesAlong.directionMatches("both", 123.0))
+        assertTrue(RoadNotesAlong.directionMatches("forward", 123.0))
+        assertTrue(RoadNotesAlong.directionMatches("", 123.0))
+        assertTrue(RoadNotesAlong.directionMatches("north-ish", 123.0))
+    }
+
+    @Test
     fun parseDirectionTag() {
         assertEquals(listOf(90.0), RoadNotesAlong.parseDirections("90"))
         assertEquals(listOf(45.0, 202.5), RoadNotesAlong.parseDirections(" ne ; SSW "))
