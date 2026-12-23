@@ -311,6 +311,14 @@ object SettingEntries {
         "cheap_fuel", SettingsSection.PLANNING, Res.string.cheap_fuel_switch, Res.string.cheap_fuel_help, Res.string.settings_syn_cheap_fuel,
         toggle = switchOf({ it.cheapFuel }) { copy(cheapFuel = it) },
     )
+    val SuggestFuelStops = SettingEntry(
+        "suggest_fuel_stops", SettingsSection.PLANNING, Res.string.ride_plan_fuel_switch, Res.string.ride_plan_fuel_help, Res.string.settings_syn_ride_plan,
+        toggle = switchOf({ it.suggestFuelStops }) { copy(suggestFuelStops = it) },
+    )
+    val ShowAllStations = SettingEntry(
+        "show_all_stations", SettingsSection.PLANNING, Res.string.ride_plan_stations_switch, Res.string.ride_plan_stations_help, Res.string.settings_syn_ride_plan,
+        toggle = switchOf({ it.showAllStations }) { copy(showAllStations = it) },
+    )
     val SheetRoads = SettingEntry(
         "sheet_roads", SettingsSection.PLANNING, Res.string.sheet_roads_switch, Res.string.sheet_roads_help, Res.string.settings_syn_sheet_roads,
         toggle = switchOf({ it.roadMixOnSheet }) { copy(roadMixOnSheet = it) },
@@ -389,7 +397,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,

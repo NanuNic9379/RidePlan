@@ -1,0 +1,213 @@
+package io.github.nanunic9379.rideplan.route
+
+import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.Stages
+import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.distanceKm
+import io.github.nanunic9379.rideplan.ride.stopsEditable
+
+/** One day of the ride in km along the route (the whole ride is one day when it is not split). */
+data class DaySpan(val day: Int, val startKm: Double, val endKm: Double)
+
+/** Why a fuel stop is where it is: what the "Why this station" sheet explains. */
+enum class FuelStopWhy {
+    /** The cheapest open station of the window before the reserve point. */
+    CHEAPEST_IN_WINDOW,
+
+    /** No station in the window: the last one before it, so the stop moved earlier. */
+    MOVED_EARLIER,
+
+    /** The rider already has this fuel station as a stop: kept as it is. */
+    RIDER_STOP,
+}
+
+/**
+ * One fuel stop of the plan. [slot] is its position before the rider removed any stop (the key of "Use");
+ * [letter] is the A, B, C of the map and the sheets. [choices] are the stations of the window (the chosen one
+ * included), by km: what "Other stations in the window" lists.
+ */
+data class FuelStopPlan(
+    val slot: Int,
+    val letter: Char,
+    val day: Int,
+    val dayStartKm: Double,
+    val station: PricedStation,
+    /** Where the reserve would start if the tank was full at the start of this leg (km along the route). */
+    val reserveKm: Double,
+    val windowFromKm: Double,
+    val choices: List<PricedStation>,
+    val why: FuelStopWhy,
+) {
+    val km: Double get() = station.km
+    val kept: Boolean get() = why == FuelStopWhy.RIDER_STOP
+
+    /** How far before the reserve point the stop is. */
+    val beforeReserveKm: Double get() = (reserveKm - km).coerceAtLeast(0.0)
+}
+
+/** A window with no station at all and none before it either: the rider must be told. */
+data class FuelGap(val day: Int, val fromKm: Double, val toKm: Double)
+
+/**
+ * What the ride needs for fuel: [stops] in ride order (the rider's own fuel stops, [FuelStopPlan.kept], included),
+ * [gaps] where no station can be found, [legKm] the range from a full tank to the reserve.
+ */
+data class RidePlan(val legKm: Double, val days: List<DaySpan>, val stops: List<FuelStopPlan>, val gaps: List<FuelGap>) {
+    /** The stops the rider does not have yet: what "Add to the ride" adds. */
+    val suggested: List<FuelStopPlan> get() = stops.filter { !it.kept }
+
+    /** The card is shown only when there is something to suggest or to warn about. */
+    val needed: Boolean get() = suggested.isNotEmpty() || gaps.isNotEmpty()
+
+    fun stopsOfDay(day: Int): List<FuelStopPlan> = stops.filter { it.day == day }
+
+    companion object {
+        val None = RidePlan(0.0, emptyList(), emptyList(), emptyList())
+    }
+}
+
+/**
+ * The fuel part of the Ride plan: where a bike with a full tank at the start of each day must stop to fuel, from the
+ * range of [FuelModel] and the stations around the reserve points ([FuelReservePoints]). Pure: the stations, the days
+ * and the rider's choices come in as values; there is no clock, no network and no UI here.
+ *
+ * Per day, from a full tank: the reserve point is [legKm] after the start of the leg. The stop is the cheapest open
+ * station of the window before it (never after it). With no station in the window the stop moves earlier, to the last
+ * one before it; with none at all the window is reported as a [FuelGap]. After a stop the tank is full again.
+ * A fuel station the rider already has as a stop refuels too and stays.
+ */
+object RidePlanAdvisor {
+    /** The window before a reserve point also gets this much margin, so a stop is not forced into the last 30 km. */
+    const val MARGIN_KM = 20.0
+
+    /** Length of the window before the reserve point: [FuelReservePoints.WINDOW_KM] plus the margin. */
+    const val PLAN_WINDOW_KM = FuelReservePoints.WINDOW_KM + MARGIN_KM
+
+    private const val EPS = 1e-6
+    private const val MAX_STOPS = 120
+
+    /** A stop this close to a station (km) is that station. */
+    private const val SAME_PLACE_KM = 0.05
+
+    /**
+     * The plan of a ride. [days]: the spans of the days (one span for the whole ride). [fullLegKm]: [FuelModel.fullLegKm],
+     * null for a bike without a range (no plan). [riderStops]: stations the rider already has as stops. [chosen]: the
+     * station (by id) the rider picked for a slot, from the window's choices. [dismissed]: stations (by id) whose stop
+     * the rider removed from the plan. [isOpen]: false for a station known to be closed. [enabled]: the switch.
+     */
+    fun plan(
+        stations: List<PricedStation>,
+        days: List<DaySpan>,
+        fullLegKm: Double?,
+        riderStops: List<PricedStation> = emptyList(),
+        chosen: Map<Int, Int> = emptyMap(),
+        dismissed: Set<Int> = emptySet(),
+        isOpen: (PricedStation) -> Boolean = { true },
+        enabled: Boolean = true,
+    ): RidePlan {
+        val leg = fullLegKm?.takeIf { it > 0 && it.isFinite() }
+        if (!enabled || leg == null || days.isEmpty()) return RidePlan(leg ?: 0.0, days, emptyList(), emptyList())
+        val usable = FuelPlanner.candidates(stations).filter(isOpen)
+        val rider = riderStops.sortedBy { it.km }
+        val raw = ArrayList<FuelStopPlan>()
+        val gaps = ArrayList<FuelGap>()
+        for (day in days) {
+            var cursor = day.startKm
+            var reserve = cursor + leg
+            while (reserve < day.endKm - EPS && raw.size < MAX_STOPS) {
+                val own = rider.lastOrNull { it.km > cursor + EPS && it.km <= reserve + EPS && it.km < day.endKm - EPS }
+                if (own != null) {
+                    raw += FuelStopPlan(raw.size, 'A', day.day, day.startKm, own, reserve, reserve - PLAN_WINDOW_KM, listOf(own), FuelStopWhy.RIDER_STOP)
+                    cursor = own.km
+                    reserve = cursor + leg
+                    continue
+                }
+                val from = reserve - PLAN_WINDOW_KM
+                val window = usable.filter { it.km > cursor + EPS && it.km >= from && it.km <= reserve + EPS }
+                val slot = raw.size
+                val pick = chosen[slot]?.let { id -> window.firstOrNull { it.price.id == id } }
+                    ?: window.minWithOrNull(compareBy<PricedStation>({ it.price.perLitre }, { -it.km }))
+                if (pick != null) {
+                    raw += FuelStopPlan(slot, 'A', day.day, day.startKm, pick, reserve, from, window, FuelStopWhy.CHEAPEST_IN_WINDOW)
+                    cursor = pick.km
+                } else {
+                    val earlier = usable.lastOrNull { it.km > cursor + EPS && it.km < from }
+                    if (earlier == null) {
+                        gaps += FuelGap(day.day, maxOf(from, cursor), reserve)
+                        break
+                    }
+                    raw += FuelStopPlan(slot, 'A', day.day, day.startKm, earlier, reserve, from, listOf(earlier), FuelStopWhy.MOVED_EARLIER)
+                    cursor = earlier.km
+                }
+                reserve = cursor + leg
+            }
+        }
+        val shown = raw.filter { it.station.price.id !in dismissed || it.kept }
+            .mapIndexed { i, s -> s.copy(letter = 'A' + i % 26) }
+        return RidePlan(leg, days, shown, gaps)
+    }
+
+    /** The days of [ride] in km of a route of [totalKm]: its stages when it is split into days, else one span. */
+    fun days(ride: Ride, totalKm: Double = ride.lengthKm): List<DaySpan> {
+        if (totalKm <= 0) return emptyList()
+        if (!Stages.active(ride)) return listOf(DaySpan(1, 0.0, totalKm))
+        val stages = Stages.split(ride)
+        if (stages.isEmpty()) return listOf(DaySpan(1, 0.0, totalKm))
+        val scale = if (ride.lengthKm > 0) totalKm / ride.lengthKm else 1.0
+        return stages.map { DaySpan(it.day, it.startKm * scale, it.endKm * scale) }
+    }
+
+    /** The stations of [priced] that [ride] already has as a stop in between (a fuel stop the rider added or saved). */
+    fun riderFuelStops(ride: Ride, priced: List<PricedStation>): List<PricedStation> {
+        val inner = ride.stops.drop(1).dropLast(1)
+        if (inner.isEmpty() || priced.isEmpty()) return emptyList()
+        return inner.mapNotNull { stop ->
+            priced.filter { distanceKm(it.station.station.point, stop.point) < SAME_PLACE_KM }
+                .minByOrNull { distanceKm(it.station.station.point, stop.point) }
+        }.distinctBy { it.price.id }
+    }
+
+    /**
+     * The first stop of [stops] still ahead of the rider at [alongKm] that lies in the reserve window: from
+     * [PLAN_WINDOW_KM] before the reserve point at [reserveAlongKm] on (a stop beyond it is still the plan's choice).
+     * Null with fuel to spare, when nothing is planned ahead or the next planned stop is far from the reserve.
+     */
+    fun nextPlanned(stops: List<StationOnRide>, alongKm: Double, reserveAlongKm: Double): StationOnRide? =
+        stops.filter { it.km > alongKm + PASSED_KM }.minByOrNull { it.km }
+            ?.takeIf { it.km >= reserveAlongKm - PLAN_WINDOW_KM }
+
+    private const val PASSED_KM = 0.2
+
+    /**
+     * The low-range warning [w] with the planned stop [planned] as its station, when the rider can reach it and it is
+     * not beyond the station the warning would name: the plan, not another station, is what the rider is told about.
+     * [stations]: every station of the route, to find the one after it for the gap.
+     */
+    fun preferPlanned(w: LowRangeWarning?, planned: StationOnRide?, stations: List<StationOnRide>, totalKm: Double, alongKm: Double, leftKm: Double): LowRangeWarning? {
+        if (w == null || planned == null || planned.km <= alongKm + PASSED_KM) return w
+        val toStation = planned.km - alongKm
+        if (toStation > leftKm || planned.km > w.station.km + EPS || toStation > FuelRange.WARN_AHEAD_KM) return w
+        val next = stations.filter { it.km > planned.km + PASSED_KM }.minByOrNull { it.km }
+        return LowRangeWarning(planned, toStation, ((next?.km ?: totalKm) - planned.km).coerceAtLeast(0.0), next == null)
+    }
+}
+
+/**
+ * The ride with the fuel stops [at] added as normal stops (the same as "Refuel here" for each), so that Share, GPX and
+ * navigation use them. The road is dropped and routed again.
+ */
+fun Ride.withFuelStopsAdded(at: List<StationOnRide>): Ride {
+    if (!stopsEditable || stops.size < 2) return this
+    // Every position is measured on the ride as it is now: after the first insert the road is gone.
+    val kms = FuelAlong.stopKms(line, stops.map { it.point }, lengthKm)
+    val fresh = at.filter { s -> stops.none { distanceKm(it.point, s.station.point) < 0.03 } }.sortedBy { it.km }
+    if (fresh.isEmpty()) return this
+    val out = stops.toMutableList()
+    var added = 0
+    for (s in fresh) {
+        val index = (1 until stops.lastIndex).count { kms[it] <= s.km } + 1 + added
+        out.add(index, Stop(s.station.label, s.station.point, Stop.Kind.STOP))
+        added++
+    }
+    return copy(stops = out).unrouted()
+}
