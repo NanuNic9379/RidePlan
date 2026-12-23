@@ -23,23 +23,44 @@ object FuelReservePoints {
      * The windows along a ride of [totalKm]. Empty when the fuel left covers the whole ride, or when no station
      * is usable. [stations] are filtered by [FuelPlanner.candidates] (fresh price, short detour).
      */
-    fun windows(stations: List<PricedStation>, totalKm: Double, firstLegKm: Double, fullLegKm: Double): List<Window> {
+    fun windows(stations: List<PricedStation>, totalKm: Double, firstLegKm: Double, fullLegKm: Double): List<Window> =
+        walk(FuelPlanner.candidates(stations), { it.km }, totalKm, firstLegKm, fullLegKm) { shown ->
+            shown.minWith(compareBy<PricedStation>({ it.price.perLitre }, { -it.km }))
+        }.map { (reserve, shown, best) -> Window(reserve, shown, best) }
+
+    /**
+     * The same reserve points for stations without prices (the day ends of a split ride, #885): the rider is
+     * assumed to refuel at the last station before each point, so a plan without fresh prices still says
+     * where the tank runs low. Each result is the reserve point (km) and the station the rider refuels at.
+     */
+    fun refills(stations: List<StationOnRide>, totalKm: Double, firstLegKm: Double, fullLegKm: Double): List<Pair<Double, StationOnRide>> =
+        walk(stations.sortedBy { it.km }, { it.km }, totalKm, firstLegKm, fullLegKm) { shown -> shown.maxBy { it.km } }
+            .map { (reserve, _, best) -> reserve to best }
+
+    /** The walk both lists share: reserve point, the stations around it, the one the rider refuels at. */
+    private fun <T> walk(
+        usable: List<T>,
+        km: (T) -> Double,
+        totalKm: Double,
+        firstLegKm: Double,
+        fullLegKm: Double,
+        pick: (List<T>) -> T,
+    ): List<Triple<Double, List<T>, T>> {
         if (fullLegKm <= 0 || firstLegKm < 0) return emptyList()
-        val usable = FuelPlanner.candidates(stations)
-        val out = mutableListOf<Window>()
+        val out = mutableListOf<Triple<Double, List<T>, T>>()
         var reserve = firstLegKm
         var from = -1.0
         while (reserve < totalKm && out.size < MAX_POINTS) {
-            val before = usable.filter { it.km > from && it.km <= reserve }
-            val shown = before.filter { it.km >= reserve - WINDOW_KM }.ifEmpty {
+            val before = usable.filter { km(it) > from && km(it) <= reserve }
+            val shown = before.filter { km(it) >= reserve - WINDOW_KM }.ifEmpty {
                 // Nothing in the window: the closest one before the point, else the first one after it.
-                listOfNotNull(before.lastOrNull() ?: usable.firstOrNull { it.km > reserve })
+                listOfNotNull(before.lastOrNull() ?: usable.firstOrNull { km(it) > reserve })
             }
             if (shown.isEmpty()) break
-            val best = shown.minWith(compareBy<PricedStation>({ it.price.perLitre }, { -it.km }))
-            out += Window(reserve, shown, best)
-            from = best.km
-            reserve = best.km + fullLegKm
+            val best = pick(shown)
+            out += Triple(reserve, shown, best)
+            from = km(best)
+            reserve = km(best) + fullLegKm
         }
         return out
     }
