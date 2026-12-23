@@ -192,6 +192,44 @@ class WidgetScreenshotTest {
 
     @Test fun customAndEmptyDark() = customAndEmpty("widget-custom-empty-dark-en.png", dark = true)
 
+    /** The empty states a new rider, a gap in the bike facts, fuel with no ride, fuel not set up, a custom mix. */
+    private fun emptyStates(name: String, dark: Boolean) {
+        val context = RuntimeEnvironment.getApplication()
+        val today = 20_000
+        val summary = summary(today)
+        val theme = (if (dark) WidgetTheme.DARK else WidgetTheme.LIGHT).id
+        val text = WidgetText(context, false, zone = utc)
+        val newRider = WidgetSummary(updatedAt = summary.updatedAt)
+        val noPlan = summary.copy(bike = summary.bike!!.copy(serviceKmLeft = null))
+        val noTank = summary.copy(bike = summary.bike!!.copy(safeRangeKm = null, tankLitres = null))
+        val custom = WidgetConfig(preset = "custom", slots = listOf("bike_odometer", "km_week"))
+        fun model(preset: WidgetPreset, data: WidgetSummary, size: WidgetSize) =
+            WidgetModels.build(text, context, WidgetConfig.of(preset).copy(theme = theme), data, true, size, today)
+        composeRule.setContent {
+            RidePlanTheme(dark = dark) {
+                Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (size in listOf(WidgetSize.S2X1, WidgetSize.S2X2, WidgetSize.S4X1, WidgetSize.S4X2)) {
+                        WidgetPreview(model(WidgetPreset.LAST_RIDE, newRider, size), size)
+                    }
+                    WidgetPreview(model(WidgetPreset.NEXT_RIDE, newRider, WidgetSize.S4X2), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetPreset.BIKE, newRider, WidgetSize.S2X1), WidgetSize.S2X1)
+                    WidgetPreview(model(WidgetPreset.BIKE, noPlan, WidgetSize.S4X2), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetPreset.BIKE, noPlan, WidgetSize.S2X2), WidgetSize.S2X2)
+                    WidgetPreview(model(WidgetPreset.FUEL, summary.copy(nextRide = null), WidgetSize.S4X2), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetPreset.FUEL, noTank, WidgetSize.S2X1), WidgetSize.S2X1)
+                    WidgetPreview(model(WidgetPreset.FUEL, noTank, WidgetSize.S2X2), WidgetSize.S2X2)
+                    WidgetPreview(WidgetModels.build(text, context, custom.copy(theme = theme), newRider, true, WidgetSize.S4X2, today), WidgetSize.S4X2)
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/$name", TOLERANCE)
+    }
+
+    @Test fun emptyStatesLight() = emptyStates("widget-empty-states-light-en.png", dark = false)
+
+    @Test fun emptyStatesDark() = emptyStates("widget-empty-states-dark-en.png", dark = true)
+
     /** Step 2: the live preview on top and the catalogue grouped by category, with a Fuel group (#695). */
     private fun picker(name: String, dark: Boolean) {
         val context = RuntimeEnvironment.getApplication()

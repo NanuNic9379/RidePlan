@@ -451,6 +451,10 @@ private fun PreviewNode(node: WidgetNode, palette: WidgetPalette) {
             if (node.locked) { PreviewIcon(WidgetIcon.LOCK, subtle, WidgetStyle.HEADER_ICON_DP); Spacer(Modifier.width(3.dp)) }
             if (node.trailing.isNotEmpty()) WText(node.trailing, maxLines = 1, color = subtle, fontSize = WidgetStyle.TRAILING_SP.sp)
         }
+        is WidgetNode.Link -> Row(verticalAlignment = Alignment.CenterVertically) {
+            node.icon?.let { PreviewIcon(it, accent, WidgetStyle.LABEL_ICON_DP); Spacer(Modifier.width(4.dp)) }
+            WText(node.text, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = accent, fontSize = WidgetStyle.LINK_SP.sp, fontWeight = FontWeight.Bold)
+        }
         is WidgetNode.Cell -> Column(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 node.icon?.let { PreviewIcon(it, subtle, WidgetStyle.LABEL_ICON_DP); Spacer(Modifier.width(3.dp)) }

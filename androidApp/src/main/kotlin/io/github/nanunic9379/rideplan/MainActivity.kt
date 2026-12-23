@@ -1155,9 +1155,9 @@ class MainActivity : ComponentActivity() {
     private fun openFromWidget(intent: Intent) {
         if (rides.navigating) return
         when (intent.getStringExtra(WidgetIntents.EXTRA_TARGET)) {
-            "start" -> rides.tab(Page.MAP)
+            "start", WidgetIntents.TARGET_PLAN -> rides.tab(Page.MAP)
             "next_ride" -> openRideFromShortcut(intent.getStringExtra(WidgetIntents.EXTRA_RIDE_ID))
-            "garage" -> {
+            WidgetIntents.TARGET_GARAGE -> {
                 rides.tab(Page.YOU)
                 rides.open(Dest.Garage)
             }
