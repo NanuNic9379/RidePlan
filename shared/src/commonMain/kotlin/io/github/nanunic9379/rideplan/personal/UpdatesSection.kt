@@ -126,14 +126,17 @@ fun UpdatesSection(
         )
     }
     SettingGroup(stringResource(Res.string.update_section_title)) {
-        Text(
-            stringResource(Res.string.update_channel_title),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-        )
-        ChannelOption(stringResource(Res.string.update_channel_stable), stringResource(Res.string.update_channel_stable_text), channel == UpdateChannel.STABLE) { pick(UpdateChannel.STABLE) }
-        ChannelOption(stringResource(Res.string.update_channel_beta), stringResource(Res.string.update_channel_beta_text), channel == UpdateChannel.BETA) { pick(UpdateChannel.BETA) }
-        SettingDivider()
+        // The choice of channel is hidden until the first Stable release (UpdateChannels.ENABLED).
+        if (UpdateChannels.ENABLED) {
+            Text(
+                stringResource(Res.string.update_channel_title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            )
+            ChannelOption(stringResource(Res.string.update_channel_stable), stringResource(Res.string.update_channel_stable_text), channel == UpdateChannel.STABLE) { pick(UpdateChannel.STABLE) }
+            ChannelOption(stringResource(Res.string.update_channel_beta), stringResource(Res.string.update_channel_beta_text), channel == UpdateChannel.BETA) { pick(UpdateChannel.BETA) }
+            SettingDivider()
+        }
         installedStableName?.let {
             Text(
                 stringResource(Res.string.update_installed_stable, it),
@@ -238,7 +241,7 @@ private fun UpdateStatus(
                 Text(failureDetail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (status == UpdateCheck.NO_STABLE_YET) {
+        if (status == UpdateCheck.NO_STABLE_YET && UpdateChannels.ENABLED) {
             TextButton(onClick = onSwitchToBeta, modifier = Modifier.heightIn(min = Touch.Min)) {
                 Text(stringResource(Res.string.update_switch_beta_confirm))
             }

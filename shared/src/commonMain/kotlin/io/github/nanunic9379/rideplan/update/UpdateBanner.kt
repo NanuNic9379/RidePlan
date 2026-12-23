@@ -67,13 +67,15 @@ fun UpdateBanner(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (state) {
                 is UpdateUi.Available -> {
-                    val beta = state.channel == UpdateChannel.BETA
-                    // The channel is always visible (#183).
-                    Text(
-                        stringResource(if (beta) Res.string.update_channel_beta else Res.string.update_channel_stable),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                    val beta = UpdateChannels.ENABLED && state.channel == UpdateChannel.BETA
+                    // The channel is always visible (#183), while channels are on.
+                    if (UpdateChannels.ENABLED) {
+                        Text(
+                            stringResource(if (beta) Res.string.update_channel_beta else Res.string.update_channel_stable),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     Text(
                         stringResource(if (beta) Res.string.update_available_beta_title else Res.string.update_available_title, state.versionName),
                         style = MaterialTheme.typography.titleMedium,
