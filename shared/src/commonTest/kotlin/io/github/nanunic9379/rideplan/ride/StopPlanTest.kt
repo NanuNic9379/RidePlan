@@ -270,3 +270,47 @@ class StopPlanTest {
         assertNull(r.stops[1].plan)
     }
 }
+
+class TimetableOvernightTest {
+    private fun at(km: Double) = LatLon(45.0 + km / 111.0, 9.0)
+
+    private fun trip(overnight: Boolean = true) = Ride(
+        "Tour", emptyList(),
+        listOf(
+            Stop("A", at(0.0), plan = StopPlan(time = 8 * 60)),
+            Stop("B", at(100.0), overnight = overnight),
+            Stop("C", at(200.0)),
+        ),
+        Ride.Source.PLANNED,
+    )
+
+    private fun table(ride: Ride, firstHours: Double, secondHours: Double) =
+        Timetable.of(ride, km = 200.0, seconds = (firstHours + secondHours) * 3600, legs = listOf(firstHours * 3600, secondHours * 3600))
+
+    @Test
+    fun theClockRestartsTheNextMorningAfterAnOvernightStop() {
+        val rows = table(trip(), 5.0, 5.0).rows
+        assertEquals(13 * 60, rows[1].arrival)
+        // 09:00 of day 2 plus five hours, not 18:00 of day 1.
+        assertEquals(24 * 60 + 14 * 60, rows[2].arrival)
+    }
+
+    @Test
+    fun aLateArrivalStillLeavesAtNineTheNextDay() {
+        val rows = table(trip(), 14.0, 2.0).rows
+        assertEquals(22 * 60, rows[1].arrival)
+        assertEquals(24 * 60 + 11 * 60, rows[2].arrival)
+    }
+
+    @Test
+    fun theDayStartCanBeChosen() {
+        val rows = Timetable.of(trip(), km = 200.0, seconds = 36000.0, legs = listOf(18000.0, 18000.0), dayStartMinutes = 7 * 60).rows
+        assertEquals(24 * 60 + 12 * 60, rows[2].arrival)
+    }
+
+    @Test
+    fun withoutAnOvernightStopTheClockRunsOn() {
+        val rows = table(trip(overnight = false), 5.0, 5.0).rows
+        assertEquals(18 * 60, rows[2].arrival)
+    }
+}

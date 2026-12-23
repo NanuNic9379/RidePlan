@@ -118,17 +118,29 @@ data class Timetable(
         /** Average speed when no route was computed (a GPX track): a calm ride on country roads. */
         const val ROUGH_KMH = 50.0
 
+        /** When the group leaves after a night at an overnight stop: 09:00 of the next day. */
+        const val DAY_START_MIN = 9 * 60
+
+        /** The first [dayStart] after [minutes]: the next morning, also when the night runs past midnight. */
+        private fun nextMorning(minutes: Double, dayStart: Int): Double {
+            val day = StopPlan.MINUTES_PER_DAY
+            val sameDay = kotlin.math.floor(minutes / day) * day + dayStart
+            return if (sameDay > minutes) sameDay else sameDay + day
+        }
+
         /**
          * [km] and [seconds]: the length and riding time of the whole ride (from the route);
          * without [seconds] the time comes from [ROUGH_KMH].
          * [legs]: the riding time from each stop to the next ([RouteInfo.legSeconds], #83); used
          * when there is one per pair of stops, otherwise the time is split by distance.
+         * [dayStartMinutes]: when the group leaves the morning after an overnight stop.
          */
         fun of(
             ride: Ride,
             km: Double = ride.lengthKm,
             seconds: Double? = ride.route?.seconds,
             legs: List<Double>? = ride.route?.legSeconds,
+            dayStartMinutes: Int = DAY_START_MIN,
         ): Timetable {
             val stops = ride.stops
             val timed = legs?.takeIf { l -> l.size == stops.size - 1 && l.all { it >= 0 && it.isFinite() } && l.sum() > 0 }
@@ -155,7 +167,8 @@ data class Timetable(
                     estimated = planned == null,
                     late = late,
                 )
-                clock = leave
+                // After a night the clock restarts at the next morning's departure, it does not run through the dark.
+                clock = if (leave != null && stop.overnight && i > 0 && i < stops.lastIndex) nextMorning(leave, dayStartMinutes) else leave
             }
             return Timetable(
                 rows = rows,

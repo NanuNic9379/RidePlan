@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.Stages
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.route.Maneuver
@@ -27,6 +28,9 @@ data class Fix(
 
 /** A stop on the line: [along] metres from the start. [arrival]: a real stop, not a pass-through. */
 data class StopMark(val index: Int, val stop: Stop, val along: Double, val arrival: Boolean, val finish: Boolean)
+
+/** The end of today's ride: [stop] is an overnight stop, [seconds] the riding time to it, [pauseMinutes] the pauses before it. */
+data class DayEnd(val stop: StopMark, val seconds: Double, val pauseMinutes: Int)
 
 /** A maneuver placed on the line: [along] metres from the start. */
 data class PlacedManeuver(val index: Int, val maneuver: Maneuver, val along: Double)
@@ -186,6 +190,18 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
     /** The stops still to visit (pass-throughs and the finish excluded), the next one first (#107). */
     val upcomingStops: List<StopMark> get() = route.stops.drop(nextStopIndex).filter { it.arrival && !it.finish }
 
+    /**
+     * Where today ends (#12): the next overnight stop ahead, with the riding time to it from
+     * [alongM] and the pauses to take on the way. Null without an overnight stop ahead: the day ends at the finish.
+     */
+    fun dayEnd(alongM: Double): DayEnd? {
+        val overnight = Stages.overnightIndices(route.ride).toSet()
+        val mark = route.stops.drop(nextStopIndex).firstOrNull { it.index in overnight } ?: return null
+        val seconds = secondsBetween(alongM, mark.along) ?: return null
+        val pauses = NavEta.pauseMinutes(upcomingStops.filter { it.along < mark.along })
+        return DayEnd(mark, seconds, pauses)
+    }
+
     /** Riding time from [fromM] to [toM] along the route, null when the route has no time (#107). */
     fun secondsBetween(fromM: Double, toM: Double): Double? {
         val a = remainingSeconds(fromM) ?: return null
@@ -248,6 +264,9 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
 
         if (onRoute && !started) {
             started = true
+            // The first fix can snap mid-track: the stops behind it were never ridden here and
+            // are skipped silently, not announced as arrivals one after another.
+            while (nextStopIndex < route.stops.size && route.stops[nextStopIndex].along < at - config.arriveM) nextStopIndex++
             out += Announcement.Start(route.maneuvers.firstOrNull()?.maneuver, route.line.length - at)
         } else if (onRoute && !offRoute && !finished) {
             announceTurns(next, distance, speed ?: config.defaultSpeedMps, out)
@@ -294,15 +313,23 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
 
     /** [remainingStops] with [station] added where it falls along the road, [stationM] from the start (#109). */
     fun remainingStopsWith(station: Stop, stationM: Double): List<Stop> {
-        val at = along ?: 0.0
+        val at = referenceAlong()
         val ahead = route.stops.filter { it.along > at + config.arriveM }
         if (ahead.isEmpty()) return FuelRange.withStation(listOfNotNull(route.ride.stops.lastOrNull()), listOf(Double.MAX_VALUE), station, stationM)
         return FuelRange.withStation(ahead.map { it.stop }, ahead.map { it.along }, station, stationM)
     }
 
+    /**
+     * Where the rider is on the line for choosing the stops still ahead: the last snapped place,
+     * or, when the phone never got on the track (started far from it), the closest point of the
+     * line to the last fix. Never km 0, which would send a reroute back to the first stops.
+     */
+    private fun referenceAlong(): Double =
+        along ?: lastFix?.let { route.line.snap(it.point) }?.along ?: 0.0
+
     /** The stops still ahead (pass-throughs included), to compute a new route towards them. */
     fun remainingStops(excludingStopIndex: Int? = null): List<Stop> {
-        val at = along ?: 0.0
+        val at = referenceAlong()
         val ahead = route.stops.filter { it.along > at + config.arriveM && it.index != excludingStopIndex }.map { it.stop }
         return ahead.ifEmpty { listOfNotNull(route.ride.stops.lastOrNull()) }
     }
