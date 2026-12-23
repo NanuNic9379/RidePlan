@@ -109,7 +109,7 @@ schedule is disabled, re-enable it in the corresponding Actions workflow page.
 
 Every app-affecting push to `main` starts `.github/workflows/release.yml`. It checks out full Git
 history and sets the version code to the number of commits on `main` plus 100 when
-`RIDEPLAN_OFFICIAL_RELEASE=true`. The version name and GitHub Release tag are `0.1.N` and `v0.1.N`,
+`RIDEPLAN_OFFICIAL_RELEASE=true`. The version name and GitHub Release tag are `0.M.N` and `v0.M.N` (M = `rideplan.versionMajorMinor` in `gradle.properties`, currently 0.2: change it there to bump the minor),
 where `N = commits + 100`. The release workflow builds GitHub-distribution APKs for each ABI and
 publishes the update manifest. Each of these Releases is a **beta**: marked as a pre-release, with
 `version_code` and `channel: beta` in `rideplan-update.json` (#183). Documentation, data files,
@@ -123,7 +123,7 @@ Stable is a tested beta, copied without a rebuild (the update channels are descr
 (`.github/workflows/promote.yml`) with the beta tag and the Stable version:
 
 ```
-gh workflow run promote.yml -f beta_tag=v0.1.340 -f version=1.0.0
+gh workflow run promote.yml -f beta_tag=v0.2.340 -f version=1.0.0
 ```
 
 It checks the checksums, the build attestation and the pinned signer certificate, creates Release

@@ -61,7 +61,7 @@ build plus a release build and an emulator launch test.
 ## Releases
 
 1. Merge to `main`. If the change affects the app, `release.yml` builds signed APKs for each ABI and
-   publishes the beta Release `v0.1.N` (a pre-release) with `rideplan-update.json` (N = commits on
+   publishes the beta Release `v0.M.N` (a pre-release) with `rideplan-update.json` (N = commits on
    `main` + 100). Documentation, `data/` and `routing-*` workflow changes do not trigger it.
    A tested beta becomes the Stable version `vX.Y.Z` with the **Promote** workflow (a copy, not a
    rebuild); see [RELEASES.md](../RELEASES.md#update-channels-stable-and-beta-183).

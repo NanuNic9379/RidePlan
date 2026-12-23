@@ -1,7 +1,7 @@
 name: Promote
 
 # Makes a tested beta the Stable version (#183), by hand: copies the APKs and checksums of the beta
-# Release "v0.1.N" to a new Release "vX.Y.Z" marked as the latest one. Nothing is rebuilt, so the
+# Release "v0.M.N" to a new Release "vX.Y.Z" marked as the latest one. Nothing is rebuilt, so the
 # bytes, the signature and the version code are exactly what was tested. The app's Stable channel
 # reads GitHub's "latest" Release, and F-Droid builds from the vX.Y.Z tags.
 
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       beta_tag:
-        description: "The tested beta to promote, for example v0.1.340"
+        description: "The tested beta to promote, for example v0.2.340"
         type: string
         required: true
       version:
@@ -46,7 +46,7 @@ jobs:
 
       - name: Check the inputs
         run: |
-          [[ "$BETA_TAG" =~ ^v0\.1\.[0-9]+$ ]] || { echo "::error::beta_tag must look like v0.1.340"; exit 1; }
+          [[ "$BETA_TAG" =~ ^v0\.[0-9]+\.[0-9]+$ ]] || { echo "::error::beta_tag must look like v0.2.340"; exit 1; }
           [[ "$VERSION" =~ ^[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must be X.Y.Z with X at least 1"; exit 1; }
           if gh release view "v$VERSION" > /dev/null 2>&1; then
             echo "::error::Release v$VERSION already exists"; exit 1
@@ -118,7 +118,7 @@ jobs:
           cat out/rideplan-update.json
           # The betas since the last Stable version, for the notes.
           : > releases.jsonl
-          for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -E '^v0\.1\.[0-9]+$'); do
+          for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -E '^v0\.[0-9]+\.[0-9]+$'); do
             n="${tag##*.}"
             if [ "$n" -gt "$PREV_CODE" ] && [ "$n" -le "$CODE" ]; then
               gh release view "$tag" --json tagName,name,body --jq '{tag: .tagName, name: .name, body: .body}' >> releases.jsonl
