@@ -32,6 +32,8 @@ class LiveShareSource(
     val zones: () -> List<PrivateZone>,
     /** The profile picture to share with the group, null when there is none or its switch is off. */
     val picture: () -> RiderPicture? = { null },
+    /** What to send inside a private zone (#866); read again at each fix. */
+    val inZone: () -> PrivateZoneShare = { PrivateZoneShare.AREA },
 )
 
 /** Position sharing in progress (#199). [startedAtMs]: on the hub's monotonic clock. */
@@ -40,6 +42,8 @@ data class ShareStatus(
     val startedAtMs: Long,
     /** The last fix was in a private zone: nothing is being sent. */
     val inPrivateZone: Boolean = false,
+    /** [inPrivateZone] and the approximate area is being sent instead of nothing (#866). */
+    val areaOnly: Boolean = false,
     /** No relay is connected right now. */
     val offline: Boolean = true,
     /** Positions also go over Bluetooth to bikes in range (#201). */
@@ -366,18 +370,20 @@ class LiveShareHub(
         val zones = try {
             source?.zones?.invoke().orEmpty()
         } catch (e: Exception) {
-            if (!current.inPrivateZone) status = current.copy(inPrivateZone = true)
+            if (!current.inPrivateZone || current.areaOnly) status = current.copy(inPrivateZone = true, areaOnly = false)
             return
         }
         // Bikes in range hear every position too: no reason to slow down without a relay (#201).
         val reachable = connected || nearby != null
-        val out = schedule.next(fix, now, zones, reachable, saver = batterySaver, motion = motion)
+        val out = schedule.next(fix, now, zones, reachable, saver = batterySaver, motion = motion, inZone = inZoneShare())
         // The switch may have changed while sharing: the next position brings the change along.
         positions.picture = currentPicture()
-        val next = current.copy(inPrivateZone = schedule.inPrivateZone, offline = !connected, nearby = nearby != null)
+        val next = current.copy(inPrivateZone = schedule.inPrivateZone, areaOnly = schedule.areaOnly, offline = !connected, nearby = nearby != null)
         if (next != current) status = next
         if (out != null) scope.launch(sendContext) { runCatching { positions.send(out) } }
     }
+
+    private fun inZoneShare(): PrivateZoneShare = runCatching { source?.inZone?.invoke() }.getOrNull() ?: PrivateZoneShare.AREA
 
     private fun currentPicture(): RiderPicture? = runCatching { source?.picture?.invoke() }.getOrNull()
 

@@ -649,6 +649,8 @@ data class AppSettings(
     val emergency: EmergencySettings = EmergencySettings(),
     /** Battery saver during navigation (#172): by default on by itself when the battery is low. */
     val batterySaver: BatterySaverMode = BatterySaverMode.AUTO,
+    /** Live sharing inside a private zone (#866): the approximate area by default, or nothing. */
+    val inPrivateZone: io.github.nanunic9379.rideplan.live.PrivateZoneShare = io.github.nanunic9379.rideplan.live.PrivateZoneShare.AREA,
     /**
      * The Ride Display profile (#638), the one navigation screen. The old "rideDisplayEnabled" key of
      * earlier versions is ignored when reading; the profile is kept. Read as

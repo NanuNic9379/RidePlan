@@ -77,6 +77,7 @@ import io.github.nanunic9379.rideplan.resources.live_share_stop
 import io.github.nanunic9379.rideplan.resources.live_share_stopped_arrived
 import io.github.nanunic9379.rideplan.resources.live_share_stopped_time
 import io.github.nanunic9379.rideplan.resources.live_share_zone
+import io.github.nanunic9379.rideplan.resources.live_share_zone_area
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.listItem
@@ -110,6 +111,7 @@ fun ShareControl(hub: LiveShareHub, savedId: String, modifier: Modifier = Modifi
                 Text(
                     stringResource(
                         when {
+                            status.inPrivateZone && status.areaOnly -> Res.string.live_share_zone_area
                             status.inPrivateZone -> Res.string.live_share_zone
                             status.offline && status.nearby -> Res.string.live_share_nearby
                             status.offline -> Res.string.live_share_offline

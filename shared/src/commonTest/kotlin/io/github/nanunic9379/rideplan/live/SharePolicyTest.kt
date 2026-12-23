@@ -96,12 +96,50 @@ class SharePolicyTest {
     }
 
     @Test
+    fun insideAZoneOnlyTheCityGridGoesOutWithNoSpeedOrHeading() {
+        for (precision in SharePrecision.entries) {
+            val s = ShareSchedule(precision)
+            val inside = Fix(LatLon(45.001234, 9.002345), 0, speedMps = kmh(40.0), bearing = 80.0)
+            val out = s.next(inside, 0, listOf(home), connected = true)!!
+            assertEquals(RoomSharePolicy.snap(45.001234), out.lat)
+            assertEquals(RoomSharePolicy.snap(9.002345), out.lon)
+            assertNull(out.speedKmh)
+            assertNull(out.headingDeg)
+            assertFalse(out.stopped)
+            assertTrue(s.inPrivateZone)
+            assertTrue(s.areaOnly)
+            // The next area waits for the city interval.
+            assertNull(s.next(inside, 120_000, listOf(home), connected = true))
+            assertNotNull(s.next(inside, RoomSharePolicy.CITY_INTERVAL_MS, listOf(home), connected = true))
+        }
+    }
+
+    @Test
+    fun nothingSettingSendsNothingInsideAZone() {
+        val s = ShareSchedule()
+        val inside = Fix(LatLon(45.0, 9.0), 0, speedMps = kmh(40.0))
+        assertNull(s.next(inside, 0, listOf(home), connected = true, inZone = PrivateZoneShare.NOTHING))
+        assertTrue(s.inPrivateZone)
+        assertFalse(s.areaOnly)
+    }
+
+    @Test
+    fun outsideAZoneTheChosenPrecisionApplies() {
+        val exact = ShareSchedule(SharePrecision.EXACT).next(Fix(LatLon(45.02, 9.0), 0, speedMps = kmh(40.0), bearing = 10.0), 0, listOf(home), connected = true)!!
+        assertEquals(45.02, exact.lat)
+        assertNotNull(exact.speedKmh)
+        val city = ShareSchedule(SharePrecision.CITY).next(Fix(LatLon(45.02, 9.0), 0, speedMps = kmh(40.0)), 0, listOf(home), connected = true)!!
+        assertEquals(RoomSharePolicy.snap(45.02), city.lat)
+        assertNull(city.speedKmh)
+    }
+
+    @Test
     fun scheduleHoldsBackFixesInPrivateZones() {
         val s = ShareSchedule()
         val inside = Fix(LatLon(45.0, 9.0), 0, speedMps = kmh(40.0))
-        assertNull(s.next(inside, 0, listOf(home), connected = true))
+        assertNull(s.next(inside, 0, listOf(home), connected = true, inZone = PrivateZoneShare.NOTHING))
         assertTrue(s.inPrivateZone)
-        assertNull(s.next(inside.copy(timeMs = 120_000), 120_000, listOf(home), connected = true))
+        assertNull(s.next(inside.copy(timeMs = 120_000), 120_000, listOf(home), connected = true, inZone = PrivateZoneShare.NOTHING))
         val outside = s.next(Fix(LatLon(45.02, 9.0), 121_000, speedMps = kmh(40.0)), 121_000, listOf(home), connected = true)
         assertNotNull(outside)
         assertFalse(s.inPrivateZone)

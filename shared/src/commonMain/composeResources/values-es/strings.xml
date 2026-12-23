@@ -1630,6 +1630,7 @@
     <string name="live_share_on">Tu posición se comparte con el grupo</string>
     <string name="live_share_offline">Compartiendo: esperando conexión</string>
     <string name="live_share_zone">Zona privada: tu posición no se envía</string>
+    <string name="live_share_zone_area">Zona privada · solo se envía el área</string>
     <string name="live_share_stopped_arrived">Has llegado: ya no se comparte tu posición.</string>
     <string name="live_share_stopped_time">Se dejó de compartir la posición tras 8 horas.</string>
     <string name="live_share_dismiss">OK</string>
@@ -3627,6 +3628,7 @@
     <string name="share_live_prolong">Prolongar 1 h</string>
     <string name="share_live_state_sending">Enviando tu posición</string>
     <string name="share_live_state_held">Retenida en una zona privada</string>
+    <string name="share_live_state_area">Zona privada · solo se envía el área</string>
     <string name="share_live_state_waiting">Esperando conexión</string>
     <string name="whats_new_890_live_pill">Mientras compartes tu posición en vivo, verás una pastilla pequeña con el tiempo restante en la esquina de arriba. Tócala para ver quién recibe tu posición, prolongarla 1 hora o detenerla.</string>
     <string name="whats_new_889_groups">Grupos: crea un grupo e invita a tus amigos con un QR o un enlace sin planificar una ruta, comparte tu posición con él durante el tiempo que elijas y mira a sus miembros en el mapa, un color por grupo. Una ruta puede usar un grupo, que sigue siendo tuyo después. Actívalo en Ajustes, Personas y privacidad, Grupos.</string>
@@ -3654,4 +3656,9 @@
         <item quantity="other">Has salido de %1$d grupos</item>
     </plurals>
     <string name="whats_new_891_groups_leave">Grupos: mantén pulsado un grupo para elegir varios y salir de ellos a la vez, con Deshacer justo después. La fila Grupos de Tú ahora muestra cuántos grupos tienes, y la fila Próximamente ya no está.</string>
+    <string name="whats_new_892_zone_area">Zonas privadas: dentro de una, compartir en directo ahora envía solo el área aproximada (unos 5 km, sin velocidad ni dirección) en vez de nada, y sigues en el mapa de tus amigos. Aún puedes elegir no enviar nada, en Tú, Zonas privadas.</string>
+    <string name="zone_share_title">En una zona privada</string>
+    <string name="zone_share_area">Enviar el área aproximada</string>
+    <string name="zone_share_nothing">No enviar nada</string>
+    <string name="zone_share_note">En una zona privada tu posición exacta nunca se envía. El área aproximada (unos 5 km, sin velocidad ni dirección) deja que tus amigos vean más o menos dónde estás; con No enviar nada desapareces de su mapa hasta que salgas.</string>
 </resources>

@@ -1629,6 +1629,7 @@
     <string name="live_share_on">Dein Standort wird mit der Gruppe geteilt</string>
     <string name="live_share_offline">Teilen: warte auf Verbindung</string>
     <string name="live_share_zone">Private Zone: dein Standort wird nicht gesendet</string>
+    <string name="live_share_zone_area">Private Zone · nur das Gebiet wird gesendet</string>
     <string name="live_share_stopped_arrived">Du bist angekommen: Standort wird nicht mehr geteilt.</string>
     <string name="live_share_stopped_time">Standortfreigabe nach 8 Stunden beendet.</string>
     <string name="live_share_dismiss">OK</string>
@@ -3608,6 +3609,7 @@
     <string name="share_live_prolong">1 Std. verlängern</string>
     <string name="share_live_state_sending">Deine Position wird gesendet</string>
     <string name="share_live_state_held">Zurückgehalten in einer privaten Zone</string>
+    <string name="share_live_state_area">Private Zone · nur das Gebiet wird gesendet</string>
     <string name="share_live_state_waiting">Warten auf Verbindung</string>
     <string name="whats_new_890_live_pill">Das Live-Teilen deiner Position sitzt oben in der Ecke, solange es läuft: eine kleine Pille mit der Restzeit. Tippe darauf, um zu sehen, wer deine Position erhält, sie um 1 Stunde zu verlängern oder zu beenden.</string>
     <string name="whats_new_889_groups">Gruppen: Erstelle eine Gruppe und lade Freunde per QR-Code oder Link ein, ohne eine Tour zu planen, teile deine Position für eine Zeit, die du wählst, und sieh die Mitglieder auf der Karte, eine Farbe pro Gruppe. Eine Tour kann eine Gruppe nutzen, und die Gruppe bleibt danach deine. Einschalten unter Einstellungen, Personen und Datenschutz, Gruppen.</string>
@@ -3635,4 +3637,9 @@
         <item quantity="other">%1$d Gruppen verlassen</item>
     </plurals>
     <string name="whats_new_891_groups_leave">Gruppen: Halte eine Gruppe gedrückt, um mehrere auszuwählen und gemeinsam zu verlassen, mit Rückgängig direkt danach. Die Zeile Gruppen unter Du zeigt jetzt, wie viele Gruppen du hast, und die Zeile Demnächst ist weg.</string>
+    <string name="whats_new_892_zone_area">Private Zonen: Innerhalb einer Zone sendet das Live-Teilen jetzt nur das ungefähre Gebiet (etwa 5 km, ohne Tempo und Richtung) statt nichts, und du bleibst auf der Karte deiner Freunde. Du kannst weiterhin „Nichts senden“ wählen, unter Du, Private Zonen.</string>
+    <string name="zone_share_title">In einer privaten Zone</string>
+    <string name="zone_share_area">Ungefähres Gebiet senden</string>
+    <string name="zone_share_nothing">Nichts senden</string>
+    <string name="zone_share_note">In einer privaten Zone wird dein genauer Standort nie gesendet. Das ungefähre Gebiet (etwa 5 km, ohne Tempo und Richtung) zeigt Freunden grob, wo du bist; bei „Nichts senden“ verschwindest du von ihrer Karte, bis du die Zone verlässt.</string>
 </resources>

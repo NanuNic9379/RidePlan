@@ -60,11 +60,13 @@ class LiveShareHubTest {
     private var now = 0L
     private val group = RideGroup("ride-1", RideGroupKey.random().code, nickname = "Nico")
     private val home = PrivateZone("h", "Home", 45.0, 9.0, 500)
+    private var inZone = PrivateZoneShare.NOTHING
     private val hub = LiveShareHub(relays, scope, clock = { now }, sendContext = dispatcher).apply {
         source = LiveShareSource(
             groupFor = { id -> group.takeIf { id == it.savedId } },
             relays = { listOf("wss://relay.test") },
             zones = { listOf(home) },
+            inZone = { inZone },
         )
     }
 
@@ -128,6 +130,47 @@ class LiveShareHubTest {
         settle()
         assertEquals(0, relays.events(), "unknown zones: fail closed")
         assertTrue(hub.status!!.inPrivateZone)
+    }
+
+    @Test
+    fun insideAPrivateZoneTheAreaOnlyGoesOutByDefault() {
+        inZone = PrivateZoneShare.AREA
+        assertTrue(hub.startSharing("ride-1"))
+        connected()
+        hub.onFix(fix(45.0))
+        settle()
+        assertEquals(1, relays.events(), "the area goes out on entering the zone")
+        assertTrue(hub.status!!.inPrivateZone)
+        assertTrue(hub.status!!.areaOnly)
+        now += SharePolicy.MAX_INTERVAL_MS
+        hub.onFix(fix(45.0))
+        settle()
+        assertEquals(1, relays.events(), "then only every few minutes")
+        now += RoomSharePolicy.CITY_INTERVAL_MS
+        hub.onFix(fix(45.0))
+        settle()
+        assertEquals(2, relays.events())
+        hub.onFix(fix(45.05))
+        settle()
+        assertFalse(hub.status!!.inPrivateZone)
+        assertFalse(hub.status!!.areaOnly)
+    }
+
+    @Test
+    fun unreadableZonesSendNothingWhateverTheSetting() {
+        inZone = PrivateZoneShare.AREA
+        assertTrue(hub.startSharing("ride-1"))
+        connected()
+        hub.source = LiveShareSource(
+            groupFor = { id -> group.takeIf { id == it.savedId } },
+            relays = { listOf("wss://relay.test") },
+            zones = { error("zones file unreadable") },
+            inZone = { inZone },
+        )
+        hub.onFix(fix(45.1))
+        settle()
+        assertEquals(0, relays.events())
+        assertFalse(hub.status!!.areaOnly)
     }
 
     @Test

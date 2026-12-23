@@ -23,10 +23,12 @@ class LiveShareIndicatorTest {
 
     @Test
     fun everyStateHasItsOwnDotShape() {
-        val shapes = ShareLiveState.entries.map { LiveShareIndicator.dot(it) }
+        // The area-only state is a partial hold back: it shares the ring and is told apart by its words (#866).
+        val shapes = (ShareLiveState.entries - ShareLiveState.AREA_ONLY).map { LiveShareIndicator.dot(it) }
         assertEquals(shapes.size, shapes.toSet().size)
         assertEquals(ShareDotShape.SOLID, LiveShareIndicator.dot(ShareLiveState.SENDING))
         assertNotEquals(ShareDotShape.SOLID, LiveShareIndicator.dot(ShareLiveState.HELD_BACK))
+        assertEquals(ShareLiveState.AREA_ONLY, LiveShareIndicator.state(inPrivateZone = true, offline = false, areaOnly = true))
     }
 
     @Test
