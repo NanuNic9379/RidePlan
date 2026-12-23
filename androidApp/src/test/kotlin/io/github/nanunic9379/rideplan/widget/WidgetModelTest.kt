@@ -120,11 +120,30 @@ class WidgetModelTest {
         val config = WidgetConfig(preset = "custom")
             .withSlot(0, WidgetSlot.KM_WEEK).withSlot(1, WidgetSlot.KM_MONTH).withSlot(2, WidgetSlot.KM_YEAR)
             .withSlot(3, WidgetSlot.TOTAL_RIDES).withSlot(4, WidgetSlot.BIKE_ODOMETER).withSlot(5, WidgetSlot.NEXT_SERVICE)
-        fun labels(size: WidgetSize) = all(build(config, sample, size = size)).filter { it in listOf("This week", "This month", "This year", "Rides", "Odometer", "Next service", "Week", "Month", "Year", "Km", "Service") }
-        assertEquals(1, labels(WidgetSize.S2X1).size)
-        assertEquals(3, labels(WidgetSize.S2X2).size)
-        assertEquals(3, labels(WidgetSize.S4X1).size)
-        assertEquals(6, labels(WidgetSize.S4X2).size)
+        // The slots the size keeps, by id, and the icon of each slot as drawn (cells and, at 2x2, lines).
+        fun ids(size: WidgetSize) = config.slotsFor(size).map { it?.id }
+        fun icons(node: WidgetNode): List<WidgetIcon?> = when (node) {
+            is WidgetNode.Cell -> listOf(node.icon)
+            is WidgetNode.Line -> listOf(node.icon)
+            is WidgetNode.Col -> node.items.flatMap(::icons)
+            is WidgetNode.Row -> node.items.flatMap(::icons)
+            else -> emptyList()
+        }
+        fun shown(size: WidgetSize) = icons(build(config, sample, size = size).root)
+        assertEquals(listOf("km_week"), ids(WidgetSize.S2X1))
+        assertEquals(listOf(WidgetIcon.BARS), shown(WidgetSize.S2X1))
+        assertEquals(listOf("km_week", "km_month", "km_year"), ids(WidgetSize.S2X2))
+        assertEquals(List(3) { WidgetIcon.BARS }, shown(WidgetSize.S2X2))
+        assertEquals(ids(WidgetSize.S2X2), ids(WidgetSize.S4X1))
+        assertEquals(List(3) { WidgetIcon.BARS }, shown(WidgetSize.S4X1))
+        assertEquals(
+            listOf("km_week", "km_month", "km_year", "total_rides", "bike_odometer", "next_service"),
+            ids(WidgetSize.S4X2),
+        )
+        assertEquals(
+            listOf(WidgetIcon.BARS, WidgetIcon.BARS, WidgetIcon.BARS, WidgetIcon.FLAG, WidgetIcon.GAUGE, WidgetIcon.WRENCH),
+            shown(WidgetSize.S4X2),
+        )
     }
 
     private fun cellValues(node: WidgetNode): List<WidgetNode.Cell> = when (node) {

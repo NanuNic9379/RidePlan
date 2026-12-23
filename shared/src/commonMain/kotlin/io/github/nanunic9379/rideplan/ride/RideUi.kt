@@ -508,6 +508,9 @@ class RideScreenState {
         return done
     }
 
+    /** A plan with at least one stop is unsaved work: a ride from outside must not replace it. */
+    val hasPlanInProgress: Boolean get() = plan?.points?.isNotEmpty() == true
+
     /**
      * Back while planning: with nothing tapped it just leaves, otherwise it asks first. True when
      * the question was raised: the caller leaves only on false.
@@ -765,7 +768,7 @@ fun RideSheet(
     RideSheetPages(
         RideSheetEnv(
             state, ride, title, busy, routeActions, bike, bikes, know, fuelCost, tollEstimate, onTollEstimate, tollRates,
-            title, actions?.shareFiles, saved,
+            title, actions?.shareFiles, saved, zones,
         ),
     )
     val sheetLabel = stringResource(Res.string.ride_sheet_label)

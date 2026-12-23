@@ -35,7 +35,7 @@ object Licences {
         Entry("QRose", "MIT", "https://github.com/alexzhirkevich/qrose", "io.github.alexzhirkevich"),
         Entry("Vosk", "Apache-2.0", "https://github.com/alphacep/vosk-api", "com.alphacephei"),
         Entry("Kaldi", "Apache-2.0", "https://github.com/kaldi-asr/kaldi"),
-        Entry("JNA", "LGPL-2.1 or Apache-2.0", "https://github.com/java-native-access/jna", "net.java.dev.jna"),
+        Entry("JNA", "Apache-2.0 (used under Apache-2.0; also offered under LGPL-2.1)", "https://github.com/java-native-access/jna", "net.java.dev.jna"),
     )
 
     val data = listOf(

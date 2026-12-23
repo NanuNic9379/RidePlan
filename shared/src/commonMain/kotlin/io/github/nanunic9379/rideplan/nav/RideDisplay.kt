@@ -482,6 +482,9 @@ internal fun GpsLostPill(session: NavigationSession, snapshot: CockpitSnapshot, 
     }
 }
 
+/** Extra room between the landscape chips and the screen edge, on top of the window insets. */
+private val LandscapeEdge = 8.dp
+
 /**
  * The Ride Display layer over the map (#638): the four slots of [layout] on the two edges, "Change"
  * and "Menu" at the bottom (#641). Nothing in the middle: the map, the route and the arrow stay
@@ -509,6 +512,8 @@ fun BoxScope.RideDisplayLayer(
     onReport: (() -> Unit)? = null,
     /** False until the position is known: the button is there but cannot save a report from nowhere. */
     reportEnabled: Boolean = true,
+    /** Landscape only: how far down the turn banner reaches, so the chips never cover the next turn. */
+    topInset: androidx.compose.ui.unit.Dp = 80.dp,
 ) {
     val covered = RideLayouts.covered(layout)
     val limitPlaced = RideDisplayItem.SPEED_LIMIT in layout.items
@@ -540,19 +545,19 @@ fun BoxScope.RideDisplayLayer(
     if (landscape) {
         // The design's landscape (844 x 390): the left slots under the banner and at the bottom, the
         // right ones stacked under the banner; the buttons at the bottom right. The middle, where the road climbs, stays free.
-        Column(Modifier.align(Alignment.TopStart).padding(top = 80.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.align(Alignment.TopStart).padding(start = LandscapeEdge, top = topInset + 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Slot(RideSlot.TOP_START)
-            // As in the design, the limit sign sits apart from the speed here, unless a slot holds it.
+        }
+        // The limit sign sits beside the speed, at the bottom: under the top chip it would cover the speed on a short screen.
+        Row(Modifier.align(Alignment.BottomStart).padding(start = LandscapeEdge, bottom = LandscapeEdge), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+            Slot(RideSlot.BOTTOM_START)
             if (!limitPlaced && RideDisplayItem.SPEED in layout.items) SpeedLimit(snapshot, 70.dp)
         }
-        Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Slot(RideSlot.BOTTOM_START)
-        }
-        Column(Modifier.align(Alignment.TopEnd).padding(top = 80.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+        Column(Modifier.align(Alignment.TopEnd).padding(end = LandscapeEdge, top = topInset + 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
             Slot(RideSlot.TOP_END)
             Slot(RideSlot.BOTTOM_END)
         }
-        Column(Modifier.align(Alignment.BottomEnd), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+        Column(Modifier.align(Alignment.BottomEnd).padding(end = LandscapeEdge, bottom = LandscapeEdge), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
             if (onRecenter != null) {
                 Button(onClick = onRecenter, Modifier.heightIn(min = RideTouch), shape = Radius.Card) {
                     Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
