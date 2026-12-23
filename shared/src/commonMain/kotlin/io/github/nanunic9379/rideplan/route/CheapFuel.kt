@@ -74,13 +74,16 @@ object CheapFuel {
         return FuelPlanner.suggest(pricing.priced, totalKm, alongKm, rangeLeftKm, FuelPlanner.safeRangeKm(fullRangeKm), kmPerLitre)
     }
 
-    /** The next stop of [suggestion] ahead of the rider, within [HINT_AHEAD_KM], and not one the rider dismissed. */
-    fun hint(suggestion: FuelSuggestion?, alongKm: Double, dismissed: Set<Int>): PlannedStop? {
+    /**
+     * The next stop of [suggestion] ahead of the rider that lies in the reserve window (#743): from
+     * [FuelReservePoints.WINDOW_KM] before the reserve point at [reserveAlongKm] onwards (a stop beyond the point is
+     * the plan's own choice, still within the range). Nothing earlier: with fuel to spare no station is proposed.
+     */
+    fun hint(suggestion: FuelSuggestion?, alongKm: Double, dismissed: Set<Int>, reserveAlongKm: Double): PlannedStop? {
         val stop = suggestion?.plan?.stops?.firstOrNull { it.at.km > alongKm + PASSED_KM } ?: return null
-        if (stop.at.km - alongKm > HINT_AHEAD_KM || stop.at.price.id in dismissed) return null
+        if (stop.at.km < reserveAlongKm - FuelReservePoints.WINDOW_KM || stop.at.price.id in dismissed) return null
         return stop
     }
 
-    const val HINT_AHEAD_KM = 60.0
     private const val PASSED_KM = 0.2
 }

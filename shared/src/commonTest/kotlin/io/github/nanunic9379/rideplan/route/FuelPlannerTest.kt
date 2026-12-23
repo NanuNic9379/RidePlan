@@ -203,12 +203,12 @@ class CheapFuelTest {
         val pricing = CheapFuel.of(line, total, listOf(a, b), ready(price(a, 1, 1.60), price(b, 2, 2.20)), "2026-12-22", 250.0, 20.0)
         val s = pricing.suggestion
         // From the start: the stop at 100 km is 100 km away, beyond the hint distance.
-        assertNull(CheapFuel.hint(s, 0.0, emptySet()))
-        val stop = assertNotNull(CheapFuel.hint(s, 60.0, emptySet()))
+        assertNull(CheapFuel.hint(s, 0.0, emptySet(), reserveAlongKm = 200.0))
+        val stop = assertNotNull(CheapFuel.hint(s, 60.0, emptySet(), reserveAlongKm = 0.0))
         assertEquals(1, stop.at.price.id)
-        assertNull(CheapFuel.hint(s, 60.0, setOf(1)))
+        assertNull(CheapFuel.hint(s, 60.0, setOf(1), reserveAlongKm = 0.0))
         // Passed: no hint for a stop behind the rider.
-        assertTrue(CheapFuel.hint(s, 101.0, emptySet())?.at?.price?.id != 1)
+        assertTrue(CheapFuel.hint(s, 101.0, emptySet(), reserveAlongKm = 0.0)?.at?.price?.id != 1)
     }
 
     @Test

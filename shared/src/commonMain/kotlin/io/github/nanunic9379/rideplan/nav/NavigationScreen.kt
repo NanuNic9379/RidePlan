@@ -472,7 +472,10 @@ fun NavigationScreen(
         else withContext(Dispatchers.Default) { io.github.nanunic9379.rideplan.route.CheapFuel.from(pricing, routeIndex.lengthKm, along / 1000, left, range, kmpl) }
     }
     val cheapHint = (update?.alongM ?: 0.0).let { along ->
-        io.github.nanunic9379.rideplan.route.CheapFuel.hint(cheapSuggestion, along / 1000, dismissedCheap.toSet())
+        io.github.nanunic9379.rideplan.route.CheapFuel.hint(
+            cheapSuggestion, along / 1000, dismissedCheap.toSet(),
+            io.github.nanunic9379.rideplan.route.FuelModel.reserveAlongKm(fuelBike, along / 1000, session.rangeLeftKm ?: return@let null),
+        )
             ?.let { CheapFuelHint(it, cheapSuggestion?.savingEur ?: 0.0) }
     }
     val nextFuel = fuelStops?.firstOrNull { it.km * 1000 > (session.update?.alongM ?: 0.0) + 100 }

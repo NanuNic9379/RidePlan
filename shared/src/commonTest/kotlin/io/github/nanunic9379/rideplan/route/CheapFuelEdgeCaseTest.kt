@@ -65,7 +65,7 @@ class CheapFuelEdgeCaseTest {
         assertNull(p.cheapest)
         assertNull(p.average)
         assertNull(FuelPlanner.plan(emptyList(), 300.0, 0.0, safe, safe, kmpl))
-        assertNull(CheapFuel.hint(null, 0.0, emptySet()))
+        assertNull(CheapFuel.hint(null, 0.0, emptySet(), reserveAlongKm = 0.0))
     }
 
     @Test
@@ -152,31 +152,36 @@ class CheapFuelEdgeCaseTest {
     }
 
     @Test
-    fun theHintIsTheNextStopWithinSixtyKm() {
+    fun theHintOnlyShowsInsideTheReserveWindow() {
         val s = suggestion(100.0, 220.0)
-        assertEquals(100.0, assertNotNull(CheapFuel.hint(s, 40.0, emptySet())).at.km)
-        // Exactly at the limit counts, just beyond does not.
-        assertNotNull(CheapFuel.hint(s, 100.0 - CheapFuel.HINT_AHEAD_KM, emptySet()))
-        assertNull(CheapFuel.hint(s, 100.0 - CheapFuel.HINT_AHEAD_KM - 0.1, emptySet()))
+        val w = FuelReservePoints.WINDOW_KM
+        // Reserve at km 110: the stop at 100 is inside the 30 km window, from 80 km on.
+        assertEquals(100.0, assertNotNull(CheapFuel.hint(s, 40.0, emptySet(), reserveAlongKm = 110.0)).at.km)
+        // Plenty of fuel (reserve at km 300): the stop is too early to propose.
+        assertNull(CheapFuel.hint(s, 40.0, emptySet(), reserveAlongKm = 100.0 + w + 0.1))
+        // Exactly at the window edge it counts.
+        assertNotNull(CheapFuel.hint(s, 40.0, emptySet(), reserveAlongKm = 100.0 + w))
+        // Reserve already crossed: the next planned stop shows.
+        assertNotNull(CheapFuel.hint(s, 90.0, emptySet(), reserveAlongKm = 50.0))
     }
 
     @Test
     fun aStopLessThan200mAheadCountsAsPassedAndTheNextOneIsTheHint() {
         val s = suggestion(100.0, 150.0)
-        assertEquals(100.0, assertNotNull(CheapFuel.hint(s, 99.7, emptySet())).at.km)
+        assertEquals(100.0, assertNotNull(CheapFuel.hint(s, 99.7, emptySet(), reserveAlongKm = 0.0)).at.km)
         // 200 m is the margin: at exactly that distance the stop is already behind.
-        assertEquals(150.0, assertNotNull(CheapFuel.hint(s, 99.8, emptySet())).at.km)
-        assertEquals(150.0, assertNotNull(CheapFuel.hint(s, 100.0, emptySet())).at.km)
-        assertEquals(150.0, assertNotNull(CheapFuel.hint(s, 110.0, emptySet())).at.km)
-        assertNull(CheapFuel.hint(s, 151.0, emptySet()))
+        assertEquals(150.0, assertNotNull(CheapFuel.hint(s, 99.8, emptySet(), reserveAlongKm = 0.0)).at.km)
+        assertEquals(150.0, assertNotNull(CheapFuel.hint(s, 100.0, emptySet(), reserveAlongKm = 0.0)).at.km)
+        assertEquals(150.0, assertNotNull(CheapFuel.hint(s, 110.0, emptySet(), reserveAlongKm = 0.0)).at.km)
+        assertNull(CheapFuel.hint(s, 151.0, emptySet(), reserveAlongKm = 0.0))
     }
 
     @Test
     fun aDismissedStopIsNeverTheHintAgain() {
         val s = suggestion(100.0)
         val id = s.plan.stops.single().at.price.id
-        assertNull(CheapFuel.hint(s, 80.0, setOf(id)))
-        assertNotNull(CheapFuel.hint(s, 80.0, setOf(id + 1)))
+        assertNull(CheapFuel.hint(s, 80.0, setOf(id), reserveAlongKm = 0.0))
+        assertNotNull(CheapFuel.hint(s, 80.0, setOf(id + 1), reserveAlongKm = 0.0))
     }
 
     @Test
