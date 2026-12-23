@@ -139,6 +139,8 @@ object UpdateStore {
      * has been seen, then Stable.
      */
     fun channel(context: Context): UpdateChannel {
+        // Channels off: everyone follows the Release marked "latest", nothing is stored.
+        if (!UpdateChannels.ENABLED) return UpdateChannel.STABLE
         val prefs = preferences(context)
         val origin = prefs.getString("origin", null)?.let { runCatching { InstallOrigin.valueOf(it) }.getOrNull() } ?: run {
             // Never updated since install: a new rider. Recorded now, because later updates would look like "existing".

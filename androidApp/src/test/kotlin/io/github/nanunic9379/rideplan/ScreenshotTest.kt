@@ -477,6 +477,9 @@ abstract class ScreenshotCases {
     fun bikeHistory() = variants("bike-history") { io.github.nanunic9379.rideplan.personal.BikeHistoryPreview() }
 
     @Test
+    fun bikeHistoryExport() = variants("bike-history-export") { io.github.nanunic9379.rideplan.personal.BikeHistoryExportPreview() }
+
+    @Test
     fun officialCheck() = variants("official-check") { io.github.nanunic9379.rideplan.personal.OfficialCheckPreview() }
 
     @Test

@@ -449,8 +449,8 @@ internal fun RoadNotesLayers(ride: Ride, notes: NotesOnRide?) {
         source = camSource,
         iconImage = image(rememberVectorPainter(AppIcons.SpeedCameraMarker), size = DpSize(36.dp, 44.dp)),
         iconAnchor = const(SymbolAnchor.Bottom),
-        iconAllowOverlap = const(true),
-        iconIgnorePlacement = const(true),
+        // Cameras along a long ride would pile on the line: only from a readable zoom, thinned by collision.
+        minZoom = io.github.nanunic9379.rideplan.ROUTE_MARKER_MIN_ZOOM,
     )
 }
 

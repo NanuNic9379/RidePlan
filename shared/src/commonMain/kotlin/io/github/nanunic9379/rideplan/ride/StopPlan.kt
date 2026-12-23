@@ -121,13 +121,6 @@ data class Timetable(
         /** When the group leaves after a night at an overnight stop: 09:00 of the next day. */
         const val DAY_START_MIN = 9 * 60
 
-        /** The first [dayStart] after [minutes]: the next morning, also when the night runs past midnight. */
-        private fun nextMorning(minutes: Double, dayStart: Int): Double {
-            val day = StopPlan.MINUTES_PER_DAY
-            val sameDay = kotlin.math.floor(minutes / day) * day + dayStart
-            return if (sameDay > minutes) sameDay else sameDay + day
-        }
-
         /**
          * [km] and [seconds]: the length and riding time of the whole ride (from the route);
          * without [seconds] the time comes from [ROUGH_KMH].
@@ -149,10 +142,11 @@ data class Timetable(
             val sum = shares.sum()
             // The legs always add up to the riding time shown in the totals.
             val legSeconds = shares.map { if (sum > 0) riding * it / sum else 0.0 }
+            val model = planModel(ride, legSeconds, shares, dayStartMinutes)
             val rows = ArrayList<Row>(stops.size)
             var clock: Double? = null
             stops.forEachIndexed { i, stop ->
-                if (i > 0 && clock != null) clock = clock!! + legSeconds[i - 1] / 60
+                if (i > 0 && clock != null) clock = clock!! + model.ridingSeconds(model.stops[i - 1].alongM, model.stops[i].alongM) / 60
                 val plan = stop.plan
                 val estimate = clock
                 val planned = plan?.time?.let { t -> anchor(t, estimate) }
@@ -168,7 +162,7 @@ data class Timetable(
                     late = late,
                 )
                 // After a night the clock restarts at the next morning's departure, it does not run through the dark.
-                clock = if (leave != null && stop.overnight && i > 0 && i < stops.lastIndex) nextMorning(leave, dayStartMinutes) else leave
+                clock = if (leave != null && stop.overnight && i > 0 && i < stops.lastIndex) TimeModel.nextMorning(leave, dayStartMinutes) else leave
             }
             return Timetable(
                 rows = rows,
@@ -180,6 +174,27 @@ data class Timetable(
                 roughSpeed = seconds == null && timed == null,
                 legTimes = timed != null,
             )
+        }
+
+        /**
+         * The planning side of [TimeModel]: one point per stop of [ride], [legSeconds] of riding between
+         * them and [shares] (leg lengths) as the metres along. The finish is a point too, and the
+         * model's own [TimeModel.stops] are all the stops, so index i is stop i.
+         */
+        fun planModel(ride: Ride, legSeconds: List<Double>, shares: List<Double>, dayStartMinutes: Int = DAY_START_MIN): TimeModel {
+            val stops = ride.stops
+            val along = ArrayList<Double>(stops.size).apply { add(0.0) }
+            for (i in 1 until stops.size) along += along.last() + maxOf(1.0, shares.getOrElse(i - 1) { 0.0 } * 1000.0)
+            var cumulative = 0.0
+            val knots = ArrayList<TimeModel.Knot>(stops.size).apply { add(TimeModel.Knot(0.0, 0.0)) }
+            for (i in 1 until stops.size) {
+                cumulative += legSeconds.getOrElse(i - 1) { 0.0 }
+                knots += TimeModel.Knot(along[i], cumulative)
+            }
+            val points = stops.mapIndexed { i, s ->
+                TimeModel.StopPoint(along[i], s.plan?.pauseMinutes ?: 0, s.overnight && i > 0 && i < stops.lastIndex)
+            }
+            return TimeModel(knots, points, dayStartMinutes)
         }
 
         /**

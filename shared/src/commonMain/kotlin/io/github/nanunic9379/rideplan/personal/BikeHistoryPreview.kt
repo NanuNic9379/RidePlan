@@ -53,7 +53,7 @@ private fun store() = ProfileStore(read = { null }, write = {}, now = { NOW }).a
 fun BikeHistoryPreview() {
     val store = remember { store() }
     val rides = remember { RideScreenState() }
-    BikeHistoryPage(store, rides, "v7", "IT", {})
+    BikeHistoryPage(store, rides, "v7", "IT", {}, canExport = true)
 }
 
 /** Writing down an inspection read on the official site, for the screenshot tests. */
@@ -62,4 +62,12 @@ fun OfficialCheckPreview() {
     val store = remember { store() }
     val rides = remember { RideScreenState() }
     OfficialCheckPage(store, rides, "v7", OfficialCheckKind.INSPECTION, "IT", {})
+}
+
+/** The export options of the history PDF, for the screenshot tests. */
+@Composable
+fun BikeHistoryExportPreview() {
+    val store = remember { store() }
+    val rides = remember { RideScreenState() }
+    BikeHistoryExportPage(store, rides, "v7", "IT", BikeHistoryPdfActions(create = { _, _ -> null }, save = {}, share = {}))
 }

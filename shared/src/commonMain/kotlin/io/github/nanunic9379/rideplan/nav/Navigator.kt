@@ -8,6 +8,7 @@ import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stages
 import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.TimeModel
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.route.Maneuver
 import io.github.nanunic9379.rideplan.route.TurnSign
@@ -53,6 +54,35 @@ class NavRoute(val ride: Ride) {
     val canReroute: Boolean get() = ride.route != null && ride.stops.size >= 2
 
     val stops: List<StopMark> = placeStops()
+
+    /**
+     * Time along the line: riding time from the maneuvers (or the route total spread by length),
+     * the pauses of the real stops and the nights. Null for a track without time (GPX).
+     */
+    val time: TimeModel? by lazy { buildTimeModel() }
+
+    private fun buildTimeModel(): TimeModel? {
+        val length = line.length
+        val knots = ArrayList<TimeModel.Knot>()
+        if (maneuvers.isNotEmpty() && maneuvers.any { it.maneuver.seconds > 0 }) {
+            var total = 0.0
+            maneuvers.forEach { m ->
+                knots += TimeModel.Knot(m.along, total)
+                total += m.maneuver.seconds
+            }
+            // Each maneuver's seconds run up to the next maneuver (or the end): the knot there is its end.
+            knots += TimeModel.Knot(maxOf(length, maneuvers.last().along), total)
+        } else {
+            val seconds = ride.route?.seconds ?: return null
+            if (length <= 0) return null
+            knots += TimeModel.Knot(0.0, 0.0)
+            knots += TimeModel.Knot(length, seconds)
+        }
+        val overnight = Stages.overnightIndices(ride).toSet()
+        val points = stops.filter { it.arrival && !it.finish }
+            .map { TimeModel.StopPoint(it.along, it.stop.plan?.pauseMinutes ?: 0, it.index in overnight) }
+        return TimeModel(knots, points)
+    }
 
     private fun placeStops(): List<StopMark> {
         if (ride.stops.size < 2 || line.points.size < 2) return emptyList()
@@ -197,17 +227,28 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
     fun dayEnd(alongM: Double): DayEnd? {
         val overnight = Stages.overnightIndices(route.ride).toSet()
         val mark = route.stops.drop(nextStopIndex).firstOrNull { it.index in overnight } ?: return null
-        val seconds = secondsBetween(alongM, mark.along) ?: return null
-        val pauses = NavEta.pauseMinutes(upcomingStops.filter { it.along < mark.along })
-        return DayEnd(mark, seconds, pauses)
+        val model = route.time ?: return null
+        val seconds = model.ridingSeconds(alongM, mark.along)
+        return DayEnd(mark, seconds, model.pauseMinutes(pauseFloorM(), mark.along))
+    }
+
+    /** Pauses count for the stops not yet passed: those at or after the next stop. */
+    private fun pauseFloorM(): Double = route.stops.getOrNull(nextStopIndex)?.along?.minus(1.0) ?: Double.POSITIVE_INFINITY
+
+    /** Minutes of pause still to take on the way to the finish. */
+    fun pauseMinutesAhead(): Int = route.time?.pauseMinutes(pauseFloorM()) ?: 0
+
+    /**
+     * Time left to the finish from [alongM]: riding time plus the pauses still to take.
+     * The one figure behind the ETA chips, the sunset check and the spoken "how far".
+     */
+    fun etaSecondsToFinish(alongM: Double): Double? {
+        val model = route.time ?: return null
+        return model.etaSeconds(alongM, route.line.length, pauseFloorM())
     }
 
     /** Riding time from [fromM] to [toM] along the route, null when the route has no time (#107). */
-    fun secondsBetween(fromM: Double, toM: Double): Double? {
-        val a = remainingSeconds(fromM) ?: return null
-        val b = remainingSeconds(toM) ?: return null
-        return (a - b).coerceAtLeast(0.0)
-    }
+    fun secondsBetween(fromM: Double, toM: Double): Double? = route.time?.ridingSeconds(fromM, toM)
 
     /** Mark the next stop as passed, for tracks that cannot be recalculated on the phone. */
     fun skipNextStop(): StopMark? {
@@ -404,23 +445,8 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
     }
 
     private fun remainingSeconds(at: Double): Double? {
-        val ms = route.maneuvers
-        if (ms.isNotEmpty() && ms.any { it.maneuver.seconds > 0 }) {
-            var total = 0.0
-            for ((i, m) in ms.withIndex()) {
-                val end = ms.getOrNull(i + 1)?.along ?: route.line.length
-                val len = end - m.along
-                when {
-                    end <= at -> Unit
-                    m.along >= at -> total += m.maneuver.seconds
-                    len > 0 -> total += m.maneuver.seconds * (end - at) / len
-                }
-            }
-            return total
-        }
-        val seconds = route.ride.route?.seconds ?: return null
-        val length = route.line.length
-        return if (length > 0) seconds * (length - at).coerceAtLeast(0.0) / length else null
+        val model = route.time ?: return null
+        return model.ridingSeconds(at, route.line.length)
     }
 
     companion object {

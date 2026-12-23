@@ -872,7 +872,7 @@ class NavigationSession(
                 else if (mark == null) reply(VoiceReply.NoNextStop)
                 else reply(VoiceReply.NextStop(mark.stop.name, mark.index + 1, (mark.along - u.alongM).coerceAtLeast(0.0), navigator.secondsBetween(u.alongM, mark.along)))
             }
-            VoiceCommand.HOW_FAR -> if (u == null) reply(VoiceReply.NoPosition) else reply(VoiceReply.HowFar(u.remainingM, u.remainingSeconds))
+            VoiceCommand.HOW_FAR -> if (u == null) reply(VoiceReply.NoPosition) else reply(VoiceReply.HowFar(u.remainingM, navigator.etaSecondsToFinish(u.alongM)))
             VoiceCommand.NEAREST_FUEL -> {
                 // Ahead on the road: a station just passed is not worth turning back for.
                 val next = fuelStations.filter { it.km * 1000 > (u?.alongM ?: 0.0) - 50 }.minByOrNull { it.km }

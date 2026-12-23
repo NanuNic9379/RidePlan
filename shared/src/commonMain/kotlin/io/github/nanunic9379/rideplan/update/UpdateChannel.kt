@@ -37,6 +37,12 @@ sealed interface UpdateOutcome {
 
 /** The rules of the two channels, without platform code. */
 object UpdateChannels {
+    /**
+     * Stable and Beta are off until the first Stable release: every build is published as a normal
+     * Release marked "latest", everyone follows it, and the channel choice is hidden.
+     */
+    const val ENABLED: Boolean = false
+
     /** At most one background notification for betas in this time. */
     const val BETA_NOTIFICATION_INTERVAL_MS: Long = 24 * 60 * 60 * 1000L
 

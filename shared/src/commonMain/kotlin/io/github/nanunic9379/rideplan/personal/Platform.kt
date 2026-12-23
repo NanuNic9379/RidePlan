@@ -82,6 +82,8 @@ class PlatformActions(
     val rawRide: RawRideActions? = null,
     /** The PDF report of a ride (#344); null where the platform cannot make one. */
     val rideReport: RideReportActions? = null,
+    /** The PDF of a bike's history; null where the platform cannot make one (the export button is then hidden). */
+    val bikeHistoryPdf: BikeHistoryPdfActions? = null,
     /** Automatic ride detection started by the rider; null when unsupported on this platform. */
     val rideDetection: RideDetectionActions? = null,
     /** The phone can keep the navigation in a small floating window when the app is left (#439). */
@@ -376,6 +378,16 @@ class RawRideActions(
     val share: () -> Unit,
     /** Deletes the kept file and any leftover recording. */
     val delete: () -> Unit,
+)
+
+/** What the platform does with the bike history PDF: it is made on the phone and leaves it only when the rider shares or saves it. */
+class BikeHistoryPdfActions(
+    /** Writes the PDF of [doc] to a private temporary file named [name]; null when it failed. */
+    val create: suspend (doc: io.github.nanunic9379.rideplan.profile.BikeHistoryPdfDoc, name: String) -> ReportFile?,
+    /** The system file picker: the rider chooses where to save it. */
+    val save: (ReportFile) -> Unit,
+    /** Android's share menu: the app the rider chooses can read only this file. */
+    val share: (ReportFile) -> Unit,
 )
 
 /** A ride report made on the phone (#344): a private temporary file until the rider saves or shares it. */
