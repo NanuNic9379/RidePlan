@@ -84,7 +84,13 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import org.maplibre.compose.interaction.ClickEvent
+import org.maplibre.spatialk.geojson.Geometry
+import org.maplibre.spatialk.geojson.Feature
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.maplibre.compose.expressions.dsl.asString
@@ -272,7 +278,8 @@ internal fun friendsJson(friends: List<FriendView>, label: (FriendView) -> Strin
  * they share one, and the nickname under it. Without
  * news for a while the marker fades and its label also says how old it is, so the colour is
  * never the only sign. [detailed] (the ride map): the label always says the last update and the
- * distance from you, see [friendMarkerLabel]. Drawn above the route and the stops.
+ * distance from you, see [friendMarkerLabel]. Drawn above the route and the stops. [onTap] (#863): a tap on a
+ * marker or an area gets that member's id; null leaves the markers without taps.
  */
 @Composable
 fun FriendMarkerLayers(
@@ -283,6 +290,7 @@ fun FriendMarkerLayers(
     cluster: Boolean = false,
     /** The point of a tapped bubble: the caller zooms in on it. */
     onClusterTap: (LatLon) -> Unit = {},
+    onTap: ((String) -> Unit)? = null,
 ) {
     val friends = rememberGlidingFriends(positions, animate = glide && !Motion.reduced)
     val approximateText = stringResource(Res.string.friend_approximate)
@@ -293,14 +301,14 @@ fun FriendMarkerLayers(
     val (areas, exact) = friends.partition { it.approximate }
     val json = remember(exact, labels) { friendsJson(exact) { labels[it.id] ?: it.nickname } }
     val source = if (cluster) rememberGeoJsonSource(GeoJsonData.JsonString(json), FriendClusterOptions) else rememberGeoJsonSource(GeoJsonData.JsonString(json))
-    FriendLayers("friends-fresh", source, stale = false, opacity = 1f)
-    FriendLayers("friends-stale", source, stale = true, opacity = 0.45f)
+    FriendLayers("friends-fresh", source, stale = false, opacity = 1f, onTap)
+    FriendLayers("friends-stale", source, stale = true, opacity = 0.45f, onTap)
     if (cluster) FriendClusterLayers(source, onClusterTap)
     val areaSource = rememberGeoJsonSource(GeoJsonData.JsonString(remember(areas) { friendAreasJson(areas) }))
     val areaLabels = rememberGeoJsonSource(GeoJsonData.JsonString(remember(areas, labels) { friendsJson(areas) { labels[it.id] ?: it.nickname } }))
-    FriendAreaLayers(areaSource, areaLabels)
+    FriendAreaLayers(areaSource, areaLabels, onTap)
     // One small layer per friend with a picture: a handful of riders at most.
-    exact.filter { it.picture != null }.forEach { f -> key(f.id) { FriendPictureLayer(f, source) } }
+    exact.filter { it.picture != null }.forEach { f -> key(f.id) { FriendPictureLayer(f, source, onTap) } }
 }
 
 /**
@@ -360,12 +368,13 @@ internal fun friendAreasJson(areas: List<FriendView>): String {
 }
 
 @Composable
-private fun FriendAreaLayers(areas: GeoJsonSource, labels: GeoJsonSource) {
+private fun FriendAreaLayers(areas: GeoJsonSource, labels: GeoJsonSource, onTap: ((String) -> Unit)?) {
     FillLayer(
         id = "friends-area-fill",
         source = areas,
         color = feature["c"].convertToColor(),
         opacity = const(0.18f),
+        onClick = friendClick(onTap),
     )
     LineLayer(
         id = "friends-area-line",
@@ -389,7 +398,7 @@ private fun FriendAreaLayers(areas: GeoJsonSource, labels: GeoJsonSource) {
 }
 
 @Composable
-private fun FriendPictureLayer(f: FriendView, source: GeoJsonSource) {
+private fun FriendPictureLayer(f: FriendView, source: GeoJsonSource, onTap: ((String) -> Unit)?) {
     val bitmap = rememberPictureBitmap(f.picture) ?: return
     val painter = remember(bitmap) { RoundPicturePainter(bitmap) }
     SymbolLayer(
@@ -398,13 +407,15 @@ private fun FriendPictureLayer(f: FriendView, source: GeoJsonSource) {
         filter = feature["k"] eq const(f.id),
         iconImage = image(painter, size = DpSize(32.dp, 32.dp)),
         iconOpacity = const(if (f.stale) 0.45f else 1f),
+        hitPadding = 12.dp,
+        onClick = friendClick(onTap),
         iconAllowOverlap = const(true),
         iconIgnorePlacement = const(true),
     )
 }
 
 @Composable
-private fun FriendLayers(id: String, source: GeoJsonSource, stale: Boolean, opacity: Float) {
+private fun FriendLayers(id: String, source: GeoJsonSource, stale: Boolean, opacity: Float, onTap: ((String) -> Unit)?) {
     val filter = feature["s"] eq const(if (stale) "1" else "0")
     CircleLayer(
         id = "$id-disc",
@@ -416,6 +427,9 @@ private fun FriendLayers(id: String, source: GeoJsonSource, stale: Boolean, opac
         strokeColor = const(Color.White),
         strokeWidth = const(3.dp),
         strokeOpacity = const(opacity),
+        // Glove-size: the disc is 26 dp wide, the tap area about 54.
+        hitPadding = 14.dp,
+        onClick = friendClick(onTap),
     )
     SymbolLayer(
         id = "$id-initial",
@@ -575,5 +589,13 @@ fun FriendsMapToggle(on: Boolean, riders: Int, onToggle: () -> Unit, modifier: M
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
+    }
+}
+
+/** A tap on a member's marker (#863): the id in its "k" property goes to [onTap]; no handler, no taps. */
+private fun friendClick(onTap: ((String) -> Unit)?): (ClickEvent.(List<Feature<Geometry, JsonObject?>>) -> ClickResult)? = onTap?.let { tap ->
+    { features ->
+        val id = features.firstOrNull()?.properties?.get("k")?.jsonPrimitive?.contentOrNull
+        if (id == null) ClickResult.Pass else { tap(id); ClickResult.Consume }
     }
 }

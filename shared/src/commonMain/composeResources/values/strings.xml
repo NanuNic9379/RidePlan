@@ -3638,6 +3638,17 @@
         <item quantity="other">Left %1$d groups</item>
     </plurals>
     <string name="whats_new_891_groups_leave">Groups: press and hold a group to pick several and leave them together, with Undo right after. The Groups row in You now shows how many groups you have, and the Coming soon row is gone.</string>
+    <!-- Member card on the map (#863) -->
+    <string name="member_card_live">live, seen %1$s</string>
+    <string name="member_card_seen">seen %1$s</string>
+    <string name="member_card_area">approximate area, seen %1$s</string>
+    <string name="member_card_go">Go there</string>
+    <string name="member_card_open_group">Open group</string>
+    <string name="member_card_area_note">Only an approximate area is shared, so the route goes to its centre.</string>
+    <string name="member_details_setting_title">Member details on tap</string>
+    <string name="member_details_setting_help">Tap a group member or a ride friend on the map to see who they are, how fresh their position is and how far, and to plan a way there. Opening it sends nothing to anyone. Off: the markers do nothing when tapped.</string>
+    <string name="settings_syn_member_details">member, friend, marker, tap, details, go there, route to friend, group, card</string>
+    <string name="whats_new_892_member_card">Tap a group member or a friend on the map: a card shows who they are, how fresh their position is and how far, with Go there to plan the way and Open group. Nothing is sent to anyone. Switch it off in Settings, People and privacy, Member details on tap.</string>
     <string name="whats_new_893_zone_area">Private zones: inside one, live sharing now sends only the approximate area (about 5 km, no speed or direction) instead of nothing, and you stay on your friends’ map. You can still choose to send nothing, in You, Private zones.</string>
     <string name="zone_share_title">In a private zone</string>
     <string name="zone_share_area">Send the approximate area</string>

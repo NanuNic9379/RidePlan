@@ -85,6 +85,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_887_ride_plan_days
 import io.github.nanunic9379.rideplan.resources.whats_new_888_music_bubble
 import io.github.nanunic9379.rideplan.resources.whats_new_889_groups
 import io.github.nanunic9379.rideplan.resources.whats_new_891_groups_leave
+import io.github.nanunic9379.rideplan.resources.whats_new_892_member_card
 import io.github.nanunic9379.rideplan.resources.whats_new_893_zone_area
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
@@ -597,6 +598,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             891,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_891_groups_leave)),
+        ),
+        // Tap a group member or a ride friend on the map: who they are, how fresh and how far, Go there and Open group (#863).
+        WhatsNewRelease(
+            892,
+            listOf(Highlight(AppIcons.Group, Res.string.whats_new_892_member_card)),
         ),
         // Inside a private zone live sharing sends the approximate area instead of nothing; a setting turns it back to nothing (#866).
         WhatsNewRelease(
