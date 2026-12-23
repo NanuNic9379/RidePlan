@@ -205,8 +205,35 @@ jobs:
           cat notes.md
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      # The attestation shares the repository's hourly API quota with the routing builds, which
+      # can use it up. It is retried twice, 5 and 10 minutes later, before the job fails: a
+      # Release is never published without its provenance.
       - name: Attest build provenance of the APKs
+        id: attest1
         if: steps.key.outputs.ok == 'true'
+        continue-on-error: true
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/*.apk
+
+      - name: Wait before the second attestation attempt
+        if: steps.key.outputs.ok == 'true' && steps.attest1.outcome == 'failure'
+        run: sleep 300
+
+      - name: Attest build provenance of the APKs (second attempt)
+        id: attest2
+        if: steps.key.outputs.ok == 'true' && steps.attest1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/*.apk
+
+      - name: Wait before the last attestation attempt
+        if: steps.key.outputs.ok == 'true' && steps.attest2.outcome == 'failure'
+        run: sleep 600
+
+      - name: Attest build provenance of the APKs (last attempt)
+        if: steps.key.outputs.ok == 'true' && steps.attest2.outcome == 'failure'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: out/*.apk
@@ -216,12 +243,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.files.outputs.version }}
+        # Retried like the attestation: a partial Release from a failed attempt is removed first.
         run: |
-          gh release create "v$VERSION" out/*.apk out/SHA256SUMS.txt out/rideplan-update.json \
-            --target "$GITHUB_SHA" \
-            --title "RidePlan $VERSION (beta)" \
-            --notes-file notes.md \
-            --latest
+          for wait in 0 300 600; do
+            sleep "$wait"
+            if gh release create "v$VERSION" out/*.apk out/SHA256SUMS.txt out/rideplan-update.json \
+              --target "$GITHUB_SHA" \
+              --title "RidePlan $VERSION (beta)" \
+              --notes-file notes.md \
+              --latest; then
+              exit 0
+            fi
+            gh release delete "v$VERSION" --yes --cleanup-tag || true
+          done
+          exit 1
 
       # Keep the last KEEP_RELEASES app Releases (#182). Only tags matching ^v0\.M\.\d+$ are
       # ever candidates (data/release_notes.py), so routing-* Releases and tags and every Stable
