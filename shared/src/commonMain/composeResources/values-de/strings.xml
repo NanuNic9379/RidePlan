@@ -139,7 +139,10 @@
     <string name="route_err_checksum">Die heruntergeladenen Daten stimmen nicht mit den veröffentlichten überein und wurden gelöscht.</string>
     <string name="route_err_no_space">Auf dem Telefon ist nicht genug Speicher frei.</string>
     <string name="route_err_no_route">Keine Straße zwischen diesen Stopps gefunden.</string>
-    <string name="route_err_engine">Die Routen-Engine wurde angehalten: %1$s</string>
+    <string name="route_err_engine">Die Routen-Engine wurde angehalten. Versuche es erneut; falls es weiter passiert, starte die App neu.</string>
+    <string name="route_err_engine_stops">Diese Fahrt hat mehr Stopps, als auf einmal berechnet werden können. Entferne ein paar Stopps oder teile sie in zwei Fahrten.</string>
+    <string name="route_err_engine_long">Diese Fahrt ist zu lang, um sie auf einmal zu berechnen. Teile sie in kürzere Fahrten.</string>
+    <string name="route_err_engine_avoid">Es gibt zu viele oder zu große Bereiche zum Vermeiden. Entferne einige und versuche es erneut.</string>
     <string name="region_it_nord_ovest">Nordwestitalien</string>
     <string name="region_it_nord_est">Nordostitalien</string>
     <string name="region_it_centro">Mittelitalien</string>

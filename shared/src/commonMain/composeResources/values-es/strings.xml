@@ -139,7 +139,10 @@
     <string name="route_err_checksum">Los datos descargados no coinciden con los publicados: se han borrado.</string>
     <string name="route_err_no_space">No hay suficiente espacio libre en el teléfono.</string>
     <string name="route_err_no_route">No se encontró ninguna carretera entre estas paradas.</string>
-    <string name="route_err_engine">El motor de rutas se detuvo: %1$s</string>
+    <string name="route_err_engine">El motor de rutas se detuvo. Inténtalo de nuevo; si sigue pasando, reinicia la app.</string>
+    <string name="route_err_engine_stops">Este viaje tiene más paradas de las que se pueden calcular a la vez. Quita algunas o divídelo en dos viajes.</string>
+    <string name="route_err_engine_long">Este viaje es demasiado largo para calcularlo de una vez. Divídelo en viajes más cortos.</string>
+    <string name="route_err_engine_avoid">Hay demasiadas zonas que evitar, o son demasiado grandes. Quita algunas e inténtalo de nuevo.</string>
     <string name="region_it_nord_ovest">el noroeste de Italia</string>
     <string name="region_it_nord_est">el noreste de Italia</string>
     <string name="region_it_centro">el centro de Italia</string>

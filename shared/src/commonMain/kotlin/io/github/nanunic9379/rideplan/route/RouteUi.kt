@@ -65,6 +65,9 @@ import io.github.nanunic9379.rideplan.resources.route_downloading
 import io.github.nanunic9379.rideplan.resources.route_auto_fetching
 import io.github.nanunic9379.rideplan.resources.route_err_checksum
 import io.github.nanunic9379.rideplan.resources.route_err_engine
+import io.github.nanunic9379.rideplan.resources.route_err_engine_avoid
+import io.github.nanunic9379.rideplan.resources.route_err_engine_long
+import io.github.nanunic9379.rideplan.resources.route_err_engine_stops
 import io.github.nanunic9379.rideplan.resources.route_err_wifi
 import io.github.nanunic9379.rideplan.resources.route_area_no_space
 import io.github.nanunic9379.rideplan.resources.route_area_on_phone
@@ -498,7 +501,14 @@ internal fun failureText(state: RouteState.Failed): String = when (state.error) 
     RouteError.CHECKSUM -> stringResource(Res.string.route_err_checksum)
     RouteError.NO_SPACE -> stringResource(Res.string.route_err_no_space)
     RouteError.NO_ROUTE -> stringResource(Res.string.route_err_no_route)
-    RouteError.ENGINE -> stringResource(Res.string.route_err_engine, state.detail ?: "?")
+    // The engine's own text (state.detail) is for logs only, never shown (#843).
+    RouteError.ENGINE -> when (EngineFailure.of(state.detail)) {
+        EngineFailure.TOO_MANY_STOPS -> stringResource(Res.string.route_err_engine_stops)
+        EngineFailure.TOO_LONG -> stringResource(Res.string.route_err_engine_long)
+        EngineFailure.TOO_MANY_AVOIDS -> stringResource(Res.string.route_err_engine_avoid)
+        EngineFailure.NO_ROAD -> stringResource(Res.string.route_err_no_route)
+        EngineFailure.GENERIC -> stringResource(Res.string.route_err_engine)
+    }
     RouteError.WIFI_ONLY -> stringResource(Res.string.route_err_wifi)
 }
 
