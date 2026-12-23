@@ -18,7 +18,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
@@ -28,6 +27,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -128,6 +128,26 @@ fun OpeningIntro(onFinished: () -> Unit, modifier: Modifier = Modifier) {
         }
         finish()
     }
+    val description = stringResource(Res.string.opening_intro_description)
+    val skipLabel = stringResource(Res.string.opening_intro_skip)
+    val skip = {
+        if (skipFrom.isNaN() && t < IntroFrame.FADE_START) skipFrom = t
+    }
+    OpeningIntroScene(
+        t,
+        modifier
+            .semantics {
+                contentDescription = description
+                // A screen reader user is never kept here: the action ends it at once.
+                onClick(skipLabel) { finish(); true }
+            }
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = skip),
+    )
+}
+
+/** One frame of the opening animation, [t] seconds in: the whole scene, with no clock and no input. */
+@Composable
+fun OpeningIntroScene(t: Double, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
     val wordStyle = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Bold, color = IntroColors.Ink)
     val paths = remember {
@@ -143,21 +163,7 @@ fun OpeningIntro(onFinished: () -> Unit, modifier: Modifier = Modifier) {
             val roadCentreLength = PathMeasure().apply { setPath(roadCentre, false) }.length
         }
     }
-    val description = stringResource(Res.string.opening_intro_description)
-    val skipLabel = stringResource(Res.string.opening_intro_skip)
-    val skip = {
-        if (skipFrom.isNaN() && t < IntroFrame.FADE_START) skipFrom = t
-    }
-    Canvas(
-        modifier
-            .fillMaxSize()
-            .semantics {
-                contentDescription = description
-                // A screen reader user is never kept here: the action ends it at once.
-                onClick(skipLabel) { finish(); true }
-            }
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = skip),
-    ) {
+    Canvas(modifier.fillMaxSize()) {
         val f = IntroFrame(t)
         val s = IntroLogo.fit(size.width.toDouble(), size.height.toDouble()).toFloat()
         val anchor = IntroLogo.anchor
@@ -223,19 +229,24 @@ private fun DrawScope.drawLogo(f: IntroFrame, shell: Path, visor: Path, road: Pa
         rotate(f.nod.toFloat(), Offset(IntroLogo.NOD_X.toFloat(), IntroLogo.NOD_Y.toFloat()))
     }) {
         drawPath(shell, IntroColors.Ink)
-        rotate(f.visor.toFloat(), Offset(IntroLogo.VISOR_X.toFloat(), IntroLogo.VISOR_Y.toFloat())) { drawPath(visor, IntroColors.Visor) }
-        val gradient = Brush.linearGradient(listOf(IntroColors.Amber, IntroColors.Orange), Offset(0f, 0f), Offset(0f, 108f))
-        when {
-            f.logoRoad >= 1 -> drawPath(road, gradient)
-            f.logoRoad > 0 -> {
-                // The road appears along its centre line, from the bottom up to the pin.
-                val drawn = Path()
-                PathMeasure().apply { setPath(roadCentre, false) }.getSegment(0f, roadCentreLength * f.logoRoad.toFloat(), drawn, true)
-                val canvas = drawContext.canvas
-                canvas.saveLayer(Rect(0f, 0f, 108f, 108f), Paint())
-                drawPath(road, gradient)
-                drawPath(drawn, Color.White, style = Stroke(9f, cap = StrokeCap.Butt, join = StrokeJoin.Round), blendMode = BlendMode.DstIn)
-                canvas.restore()
+        // The visor and the road are cut out of the shell: while the helmet nods and the visor swings
+        // nothing of them may stick out of its outline.
+        clipPath(shell) {
+            rotate(f.visor.toFloat(), Offset(IntroLogo.VISOR_X.toFloat(), IntroLogo.VISOR_Y.toFloat())) { drawPath(visor, IntroColors.Visor) }
+            // The road is the background showing through the helmet, so it takes the background's own flat
+            // orange: a gradient would not follow the nod and would show a seam against the screen.
+            when {
+                f.logoRoad >= 1 -> drawPath(road, IntroColors.Orange)
+                f.logoRoad > 0 -> {
+                    // The road appears along its centre line, from the bottom up to the pin.
+                    val drawn = Path()
+                    PathMeasure().apply { setPath(roadCentre, false) }.getSegment(0f, roadCentreLength * f.logoRoad.toFloat(), drawn, true)
+                    val canvas = drawContext.canvas
+                    canvas.saveLayer(Rect(0f, 0f, 108f, 108f), Paint())
+                    drawPath(road, IntroColors.Orange)
+                    drawPath(drawn, Color.White, style = Stroke(9f, cap = StrokeCap.Butt, join = StrokeJoin.Round), blendMode = BlendMode.DstIn)
+                    canvas.restore()
+                }
             }
         }
         if (f.pinAlpha > 0) layer(f.pinAlpha.toFloat()) {
