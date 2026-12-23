@@ -284,6 +284,31 @@ abstract class ScreenshotCases {
     @Test
     fun roadConditionUnpavedDetail() = variants("road-condition-unpaved-detail") { RoadConditionUnpavedDetailPreview() }
 
+    // Restricted zones (#287): the tap sheet, a low-emission zone, the honesty sheet, the ride sheet warning, the route option, the map key, the Ride Display alert and the settings group.
+    @Test
+    fun ztlSheet() = variants("ztl-sheet") { io.github.nanunic9379.rideplan.ride.ZtlSheetPreview() }
+
+    @Test
+    fun lezSheet() = variants("lez-sheet") { io.github.nanunic9379.rideplan.ride.LezSheetPreview() }
+
+    @Test
+    fun ztlTrust() = variants("ztl-trust") { io.github.nanunic9379.rideplan.ride.ZtlTrustPreview() }
+
+    @Test
+    fun ztlWarning() = variants("ztl-warning") { io.github.nanunic9379.rideplan.ride.ZtlWarningPreview() }
+
+    @Test
+    fun ztlOptions() = variants("ztl-options") { io.github.nanunic9379.rideplan.ride.ZtlOptionsPreview() }
+
+    @Test
+    fun ztlLegend() = variants("ztl-legend") { io.github.nanunic9379.rideplan.ride.ZtlLegendPreview() }
+
+    @Test
+    fun ztlAlert() = variants("ztl-alert") { io.github.nanunic9379.rideplan.nav.ZtlAlertPreview() }
+
+    @Test
+    fun ztlSettings() = variants("ztl-settings") { io.github.nanunic9379.rideplan.personal.ZtlSettingsPreview() }
+
     @Test
     fun areasDownload() = variants("areas-download") { AreasDownloadPreview() }
 

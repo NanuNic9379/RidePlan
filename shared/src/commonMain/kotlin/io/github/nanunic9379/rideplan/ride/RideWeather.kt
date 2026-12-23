@@ -142,10 +142,14 @@ object RideWeather {
      * The points to ask about: one per stop of the sheet with a time, at its arrival (the start
      * at its departure), rounded. [midnightMillis]: the phone's midnight of the ride day; times
      * past midnight belong to the next days. At most [MAX_POINTS], start and finish always kept.
+     *
+     * A stop inside a private zone of [zones] is not asked about: even rounded to the grid, the
+     * point would tell Open-Meteo where the rider lives. Its row simply has no forecast.
      */
-    fun samples(table: Timetable, stops: List<Stop>, midnightMillis: Long): List<Sample> {
+    fun samples(table: Timetable, stops: List<Stop>, midnightMillis: Long, zones: List<PrivateZone>): List<Sample> {
         val all = table.rows.mapNotNull { row ->
             val stop = stops.getOrNull(row.index) ?: return@mapNotNull null
+            if (zones.any { it.contains(stop.point) }) return@mapNotNull null
             if (!shownOnSheet(row.index, stops.size, stop)) return@mapNotNull null
             val minutes = (if (row.index == 0) row.departure ?: row.arrival else row.arrival) ?: return@mapNotNull null
             val ends = row.index == 0 || row.index == stops.lastIndex

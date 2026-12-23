@@ -57,9 +57,14 @@ multipolygon and one a `type=site` (no area: ignored). About 40 carry `vehicle` 
   "traffico limitato" (`*` substring match); `road_notes.py` then keeps only the real zones.
 - The numbers above are from taginfo; the real count of the published file is printed by the
   "Road notes" step of `routing-data.yml` and should be compared after the next data build.
-- Hours are as mapped, often out of date. School holidays, sunrise, week numbers, days of the
-  month, "PH +1 day" and vehicle weights are not understood: the answer is "unknown / may be
-  restricted".
+- Hours are as mapped, often out of date. Sunrise, week numbers, days of the month, "PH +2 days"
+  and vehicle weights are not understood: the answer is "unknown / may be restricted".
+  Read since the checked-rules part: `PH +1 day` and `PH -1 day` (the day after or before a public
+  holiday), hours with `off` (`Mo-Fr 08:00-20:00; Mo-Fr 12:00-14:00 off` cuts the lunch break out)
+  and school holidays `SH`. School holidays differ by region and year and are not known, so a
+  schedule whose answer depends on them says "maybe" on the dates where they can fall (summer
+  6 June to 17 September, 22 December to 7 January, the days around Easter) and "no" on every
+  other date; "maybe" is shown as "may be restricted, check the signs".
 - Public holidays (`PH`) are the Italian national ones, counted on the phone (no download, no
   server): 1 and 6 January, Easter Sunday and Monday, 25 April, 1 May, 2 June, 15 August,
   1 November, 8, 25 and 26 December. A town's own feast (its patron saint) is not known: on that
@@ -103,9 +108,49 @@ multipolygon and one a `type=site` (no area: ignored). About 40 carry `vehicle` 
   (points every 20 m). A zone already named on the route is not said again. All on the phone,
   from the file already downloaded: the position is not sent anywhere.
 
+## Checked city rules, low-emission zones and avoidance (#287, part 3)
+
+Approved on the design canvas of #287 (five decisions).
+
+- **Checked rule per city.** OpenStreetMap does not say whether motorcycles are exempt. The data
+  build can add optional keys to each `ztl` item: `motorcycleRule` and `mopedRule`
+  (`"allowed"`, `"not_allowed"` or `"partial"`), `ruleNote`, `ruleSource` (a link) and
+  `ruleChecked` (a date). All are optional: an older file has none and the app falls back to the
+  mapped tags. A zone whose rule is `allowed` for the rider's bike class is never warned about
+  (no banner, no voice, not avoided); `not_allowed` and `partial` are shown as they are. The rule,
+  its source and its date are shown in the tap sheet, in the ride sheet card and in the alert.
+- **Low-emission zones (ZBE).** An optional top-level `lez` list of `road-notes.json`, with the same
+  geometry as `ztl` (`ring` or `line`), `names` and the raw `tags`. A separate map layer with its
+  own switch (grey outline and a faint fill, from zoom 11) and a tap sheet. Information only:
+  no warning, no avoidance, because the motorcycle rules depend on the Euro class.
+- **Avoidance.** "Restricted zones (ZTL)" in Route options (and the same default in Settings,
+  Riding) is off by default. The first ZTL warning of a ride offers "Always avoid zones in new
+  routes". The routing engine (Valhalla 3.9) does not enforce ZTL hours, so the app does it:
+  route, find the zones on the route that are active or unreadable at the departure and not exempt
+  (`ZtlAvoid.toAvoid`), route again with those areas excluded, at most three times
+  (`ZtlAvoid.around`). If no way around exists the original route is kept and the card says so.
+  The excluded areas are stored in the ride (`avoid`), like the ones of "Route avoiding this zone".
+- **Ride Display alert.** A large distance, the zone, "Active now · Motorcycles: not exempt" and
+  "Check the signs". Only zones that are active or unreadable; exempt zones stay silent. "Reroute
+  around" and "Dismiss" appear only below 20 km/h (or stopped) while the zone is still ahead, and
+  the reroute keeps the zone out of later reroutes of the same ride. "You may be inside a ZTL"
+  is a state of its own.
+- **Moped.** Garage, bike (up to 150 cc): "50 cc moped". The bike then reads `moped` tags and
+  `mopedRule` instead of the motorcycle ones.
+- **Honesty.** The sheet "How much can you trust this?" opens once at the first ZTL warning and
+  from the data line of every ZTL surface and from Settings. "No warning does not mean no zone"
+  must never be removed.
+- **Switches.** Settings, Riding, Restricted zones: show zones on the map, warn in route planning,
+  avoid zones in new routes, warn while riding (distance), show low-emission zones. The map layers
+  sheet carries the zone and low-emission switches and the key to the outlines.
+- **Map look.** A soft fill and an outline that says whether the zone applies at the time of
+  looking: solid = active now, dashed = outside the mapped hours (or open to the bike's class,
+  quieter, no fill), dotted = rules that cannot be read.
+
 ## Tests
 
-`ZtlTest` (schedules, weekdays, midnight, months, unconditional, scheduled, vehicle-specific and
+`ZtlRulesTest` (checked rules, exemptions per vehicle class, optional keys, `lez`, avoidance with a
+fake router) and `ZtlTest` (schedules, weekdays, midnight, months, unconditional, scheduled, vehicle-specific and
 unknown rules, file parsing with and without `ztl`, matching along a ride, avoid polygons,
 `ZtlWatch`, public holidays and Easter, `off` rules, tapping a zone on the map, `ZtlNearbyWatch`
 off the route: ahead only, the set distance, once per zone, inside, open zones, restricted roads)
@@ -113,8 +158,10 @@ and `data/test_pipeline.py` (`test_ztl_lines_and_areas`, `test_ztl_boundary_rela
 
 ## What is left
 
-- Bike profile: motorcycles are assumed; a 50 cc moped class (`moped=*`) is supported by the rule
-  but the garage does not tell mopeds from a 125 yet.
+- The data build that fills `motorcycleRule`, `mopedRule`, `ruleNote`, `ruleSource`, `ruleChecked`
+  and `lez` (`data/road_notes.py`): the app reads them, the hand-checked city table is a separate task.
+- Avoidance while navigating uses only the areas stored in the ride; a new zone met on the way
+  is offered with "Reroute around", not avoided on its own.
 - Local feasts (patron saints) and ZTL hours given as free text.
 - Avoiding ZTLs in the routing engine itself: Valhalla evaluates conditional restrictions only
   with a departure time and a slower algorithm (see [ROUTING.md](ROUTING.md)); today a zone is

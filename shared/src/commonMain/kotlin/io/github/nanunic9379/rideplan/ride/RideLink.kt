@@ -104,6 +104,9 @@ object RideLink {
     /** Longest link payload accepted (base64 characters); a real ride link is far below this. */
     internal const val MAX_PAYLOAD = 2_000_000
 
+    /** A ride link with more stops than this is refused: no real ride has so many, a crafted one could. */
+    internal const val MAX_STOPS = 200
+
     /** Any malformed, truncated or oversized link is [ImportError.LINK_BROKEN]; nothing else escapes. */
     fun decode(link: String): Shared = try {
         decodeChecked(link)
@@ -122,6 +125,7 @@ object RideLink {
         val f = text.split('\n')
         if (f.size < 6 || f[0] != VERSION) throw ImportException(ImportError.LINK_BROKEN)
         val points = runCatching { Polyline.decode(f[3], 5) }.getOrElse { throw ImportException(ImportError.LINK_BROKEN) }
+        if (points.size > MAX_STOPS) throw ImportException(ImportError.LINK_BROKEN)
         val names = f[4].split(SEP)
         val kinds = f.getOrNull(6).orEmpty()
         val plans = parsePlans(f.getOrNull(7).orEmpty())
@@ -360,6 +364,7 @@ object RideLink {
                 "m".takeIf { !o.avoidMotorroads },
                 "c".takeIf { !o.motorwaysByCountry },
                 "z".takeIf { !o.byRideDate },
+                "y".takeIf { o.avoidZtl },
             )
         ).joinToString(",")
 
@@ -375,6 +380,7 @@ object RideLink {
             avoidMotorroads = "m" !in parts,
             motorwaysByCountry = "c" !in parts,
             byRideDate = "z" !in parts,
+            avoidZtl = "y" in parts,
             unpaved = when {
                 "d" in parts -> Unpaved.PREFER
                 "u" in parts -> Unpaved.ALLOW

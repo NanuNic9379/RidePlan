@@ -94,8 +94,7 @@ class ZtlTest {
     fun unknownWhenNothingCanBeRead() {
         assertEquals(ZtlVerdict.UNKNOWN, check(at = tue(9)))
         assertEquals(ZtlVerdict.UNKNOWN, check("description" to "ZTL", at = tue(9)))
-        // School holidays, sunrise, vehicle weights: not guessed.
-        assertEquals(ZtlVerdict.UNKNOWN, check("access:conditional" to "no @ (Mo-Fr 08:00-18:00; SH off)", at = tue(20)))
+        // Sunrise, vehicle weights: not guessed.
         assertEquals(ZtlVerdict.UNKNOWN, check("access:conditional" to "no @ (sunrise-sunset)", at = tue(20)))
         assertEquals(ZtlVerdict.UNKNOWN, check("access" to "yes", "access:conditional" to "no @ (Mo-Fr 08:00-18:00 AND wet)", at = tue(20)))
         assertEquals(ZtlVerdict.UNKNOWN, check("access:conditional" to "no @ (May 1-May 20)", at = tue(20)))
@@ -344,11 +343,132 @@ class ZtlTest {
 
     @Test
     fun holidayFormsNotUnderstood() {
-        assertNull(ZtlSchedule.parse("PH +1 day 08:00-20:00"))
-        assertNull(ZtlSchedule.parse("Mo-Fr 08:00-18:00; SH off"))
         assertNull(ZtlSchedule.parse("Mo-Fr off 08:00-10:00"))
         assertNull(ZtlSchedule.parse("off"))
         assertNull(ZtlSchedule.parse("PHX 08:00-10:00"))
+        assertNull(ZtlSchedule.parse("SHX off"))
+        // Only the day before and the day after a holiday are known.
+        assertNull(ZtlSchedule.parse("PH +2 days off"))
+    }
+
+    // --- rule forms that used to read as unknown (#287): SH, PH +1 day, hours with off ---
+
+    /** Tuesday in July: school holidays may fall here. */
+    private fun julyTue(h: Int) = ZtlTime(7, 2, h * 60, schoolHolidayMaybe = true)
+
+    @Test
+    fun schoolHolidaysAreReadAndDependOnTheDate() {
+        val s = ZtlSchedule.parse("Mo-Fr 08:00-18:00; SH off")!!
+        // Outside the weeks where school holidays can fall, the SH rule changes nothing.
+        assertEquals(ZtlSchedule.Match.YES, s.state(tue(9)))
+        assertEquals(ZtlSchedule.Match.NO, s.state(tue(20)))
+        // In July the answer depends on the school calendar of the region: maybe.
+        assertEquals(ZtlSchedule.Match.MAYBE, s.state(julyTue(9)))
+        assertTrue(!s.matches(julyTue(9)))
+        // Outside the hours it is "no" whatever the calendar says.
+        assertEquals(ZtlSchedule.Match.NO, s.state(julyTue(20)))
+        val tags = arrayOf("access:conditional" to "no @ (Mo-Fr 08:00-18:00; SH off)")
+        assertEquals(ZtlVerdict.ACTIVE, check(*tags, at = tue(9)))
+        assertEquals(ZtlVerdict.OUTSIDE_HOURS, check(*tags, at = tue(20)))
+        assertEquals(ZtlVerdict.UNKNOWN, check(*tags, at = julyTue(9)))
+        assertEquals(ZtlVerdict.OUTSIDE_HOURS, check(*tags, at = julyTue(20)))
+    }
+
+    @Test
+    fun schoolHolidayOnlyRestriction() {
+        // "Restricted only in school time": SH rules replace the ordinary ones on those days.
+        val s = ZtlSchedule.parse("Mo-Fr 07:30-14:00; SH off")!!
+        assertEquals(ZtlSchedule.Match.MAYBE, s.state(julyTue(9)))
+        val onlyHolidays = ZtlSchedule.parse("SH 10:00-12:00")!!
+        assertEquals(ZtlSchedule.Match.NO, onlyHolidays.state(tue(11)))
+        assertEquals(ZtlSchedule.Match.MAYBE, onlyHolidays.state(julyTue(11)))
+    }
+
+    @Test
+    fun schoolHolidayWindowsAreConservative() {
+        assertTrue(ItalianHolidays.mayBeSchoolHoliday(day(2026, 7, 14)))
+        assertTrue(ItalianHolidays.mayBeSchoolHoliday(day(2026, 12, 28)))
+        assertTrue(ItalianHolidays.mayBeSchoolHoliday(day(2026, 1, 3)))
+        assertTrue(ItalianHolidays.mayBeSchoolHoliday(day(2026, 4, 2)))
+        assertTrue(!ItalianHolidays.mayBeSchoolHoliday(day(2026, 5, 12)))
+        assertTrue(!ItalianHolidays.mayBeSchoolHoliday(day(2026, 10, 20)))
+        assertTrue(ZtlTime.of(day(2026, 7, 14) * 86_400_000L, 600).schoolHolidayMaybe)
+        assertTrue(!ZtlTime.of(day(2026, 5, 12) * 86_400_000L, 600).schoolHolidayMaybe)
+    }
+
+    @Test
+    fun dayAfterAHolidayIsRead() {
+        val s = ZtlSchedule.parse("Mo-Fr 08:00-18:00; PH +1 day off")!!
+        assertTrue(s.matches(tue(10)))
+        assertTrue(!s.matches(tue(10).copy(previousHoliday = true)))
+        assertTrue(!s.matches(sun(10)))
+        // A restriction on the day after a holiday.
+        val only = ZtlSchedule.parse("PH +1 day 08:00-20:00")!!
+        assertTrue(only.matches(tue(10).copy(previousHoliday = true)))
+        assertTrue(!only.matches(tue(10)))
+        // The day before.
+        val before = ZtlSchedule.parse("PH -1 day 08:00-20:00")!!
+        assertTrue(before.matches(tue(10).copy(nextHoliday = true)))
+        assertTrue(!before.matches(tue(10)))
+        val tags = arrayOf("access:conditional" to "no @ (Mo-Fr 08:00-18:00; PH +1 day off)")
+        assertEquals(ZtlVerdict.ACTIVE, check(*tags, at = tue(10)))
+        assertEquals(ZtlVerdict.OUTSIDE_HOURS, check(*tags, at = tue(10).copy(previousHoliday = true)))
+        assertEquals(ZtlVerdict.ACTIVE, check(*tags, at = tue(10).copy(holiday = true)))
+    }
+
+    @Test
+    fun dayAfterAHolidayKnowsTheCalendar() {
+        val s = ZtlSchedule.parse("Mo-Sa 08:00-20:00; PH +1 day off")!!
+        // Monday 6 April 2026 is Easter Monday: Tuesday 7 April is the day after a holiday.
+        val tuesday = ZtlTime.of(day(2026, 4, 7) * 86_400_000L, 600)
+        assertTrue(tuesday.previousHoliday)
+        assertTrue(!s.matches(tuesday))
+        val nextWeek = ZtlTime.of(day(2026, 4, 14) * 86_400_000L, 600)
+        assertTrue(s.matches(nextWeek))
+        // The day before Christmas Day: 24 December 2026.
+        val eve = ZtlTime.of(day(2026, 12, 24) * 86_400_000L, 600)
+        assertTrue(eve.nextHoliday)
+        assertTrue(!ZtlTime.of(day(2026, 12, 23) * 86_400_000L, 600).nextHoliday)
+    }
+
+    @Test
+    fun nightSpanSeesTheHolidayOfThePreviousDay() {
+        val s = ZtlSchedule.parse("Mo-Sa 22:00-06:00; PH +1 day off")!!
+        // At 02:00 on Tuesday the span started on Monday evening; Monday was itself the day after a holiday.
+        assertTrue(!s.matches(tue(2).copy(holidayTwoBefore = true)))
+        assertTrue(s.matches(tue(2)))
+    }
+
+    @Test
+    fun hoursWithOffCutThemOutOfTheDay() {
+        val s = ZtlSchedule.parse("Mo-Fr 08:00-20:00; Mo-Fr 12:00-14:00 off")!!
+        assertTrue(s.matches(tue(9)))
+        assertTrue(!s.matches(tue(12)))
+        assertTrue(!s.matches(tue(13, 59)))
+        assertTrue(s.matches(tue(14)))
+        assertTrue(s.matches(tue(19, 59)))
+        assertTrue(!s.matches(tue(20)))
+        assertTrue(!s.matches(sat(9)))
+        val tags = arrayOf("access" to "yes", "access:conditional" to "no @ (Mo-Fr 08:00-20:00; Mo-Fr 12:00-14:00 off)")
+        assertEquals(ZtlVerdict.ACTIVE, check(*tags, at = tue(10)))
+        assertEquals(ZtlVerdict.OUTSIDE_HOURS, check(*tags, at = tue(13)))
+    }
+
+    @Test
+    fun hoursWithOffForHolidaysAndNights() {
+        val s = ZtlSchedule.parse("Mo-Su 00:00-24:00; PH 10:00-12:00 off")!!
+        assertTrue(s.matches(tue(9).copy(holiday = true)))
+        assertTrue(!s.matches(tue(11).copy(holiday = true)))
+        assertTrue(s.matches(tue(11)))
+        // A cut out of a span past midnight keeps the early hours of the next day.
+        val night = ZtlSchedule.parse("Mo-Fr 22:00-06:00; Mo-Fr 23:00-24:00 off")!!
+        assertTrue(night.matches(tue(22, 30)))
+        assertTrue(!night.matches(tue(23, 30)))
+        assertTrue(night.matches(tue(3)))
+        // Without a day the cut applies every day.
+        val daily = ZtlSchedule.parse("Mo-Su 08:00-20:00; 12:00-14:00 off")!!
+        assertTrue(!daily.matches(sun(13)))
+        assertTrue(daily.matches(sun(15)))
     }
 
     // --- whole map ---

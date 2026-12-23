@@ -239,7 +239,7 @@ class RouteService(context: Context) {
         try {
             for (area in candidates) {
                 val cells = try {
-                    RoutingCells.parse(get(releaseUrl(area.release) + "cells.json").use { it.readBytes().decodeToString() })
+                    RoutingCells.parse(get(releaseUrl(area.release) + "cells.json").use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString())
                 } catch (e: NotFound) {
                     continue
                 } catch (e: IllegalArgumentException) {
@@ -524,6 +524,7 @@ class RouteService(context: Context) {
             cameras = all.flatMap { it.cameras }.distinctBy { it.id },
             ztl = all.mapNotNull { it.ztl }.takeIf { it.isNotEmpty() }?.flatten()?.distinctBy { it.id },
             averageSpeed = all.mapNotNull { it.averageSpeed }.takeIf { it.isNotEmpty() }?.flatten()?.distinctBy { it.id },
+            lez = all.mapNotNull { it.lez }.takeIf { it.isNotEmpty() }?.flatten()?.distinctBy { it.id },
         )
     }
 
@@ -624,7 +625,7 @@ class RouteService(context: Context) {
 
     /** The list of published regions; empty if none is published yet. */
     fun published(): List<RoutingRegion> = try {
-        RoutingRegion.parseManifest(get(BuildConfig.ROUTING_DATA_URL + "regions.json").use { it.readBytes().decodeToString() })
+        RoutingRegion.parseManifest(get(BuildConfig.ROUTING_DATA_URL + "regions.json").use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString())
             .filter { ValhallaDataVersion.compatible(it.valhalla, BuildConfig.VALHALLA_VERSION) }
     } catch (e: NotFound) {
         emptyList()
@@ -893,7 +894,7 @@ class RouteService(context: Context) {
             val current = local?.cells
             val area = latestAreas[id]
             val latest = if (area != null) runCatching {
-                RoutingCells.parse(get(releaseUrl(area.release) + "cells.json").use { it.readBytes().decodeToString() })
+                RoutingCells.parse(get(releaseUrl(area.release) + "cells.json").use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString())
             }.getOrNull() else null
             val installed = local?.installed.orEmpty()
             val changed = current != null && latest != null &&

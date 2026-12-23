@@ -100,7 +100,7 @@ class OutingContextTest {
         val gpx = GpxExport.write(ride, "Ride")
         assertEquals(GpxExport.write(plain.toRide(), "Ride"), gpx)
         assertFalse("WET" in gpx)
-        assertFalse("WET" in RideExport.files(listOf(withContext)) { "Ride" }.single().second)
+        assertFalse("WET" in RideExport.files(listOf(withContext), emptyList()) { "Ride" }.single().second)
     }
 
     /** A file written before the bike was linked by id: outings carry only the bike's name. */

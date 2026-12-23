@@ -93,13 +93,24 @@ enum class SensingMode {
  * soon as a fix shows riding speed or the phone's significant-motion sensor fires, and slow down
  * again after [idleAfterMs] without riding. The clock is the monotonic one of the fixes.
  */
-class DetectionPower(private val idleAfterMs: Long = IDLE_AFTER_MS) {
+class DetectionPower(
+    private val idleAfterMs: Long = IDLE_AFTER_MS,
+    /** The phone has a significant-motion sensor: it wakes the detection, so no GPS is needed while idle. */
+    val hasMotionTrigger: Boolean = false,
+) {
     var mode: SensingMode = SensingMode.ALERT
         private set
     private var lastMovementMs: Long? = null
 
     /** GPS interval for the current [mode]. */
     val fixIntervalMs: Long get() = if (mode == SensingMode.ALERT) ALERT_FIX_MS else IDLE_FIX_MS
+
+    /**
+     * Whether the GPS chip must be listening. While idle on a phone with the significant-motion
+     * sensor it is not: passive and network fixes plus the sensor wake it (battery, #B1). Phones
+     * without the sensor keep the slow [IDLE_FIX_MS] GPS fallback.
+     */
+    val usesGps: Boolean get() = mode == SensingMode.ALERT || !hasMotionTrigger
 
     /** Starts alert: the rider may be setting off right now (the phone just restarted at the bike). */
     fun start(nowMs: Long): SensingMode {

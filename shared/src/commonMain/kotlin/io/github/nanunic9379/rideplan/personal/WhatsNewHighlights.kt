@@ -70,6 +70,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_866_average_speed
 import io.github.nanunic9379.rideplan.resources.whats_new_867_widget_redesign
 import io.github.nanunic9379.rideplan.resources.whats_new_868_cheap_fuel
 import io.github.nanunic9379.rideplan.resources.whats_new_872_road_report_data
+import io.github.nanunic9379.rideplan.resources.whats_new_874_ztl
 import io.github.nanunic9379.rideplan.resources.whats_new_869_maintenance_card
 import io.github.nanunic9379.rideplan.resources.whats_new_870_quick_trips
 import io.github.nanunic9379.rideplan.resources.whats_new_871_road_reports
@@ -494,6 +495,11 @@ object WhatsNewHighlights {
             873,
             listOf(Highlight(AppIcons.Document, Res.string.whats_new_873_report_files)),
 
+        ),
+        // Restricted zones (ZTL): soft fill and outline on the map, checked city rules, avoid switch, calmer Ride Display alert, low-emission zones, moped bikes (#287).
+        WhatsNewRelease(
+            874,
+            listOf(Highlight(AppIcons.Warning, Res.string.whats_new_874_ztl)),
         ),
     )
 

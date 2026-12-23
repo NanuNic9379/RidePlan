@@ -443,10 +443,10 @@ fun RoadReportDataPreview() {
 @Composable
 fun RoadReportExportPreview() {
     val options = ExportOptions()
-    val file = RoadConditionExchange.export(PreviewAll, options, PREVIEW_NOW)
+    val file = RoadConditionExchange.export(PreviewAll, options, PREVIEW_NOW, emptyList())
     ExportSheetContent(
-        options, {}, liveCount = RoadConditionExchange.select(PreviewAll, options, PREVIEW_NOW).size,
-        allCount = RoadConditionExchange.select(PreviewAll, options.copy(includeFinished = true), PREVIEW_NOW).size,
+        options, {}, liveCount = RoadConditionExchange.select(PreviewAll, options, PREVIEW_NOW, emptyList()).size,
+        allCount = RoadConditionExchange.select(PreviewAll, options.copy(includeFinished = true), PREVIEW_NOW, emptyList()).size,
         file = file, canShare = true, canSave = true, onShare = {}, onSave = {},
     )
 }

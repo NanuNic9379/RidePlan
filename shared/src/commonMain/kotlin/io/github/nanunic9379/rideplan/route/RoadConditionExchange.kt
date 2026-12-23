@@ -1,7 +1,8 @@
 package io.github.nanunic9379.rideplan.route
 
-import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.ShareScrub
 import io.github.nanunic9379.rideplan.ride.PrivateZone
+import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.distanceKm
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -83,9 +84,8 @@ object RoadConditionExchange {
      * never go out, and neither does one inside a private zone of [zones] (#6): it would say where the rider lives.
      */
     fun select(all: List<RoadCondition>, options: ExportOptions, nowMs: Long, zones: List<PrivateZone> = emptyList()): List<RoadCondition> =
-        all.filter { c ->
+        ShareScrub.conditions(all, zones).filter { c ->
             c.status != ConditionStatus.PENDING &&
-                zones.none { it.contains(LatLon(c.lat, c.lon)) } &&
                 (options.includeFinished || c.isLive(nowMs)) &&
                 (options.includeImported || c.source == ConditionSource.MANUAL)
         }.sortedBy { it.createdAt }

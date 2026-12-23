@@ -144,6 +144,7 @@ import io.github.nanunic9379.rideplan.route.DetourNote
 import io.github.nanunic9379.rideplan.route.RoughLayers
 import io.github.nanunic9379.rideplan.route.SurfaceNote
 import io.github.nanunic9379.rideplan.route.RouteActions
+import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.route.RidingMode
 import io.github.nanunic9379.rideplan.route.RoutePreset
 import io.github.nanunic9379.rideplan.route.optionsKeeping
@@ -279,6 +280,8 @@ class RideScreenState {
      * its own); a new plan starts again from these.
      */
     var defaultOptions by mutableStateOf(RidingMode.DEFAULT.options)
+    /** Saves new default options from Settings (#287), set by the platform; the rides on screen keep their own. */
+    var setDefaultOptions: (RouteOptions) -> Unit = {}
     /** Route settings the rider saved with a name (#30). */
     var presets by mutableStateOf<List<RoutePreset>>(emptyList())
     var page by mutableStateOf(Page.HOME)
@@ -751,6 +754,8 @@ fun RideSheet(
     recorded: RecordedRide? = null,
     /** Reported road conditions and what the rider can do on them (#736, #737). */
     roadConditions: RoadConditionsInput = RoadConditionsInput.NONE,
+    /** Restricted zones in planning (#287). */
+    ztl: ZtlPlanning = ZtlPlanning(),
 ) {
     val ride = state.ride ?: return
     val route = state.route
@@ -760,7 +765,7 @@ fun RideSheet(
     val know = rememberKnow(
         KnowInputs(
             state, routeActions, bike, busy, tollEstimate, onTollEstimate, tollRates,
-            routeDiffWarning, onRouteDiffWarning, actions?.openFile, sunsetWarnings, fuelCost, roadConditions,
+            routeDiffWarning, onRouteDiffWarning, actions?.openFile, sunsetWarnings, fuelCost, roadConditions, ztl,
         ),
     )
     var linkDialog by remember { mutableStateOf(false) }

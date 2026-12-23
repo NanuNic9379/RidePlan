@@ -96,14 +96,24 @@ default.
 
 - Cameras within 30 m of the ride line, each pass counted; only those whose position is in a
   country where `CountryRules.speedCameraWarningsAllowed` (Italy), using the offline borders
-  (`Countries.at`). The `direction` tag is not used (a camera on the opposite carriageway of a dual
-  road may show).
+  (`Countries.at`). Cameras facing the other way are dropped, see "Camera direction" below.
 - Ride sheet: "N fixed speed cameras on this ride, from OpenStreetMap"; map: dots.
 - Navigation (`nav/SpeedCameraAlerts.kt`): dots on the map, and within 500 m ahead a banner
   "Speed camera in 300 m" (with the limit when tagged); the voice says it once per camera unless
   muted. Recomputed after a reroute.
 - Settings, "Speed cameras" switch (`AppSettings.speedCameras`, default on). Off = no cameras
   anywhere.
+
+### Camera direction
+
+The OSM `direction` tag is kept in `road-notes.json` as tagged (optional field: older files and
+untagged cameras simply have none). `data/road_notes.py --ways` (OPL of the highways holding a
+camera node) turns `forward`/`backward` into degrees using the way's bearing at the camera; at a
+junction of disagreeing ways, or without the way, the word stays and counts as unknown. In the app
+(`RoadNotesAlong.directionMatches`, used by the ride sheet and by navigation) a camera is dropped
+when the ride bearing differs from its direction by more than 60 degrees (wrap-around at 0/360).
+Degrees, cardinal letters (`N`..`NNW`) and `;` lists are read; missing, `both` or unreadable
+values keep the camera.
 
 ### Tests
 
@@ -119,8 +129,7 @@ joined pieces, out and back, km scaling, cameras near/far/twice, country filter 
   phone verifies the file (the app already reads it). Left out here so as not to re-run the
   routing-data build.
 - Ride dates: done (#79, #150): rides have a saved day, the check uses it, and the picked date in the sheet only overrides it while the sheet is open.
-- Use `direction` to drop cameras for the other carriageway; average-speed sections
-  (`enforcement` relations) are not in the file.
+- Average-speed sections (`enforcement` relations) are not in the file.
 - Done (#150): the ride's day is sent to Valhalla as `date_time`, so the engine itself honours `*:conditional` (see below and docs/ROUTING.md).
 - Only Italy's data exists; other countries need the legal table below confirmed first.
 

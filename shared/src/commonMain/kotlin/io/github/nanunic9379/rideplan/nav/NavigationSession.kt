@@ -370,6 +370,9 @@ class NavigationSession(
     private var guideJob: Job? = null
     private var lastGuideMs: Long? = null
     private var rerouteJob: Job? = null
+    /** Areas the rider asked to go around while riding (#287): every later reroute keeps them out. */
+    private var avoidedWhileRiding: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList()
+    private val rerouteBase: Ride get() = if (avoidedWhileRiding.isEmpty()) original else original.copy(avoid = original.avoid + avoidedWhileRiding)
     private var idleJob: Job? = null
     private var lastFix: Fix? = null
     /** Session clock at the last fix, for [fixAgeMs]. */
@@ -514,6 +517,19 @@ class NavigationSession(
     fun toggleMute() {
         muted = !muted
         if (muted) platform.stopSpeaking()
+    }
+
+    /**
+     * "Reroute around" a restricted zone ahead (#287): a new route from here to the stops still
+     * ahead with [area] kept out. Does nothing when the ride cannot be routed again or a new
+     * route is already being computed.
+     */
+    fun rerouteAround(area: io.github.nanunic9379.rideplan.route.AvoidedRoad) {
+        val fix = lastFix ?: return
+        val current = update ?: return
+        if (!navigator.route.canReroute || rerouting) return
+        avoidedWhileRiding = avoidedWhileRiding.filterNot { it.id == area.id } + area
+        reroute(fix, current)
     }
 
     /** Skip the next real stop: reroute without it when road data is available, otherwise pass it on the track. */
@@ -921,7 +937,7 @@ class NavigationSession(
             guideJob = scope.launch {
                 val options = original.route?.options ?: RouteOptions()
                 val fresh = runCatching {
-                    platform.reroute(original, fix.point, u.bearing ?: fix.bearing, listOf(Stop(null, target.point)), options)
+                    platform.reroute(rerouteBase, fix.point, u.bearing ?: fix.bearing, listOf(Stop(null, target.point)), options)
                 }.getOrNull()
                 if (fresh == null || fresh.straightLines || fresh.line.size < 2) return@launch
                 val g = Navigator(NavRoute(fresh))
@@ -1010,7 +1026,7 @@ class NavigationSession(
         }
         val options = GroupDetour.options(original.route?.options ?: RouteOptions())
         val fresh = runCatching {
-            platform.reroute(original, fix.point, update?.bearing ?: fix.bearing, GroupDetour.stops(d, planned.stops), options)
+            platform.reroute(rerouteBase, fix.point, update?.bearing ?: fix.bearing, GroupDetour.stops(d, planned.stops), options)
         }.getOrNull()
         return fresh?.takeIf { !it.straightLines && it.line.size >= 2 }
     }
@@ -1037,7 +1053,7 @@ class NavigationSession(
         rerouting = true
         publishNotice()
         rerouteJob = scope.launch {
-            val fresh = runCatching { platform.reroute(original, fix.point, u.bearing ?: fix.bearing, to, options) }.getOrNull()
+            val fresh = runCatching { platform.reroute(rerouteBase, fix.point, u.bearing ?: fix.bearing, to, options) }.getOrNull()
             rerouting = false
             if (fresh == null || fresh.straightLines) {
                 rerouteFailed = true

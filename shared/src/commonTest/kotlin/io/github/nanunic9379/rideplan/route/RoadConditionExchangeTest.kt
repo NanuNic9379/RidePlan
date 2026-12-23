@@ -40,7 +40,7 @@ class RoadConditionExchangeTest {
             cond("imported", source = ConditionSource.IMPORTED),
             RoadCondition.pending("p", 46.0, 10.0, null, now, "me"),
         )
-        assertEquals(listOf("live"), RoadConditionExchange.select(all, ExportOptions(), now).map { it.id })
+        assertEquals(listOf("live"), RoadConditionExchange.select(all, ExportOptions(), now, emptyList()).map { it.id })
     }
 
     @Test
@@ -50,20 +50,20 @@ class RoadConditionExchangeTest {
             cond("imported", source = ConditionSource.IMPORTED),
             cond("importedOld", source = ConditionSource.IMPORTED, status = ConditionStatus.RESOLVED),
         )
-        assertEquals(setOf("live", "resolved", "expired"), RoadConditionExchange.select(all, ExportOptions(includeFinished = true), now).map { it.id }.toSet())
-        assertEquals(setOf("live", "imported"), RoadConditionExchange.select(all, ExportOptions(includeImported = true), now).map { it.id }.toSet())
-        assertEquals(5, RoadConditionExchange.select(all, ExportOptions(true, true), now).size)
+        assertEquals(setOf("live", "resolved", "expired"), RoadConditionExchange.select(all, ExportOptions(includeFinished = true), now, emptyList()).map { it.id }.toSet())
+        assertEquals(setOf("live", "imported"), RoadConditionExchange.select(all, ExportOptions(includeImported = true), now, emptyList()).map { it.id }.toSet())
+        assertEquals(5, RoadConditionExchange.select(all, ExportOptions(true, true), now, emptyList()).size)
     }
 
     @Test
     fun pendingReportsNeverGoOut() {
         val pending = RoadCondition.pending("p", 46.0, 10.0, null, now, "me")
-        assertTrue(RoadConditionExchange.select(listOf(pending), ExportOptions(true, true, true), now).isEmpty())
+        assertTrue(RoadConditionExchange.select(listOf(pending), ExportOptions(true, true, true), now, emptyList()).isEmpty())
     }
 
     @Test
     fun exportRemovesRiderIdAndReviewsAlways() {
-        val file = RoadConditionExchange.export(listOf(cond("a")), ExportOptions(includeNotes = true), now)
+        val file = RoadConditionExchange.export(listOf(cond("a")), ExportOptions(includeNotes = true), now, emptyList())
         val c = RoadConditionStore.decode(file.text).conditions.single()
         assertNull(c.authorId)
         assertTrue(c.reviews.isEmpty())
@@ -73,16 +73,16 @@ class RoadConditionExchangeTest {
 
     @Test
     fun notesAreLeftOutUnlessAsked() {
-        val without = RoadConditionExchange.export(listOf(cond("a")), ExportOptions(), now)
+        val without = RoadConditionExchange.export(listOf(cond("a")), ExportOptions(), now, emptyList())
         assertFalse(without.text.contains("near my home"))
         assertNull(RoadConditionStore.decode(without.text).conditions.single().note)
-        val with = RoadConditionExchange.export(listOf(cond("a")), ExportOptions(includeNotes = true), now)
+        val with = RoadConditionExchange.export(listOf(cond("a")), ExportOptions(includeNotes = true), now, emptyList())
         assertEquals("near my home", RoadConditionStore.decode(with.text).conditions.single().note)
     }
 
     @Test
     fun exportKeepsExactPositionsAndCarriesTheMarker() {
-        val file = RoadConditionExchange.export(listOf(cond("a", lat = 44.12345, lon = 9.54321)), ExportOptions(), now)
+        val file = RoadConditionExchange.export(listOf(cond("a", lat = 44.12345, lon = 9.54321)), ExportOptions(), now, emptyList())
         val c = RoadConditionStore.decode(file.text).conditions.single()
         assertEquals(44.12345, c.lat)
         assertEquals(9.54321, c.lon)
@@ -93,7 +93,7 @@ class RoadConditionExchangeTest {
 
     @Test
     fun exportFileNameAndSize() {
-        val file = RoadConditionExchange.export(listOf(cond("a"), cond("b", lon = 11.0)), ExportOptions(), now)
+        val file = RoadConditionExchange.export(listOf(cond("a"), cond("b", lon = 11.0)), ExportOptions(), now, emptyList())
         assertEquals("road-reports-2027-01-15.json", file.name)
         assertEquals(2, file.count)
         assertEquals(file.text.encodeToByteArray().size, file.bytes)
@@ -101,7 +101,7 @@ class RoadConditionExchangeTest {
 
     @Test
     fun emptyExportHasNoReports() {
-        val file = RoadConditionExchange.export(listOf(cond("old", expires = now - 1)), ExportOptions(), now)
+        val file = RoadConditionExchange.export(listOf(cond("old", expires = now - 1)), ExportOptions(), now, emptyList())
         assertEquals(0, file.count)
     }
 
@@ -109,7 +109,7 @@ class RoadConditionExchangeTest {
 
     @Test
     fun exportThenImportOnAnotherPhoneAddsEverything() {
-        val text = RoadConditionExchange.export(listOf(cond("a"), cond("b", lon = 11.0, category = ConditionCategory.OIL_WET)), ExportOptions(), now).text
+        val text = RoadConditionExchange.export(listOf(cond("a"), cond("b", lon = 11.0, category = ConditionCategory.OIL_WET)), ExportOptions(), now, emptyList()).text
         val p = preview(text)
         assertEquals(2, p.added)
         assertEquals(2, p.total)
@@ -130,7 +130,7 @@ class RoadConditionExchangeTest {
     @Test
     fun importingYourOwnFileAgainChangesNothing() {
         val mine = cond("a")
-        val text = RoadConditionExchange.export(listOf(mine), ExportOptions(), now).text
+        val text = RoadConditionExchange.export(listOf(mine), ExportOptions(), now, emptyList()).text
         val p = preview(text, local = listOf(mine))
         assertEquals(0, p.added)
         assertEquals(1, p.duplicates)
