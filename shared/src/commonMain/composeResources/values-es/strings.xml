@@ -3592,7 +3592,7 @@
     <string name="groups_setting_help">Muestra Grupos en Personas y en el mapa, y permite crear o unirte a grupos fuera de una ruta. Desactivado: desaparecen y se detiene cualquier compartir. Tus grupos siguen guardados en este teléfono y las rutas funcionan como antes.</string>
     <string name="settings_syn_groups">grupos, grupo, amigos, invitación, compartir posición, ubicación en vivo, personas</string>
     <string name="room_share_manage_sub">Prolongar 1 hora, o detener</string>
-    <string name="whats_new_888_groups">Grupos: crea un grupo e invita a tus amigos con un QR o un enlace sin planificar una ruta, comparte tu posición con él durante el tiempo que elijas y mira a sus miembros en el mapa, un color por grupo. Una ruta puede usar un grupo, que sigue siendo tuyo después. Actívalo en Ajustes, Personas y privacidad, Grupos.</string>
+    <string name="whats_new_889_groups">Grupos: crea un grupo e invita a tus amigos con un QR o un enlace sin planificar una ruta, comparte tu posición con él durante el tiempo que elijas y mira a sus miembros en el mapa, un color por grupo. Una ruta puede usar un grupo, que sigue siendo tuyo después. Actívalo en Ajustes, Personas y privacidad, Grupos.</string>
     <plurals name="groups_people">
         <item quantity="one">%1$d persona</item>
         <item quantity="other">%1$d personas</item>

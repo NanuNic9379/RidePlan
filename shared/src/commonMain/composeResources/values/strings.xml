@@ -3574,7 +3574,7 @@
     <string name="groups_setting_help">Shows Groups in People and on the map, and lets you create or join groups outside a ride. Off: they disappear and any sharing stops. Your groups stay saved on this phone and rides work as before.</string>
     <string name="settings_syn_groups">groups, group, friends, invite, share position, live location, crew, people</string>
     <string name="room_share_manage_sub">Prolong by 1 hour, or stop</string>
-    <string name="whats_new_888_groups">Groups: create a group and invite friends by QR or link without planning a ride, share your position with it for a time you choose, and see its members on the map, one colour per group. A ride can borrow a group, and a group stays yours after it. Switch it on in Settings, People and privacy, Groups.</string>
+    <string name="whats_new_889_groups">Groups: create a group and invite friends by QR or link without planning a ride, share your position with it for a time you choose, and see its members on the map, one colour per group. A ride can borrow a group, and a group stays yours after it. Switch it on in Settings, People and privacy, Groups.</string>
     <plurals name="groups_people">
         <item quantity="one">%1$d person</item>
         <item quantity="other">%1$d people</item>

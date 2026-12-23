@@ -253,7 +253,7 @@ class GroupsTest {
     fun theInviteRoundTripsWithoutARide() {
         val key = RideGroupKey.random()
         val link = GroupLink.encode("Sunday Crew", key)
-        assertTrue(link.startsWith("rideplan://group#"))
+        assertTrue(link.startsWith("https://nanunic9379.github.io/RidePlan/group/#"))
         assertTrue(GroupLink.isLink(link))
         val back = assertNotNull(GroupLink.parse(link))
         assertEquals("Sunday Crew", back.name)
@@ -268,7 +268,21 @@ class GroupsTest {
         val link = GroupLink.encode("Crew ☀", key)
         assertEquals("Crew ☀", GroupLink.parse("Join us!\n$link\nsee you").also { assertNotNull(it) }?.name)
         assertEquals(key, GroupLink.parse(link.replace("#", "%23"))?.key)
-        assertEquals(key, GroupLink.parse(link.replace("rideplan", "RidePlan"))?.key)
+        assertEquals(key, GroupLink.parse(link.replace("https", "HTTPS").replace("nanunic9379", "NanuNic9379"))?.key)
+    }
+
+    @Test
+    fun bothFormsOfTheInviteAreRead() {
+        val key = RideGroupKey.random()
+        val web = GroupLink.encode("Crew", key)
+        val app = web.replace(GroupLink.PREFIX, GroupLink.APP_PREFIX)
+        assertTrue(app.startsWith("rideplan://group#"))
+        assertEquals(key, GroupLink.parse(app)?.key)
+        assertEquals("Crew", GroupLink.parse(app)?.name)
+        assertEquals(GroupLink.parse(web)?.key, GroupLink.parse(app)?.key)
+        assertEquals(key, GroupLink.parse(app.replace("rideplan", "RidePlan"))?.key)
+        assertEquals(key, GroupLink.parse(web.replace("/group/#", "/group#"))?.key)
+        assertNull(GroupLink.parse("https://nanunic9379.github.io/RidePlan/follow/#" + web.substringAfter("#")))
     }
 
     @Test

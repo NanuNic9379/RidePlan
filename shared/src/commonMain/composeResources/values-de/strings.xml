@@ -3573,7 +3573,7 @@
     <string name="groups_setting_help">Zeigt Gruppen unter Personen und auf der Karte und lässt dich Gruppen außerhalb einer Tour erstellen oder ihnen beitreten. Aus: Sie verschwinden und jedes Teilen endet. Deine Gruppen bleiben auf diesem Handy gespeichert, Touren funktionieren wie bisher.</string>
     <string name="settings_syn_groups">gruppen, gruppe, freunde, einladung, position teilen, live-standort, crew, personen</string>
     <string name="room_share_manage_sub">Um 1 Stunde verlängern oder beenden</string>
-    <string name="whats_new_888_groups">Gruppen: Erstelle eine Gruppe und lade Freunde per QR-Code oder Link ein, ohne eine Tour zu planen, teile deine Position für eine Zeit, die du wählst, und sieh die Mitglieder auf der Karte, eine Farbe pro Gruppe. Eine Tour kann eine Gruppe nutzen, und die Gruppe bleibt danach deine. Einschalten unter Einstellungen, Personen und Datenschutz, Gruppen.</string>
+    <string name="whats_new_889_groups">Gruppen: Erstelle eine Gruppe und lade Freunde per QR-Code oder Link ein, ohne eine Tour zu planen, teile deine Position für eine Zeit, die du wählst, und sieh die Mitglieder auf der Karte, eine Farbe pro Gruppe. Eine Tour kann eine Gruppe nutzen, und die Gruppe bleibt danach deine. Einschalten unter Einstellungen, Personen und Datenschutz, Gruppen.</string>
     <plurals name="groups_people">
         <item quantity="one">%1$d Person</item>
         <item quantity="other">%1$d Personen</item>

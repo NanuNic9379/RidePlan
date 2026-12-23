@@ -232,7 +232,7 @@ fun GroupInviteContent(name: String, link: String, code: String, onShare: (() ->
             Image(rememberQrCodePainter(link), contentDescription = stringResource(Res.string.groups_invite_qr), modifier = Modifier.size(200.dp))
         }
         Text(
-            link.take(INVITE_SHOWN) + "…" + link.takeLast(INVITE_TAIL),
+            "…/group/#" + link.substringAfter("#").take(INVITE_TAIL) + "…" + link.takeLast(INVITE_TAIL),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

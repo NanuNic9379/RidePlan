@@ -104,6 +104,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="rideplan" android:host="r" />
             </intent-filter>
+            <!-- The same invite as a web link (#835): tappable in chat apps, opens the app when it is installed. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="nanunic9379.github.io" android:pathPrefix="/RidePlan/group" />
+            </intent-filter>
             <!-- An invite to a group without a ride (#835), also from a QR scanned with the camera. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
