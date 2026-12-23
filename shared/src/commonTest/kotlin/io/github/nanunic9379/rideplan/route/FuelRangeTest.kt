@@ -26,6 +26,26 @@ class FuelRangeTest {
     }
 
     @Test
+    fun theTripStartsFromTheEstimateOfTheBikeNotAFullTank() {
+        // The widget says 90 km left: the Ride Display agrees, and a fill-up during the ride gives the full 85% back.
+        val r = RangeLeft(200.0, startLeftKm = 90.0)
+        assertEquals(90.0, r.leftKm, 1e-9)
+        r.add(30.0)
+        assertEquals(60.0, r.leftKm, 1e-9)
+        r.add(100.0)
+        assertEquals(0.0, r.leftKm, 1e-9)
+        r.refuel()
+        assertEquals(170.0, r.leftKm, 1e-9)
+    }
+
+    @Test
+    fun anEstimateAboveTheTankIsCappedAndNoEstimateMeansFull() {
+        assertEquals(170.0, RangeLeft(200.0, startLeftKm = 999.0).leftKm, 1e-9)
+        assertEquals(0.0, RangeLeft(200.0, startLeftKm = -4.0).leftKm, 1e-9)
+        assertEquals(170.0, RangeLeft(200.0, startLeftKm = null).leftKm, 1e-9)
+    }
+
+    @Test
     fun noWarningWhenTheFinishIsInReach() {
         assertNull(FuelRange.warning(listOf(at(50.0)), 100.0, 60.0, 50.0))
     }

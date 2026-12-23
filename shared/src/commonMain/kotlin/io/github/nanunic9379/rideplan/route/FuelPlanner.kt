@@ -38,8 +38,11 @@ object FuelPlanner {
     /** A suggestion is shown only when it saves at least this much (EUR). */
     const val MIN_SAVING_EUR = 1.0
 
-    /** Tie-break only: a stop is worth a little time, so a plan never adds one for cents (EUR). */
-    private const val STOP_NUISANCE_EUR = 0.02
+    /**
+     * Tie-break only: a stop is worth a little time, so a plan never adds one for cents (EUR). The station chosen around
+     * a point ([FuelNearby]) uses it as the saving per litre that is not worth a longer ride.
+     */
+    const val STOP_NUISANCE_EUR = 0.02
 
     private const val EPS = 1e-9
 

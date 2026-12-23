@@ -1,0 +1,15 @@
+# Configuration of actionlint (the "Lint workflows" job of data-tests.yml).
+paths:
+  # SC2012 ("use find instead of ls") is a false positive in these steps: ls only prints a listing
+  # to the log (ls -la out | head) or version-sorts the Android build-tools directories; the names
+  # are plain and nothing is parsed from a filename. A shellcheck disable directive inside the
+  # run block is not honoured by actionlint, so it is ignored here, only for these files.
+  .github/workflows/release.yml:
+    ignore:
+      - 'shellcheck reported issue in this script: SC2012:'
+  .github/workflows/routing-areas.yml:
+    ignore:
+      - 'shellcheck reported issue in this script: SC2012:'
+  .github/workflows/routing-data.yml:
+    ignore:
+      - 'shellcheck reported issue in this script: SC2012:'

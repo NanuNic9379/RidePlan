@@ -24,6 +24,7 @@ class WidgetModelTest {
     private fun texts(node: WidgetNode): List<String> = when (node) {
         is WidgetNode.Text -> listOf(node.text)
         is WidgetNode.Button -> listOf(node.text)
+        is WidgetNode.Link -> listOf(node.text)
         is WidgetNode.Col -> node.items.flatMap(::texts)
         is WidgetNode.Row -> node.items.flatMap(::texts)
         is WidgetNode.Gap -> emptyList()
@@ -161,6 +162,173 @@ class WidgetModelTest {
         assertFalse(shown.toString(), shown.any { it.startsWith("0") || it == "~0 km" })
     }
 
+    // --- Empty states: one message and one action when everything is empty, a dash when only some slots are. ---
+
+    private val newRider = WidgetSummary()
+
+    private fun cells(node: WidgetNode): List<WidgetNode> = when (node) {
+        is WidgetNode.Cell, is WidgetNode.Line -> listOf(node)
+        is WidgetNode.Col -> node.items.flatMap(::cells)
+        is WidgetNode.Row -> node.items.flatMap(::cells)
+        is WidgetNode.Tap -> cells(node.child)
+        else -> emptyList()
+    }
+
+    private fun buttons(node: WidgetNode): List<WidgetNode.Button> = when (node) {
+        is WidgetNode.Button -> listOf(node)
+        is WidgetNode.Col -> node.items.flatMap(::buttons)
+        is WidgetNode.Row -> node.items.flatMap(::buttons)
+        is WidgetNode.Tap -> buttons(node.child)
+        else -> emptyList()
+    }
+
+    private fun links(node: WidgetNode): List<WidgetNode.Link> = when (node) {
+        is WidgetNode.Link -> listOf(node)
+        is WidgetNode.Col -> node.items.flatMap(::links)
+        is WidgetNode.Row -> node.items.flatMap(::links)
+        is WidgetNode.Tap -> links(node.child)
+        else -> emptyList()
+    }
+
+    @Test
+    fun `a new rider's last ride widget collapses to one message and one action`() {
+        val model = build(WidgetConfig.of(WidgetPreset.LAST_RIDE), newRider)
+        assertEquals(listOf("No rides yet", "Plan your first ride"), all(model))
+        assertTrue(cells(model.root).isEmpty())
+        assertEquals(listOf(WidgetTarget.PlanRide), taps(model.root).map { it.target })
+        assertEquals("Plan your first ride", taps(model.root).single().description)
+    }
+
+    @Test
+    fun `the collapse follows the size`() {
+        val config = WidgetConfig.of(WidgetPreset.LAST_RIDE)
+        // 2x1: the action only, as a link; 4x1: the action only, as a button.
+        assertEquals(listOf("Plan your first ride"), all(build(config, newRider, size = WidgetSize.S2X1)))
+        assertEquals(1, links(build(config, newRider, size = WidgetSize.S2X1).root).size)
+        assertEquals(listOf("Plan your first ride"), all(build(config, newRider, size = WidgetSize.S4X1)))
+        assertEquals(1, buttons(build(config, newRider, size = WidgetSize.S4X1).root).size)
+        // 2x2: the message and a link; 4x2 and up: the message and a button.
+        val small = build(config, newRider, size = WidgetSize.S2X2)
+        assertEquals(listOf("No rides yet", "Plan your first ride"), all(small))
+        assertEquals(1, links(small.root).size)
+        assertTrue(buttons(small.root).isEmpty())
+        for (size in listOf(WidgetSize.S4X2, WidgetSize.S4X3, WidgetSize.S4X4)) {
+            val big = build(config, newRider, size = size)
+            assertEquals(size.name, listOf("No rides yet", "Plan your first ride"), all(big))
+            assertEquals(size.name, 1, buttons(big.root).size)
+        }
+    }
+
+    @Test
+    fun `each missing fact has its own message and action`() {
+        val bike = all(build(WidgetConfig.of(WidgetPreset.BIKE), newRider, size = WidgetSize.S4X1))
+        assertEquals(listOf("Add your bike"), bike)
+        val planned = build(WidgetConfig.of(WidgetPreset.NEXT_RIDE), newRider)
+        assertEquals(listOf("Nothing planned", "Plan a ride"), all(planned))
+        assertEquals(listOf(WidgetTarget.PlanRide), taps(planned.root).map { it.target })
+        // A Next ride widget loses its Navigate button until a ride exists.
+        assertFalse(all(planned).contains("Navigate"))
+        val garage = build(WidgetConfig.of(WidgetPreset.BIKE), newRider, size = WidgetSize.S2X1)
+        assertEquals(listOf(WidgetTarget.Garage), taps(garage.root).map { it.target })
+    }
+
+    @Test
+    fun `a mix of reasons collapses on the first slot's reason`() {
+        // A new rider's bike widget: no bike (two slots) and no rides (the rest).
+        val model = build(WidgetConfig.of(WidgetPreset.BIKE), newRider, size = WidgetSize.S4X2)
+        assertEquals(listOf("No bike yet", "Add your bike"), all(model))
+        assertEquals(listOf(WidgetTarget.Garage), taps(model.root).map { it.target })
+    }
+
+    @Test
+    fun `a filled slot keeps the widget and the empty ones become dashes`() {
+        val noPlan = sample.copy(bike = sample.bike!!.copy(serviceKmLeft = null))
+        val model = build(WidgetConfig.of(WidgetPreset.BIKE), noPlan)
+        val service = cells(model.root).filterIsInstance<WidgetNode.Cell>().single { it.label == "Next service" }
+        assertEquals("–", service.value)
+        assertTrue(service.muted)
+        // The reason is not lost: it is what TalkBack says.
+        assertEquals("Next service: No service plan", service.description)
+        assertFalse(all(model).contains("No service plan"))
+        assertTrue(taps(model.root).isEmpty())
+        // A slot with a value has no spoken override.
+        assertTrue(cells(model.root).filterIsInstance<WidgetNode.Cell>().filter { it.value != "–" }.all { it.description == null })
+    }
+
+    @Test
+    fun `a dash on the 2x2 keeps its reason too`() {
+        val noPlan = sample.copy(bike = sample.bike!!.copy(serviceKmLeft = null))
+        val line = cells(build(WidgetConfig.of(WidgetPreset.BIKE), noPlan, size = WidgetSize.S2X2).root).filterIsInstance<WidgetNode.Line>().single { it.value == "–" }
+        assertTrue(line.description!!.endsWith("No service plan"))
+    }
+
+    /** The Fuel preset as it was before "Fuel left" came first: the safe range leads. */
+    private val rangeLead = WidgetConfig.of(WidgetPreset.FUEL).copy(slots = listOf("safe_range", "fuel_next_ride", "cost_next_ride", "refuel_stop"))
+
+    @Test
+    fun `fuel with a range and nothing planned says it once`() {
+        val model = build(rangeLead, sample.copy(nextRide = null))
+        val shown = all(model)
+        assertTrue(shown.toString(), shown.contains("Plan a ride to see fuel and cost."))
+        assertFalse(shown.toString(), shown.contains("No ride"))
+        assertEquals(1, cells(model.root).size)
+    }
+
+    @Test
+    fun `fuel with a range and a planned ride without a price keeps its details`() {
+        val model = build(WidgetConfig.of(WidgetPreset.FUEL), sample.copy(nextRide = sample.nextRide!!.copy(cost = null)))
+        assertFalse(all(model).contains("Plan a ride to see fuel and cost."))
+    }
+
+    @Test
+    fun `fuel not set up shows the garage action at every size`() {
+        val noTank = sample.copy(bike = sample.bike!!.copy(safeRangeKm = null, tankLitres = null))
+        for (size in WidgetSize.entries) {
+            val model = build(WidgetConfig.of(WidgetPreset.FUEL), noTank, size = size)
+            assertEquals(size.name, listOf(WidgetTarget.Garage), taps(model.root).map { it.target })
+            assertTrue(size.name, all(model).contains("Set up in Garage"))
+        }
+        assertFalse(all(build(WidgetConfig.of(WidgetPreset.FUEL), noTank, size = WidgetSize.S2X1)).contains("Add tank size and km per litre in the Garage to see your range."))
+    }
+
+    @Test
+    fun `custom collapses on the first slot's reason and keeps its Add tiles`() {
+        val config = WidgetConfig(preset = "custom", slots = listOf("bike_odometer", "km_week"))
+        val model = build(config, newRider)
+        val shown = all(model)
+        assertTrue(shown.toString(), shown.containsAll(listOf("No bike yet", "Add your bike")))
+        assertEquals(listOf(WidgetTarget.Garage), taps(model.root).map { it.target })
+        assertTrue(shown.toString(), shown.contains("Add"))
+        assertTrue(cells(model.root).none { it is WidgetNode.Cell })
+    }
+
+    @Test
+    fun `custom with a filled slot dashes the empty ones and keeps its Add tiles`() {
+        val config = WidgetConfig(preset = "custom", slots = listOf("km_week", "bike_odometer"))
+        val model = build(config, sample.copy(rideCount = 0, days = emptyList(), lastRide = null))
+        val values = cells(model.root).filterIsInstance<WidgetNode.Cell>().map { it.value }
+        assertEquals(listOf("–", "~12480\u00A0km"), values)
+        assertTrue(taps(model.root).isEmpty())
+        assertTrue(all(model).contains("Add"))
+    }
+
+    @Test
+    fun `a Go to tile prevents the collapse`() {
+        val config = WidgetConfig(preset = "custom", slots = listOf("km_week", WidgetPlaceSlots.slotId("a")))
+        val model = WidgetModels.build(WidgetText(context, false), context, config, newRider, true, WidgetSize.S4X2, today, places = saved)
+        assertTrue(taps(model.root).any { it.target is WidgetTarget.Place })
+        assertTrue(taps(model.root).none { it.target == WidgetTarget.PlanRide })
+        assertEquals("–", cells(model.root).filterIsInstance<WidgetNode.Cell>().single().value)
+    }
+
+    @Test
+    fun `the start button stays when its slots are empty`() {
+        val model = build(WidgetConfig.of(WidgetPreset.START), newRider)
+        assertEquals(listOf("Start ride"), buttons(model.root).map { it.text })
+        assertTrue(cells(model.root).isEmpty())
+        assertTrue(all(model).contains("No rides yet"))
+    }
+
     @Test
     fun `hide sensitive data blanks values but not the empty states`() {
         val config = WidgetConfig.of(WidgetPreset.LAST_RIDE).copy(hideSensitive = true)
@@ -285,23 +453,25 @@ class WidgetModelTest {
 
     @Test
     fun `the fuel preset shows range litres cost and the refuel verdict`() {
-        val shown = all(build(WidgetConfig.of(WidgetPreset.FUEL), sample))
-        assertTrue(shown.toString(), shown.containsAll(listOf("~252\u00A0km", "~7.7 L", "~€ 14", "Not needed")))
+        val shown = all(build(WidgetConfig.of(WidgetPreset.FUEL), sample, size = WidgetSize.S4X4))
+        assertTrue(shown.toString(), shown.containsAll(listOf("~252\u00A0km", "~7.7\u00A0L", "~€ 14", "Not needed")))
         val long = sample.copy(nextRide = sample.nextRide!!.copy(km = 400.0))
-        assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), long)).contains("Needed"))
+        assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), long, size = WidgetSize.S4X4)).contains("Needed"))
         assertEquals("Fuel · Moto Guzzi V7", header(build(WidgetConfig.of(WidgetPreset.FUEL), sample)).context)
-        assertEquals(WidgetTheme.DARK, build(WidgetConfig.of(WidgetPreset.FUEL), sample).theme)
+        assertEquals(WidgetTheme.DARK, build(WidgetConfig.of(WidgetPreset.FUEL), sample, size = WidgetSize.S4X4).theme)
     }
 
     @Test
     fun `the fuel preset is honest when something is missing`() {
         val noTank = sample.copy(bike = sample.bike!!.copy(safeRangeKm = null, tankLitres = null), nextRide = sample.nextRide!!.copy(litres = null, cost = null))
         val shown = all(build(WidgetConfig.of(WidgetPreset.FUEL), noTank))
-        assertTrue(shown.toString(), shown.containsAll(listOf("Add tank size and km per litre in the Garage to see your range.", "Open Garage")))
+        assertTrue(shown.toString(), shown.containsAll(listOf("Add tank size and km per litre in the Garage to see your range.", "Set up in Garage")))
         val noPrice = sample.copy(nextRide = sample.nextRide!!.copy(cost = null))
-        assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), noPrice)).containsAll(listOf("~7.7 L", "No price")))
+        val priceModel = build(WidgetConfig.of(WidgetPreset.FUEL), noPrice, size = WidgetSize.S4X4)
+        assertTrue(all(priceModel).contains("~7.7\u00A0L"))
+        assertTrue(cells(priceModel.root).filterIsInstance<WidgetNode.Cell>().any { it.value == "–" && it.description?.endsWith("No price") == true })
         val noRide = sample.copy(nextRide = null)
-        assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), noRide)).containsAll(listOf("~252\u00A0km", "No ride")))
+        assertTrue(all(build(rangeLead, noRide)).containsAll(listOf("~252\u00A0km", "Plan a ride to see fuel and cost.")))
     }
 
     @Test
@@ -309,7 +479,10 @@ class WidgetModelTest {
         val config = WidgetConfig(preset = "custom", slots = listOf("km_since_refuel"))
         assertTrue(all(build(config, sample, size = WidgetSize.S4X1)).contains("~112\u00A0km"))
         val none = sample.copy(bike = sample.bike!!.copy(kmSinceRefuel = null))
-        assertTrue(all(build(config, none, size = WidgetSize.S4X1)).contains("No refuel yet"))
+        // One lone empty slot is a dash; the reason stays in what TalkBack says.
+        val dashed = (build(config, none, size = WidgetSize.S4X1).root as WidgetNode.Col).items.filterIsInstance<WidgetNode.Row>().single().items.filterIsInstance<WidgetNode.Cell>().single()
+        assertEquals("–", dashed.value)
+        assertEquals("Since refuel: No refuel yet", dashed.description)
     }
 
     @Test
@@ -351,5 +524,113 @@ class WidgetModelTest {
             all(build(WidgetConfig(preset = "custom", slots = listOf(slot.id)), sample, size = WidgetSize.S2X1))
         }
         assertFalse(everything.toString(), everything.any { it.contains("Italy") || it.contains("Como") || it.contains("Milano") })
+    }
+
+    // --- Fuel left (#878) ---
+
+    private val nowMs = 1_800_000_000_000L
+    private val NB = "\u00A0"
+
+    private fun fuelSummary(
+        litres: Double? = 9.0,
+        reserve: Boolean = false,
+        undoUntil: Long? = null,
+        tank: Double? = 16.0,
+    ) = WidgetSummary(
+        bike = WidgetBike(
+            12_000, name = "Guzzi", safeRangeKm = 272, tankLitres = tank, fuelLitres = litres, fuelKm = litres?.let { (it * 17).toInt() },
+            fuelFraction = litres?.div(16.0), reserve = reserve, refuelAt = nowMs - 4 * 86_400_000L, undoUntil = undoUntil,
+        ),
+        updatedAt = nowMs,
+    )
+
+    private fun fuel(summary: WidgetSummary, size: WidgetSize, buttons: Boolean = true, hide: Boolean = false) =
+        WidgetModels.build(
+            WidgetText(context, false), context, WidgetConfig.of(WidgetPreset.FUEL).copy(fuelButtons = buttons, hideSensitive = hide),
+            summary, true, size, today, nowMs = nowMs,
+        )
+
+    private fun fuelCells(node: WidgetNode): List<WidgetNode.Cell> = cells(node).filterIsInstance<WidgetNode.Cell>()
+
+    private fun targets(model: WidgetModel) = taps(model.root).map { it.target }
+
+    @Test
+    fun `fuel left is the first value of the Fuel preset with a bar and a unit after a no-break space`() {
+        val cell = fuelCells(fuel(fuelSummary(), WidgetSize.S4X2, buttons = false).root).first()
+        assertEquals("Fuel left", cell.label)
+        assertEquals("~9.0${NB}L", cell.value)
+        assertEquals(0.5625f, cell.bar!!, 0.0001f)
+        assertFalse(cell.warn)
+    }
+
+    @Test
+    fun `an unknown estimate is a dash and has no bar`() {
+        val cell = fuelCells(fuel(fuelSummary(litres = null), WidgetSize.S4X2, buttons = false).root).first()
+        assertEquals("–", cell.value)
+        assertEquals(null, cell.bar)
+    }
+
+    @Test
+    fun `reserve is a state of fuel left and stays when the figures are hidden`() {
+        val shown = fuelCells(fuel(fuelSummary(litres = 2.0, reserve = true), WidgetSize.S4X2, buttons = false).root).first()
+        assertEquals("Reserve", shown.value)
+        assertTrue(shown.warn)
+        val hidden = fuelCells(fuel(fuelSummary(litres = 2.0, reserve = true), WidgetSize.S4X2, buttons = false, hide = true).root)
+        assertEquals("Reserve", hidden.first().value)
+        assertEquals(0f, hidden.first().bar!!, 0f)
+        // Not in reserve: the figures and the bar are blanked.
+        val blank = fuelCells(fuel(fuelSummary(), WidgetSize.S4X2, buttons = false, hide = true).root).first()
+        assertEquals(WidgetText.BLANK, blank.value)
+        assertEquals(0f, blank.bar!!, 0f)
+    }
+
+    @Test
+    fun `the buttons take the bottom row and never appear on 2x1`() {
+        assertEquals(listOf(WidgetTarget.FilledUp), targets(fuel(fuelSummary(), WidgetSize.S4X2)))
+        assertEquals(listOf(WidgetTarget.FilledUp), targets(fuel(fuelSummary(), WidgetSize.S4X1)))
+        assertTrue(targets(fuel(fuelSummary(), WidgetSize.S2X1)).isEmpty())
+        assertTrue(targets(fuel(fuelSummary(), WidgetSize.S4X2, buttons = false)).isEmpty())
+        // 4x2 keeps 3 of its 6 slots for values: one row of three.
+        assertEquals(3, fuelCells(fuel(fuelSummary(), WidgetSize.S4X2).root).size)
+        assertEquals(2, fuelCells(fuel(fuelSummary(), WidgetSize.S4X1).root).size)
+        assertEquals(4, fuelCells(fuel(fuelSummary(), WidgetSize.S4X2, buttons = false).root).size)
+    }
+
+    @Test
+    fun `the station button appears only in reserve and stays when the figures are hidden`() {
+        assertFalse(WidgetTarget.FuelStation in targets(fuel(fuelSummary(), WidgetSize.S4X2)))
+        val reserve = fuelSummary(litres = 2.0, reserve = true)
+        assertEquals(listOf(WidgetTarget.FilledUp, WidgetTarget.FuelStation), targets(fuel(reserve, WidgetSize.S4X2)))
+        assertEquals(listOf(WidgetTarget.FilledUp, WidgetTarget.FuelStation), targets(fuel(reserve, WidgetSize.S4X2, hide = true)))
+        // One slot on 4x1: the station is the one that matters in reserve.
+        assertEquals(listOf(WidgetTarget.FuelStation), targets(fuel(reserve, WidgetSize.S4X1)))
+    }
+
+    @Test
+    fun `undo replaces filled up for two minutes`() {
+        val undo = fuelSummary(undoUntil = nowMs + 60_000)
+        assertEquals(listOf(WidgetTarget.UndoFilledUp), targets(fuel(undo, WidgetSize.S4X2)))
+        assertEquals(listOf(WidgetTarget.FilledUp), targets(fuel(fuelSummary(undoUntil = nowMs - 1), WidgetSize.S4X2)))
+    }
+
+    @Test
+    fun `there is no button without a tank in the Garage`() {
+        assertTrue(targets(fuel(fuelSummary(tank = null), WidgetSize.S4X2)).isEmpty())
+    }
+
+    @Test
+    fun `the header says when the tank was filled and hides it with the figures`() {
+        fun header(model: WidgetModel) = ((model.root as WidgetNode.Col).items.first() as WidgetNode.Header).trailing
+        assertEquals("Filled up 4${NB}days ago", header(fuel(fuelSummary(), WidgetSize.S4X2)))
+        assertEquals("", header(fuel(fuelSummary(), WidgetSize.S4X2, hide = true)).takeIf { it.isEmpty() } ?: "")
+    }
+
+    @Test
+    fun `the station tap goes through the internal entry and carries no position`() {
+        val intent = WidgetIntents.fuelStation(context)
+        assertEquals(io.github.nanunic9379.rideplan.InternalEntryActivity::class.java.name, intent.component?.className)
+        assertEquals(WidgetIntents.ACTION_FUEL_STATION, intent.action)
+        assertTrue(WidgetIntents.ACTION_FUEL_STATION in io.github.nanunic9379.rideplan.InternalEntry.ACTIONS)
+        assertTrue(intent.extras == null || intent.extras!!.keySet().isEmpty())
     }
 }

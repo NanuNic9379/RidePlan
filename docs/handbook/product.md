@@ -165,6 +165,25 @@ pin one. Both refresh when a place is saved, renamed, reordered or deleted (`kee
 same pattern as ride shortcuts); a pinned shortcut of a deleted place is disabled with "The place is no
 longer saved", and all of them are turned off with "Turned off in Settings" when the switch goes off.
 
+### Fuel left on the widget (#878)
+
+The Fuel preset starts with two slots, **Fuel left** (litres, a fill bar and the state "Reserve") and **Range left**
+(km, the cautious 85 % of the range, `FuelRange.USABLE`); both are also in the Custom picker. They come from one
+function, `FuelRange.tankLeft`, which the Garage, the widget summary and the Ride Display all call:
+litres after the last fill-up minus km since then divided by km per litre, clamped to 0..tank. The Ride Display
+counts down from the same km (`Bike.rangeStartKm`, `RangeLeft(startLeftKm)`), so the two always agree. A missing
+tank, consumption, fill-up, odometer, or the odometer from rides being off gives "–"; a consumption is never guessed.
+The bike keeps `litresAfterRefuel`, `previousRefuel` (for Undo), `reserveLitres` (default 15 % of the tank) and the
+switches `fuelEstimate`, `reserveOnWidget`, `reserveNotification`. Each widget has a **Fuel buttons** switch
+(`WidgetConfig.fuelButtons`): "Filled up" (a Glance `ActionCallback` that updates the profile with `durable = true`;
+Undo for 2 minutes replaces it) and, only in reserve, "Station". They take the bottom row (3 slots on 4x2 and taller,
+1 on 4x1 and 2x2) and never appear on 2x1. Partial fills and fixing the estimate are in the bike page only.
+"Station" sends the internal action `FUEL_STATION` (no position); the app reads the position, searches within
+min(15 km, 80 % of the range left), at least 5 km (`FuelNearby`), and takes the cheapest station with a usable price
+(the age rule of `FuelPlanner.candidates`: older than 14 days is ignored), preferring a closer one when the saving is
+under 2 cents a litre. No price gives the nearest station and says so. The trip waits behind the 4-second Cancel
+strip of the quick trip host. The reserve notice is off by default and has no figures.
+
 ## Ride Display (#638, #641, #707)
 
 Navigation shows the map at full size with a few large figures at the edges. Four profiles choose the
@@ -219,7 +238,7 @@ more, the use per hour.
 
 ## Known limitations
 
-- Beta software. Release v1.0 criteria are in [RELEASES.md](../RELEASES.md).
+- Beta software. Release v1.0 is targeted for 2027-03-15; the criteria are in [RELEASES.md](../RELEASES.md).
 - Android only. No signed iPhone app.
 - Offline road data exists only for the areas configured and built so far (Italy and the Alps); a ride
   outside them cannot be routed offline. Check the Releases for what is currently published.

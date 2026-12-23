@@ -24,6 +24,8 @@ object InternalEntry {
         "io.github.nanunic9379.rideplan.WIDGET_TAP",
         // Saved places (#755): a widget tile or a place shortcut starts a quick trip, so only the app may send it.
         "io.github.nanunic9379.rideplan.GO_TO_PLACE",
+        // The widget's "Fuel station" button (#878): looks for a station and starts a quick trip, so only the app may send it.
+        "io.github.nanunic9379.rideplan.FUEL_STATION",
     )
 
     private const val EXTRA_TOKEN = "internal_entry_token"

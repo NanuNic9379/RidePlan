@@ -23,6 +23,8 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.LinearProgressIndicator
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -122,10 +124,8 @@ class RidePlanWidget : GlanceAppWidget() {
                 }
             }
             is WidgetNode.Header -> Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = GlanceModifier.size(WidgetStyle.LOGO_DP.dp)) {
-                    Image(ImageProvider(R.drawable.widget_logo_bg), null, GlanceModifier.fillMaxSize(), colorFilter = ColorFilter.tint(palette.accent.glance()))
-                    Image(ImageProvider(R.drawable.widget_logo_fg), null, GlanceModifier.fillMaxSize(), colorFilter = ColorFilter.tint(palette.onAccent.glance()))
-                }
+                // The real launcher icon in its own colours, never a tinted symbol.
+                Image(ImageProvider(R.drawable.widget_app_icon), null, GlanceModifier.size(WidgetStyle.LOGO_DP.dp))
                 Spacer(GlanceModifier.width(6.dp))
                 Text(
                     node.context,
@@ -138,7 +138,11 @@ class RidePlanWidget : GlanceAppWidget() {
                     Text(node.trailing, maxLines = 1, style = TextStyle(color = palette.subtle.glance(), fontSize = WidgetStyle.TRAILING_SP.sp))
                 }
             }
-            is WidgetNode.Cell -> Column(modifier = GlanceModifier.fillMaxWidth()) {
+            is WidgetNode.Link -> Row(verticalAlignment = Alignment.CenterVertically) {
+                node.icon?.let { Icon(it, palette.accent, WidgetStyle.LABEL_ICON_DP); Spacer(GlanceModifier.width(4.dp)) }
+                Text(node.text, maxLines = 2, style = TextStyle(color = palette.accent.glance(), fontSize = WidgetStyle.LINK_SP.sp, fontWeight = FontWeight.Bold))
+            }
+            is WidgetNode.Cell -> Column(modifier = GlanceModifier.fillMaxWidth().described(node.description)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     node.icon?.let { Icon(it, palette.subtle, WidgetStyle.LABEL_ICON_DP); Spacer(GlanceModifier.width(3.dp)) }
                     Text(node.label, maxLines = 1, style = TextStyle(color = palette.subtle.glance(), fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium))
@@ -147,11 +151,20 @@ class RidePlanWidget : GlanceAppWidget() {
                     node.value,
                     maxLines = 1,
                     style = TextStyle(
-                        color = if (node.muted) palette.subtle.glance() else palette.text.glance(),
+                        color = if (node.warn) palette.warn.glance() else if (node.muted) palette.subtle.glance() else palette.text.glance(),
                         fontSize = WidgetStyle.size(node.role, node.muted).sp,
                         fontWeight = weight(node.role, node.muted),
                     ),
                 )
+                node.bar?.let { bar ->
+                    Spacer(GlanceModifier.height(3.dp))
+                    LinearProgressIndicator(
+                        progress = bar.coerceIn(0f, 1f),
+                        modifier = GlanceModifier.fillMaxWidth(),
+                        color = if (node.warn) palette.warn.glance() else palette.accent.glance(),
+                        backgroundColor = palette.tile.glance(),
+                    )
+                }
             }
             is WidgetNode.AddTile -> Box(
                 modifier = GlanceModifier.fillMaxWidth().height((node.heightDp ?: if (node.compact) WidgetStyle.TILE_COMPACT_DP else WidgetStyle.TILE_DP).dp).background(palette.tile.glance()).cornerRadius(if (node.heightDp != null && node.compact) (node.heightDp / 2).dp else if (node.heightDp != null) 14.dp else 10.dp),
@@ -182,13 +195,19 @@ class RidePlanWidget : GlanceAppWidget() {
             }
             is WidgetNode.Tap -> {
                 val context = LocalContext.current
-                val intent = when (val target = node.target) {
-                    is WidgetTarget.Place -> WidgetIntents.goTo(context, target.placeId)
-                    WidgetTarget.PlacesPage -> WidgetIntents.places(context)
+                // "Filled up" and "Undo" run in the background and open nothing; every tap that opens the app goes through InternalEntry.
+                val action = when (val target = node.target) {
+                    is WidgetTarget.Place -> actionStartActivity(WidgetIntents.goTo(context, target.placeId))
+                    WidgetTarget.PlacesPage -> actionStartActivity(WidgetIntents.places(context))
+                    WidgetTarget.PlanRide -> actionStartActivity(WidgetIntents.plan(context))
+                    WidgetTarget.Garage -> actionStartActivity(WidgetIntents.garage(context))
+                    WidgetTarget.FuelStation -> actionStartActivity(WidgetIntents.fuelStation(context))
+                    WidgetTarget.FilledUp -> actionRunCallback<FilledUpAction>()
+                    WidgetTarget.UndoFilledUp -> actionRunCallback<UndoFilledUpAction>()
                 }
-                Box(modifier = GlanceModifier.fillMaxWidth().semantics { contentDescription = node.description }.clickable(actionStartActivity(intent))) { Node(node.child, palette) }
+                Box(modifier = GlanceModifier.fillMaxWidth().semantics { contentDescription = node.description }.clickable(action)) { Node(node.child, palette) }
             }
-            is WidgetNode.Line -> Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            is WidgetNode.Line -> Row(modifier = GlanceModifier.fillMaxWidth().described(node.description), verticalAlignment = Alignment.CenterVertically) {
                 node.icon?.let { Icon(it, palette.subtle, WidgetStyle.LABEL_ICON_DP); Spacer(GlanceModifier.width(4.dp)) }
                 // The value keeps its width; the (short) label is the one that gives way (#748).
                 Text(node.label, maxLines = 1, modifier = GlanceModifier.defaultWeight(), style = TextStyle(color = palette.subtle.glance(), fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium))
@@ -212,6 +231,10 @@ class RidePlanWidget : GlanceAppWidget() {
     private fun Icon(icon: WidgetIcon, color: WidgetColor, dp: Int) {
         Image(ImageProvider(icon.res), null, GlanceModifier.size(dp.dp), colorFilter = ColorFilter.tint(color.glance()))
     }
+
+    /** A spoken label that differs from what is drawn (a dash that stands for "No service plan"). */
+    private fun GlanceModifier.described(description: String?): GlanceModifier =
+        if (description == null) this else semantics { contentDescription = description }
 
     private fun weight(role: WidgetRole, muted: Boolean): FontWeight = when {
         muted || role == WidgetRole.LABEL -> FontWeight.Medium
@@ -287,6 +310,10 @@ object WidgetIntents {
     /** The target of a tap on the "Add" tile or the empty state of the Places widget (#755). */
     const val TARGET_PLACES = "places"
 
+    /** The empty-state actions: where a missing fact is added. They reuse [ACTION], so no new internal action is needed. */
+    const val TARGET_PLAN = "plan"
+    const val TARGET_GARAGE = "garage"
+
     /**
      * A tile of the Places widget (#755): the first widget tap that starts something. The intent goes through the
      * non-exported entry activity, carries the place id only and nothing else: no name, no coordinates. The app looks the
@@ -299,12 +326,34 @@ object WidgetIntents {
             .putExtra(PlaceShortcut.EXTRA_PLACE_ID, placeId)
             .setData(Uri.Builder().scheme("rideplan-widget").authority("go").appendPath(placeId).build())
 
+    /** The "Fuel station" button (#878), shown only in reserve. Carries no position: the app reads it when the button is tapped. */
+    const val ACTION_FUEL_STATION = "io.github.nanunic9379.rideplan.FUEL_STATION"
+
+    fun fuelStation(context: Context): Intent =
+        InternalEntry.wrap(context, Intent())
+            .setAction(ACTION_FUEL_STATION)
+            .setData(Uri.parse("rideplan-widget://fuel-station"))
+
     /** Opens the Saved places page, to add the first or one more place. */
     fun places(context: Context): Intent =
         InternalEntry.wrap(context, Intent())
             .setAction(ACTION)
             .putExtra(EXTRA_TARGET, TARGET_PLACES)
             .setData(Uri.parse("rideplan-widget://places"))
+
+    /** Opens the map tab to plan a ride: the action of an empty ride, planned-ride or fuel widget. */
+    fun plan(context: Context): Intent =
+        InternalEntry.wrap(context, Intent())
+            .setAction(ACTION)
+            .putExtra(EXTRA_TARGET, TARGET_PLAN)
+            .setData(Uri.parse("rideplan-widget://plan"))
+
+    /** Opens the Garage: the action of an empty bike or fuel widget. */
+    fun garage(context: Context): Intent =
+        InternalEntry.wrap(context, Intent())
+            .setAction(ACTION)
+            .putExtra(EXTRA_TARGET, TARGET_GARAGE)
+            .setData(Uri.parse("rideplan-widget://garage"))
 
     /** Goes through the non-exported entry activity: MainActivity ignores [ACTION] from anywhere else. */
     fun open(context: Context, widgetId: Int, tap: WidgetTap, nextRideId: String?): Intent =

@@ -73,7 +73,11 @@ data class RoadCondition(
     /** When it was resolved; null otherwise. */
     val closedAt: Long? = null,
 ) {
-    /** Live and not past its expiry at [nowMs]. */
+    /**
+     * Live and not past its expiry at [nowMs]. The one answer to "is this report still valid":
+     * the sheet, the navigation alerts, the Ride Display, the exports and the counts all ask it
+     * (never [ConditionStatus.isLive] alone, which ignores the expiry time).
+     */
     fun isLive(nowMs: Long): Boolean = status.isLive && nowMs < expiresAt
 
     /** The status a rider sees at [nowMs]: a live report past its expiry reads as EXPIRED. */
@@ -154,6 +158,9 @@ data class RoadCondition(
         if (status.isLive && nowMs >= expiresAt) copy(status = ConditionStatus.EXPIRED) else this
 
     companion object {
+        /** The reports of [all] that [isLive] at [nowMs]. */
+        fun liveAt(all: List<RoadCondition>, nowMs: Long): List<RoadCondition> = all.filter { it.isLive(nowMs) }
+
         const val MS_PER_DAY = 86_400_000L
         const val MAX_NOTE = 280
         const val BASE_MANUAL = 0.5
