@@ -9,3 +9,5 @@ xcuserdata/
 *.xcuserstate
 __pycache__/
 docs/_data/release.json
+
+.android/

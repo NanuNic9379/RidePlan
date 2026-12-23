@@ -202,7 +202,7 @@ fun RideSheetSection(
     // loading as soon as the sheet opens, only where the phone can fetch a forecast and the rider
     // has not turned it off.
     val weather = fetchWeather.takeIf { store.data.settings.weatherForecast }
-    val weatherPlan = if (weather != null) rememberWeatherPlan(saved, ride, table, now) else null
+    val weatherPlan = if (weather != null) rememberWeatherPlan(saved, ride, table, now, store.data.privateZones) else null
     val fetchState = remember(saved.id) { WeatherFetchState() }
     val warnings = rememberSheetWarnings(store, saved, ride, table, weatherPlan, fetchState, fetchWeather != null, now)
     var fixDay by remember(saved.id) { mutableStateOf<Int?>(null) }

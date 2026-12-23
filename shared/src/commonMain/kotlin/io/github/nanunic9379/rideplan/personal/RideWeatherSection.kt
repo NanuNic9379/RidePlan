@@ -81,6 +81,7 @@ import io.github.nanunic9379.rideplan.resources.weather_updated_hours
 import io.github.nanunic9379.rideplan.resources.weather_updated_min
 import io.github.nanunic9379.rideplan.resources.weather_updated_now
 import io.github.nanunic9379.rideplan.ride.DayPlan
+import io.github.nanunic9379.rideplan.ride.PrivateZone
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideForecast
 import io.github.nanunic9379.rideplan.ride.RideWeather
@@ -123,11 +124,11 @@ internal class WeatherPlan(
 }
 
 @Composable
-internal fun rememberWeatherPlan(saved: SavedRide, ride: Ride, table: Timetable, now: Long): WeatherPlan {
+internal fun rememberWeatherPlan(saved: SavedRide, ride: Ride, table: Timetable, now: Long, zones: List<PrivateZone>): WeatherPlan {
     val offset = localUtcOffsetMinutes(now)
     val today = RideWeather.localDay(now, offset)
     val day = RideWeather.rideDay(saved.date, today)
-    return remember(saved, table, today) {
+    return remember(saved, table, today, zones) {
         val midnight = RideWeather.midnightOf(day, localUtcOffsetMinutes(RideWeather.midnightOf(day, offset)))
         val assumed = !table.hasTimes
         val times = if (!assumed) table else {
@@ -137,7 +138,7 @@ internal fun rememberWeatherPlan(saved: SavedRide, ride: Ride, table: Timetable,
         }
         val todayMidnight = RideWeather.midnightOf(today, offset)
         val days = DayPlan.of(if (assumed) ride.copy(stops = listOf(ride.stops.first().let { f -> f.copy(plan = (f.plan ?: StopPlan()).copy(time = RideWeather.DEFAULT_START_MINUTES)) }) + ride.stops.drop(1)) else ride, times)
-        val samples = RideWeather.reachable(RideWeather.samplesAt(days.fold(emptyMap()) { acc, d -> acc + d.minutes }, ride.stops, midnight), todayMidnight)
+        val samples = RideWeather.reachable(RideWeather.samplesAt(days.fold(emptyMap()) { acc, d -> acc + d.minutes }, ride.stops, midnight, zones), todayMidnight)
         WeatherPlan(today, day, offset, samples, RideWeather.key(day, samples), assumed, days, midnight)
     }
 }

@@ -23,7 +23,9 @@ import io.github.nanunic9379.rideplan.social.hex
  * independent: knowing topics (which relays see) says nothing about the encryption key.
  *
  * The topic tag lets relays route events to the group without understanding them; it changes
- * every window, so an outsider who sees two windows cannot tell they belong to the same group.
+ * every window, so the tag alone does not tie two windows to the same group. It is not full
+ * unlinkability, though: the throwaway key that signs the events is fixed for a whole sharing
+ * session, so a relay can still link the windows of one session by that key (and by the IP).
  */
 class LiveGroupKeys private constructor(
     internal val conversationKey: ByteArray,

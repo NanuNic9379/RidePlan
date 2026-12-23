@@ -57,7 +57,7 @@ class RideReportDocTest {
     )
 
     private fun doc(units: Units = Units.KM, vararg curves: CurveStat = arrayOf(curve())) =
-        RideReport.build(track(*curves), "«ride»", "«date»", emptyList(), units, comma = true, w = tagged)
+        RideReport.build(track(*curves), "«ride»", "«date»", emptyList(), units, comma = true, w = tagged, zones = emptyList())
 
     @Test
     fun noWordOfTheReportIsHardCoded() {
@@ -163,5 +163,50 @@ class RideReportDocTest {
         assertEquals(d.curves.size, saved.curves)
         assertEquals(saved, io.github.nanunic9379.rideplan.personal.SavedRideReport.decode(saved.encode()))
         assertNull(io.github.nanunic9379.rideplan.personal.SavedRideReport.decode("not json"))
+    }
+
+    private val home = io.github.nanunic9379.rideplan.ride.PrivateZone("h", "home", 45.0, 9.0, 500)
+
+    /** Every second kept (the recorder simplifies a straight road to two points), so curves have points of their own. */
+    private fun dense(vararg curves: CurveStat) =
+        track(*curves).copy(points = TrackCodec.encodePoints(fixes.mapIndexed { s, f -> TrackPoint(f.point.lat, f.point.lon, s, 72) }))
+
+    private fun zoned(vararg curves: CurveStat) =
+        RideReport.build(dense(*curves), "«ride»", "«date»", listOf(LatLon(45.0, 9.0), LatLon(45.05, 9.0)), Units.KM, comma = true, w = tagged, zones = listOf(home))
+
+    @Test
+    fun reportHoldsNothingInsideAPrivateZone() {
+        val d = zoned()
+        assertTrue(d.real.isNotEmpty() && d.real.size < fixes.size)
+        assertTrue(d.real.none { home.contains(it) })
+        assertTrue(d.planned.none { home.contains(it) } && d.planned.size == 1)
+        assertTrue(d.startHidden)
+        assertTrue(!d.endHidden)
+    }
+
+    @Test
+    fun aCurveInAZoneIsLeftOutWithItsMarkerAndCoordinates() {
+        // The recorded track is two points here, both outside the zone: only the curve's own place is inside.
+        val zone = io.github.nanunic9379.rideplan.ride.PrivateZone("m", "mid", 45.02, 9.0, 500)
+        val inside = curve().copy(t = 10, lat = 45.02)
+        val outside = curve().copy(lat = 45.05)
+        val d = RideReport.build(track(inside, outside), "«ride»", "«date»", emptyList(), Units.KM, comma = true, w = tagged, zones = listOf(zone))
+        assertEquals(1, d.curves.size)
+        assertEquals(1, d.markers.size)
+        assertTrue(d.markers.none { zone.contains(it.second) })
+        assertTrue(d.curves.single().coordinates.none { zone.contains(it) })
+    }
+
+    @Test
+    fun reportWithoutZonesKeepsEverything() {
+        val d = RideReport.build(dense(curve()), "«ride»", "«date»", emptyList(), Units.KM, comma = true, w = tagged, zones = emptyList())
+        assertEquals(fixes.size, d.real.size)
+        assertTrue(!d.startHidden && !d.endHidden)
+    }
+
+    @Test
+    fun leanFollowsTheKeptPoints() {
+        val d = zoned(curve())
+        d.leanAt?.let { assertEquals(d.real.size, it.size) }
     }
 }

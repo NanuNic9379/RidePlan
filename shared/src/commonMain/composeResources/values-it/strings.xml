@@ -2484,6 +2484,7 @@
     <string name="photo_spot_from_link">Da un link · %1$s</string>
     <string name="photo_spot_from_phone">Dal tuo telefono</string>
     <string name="photo_spot_link_off">Le foto da link sono spente. Accendile in Photo spot per vedere questa immagine.</string>
+    <string name="photo_spot_link_imported">Questo posto arriva da qualcun altro, quindi la sua immagine non viene caricata in automatico. Usa «Apri il link originale» per vederla.</string>
     <string name="photo_spot_not_active">Non attivo adesso</string>
     <string name="photo_spot_open_gallery">Apri la galleria del fotografo</string>
     <string name="photo_spot_open_original">Apri il link originale</string>

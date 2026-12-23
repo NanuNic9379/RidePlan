@@ -150,18 +150,22 @@ object RideWeather {
      * The points to ask about: one per stop of the sheet with a time, at its arrival (the start
      * at its departure), rounded. [midnightMillis]: the phone's midnight of the ride day; times
      * past midnight belong to the next days. At most [MAX_POINTS], start and finish always kept.
+     *
+     * A stop inside a private zone of [zones] is not asked about: even rounded to the grid, the
+     * point would tell Open-Meteo where the rider lives. Its row simply has no forecast.
      */
-    fun samples(table: Timetable, stops: List<Stop>, midnightMillis: Long, elevations: (Int) -> Double? = { null }): List<Sample> =
-        samplesAt(table.rows.associate { row -> row.index to (if (row.index == 0) row.departure ?: row.arrival else row.arrival) }, stops, midnightMillis, elevations)
+    fun samples(table: Timetable, stops: List<Stop>, midnightMillis: Long, zones: List<PrivateZone>, elevations: (Int) -> Double? = { null }): List<Sample> =
+        samplesAt(table.rows.associate { row -> row.index to (if (row.index == 0) row.departure ?: row.arrival else row.arrival) }, stops, midnightMillis, zones, elevations)
 
     /**
      * [samples] from the minutes after the first day's midnight at which the group is at each stop
      * (a multi-day trip has its own clock each day, [DayPlan]); a stop without minutes is left out.
      * [elevations]: the height of a stop by index, when known (#231).
      */
-    fun samplesAt(minutesAt: Map<Int, Int?>, stops: List<Stop>, midnightMillis: Long, elevations: (Int) -> Double? = { null }): List<Sample> {
+    fun samplesAt(minutesAt: Map<Int, Int?>, stops: List<Stop>, midnightMillis: Long, zones: List<PrivateZone> = emptyList(), elevations: (Int) -> Double? = { null }): List<Sample> {
         val all = minutesAt.entries.sortedBy { it.key }.mapNotNull { (index, minutes) ->
             val stop = stops.getOrNull(index) ?: return@mapNotNull null
+            if (zones.any { it.contains(stop.point) }) return@mapNotNull null
             if (!shownOnSheet(index, stops.size, stop)) return@mapNotNull null
             if (minutes == null) return@mapNotNull null
             val ends = index == 0 || index == stops.lastIndex

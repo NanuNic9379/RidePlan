@@ -116,6 +116,21 @@ class LiveShareHubTest {
     }
 
     @Test
+    fun nothingIsSentWhenTheZonesCannotBeRead() {
+        assertTrue(hub.startSharing("ride-1"))
+        connected()
+        hub.source = LiveShareSource(
+            groupFor = { id -> group.takeIf { id == it.savedId } },
+            relays = { listOf("wss://relay.test") },
+            zones = { error("zones file unreadable") },
+        )
+        hub.onFix(fix(45.1))
+        settle()
+        assertEquals(0, relays.events(), "unknown zones: fail closed")
+        assertTrue(hub.status!!.inPrivateZone)
+    }
+
+    @Test
     fun nothingIsSentInsideAPrivateZone() {
         assertTrue(hub.startSharing("ride-1"))
         connected()

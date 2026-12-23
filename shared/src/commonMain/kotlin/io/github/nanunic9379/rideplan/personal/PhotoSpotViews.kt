@@ -49,6 +49,7 @@ import io.github.nanunic9379.rideplan.resources.photo_spot_from_link
 import io.github.nanunic9379.rideplan.resources.photo_spot_from_phone
 import io.github.nanunic9379.rideplan.resources.photo_spot_kind_photo
 import io.github.nanunic9379.rideplan.resources.photo_spot_kind_photographer
+import io.github.nanunic9379.rideplan.resources.photo_spot_link_imported
 import io.github.nanunic9379.rideplan.resources.photo_spot_link_off
 import io.github.nanunic9379.rideplan.resources.photo_spot_not_active
 import io.github.nanunic9379.rideplan.resources.photo_spot_open_gallery
@@ -77,6 +78,8 @@ sealed interface SpotImage {
     data object Unavailable : SpotImage
     /** The rider turned linked photos off: nothing was downloaded. */
     data object LinkOff : SpotImage
+    /** A place received from someone else (#3): its link is the sender's, so nothing is fetched on its own. */
+    data object Imported : SpotImage
 }
 
 /** Pictures of links seen in this session, so a place opened twice does not download again. */
@@ -103,6 +106,8 @@ fun rememberSpotImage(spot: PhotoSpot, photos: PhotoSpotPhotos?, linkedImages: B
             photos == null -> SpotImage.Unavailable
             spot.photoOnDevice -> decodeSpotImage(photos.load(spot.id))?.let { SpotImage.Ready(it) } ?: SpotImage.Unavailable
             url == null -> SpotImage.Unavailable
+            // A spot from someone else's event would make this phone contact their chosen server just by opening it.
+            spot.sourceAddress != null -> SpotImage.Imported
             !linkedImages -> SpotImage.LinkOff
             !PhotoLinks.isAllowed(url) -> SpotImage.Unavailable
             else -> {
@@ -133,14 +138,14 @@ fun SpotPhoto(image: SpotImage, fromLinkHost: String?, modifier: Modifier = Modi
                 CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                 Text(stringResource(Res.string.photo_spot_photo_loading), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyMedium)
             }
-            SpotImage.Unavailable, SpotImage.LinkOff -> Column(
+            SpotImage.Unavailable, SpotImage.LinkOff, SpotImage.Imported -> Column(
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(stringResource(Res.string.photo_spot_photo_unavailable), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    stringResource(if (image == SpotImage.LinkOff) Res.string.photo_spot_link_off else Res.string.photo_spot_photo_unavailable_help),
+                    stringResource(when (image) { SpotImage.LinkOff -> Res.string.photo_spot_link_off; SpotImage.Imported -> Res.string.photo_spot_link_imported; else -> Res.string.photo_spot_photo_unavailable_help }),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

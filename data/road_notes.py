@@ -1,6 +1,6 @@
 """Road notes for the app (#13, #287): seasonal closures, fixed speed cameras and ZTL zones. Standard library only.
 
-  python road_notes.py IN.geojsonseq OUT.json OSM_DATE [BORDERS] [--average-speed IN.opl]
+  python road_notes.py IN.geojsonseq OUT.json OSM_DATE [BORDERS] [--average-speed IN.opl] [--ways IN.opl]
 
 IN is `osmium export -f geojsonseq --add-unique-id=type_id` of the ways and nodes kept by the
 "Road notes" step of routing-data.yml. Out of those only two things are written:
@@ -14,6 +14,11 @@ IN is `osmium export -f geojsonseq --add-unique-id=type_id` of the ways and node
     is inside Italy's outline, or within COAST_KM of it and inside no other country's outline
     (shore roads that the coarse outline cuts off). Closures are kept for every country.
     See docs/pass-closures-and-speed-cameras.md.
+  - direction: kept as tagged (degrees, "N".."NNW", "both", ...). "forward"/"backward" only mean
+    something with the parent way, so `--ways` (an OPL file of the highways that contain a camera
+    node, with their member nodes) turns them into degrees (forward = the way's bearing at the
+    camera, backward = the opposite). Without the way, or when the camera sits on a junction of
+    ways that disagree, the word is kept as it is and the app treats it as unknown.
   - ztl (#287): Italian "Zona a Traffico Limitato" roads (lines) and zone boundaries (rings) as
     mapped on OpenStreetMap: `boundary=limited_traffic_zone` (areas and boundary relations, one
     item per outer ring), or a name, description, note, designation or `zone:traffic` that says
@@ -38,6 +43,7 @@ The optional BORDERS argument is the CountryBorders.kt to read (default: the app
 """
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -270,6 +276,56 @@ def average_speed(lines, keep=lambda lon, lat: True):
     return sections
 
 
+def way_bearing(a, b):
+    """Compass bearing in degrees [0, 360) from (lon, lat) a to b (flat, as the app does)."""
+    dx = (b[0] - a[0]) * math.cos(math.radians((a[1] + b[1]) / 2))
+    dy = b[1] - a[1]
+    return (math.degrees(math.atan2(dx, dy)) + 360.0) % 360.0
+
+
+def way_bearings(lines):
+    """Bearing of the way at each node of an OPL file of ways and their nodes: {"n123": degrees}.
+
+    A node on several ways whose bearings differ by more than 20 degrees (a junction) is left out:
+    "forward" would not be one direction.
+    """
+    nodes, ways = {}, []
+    for line in lines:
+        line = line.rstrip("\n")
+        if not line or line[0] not in "nw":
+            continue
+        fields = line.split(" ")
+        by_letter = {f[0]: f[1:] for f in fields[1:] if f}
+        if line[0] == "n":
+            if by_letter.get("x") and by_letter.get("y"):
+                nodes[fields[0][1:]] = (float(by_letter["x"]), float(by_letter["y"]))
+        elif "highway" in opl_tags(by_letter.get("T", "")):
+            ways.append([r for r in by_letter.get("N", "").split(",") if r.startswith("n")])
+    found = {}
+    for refs in ways:
+        ids = [r[1:] for r in refs]
+        for i, node in enumerate(ids):
+            before = nodes.get(ids[i - 1]) if i > 0 else None
+            here, after = nodes.get(node), nodes.get(ids[i + 1]) if i + 1 < len(ids) else None
+            if here is None or (before is None and after is None):
+                continue
+            found.setdefault("n" + node, []).append(way_bearing(before or here, after or here))
+    out = {}
+    for node, values in found.items():
+        if all(min(abs(v - values[0]) % 360, 360 - abs(v - values[0]) % 360) <= 20 for v in values):
+            out[node] = values[0]
+    return out
+
+
+def resolve_relative_directions(cameras, bearings):
+    """forward/backward of cameras become degrees when the way is known (in place)."""
+    for cam in cameras:
+        word = str(cam.get("direction", "")).strip().lower()
+        if word in ("forward", "backward") and str(cam["id"]) in bearings:
+            deg = (bearings[str(cam["id"])] + (180.0 if word == "backward" else 0.0)) % 360.0
+            cam["direction"] = str(int(round(deg)) % 360)
+
+
 def rounded(coords):
     return [[round(c[0], DIGITS), round(c[1], DIGITS)] for c in coords]
 
@@ -409,12 +465,22 @@ def main(argv):
             sys.exit(__doc__)
         opl = args[i + 1]
         del args[i:i + 2]
+    ways = None
+    if "--ways" in args:
+        i = args.index("--ways")
+        if i + 1 >= len(args):
+            sys.exit(__doc__)
+        ways = args[i + 1]
+        del args[i:i + 2]
     if len(args) not in (4, 5):
         sys.exit(__doc__)
     src, out, osm_date = args[1:4]
     keep = camera_country_check(load_borders(*args[4:]))
     with open(src, encoding="utf-8") as f:
         closures, cameras, ztl, lez = notes_full(f, keep)
+    if ways is not None and os.path.exists(ways):
+        with open(ways, encoding="utf-8") as f:
+            resolve_relative_directions(cameras, way_bearings(f))
     apply_rules(ztl, load_rules())
     document = {"format": FORMAT, "osmDate": osm_date, "closures": closures, "cameras": cameras, "ztl": ztl,
                 "lez": lez}

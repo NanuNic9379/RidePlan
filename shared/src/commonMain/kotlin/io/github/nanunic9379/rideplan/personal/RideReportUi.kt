@@ -260,8 +260,9 @@ private fun rememberReport(store: ProfileStore, rideId: String, day: Long, track
     val surface = saved.surface(day)?.let { stringResource(Res.string.surface_value, stringResource(surfaceText(it))) }
     val subtitle = listOfNotNull(dateText(day), saved.bikeName(day, store.data.bikes), surface, saved.riddenNotes[day]).joinToString(" · ")
     val planned = saved.shape
+    val zones = store.data.privateZones
     return {
-        withContext(Dispatchers.Default) { RideReport.build(track, name, subtitle, planned, units, comma, words) }
+        withContext(Dispatchers.Default) { RideReport.build(track, name, subtitle, planned, units, comma, words, zones) }
     }
 }
 

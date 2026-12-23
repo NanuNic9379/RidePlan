@@ -316,7 +316,14 @@ class LiveShareHub(
         else SharePolicy.stopReason(current.startedAtMs, now, arrived = false)
         over?.let { stopSharing(it); return }
         val connected = positions.connected.value.isNotEmpty()
-        val zones = runCatching { source?.zones?.invoke() }.getOrNull().orEmpty()
+        // Fail closed: if the zones cannot be read nothing is known about where the rider is
+        // allowed to be seen, so nothing is sent (shown as being in a private zone).
+        val zones = try {
+            source?.zones?.invoke().orEmpty()
+        } catch (e: Exception) {
+            if (!current.inPrivateZone) status = current.copy(inPrivateZone = true)
+            return
+        }
         // Bikes in range hear every position too: no reason to slow down without a relay (#201).
         val reachable = connected || nearby != null
         val out = schedule.next(fix, now, zones, reachable, saver = batterySaver)

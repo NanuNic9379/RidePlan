@@ -2491,6 +2491,7 @@
     <string name="photo_spot_from_link">Depuis un lien · %1$s</string>
     <string name="photo_spot_from_phone">Depuis votre téléphone</string>
     <string name="photo_spot_link_off">Les photos des liens sont désactivées. Activez-les dans Photo spots pour voir cette image.</string>
+    <string name="photo_spot_link_imported">Ce lieu vient de quelqu’un d’autre, donc son image n’est pas chargée automatiquement. Utilise « Ouvrir le lien d’origine » pour la voir.</string>
     <string name="photo_spot_not_active">Pas actif maintenant</string>
     <string name="photo_spot_open_gallery">Ouvrir la galerie du photographe</string>
     <string name="photo_spot_open_original">Ouvrir le lien d’origine</string>

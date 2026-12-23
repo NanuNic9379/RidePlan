@@ -38,6 +38,16 @@ class RideLinkRobustnessTest {
     }
 
     @Test
+    fun aLinkWithTooManyStopsIsRejected() {
+        fun linkOf(n: Int) = RideLink.encode(
+            Ride("Trip", emptyList(), (0 until n).map { Stop(null, LatLon(40.0 + it * 0.001, 16.0)) }, Ride.Source.GOOGLE_LINK), RouteOptions(),
+        )
+        assertEquals(RideLink.MAX_STOPS, RideLink.decode(linkOf(RideLink.MAX_STOPS)).ride.stops.size)
+        val e = assertFailsWith<ImportException> { RideLink.decode(linkOf(RideLink.MAX_STOPS + 1)) }
+        assertEquals(ImportError.LINK_BROKEN, e.error)
+    }
+
+    @Test
     fun linkSurvivesMessengerRewrites() {
         val data = link.substringAfter('#')
         val expected = RideLink.decode(link).ride.stops.size
