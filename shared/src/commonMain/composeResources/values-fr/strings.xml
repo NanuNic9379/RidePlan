@@ -3121,7 +3121,7 @@
     <string name="bike_count_rides">Compter les sorties sur le compteur</string>
     <string name="bike_count_rides_text">Les km de tes sorties s’ajoutent au compteur, donc la liste d’entretien avance toute seule. Il faut la détection des sorties en arrière-plan : on te le demande d’abord.</string>
     <string name="open_link_label">Ouvrir le lien dans le navigateur</string>
-    <string name="profile_color_option">Couleur %1$d sur %2$d</string>
+    <string name="profile_color_option">Couleur %1$d sur %2$d</string>
     <string name="ztl_chip_active">Active maintenant</string>
     <string name="ztl_chip_outside">Hors des horaires indiqués</string>
     <string name="ztl_chip_unknown">Règles illisibles</string>

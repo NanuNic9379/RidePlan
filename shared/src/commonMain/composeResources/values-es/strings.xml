@@ -3121,7 +3121,7 @@
     <string name="bike_count_rides">Contar las rutas en el cuentakilómetros</string>
     <string name="bike_count_rides_text">Los km de tus rutas se suman al cuentakilómetros, así la lista de mantenimiento avanza sola. Necesita la detección de rutas en segundo plano: te preguntamos antes.</string>
     <string name="open_link_label">Abrir enlace en el navegador</string>
-    <string name="profile_color_option">Color %1$d de %2$d</string>
+    <string name="profile_color_option">Color %1$d de %2$d</string>
     <string name="ztl_chip_active">Activa ahora</string>
     <string name="ztl_chip_outside">Fuera del horario marcado</string>
     <string name="ztl_chip_unknown">Reglas ilegibles</string>

@@ -3104,7 +3104,7 @@
     <string name="bike_count_rides">Count rides on the odometer</string>
     <string name="bike_count_rides_text">The km of your rides are added to the odometer, so the maintenance list moves by itself. It needs the background ride detection: you are asked first.</string>
     <string name="open_link_label">Open link in the browser</string>
-    <string name="profile_color_option">Colour %1$d of %2$d</string>
+    <string name="profile_color_option">Colour %1$d of %2$d</string>
     <string name="ztl_chip_active">Active now</string>
     <string name="ztl_chip_outside">Outside the mapped hours</string>
     <string name="ztl_chip_unknown">Rules cannot be read</string>

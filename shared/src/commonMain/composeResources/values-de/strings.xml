@@ -3103,7 +3103,7 @@
     <string name="bike_count_rides">Fahrten im Kilometerzähler zählen</string>
     <string name="bike_count_rides_text">Die km deiner Fahrten werden zum Kilometerzähler addiert, sodass die Wartungsliste von selbst weiterläuft. Dafür ist die Fahrterkennung im Hintergrund nötig: Du wirst vorher gefragt.</string>
     <string name="open_link_label">Link im Browser öffnen</string>
-    <string name="profile_color_option">Farbe %1$d von %2$d</string>
+    <string name="profile_color_option">Farbe %1$d von %2$d</string>
     <string name="ztl_chip_active">Jetzt aktiv</string>
     <string name="ztl_chip_outside">Außerhalb der eingetragenen Zeiten</string>
     <string name="ztl_chip_unknown">Regeln nicht lesbar</string>

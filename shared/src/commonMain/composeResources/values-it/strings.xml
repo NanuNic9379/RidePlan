@@ -3103,7 +3103,7 @@
     <string name="bike_count_rides">Conta i giri sul contachilometri</string>
     <string name="bike_count_rides_text">I km dei tuoi giri si sommano al contachilometri, così la lista di manutenzione avanza da sola. Serve il riconoscimento dei giri in background: te lo chiediamo prima.</string>
     <string name="open_link_label">Apri il link nel browser</string>
-    <string name="profile_color_option">Colore %1$d di %2$d</string>
+    <string name="profile_color_option">Colore %1$d di %2$d</string>
     <string name="ztl_chip_active">Attiva ora</string>
     <string name="ztl_chip_outside">Fuori dagli orari segnati</string>
     <string name="ztl_chip_unknown">Regole non leggibili</string>
