@@ -18,7 +18,7 @@ import world_areas  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 AREAS = os.path.join(HERE, "routing-areas.json")
 G = "https://download.geofabrik.de/"
-CONTINENTS = {"world-na": 17, "world-sa": 8, "world-af": 16, "world-as": 25, "world-oc": 6}
+CONTINENTS = {"world-na": 17, "world-sa": 8, "world-af": 16, "world-as": 35, "world-oc": 6}
 
 # Places every world area together must cover (lon, lat): capitals, big cities, border towns, islands.
 PROBES = {
@@ -147,9 +147,23 @@ class WorldCatalogueTest(unittest.TestCase):
             self.assertTrue([r for hole, r in rings if not hole], a["id"])
             self.assertTrue(all(len(r) >= 3 for _, r in rings), a["id"])
 
-    def test_no_extract_is_the_core_of_two_areas(self):
+    def test_no_extract_is_the_core_of_two_areas_unless_each_is_cut(self):
         cores = [k for a in self.world for k in a["core"]]
-        self.assertEqual(len(cores), len(set(cores)))
+        for k in {k for k in cores if cores.count(k) > 1}:
+            sharing = [a["id"] for a in self.world if k in a["core"]]
+            self.assertTrue(all(i in world_areas.CUTS for i in sharing), (k, sharing))
+        # Only the Russian districts and Kazakhstan are one extract for several areas.
+        self.assertEqual({"siberian-fed-district", "far-eastern-fed-district", "kazakhstan"},
+                         {k for k in cores if cores.count(k) > 1})
+
+    def test_the_big_asian_areas_were_split_under_the_release_limit(self):
+        # #852: ru-siberia, ru-far-east, central-asia and cn-west needed 1457 to 2485 files (limit 1000).
+        ids = {a["id"] for a in self.world}
+        self.assertFalse(ids & {"ru-siberia", "ru-far-east", "central-asia", "cn-west"})
+        for i in ["ru-siberia-west", "ru-siberia-centre", "ru-siberia-east", "ru-transbaikal", "ru-amur",
+                  "ru-okhotsk", "ru-pacific-north", "kazakhstan-west", "kazakhstan-east", "mongolia",
+                  "central-asia-south", "cn-xinjiang", "cn-tibet", "cn-southwest"]:
+            self.assertIn(i, ids)
 
     def test_every_area_fits_the_free_runner(self):
         for a in self.world:
@@ -184,7 +198,7 @@ class WorldCatalogueTest(unittest.TestCase):
         for name, area_id in {"Anchorage": "us-alaska-hawaii", "Chicago": "us-great-lakes", "Houston": "us-south-central",
                               "Toronto": "ca-central", "Mexico City": "mexico", "Sao Paulo": "br-southeast",
                               "Buenos Aires": "sa-argentina", "Lagos": "af-west-gulf", "Cape Town": "af-southafrica",
-                              "Moscow": None, "Novosibirsk": "ru-siberia", "Delhi": "in-north", "Beijing": "cn-north",
+                              "Moscow": None, "Novosibirsk": "ru-siberia-west", "Delhi": "in-north", "Beijing": "cn-north",
                               "Tokyo": "japan", "Jakarta": "id-java", "Sydney": "au-east", "Auckland": "nz"}.items():
             if area_id:
                 lon, lat = PROBES[name]
@@ -298,7 +312,7 @@ class OverlapTest(unittest.TestCase):
         for pair in ["ca-central/us-great-lakes", "ca-west/us-pnw", "ca-east/us-northeast", "mexico/us-south-central",
                   "mexico/us-california", "us-great-lakes/us-plains", "us-mid-atlantic/us-southeast",
                   "us-northeast/us-mid-atlantic", "br-south/sa-argentina", "in-north/pakistan-afghan", "in-east/in-south",
-                  "af-east/af-southeast", "af-west-gulf/af-central-north", "cn-north/ru-far-east", "central-asia/ru-urals",
+                  "af-east/af-southeast", "af-west-gulf/af-central-north", "cn-north/ru-amur", "kazakhstan-west/ru-urals",
                   "au-centre/au-east", "au-centre/au-west", "iran/tr", "caucasus/iran", "levant-iraq/tr", "af-morocco/iberia"]:
             k = "/".join(sorted(pair.split("/")))
             self.assertTrue(k in self.pairs, k)

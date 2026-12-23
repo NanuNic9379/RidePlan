@@ -2283,7 +2283,7 @@
         37.8
       ],
       "download_mb": 998,
-      "build_mb": 351,
+      "build_mb": 352,
       "neighbours": [
         "af-libya",
         "af-morocco",
@@ -2740,7 +2740,7 @@
         31.4,
         5.8
       ],
-      "download_mb": 1029,
+      "download_mb": 1030,
       "build_mb": 472,
       "neighbours": [
         "af-central-north",
@@ -2919,7 +2919,7 @@
         -3.1
       ],
       "download_mb": 1488,
-      "build_mb": 1111,
+      "build_mb": 1112,
       "neighbours": [
         "af-central-west",
         "af-congo",
@@ -2963,17 +2963,18 @@
       "download_mb": 2076,
       "build_mb": 479,
       "neighbours": [
-        "central-asia",
-        "ru-siberia",
+        "kazakhstan-east",
+        "kazakhstan-west",
+        "ru-siberia-west",
         "russia-northwest",
         "russia-south"
       ],
       "est_min": 26
     },
     {
-      "id": "ru-siberia",
-      "name": "Russia: Siberia",
-      "release": "routing-ru-siberia",
+      "id": "ru-siberia-west",
+      "name": "Russia: West Siberia (Omsk, Novosibirsk, Tomsk, Altai)",
+      "release": "routing-ru-siberia-west",
       "groups": [
         "world",
         "world-as",
@@ -2984,9 +2985,6 @@
       ],
       "carry": [
         "ural-fed-district",
-        "far-eastern-fed-district",
-        "inner-mongolia",
-        "heilongjiang",
         "xinjiang",
         "kazakhstan",
         "mongolia"
@@ -2995,35 +2993,111 @@
       "sources": [
         "https://download.geofabrik.de/russia/siberian-fed-district/siberian-fed-district-latest.osm.pbf",
         "https://download.geofabrik.de/russia/ural-fed-district/ural-fed-district-latest.osm.pbf",
-        "https://download.geofabrik.de/russia/far-eastern-fed-district/far-eastern-fed-district-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/heilongjiang/heilongjiang-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf",
         "https://download.geofabrik.de/asia/kazakhstan/kazakhstan-latest.osm.pbf",
         "https://download.geofabrik.de/asia/mongolia/mongolia-latest.osm.pbf"
       ],
-      "poly": "data/outlines/ru-siberia.poly",
+      "poly": "data/outlines/ru-siberia-west.poly",
       "bbox": [
-        69.5,
+        69.6,
+        48.7,
+        93.3,
+        81.9
+      ],
+      "download_mb": 1334,
+      "build_mb": 256,
+      "neighbours": [
+        "cn-xinjiang",
+        "kazakhstan-east",
+        "mongolia",
+        "ru-siberia-centre",
+        "ru-urals"
+      ],
+      "est_min": 20
+    },
+    {
+      "id": "ru-siberia-centre",
+      "name": "Russia: Central Siberia (Krasnoyarsk, Khakassia, Tuva)",
+      "release": "routing-ru-siberia-centre",
+      "groups": [
+        "world",
+        "world-as",
+        "world-ru"
+      ],
+      "core": [
+        "siberian-fed-district"
+      ],
+      "carry": [
+        "mongolia"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/siberian-fed-district/siberian-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/mongolia/mongolia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ru-siberia-centre.poly",
+      "bbox": [
+        88.7,
+        49.3,
+        104.3,
+        81.9
+      ],
+      "download_mb": 656,
+      "build_mb": 189,
+      "neighbours": [
+        "mongolia",
+        "ru-siberia-east",
+        "ru-siberia-west"
+      ],
+      "est_min": 16
+    },
+    {
+      "id": "ru-siberia-east",
+      "name": "Russia: East Siberia (Irkutsk)",
+      "release": "routing-ru-siberia-east",
+      "groups": [
+        "world",
+        "world-as",
+        "world-ru"
+      ],
+      "core": [
+        "siberian-fed-district"
+      ],
+      "carry": [
+        "far-eastern-fed-district",
+        "inner-mongolia",
+        "heilongjiang",
+        "mongolia"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/siberian-fed-district/siberian-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/far-eastern-fed-district/far-eastern-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/heilongjiang/heilongjiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/mongolia/mongolia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ru-siberia-east.poly",
+      "bbox": [
+        99.6,
         48.7,
         147.7,
         81.9
       ],
-      "download_mb": 1825,
-      "build_mb": 649,
+      "download_mb": 1146,
+      "build_mb": 236,
       "neighbours": [
-        "central-asia",
         "cn-north",
-        "cn-west",
-        "ru-far-east",
-        "ru-urals"
+        "mongolia",
+        "ru-siberia-centre",
+        "ru-transbaikal"
       ],
-      "est_min": 27
+      "est_min": 19
     },
     {
-      "id": "ru-far-east",
-      "name": "Russia: Far East",
-      "release": "routing-ru-far-east",
+      "id": "ru-transbaikal",
+      "name": "Russia: Buryatia, Zabaikalsky and west Yakutia",
+      "release": "routing-ru-transbaikal",
       "groups": [
         "world",
         "world-as",
@@ -3034,6 +3108,43 @@
       ],
       "carry": [
         "inner-mongolia",
+        "heilongjiang"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/far-eastern-fed-district/far-eastern-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/heilongjiang/heilongjiang-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ru-transbaikal.poly",
+      "bbox": [
+        105.4,
+        52.7,
+        126.4,
+        76.6
+      ],
+      "download_mb": 490,
+      "build_mb": 48,
+      "neighbours": [
+        "cn-north",
+        "ru-amur",
+        "ru-siberia-east"
+      ],
+      "est_min": 13
+    },
+    {
+      "id": "ru-amur",
+      "name": "Russia: Amur, Primorsky and central Yakutia",
+      "release": "routing-ru-amur",
+      "groups": [
+        "world",
+        "world-as",
+        "world-ru"
+      ],
+      "core": [
+        "far-eastern-fed-district"
+      ],
+      "carry": [
         "jilin",
         "heilongjiang",
         "north-korea"
@@ -3041,26 +3152,89 @@
       "clip": true,
       "sources": [
         "https://download.geofabrik.de/russia/far-eastern-fed-district/far-eastern-fed-district-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/jilin/jilin-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/heilongjiang/heilongjiang-latest.osm.pbf",
         "https://download.geofabrik.de/asia/north-korea/north-korea-latest.osm.pbf"
       ],
-      "poly": "data/outlines/ru-far-east.poly",
+      "poly": "data/outlines/ru-amur.poly",
+      "bbox": [
+        123.6,
+        39.9,
+        139.5,
+        77.9
+      ],
+      "download_mb": 570,
+      "build_mb": 88,
+      "neighbours": [
+        "cn-north",
+        "korea",
+        "ru-okhotsk",
+        "ru-transbaikal"
+      ],
+      "est_min": 14
+    },
+    {
+      "id": "ru-okhotsk",
+      "name": "Russia: Khabarovsk, Sakhalin and east Yakutia",
+      "release": "routing-ru-okhotsk",
+      "groups": [
+        "world",
+        "world-as",
+        "world-ru"
+      ],
+      "core": [
+        "far-eastern-fed-district"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/far-eastern-fed-district/far-eastern-fed-district-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ru-okhotsk.poly",
+      "bbox": [
+        136.5,
+        40.9,
+        157.8,
+        79.8
+      ],
+      "download_mb": 410,
+      "build_mb": 117,
+      "neighbours": [
+        "ru-amur",
+        "ru-pacific-north"
+      ],
+      "est_min": 13
+    },
+    {
+      "id": "ru-pacific-north",
+      "name": "Russia: Kamchatka, Magadan and Chukotka",
+      "release": "routing-ru-pacific-north",
+      "groups": [
+        "world",
+        "world-as",
+        "world-ru"
+      ],
+      "core": [
+        "far-eastern-fed-district"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/russia/far-eastern-fed-district/far-eastern-fed-district-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/ru-pacific-north.poly",
       "bbox": [
         -180.0,
         37.3,
         180.0,
         82.0
       ],
-      "download_mb": 613,
-      "build_mb": 428,
+      "download_mb": 410,
+      "build_mb": 204,
       "neighbours": [
-        "cn-north",
-        "korea",
-        "ru-siberia"
+        "ru-okhotsk"
       ],
-      "est_min": 18
+      "est_min": 14
     },
     {
       "id": "cn-north",
@@ -3107,12 +3281,13 @@
       "download_mb": 459,
       "build_mb": 459,
       "neighbours": [
-        "central-asia",
         "cn-southeast",
-        "cn-west",
+        "cn-southwest",
         "korea",
-        "ru-far-east",
-        "ru-siberia"
+        "mongolia",
+        "ru-amur",
+        "ru-siberia-east",
+        "ru-transbaikal"
       ],
       "est_min": 18
     },
@@ -3173,32 +3348,109 @@
       "build_mb": 755,
       "neighbours": [
         "cn-north",
-        "cn-west",
+        "cn-southwest",
         "sea-mainland",
         "taiwan"
       ],
       "est_min": 23
     },
     {
-      "id": "cn-west",
-      "name": "China west and south-west",
-      "release": "routing-cn-west",
+      "id": "cn-xinjiang",
+      "name": "China: Xinjiang",
+      "release": "routing-cn-xinjiang",
       "groups": [
         "world",
         "world-as",
         "world-cn"
       ],
       "core": [
-        "shaanxi",
-        "gansu",
-        "ningxia",
-        "qinghai",
-        "xinjiang",
+        "xinjiang"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/cn-xinjiang.poly",
+      "bbox": [
+        73.4,
+        34.2,
+        96.5,
+        49.3
+      ],
+      "download_mb": 49,
+      "build_mb": 49,
+      "neighbours": [
+        "central-asia-south",
+        "cn-southwest",
+        "cn-tibet",
+        "in-north",
+        "kazakhstan-east",
+        "mongolia",
+        "pakistan-afghan",
+        "ru-siberia-west"
+      ],
+      "est_min": 11
+    },
+    {
+      "id": "cn-tibet",
+      "name": "China: Tibet and Qinghai",
+      "release": "routing-cn-tibet",
+      "groups": [
+        "world",
+        "world-as",
+        "world-cn"
+      ],
+      "core": [
         "tibet",
+        "qinghai"
+      ],
+      "carry": [
+        "xinjiang"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/china/tibet/tibet-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/qinghai/qinghai-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/cn-tibet.poly",
+      "bbox": [
+        78.3,
+        27.2,
+        103.1,
+        39.5
+      ],
+      "download_mb": 134,
+      "build_mb": 87,
+      "neighbours": [
+        "cn-southwest",
+        "cn-xinjiang",
+        "himalaya-bengal",
+        "in-central-west",
+        "in-east",
+        "in-north",
+        "sea-mainland"
+      ],
+      "est_min": 12
+    },
+    {
+      "id": "cn-southwest",
+      "name": "China: Sichuan, Yunnan, Guizhou, Chongqing, Gansu, Shaanxi, Ningxia",
+      "release": "routing-cn-southwest",
+      "groups": [
+        "world",
+        "world-as",
+        "world-cn"
+      ],
+      "core": [
         "sichuan",
         "chongqing",
         "guizhou",
-        "yunnan"
+        "yunnan",
+        "gansu",
+        "shaanxi",
+        "ningxia"
       ],
       "carry": [
         "shanxi",
@@ -3206,49 +3458,50 @@
         "henan",
         "hubei",
         "hunan",
-        "guangxi"
+        "guangxi",
+        "xinjiang",
+        "tibet",
+        "qinghai",
+        "mongolia"
       ],
       "clip": true,
       "sources": [
-        "https://download.geofabrik.de/asia/china/shaanxi/shaanxi-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/gansu/gansu-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/ningxia/ningxia-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/qinghai/qinghai-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/tibet/tibet-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/sichuan/sichuan-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/chongqing/chongqing-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/guizhou/guizhou-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/yunnan/yunnan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/gansu/gansu-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/shaanxi/shaanxi-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/ningxia/ningxia-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/shanxi/shanxi-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/henan/henan-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/hubei/hubei-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/hunan/hunan-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/guangxi/guangxi-latest.osm.pbf"
+        "https://download.geofabrik.de/asia/china/guangxi/guangxi-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/tibet/tibet-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/qinghai/qinghai-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/mongolia/mongolia-latest.osm.pbf"
       ],
-      "poly": "data/outlines/cn-west.poly",
+      "poly": "data/outlines/cn-southwest.poly",
       "bbox": [
-        73.4,
+        91.8,
         21.0,
         111.7,
-        49.3
+        43.2
       ],
-      "download_mb": 896,
-      "build_mb": 634,
+      "download_mb": 959,
+      "build_mb": 507,
       "neighbours": [
-        "central-asia",
         "cn-north",
         "cn-southeast",
-        "himalaya-bengal",
-        "in-central-west",
-        "in-east",
-        "in-north",
-        "pakistan-afghan",
-        "ru-siberia",
+        "cn-tibet",
+        "cn-xinjiang",
+        "mongolia",
         "sea-mainland"
       ],
-      "est_min": 22
+      "est_min": 21
     },
     {
       "id": "japan",
@@ -3312,7 +3565,7 @@
       "build_mb": 395,
       "neighbours": [
         "cn-north",
-        "ru-far-east"
+        "ru-amur"
       ],
       "est_min": 17
     },
@@ -3383,7 +3636,8 @@
       "download_mb": 486,
       "build_mb": 244,
       "neighbours": [
-        "cn-west",
+        "cn-tibet",
+        "cn-xinjiang",
         "in-central-west",
         "pakistan-afghan"
       ],
@@ -3429,7 +3683,7 @@
       "download_mb": 1826,
       "build_mb": 667,
       "neighbours": [
-        "cn-west",
+        "cn-tibet",
         "himalaya-bengal",
         "in-east",
         "in-north",
@@ -3505,7 +3759,7 @@
       "download_mb": 410,
       "build_mb": 361,
       "neighbours": [
-        "cn-west",
+        "cn-tibet",
         "himalaya-bengal",
         "in-central-west",
         "in-south",
@@ -3554,7 +3808,7 @@
       "download_mb": 1850,
       "build_mb": 876,
       "neighbours": [
-        "cn-west",
+        "cn-tibet",
         "in-central-west",
         "in-east",
         "sea-mainland"
@@ -3600,8 +3854,8 @@
       "download_mb": 753,
       "build_mb": 297,
       "neighbours": [
-        "central-asia",
-        "cn-west",
+        "central-asia-south",
+        "cn-xinjiang",
         "in-central-west",
         "in-north",
         "iran"
@@ -3684,7 +3938,8 @@
       "build_mb": 1106,
       "neighbours": [
         "cn-southeast",
-        "cn-west",
+        "cn-southwest",
+        "cn-tibet",
         "himalaya-bengal",
         "in-east",
         "my-sumatra"
@@ -3956,7 +4211,7 @@
       "build_mb": 268,
       "neighbours": [
         "caucasus",
-        "central-asia",
+        "central-asia-south",
         "levant-iraq",
         "pakistan-afghan",
         "tr"
@@ -3964,61 +4219,172 @@
       "est_min": 19
     },
     {
-      "id": "central-asia",
-      "name": "Central Asia and Mongolia",
-      "release": "routing-central-asia",
+      "id": "kazakhstan-west",
+      "name": "Kazakhstan west of 67 degrees east",
+      "release": "routing-kazakhstan-west",
       "groups": [
         "world",
         "world-as"
       ],
       "core": [
-        "kazakhstan",
-        "uzbekistan",
-        "kyrgyzstan",
-        "tajikistan",
-        "turkmenistan",
-        "mongolia"
+        "kazakhstan"
       ],
       "carry": [
         "south-fed-district",
         "volga-fed-district",
-        "inner-mongolia",
-        "gansu",
-        "xinjiang"
+        "uzbekistan",
+        "turkmenistan"
       ],
       "clip": true,
       "sources": [
         "https://download.geofabrik.de/asia/kazakhstan/kazakhstan-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/south-fed-district/south-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/russia/volga-fed-district/volga-fed-district-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/uzbekistan/uzbekistan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/turkmenistan/turkmenistan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/kazakhstan-west.poly",
+      "bbox": [
+        45.9,
+        40.7,
+        67.6,
+        54.9
+      ],
+      "download_mb": 1484,
+      "build_mb": 210,
+      "neighbours": [
+        "central-asia-south",
+        "kazakhstan-east",
+        "ru-urals",
+        "russia-south"
+      ],
+      "est_min": 20
+    },
+    {
+      "id": "kazakhstan-east",
+      "name": "Kazakhstan east of 67 degrees east",
+      "release": "routing-kazakhstan-east",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "kazakhstan"
+      ],
+      "carry": [
+        "xinjiang",
+        "uzbekistan",
+        "kyrgyzstan"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/kazakhstan/kazakhstan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/uzbekistan/uzbekistan-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/kyrgyzstan/kyrgyzstan-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/kazakhstan-east.poly",
+      "bbox": [
+        66.4,
+        40.2,
+        87.9,
+        55.5
+      ],
+      "download_mb": 484,
+      "build_mb": 148,
+      "neighbours": [
+        "central-asia-south",
+        "cn-xinjiang",
+        "kazakhstan-west",
+        "mongolia",
+        "ru-siberia-west",
+        "ru-urals"
+      ],
+      "est_min": 14
+    },
+    {
+      "id": "mongolia",
+      "name": "Mongolia",
+      "release": "routing-mongolia",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "mongolia"
+      ],
+      "carry": [
+        "inner-mongolia",
+        "xinjiang"
+      ],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/asia/mongolia/mongolia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
+        "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/mongolia.poly",
+      "bbox": [
+        87.2,
+        41.1,
+        120.5,
+        52.2
+      ],
+      "download_mb": 155,
+      "build_mb": 71,
+      "neighbours": [
+        "cn-north",
+        "cn-southwest",
+        "cn-xinjiang",
+        "kazakhstan-east",
+        "ru-siberia-centre",
+        "ru-siberia-east",
+        "ru-siberia-west"
+      ],
+      "est_min": 12
+    },
+    {
+      "id": "central-asia-south",
+      "name": "Uzbekistan, Kyrgyzstan, Tajikistan, Turkmenistan",
+      "release": "routing-central-asia-south",
+      "groups": [
+        "world",
+        "world-as"
+      ],
+      "core": [
+        "uzbekistan",
+        "kyrgyzstan",
+        "tajikistan",
+        "turkmenistan"
+      ],
+      "carry": [
+        "xinjiang"
+      ],
+      "clip": true,
+      "sources": [
         "https://download.geofabrik.de/asia/uzbekistan/uzbekistan-latest.osm.pbf",
         "https://download.geofabrik.de/asia/kyrgyzstan/kyrgyzstan-latest.osm.pbf",
         "https://download.geofabrik.de/asia/tajikistan/tajikistan-latest.osm.pbf",
         "https://download.geofabrik.de/asia/turkmenistan/turkmenistan-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/mongolia/mongolia-latest.osm.pbf",
-        "https://download.geofabrik.de/russia/south-fed-district/south-fed-district-latest.osm.pbf",
-        "https://download.geofabrik.de/russia/volga-fed-district/volga-fed-district-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/inner-mongolia/inner-mongolia-latest.osm.pbf",
-        "https://download.geofabrik.de/asia/china/gansu/gansu-latest.osm.pbf",
         "https://download.geofabrik.de/asia/china/xinjiang/xinjiang-latest.osm.pbf"
       ],
-      "poly": "data/outlines/central-asia.poly",
+      "poly": "data/outlines/central-asia-south.poly",
       "bbox": [
-        45.8,
+        51.8,
         35.1,
-        120.6,
-        55.5
+        80.8,
+        45.7
       ],
-      "download_mb": 1833,
-      "build_mb": 661,
+      "download_mb": 328,
+      "build_mb": 280,
       "neighbours": [
-        "cn-north",
-        "cn-west",
+        "cn-xinjiang",
         "iran",
-        "pakistan-afghan",
-        "ru-siberia",
-        "ru-urals",
-        "russia-south"
+        "kazakhstan-east",
+        "kazakhstan-west",
+        "pakistan-afghan"
       ],
-      "est_min": 27
+      "est_min": 15
     },
     {
       "id": "au-east",
@@ -4289,9 +4655,8 @@
     "ca-north/greenland": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "caucasus/iran": "land border, strip 46 km wide; 34 of 1665 places (2%) are thin, where the strip tapers at a coast or where a third area starts",
     "central-america/sa-north": "land border, strip 45 km wide; 68 of 971 places (7%) are thin, where the strip tapers at a coast or where a third area starts",
-    "central-asia/russia-south": "land border, strip 63 km wide; 16 of 6512 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
-    "cn-north/ru-far-east": "land border, strip 93 km wide; 20 of 8773 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
-    "cn-southeast/cn-west": "land border, strip 71 km wide; 9 of 5178 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "central-asia-south/kazakhstan-east": "land border, strip 60 km wide; 15 of 3949 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "cn-southeast/cn-southwest": "land border, strip 71 km wide; 9 of 5183 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
     "cn-southeast/sea-mainland": "land border, strip 48 km wide; 67 of 1597 places (4%) are thin, where the strip tapers at a coast or where a third area starts",
     "cn-southeast/taiwan": "land border, strip 37 km wide; 24 of 1093 places (2%) are thin, where the strip tapers at a coast or where a third area starts",
     "czechia-slovakia/romania": "not neighbours: the two strips touch in a sliver of Ukraine and Hungary",
@@ -4307,15 +4672,17 @@
     "in-south/sea-mainland": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "in-south/sri-lanka": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "japan/korea": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
-    "japan/ru-far-east": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "japan/ru-okhotsk": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "japan/taiwan": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "kazakhstan-west/russia-south": "land border, strip 63 km wide; 17 of 6480 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
     "melanesia/pacific-islands": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "mexico/us-south-central": "land border, strip 43 km wide; 84 of 4049 places (2%) are thin, where the strip tapers at a coast or where a third area starts",
     "my-sumatra/philippines": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "nordics/norway": "the land border is wide; the thin places are the Skagerrak and the Pasvik valley, narrow land between Finland and Russia",
     "nordics/poland": "they meet only at sea (no road crosses): the thin places are water",
     "norway/russia-northwest": "the only road crossing (Storskog) is on the Pasvik valley, a strip of land a few km wide",
-    "ru-far-east/us-alaska-hawaii": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "ru-pacific-north/us-alaska-hawaii": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
+    "ru-siberia-east/ru-transbaikal": "land border, strip 78 km wide; 23 of 12322 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
     "ru-urals/russia-northwest": "land border, strip 52 km wide; 33 of 3442 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
     "sa-andes/sa-chile": "land border, strip 60 km wide; 73 of 5238 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
     "sa-andes/sa-north": "land border, strip 100 km wide; 24 of 9664 places (0%) are thin, where the strip tapers at a coast or where a third area starts",

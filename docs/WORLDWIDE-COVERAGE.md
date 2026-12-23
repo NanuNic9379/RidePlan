@@ -396,19 +396,19 @@ gh workflow run routing-areas.yml -f areas=br-south,nz   # single areas
 | North America | `world-na` | 17 | 32.5 GB | 9.8 h | 47 min (ca-east) |
 | South America | `world-sa` | 8 | 8.3 GB | 2.9 h | 31 min (br-southeast) |
 | Africa | `world-af` | 16 | 14.1 GB | 5.5 h | 45 min (af-east) |
-| Asia | `world-as` | 25 | 25.5 GB | 9.3 h | 54 min (japan) |
-| Oceania | `world-oc` | 6 | 1.7 GB | 1.3 h | 24 min (au-east) |
-| World | `world` | 72 | 82.4 GB | 29.1 h | 54 min |
+| Asia | `world-as` | 35 | 29.2 GB | 11.4 h | 54 min (japan) |
+| Oceania | `world-oc` | 6 | 1.8 GB | 1.4 h | 24 min (au-east) |
+| World | `world` | 82 | 85.8 GB | 31.1 h | 54 min |
 
 The runner time is an *estimate* (`world_areas.estimate_minutes`, calibrated on the measured Italy, Balkans,
 Turkey and Alps builds): 10 min of setup and publishing, 12 min per GB of cut data, 5 min per GB of download
 (28 min per GB when Geofabrik is slow, as in the Alps run: the whole world is then about 57 runner hours). With
 6 jobs at a time a whole continent is 0.4 to 1.6 hours of wall time, the world about 4.5 hours. No area has
 more than 3.4 GB of download or 2.6 GB of cut data (limits 5 GB and 3.5 GB, tested). A world run downloads
-about 79 GB from Geofabrik: run a continent at a time and stagger them.
+about 86 GB from Geofabrik: run a continent at a time and stagger them.
 
 * **Big countries**: the US in 10 areas (groups of states), Canada in 4 (provinces), Russia east of the Urals in
-  3 (federal districts), China in 3 and India in 4 (Geofabrik provinces and zones), Brazil in 3 (regions).
+  7 (the Siberian and Far Eastern federal districts, each cut by longitude), China in 5 and India in 4 (Geofabrik provinces and zones), Brazil in 3 (regions).
   Russia west of the Urals is in Europe already.
 * **Neighbours**: where two areas meet on land, one of them carries the other's border strip (35 km) so the
   outlines overlap by at least 25 km, like in Europe. The script picks the side with the smaller extracts;
@@ -426,7 +426,14 @@ about 79 GB from Geofabrik: run a continent at a time and stagger them.
   `russia-northwest` and `russia-central`; Brazil north-east
   (1169 files) and South America south (1211 files, run 51195006164) became `br-northeast` + `br-north` and
   `sa-argentina` + `sa-chile`; the five Africa areas that failed in run 51357648760, 1149 to 1505 files
-  each, became sixteen with at most about 700 files each, estimated from the 1-degree land cells of each outline).
+  each, became sixteen with at most about 700 files each, estimated from the 1-degree land cells of each outline;
+  the four Asian areas that failed in run 51367367302 (#852: `ru-far-east` 2485 files, `central-asia` 1967,
+  `ru-siberia` 1853, `cn-west` 1457) became fourteen: `ru-siberia-west`, `-centre`, `-east`, `ru-transbaikal`,
+  `ru-amur`, `ru-okhotsk`, `ru-pacific-north`, `kazakhstan-west`, `kazakhstan-east`, `mongolia`,
+  `central-asia-south`, `cn-xinjiang`, `cn-tibet` and `cn-southwest`, each estimated at 470 to 770 files except
+  `ru-siberia-east` (about 800). A Russian federal district is one Geofabrik extract, so its areas share it as
+  their core and each is cut to a range of longitude (`CUTS` in the script); the estimate is 0.8 packs per land
+  cell of the outline in Russia, 1.1 elsewhere, calibrated on the four failed areas, and 2 x 1.084 files per pack).
 * **Mirrors**: `data/osm_mirrors.py` now knows the openstreetmap.fr file of about 180 more Geofabrik extracts
   (checked), and three sources that exist there only in pieces (britain-and-ireland, the Gulf states, Malaysia
   and Brunei...) are fetched piece by piece and merged by `data/fetch.sh`. Where the site has no equivalent cut
