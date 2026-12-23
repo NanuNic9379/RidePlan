@@ -137,17 +137,6 @@ fun UpdatesSection(
             ChannelOption(stringResource(Res.string.update_channel_stable), stringResource(Res.string.update_channel_stable_text), channel == UpdateChannel.STABLE) { pick(UpdateChannel.STABLE) }
             ChannelOption(stringResource(Res.string.update_channel_beta), stringResource(Res.string.update_channel_beta_text), channel == UpdateChannel.BETA) { pick(UpdateChannel.BETA) }
             SettingDivider()
-        } else {
-            // Until the channels are on, Beta is one switch: off follows the Release marked "latest",
-            // on follows every build, pre-releases included, and installs them like any update.
-            SettingRow(
-                stringResource(Res.string.update_beta_switch_title),
-                icon = AppIcons.Refresh,
-                checked = channel == UpdateChannel.BETA,
-                onChecked = { on -> pick(if (on) UpdateChannel.BETA else UpdateChannel.STABLE) },
-                explanation = stringResource(Res.string.update_channel_beta_text),
-            )
-            SettingDivider()
         }
         installedStableName?.let {
             Text(
@@ -185,8 +174,19 @@ fun UpdatesSection(
             facts = if (backgroundAvailable) {
                 listOfNotNull(stringResource(Res.string.update_background_text), stringResource(Res.string.update_background_beta))
             } else emptyList(),
-            options = if (backgroundAvailable) {
-                { SettingOptionSwitch(stringResource(Res.string.update_background_title), background, onChange = onBackground) }
+            // Until the channels are on, Beta is one switch in this sheet: off follows the Release
+            // marked "latest", on follows every build, pre-releases included, installed like any update.
+            options = if (backgroundAvailable || !UpdateChannels.ENABLED) {
+                {
+                    if (backgroundAvailable) SettingOptionSwitch(stringResource(Res.string.update_background_title), background, onChange = onBackground)
+                    if (!UpdateChannels.ENABLED) {
+                        SettingOptionSwitch(
+                            stringResource(Res.string.update_beta_switch_title),
+                            channel == UpdateChannel.BETA,
+                            description = stringResource(Res.string.update_channel_beta_text),
+                        ) { on -> pick(if (on) UpdateChannel.BETA else UpdateChannel.STABLE) }
+                    }
+                }
             } else null,
         )
     }
