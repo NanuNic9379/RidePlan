@@ -99,6 +99,8 @@ import io.github.nanunic9379.rideplan.route.ZtlOnRide
 import io.github.nanunic9379.rideplan.route.AverageSpeedAlong
 import io.github.nanunic9379.rideplan.route.AverageSpeedOnRide
 import io.github.nanunic9379.rideplan.route.ZtlTime
+import io.github.nanunic9379.rideplan.route.ZtlAvoid
+import androidx.compose.runtime.LaunchedEffect
 import io.github.nanunic9379.rideplan.route.ZtlVehicle
 import io.github.nanunic9379.rideplan.route.ZtlVerdict
 import io.github.nanunic9379.rideplan.personal.is24HourClock
@@ -173,14 +175,14 @@ internal enum class RoadPart { CLOSURES, ZTL, CAMERAS }
  * cameras (only where warnings are allowed).
  */
 @Composable
-internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, parts: Set<RoadPart> = RoadPart.entries.toSet()) {
+internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, parts: Set<RoadPart> = RoadPart.entries.toSet(), ztlPlanning: ZtlPlanning = ZtlPlanning()) {
     val ride = state.ride ?: return
     val load = actions?.roadNotes ?: return
     if (state.plan != null) return
     val notes = if (ride.straightLines) null else rememberNotesOnRide(ride.line, ride.lengthKm, load)
     val closures = notes?.closures.orEmpty().takeIf { RoadPart.CLOSURES in parts }.orEmpty()
     val cameras = notes?.cameras.orEmpty().takeIf { RoadPart.CAMERAS in parts }.orEmpty()
-    val ztl = notes?.ztl.orEmpty().takeIf { RoadPart.ZTL in parts }.orEmpty()
+    val ztl = notes?.ztl.orEmpty().takeIf { RoadPart.ZTL in parts && ztlPlanning.warn }.orEmpty()
     // The roads the route avoids belong with the closures that made the rider avoid them.
     val avoided = ride.avoid.takeIf { RoadPart.CLOSURES in parts }.orEmpty()
     if (closures.isEmpty() && cameras.isEmpty() && ztl.isEmpty() && avoided.isEmpty()) return
@@ -214,7 +216,12 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, pa
         if (ztl.isNotEmpty()) {
             val clock = StopPlan.timeText(minute, h24)
             val at = ZtlTime.of(dayMillis, minute)
-            if (more) Text(stringResource(Res.string.ztl_note), style = MaterialTheme.typography.bodySmall, color = muted)
+            val vehicle = ztlPlanning.vehicle
+            var trust by remember { mutableStateOf(false) }
+            // The first time a rider meets a ZTL warning, the honesty sheet opens once (#287).
+            val warns = ztl.any { ZtlAvoid.restricts(it.check(vehicle, at)) }
+            LaunchedEffect(warns, ztlPlanning.trustSeen) { if (warns && !ztlPlanning.trustSeen) trust = true }
+            if (trust) ZtlTrustSheet { trust = false; ztlPlanning.onTrustSeen() }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(Res.string.ztl_time, clock), style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.weight(1f))
                 TextButton(onClick = { pickingTime = true }, modifier = Modifier.heightIn(min = Touch.Min)) {
@@ -222,8 +229,16 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, pa
                 }
             }
             ztl.forEach { z ->
-                ZtlRow(z, language, at, date, clock, more, onAvoid = if (canRoute && z.avoidable) ({ reroute(ride.copy(avoid = ride.avoid + z.avoided(language))) }) else null)
+                ZtlWarningCard(
+                    z, vehicle, language, at, date, clock,
+                    // The switch is on and the route still enters the zone: no way around was found.
+                    noWayAround = state.options.avoidZtl && z.avoidable,
+                    onAvoid = if (canRoute && z.avoidable) ({ reroute(ride.copy(avoid = ride.avoid + z.avoided(language))) }) else null,
+                )
             }
+            // "Always avoid zones in new routes", offered once, at the first warning.
+            if (warns && !ztlPlanning.avoidOffered && !state.options.avoidZtl) ZtlAvoidOffer(ztlPlanning.onAvoidOffer)
+            ZtlFooter(ztlPlanning.dataDate, onTrust = { trust = true })
         }
         avoided.forEach { a ->
             AvoidedRow(a, onAllow = if (canRoute || ride.straightLines) ({ reroute(ride.copy(avoid = ride.avoid - a)) }) else null)
@@ -231,7 +246,7 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, pa
         if (cameras.isNotEmpty()) {
             CameraSummary(cameras)
         }
-        if (!more && (closures.isNotEmpty() || ztl.isNotEmpty())) {
+        if (!more && closures.isNotEmpty()) {
             TextButton(onClick = { more = true }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.setting_details)) }
         }
     }
@@ -311,32 +326,6 @@ private fun ClosureRow(c: ClosureOnRide, language: String, day: MonthDay, date: 
 /** The colour of ZTL zones on the map and in the sheet: apart from the red of closures. */
 internal val ZtlColor = androidx.compose.ui.graphics.Color(0xFFB45F06)
 
-/** One ZTL on the ride: what the map data says at the chosen time, always with "check the signs". */
-@Composable
-private fun ZtlRow(z: ZtlOnRide, language: String, at: ZtlTime, date: String, clock: String, more: Boolean, onAvoid: (() -> Unit)?) {
-    val name = z.zone.name(language) ?: stringResource(Res.string.ztl_unnamed)
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val verdict = z.check(ZtlVehicle.MOTORCYCLE, at)
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val text = when (verdict) {
-            ZtlVerdict.ACTIVE -> stringResource(Res.string.ztl_active, name, date, clock)
-            ZtlVerdict.OUTSIDE_HOURS -> stringResource(Res.string.ztl_outside, name, date, clock)
-            ZtlVerdict.ALLOWED -> stringResource(Res.string.ztl_allowed, name)
-            ZtlVerdict.UNKNOWN -> stringResource(Res.string.ztl_unknown, name)
-        }
-        val warn = verdict == ZtlVerdict.ACTIVE || verdict == ZtlVerdict.UNKNOWN
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = if (warn) ZtlColor else MaterialTheme.colorScheme.onSurface)
-        Text(stringResource(Res.string.closure_where, distanceText(z.fromKm), distanceText(z.toKm)), style = MaterialTheme.typography.bodyMedium, color = muted)
-        val raw = z.zone.raw
-        if (more && raw.isNotEmpty()) Text(stringResource(Res.string.closure_osm, raw), style = MaterialTheme.typography.bodySmall, color = muted)
-        if (onAvoid != null) {
-            OutlinedButton(onClick = onAvoid, modifier = Modifier.heightIn(min = Touch.Min), shape = Radius.Control) {
-                Text(stringResource(Res.string.ztl_avoid))
-            }
-        }
-    }
-}
-
 /** The clock of the ride's departure, 12 or 24 hours as the phone. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -379,7 +368,7 @@ internal fun periodsText(ranges: List<DayRange>): String = ranges.map { r ->
 private fun dayText(d: MonthDay): String = stringResource(Res.string.closure_day, d.day, monthLong(d.month))
 
 /** Today at midnight UTC, as the date picker counts days. */
-private fun today(): Long = Clock.System.now().toEpochMilliseconds().floorDiv(DAY_MILLIS) * DAY_MILLIS
+internal fun today(): Long = Clock.System.now().toEpochMilliseconds().floorDiv(DAY_MILLIS) * DAY_MILLIS
 
 private const val DAY_MILLIS = 86_400_000L
 
@@ -507,51 +496,4 @@ internal fun rememberAllZtl(load: (suspend () -> RoadNotes?)?): List<Ztl> {
         }
     }
     return zones
-}
-
-/** Every mapped ZTL as a thin amber line once a town fills the screen, ride or not (#287). */
-@Composable
-internal fun ZtlZonesLayer(zones: List<Ztl>) {
-    if (zones.isEmpty()) return
-    val json by produceState(EMPTY_FEATURES, zones) { value = withContext(Dispatchers.Default) { ZtlMap.geoJson(zones) } }
-    val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
-    LineLayer(id = "map-ztl", source = source, minZoom = ZtlMap.MIN_ZOOM, color = const(ZtlColor), width = const(2.dp))
-}
-
-/**
- * A ZTL tapped on the map (#287): its name, what the mapped rules say now, the tags as written,
- * and always "check the signs".
- */
-@Composable
-internal fun ZtlInfoDialog(zone: Ztl, onDismiss: () -> Unit) {
-    val language = Locale.current.language
-    val name = zone.name(language) ?: stringResource(Res.string.ztl_unnamed)
-    val day = remember { today() }
-    val minute = remember { localMinutesOfDay() }
-    val date = dateText(day)
-    val clock = StopPlan.timeText(minute, is24HourClock())
-    val verdict = zone.check(ZtlVehicle.MOTORCYCLE, ZtlTime.of(day, minute))
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(AppIcons.Warning, contentDescription = null, tint = ZtlColor) },
-        title = { Text(stringResource(Res.string.ztl_map_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val text = when (verdict) {
-                    ZtlVerdict.ACTIVE -> stringResource(Res.string.ztl_active, name, date, clock)
-                    ZtlVerdict.OUTSIDE_HOURS -> stringResource(Res.string.ztl_outside, name, date, clock)
-                    ZtlVerdict.ALLOWED -> stringResource(Res.string.ztl_allowed, name)
-                    ZtlVerdict.UNKNOWN -> stringResource(Res.string.ztl_unknown, name)
-                }
-                Text(text, style = MaterialTheme.typography.bodyLarge)
-                Text(stringResource(Res.string.ztl_note), style = MaterialTheme.typography.bodyMedium, color = muted)
-                val raw = zone.raw
-                if (raw.isNotEmpty()) Text(stringResource(Res.string.closure_osm, raw), style = MaterialTheme.typography.bodySmall, color = muted)
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.menu_done)) }
-        },
-    )
 }

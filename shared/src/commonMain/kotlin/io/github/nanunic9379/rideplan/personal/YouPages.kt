@@ -93,6 +93,8 @@ import io.github.nanunic9379.rideplan.resources.bike_delete_text
 import io.github.nanunic9379.rideplan.resources.bike_delete_title
 import io.github.nanunic9379.rideplan.resources.bike_electric_range
 import io.github.nanunic9379.rideplan.resources.bike_engine
+import io.github.nanunic9379.rideplan.resources.bike_moped
+import io.github.nanunic9379.rideplan.resources.bike_moped_sub
 import io.github.nanunic9379.rideplan.resources.bike_inline_short
 import io.github.nanunic9379.rideplan.resources.bike_layout
 import io.github.nanunic9379.rideplan.resources.bike_layout_boxer
@@ -425,6 +427,8 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
     var name by remember(id) { mutableStateOf(old?.name.orEmpty()) }
     var type by remember(id) { mutableStateOf(old?.type ?: BikeType.NAKED) }
     var engine by remember(id) { mutableStateOf(old?.engine ?: Engine.OVER_150) }
+    // A 50 cc moped reads the moped rules of restricted zones (#287); only a bike up to 150 cc can be one.
+    var moped by remember(id) { mutableStateOf(old?.moped == true) }
     val fuel = LocalFuelUnits.current
     val units = LocalUnits.current
     var finalDrive by remember(id) { mutableStateOf(old?.finalDrive ?: FinalDrive.UNKNOWN) }
@@ -451,6 +455,7 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
         name = name.trim(),
         type = type,
         engine = engine,
+        moped = moped && engine == Engine.UP_TO_150,
         finalDrive = finalDrive,
         cooling = cooling,
         cylinders = cylinders.takeIf { engine != Engine.ELECTRIC },
@@ -510,6 +515,15 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
                     finalDrive = FinalDrive.UNKNOWN
                     cooling = Cooling.UNKNOWN
                 }
+            }
+            if (engine == Engine.UP_TO_150) {
+                SettingDivider()
+                SettingRow(
+                    stringResource(Res.string.bike_moped),
+                    checked = moped,
+                    onChecked = { moped = it },
+                    explanation = stringResource(Res.string.bike_moped_sub),
+                )
             }
             if (engine != Engine.ELECTRIC) {
                 SettingDivider()
