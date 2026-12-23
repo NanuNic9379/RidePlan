@@ -515,15 +515,15 @@ object WhatsNewHighlights {
             876,
             listOf(Highlight(AppIcons.Snowflake, Res.string.whats_new_876_sunset_cold)),
         ),
-        // Fuel left on the widget: the estimate from the last fill-up, Filled up with Undo, the reserve state and the cheapest station nearby (#878).
-        WhatsNewRelease(
-            878,
-            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_878_fuel_tank)),
-        ),
         // Group link: "Make new link" for the organiser, and read-only follow links.
         WhatsNewRelease(
             877,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_877_group_link)),
+        ),
+        // Fuel left on the widget: the estimate from the last fill-up, Filled up with Undo, the reserve state and the cheapest station nearby (#878).
+        WhatsNewRelease(
+            878,
+            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_878_fuel_tank)),
         ),
     )
 
