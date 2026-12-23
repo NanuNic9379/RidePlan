@@ -2891,8 +2891,8 @@
     </plurals>
     <!-- Meldungen zum Straßenzustand (#732, #733, #735) -->
     <string name="report_button_desc">Ein Straßenproblem hier melden</string>
-    <string name="report_picker_title">Gemeldet. Was ist es?</string>
-    <string name="report_picker_hint">Optional: Tippe auf eine Kategorie oder ignoriere es. Schließt sich nach 5 s von selbst.</string>
+    <string name="report_picker_title">Was ist es?</string>
+    <string name="report_picker_hint">Tippe auf eine Kategorie, um die Meldung zu speichern. Schließt sich nach 5 s ohne Speichern.</string>
     <string name="report_cat_pothole">Schlagloch</string>
     <string name="report_cat_loose">Split / loses Material</string>
     <string name="report_cat_asphalt">Beschädigter Asphalt</string>
