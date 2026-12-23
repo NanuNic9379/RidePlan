@@ -89,7 +89,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import org.maplibre.compose.interaction.ClickEvent
-import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.spatialk.geojson.Geometry
 import org.maplibre.spatialk.geojson.Feature
 import org.jetbrains.compose.resources.getString
