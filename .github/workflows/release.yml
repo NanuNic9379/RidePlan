@@ -157,7 +157,10 @@ jobs:
               json.dumps({
                   "tag_name": f"v{version}",
                   "version_code": int(version.rsplit(".", 1)[1]),
-                  "channel": "beta",
+                  # Channels off (UpdateChannels.ENABLED false): "stable", because copies built
+                  # before the app stopped checking the channel only take a "stable" manifest.
+                  # Back to "beta" together with --prerelease when the channels are turned on.
+                  "channel": "stable",
                   "assets": assets,
               }),
               encoding="utf-8",
