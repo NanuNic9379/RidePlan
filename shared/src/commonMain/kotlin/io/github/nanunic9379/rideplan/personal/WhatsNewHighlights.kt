@@ -110,7 +110,7 @@ class Highlight(val icon: ImageVector, val text: StringResource)
 class WhatsNewRelease(val code: Int, val items: List<Highlight>, val offersTour: Boolean = false)
 
 /**
- * Every release with highlights, keyed by its official version code (v0.1.<code>), oldest first.
+ * Every release with highlights, keyed by its official version code (v0.M.<code>), oldest first.
  * What's New opens after an update only when a release here is newer than the one last seen (see
  * [WhatsNewCatalog]); an update with no entry here opens nothing.
  * The one table to touch when a release brings a change riders notice (a new feature, a visible

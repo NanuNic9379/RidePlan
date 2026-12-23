@@ -2,23 +2,23 @@ package io.github.nanunic9379.rideplan.update
 
 /**
  * Rules for updating from the GitHub Releases (#30), without platform code.
- * Beta tags: "v0.1.N", with N = versionCode = number of commits on main + 100 (#46). Stable tags
+ * Beta tags: "v0.M.N" (M = the minor in gradle.properties: 1, 2, ...), with N = versionCode = number of commits on main + 100 (#46). Stable tags
  * "vX.Y.Z" (X at least 1) are promoted betas (#183): their number is not in the tag but in the
- * manifest's "version_code". APK: "RidePlan-0.1.N-<abi>.apk" (a promoted APK keeps its name).
+ * manifest's "version_code". APK: "RidePlan-0.M.N-<abi>.apk" (a promoted APK keeps its name).
  */
 object UpdateRules {
-    private val betaTagPattern = Regex("""^v0\.1\.(\d+)$""")
+    private val betaTagPattern = Regex("""^v0\.\d+\.(\d+)$""")
     private val stableTagPattern = Regex("""^v[1-9]\d*\.\d+\.\d+$""")
     private val hexPattern = Regex("^[0-9a-fA-F]{64}$")
 
     /**
-     * Version number of a beta tag "v0.1.N", or null for anything else. A stable tag such as
+     * Version number of a beta tag "v0.M.N", or null for anything else. A stable tag such as
      * "v1.0.0" has no number in its text (it used to read as 0): it comes from the manifest.
      */
     fun versionCodeFromTag(tag: String): Int? =
         betaTagPattern.matchEntire(tag.trim())?.groupValues?.get(1)?.toIntOrNull()
 
-    /** A beta tag, "v0.1.N". */
+    /** A beta tag, "v0.M.N". */
     fun isBetaTag(tag: String): Boolean = betaTagPattern.matches(tag.trim())
 
     /** A stable tag, "vX.Y.Z" with X at least 1. */

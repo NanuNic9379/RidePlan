@@ -3559,4 +3559,5 @@
     <string name="ride_plan_end_moved">Final del día movido</string>
     <string name="day_done_mark">Marcar el día como hecho</string>
     <string name="whats_new_887_ride_plan_days">El plan del viaje, día a día: toca un día del plan para ver por qué termina ahí (luz, combustible, frío, tu propio ritmo) y mueve su final a una parada o población cercana. Cada día muestra su llegada y la puesta de sol, y las poblaciones dan nombre a los finales de día. Con «Ir al día N» la distancia y la llegada son las del día; al terminar, márcalo como hecho y sigue con el siguiente. Los días siguen tu reserva de combustible y el frío de la previsión, y lo que cambias se planifica de nuevo.</string>
+    <string name="update_beta_switch_title">Actualizaciones beta</string>
 </resources>

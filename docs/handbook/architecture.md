@@ -43,7 +43,7 @@ Source: [`components.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
   `PackageInstaller`. `fdroid`: no updater and no permission to install apps. The permission lists
   of both are versioned in `androidApp/permissions/` and checked by CI.
 - **Version.** `versionCode` is the number of commits on `main`, plus 100 for official release builds;
-  `versionName` is `0.1.<versionCode>`.
+  `versionName` is `<major.minor>.<versionCode>` (`rideplan.versionMajorMinor` in `gradle.properties`).
 - **ABI splits.** One APK per processor.
 - **`Session`** (an `AndroidViewModel`) keeps the open ride, the `ProfileStore`, the route service and the
   ride-map downloads alive across activity recreation (theme, language, font changes).
