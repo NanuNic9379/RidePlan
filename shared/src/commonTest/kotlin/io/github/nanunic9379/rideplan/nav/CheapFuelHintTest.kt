@@ -66,15 +66,12 @@ class CheapFuelHintTest {
     }
 
     @Test
-    fun theDistanceTheCardPrintsHasOneSpaceBetweenNumberAndUnitSoItCanBeKeptTogether() {
-        // The UI turns that one space into a non-breaking one (German "12,5 km" must not wrap).
+    fun theDistanceTheCardPrintsKeepsNumberAndUnitTogether() {
+        // Measures joins the number and the unit with a no-break space: German "12,5 km" never wraps.
         for (units in Units.entries) for (comma in listOf(false, true)) for (m in listOf(0.0, 40.0, 950.0, 1_000.0, 12_500.0, 120_000.0)) {
             val text = Measures.shortDistance(m, units, comma)
-            assertEquals(1, text.count { it == ' ' }, "'$text' ($units, comma=$comma)")
-            assertFalse(text.contains(nbsp), text)
-            val glued = text.replace(' ', '\u00A0')
-            assertFalse(glued.contains(' '), glued)
-            assertEquals(text.length, glued.length)
+            assertFalse(text.contains(' '), text)
+            assertEquals(1, text.count { it == '\u00A0' }, "'$text' ($units, comma=$comma)")
         }
     }
 
