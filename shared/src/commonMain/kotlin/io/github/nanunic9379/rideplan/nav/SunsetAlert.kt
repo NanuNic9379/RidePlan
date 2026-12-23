@@ -35,14 +35,12 @@ import kotlin.time.Clock
  * hides the banner and keeps the voice quiet.
  */
 @Composable
-internal fun SunsetBanner(session: NavigationSession, finish: LatLon?, platform: NavigationPlatform, enabled: Boolean, leadMinutes: Int = 0, voice: Boolean = true) {
+internal fun SunsetBanner(session: NavigationSession, finish: LatLon?, enabled: Boolean, leadMinutes: Int = 0) {
     if (!enabled || finish == null) return
     // On a multi-day ride the day ends at the next overnight stop, not at the end of the trip.
     val tonight = session.navigator.dayEnd(session.update?.alongM ?: 0.0)?.stop
     val destination = tonight?.stop?.point ?: finish
     var sunset by remember(destination) { mutableStateOf<Long?>(null) }
-    // The voice speaks once, whatever the ETA does around the sunset afterwards.
-    var announced by remember(destination) { mutableStateOf(false) }
     val u = session.update
     LaunchedEffect(u) {
         val dayEnd = u?.let { session.navigator.dayEnd(it.alongM) }
@@ -57,12 +55,8 @@ internal fun SunsetBanner(session: NavigationSession, finish: LatLon?, platform:
     val at = sunset ?: return
     val offset = localUtcOffsetMinutes(at)
     val text = stringResource(Res.string.nav_sunset, StopPlan.timeText(SunsetWatch.clockMinutes(at, offset), is24HourClock()))
-    LaunchedEffect(Unit) {
-        if (!announced) {
-            announced = true
-            if (voice && !session.muted) platform.speak(text)
-        }
-    }
+    // The voice speaks once per destination, whatever the ETA does around the sunset afterwards.
+    LaunchedEffect(Unit) { session.voice.say(text, VoiceKind.SUNSET, key = "sunset:${destination.lat},${destination.lon}") }
     val scheme = MaterialTheme.colorScheme
     NavWarningSlot(NavWarning.SUNSET) {
         Surface(color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(top = 6.dp)) {

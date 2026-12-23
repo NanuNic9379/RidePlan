@@ -56,7 +56,7 @@ internal fun SpeedCameraLayer(cameras: List<CameraOnRide>) {
  * it once per camera, unless the rider muted it.
  */
 @Composable
-internal fun SpeedCameraBanner(session: NavigationSession, cameras: List<CameraOnRide>, platform: NavigationPlatform) {
+internal fun SpeedCameraBanner(session: NavigationSession, cameras: List<CameraOnRide>) {
     if (cameras.isEmpty()) return
     val watch = remember(cameras) { CameraWatch(cameras) }
     var ahead by remember(watch) { mutableStateOf<CameraWatch.Ahead?>(null) }
@@ -68,7 +68,7 @@ internal fun SpeedCameraBanner(session: NavigationSession, cameras: List<CameraO
     val limit = a.camera.camera.maxspeedKmh
     val say = if (limit != null) stringResource(Res.string.nav_say_camera_limit, limit) else stringResource(Res.string.nav_say_camera)
     LaunchedEffect(a.camera, a.announce) {
-        if (a.announce && !session.muted) platform.speak(say)
+        if (a.announce) session.voice.say(say, VoiceKind.CAMERA, validUntilAlongM = a.camera.km * 1000)
     }
     val scheme = MaterialTheme.colorScheme
     NavWarningSlot(NavWarning.SPEED_CAMERA) {

@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.stringResource
  * unless the rider turned the voice on ([voice]); never changes the route.
  */
 @Composable
-internal fun RoadConditionBanner(session: NavigationSession, conditions: List<ConditionOnRide>, platform: NavigationPlatform, voice: Boolean) {
+internal fun RoadConditionBanner(session: NavigationSession, conditions: List<ConditionOnRide>) {
     if (conditions.isEmpty()) return
     val watch = remember(conditions) { ConditionWatch(conditions) }
     var ahead by remember(watch) { mutableStateOf<ConditionWatch.Ahead?>(null) }
@@ -49,7 +49,7 @@ internal fun RoadConditionBanner(session: NavigationSession, conditions: List<Co
     val a = ahead ?: return
     val say = stringResource(Res.string.nav_say_condition, a.condition.condition.category.reportLabel())
     LaunchedEffect(a.condition, a.announce) {
-        if (voice && a.announce && !session.muted) platform.speak(say)
+        if (a.announce) session.voice.say(say, VoiceKind.CONDITION, validUntilAlongM = a.condition.m)
     }
     NavWarningSlot(NavWarning.ROAD_CONDITION) {
         RoadConditionCard(a.condition.condition, a.distanceM, nowMs(), Modifier.padding(top = 6.dp))
