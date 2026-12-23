@@ -9,7 +9,8 @@ import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.distanceKm
-import io.github.nanunic9379.rideplan.route.RangeLeft
+import io.github.nanunic9379.rideplan.profile.Bike
+import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.route.RouteOptions
 import io.github.nanunic9379.rideplan.route.StationOnRide
 import io.github.nanunic9379.rideplan.log.LeanAnalysis
@@ -300,10 +301,8 @@ class NavigationSession(
     /** Crash detection and the contacts to warn (#229, #310). */
     private val emergency: EmergencySettings = EmergencySettings(),
     private val emergencyTexts: suspend () -> EmergencyTexts? = { null },
-    /** Range of the bike on a full tank (#109); null = unknown, no low-range warning. */
-    bikeRangeKm: Int? = null,
-    /** Km left in the tank when the trip starts (#878), from the bike's fuel estimate; null = a full tank. */
-    rangeStartKm: Double? = null,
+    /** The bike whose fuel is counted down (#109, #878), see [FuelRange.rangeLeft]; null, or no usable range (unknown, electric) = no low-range warning. */
+    rangeBike: Bike? = null,
     /** Words of the answers to voice commands (#227), in the app language; null = say nothing. */
     private val voiceSay: suspend (VoiceReply) -> String? = { null },
     /** The app language, for the voice grammar (#227). */
@@ -385,7 +384,7 @@ class NavigationSession(
     private val breakReminder = BreakReminder(breakReminderMinutes.takeIf { it > 0 }?.times(60_000L) ?: Long.MAX_VALUE)
     var breakReminderDue by mutableStateOf(false)
         private set
-    private val range = bikeRangeKm?.takeIf { it > 0 }?.let { RangeLeft(it.toDouble(), rangeStartKm) }
+    private val range = FuelRange.rangeLeft(rangeBike)
 
     /** Km left in the tank (#109), counted from the start or "Refueled"; null when the bike's range is unknown. */
     var rangeLeftKm by mutableStateOf(range?.leftKm)

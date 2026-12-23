@@ -13,7 +13,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import io.github.nanunic9379.rideplan.personal.formatMoney
 import io.github.nanunic9379.rideplan.personal.LocalFuelUnits
 import io.github.nanunic9379.rideplan.personal.decimalComma
-import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.Measures
 import io.github.nanunic9379.rideplan.profile.parseDecimal
 import io.github.nanunic9379.rideplan.resources.fuel_estimate
@@ -56,6 +55,7 @@ import io.github.nanunic9379.rideplan.resources.fuel_within_range
 import io.github.nanunic9379.rideplan.route.Countries
 import io.github.nanunic9379.rideplan.route.FuelAlong
 import io.github.nanunic9379.rideplan.route.PriceBook
+import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.route.PriceBooks
 import io.github.nanunic9379.rideplan.route.RideFuelPrice
 import io.github.nanunic9379.rideplan.route.priceDateText
@@ -105,8 +105,8 @@ internal fun FuelSection(state: RideScreenState, actions: RouteActions?, bike: B
         FuelView.Unknown -> Text(stringResource(Res.string.fuel_unknown), style = MaterialTheme.typography.bodyMedium, color = muted)
         is FuelView.Ready -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val report = v.report
-            val range = bike?.rangeKm?.toDouble()
-            val over = range?.let(report::overRange).orEmpty()
+            val range = FuelRange.usableKm(bike)
+            val over = FuelRange.overRange(report, bike)
             val warn = MaterialTheme.colorScheme.error
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(AppIcons.Fuel, contentDescription = null, tint = if (over.isNotEmpty()) warn else muted, modifier = Modifier.size(20.dp))
@@ -208,13 +208,11 @@ private fun FuelEstimateRow(line: List<LatLon>, km: Double, bike: Bike?, cost: F
         return
     }
     // The average price of the countries of the ride (#436), only when the rider typed none.
-    val auto by produceState<RideFuelPrice?>(null, line, cost.prices) {
-        value = withContext(Dispatchers.Default) {
-            runCatching { PriceBooks.rideFuelPrice(cost.prices, Countries.kmByCountry(line)) }.getOrNull()
-        }
-    }
     val typed = cost.pricePerLitre
-    val estimate = FuelEstimate.of(km, bike?.kmPerLitre.takeIf { bike?.engine != Engine.ELECTRIC }, PriceBooks.pricePerLitre(typed, auto))
+    val auto by produceState<RideFuelPrice?>(null, line, cost.prices, typed) {
+        value = withContext(Dispatchers.Default) { PriceBooks.averageFor(typed, cost.prices) { Countries.kmByCountry(line) } }
+    }
+    val estimate = FuelEstimate.forBike(km, bike, typed, auto)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (estimate == null) {
             Text(stringResource(Res.string.fuel_estimate_no_data), style = MaterialTheme.typography.bodyMedium, color = muted)

@@ -205,5 +205,5 @@ object FuelPlanner {
     }
 
     /** The safe range of a full tank: [FuelRange.USABLE] of the bike's range. */
-    fun safeRangeKm(fullRangeKm: Double): Double = fullRangeKm * FuelRange.USABLE
+    fun safeRangeKm(fullRangeKm: Double): Double = FuelRange.usable(fullRangeKm)
 }

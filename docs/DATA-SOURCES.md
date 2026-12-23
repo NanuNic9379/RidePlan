@@ -19,6 +19,7 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 | openstreetmap.fr | mirror of the extracts (build only) | ODbL data; free download | no |
 | OpenFreeMap | online map and the offline map along a ride | OpenFreeMap terms, OpenMapTiles, ODbL | yes |
 | Natural Earth | country borders (build) | public domain | no |
+| GeoNames | world place search: towns and cities with their names (build) | CC BY 4.0 | yes |
 | Overpass API (and mirror) | details of a place, circuit check | ODbL data; usage policy | yes (OSM) |
 | OpenStreetMap API | last resort for place details | ODbL data; API usage policy | yes (OSM) |
 | Wikidata, Wikimedia Commons | photo of a viewpoint | CC0 (Wikidata); per-file licences (Commons) | yes, per photo |
@@ -95,6 +96,23 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 * **Use**: the 1:10m "Admin 0 - Countries" polygons, simplified into the polyline text of
   `CountryBorders.kt` by `data/country_borders.py`, for country rules and border crossings.
 * **Credit anyway**: listed under Licences > Data ("Natural Earth, Public domain").
+
+## GeoNames (world place search, #90)
+
+* **Licence**: Creative Commons Attribution 4.0, <https://www.geonames.org/export/>. Reuse with
+  credit and a note of changes. No key; the dumps are free to download.
+* **Use**: `data/places_geonames.py` reads the `cities500` dump (populated places of 500
+  inhabitants or more, and seats of administrative divisions: about 238,000) and `alternateNamesV2`
+  (only the app's five languages, never historic or colloquial names). It writes
+  `places-world.tsv.gz` (about 3.5 MB) with `world.json` (size and SHA-256) on the `places-data`
+  branch, built by `.github/workflows/places-world.yml` (manual run and the 5th of each month). The
+  app downloads it once and keeps it, so a place anywhere in the world is found offline whether or
+  not that area has road data. Passes, peaks and villages below 500 inhabitants come from the OSM
+  place index of a downloaded area.
+* **Credit**: listed under Licences > Data ("GeoNames ... CC BY 4.0"). The file is a compacted
+  derivative (fewer columns, five languages, three kinds): the Licences line says "compacted by
+  RidePlan".
+* **What the phone sends**: a plain GET of two files on `raw.githubusercontent.com`, no text typed.
 
 ## Overpass API, OpenStreetMap API (live, on request)
 

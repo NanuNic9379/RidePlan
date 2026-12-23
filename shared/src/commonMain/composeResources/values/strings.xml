@@ -1897,13 +1897,9 @@
     <string name="ride_day_clear">No date</string>
     <string name="whats_new_521_ride_day">The ride day and the roads you chose to avoid, like a pass closed in winter, now stay with the ride and travel in its link, QR code and GPX file.</string>
     <string name="whats_new_524_satnav_gpx">GPX files for Garmin Zūmo and TomTom now carry shaping points along the road, so the satnav keeps to the same roads as RidePlan. Choose route, track or both when you share.</string>
-    <string name="plan_search_offline_none">No offline places for this area yet: they come with its road data.</string>
-    <string name="plan_search_offline_empty">Not found among the places on your phone</string>
-    <string name="plan_search_online">Search online</string>
-    <string name="plan_search_online_off">Don’t offer</string>
-    <string name="plan_search_online_note">Sends only the typed text to your phone’s place search.</string>
+    <string name="plan_search_offline_none">Place search is not ready yet: it downloads once when you are online.</string>
     <string name="place_search_online_switch">Online place search</string>
-    <string name="place_search_online_help">While planning, “Search online” sends only the typed text to your phone’s place search, and only when you tap it. Off: search uses only the places on your phone.</string>
+    <string name="place_search_online_help">When another app opens an address in RidePlan, the address is sent to your phone’s place search. Off: nothing is sent, and the address cannot be opened.</string>
     <string name="place_kind_city">City</string>
     <string name="place_kind_town">Town</string>
     <string name="place_kind_village">Village</string>
@@ -3286,6 +3282,7 @@
     <string name="bike_fuel_reserve_notice">Notice at the reserve</string>
     <string name="bike_fuel_reserve_notice_text">One short notice per tank, with no figures. Off until you turn it on.</string>
     <string name="whats_new_878_fuel_tank">Fuel left, on the widget: litres and km worked out from your last fill-up, a fill bar, “Filled up” with Undo and a “Reserve” state. In reserve one tap leads to the cheapest station nearby, behind the usual Cancel strip. Each part has its own switch, and the figures stay hidden when you hide data on the home screen.</string>
+    <string name="whats_new_880_world_places">Place search now finds cities and towns anywhere in the world, even where you have no road data yet: type Stockholm or Stoccolma and pick it. It never asks you to search online for it.</string>
     <string name="group_link_title">Group link</string>
     <string name="group_link_text">Anyone with the link can join the group and see it on the map. If it got to the wrong people, make a new one.</string>
     <string name="group_link_make">Make new link</string>

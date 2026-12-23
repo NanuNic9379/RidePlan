@@ -1897,13 +1897,9 @@
     <string name="ride_day_clear">Sin fecha</string>
     <string name="whats_new_521_ride_day">El día de la ruta y las carreteras que elegiste evitar, como un puerto cerrado en invierno, ahora se quedan con la ruta y viajan en su enlace, código QR y archivo GPX.</string>
     <string name="whats_new_524_satnav_gpx">Los archivos GPX para Garmin Zūmo y TomTom ahora llevan puntos de forma a lo largo de la carretera, para que el navegador siga las mismas carreteras que RidePlan. Al compartir eliges ruta, track o ambos.</string>
-    <string name="plan_search_offline_none">Aún no hay lugares sin conexión para esta zona: llegan con sus datos de carreteras.</string>
-    <string name="plan_search_offline_empty">No está entre los lugares de tu teléfono</string>
-    <string name="plan_search_online">Buscar en línea</string>
-    <string name="plan_search_online_off">No ofrecer</string>
-    <string name="plan_search_online_note">Envía solo el texto escrito a la búsqueda de lugares del teléfono.</string>
+    <string name="plan_search_offline_none">La búsqueda de lugares aún no está lista: se descarga una vez con conexión.</string>
     <string name="place_search_online_switch">Búsqueda de lugares en línea</string>
-    <string name="place_search_online_help">Al planificar, «Buscar en línea» envía solo el texto escrito a la búsqueda de lugares del teléfono, y solo cuando lo tocas. Desactivado: la búsqueda usa solo los lugares de tu teléfono.</string>
+    <string name="place_search_online_help">Cuando otra aplicación abre una dirección en RidePlan, la dirección se envía a la búsqueda de lugares del teléfono. Desactivado: no se envía nada y la dirección no se puede abrir.</string>
     <string name="place_kind_city">Ciudad</string>
     <string name="place_kind_town">Localidad</string>
     <string name="place_kind_village">Pueblo</string>
@@ -3303,6 +3299,7 @@
     <string name="bike_fuel_reserve_notice">Aviso en reserva</string>
     <string name="bike_fuel_reserve_notice_text">Un solo aviso breve por depósito, sin cifras. Desactivado hasta que lo actives.</string>
     <string name="whats_new_878_fuel_tank">Combustible restante, en el widget: litros y km calculados desde tu último repostaje, una barra de nivel, «Repostado» con Deshacer y el estado «Reserva». En reserva, un toque lleva a la gasolinera más barata cercana, tras la habitual franja Cancelar. Cada parte tiene su interruptor y las cifras siguen ocultas si ocultas los datos en la pantalla de inicio.</string>
+    <string name="whats_new_880_world_places">La búsqueda de lugares ahora encuentra ciudades y pueblos de todo el mundo, incluso donde aún no tienes datos de carreteras: escribe Estocolmo o Stoccolma y elígelo. Nunca te pide buscar en línea.</string>
     <string name="group_link_title">Enlace del grupo</string>
     <string name="group_link_text">Quien tenga el enlace puede unirse al grupo y verlo en el mapa. Si llegó a las personas equivocadas, crea uno nuevo.</string>
     <string name="group_link_make">Crear enlace nuevo</string>

@@ -58,11 +58,7 @@ import io.github.nanunic9379.rideplan.resources.plan_search
 import io.github.nanunic9379.rideplan.resources.plan_search_empty
 import io.github.nanunic9379.rideplan.resources.plan_search_start
 import io.github.nanunic9379.rideplan.resources.plan_search_next
-import io.github.nanunic9379.rideplan.resources.plan_search_offline_empty
 import io.github.nanunic9379.rideplan.resources.plan_search_offline_none
-import io.github.nanunic9379.rideplan.resources.plan_search_online
-import io.github.nanunic9379.rideplan.resources.plan_search_online_note
-import io.github.nanunic9379.rideplan.resources.plan_search_online_off
 import io.github.nanunic9379.rideplan.resources.place_kind_castle
 import io.github.nanunic9379.rideplan.resources.place_kind_city
 import io.github.nanunic9379.rideplan.resources.place_kind_hamlet
@@ -130,10 +126,10 @@ suspend fun NavigationPlatform.freshPositionIfAllowed(timeoutMs: Long = 15_000, 
  * Top of the map while planning (#33): back, place search and "Undo last". The placeholder
  * also explains that a map tap can set the start or add another stop.
  *
- * Place search (#90): typing searches the place index of the road data on the phone
- * ([searchOffline]) after one second idle, without network. [searchPlaces], the phone's online
- * geocoder, runs only when the rider taps "Search online"; null hides it (turned off, or not
- * available). [onTurnOffOnline] turns it off from the same panel.
+ * Place search (#90): typing searches the place indexes on the phone ([searchOffline]: the
+ * downloaded areas, then the world file) after one second idle, without network. It never offers
+ * another search. [searchPlaces], the phone's online geocoder, is only the search of a platform
+ * with no offline index (null: none).
  */
 @Composable
 fun PlanTopBar(
@@ -144,7 +140,6 @@ fun PlanTopBar(
     onPlaceSelected: (PlaceResult) -> Unit = {},
     modifier: Modifier = Modifier,
     searchOffline: (suspend (String) -> OfflinePlaces)? = null,
-    onTurnOffOnline: (() -> Unit)? = null,
 ) {
     var placeQuery by remember { mutableStateOf("") }
     var places by remember { mutableStateOf<List<PlaceResult>>(emptyList()) }
@@ -310,42 +305,12 @@ fun PlanTopBar(
                     if (places.isEmpty() && source != null && !searching) {
                         Text(
                             stringResource(
-                                when {
-                                    source == PlaceSource.ONLINE -> Res.string.plan_search_empty
-                                    indexed -> Res.string.plan_search_offline_empty
-                                    else -> Res.string.plan_search_offline_none
-                                },
+                                // Offline search finds any place of the world file: not ready means no file yet.
+                                if (source == PlaceSource.OFFLINE && !indexed) Res.string.plan_search_offline_none else Res.string.plan_search_empty,
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-                        )
-                    }
-                    // The online fallback (#90): only on this tap, with its own off switch right here.
-                    if (source == PlaceSource.OFFLINE && searchPlaces != null && !searching) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                        ) {
-                            TextButton(
-                                onClick = {
-                                    val query = placeQuery.trim()
-                                    if (query.isNotEmpty()) scope.launch { lookUp(query, PlaceSource.ONLINE) }
-                                },
-                                modifier = Modifier.heightIn(min = Touch.Min),
-                            ) { Text(stringResource(Res.string.plan_search_online)) }
-                            Spacer(Modifier.weight(1f))
-                            if (onTurnOffOnline != null) {
-                                TextButton(onClick = onTurnOffOnline, modifier = Modifier.heightIn(min = Touch.Min)) {
-                                    Text(stringResource(Res.string.plan_search_online_off), style = MaterialTheme.typography.bodySmall)
-                                }
-                            }
-                        }
-                        Text(
-                            stringResource(Res.string.plan_search_online_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                         )
                     }
                 }

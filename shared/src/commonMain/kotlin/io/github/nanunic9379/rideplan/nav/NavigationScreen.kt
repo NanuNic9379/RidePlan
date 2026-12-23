@@ -99,7 +99,6 @@ import io.github.nanunic9379.rideplan.compactMapOverlay
 import io.github.nanunic9379.rideplan.personal.LocalUnits
 import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.personal.RoadSurfacePicker
-import io.github.nanunic9379.rideplan.profile.rangeStartKm
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.EmergencySettings
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
@@ -420,8 +419,7 @@ fun NavigationScreen(
             keepRawRide = keepRawRide,
             emergency = emergency,
             emergencyTexts = { emergencyTexts() },
-            bikeRangeKm = (defaultBike ?: bikes.firstOrNull())?.rangeKm,
-            rangeStartKm = (defaultBike ?: bikes.firstOrNull())?.rangeStartKm,
+            rangeBike = defaultBike ?: bikes.firstOrNull(),
             voiceSay = { voiceText(it, units) },
             voiceLanguage = Locale.current.language,
             onVoiceEnd = { latestExit() },
@@ -462,9 +460,9 @@ fun NavigationScreen(
         val pricing = cheapPricing
         val along = update?.alongM
         val left = session.rangeLeftKm
-        val range = fuelBike?.rangeKm?.toDouble()
+        val range = FuelRange.fuelKm(fuelBike)
         val kmpl = fuelBike?.kmPerLitre
-        value = if (pricing == null || along == null || left == null || range == null || kmpl == null || fuelBike.engine == io.github.nanunic9379.rideplan.profile.Engine.ELECTRIC) null
+        value = if (pricing == null || along == null || left == null || range == null || kmpl == null) null
         else withContext(Dispatchers.Default) { io.github.nanunic9379.rideplan.route.CheapFuel.from(pricing, navRide.lengthKm, along / 1000, left, range, kmpl) }
     }
     val cheapHint = (update?.alongM ?: 0.0).let { along ->

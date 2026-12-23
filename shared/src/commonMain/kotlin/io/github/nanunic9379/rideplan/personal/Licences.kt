@@ -43,6 +43,7 @@ object Licences {
         Entry("OpenFreeMap", "OpenFreeMap terms, OpenMapTiles", "https://openfreemap.org"),
         Entry("Geofabrik extracts", "ODbL 1.0", "https://download.geofabrik.de"),
         Entry("Natural Earth", "Public domain", "https://www.naturalearthdata.com"),
+        Entry("GeoNames (names and positions of the world's towns, for place search; compacted by RidePlan)", "CC BY 4.0", "https://www.geonames.org"),
         Entry("European Commission, Weekly Oil Bulletin (fuel prices)", "CC BY 4.0", "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"),
         Entry("MIMIT, prezzi carburanti (fuel prices in Italy, also per station; compacted and split into tiles by RidePlan)", "IODL 2.0", "https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti"),
         Entry("Ministère de l'Économie, prix des carburants en France (fuel prices in France, per station; compacted and split into tiles by RidePlan)", "Licence Ouverte 2.0", "https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree"),
