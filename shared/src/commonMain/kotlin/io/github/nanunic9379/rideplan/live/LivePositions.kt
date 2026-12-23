@@ -56,15 +56,23 @@ class LivePositions(
     private val verifier: SchnorrVerifier = Secp256k1Verifier,
     backoff: Backoff = Backoff(),
     relayRefreshMs: Long = LiveRelay.REFRESH_MS,
+    /** Where this phone's throwaway keys are kept; [slot] names the group's key in it (#864). */
+    keyStore: OwnKeys = OwnKeys(),
+    private val slot: String = "",
 ) {
     private val keys = LiveGroupKeys(groupSecret)
-    private val key = ThrowawayKey()
+    private val key = if (slot.isEmpty()) ThrowawayKey().also { keyStore.add(it.pubkey) } else keyStore.keyFor(slot)
+
+    /** Every key of this phone, not only this connection's: a position signed by one is never shown back (#864). */
+    @kotlin.concurrent.Volatile internal var ownKeys: OwnKeys = keyStore
+        set(value) { field = value; value.add(key.pubkey) }
     private val codec = PositionCodec(keys, key, nickname).also { c -> c.onReject = { why -> rejects.update { it + (why to ((it[why] ?: 0) + 1)) } } }
     /** Position events from others that were dropped, by reason (diagnostics). */
     private val rejects = MutableStateFlow<Map<String, Int>>(emptyMap())
     private val pictureCodec = PictureCodec(keys, key)
     private val renewedCodec = RenewedNoticeCodec(keys, key)
     private val renewedHeard = MutableStateFlow(false)
+    private val presenceCodec = PresenceRequestCodec(keys, key)
     private val announcer = PictureAnnouncer()
     private var pictureSequence = 0L
     private val ownPicture = MutableStateFlow<RiderPicture?>(null)
@@ -74,6 +82,8 @@ class LivePositions(
     private val relay = LiveRelay(transport, relays, scope, filtersAt(clock()), backoff, verifier, relayRefreshMs)
     private val sendLock = Mutex()
     private var sequence = 0L
+    /** A key kept for the group across connections must go on counting where it stopped, or the others drop the new positions as replays. */
+    private fun nextSequence(): Long = if (slot.isEmpty()) ++sequence else ownKeys.nextSequence(slot)
     private val radio = MutableStateFlow<NearbyRadio?>(null)
     private val nearbyIds = MutableStateFlow(NearbyFrame.listeningIds(keys, clock()))
 
@@ -127,11 +137,12 @@ class LivePositions(
         merge(relay.events, nearbyFrames).collect { item ->
             val position = when (item) {
                 is io.github.nanunic9379.rideplan.social.NostrEvent -> when {
-                    item.pubkey == key.pubkey -> null
+                    item.pubkey == key.pubkey || item.pubkey in ownKeys -> null
                     item.kind == RenewedNoticeCodec.KIND -> {
                         if (renewedCodec.open(item, clock(), verifier)) renewedHeard.value = true
                         null
                     }
+                    item.kind == PresenceRequestCodec.KIND -> null
                     item.kind == PictureCodec.KIND -> {
                         pictureCodec.open(item, clock(), verifier)?.let { r -> pictureCache.update { it.with(r) } }
                         null
@@ -149,7 +160,7 @@ class LivePositions(
                 }
                 else -> null
             }
-            if (item is io.github.nanunic9379.rideplan.social.NostrEvent && item.pubkey != key.pubkey && item.kind == PositionCodec.KIND) {
+            if (item is io.github.nanunic9379.rideplan.social.NostrEvent && item.pubkey != key.pubkey && item.pubkey !in ownKeys && item.kind == PositionCodec.KIND) {
                 heardEvents++
                 if (position != null) heardPositions++
                 if (heardEvents == 1) diagnostics?.invoke("first position event heard, readable=${position != null}")
@@ -159,6 +170,40 @@ class LivePositions(
                 emit(p)
             }
         }
+    }
+
+    /**
+     * Called when another rider of the group asks who is sharing (#861); the hub answers with a
+     * position if this rider is sharing. Never called for this session's own requests.
+     */
+    @kotlin.concurrent.Volatile var onPresenceRequest: (() -> Unit)? = null
+    private var requestListener: kotlinx.coroutines.Job? = null
+
+    /**
+     * Starts hearing "who is there?" requests, whether or not anybody collects [received]: a rider
+     * who only shares must answer too. Once is enough; it stops with [close].
+     */
+    fun answerPresenceRequests() {
+        if (requestListener != null) return
+        requestListener = scope.launch(relay.job) {
+            relay.events.collect { e ->
+                if (e.kind == PresenceRequestCodec.KIND && e.pubkey != key.pubkey && presenceCodec.open(e, clock(), verifier)) onPresenceRequest?.invoke()
+            }
+        }
+    }
+
+    /**
+     * Asks the group who is sharing right now (#861): every member who is sharing answers with a
+     * position at once. Waits up to [waitMs] until a relay is connected. Best effort; how many relays took it.
+     */
+    suspend fun requestPresence(waitMs: Long = 10_000L): Int {
+        var waited = 0L
+        while (connected.value.isEmpty() && waited < waitMs) {
+            delay(200)
+            waited += 200
+        }
+        if (connected.value.isEmpty()) return 0
+        return runCatching { relay.publish(presenceCodec.seal(clock())) }.getOrDefault(0)
     }
 
     /**
@@ -192,10 +237,10 @@ class LivePositions(
 
     /** Encrypts and publishes [fix]; how many relays took it (0 when none is connected). */
     suspend fun send(fix: LiveFix): Int = sendLock.withLock {
-        sequence++
+        val seq = nextSequence()
         val now = clock()
-        radio.value?.let { r -> runCatching { val f = NearbyFrame.seal(keys, key.pubkey, nickname, fix, sequence, now); r.advertise(f.serviceId, f.data) } }
-        relay.publish(codec.seal(fix, sequence, now)).also {
+        radio.value?.let { r -> runCatching { val f = NearbyFrame.seal(keys, key.pubkey, nickname, fix, seq, now); r.advertise(f.serviceId, f.data) } }
+        relay.publish(codec.seal(fix, seq, now)).also {
             if (it > 0) sentPositions++ else sentToNobody++
             sendPictureIfDue(now)
         }
@@ -224,7 +269,7 @@ class LivePositions(
     private fun sendPictureIfDue(now: Long) {
         val seen = ridersSeen.value.size
         val due = announcer.next(ownPicture.value, seen, now) ?: return
-        val published = runCatching { relay.publish(pictureCodec.seal(due.picture, ++pictureSequence, now)) }.getOrDefault(0)
+        val published = runCatching { relay.publish(pictureCodec.seal(due.picture, if (slot.isEmpty()) ++pictureSequence else ownKeys.nextSequence("$slot#picture"), now)) }.getOrDefault(0)
         if (published > 0) announcer.sent(due, seen, now)
     }
 
@@ -265,5 +310,5 @@ class LivePositions(
         const val RENEWAL_GAP_MS = 1_500L
     }
 
-    private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND, PictureCodec.KIND, RenewedNoticeCodec.KIND), t = keys.listeningTopics(now)))
+    private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND, PictureCodec.KIND, RenewedNoticeCodec.KIND, PresenceRequestCodec.KIND), t = keys.listeningTopics(now)))
 }

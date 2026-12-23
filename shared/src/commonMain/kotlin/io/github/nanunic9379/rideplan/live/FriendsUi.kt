@@ -31,6 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import org.maplibre.compose.expressions.dsl.has
+import org.maplibre.compose.interaction.ClickResult
+import org.maplibre.compose.sources.GeoJsonOptions
+import org.maplibre.spatialk.geojson.Point
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -271,7 +275,15 @@ internal fun friendsJson(friends: List<FriendView>, label: (FriendView) -> Strin
  * distance from you, see [friendMarkerLabel]. Drawn above the route and the stops.
  */
 @Composable
-fun FriendMarkerLayers(positions: List<FriendView>, detailed: Boolean = false, glide: Boolean = true) {
+fun FriendMarkerLayers(
+    positions: List<FriendView>,
+    detailed: Boolean = false,
+    glide: Boolean = true,
+    /** The ride map's and the explore map's setting (#861): close riders merge into one bubble with their count. */
+    cluster: Boolean = false,
+    /** The point of a tapped bubble: the caller zooms in on it. */
+    onClusterTap: (LatLon) -> Unit = {},
+) {
     val friends = rememberGlidingFriends(positions, animate = glide && !Motion.reduced)
     val approximateText = stringResource(Res.string.friend_approximate)
     val labels = friends.associate { f ->
@@ -280,14 +292,61 @@ fun FriendMarkerLayers(positions: List<FriendView>, detailed: Boolean = false, g
     // Only the area (#617): a dashed circle and a label instead of a marker, so no exact point is implied.
     val (areas, exact) = friends.partition { it.approximate }
     val json = remember(exact, labels) { friendsJson(exact) { labels[it.id] ?: it.nickname } }
-    val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
+    val source = if (cluster) rememberGeoJsonSource(GeoJsonData.JsonString(json), FriendClusterOptions) else rememberGeoJsonSource(GeoJsonData.JsonString(json))
     FriendLayers("friends-fresh", source, stale = false, opacity = 1f)
     FriendLayers("friends-stale", source, stale = true, opacity = 0.45f)
+    if (cluster) FriendClusterLayers(source, onClusterTap)
     val areaSource = rememberGeoJsonSource(GeoJsonData.JsonString(remember(areas) { friendAreasJson(areas) }))
     val areaLabels = rememberGeoJsonSource(GeoJsonData.JsonString(remember(areas, labels) { friendsJson(areas) { labels[it.id] ?: it.nickname } }))
     FriendAreaLayers(areaSource, areaLabels)
     // One small layer per friend with a picture: a handful of riders at most.
     exact.filter { it.picture != null }.forEach { f -> key(f.id) { FriendPictureLayer(f, source) } }
+}
+
+/**
+ * Riders closer than a few dozen pixels merge into one bubble (#861): otherwise their discs and
+ * names are drawn over each other and one of them looks missing. Above this zoom they are apart anyway.
+ */
+private val FriendClusterOptions = GeoJsonOptions {
+    cluster = true
+    clusterRadius = 60
+    clusterMaxZoom = FRIEND_CLUSTER_MAX_ZOOM
+}
+
+/** Above this zoom riders are never merged; a tap on a bubble zooms in past it, see [friendClusterTapZoom]. */
+const val FRIEND_CLUSTER_MAX_ZOOM = 17
+
+/** The zoom a tap on a rider bubble goes to: closer, and always past the zoom where bubbles end. */
+fun friendClusterTapZoom(current: Double): Double = (current + 2.5).coerceAtLeast(FRIEND_CLUSTER_MAX_ZOOM + 0.5).coerceAtMost(18.5)
+
+/** The bubble with the count, in the style of the fuel bubbles; the riders' own layers skip it (it has no colour or stale flag). */
+@Composable
+private fun FriendClusterLayers(source: GeoJsonSource, onTap: (LatLon) -> Unit) {
+    val isCluster = feature.has("point_count")
+    CircleLayer(
+        id = "friends-clusters",
+        source = source,
+        filter = isCluster,
+        color = const(FriendInk),
+        radius = const(15.dp),
+        strokeColor = const(Color.White),
+        strokeWidth = const(2.5.dp),
+        onClick = { features ->
+            val p = (features.firstOrNull()?.geometry as? Point)?.coordinates
+            if (p == null) ClickResult.Pass else { onTap(LatLon(p.latitude, p.longitude)); ClickResult.Consume }
+        },
+    )
+    SymbolLayer(
+        id = "friends-cluster-counts",
+        source = source,
+        filter = isCluster,
+        textField = format(span(feature["point_count_abbreviated"].asString())),
+        textFont = const(listOf("Noto Sans Regular")),
+        textSize = const(12.sp),
+        textColor = const(Color.White),
+        textAllowOverlap = const(true),
+        textIgnorePlacement = const(true),
+    )
 }
 
 /** GeoJSON of the dashed circles of the members who share only the area (#617): a polygon each, with its colour. */

@@ -825,6 +825,7 @@ private fun MapScreen(
     val showFuel = store?.data?.settings?.fuelStationsOnMap == true
     val offlineFuel = rememberOfflineFuel(if (showFuel) routeActions?.fuelStationsIn else null, centre)
     var fuelClusterTap by remember { mutableStateOf<LatLon?>(null) }
+    var friendClusterTap by remember { mutableStateOf<LatLon?>(null) }
     // Petrol prices of the stations of the active route (#743): chips on the map and a detail sheet.
     val cheapSettings = store?.data?.settings
     val cheapView = io.github.nanunic9379.rideplan.ride.rememberCheapFuel(
@@ -955,7 +956,7 @@ private fun MapScreen(
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         if (friends != null || groupMembers.isNotEmpty()) {
-            io.github.nanunic9379.rideplan.live.FriendMarkerLayers(friends?.friends.orEmpty() + groupMembers.map { it.view }, detailed = friends != null)
+            io.github.nanunic9379.rideplan.live.FriendMarkerLayers(friends?.friends.orEmpty() + groupMembers.map { it.view }, detailed = friends != null, cluster = true, onClusterTap = { friendClusterTap = it })
         }
         store?.data?.visiblePhotoSpots()?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it, photoSpotPhotos, store.data.settings.photoSpotLinkedImages) }
         // Saved places as fixed pins with the icon the rider chose (#501), on the Explore map only.
@@ -980,6 +981,21 @@ private fun MapScreen(
             CameraAnimation.Ease(CameraAnimation.Ease.Standard) { duration = 600.milliseconds },
         )
         fuelClusterTap = null
+    }
+    // A tapped bubble of riders opens on them, past the zoom where they stop merging (#861).
+    LaunchedEffect(friendClusterTap) {
+        val at = friendClusterTap ?: return@LaunchedEffect
+        state.animateCamera(
+            CameraUpdate(
+                center = Position(latitude = at.lat, longitude = at.lon),
+                zoom = io.github.nanunic9379.rideplan.live.friendClusterTapZoom(state.cameraPosition.zoom),
+                bearing = state.cameraPosition.bearing,
+                pitch = state.cameraPosition.pitch,
+                padding = state.cameraPosition.padding,
+            ),
+            CameraAnimation.Ease(CameraAnimation.Ease.Standard) { duration = 600.milliseconds },
+        )
+        friendClusterTap = null
     }
     // The area on screen is remembered each time the map stops moving (not the world overview).
     LaunchedEffect(state, mapViews) {
