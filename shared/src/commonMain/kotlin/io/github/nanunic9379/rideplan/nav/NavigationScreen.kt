@@ -483,13 +483,6 @@ fun NavigationScreen(
         if (fuelReport == null || left == null || along == null) null
         else FuelRange.warning(fuelReport.stations, fuelReport.totalKm, along / 1000, left)
     }
-    LaunchedEffect(rangeWarning?.station?.station) {
-        val w = rangeWarning ?: return@LaunchedEffect
-        session.voice.say(lowRangeSay(w, units), VoiceKind.LOW_RANGE, key = "fuel:${w.station.station.label}@${w.station.station.point.lat},${w.station.station.point.lon}")
-    }
-    LaunchedEffect(session.breakReminderDue) {
-        if (session.breakReminderDue) session.voice.say(getString(Res.string.nav_break_reminder_text), VoiceKind.BREAK)
-    }
     LaunchedEffect(update?.alongM, update?.speedMps, update?.offRoute, session.muted, hairpinEvents, hairpinWarnings) {
         val u = update ?: return@LaunchedEffect
         if (u.offRoute || session.rerouting || session.muted || hairpinWarnings == HairpinWarningMode.OFF) return@LaunchedEffect
@@ -711,6 +704,8 @@ fun NavigationScreen(
             val bannerRoom = (maxHeight - 8.dp).coerceAtLeast(maxHeight * 0.4f)
             val bannerFit = if (shareHeight) Modifier.heightIn(max = bannerRoom).verticalScroll(rememberScrollState()) else Modifier
             val navWarnings = remember { NavWarnings() }
+            val rideMotion = session.rideMotion
+            SideEffect { navWarnings.motion = rideMotion }
             CompositionLocalProvider(LocalNavWarnings provides navWarnings) {
             Column(Modifier.align(Alignment.TopStart).then(if (landscape) Modifier.fillMaxWidth() else panel).then(bannerFit)) {
                 Box(Modifier.onSizeChanged { bannerPx = it.height }) { Banner(session, onExit, compact = landscape) }
@@ -722,7 +717,7 @@ fun NavigationScreen(
                 if (session.update?.let { it.alongM < 50.0 } != false) maintLine?.let { RideMaintenanceLine(it, Modifier.padding(top = 6.dp)) }
                 // While riding only calm fades (#463): nothing slides or grows under the rider's eye.
                 AnimatedVisibility(session.breakReminderDue, enter = Motion.calmIn, exit = Motion.calmOut) {
-                    NavWarningSlot(NavWarning.BREAK) {
+                    NavWarningSlot(NavWarning.BREAK, voice = { session.voice.say(getString(Res.string.nav_break_reminder_text), VoiceKind.BREAK) }) {
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -744,7 +739,8 @@ fun NavigationScreen(
                     val gap = Measures.shortDistance(w.gapKm * 1000, units, comma)
                     val toStation = Measures.shortDistance(w.toStationKm * 1000, units, comma)
                     val isStop = navRide.stops.any { distanceKm(it.point, w.station.station.point) < 0.03 }
-                    NavWarningSlot(NavWarning.LOW_RANGE) {
+                    val stationKey = "${w.station.station.label}@${w.station.station.point.lat},${w.station.station.point.lon}"
+                    NavWarningSlot(NavWarning.LOW_RANGE, id = "fuel:$stationKey", voice = { session.voice.say(lowRangeSay(w, units), VoiceKind.LOW_RANGE, key = "fuel:$stationKey") }) {
                         Surface(
                             color = MaterialTheme.colorScheme.errorContainer,
                             contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -774,8 +770,9 @@ fun NavigationScreen(
                     }
                 }
                 // Without the Ride Display layer (the small window) the hint is a card under the banner.
-                if (!rideOn) CalmOf(cheapHint) { h ->
-                    NavWarningSlot(NavWarning.CHEAP_FUEL) {
+                // On the Ride Display the card is drawn there, but it competes here like any other.
+                CalmOf(cheapHint) { h ->
+                    NavWarningSlot(NavWarning.CHEAP_FUEL, id = "cheap:${h.stop.at.price.id}", draw = !rideOn) {
                         CheapFuelHintCard(h, (update?.alongM ?: 0.0) / 1000, { dismissedCheap.add(h.stop.at.price.id) })
                     }
                 }
@@ -815,7 +812,7 @@ fun NavigationScreen(
                 onMenu = { menuSheet = true },
                 onGroup = { groupPanel = true },
                 onRecenter = if (follow) null else ({ overview = false; focus = null; everyone = false; follow = true }),
-                extra = cheapHint?.let { h ->
+                extra = cheapHint?.takeIf { navWarnings.shown == NavWarning.CHEAP_FUEL }?.let { h ->
                     { RideDisplayCheapFuel(h, (update?.alongM ?: 0.0) / 1000, { dismissedCheap.add(h.stop.at.price.id) }) }
                 },
                 onReport = reportCapture?.let { capture ->
