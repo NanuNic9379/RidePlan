@@ -1,0 +1,8 @@
+{
+ "format": 1,
+ "file": "places-world.tsv.gz",
+ "bytes": 10981756,
+ "sha256": "4ecd2a71bfa1884ce1f62912f1e162d61dbb159b71cb9e07cea4763378c97e9c",
+ "date": "2026-12-23",
+ "source": "GeoNames, CC BY 4.0"
+}
