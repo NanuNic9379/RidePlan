@@ -32,6 +32,10 @@ data class SplitContext(
     val month: Int? = null,
     val marginMinutes: Int = SplitSuggestion.SUNSET_MARGIN_MINUTES,
     val paceFactor: Double = 1.0,
+    /** The fuel layer (#822): a day end never falls after the reserve point without a fuel stop. Null: no fuel shifts. */
+    val fuel: FuelLegs? = null,
+    /** The cold layer (#822): a cold stretch at the start of a day shifts the start or the day before's end. Null: none. */
+    val cold: ColdLayer? = null,
 )
 
 /**
@@ -50,6 +54,8 @@ data class SplitProposal(
     val thresholdHours: Double,
     val sunsetMinutes: Int?,
     val month: Int?,
+    /** What the fuel and cold layers moved (#822); null when no layer was given. */
+    val shift: ShiftPlan? = null,
 )
 
 /**
@@ -115,6 +121,10 @@ object SplitSuggestion {
         val real = Stages.split(ride, cap).size.takeIf { it >= 2 } ?: return null
         // The sunset is named in the "why" when it changes the plan: it fires, or it makes the days shorter than the threshold.
         val sunsetMatters = bySunset || days > minDays(riding, threshold)
+        val shift = if (ctx.fuel != null || ctx.cold != null) {
+            val stages = Stages.split(ride, cap)
+            SplitShift.adjust(stages, stopCandidates(ride), ctx.fuel, ctx.cold)
+        } else null
         return SplitProposal(
             days = real,
             cap = cap,
@@ -125,7 +135,17 @@ object SplitSuggestion {
             thresholdHours = threshold,
             sunsetMinutes = ctx.sunsetMinutes,
             month = ctx.month,
+            shift = shift,
         )
+    }
+
+    /** Road km of the ride stops a day may end at (the start and finish are not ends). */
+    private fun stopCandidates(ride: Ride): List<Double> {
+        val geo = Polyline(ride.line)
+        if (geo.length <= 0) return emptyList()
+        val scale = ride.lengthKm / geo.length
+        val pos = Stages.stopPositions(ride, geo)
+        return ride.stops.indices.filter { it != 0 && it != ride.stops.lastIndex && ride.stops[it].kind == Stop.Kind.STOP }.map { pos[it] * scale }
     }
 
     private fun minDays(riding: Double, threshold: Double): Int = (2..MAX_DAYS).firstOrNull { riding / it <= threshold * 3600 + 1e-6 } ?: MAX_DAYS
@@ -184,6 +204,8 @@ data class DayEndReason(
     val fuel: Fuel?,
     val cold: Cold?,
     val pace: Pace?,
+    /** What the fuel and cold layers moved for this end (#822), in plain data for the "why" lines. */
+    val shifts: List<ShiftNote> = emptyList(),
 ) {
     /** Arrival and sunset as clock minutes; [marginMinutes] between them, [minMarginMinutes] the rule. */
     data class Daylight(val arriveMinutes: Int, val sunsetMinutes: Int, val marginMinutes: Int, val minMarginMinutes: Int)
@@ -201,7 +223,7 @@ data class DayEndReason(
     /** The rider's own pace: [percent] slower (negative: faster) than the map, the day [seconds] instead of [mapSeconds]. */
     data class Pace(val percent: Int, val seconds: Double, val mapSeconds: Double)
 
-    val isEmpty: Boolean get() = daylight == null && fuel == null && cold == null && pace == null
+    val isEmpty: Boolean get() = daylight == null && fuel == null && cold == null && pace == null && shifts.isEmpty()
 }
 
 /** The fuel layer for [DayEndReasons]: the stations along the road and the ranges of [io.github.nanunic9379.rideplan.route.FuelModel]. */
@@ -226,6 +248,7 @@ object DayEndReasons {
         fuel: FuelLegs? = null,
         paceFactor: Double = 1.0,
         minMarginMinutes: Int = SplitSuggestion.SUNSET_MARGIN_MINUTES,
+        shift: ShiftPlan? = null,
     ): List<DayEndReason> {
         if (stages.size < 2) return emptyList()
         val total = stages.last().endKm
@@ -270,7 +293,7 @@ object DayEndReasons {
             val pace = if (abs(percent) >= PACE_MIN_PERCENT) {
                 DayEndReason.Pace(percent, stage.seconds * paceFactor, stage.seconds)
             } else null
-            DayEndReason(stage.day, daylight, fuelReason, cold, pace)
+            DayEndReason(stage.day, daylight, fuelReason, cold, pace, shift?.notesOf(stage.day).orEmpty())
         }
     }
 }
