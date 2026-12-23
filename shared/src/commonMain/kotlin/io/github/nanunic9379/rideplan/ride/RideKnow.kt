@@ -53,6 +53,7 @@ import io.github.nanunic9379.rideplan.resources.track_recomputed
 import io.github.nanunic9379.rideplan.resources.track_recomputed_undo
 import io.github.nanunic9379.rideplan.route.BanKind
 import io.github.nanunic9379.rideplan.route.CountryWarnings
+import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.TollRates
 import io.github.nanunic9379.rideplan.route.TrackBans
@@ -221,8 +222,7 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     val fuelApplies = fuelLoad != null && !ride.straightLines && !planning
     val fuel = if (fuelApplies) rememberFuelView(ride, fuelLoad!!) else FuelView.Unknown
     if (fuel is FuelView.Ready) {
-        val range = inputs.bike?.rangeKm?.toDouble()
-        val over = range?.let(fuel.report::overRange).orEmpty()
+        val over = FuelRange.overRange(fuel.report, inputs.bike)
         val detail: @Composable () -> Unit = { FuelSection(state, actions, inputs.bike, inputs.fuelCost) }
         if (over.isNotEmpty()) {
             items += KnowItem(

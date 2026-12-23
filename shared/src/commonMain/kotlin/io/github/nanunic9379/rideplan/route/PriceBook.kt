@@ -149,6 +149,15 @@ object PriceBooks {
         return RideFuelPrice(perLitre, priced.keys.minOf { book.fuel.getValue(it).date })
     }
 
+    /**
+     * The average price to fall back on for a ride: [rideFuelPrice] of [kmByCountry], but only when the rider typed no
+     * price ([typed] null or not positive); a failure reading the countries is no average. The glue every fuel cost shares.
+     */
+    fun averageFor(typed: Double?, book: PriceBook, kmByCountry: () -> Map<String, Double>): RideFuelPrice? {
+        if (typed != null && typed.isFinite() && typed > 0) return null
+        return runCatching { rideFuelPrice(book, kmByCountry()) }.getOrNull()
+    }
+
     /** The price the fuel estimate uses: the rider's own [typed] price always wins over the average. */
     fun pricePerLitre(typed: Double?, average: RideFuelPrice?): Double? =
         typed?.takeIf { it.isFinite() && it > 0 } ?: average?.perLitre
