@@ -139,7 +139,10 @@
     <string name="route_err_checksum">Les données téléchargées ne correspondent pas à celles publiées : elles ont été supprimées.</string>
     <string name="route_err_no_space">Il n’y a pas assez d’espace libre sur le téléphone.</string>
     <string name="route_err_no_route">Aucune route trouvée entre ces étapes.</string>
-    <string name="route_err_engine">Le moteur d’itinéraire s’est arrêté : %1$s</string>
+    <string name="route_err_engine">Le moteur d’itinéraire s’est arrêté. Réessaie ; si cela se répète, redémarre l’app.</string>
+    <string name="route_err_engine_stops">Cette sortie a plus d’étapes qu’on ne peut en calculer d’un coup. Retire-en quelques-unes ou divise-la en deux sorties.</string>
+    <string name="route_err_engine_long">Cette sortie est trop longue pour être calculée d’un coup. Divise-la en sorties plus courtes.</string>
+    <string name="route_err_engine_avoid">Il y a trop de zones à éviter, ou elles sont trop grandes. Retire-en quelques-unes et réessaie.</string>
     <string name="region_it_nord_ovest">l’Italie du Nord-Ouest</string>
     <string name="region_it_nord_est">l’Italie du Nord-Est</string>
     <string name="region_it_centro">l’Italie centrale</string>
@@ -3621,6 +3624,14 @@
     <string name="groups_setting_help">Affiche Groupes dans Personnes et sur la carte, et permet de créer ou rejoindre des groupes en dehors d’un trajet. Désactivé : ils disparaissent et tout partage s’arrête. Vos groupes restent enregistrés sur ce téléphone et les trajets fonctionnent comme avant.</string>
     <string name="settings_syn_groups">groupes, groupe, amis, invitation, partager position, position en direct, personnes</string>
     <string name="room_share_manage_sub">Prolonger d’1 heure, ou arrêter</string>
+    <string name="share_live_pill_desc">Partage avec %1$s, reste %2$s. Touchez pour les détails.</string>
+    <string name="share_live_card_app">RidePlan · position en direct</string>
+    <string name="share_live_card_with">Partage avec %1$s</string>
+    <string name="share_live_prolong">Prolonger d’1 h</string>
+    <string name="share_live_state_sending">Envoi de votre position</string>
+    <string name="share_live_state_held">Retenue dans une zone privée</string>
+    <string name="share_live_state_waiting">En attente de connexion</string>
+    <string name="whats_new_890_live_pill">Tant que le partage de position en direct est actif, une petite pastille avec le temps restant s’affiche dans le coin du haut. Touchez-la pour voir qui reçoit votre position, la prolonger d’1 heure ou l’arrêter.</string>
     <string name="whats_new_889_groups">Groupes : créez un groupe et invitez vos amis avec un QR code ou un lien sans planifier de trajet, partagez votre position avec lui pendant la durée choisie et voyez ses membres sur la carte, une couleur par groupe. Un trajet peut utiliser un groupe, qui reste le vôtre ensuite. À activer dans Réglages, Personnes et confidentialité, Groupes.</string>
     <plurals name="groups_people">
         <item quantity="one">%1$d personne</item>

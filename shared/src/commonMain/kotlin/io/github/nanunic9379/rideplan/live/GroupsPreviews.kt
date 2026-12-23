@@ -1,7 +1,9 @@
 package io.github.nanunic9379.rideplan.live
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
@@ -184,6 +186,19 @@ fun GroupsMapPreview() {
                     Switch(checked = r.on, onCheckedChange = {})
                 }
             }
+        }
+    }
+}
+
+/** The live-sharing pill under the status bar (collapsed) or with its card open (expanded). */
+@Composable
+fun LiveShareIndicatorPreview(expanded: Boolean, state: ShareLiveState = ShareLiveState.SENDING) {
+    Box(Modifier.fillMaxWidth().height(640.dp).padding(horizontal = 12.dp)) {
+        Column(Modifier.align(Alignment.TopEnd), horizontalAlignment = Alignment.End) {
+            Box(Modifier.height(LiveShareIndicator.ROW_DP.dp), contentAlignment = Alignment.CenterEnd) {
+                LiveSharePill(state, "58 min", "Sharing with Sunday Crew, 58 min left", onClick = {})
+            }
+            if (expanded) LiveShareCard("Sunday Crew", state, "58 min", "18:42", canExtend = true, onExtend = {}, onStop = {}, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
