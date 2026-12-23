@@ -773,6 +773,7 @@ class MainActivity : ComponentActivity() {
                 },
             ),
             rideReport = rideReports.actions,
+            bikeHistoryPdf = rideReports.bikeHistory,
             rideDetection = rideDetection,
             pictureInPictureAvailable = pictureInPictureSupported(),
             rideShortcut = RideShortcutActions(::pinRideShortcut).takeIf { ShortcutManagerCompat.isRequestPinShortcutSupported(this) },

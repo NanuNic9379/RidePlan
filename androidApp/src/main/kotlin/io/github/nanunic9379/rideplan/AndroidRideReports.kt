@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import io.github.nanunic9379.rideplan.log.RideReportPdf
+import io.github.nanunic9379.rideplan.personal.BikeHistoryPdfActions
 import io.github.nanunic9379.rideplan.personal.FolderPick
 import io.github.nanunic9379.rideplan.personal.ReportExtras
 import io.github.nanunic9379.rideplan.personal.ReportFile
@@ -26,6 +27,8 @@ import io.github.nanunic9379.rideplan.personal.ReportFolderRules
 import io.github.nanunic9379.rideplan.personal.ReportWriteCheck
 import io.github.nanunic9379.rideplan.personal.RideReportActions
 import io.github.nanunic9379.rideplan.personal.SavedRideReport
+import io.github.nanunic9379.rideplan.profile.BikeHistoryPdfDoc
+import io.github.nanunic9379.rideplan.profile.BikeHistoryPdfWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,6 +92,24 @@ class AndroidRideReports(private val activity: ComponentActivity) {
         openExisting = ::openExisting,
         shareExisting = ::shareExisting,
     )
+
+    /**
+     * The bike history PDF: made in the same private cache folder, shared or saved like a ride report.
+     * Nothing is kept: the next PDF replaces it, and the cache is the system's to clear.
+     */
+    val bikeHistory = BikeHistoryPdfActions(
+        create = { doc, name -> withContext(Dispatchers.IO) { runCatching { writeBikeHistory(doc, name) }.getOrNull() } },
+        save = { file -> toSave = file; runCatching { saveLauncher.launch(file.name) } },
+        share = ::share,
+    )
+
+    private fun writeBikeHistory(doc: BikeHistoryPdfDoc, name: String): ReportFile {
+        val dir = reportsDir(activity).apply { mkdirs() }
+        dir.listFiles { f -> f.name.startsWith(BIKE_HISTORY_PREFIX) }?.forEach { it.delete() }
+        val file = File(dir, BIKE_HISTORY_PREFIX + name)
+        file.outputStream().buffered().use { BikeHistoryPdfWriter.write(doc, it) }
+        return ReportFile(file.path, name)
+    }
 
     private fun prefs() = activity.getSharedPreferences("ride_report", Context.MODE_PRIVATE)
 
@@ -337,6 +358,7 @@ class AndroidRideReports(private val activity: ComponentActivity) {
         private const val CHANNEL = "ride_reports"
         private const val NOTIFICATION_ID = 344
         private const val MAX_ARCHIVED_PER_RIDE = 10
+        private const val BIKE_HISTORY_PREFIX = "bike_history_"
 
         /** The generated reports handed to Android's save/share flows. */
         fun reportsDir(context: Context) = File(context.cacheDir, "reports")
