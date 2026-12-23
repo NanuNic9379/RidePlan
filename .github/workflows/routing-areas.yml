@@ -186,9 +186,13 @@ jobs:
           else
             # The merged file has no replication date: keep the one of the first extract.
             [ -s osm/date.txt ] || osmium fileinfo -g header.option.osmosis_replication_timestamp osm/part1.osm.pbf > osm/date.txt || true
-            # Objects in two overlapping extracts are the same: merge keeps one copy.
-            osmium merge osm/part*.osm.pbf -o osm/all.osm.pbf
+            # Objects in two overlapping extracts are the same: merge keeps one copy. Extracts cut
+            # at different hours can hold two versions of a border way: merge keeps both, and the
+            # cut below stops on "Way ID twice". time-filter keeps only the newest version of each.
+            osmium merge osm/part*.osm.pbf -o osm/merged.osm.pbf
             rm osm/part*.osm.pbf
+            osmium time-filter osm/merged.osm.pbf -o osm/all.osm.pbf
+            rm osm/merged.osm.pbf
           fi
           python3 data/build_report.py note report sources_bytes "$(stat -c %s osm/all.osm.pbf)"
           ls -la osm
