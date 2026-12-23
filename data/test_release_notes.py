@@ -55,7 +55,7 @@ class BuildNotes(unittest.TestCase):
 class Prune(unittest.TestCase):
     TAGS = [
         "v0.1.100", "v0.1.101", "v0.1.99", "v0.1.1000", "routing-europe", "routing-2026-12",
-        "v0.1.5-beta", "v0.2.1", "v1.0.0", "v0.1.", "xv0.1.7", "v0.1.7\nv0.1.8",
+        "v0.1.5-beta", "v1.0.0", "v0.x.1", "v0.1.", "xv0.1.7", "v0.1.7\nv0.1.8",
     ]
 
     def test_keeps_newest_numerically(self):
@@ -65,7 +65,13 @@ class Prune(unittest.TestCase):
         deleted = set(rn.select_prune(self.TAGS, 1))
         self.assertTrue(all(rn.APP_TAG.match(t) for t in deleted))
         self.assertFalse(any(t.startswith("routing-") for t in deleted))
-        self.assertNotIn("v0.2.1", deleted)
+        self.assertNotIn("v1.0.0", deleted)
+
+    def test_prunes_every_beta_minor(self):
+        tags = ["v0.1.340", "v0.1.341", "v0.2.342", "v0.2.343", "routing-europe", "v1.0.0", "v0.2.344-beta"]
+        self.assertEqual(rn.select_prune(tags, 2), ["v0.1.341", "v0.1.340"])
+        self.assertEqual(rn.select_prune(tags, 1), ["v0.2.342", "v0.1.341", "v0.1.340"])
+        self.assertEqual(rn.beta_code("v0.2.343"), 343)
 
     def test_nothing_to_prune(self):
         self.assertEqual(rn.select_prune(self.TAGS, 50), [])

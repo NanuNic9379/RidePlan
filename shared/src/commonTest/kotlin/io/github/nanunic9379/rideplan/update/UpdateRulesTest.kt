@@ -50,6 +50,18 @@ class UpdateRulesTest {
     }
 
     @Test
+    fun minorBumpIsStillAnUpdate() {
+        // 0.1 -> 0.2: the number that decides is the version code, so the new minor is newer.
+        assertEquals(520, UpdateRules.versionCodeFromTag("v0.2.520"))
+        assertTrue(UpdateRules.isBetaTag("v0.2.520"))
+        assertFalse(UpdateRules.isStableTag("v0.2.520"))
+        assertTrue(UpdateRules.isNewer("v0.2.520", 513))
+        assertFalse(UpdateRules.isNewer("v0.2.520", 520))
+        assertNull(UpdateRules.versionCodeFromTag("v0.2."))
+        assertNull(UpdateRules.versionCodeFromTag("v0.x.5"))
+    }
+
+    @Test
     fun apkForTheRightProcessor() {
         val assets = listOf("RidePlan-0.1.5-armeabi-v7a.apk", "RidePlan-0.1.5-arm64-v8a.apk", "RidePlan-0.1.5-x86_64.apk")
         assertEquals("RidePlan-0.1.5-arm64-v8a.apk", UpdateRules.pickApk(assets, listOf("arm64-v8a", "armeabi-v7a")))

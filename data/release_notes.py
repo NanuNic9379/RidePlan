@@ -10,14 +10,14 @@
 PR_JSON is the answer of `gh api repos/OWNER/REPO/commits/SHA/pulls` (a list; the first PR is
 used) or a single PR object. An empty or unreadable file falls back to FALLBACK_SUBJECT.
 
-Pruning only ever selects tags that match ^v0\\.1\\.\\d+$ (the app Releases). Anything else, such
+Pruning only ever selects tags that match ^v0\\.M\\.\\d+$ for any minor M (the app Releases). Anything else, such
 as `routing-*` or a Stable Release "vX.Y.Z" (X at least 1), is never returned, whatever KEEP is.
 """
 import json
 import re
 import sys
 
-APP_TAG = re.compile(r"^v0\.1\.(\d+)$")
+APP_TAG = re.compile(r"^v0\.[0-9]+\.([0-9]+)$")
 RIDER_HEADING = re.compile(r"^\s{0,3}#{1,6}\s*for the rider\s*:?\s*$", re.I)
 RIDER_INLINE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?for the rider(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.+?)\s*$", re.I)
 HEADING = re.compile(r"^\s{0,3}#{1,6}\s")
@@ -76,7 +76,7 @@ def banner_note(title, rider):
 
 
 def select_prune(tags, keep):
-    """Tags of app Releases to delete: all but the newest [keep] that match ^v0.1.N$."""
+    """Tags of app Releases to delete: all but the newest [keep] that match ^v0.M.N$ (any minor)."""
     if keep < 1:
         raise ValueError("keep must be at least 1")
     app = sorted(
@@ -89,7 +89,7 @@ STABLE_VERSION = re.compile(r"^[1-9][0-9]*\.[0-9]+\.[0-9]+$")
 
 
 def beta_code(tag):
-    """Version code of a beta tag "v0.1.N", or None."""
+    """Version code of a beta tag "v0.M.N", or None."""
     m = APP_TAG.match((tag or "").strip())
     return int(m.group(1)) if m else None
 
