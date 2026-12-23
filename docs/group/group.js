@@ -27,3 +27,4 @@
   if (ok) open.href = 'rideplan://group#' + data;
   else { open.hidden = true; document.getElementById('broken').hidden = false; }
 })();
+window.addEventListener('hashchange', function () { location.reload(); });

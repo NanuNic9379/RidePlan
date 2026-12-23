@@ -8,3 +8,4 @@ a { color: var(--accent); }
 .btn { display: block; text-align: center; padding: 14px; border-radius: 24px; text-decoration: none; font-weight: 600; margin: 16px 0; }
 .primary { background: var(--accent); color: var(--bg); }
 .error { color: #b3261e; }
+[hidden] { display: none !important; }
