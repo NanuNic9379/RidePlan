@@ -229,7 +229,7 @@ object WidgetModels {
         val header = WidgetNode.Header(
             contextOf(preset, summary, text, context, hidden, today),
             if (size == WidgetSize.S2X1 || size == WidgetSize.S2X2) ""
-            else if (preset == WidgetPreset.FUEL && !hidden && summary.bike?.refuelAt != null) text.filledAgo(summary.bike.refuelAt, nowMs)
+            else if (preset == WidgetPreset.FUEL && !hidden && summary.bike?.refuelAt != null) text.filledAgo(summary.bike!!.refuelAt!!, nowMs)
             else time(summary, text, cells.any { it.estimate }, locked = hidden),
             hidden,
         )
@@ -450,7 +450,9 @@ object WidgetModels {
             WidgetSize.S4X2 -> when (preset) {
                 WidgetPreset.START -> WidgetNode.Col(listOf(button, WidgetNode.Gap(6), WidgetNode.Row(cells.take(3).map { cellNode(it) })))
                 WidgetPreset.CUSTOM -> WidgetNode.Col(rows(cells, perRow))
-                else -> hero(preset, cells, navigateLabel, bottom)
+                // A 4x2 widget is about 110 dp tall: with the fuel buttons the bottom row is theirs and the 3 other slots are one row, no hero.
+                else -> if (bottom != null) WidgetNode.Col(listOf(WidgetNode.Row(cells.take(3).map { cellNode(it) }), WidgetNode.Gap(6), bottom))
+                else hero(preset, cells, navigateLabel, bottom)
             }
         }
     }
