@@ -40,6 +40,9 @@ data class Stage(
     val startStop: Int?,
     val endStop: Int?,
     val overnight: Boolean,
+    /** The towns where the day starts and ends (#820), from the offline place data; null when there is none. */
+    val startTown: String? = null,
+    val endTown: String? = null,
 ) {
     val km: Double get() = endKm - startKm
 
@@ -55,6 +58,8 @@ data class Stage(
  *   620 km with a 300 km cap become three days of about 207 km, not 300 + 300 + 20.
  * - A day prefers to end at an existing stop (kind [Stop.Kind.STOP]) near its ideal end, never beyond
  *   the cap; with none in reach it ends on the road where its share is reached.
+ * - With [towns] (#820) a day ends in a town: the one nearest its ideal end within the same reach, then a
+ *   saved stop within [WALK_KM] of it if there is one; without a town in reach it is as above.
  * - Time is estimated proportionally from the route time; a ride without a computed route uses
  *   [DEFAULT_KMH].
  */
@@ -68,7 +73,15 @@ object Stages {
     /** How far before its ideal end (as a share of the cap) a day may end to sleep at a stop. */
     const val SNAP_WINDOW = 0.25
 
+    /** A saved stop this close (road km) to the town a day ends in is where the rider sleeps (#820). */
+    const val WALK_KM = 1.5
+
+    /** A start, an overnight stop or the finish this close (road km) to a town is named after it (#820). */
+    const val TOWN_REACH_KM = 3.0
+
     private const val EPS = 1e-9
+
+    private data class End(val pos: Double, val stop: Int?, val overnight: Boolean, val town: String? = null)
 
     /** True when the ride is split into days: a valid cap or at least one overnight stop. */
     fun active(ride: Ride): Boolean = ride.dayCap?.valid == true || overnightIndices(ride).isNotEmpty()
@@ -89,7 +102,7 @@ object Stages {
     fun overnightIndices(ride: Ride): List<Int> =
         ride.stops.indices.filter { it != 0 && it != ride.stops.lastIndex && ride.stops[it].overnight }
 
-    fun split(ride: Ride, cap: DayCap? = ride.dayCap): List<Stage> {
+    fun split(ride: Ride, cap: DayCap? = ride.dayCap, towns: List<Town> = emptyList()): List<Stage> {
         val line = ride.line
         if (line.size < 2) return emptyList()
         val geo = Polyline(line)
@@ -100,7 +113,6 @@ object Stages {
         val capLine = cap?.takeIf { it.valid }?.let { capKm(ride, it) / scale }?.takeIf { it.isFinite() && it > EPS }
 
         // Fixed ends: overnight stops, then the finish.
-        data class End(val pos: Double, val stop: Int?, val overnight: Boolean)
         val fixed = buildList {
             var last = 0.0
             for (i in overnightIndices(ride)) {
@@ -121,28 +133,30 @@ object Stages {
                 val ideal = start + rem / n
                 val lo = ideal - SNAP_WINDOW * capLine
                 val hi = start + capLine
-                val snap = ride.stops.indices
+                val townEnd = townEnd(towns, positions, ride, scale, start, f.pos, ideal, maxOf(lo, f.pos - (n - 1) * capLine * (1 - 1e-6)), hi, capLine)
+                val snap = if (townEnd != null) null else ride.stops.indices
                     .filter { ride.stops[it].kind == Stop.Kind.STOP && positions[it] > start + EPS && positions[it] < f.pos - EPS }
                     .filter { positions[it] in lo..hi }
                     .minWithOrNull(compareBy<Int> { abs(positions[it] - ideal) }.thenByDescending { it })
-                val end = if (snap != null) End(positions[snap], snap, false) else End(ideal, null, false)
+                val end = townEnd ?: if (snap != null) End(positions[snap], snap, false, townAt(towns, positions[snap], scale)) else End(ideal, null, false, townAt(towns, ideal, scale))
                 ends += end
                 start = end.pos
             }
-            ends += f
+            ends += f.copy(town = townAt(towns, f.pos, scale))
             start = f.pos
         }
 
         val pace = secondsPerKm(ride)
         var from = 0.0
         var fromStop: Int? = if (ride.stops.isNotEmpty()) 0 else null
+        var fromTown: String? = townAt(towns, 0.0, scale)
         return ends.mapIndexed { d, end ->
             val stops = buildList {
                 add(fromStop?.let { ride.stops[it] } ?: Stop(null, geo.pointAt(from)))
                 ride.stops.forEachIndexed { i, s ->
                     if (i != fromStop && i != end.stop && positions[i] > from + EPS && positions[i] < end.pos - EPS) add(s)
                 }
-                add(end.stop?.let { ride.stops[it] } ?: Stop(null, geo.pointAt(end.pos)))
+                add(end.stop?.let { ride.stops[it] } ?: Stop(end.town, geo.pointAt(end.pos)))
             }
             val km = (end.pos - from) * scale
             Stage(
@@ -155,8 +169,34 @@ object Stages {
                 startStop = fromStop,
                 endStop = end.stop,
                 overnight = end.overnight,
-            ).also { from = end.pos; fromStop = end.stop }
+                startTown = fromTown,
+                endTown = end.town,
+            ).also { from = end.pos; fromStop = end.stop; fromTown = end.town }
         }
+    }
+
+    /** The town a point [pos] line km along the line is in (#820), null when there is no town data near it. */
+    private fun townAt(towns: List<Town>, pos: Double, scale: Double): String? =
+        if (towns.isEmpty()) null else DayTowns.at(towns, pos * scale, TOWN_REACH_KM)
+
+    /**
+     * The end of a day in a town (#820): the town nearest [ideal] among those in [lo]..[hi] (never so early that the days after it need more days) and inside
+     * the stretch, or a saved stop within [WALK_KM] of it. Null when no town is in reach.
+     */
+    private fun townEnd(
+        towns: List<Town>, positions: List<Double>, ride: Ride, scale: Double,
+        start: Double, limit: Double, ideal: Double, lo: Double, hi: Double, capLine: Double,
+    ): End? {
+        if (towns.isEmpty()) return null
+        val town = towns
+            .filter { val p = it.km / scale; p > start + EPS && p < limit - EPS && p in lo..hi }
+            .minByOrNull { DayTowns.cost(it, ideal * scale, capLine * scale) } ?: return null
+        val pos = town.km / scale
+        val stop = ride.stops.indices
+            .filter { ride.stops[it].kind == Stop.Kind.STOP && positions[it] > start + EPS && positions[it] < limit - EPS }
+            .filter { abs(positions[it] - pos) * scale <= WALK_KM }
+            .minByOrNull { abs(positions[it] - pos) }
+        return if (stop != null) End(positions[stop], stop, false, town.name) else End(pos, null, false, town.name)
     }
 
     /**
