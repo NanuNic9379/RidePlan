@@ -43,14 +43,12 @@ import io.github.nanunic9379.rideplan.resources.ride_day_set
 import io.github.nanunic9379.rideplan.resources.weather_day
 import io.github.nanunic9379.rideplan.personal.distanceText
 import io.github.nanunic9379.rideplan.personal.monthLong
-import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.setting_details
 import io.github.nanunic9379.rideplan.resources.cameras_on_ride
 import io.github.nanunic9379.rideplan.resources.closure_allow
 import io.github.nanunic9379.rideplan.resources.closure_avoid
 import io.github.nanunic9379.rideplan.resources.closure_avoiding
-import io.github.nanunic9379.rideplan.resources.closure_closed
 import io.github.nanunic9379.rideplan.resources.closure_date
 import io.github.nanunic9379.rideplan.resources.closure_date_change
 import io.github.nanunic9379.rideplan.resources.closure_day
@@ -58,9 +56,7 @@ import io.github.nanunic9379.rideplan.resources.closure_on_closed
 import io.github.nanunic9379.rideplan.resources.closure_on_outside
 import io.github.nanunic9379.rideplan.resources.closure_on_partly
 import io.github.nanunic9379.rideplan.resources.closure_osm
-import io.github.nanunic9379.rideplan.resources.closure_partly_period
 import io.github.nanunic9379.rideplan.resources.closure_period
-import io.github.nanunic9379.rideplan.resources.closure_unknown
 import io.github.nanunic9379.rideplan.resources.closure_unnamed
 import io.github.nanunic9379.rideplan.resources.ztl_active
 import io.github.nanunic9379.rideplan.resources.ztl_allowed
@@ -207,10 +203,11 @@ internal fun RoadNotesSection(state: RideScreenState, actions: RouteActions?, pa
             Text(stringResource(Res.string.closure_date, date), style = MaterialTheme.typography.bodyMedium, color = muted)
         }
         if (closures.isNotEmpty()) {
-            val (d, m, _) = civilDate(dayMillis)
-            val day = MonthDay(m, d)
-            closures.forEach { c ->
-                ClosureRow(c, language, day, date, more, onAvoid = if (canRoute) ({ reroute(ride.copy(avoid = ride.avoid + c.avoided(language))) }) else null)
+            val verdicts = RideClosures.forRide(closures, ride)
+            verdicts.forEach { v ->
+                val c = v.closure
+                val status = v.status
+                ClosureRow(c, language, status, date, more, onAvoid = if (canRoute) ({ reroute(ride.copy(avoid = ride.avoid + c.avoided(language))) }) else null)
             }
         }
         if (ztl.isNotEmpty()) {
@@ -290,20 +287,14 @@ private fun CameraSummary(cameras: List<CameraOnRide>) {
 }
 
 @Composable
-private fun ClosureRow(c: ClosureOnRide, language: String, day: MonthDay, date: String, more: Boolean, onAvoid: (() -> Unit)?) {
-    val name = c.closure.name(language) ?: stringResource(Res.string.closure_unnamed)
+private fun ClosureRow(c: ClosureOnRide, language: String, status: ClosedOn, date: String, more: Boolean, onAvoid: (() -> Unit)?) {
     val rule = c.rule
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val warn = MaterialTheme.colorScheme.error
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val text = when {
-            rule is ClosureRule.Seasonal && rule.closed.isNotEmpty() -> stringResource(Res.string.closure_closed, name, periodsText(rule.closed))
-            rule is ClosureRule.Seasonal && rule.partly.isNotEmpty() -> stringResource(Res.string.closure_partly_period, name, periodsText(rule.partly))
-            else -> stringResource(Res.string.closure_unknown, name)
-        }
-        Text(text, style = MaterialTheme.typography.bodyLarge)
+        Text(closureSentence(c, language), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(Res.string.closure_where, distanceText(c.fromKm), distanceText(c.toKm)), style = MaterialTheme.typography.bodyMedium, color = muted)
-        when (rule.on(day)) {
+        when (status) {
             ClosedOn.CLOSED -> Text(stringResource(Res.string.closure_on_closed, date), style = MaterialTheme.typography.bodyMedium, color = warn)
             ClosedOn.PART_OF_DAY -> Text(stringResource(Res.string.closure_on_partly, date), style = MaterialTheme.typography.bodyMedium, color = warn)
             ClosedOn.OUTSIDE -> Text(stringResource(Res.string.closure_on_outside, date), style = MaterialTheme.typography.bodyMedium, color = muted)

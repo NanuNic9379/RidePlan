@@ -381,8 +381,9 @@ Release (attempt 2).
 Phase 3 is written into `data/routing-areas.json` like Europe, by `data/world_areas.py` (same method as
 `data/europe_areas.py`: core extracts plus the border strips of the neighbours, an outline, a cut). **Nothing
 is built by adding them**: every world area is in the group `world` and in one group per continent, and
-`all`, `new`, `stale` and the monthly schedule never take the group (`routing_areas.OPT_IN`), so they stay
-as they were. Someone dispatches them on purpose, one continent at a time:
+`all`, `new`, `stale` and the four European schedule lines never take the group (`routing_areas.OPT_IN`), so they
+stay as they were. Only the world schedule below (`WORLD_SCHEDULE`) builds them by itself. By hand, one continent
+at a time:
 
 ```
 gh workflow run routing-areas.yml -f areas=world-sa      # a continent
@@ -441,6 +442,20 @@ batch a week at 03:00 UTC (#662): `west` on the 1st, `central` on the 8th, `nort
 builds its areas published or not (never Italy; #653: a new area no longer waits for a manual run);
 an area in no batch is built with the first one. Same matrix limits as a manual run
 (`fail-fast: false`, `max-parallel: 6`), and the index job still runs.
+
+**The rest of the world** (`routing_areas.WORLD_SCHEDULE`, five more cron lines, 03:00 UTC, on days Europe
+does not use): `world-na` on the 4th, `world-sa` on the 11th, `world-af` on the 18th, `world-as` on the 25th
+(the longest, 25 areas) and `world-oc` on the 28th. Each line runs monthly but builds only the areas of its
+continent that were never published (so a first build that failed or was never done is picked up within a
+month) or whose build is older than `WORLD_STALE_DAYS` = 90 days (no "rarely downloaded" extra wait), most
+downloaded first; the others are listed as skipped in the summary of the "Areas to build" job. So every world
+area is rebuilt about once a quarter, and the first scheduled run after the areas were added builds the whole
+continent. Europe keeps its own lines and thresholds. All lines share the `routing-areas` concurrency group
+(`cancel-in-progress: false`): GitHub keeps only one pending run in a group, so the world days are far from the
+European ones (a European batch takes 1 to 3 hours). A world area that breaks the 330-minute job limit or the
+runner disk fails alone (`fail-fast: false`); the failed-run issue below opens as for Europe and the area is
+tried again at the next monthly line, until it is split or fixed. To keep the world off, remove the five lines
+(and `WORLD_SCHEDULE`; a test keeps them equal).
 
 * **First build of a new area**: `gh workflow run routing-areas.yml -f areas=new`
   builds every area without a complete published build yet, or name them: `-f areas=balkans,tr`,

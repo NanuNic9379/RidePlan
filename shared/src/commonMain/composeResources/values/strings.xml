@@ -936,10 +936,9 @@
     <string name="nostr_err_nobody">No relay accepted the ride. Check the connection and try again.</string>
     <string name="closure_closed">According to OpenStreetMap, %1$s is closed %2$s: check before leaving.</string>
     <string name="closure_partly_period">According to OpenStreetMap, %1$s is closed at certain times %2$s: check before leaving.</string>
-    <string name="closure_partly">According to OpenStreetMap, %1$s is closed at certain times: check before leaving.</string>
     <string name="closure_unknown">According to OpenStreetMap, %1$s is closed part of the year: check before leaving.</string>
     <string name="closure_period">from %1$s to %2$s</string>
-    <string name="closure_day">%2$s %1$d</string>
+    <string name="closure_day">%2$s %1$d</string>
     <string name="closure_on_closed">Your ride date (%1$s) falls in the closed period.</string>
     <string name="closure_on_partly">On your ride date (%1$s) it may be closed at certain hours.</string>
     <string name="closure_on_outside">Your ride date (%1$s) is outside that period, but opening dates change with the snow every year.</string>
@@ -1983,9 +1982,6 @@
     <string name="know_clear_borders">country rules</string>
     <string name="know_sunset_title">You arrive after sunset</string>
     <string name="know_sunset_line">Sunset at %1$s, arrival at %2$s</string>
-    <string name="know_closure_closed">%1$s closed %2$s</string>
-    <string name="know_closure_partly">%1$s partly closed %2$s</string>
-    <string name="know_closure_unknown">%1$s may be closed at times</string>
     <string name="know_closure_line">Check it is open before you leave</string>
     <string name="know_avoided_line">Open to see them or allow them again</string>
     <string name="know_ztl_line">Check the signs before you enter</string>

@@ -114,7 +114,7 @@ Source: [`pipeline-data.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/
 | Publish the area index (`areas.json` on the `routing-index-data` branch) and delete older builds | `data/update_index.sh`, job `Index of the areas` in both workflows |
 | Report a failed scheduled run | Opens or updates the "Data build failed" issue |
 
-Schedules: Italy on the 1st of each month at 02:00 UTC, other areas one batch a week at 03:00 UTC (days 1, 8, 15, 22). Every area build writes a build report (job summary and artifact). Procedures and
+Schedules: Italy on the 1st of each month at 02:00 UTC, other areas one batch a week at 03:00 UTC (days 1, 8, 15, 22); the rest of the world one continent a month at 03:00 UTC (days 4, 11, 18, 25, 28), only areas never built or older than 90 days. Every area build writes a build report (job summary and artifact). Procedures and
 failure diagnosis: [maintainer guide](../MAINTAINING.md).
 
 ## CI and release pipeline
