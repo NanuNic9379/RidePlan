@@ -1897,13 +1897,9 @@
     <string name="ride_day_clear">Kein Datum</string>
     <string name="whats_new_521_ride_day">Der Tourtag und die Straßen, die du meiden willst, etwa ein im Winter gesperrter Pass, bleiben jetzt bei der Tour und reisen mit Link, QR-Code und GPX-Datei.</string>
     <string name="whats_new_524_satnav_gpx">GPX-Dateien für Garmin Zūmo und TomTom haben jetzt Formpunkte entlang der Strecke, damit das Navi auf denselben Straßen bleibt wie RidePlan. Beim Teilen wählst du Route, Track oder beides.</string>
-    <string name="plan_search_offline_none">Noch keine Offline-Orte für dieses Gebiet: Sie kommen mit seinen Straßendaten.</string>
-    <string name="plan_search_offline_empty">Nicht unter den Orten auf deinem Handy gefunden</string>
-    <string name="plan_search_online">Online suchen</string>
-    <string name="plan_search_online_off">Nicht anbieten</string>
-    <string name="plan_search_online_note">Sendet nur den eingegebenen Text an die Ortssuche deines Handys.</string>
+    <string name="plan_search_offline_none">Die Ortssuche ist noch nicht bereit: Sie wird einmal geladen, wenn du online bist.</string>
     <string name="place_search_online_switch">Online-Ortssuche</string>
-    <string name="place_search_online_help">Beim Planen sendet „Online suchen“ nur den eingegebenen Text an die Ortssuche deines Handys, und nur wenn du darauf tippst. Aus: Die Suche nutzt nur die Orte auf deinem Handy.</string>
+    <string name="place_search_online_help">Wenn eine andere App eine Adresse in RidePlan öffnet, wird die Adresse an die Ortssuche deines Handys gesendet. Aus: Nichts wird gesendet, und die Adresse kann nicht geöffnet werden.</string>
     <string name="place_kind_city">Stadt</string>
     <string name="place_kind_town">Kleinstadt</string>
     <string name="place_kind_village">Dorf</string>
@@ -3289,6 +3285,7 @@
     <string name="bike_fuel_reserve_notice">Hinweis bei Reserve</string>
     <string name="bike_fuel_reserve_notice_text">Ein kurzer Hinweis pro Tankfüllung, ohne Zahlen. Aus, bis du ihn einschaltest.</string>
     <string name="whats_new_878_fuel_tank">Tank übrig im Widget: Liter und km aus deiner letzten Tankfüllung berechnet, ein Füllbalken, „Getankt“ mit Rückgängig und der Zustand „Reserve“. In der Reserve führt ein Tipp zur günstigsten Tankstelle in der Nähe, hinter dem üblichen Abbrechen-Streifen. Jeder Teil hat einen eigenen Schalter, und die Zahlen bleiben verborgen, wenn du Daten auf dem Startbildschirm ausblendest.</string>
+    <string name="whats_new_880_world_places">Die Ortssuche findet jetzt Städte und Orte auf der ganzen Welt, auch ohne Straßendaten dort: Gib Stockholm oder Stoccolma ein und wähle es aus. Sie fordert dich nie auf, online zu suchen.</string>
     <string name="group_link_title">Gruppenlink</string>
     <string name="group_link_text">Wer den Link hat, kann der Gruppe beitreten und sie auf der Karte sehen. Ist er in falsche Hände geraten, erstelle einen neuen.</string>
     <string name="group_link_make">Neuen Link erstellen</string>

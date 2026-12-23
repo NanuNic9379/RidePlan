@@ -1,0 +1,84 @@
+name: World places
+
+# World place index for search while planning (#90): every populated place of the world with at
+# least 500 inhabitants, with its names in the app's languages, so a rider finds Stockholm or Osaka
+# without any road data of that area on the phone. data/places_geonames.py builds places-world.tsv.gz
+# from GeoNames (cities500 + alternateNamesV2, CC BY 4.0, credited in the app and docs/DATA-SOURCES.md)
+# and publishes it with a small world.json (name, size, SHA-256) on the "places-data" branch: one
+# orphan commit, replaced each run (a Release would be immutable, see prices.yml). The app reads
+# world.json, then the file if its SHA-256 is new, with plain GETs and no data sent.
+# Independent of the road data builds: it never needs an area to be published.
+# Not on push: only a manual run or the schedule publishes. GitHub turns a schedule off after 60 days
+# without activity in the repository: turn it back on in Actions > World places. The app keeps
+# its last copy meanwhile.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # The 5th of every month at 04:00 UTC: GeoNames refreshes its dumps every day.
+    - cron: "0 4 5 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: places-world
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish places-world.tsv.gz
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test
+        run: python3 -I -m unittest discover -s data -p "test_places*.py"
+      - name: Download GeoNames
+        run: |
+          mkdir geonames
+          for f in cities500 alternateNamesV2; do
+            curl -fsSL --retry 5 --retry-delay 20 "https://download.geonames.org/export/dump/$f.zip" -o "geonames/$f.zip"
+          done
+          ls -la geonames
+      - name: Build
+        run: |
+          mkdir publish
+          python3 -I data/places_geonames.py geonames/cities500.zip geonames/alternateNamesV2.zip \
+            publish/places-world.tsv.gz "$(date -u +%F)"
+          ls -la publish
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # An orphan branch holding only the file and its manifest, force-pushed: no history to grow, and
+          # the branch rules of this repository protect only the default branch.
+          cd publish
+          git init -q -b places-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "World places of $(date -u +%F)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" places-data
+
+  # A scheduled run that fails opens (or comments on) one "World places build failed" issue.
+  report:
+    name: Report a failed scheduled build
+    permissions:
+      issues: write
+    needs: [publish]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="World places build failed"
+          n=$(gh issue list --state open --search "in:title $title" --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -n1)
+          body="Scheduled run of ${{ github.workflow }} failed: $RUN"
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi

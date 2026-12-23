@@ -54,7 +54,7 @@ Source: [`components.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 |---|---|---|
 | Profile, rides, zones, garage, settings, recorded tracks | One JSON file read and written by `ProfileStore` | A corrupt file is set aside as a backup and the app starts from a new profile. Included in the user's backup file. See [Data model](data-model.md). |
 | Nostr settings (relays, followed rides) | Separate file (`SocialStore`) | Not in the backup; removed by "Delete all data". |
-| Road data | App files, one folder per area (`cells.json`, packs, fuel lists, `road-notes.json`, `places.tsv.gz`) | Checked against the Valhalla version of the app before use. |
+| Road data | App files, one folder per area (`cells.json`, packs, fuel lists, `road-notes.json`, `places.tsv.gz`), one world place index `places-world.tsv.gz` | Checked against the Valhalla version of the app before use. |
 | Offline ride maps | `maplibre.db` in the app files folder (MapLibre offline packs) | Pack metadata is a small JSON (`RideMapInfo`). Moved out of the cache folder so Android does not empty it. |
 | Small preferences | `SharedPreferences` (`map`, `route`, `navigation`, `whats_new`, `updates`) | Route options, map state, update dismissals. |
 | Downloaded update APK | `files/updates/` | One at a time; checksum and installed signer history verified before install handoff. |

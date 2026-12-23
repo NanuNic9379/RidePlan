@@ -826,7 +826,7 @@ private fun PlanningSettings(store: ProfileStore) {
             onChecked = { v -> store.editSettings { copy(loopRides = v) } },
         )
         SettingDivider()
-        // The online fallback of the place search while planning (#90); also turned off from its panel.
+        // The phone's online place search, used for an address opened from another app (#90).
         SettingRow(
             SettingEntries.PlaceSearch,
             checked = s.onlinePlaceSearch,

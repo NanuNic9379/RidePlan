@@ -8,6 +8,7 @@
 | Cell | A 1-degree (about 100 km) square of road data. The app downloads only the cells around a ride. |
 | Pack | A file of Valhalla tiles inside a cell set. |
 | `cells.json` | Manifest of an area: Valhalla version, build id, cells and packs. |
+| `places-data` | Branch holding `world.json` and `places-world.tsv.gz`, the world place index from GeoNames (`places-world.yml`, #90). |
 | `routing-index-data` | Branch holding `areas.json`, the list of published areas and the Release of each latest build (#653). The `routing-index` Release is the frozen copy older app versions read. |
 | Valhalla | Open-source routing engine run on the phone with the motorcycle profile. |
 | MapLibre | Open-source map renderer; also stores the offline ride maps. |

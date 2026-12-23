@@ -89,6 +89,10 @@ class RouteService(context: Context) {
     /** The other areas (#14): routing/areas/<area id>/, laid out like Italy's directory. */
     private val areasDir = File(dir, "areas")
 
+    /** The cities and towns of the world for search (#90), whatever the areas on the phone, and the SHA-256 it was checked with. */
+    private val worldPlaces = File(dir, PlaceIndex.WORLD_FILE)
+    private val worldSha = File(dir, PlaceIndex.WORLD_FILE + ".sha256")
+
     /** Copy of the last index read, so the choice of the area also works offline. */
     private val indexCopy = File(dir, "areas.json")
 
@@ -131,6 +135,9 @@ class RouteService(context: Context) {
 
     /** Areas whose place index was already looked for in this run of the app (#90). */
     private val placesTried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /** When the world file was last looked for (#90): at most every 10 minutes, so offline typing does not wait on the network each time. */
+    private val worldTriedAt = java.util.concurrent.atomic.AtomicLong(0)
 
     /** Areas whose road notes were already fetched in this run of the app. */
     private val notesTried = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -553,14 +560,40 @@ class RouteService(context: Context) {
     }
 
     /**
-     * Places named like [query] in the place index of every area on the phone (#90), offline,
-     * nearest to [near] first among equal matches. With [fetch], an area with road data but no
-     * index yet (data downloaded before #90) looks for one in its Release, once per app run.
+     * The world place index (#90): downloaded when the phone has none or the published one changed
+     * (world.json names its size and SHA-256), once per app run, never fatal: without it, or
+     * with a file that does not match, the old copy (if any) stays.
+     */
+    private fun downloadWorldPlaces() {
+        try {
+            val listed = PlaceIndexFile.world(get(PlaceIndex.WORLD_URL + PlaceIndex.WORLD_MANIFEST).use { RouteStream.readCapped(it, MAX_INDEX_BYTES) }.decodeToString()) ?: return
+            if (worldPlaces.isFile && runCatching { worldSha.readText().trim() }.getOrNull() == listed.sha256) return
+            val bytes = get(PlaceIndex.WORLD_URL + listed.file).use { RouteStream.readCapped(it, PlaceIndex.WORLD_MAX_BYTES) }
+            val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+            if (!listed.accepts(bytes.size.toLong(), sha)) return
+            if (!PlaceIndex.readable(GZIPInputStream(bytes.inputStream()).bufferedReader().use { it.readLine() })) return
+            val part = File(dir, PlaceIndex.WORLD_FILE + ".part")
+            try {
+                part.writeBytes(bytes)
+                worldPlaces.delete()
+                if (part.renameTo(worldPlaces)) worldSha.writeText(sha)
+            } finally {
+                part.delete()
+            }
+        } catch (e: IOException) {
+            // Not published yet, or no network: the old copy (if any) stays.
+        }
+    }
+
+    /**
+     * Places named like [query] in the place index of every area on the phone and then in the
+     * world file (#90), offline, nearest to [near] first among equal matches. With [fetch], an
+     * area with road data but no index yet (data downloaded before #90) looks for one in its
+     * Release, and the world file is downloaded or refreshed, once per app run each (the world file again after 10 minutes if it could not be read).
      */
     fun searchPlaces(query: String, near: LatLon?, fetch: Boolean): OfflinePlaces {
         val releases = areas().associate { it.id to it.release }
-        val found = ArrayList<List<PlaceIndex.Hit>>()
-        var indexed = false
+        val files = ArrayList<File>()
         for (local in localAreas()) {
             val area = files(local.id)
             val release = releases[local.id] ?: if (local.id == RoutingAreas.ITALY) RoutingAreas.ITALY_RELEASE else null
@@ -573,9 +606,18 @@ class RouteService(context: Context) {
                 }.getOrNull()
                 listed?.let { downloadPlaces(area, base, it) }
             }
-            if (!area.places.isFile) continue
+            if (area.places.isFile) files += area.places
+        }
+        val now = System.currentTimeMillis()
+        val last = worldTriedAt.get()
+        if (fetch && now - last > WORLD_RETRY_MS && worldTriedAt.compareAndSet(last, now)) downloadWorldPlaces()
+        if (worldPlaces.isFile) files += worldPlaces
+        val found = ArrayList<List<PlaceIndex.Hit>>()
+        var indexed = false
+        // The areas first, then the world file (the last one in the list): each place once.
+        for (file in files) {
             val hits = try {
-                GZIPInputStream(area.places.inputStream(), 1 shl 16).bufferedReader().useLines { PlaceIndex.search(it, query, near) }
+                GZIPInputStream(file.inputStream(), 1 shl 16).bufferedReader().useLines { PlaceIndex.search(it, query, near) }
             } catch (e: IOException) {
                 continue
             } catch (e: IllegalArgumentException) {
@@ -1084,6 +1126,7 @@ class RouteService(context: Context) {
         const val CELLS_PREFIX = "cells-"
         /** The index is a few kB per area: anything this big is not one. */
         const val MAX_INDEX_BYTES = 2_000_000
+        private const val WORLD_RETRY_MS = 600_000L
         /** Areas whose published list is read for one ride (each is one small request). */
         const val MAX_AREAS_TRIED = 4
         /** A cell's fuel list is a few kB: anything this big is not one. */

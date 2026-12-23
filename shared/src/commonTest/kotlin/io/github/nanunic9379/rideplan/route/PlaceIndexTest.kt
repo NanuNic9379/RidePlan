@@ -130,4 +130,71 @@ class PlaceIndexTest {
         val names = PlaceIndex.nearest(towns.lineSequence(), points, best)
         assertEquals(listOf("Bari"), names)
     }
+
+    // The world file (data/places_geonames.py): every populated place, whether or not its area is on the phone.
+    private val world = """
+        #rideplan-places 1	2026-12-23
+        59.32938	18.06871	city		Stockholm|Stoccolma|Estocolmo
+        41.15	16.78	town		Modugno
+        46.4669	10.3704	town		Bormio
+    """.trimIndent()
+
+    private class Found(val hits: List<PlaceIndex.Hit>, val indexed: Boolean)
+
+    /** What the phone does: each downloaded area's file, then the world file, merged; an unreadable file counts as absent. */
+    private fun sources(q: String, areas: List<String> = listOf(file), world: String? = this.world, near: LatLon? = null): Found {
+        var read = false
+        val lists = (areas + listOfNotNull(world)).mapNotNull { text ->
+            runCatching { PlaceIndex.search(text.lineSequence(), q, near) }.getOrNull()?.also { read = true }
+        }
+        return Found(PlaceIndex.merge(lists), read)
+    }
+
+    @Test
+    fun aCityOutsideTheDownloadedAreasIsFoundInTheWorldFile() {
+        val found = sources("stoccolma")
+        assertEquals("Stoccolma (Stockholm)", found.hits.single().name)
+        assertEquals(PlaceKind.CITY, found.hits.single().kind)
+        assertEquals(LatLon(59.32938, 18.06871), found.hits.single().point)
+    }
+
+    @Test
+    fun theWorldFileWorksWithNoAreaOnThePhone() {
+        val found = sources("stockholm", areas = emptyList())
+        assertTrue(found.indexed)
+        assertEquals("Stockholm", found.hits.single().name)
+    }
+
+    @Test
+    fun aPlaceInAnAreaAndInTheWorldFileComesOnce() {
+        val hits = sources("bormio").hits
+        // The area's town, its namesake village in the area, and the world's copy of the town merged into the first.
+        assertEquals(2, hits.size)
+        assertEquals(1, hits.count { it.kind == PlaceKind.TOWN })
+    }
+
+    @Test
+    fun nothingFoundIsAnEmptyListNotAnError() {
+        val found = sources("zzzzzz")
+        assertTrue(found.hits.isEmpty())
+        assertTrue(found.indexed)
+    }
+
+    @Test
+    fun aBrokenSourceCountsAsAbsentAndNoSourceIsNotIndexed() {
+        assertEquals("Stockholm", sources("stockholm", areas = listOf("garbage")).hits.single().name)
+        assertEquals(false, sources("stockholm", areas = emptyList(), world = null).indexed)
+        assertEquals(false, sources("stockholm", areas = listOf("garbage"), world = "also garbage").indexed)
+    }
+
+    @Test
+    fun worldManifestIsAcceptedOnlyWhenComplete() {
+        val sha = "a".repeat(64)
+        val ok = PlaceIndexFile.world("""{"format":1,"file":"places-world.tsv.gz","bytes":3500000,"sha256":"$sha","date":"2026-12-23"}""")
+        assertEquals(PlaceIndexFile("places-world.tsv.gz", 3_500_000, sha), ok)
+        assertNull(PlaceIndexFile.world("""{"file":"places-world.tsv.gz","bytes":${PlaceIndex.WORLD_MAX_BYTES + 1},"sha256":"$sha"}"""))
+        assertNull(PlaceIndexFile.world("""{"file":"../x.tsv.gz","bytes":10,"sha256":"$sha"}"""))
+        assertNull(PlaceIndexFile.world("""{"file":"places-world.tsv.gz","bytes":10,"sha256":"short"}"""))
+        assertNull(PlaceIndexFile.world("not json"))
+    }
 }

@@ -95,6 +95,12 @@ python3 data/valhalla_version.py --check
 5. After a successful run, inspect the new Release `routing-<id>-<run>-<attempt>` for `cells.json`
    and the referenced packs, fuel lists, `road-notes.json` and `places.tsv.gz` (place index, #90).
 
+The world place index (`places-world.tsv.gz`, GeoNames, #90) is built by its own workflow,
+`places-world.yml` (manual run, then the 5th of each month at 04:00 UTC), and published with
+`world.json` on the `places-data` branch. It does not depend on any area build. Run it once after
+merging; check the size in the job log (about 3.5 MB, the cap is 20 MB) and that `world.json`
+exists on the branch.
+
 The scheduled workflows run monthly on the first day at 02:00 UTC for Italy and 03:00 UTC for
 other areas. GitHub disables repository schedules after 60 days without repository activity; if a
 schedule is disabled, re-enable it in the corresponding Actions workflow page.

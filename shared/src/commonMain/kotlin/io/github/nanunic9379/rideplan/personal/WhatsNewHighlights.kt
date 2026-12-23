@@ -77,6 +77,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_871_road_reports
 import io.github.nanunic9379.rideplan.resources.whats_new_873_report_files
 import io.github.nanunic9379.rideplan.resources.whats_new_876_sunset_cold
 import io.github.nanunic9379.rideplan.resources.whats_new_878_fuel_tank
+import io.github.nanunic9379.rideplan.resources.whats_new_880_world_places
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
 import io.github.nanunic9379.rideplan.resources.whats_new_875_places_widget
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
@@ -524,6 +525,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             878,
             listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_878_fuel_tank)),
+        ),
+        // Place search finds cities and towns of the whole world, with no online offer (#90).
+        WhatsNewRelease(
+            880,
+            listOf(Highlight(AppIcons.Search, Res.string.whats_new_880_world_places)),
         ),
     )
 
