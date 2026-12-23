@@ -107,6 +107,8 @@ fun PersonalArea(
                     is Dest.MaintenanceAdd -> MaintenanceAddPage(store, rides, top.bikeId)
                     is Dest.MaintenanceEdit -> MaintenanceEditPage(store, rides, top.bikeId, top.task)
                     is Dest.LogbookForm -> LogbookFormPage(store, rides, top.bikeId, top.entryId, top.task)
+                    is Dest.BikeHistory -> BikeHistoryPage(store, rides, top.bikeId, platform?.region, platform?.openUrl)
+                    is Dest.OfficialCheck -> OfficialCheckPage(store, rides, top.bikeId, top.kind, platform?.region, platform?.openUrl)
                     is Dest.LogbookEntry -> LogbookEntryPage(store, rides, top.bikeId, top.entryId, undoSnackbar)
                     Dest.Log -> LogPage(store, rides)
                     // Its zoom, selection and scroll stay while a curve sheet is open on top of it.

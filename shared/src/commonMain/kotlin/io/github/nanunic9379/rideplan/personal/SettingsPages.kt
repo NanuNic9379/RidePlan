@@ -62,6 +62,8 @@ import io.github.nanunic9379.rideplan.profile.WipeSummary
 import io.github.nanunic9379.rideplan.profile.symbol
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.mnt_notifications_text
+import io.github.nanunic9379.rideplan.resources.bh_title
+import io.github.nanunic9379.rideplan.resources.bh_setting_text
 import io.github.nanunic9379.rideplan.resources.mnt_notifications_title
 import io.github.nanunic9379.rideplan.resources.track_circuits_count
 import io.github.nanunic9379.rideplan.resources.track_mode_switch_sub
@@ -575,6 +577,14 @@ private fun RidingSettings(
             checked = s.maintenanceNotifications,
             onChecked = { v -> store.editSettings { copy(maintenanceNotifications = v) } },
             explanation = stringResource(Res.string.mnt_notifications_text),
+        )
+        SettingDivider()
+        // The bike history page of the Garage: on unless the rider turns it off.
+        SettingRow(
+            stringResource(Res.string.bh_title),
+            checked = s.bikeHistory,
+            onChecked = { v -> store.editSettings { copy(bikeHistory = v) } },
+            explanation = stringResource(Res.string.bh_setting_text),
         )
         SettingDivider()
         SettingRow(

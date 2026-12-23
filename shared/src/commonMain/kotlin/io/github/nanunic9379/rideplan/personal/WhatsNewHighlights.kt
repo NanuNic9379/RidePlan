@@ -78,8 +78,9 @@ import io.github.nanunic9379.rideplan.resources.whats_new_873_report_files
 import io.github.nanunic9379.rideplan.resources.whats_new_876_sunset_cold
 import io.github.nanunic9379.rideplan.resources.whats_new_878_fuel_tank
 import io.github.nanunic9379.rideplan.resources.whats_new_880_world_places
+import io.github.nanunic9379.rideplan.resources.whats_new_882_bike_history
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
-import io.github.nanunic9379.rideplan.resources.whats_new_882_maintenance_by_date
+import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
 import io.github.nanunic9379.rideplan.resources.whats_new_879_update_channels
 import io.github.nanunic9379.rideplan.resources.whats_new_875_places_widget
@@ -544,10 +545,15 @@ object WhatsNewHighlights {
             881,
             listOf(Highlight(AppIcons.Search, Res.string.whats_new_881_world_passes_regions)),
         ),
-        // Insurance and road tax by date; the widget and the Ride Display say how many days or km are left (overdue: how late).
+        // Bike history: logbook and official checks in one timeline, with where each line comes from.
         WhatsNewRelease(
             882,
-            listOf(Highlight(AppIcons.Wrench, Res.string.whats_new_882_maintenance_by_date)),
+            listOf(Highlight(AppIcons.History, Res.string.whats_new_882_bike_history)),
+        ),
+        // Insurance and road tax by date; the widget and the Ride Display say how many days or km are left (overdue: how late).
+        WhatsNewRelease(
+            883,
+            listOf(Highlight(AppIcons.Wrench, Res.string.whats_new_883_maintenance_by_date)),
         ),
     )
 

@@ -80,6 +80,11 @@ data class MaintenanceRecord(
     val doneBy: DoneBy = DoneBy.SELF,
     val shopName: String = "",
     val cost: Double? = null,
+    /**
+     * When the entry was first saved in the app (set on create, kept on edit). Null for an entry made before
+     * the bike history: it then shows neither "Saved the same day" nor "Added later".
+     */
+    val savedAt: Long? = null,
 )
 
 fun MaintenanceTask.appliesTo(drive: FinalDrive, cooling: Cooling): Boolean = when (this) {
@@ -227,6 +232,14 @@ data class Bike(
      * instead of the motorcycle ones. Only offered for a bike up to 150 cc.
      */
     val moped: Boolean = false,
+    /** The plate, as the rider writes it. Phone and backup only: copied to the clipboard only when a check is tapped. */
+    val plate: String = "",
+    /** The frame number (VIN). Phone and backup only. */
+    val vin: String = "",
+    /** Country of registration (ISO 3166-1 alpha-2); null = the phone's country. Decides the official sites of the history page. */
+    val registeredIn: String? = null,
+    /** What the rider read on the official sites (bike history). Never sent anywhere. */
+    val officialChecks: List<OfficialCheck> = emptyList(),
 ) {
     /** Kilometres on a full tank (or charge); null when it is not known. */
     val rangeKm: Int?
@@ -247,6 +260,31 @@ data class Bike(
 val Bike?.ztlVehicle: io.github.nanunic9379.rideplan.route.ZtlVehicle
     get() = if (this != null && moped && engine == Engine.UP_TO_150) io.github.nanunic9379.rideplan.route.ZtlVehicle.MOPED
     else io.github.nanunic9379.rideplan.route.ZtlVehicle.MOTORCYCLE
+
+/** Longest plate and frame number kept: a few characters more than any registration format. */
+const val PLATE_MAX_LENGTH = 12
+const val VIN_MAX_LENGTH = 17
+
+/** What kind of official check the rider read. */
+@Serializable
+enum class OfficialCheckKind { INSPECTION, INSURANCE, STOLEN_LIST, ROAD_TAX }
+
+/**
+ * What the rider read on an official site and typed in (bike history). RidePlan never reads the page:
+ * [checkedAt] is when the rider looked, [resultDate] the date the site showed (the inspection day), [result]
+ * the words of the site, [km] the odometer it showed, [source] the id of the site (see OfficialSources).
+ */
+@Serializable
+data class OfficialCheck(
+    val id: String,
+    val kind: OfficialCheckKind,
+    val checkedAt: Long,
+    val resultDate: Long? = null,
+    val result: String = "",
+    val km: Int? = null,
+    val source: String = "",
+    val note: String = "",
+)
 
 /** Longest tyre description kept: a brand and a model, not a note. */
 const val TYRES_MAX_LENGTH = 60
@@ -357,6 +395,8 @@ data class AppSettings(
      * opens, never while riding. Off until the rider turns it on: the permission is asked then.
      */
     val maintenanceNotifications: Boolean = false,
+    /** The bike history page in the Garage (what the logbook and the official sites say, in one timeline). On by default. */
+    val bikeHistory: Boolean = true,
     /** Show the estimated fuel and cost in the ride sheet (#405). */
     val fuelEstimate: Boolean = true,
     /** Fuel price per litre typed by the rider (#405); null = no cost shown, only the litres. */
