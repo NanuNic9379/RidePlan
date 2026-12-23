@@ -3463,4 +3463,12 @@
     <string name="bhx_pdf_disclaimer">Esta página enumera lo que el propietario anotó en RidePlan y lo que leyó en webs oficiales. No es un certificado. RidePlan no ve ni comprueba los datos, y el propietario puede cambiarlos. Nunca se incluyen rutas, lugares ni horas de las salidas.</string>
     <string name="bhx_pdf_page">Página %1$s de %2$s</string>
     <string name="whats_new_884_bike_history_pdf">Historial de la moto en PDF: en la página del historial, «Exportar PDF» crea un resumen A4 con el libro de mantenimiento, lo que lees en las webs oficiales y los datos que conviene mirar, para compartir con un comprador o un taller. Tú eliges si entran costes, nombres de talleres, notas y la matrícula completa. Se crea en tu móvil y no va a ninguna parte hasta que lo compartas.</string>
+    <string name="rider_pace_switch">Usar mi propio ritmo</string>
+    <string name="rider_pace_help">RidePlan compara tus rutas grabadas con el tiempo del mapa en las mismas carreteras y, cuando tiene suficientes, ajusta a ti los tiempos de conducción, las horas de llegada y la duración de las etapas. Se queda en tu teléfono y no se envía a ningún sitio. Desactívalo para usar el tiempo del mapa.</string>
+    <string name="settings_syn_rider_pace">ritmo, velocidad, más lento, más rápido, tiempo, llegada, ETA, etapas</string>
+    <string name="rider_pace_slower">%1$d%% más lento</string>
+    <string name="rider_pace_faster">%1$d%% más rápido</string>
+    <string name="rider_pace_same">como el mapa</string>
+    <string name="rider_pace_from">De %1$d rutas grabadas, %2$s</string>
+    <string name="rider_pace_not_enough">Aún no hay suficientes: hacen falta al menos %1$d km de rutas grabadas</string>
 </resources>

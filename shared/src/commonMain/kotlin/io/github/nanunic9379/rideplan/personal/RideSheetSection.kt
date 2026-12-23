@@ -91,7 +91,9 @@ import io.github.nanunic9379.rideplan.ride.RideUpdate
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ride.SunsetWatch
+import io.github.nanunic9379.rideplan.ride.RiderPace
 import io.github.nanunic9379.rideplan.ride.Timetable
+import io.github.nanunic9379.rideplan.profile.RideStats
 import io.github.nanunic9379.rideplan.ride.formatKm
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
@@ -150,7 +152,10 @@ fun RideSheetSection(
     fetchWeather: (suspend (String) -> String)? = null,
 ) {
     val ride = remember(saved) { saved.toRide() }
-    val table = remember(saved) { Timetable.of(ride, saved.km, saved.seconds?.toDouble(), saved.legSeconds) }
+    val pace = remember(store.data.rides, store.data.tracks, store.data.settings.riderPace) {
+        RiderPace.factor(store.data.settings.riderPace, RideStats.outings(store.data))
+    }
+    val table = remember(saved, pace) { Timetable.of(ride, saved.km, saved.seconds?.toDouble(), saved.legSeconds, paceFactor = pace) }
     // Toll and unpaved km (#85): only for a route computed on the phone, and the rider can turn them off.
     val roadMix = store.data.settings.roadMixOnSheet
     val tollKm = saved.tollKm.takeIf { roadMix }

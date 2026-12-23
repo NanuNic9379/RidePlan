@@ -472,6 +472,12 @@ data class AppSettings(
     val suggestSplitHours: Double = 7.0,
     /** Routes where the rider chose "Keep one day" (#885), by their route key, newest last. */
     val splitKeptRoutes: List<String> = emptyList(),
+    /**
+     * Use the rider's own pace (#819): the time model, the ride sheet times and the split suggestion
+     * scale the map's riding time by how the rider's recorded outings compare with it. Computed on
+     * the phone, never sent anywhere. Off: the map's time everywhere.
+     */
+    val riderPace: Boolean = true,
     /** The sunset and cold hints as a banner under the turn arrow in navigation (#231). */
     val rideHints: Boolean = true,
     /** Each hint is also said once per ride, unless the voice is muted (#231). */

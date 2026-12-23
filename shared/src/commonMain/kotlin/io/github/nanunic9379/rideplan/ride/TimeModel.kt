@@ -16,6 +16,8 @@ class TimeModel(
     knots: List<Knot>,
     stops: List<StopPoint> = emptyList(),
     val dayStartMinutes: Int = Timetable.DAY_START_MIN,
+    /** The rider's pace against the map's (#819): 1.06 = 6 % slower. Scales every riding time, not the pauses. */
+    val paceFactor: Double = 1.0,
 ) {
     /** Cumulative riding [seconds] from the start at [alongM]; both never decrease. */
     data class Knot(val alongM: Double, val seconds: Double)
@@ -26,7 +28,10 @@ class TimeModel(
      */
     data class StopPoint(val alongM: Double, val pauseMinutes: Int = 0, val overnight: Boolean = false)
 
-    private val knots: List<Knot> = knots.sortedBy { it.alongM }
+    private val knots: List<Knot> = knots.sortedBy { it.alongM }.let { sorted ->
+        val pace = paceFactor.takeIf { it.isFinite() && it > 0 } ?: 1.0
+        if (pace == 1.0) sorted else sorted.map { it.copy(seconds = it.seconds * pace) }
+    }
     val stops: List<StopPoint> = stops.sortedBy { it.alongM }
 
     val lengthM: Double get() = knots.lastOrNull()?.alongM ?: 0.0

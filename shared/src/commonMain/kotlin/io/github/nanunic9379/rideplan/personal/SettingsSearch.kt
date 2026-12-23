@@ -2,6 +2,9 @@ package io.github.nanunic9379.rideplan.personal
 
 import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.profile.showRidingTrends
+import io.github.nanunic9379.rideplan.resources.rider_pace_switch
+import io.github.nanunic9379.rideplan.resources.rider_pace_help
+import io.github.nanunic9379.rideplan.resources.settings_syn_rider_pace
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.auto_data_text
 import io.github.nanunic9379.rideplan.resources.group_link_ask_help
@@ -291,6 +294,10 @@ object SettingEntries {
         "cold", SettingsSection.PLANNING, Res.string.cold_switch, Res.string.cold_help, Res.string.settings_syn_cold,
         toggle = switchOf({ it.coldWarnings }) { copy(coldWarnings = it) },
     )
+    val RiderPace = SettingEntry(
+        "rider_pace", SettingsSection.PLANNING, Res.string.rider_pace_switch, Res.string.rider_pace_help, Res.string.settings_syn_rider_pace,
+        toggle = switchOf({ it.riderPace }) { copy(riderPace = it) },
+    )
     val RideHints = SettingEntry(
         "ride_hints", SettingsSection.PLANNING, Res.string.ride_hints_switch, Res.string.ride_hints_help, Res.string.settings_syn_ride_hints,
         toggle = switchOf({ it.rideHints }) { copy(rideHints = it) },
@@ -389,7 +396,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RiderPace, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,

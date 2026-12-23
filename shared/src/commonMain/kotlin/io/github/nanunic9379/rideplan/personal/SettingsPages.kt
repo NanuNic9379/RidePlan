@@ -55,6 +55,11 @@ import io.github.nanunic9379.rideplan.profile.MapColors
 import io.github.nanunic9379.rideplan.profile.TonalAction
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.showRidingTrends
+import io.github.nanunic9379.rideplan.resources.rider_pace_from
+import io.github.nanunic9379.rideplan.resources.rider_pace_not_enough
+import io.github.nanunic9379.rideplan.resources.rider_pace_slower
+import io.github.nanunic9379.rideplan.resources.rider_pace_faster
+import io.github.nanunic9379.rideplan.resources.rider_pace_same
 import io.github.nanunic9379.rideplan.resources.trends_switch
 import io.github.nanunic9379.rideplan.resources.trends_switch_text
 import io.github.nanunic9379.rideplan.profile.VoiceButton
@@ -907,6 +912,20 @@ private fun PlanningSettings(store: ProfileStore) {
             },
         )
         SettingDivider()
+        val paceResult = remember(store.data.rides, store.data.tracks) {
+            io.github.nanunic9379.rideplan.ride.RiderPace.ofOutings(io.github.nanunic9379.rideplan.profile.RideStats.outings(store.data))
+        }
+        SettingRow(
+            SettingEntries.RiderPace,
+            checked = s.riderPace,
+            onChecked = { v -> store.editSettings { copy(riderPace = v) } },
+            value = paceResult?.let { r -> pacePercentText(r.percent) },
+            facts = listOf(
+                paceResult?.let { r -> stringResource(Res.string.rider_pace_from, r.outings, distanceText(r.km)) }
+                    ?: stringResource(Res.string.rider_pace_not_enough, io.github.nanunic9379.rideplan.ride.RiderPace.MIN_KM.toInt()),
+            ),
+        )
+        SettingDivider()
         SettingRow(
             SettingEntries.RideHints,
             checked = s.rideHints,
@@ -1531,4 +1550,12 @@ private fun LinkRow(icon: ImageVector, title: String, onClick: (() -> Unit)?, ti
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Icon(AppIcons.OpenExternal, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
     }
+}
+
+/** "6% slower", "4% faster" or "like the map": the shown value of the rider pace row (#819). */
+@Composable
+private fun pacePercentText(percent: Int): String = when {
+    percent > 0 -> stringResource(Res.string.rider_pace_slower, percent)
+    percent < 0 -> stringResource(Res.string.rider_pace_faster, -percent)
+    else -> stringResource(Res.string.rider_pace_same)
 }
