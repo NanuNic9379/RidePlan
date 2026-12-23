@@ -81,6 +81,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_880_world_places
 import io.github.nanunic9379.rideplan.resources.whats_new_882_bike_history
 import io.github.nanunic9379.rideplan.resources.whats_new_884_bike_history_pdf
 import io.github.nanunic9379.rideplan.resources.whats_new_886_ride_plan
+import io.github.nanunic9379.rideplan.resources.whats_new_888_music_bubble
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
 import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
@@ -566,6 +567,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             886,
             listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_886_ride_plan)),
+        ),
+        // Music bubble on the Ride Display: drag it to a safe spot, it opens into a slim bar (#836; 887 is taken by the ride plan days).
+        WhatsNewRelease(
+            888,
+            listOf(Highlight(AppIcons.Play, Res.string.whats_new_888_music_bubble)),
         ),
     )
 

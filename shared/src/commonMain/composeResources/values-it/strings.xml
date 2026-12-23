@@ -972,6 +972,10 @@
     <string name="now_playing_controls_hide">Nascondi fino al prossimo brano</string>
     <string name="now_playing_controls_show">Mostra controlli multimediali</string>
     <string name="now_playing_controls_reduce">Riduci controlli multimediali</string>
+    <string name="now_playing_move_next">Sposta al punto successivo</string>
+    <string name="now_playing_move_stop_first">Fermati per spostare la bolla della musica</string>
+    <string name="now_playing_position_reset">Reimposta la posizione della bolla della musica</string>
+    <string name="now_playing_position_reset_done">La bolla della musica è tornata al punto predefinito</string>
     <string name="nav_camera">Autovelox tra %1$s</string>
     <string name="nav_warnings_more">Altri %1$d avvisi: tocca per vedere il prossimo</string>
     <string name="nav_say_camera">Autovelox più avanti</string>
@@ -3499,6 +3503,7 @@
     <string name="ride_plan_display_line">%1$s · %2$s €/l · sosta prevista</string>
     <string name="ride_plan_voice">Sosta carburante prevista tra %1$s.</string>
     <string name="whats_new_886_ride_plan">Piano del giro: quando un giro è lungo per un giorno solo o più lungo dell’autonomia della tua moto, una scheda nell’anteprima lo dice e propone i giorni e le soste carburante, ognuna con il motivo (il distributore più economico prima del punto di riserva). La mappa non mostra più un prezzo su ogni distributore, solo le soste previste, segnate A, B, C, e le tappe di fine giornata. Aggiungili al giro con un tocco, con un solo annulla, cambia distributore o togli una sosta. La navigazione usa la sosta prevista per il suggerimento carburante e la voce. Interruttori in Impostazioni, Pianificazione.</string>
+    <string name="whats_new_888_music_bubble">Sposta la bolla della musica dove vuoi. Si apre in una barra sottile.</string>
     <plurals name="ride_plan_fuel_body">
         <item quantity="one">La tua moto fa circa %1$s prima della riserva. Proposta: %2$d sosta carburante.</item>
         <item quantity="other">La tua moto fa circa %1$s prima della riserva. Proposta: %2$d soste carburante.</item>

@@ -513,6 +513,11 @@ fun App(
                         cheapFuel = settings?.cheapFuel == true && settings.autoPrices,
                         suggestFuelStops = settings?.suggestFuelStops != false,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
+                        nowPlayingDockPortrait = settings?.nowPlayingDockPortrait.orEmpty(),
+                        nowPlayingDockLandscape = settings?.nowPlayingDockLandscape.orEmpty(),
+                        onNowPlayingDock = { landscape, dock ->
+                            store?.update { it.copy(settings = if (landscape) it.settings.copy(nowPlayingDockLandscape = dock) else it.settings.copy(nowPlayingDockPortrait = dock)) }
+                        },
                         voiceEnabled = settings?.voiceCommands == true,
                         voiceButton = settings?.voiceButton ?: io.github.nanunic9379.rideplan.profile.VoiceButton.DOUBLE,
                         onRefuelled = { store?.update { it.markRefuelled(ride.bikeId, Clock.System.now().toEpochMilliseconds()) } },

@@ -179,15 +179,6 @@ private val RideTouch = 64.dp
 /** Height of the bottom controls with their gaps: friends are pinned above it. The Report button (#732) is a little taller than a glove target. */
 internal val RideDisplayControlsHeight = ReportButtonSize + 16.dp
 
-/** The folded music bubble: a round cover, as big as a glove target. */
-private val RideBubble = 64.dp
-
-/** The open music card closes by itself this long after the last touch: shorter than the classic 30 s, the rider is busy. */
-private const val RIDE_BUBBLE_FOLD_MS = 8_000L
-
-/** One turn of the cover takes this long: slow enough not to catch the eye. */
-private const val COVER_TURN_MS = 8_000
-
 /** The profile as a word, and what it shows in a few words. */
 private fun RideDisplayProfile.nameRes(): StringResource = when (this) {
     RideDisplayProfile.ESSENTIAL -> Res.string.ride_display_profile_essential
@@ -528,6 +519,8 @@ fun BoxScope.RideDisplayLayer(
     reportEnabled: Boolean = true,
     /** Landscape only: how far down the turn banner reaches, so the chips never cover the next turn. */
     topInset: androidx.compose.ui.unit.Dp = 80.dp,
+    /** Receives the bounds of every element, so that the music bubble (#836) keeps clear of them. */
+    zones: RideZones? = null,
 ) {
     val covered = RideLayouts.covered(layout)
     val limitPlaced = RideDisplayItem.SPEED_LIMIT in layout.items
@@ -535,7 +528,7 @@ fun BoxScope.RideDisplayLayer(
     val name = stringResource(profile.nameRes())
     val changeDescription = stringResource(Res.string.ride_display_change_desc, name)
     val controls: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.rideZone(zones, "controls"), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             RideButton(
                 onClick = onChange, accent = true,
                 modifier = (if (landscape) Modifier.width(210.dp) else Modifier.weight(1f)).semantics { contentDescription = changeDescription },
@@ -554,7 +547,7 @@ fun BoxScope.RideDisplayLayer(
         val config = layout[slot]
         val item = config.item ?: return
         if (slot in covered || !RideLayouts.visible(item, snapshot)) return
-        RideSlotChip(item, config.size, snapshot, gpsLost, onGroup, landscape, limitPlaced, modifier)
+        RideSlotChip(item, config.size, snapshot, gpsLost, onGroup, landscape, limitPlaced, modifier.rideZone(zones, "slot-${slot.name}"))
     }
     if (landscape) {
         // The design's landscape (844 x 390): the left slots under the banner and at the bottom, the
@@ -565,7 +558,7 @@ fun BoxScope.RideDisplayLayer(
         // The limit sign sits beside the speed, at the bottom: under the top chip it would cover the speed on a short screen.
         Row(Modifier.align(Alignment.BottomStart).padding(start = LandscapeEdge, bottom = LandscapeEdge), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
             Slot(RideSlot.BOTTOM_START)
-            if (!limitPlaced && RideDisplayItem.SPEED in layout.items) SpeedLimit(snapshot, 70.dp)
+            if (!limitPlaced && RideDisplayItem.SPEED in layout.items) SpeedLimit(snapshot, 70.dp, Modifier.rideZone(zones, "limit"))
         }
         Column(Modifier.align(Alignment.TopEnd).padding(end = LandscapeEdge, top = topInset + 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
             Slot(RideSlot.TOP_END)
@@ -573,11 +566,11 @@ fun BoxScope.RideDisplayLayer(
         }
         Column(Modifier.align(Alignment.BottomEnd).padding(end = LandscapeEdge, bottom = LandscapeEdge), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
             if (onRecenter != null) {
-                Button(onClick = onRecenter, Modifier.heightIn(min = RideTouch), shape = Radius.Card) {
+                Button(onClick = onRecenter, Modifier.heightIn(min = RideTouch).rideZone(zones, "recenter"), shape = Radius.Card) {
                     Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
                 }
             }
-            extra?.let { Box(Modifier.width(300.dp)) { it() } }
+            extra?.let { Box(Modifier.width(300.dp).rideZone(zones, "extra")) { it() } }
             controls()
         }
         return
@@ -589,11 +582,11 @@ fun BoxScope.RideDisplayLayer(
     Box(Modifier.align(Alignment.TopEnd).offset(y = height * 0.47f)) { Slot(RideSlot.TOP_END) }
     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (onRecenter != null) {
-            Button(onClick = onRecenter, Modifier.heightIn(min = RideTouch).align(Alignment.End), shape = Radius.Card) {
+            Button(onClick = onRecenter, Modifier.heightIn(min = RideTouch).align(Alignment.End).rideZone(zones, "recenter"), shape = Radius.Card) {
                 Text(stringResource(Res.string.nav_recenter), style = MaterialTheme.typography.titleMedium)
             }
         }
-        extra?.invoke()
+        extra?.let { Box(Modifier.rideZone(zones, "extra")) { it() } }
         controls()
     }
 }
@@ -626,7 +619,7 @@ private fun RideSlotChip(
             figure = when { extended -> 72; compact -> 44; landscape -> 52; else -> 56 },
             chipWidth = if (extended) null else 148.dp, compact = compact,
         )
-        RideDisplayItem.SPEED_LIMIT -> SpeedLimit(snapshot, if (extended) 104.dp else if (compact) 64.dp else 80.dp)
+        RideDisplayItem.SPEED_LIMIT -> SpeedLimit(snapshot, if (extended) 104.dp else if (compact) 64.dp else 80.dp, modifier)
         RideDisplayItem.ARRIVAL -> ArrivalChip(snapshot, m, figure = when { extended -> 48; landscape -> 34; compact -> 30; else -> 38 }, compact = compact)
         RideDisplayItem.NEXT_STOP -> NextStopChip(snapshot, m, wide = extended, compact = compact)
         RideDisplayItem.RANGE -> RangeChip(snapshot, m, wide = extended, figure = if (extended) 40 else if (landscape) 26 else 30, compact = compact)
@@ -636,11 +629,11 @@ private fun RideSlotChip(
 
 /** The round speed limit sign alone (landscape puts it under the range chip, apart from the speed). */
 @Composable
-private fun SpeedLimit(snapshot: CockpitSnapshot, size: androidx.compose.ui.unit.Dp) {
+private fun SpeedLimit(snapshot: CockpitSnapshot, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
     val units = LocalUnits.current
     val shown = speedShown(snapshot.speedMps.current, snapshot.speedLimitKmh.current, units)
     val unit = stringResource(if (units == Units.MILES) Res.string.nav_speed_mph else Res.string.nav_speed_kmh)
-    shown.limit?.let { LimitSign(it, shown.over, unit, size = size) }
+    shown.limit?.let { LimitSign(it, shown.over, unit, size = size, modifier = modifier) }
 }
 
 /** The two bottom buttons of the design: 64 dp high, dark, a 2 dp line (orange for "Change"). */
@@ -911,137 +904,3 @@ fun BoxScope.FriendEdgeIndicators(
         }
     }
 }
-
-/**
- * The music bubble of the Ride Display (#431, #638): fixed at the left (it cannot be dragged, #616),
- * a round album cover that turns slowly while the music plays. Folded: the cover alone; a tap opens a
- * narrow card that folds back after a few seconds; a long press hides it until the next track.
- * The cover stands still when the track is paused, when the phone has animations off and with the
- * battery saver: the same picture, no motion.
- */
-@Composable
-fun RideMusicBubble(
-    info: NowPlayingInfo,
-    spin: Boolean,
-    onToggle: () -> Unit,
-    onNext: () -> Unit,
-    onHide: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val playLabel = stringResource(Res.string.now_playing_controls_play)
-    val pauseLabel = stringResource(Res.string.now_playing_controls_pause)
-    val nextLabel = stringResource(Res.string.now_playing_controls_next)
-    var fold by remember { mutableStateOf(NowPlayingFold()) }
-    LaunchedEffect(fold) {
-        if (!fold.expanded) return@LaunchedEffect
-        delay(RIDE_BUBBLE_FOLD_MS)
-        fold = fold.folded()
-    }
-    // The angle is kept when the music pauses, and goes on from there.
-    val angle = remember { Animatable(0f) }
-    LaunchedEffect(spin && info.isPlaying) {
-        if (!(spin && info.isPlaying)) return@LaunchedEffect
-        while (true) {
-            angle.animateTo(angle.value + 360f, tween(COVER_TURN_MS, easing = LinearEasing))
-            angle.snapTo(angle.value % 360f)
-        }
-    }
-    val cover: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { size ->
-        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(size).graphicsLayer { rotationZ = angle.value }.clip(CircleShape)) {
-                val art = info.artwork
-                if (art != null) Image(art, contentDescription = stringResource(Res.string.ride_display_cover), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                else GenericDisc()
-            }
-            if (!info.isPlaying) {
-                // Paused: the angle stays, and a play sign says so.
-                Box(Modifier.size(size * 0.5f).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-                    Icon(AppIcons.Play, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.32f))
-                }
-            }
-        }
-    }
-    val ring = if (info.isPlaying) RideInk.Accent else RideInk.Line
-    // Calm swap (#616): the card fades in over the bubble, which stays until it is covered, so no
-    // empty frame appears in either direction. Reduced motion: Motion.calmIn is None, an instant swap.
-    AnimatedContent(
-        targetState = fold.expanded,
-        modifier = modifier,
-        transitionSpec = { Motion.calmIn togetherWith ExitTransition.None using SizeTransform(clip = false) { _, _ -> Motion.spatial() } },
-        label = "rideMusicBubble",
-    ) { expanded ->
-    if (!expanded) {
-        Box(
-            Modifier.size(RideBubble).background(RideInk.Button, CircleShape).border(BorderStroke(3.dp, ring), CircleShape).padding(3.dp).clip(CircleShape).combinedClickable(
-                onClickLabel = stringResource(Res.string.now_playing_controls_show),
-                onLongClickLabel = stringResource(Res.string.now_playing_controls_hide),
-                role = Role.Button,
-                onLongClick = onHide,
-                onClick = { fold = fold.touched() },
-            ).semantics { contentDescription = listOfNotNull(info.title, info.artist).joinToString(" · ") },
-        ) { cover(RideBubble - 6.dp) }
-    } else Surface(
-        modifier = Modifier.width(176.dp).pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) {
-                    if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) fold = fold.touched()
-                }
-            }
-        },
-        shape = RoundedCornerShape(20.dp),
-        color = Color(0xF00E0D0B),
-        contentColor = Color.White,
-        border = BorderStroke(2.dp, RideInk.Accent),
-    ) {
-        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(Res.string.now_playing_controls_reduce), role = Role.Button) { fold = fold.folded() },
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                cover(44.dp)
-                Column(Modifier.weight(1f)) {
-                    Text(info.title, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    info.artist?.let { Text(it, style = TextStyle(fontSize = 13.sp, color = RideInk.Label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { fold = fold.touched(); onToggle() }, enabled = info.canToggle,
-                    modifier = Modifier.weight(1f).height(RideTouch), shape = Radius.Card,
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = RideInk.Button, contentColor = Color.White),
-                    border = BorderStroke(2.dp, RideInk.Accent),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                ) {
-                    Icon(if (info.isPlaying) AppIcons.Pause else AppIcons.Play, contentDescription = if (info.isPlaying) pauseLabel else playLabel)
-                }
-                OutlinedButton(
-                    onClick = { fold = fold.touched(); onNext() }, enabled = info.canSkipNext,
-                    modifier = Modifier.weight(1f).height(RideTouch), shape = Radius.Card,
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = RideInk.Button, contentColor = Color.White),
-                    border = BorderStroke(2.dp, RideInk.Line),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                ) { Icon(AppIcons.Next, contentDescription = nextLabel, modifier = Modifier.size(32.dp)) }
-            }
-        }
-    }
-    }
-}
-
-/** A record, for a track whose player gives no cover: never an invented cover. */
-@Composable
-private fun GenericDisc() {
-    val dark = MaterialTheme.colorScheme.inverseSurface
-    val light = MaterialTheme.colorScheme.inverseOnSurface
-    val label = MaterialTheme.colorScheme.primary
-    Canvas(Modifier.fillMaxSize()) {
-        val c = center
-        val r = size.minDimension / 2
-        drawCircle(dark, r, c)
-        for (k in listOf(0.82f, 0.66f)) drawCircle(light.copy(alpha = 0.28f), r * k, c, style = Stroke(1.5.dp.toPx()))
-        drawCircle(label, r * 0.36f, c)
-        // Off centre, so that the turning can be seen.
-        drawCircle(light, r * 0.07f, Offset(c.x + r * 0.2f, c.y - r * 0.1f))
-        drawCircle(dark, r * 0.06f, c)
-    }
-}
-

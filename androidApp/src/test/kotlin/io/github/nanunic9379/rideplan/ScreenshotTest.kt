@@ -8,6 +8,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -36,6 +37,8 @@ import io.github.nanunic9379.rideplan.nav.RideDisplayLayer
 import io.github.nanunic9379.rideplan.nav.RideGroupPanelBody
 import io.github.nanunic9379.rideplan.nav.FriendEdgeIndicators
 import io.github.nanunic9379.rideplan.nav.RideMusicBubble
+import io.github.nanunic9379.rideplan.nav.RideZones
+import io.github.nanunic9379.rideplan.nav.rideZone
 import io.github.nanunic9379.rideplan.nav.StopMark
 import io.github.nanunic9379.rideplan.nav.TurnBanner
 import io.github.nanunic9379.rideplan.nav.NowPlayingInfo
@@ -155,16 +158,17 @@ abstract class ScreenshotCases {
             RidePlanTheme(dark = true) {
                 val w = 411.dp
                 val h = 891.dp
+                val zones = remember { RideZones() }
                 Box(Modifier.size(w, h).background(Color(0xFF111111))) {
-                    Box(Modifier.fillMaxWidth().padding(8.dp)) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma", compact = false) }
+                    Box(Modifier.fillMaxWidth().padding(8.dp).rideZone(zones, "banner")) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma", compact = false) }
                     Box(Modifier.fillMaxSize().padding(8.dp)) {
                         RideMusicBubble(
                             NowPlayingInfo("Song", "Artist", isPlaying = true), spin = false, onToggle = {}, onNext = {}, onHide = {},
-                            modifier = Modifier.align(Alignment.TopStart).offset(y = 150.dp),
+                            zones = zones,
                         )
                         RideDisplayLayer(
                             if (profile == RideDisplayProfile.GROUP) group else touring, profile, landscape = false, gpsLost = false, height = h - 16.dp,
-                            onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, onReport = {},
+                            onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, onReport = {}, zones = zones,
                         )
                         if (profile == RideDisplayProfile.GROUP) FriendEdgeIndicators(
                             friends = friends.filter { it.id == "s" },
@@ -180,6 +184,51 @@ abstract class ScreenshotCases {
             composeRule.waitForIdle()
             composeRule.onRoot().captureRoboImage("src/test/screenshots/ride-display-$name-$lang.png", TOLERANCE)
         }
+    }
+
+    /**
+     * The open music bar of the Ride Display (#836): 64 dp high, the cover at its start end with the
+     * disc centred in the ring, the title and artist on one line, play and next 56 dp wide. First at
+     * the default spot under the banner, then low on the end side where the cover is at the right end
+     * and the bar grows leftwards (paused: grey ring and a play sign).
+     */
+    @Test
+    fun rideDisplayMusicBar() {
+        val turn = Maneuver(10, "Turn right.", 30, 50, km = 2.0, seconds = 200.0, verbalAlert = "Turn right.")
+        val update = NavUpdate(
+            position = LatLon(45.0, 9.0), onRoute = true, offRoute = false, offsetM = 0.0, alongM = 1000.0, remainingM = 18_000.0,
+            remainingSeconds = 2880.0, next = PlacedManeuver(1, turn, 1300.0), distanceToNextM = 300.0, then = null,
+            speedMps = 62 / 3.6, speedLimitKmh = 70, bearing = 0.0, announcements = emptyList(), reroute = false, finished = false, lastArrival = null,
+        )
+        val stop = StopMark(1, Stop("Bar Alpina", LatLon(45.1, 9.0)), 8000.0, arrival = true, finish = false)
+        val nav = NavInput(update = update, fixAgeMs = 0L, nextStop = stop, nextStopSeconds = 420.0, pauseMinutes = 0, rangeLeftKm = 140.0, paused = false)
+        val touring = CockpitSnapshotProvider.build(CockpitInput(10_000L, nav))
+        var saved by mutableStateOf("")
+        var playing by mutableStateOf(true)
+        composeRule.setContent {
+            RidePlanTheme(dark = true) {
+                val h = 891.dp
+                val zones = remember { RideZones() }
+                androidx.compose.runtime.key(saved) {
+                    Box(Modifier.size(411.dp, h).background(Color(0xFF111111))) {
+                        Box(Modifier.fillMaxWidth().padding(8.dp).rideZone(zones, "banner")) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma", compact = false) }
+                        Box(Modifier.fillMaxSize().padding(8.dp)) {
+                            RideMusicBubble(
+                                NowPlayingInfo("Nightcall", "Kavinsky", isPlaying = playing), spin = false, onToggle = {}, onNext = {}, onHide = {},
+                                zones = zones, savedDock = saved, initiallyOpen = true,
+                            )
+                            RideDisplayLayer(touring, RideDisplayProfile.TOURING, landscape = false, gpsLost = false, height = h - 16.dp, onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, onReport = {}, zones = zones)
+                        }
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/ride-display-music-bar-top-$lang.png", TOLERANCE)
+        saved = "0.890:0.570"
+        playing = false
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/ride-display-music-bar-end-$lang.png", TOLERANCE)
     }
 
     /** A rider's own copy of Touring (#641): a compact stop, the limit sign, an extended speed that takes the arrival slot. */
