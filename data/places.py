@@ -111,7 +111,7 @@ def places(path):
     return out
 
 
-def write(path, rows, osm_date):
+def write(path, rows, osm_date, max_bytes=MAX_BYTES):
     """Gzipped TSV, the same bytes for the same rows (no time in the gzip header)."""
     body = HEADER + "\t" + clean(osm_date) + "\n" + "".join(
         f"{lat}\t{lon}\t{kind}\t{ele}\t{'|'.join(names)}\n"
@@ -121,8 +121,8 @@ def write(path, rows, osm_date):
         with gzip.GzipFile(filename="", mode="wb", fileobj=f, compresslevel=9, mtime=0) as z:
             z.write(body.encode("utf-8"))
     size = os.path.getsize(path)
-    if size > MAX_BYTES:
-        sys.exit(f"{path} is {size} bytes: the app reads at most {MAX_BYTES}")
+    if size > max_bytes:
+        sys.exit(f"{path} is {size} bytes: the app reads at most {max_bytes}")
     return size
 
 

@@ -1227,9 +1227,6 @@ private fun MapScreen(
                                     offline(query, near)
                                 }
                             },
-                            onTurnOffOnline = store?.let { st ->
-                                { st.update { it.copy(settings = it.settings.copy(onlinePlaceSearch = false)) } }
-                            },
                         )
                     } else if (store != null && !tabs) {
                         HomeButton(onClick = { routeActions?.cancel?.invoke(); rides.goHome() })

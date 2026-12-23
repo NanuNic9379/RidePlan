@@ -2,7 +2,9 @@ package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PlaceResult
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlin.math.PI
@@ -43,6 +45,18 @@ object PlaceIndex {
 
     /** Same cap as data/places.py. */
     const val MAX_BYTES = 32_000_000
+
+    /**
+     * Every populated place of the world with 500 inhabitants or more (GeoNames, data/places_geonames.py),
+     * in the same format: found whether or not the area has road data, so the search never has to
+     * send the rider elsewhere. Published with [WORLD_MANIFEST] on the places-data branch.
+     */
+    const val WORLD_FILE = "places-world.tsv.gz"
+    const val WORLD_MANIFEST = "world.json"
+    const val WORLD_URL = "https://raw.githubusercontent.com/NanuNic9379/RidePlan/places-data/"
+
+    /** Same cap as data/places_geonames.py. */
+    const val WORLD_MAX_BYTES = 20_000_000
 
     const val HEADER = "#rideplan-places 1"
 
@@ -249,17 +263,22 @@ object PlaceIndex {
  */
 data class OfflinePlaces(val places: List<PlaceResult>, val indexed: Boolean)
 
-/** Where to find places.tsv.gz and how to check it, when cells.json lists it (#90). */
+/** Where to find places.tsv.gz (cells.json) or places-world.tsv.gz (world.json) and how to check it (#90). */
 data class PlaceIndexFile(val file: String, val bytes: Long, val sha256: String) {
     fun accepts(size: Long, sha256: String): Boolean = size == bytes && sha256.lowercase() == this.sha256
 
     companion object {
         val NAME = Regex("""places[\w.-]*\.tsv\.gz""")
 
-        internal fun of(o: JsonObject): PlaceIndexFile? = PlaceIndexFile(
+        internal fun of(o: JsonObject, max: Int = PlaceIndex.MAX_BYTES): PlaceIndexFile? = PlaceIndexFile(
             file = o.getValue("file").jsonPrimitive.content,
             bytes = o.getValue("bytes").jsonPrimitive.long,
             sha256 = o.getValue("sha256").jsonPrimitive.content.lowercase(),
-        ).takeIf { NAME.matches(it.file) && Regex("[0-9a-f]{64}").matches(it.sha256) && it.bytes in 1..PlaceIndex.MAX_BYTES }
+        ).takeIf { NAME.matches(it.file) && Regex("[0-9a-f]{64}").matches(it.sha256) && it.bytes in 1..max }
+
+        /** The world file named by world.json (#90), or null when it is not readable or lists a file that cannot be accepted. */
+        fun world(manifest: String): PlaceIndexFile? = runCatching {
+            of(Json.parseToJsonElement(manifest).jsonObject, PlaceIndex.WORLD_MAX_BYTES)
+        }.getOrNull()
     }
 }
