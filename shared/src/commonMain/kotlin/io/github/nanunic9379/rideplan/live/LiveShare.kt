@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.live
 
+import io.github.nanunic9379.rideplan.nav.RideMotion
+import io.github.nanunic9379.rideplan.nav.MotionThresholds
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -336,7 +338,7 @@ class LiveShareHub(
     fun arrived() = stopSharing(ShareStop.ARRIVED)
 
     /** A GPS fix from the navigation: sent when due and outside every private zone. */
-    fun onFix(fix: Fix) {
+    fun onFix(fix: Fix, motion: RideMotion = MotionThresholds.of(fix.speedMps)) {
         val current = status ?: return
         val positions = sending ?: return
         val now = clock()
@@ -354,7 +356,7 @@ class LiveShareHub(
         }
         // Bikes in range hear every position too: no reason to slow down without a relay (#201).
         val reachable = connected || nearby != null
-        val out = schedule.next(fix, now, zones, reachable, saver = batterySaver)
+        val out = schedule.next(fix, now, zones, reachable, saver = batterySaver, motion = motion)
         // The switch may have changed while sharing: the next position brings the change along.
         positions.picture = currentPicture()
         val next = current.copy(inPrivateZone = schedule.inPrivateZone, offline = !connected, nearby = nearby != null)

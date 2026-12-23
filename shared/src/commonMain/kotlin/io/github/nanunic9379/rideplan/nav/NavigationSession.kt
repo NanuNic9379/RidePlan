@@ -391,6 +391,15 @@ class NavigationSession(
     private val idle = IdleWatch()
     private var texts: NoticeTexts? = null
     private var lastNotice: NavNotice? = null
+    private val motionTracker = MotionTracker()
+
+    /** How the bike moves now, computed once per fix: every consumer reads this. */
+    var rideMotion by mutableStateOf(RideMotion.STOPPED)
+        private set
+
+    /** How long the bike has been STOPPED, in ms (0 when it is not). */
+    fun stoppedForMs(): Long = motionTracker.stoppedForMs(clock())
+
     private val breakReminder = BreakReminder(breakReminderMinutes.takeIf { it > 0 }?.times(60_000L) ?: Long.MAX_VALUE)
     var breakReminderDue by mutableStateOf(false)
         private set
@@ -595,7 +604,8 @@ class NavigationSession(
             if (step < MAX_STEP_KM) range.add(step)
             rangeLeftKm = range.leftKm
         }
-        breakReminderDue = breakReminder.update(clock(), (GroundSpeed.of(fix, previousFix) ?: 0.0) >= 2.0)
+        rideMotion = motionTracker.update(clock(), GroundSpeed.of(fix, previousFix))
+        breakReminderDue = breakReminder.update(clock(), rideMotion != RideMotion.STOPPED)
         idle.onFix(fix, clock())
         val u = navigator.update(fix)
         update = u
@@ -625,7 +635,7 @@ class NavigationSession(
         followGuide(fix, u)
         applySaver()
         // Sharing stops at the finish (#199); the fix that reached it is not sent.
-        if (finished) sharing?.arrived() else sharing?.onFix(fix)
+        if (finished) sharing?.arrived() else sharing?.onFix(fix, rideMotion)
         // At the finish guidance is over: the screen stays, the background service goes.
         if (finished) stopBackground() else publishNotice()
     }

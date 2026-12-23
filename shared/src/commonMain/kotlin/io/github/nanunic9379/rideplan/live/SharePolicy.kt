@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.live
 
+import io.github.nanunic9379.rideplan.nav.RideMotion
+import io.github.nanunic9379.rideplan.nav.MotionThresholds
 import io.github.nanunic9379.rideplan.nav.Fix
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PrivateZone
@@ -37,8 +39,6 @@ object SharePolicy {
     const val FAST_KMH = 90.0
     /** A change of course this large since the last position sent counts as a turn. */
     const val TURN_DEG = 45.0
-    /** Under this speed the "stopped" flag is set. */
-    const val STOPPED_KMH = 3.0
 
     /**
      * Time to wait after the last position sent: [MAX_INTERVAL_MS] when slow or stopped,
@@ -87,7 +87,14 @@ class ShareSchedule(private val precision: SharePrecision = SharePrecision.EXACT
         private set
 
     /** The position to send for [fix] at [nowMs] (monotonic), or null to send nothing now. */
-    fun next(fix: Fix, nowMs: Long, zones: List<PrivateZone>, connected: Boolean, saver: Boolean = false): LiveFix? {
+    fun next(
+        fix: Fix,
+        nowMs: Long,
+        zones: List<PrivateZone>,
+        connected: Boolean,
+        saver: Boolean = false,
+        motion: RideMotion = MotionThresholds.of(fix.speedMps),
+    ): LiveFix? {
         if (!SharePolicy.allowed(fix.point, zones)) {
             inPrivateZone = true
             return null
@@ -107,7 +114,7 @@ class ShareSchedule(private val precision: SharePrecision = SharePrecision.EXACT
                 lon = fix.point.lon,
                 speedKmh = speedKmh,
                 headingDeg = heading,
-                stopped = (speedKmh ?: 0.0) < SharePolicy.STOPPED_KMH,
+                stopped = motion == RideMotion.STOPPED,
             ),
             precision,
         )

@@ -85,8 +85,8 @@ private data class ZtlAlert(
     val area: AvoidedRoad?,
 )
 
-/** Below this speed the rider may be asked to tap (#287): never while riding. */
-internal const val ZTL_TAP_BELOW_KMH = 20.0
+/** The rider may be asked to tap (#287) only when not [RideMotion.MOVING]: never while riding. */
+internal fun ztlTapAllowed(motion: RideMotion): Boolean = motion != RideMotion.MOVING
 
 /**
  * The Ride Display alert for a restricted zone ahead (#287), the family of the pothole and oil
@@ -94,7 +94,7 @@ internal const val ZTL_TAP_BELOW_KMH = 20.0
  * zones the mapped rules say are active or cannot be read ([ZtlWatch] on the route,
  * [ZtlNearbyWatch] on every zone of the file while off the route or rerouting); a zone open to the
  * bike's class stays silent. The voice says each zone once, unless the rider muted it. [warnM] zero
- * turns the warnings off. "Reroute around" appears only under [ZTL_TAP_BELOW_KMH] or stopped, so
+ * turns the warnings off. "Reroute around" appears only when the bike is [RideMotion.SLOW] or [RideMotion.STOPPED], so
  * nothing needs a tap while riding. The wording never promises that access is allowed or forbidden.
  */
 @Composable
@@ -139,7 +139,7 @@ internal fun ZtlBanner(
         if (a.announce) session.voice.say(say, VoiceKind.ZTL)
     }
     if (a.id in dismissed) return
-    val slow = u?.speedMps?.let { it * 3.6 < ZTL_TAP_BELOW_KMH } == true
+    val slow = u != null && ztlTapAllowed(session.rideMotion)
     val area = a.area
     val onReroute = if (slow && area != null && session.navigator.route.canReroute && !session.rerouting) ({ session.rerouteAround(area); dismissed += a.id }) else null
     NavWarningSlot(NavWarning.ZTL) {
