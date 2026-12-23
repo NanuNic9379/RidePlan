@@ -397,7 +397,7 @@ gh workflow run routing-areas.yml -f areas=br-south,nz   # single areas
 | South America | `world-sa` | 8 | 8.3 GB | 2.9 h | 31 min (br-southeast) |
 | Africa | `world-af` | 6 | 11.5 GB | 3.6 h | 45 min (af-east) |
 | Asia | `world-as` | 25 | 25.5 GB | 9.3 h | 54 min (japan) |
-| Oceania | `world-oc` | 5 | 1.7 GB | 1.3 h | 24 min (au-east) |
+| Oceania | `world-oc` | 6 | 1.7 GB | 1.3 h | 24 min (au-east) |
 | World | `world` | 61 | 79.5 GB | 26.9 h | 54 min |
 
 The runner time is an *estimate* (`world_areas.estimate_minutes`, calibrated on the measured Italy, Balkans,

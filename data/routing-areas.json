@@ -3673,24 +3673,25 @@
       "download_mb": 883,
       "build_mb": 800,
       "neighbours": [
-        "au-west"
+        "au-centre"
       ],
       "est_min": 24
     },
     {
       "id": "au-west",
-      "name": "Australia west and centre: Western Australia, South Australia, Northern Territory",
+      "name": "Australia west: Western Australia",
       "release": "routing-au-west",
       "groups": [
         "world",
         "world-oc"
       ],
       "core": [
-        "western-australia",
+        "western-australia"
+      ],
+      "carry": [
         "south-australia",
         "northern-territory"
       ],
-      "carry": [],
       "clip": true,
       "sources": [
         "https://download.geofabrik.de/australia-oceania/australia/western-australia/western-australia-latest.osm.pbf",
@@ -3701,15 +3702,48 @@
       "bbox": [
         109.9,
         -41.2,
+        130.4,
+        -12.6
+      ],
+      "download_mb": 204,
+      "build_mb": 120,
+      "neighbours": [
+        "au-centre"
+      ],
+      "est_min": 12
+    },
+    {
+      "id": "au-centre",
+      "name": "Australia centre: South Australia, Northern Territory",
+      "release": "routing-au-centre",
+      "groups": [
+        "world",
+        "world-oc"
+      ],
+      "core": [
+        "south-australia",
+        "northern-territory"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/australia-oceania/australia/south-australia/south-australia-latest.osm.pbf",
+        "https://download.geofabrik.de/australia-oceania/australia/northern-territory/northern-territory-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/au-centre.poly",
+      "bbox": [
+        128.6,
+        -39.9,
         141.0,
         -9.9
       ],
-      "download_mb": 204,
-      "build_mb": 204,
+      "download_mb": 87,
+      "build_mb": 87,
       "neighbours": [
-        "au-east"
+        "au-east",
+        "au-west"
       ],
-      "est_min": 13
+      "est_min": 11
     },
     {
       "id": "nz",
@@ -3853,7 +3887,7 @@
     "alps/it": "the Alps outline (Geofabrik) is narrow on the Trieste karst; the overlap is wide everywhere else",
     "alps/switzerland": "the Alps outline (Geofabrik) leaves out the Geneva basin; Switzerland lies inside both elsewhere",
     "arabia/iran": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
-    "au-east/au-west": "land border, strip 100 km wide; 11 of 9139 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "au-centre/au-east": "land border, strip 100 km wide; 11 of 9138 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
     "au-east/melanesia": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "balkans/it": "Apulia is in both; the other thin places are the Adriatic sea off Venice and Trieste",
     "balkans/tr": "the land border (Thrace) is wide; the thin places are the Aegean sea off Rhodes and Kos",

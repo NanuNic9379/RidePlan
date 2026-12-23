@@ -171,8 +171,11 @@ WORLD = [
     # Oceania
     ("au-east", "Australia east: Queensland, New South Wales, Victoria, Tasmania", "oc", [],
      ["queensland", "new-south-wales", "act", "victoria", "tasmania"]),
-    ("au-west", "Australia west and centre: Western Australia, South Australia, Northern Territory", "oc", [],
-     ["western-australia", "south-australia", "northern-territory"]),
+    # Australia west and centre was one area, over the 1000-file limit of a Release (run 51316145402:
+    # 1211 files): split in two.
+    ("au-west", "Australia west: Western Australia", "oc", [], ["western-australia"]),
+    ("au-centre", "Australia centre: South Australia, Northern Territory", "oc", [],
+     ["south-australia", "northern-territory"]),
     ("nz", "New Zealand", "oc", [], ["new-zealand"]),
     ("melanesia", "Papua New Guinea, Solomon Islands, Vanuatu, New Caledonia, Fiji", "oc", [],
      ["papua-new-guinea", "solomon-islands", "vanuatu", "new-caledonia", "fiji"]),
