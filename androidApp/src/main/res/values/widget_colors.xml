@@ -8,4 +8,5 @@
     <color name="widget_accent">#FF9C4400</color>
     <color name="widget_on_accent">#FFFFFFFF</color>
     <color name="widget_tile">#FFF6E4D8</color>
+    <color name="widget_warn">#FFB3261E</color>
 </resources>

@@ -199,6 +199,23 @@ data class Bike(
     val lastRefuelKm: Int? = null,
     val lastRefuelAt: Long? = null,
     /**
+     * Litres in the tank right after the last fill-up (#878): the tank for a full one, less for a partial one the rider
+     * typed in the app. Null when it is not known, and the fuel estimate is then "–": it is never guessed.
+     */
+    val litresAfterRefuel: Double? = null,
+    /** What the bike held before the last fill-up was saved, so a tap on the widget can be undone for a short while. */
+    val previousRefuel: RefuelMark? = null,
+    /** The fuel left estimate (litres, km) of this bike is on. Off: the widget and the Ride Display count from a full tank as before. */
+    val fuelEstimate: Boolean = true,
+    /** The reserve level in litres; null = 15% of the tank ([Bike.reserveLevel]). */
+    val reserveLitres: Double? = null,
+    /** The widget shows "Reserve" and the station button when the estimate reaches the reserve level. */
+    val reserveOnWidget: Boolean = true,
+    /** One notice, with no figures, when the estimate reaches the reserve level. Off until the rider turns it on. */
+    val reserveNotification: Boolean = false,
+    /** The fill-up ([lastRefuelAt]) the reserve notice was already sent for: one notice per tank. */
+    val reserveNotifiedFor: Long? = null,
+    /**
      * A 50 cc moped (#287): ZTL rules for mopeds apply (the `moped` tag and the checked moped rule)
      * instead of the motorcycle ones. Only offered for a bike up to 150 cc.
      */

@@ -327,6 +327,9 @@ private fun OptionStep(text: WidgetText, config: WidgetConfig, allow: Boolean, c
         SwitchRow(stringResource(R.string.widget_hide_places_title), stringResource(R.string.widget_hide_places_note), config.hidePlaceNames) { change(config.copy(hidePlaceNames = it)) }
     }
     if (!placesOnly) {
+        if (config.presetValue == WidgetPreset.FUEL || config.slots.any { it == WidgetSlot.FUEL_LEFT.id || it == WidgetSlot.KM_LEFT.id }) {
+            SwitchRow(stringResource(R.string.widget_fuel_buttons_title), stringResource(R.string.widget_fuel_buttons_note), config.fuelButtons) { change(config.copy(fuelButtons = it)) }
+        }
         SwitchRow(stringResource(R.string.widget_hide_title), stringResource(R.string.widget_hide_note), config.hideSensitive) { change(config.copy(hideSensitive = it)) }
         SwitchRow(stringResource(R.string.widget_allow_title), stringResource(R.string.widget_allow_note), allow, setAllow)
     }
@@ -460,10 +463,16 @@ private fun PreviewNode(node: WidgetNode, palette: WidgetPalette) {
                 node.value,
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                color = if (node.muted) subtle else text,
+                color = if (node.warn) palette.warn.compose(context) else if (node.muted) subtle else text,
                 fontSize = WidgetStyle.size(node.role, node.muted).sp,
                 fontWeight = if (node.muted) FontWeight.Medium else FontWeight.Bold,
             )
+            node.bar?.let { bar ->
+                Spacer(Modifier.height(3.dp))
+                Box(Modifier.fillMaxWidth().height(WidgetStyle.BAR_DP.dp).clip(RoundedCornerShape(WidgetStyle.BAR_DP.dp)).background(palette.tile.compose(context))) {
+                    Box(Modifier.fillMaxWidth(bar.coerceIn(0f, 1f)).height(WidgetStyle.BAR_DP.dp).background(if (node.warn) palette.warn.compose(context) else accent))
+                }
+            }
         }
         is WidgetNode.AddTile -> Box(
             Modifier.fillMaxWidth().height((node.heightDp ?: if (node.compact) WidgetStyle.TILE_COMPACT_DP else WidgetStyle.TILE_DP).dp)
@@ -529,7 +538,10 @@ object WidgetPreviewData {
         rideCount = 38,
         days = listOf(WidgetDay(today, 212.0)),
         lastRide = WidgetLastRide(day = today - 2, km = 86.2, seconds = 7_500),
-        bike = WidgetBike(12_480, 520, name = "Moto Guzzi V7", safeRangeKm = 252, tankLitres = 16.0, kmSinceRefuel = 112),
+        bike = WidgetBike(
+            12_480, 520, name = "Moto Guzzi V7", safeRangeKm = 252, tankLitres = 16.0, kmSinceRefuel = 112,
+            fuelLitres = 9.0, fuelKm = 127, fuelFraction = 0.56, refuelAt = if (updatedAt > 0) updatedAt - 4 * 86_400_000L else null,
+        ),
         nextRide = WidgetNextRide("sample", 142.0, today + 2, null, litres = 7.7, cost = 14.2),
         updatedAt = updatedAt,
     )

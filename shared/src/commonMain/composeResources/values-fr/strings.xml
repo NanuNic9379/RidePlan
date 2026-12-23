@@ -3287,4 +3287,24 @@
     <string name="launcher_shortcuts_text">Appuyez longuement sur l’icône RidePlan pour aller à vos 4 premiers lieux enregistrés, et épinglez un lieu sur l’écran d’accueil depuis la page Lieux enregistrés. Certains lanceurs affichent les noms dans leur recherche. Le raccourci ne contient que le lieu, jamais les coordonnées. Désactivé jusqu’à ce que vous l’activiez.</string>
     <string name="settings_syn_launcher_shortcuts">raccourcis, lanceur, appui long, écran d’accueil, lieux enregistrés, aller à, épingler</string>
     <string name="whats_new_875_places_widget">Les lieux enregistrés sur l’écran d’accueil. Ajoutez le nouveau widget Lieux, ou une tuile « Aller à » dans un widget Personnalisé, et un appui lance le trajet depuis votre position. Si les données routières sont sur le téléphone, le Ride Display s’ouvre après une bande Annuler de 4 secondes ; sinon elles sont d’abord téléchargées. Les widgets affichent les noms des lieux sauf si vous activez Masquer les noms des lieux. Dans les Réglages, vous pouvez activer les Raccourcis du lanceur pour appuyer longuement sur l’icône de l’appli, ou épingler un lieu depuis Lieux enregistrés.</string>
+    <string name="bike_fuel_left">Carburant restant</string>
+    <string name="bike_fuel_estimate">Estimer le carburant restant</string>
+    <string name="bike_fuel_estimate_text">Calculé depuis votre dernier plein et les km faits depuis. Jamais deviné : sans réservoir, consommation, plein ou compteur issu des sorties, il reste vide.</string>
+    <string name="bike_fuel_left_text">Il reste environ %1$s, soit près de %2$s.</string>
+    <string name="bike_fuel_needs_odometer">Il faut le compteur calculé depuis vos sorties. Activez-le plus bas.</string>
+    <string name="bike_fuel_needs_tank">Saisissez d’abord le réservoir et la consommation.</string>
+    <string name="bike_fuel_unknown">Pas encore connu. Touchez « J’ai fait le plein » au prochain plein.</string>
+    <string name="bike_fuel_filled">J’ai fait le plein</string>
+    <string name="bike_fuel_undo">Annuler le dernier plein</string>
+    <string name="bike_fuel_added">Litres ajoutés (plein partiel)</string>
+    <string name="bike_fuel_add">Ajouter à l’estimation</string>
+    <string name="bike_fuel_set">Litres dans le réservoir maintenant</string>
+    <string name="bike_fuel_set_button">Corriger l’estimation</string>
+    <string name="bike_fuel_reserve">Niveau de réserve</string>
+    <string name="bike_fuel_reserve_text">Vide : 15 % du réservoir.</string>
+    <string name="bike_fuel_reserve_widget">Réserve sur le widget</string>
+    <string name="bike_fuel_reserve_widget_text">Le widget affiche « Réserve » et propose la station la moins chère à proximité.</string>
+    <string name="bike_fuel_reserve_notice">Notification à la réserve</string>
+    <string name="bike_fuel_reserve_notice_text">Une seule notification courte par réservoir, sans chiffres. Désactivée tant que vous ne l’activez pas.</string>
+    <string name="whats_new_878_fuel_tank">Carburant restant, sur le widget : litres et km calculés depuis votre dernier plein, une barre de niveau, « Plein fait » avec Annuler et l’état « Réserve ». En réserve, un appui mène à la station la moins chère à proximité, derrière le bandeau Annuler habituel. Chaque partie a son interrupteur, et les chiffres restent masqués quand vous masquez les données sur l’écran d’accueil.</string>
 </resources>

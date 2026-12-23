@@ -15,6 +15,9 @@ object WidgetStyle {
     const val BUTTON_VPAD_DP = 5
     const val LINE_SP = 15
 
+    /** The fill bar of "Fuel left" (#878). */
+    const val BAR_DP = 5
+
     /** "Go to" tiles (#755): the two-line tile of 4x2 and taller, and the one-line chips of the small sizes. */
     const val PLACE_TILE_DP = 40
     const val PLACE_CHIP_2X1_DP = 40

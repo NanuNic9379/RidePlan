@@ -99,6 +99,7 @@ import io.github.nanunic9379.rideplan.compactMapOverlay
 import io.github.nanunic9379.rideplan.personal.LocalUnits
 import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.personal.RoadSurfacePicker
+import io.github.nanunic9379.rideplan.profile.tankEstimate
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.EmergencySettings
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
@@ -420,6 +421,7 @@ fun NavigationScreen(
             emergency = emergency,
             emergencyTexts = { emergencyTexts() },
             bikeRangeKm = (defaultBike ?: bikes.firstOrNull())?.rangeKm,
+            rangeStartKm = (defaultBike ?: bikes.firstOrNull())?.tankEstimate?.kmLeft?.toDouble(),
             voiceSay = { voiceText(it, units) },
             voiceLanguage = Locale.current.language,
             onVoiceEnd = { latestExit() },

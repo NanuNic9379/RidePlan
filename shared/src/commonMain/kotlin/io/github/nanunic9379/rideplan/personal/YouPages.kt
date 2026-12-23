@@ -44,6 +44,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.profile.Measures
+import io.github.nanunic9379.rideplan.profile.NBSP
+import io.github.nanunic9379.rideplan.profile.canUndoRefuel
+import io.github.nanunic9379.rideplan.profile.correctFuel
+import io.github.nanunic9379.rideplan.profile.markRefuelled
+import io.github.nanunic9379.rideplan.profile.reserveLevel
+import io.github.nanunic9379.rideplan.profile.tankEstimate
+import io.github.nanunic9379.rideplan.profile.undoRefuel
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.BikeType
 import io.github.nanunic9379.rideplan.profile.Cooling
@@ -169,6 +177,25 @@ import io.github.nanunic9379.rideplan.resources.maintenance_title
 import io.github.nanunic9379.rideplan.resources.mnt_garage_due
 import io.github.nanunic9379.rideplan.resources.mnt_next_services
 import io.github.nanunic9379.rideplan.resources.mnt_open
+import io.github.nanunic9379.rideplan.resources.bike_fuel_left
+import io.github.nanunic9379.rideplan.resources.bike_fuel_estimate
+import io.github.nanunic9379.rideplan.resources.bike_fuel_estimate_text
+import io.github.nanunic9379.rideplan.resources.bike_fuel_left_text
+import io.github.nanunic9379.rideplan.resources.bike_fuel_needs_odometer
+import io.github.nanunic9379.rideplan.resources.bike_fuel_needs_tank
+import io.github.nanunic9379.rideplan.resources.bike_fuel_unknown
+import io.github.nanunic9379.rideplan.resources.bike_fuel_filled
+import io.github.nanunic9379.rideplan.resources.bike_fuel_undo
+import io.github.nanunic9379.rideplan.resources.bike_fuel_added
+import io.github.nanunic9379.rideplan.resources.bike_fuel_add
+import io.github.nanunic9379.rideplan.resources.bike_fuel_set
+import io.github.nanunic9379.rideplan.resources.bike_fuel_set_button
+import io.github.nanunic9379.rideplan.resources.bike_fuel_reserve
+import io.github.nanunic9379.rideplan.resources.bike_fuel_reserve_text
+import io.github.nanunic9379.rideplan.resources.bike_fuel_reserve_widget
+import io.github.nanunic9379.rideplan.resources.bike_fuel_reserve_widget_text
+import io.github.nanunic9379.rideplan.resources.bike_fuel_reserve_notice
+import io.github.nanunic9379.rideplan.resources.bike_fuel_reserve_notice_text
 import io.github.nanunic9379.rideplan.resources.bike_count_rides
 import io.github.nanunic9379.rideplan.resources.bike_count_rides_text
 import io.github.nanunic9379.rideplan.resources.mnt_garage_soon
@@ -449,6 +476,12 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
     var tank by remember(id) { mutableStateOf(tank0) }
     var use by remember(id) { mutableStateOf(use0) }
     var electric by remember(id) { mutableStateOf(electric0) }
+    // The fuel left (#878): the switches and the reserve level are saved with the bike; a fill-up is saved at once.
+    var fuelEstimate by remember(id) { mutableStateOf(old?.fuelEstimate ?: true) }
+    var reserveOnWidget by remember(id) { mutableStateOf(old?.reserveOnWidget ?: true) }
+    var reserveNotification by remember(id) { mutableStateOf(old?.reserveNotification == true) }
+    val reserve0 = remember(id) { old?.reserveLitres?.let { decimalText(fuel.tankFromLitres(it)) }.orEmpty() }
+    var reserveText by remember(id) { mutableStateOf(reserve0) }
     var isDefault by remember(id) { mutableStateOf(old == null && data.bikes.isEmpty() || old != null && data.defaultBike?.id == old.id) }
     var confirmDelete by remember { mutableStateOf(false) }
     val draft = Bike(
@@ -474,6 +507,16 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
         tankLitres = if (tank == tank0) old?.tankLitres else parseDecimal(tank)?.let(fuel::tankToLitres),
         kmPerLitre = if (use == use0) old?.kmPerLitre else parseDecimal(use)?.let(fuel::economyToKmPerLitre),
         electricRangeKm = if (electric == electric0) old?.electricRangeKm else parseDecimal(electric)?.let(units::toKm),
+        // The fill-ups are saved by their own buttons (and by the widget): kept as they are.
+        lastRefuelKm = old?.lastRefuelKm,
+        lastRefuelAt = old?.lastRefuelAt,
+        litresAfterRefuel = old?.litresAfterRefuel,
+        previousRefuel = old?.previousRefuel,
+        reserveNotifiedFor = old?.reserveNotifiedFor,
+        fuelEstimate = fuelEstimate,
+        reserveOnWidget = reserveOnWidget,
+        reserveNotification = reserveNotification,
+        reserveLitres = if (reserveText == reserve0) old?.reserveLitres else parseDecimal(reserveText)?.let(fuel::tankToLitres)?.takeIf { it > 0 },
     )
     // The logbook and the maintenance list change the odometer from their own pages: take it over.
     LaunchedEffect(old?.odometerKm) {
@@ -592,6 +635,21 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
                 MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }
+        if (old != null && engine != Engine.ELECTRIC) {
+            FuelLeftGroup(
+                store = store,
+                bike = old,
+                draft = draft,
+                fuelEstimate = fuelEstimate,
+                onFuelEstimate = { fuelEstimate = it },
+                reserve = reserveText,
+                onReserve = { reserveText = it.take(6) },
+                reserveOnWidget = reserveOnWidget,
+                onReserveOnWidget = { reserveOnWidget = it },
+                reserveNotification = reserveNotification,
+                onReserveNotification = { reserveNotification = it },
+            )
+        }
         SettingGroup {
             SettingRow(
                 stringResource(Res.string.bike_default),
@@ -690,6 +748,94 @@ fun BikePage(store: ProfileStore, rides: RideScreenState, id: String?, detection
                 TextButton(onClick = { confirmDelete = false }, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.route_cancel)) }
             },
         )
+    }
+}
+
+/**
+ * The fuel left of a bike (#878): the estimate and what it is counted from, the fill-up buttons (a full tank, litres
+ * added, litres in the tank now, undo for 2 minutes), the reserve level and the three switches: the estimate, the
+ * reserve on the widget, and the notice. Partial fills and fixing the estimate are done here only, never on the widget.
+ */
+@Composable
+private fun FuelLeftGroup(
+    store: ProfileStore,
+    bike: Bike,
+    draft: Bike,
+    fuelEstimate: Boolean,
+    onFuelEstimate: (Boolean) -> Unit,
+    reserve: String,
+    onReserve: (String) -> Unit,
+    reserveOnWidget: Boolean,
+    onReserveOnWidget: (Boolean) -> Unit,
+    reserveNotification: Boolean,
+    onReserveNotification: (Boolean) -> Unit,
+) {
+    val fuel = LocalFuelUnits.current
+    val comma = decimalComma()
+    fun litresText(litres: Double) = "${Measures.number(fuel.tankFromLitres(litres), 1, comma)}$NBSP${fuel.tankSymbol}"
+    var added by remember(bike.id) { mutableStateOf("") }
+    var now by remember(bike.id) { mutableStateOf("") }
+    val estimate = bike.tankEstimate
+    val canUndo = bike.canUndoRefuel(store.time())
+    SettingGroup(stringResource(Res.string.bike_fuel_left)) {
+        SettingRow(
+            stringResource(Res.string.bike_fuel_estimate),
+            checked = fuelEstimate,
+            onChecked = onFuelEstimate,
+            explanation = stringResource(Res.string.bike_fuel_estimate_text),
+        )
+        if (fuelEstimate) {
+            SettingDivider()
+            val status = when {
+                estimate != null -> stringResource(Res.string.bike_fuel_left_text, litresText(estimate.litresLeft), distanceText(estimate.kmLeft.toDouble()))
+                !bike.odometerFromRides -> stringResource(Res.string.bike_fuel_needs_odometer)
+                bike.tankLitres == null || bike.kmPerLitre == null -> stringResource(Res.string.bike_fuel_needs_tank)
+                else -> stringResource(Res.string.bike_fuel_unknown)
+            }
+            Text(status, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+            Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(
+                    onClick = { store.update(durable = true) { it.markRefuelled(bike.id, store.time()) } },
+                    enabled = bike.tankLitres != null,
+                    modifier = Modifier.heightIn(min = Touch.Min),
+                ) { Text(stringResource(Res.string.bike_fuel_filled)) }
+                if (canUndo) {
+                    TextButton(onClick = { store.update(durable = true) { it.undoRefuel(bike.id, store.time()) } }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                        Text(stringResource(Res.string.bike_fuel_undo))
+                    }
+                }
+            }
+            SettingDivider()
+            FieldSettingRow(stringResource(Res.string.bike_fuel_added), added, onChange = { added = it.take(6) }, keyboard = KeyboardType.Decimal, suffix = fuel.tankSymbol)
+            val addedLitres = parseDecimal(added)?.let(fuel::tankToLitres)?.takeIf { it > 0 }
+            TextButton(
+                onClick = { store.update(durable = true) { it.markRefuelled(bike.id, store.time(), addedLitres) }; added = "" },
+                enabled = addedLitres != null && estimate != null,
+                modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = Touch.Min),
+            ) { Text(stringResource(Res.string.bike_fuel_add)) }
+            SettingDivider()
+            FieldSettingRow(stringResource(Res.string.bike_fuel_set), now, onChange = { now = it.take(6) }, keyboard = KeyboardType.Decimal, suffix = fuel.tankSymbol)
+            val nowLitres = parseDecimal(now)?.let(fuel::tankToLitres)
+            TextButton(
+                onClick = { nowLitres?.let { l -> store.update(durable = true) { it.correctFuel(bike.id, store.time(), l) } }; now = "" },
+                enabled = nowLitres != null && bike.tankLitres != null,
+                modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = Touch.Min),
+            ) { Text(stringResource(Res.string.bike_fuel_set_button)) }
+            SettingDivider()
+            FieldSettingRow(
+                stringResource(Res.string.bike_fuel_reserve),
+                reserve,
+                onChange = onReserve,
+                keyboard = KeyboardType.Decimal,
+                suffix = fuel.tankSymbol,
+                hint = draft.reserveLevel?.let { litresText(it) },
+                explanation = stringResource(Res.string.bike_fuel_reserve_text),
+            )
+            SettingDivider()
+            SettingRow(stringResource(Res.string.bike_fuel_reserve_widget), checked = reserveOnWidget, onChecked = onReserveOnWidget, explanation = stringResource(Res.string.bike_fuel_reserve_widget_text))
+            SettingDivider()
+            SettingRow(stringResource(Res.string.bike_fuel_reserve_notice), checked = reserveNotification, onChecked = onReserveNotification, explanation = stringResource(Res.string.bike_fuel_reserve_notice_text))
+        }
     }
 }
 

@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.format.DateFormat
 import io.github.nanunic9379.rideplan.R
 import io.github.nanunic9379.rideplan.profile.Measures
+import io.github.nanunic9379.rideplan.profile.NBSP
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.of
 import io.github.nanunic9379.rideplan.profile.symbol
@@ -35,6 +36,8 @@ class WidgetText(
         WidgetSlot.KM_YEAR -> R.string.widget_slot_km_year_short
         WidgetSlot.BIKE_ODOMETER -> R.string.widget_slot_bike_odometer_short
         WidgetSlot.NEXT_SERVICE -> R.string.widget_slot_next_service_short
+        WidgetSlot.FUEL_LEFT -> R.string.widget_slot_fuel_left_short
+        WidgetSlot.KM_LEFT -> R.string.widget_slot_km_left_short
         WidgetSlot.SAFE_RANGE -> R.string.widget_slot_safe_range_short
         WidgetSlot.FUEL_NEXT_RIDE -> R.string.widget_slot_fuel_next_ride_short
         WidgetSlot.COST_NEXT_RIDE -> R.string.widget_slot_cost_next_ride_short
@@ -57,6 +60,8 @@ class WidgetText(
             WidgetSlot.TOTAL_RIDES -> R.string.widget_slot_total_rides
             WidgetSlot.BIKE_ODOMETER -> R.string.widget_slot_bike_odometer
             WidgetSlot.NEXT_SERVICE -> R.string.widget_slot_next_service
+            WidgetSlot.FUEL_LEFT -> R.string.widget_slot_fuel_left
+            WidgetSlot.KM_LEFT -> R.string.widget_slot_km_left
             WidgetSlot.SAFE_RANGE -> R.string.widget_slot_safe_range
             WidgetSlot.FUEL_NEXT_RIDE -> R.string.widget_slot_fuel_next_ride
             WidgetSlot.COST_NEXT_RIDE -> R.string.widget_slot_cost_next_ride
@@ -135,6 +140,8 @@ class WidgetText(
     /** The value of [slot] as the widget shows it; [hidden] blanks real values, never an honest empty state. */
     fun value(slot: WidgetSlot?, value: WidgetValue, today: Int, hidden: Boolean, short: Boolean = false): String {
         if (value is WidgetValue.Empty) return empty(value.reason)
+        // "Reserve" is a state, not a figure: it stays when the figures are hidden (#878).
+        if (value is WidgetValue.FuelLeft && value.reserve) return context.getString(R.string.widget_reserve)
         if (hidden) return BLANK
         return when (value) {
             is WidgetValue.Distance -> distance(slot, value)
@@ -144,6 +151,7 @@ class WidgetText(
             is WidgetValue.Text -> value.text
             WidgetValue.PlannedRide -> context.getString(if (short) R.string.widget_planned_ride_short else R.string.widget_planned_ride)
             is WidgetValue.Litres -> litres(value)
+            is WidgetValue.FuelLeft -> litres(WidgetValue.Litres(value.litres))
             is WidgetValue.Cost -> context.getString(R.string.widget_cost, cost(value.eur))
             is WidgetValue.RefuelStop -> context.getString(if (value.needed) R.string.widget_refuel_needed else R.string.widget_refuel_not_needed)
             is WidgetValue.Empty -> empty(value.reason)
@@ -161,6 +169,7 @@ class WidgetText(
             WidgetEmpty.NO_PRICE -> R.string.widget_empty_price
             WidgetEmpty.NO_NEXT_RIDE -> R.string.widget_empty_next_ride
             WidgetEmpty.NO_REFUEL -> R.string.widget_empty_refuel
+            WidgetEmpty.NO_ESTIMATE -> R.string.widget_empty_estimate
         },
     )
 
@@ -177,7 +186,7 @@ class WidgetText(
     }
 
     private fun litres(value: WidgetValue.Litres): String {
-        val text = "${Measures.number(value.litres, 1, comma)} L"
+        val text = "${Measures.number(value.litres, 1, comma)}${NBSP}L"
         return if (value.estimate) "~$text" else text
     }
 
@@ -213,6 +222,16 @@ class WidgetText(
         SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "Hm" else "hm"), locale)
             .apply { timeZone = zone }
             .format(epochMillis)
+
+    /** "Filled up today", "Filled up yesterday", "Filled up 4 days ago": the header of the fuel widget (#878). */
+    fun filledAgo(refuelAt: Long, nowMs: Long): String {
+        val days = (((nowMs + zone.getOffset(nowMs)).floorDiv(86_400_000L)) - ((refuelAt + zone.getOffset(refuelAt)).floorDiv(86_400_000L))).toInt().coerceAtLeast(0)
+        return when (days) {
+            0 -> context.getString(R.string.widget_filled_today)
+            1 -> context.getString(R.string.widget_filled_yesterday)
+            else -> context.getString(R.string.widget_filled_days, days)
+        }
+    }
 
     fun estimatedMark(): String = context.getString(R.string.widget_est_mark)
 
