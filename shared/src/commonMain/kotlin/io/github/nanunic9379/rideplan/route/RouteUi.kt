@@ -470,12 +470,22 @@ fun routeDoneNote(info: RouteInfo): String {
     return stringResource(Res.string.route_done_note, byArea)
 }
 
+/**
+ * The one "3 h 10 min" for every screen, in the language of the app (no-break spaces from the
+ * strings): a function from whole minutes, usable in callbacks outside composition.
+ */
 @Composable
-fun durationText(seconds: Double): String {
-    val total = (seconds / 60).roundToInt()
-    return if (total < 60) stringResource(Res.string.ride_duration_min, "$total")
-    else stringResource(Res.string.ride_duration, "${total / 60}", (total % 60).toString().padStart(2, '0'))
+fun durationFormatter(): (Int) -> String {
+    val minutesOnly = stringResource(Res.string.ride_duration_min, "\u0001")
+    val hoursAndMinutes = stringResource(Res.string.ride_duration, "\u0001", "\u0002")
+    return { total ->
+        if (total < 60) minutesOnly.replace("\u0001", "$total")
+        else hoursAndMinutes.replace("\u0001", "${total / 60}").replace("\u0002", (total % 60).toString().padStart(2, '0'))
+    }
 }
+
+@Composable
+fun durationText(seconds: Double): String = durationFormatter()((seconds / 60).roundToInt())
 
 @Composable
 internal fun failureText(state: RouteState.Failed): String = when (state.error) {

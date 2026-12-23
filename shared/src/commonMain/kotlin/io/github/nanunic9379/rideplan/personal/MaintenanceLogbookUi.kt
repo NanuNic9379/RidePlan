@@ -176,21 +176,14 @@ private fun shortDate(millis: Long): String {
     return "$d ${monthShort(m)}"
 }
 
-/** 18420 as "18.420" or "18,420": the thousands separator of the app language (only for the logbook). */
-private fun grouped(n: Long): String {
-    val sep = if (decimalComma()) '.' else ','
-    val digits = n.toString()
-    return digits.reversed().chunked(3).joinToString(sep.toString()).reversed()
-}
-
 /** An odometer reading in the chosen unit with thousands separators and the unit: "18.420 km". */
 @Composable
 private fun odometerText(km: Int): String {
     val units = LocalUnits.current
-    return "${grouped(units.of(km.toDouble()).roundToInt().toLong())} ${units.symbol}"
+    return "${groupedText(units.of(km.toDouble()).roundToInt().toLong())}\u00A0${units.symbol}"
 }
 
-private fun costText(cost: Double): String = "€ " + decimalText(cost)
+private fun costText(cost: Double): String = formatMoney(cost)
 
 /** One choice chip: filled with the accent when selected, outlined otherwise; 48 dp to touch, 36 dp drawn. */
 @Composable
@@ -487,7 +480,7 @@ fun LogbookFormPage(store: ProfileStore, rides: RideScreenState, bikeId: String,
                 val today = civilDate(at) == civilDate(now)
                 val dateShown = if (today) stringResource(Res.string.logbook_today, shortDate(at)) else dateText(at)
                 InfoTile(stringResource(Res.string.logbook_when), dateShown, Modifier.weight(1f)) { pickDate = true }
-                InfoTile(stringResource(Res.string.logbook_km), if (km.isEmpty()) "–" else "${grouped(km.toLongOrNull() ?: 0L)} ${units.symbol}", Modifier.weight(1f), error = kmValue == null) { editKm = true }
+                InfoTile(stringResource(Res.string.logbook_km), if (km.isEmpty()) "–" else "${groupedText(km.toLongOrNull() ?: 0L)}\u00A0${units.symbol}", Modifier.weight(1f), error = kmValue == null) { editKm = true }
             }
             Text(stringResource(Res.string.logbook_who), style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

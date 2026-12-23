@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.personal.distanceNumber
 import io.github.nanunic9379.rideplan.personal.distanceText
+import io.github.nanunic9379.rideplan.personal.formatMoney
 import io.github.nanunic9379.rideplan.personal.distanceUnit
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.Engine
@@ -159,9 +160,8 @@ private fun warnColors(): GoodColors =
 @Composable
 internal fun priceText(perLitre: Double): String = Measures.number(perLitre, 3, decimalComma())
 
-/** "1,20 €": an amount of money. */
-@Composable
-internal fun moneyText(eur: Double): String = Measures.number(eur, 2, decimalComma()) + " €"
+/** "1,20 €" or "€1.20": an amount of money. */
+internal fun moneyText(eur: Double): String = formatMoney(eur)
 
 /** The name of a priced station: the OSM name, the OSM brand, or the registry brand. */
 @Composable
@@ -358,7 +358,7 @@ internal fun FuelPriceDetail(p: PricedStation, average: Double?, isCheapest: Boo
         if (average != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(Res.string.cheap_fuel_area_average), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                Text(priceText(average) + " €/L", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                Text(priceText(average) + "\u00A0€/L", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
             }
         }
         if (onAdd != null) {

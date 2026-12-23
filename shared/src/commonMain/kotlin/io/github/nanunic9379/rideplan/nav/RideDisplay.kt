@@ -464,6 +464,7 @@ internal fun GpsLostPill(session: NavigationSession, snapshot: CockpitSnapshot, 
     val age = session.fixAgeMs() ?: return
     // The snapshot ticks once a second (five with the saver), which also re-evaluates this.
     if (snapshot.atMs == 0L || age <= CockpitRegistry.GPS_MAX_AGE_MS) {
+        // "GPS" is the same abbreviation in every language of the app, so it stays a literal.
         StatusPill("GPS", modifier, dot = Color(0xFF7BD88F))
         return
     }
@@ -1000,7 +1001,7 @@ fun RideMusicBubble(
                     colors = ButtonDefaults.outlinedButtonColors(containerColor = RideInk.Button, contentColor = Color.White),
                     border = BorderStroke(2.dp, RideInk.Line),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                ) { Text("⏭", Modifier.semantics { contentDescription = nextLabel }, style = MaterialTheme.typography.titleLarge) }
+                ) { Icon(AppIcons.Next, contentDescription = nextLabel, modifier = Modifier.size(32.dp)) }
             }
         }
     }

@@ -69,9 +69,9 @@ class WidgetModelTest {
     @Test
     fun `values come out in the language of the phone`() {
         val shown = all(build(WidgetConfig.of(WidgetPreset.LAST_RIDE), sample))
-        assertTrue(shown.toString(), shown.containsAll(listOf("86.2 km", "2 h 05", "212 km")))
+        assertTrue(shown.toString(), shown.containsAll(listOf("86.2 km", "2 h 05", "212\u00A0km")))
         val bike = all(build(WidgetConfig.of(WidgetPreset.BIKE), sample))
-        assertTrue(bike.toString(), bike.containsAll(listOf("~12480 km", "~520 km")))
+        assertTrue(bike.toString(), bike.containsAll(listOf("~12480\u00A0km", "~520\u00A0km")))
     }
 
     @Test
@@ -189,7 +189,7 @@ class WidgetModelTest {
     @Test
     fun `the fuel preset shows range litres cost and the refuel verdict`() {
         val shown = all(build(WidgetConfig.of(WidgetPreset.FUEL), sample))
-        assertTrue(shown.toString(), shown.containsAll(listOf("~252 km", "~7.7 L", "~€ 14", "Not needed")))
+        assertTrue(shown.toString(), shown.containsAll(listOf("~252\u00A0km", "~7.7 L", "~€ 14", "Not needed")))
         val long = sample.copy(nextRide = sample.nextRide!!.copy(km = 400.0))
         assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), long)).contains("Needed"))
         assertEquals("Fuel · Moto Guzzi V7", header(build(WidgetConfig.of(WidgetPreset.FUEL), sample)).context)
@@ -204,13 +204,13 @@ class WidgetModelTest {
         val noPrice = sample.copy(nextRide = sample.nextRide!!.copy(cost = null))
         assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), noPrice)).containsAll(listOf("~7.7 L", "No price")))
         val noRide = sample.copy(nextRide = null)
-        assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), noRide)).containsAll(listOf("~252 km", "No ride")))
+        assertTrue(all(build(WidgetConfig.of(WidgetPreset.FUEL), noRide)).containsAll(listOf("~252\u00A0km", "No ride")))
     }
 
     @Test
     fun `km since refuel shows the saved count or says there is none`() {
         val config = WidgetConfig(preset = "custom", slots = listOf("km_since_refuel"))
-        assertTrue(all(build(config, sample, size = WidgetSize.S4X1)).contains("~112 km"))
+        assertTrue(all(build(config, sample, size = WidgetSize.S4X1)).contains("~112\u00A0km"))
         val none = sample.copy(bike = sample.bike!!.copy(kmSinceRefuel = null))
         assertTrue(all(build(config, none, size = WidgetSize.S4X1)).contains("No refuel yet"))
     }

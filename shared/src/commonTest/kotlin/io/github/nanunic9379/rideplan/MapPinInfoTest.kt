@@ -22,10 +22,10 @@ class MapPinInfoTest {
 
     @Test fun shortDistanceInMetres() {
         // About 450 m north.
-        assertEquals("450 m", MapPinInfo.distanceText(LatLon(45.0, 9.0), LatLon(45.00405, 9.0), Units.KM, false))
+        assertEquals("450\u00A0m", MapPinInfo.distanceText(LatLon(45.0, 9.0), LatLon(45.00405, 9.0), Units.KM, false))
     }
 
     @Test fun longDistanceInKm() {
-        assertEquals("111 km", MapPinInfo.distanceText(LatLon(45.0, 9.0), LatLon(46.0, 9.0), Units.KM, false))
+        assertEquals("111\u00A0km", MapPinInfo.distanceText(LatLon(45.0, 9.0), LatLon(46.0, 9.0), Units.KM, false))
     }
 }

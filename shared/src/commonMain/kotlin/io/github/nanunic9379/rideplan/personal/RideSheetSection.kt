@@ -98,6 +98,7 @@ import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
+import io.github.nanunic9379.rideplan.route.durationFormatter
 import io.github.nanunic9379.rideplan.ui.largeText
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -320,13 +321,14 @@ private fun sheetLabels(): RideSheet.Labels {
     val unpaved = stringResource(Res.string.sheet_unpaved, "\u0001", "\u0002")
     val avoiding = stringResource(Res.string.closure_avoiding, "\u0001")
     val distanceUnit = distanceUnit()
+    val duration = durationFormatter()
     val units = LocalUnits.current
     val km = { k: Double -> formatKm(units.of(k)) }
     val h24 = is24HourClock()
     return RideSheet.Labels(
         title = { v -> v?.let { "v$it" }.orEmpty() },
         distance = { k -> km(k) + " " + distanceUnit },
-        duration = { s -> durationTextPlain(s) },
+        duration = { s -> duration((s / 60).toLong().toInt()) },
         totals = { r, t -> totals.replace("\u0001", r).replace("\u0002", t) },
         purpose = { purposes.getValue(it) },
         pause = { m -> pause.replace("999", m.toString()) },
@@ -343,14 +345,6 @@ private fun sheetLabels(): RideSheet.Labels {
         avoiding = { road -> avoiding.replace("\u0001", road) },
         unnamedRoad = stringResource(Res.string.closure_unnamed),
     )
-}
-
-/** "3 h 10 min" outside composition: hours and minutes read the same in every language of the app. */
-private fun durationTextPlain(seconds: Double): String {
-    val total = (seconds / 60).toLong()
-    val h = total / 60
-    val m = total % 60
-    return if (h > 0) "$h h ${m.toString().padStart(2, '0')} min" else "$m min"
 }
 
 /** What the group does at a stop (#10): purpose, time, pause and a short note. */

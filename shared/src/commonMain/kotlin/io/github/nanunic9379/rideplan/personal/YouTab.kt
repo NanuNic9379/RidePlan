@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.resources.profile_color_option
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -318,13 +319,14 @@ fun EditProfilePage(store: ProfileStore, rides: RideScreenState, pickPicture: (s
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             AvatarColors.forEachIndexed { i, c ->
                 val selected = p.color == i
+                val colorLabel = stringResource(Res.string.profile_color_option, i + 1, AvatarColors.size)
                 Box(
                     Modifier
                         .size(Touch.Min)
                         .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
                         .padding(4.dp)
                         .background(c, CircleShape)
-                        .semantics { contentDescription = "${i + 1}" }
+                        .semantics { contentDescription = colorLabel }
                         .selectable(selected = selected, role = Role.RadioButton) {
                             store.update { it.copy(profile = it.profile.copy(color = i)) }
                         },

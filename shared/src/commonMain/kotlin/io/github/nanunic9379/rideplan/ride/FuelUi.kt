@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.input.KeyboardType
+import io.github.nanunic9379.rideplan.personal.formatMoney
 import io.github.nanunic9379.rideplan.personal.LocalFuelUnits
 import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.profile.Engine
@@ -218,7 +219,7 @@ private fun FuelEstimateRow(line: List<LatLon>, km: Double, bike: Bike?, cost: F
         if (estimate == null) {
             Text(stringResource(Res.string.fuel_estimate_no_data), style = MaterialTheme.typography.bodyMedium, color = muted)
         } else {
-            val amount = Measures.number(fuel.tankFromLitres(estimate.litres), 1, comma) + " " + fuel.tankSymbol
+            val amount = Measures.number(fuel.tankFromLitres(estimate.litres), 1, comma) + "\u00A0" + fuel.tankSymbol
             Text(
                 if (estimate.cost != null) stringResource(Res.string.fuel_estimate_cost, amount, Measures.number(estimate.cost, 2, comma))
                 else stringResource(Res.string.fuel_estimate, amount),
@@ -247,7 +248,7 @@ private fun FuelEstimateRow(line: List<LatLon>, km: Double, bike: Bike?, cost: F
             Text(
                 stringResource(
                     Res.string.fuel_price_auto,
-                    "€ " + Measures.number(average.perLitre * perUnit, 2, comma),
+                    formatMoney(average.perLitre * perUnit),
                     fuel.tankSymbol,
                     priceDateText(average.date),
                 ),

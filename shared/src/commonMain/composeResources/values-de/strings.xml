@@ -43,7 +43,7 @@
     <string name="ok">OK</string>
     <string name="close">Schließen</string>
     <string name="ride_default_name">Importierte Tour</string>
-    <string name="ride_km">%1$s km</string>
+    <string name="ride_km">%1$s km</string>
     <string name="ride_km_straight">%1$s Luftlinienentfernung</string>
     <string name="ride_source_gpx">aus GPX</string>
     <string name="ride_source_kml">aus KML</string>
@@ -91,8 +91,8 @@
     <string name="update_err_aborted">Installation abgebrochen.</string>
     <string name="update_err_signature">Die installierte Version ist anders signiert (z. B. ein Test-Build). Deinstalliere sie und installiere die APK manuell von der Release-Seite.</string>
     <string name="update_err_other">Unbekannter Fehler.</string>
-    <string name="ride_duration">%1$s Std. %2$s Min.</string>
-    <string name="ride_duration_min">%1$s Min.</string>
+    <string name="ride_duration">%1$s Std. %2$s Min.</string>
+    <string name="ride_duration_min">%1$s Min.</string>
     <string name="route_checking">Suche Straßendaten…</string>
     <string name="route_needs_data">Für echte Straßen braucht RidePlan die Straßendaten für %1$s (%2$s). Einmal herunterladen, danach geht es auch offline. Besser im WLAN.</string>
     <string name="route_download">Herunterladen</string>
@@ -104,7 +104,7 @@
     <string name="route_missing_countries">Noch nicht abgedeckt: %1$s. RidePlan hat dort keine Straßendaten, deshalb bleibt die Tour als gerade Linie gezeichnet.</string>
     <string name="route_missing_between">Alle Stopps haben Straßendaten, aber der Weg dazwischen führt durch %1$s, noch nicht abgedeckt: Die Tour bleibt als gerade Linie gezeichnet.</string>
     <string name="route_outside_stop_n">Stopp %1$d</string>
-    <string name="route_areas_title">Diese Fahrt braucht %1$d Gebiete mit Straßendaten:</string>
+    <string name="route_areas_title">Diese Fahrt braucht %1$d Gebiete mit Straßendaten:</string>
     <string name="route_areas_total">Gesamt</string>
     <string name="route_area_on_phone">schon auf dem Telefon</string>
     <string name="route_area_no_space">Nicht genug freier Speicher: etwa %1$s nötig plus %2$s Reserve, %3$s frei. Gib etwas Speicher frei und versuche es erneut.</string>
@@ -127,7 +127,7 @@
     <string name="route_stop_stop">Halt: %1$s</string>
     <string name="route_stop_pass">Durchfahren: %1$s</string>
     <string name="stop_edit_hint">Lange auf die Karte drücken, um einen Halt hinzuzufügen. Einen Halt ziehen, um ihn zu verschieben, antippen, um ihn zu entfernen oder die Reihenfolge zu ändern.</string>
-    <string name="stop_edit_title">Halt %1$d von %2$d</string>
+    <string name="stop_edit_title">Halt %1$d von %2$d</string>
     <string name="stop_edit_earlier">Früher</string>
     <string name="stop_edit_later">Später</string>
     <string name="stop_edit_remove">Entfernen</string>
@@ -145,12 +145,12 @@
     <string name="region_it_centro">Mittelitalien</string>
     <string name="region_it_sud">Süditalien</string>
     <string name="region_around_ride">dieses Gebiet</string>
-    <string name="region_around_ride_many">diese %1$d Gebiete</string>
+    <string name="region_around_ride_many">diese %1$d Gebiete</string>
     <string name="region_it_calabria_sicilia">Kalabrien und Sizilien</string>
     <string name="region_it_sardegna">Sardinien</string>
     <plurals name="ride_stops">
-        <item quantity="one">%1$d Stopp</item>
-        <item quantity="other">%1$d Stopps</item>
+        <item quantity="one">%1$d Stopp</item>
+        <item quantity="other">%1$d Stopps</item>
     </plurals>
     <!-- Home screen and profile (#41) -->
     <string name="home_paste_link">Link einfügen</string>
@@ -217,9 +217,9 @@
     <string name="backup_wrong_password">Falsches Passwort oder beschädigte Datei.</string>
     <string name="share_hide_zones">Meine Privatzonen ausblenden (%1$d)</string>
     <string name="share_no_zones">Tipp: Füge dein Zuhause im Profil als Privatzone hinzu, dann wird es aus jeder geteilten Tour ausgeblendet.</string>
-    <string name="share_preview_summary">Was das Handy verlässt: %1$s, %2$d Stopps</string>
+    <string name="share_preview_summary">Was das Handy verlässt: %1$s, %2$d Stopps</string>
     <string name="share_preview_moved">Start um %1$s verschoben, Ziel um %2$s</string>
-    <string name="share_preview_hidden">%1$d Stopps ausgeblendet</string>
+    <string name="share_preview_hidden">%1$d Stopps ausgeblendet</string>
     <string name="share_preview_plan_hidden">Der Zuschnitt der Privatzonen blendet den Plan eines Stopps aus.</string>
     <string name="share_preview_empty">Die ganze Tour liegt in deinen Privatzonen: Es gibt nichts zu teilen.</string>
     <string name="zones_title">Privatzonen</string>
@@ -227,10 +227,10 @@
     <string name="zones_empty">Noch keine Privatzonen: Geteilte Touren können zeigen, wo du wohnst.</string>
     <string name="zones_add">Privatzone hinzufügen</string>
     <string name="zones_delete">Löschen</string>
-    <string name="zones_radius">%1$d m</string>
+    <string name="zones_radius">%1$d m</string>
     <string name="zones_suggested">Wo deine Touren beginnen oder enden:</string>
-    <string name="zones_candidate">Start oder Ziel von „%1$s“ (%2$d Touren)</string>
-    <string name="zones_candidate_unnamed">Start oder Ziel einer Tour (%1$d Touren)</string>
+    <string name="zones_candidate">Start oder Ziel von „%1$s“ (%2$d Touren)</string>
+    <string name="zones_candidate_unnamed">Start oder Ziel einer Tour (%1$d Touren)</string>
     <string name="zones_other_place">Ein anderer Ort</string>
     <string name="zones_coords">Koordinaten (Breite, Länge)</string>
     <string name="zones_coords_help">Halte den Ort in einer Karten-App gedrückt und kopiere die Koordinaten.</string>
@@ -294,7 +294,7 @@
     <string name="date_medium">%1$d. %2$s %3$d</string>
     <string name="months_short">Jan.|Feb.|März|Apr.|Mai|Juni|Juli|Aug.|Sep.|Okt.|Nov.|Dez.</string>
     <string name="months_long">Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember</string>
-    <string name="ride_mi">%1$s mi</string>
+    <string name="ride_mi">%1$s mi</string>
     <string name="chip_todo">Geplant</string>
     <string name="chip_done">Gefahren</string>
     <string name="chip_favourites">Favoriten</string>
@@ -395,7 +395,7 @@
     <string name="bike_layout_v">V</string>
     <string name="bike_layout_boxer">Boxer</string>
     <string name="bike_unknown">Weiß nicht</string>
-    <string name="bike_cylinders_short">%1$d Zyl.</string>
+    <string name="bike_cylinders_short">%1$d Zyl.</string>
     <string name="bike_inline_short">Reihen-%1$d</string>
     <string name="bike_v_short">V%1$d</string>
     <string name="bike_boxer_short">Boxer %1$d</string>
@@ -565,52 +565,52 @@
     <string name="soon_friends">Freunde und Gruppen</string>
     <string name="soon_friends_text">Wo die anderen während der Tour sind</string>
     <plurals name="rides_hidden_by_filter">
-        <item quantity="one">%1$d Tour durch den Filter ausgeblendet</item>
-        <item quantity="other">%1$d Touren durch den Filter ausgeblendet</item>
+        <item quantity="one">%1$d Tour durch den Filter ausgeblendet</item>
+        <item quantity="other">%1$d Touren durch den Filter ausgeblendet</item>
     </plurals>
     <plurals name="filter_show">
-        <item quantity="one">%1$d Tour anzeigen</item>
-        <item quantity="other">%1$d Touren anzeigen</item>
+        <item quantity="one">%1$d Tour anzeigen</item>
+        <item quantity="other">%1$d Touren anzeigen</item>
     </plurals>
     <plurals name="detail_done_times">
         <item quantity="one">%1$d-mal gefahren</item>
         <item quantity="other">%1$d-mal gefahren</item>
     </plurals>
     <plurals name="garage_count">
-        <item quantity="one">%1$d Motorrad</item>
-        <item quantity="other">%1$d Motorräder</item>
+        <item quantity="one">%1$d Motorrad</item>
+        <item quantity="other">%1$d Motorräder</item>
     </plurals>
     <plurals name="outings_count">
-        <item quantity="one">%1$d Ausfahrt</item>
-        <item quantity="other">%1$d Ausfahrten</item>
+        <item quantity="one">%1$d Ausfahrt</item>
+        <item quantity="other">%1$d Ausfahrten</item>
     </plurals>
     <plurals name="zones_count">
-        <item quantity="one">%1$d Zone</item>
-        <item quantity="other">%1$d Zonen</item>
+        <item quantity="one">%1$d Zone</item>
+        <item quantity="other">%1$d Zonen</item>
     </plurals>
     <plurals name="log_total">
-        <item quantity="one">%1$d Ausfahrt · %2$s insgesamt</item>
-        <item quantity="other">%1$d Ausfahrten · %2$s insgesamt</item>
+        <item quantity="one">%1$d Ausfahrt · %2$s insgesamt</item>
+        <item quantity="other">%1$d Ausfahrten · %2$s insgesamt</item>
     </plurals>
     <plurals name="export_sub">
-        <item quantity="one">Eine .zip-Datei mit %1$d GPX, für andere Apps oder das Navi</item>
-        <item quantity="other">Eine .zip-Datei mit %1$d GPX, für andere Apps oder das Navi</item>
+        <item quantity="one">Eine .zip-Datei mit %1$d GPX, für andere Apps oder das Navi</item>
+        <item quantity="other">Eine .zip-Datei mit %1$d GPX, für andere Apps oder das Navi</item>
     </plurals>
     <plurals name="wipe_rides">
-        <item quantity="one">%1$d Tour und %2$d Notizen</item>
-        <item quantity="other">%1$d Touren und %2$d Notizen</item>
+        <item quantity="one">%1$d Tour und %2$d Notizen</item>
+        <item quantity="other">%1$d Touren und %2$d Notizen</item>
     </plurals>
     <plurals name="wipe_outings">
-        <item quantity="one">%1$d Ausfahrt im Fahrtenbuch</item>
-        <item quantity="other">%1$d Ausfahrten im Fahrtenbuch</item>
+        <item quantity="one">%1$d Ausfahrt im Fahrtenbuch</item>
+        <item quantity="other">%1$d Ausfahrten im Fahrtenbuch</item>
     </plurals>
     <plurals name="wipe_bikes">
-        <item quantity="one">%1$d Motorrad in der Garage</item>
-        <item quantity="other">%1$d Motorräder in der Garage</item>
+        <item quantity="one">%1$d Motorrad in der Garage</item>
+        <item quantity="other">%1$d Motorräder in der Garage</item>
     </plurals>
     <plurals name="wipe_zones">
-        <item quantity="one">%1$d private Zone und das Profil</item>
-        <item quantity="other">%1$d private Zonen und das Profil</item>
+        <item quantity="one">%1$d private Zone und das Profil</item>
+        <item quantity="other">%1$d private Zonen und das Profil</item>
     </plurals>
     <string name="update_check_now">Nach Updates suchen</string>
     <string name="update_checking">Wird geprüft…</string>
@@ -702,7 +702,7 @@
     <string name="day_title">Tag %1$d</string>
     <string name="day_on_road">unterwegs bei %1$s</string>
     <string name="day_time_estimate">~%1$s</string>
-    <string name="day_share">Tag %1$d als GPX teilen</string>
+    <string name="day_share">Tag %1$d als GPX teilen</string>
     <string name="days_share_all">Jeden Tag als GPX teilen</string>
     <string name="fuel_title">Kraftstoff</string>
     <string name="fuel_estimate">Etwa %1$s Kraftstoff</string>
@@ -724,7 +724,7 @@
     <string name="fuel_refuel_here">Hier tanken</string>
     <plurals name="fuel_show">
         <item quantity="one">1 Tankstelle an der Tour anzeigen</item>
-        <item quantity="other">%1$d Tankstellen an der Tour anzeigen</item>
+        <item quantity="other">%1$d Tankstellen an der Tour anzeigen</item>
     </plurals>
     <string name="sheet_title">Tourblatt</string>
     <string name="sheet_hint">Tippe auf einen Halt für Treffpunkt, Tanken oder Mittagessen, Uhrzeit und Pausendauer.</string>
@@ -737,7 +737,7 @@
     <string name="sheet_finish">Ankunft gegen %1$s</string>
     <string name="sheet_rough">Zeiten bei %1$s geschätzt: öffne die Tour auf der Karte, um die Route zu berechnen.</string>
     <string name="sheet_late">zu spät</string>
-    <string name="sheet_pause">%1$d Min. Pause</string>
+    <string name="sheet_pause">%1$d Min. Pause</string>
     <string name="sheet_private">Privater Ort</string>
     <string name="sheet_updated_note">Geändert: %1$s</string>
     <string name="sheet_toll">Mautstraßen %1$s</string>
@@ -763,9 +763,9 @@
     <string name="weather_rain">Regen %1$d%</string>
     <string name="weather_turn_off">Wetter ausschalten</string>
     <string name="weather_updated_now">Gerade aktualisiert</string>
-    <string name="weather_updated_min">Vor %1$d Min. aktualisiert</string>
-    <string name="weather_updated_hours">Vor %1$d Std. aktualisiert</string>
-    <string name="weather_updated_days">Vor %1$d T. aktualisiert</string>
+    <string name="weather_updated_min">Vor %1$d Min. aktualisiert</string>
+    <string name="weather_updated_hours">Vor %1$d Std. aktualisiert</string>
+    <string name="weather_updated_days">Vor %1$d T. aktualisiert</string>
     <string name="weather_sum_dry">Trocken, %1$s</string>
     <string name="weather_sum_rain">Regen wahrscheinlich bei %1$s</string>
     <string name="weather_sum_wind">Wind bis %1$s</string>
@@ -797,22 +797,22 @@
     <string name="plan_note">Notiz für die Gruppe</string>
     <string name="plan_save">Speichern</string>
     <string name="plan_clear">Plan entfernen</string>
-    <string name="update_title">Aktualisiert von v%1$d auf v%2$d</string>
+    <string name="update_title">Aktualisiert von v%1$d auf v%2$d</string>
     <string name="update_added">Neue Halte: %1$s</string>
     <string name="update_removed">Entfernte Halte: %1$s</string>
-    <string name="update_replanned">Plan bei %1$d Halten geändert</string>
+    <string name="update_replanned">Plan bei %1$d Halten geändert</string>
     <string name="update_unnamed">Punkt auf der Karte</string>
     <string name="update_ok">Verstanden</string>
     <string name="tag_updated">Aktualisiert</string>
     <string name="setting_updated_badge">Abzeichen “Aktualisiert” anzeigen</string>
     <string name="setting_updated_badge_sub">Bei Touren mit neuer Version, bis du “Verstanden” tippst</string>
-    <string name="update_snack">Tour auf v%1$d aktualisiert</string>
+    <string name="update_snack">Tour auf v%1$d aktualisiert</string>
     <string name="country_warnings_title">Länder auf dieser Tour</string>
     <string name="country_note_vignette">Autobahnvignette Pflicht, auch für Motorräder</string>
     <string name="country_note_vignette_unclear">Autobahnvignette: prüfen, ob Motorräder eine brauchen</string>
     <string name="country_note_toll_motorways">Maut auf den meisten Autobahnen</string>
     <string name="country_note_toll_some">Maut auf einigen Straßen, Brücken oder Tunneln</string>
-    <string name="country_note_min_cc">Autobahn verboten unter %1$d cm³</string>
+    <string name="country_note_min_cc">Autobahn verboten unter %1$d cm³</string>
     <string name="country_note_min_speed">Autobahn nur für Fahrzeuge schneller als %1$s</string>
     <string name="country_note_bike_motorways">Autobahnen gemieden: Dieses Land sperrt sie für dein Motorrad</string>
     <string name="country_rules_unchecked">Regeln Stand %1$s, noch nicht von einer Person geprüft: vor der Abfahrt bestätigen.</string>
@@ -896,14 +896,14 @@
     <string name="nostr_add_relay">Relay hinzufügen</string>
     <string name="nostr_relay_invalid">Nutze eine Adresse wie wss://relay.example.org (höchstens 8 Relays)</string>
     <string name="nostr_publish_relay_list">Relay-Liste ver?ffentlichen</string>
-    <string name="nostr_relay_list_published">Relay-Liste ver?ffentlicht: %1$d von %2$d Relays haben sie angenommen</string>
+    <string name="nostr_relay_list_published">Relay-Liste ver?ffentlicht: %1$d von %2$d Relays haben sie angenommen</string>
     <string name="nostr_relays_reset">Standard-Relays wiederherstellen</string>
     <string name="nostr_follow_title">Einer Tour folgen</string>
     <string name="nostr_follow_hint">Füge die RidePlan-Adresse ein, die mit nostr:naddr beginnt und von der Person geteilt wurde, die die Tour veröffentlicht hat.</string>
     <string name="nostr_follow">Tour holen</string>
     <string name="nostr_checking">Frage die Relays…</string>
     <string name="nostr_open_ride">Tour öffnen</string>
-    <string name="nostr_updated">Version %1$d erhalten</string>
+    <string name="nostr_updated">Version %1$d erhalten</string>
     <string name="nostr_up_to_date">Du hast die neueste Version (v%1$d)</string>
     <string name="nostr_no_answer">Kein Relay hat geantwortet. Die zuletzt erhaltene Version bleibt.</string>
     <string name="nostr_not_found">Die Relays haben diese Tour nicht, oder ihre Signatur ist ungültig.</string>
@@ -911,7 +911,7 @@
     <string name="nostr_section">Nostr</string>
     <string name="nostr_followed_from">Von %1$s · v%2$d · geprüft %3$s</string>
     <string name="nostr_check">Nach neuer Version suchen</string>
-    <string name="nostr_published_on">v%1$d veröffentlicht am %2$s auf %3$d Relays</string>
+    <string name="nostr_published_on">v%1$d veröffentlicht am %2$s auf %3$d Relays</string>
     <string name="nostr_publish">Veröffentlichen</string>
     <string name="nostr_publish_again">Diese Version veröffentlichen</string>
     <string name="nostr_share_address">Nostr-Adresse senden</string>
@@ -919,10 +919,10 @@
     <string name="nostr_unpublish_title">Diese Tour von Nostr entfernen?</string>
     <string name="nostr_unpublish_text">RidePlan bittet die Relays, sie zu löschen. Das ist nur eine Anfrage: Relays und andere Clients können Kopien behalten, die Tour kann also irgendwo sichtbar bleiben. Hier wird sie als nicht veröffentlicht markiert.</string>
     <string name="nostr_unpublish_confirm">Entfernen</string>
-    <string name="nostr_unpublished">Entfernung angefragt: %1$d von %2$d Relays haben die Anfrage angenommen. Anderswo können Kopien bleiben.</string>
+    <string name="nostr_unpublished">Entfernung angefragt: %1$d von %2$d Relays haben die Anfrage angenommen. Anderswo können Kopien bleiben.</string>
     <string name="nostr_unpublish_err_cancelled">Nicht signiert: die Tour bleibt als veröffentlicht markiert.</string>
     <string name="nostr_unpublish_err_nobody">Kein Relay hat die Entfernungsanfrage angenommen. Die Tour bleibt als veröffentlicht markiert: Verbindung prüfen und erneut versuchen.</string>
-    <string name="nostr_published">Veröffentlicht: %1$d von %2$d Relays haben sie angenommen</string>
+    <string name="nostr_published">Veröffentlicht: %1$d von %2$d Relays haben sie angenommen</string>
     <string name="nostr_summary">Eine Zeile für andere Fahrer (optional)</string>
     <string name="nostr_publishing">Veröffentliche…</string>
     <string name="nostr_err_no_signer">Verbinde eine Signier-App unter Einstellungen, Auf Nostr veröffentlichen.</string>
@@ -974,7 +974,7 @@
     <string name="now_playing_controls_show">Mediensteuerung anzeigen</string>
     <string name="now_playing_controls_reduce">Mediensteuerung einklappen</string>
     <string name="nav_camera">Blitzer in %1$s</string>
-    <string name="nav_warnings_more">%1$d weitere Warnungen: tippen für die nächste</string>
+    <string name="nav_warnings_more">%1$d weitere Warnungen: tippen für die nächste</string>
     <string name="nav_say_camera">Blitzer voraus</string>
     <string name="nav_say_camera_limit">Blitzer voraus, Limit %1$d</string>
     <string name="nav_ztl">Mögliche ZTL in %1$s: Beachte die Schilder</string>
@@ -987,11 +987,11 @@
     <string name="nav_say_average_speed_end">Ende der Abschnittskontrolle.</string>
     <string name="speed_camera_marker_title">Fester Blitzer</string>
     <string name="speed_camera_marker_details">In OpenStreetMap erfasster fester Blitzer. Die Kartendaten können unvollständig oder veraltet sein.</string>
-    <string name="speed_camera_limit">Erfasstes Tempolimit: %1$d km/h</string>
+    <string name="speed_camera_limit">Erfasstes Tempolimit: %1$d km/h</string>
     <string name="speed_camera_direction">Richtungs-Tag aus OpenStreetMap: %1$s</string>
     <plurals name="cameras_on_ride">
-        <item quantity="one">%1$d fester Blitzer auf dieser Tour, aus OpenStreetMap.</item>
-        <item quantity="other">%1$d feste Blitzer auf dieser Tour, aus OpenStreetMap.</item>
+        <item quantity="one">%1$d fester Blitzer auf dieser Tour, aus OpenStreetMap.</item>
+        <item quantity="other">%1$d feste Blitzer auf dieser Tour, aus OpenStreetMap.</item>
     </plurals>
     <string name="route_unpaved_avoid">Meiden</string>
     <string name="route_unpaved_allow">Erlauben</string>
@@ -1036,7 +1036,7 @@
     <string name="licences_data">Daten</string>
     <string name="photo_spots_title">Fotopunkte</string>
     <string name="photo_spots_manage">Fotopunkte verwalten</string>
-    <string name="photo_spots_count">%1$d gespeicherte Orte</string>
+    <string name="photo_spots_count">%1$d gespeicherte Orte</string>
     <string name="photo_spots_help">Sag als Fotograf, wo du bist, oder speichere einen Ort mit Foto. Die Punkte bleiben auf diesem Gerät, bis du einen veröffentlichst.</string>
     <string name="photo_spots_add">Ort auf der Karte auswählen</string>
     <string name="photo_spots_empty">Noch keine Fotopunkte gespeichert.</string>
@@ -1080,7 +1080,7 @@
     <string name="average_speed_warning_title">Warnungen vor Abschnittskontrolle</string>
     <string name="average_speed_warning_note">Am Anfang und Ende einer Tutor-Strecke in Italien, aus OpenStreetMap, mit dem Limit, wenn erfasst. Kartendaten können fehlen oder veraltet sein: Beachte immer die Schilder.</string>
     <string name="nav_hairpin_ahead">Enge Kehre voraus</string>
-    <string name="nav_hairpins_series">Mehrere enge Kehren auf den nächsten %1$s km</string>
+    <string name="nav_hairpins_series">Mehrere enge Kehren auf den nächsten %1$s km</string>
     <string name="whats_new_title">Neuigkeiten</string>
     <string name="whats_new_intro">Das sind die Neuerungen dieser Version.</string>
     <string name="whats_new_201_map_markers">Kartenelemente sind leichter zu unterscheiden: Jeder Typ hat jetzt eine eigene Markierung.</string>
@@ -1142,7 +1142,7 @@
     <string name="outing_export_gpx">GPX exportieren</string>
     <string name="outing_delete_track">Strecke löschen</string>
     <string name="outing_track_deleted">Aufgezeichnete Strecke gelöscht</string>
-    <string name="outing_track_size">%1$d Punkte, etwa %2$d kB. Bleibt nur auf diesem Telefon und in deinem Backup: wird nie geteilt.</string>
+    <string name="outing_track_size">%1$d Punkte, etwa %2$d kB. Bleibt nur auf diesem Telefon und in deinem Backup: wird nie geteilt.</string>
     <string name="outing_open_ride">Tour öffnen</string>
     <string name="outing_distance">Strecke</string>
     <string name="outing_moving">In Bewegung</string>
@@ -1153,7 +1153,7 @@
     <string name="outing_about">≈ %1$s</string>
     <string name="outing_stops">Stopps</string>
     <string name="outing_reached">Erreichte Stopps</string>
-    <string name="outing_reached_value">%1$d von %2$d</string>
+    <string name="outing_reached_value">%1$d von %2$d</string>
     <string name="lean_settings_toggle">Kurven und Schräglage aufzeichnen</string>
     <string name="lean_settings_text">Liest während der Navigation die Bewegungssensoren des Telefons, um die Schräglage in jeder Kurve zu schätzen.</string>
     <string name="lean_settings_note">Funktioniert nur, wenn das Telefon fest in einer Lenkerhalterung sitzt. Die Sensoren laufen nur während der Navigation; die Daten bleiben auf diesem Telefon.</string>
@@ -1179,7 +1179,7 @@
     <string name="lean_physics">Geforderte Schräglage</string>
     <string name="lean_mean">Mittlere Schräglage</string>
     <string name="lean_brake">Stärkstes Verlangsamen (aus GPS)</string>
-    <string name="lean_brake_value">%1$s m/s², %2$s</string>
+    <string name="lean_brake_value">%1$s m/s², %2$s</string>
     <string name="lean_before">%1$s s vor der Kurve</string>
     <string name="lean_inside">%1$s s in der Kurve</string>
     <string name="lean_trail">Verzögerung in Schräglage (aus GPS)</string>
@@ -1190,8 +1190,8 @@
     <string name="lean_reopen_never">Nicht vor dem Ende</string>
     <string name="lean_corrections">Schräglagenänderungen</string>
     <plurals name="lean_curves">
-        <item quantity="one">%1$d Kurve</item>
-        <item quantity="other">%1$d Kurven</item>
+        <item quantity="one">%1$d Kurve</item>
+        <item quantity="other">%1$d Kurven</item>
     </plurals>
     <string name="lean_no_sensors">Dieses Telefon hat kein Gyroskop: Die Schräglage lässt sich nicht schätzen.</string>
     <string name="lean_no_data">Die Sensoren haben bei dieser Ausfahrt keine Daten geliefert. Lass RidePlan während der Navigation mit eingeschaltetem Bildschirm offen: Manche Telefone pausieren die Sensoren bei ausgeschaltetem Bildschirm.</string>
@@ -1218,24 +1218,24 @@
     <string name="emergency_mode_sms">Nur SMS</string>
     <string name="emergency_mode_call">Nur Anruf</string>
     <string name="emergency_countdown">Zeit zum Antworten</string>
-    <string name="emergency_seconds">%1$d s</string>
+    <string name="emergency_seconds">%1$d s</string>
     <string name="emergency_note">Medizinische Notiz (optional)</string>
     <string name="emergency_note_hint">Blutgruppe, Allergien, Medikamente</string>
     <string name="emergency_note_text">Wird nur in der Nachricht nach einem Sturz gesendet.</string>
     <string name="emergency_unavailable">Dieses Telefon kann nicht selbst anrufen oder Nachrichten senden: Der Sturzalarm ist hier nicht verfügbar.</string>
     <string name="emergency_privacy">Nummern und Notiz bleiben auf diesem Telefon und in deinem Backup. Kein Server: Nachrichten und Anrufe gehen von deinem Telefon aus.</string>
     <string name="emergency_alert_title">Sturz erkannt</string>
-    <string name="emergency_alert_countdown">In %1$d s warne ich %2$s</string>
+    <string name="emergency_alert_countdown">In %1$d s warne ich %2$s</string>
     <string name="emergency_ok">Mir geht's gut</string>
     <string name="emergency_send_now">Jetzt warnen</string>
     <string name="emergency_call_112">112 anrufen</string>
     <string name="emergency_sent_title">Kontakte gewarnt</string>
-    <string name="emergency_sms_sent">Nachricht mit deiner Position an %1$d von %2$d gesendet.</string>
+    <string name="emergency_sms_sent">Nachricht mit deiner Position an %1$d von %2$d gesendet.</string>
     <string name="emergency_sms_failed">Die Nachricht konnte nicht gesendet werden.</string>
     <string name="emergency_calling">Ich rufe deine Kontakte der Reihe nach an, über die Bluetooth-Gegensprechanlage, falls verbunden, sonst mit Lautsprecher.</string>
     <string name="emergency_ok_after">Mir geht's gut: Bescheid geben</string>
     <string name="emergency_notice">Öffne RidePlan und tippe auf Mir geht's gut, wenn alles in Ordnung ist.</string>
-    <string name="emergency_say_countdown">Sturz erkannt. In %1$d Sekunden warne ich deine Kontakte. Tippe auf Mir geht's gut, um abzubrechen.</string>
+    <string name="emergency_say_countdown">Sturz erkannt. In %1$d Sekunden warne ich deine Kontakte. Tippe auf Mir geht's gut, um abzubrechen.</string>
     <string name="emergency_sms">RidePlan: Ich bin vielleicht mit dem Motorrad gestürzt und antworte nicht. Position: %1$s. Automatische Nachricht.</string>
     <string name="emergency_sms_no_place">RidePlan: Ich bin vielleicht mit dem Motorrad gestürzt und antworte nicht. Position unbekannt. Automatische Nachricht.</string>
     <string name="emergency_sms_note">Notiz: %1$s</string>
@@ -1267,8 +1267,8 @@
     <string name="voice_no_position">Ich warte noch auf GPS.</string>
     <string name="voice_no_permission">Das Mikrofon ist nicht erlaubt, deshalb funktionieren Sprachbefehle nicht.</string>
     <string name="voice_no_language">Auf dem Handy gibt es keine Spracherkennung für diese Sprache. Lade ihr Offline-Modell in Einstellungen, Sprachbefehle.</string>
-    <string name="voice_duration_min">%1$d Min.</string>
-    <string name="voice_duration_hours">%1$d Std. %2$d Min.</string>
+    <string name="voice_duration_min">%1$d Min.</string>
+    <string name="voice_duration_hours">%1$d Std. %2$d Min.</string>
     <string name="voice_button">Sprachbefehl</string>
     <string name="voice_listening">Ich höre zu…</string>
     <string name="voice_commands_title">Sprachbefehle</string>
@@ -1300,16 +1300,16 @@
     <string name="mapdata_cleanup_due">Wird beim nächsten Start entfernt</string>
     <string name="mapdata_cleanup_in_use">In Benutzung: bleibt erhalten</string>
     <plurals name="mapdata_cleanup_days">
-        <item quantity="one">%1$d Tag</item>
-        <item quantity="other">%1$d Tage</item>
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
     </plurals>
     <plurals name="mapdata_cleanup_note">
-        <item quantity="one">Beim Start entfernt RidePlan Straßendaten, die seit %1$d Tag nicht genutzt wurden. Entfernt werden nur Daten, die sich erneut herunterladen lassen: Touren, Einstellungen und andere Daten bleiben erhalten, ebenso alles, was die geöffnete oder navigierte Tour braucht.</item>
-        <item quantity="other">Beim Start entfernt RidePlan Straßendaten, die seit %1$d Tagen nicht genutzt wurden. Entfernt werden nur Daten, die sich erneut herunterladen lassen: Touren, Einstellungen und andere Daten bleiben erhalten, ebenso alles, was die geöffnete oder navigierte Tour braucht.</item>
+        <item quantity="one">Beim Start entfernt RidePlan Straßendaten, die seit %1$d Tag nicht genutzt wurden. Entfernt werden nur Daten, die sich erneut herunterladen lassen: Touren, Einstellungen und andere Daten bleiben erhalten, ebenso alles, was die geöffnete oder navigierte Tour braucht.</item>
+        <item quantity="other">Beim Start entfernt RidePlan Straßendaten, die seit %1$d Tagen nicht genutzt wurden. Entfernt werden nur Daten, die sich erneut herunterladen lassen: Touren, Einstellungen und andere Daten bleiben erhalten, ebenso alles, was die geöffnete oder navigierte Tour braucht.</item>
     </plurals>
     <plurals name="mapdata_unused_days">
-        <item quantity="one">Seit %1$d Tag ungenutzt</item>
-        <item quantity="other">Seit %1$d Tagen ungenutzt</item>
+        <item quantity="one">Seit %1$d Tag ungenutzt</item>
+        <item quantity="other">Seit %1$d Tagen ungenutzt</item>
     </plurals>
     <!-- Guided tour (#295) -->
     <string name="tour_open">Geführte Tour</string>
@@ -1317,7 +1317,7 @@
     <string name="tour_offer_text">Eine kurze Tour hebt die wichtigsten Schaltflächen hervor und zeigt, was RidePlan von deinen Ausfahrten aufzeichnet. Du kannst sie jetzt überspringen und später unter Einstellungen, Info und Updates finden.</string>
     <string name="tour_offer_start">Tour starten</string>
     <string name="tour_offer_later">Nicht jetzt</string>
-    <string name="tour_progress">Schritt %1$d von %2$d</string>
+    <string name="tour_progress">Schritt %1$d von %2$d</string>
     <string name="tour_next">Weiter</string>
     <string name="tour_back">Zurück</string>
     <string name="tour_skip">Überspringen</string>
@@ -1392,7 +1392,7 @@
     <string name="quality_limited">Eingeschränkt</string>
     <string name="quality_accuracy">Typische Genauigkeit</string>
     <string name="quality_accuracy_90">9 von 10 Positionen innerhalb</string>
-    <string name="quality_meters">±%1$d m</string>
+    <string name="quality_meters">±%1$d m</string>
     <string name="quality_no_accuracy">Das Handy hat keine Genauigkeit für seine Positionen geliefert.</string>
     <string name="quality_left_out">Verworfene Positionen</string>
     <string name="quality_gaps">Lücken ohne Position</string>
@@ -1416,12 +1416,12 @@
         <item quantity="other">%1$d-mal gefahren · %2$s</item>
     </plurals>
     <plurals name="stats_time_sub_some">
-        <item quantity="one">Zeit in Bewegung, aus der %1$d Tour, die bei der Navigation aufgezeichnet wurde.</item>
-        <item quantity="other">Zeit in Bewegung, aus den %1$d Touren, die bei der Navigation aufgezeichnet wurden.</item>
+        <item quantity="one">Zeit in Bewegung, aus der %1$d Tour, die bei der Navigation aufgezeichnet wurde.</item>
+        <item quantity="other">Zeit in Bewegung, aus den %1$d Touren, die bei der Navigation aufgezeichnet wurden.</item>
     </plurals>
     <plurals name="stats_bike_sub">
-        <item quantity="one">%1$d von %2$d Ausfahrt</item>
-        <item quantity="other">%1$d von %2$d Ausfahrten</item>
+        <item quantity="one">%1$d von %2$d Ausfahrt</item>
+        <item quantity="other">%1$d von %2$d Ausfahrten</item>
     </plurals>
     <string name="curve_origins">Bei jedem Wert steht, woher er kommt. Gemessen: so vom GPS gelesen. Berechnet: mit einer Formel aus gemessenen Werten ermittelt. Geschätzt: aus den Bewegungssensoren des Telefons abgeleitet; ein paar Grad Abweichung sind normal.</string>
     <string name="curve_origin_measured">Gemessen, GPS</string>
@@ -1438,9 +1438,9 @@
     <string name="curve_entry">Tempo am Eingang</string>
     <string name="curve_slowest">Geringstes Tempo</string>
     <string name="curve_exit">Tempo am Ausgang</string>
-    <string name="curve_decel_none">Kein deutliches Verlangsamen (unter %1$s m/s²)</string>
+    <string name="curve_decel_none">Kein deutliches Verlangsamen (unter %1$s m/s²)</string>
     <string name="curve_lateral">Größte Querbeschleunigung</string>
-    <string name="curve_lateral_value">%1$s m/s² (%2$s g)</string>
+    <string name="curve_lateral_value">%1$s m/s² (%2$s g)</string>
     <string name="curve_not_saved">Für Ausfahrten, die vor dieser App-Version aufgezeichnet wurden, nicht gespeichert.</string>
     <string name="curve_info_lateral">Wie stark die Kurve das Motorrad seitlich drückte, im Moment, in dem es am stärksten war: das GPS-Tempo mal wie schnell sich das Motorrad drehte (Gyroskop), v·ω, in m/s² (9,8 m/s² = 1 g). Es ist derselbe Moment wie bei „Schräglage, die das Tempo verlangt“. Berechnet, nicht von einem eigenen Sensor gelesen; sie sagt nichts über die Haftung der Reifen.</string>
     <string name="curve_chart_note">Schräglage: rechts über der Nulllinie, links darunter. Zeit in Sekunden ab dem Kurveneingang; das Diagramm beginnt bis zu 2 s vorher und endet bis zu 2 s danach.</string>
@@ -1453,7 +1453,7 @@
     <string name="curve_chart_description">Diagramm von Schräglage, Tempo und Verzögerung durch die Kurve. Die wichtigsten Werte stehen darunter.</string>
     <string name="curve_key_values">Wichtigste Werte</string>
     <string name="curve_key_line">%1$s, %2$s s: Schräglage %3$s, %4$s</string>
-    <string name="curve_key_decel">%1$s, %2$s s: %3$s m/s²</string>
+    <string name="curve_key_decel">%1$s, %2$s s: %3$s m/s²</string>
     <string name="curve_quality_good">Nichts Auffälliges: etwa jede Sekunde eine GPS-Position und die Sensoren zeichneten durchgehend auf.</string>
     <string name="curve_note_gps_gap">Bis zu %1$s s ohne GPS-Position rund um diese Kurve: Das Tempo wird über die Lücke hinweg ergänzt.</string>
     <string name="curve_note_short">Eine kurze Kurve: Ihr Tempo stammt aus nur wenigen GPS-Positionen.</string>
@@ -1462,7 +1462,7 @@
     <string name="curve_info_quality">Wie gut diese Kurve aufgezeichnet wurde, nicht wie sie gefahren wurde. Mittel, wenn rund um die Kurve 2,5 s oder länger keine GPS-Position kam, wenn die Kurve kürzer als 3 s war oder wenn GPS oder Sensoren der ganzen Ausfahrt Mittel waren. Eingeschränkt, wenn mehr als 5 s keine GPS-Position kam oder die Ausfahrt Eingeschränkt war.</string>
     <string name="curve_previous">Vorherige Kurve</string>
     <string name="curve_next">Nächste Kurve</string>
-    <string name="curve_compare_few">Zu wenige Kurven, um links und rechts zu vergleichen: weniger als %1$d auf einer Seite.</string>
+    <string name="curve_compare_few">Zu wenige Kurven, um links und rechts zu vergleichen: weniger als %1$d auf einer Seite.</string>
     <string name="report_question_title">Fahrtbericht</string>
     <string name="report_question_text">Einen PDF-Bericht dieser Fahrt erstellen?</string>
     <string name="report_question_detail">Strecke, Zeiten und jede Kurve mit Schräglage und Tempo, zum Aufheben oder Teilen. Er entsteht auf diesem Telefon und geht nirgendwohin, außer du teilst ihn.</string>
@@ -1513,15 +1513,15 @@
     <string name="report_pdf_summary">Zusammenfassung</string>
     <string name="report_pdf_track">Die gefahrene Strecke</string>
     <string name="report_pdf_curves">Kurven</string>
-    <string name="report_pdf_page">Seite %1$d von %2$d</string>
+    <string name="report_pdf_page">Seite %1$d von %2$d</string>
     <string name="report_pdf_footer">Mit RidePlan auf diesem Telefon erstellt. Die Schräglage wird aus den Sensoren des Telefons geschätzt.</string>
     <string name="report_pdf_start">Start</string>
     <string name="report_pdf_end">Ziel</string>
     <string name="report_pdf_planned">Geplante Strecke</string>
     <string name="report_pdf_no_lean">Ohne Schräglage</string>
-    <string name="report_pdf_side_value">bis %1$d°, Mittel %2$d°, %3$d Kurven</string>
+    <string name="report_pdf_side_value">bis %1$d°, Mittel %2$d°, %3$d Kurven</string>
     <string name="report_pdf_chart_decel">Verzögerung, GPS (m/s²)</string>
-    <string name="report_pdf_decel_value">%1$s m/s²</string>
+    <string name="report_pdf_decel_value">%1$s m/s²</string>
     <string name="report_pdf_legend_title">So liest du diesen Bericht</string>
     <string name="report_pdf_legend_lean">Schräglage (°), geschätzt aus den Bewegungssensoren des Telefons: über der Nulllinie neigt sich das Motorrad nach rechts, darunter nach links. Genauigkeit: ein paar Grad.</string>
     <string name="report_pdf_legend_speed">Tempo (%1$s), vom GPS etwa einmal pro Sekunde gemessen.</string>
@@ -1546,23 +1546,23 @@
     <string name="curve_history_title">Diese Kurve bei jeder Ausfahrt</string>
     <string name="curve_history_this">Diese Ausfahrt</string>
     <string name="curve_history_columns">Größte Schräglage · langsamste Geschwindigkeit · Verzögerung vor der Kurve</string>
-    <string name="curve_history_decel_low">unter %1$s m/s²</string>
-    <string name="curve_history_found">Dieselbe Kurve, im Umkreis von %1$d m in derselben Richtung wiedergefunden, auf den aufgezeichneten Ausfahrten dieser Tour. Älteste zuerst.</string>
-    <string name="curve_history_chart_from">Ein Verlaufsdiagramm erscheint ab %1$d Durchfahrten.</string>
+    <string name="curve_history_decel_low">unter %1$s m/s²</string>
+    <string name="curve_history_found">Dieselbe Kurve, im Umkreis von %1$d m in derselben Richtung wiedergefunden, auf den aufgezeichneten Ausfahrten dieser Tour. Älteste zuerst.</string>
+    <string name="curve_history_chart_from">Ein Verlaufsdiagramm erscheint ab %1$d Durchfahrten.</string>
     <string name="curve_history_chart_lean">Größte Schräglage (°)</string>
     <string name="curve_history_chart_speed">Langsamste Geschwindigkeit (%1$s)</string>
     <string name="curve_history_chart_decel">Verzögerung vor der Kurve (m/s²)</string>
     <string name="curve_history_chart_description">Größte Schräglage, langsamste Geschwindigkeit und Verzögerung dieser Kurve bei jeder Ausfahrt, die älteste links.</string>
     <string name="curve_history_chart_ends">Älteste links, neueste rechts. Der Ring markiert diese Ausfahrt.</string>
     <plurals name="curve_history_passages">
-        <item quantity="one">%1$d Durchfahrt</item>
-        <item quantity="other">%1$d Durchfahrten</item>
+        <item quantity="one">%1$d Durchfahrt</item>
+        <item quantity="other">%1$d Durchfahrten</item>
     </plurals>
     <!-- Personal history and technique trend (#296 E5) -->
     <string name="history_title">Monat für Monat</string>
     <string name="history_none">Keine Ausfahrten mit diesen Filtern.</string>
     <string name="history_time_missing">Fahrzeit nicht aufgezeichnet</string>
-    <string name="history_partial">aus %1$d von %2$d Ausfahrten</string>
+    <string name="history_partial">aus %1$d von %2$d Ausfahrten</string>
     <string name="history_curves_missing">Kurven: keine Schräglagedaten</string>
     <string name="history_lean_title">Größte Schräglage jeder Kurve</string>
     <string name="trend_intro">Wie sich dein Fahren von Ausfahrt zu Ausfahrt verändert, laut den Sensoren des Handys. Es ist eine Schätzung, kein Urteil darüber, wie sicher du fährst.</string>
@@ -1579,16 +1579,16 @@
     <string name="trend_braking_text">Anteil der Kurven ohne Verzögerung in Schräglage: höher heißt, das Bremsen war vor der Kurve erledigt.</string>
     <string name="trend_chart_description">%1$s, von %2$s bis %3$s. %4$s</string>
     <plurals name="history_outings">
-        <item quantity="one">%1$d Ausfahrt</item>
-        <item quantity="other">%1$d Ausfahrten</item>
+        <item quantity="one">%1$d Ausfahrt</item>
+        <item quantity="other">%1$d Ausfahrten</item>
     </plurals>
     <plurals name="history_curves">
-        <item quantity="one">%1$d Kurve</item>
-        <item quantity="other">%1$d Kurven</item>
+        <item quantity="one">%1$d Kurve</item>
+        <item quantity="other">%1$d Kurven</item>
     </plurals>
     <plurals name="trend_left_out">
-        <item quantity="one">%1$d Ausfahrt mit einem anderen Motorrad oder Straßenbelag bleibt außen vor, damit nur Ähnliches verglichen wird.</item>
-        <item quantity="other">%1$d Ausfahrten mit einem anderen Motorrad oder Straßenbelag bleiben außen vor, damit nur Ähnliches verglichen wird.</item>
+        <item quantity="one">%1$d Ausfahrt mit einem anderen Motorrad oder Straßenbelag bleibt außen vor, damit nur Ähnliches verglichen wird.</item>
+        <item quantity="other">%1$d Ausfahrten mit einem anderen Motorrad oder Straßenbelag bleiben außen vor, damit nur Ähnliches verglichen wird.</item>
     </plurals>
     <!-- Ride groups (#197) -->
     <string name="group_ride_together">Gemeinsam fahren: Live-Standorte teilen</string>
@@ -1606,8 +1606,8 @@
     <!-- Friends on the map (#200) -->
     <string name="friends_empty">Noch keine Positionen deiner Freunde.</string>
     <string name="friend_age_now">gerade eben</string>
-    <string name="friend_age_min">vor %1$d Min.</string>
-    <string name="friend_age_hours">vor %1$d Std.</string>
+    <string name="friend_age_min">vor %1$d Min.</string>
+    <string name="friend_age_hours">vor %1$d Std.</string>
     <string name="friend_ahead">%1$s voraus</string>
     <string name="friend_behind">%1$s zurück</string>
     <string name="friend_away">%1$s entfernt</string>
@@ -1618,7 +1618,7 @@
     <string name="friend_warning_started">%1$s fährt wieder</string>
     <string name="friend_warning_you_behind">Du bist zurückgefallen: Die Gruppe ist %1$s voraus</string>
     <string name="friend_warning_behind">%1$s ist %2$s hinter der Gruppe</string>
-    <string name="live_menu_desc">Gruppenmenü: %1$d Fahrer auf der Karte</string>
+    <string name="live_menu_desc">Gruppenmenü: %1$d Fahrer auf der Karte</string>
     <string name="live_show_everyone">Alle anzeigen</string>
     <string name="live_riders_list">Fahrerliste</string>
     <string name="live_share_start">Meinen Standort mit der Gruppe teilen</string>
@@ -1702,7 +1702,7 @@
     <string name="pin_viewpoint">Aussichtspunkt</string>
     <string name="pin_distance_away">%1$s entfernt</string>
     <string name="pin_take_me_there">Bring mich hin</string>
-    <string name="place_elevation">Höhe %1$s m</string>
+    <string name="place_elevation">Höhe %1$s m</string>
     <string name="place_direction">Blickrichtung %1$s</string>
     <string name="place_hours">Geöffnet: %1$s</string>
     <string name="place_from_route">%1$s von der Route</string>
@@ -1737,7 +1737,6 @@
     <string name="route_diff_help">Wenn eine per Link oder QR empfangene Tour auf deinem Telefon mit einer anderen Länge berechnet wird als beim Organisator, sagt es die Tourübersicht und nennt den wahrscheinlichen Grund.</string>
     <string name="prices_auto_switch">Preise aktualisieren</string>
     <string name="prices_auto_help">Einmal am Tag lädt die App eine kleine öffentliche Datei mit durchschnittlichen Benzinpreisen (Weekly Oil Bulletin der EU, MIMIT für Italien) und Mauttarifen für Motorräder. Es wird nichts über dich gesendet. Mit Straßendaten nur über WLAN wartet sie auf WLAN. Aus: Es gelten die Werte der App. Ein selbst eingegebener Preis wird nie ersetzt.</string>
-    <string name="toll_money">%1$s %2$s</string>
 
     <!-- Riding trends over weeks and months (#296) -->
     <string name="trends_open">Verlauf über deine Ausfahrten</string>
@@ -1752,7 +1751,7 @@
     <string name="trends_curves_title">Ausgewertete Kurven</string>
     <string name="trends_curves_text">Wie viele Kurven jeder Zeitraum liefert: mit wenigen Kurven sind die Werte unten unsicher.</string>
     <string name="trends_high_title">Größte Schräglage, links und rechts</string>
-    <string name="trends_high_text">Nahe der größten jeder Seite: eine einzelne Ausreißerkurve zählt nicht. Angezeigt ab %1$d Kurven pro Seite.</string>
+    <string name="trends_high_text">Nahe der größten jeder Seite: eine einzelne Ausreißerkurve zählt nicht. Angezeigt ab %1$d Kurven pro Seite.</string>
     <string name="trends_typical_title">Typische Schräglage, links und rechts</string>
     <string name="trends_typical_text">Der mittlere Wert der Kurven jeder Seite.</string>
     <string name="trends_slowing_title">Verzögern in Schräglage</string>
@@ -1767,12 +1766,12 @@
     <string name="whats_new_500_sunset">Sonnenuntergangswarnung: Die Tourübersicht zeigt, wann du im Dunkeln ankommst, und die Navigation warnt dich einmal per Sprache, wenn sich deine Ankunft über den Sonnenuntergang hinaus verschiebt. Auf dem Handy berechnet und abschaltbar.</string>
     <string name="whats_new_504_motion">Flüssigere Bildschirme: Seiten, Bereiche und Listen bewegen sich mit kurzen, ruhigen Übergängen, damit du siehst, woher etwas kommt. Während der Fahrt nur sanfte Überblendungen. Abschaltbar in den Einstellungen mit Bewegung reduzieren.</string>
     <plurals name="trends_left_out">
-        <item quantity="one">%1$d Ausfahrt ausgelassen: die Aufzeichnung war zu schwach, um ihr zu trauen.</item>
-        <item quantity="other">%1$d Ausfahrten ausgelassen: die Aufzeichnung war zu schwach, um ihr zu trauen.</item>
+        <item quantity="one">%1$d Ausfahrt ausgelassen: die Aufzeichnung war zu schwach, um ihr zu trauen.</item>
+        <item quantity="other">%1$d Ausfahrten ausgelassen: die Aufzeichnung war zu schwach, um ihr zu trauen.</item>
     </plurals>
     <plurals name="trends_set_aside">
-        <item quantity="one">%1$d Kurve beiseitegelassen: eine Schräglage über %2$d° ist eher ein Stoß gegen das Handy als Fahren.</item>
-        <item quantity="other">%1$d Kurven beiseitegelassen: eine Schräglage über %2$d° ist eher ein Stoß gegen das Handy als Fahren.</item>
+        <item quantity="one">%1$d Kurve beiseitegelassen: eine Schräglage über %2$d° ist eher ein Stoß gegen das Handy als Fahren.</item>
+        <item quantity="other">%1$d Kurven beiseitegelassen: eine Schräglage über %2$d° ist eher ein Stoß gegen das Handy als Fahren.</item>
     </plurals>
     <string name="loop_switch">Rundtouren</string>
     <string name="loop_switch_help">Beim Planen findet „Rundtour von hier“ Rundtouren der gewählten Länge oder Zeit, mit den Straßendaten auf deinem Handy.</string>
@@ -1797,8 +1796,8 @@
     <string name="whats_new_503_loops">Rundtour von hier: Sag, wie viele km oder wie viel Zeit, und die App findet Rundtouren ab deinem Standort, mit den Straßen auf deinem Handy. Wähle eine aus, und sie wird eine normale Tour. Lässt sich in den Einstellungen ausschalten.</string>
     <string name="places_title">Gespeicherte Orte</string>
     <plurals name="places_count">
-        <item quantity="one">%1$d Ort</item>
-        <item quantity="other">%1$d Orte</item>
+        <item quantity="one">%1$d Ort</item>
+        <item quantity="other">%1$d Orte</item>
     </plurals>
     <string name="places_text">Zuhause, Arbeit, jeder Ort, den du oft ansteuerst. Sie bleiben auf diesem Handy und werden nie zu einer geteilten Tour hinzugefügt.</string>
     <string name="places_empty">Noch keine gespeicherten Orte. Füge einen hinzu, und er erscheint auf der Entdecken-Karte, einen Tipp von der schnellsten Straße entfernt.</string>
@@ -1884,12 +1883,12 @@
     <string name="whats_new_518_ride_mode">Jede Tour behält ihren eigenen Fahrmodus, angezeigt unter ihrem Namen: Stellst du eine Tour auf Kurvig, ändern sich deine anderen Touren nicht mehr. Für neue Touren hake „Diese Routeneinstellungen als Standard festlegen“ an.</string>
     <string name="whats_new_520_recompute">Einen Track importiert, der eine für dein Motorrad gesperrte Straße nutzt? Tippe unter der Warnung auf Auf Straßen neu berechnen: RidePlan macht daraus Stopps und berechnet ihn auf erlaubten Straßen. Du kannst jederzeit zum Original-Track zurück.</string>
     <plurals name="track_circuits_count">
-        <item quantity="one">%1$d Strecke</item>
-        <item quantity="other">%1$d Strecken</item>
+        <item quantity="one">%1$d Strecke</item>
+        <item quantity="other">%1$d Strecken</item>
     </plurals>
     <plurals name="track_sessions_count">
-        <item quantity="one">%1$d Turn</item>
-        <item quantity="other">%1$d Turns</item>
+        <item quantity="one">%1$d Turn</item>
+        <item quantity="other">%1$d Turns</item>
     </plurals>
     <string name="weekdays_long">Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag</string>
     <string name="ride_day_text">%1$s, %2$s</string>
@@ -1997,28 +1996,28 @@
     <string name="whats_new_528_simpler_sheet">Eine ruhigere Tourkarte: zuerst Zeit und Strecke, dann dein Fahrmodus, Optionen und Gut zu wissen, darunter Speichern und Los. Tage, Kraftstoff und Maut, die Offline-Karte, Sperrungen und alle anderen Hinweise sind einen Tipp tiefer, und jeder Hinweis lässt sich weiterhin ausschalten.</string>
     <string name="whats_new_531_auto_weather">Wetter ohne Fragen: öffne eine Tour und die Vorhersage entlang der Strecke lädt von selbst und wird aktualisiert, wenn du den Tag änderst oder sie veraltet ist. Ausschalten in den Einstellungen.</string>
     <plurals name="ride_days_count">
-        <item quantity="one">%1$d Tag</item>
-        <item quantity="other">%1$d Tage</item>
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
     </plurals>
     <plurals name="know_closures_title">
-        <item quantity="one">%1$d saisonale Sperrung</item>
-        <item quantity="other">%1$d saisonale Sperrungen</item>
+        <item quantity="one">%1$d saisonale Sperrung</item>
+        <item quantity="other">%1$d saisonale Sperrungen</item>
     </plurals>
     <plurals name="know_avoided_title">
-        <item quantity="one">%1$d Straße umfahren</item>
-        <item quantity="other">%1$d Straßen umfahren</item>
+        <item quantity="one">%1$d Straße umfahren</item>
+        <item quantity="other">%1$d Straßen umfahren</item>
     </plurals>
     <plurals name="know_ztl_title">
-        <item quantity="one">%1$d mögliche Verkehrsbeschränkung (ZTL)</item>
-        <item quantity="other">%1$d mögliche Verkehrsbeschränkungen (ZTL)</item>
+        <item quantity="one">%1$d mögliche Verkehrsbeschränkung (ZTL)</item>
+        <item quantity="other">%1$d mögliche Verkehrsbeschränkungen (ZTL)</item>
     </plurals>
     <plurals name="know_country_line">
-        <item quantity="one">Regeln in %1$d Land</item>
-        <item quantity="other">Regeln in %1$d Ländern</item>
+        <item quantity="one">Regeln in %1$d Land</item>
+        <item quantity="other">Regeln in %1$d Ländern</item>
     </plurals>
     <plurals name="know_cameras_title">
-        <item quantity="one">%1$d Blitzer</item>
-        <item quantity="other">%1$d Blitzer</item>
+        <item quantity="one">%1$d Blitzer</item>
+        <item quantity="other">%1$d Blitzer</item>
     </plurals>
     <string name="settings_riding_during">Während der Fahrt</string>
     <string name="settings_riding_screen">Bildschirm und Töne</string>
@@ -2028,8 +2027,8 @@
     <string name="toll_estimate_never">Nicht mehr anzeigen</string>
     <string name="whats_new_529_settings_screens">Aufgeräumte Einstellungen: eine kurze Liste von Gruppen, jede auf eigenem Bildschirm, alle Schalter und Werte rechts ausgerichtet. Jede Einstellung hat jetzt nur noch einen Platz: Kartenebenen im Ebenen-Menü, Maut und Routenhinweise unter Einstellungen, Planung, und Info und Updates in den Einstellungen, mit einem Schalter für automatische Updates.</string>
     <plurals name="stats_in_outings">
-        <item quantity="one">bei %1$d Ausfahrt</item>
-        <item quantity="other">bei %1$d Ausfahrten</item>
+        <item quantity="one">bei %1$d Ausfahrt</item>
+        <item quantity="other">bei %1$d Ausfahrten</item>
     </plurals>
     <string name="stats_tile_time">im Sattel</string>
     <string name="stats_tile_longest">längste Tour</string>
@@ -2059,8 +2058,8 @@
     <string name="settings_search_hint">Einstellungen durchsuchen</string>
     <string name="settings_search_clear">Suche löschen</string>
     <plurals name="settings_search_count">
-        <item quantity="one">%1$d Ergebnis</item>
-        <item quantity="other">%1$d Ergebnisse</item>
+        <item quantity="one">%1$d Ergebnis</item>
+        <item quantity="other">%1$d Ergebnisse</item>
     </plurals>
     <string name="settings_search_empty_title">Keine Einstellung gefunden</string>
     <string name="settings_search_empty_text">Versuch es mit einem anderen Wort. Wenn du etwas suchst, das RidePlan noch nicht kann, sag es uns.</string>
@@ -2163,7 +2162,7 @@
     <string name="logbook_group_other">Weiteres</string>
     <string name="logbook_next">Weiter</string>
     <string name="logbook_next_one">Weiter · 1 Arbeit</string>
-    <string name="logbook_next_many">Weiter · %1$d Arbeiten</string>
+    <string name="logbook_next_many">Weiter · %1$d Arbeiten</string>
     <string name="logbook_step2_title">Wie ist es gelaufen?</string>
     <string name="logbook_step2_sub">2 von 2</string>
     <string name="logbook_when">Wann</string>
@@ -2201,7 +2200,7 @@
     <string name="nostr_profile_privacy">Ein Link verbindet deine echte Identität mit Touren, die zeigen können, wo du wohnst. Die private Zone gilt weiterhin für jede Tour, aber dein Profil ist öffentlich und lässt sich nicht wirklich löschen.</string>
     <string name="nostr_profile_publish">Mein Profil veröffentlichen</string>
     <string name="nostr_profile_publishing">Wird veröffentlicht…</string>
-    <string name="nostr_profile_published">Profil veröffentlicht: %1$d von %2$d Relays haben es angenommen</string>
+    <string name="nostr_profile_published">Profil veröffentlicht: %1$d von %2$d Relays haben es angenommen</string>
     <string name="nostr_profile_authors">Profile anderer Fahrer zeigen</string>
     <string name="nostr_profile_authors_text">Zeigt bei Touren, denen du folgst, Spitzname, Motorrad und Links des Autors. Wenn ausgeschaltet, wird kein Profil gelesen.</string>
     <string name="nostr_author_open">%1$s öffnen</string>
@@ -2217,29 +2216,29 @@
     <string name="how_info_title">Zu diesen Werten</string>
     <string name="how_estimate">Schätzungen des Handys, keine Wertung</string>
     <plurals name="how_excluded">
-        <item quantity="one">%1$d Ausfahrt ausgeschlossen</item>
-        <item quantity="other">%1$d Ausfahrten ausgeschlossen</item>
+        <item quantity="one">%1$d Ausfahrt ausgeschlossen</item>
+        <item quantity="other">%1$d Ausfahrten ausgeschlossen</item>
     </plurals>
     <string name="how_excluded_title">Warum Ausfahrten ausgeschlossen sind</string>
     <plurals name="how_based_on">
-        <item quantity="one">Aus %1$d Ausfahrt</item>
-        <item quantity="other">Aus %1$d Ausfahrten</item>
+        <item quantity="one">Aus %1$d Ausfahrt</item>
+        <item quantity="other">Aus %1$d Ausfahrten</item>
     </plurals>
     <plurals name="how_more_outings">
-        <item quantity="one">Noch %1$d Ausfahrt, um es zu sehen</item>
-        <item quantity="other">Noch %1$d Ausfahrten, um es zu sehen</item>
+        <item quantity="one">Noch %1$d Ausfahrt, um es zu sehen</item>
+        <item quantity="other">Noch %1$d Ausfahrten, um es zu sehen</item>
     </plurals>
     <plurals name="how_more_weeks">
-        <item quantity="one">Noch %1$d Woche mit Kurven, um es zu sehen</item>
-        <item quantity="other">Noch %1$d Wochen mit Kurven, um es zu sehen</item>
+        <item quantity="one">Noch %1$d Woche mit Kurven, um es zu sehen</item>
+        <item quantity="other">Noch %1$d Wochen mit Kurven, um es zu sehen</item>
     </plurals>
     <plurals name="how_more_months">
-        <item quantity="one">Noch %1$d Monat mit Kurven, um es zu sehen</item>
-        <item quantity="other">Noch %1$d Monate mit Kurven, um es zu sehen</item>
+        <item quantity="one">Noch %1$d Monat mit Kurven, um es zu sehen</item>
+        <item quantity="other">Noch %1$d Monate mit Kurven, um es zu sehen</item>
     </plurals>
-    <string name="trend_sentence_steady">Gleichbleibend: die letzten %1$d Ausfahrten sind wie die ersten %1$d</string>
-    <string name="trend_sentence_improving">Besser: die letzten %1$d Ausfahrten sind besser als die ersten %1$d</string>
-    <string name="trend_sentence_dropping">Schlechter: die letzten %1$d Ausfahrten sind schlechter als die ersten %1$d</string>
+    <string name="trend_sentence_steady">Gleichbleibend: die letzten %1$d Ausfahrten sind wie die ersten %1$d</string>
+    <string name="trend_sentence_improving">Besser: die letzten %1$d Ausfahrten sind besser als die ersten %1$d</string>
+    <string name="trend_sentence_dropping">Schlechter: die letzten %1$d Ausfahrten sind schlechter als die ersten %1$d</string>
     <string name="trend_sentence_unclear">Bei diesen Ausfahrten noch keine klare Veränderung</string>
     <string name="trends_sentence_steady">Gleichbleibend: die jüngsten Zeiträume sind wie die ersten</string>
     <string name="trends_sentence_rising">Steigend: die jüngsten Zeiträume liegen höher als die ersten</string>
@@ -2255,11 +2254,11 @@
     <string name="trend_words_smooth">%1$s Schräglagenkorrekturen pro Kurve</string>
     <string name="trend_words_consistency">%1$s° von deiner üblichen Schräglage</string>
     <string name="trend_words_speed">%1$s der Einfahrgeschwindigkeit gehalten</string>
-    <string name="trend_words_braking">%1$d von 10 Kurven ohne Bremsen in Schräglage</string>
+    <string name="trend_words_braking">%1$d von 10 Kurven ohne Bremsen in Schräglage</string>
     <string name="trend_latest_words">Letzte Ausfahrt: %1$s</string>
     <string name="trend_worst">Schwächste Ausfahrt: %1$s</string>
     <string name="trend_band_legend">Graues Band: dein üblicher Bereich</string>
-    <string name="trends_words_slowing">%1$d von 10 Kurven mit Verzögern in Schräglage</string>
+    <string name="trends_words_slowing">%1$d von 10 Kurven mit Verzögern in Schräglage</string>
     <string name="trends_highest">Höchster Zeitraum: %1$s</string>
     <string name="trends_latest_sides">Zuletzt: links %1$s, rechts %2$s</string>
     <string name="key_backup_section">Identität sichern und umziehen</string>
@@ -2272,7 +2271,7 @@
     <string name="key_backup_advanced">Erweitert</string>
     <string name="key_backup_advanced_text">Schlüssel ohne Schutz</string>
     <string name="key_backup_loss">Ohne Sicherung gehen mit dem Telefon auch deine Identität und die Möglichkeit verloren, veröffentlichte Touren zu ändern.</string>
-    <string name="key_step_of">Schritt %1$d von %2$d</string>
+    <string name="key_step_of">Schritt %1$d von %2$d</string>
     <string name="key_show">Zeigen</string>
     <string name="key_hide">Verbergen</string>
     <string name="key_password">Passwort</string>
@@ -2348,16 +2347,16 @@
     <string name="rides_delete_selected">Ausgewählte Touren löschen</string>
     <string name="rides_delete_text">Sie werden von diesem Telefon entfernt. Direkt danach kannst du das rückgängig machen.</string>
     <plurals name="rides_selected">
-        <item quantity="one">%1$d ausgewählt</item>
-        <item quantity="other">%1$d ausgewählt</item>
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
     </plurals>
     <plurals name="rides_delete_title">
-        <item quantity="one">%1$d Tour löschen?</item>
-        <item quantity="other">%1$d Touren löschen?</item>
+        <item quantity="one">%1$d Tour löschen?</item>
+        <item quantity="other">%1$d Touren löschen?</item>
     </plurals>
     <plurals name="snack_rides_deleted">
         <item quantity="one">Tour gelöscht</item>
-        <item quantity="other">%1$d Touren gelöscht</item>
+        <item quantity="other">%1$d Touren gelöscht</item>
     </plurals>
     <string name="whats_new_767_odometer">Du kannst jetzt die Kilometer im Kilometerz\u00e4hler deines Standardmotorrads z\u00e4hlen, ohne Fahrten zu speichern: Er z\u00e4hlt immer, solange er eingeschaltet ist. Die alte Option \u201eNur Kilometerz\u00e4hler\u201c entf\u00e4llt. Beide Schalter findest du in den Einstellungen unter \u201eW\u00e4hrend der Fahrt\u201c.</string>
     <!-- Ride Display (#638) -->
@@ -2387,9 +2386,9 @@
     <string name="ride_display_seen">gesehen %1$s</string>
     <string name="ride_display_no_gps">Kein GPS</string>
     <string name="ride_display_gps_lost">GPS verloren · letzte Position %1$s</string>
-    <string name="ride_display_group_behind">%1$d zurück</string>
+    <string name="ride_display_group_behind">%1$d zurück</string>
     <string name="ride_display_group_together">alle zusammen</string>
-    <string name="ride_display_group_riders">%1$d Fahrer</string>
+    <string name="ride_display_group_riders">%1$d Fahrer</string>
     <string name="ride_display_group_panel_hint">Positionen werden nur geteilt, solange ihr zusammen fahrt, und nicht gespeichert.</string>
     <string name="ride_display_group_menu">Gruppenmenü</string>
     <string name="ride_display_cover">Albumcover</string>
@@ -2451,9 +2450,9 @@
     <string name="photo_spot_when">Wann</string>
     <string name="photographer_starts">Beginnt</string>
     <string name="photo_spot_start_now">Jetzt</string>
-    <string name="photo_spot_in_hours">In %1$d h</string>
+    <string name="photo_spot_in_hours">In %1$d h</string>
     <string name="photographer_duration">Für</string>
-    <string name="photo_spot_hours">%1$d h</string>
+    <string name="photo_spot_hours">%1$d h</string>
     <string name="photographer_no_window">Keine Zeit</string>
     <string name="photographer_gallery">Wo du die Fotos veröffentlichst (optional, https)</string>
     <string name="photo_spot_place_name">Name des Ortes</string>
@@ -2500,12 +2499,12 @@
     <string name="feedback_shared_by">Geteilt von %1$s</string>
     <string name="feedback_ratings_title">Bewertungen</string>
     <plurals name="feedback_rating_count">
-        <item quantity="one">%1$d Bewertung</item>
-        <item quantity="other">%1$d Bewertungen</item>
+        <item quantity="one">%1$d Bewertung</item>
+        <item quantity="other">%1$d Bewertungen</item>
     </plurals>
     <plurals name="feedback_followed_average">
-        <item quantity="one">%1$d Person, der du folgst · Durchschnitt %2$s</item>
-        <item quantity="other">%1$d Personen, denen du folgst · Durchschnitt %2$s</item>
+        <item quantity="one">%1$d Person, der du folgst · Durchschnitt %2$s</item>
+        <item quantity="other">%1$d Personen, denen du folgst · Durchschnitt %2$s</item>
     </plurals>
     <string name="feedback_no_ratings">Noch keine Bewertungen</string>
     <string name="feedback_your_rating">Deine Bewertung</string>
@@ -2521,7 +2520,7 @@
     <string name="feedback_star_3">Gut</string>
     <string name="feedback_star_4">Schön</string>
     <string name="feedback_star_5">Fantastisch</string>
-    <string name="feedback_star_desc">%1$d von 5 Sternen</string>
+    <string name="feedback_star_desc">%1$d von 5 Sternen</string>
     <string name="feedback_tags_title">Was hat dir gefallen? (freiwillig)</string>
     <string name="feedback_tag_nice_road">Schöne Strecke</string>
     <string name="feedback_tag_views">Aussichten</string>
@@ -2627,8 +2626,8 @@
     <string name="mnt_edit_preview_km">Nächste Wartung bei %1$s</string>
     <string name="mnt_edit_preview_warn">Du wirst %1$s vorher gewarnt.</string>
     <string name="mnt_edit_needs_interval">Schreibe Kilometer oder eine Anzahl Monate.</string>
-    <string name="mnt_garage_due">%1$d überfällig</string>
-    <string name="mnt_garage_soon">%1$d bald fällig</string>
+    <string name="mnt_garage_due">%1$d überfällig</string>
+    <string name="mnt_garage_soon">%1$d bald fällig</string>
     <string name="mnt_notifications_title">Wartungshinweise</string>
     <string name="mnt_notifications_text">Ein Hinweis, wenn ein Punkt bald fällig oder überfällig ist: nach einer Fahrt und wenn du die App öffnest. Nie während du fährst. Alles wird auf deinem Handy berechnet. Die Benachrichtigungserlaubnis wird beim Einschalten erfragt.</string>
     <string name="mnt_notice_soon_title">%1$s: bald fällig</string>
@@ -2636,20 +2635,20 @@
     <string name="mnt_notice_body">%1$s · %2$s · %3$s</string>
     <string name="whats_new_814_maintenance">Eine Wartungsliste für jedes Motorrad: wie weit jeder Punkt von der nächsten Wartung entfernt ist, ein Hinweis nach der Fahrt oder beim Öffnen der App, dazu eigene Punkte und Intervalle. Die Hinweise sind aus, bis du sie in den Einstellungen unter „Während der Fahrt“ einschaltest.</string>
     <plurals name="mnt_days_left">
-        <item quantity="one">in %1$d Tag</item>
-        <item quantity="other">in %1$d Tagen</item>
+        <item quantity="one">in %1$d Tag</item>
+        <item quantity="other">in %1$d Tagen</item>
     </plurals>
     <plurals name="mnt_days_over">
-        <item quantity="one">seit %1$d Tag überfällig</item>
-        <item quantity="other">seit %1$d Tagen überfällig</item>
+        <item quantity="one">seit %1$d Tag überfällig</item>
+        <item quantity="other">seit %1$d Tagen überfällig</item>
     </plurals>
     <plurals name="mnt_months">
-        <item quantity="one">%1$d Monat</item>
-        <item quantity="other">%1$d Monate</item>
+        <item quantity="one">%1$d Monat</item>
+        <item quantity="other">%1$d Monate</item>
     </plurals>
     <plurals name="mnt_edit_preview_months">
-        <item quantity="one">%1$d Monat nach dem letzten Mal</item>
-        <item quantity="other">%1$d Monate nach dem letzten Mal</item>
+        <item quantity="one">%1$d Monat nach dem letzten Mal</item>
+        <item quantity="other">%1$d Monate nach dem letzten Mal</item>
     </plurals>
     <string name="tour_photo_spots_title">Fotografen und Fotoorte</string>
     <string name="tour_photo_spots_text">Zwei Arten von Markierung: Blau ist ein Fotograf, der sagt „ich bin hier“, mit Name, Ort und Zeit. Lila ist ein Ort mit einem Foto, das immer zu sehen ist, vom Telefon oder von einem Link. Hinzufügen: Einstellungen, Fotospots, Ort auf der Karte wählen. Jede Art hat ihren Schalter in den Kartenebenen.</string>
@@ -2766,7 +2765,7 @@
     <string name="moderation_hidden_ride">Tour ausgeblendet</string>
     <string name="moderation_hidden_comment">Kommentar ausgeblendet</string>
     <string name="moderation_hidden_rating">Bewertung ausgeblendet</string>
-    <string name="moderation_hidden_reported">Von %1$d Personen gemeldet, denen du folgst.</string>
+    <string name="moderation_hidden_reported">Von %1$d Personen gemeldet, denen du folgst.</string>
     <string name="moderation_hidden_muted">Du hast diese Person stummgeschaltet.</string>
     <string name="moderation_hidden_you">Das hast du ausgeblendet.</string>
     <string name="moderation_show_anyway">Trotzdem anzeigen</string>
@@ -2868,32 +2867,32 @@
     <string name="road_condition_dir_w">Richtung Westen</string>
     <string name="road_condition_dir_nw">Richtung Nordwesten</string>
     <plurals name="road_condition_reports">
-        <item quantity="one">%1$d Meldung</item>
-        <item quantity="other">%1$d Meldungen</item>
+        <item quantity="one">%1$d Meldung</item>
+        <item quantity="other">%1$d Meldungen</item>
     </plurals>
     <plurals name="road_condition_unpaved_count">
-        <item quantity="one">%1$d unbefestigter Abschnitt</item>
-        <item quantity="other">%1$d unbefestigte Abschnitte</item>
+        <item quantity="one">%1$d unbefestigter Abschnitt</item>
+        <item quantity="other">%1$d unbefestigte Abschnitte</item>
     </plurals>
     <plurals name="road_condition_days_ago">
-        <item quantity="one">Vor %1$d Tag gemeldet</item>
-        <item quantity="other">Vor %1$d Tagen gemeldet</item>
+        <item quantity="one">Vor %1$d Tag gemeldet</item>
+        <item quantity="other">Vor %1$d Tagen gemeldet</item>
     </plurals>
     <plurals name="road_condition_expires">
-        <item quantity="one">Läuft in %1$d Tag ab</item>
-        <item quantity="other">Läuft in %1$d Tagen ab</item>
+        <item quantity="one">Läuft in %1$d Tag ab</item>
+        <item quantity="other">Läuft in %1$d Tagen ab</item>
     </plurals>
     <plurals name="road_condition_expires_date">
-        <item quantity="one">Läuft in %1$d Tag ab (%2$s)</item>
-        <item quantity="other">Läuft in %1$d Tagen ab (%2$s)</item>
+        <item quantity="one">Läuft in %1$d Tag ab (%2$s)</item>
+        <item quantity="other">Läuft in %1$d Tagen ab (%2$s)</item>
     </plurals>
     <plurals name="road_condition_confirmations">
-        <item quantity="one">%1$d Bestätigung von anderen Fahrern</item>
-        <item quantity="other">%1$d Bestätigungen von anderen Fahrern</item>
+        <item quantity="one">%1$d Bestätigung von anderen Fahrern</item>
+        <item quantity="other">%1$d Bestätigungen von anderen Fahrern</item>
     </plurals>
     <plurals name="road_condition_disputes">
-        <item quantity="one">%1$d Widerspruch von anderen Fahrern</item>
-        <item quantity="other">%1$d Widersprüche von anderen Fahrern</item>
+        <item quantity="one">%1$d Widerspruch von anderen Fahrern</item>
+        <item quantity="other">%1$d Widersprüche von anderen Fahrern</item>
     </plurals>
     <!-- Meldungen zum Straßenzustand (#732, #733, #735) -->
     <string name="report_button_desc">Ein Straßenproblem hier melden</string>
@@ -2913,16 +2912,16 @@
     <string name="report_sev_high">Schwer</string>
     <string name="report_finish_title">Meldungen vervollständigen</string>
     <plurals name="report_finish_note">
-        <item quantity="one">%1$d Schnellmeldung wartet auf ihre Details. Du stehst: jetzt oder später erledigen.</item>
-        <item quantity="other">%1$d Schnellmeldungen warten auf ihre Details. Du stehst: jetzt oder später erledigen.</item>
+        <item quantity="one">%1$d Schnellmeldung wartet auf ihre Details. Du stehst: jetzt oder später erledigen.</item>
+        <item quantity="other">%1$d Schnellmeldungen warten auf ihre Details. Du stehst: jetzt oder später erledigen.</item>
     </plurals>
     <string name="report_note_hint">Notiz hinzufügen (optional)</string>
     <string name="report_finish_save">Speichern</string>
     <string name="report_discard">Verwerfen</string>
     <string name="report_later">Später</string>
     <plurals name="report_age_days">
-        <item quantity="one">vor %1$d Tag</item>
-        <item quantity="other">vor %1$d Tagen</item>
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
     </plurals>
     <string name="nav_condition">%1$s in %2$s</string>
     <string name="nav_condition_detail">%1$s · gemeldet %2$s</string>
@@ -2958,7 +2957,7 @@
     <string name="road_export_notes_sub">Freitext kann mehr verraten, als du willst</string>
     <string name="road_export_fixed">Keine Fahrer-ID, keine Bewertungen, keine Fahrtspur. Die Positionen bleiben genau.</string>
     <string name="road_export_home">Eine Meldung nahe deinem Zuhause oder einer Garage zeigt genau, wo sie liegt.</string>
-    <string name="road_export_size">etwa %1$d KB</string>
+    <string name="road_export_size">etwa %1$d KB</string>
     <string name="road_export_share">Teilen…</string>
     <string name="road_export_save">In Datei speichern</string>
     <string name="road_export_saved">Meldungen gespeichert</string>
@@ -2969,11 +2968,11 @@
     <string name="road_import_expired">abgelaufen, übersprungen</string>
     <string name="road_import_unreadable">unlesbar, übersprungen</string>
     <string name="road_import_preview">Vorschau</string>
-    <string name="road_import_more">und %1$d weitere</string>
+    <string name="road_import_more">und %1$d weitere</string>
     <string name="road_import_note">Als Importiert hinzugefügt, Verlässlichkeit %1$s. Sie zählen nie als Bestätigung deiner Meldungen.</string>
-    <string name="road_import_over">%1$d weitere passen nicht: Das Handy behält die neuesten 2.000.</string>
+    <string name="road_import_over">%1$d weitere passen nicht: Das Handy behält die neuesten 2.000.</string>
     <string name="road_import_cancel">Abbrechen</string>
-    <string name="road_import_done">%1$d importiert · %2$d doppelt · %3$d übersprungen</string>
+    <string name="road_import_done">%1$d importiert · %2$d doppelt · %3$d übersprungen</string>
     <string name="road_empty_title">Noch keine Meldungen zum Exportieren</string>
     <string name="road_empty_text">Meldungen, die du unterwegs speicherst, erscheinen hier. Abgelaufene werden nicht exportiert.</string>
     <string name="road_wrong_title">Das ist keine Datei mit Straßenmeldungen</string>
@@ -2985,36 +2984,36 @@
     <string name="road_none_other">Keine Meldung dieser Datei kann hinzugefügt werden. Es wurde nichts geändert.</string>
     <string name="whats_new_872_road_report_data">Daten der Straßenmeldungen: In Einstellungen, Unterwegs, unter Meldungen zum Straßenzustand, kannst du deine Meldungen jetzt in eine Datei exportieren und wieder importieren, zum Beispiel auf einem neuen Handy. Die Datei enthält nie deine Fahrer-ID, Bewertungen oder Fahrtspur, Notizen nur, wenn du sie einschaltest. Importierte Meldungen sind als Importiert mit 40 % Verlässlichkeit markiert und zählen nie als Bestätigung. Doppelte und abgelaufene werden übersprungen, und du kannst einen Import rückgängig machen.</string>
     <plurals name="road_data_count">
-        <item quantity="one">%1$d Meldung auf diesem Handy</item>
-        <item quantity="other">%1$d Meldungen auf diesem Handy</item>
+        <item quantity="one">%1$d Meldung auf diesem Handy</item>
+        <item quantity="other">%1$d Meldungen auf diesem Handy</item>
     </plurals>
     <plurals name="road_data_count_change">
-        <item quantity="one">%1$d → %2$d Meldung auf diesem Handy</item>
-        <item quantity="other">%1$d → %2$d Meldungen auf diesem Handy</item>
+        <item quantity="one">%1$d → %2$d Meldung auf diesem Handy</item>
+        <item quantity="other">%1$d → %2$d Meldungen auf diesem Handy</item>
     </plurals>
     <plurals name="road_export_live_sub">
-        <item quantity="one">%1$d Meldung, die noch aktiv ist</item>
-        <item quantity="other">%1$d Meldungen, die noch aktiv sind</item>
+        <item quantity="one">%1$d Meldung, die noch aktiv ist</item>
+        <item quantity="other">%1$d Meldungen, die noch aktiv sind</item>
     </plurals>
     <plurals name="road_export_all_sub">
-        <item quantity="one">%1$d Meldung</item>
-        <item quantity="other">%1$d Meldungen</item>
+        <item quantity="one">%1$d Meldung</item>
+        <item quantity="other">%1$d Meldungen</item>
     </plurals>
     <plurals name="road_export_file_info">
-        <item quantity="one">RidePlan-Straßenmeldungen, Format v1 · %1$d Meldung · %2$s</item>
-        <item quantity="other">RidePlan-Straßenmeldungen, Format v1 · %1$d Meldungen · %2$s</item>
+        <item quantity="one">RidePlan-Straßenmeldungen, Format v1 · %1$d Meldung · %2$s</item>
+        <item quantity="other">RidePlan-Straßenmeldungen, Format v1 · %1$d Meldungen · %2$s</item>
     </plurals>
     <plurals name="road_import_exported">
-        <item quantity="one">Exportiert am %2$s · Format v%3$d · %1$d Meldung</item>
-        <item quantity="other">Exportiert am %2$s · Format v%3$d · %1$d Meldungen</item>
+        <item quantity="one">Exportiert am %2$s · Format v%3$d · %1$d Meldung</item>
+        <item quantity="other">Exportiert am %2$s · Format v%3$d · %1$d Meldungen</item>
     </plurals>
     <plurals name="road_import_button">
-        <item quantity="one">%1$d Meldung importieren</item>
-        <item quantity="other">%1$d Meldungen importieren</item>
+        <item quantity="one">%1$d Meldung importieren</item>
+        <item quantity="other">%1$d Meldungen importieren</item>
     </plurals>
     <plurals name="road_none_text">
         <item quantity="one">Die eine Meldung in dieser Datei ist abgelaufen oder schon auf diesem Handy.</item>
-        <item quantity="other">Alle %1$d Meldungen in dieser Datei sind abgelaufen oder schon auf diesem Handy.</item>
+        <item quantity="other">Alle %1$d Meldungen in dieser Datei sind abgelaufen oder schon auf diesem Handy.</item>
     </plurals>
     <string name="whats_new_867_widget_redesign">Neues Startbildschirm-Widget: klarere Kopfzeile mit dem RidePlan-Zeichen, Symbole und größere Beschriftungen, hell und dunkel. Neues Kraftstoff-Preset mit sicherer Reichweite, Kraftstoff und geschätzten Kosten der nächsten Tour, ob ein Tankstopp nötig ist und den km seit dem letzten Tanken (tippe beim Navigieren auf Getankt). Benutzerdefiniert startet mit einer fertigen Mischung und zeigt „+ Hinzufügen“ in leeren Feldern. Nur Zahlen: keine Orte.</string>
     <string name="whats_new_871_road_reports">Meldungen zum Straßenzustand: Mit der Schaltfläche Melden im Ride Display speicherst du Schlagloch, Öl oder Baustelle mit einem Tipp. Sie bleiben auf deinem Handy, zeigen Quelle, Verlässlichkeit und Ablauf, erscheinen auf der Karte und im Fahrtenblatt und warnen dich, wenn du dort wieder fährst. Schalter unter Einstellungen, Unterwegs.</string>
@@ -3022,12 +3021,12 @@
     <string name="cheap_fuel_switch">Günstigste Tankstopps</string>
     <string name="cheap_fuel_help">Schlägt vor, wo du tanken kannst, um weniger auszugeben, nie über die Reichweite deines Tanks hinaus. Es nutzt den Benzinpreis, den jede Tankstelle an der Strecke gemeldet hat (vorerst Italien und Frankreich). Ein Stopp wird nur vorgeschlagen, wenn er mindestens 1 € spart und der Umweg höchstens 3 km beträgt. Teilt sich den Download mit Preise aktualisieren. Nichts über dich wird gesendet.</string>
     <string name="settings_syn_cheap_fuel">Benzin, Kraftstoff, günstig, Preis, Tankstelle, sparen, Tanken</string>
-    <string name="cheap_fuel_stop_line">bei %1$s · Umweg %2$s</string>
+    <string name="cheap_fuel_stop_line">bei %1$s · Umweg %2$s</string>
     <string name="cheap_fuel_per_litre">€/L Benzin</string>
     <string name="cheap_fuel_cheapest">Günstigste an der Strecke</string>
     <string name="cheap_fuel_price_of">Preis vom %1$s</string>
     <string name="cheap_fuel_check_pump">An der Zapfsäule prüfen</string>
-    <string name="cheap_fuel_saving">Du sparst etwa %1$s gegenüber der ersten sinnvollen Tankstelle (%2$s €/L bei %3$s)</string>
+    <string name="cheap_fuel_saving">Du sparst etwa %1$s gegenüber der ersten sinnvollen Tankstelle (%2$s €/L bei %3$s)</string>
     <string name="cheap_fuel_add_stop">Als Stopp hinzufügen</string>
     <string name="cheap_fuel_source">Preise von %2$s, Stand %1$s. Wir planen nie einen Abschnitt über deine sichere Reichweite hinaus, nur um zu sparen.</string>
     <string name="cheap_fuel_old_note">Nach 14 Tagen zeigen wir nur den nationalen Durchschnitt.</string>
@@ -3043,18 +3042,18 @@
     <string name="cheap_fuel_chip_cd">%1$s Euro pro Liter bei %2$s</string>
     <string name="cheap_fuel_hint_title">Nächste günstige Tankstelle</string>
     <string name="cheap_fuel_hint_line">%1$s, in %2$s</string>
-    <string name="cheap_fuel_hint_price">%1$s €/L · du sparst etwa %2$s</string>
+    <string name="cheap_fuel_hint_price">%1$s €/L · du sparst etwa %2$s</string>
     <string name="cheap_fuel_dismiss">Ignorieren</string>
     <string name="cheap_fuel_display_title">Günstig tanken</string>
-    <string name="cheap_fuel_display_price">%1$s €/L · %2$s</string>
+    <string name="cheap_fuel_display_price">%1$s €/L · %2$s</string>
     <string name="whats_new_868_cheap_fuel">Günstigste Tankstopps: In Italien und Frankreich schlägt das Tourenblatt jetzt vor, wo du günstiger tankst, mit dem Preis, den jede Tankstelle dem Ministerium gemeldet hat, samt Ersparnis und Umweg. Es erscheint nur, wenn es mindestens 1 € spart und der Umweg höchstens 3 km beträgt, nie über deine Reichweite hinaus, und auf der Karte zeigen die Tankstellen deiner Strecke den Preis. Navigation und Ride Display können dich an die nächste günstige Tankstelle erinnern. Abschalten unter Einstellungen, Planung.</string>
     <plurals name="cheap_fuel_title">
         <item quantity="one">Günstigster Stopp</item>
         <item quantity="other">Günstigste Stopps</item>
     </plurals>
     <plurals name="cheap_fuel_old">
-        <item quantity="one">Preise sind %1$d Tag alt (%2$s). An der Zapfsäule prüfen.</item>
-        <item quantity="other">Preise sind %1$d Tage alt (%2$s). An der Zapfsäule prüfen.</item>
+        <item quantity="one">Preise sind %1$d Tag alt (%2$s). An der Zapfsäule prüfen.</item>
+        <item quantity="other">Preise sind %1$d Tage alt (%2$s). An der Zapfsäule prüfen.</item>
     </plurals>
     <string name="quick_go_to">Fahre zu</string>
     <string name="quick_add_place">Hinzufügen</string>
@@ -3102,4 +3101,6 @@
     <string name="mnt_add_check_manual">Vorgeschlagener Wert: %1$s · prüfe dein Handbuch</string>
     <string name="bike_count_rides">Fahrten im Kilometerzähler zählen</string>
     <string name="bike_count_rides_text">Die km deiner Fahrten werden zum Kilometerzähler addiert, sodass die Wartungsliste von selbst weiterläuft. Dafür ist die Fahrterkennung im Hintergrund nötig: Du wirst vorher gefragt.</string>
+    <string name="open_link_label">Link im Browser öffnen</string>
+    <string name="profile_color_option">Farbe %1$d von %2$d</string>
 </resources>

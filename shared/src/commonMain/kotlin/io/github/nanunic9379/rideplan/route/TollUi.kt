@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.personal.distanceText
+import io.github.nanunic9379.rideplan.personal.formatMoney
 import io.github.nanunic9379.rideplan.personal.monthShort
 import io.github.nanunic9379.rideplan.personal.osmDateText
 import io.github.nanunic9379.rideplan.resources.Res
@@ -24,7 +25,6 @@ import io.github.nanunic9379.rideplan.resources.toll_estimate
 import io.github.nanunic9379.rideplan.resources.toll_estimate_note
 import io.github.nanunic9379.rideplan.resources.toll_estimate_other
 import io.github.nanunic9379.rideplan.resources.toll_estimate_never
-import io.github.nanunic9379.rideplan.resources.toll_money
 import io.github.nanunic9379.rideplan.resources.toll_title
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -47,7 +47,7 @@ fun TollEstimateSection(ride: Ride, enabled: Boolean, onEnabled: ((Boolean) -> U
         if (!enabled) return@Column
         Text(stringResource(Res.string.toll_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         Text(
-            stringResource(Res.string.toll_estimate, moneyText(e.roundedCost.toString(), e.currency), distanceText(e.pricedKm)),
+            stringResource(Res.string.toll_estimate, moneyText(e.roundedCost, e.currency), distanceText(e.pricedKm)),
             style = MaterialTheme.typography.bodyLarge,
         )
         val side = Modifier
@@ -76,9 +76,8 @@ fun rememberTollEstimate(ride: Ride, rates: Map<String, TollRates.Rate> = TollRa
     return estimate
 }
 
-@Composable
-internal fun moneyText(amount: String, currency: String): String =
-    stringResource(Res.string.toll_money, amount, if (currency == "EUR") "€" else currency)
+/** A whole-currency toll amount: "12 €" or "€12". */
+internal fun moneyText(amount: Int, currency: String): String = formatMoney(amount.toDouble(), currency, decimals = 0)
 
 /** The date of a price or rate (#436): "6 Dec 2026" for a day, "Dec 2026" for a month. */
 @Composable
