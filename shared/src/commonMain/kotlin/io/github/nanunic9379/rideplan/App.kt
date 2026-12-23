@@ -364,7 +364,7 @@ fun App(
             // The way to the start of a ride (#402) is not a ride of its own: it is not kept.
             if (ride != null && store != null && rides.plan == null && rides.approachTo == null && !rides.quickTrip) {
                 val now = store.time()
-                store.update { d ->
+                store.update(durable = true) { d ->
                     val (fresh, id) = if (rides.isPreview) d.receive(ride, now) else d.save(ride, rides.savedId, now)
                     rides.savedId = id
                     fresh
