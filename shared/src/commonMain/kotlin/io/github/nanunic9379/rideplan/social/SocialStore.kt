@@ -92,10 +92,22 @@ data class SocialData(
     /** Relay origins explicitly approved from addresses shared by other riders. */
     val approvedRelayHints: List<String> = emptyList(),
     /**
-     * Ride groups joined (#197), one per saved ride: key and nickname. Only in this file, which
-     * stays off the backup; never part of a published ride.
+     * Ride groups (#197, #835): key, name and nickname of each, on their own or attached to a ride.
+     * Only in this file, which stays off the backup; never part of a published ride.
      */
     val groups: List<RideGroup> = emptyList(),
+    /**
+     * The group each saved ride carries (#835), by saved ride id: the group id. A ride holds at most
+     * one group; a group can be on several rides. Deleting a ride only drops its link.
+     */
+    val groupLinks: Map<String, String> = emptyMap(),
+    /**
+     * Nicknames seen in each group (#835), by group id, so the group page can say who is in it and
+     * who is not sharing right now. Names only: no position, no time, no key. Cut at [MAX_MEMBERS].
+     */
+    val groupMembers: Map<String, List<String>> = emptyMap(),
+    /** The groups made before groups existed on their own were moved to ids of their own (#835), once. */
+    val groupsMigrated: Boolean = false,
     /** What the rider chose to show on Nostr (#193); nothing leaves the phone until Publish profile. */
     val profile: OwnProfile = OwnProfile(),
     /** Show the author's nickname, bike and links on followed rides. Turning it off stops reading profiles. */
@@ -134,9 +146,56 @@ data class SocialData(
     fun authorFor(pubkey: String): AuthorProfile? = authors.firstOrNull { it.pubkey == pubkey }
     fun withAuthor(a: AuthorProfile) = copy(authors = (listOf(a) + authors.filter { it.pubkey != a.pubkey }).take(MAX_AUTHORS))
 
-    fun groupFor(savedId: String): RideGroup? = groups.firstOrNull { it.savedId == savedId }
-    fun withGroup(g: RideGroup) = copy(groups = listOf(g) + groups.filter { it.savedId != g.savedId })
-    fun withoutGroup(savedId: String) = copy(groups = groups.filter { it.savedId != savedId })
+    /**
+     * Gives the groups made before groups existed on their own (#835) an id of their own and links
+     * their ride to them, named after the ride ([rideName]). Once only ([groupsMigrated]), so running
+     * it again changes nothing; two rides that held the same key end up sharing one group.
+     */
+    fun migrateGroups(rideName: (String) -> String? = { null }): SocialData {
+        if (groupsMigrated) return this
+        val byKey = LinkedHashMap<String, RideGroup>()
+        val links = LinkedHashMap(groupLinks)
+        for (g in groups) {
+            if (g.savedId.startsWith(RideGroup.GROUP_PREFIX)) { byKey.getOrPut(g.key) { g }; continue }
+            val id = RideGroup.GROUP_PREFIX + g.id
+            val named = g.name.ifBlank { rideName(g.savedId)?.let(RideGroup::cleanName).orEmpty() }
+            val kept = byKey[g.key]
+            byKey[g.key] = (kept ?: g.copy(savedId = id, name = named)).let { it.copy(name = it.name.ifBlank { named }, organizer = it.organizer || g.organizer) }
+            links[g.savedId] = byKey.getValue(g.key).savedId
+        }
+        return copy(groups = byKey.values.toList(), groupLinks = links, groupsMigrated = true)
+    }
+
+    /** The group by its own id (#835). */
+    fun groupById(groupId: String): RideGroup? = groups.firstOrNull { it.savedId == groupId }
+
+    /** The group carried by saved ride [savedRideId], null when it has none. */
+    fun groupFor(savedRideId: String): RideGroup? = groupLinks[savedRideId]?.let(::groupById)
+
+    /** Adds or replaces a group (by its id), keeping its place in the list when it is already there. */
+    fun withGroup(g: RideGroup) =
+        if (groups.any { it.savedId == g.savedId }) copy(groups = groups.map { if (it.savedId == g.savedId) g else it })
+        else copy(groups = listOf(g) + groups)
+
+    /** Deletes the group and the links to it: its key goes with it. */
+    fun withoutGroup(groupId: String) = copy(
+        groups = groups.filter { it.savedId != groupId },
+        groupLinks = groupLinks.filterValues { it != groupId },
+        groupMembers = groupMembers - groupId,
+    )
+
+    /** Remembers [names] as members of [groupId]; a group that is not held is ignored. */
+    fun withMembersSeen(groupId: String, names: Collection<String>): SocialData {
+        if (groupById(groupId) == null) return this
+        val known = groupMembers[groupId].orEmpty()
+        val added = names.map { it.trim().take(RideGroup.MAX_NICKNAME) }.filter { it.isNotEmpty() && it !in known }.distinct()
+        return if (added.isEmpty()) this else copy(groupMembers = groupMembers + (groupId to (known + added).take(MAX_MEMBERS)))
+    }
+
+    /** The ride carries [groupId]; null detaches it. The group itself is never touched. */
+    fun withGroupLink(savedRideId: String, groupId: String?) = copy(
+        groupLinks = if (groupId == null) groupLinks - savedRideId else groupLinks + (savedRideId to groupId),
+    )
 
     fun publishedFor(savedId: String): PublishedRide? = published.firstOrNull { it.savedId == savedId }
     fun publishedPhotoSpotFor(savedId: String): PublishedPhotoSpot? = publishedPhotoSpots.firstOrNull { it.savedId == savedId }
@@ -151,11 +210,13 @@ data class SocialData(
     fun keepOnly(savedIds: Set<String>) = copy(
         published = published.filter { it.savedId in savedIds },
         followed = followed.filter { it.savedId in savedIds },
-        groups = groups.filter { it.savedId in savedIds },
+        // A group never goes with its ride (#835): only the link does.
+        groupLinks = groupLinks.filterKeys { it in savedIds },
     )
 }
 
 private const val MAX_AUTHORS = 100
+private const val MAX_MEMBERS = 50
 
 /** [SocialData] in its own file (nostr.json), next to the profile, never in the backup. */
 @Stable

@@ -53,6 +53,8 @@ data class FriendView(
     val picture: RiderPicture? = null,
     /** Shared as "only the area" (#617): [point] is the middle of a cell of about 5 km, not where they are. */
     val approximate: Boolean = false,
+    /** Colours the marker by this instead of the nickname: a group of its own has one colour (#835). */
+    val colorSeed: String? = null,
 ) {
     /** One or two letters from the nickname, for a friend without a picture. */
     val initial: String get() = riderInitials(nickname)

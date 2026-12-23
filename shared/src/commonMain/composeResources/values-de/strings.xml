@@ -1366,7 +1366,7 @@
     <string name="tour_nostr_what_title">Wie das Teilen funktioniert: Nostr</string>
     <string name="tour_nostr_what_text">RidePlan hat keinen Server und kein Konto. Wenn du live teilst oder eine Tour veröffentlichst, laufen die Nachrichten über Nostr, ein offenes Netz unabhängiger Server, Relays genannt, die andere betreiben. Es wird nichts gesendet, bevor du es einschaltest: Live-Teilen ist bei jedem Start der Navigation aus, und das Veröffentlichen einer Tour ist standardmäßig aus.</string>
     <string name="tour_live_share_title">Live mit Freunden teilen</string>
-    <string name="tour_live_share_text">Schalte im Teilen-Fenster Gemeinsam fahren ein, bevor du den QR-Code oder Link verschickst: Er enthält dann einen geheimen Gruppenschlüssel. Wer ihn öffnet, tippt auf Beitreten und sieht auf der Tourenkarte, wer teilt. Während der Navigation sendet Meinen Standort mit der Gruppe teilen deinen Standort an die Gruppe, auf dem Handy verschlüsselt: Relays befördern nur eine Nachricht, die sie nicht lesen können. Es endet am Ziel oder nach 8 Stunden. Jeder mit dem Link kann die Gruppe lesen, schicke ihn also nur Menschen, denen du vertraust.</string>
+    <string name="tour_live_share_text">Gruppen findest du unter Personen und auf der Karte: Erstelle eine, gib ihr einen Namen und lade Freunde per QR-Code oder Link ein, auch ohne geplante Tour. Auch eine Tour kann eine Gruppe tragen: Schalte im Teilen-Fenster Gemeinsam fahren ein oder nutze eine vorhandene Gruppe. Wer die Einladung öffnet, tippt auf Beitreten und sieht auf der Karte, wer teilt. Meine Position teilen auf der Gruppenseite sendet deine Position für eine Zeit, die du wählst, an die Gruppe, auf dem Handy verschlüsselt: Relays befördern nur eine Nachricht, die sie nicht lesen können. Es endet von selbst. Jeder mit dem Link kann die Gruppe lesen, schicke ihn also nur Menschen, denen du vertraust.</string>
     <string name="tour_nostr_key_title">Dein Schlüssel und öffentliche Touren</string>
     <string name="tour_nostr_key_text">Für gemeinsames Fahren brauchst du weder Schlüssel noch Konto. Ein Schlüssel ist nur nötig, um eine Tour öffentlich zu veröffentlichen, in den Einstellungen unter Menschen und Datenschutz, Auf Nostr veröffentlichen, standardmäßig aus. Der Schlüssel bleibt in einer Signer-App wie Amber: RidePlan sieht ihn nie, bewahre diese App und ihr Backup also gut auf und gib den privaten Schlüssel nie weiter. Eine veröffentlichte Tour ist öffentlich und lässt sich nicht wirklich löschen. Live-Teilen nutzt nie deinen Schlüssel: Jede Sitzung nimmt einen Wegwerfschlüssel.</string>
     <string name="tour_nostr_relays_title">Relays: die Standardwerte genügen</string>
@@ -1601,7 +1601,7 @@
     <string name="group_member_unnamed">Du bist in der Gruppe %1$s.</string>
     <string name="group_leave">Gruppe verlassen</string>
     <string name="group_leave_title">Gruppe verlassen?</string>
-    <string name="group_leave_text">Der Gruppenschlüssel wird von diesem Handy gelöscht. Um wieder beizutreten, öffne den QR-Code oder Link der Tour erneut.</string>
+    <string name="group_leave_text">Dein Teilen mit dieser Gruppe endet und der Gruppenschlüssel wird von diesem Handy gelöscht. Um wieder beizutreten, öffne den Einladungslink oder QR-Code noch einmal.</string>
     <!-- Friends on the map (#200) -->
     <string name="friends_empty">Noch keine Positionen deiner Freunde.</string>
     <string name="friend_age_now">gerade eben</string>
@@ -2397,7 +2397,7 @@
     <string name="whats_new_793_opening">Eine kurze Startanimation des RidePlan-Logos, wenn die App über ihr Symbol startet. Tippe irgendwo, um sie zu überspringen, oder schalte sie in den Einstellungen unter „Aussehen und Sprache“ aus.</string>
     <!-- Share my position in a room outside a ride (#617) -->
     <string name="room_share_title">Meine Position teilen</string>
-    <string name="room_share_hint">Nur mit der Gruppe dieser Tour, für eine Zeit, die du wählst.</string>
+    <string name="room_share_hint">Nur mit %1$s, für eine Zeit, die du wählst.</string>
     <string name="room_share_for">Wie lange</string>
     <string name="room_share_30min">30 Min.</string>
     <string name="room_share_1h">1 Stunde</string>
@@ -2405,8 +2405,8 @@
     <string name="room_share_precision">Genauigkeit</string>
     <string name="room_share_exact">Genau</string>
     <string name="room_share_city">Nur das Gebiet</string>
-    <string name="room_share_who_exact">Die Mitglieder der Gruppe dieser Tour sehen bis %1$s, wo du bist. Sonst niemand.</string>
-    <string name="room_share_who_city">Die Mitglieder der Gruppe dieser Tour sehen bis %1$s nur dein Gebiet (etwa 5 km), nicht den genauen Punkt. Sonst niemand.</string>
+    <string name="room_share_who_exact">Die Mitglieder von %2$s sehen bis %1$s, wo du bist. Sonst niemand.</string>
+    <string name="room_share_who_city">Die Mitglieder von %2$s sehen bis %1$s nur dein Gebiet (etwa 5 km), nicht den genauen Punkt. Sonst niemand.</string>
     <string name="room_share_follow_warning">Auch wer einen Folgelink dieser Gruppe hat, sieht sie.</string>
     <string name="room_share_start">Teilen starten</string>
     <string name="room_share_no_relays">Füge in den Einstellungen unter Menschen und Datenschutz ein Nostr-Relay hinzu, um deine Position zu teilen.</string>
@@ -3517,4 +3517,65 @@
     </plurals>
     <string name="ride_plan_go_day">Los: Tag %1$d</string>
     <string name="update_beta_switch_title">Beta-Updates</string>
+    <string name="groups_title">Gruppen</string>
+    <string name="groups_unnamed">Gruppe</string>
+    <string name="groups_new">Neu</string>
+    <string name="groups_empty_title">Fahre mit Freunden, wann du willst</string>
+    <string name="groups_empty_text">Eine Gruppe ist ein privater Kreis. Lade Leute per QR-Code oder Link ein und teile dann für eine Zeit, die du wählst, wo du bist. Kein Konto, nichts auf einem Server gespeichert.</string>
+    <string name="groups_create">Gruppe erstellen</string>
+    <string name="groups_have_link">Ich habe einen Einladungslink</string>
+    <string name="groups_empty_hint">Du kannst auch einen Link oder QR-Code eines Freundes öffnen: RidePlan fragt, ob du beitreten möchtest.</string>
+    <string name="groups_list_hint">Gruppen, die du erstellt hast oder denen du beigetreten bist. Tippe auf eine, um zu sehen, wer drin ist, und deine Position zu teilen.</string>
+    <string name="groups_row_empty">Freunde einladen, Standort teilen</string>
+    <string name="groups_row_sharing">%1$s · du teilst, noch %2$s</string>
+    <string name="groups_row_idle">%1$s · du teilst nicht</string>
+    <string name="groups_create_title">Neue Gruppe</string>
+    <string name="groups_name">Gruppenname</string>
+    <string name="groups_create_hint">Erstellen legt auf diesem Handy einen geheimen Schlüssel an. Der Schlüssel steckt nur in der Einladung, die du teilst: Er läuft nie über einen Server.</string>
+    <string name="groups_create_button">Erstellen</string>
+    <string name="groups_invite_title">In %1$s einladen</string>
+    <string name="groups_invite_share">Link teilen</string>
+    <string name="groups_invite_qr">QR-Code der Einladung</string>
+    <string name="groups_invite_warning">Jeder mit diesem Link oder QR-Code kann die Gruppe lesen und die Mitglieder auf der Karte sehen. Landet er bei den falschen Leuten, erstelle einen neuen Link.</string>
+    <string name="groups_join_title">Der Gruppe beitreten?</string>
+    <string name="groups_join_code">Code %1$s</string>
+    <string name="groups_join_text">Dieser Link lädt dich in die Gruppe %1$s ein. Beitreten sendet nichts: Positionen gehen nur an die Gruppe, und nur wenn du das Teilen selbst einschaltest.</string>
+    <string name="groups_joined">Du bist %1$s als %2$s beigetreten. Es wird nichts geteilt, bis du es einschaltest.</string>
+    <string name="groups_members">Mitglieder · %1$d</string>
+    <string name="groups_member_you">%1$s (du)</string>
+    <string name="groups_member_seen">Teilt · gesehen vor %1$s</string>
+    <string name="groups_member_area">Teilt das Gebiet · gesehen vor %1$s</string>
+    <string name="groups_member_idle">Teilt nicht</string>
+    <string name="groups_live">live</string>
+    <string name="groups_age_sec">%1$d s</string>
+    <string name="groups_age_min">%1$d min</string>
+    <string name="groups_age_hours">%1$d h</string>
+    <string name="groups_section">Gruppe</string>
+    <string name="groups_invite_more">Weitere einladen</string>
+    <string name="groups_invite_more_sub">QR-Code und Link</string>
+    <string name="groups_use_ride">Für eine Tour nutzen</string>
+    <string name="groups_use_ride_sub">An eine geplante Tour anhängen</string>
+    <string name="groups_use_ride_title">%1$s für eine Tour nutzen</string>
+    <string name="groups_use_ride_text">Wer den QR-Code oder Link dieser Tour öffnet, tritt %1$s bei. Wer schon in der Gruppe ist, wird nicht noch einmal gefragt. Die Gruppe bleibt nach der Tour deine.</string>
+    <string name="groups_attach">An Tour anhängen</string>
+    <string name="groups_detach">Lösen</string>
+    <string name="groups_pick">Wählen</string>
+    <string name="groups_picked">Gewählt</string>
+    <string name="groups_no_rides">Noch keine gespeicherten Touren. Plane oder öffne zuerst eine.</string>
+    <string name="groups_ride_group">Gruppe: %1$s</string>
+    <string name="groups_ride_in_link">%1$s · im QR-Code und Link dieser Tour</string>
+    <string name="groups_ride_existing">Vorhandene Gruppe nutzen</string>
+    <string name="groups_map_title">Gruppen auf der Karte</string>
+    <string name="groups_map_sharing">%1$d teilen</string>
+    <string name="groups_map_nobody">Niemand teilt</string>
+    <string name="groups_map_open">Gruppen öffnen</string>
+    <string name="groups_setting_title">Gruppen</string>
+    <string name="groups_setting_help">Zeigt Gruppen unter Personen und auf der Karte und lässt dich Gruppen außerhalb einer Tour erstellen oder ihnen beitreten. Aus: Sie verschwinden und jedes Teilen endet. Deine Gruppen bleiben auf diesem Handy gespeichert, Touren funktionieren wie bisher.</string>
+    <string name="settings_syn_groups">gruppen, gruppe, freunde, einladung, position teilen, live-standort, crew, personen</string>
+    <string name="room_share_manage_sub">Um 1 Stunde verlängern oder beenden</string>
+    <string name="whats_new_888_groups">Gruppen: Erstelle eine Gruppe und lade Freunde per QR-Code oder Link ein, ohne eine Tour zu planen, teile deine Position für eine Zeit, die du wählst, und sieh die Mitglieder auf der Karte, eine Farbe pro Gruppe. Eine Tour kann eine Gruppe nutzen, und die Gruppe bleibt danach deine. Einschalten unter Einstellungen, Personen und Datenschutz, Gruppen.</string>
+    <plurals name="groups_people">
+        <item quantity="one">%1$d Person</item>
+        <item quantity="other">%1$d Personen</item>
+    </plurals>
 </resources>

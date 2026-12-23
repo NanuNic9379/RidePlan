@@ -1366,7 +1366,7 @@
     <string name="tour_nostr_what_title">Come funziona la condivisione: Nostr</string>
     <string name="tour_nostr_what_text">RidePlan non ha server né account. Quando condividi dal vivo o pubblichi un giro, i messaggi viaggiano su Nostr, una rete aperta di server indipendenti chiamati relay, gestiti da altri. Non viene inviato nulla finché non lo attivi: la condivisione dal vivo è spenta a ogni avvio della navigazione e la pubblicazione di un giro è spenta di default.</string>
     <string name="tour_live_share_title">Condividere dal vivo con gli amici</string>
-    <string name="tour_live_share_text">Nel foglio di condivisione attiva Giro insieme prima di inviare il codice QR o il link: aggiunge una chiave segreta del gruppo. Chi lo apre tocca Unisciti e vede sulla mappa del giro chi condivide. Mentre navighi, Condividi la mia posizione con il gruppo invia la tua posizione al gruppo, cifrata nel telefono: i relay trasportano solo un messaggio che non possono leggere. Si ferma all'arrivo o dopo 8 ore. Chiunque abbia il link può leggere il gruppo, quindi mandalo solo a persone di cui ti fidi.</string>
+    <string name="tour_live_share_text">I gruppi stanno in Persone e sulla mappa: creane uno, dagli un nome e invita gli amici con un QR o un link, anche senza un giro pianificato. Anche un giro può portare un gruppo: nel foglio di condivisione attiva Giro insieme, oppure usa un gruppo che hai già. Chi apre l’invito tocca Unisciti e vede sulla mappa chi condivide. Condividi la mia posizione, nella pagina del gruppo, invia la tua posizione al gruppo per il tempo che scegli, cifrata nel telefono: i relay trasportano solo un messaggio che non possono leggere. Si ferma da solo. Chiunque abbia il link può leggere il gruppo, quindi mandalo solo a persone di cui ti fidi.</string>
     <string name="tour_nostr_key_title">La tua chiave e i giri pubblici</string>
     <string name="tour_nostr_key_text">Per fare un giro insieme non servono chiave né account. La chiave serve solo per pubblicare un giro in pubblico, in Impostazioni, Persone e privacy, Pubblica su Nostr, spento di default. La chiave resta in un'app di firma come Amber: RidePlan non la vede mai, quindi conserva bene quell'app e il suo backup e non condividere mai la chiave privata. Un giro pubblicato è pubblico e non si può davvero cancellare. La condivisione dal vivo non usa mai la tua chiave: ogni sessione ne usa una usa e getta.</string>
     <string name="tour_nostr_relays_title">Relay: vanno bene quelli predefiniti</string>
@@ -1601,7 +1601,7 @@
     <string name="group_member_unnamed">Sei nel gruppo %1$s.</string>
     <string name="group_leave">Esci dal gruppo</string>
     <string name="group_leave_title">Uscire dal gruppo?</string>
-    <string name="group_leave_text">La chiave del gruppo viene cancellata da questo telefono. Per rientrare, apri di nuovo il QR o il link del giro.</string>
+    <string name="group_leave_text">La tua condivisione con questo gruppo si ferma e la chiave viene cancellata da questo telefono. Per rientrare, riapri il link o il QR d’invito.</string>
     <!-- Friends on the map (#200) -->
     <string name="friends_empty">Ancora nessuna posizione dai tuoi amici.</string>
     <string name="friend_age_now">adesso</string>
@@ -2397,7 +2397,7 @@
     <string name="whats_new_793_opening">Una breve animazione del logo di RidePlan quando l’app parte dalla sua icona. Tocca un punto qualsiasi per saltarla, oppure spegnila in Impostazioni, in “Aspetto e lingua”.</string>
     <!-- Share my position in a room outside a ride (#617) -->
     <string name="room_share_title">Condividi la mia posizione</string>
-    <string name="room_share_hint">Solo con il gruppo di questo giro, per il tempo che scegli tu.</string>
+    <string name="room_share_hint">Solo con %1$s, per il tempo che scegli.</string>
     <string name="room_share_for">Per quanto tempo</string>
     <string name="room_share_30min">30 min</string>
     <string name="room_share_1h">1 ora</string>
@@ -2405,8 +2405,8 @@
     <string name="room_share_precision">Precisione</string>
     <string name="room_share_exact">Esatta</string>
     <string name="room_share_city">Solo la zona</string>
-    <string name="room_share_who_exact">I membri del gruppo di questo giro vedono dove sei fino alle %1$s. Nessun altro.</string>
-    <string name="room_share_who_city">I membri del gruppo di questo giro vedono solo la tua zona (circa 5 km), non il punto preciso, fino alle %1$s. Nessun altro.</string>
+    <string name="room_share_who_exact">I membri di %2$s vedono dove sei fino alle %1$s. Nessun altro.</string>
+    <string name="room_share_who_city">I membri di %2$s vedono solo la tua zona (circa 5 km), non il punto preciso, fino alle %1$s. Nessun altro.</string>
     <string name="room_share_follow_warning">Anche chi ha un link di seguimento di questo gruppo la vede.</string>
     <string name="room_share_start">Inizia a condividere</string>
     <string name="room_share_no_relays">Aggiungi un relay Nostr in Impostazioni, sotto Persone e privacy, per condividere la posizione.</string>
@@ -3517,4 +3517,65 @@
     </plurals>
     <string name="ride_plan_go_day">Vai al giorno %1$d</string>
     <string name="update_beta_switch_title">Aggiornamenti beta</string>
+    <string name="groups_title">Gruppi</string>
+    <string name="groups_unnamed">Gruppo</string>
+    <string name="groups_new">Nuovo</string>
+    <string name="groups_empty_title">Viaggia con gli amici, quando vuoi</string>
+    <string name="groups_empty_text">Un gruppo è una cerchia privata. Invita le persone con un QR o un link, poi condividi dove sei per il tempo che scegli. Nessun account, niente salvato su un server.</string>
+    <string name="groups_create">Crea un gruppo</string>
+    <string name="groups_have_link">Ho un link d’invito</string>
+    <string name="groups_empty_hint">Puoi anche aprire un link o scansionare un QR di un amico: RidePlan ti chiede se vuoi unirti.</string>
+    <string name="groups_list_hint">Gruppi che hai creato o a cui ti sei unito. Tocca un gruppo per vedere chi c’è e condividere la tua posizione.</string>
+    <string name="groups_row_empty">Invita gli amici, condividi dove sei</string>
+    <string name="groups_row_sharing">%1$s · stai condividendo, %2$s rimasti</string>
+    <string name="groups_row_idle">%1$s · non condividi</string>
+    <string name="groups_create_title">Nuovo gruppo</string>
+    <string name="groups_name">Nome del gruppo</string>
+    <string name="groups_create_hint">Crea genera una chiave segreta su questo telefono. La chiave vive solo nell’invito che condividi: non passa mai da un server.</string>
+    <string name="groups_create_button">Crea</string>
+    <string name="groups_invite_title">Invita in %1$s</string>
+    <string name="groups_invite_share">Condividi il link</string>
+    <string name="groups_invite_qr">Codice QR dell’invito</string>
+    <string name="groups_invite_warning">Chiunque abbia questo link o QR può leggere il gruppo e vedere i membri sulla mappa. Se arriva a persone sbagliate, crea un nuovo link.</string>
+    <string name="groups_join_title">Entrare nel gruppo?</string>
+    <string name="groups_join_code">Codice %1$s</string>
+    <string name="groups_join_text">Questo link ti invita nel gruppo %1$s. Entrare non invia nulla: le posizioni vanno solo al gruppo, e solo quando attivi tu la condivisione.</string>
+    <string name="groups_joined">Sei entrato in %1$s come %2$s. Non viene condiviso nulla finché non lo attivi.</string>
+    <string name="groups_members">Membri · %1$d</string>
+    <string name="groups_member_you">%1$s (tu)</string>
+    <string name="groups_member_seen">Condivide · visto %1$s fa</string>
+    <string name="groups_member_area">Condivide la zona · visto %1$s fa</string>
+    <string name="groups_member_idle">Non condivide</string>
+    <string name="groups_live">live</string>
+    <string name="groups_age_sec">%1$d s</string>
+    <string name="groups_age_min">%1$d min</string>
+    <string name="groups_age_hours">%1$d h</string>
+    <string name="groups_section">Gruppo</string>
+    <string name="groups_invite_more">Invita altri</string>
+    <string name="groups_invite_more_sub">QR e link</string>
+    <string name="groups_use_ride">Usa per un giro</string>
+    <string name="groups_use_ride_sub">Collega a un giro pianificato</string>
+    <string name="groups_use_ride_title">Usa %1$s per un giro</string>
+    <string name="groups_use_ride_text">Chi apre il QR o il link di quel giro entra in %1$s. Chi è già nel gruppo non viene richiesto di nuovo. Il gruppo resta tuo dopo il giro.</string>
+    <string name="groups_attach">Collega al giro</string>
+    <string name="groups_detach">Scollega</string>
+    <string name="groups_pick">Scegli</string>
+    <string name="groups_picked">Scelto</string>
+    <string name="groups_no_rides">Nessun giro salvato. Pianificane o aprine uno prima.</string>
+    <string name="groups_ride_group">Gruppo: %1$s</string>
+    <string name="groups_ride_in_link">%1$s · nel QR e nel link di questo giro</string>
+    <string name="groups_ride_existing">Usa un gruppo esistente</string>
+    <string name="groups_map_title">Gruppi sulla mappa</string>
+    <string name="groups_map_sharing">%1$d condividono</string>
+    <string name="groups_map_nobody">Nessuno condivide</string>
+    <string name="groups_map_open">Apri i gruppi</string>
+    <string name="groups_setting_title">Gruppi</string>
+    <string name="groups_setting_help">Mostra Gruppi in Persone e sulla mappa e permette di creare o unirsi a gruppi fuori da un giro. Spento: spariscono e ogni condivisione si ferma. I tuoi gruppi restano salvati su questo telefono e i giri funzionano come prima.</string>
+    <string name="settings_syn_groups">gruppi, gruppo, amici, invito, condividi posizione, posizione live, compagni, persone</string>
+    <string name="room_share_manage_sub">Prolunga di 1 ora, o interrompi</string>
+    <string name="whats_new_888_groups">Gruppi: crea un gruppo e invita gli amici con QR o link senza pianificare un giro, condividi la tua posizione con il gruppo per il tempo che scegli e vedi i membri sulla mappa, un colore per gruppo. Un giro può usare un gruppo, che resta tuo anche dopo. Attivalo in Impostazioni, Persone e privacy, Gruppi.</string>
+    <plurals name="groups_people">
+        <item quantity="one">%1$d persona</item>
+        <item quantity="other">%1$d persone</item>
+    </plurals>
 </resources>

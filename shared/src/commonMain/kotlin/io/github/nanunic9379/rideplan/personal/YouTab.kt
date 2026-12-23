@@ -73,6 +73,9 @@ import io.github.nanunic9379.rideplan.resources.stat_longest
 import io.github.nanunic9379.rideplan.resources.stat_outings
 import io.github.nanunic9379.rideplan.resources.you_anon
 import io.github.nanunic9379.rideplan.resources.you_privacy
+import io.github.nanunic9379.rideplan.resources.groups_row_empty
+import io.github.nanunic9379.rideplan.resources.groups_title
+import io.github.nanunic9379.rideplan.resources.groups_unnamed
 import io.github.nanunic9379.rideplan.resources.you_since
 import io.github.nanunic9379.rideplan.resources.you_things
 import io.github.nanunic9379.rideplan.resources.track_sessions_title
@@ -177,6 +180,19 @@ fun YouTab(store: ProfileStore, rides: RideScreenState, platform: PlatformAction
 
         SectionLabel(stringResource(Res.string.you_privacy))
         RowGroup {
+            // Groups on their own (#835): only with their switch on, and where the phone can share.
+            val groups = platform?.nostr?.groups?.takeIf { data.settings.groupsOn && platform.roomShare != null }
+            if (groups != null) {
+                val unnamed = stringResource(Res.string.groups_unnamed)
+                val names = groups.all().joinToString(", ") { it.name.ifBlank { unnamed } }
+                NavRow(
+                    AppIcons.Group,
+                    stringResource(Res.string.groups_title),
+                    names.ifBlank { stringResource(Res.string.groups_row_empty) },
+                    onClick = { rides.open(Dest.Groups) },
+                )
+                GroupDivider()
+            }
             NavRow(
                 AppIcons.Pin,
                 stringResource(Res.string.places_title),

@@ -104,6 +104,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="rideplan" android:host="r" />
             </intent-filter>
+            <!-- An invite to a group without a ride (#835), also from a QR scanned with the camera. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="rideplan" android:host="group" />
+            </intent-filter>
             <!-- Other apps open a place or ask for directions (#699): a geo: link from Contacts,
                  Calendar or WhatsApp, and the google.navigation: link of navigation requests. These
                  make RidePlan a choice in "Open with" and a possible default navigation app. -->

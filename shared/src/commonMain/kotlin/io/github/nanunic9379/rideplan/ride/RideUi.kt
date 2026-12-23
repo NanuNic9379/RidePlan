@@ -228,6 +228,12 @@ sealed interface Dest {
     /** The sheet of one curve of an outing (#296 C1-C2), by its number in time order. */
     data class Curve(val rideId: String, val day: Long, val number: Int) : Dest
     data object Zones : Dest
+    /** Groups on their own, outside any ride (#835): the list. */
+    data object Groups : Dest
+    /** A new group (#835): its name and the rider's name in it. */
+    data object GroupNew : Dest
+    /** One group (#835). [joined]: just joined, say so. [invite]: just made, open its invite. */
+    data class GroupDetail(val id: String, val joined: Boolean = false, val invite: Boolean = false) : Dest
     /** Saved places to go to from here (#170). */
     data object Places : Dest
     data object PhotoSpots : Dest
@@ -391,6 +397,9 @@ class RideScreenState {
      * has its [savedId], then clears it. It is taken off [ride], so it is never saved with it.
      */
     var groupInvite by mutableStateOf<RideGroupKey?>(null)
+
+    /** An invite to a group without a ride was opened or scanned (#835): the card asks whether to join. */
+    var groupJoin by mutableStateOf<GroupLink.Invite?>(null)
     /**
      * A new ride being planned on the map (#33). [ride] is then the draft's ride, routed after
      * every change, and is not saved until "Done".
@@ -875,7 +884,7 @@ fun RideSheet(
                         gpxMode = gpxMode,
                     ) { out, asLink, together, mode ->
                         asking = false
-                        if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: state.options, groupKeyToShare(groups, savedId, together, nickname))
+                        if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: state.options, groupKeyToShare(groups, savedId, together, nickname, title))
                         else { onGpxMode(mode); share(out, title, mode) }
                     }
                     qr?.let { QrDialog(it, actions.shareText, onDismiss = { qr = null }) }

@@ -257,7 +257,7 @@ internal fun friendsJson(friends: List<FriendView>, label: (FriendView) -> Strin
     if (friends.isEmpty()) return EMPTY_FEATURES
     return friends.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { f ->
         val initials = if (f.picture != null) "" else f.initial
-        val props = """"i":${JsonPrimitive(initials)},"c":"${riderColor(f.nickname).hex()}","k":${JsonPrimitive(f.id)},""" +
+        val props = """"i":${JsonPrimitive(initials)},"c":"${riderColor(f.colorSeed ?: f.nickname).hex()}","k":${JsonPrimitive(f.id)},""" +
             """"l":${JsonPrimitive(label(f))},"s":"${if (f.stale) "1" else "0"}""""
         """{"type":"Feature","properties":{$props},"geometry":{"type":"Point","coordinates":[${f.point.lon},${f.point.lat}]}}"""
     }
@@ -295,7 +295,7 @@ internal fun friendAreasJson(areas: List<FriendView>): String {
     if (areas.isEmpty()) return EMPTY_FEATURES
     return areas.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { f ->
         val ring = RoomSharePolicy.circleRing(f.point.lat, f.point.lon).joinToString(",", "[", "]") { (lon, lat) -> "[$lon,$lat]" }
-        """{"type":"Feature","properties":{"c":"${riderColor(f.nickname).hex()}","k":${JsonPrimitive(f.id)},"s":"${if (f.stale) "1" else "0"}"},""" +
+        """{"type":"Feature","properties":{"c":"${riderColor(f.colorSeed ?: f.nickname).hex()}","k":${JsonPrimitive(f.id)},"s":"${if (f.stale) "1" else "0"}"},""" +
             """"geometry":{"type":"Polygon","coordinates":[$ring]}}"""
     }
 }

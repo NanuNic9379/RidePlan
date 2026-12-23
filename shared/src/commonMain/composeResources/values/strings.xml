@@ -1367,7 +1367,7 @@
     <string name="tour_nostr_what_title">How sharing works: Nostr</string>
     <string name="tour_nostr_what_text">RidePlan has no server and no account. When you share live or publish a ride, messages travel over Nostr, an open network of independent servers called relays, run by others. Nothing is sent until you turn it on: live sharing is off every time navigation starts, and publishing a ride is off by default.</string>
     <string name="tour_live_share_title">Sharing live with friends</string>
-    <string name="tour_live_share_text">In the share sheet, turn on Ride together before you send the QR code or link: it adds a secret group key to it. Whoever opens it taps Join and sees on the ride map who is sharing. While navigating, Share my position with the group sends your position to the group, encrypted on the phone: relays only carry a message they cannot read. It stops at the finish or after 8 hours. Anyone with the link can read the group, so send it only to people you trust.</string>
+    <string name="tour_live_share_text">Groups live in People, and on the map: create one, name it and invite friends with a QR code or link, even with no ride planned. A ride can also carry a group: in its share sheet, turn on Ride together, or use a group you already have. Whoever opens the invite taps Join and sees on the map who is sharing. Share my position, on the group’s page, sends your position to the group for a time you choose, encrypted on the phone: relays only carry a message they cannot read. It stops by itself. Anyone with the link can read the group, so send it only to people you trust.</string>
     <string name="tour_nostr_key_title">Your key and public rides</string>
     <string name="tour_nostr_key_text">To ride together you need no key and no account. A key is needed only to publish a ride publicly, in Settings, People and privacy, Publish on Nostr, which is off by default. The key stays in a signer app such as Amber: RidePlan never sees it, so keep that app and its backup safe and never share the private key. A published ride is public and cannot be really deleted. Live sharing never uses your key: each session uses a throwaway one.</string>
     <string name="tour_nostr_relays_title">Relays: the defaults are fine</string>
@@ -1601,8 +1601,8 @@
     <string name="group_member">You are in ride group %1$s as %2$s.</string>
     <string name="group_member_unnamed">You are in ride group %1$s.</string>
     <string name="group_leave">Leave group</string>
-    <string name="group_leave_title">Leave the ride group?</string>
-    <string name="group_leave_text">The group key is deleted from this phone. To join again, open the ride’s QR or link once more.</string>
+    <string name="group_leave_title">Leave the group?</string>
+    <string name="group_leave_text">Your sharing with this group stops and the group key is deleted from this phone. To join again, open the invite link or QR once more.</string>
     <!-- Friends on the map (#200) -->
     <string name="friends_empty">No positions from your friends yet.</string>
     <string name="friend_age_now">just now</string>
@@ -2398,7 +2398,7 @@
     <string name="whats_new_793_opening">A short opening animation of the RidePlan logo when the app starts from its icon. Tap anywhere to skip it, or turn it off in Settings, under “Look and language”.</string>
     <!-- Share my position in a room outside a ride (#617) -->
     <string name="room_share_title">Share my position</string>
-    <string name="room_share_hint">Only with this ride’s group, for a time you choose.</string>
+    <string name="room_share_hint">Only with %1$s, for a time you choose.</string>
     <string name="room_share_for">For how long</string>
     <string name="room_share_30min">30 min</string>
     <string name="room_share_1h">1 hour</string>
@@ -2406,8 +2406,8 @@
     <string name="room_share_precision">Precision</string>
     <string name="room_share_exact">Exact</string>
     <string name="room_share_city">Only the area</string>
-    <string name="room_share_who_exact">The members of this ride’s group see where you are until %1$s. Nobody else.</string>
-    <string name="room_share_who_city">The members of this ride’s group see only your area (about 5 km), not the exact point, until %1$s. Nobody else.</string>
+    <string name="room_share_who_exact">The members of %2$s see where you are until %1$s. Nobody else.</string>
+    <string name="room_share_who_city">The members of %2$s see only your area (about 5 km), not the exact point, until %1$s. Nobody else.</string>
     <string name="room_share_follow_warning">Anyone who has a follow link for this group can see it too.</string>
     <string name="room_share_start">Start sharing</string>
     <string name="room_share_no_relays">Add a Nostr relay in Settings, under People and privacy, to share your position.</string>
@@ -3518,4 +3518,65 @@
     </plurals>
     <string name="ride_plan_go_day">Go day %1$d</string>
     <string name="update_beta_switch_title">Beta updates</string>
+    <string name="groups_title">Groups</string>
+    <string name="groups_unnamed">Group</string>
+    <string name="groups_new">New</string>
+    <string name="groups_empty_title">Ride with friends, anytime</string>
+    <string name="groups_empty_text">A group is a private circle. Invite people with a QR or a link, then share where you are with them for a time you choose. No account, nothing stored on a server.</string>
+    <string name="groups_create">Create a group</string>
+    <string name="groups_have_link">I have an invite link</string>
+    <string name="groups_empty_hint">You can also open a link or scan a QR from a friend: RidePlan asks if you want to join.</string>
+    <string name="groups_list_hint">Groups you created or joined. Tap one to see who is in it and to share your position.</string>
+    <string name="groups_row_empty">Invite friends, share where you are</string>
+    <string name="groups_row_sharing">%1$s · you are sharing, %2$s left</string>
+    <string name="groups_row_idle">%1$s · not sharing</string>
+    <string name="groups_create_title">New group</string>
+    <string name="groups_name">Group name</string>
+    <string name="groups_create_hint">Create makes a secret key on this phone. The key lives only in the invite you share: it never goes through a server.</string>
+    <string name="groups_create_button">Create</string>
+    <string name="groups_invite_title">Invite to %1$s</string>
+    <string name="groups_invite_share">Share link</string>
+    <string name="groups_invite_qr">QR code of the invite</string>
+    <string name="groups_invite_warning">Anyone with this link or QR can read the group and see members on the map. If it reaches the wrong people, make a new link.</string>
+    <string name="groups_join_title">Join the group?</string>
+    <string name="groups_join_code">Code %1$s</string>
+    <string name="groups_join_text">This link invites you to the group %1$s. Joining sends nothing: positions go only to the group, and only when you turn sharing on yourself.</string>
+    <string name="groups_joined">You joined %1$s as %2$s. Nothing is shared until you turn it on.</string>
+    <string name="groups_members">Members · %1$d</string>
+    <string name="groups_member_you">%1$s (you)</string>
+    <string name="groups_member_seen">Sharing · seen %1$s ago</string>
+    <string name="groups_member_area">Sharing the area · seen %1$s ago</string>
+    <string name="groups_member_idle">Not sharing</string>
+    <string name="groups_live">live</string>
+    <string name="groups_age_sec">%1$d s</string>
+    <string name="groups_age_min">%1$d min</string>
+    <string name="groups_age_hours">%1$d h</string>
+    <string name="groups_section">Group</string>
+    <string name="groups_invite_more">Invite more</string>
+    <string name="groups_invite_more_sub">QR and link</string>
+    <string name="groups_use_ride">Use for a ride</string>
+    <string name="groups_use_ride_sub">Attach to a planned ride</string>
+    <string name="groups_use_ride_title">Use %1$s for a ride</string>
+    <string name="groups_use_ride_text">Riders who open that ride’s QR or link join %1$s. People already in the group are not asked again. The group stays yours after the ride.</string>
+    <string name="groups_attach">Attach to ride</string>
+    <string name="groups_detach">Detach</string>
+    <string name="groups_pick">Pick</string>
+    <string name="groups_picked">Picked</string>
+    <string name="groups_no_rides">No saved rides yet. Plan or open one first.</string>
+    <string name="groups_ride_group">Group: %1$s</string>
+    <string name="groups_ride_in_link">%1$s · in this ride’s QR and link</string>
+    <string name="groups_ride_existing">Use an existing group</string>
+    <string name="groups_map_title">Groups on the map</string>
+    <string name="groups_map_sharing">%1$d sharing</string>
+    <string name="groups_map_nobody">Nobody sharing</string>
+    <string name="groups_map_open">Open groups</string>
+    <string name="groups_setting_title">Groups</string>
+    <string name="groups_setting_help">Shows Groups in People and on the map, and lets you create or join groups outside a ride. Off: they disappear and any sharing stops. Your groups stay saved on this phone and rides work as before.</string>
+    <string name="settings_syn_groups">groups, group, friends, invite, share position, live location, crew, people</string>
+    <string name="room_share_manage_sub">Prolong by 1 hour, or stop</string>
+    <string name="whats_new_888_groups">Groups: create a group and invite friends by QR or link without planning a ride, share your position with it for a time you choose, and see its members on the map, one colour per group. A ride can borrow a group, and a group stays yours after it. Switch it on in Settings, People and privacy, Groups.</string>
+    <plurals name="groups_people">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
 </resources>

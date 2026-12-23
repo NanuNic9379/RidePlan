@@ -24,7 +24,7 @@ import kotlin.time.TimeSource
 
 /** Where the hub reads the rider's groups, relays and private zones; read again at each use. */
 class LiveShareSource(
-    /** The group of a saved ride (#197), null when the ride has none. */
+    /** The group of an id (#197, #835): a group's own id, or a saved ride's; null when there is none. */
     val groupFor: (savedRideId: String) -> RideGroup?,
     /** The rider's Nostr relays (#3). */
     val relays: () -> List<String>,
@@ -53,6 +53,8 @@ data class ShareStatus(
     /** [room] only: the name of the room (the ride) shown while sharing. */
     val roomName: String? = null,
     val precision: SharePrecision = SharePrecision.EXACT,
+    /** [room] only: the id of the group shared with (#835). */
+    val groupId: String? = null,
 )
 
 /**
@@ -157,40 +159,52 @@ class LiveShareHub(
 
     /** Friends of the group of the ride being shown: the newest position of each (#200). */
     val feed: FriendsFeed = object : FriendsFeed {
-        override fun positions(ride: io.github.nanunic9379.rideplan.ride.Ride, savedId: String?): Flow<List<FriendPosition>> {
-            val group = groupFor(savedId) ?: return emptyFlow()
-            return flow {
-                val positions = acquire(group) ?: return@flow
-                try {
-                    val latest = LatestPositions()
-                    positions.friendPositions().collect { emit(latest.add(it)) }
-                } finally {
-                    release(group)
-                }
+        override fun positions(ride: io.github.nanunic9379.rideplan.ride.Ride, savedId: String?): Flow<List<FriendPosition>> = positionsOf(savedId)
+
+        override fun renewed(ride: io.github.nanunic9379.rideplan.ride.Ride, savedId: String?): Flow<Boolean> = renewedOf(savedId)
+
+        override fun pictures(ride: io.github.nanunic9379.rideplan.ride.Ride, savedId: String?): Flow<Map<String, RiderPicture>> = picturesOf(savedId)
+    }
+
+    /**
+     * The members of a group on its own (#835), by the group's id: the newest position of each.
+     * Opened with the first collector and closed with the last, like the ride's [feed].
+     */
+    fun positionsOf(id: String?): Flow<List<FriendPosition>> {
+        val group = groupFor(id) ?: return emptyFlow()
+        return flow {
+            val positions = acquire(group) ?: return@flow
+            try {
+                val latest = LatestPositions()
+                positions.friendPositions().collect { emit(latest.add(it)) }
+            } finally {
+                release(group)
             }
         }
+    }
 
-        override fun renewed(ride: io.github.nanunic9379.rideplan.ride.Ride, savedId: String?): Flow<Boolean> {
-            val group = groupFor(savedId) ?: return emptyFlow()
-            return flow {
-                val positions = acquire(group) ?: return@flow
-                try {
-                    emitAll(positions.renewed)
-                } finally {
-                    release(group)
-                }
+    /** True while the group's organiser has made a new link (#835); see [FriendsFeed.renewed]. */
+    fun renewedOf(id: String?): Flow<Boolean> {
+        val group = groupFor(id) ?: return emptyFlow()
+        return flow {
+            val positions = acquire(group) ?: return@flow
+            try {
+                emitAll(positions.renewed)
+            } finally {
+                release(group)
             }
         }
+    }
 
-        override fun pictures(ride: io.github.nanunic9379.rideplan.ride.Ride, savedId: String?): Flow<Map<String, RiderPicture>> {
-            val group = groupFor(savedId) ?: return emptyFlow()
-            return flow {
-                val positions = acquire(group) ?: return@flow
-                try {
-                    emitAll(positions.pictures)
-                } finally {
-                    release(group)
-                }
+    /** The pictures the members of the group share, by member id. */
+    fun picturesOf(id: String?): Flow<Map<String, RiderPicture>> {
+        val group = groupFor(id) ?: return emptyFlow()
+        return flow {
+            val positions = acquire(group) ?: return@flow
+            try {
+                emitAll(positions.pictures)
+            } finally {
+                release(group)
             }
         }
     }
@@ -202,7 +216,7 @@ class LiveShareHub(
      * replacing its key. How many relays took the notice; 0 when none did or nothing can be sent.
      */
     suspend fun announceRenewal(group: RideGroup): Int {
-        if (status?.savedId == group.savedId) stopSharing(ShareStop.BY_RIDER, remember = false)
+        if (sendingGroup == group.id) stopSharing(ShareStop.BY_RIDER, remember = false)
         val positions = acquire(group) ?: return 0
         return try {
             positions.announceRenewal()
@@ -253,6 +267,7 @@ class LiveShareHub(
         status = ShareStatus(
             savedId, started, offline = positions.connected.value.isEmpty(), nearby = nearby != null,
             room = true, endsAtMs = started + length, endsAtWallMs = wallClock() + length, roomName = roomName, precision = precision,
+            groupId = group.groupId,
         )
         armExpiry(length)
         onChange?.invoke()

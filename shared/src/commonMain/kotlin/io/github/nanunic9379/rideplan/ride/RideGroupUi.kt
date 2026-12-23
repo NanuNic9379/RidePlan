@@ -71,9 +71,9 @@ import org.jetbrains.compose.resources.stringResource
  * The group key to put in a shared link (#197): the ride's group, created on the first
  * "Ride together"; null when the rider did not choose it or groups are not available here.
  */
-internal fun groupKeyToShare(groups: RideGroups?, savedId: String?, together: Boolean, nickname: String): RideGroupKey? {
+internal fun groupKeyToShare(groups: RideGroups?, savedId: String?, together: Boolean, nickname: String, rideName: String = ""): RideGroupKey? {
     if (!together || groups == null || savedId == null) return null
-    return groups.createOrGet(savedId, nickname).groupKey
+    return groups.createOrGet(savedId, nickname, rideName).groupKey
 }
 
 /** "Ride together" in the share dialog (#197): the QR and link then carry the group key. */
