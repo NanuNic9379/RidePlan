@@ -248,7 +248,8 @@ internal fun ReportToast(onUndo: () -> Unit, modifier: Modifier = Modifier) {
 
 /**
  * The flow after a tap on Report (#732): the category picker for [PICKER_MS], then "Report saved ·
- * Undo" for [TOAST_MS]. The report is saved at the tap; everything after is optional.
+ * Undo" for [TOAST_MS]. The report is held from the tap, but it is kept only if a category is
+ * picked: a picker that closes by itself takes it back.
  */
 @Stable
 class ReportCapture(private val reporter: RoadConditionReporter) {
@@ -276,10 +277,15 @@ class ReportCapture(private val reporter: RoadConditionReporter) {
         toast = id
     }
 
+    /**
+     * The picker closed by itself with no category: the tap was most likely by mistake, so the
+     * report is taken back and nothing is left to undo (user feedback: an ignored picker saved a
+     * report nobody wanted).
+     */
     internal fun pickerTimedOut(id: String) {
         if (picking == id) {
+            reporter.undo(id)
             picking = null
-            toast = id
         }
     }
 

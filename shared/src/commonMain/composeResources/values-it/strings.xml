@@ -2891,8 +2891,8 @@
     </plurals>
     <!-- Segnalazioni sullo stato della strada (#732, #733, #735) -->
     <string name="report_button_desc">Segnala un problema sulla strada qui</string>
-    <string name="report_picker_title">Segnalata. Che cos'è?</string>
-    <string name="report_picker_hint">Facoltativo: tocca una categoria, oppure ignora. Si chiude da sola in 5 s.</string>
+    <string name="report_picker_title">Che cos'è?</string>
+    <string name="report_picker_hint">Tocca una categoria per salvare la segnalazione. Si chiude in 5 s senza salvare.</string>
     <string name="report_cat_pothole">Buca</string>
     <string name="report_cat_loose">Ghiaia / materiale sciolto</string>
     <string name="report_cat_asphalt">Asfalto rovinato</string>
