@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.day_done_line
 import io.github.nanunic9379.rideplan.resources.day_done_line_no_time
+import io.github.nanunic9379.rideplan.resources.day_done_mark
+import io.github.nanunic9379.rideplan.resources.ride_plan_go_day
 import io.github.nanunic9379.rideplan.resources.nav_arrived_title
 import io.github.nanunic9379.rideplan.resources.nav_exit
 import io.github.nanunic9379.rideplan.resources.nav_not_now
@@ -26,6 +28,12 @@ import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import org.jetbrains.compose.resources.stringResource
+
+/**
+ * The end of a day of a multi-day ride (#821): which day it closes, how many days the ride has and how long
+ * tomorrow's riding is ([nextSeconds], with the rider's pace; null without time).
+ */
+data class DayDone(val day: Int, val days: Int, val nextSeconds: Double?)
 
 /**
  * The one line of the Ride Display at the end of a day of a multi-day ride (#821): "Day 1 of 3 done,
@@ -44,18 +52,28 @@ fun DayDoneLine(done: DayDone, modifier: Modifier = Modifier) {
     }
 }
 
-/** The arrival summary at a day end that is not the finish (#821). */
+/** The arrival summary at the end of a day that is not the finish (#821, #829). */
 @Composable
-fun DayDoneDialog(done: DayDone, onDismiss: () -> Unit, onExit: () -> Unit) {
+fun DayDoneDialog(
+    done: DayDone,
+    marked: Boolean,
+    onMark: () -> Unit,
+    onNextDay: () -> Unit,
+    onExit: () -> Unit,
+) {
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {},
         title = { Text(stringResource(Res.string.nav_arrived_title)) },
         text = { DayDoneLine(done) },
         confirmButton = {
-            Button(onClick = { onDismiss(); onExit() }, Modifier.heightIn(min = 64.dp), shape = Radius.Control) { Text(stringResource(Res.string.nav_exit)) }
+            if (marked) {
+                Button(onClick = onNextDay, Modifier.heightIn(min = 64.dp), shape = Radius.Control) { Text(stringResource(Res.string.ride_plan_go_day, done.day + 1)) }
+            } else {
+                Button(onClick = onMark, Modifier.heightIn(min = 64.dp), shape = Radius.Control) { Text(stringResource(Res.string.day_done_mark)) }
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, Modifier.heightIn(min = 64.dp)) { Text(stringResource(Res.string.nav_not_now)) }
+            TextButton(onClick = onExit, Modifier.heightIn(min = 64.dp)) { Text(stringResource(if (marked) Res.string.nav_exit else Res.string.nav_not_now)) }
         },
     )
 }

@@ -326,6 +326,13 @@ class RideScreenState {
     /** "Go day N" of the Ride plan: navigation rides only that day's slice of the ride; null = the whole ride. */
     var navDay by mutableStateOf<Int?>(null)
     /**
+     * What the Ride plan knew about the days of the ride on screen (#829), for "Go day N" in navigation: the towns the
+     * day ends were named for ([io.github.nanunic9379.rideplan.ride.DayTowns]) and the rider's pace. Set by the map
+     * screen, read where the day's slice of the ride is made, so the plan and the navigation cut the same days.
+     */
+    var planTowns by mutableStateOf<List<Town>>(emptyList())
+    var planPace by mutableStateOf(1.0)
+    /**
      * Turn-by-turn navigation of the ride on screen (#5). Starting it ends a track session first
      * (#476), before navigation takes over the GPS and the sensors.
      */
@@ -334,23 +341,7 @@ class RideScreenState {
         set(value) {
             if (value && circuitSession?.active == true) circuitSession?.finish()
             navigatingState = value
-            if (!value) navigationDay = null
         }
-    /** The day of a multi-day ride the navigation starts on (#821); null = from the start. Cleared when navigation ends. */
-    var navigationDay by mutableStateOf<Int?>(null)
-        private set
-    /**
-     * Starts navigating the ride on screen on [day] (1 = first), for the "Go day N" button of the
-     * plan sheet (#821). The first fix is matched on the road from where that day begins; the
-     * remaining distance, time and ETA are those of the day (see [io.github.nanunic9379.rideplan.nav.Navigator.dayEnd]).
-     * A day outside the ride's days, or a ride without days, starts from the beginning.
-     */
-    fun startDay(day: Int) {
-        val ride = ride
-        val days = if (ride != null && Stages.active(ride)) Stages.split(ride).size else 1
-        navigationDay = day.takeIf { it in 2..days }
-        navigating = true
-    }
     /** The track session running or just ended (#476); null when there is none. */
     var circuitSession by mutableStateOf<io.github.nanunic9379.rideplan.track.CircuitSessionRunner?>(null)
     /**

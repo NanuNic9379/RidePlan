@@ -67,6 +67,38 @@ fun RidePlanSheetPreview() {
     }
 }
 
+private fun place(name: String?, km: Double, index: Int? = null) = PlanPlace(name, km, index)
+
+private fun exampleDay(day: Int, from: PlanPlace, to: PlanPlace, startKm: Double, endKm: Double, seconds: Double, arrive: Int, sunset: Int, reason: DayEndReason?, moves: List<DayMoves.Candidate> = emptyList()) =
+    PlanDay(day, from, to, startKm, endKm, seconds, 9 * 60, arrive, sunset, reason == null, reason, moves)
+
+private fun examplePlanned(): PlannedDays {
+    val ride = Ride(null, emptyList(), listOf(Stop("Modugno", LatLon(41.1, 16.8)), Stop("Albino", LatLon(45.8, 9.8))), Ride.Source.PLANNED)
+    val first = DayEndReason(
+        1, DayEndReason.Daylight(15 * 60 + 30, 17 * 60 + 2, 92, 45),
+        DayEndReason.Fuel(42.0, "Termoli", 238.0, 131.0), null, DayEndReason.Pace(6, 5.6 * 3600, 5.28 * 3600),
+        listOf(ShiftNote.ColdStartLater(1, 2, 60, 10 * 60, 38.0, 3.0, 8 * 60 + 40)),
+    )
+    val days = listOf(
+        exampleDay(1, place("Modugno", 0.0, 0), place("Pescara", 405.0), 0.0, 405.0, 5 * 3600.0 + 16 * 60, 15 * 60 + 30, 17 * 60 + 2, first, listOf(
+            DayMoves.Candidate(null, null, 372.0, false, town = "Termoli", point = LatLon(42.0, 15.0), insertAt = 1),
+            DayMoves.Candidate(null, null, 405.0, true, town = "Pescara", point = LatLon(42.4, 14.2), insertAt = 1),
+            DayMoves.Candidate(1, "Albergo Sole, Francavilla", 431.0, false, town = "Francavilla al Mare"),
+        )),
+        exampleDay(2, place("Pescara", 405.0), place("Cesena", 815.0), 405.0, 815.0, 5 * 3600.0 + 19 * 60, 15 * 60 + 35, 17 * 60 + 10, DayEndReason(2, null, null, null, null)),
+        exampleDay(3, place("Cesena", 815.0), place("Albino", 1214.0), 815.0, 1214.0, 5 * 3600.0 + 12 * 60, 15 * 60 + 20, 17 * 60 + 18, null),
+    )
+    return PlannedDays(ride, emptyList(), days, null, emptyList())
+}
+
+/** "See the plan" with the first day open: arrival and sunset, why the day ends there and where the end can move. */
+@Composable
+fun RidePlanDaysPreview() {
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        RidePlanSheetBody(ridePlanExample(), onAdd = {}, onOpenStop = {}, onNotNow = {}, onGoDay = {}, days = PlanDaysInput(examplePlanned()) { _, _ -> }, initiallyOpen = 1)
+    }
+}
+
 /** Tap a fuel stop: why here, the other stations, remove. */
 @Composable
 fun FuelStopDetailPreview() {

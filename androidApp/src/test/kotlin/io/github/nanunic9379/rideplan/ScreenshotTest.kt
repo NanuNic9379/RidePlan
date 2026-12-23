@@ -54,6 +54,7 @@ import io.github.nanunic9379.rideplan.nav.PlannedFuelHintPreview
 import io.github.nanunic9379.rideplan.nav.RideDisplayPlannedFuelPreview
 import io.github.nanunic9379.rideplan.ride.RidePlanCardPreview
 import io.github.nanunic9379.rideplan.ride.RidePlanFuelOnlyPreview
+import io.github.nanunic9379.rideplan.ride.RidePlanDaysPreview
 import io.github.nanunic9379.rideplan.ride.RidePlanSheetPreview
 import io.github.nanunic9379.rideplan.ride.FuelStopDetailPreview
 import io.github.nanunic9379.rideplan.ride.CheapFuelNoDataPreview
@@ -376,6 +377,8 @@ abstract class ScreenshotCases {
 
     @Test
     fun ridePlanSheet() = variants("ride-plan-sheet") { RidePlanSheetPreview() }
+    @Test
+    fun ridePlanDays() = variants("ride-plan-days") { RidePlanDaysPreview() }
 
     @Test
     fun ridePlanStopDetail() = variants("ride-plan-stop-detail") { FuelStopDetailPreview() }

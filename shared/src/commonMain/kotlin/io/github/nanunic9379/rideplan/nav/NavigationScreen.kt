@@ -398,8 +398,10 @@ fun NavigationScreen(
     roadConditionVoice: Boolean = false,
     /** One line about an overdue or coming-up service before a ride and at arrival; never while riding. */
     maintenanceOnRideDisplay: Boolean = true,
-    /** Start on this day of a multi-day ride (#821); null = from the start. */
-    startDay: Int? = null,
+    /** The ride is one day of a multi-day ride (Go day N, #829) and not the last: arriving closes the day, not the ride. */
+    daySlice: DayDone? = null,
+    /** Starts the next day, after the rider marked this one as done. */
+    onNextDay: (() -> Unit)? = null,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
     val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
@@ -434,7 +436,6 @@ fun NavigationScreen(
             sharing = shareHub,
             shareId = savedId,
             batterySaver = batterySaver,
-            startDay = startDay,
         )
     }
     val latestArrived by rememberUpdatedState(onArrived)
@@ -1084,7 +1085,15 @@ fun NavigationScreen(
         )
     }
 
-    if (session.arrived && continueWith != null) {
+    var dayMarked by remember(session) { mutableStateOf(false) }
+    if (session.arrived && daySlice != null) {
+        DayDoneDialog(
+            daySlice, dayMarked,
+            onMark = { dayMarked = true },
+            onNextDay = { session.dismissArrival(); onNextDay?.invoke() },
+            onExit = { session.dismissArrival(); onExit() },
+        )
+    } else if (session.arrived && continueWith != null) {
         AlertDialog(
             onDismissRequest = session::dismissArrival,
             title = { Text(stringResource(Res.string.take_me_arrived_title)) },
@@ -1159,7 +1168,6 @@ fun NavigationScreen(
     }
 
     // The end of a day that is not the finish (#821): one line, once, never while moving.
-    session.dayDone?.takeIf { !session.arrived }?.let { done -> DayDoneDialog(done, session::dismissDayDone, onExit) }
 
     session.alert?.let { a -> CrashAlert(a, emergency, session, platform) }
 }

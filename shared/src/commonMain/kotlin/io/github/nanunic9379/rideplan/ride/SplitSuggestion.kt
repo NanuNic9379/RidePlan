@@ -36,6 +36,8 @@ data class SplitContext(
     val fuel: FuelLegs? = null,
     /** The cold layer (#822): a cold stretch at the start of a day shifts the start or the day before's end. Null: none. */
     val cold: ColdLayer? = null,
+    /** The towns along the road (#820): a day ends in one when there is one in reach. */
+    val towns: List<Town> = emptyList(),
 )
 
 /**
@@ -118,11 +120,11 @@ object SplitSuggestion {
         // The fewest days where each day keeps under the threshold and ends in the light.
         val days = (2..MAX_DAYS).firstOrNull { n -> fits(riding, pauses, n, threshold, ctx.startMinutes, latest) } ?: return null
         val cap = capFor(ride, days)
-        val real = Stages.split(ride, cap).size.takeIf { it >= 2 } ?: return null
+        val real = Stages.split(ride, cap, ctx.towns).size.takeIf { it >= 2 } ?: return null
         // The sunset is named in the "why" when it changes the plan: it fires, or it makes the days shorter than the threshold.
         val sunsetMatters = bySunset || days > minDays(riding, threshold)
         val shift = if (ctx.fuel != null || ctx.cold != null) {
-            val stages = Stages.split(ride, cap)
+            val stages = Stages.split(ride, cap, ctx.towns)
             SplitShift.adjust(stages, stopCandidates(ride), ctx.fuel, ctx.cold)
         } else null
         return SplitProposal(
@@ -140,7 +142,7 @@ object SplitSuggestion {
     }
 
     /** Road km of the ride stops a day may end at (the start and finish are not ends). */
-    private fun stopCandidates(ride: Ride): List<Double> {
+    internal fun stopCandidates(ride: Ride): List<Double> {
         val geo = Polyline(ride.line)
         if (geo.length <= 0) return emptyList()
         val scale = ride.lengthKm / geo.length

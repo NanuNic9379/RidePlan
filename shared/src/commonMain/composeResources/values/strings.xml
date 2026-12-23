@@ -3517,4 +3517,27 @@
         <item quantity="other">Price: the cheapest of the %1$d stations from %2$s to %3$s, before the reserve point.</item>
     </plurals>
     <string name="ride_plan_go_day">Go day %1$d</string>
+    <string name="ride_plan_day_arrive">arrive %1$s</string>
+    <string name="ride_plan_day_sunset">sunset %1$s</string>
+    <string name="ride_plan_day_why_title">Why this day ends here</string>
+    <string name="ride_plan_move_title">Move the end</string>
+    <string name="ride_plan_move_none">No other stop or town near the end of this day. Add a stop on the map where you want to sleep.</string>
+    <string name="ride_plan_reason_balanced">Balance: the days share the riding time evenly.</string>
+    <string name="ride_plan_reason_daylight">Daylight: you arrive at %1$s, sunset is %2$s. That is %3$s of margin, the minimum is %4$s.</string>
+    <string name="ride_plan_reason_fuel">Fuel: your reserve would start %1$s before the end, so you fill up at %2$s (%3$s) and arrive with a full margin.</string>
+    <string name="ride_plan_reason_fuel_next">Tomorrow’s first fuel is %1$s after the start.</string>
+    <string name="ride_plan_reason_fuel_station">a station</string>
+    <string name="ride_plan_reason_cold">Cold: %1$s is on day %2$d, %3$s after the start, reached at about %4$s (%5$s forecast at %6$s).</string>
+    <string name="ride_plan_reason_pace_slower">Your pace: from your past rides you are about %1$s slower than the map, so the day is %2$s and not %3$s.</string>
+    <string name="ride_plan_reason_pace_faster">Your pace: from your past rides you are about %1$s faster than the map, so the day is %2$s and not %3$s.</string>
+    <string name="ride_plan_shift_fuel_earlier">Fuel: with the planned end your reserve would start at %3$s, past the last station. The end moves from %1$s to %2$s, in time to fill up.</string>
+    <string name="ride_plan_shift_cold_later">Cold: %1$s forecast at %2$s, %3$s after the start of day %4$d. The day starts %5$s later, at %6$s, when it is warmer.</string>
+    <string name="ride_plan_shift_cold_end">Cold: %1$s forecast at %2$s, %3$s after the start of day %4$d. You ride it the day before instead, in the warmer hours: the end moves from %5$s to %6$s.</string>
+    <string name="ride_plan_shift_cold_kept">Cold: %1$s forecast at %2$s, %3$s after the start of day %4$d. A later start or end does not clear it, so the plan keeps it: dress warm.</string>
+    <string name="ride_plan_stop_row_free">Fuel at %1$s, %2$s</string>
+    <string name="ride_plan_stop_meta_free">%1$s</string>
+    <string name="ride_plan_stop_meta_day_free">Day %1$d · %2$s</string>
+    <string name="ride_plan_why_price_none">Price: no prices for this stretch, so this is the last station from %1$s to %2$s before the reserve point.</string>
+    <string name="ride_plan_end_moved">Day end moved</string>
+    <string name="day_done_mark">Mark day as done</string>
 </resources>

@@ -46,9 +46,9 @@ abstract class DayDoneCases {
             RidePlanTheme(dark = dark) {
                 Column(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Pescara", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
-                    DayDoneLine(DayDone(day = 1, days = 3, alongM = 405_000.0, nextSeconds = 5 * 3600.0 + 19 * 60))
-                    DayDoneLine(DayDone(day = 2, days = 3, alongM = 810_000.0, nextSeconds = 45 * 60.0))
-                    DayDoneLine(DayDone(day = 1, days = 2, alongM = 405_000.0, nextSeconds = null))
+                    DayDoneLine(DayDone(day = 1, days = 3, nextSeconds = 5 * 3600.0 + 19 * 60))
+                    DayDoneLine(DayDone(day = 2, days = 3, nextSeconds = 45 * 60.0))
+                    DayDoneLine(DayDone(day = 1, days = 2, nextSeconds = null))
                 }
             }
         }
