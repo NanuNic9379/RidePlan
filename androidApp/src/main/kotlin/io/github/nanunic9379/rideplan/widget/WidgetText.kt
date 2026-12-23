@@ -4,7 +4,9 @@ import android.content.Context
 import android.text.format.DateFormat
 import io.github.nanunic9379.rideplan.R
 import io.github.nanunic9379.rideplan.profile.Measures
+import io.github.nanunic9379.rideplan.profile.MaintenanceTask
 import io.github.nanunic9379.rideplan.profile.NBSP
+import io.github.nanunic9379.rideplan.profile.ServiceLimit
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.of
 import io.github.nanunic9379.rideplan.profile.symbol
@@ -154,8 +156,50 @@ class WidgetText(
             is WidgetValue.FuelLeft -> litres(WidgetValue.Litres(value.litres))
             is WidgetValue.Cost -> context.getString(R.string.widget_cost, cost(value.eur))
             is WidgetValue.RefuelStop -> context.getString(if (value.needed) R.string.widget_refuel_needed else R.string.widget_refuel_not_needed)
+            is WidgetValue.Service -> service(value)
             is WidgetValue.Empty -> empty(value.reason)
         }
+    }
+
+    /** The item of the next-service slot, with "Overdue" in words when it is late (colour is never the only signal). */
+    fun serviceLabel(value: WidgetValue.Service): String {
+        val task = context.getString(taskName(value.task))
+        return if (value.overdue) "${context.getString(R.string.widget_svc_overdue)} · $task" else task
+    }
+
+    /** How long is left ("in 12 days", "Due today", "in 1,760 km") or how late it is ("3 days ago", "200 km ago"). */
+    private fun service(value: WidgetValue.Service): String = when (val limit = value.limit) {
+        is ServiceLimit.Days -> when {
+            limit.left > 0 -> context.resources.getQuantityString(R.plurals.widget_svc_days_left, limit.left, limit.left)
+            limit.left == 0 -> context.getString(R.string.widget_svc_today)
+            else -> context.resources.getQuantityString(R.plurals.widget_svc_days_ago, -limit.left, -limit.left)
+        }
+        is ServiceLimit.Km -> when {
+            limit.left > 0 -> context.getString(R.string.widget_svc_km_left, Measures.roundDistance(limit.left.toDouble(), units))
+            limit.left == 0 -> context.getString(R.string.widget_service_due)
+            else -> context.getString(R.string.widget_svc_km_ago, Measures.roundDistance(-limit.left.toDouble(), units))
+        }
+    }
+
+    private fun taskName(task: MaintenanceTask): Int = when (task) {
+        MaintenanceTask.CHAIN_LUBE -> R.string.widget_task_chain_lube
+        MaintenanceTask.CHAIN_TENSION -> R.string.widget_task_chain_tension
+        MaintenanceTask.SHAFT_OIL -> R.string.widget_task_shaft_oil
+        MaintenanceTask.BELT_CHECK -> R.string.widget_task_belt_check
+        MaintenanceTask.ENGINE_OIL -> R.string.widget_task_engine_oil
+        MaintenanceTask.TIRES -> R.string.widget_task_tires
+        MaintenanceTask.BRAKE_PADS -> R.string.widget_task_brake_pads
+        MaintenanceTask.BRAKE_FLUID -> R.string.widget_task_brake_fluid
+        MaintenanceTask.COOLANT -> R.string.widget_task_coolant
+        MaintenanceTask.GENERAL_SERVICE -> R.string.widget_task_general
+        MaintenanceTask.SPARK_PLUGS -> R.string.widget_task_spark_plugs
+        MaintenanceTask.AIR_FILTER -> R.string.widget_task_air_filter
+        MaintenanceTask.VALVES -> R.string.widget_task_valves
+        MaintenanceTask.FORK_OIL -> R.string.widget_task_fork_oil
+        MaintenanceTask.BATTERY -> R.string.widget_task_battery
+        MaintenanceTask.INSPECTION -> R.string.widget_task_inspection
+        MaintenanceTask.INSURANCE -> R.string.widget_task_insurance
+        MaintenanceTask.ROAD_TAX -> R.string.widget_task_road_tax
     }
 
     fun empty(reason: WidgetEmpty): String = context.getString(
@@ -194,7 +238,6 @@ class WidgetText(
     }
 
     private fun distance(slot: WidgetSlot?, value: WidgetValue.Distance): String {
-        if (slot == WidgetSlot.NEXT_SERVICE && value.km <= 0) return context.getString(R.string.widget_service_due)
         // The last ride is told to the tenth ("86.2 km"); totals and estimates in whole numbers.
         val oneRide = slot == WidgetSlot.LAST_RIDE_DISTANCE
         val text = when {

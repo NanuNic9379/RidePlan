@@ -1,6 +1,8 @@
 package io.github.nanunic9379.rideplan.widget
 
-import io.github.nanunic9379.rideplan.profile.nextService
+import io.github.nanunic9379.rideplan.profile.MaintenanceTask
+import io.github.nanunic9379.rideplan.profile.ServiceLimit
+import io.github.nanunic9379.rideplan.profile.nextServiceLeft
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.ProfileData
@@ -33,7 +35,10 @@ data class WidgetLastRide(val day: Int, val km: Double, val seconds: Int? = null
 @Serializable
 data class WidgetBike(
     val odometerKm: Int,
+    /** The next service (one source: Bike.nextServiceLeft): [serviceTask] with the limit that comes first, in km or in days; both null with a task = nothing to count. */
     val serviceKmLeft: Int? = null,
+    val serviceDaysLeft: Int? = null,
+    val serviceTask: MaintenanceTask? = null,
     val name: String? = null,
     val safeRangeKm: Int? = null,
     val tankLitres: Double? = null,
@@ -139,10 +144,12 @@ object WidgetSummaries {
             updatedAt = now,
             bike = data.defaultBike?.let { bike ->
                 // 0 = odometer never entered: no service count and no odometer, not "0 km".
-                val left = bike.nextService(now)?.kmLeft.takeIf { bike.odometerKm > 0 }
+                val next = bike.nextServiceLeft(now)
                 WidgetBike(
                     odometerKm = bike.odometerKm,
-                    serviceKmLeft = left,
+                    serviceKmLeft = (next?.limit as? ServiceLimit.Km)?.left,
+                    serviceDaysLeft = (next?.limit as? ServiceLimit.Days)?.left,
+                    serviceTask = next?.status?.rule?.task,
                     name = bikeName(bike),
                     safeRangeKm = safeRange(bike),
                     tankLitres = bike.tankLitres?.takeIf { bike.engine != Engine.ELECTRIC && it > 0 },
@@ -209,6 +216,11 @@ sealed interface WidgetValue {
 
     /** The fuel left (#878): [reserve] is the state "Reserve", [fraction] fills the bar. Always an estimate. */
     data class FuelLeft(val litres: Double, val fraction: Double, val reserve: Boolean) : WidgetValue
+
+    /** The next service (#611): the item and how long is left, in km or in days, whichever comes first. */
+    data class Service(val task: MaintenanceTask, val limit: ServiceLimit) : WidgetValue {
+        val overdue: Boolean get() = limit.overdue
+    }
 
     /** An estimated cost in euros (#436), always an estimate. */
     data class Cost(val eur: Double) : WidgetValue
@@ -302,10 +314,16 @@ object WidgetValues {
                 summary.bike.kmSinceRefuel == null -> WidgetValue.Empty(WidgetEmpty.NO_REFUEL)
                 else -> WidgetValue.Distance(summary.bike.kmSinceRefuel.toDouble(), estimate = true)
             }
-            WidgetSlot.NEXT_SERVICE -> when {
-                summary.bike == null || summary.bike.odometerKm <= 0 -> WidgetValue.Empty(WidgetEmpty.NO_BIKE)
-                summary.bike.serviceKmLeft == null -> WidgetValue.Empty(WidgetEmpty.NO_SERVICE)
-                else -> WidgetValue.Distance(summary.bike.serviceKmLeft.toDouble(), estimate = true)
+            WidgetSlot.NEXT_SERVICE -> {
+                val bike = summary.bike
+                val limit = bike?.serviceKmLeft?.let { ServiceLimit.Km(it) } ?: bike?.serviceDaysLeft?.let { ServiceLimit.Days(it) }
+                when {
+                    bike == null -> WidgetValue.Empty(WidgetEmpty.NO_BIKE)
+                    bike.serviceTask != null && limit != null -> WidgetValue.Service(bike.serviceTask, limit)
+                    // Without an odometer reading a km item has nothing to count; "No service plan" is only for a bike with no items.
+                    bike.odometerKm <= 0 -> WidgetValue.Empty(WidgetEmpty.NO_BIKE)
+                    else -> WidgetValue.Empty(WidgetEmpty.NO_SERVICE)
+                }
             }
             WidgetSlot.NEXT_RIDE_NAME ->
                 summary.nextRide?.let { it.name?.let(WidgetValue::Text) ?: WidgetValue.PlannedRide } ?: WidgetValue.Empty(WidgetEmpty.NOTHING_PLANNED)

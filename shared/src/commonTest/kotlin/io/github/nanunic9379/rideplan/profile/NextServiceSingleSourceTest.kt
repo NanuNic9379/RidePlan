@@ -24,8 +24,10 @@ class NextServiceSingleSourceTest {
         maintenance = rules, maintenanceReminders = reminders, maintenanceStopped = stopped, maintenanceSnoozedUntilKm = snoozed,
     )
 
-    private fun widgetKm(b: Bike): Int? =
-        WidgetSummaries.from(ProfileData.fresh(1L).copy(bikes = listOf(b)), now, { 0 }, miles = false).bike?.serviceKmLeft
+    private fun widget(b: Bike) =
+        WidgetSummaries.from(ProfileData.fresh(1L).copy(bikes = listOf(b)), now, { 0 }, miles = false).bike
+
+    private fun widgetKm(b: Bike): Int? = widget(b)?.serviceKmLeft
 
     private fun cockpit(b: Bike): MaintenanceInfo? =
         CockpitSnapshotProvider.build(CockpitInput(now, bike = b)).nextMaintenance.value
@@ -33,8 +35,13 @@ class NextServiceSingleSourceTest {
     private fun check(b: Bike) {
         val garage = b.nextServices(now).firstOrNull()
         assertEquals(garage, b.nextService(now))
-        assertEquals(garage?.kmLeft, widgetKm(b))
-        assertEquals(garage?.kmLeft?.let { MaintenanceInfo(garage.rule.task, it) }, cockpit(b))
+        val left = b.nextServiceLeft(now)
+        assertEquals(left?.status?.rule?.task, widget(b)?.serviceTask)
+        assertEquals((left?.limit as? ServiceLimit.Km)?.left, widgetKm(b))
+        assertEquals((left?.limit as? ServiceLimit.Days)?.left, widget(b)?.serviceDaysLeft)
+        assertEquals(left?.status?.rule?.task, cockpit(b)?.task)
+        assertEquals(left?.limit, cockpit(b)?.limit)
+        assertEquals(garage?.daysLeft?.takeIf { left?.limit is ServiceLimit.Days }, cockpit(b)?.daysLeft)
     }
 
     @Test
@@ -82,5 +89,6 @@ class NextServiceSingleSourceTest {
         check(b)
         assertEquals(MaintenanceTask.BRAKE_FLUID, b.nextService(now)?.rule?.task)
         assertNull(widgetKm(b))
+        assertEquals(true, (widget(b)?.serviceDaysLeft ?: 0) < 0)
     }
 }

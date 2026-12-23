@@ -240,7 +240,7 @@ class WidgetScreenshotTest {
         val theme = (if (dark) WidgetTheme.DARK else WidgetTheme.LIGHT).id
         val text = WidgetText(context, false, zone = utc)
         val newRider = WidgetSummary(updatedAt = summary.updatedAt)
-        val noPlan = summary.copy(bike = summary.bike!!.copy(serviceKmLeft = null))
+        val noPlan = summary.copy(bike = summary.bike!!.copy(serviceKmLeft = null, serviceTask = null))
         val noTank = summary.copy(bike = summary.bike!!.copy(safeRangeKm = null, tankLitres = null))
         val custom = WidgetConfig(preset = "custom", slots = listOf("bike_odometer", "km_week"))
         fun model(preset: WidgetPreset, data: WidgetSummary, size: WidgetSize) =

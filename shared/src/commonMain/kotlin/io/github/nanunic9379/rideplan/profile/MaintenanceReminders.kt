@@ -197,3 +197,43 @@ fun ProfileData.pendingMaintenanceNotices(now: Long): Pair<List<MaintenanceNotic
     }
     return notices to copy(bikes = updated)
 }
+
+/**
+ * What every surface says about one item (widget, Ride Display): one limit, whichever comes first.
+ * Overdue is [Km.left] of zero or less, or [Days.left] below zero ("due today" is zero days).
+ */
+sealed interface ServiceLimit {
+    data class Km(val left: Int) : ServiceLimit
+    data class Days(val left: Int) : ServiceLimit
+
+    val overdue: Boolean
+        get() = when (this) {
+            is Km -> left <= 0
+            is Days -> left < 0
+        }
+}
+
+/**
+ * The limit of [this] to show: the one of which more of the interval is used, so an item that
+ * is late by date says days even when its km are far. [useKm] false (no odometer reading) leaves the km out.
+ * Null when there is nothing to count (a date item with no date yet).
+ */
+fun ReminderStatus.limit(useKm: Boolean = true): ServiceLimit? {
+    val km = if (useKm) kmLeft else null
+    val days = daysLeft
+    if (km == null) return days?.let { ServiceLimit.Days(it) }
+    if (days == null) return ServiceLimit.Km(km)
+    val everyKm = rule.everyKm ?: return ServiceLimit.Km(km)
+    val everyMonths = rule.everyMonths ?: return ServiceLimit.Km(km)
+    val usedByKm = 1f - km.toFloat() / everyKm
+    val usedByTime = 1f - days / (everyMonths * DAYS_PER_MONTH.toFloat())
+    return if (usedByTime > usedByKm) ServiceLimit.Days(days) else ServiceLimit.Km(km)
+}
+
+/** The next service of the bike with the limit to show; km items count only with an odometer reading (0 = never entered). Null: nothing to say. */
+data class NextServiceLeft(val status: ReminderStatus, val limit: ServiceLimit)
+
+fun Bike.nextServiceLeft(now: Long): NextServiceLeft? {
+    val status = nextService(now) ?: return null
+    return status.limit(useKm = odometerKm > 0)?.let { NextServiceLeft(status, it) }
+}

@@ -3364,6 +3364,24 @@
     <string name="update_last_checked_date">Última comprobación el %1$s, %2$s</string>
     <string name="update_details">Detalles técnicos</string>
     <string name="update_installed_stable">Instalada: %1$s · Estable</string>
+    <string name="maintenance_insurance">Seguro</string>
+    <string name="maintenance_road_tax">Impuesto de circulación</string>
+    <string name="maint_job_insurance">Seguro</string>
+    <string name="maint_job_road_tax">Impuesto de circulación</string>
+    <string name="maint_act_renewed">Renovado</string>
+    <string name="mnt_date_only_note">Este elemento solo cuenta meses: empieza hoy y avanza cuando lo marcas como hecho.</string>
+    <plurals name="mnt_days_ago">
+        <item quantity="one">hace %1$d día</item>
+        <item quantity="many">hace %1$d días</item>
+        <item quantity="other">hace %1$d días</item>
+    </plurals>
+    <string name="mnt_km_ago">hace %1$s</string>
+    <string name="ride_maint_line">%1$s %2$s</string>
+    <string name="ride_maint_today">%1$s: vence hoy</string>
+    <string name="ride_maint_overdue">Vencido: %1$s, %2$s</string>
+    <string name="ride_maint_title">Avisos de mantenimiento en el Ride Display</string>
+    <string name="ride_maint_note">Una línea antes de salir y al llegar, solo para un elemento vencido o próximo. Nunca mientras conduces, nunca en voz alta.</string>
+    <string name="whats_new_883_maintenance_by_date">El seguro y el impuesto de circulación ya se pueden seguir en la lista de mantenimiento, por fecha. El widget muestra cuántos días o km faltan para la próxima revisión y cuánto se ha pasado si está vencida. El Ride Display te lo dice antes de salir y al llegar, nunca mientras conduces: puedes apagarlo en Ajustes.</string>
     <string name="bh_title">Historial de la moto</string>
     <string name="bh_plate">Matrícula %1$s</string>
     <string name="bh_first_entry">primera anotación %1$s</string>

@@ -33,6 +33,8 @@ private suspend fun taskName(task: MaintenanceTask): String = getString(
         MaintenanceTask.FORK_OIL -> Res.string.maintenance_fork_oil
         MaintenanceTask.BATTERY -> Res.string.maintenance_battery
         MaintenanceTask.INSPECTION -> Res.string.maintenance_inspection
+        MaintenanceTask.INSURANCE -> Res.string.maintenance_insurance
+        MaintenanceTask.ROAD_TAX -> Res.string.maintenance_road_tax
     },
 )
 

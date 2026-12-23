@@ -220,5 +220,16 @@ internal fun DrawScope.drawJobArt(job: MaintenanceJob, look: JobLook) {
             seg(42f, 22f, 62f, 22f); seg(42f, 30f, 62f, 30f)
             poly(44f, 42f, 49f, 47f, 59f, 37f, closed = false, filled = false)
         }
+        // A shield with a tick.
+        MaintenanceJob.INSURANCE -> {
+            poly(52f, 6f, 72f, 14f, 72f, 32f, 52f, 52f, 32f, 32f, 32f, 14f)
+            poly(43f, 29f, 50f, 36f, 62f, 22f, closed = false, filled = false)
+        }
+        // A coin with a bar: a tax stamp.
+        MaintenanceJob.ROAD_TAX -> {
+            circle(52f, 28f, 22f)
+            circle(52f, 28f, 14f, filled = false)
+            seg(44f, 28f, 60f, 28f)
+        }
     }
 }

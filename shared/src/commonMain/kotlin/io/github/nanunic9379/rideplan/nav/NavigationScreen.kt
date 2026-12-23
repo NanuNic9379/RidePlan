@@ -392,6 +392,8 @@ fun NavigationScreen(
     roadConditionReports: Boolean = true,
     /** Say the warning ahead aloud (#735); off by default. */
     roadConditionVoice: Boolean = false,
+    /** One line about an overdue or coming-up service before a ride and at arrival; never while riding. */
+    maintenanceOnRideDisplay: Boolean = true,
 ) {
     // Only a ride with a group (#197) and relays to reach it can share.
     val shareHub = liveShare?.takeIf { savedId != null && it.groupFor(savedId) != null }
@@ -552,6 +554,7 @@ fun NavigationScreen(
         io.github.nanunic9379.rideplan.cockpit.RideLayoutBook.decode(rideDisplayLayouts).layoutFor(rideProfile)
     }
     val cockpit = rememberCockpitSnapshot(session, defaultBike ?: bikes.firstOrNull(), friends?.friends, active = rideOn)
+    val maintLine = cockpit.nextMaintenance.current?.forRideDisplay(maintenanceOnRideDisplay)
     var profileSheet by remember { mutableStateOf(false) }
     var menuSheet by remember { mutableStateOf(false) }
     var groupPanel by remember { mutableStateOf(false) }
@@ -711,6 +714,8 @@ fun NavigationScreen(
                 // between the two columns of chips.
                 Column(if (landscape) Modifier.width(340.dp).align(Alignment.CenterHorizontally) else Modifier.fillMaxWidth()) {
                 GpsLostPill(session, cockpit, Modifier.padding(top = 6.dp))
+                // Before the ride starts only (never while riding, never spoken): an overdue or coming-up service.
+                if (session.update?.let { it.alongM < 50.0 } != false) maintLine?.let { RideMaintenanceLine(it, Modifier.padding(top = 6.dp)) }
                 // While riding only calm fades (#463): nothing slides or grows under the rider's eye.
                 AnimatedVisibility(session.breakReminderDue, enter = Motion.calmIn, exit = Motion.calmOut) {
                     NavWarningSlot(NavWarning.BREAK) {
@@ -1051,6 +1056,7 @@ fun NavigationScreen(
             text = if (onMarkDone != null) ({
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(Res.string.nav_arrived_text))
+                    maintLine?.let { RideMaintenanceLine(it) }
                     session.batteryUse?.let { BatteryUsedText(it) }
                     if (bikes.size > 1) {
                         Box {
@@ -1077,7 +1083,7 @@ fun NavigationScreen(
                     )
                     RoadSurfacePicker(arrivalSurface, minCellHeight = Touch.Glove) { arrivalSurface = it }
                 }
-            }) else null,
+            }) else maintLine?.let { line -> ({ RideMaintenanceLine(line) }) },
             confirmButton = {
                 if (onMarkDone != null) {
                     Button(onClick = {

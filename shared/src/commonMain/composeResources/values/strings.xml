@@ -3347,6 +3347,23 @@
     <string name="update_last_checked_date">Last checked %1$s, %2$s</string>
     <string name="update_details">Technical details</string>
     <string name="update_installed_stable">Installed: %1$s · Stable</string>
+    <string name="maintenance_insurance">Insurance</string>
+    <string name="maintenance_road_tax">Road tax</string>
+    <string name="maint_job_insurance">Insurance</string>
+    <string name="maint_job_road_tax">Road tax</string>
+    <string name="maint_act_renewed">Renewed</string>
+    <string name="mnt_date_only_note">This item counts months only: it starts today and moves forward when you mark it done.</string>
+    <plurals name="mnt_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <string name="mnt_km_ago">%1$s ago</string>
+    <string name="ride_maint_line">%1$s %2$s</string>
+    <string name="ride_maint_today">%1$s: due today</string>
+    <string name="ride_maint_overdue">Overdue: %1$s, %2$s</string>
+    <string name="ride_maint_title">Maintenance reminders on the Ride Display</string>
+    <string name="ride_maint_note">One line before a ride and when you arrive, only for an item that is overdue or coming up. Never while you ride, never spoken.</string>
+    <string name="whats_new_883_maintenance_by_date">Insurance and road tax can now be followed in the maintenance list, by date. The widget shows how many days or km are left for the next service, and how late it is when overdue. The Ride Display tells you before a ride and at arrival, never while riding: you can turn it off in Settings.</string>
     <string name="bh_title">Bike history</string>
     <string name="bh_plate">Plate %1$s</string>
     <string name="bh_first_entry">first entry %1$s</string>

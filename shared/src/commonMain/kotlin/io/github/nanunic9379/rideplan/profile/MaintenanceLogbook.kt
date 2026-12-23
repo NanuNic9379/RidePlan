@@ -32,6 +32,8 @@ enum class MaintenanceJob(val group: JobGroup) {
     FORK(JobGroup.OTHER),
     BATTERY(JobGroup.OTHER),
     INSPECTION(JobGroup.OTHER),
+    INSURANCE(JobGroup.OTHER),
+    ROAD_TAX(JobGroup.OTHER),
 }
 
 /**
@@ -45,7 +47,7 @@ enum class MaintenanceAction(val replacement: Boolean) {
     VALVES_ADJUSTED(false), CHECKED(false), CHECKED_F(false), ADJUSTED_F(false), NEW_F(true),
     NEW_KIT(true), GREASED(false), TENSIONED(false), OIL_CHANGED(true),
     NEW_FRONT(true), NEW_REAR(true), FRONT(true), REAR(true), PRESSURE(false),
-    SEALS(true), PASSED(false),
+    SEALS(true), PASSED(false), RENEWED(false),
 }
 
 /** The chips of a job, in the order of the form; the first one is preselected. */
@@ -68,6 +70,7 @@ val MaintenanceJob.options: List<MaintenanceAction>
         MaintenanceJob.FORK -> listOf(MaintenanceAction.OIL_CHANGED, MaintenanceAction.SEALS)
         MaintenanceJob.BATTERY -> listOf(MaintenanceAction.CHECKED_F, MaintenanceAction.NEW_F)
         MaintenanceJob.INSPECTION -> listOf(MaintenanceAction.PASSED)
+        MaintenanceJob.INSURANCE, MaintenanceJob.ROAD_TAX -> listOf(MaintenanceAction.RENEWED)
     }
 
 /** A job of an entry with what was done to it: at least one action, all from [MaintenanceJob.options]. */
@@ -178,6 +181,8 @@ private fun legacyItems(task: MaintenanceTask): List<MaintenanceItem> = when (ta
     MaintenanceTask.FORK_OIL -> listOf(MaintenanceItem(MaintenanceJob.FORK, listOf(MaintenanceAction.OIL_CHANGED)))
     MaintenanceTask.BATTERY -> listOf(MaintenanceItem(MaintenanceJob.BATTERY, listOf(MaintenanceAction.NEW_F)))
     MaintenanceTask.INSPECTION -> listOf(MaintenanceItem(MaintenanceJob.INSPECTION, listOf(MaintenanceAction.PASSED)))
+    MaintenanceTask.INSURANCE -> listOf(MaintenanceItem(MaintenanceJob.INSURANCE, listOf(MaintenanceAction.RENEWED)))
+    MaintenanceTask.ROAD_TAX -> listOf(MaintenanceItem(MaintenanceJob.ROAD_TAX, listOf(MaintenanceAction.RENEWED)))
 }
 
 /** The jobs of an entry; an old single-task record reads as an entry of one job. */
@@ -209,6 +214,8 @@ fun MaintenanceRecord.covers(forTask: MaintenanceTask): Boolean = when (forTask)
     MaintenanceTask.FORK_OIL -> did(MaintenanceJob.FORK, MaintenanceAction.OIL_CHANGED)
     MaintenanceTask.BATTERY -> did(MaintenanceJob.BATTERY, MaintenanceAction.NEW_F)
     MaintenanceTask.INSPECTION -> did(MaintenanceJob.INSPECTION, MaintenanceAction.PASSED)
+    MaintenanceTask.INSURANCE -> did(MaintenanceJob.INSURANCE, MaintenanceAction.RENEWED)
+    MaintenanceTask.ROAD_TAX -> did(MaintenanceJob.ROAD_TAX, MaintenanceAction.RENEWED)
 }
 
 /** The reminders this entry resets. */

@@ -508,7 +508,7 @@ private fun PreviewNode(node: WidgetNode, palette: WidgetPalette) {
             node.icon?.let { PreviewIcon(it, subtle, WidgetStyle.LABEL_ICON_DP); Spacer(Modifier.width(4.dp)) }
             WText(node.label, Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = subtle, fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium)
             Spacer(Modifier.width(4.dp))
-            WText(node.value, maxLines = 1, color = if (node.muted) subtle else text, fontSize = (if (node.muted) 12 else WidgetStyle.LINE_SP).sp, fontWeight = FontWeight.Bold)
+            WText(node.value, maxLines = 1, color = if (node.warn) palette.warn.compose(context) else if (node.muted) subtle else text, fontSize = (if (node.muted) 12 else WidgetStyle.LINE_SP).sp, fontWeight = FontWeight.Bold)
         }
         is WidgetNode.Col -> Column(if (node.fill) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
             node.items.forEach { if (it is WidgetNode.Flex) Spacer(Modifier.weight(1f)) else PreviewNode(it, palette) }
@@ -540,7 +540,7 @@ object WidgetPreviewData {
         days = listOf(WidgetDay(today, 212.0)),
         lastRide = WidgetLastRide(day = today - 2, km = 86.2, seconds = 7_500),
         bike = WidgetBike(
-            12_480, 520, name = "Moto Guzzi V7", safeRangeKm = 252, tankLitres = 16.0, kmSinceRefuel = 112,
+            12_480, 520, serviceTask = io.github.nanunic9379.rideplan.profile.MaintenanceTask.ENGINE_OIL, name = "Moto Guzzi V7", safeRangeKm = 252, tankLitres = 16.0, kmSinceRefuel = 112,
             fuelLitres = 9.0, fuelKm = 127, fuelFraction = 0.56, refuelAt = if (updatedAt > 0) updatedAt - 4 * 86_400_000L else null,
         ),
         nextRide = WidgetNextRide("sample", 142.0, today + 2, null, litres = 7.7, cost = 14.2),

@@ -6,7 +6,7 @@ import io.github.nanunic9379.rideplan.nav.BatteryLevel
 import io.github.nanunic9379.rideplan.nav.NavEta
 import io.github.nanunic9379.rideplan.nav.NavUpdate
 import io.github.nanunic9379.rideplan.nav.NavigationSession
-import io.github.nanunic9379.rideplan.profile.nextService
+import io.github.nanunic9379.rideplan.profile.nextServiceLeft
 import io.github.nanunic9379.rideplan.profile.Bike
 
 /**
@@ -118,7 +118,11 @@ object CockpitSnapshotProvider {
             CockpitWidgets.Odometer,
             CockpitValue.of(bike.odometerKm.takeIf { it > 0 }, CockpitSource.GARAGE, atMs = null, estimated = true),
         )
-        val due = bike.nextService(now)?.takeIf { bike.odometerKm > 0 }?.let { s -> s.kmLeft?.let { MaintenanceInfo(s.rule.task, it) } }
+        // Km items need an odometer reading; a date item does not.
+        val due = bike.nextServiceLeft(now)?.let { n ->
+            val s = n.status
+            MaintenanceInfo(s.rule.task, s.kmLeft.takeIf { bike.odometerKm > 0 }, s.daysLeft, s.level, n.limit)
+        }
         put(CockpitWidgets.NextMaintenance, CockpitValue.of(due, CockpitSource.GARAGE, atMs = null, estimated = true))
     }
 

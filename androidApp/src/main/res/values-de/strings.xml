@@ -239,4 +239,34 @@
     <string name="widget_empty_estimate_spoken">noch nicht bekannt</string>
     <string name="update_notification_title_beta">RidePlan-Beta %1$s</string>
     <string name="update_notification_text_beta">Tippe auf Herunterladen, um die neue Beta zu holen.</string>
+    <string name="widget_svc_overdue">Überfällig</string>
+    <string name="widget_svc_today">Heute fällig</string>
+    <string name="widget_svc_km_left">in %1$s</string>
+    <string name="widget_svc_km_ago">vor %1$s</string>
+    <plurals name="widget_svc_days_left">
+        <item quantity="one">in %1$d Tag</item>
+        <item quantity="other">in %1$d Tagen</item>
+    </plurals>
+    <plurals name="widget_svc_days_ago">
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
+    </plurals>
+    <string name="widget_task_chain_lube">Kette schmieren</string>
+    <string name="widget_task_chain_tension">Kettenspannung prüfen</string>
+    <string name="widget_task_shaft_oil">Kardanöl wechseln</string>
+    <string name="widget_task_belt_check">Riemen prüfen</string>
+    <string name="widget_task_engine_oil">Motoröl</string>
+    <string name="widget_task_tires">Reifenwechsel</string>
+    <string name="widget_task_brake_pads">Bremsbeläge prüfen</string>
+    <string name="widget_task_brake_fluid">Bremsflüssigkeit</string>
+    <string name="widget_task_coolant">Kühlmittel</string>
+    <string name="widget_task_general">Allgemeine Inspektion</string>
+    <string name="widget_task_spark_plugs">Zündkerzen</string>
+    <string name="widget_task_air_filter">Luftfilter</string>
+    <string name="widget_task_valves">Ventilspiel</string>
+    <string name="widget_task_fork_oil">Gabelöl</string>
+    <string name="widget_task_battery">Batterie</string>
+    <string name="widget_task_inspection">Hauptuntersuchung</string>
+    <string name="widget_task_insurance">Versicherung</string>
+    <string name="widget_task_road_tax">Kfz-Steuer</string>
 </resources>
