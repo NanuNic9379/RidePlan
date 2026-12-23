@@ -65,12 +65,19 @@ class RoutingSmokeActivity : Activity() {
         // Valletta to Mdina is about 11 km by road, 15 to 30 minutes.
         val sane = result.km in 7.0..25.0 && minutes in 8.0..60.0 && result.shape.size > 10 && first.isNotBlank()
         val summary = "km=%.1f minutes=%.1f points=%d maneuver=%s".format(result.km, minutes, result.shape.size, first)
-        return if (sane) "RESULT OK $summary" else "RESULT FAIL not sane: $summary"
+        if (!sane) return "RESULT FAIL not sane: $summary"
+        // A ride with 60 stops (#843): the engine takes 50 locations per request, so it must be
+        // routed in windows and joined. Unwindowed it fails with error 150.
+        val many = List(60) { Stop(null, TOWNS[it % TOWNS.size]) }
+        val long = service.route(Ride(name = "Smoke 60", track = many.map { it.point }, stops = many, source = Ride.Source.PLANNED), data, RouteOptions(), instructions = false)
+        if (long.km < 100.0 || long.shape.size < 200) return "RESULT FAIL 60 stops not routed: km=%.1f points=%d".format(long.km, long.shape.size)
+        return "RESULT OK $summary stops60_km=%.1f".format(long.km)
     }
 
     private companion object {
         const val TAG = "RoutingSmoke"
         val VALLETTA = LatLon(35.8989, 14.5146)
         val MDINA = LatLon(35.8856, 14.4025)
+        val TOWNS = listOf(VALLETTA, MDINA, LatLon(35.9122, 14.5014), LatLon(35.9097, 14.4189), LatLon(35.8800, 14.5000), LatLon(35.9200, 14.4800))
     }
 }

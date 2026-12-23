@@ -140,7 +140,10 @@
     <string name="route_err_checksum">The downloaded data does not match the published data, so it was deleted.</string>
     <string name="route_err_no_space">There is not enough free space on the phone.</string>
     <string name="route_err_no_route">No road found between these stops.</string>
-    <string name="route_err_engine">The route engine stopped: %1$s</string>
+    <string name="route_err_engine">The route engine stopped. Try again; if it keeps happening, restart the app.</string>
+    <string name="route_err_engine_stops">This ride has more stops than can be calculated at once. Remove a few stops, or split it into two rides.</string>
+    <string name="route_err_engine_long">This ride is too long to calculate in one go. Split it into shorter rides.</string>
+    <string name="route_err_engine_avoid">There are too many or too large areas to avoid. Remove some and try again.</string>
     <string name="region_it_nord_ovest">north-west Italy</string>
     <string name="region_it_nord_est">north-east Italy</string>
     <string name="region_it_centro">central Italy</string>

@@ -52,4 +52,36 @@ class StopWindowsTest {
         val failed = runCatching { engine(mutableListOf())(stops(60), true) }.isFailure
         assertTrue(failed)
     }
+
+    /**
+     * The path RouteService takes for a ride across two areas (#843): each area's leg (with its
+     * hidden junctions) is windowed, and a window the engine finds too long is split again with
+     * a seam. No request, at any step, may carry more than the engine's 50 locations.
+     */
+    @Test
+    fun noRequestExceedsTheEngineLimitAcrossTwoAreasWithSeams() {
+        val all = stops(130)
+        val junction = LatLon(45.0 + 64.5 * 0.01, 9.0 + 64.5 * 0.01)
+        val legs = listOf(AreaLeg("a", 0, 64, after = junction), AreaLeg("b", 65, 129, before = junction))
+        val sent = mutableListOf<Int>()
+        fun tooLong(part: List<Stop>) = part.first().point.lat.let { a -> part.last().point.lat - a > 0.12 }
+        val parts = legs.mapIndexed { i, leg ->
+            StopWindows.compute(leg.stops(all)) { window, isFirst ->
+                LongRoute.compute(
+                    stops = window,
+                    isDistanceLimit = { it.message.orEmpty().contains("code=154") },
+                    startHeading = if (isFirst && i == 0) 90.0 else null,
+                ) { part, _ ->
+                    val count = Regex("\"lat\"").findAll(ValhallaRoute.request(part)).count()
+                    sent += count
+                    check(count <= 50) { "code=150 Exceeded max locations of 50" }
+                    check(!tooLong(part)) { "code=154 Path distance exceeds the max distance limit" }
+                    ValhallaRoute.Result(part.map { it.point }, km = (part.size - 1).toDouble(), seconds = (part.size - 1) * 60.0)
+                }
+            }
+        }
+        val joined = CrossArea.join(parts, legs)
+        assertTrue(sent.isNotEmpty() && sent.all { it <= 50 }, "$sent")
+        assertTrue(joined.shape.size >= all.size)
+    }
 }

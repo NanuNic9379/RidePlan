@@ -139,7 +139,10 @@
     <string name="route_err_checksum">I dati scaricati non corrispondono a quelli pubblicati: li ho cancellati.</string>
     <string name="route_err_no_space">Non c’è abbastanza spazio libero sul telefono.</string>
     <string name="route_err_no_route">Nessuna strada trovata tra queste tappe.</string>
-    <string name="route_err_engine">Il motore del percorso si è fermato: %1$s</string>
+    <string name="route_err_engine">Il motore del percorso si è fermato. Riprova; se succede ancora, riavvia l’app.</string>
+    <string name="route_err_engine_stops">Questo giro ha più tappe di quante se ne possano calcolare insieme. Togline qualcuna, oppure dividilo in due giri.</string>
+    <string name="route_err_engine_long">Questo giro è troppo lungo da calcolare in una volta. Dividilo in giri più brevi.</string>
+    <string name="route_err_engine_avoid">Le zone da evitare sono troppe o troppo grandi. Togline qualcuna e riprova.</string>
     <string name="region_it_nord_ovest">Italia nord-ovest</string>
     <string name="region_it_nord_est">Italia nord-est</string>
     <string name="region_it_centro">Italia centrale</string>
