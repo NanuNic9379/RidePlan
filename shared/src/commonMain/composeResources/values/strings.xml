@@ -1909,6 +1909,8 @@
     <string name="place_kind_viewpoint">Viewpoint</string>
     <string name="place_kind_castle">Castle</string>
     <string name="place_kind_lake">Lake</string>
+    <string name="place_kind_country">Country</string>
+    <string name="place_kind_region">Region</string>
     <string name="whats_new_525_place_search">Search places offline while planning: type a town, a pass or a peak, like Passo Gavia or Bormio, and it is found in the road data on your phone, without signal. The stop goes where it adds the least detour. Online search only when you tap it, and you can turn it off.</string>
     <string name="setting_done">Done</string>
     <string name="setting_details">Details</string>
@@ -3283,6 +3285,7 @@
     <string name="bike_fuel_reserve_notice_text">One short notice per tank, with no figures. Off until you turn it on.</string>
     <string name="whats_new_878_fuel_tank">Fuel left, on the widget: litres and km worked out from your last fill-up, a fill bar, “Filled up” with Undo and a “Reserve” state. In reserve one tap leads to the cheapest station nearby, behind the usual Cancel strip. Each part has its own switch, and the figures stay hidden when you hide data on the home screen.</string>
     <string name="whats_new_880_world_places">Place search now finds cities and towns anywhere in the world, even where you have no road data yet: type Stockholm or Stoccolma and pick it. It never asks you to search online for it.</string>
+    <string name="whats_new_881_world_passes_regions">Place search also finds mountain passes and peaks anywhere in the world, countries, regions and provinces, and small villages: try Passo dello Stelvio, Toscana or Svezia.</string>
     <string name="group_link_title">Group link</string>
     <string name="group_link_text">Anyone with the link can join the group and see it on the map. If it got to the wrong people, make a new one.</string>
     <string name="group_link_make">Make new link</string>

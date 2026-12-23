@@ -1909,6 +1909,8 @@
     <string name="place_kind_viewpoint">Point de vue</string>
     <string name="place_kind_castle">Château</string>
     <string name="place_kind_lake">Lac</string>
+    <string name="place_kind_country">Pays</string>
+    <string name="place_kind_region">Région</string>
     <string name="whats_new_525_place_search">Cherchez des lieux hors ligne pendant la planification : tapez une ville, un col ou un sommet, comme Passo Gavia ou Bormio, et il est trouvé dans les données routières du téléphone, sans réseau. L’étape se place là où elle rallonge le moins. La recherche en ligne seulement quand vous la touchez, et vous pouvez la désactiver.</string>
     <string name="setting_done">Terminé</string>
     <string name="setting_details">Détails</string>
@@ -3300,6 +3302,7 @@
     <string name="bike_fuel_reserve_notice_text">Une seule notification courte par réservoir, sans chiffres. Désactivée tant que vous ne l’activez pas.</string>
     <string name="whats_new_878_fuel_tank">Carburant restant, sur le widget : litres et km calculés depuis votre dernier plein, une barre de niveau, « Plein fait » avec Annuler et l’état « Réserve ». En réserve, un appui mène à la station la moins chère à proximité, derrière le bandeau Annuler habituel. Chaque partie a son interrupteur, et les chiffres restent masqués quand vous masquez les données sur l’écran d’accueil.</string>
     <string name="whats_new_880_world_places">La recherche de lieux trouve maintenant les villes du monde entier, même sans données routières sur place : tapez Stockholm ou Stoccolma et choisissez-la. Elle ne vous propose jamais de chercher en ligne.</string>
+    <string name="whats_new_881_world_passes_regions">La recherche de lieux trouve aussi les cols et sommets du monde entier, les pays, régions et provinces, et les petits villages : essayez col du Stelvio, Toscane ou Suède.</string>
     <string name="group_link_title">Lien du groupe</string>
     <string name="group_link_text">Qui a le lien peut rejoindre le groupe et le voir sur la carte. S’il est tombé entre de mauvaises mains, crée-en un nouveau.</string>
     <string name="group_link_make">Créer un nouveau lien</string>

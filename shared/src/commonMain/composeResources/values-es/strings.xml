@@ -1909,6 +1909,8 @@
     <string name="place_kind_viewpoint">Mirador</string>
     <string name="place_kind_castle">Castillo</string>
     <string name="place_kind_lake">Lago</string>
+    <string name="place_kind_country">País</string>
+    <string name="place_kind_region">Región</string>
     <string name="whats_new_525_place_search">Busca lugares sin conexión al planificar: escribe un pueblo, un puerto o una cima, como Passo Gavia o Bormio, y se encuentra en los datos de carreteras de tu teléfono, sin cobertura. La parada va donde menos alarga la ruta. La búsqueda en línea solo cuando la tocas, y puedes desactivarla.</string>
     <string name="setting_done">Hecho</string>
     <string name="setting_details">Detalles</string>
@@ -3300,6 +3302,7 @@
     <string name="bike_fuel_reserve_notice_text">Un solo aviso breve por depósito, sin cifras. Desactivado hasta que lo actives.</string>
     <string name="whats_new_878_fuel_tank">Combustible restante, en el widget: litros y km calculados desde tu último repostaje, una barra de nivel, «Repostado» con Deshacer y el estado «Reserva». En reserva, un toque lleva a la gasolinera más barata cercana, tras la habitual franja Cancelar. Cada parte tiene su interruptor y las cifras siguen ocultas si ocultas los datos en la pantalla de inicio.</string>
     <string name="whats_new_880_world_places">La búsqueda de lugares ahora encuentra ciudades y pueblos de todo el mundo, incluso donde aún no tienes datos de carreteras: escribe Estocolmo o Stoccolma y elígelo. Nunca te pide buscar en línea.</string>
+    <string name="whats_new_881_world_passes_regions">La búsqueda de lugares también encuentra puertos de montaña y cumbres de todo el mundo, países, regiones y provincias, y pueblos pequeños: prueba Paso del Stelvio, Toscana o Suecia.</string>
     <string name="group_link_title">Enlace del grupo</string>
     <string name="group_link_text">Quien tenga el enlace puede unirse al grupo y verlo en el mapa. Si llegó a las personas equivocadas, crea uno nuevo.</string>
     <string name="group_link_make">Crear enlace nuevo</string>

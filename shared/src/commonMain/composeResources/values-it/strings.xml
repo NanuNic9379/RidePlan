@@ -1908,6 +1908,8 @@
     <string name="place_kind_viewpoint">Belvedere</string>
     <string name="place_kind_castle">Castello</string>
     <string name="place_kind_lake">Lago</string>
+    <string name="place_kind_country">Paese</string>
+    <string name="place_kind_region">Regione</string>
     <string name="whats_new_525_place_search">Cerca i luoghi offline mentre pianifichi: scrivi un paese, un passo o una vetta, come Passo Gavia o Bormio, e lo trovi nei dati stradali sul telefono, anche senza campo. La tappa va dove allunga meno il giro. La ricerca online parte solo se la tocchi, e puoi spegnerla.</string>
     <string name="setting_done">Fatto</string>
     <string name="setting_details">Dettagli</string>
@@ -3282,6 +3284,7 @@
     <string name="bike_fuel_reserve_notice_text">Un solo avviso breve per serbatoio, senza cifre. Spento finché non lo attivi.</string>
     <string name="whats_new_878_fuel_tank">Carburante rimasto, sul widget: litri e km calcolati dall’ultimo rifornimento, una barra di livello, «Pieno fatto» con Annulla e lo stato «Riserva». In riserva un tocco porta al distributore più economico vicino, dietro la solita striscia Annulla. Ogni parte ha il suo interruttore e le cifre restano nascoste se nascondi i dati sulla schermata iniziale.</string>
     <string name="whats_new_880_world_places">La ricerca luoghi ora trova città e paesi di tutto il mondo, anche dove non hai ancora i dati stradali: scrivi Stoccolma o Stockholm e scegli. Non ti chiede mai di cercare online.</string>
+    <string name="whats_new_881_world_passes_regions">La ricerca luoghi trova anche passi e cime di tutto il mondo, paesi, regioni e province, e i piccoli borghi: prova Passo dello Stelvio, Toscana o Svezia.</string>
     <string name="group_link_title">Link del gruppo</string>
     <string name="group_link_text">Chi ha il link può unirsi al gruppo e vederlo sulla mappa. Se è finito alle persone sbagliate, creane uno nuovo.</string>
     <string name="group_link_make">Crea un nuovo link</string>

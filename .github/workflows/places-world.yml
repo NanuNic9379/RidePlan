@@ -1,9 +1,10 @@
 name: World places
 
-# World place index for search while planning (#90): every populated place of the world with at
-# least 500 inhabitants, with its names in the app's languages, so a rider finds Stockholm or Osaka
-# without any road data of that area on the phone. data/places_geonames.py builds places-world.tsv.gz
-# from GeoNames (cities500 + alternateNamesV2, CC BY 4.0, credited in the app and docs/DATA-SOURCES.md)
+# World place index for search while planning (#90): the world's populated places with a known
+# population, every mountain pass, the peaks from 2,000 m, countries and regions, with their names in the
+# app's languages, so a rider finds Stockholm, the Stelvio or Tuscany without any road data of that
+# area on the phone. data/places_geonames.py builds places-world.tsv.gz
+# from GeoNames (allCountries + alternateNamesV2, CC BY 4.0, credited in the app and docs/DATA-SOURCES.md)
 # and publishes it with a small world.json (name, size, SHA-256) on the "places-data" branch: one
 # orphan commit, replaced each run (a Release would be immutable, see prices.yml). The app reads
 # world.json, then the file if its SHA-256 is new, with plain GETs and no data sent.
@@ -29,7 +30,7 @@ jobs:
   publish:
     name: Build and publish places-world.tsv.gz
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     permissions:
       contents: write
     steps:
@@ -39,14 +40,14 @@ jobs:
       - name: Download GeoNames
         run: |
           mkdir geonames
-          for f in cities500 alternateNamesV2; do
+          for f in allCountries alternateNamesV2; do
             curl -fsSL --retry 5 --retry-delay 20 "https://download.geonames.org/export/dump/$f.zip" -o "geonames/$f.zip"
           done
           ls -la geonames
       - name: Build
         run: |
           mkdir publish
-          python3 -I data/places_geonames.py geonames/cities500.zip geonames/alternateNamesV2.zip \
+          python3 -I data/places_geonames.py geonames/allCountries.zip geonames/alternateNamesV2.zip \
             publish/places-world.tsv.gz "$(date -u +%F)"
           ls -la publish
       - name: Publish

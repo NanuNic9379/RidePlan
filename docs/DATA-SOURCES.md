@@ -19,7 +19,7 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 | openstreetmap.fr | mirror of the extracts (build only) | ODbL data; free download | no |
 | OpenFreeMap | online map and the offline map along a ride | OpenFreeMap terms, OpenMapTiles, ODbL | yes |
 | Natural Earth | country borders (build) | public domain | no |
-| GeoNames | world place search: towns and cities with their names (build) | CC BY 4.0 | yes |
+| GeoNames | world place search: places, passes, peaks, countries and regions with their names (build) | CC BY 4.0 | yes |
 | Overpass API (and mirror) | details of a place, circuit check | ODbL data; usage policy | yes (OSM) |
 | OpenStreetMap API | last resort for place details | ODbL data; API usage policy | yes (OSM) |
 | Wikidata, Wikimedia Commons | photo of a viewpoint | CC0 (Wikidata); per-file licences (Commons) | yes, per photo |
@@ -101,14 +101,25 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 
 * **Licence**: Creative Commons Attribution 4.0, <https://www.geonames.org/export/>. Reuse with
   credit and a note of changes. No key; the dumps are free to download.
-* **Use**: `data/places_geonames.py` reads the `cities500` dump (populated places of 500
-  inhabitants or more, and seats of administrative divisions: about 238,000) and `alternateNamesV2`
-  (only the app's five languages, never historic or colloquial names). It writes
-  `places-world.tsv.gz` (about 3.5 MB) with `world.json` (size and SHA-256) on the `places-data`
-  branch, built by `.github/workflows/places-world.yml` (manual run and the 5th of each month). The
-  app downloads it once and keeps it, so a place anywhere in the world is found offline whether or
-  not that area has road data. Passes, peaks and villages below 500 inhabitants come from the OSM
-  place index of a downloaded area.
+* **Use**: `data/places_geonames.py` reads the `allCountries` dump and `alternateNamesV2` (only the
+  app's five languages, never historic or colloquial names) and writes `places-world.tsv.gz` with
+  `world.json` (size and SHA-256) on the `places-data` branch, built by
+  `.github/workflows/places-world.yml` (manual run and the 5th of each month). The app downloads
+  it once and keeps it, so a place anywhere in the world is found offline whether or not that area
+  has road data. What it holds, measured on the dump of 2026-12-23 (716,000 places, **11.0 MB**,
+  cap 20 MB):
+  * populated places with a known population (about 520,000) as city, town, village or hamlet, and
+    every administrative seat;
+  * all 45,700 mountain passes, with elevation and up to two more names GeoNames lists without a
+    language ("Stilfser Joch");
+  * 123,000 peaks, mountains and volcanoes of 2,000 m or more (1,000 m would add about 150,000);
+  * 239 countries and territories, placed at their **capital** (the `PPLC` of the same country,
+    else the point GeoNames gives);
+  * 3,800 first-level regions and 47,800 second-level ones (provinces), placed at the point
+    GeoNames gives them, usually the seat.
+  Left out: the 4.7 million GeoNames places with **no known population** (mostly unnamed
+  hamlets of a few countries). Adding them gives 67.7 MB, over the cap, and there is no fair way to
+  pick part of them. Villages and hamlets of a downloaded area come from its OSM place index.
 * **Credit**: listed under Licences > Data ("GeoNames ... CC BY 4.0"). The file is a compacted
   derivative (fewer columns, five languages, three kinds): the Licences line says "compacted by
   RidePlan".

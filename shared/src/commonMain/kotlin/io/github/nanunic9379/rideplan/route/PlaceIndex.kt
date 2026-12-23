@@ -13,6 +13,9 @@ import kotlin.math.hypot
 
 /** What a place of the offline index is (#90). */
 enum class PlaceKind(val code: String, internal val bonus: Int) {
+    // A country or a region (the world file, #90) ranks above a town of the same name: "Toscana" is the region.
+    COUNTRY("country", 70),
+    REGION("region", 55),
     CITY("city", 60),
     TOWN("town", 50),
     PASS("pass", 45),
@@ -74,6 +77,8 @@ object PlaceIndex {
         val q = fold(query)
         if (q.isEmpty()) return emptyList()
         val words = q.split(' ')
+        // "Stelvio Pass" finds "Passo dello Stelvio": a generic word ending the query is dropped when nothing matches as typed.
+        val loose = if (words.size > 1 && words.last() in GENERIC) words.dropLast(1) else null
         val hits = ArrayList<Hit>()
         var first = true
         for (line in lines) {
@@ -82,7 +87,7 @@ object PlaceIndex {
                 first = false
                 continue
             }
-            hits += hit(line, q, words, near) ?: continue
+            hits += hit(line, q, words, near, loose) ?: continue
             // Keep memory small on a very common word: the best ones survive the trimming.
             if (hits.size > limit * 50) best(hits, limit * 10).let { hits.clear(); hits += it }
         }
@@ -138,7 +143,7 @@ object PlaceIndex {
 
     private fun best(hits: List<Hit>, limit: Int) = hits.sortedByDescending { it.score }.take(limit)
 
-    private fun hit(line: String, q: String, words: List<String>, near: LatLon?): Hit? {
+    private fun hit(line: String, q: String, words: List<String>, near: LatLon?, loose: List<String>?): Hit? {
         val cols = line.split('\t')
         if (cols.size < 5) return null
         val names = cols[4].split('|').filter { it.isNotBlank() }
@@ -154,6 +159,17 @@ object PlaceIndex {
                 match = m
                 // The name the rider typed, when it is not the local one ("Stilfser Joch").
                 shown = if (i == 0) names[0] else "${names[i]} (${names[0]})"
+            }
+        }
+        if (match == 0 && loose != null) {
+            val lq = loose.joinToString(" ")
+            folded.forEachIndexed { i, name ->
+                // A quarter of the score: a place that matches the query as typed still wins.
+                val m = match(name, lq, loose) / 4
+                if (m > match) {
+                    match = m
+                    shown = if (i == 0) names[0] else "${names[i]} (${names[0]})"
+                }
             }
         }
         if (match == 0) return null
