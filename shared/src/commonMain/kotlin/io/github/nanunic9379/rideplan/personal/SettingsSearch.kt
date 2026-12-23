@@ -4,6 +4,12 @@ import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.profile.showRidingTrends
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.auto_data_text
+import io.github.nanunic9379.rideplan.resources.group_link_ask_help
+import io.github.nanunic9379.rideplan.resources.group_link_ask_title
+import io.github.nanunic9379.rideplan.resources.group_link_setting_help
+import io.github.nanunic9379.rideplan.resources.group_link_setting_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_group_link
+import io.github.nanunic9379.rideplan.resources.settings_syn_group_link_ask
 import io.github.nanunic9379.rideplan.resources.average_speed_warning_note
 import io.github.nanunic9379.rideplan.resources.road_reports_title
 import io.github.nanunic9379.rideplan.resources.road_reports_note
@@ -360,6 +366,16 @@ object SettingEntries {
         "room_share", SettingsSection.PEOPLE, Res.string.room_share_setting_title, Res.string.room_share_setting_help, Res.string.settings_syn_room_share,
         available = { it?.roomShare != null },
     )
+    val GroupLink = SettingEntry(
+        "group_link", SettingsSection.PEOPLE, Res.string.group_link_setting_title, Res.string.group_link_setting_help, Res.string.settings_syn_group_link,
+        toggle = switchOf({ it.groupLinkRenewal }) { copy(groupLinkRenewal = it) },
+        available = { it?.nostr != null },
+    )
+    val GroupLinkAsk = SettingEntry(
+        "group_link_ask", SettingsSection.PEOPLE, Res.string.group_link_ask_title, Res.string.group_link_ask_help, Res.string.settings_syn_group_link_ask,
+        toggle = switchOf({ it.groupLinkAskAfterRide }) { copy(groupLinkAskAfterRide = it) },
+        available = { it?.nostr != null },
+    )
     val Privacy = SettingEntry("privacy", SettingsSection.PEOPLE, Res.string.privacy_title, null, Res.string.settings_syn_privacy, page = Dest.Privacy)
     val Nostr = SettingEntry("nostr", SettingsSection.PEOPLE, Res.string.nostr_title, null, Res.string.settings_syn_nostr, page = Dest.Nostr) { it?.nostr != null }
 
@@ -371,7 +387,7 @@ object SettingEntries {
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
-        RoomShare, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,
+        RoomShare, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,
     )
 }
 

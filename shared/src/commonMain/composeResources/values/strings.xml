@@ -3270,4 +3270,22 @@
     <string name="launcher_shortcuts_text">Long-press the RidePlan icon to go to your first 4 saved places, and pin a place to the home screen from the Saved places page. Some launchers show the names in their search. The shortcut carries only the place, never the coordinates. Off until you turn it on.</string>
     <string name="settings_syn_launcher_shortcuts">shortcuts, launcher, long press, home screen, saved places, go to, pin</string>
     <string name="whats_new_875_places_widget">Saved places on the home screen. Add the new Places widget, or a “Go to” tile in a Custom widget, and one tap starts the trip from where you are. If the road data is on your phone it opens the Ride Display after a 4-second Cancel strip; if not, it downloads it first. Widgets show place names unless you turn on Hide place names. You can also turn on Launcher shortcuts in Settings to long-press the app icon, or pin a place from Saved places.</string>
+    <string name="group_link_title">Group link</string>
+    <string name="group_link_text">Anyone with the link can join the group and see it on the map. If it got to the wrong people, make a new one.</string>
+    <string name="group_link_make">Make new link</string>
+    <string name="group_link_sheet_title">Make a new link?</string>
+    <string name="group_link_old">The old link and QR stop working, and so do follow links.</string>
+    <string name="group_link_give">Riders must get the new link.</string>
+    <string name="group_link_ask">Riders who still have the old link are told to ask you for the new one.</string>
+    <string name="group_link_keep">Keep current link</string>
+    <string name="group_renewed">This group’s link was renewed. Ask the organiser for the new one.</string>
+    <string name="group_quiet">Nobody has been seen for a while. If the organiser made a new link, ask for it.</string>
+    <string name="follow_read_only">Followers can watch, not send.</string>
+    <string name="group_link_setting_title">Renew the group link</string>
+    <string name="group_link_setting_help">Shows “Group link” on the page of a ride you organise, with a button to make a new link: the old link, its QR and the follow links stop working. Off: the button is hidden.</string>
+    <string name="group_link_ask_title">Ask me after each ride</string>
+    <string name="group_link_ask_help">After a group ride you organised, asks whether to make a new link for the next one. Off by default.</string>
+    <string name="settings_syn_group_link">group link, renew, new link, qr, invite, revoke, group, organiser</string>
+    <string name="settings_syn_group_link_ask">ask after ride, new link, group link, renew, organiser</string>
+    <string name="whats_new_877_group_link">Group link: if you organise a group ride, you can make a new link that stops the old link, its QR and follow links, and riders who still have the old one are told to ask you. Follow links are now watch-only. Turn it on in Settings, People and privacy.</string>
 </resources>

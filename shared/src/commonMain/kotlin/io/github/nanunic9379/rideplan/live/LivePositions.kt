@@ -60,6 +60,8 @@ class LivePositions(
     private val key = ThrowawayKey()
     private val codec = PositionCodec(keys, key, nickname)
     private val pictureCodec = PictureCodec(keys, key)
+    private val renewedCodec = RenewedNoticeCodec(keys, key)
+    private val renewedHeard = MutableStateFlow(false)
     private val announcer = PictureAnnouncer()
     private var pictureSequence = 0L
     private val ownPicture = MutableStateFlow<RiderPicture?>(null)
@@ -93,6 +95,12 @@ class LivePositions(
         get() = ownPicture.value
         set(value) { ownPicture.value = value }
 
+    /**
+     * True once a member announced on this link that the organiser made a new one (best effort:
+     * only riders listening at that moment hear it). Memory only; cleared by [close].
+     */
+    val renewed: StateFlow<Boolean> get() = renewedHeard
+
     /** Pictures of the other riders, by their throwaway key ([ReceivedPosition.rider]); memory only. */
     val pictures: Flow<Map<String, RiderPicture>> get() = pictureCache.map { it.pictures }
 
@@ -117,6 +125,10 @@ class LivePositions(
             val position = when (item) {
                 is io.github.nanunic9379.rideplan.social.NostrEvent -> when {
                     item.pubkey == key.pubkey -> null
+                    item.kind == RenewedNoticeCodec.KIND -> {
+                        if (renewedCodec.open(item, clock(), verifier)) renewedHeard.value = true
+                        null
+                    }
                     item.kind == PictureCodec.KIND -> {
                         pictureCodec.open(item, clock(), verifier)?.let { r -> pictureCache.update { it.with(r) } }
                         null
@@ -167,6 +179,19 @@ class LivePositions(
         relay.publish(codec.seal(fix, sequence, now)).also { sendPictureIfDue(now) }
     }
 
+    /**
+     * Tells the riders still listening on this (old) link that it was renewed. Best effort: waits
+     * up to [waitMs] for a relay, sends once, and returns how many relays took it (0 = nobody heard).
+     */
+    suspend fun announceRenewal(waitMs: Long = 4_000L): Int {
+        var waited = 0L
+        while (connected.value.isEmpty() && waited < waitMs) {
+            delay(200)
+            waited += 200
+        }
+        return runCatching { relay.publish(renewedCodec.seal(clock())) }.getOrDefault(0)
+    }
+
     /** The picture after a position, when [announcer] says so; over the relays only, never Bluetooth. */
     private fun sendPictureIfDue(now: Long) {
         val seen = ridersSeen.value.size
@@ -186,6 +211,7 @@ class LivePositions(
         relay.close()
         pictureCache.value = PictureCache()
         ridersSeen.value = emptySet()
+        renewedHeard.value = false
     }
 
     /** Follows the topic window of [clock]; called by the timer, and by tests with a fake clock. */
@@ -202,5 +228,5 @@ class LivePositions(
         const val MAX_RIDERS = 256
     }
 
-    private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND, PictureCodec.KIND), t = keys.listeningTopics(now)))
+    private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND, PictureCodec.KIND, RenewedNoticeCodec.KIND), t = keys.listeningTopics(now)))
 }

@@ -3287,4 +3287,22 @@
     <string name="launcher_shortcuts_text">Appuyez longuement sur l’icône RidePlan pour aller à vos 4 premiers lieux enregistrés, et épinglez un lieu sur l’écran d’accueil depuis la page Lieux enregistrés. Certains lanceurs affichent les noms dans leur recherche. Le raccourci ne contient que le lieu, jamais les coordonnées. Désactivé jusqu’à ce que vous l’activiez.</string>
     <string name="settings_syn_launcher_shortcuts">raccourcis, lanceur, appui long, écran d’accueil, lieux enregistrés, aller à, épingler</string>
     <string name="whats_new_875_places_widget">Les lieux enregistrés sur l’écran d’accueil. Ajoutez le nouveau widget Lieux, ou une tuile « Aller à » dans un widget Personnalisé, et un appui lance le trajet depuis votre position. Si les données routières sont sur le téléphone, le Ride Display s’ouvre après une bande Annuler de 4 secondes ; sinon elles sont d’abord téléchargées. Les widgets affichent les noms des lieux sauf si vous activez Masquer les noms des lieux. Dans les Réglages, vous pouvez activer les Raccourcis du lanceur pour appuyer longuement sur l’icône de l’appli, ou épingler un lieu depuis Lieux enregistrés.</string>
+    <string name="group_link_title">Lien du groupe</string>
+    <string name="group_link_text">Qui a le lien peut rejoindre le groupe et le voir sur la carte. S’il est tombé entre de mauvaises mains, crée-en un nouveau.</string>
+    <string name="group_link_make">Créer un nouveau lien</string>
+    <string name="group_link_sheet_title">Créer un nouveau lien ?</string>
+    <string name="group_link_old">L’ancien lien et le QR code ne fonctionnent plus, les liens de suivi non plus.</string>
+    <string name="group_link_give">Les motards doivent recevoir le nouveau lien.</string>
+    <string name="group_link_ask">Ceux qui ont encore l’ancien lien verront un message leur disant de te demander le nouveau.</string>
+    <string name="group_link_keep">Garder le lien actuel</string>
+    <string name="group_renewed">Le lien de ce groupe a été renouvelé. Demande le nouveau à l’organisateur.</string>
+    <string name="group_quiet">Personne n’a été vu depuis un moment. Si l’organisateur a créé un nouveau lien, demande-le.</string>
+    <string name="follow_read_only">Ceux qui suivent peuvent regarder, pas envoyer.</string>
+    <string name="group_link_setting_title">Renouveler le lien du groupe</string>
+    <string name="group_link_setting_help">Affiche « Lien du groupe » sur la page d’une sortie que tu organises, avec un bouton pour créer un nouveau lien : l’ancien lien, son QR code et les liens de suivi ne fonctionnent plus. Désactivé : le bouton est masqué.</string>
+    <string name="group_link_ask_title">Me demander après chaque sortie</string>
+    <string name="group_link_ask_help">Après une sortie de groupe que tu as organisée, demande s’il faut créer un nouveau lien pour la suivante. Désactivé par défaut.</string>
+    <string name="settings_syn_group_link">lien du groupe, renouveler, nouveau lien, qr, invitation, révoquer, groupe, organisateur</string>
+    <string name="settings_syn_group_link_ask">demander après la sortie, nouveau lien, lien du groupe, renouveler, organisateur</string>
+    <string name="whats_new_877_group_link">Lien du groupe : si tu organises une sortie de groupe, tu peux créer un nouveau lien qui arrête l’ancien lien, son QR code et les liens de suivi, et ceux qui ont encore l’ancien sont invités à te le demander. Les liens de suivi permettent maintenant seulement de regarder. À activer dans Réglages, Personnes et confidentialité.</string>
 </resources>

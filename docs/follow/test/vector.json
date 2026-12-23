@@ -7,8 +7,8 @@
         "89139971584530f60928bcfafb06df6b"
     ],
     "event": {
-        "id": "74d8d33ec1bae8185ec13e26ca2b09dc1447b41eeb6b5aa03924d5d74b933017",
-        "pubkey": "f70207ff338d4e83c89a18e1b7d19e10c91037ab086aa2fb2498f2ffa402ae52",
+        "id": "24a396eb87bf5524c8eb7599ef2dd43b8f3f1326128b5578f46c838dbd282189",
+        "pubkey": "898df5b19c20b6f7f6ef4bba0f71dce5ab2792b16132484e5b514728835a4db9",
         "created_at": 1765000000,
         "kind": 24711,
         "tags": [
@@ -17,11 +17,11 @@
                 "c5945927f2c22e60a1b704e8de0484a7"
             ]
         ],
-        "content": "Apg3svTrT+UKQyukHBFIwQmaGceLscaWLp5nTOLnPR1Tw+RuHirPbQlV6U0zYgl5ttBf55EyLYSakwOz/K9y/IaSo7znCfBI27aqjeEv3pGLxBNdEhaNxFzOqAUHFfIULRpFt1sa+w9GIv0qzKAdal8i/bW1UeWFJHojWWRr27U0TWil0lUplwjKR2Cnb6wwDp2L1k6iZFxPK2q2+TVhlyMgBRRwBOnururz7chLZ1q5D89Vn1RY6/oi8181272hA8rr4f+4S5xgN1rQDRfLNvf2CKKI7HrHQkigJjp/RQXmVP8=",
-        "sig": "1935c5e1409380f25d1735724c0b75a80419828d7a3a89411390815685bd7964759401a327931b3f8e691889c23a53cb0833518d9eacd8959c6a750bed906d58"
+        "content": "AiVfBkgAd6nhAOVm+DC/h/Y8bJcp7txhQCQ9qzKLS2d13LkgI/pbg5/Qil4KTiME57BVJtROX1Z1ynup1+eKz35BLis5NdgQLA2PUH8aoCL10f+iD3ALGQRzqaTtCTCX1bljMYZMGaqQ3kyeOVLK/vXERq2vPsZAX6WJaodOBXsPzwG5QvxMaS6HBYA9g+zRGqZ5zM8Jj+iZQrQfabw8IWIvX1rFGbCQWF8oXQAqWYYiqv4ROi+D2idNxXaRsT9mne0vsH3e/L/PDEHmV+m90XmuWyZnQVIDTpoR1Ufr3gQLX5Lr5bFNhqL8f8obk2Seu8ufWTrG1AnqSIDUEEpWKSXBew==",
+        "sig": "899cc3cb449a0cabf96e2c89213e6d2bf77a56114e05f293b6cc41322fba1365adc5ca9689b4c7bca83354de1e924c8fd38a6f8c8e858118542e3df029164cda"
     },
     "expected": {
-        "rider": "f70207ff338d4e83c89a18e1b7d19e10c91037ab086aa2fb2498f2ffa402ae52",
+        "rider": "898df5b19c20b6f7f6ef4bba0f71dce5ab2792b16132484e5b514728835a4db9",
         "nickname": "Anna 🏍",
         "lat": 45.8612,
         "lon": 9.1346,

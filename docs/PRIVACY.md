@@ -224,6 +224,19 @@ that name are kept only on the phone, in the same file as the Nostr settings, an
 backup. Leaving the group, or deleting the ride, deletes the key. Joining a group sends nothing
 by itself.
 
+**Renewing the group link (off by default).** If you organise a group, Settings, People and privacy
+has "Renew the group link". With it on, the group's card on the ride page has a "Group link" section
+with a "Make new link" button. After you confirm, the app makes a new random group key on the phone and
+forgets the old one, and shows the new QR and link at once. The old link, its QR and every follow link
+made from it stop reaching the group. Riders must be given the new link by you: it is never sent over
+the network. Before the old key is dropped, the app publishes, best effort, one small message on the
+old link through your relays (and the proxy if you set one, like all live sharing): it is encrypted
+like a position and says only that the link was renewed. A rider who still has the old link and is
+listening then sees "ask the organiser for the new one"; one who is not listening at that moment never
+hears it, and after a while sees "Nobody has been seen for a while". Relays do not store it. Nothing
+renews by itself: the optional "Ask me after each ride" (off by default) only asks you, after a ride
+you organised, whether to make a new link.
+
 ### Sharing your position with the group
 
 During navigation of a ride that has a ride group, the navigation screen offers **Share my
@@ -281,8 +294,11 @@ ride, and only then does your position leave the phone.
   group key (never the group key itself), the relays, the ride name and the route with your private
   zones cut out, all after the `#`, which browsers do not send to any server. The page only listens
   and decrypts in the browser; it has no trackers. Anyone holding the link can follow the group's
-  positions while riders share them, until a new group is made; because the key is symmetric, a
-  holder could also forge positions, so send it only to people you trust.
+  positions while riders share them, until you make a new group link. A follow link is read-only: it
+  holds the keys to find and read positions, never the one members use to sign them, so a holder
+  can watch but cannot send positions to the group or announce a renewal. (Phones on an older
+  version do not sign their positions; for one release members still accept unsigned positions, so
+  until that is switched off a holder could still forge one. Send it only to people you trust.)
 
 **Nostr (off by default).** In Settings, Publish on Nostr you can turn on public sharing. What you
 publish is **public**, copied to several servers (relays) run by others, and cannot be really

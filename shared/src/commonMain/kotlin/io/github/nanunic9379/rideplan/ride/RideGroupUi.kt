@@ -13,7 +13,19 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.rememberCoroutineScope
+import io.github.nanunic9379.rideplan.personal.PlatformActions
+import io.github.nanunic9379.rideplan.personal.savedRideLink
+import io.github.nanunic9379.rideplan.profile.ProfileStore
+import io.github.nanunic9379.rideplan.profile.SavedRide
+import io.github.nanunic9379.rideplan.ui.Touch
+import kotlinx.coroutines.launch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -30,6 +42,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.group_join
+import io.github.nanunic9379.rideplan.resources.group_link_give
+import io.github.nanunic9379.rideplan.resources.group_link_keep
+import io.github.nanunic9379.rideplan.resources.group_link_make
+import io.github.nanunic9379.rideplan.resources.group_link_old
+import io.github.nanunic9379.rideplan.resources.group_link_sheet_title
+import io.github.nanunic9379.rideplan.resources.group_link_text
+import io.github.nanunic9379.rideplan.resources.group_link_title
+import io.github.nanunic9379.rideplan.resources.group_link_ask
 import io.github.nanunic9379.rideplan.resources.group_join_text
 import io.github.nanunic9379.rideplan.resources.group_join_title
 import io.github.nanunic9379.rideplan.resources.group_leave
@@ -102,7 +122,7 @@ fun JoinGroupDialog(key: RideGroupKey, defaultNickname: String, onJoin: (nicknam
 
 /** On the ride's page (#197): the group the rider is in, and the way out (the key is deleted). */
 @Composable
-fun RideGroupCard(group: RideGroup, onLeave: () -> Unit) {
+fun RideGroupCard(group: RideGroup, onLeave: () -> Unit, onRenew: (() -> Unit)? = null) {
     var asking by remember { mutableStateOf(false) }
     val displayId = remember(group.key) { group.groupKey.displayId }
     Card(
@@ -121,6 +141,8 @@ fun RideGroupCard(group: RideGroup, onLeave: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            // The organiser's "Group link" section: only with its switch in Settings on.
+            if (onRenew != null) GroupLinkSection(onRenew, Modifier.padding(top = 8.dp, end = 8.dp))
             TextButton(onClick = { asking = true }, modifier = Modifier.align(Alignment.End)) {
                 Text(stringResource(Res.string.group_leave))
             }
@@ -135,4 +157,92 @@ fun RideGroupCard(group: RideGroup, onLeave: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(Res.string.route_cancel)) } },
     )
+}
+
+/** "Group link" on the organiser's group card: what the link does, and the way to make a new one. */
+@Composable
+internal fun GroupLinkSection(onRenew: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(Res.string.group_link_title), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(Res.string.group_link_text), style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton(onClick = onRenew, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min), shape = Radius.Control, colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer)) {
+            Text(stringResource(Res.string.group_link_make))
+        }
+    }
+}
+
+/** What a new link does, in three plain lines, with one button to go on and one to stay as it is. */
+@Composable
+internal fun RenewLinkSheetContent(onMake: () -> Unit, onKeep: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(Res.string.group_link_sheet_title), style = MaterialTheme.typography.titleLarge)
+        for (line in listOf(Res.string.group_link_old, Res.string.group_link_give, Res.string.group_link_ask)) {
+            Text(stringResource(line), style = MaterialTheme.typography.bodyLarge)
+        }
+        Button(onClick = onMake, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove), shape = Radius.Control) {
+            Text(stringResource(Res.string.group_link_make))
+        }
+        TextButton(onClick = onKeep, modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Min)) {
+            Text(stringResource(Res.string.group_link_keep))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun RenewLinkSheet(onMake: () -> Unit, onKeep: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onKeep, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        RenewLinkSheetContent(onMake, onKeep)
+    }
+}
+
+/**
+ * The whole "Make new link" flow for the saved ride [saved] (null = closed): the sheet that says what
+ * happens; on "Make new link" the riders still on the old link are told it was renewed (best effort,
+ * through the live-sharing hub: same relays and proxy), the group gets a new key and the QR of the
+ * ride with the new link opens at once, with the share button. [onClose] runs when it is over.
+ */
+@Composable
+internal fun GroupLinkRenewalHost(
+    store: ProfileStore,
+    rides: RideScreenState,
+    actions: ImportActions?,
+    platform: PlatformActions?,
+    saved: SavedRide?,
+    onClose: () -> Unit,
+) {
+    var qr by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val groups = platform?.nostr?.groups
+    if (saved != null && qr == null && groups != null) {
+        RenewLinkSheet(
+            onKeep = onClose,
+            onMake = {
+                val old = groups.groupFor(saved.id)
+                val renewed = groups.renew(saved.id)
+                if (old != null && renewed != null) {
+                    // The notice is sealed with the old key, so it goes on after the key is replaced.
+                    platform.roomShare?.hub?.let { hub -> scope.launch { runCatching { hub.announceRenewal(old) } } }
+                    val out = SharePreview.of(saved.toRide(), store.data.privateZones, trimEnds = true).ride
+                    qr = savedRideLink(store, rides, saved, out, renewed.groupKey)
+                } else onClose()
+            },
+        )
+    }
+    qr?.let { link -> QrDialog(link, actions?.shareText, onDismiss = { qr = null; onClose() }) }
+}
+
+/** The organiser's group card with its "Group link" section, and the confirmation sheet under it (screenshot tests). */
+@Composable
+fun GroupLinkRenewalPreview() {
+    val group = RideGroup("preview", RideGroupKey.of(ByteArray(RideGroupKey.SIZE) { it.toByte() }).code, "Anna", organizer = true)
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        RideGroupCard(group, onLeave = {}, onRenew = {})
+        androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = Radius.Sheet) {
+            RenewLinkSheetContent(onMake = {}, onKeep = {})
+        }
+    }
 }

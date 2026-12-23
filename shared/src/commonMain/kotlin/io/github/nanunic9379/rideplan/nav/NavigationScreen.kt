@@ -876,6 +876,7 @@ fun NavigationScreen(
                 focus = listOfNotNull(f.point, update?.position)
             },
             onDismiss = { groupMenuOpen = false },
+            emptyNote = io.github.nanunic9379.rideplan.live.GroupEmptyNote.of(friends?.renewed == true, friends?.quiet == true),
             detours = io.github.nanunic9379.rideplan.live.GroupDetourActions(
                 enabled = showDetours,
                 onEnabled = { showDetours = it; onGroupDetours(it) },
