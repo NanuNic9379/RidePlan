@@ -627,7 +627,7 @@ fun App(
                     AppScreen.RIDE_MAP -> MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = false, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, friendsFeed = friendsFeed, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch)
                     AppScreen.WELCOME -> if (store != null) Surface(Modifier.fillMaxSize()) { WelcomeScreen(store) }
                     AppScreen.EXPLORE -> if (store != null) Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
+                        Box(Modifier.weight(1f)) { MapScreen(rides, roadConditions, settings?.roadConditionReports != false, store, importActions, routeActions, mapViews, navigation, tabs = true, openPhotoUrl = platform?.openUrl, photoSpotPhotos = platform?.photoSpotPhotos, resolveRideName = platform?.resolveRideName, appDark = dark, mapColors = settings?.mapColors ?: MapColors.DAYLIGHT, lastKnownPosition = { navigation?.lastKnownPosition() }, rideGroups = platform?.nostr?.groups, roomShare = platform?.roomShare, prices = prices, online = platform?.online, placeFetch = platform?.placeFetch) }
                         MainNavBar(rides)
                     }
                     AppScreen.PERSONAL -> if (store != null) PersonalArea(store, rides, importActions, backupActions, platform, snackbar, navigation, routeActions?.searchPlaces, roadConditions)
@@ -724,9 +724,12 @@ private fun MapScreen(
     /** Friends riding with you (#200), shown on the ride. */
     friendsFeed: io.github.nanunic9379.rideplan.live.FriendsFeed? = null,
     /** Ride groups (#197) for "Ride together" in the share dialog. */
-    rideGroups: io.github.nanunic9379.rideplan.social.RideGroups? = null,
-    /** Sharing the position with the ride group outside a ride (#617); null = not on this platform. */
-    roomShare: io.github.nanunic9379.rideplan.live.RoomShareActions? = null,
+    rideGroups: io.github.nanunic9379.rideplan.social.RideGroups?,
+    /**
+     * Sharing the position with the ride group outside a ride (#617); null = not on this platform. No default on purpose:
+     * the Explore map once left it out and so never listened to the groups' members (#856).
+     */
+    roomShare: io.github.nanunic9379.rideplan.live.RoomShareActions?,
     /** Fuel prices and toll rates for the estimates (#436). */
     prices: io.github.nanunic9379.rideplan.route.PriceBook = io.github.nanunic9379.rideplan.route.PriceBooks.BUILT_IN,
     /** Whether the phone has signal (#99); null = unknown, no notice. */

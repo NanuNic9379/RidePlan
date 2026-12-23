@@ -52,6 +52,8 @@ class LiveRelay(
     filters: List<NostrFilter> = emptyList(),
     private val backoff: Backoff = Backoff(),
     private val verifier: SchnorrVerifier = Secp256k1Verifier,
+    /** How often the subscription is sent again on each open connection. */
+    private val refreshMs: Long = REFRESH_MS,
 ) {
     internal val job = SupervisorJob(scope.coroutineContext[Job])
     private val filterState = MutableStateFlow(filters)
@@ -132,20 +134,24 @@ class LiveRelay(
         var sentFilters: List<NostrFilter>? = null
         val lock = Mutex()
 
-        suspend fun resubscribe(filters: List<NostrFilter>) = lock.withLock {
-            if (filters == sentFilters) return@withLock
+        suspend fun resubscribe(filters: List<NostrFilter>, force: Boolean = false): Boolean = lock.withLock {
+            if (!force && filters == sentFilters) return@withLock true
             current?.let { socket.send(ClientMessage.close(it)) }
             current = null
             if (filters.isNotEmpty()) {
                 val id = counterLock.withLock { "live${++subscriptionCounter}" }
-                socket.send(ClientMessage.req(id, *filters.toTypedArray()))
+                val took = socket.send(ClientMessage.req(id, *filters.toTypedArray()))
                 current = id
                 mine = mine + id
+                sentFilters = filters
+                return@withLock took
             }
             sentFilters = filters
+            true
         }
 
         var watcher: Job? = null
+        var refresher: Job? = null
         try {
             for (signal in signals) {
                 when (signal) {
@@ -155,6 +161,15 @@ class LiveRelay(
                         open.update { it + (url to socket) }
                         connectedUrls.update { it + url }
                         watcher = launch { filterState.collect { resubscribe(it) } }
+                        // A relay may stop forwarding on a long-lived subscription without saying so (rate limit, restart
+                        // behind a proxy): asking again now and then costs one small message and heals it (#856).
+                        refresher = launch {
+                            while (true) {
+                                delay(refreshMs)
+                                // A socket that no longer takes a message is dead whatever it says: start over on a new one.
+                                if (!resubscribe(filterState.value, force = true)) { signals.trySend(Signal.Closed); break }
+                            }
+                        }
                     }
                     is Signal.Text -> when (val m = RelayMessage.parse(signal.text)) {
                         is RelayMessage.Event -> if (m.subscription in lock.withLock { mine }) m.event?.let { accept(it) }
@@ -167,6 +182,7 @@ class LiveRelay(
             }
         } finally {
             watcher?.cancel()
+            refresher?.cancel()
         }
         opened
     }
@@ -185,5 +201,6 @@ class LiveRelay(
         /** A relay message longer than this (characters) is dropped unread: a position event is a few hundred. */
         internal const val MAX_MESSAGE_CHARS = 128 * 1024
         private const val MAX_SEEN = 4096
+        const val REFRESH_MS = 120_000L
     }
 }

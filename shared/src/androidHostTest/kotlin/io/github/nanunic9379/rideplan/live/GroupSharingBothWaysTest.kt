@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.live
 
 import io.github.nanunic9379.rideplan.nav.Fix
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.social.LiveRelay
 import io.github.nanunic9379.rideplan.social.NostrEvent
 import io.github.nanunic9379.rideplan.social.RelayListener
 import io.github.nanunic9379.rideplan.social.RelaySocket
@@ -42,7 +43,9 @@ class GroupSharingBothWaysTest {
 
         inner class Conn(val url: String, val listener: RelayListener) : RelaySocket {
             val subs = mutableMapOf<String, JsonObject>()
+            @Volatile var dead = false
             override fun send(text: String): Boolean {
+                if (dead) return false
                 val out = mutableListOf<Pair<RelayListener, String>>()
                 synchronized(lock) {
                     val a = Json.parseToJsonElement(text).jsonArray
@@ -63,6 +66,12 @@ class GroupSharingBothWaysTest {
             override fun close() { synchronized(lock) { conns.remove(this) } }
         }
 
+        /** Every socket opened so far goes dead: it takes no message and delivers none, and never says it closed (a half-open connection). */
+        fun breakSockets() = synchronized(lock) { conns.forEach { it.dead = true }; conns.clear() }
+
+        /** A relay that silently stops forwarding on the subscriptions it holds, as a real one may after a long time. */
+        fun forgetSubscriptions() = synchronized(lock) { conns.forEach { it.subs.clear() } }
+
         private fun matches(f: JsonObject, e: NostrEvent): Boolean {
             val kinds = (f["kinds"] as? JsonArray)?.map { it.jsonPrimitive.content.toInt() }
             val topics = (f["#t"] as? JsonArray)?.map { it.jsonPrimitive.content }
@@ -78,17 +87,22 @@ class GroupSharingBothWaysTest {
     }
 
     /** One phone: its own group store and hub, like the app builds them. */
-    private inner class Phone(val nickname: String) {
+    private inner class Phone(val nickname: String, val skewSeconds: Long = 0, refreshMs: Long = LiveRelay.REFRESH_MS) {
         var saved: String? = null
         val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
-        val hub = LiveShareHub(relays, scope, sendContext = Dispatchers.Default).apply {
+        val hub = LiveShareHub(
+            relays, scope, sendContext = Dispatchers.Default,
+            open = { group, urls, t, sc ->
+                LivePositions(group.secret, group.nickname, urls, t, sc, clock = { System.currentTimeMillis() / 1000 + skewSeconds }, relayRefreshMs = refreshMs)
+            },
+        ).apply {
             source = LiveShareSource(
                 groupFor = { id -> groups.resolve(id) },
                 relays = { listOf("wss://one.example.org", "wss://two.example.org") },
                 zones = { emptyList() },
             )
         }
-        var fix = Fix(LatLon(41.3, 16.3), 0, speedMps = 14.0, bearing = 0.0)
+        var fix = Fix(LatLon(41.3, 16.3), 0, speedMps = 40.0, bearing = 0.0)
 
         /** The nicknames this phone hears in [groupId], as its group page does. */
         fun listen(groupId: String): Channel<List<FriendPosition>> {
@@ -99,10 +113,11 @@ class GroupSharingBothWaysTest {
 
         fun share(groupId: String) = hub.startRoomSharing(groupId, "x", 3_600_000L, SharePrecision.EXACT)
 
-        suspend fun sendUntilHeard(by: Channel<List<FriendPosition>>, who: String) {
-            withTimeout(20_000) {
+        suspend fun sendUntilHeard(by: Channel<List<FriendPosition>>, who: String, timeoutMs: Long = 20_000) {
+            withTimeout(timeoutMs) {
                 while (true) {
-                    fix = fix.copy(timeMs = System.currentTimeMillis())
+                    // The position changes each time: a rider who stands still is rightly sent only now and then.
+                    fix = fix.copy(point = LatLon(fix.point.lat + 0.0005, fix.point.lon), timeMs = System.currentTimeMillis())
                     hub.onFix(fix)
                     delay(150)
                     val got = by.tryReceive().getOrNull()
@@ -136,6 +151,94 @@ class GroupSharingBothWaysTest {
         // The diagnostics tell what happened without giving away a position, a nickname or a key.
         assertTrue(lines.any { it.contains("opened") }, lines.toString())
         assertFalse(lines.any { it.contains(made.key) || it.contains("Nico") || it.contains("Gory") || it.contains("41.3") }, lines.toString())
+    }
+
+    @Test
+    fun aRelayThatSilentlyForgetsTheSubscriptionIsAskedAgain() = runBlocking {
+        val gory = Phone("Gory", refreshMs = 300)
+        val nico = Phone("Nico", refreshMs = 300)
+        val made = gory.groups.create("Barletta", "Gory")
+        val joined = nico.groups.joinStandalone(made.groupKey, "Barletta", "Nico")
+        val nicoHears = nico.listen(joined.groupId)
+        gory.share(made.groupId)
+        delay(500)
+        gory.sendUntilHeard(nicoHears, "Gory")
+        relays.forgetSubscriptions()
+        while (nicoHears.tryReceive().getOrNull() != null) { /* drain */ }
+        // Without asking again nothing more would ever arrive.
+        gory.sendUntilHeard(nicoHears, "Gory")
+    }
+
+    @Test
+    fun aDeadSocketThatNeverSaidItClosedIsReplaced() = runBlocking {
+        val gory = Phone("Gory", refreshMs = 300)
+        val nico = Phone("Nico", refreshMs = 300)
+        val made = gory.groups.create("Barletta", "Gory")
+        val joined = nico.groups.joinStandalone(made.groupKey, "Barletta", "Nico")
+        val nicoHears = nico.listen(joined.groupId)
+        gory.share(made.groupId)
+        delay(500)
+        gory.sendUntilHeard(nicoHears, "Gory")
+        relays.breakSockets()
+        while (nicoHears.tryReceive().getOrNull() != null) { /* drain */ }
+        gory.sendUntilHeard(nicoHears, "Gory", timeoutMs = 30_000)
+    }
+
+    @Test
+    fun aPhoneThreeMinutesFastIsStillHeard() = runBlocking {
+        val gory = Phone("Gory", skewSeconds = 180)
+        val nico = Phone("Nico")
+        val made = gory.groups.create("Barletta", "Gory")
+        val joined = nico.groups.joinStandalone(made.groupKey, "Barletta", "Nico")
+        val nicoHears = nico.listen(joined.groupId)
+        val goryHears = gory.listen(made.groupId)
+        gory.share(made.groupId)
+        nico.share(joined.groupId)
+        delay(500)
+        gory.sendUntilHeard(nicoHears, "Gory")
+        nico.sendUntilHeard(goryHears, "Nico")
+    }
+
+    @Test
+    fun aListenerOpenedBeforeTheGroupsAreReadStartsHearingWhenTheyAre() = runBlocking {
+        val gory = Phone("Gory")
+        val nico = Phone("Nico")
+        val made = gory.groups.create("Barletta", "Gory")
+        val joined = nico.groups.joinStandalone(made.groupKey, "Barletta", "Nico")
+        val source = nico.hub.source
+        nico.hub.source = null
+        // The map listens from the start, before the stores are open: the listener must not end for good.
+        val nicoHears = nico.listen(joined.groupId)
+        delay(300)
+        nico.hub.source = source
+        gory.share(made.groupId)
+        gory.sendUntilHeard(nicoHears, "Gory", timeoutMs = 30_000)
+    }
+
+    @Test
+    fun aMemberOnTheOldLinkHearsTheRenewalAndNothingElse() = runBlocking {
+        val gory = Phone("Gory")
+        val nico = Phone("Nico")
+        val made = gory.groups.create("Barletta", "Gory")
+        val joined = nico.groups.joinStandalone(made.groupKey, "Barletta", "Nico")
+        val renewedFlag = Channel<Boolean>(Channel.UNLIMITED)
+        // The group page listens to the positions too, and only then does the connection read anything.
+        val nicoHears = nico.listen(joined.groupId)
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { nico.hub.renewedOf(joined.groupId).collect { renewedFlag.send(it) } }
+        val goryHears = gory.listen(made.groupId)
+        delay(300)
+        // The organiser renews the link: the notice goes out on the old key, then the new key replaces it.
+        val old = gory.groups.byId(made.groupId)!!
+        val announce = scope.launch { gory.hub.announceRenewal(old) }
+        delay(100)
+        gory.groups.renewGroup(made.groupId)
+        announce.join()
+        withTimeout(10_000) { while (renewedFlag.receive() != true) { /* wait */ } }
+        // The member still on the old link never reaches the organiser, who listens on the new one: that is what the page now says.
+        assertTrue(nico.share(joined.groupId))
+        delay(1_500)
+        assertTrue(goryHears.tryReceive().getOrNull().isNullOrEmpty())
+        assertTrue(nicoHears.tryReceive().getOrNull().isNullOrEmpty())
     }
 
     @Test
