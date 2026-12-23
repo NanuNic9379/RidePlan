@@ -132,6 +132,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -1712,16 +1714,18 @@ class MainActivity : ComponentActivity() {
         // the stops, then, if the road wandered into another one, the countries of the road.
         var options = asked.forBike(bike, MotorwayCountries.of(ride.stops.map { it.point }))
         val (outcome, baseline) = withContext(Dispatchers.Default) {
+            val job = coroutineContext.job
+            val cancelled = { !job.isActive }
             // Top curves level still on dirt: one level lower, and the ride sheet says so (#9).
             var main = CurvesFallback.route(options) {
-                router.route(ride, data, it, alternatives = ride.stops.size == 2)
+                router.route(ride, data, it, alternatives = ride.stops.size == 2, cancelled = cancelled)
             }
             if (!options.noMotorways && bike?.avoidsMotorways == true &&
                 CountryRules.anyForbidsSmallBike(Countries.crossed(main.result.shape))
             ) {
                 options = asked.forBike(bike)
                 main = CurvesFallback.route(options) {
-                    router.route(ride, data, it, alternatives = ride.stops.size == 2)
+                    router.route(ride, data, it, alternatives = ride.stops.size == 2, cancelled = cancelled)
                 }
             }
             // Unless this is already the fastest route, also compute it (#30): the ride sheet and
@@ -1729,7 +1733,7 @@ class MainActivity : ComponentActivity() {
             // one more local computation. If it fails it does not matter: the ride stays valid.
             val fast = RidingMode.FAST.options.forBike(bike)
             val base = if (options == fast) null
-            else runCatching { router.route(ride, data, fast, instructions = false) }.getOrNull()
+            else runCatching { router.route(ride, data, fast, instructions = false, cancelled = cancelled) }.getOrNull()
             main to base
         }
         if (rides.ride === ride) {
@@ -1789,7 +1793,8 @@ class MainActivity : ComponentActivity() {
     private suspend fun checkTrack(track: List<LatLon>, noMotorways: Boolean): TrackBans? =
         withContext(Dispatchers.IO) {
             val data = router.localData(track, strict = false) ?: return@withContext null
-            runCatching { router.checkTrack(track, data, noMotorways) }.getOrNull()
+            val job = coroutineContext.job
+            runCatching { router.checkTrack(track, data, noMotorways) { !job.isActive } }.getOrNull()
         }
 
     /**
@@ -1802,8 +1807,9 @@ class MainActivity : ComponentActivity() {
             val all = listOf(Stop(null, from)) + stops
             val points = all.map { it.point }
             val data = router.localData(points, strict = false) ?: return@withContext null
+            val job = coroutineContext.job
             val fresh = ride.copy(track = emptyList(), stops = all, route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE)
-            runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading), data, options) }.getOrNull()
+            runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }), data, options) }.getOrNull()
         }
 
     /**
@@ -1814,12 +1820,13 @@ class MainActivity : ComponentActivity() {
         withContext(Dispatchers.IO) {
             if (router.localData(listOf(start), strict = false) == null) return@withContext LoopOutcome.NotCovered
             val options = rides.options.forBike(store.data.bikeFor(rides.ride))
+            val job = coroutineContext.job
             LoopSearch.run(start, target, options.curves, turn, isActive = { isActive }, progress = progress) { points ->
                 val data = router.localData(points) ?: router.localData(points, strict = false)
                     ?: return@run LoopAttempt.NotCovered
                 val ride = Ride(null, emptyList(), LoopSearch.stops(points), Ride.Source.PLANNED)
                 try {
-                    val result = router.route(ride, data, options, instructions = false)
+                    val result = router.route(ride, data, options, instructions = false, cancelled = { !job.isActive })
                     LoopAttempt.Routed(result.km, result.seconds, result.shape)
                 } catch (e: CancellationException) {
                     throw e
