@@ -457,8 +457,8 @@ fun RoadConditionLayers(items: List<RoadConditionItem>) {
         filter = feature["sev"].asString() eq const("other"),
         iconImage = image(rememberVectorPainter(AppIcons.RoadConditionMarker), size = size),
         iconAnchor = const(SymbolAnchor.Bottom),
-        iconAllowOverlap = const(true),
-        iconIgnorePlacement = const(true),
+        // Collision thins the pins out at whole-route zoom; the minor ones also wait for a readable zoom.
+        minZoom = io.github.nanunic9379.rideplan.ROUTE_MARKER_MIN_ZOOM,
     )
     SymbolLayer(
         id = "ride-conditions-high",
@@ -466,8 +466,7 @@ fun RoadConditionLayers(items: List<RoadConditionItem>) {
         filter = feature["sev"].asString() eq const("high"),
         iconImage = image(rememberVectorPainter(AppIcons.RoadConditionMarkerHigh), size = size),
         iconAnchor = const(SymbolAnchor.Bottom),
-        iconAllowOverlap = const(true),
-        iconIgnorePlacement = const(true),
+        // Severe reports stay at every zoom, but collision keeps them from piling on the line.
     )
 }
 

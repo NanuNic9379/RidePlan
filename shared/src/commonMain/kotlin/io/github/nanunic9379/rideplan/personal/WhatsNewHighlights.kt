@@ -79,6 +79,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_876_sunset_cold
 import io.github.nanunic9379.rideplan.resources.whats_new_878_fuel_tank
 import io.github.nanunic9379.rideplan.resources.whats_new_880_world_places
 import io.github.nanunic9379.rideplan.resources.whats_new_882_bike_history
+import io.github.nanunic9379.rideplan.resources.whats_new_884_bike_history_pdf
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
 import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
@@ -554,6 +555,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             883,
             listOf(Highlight(AppIcons.Wrench, Res.string.whats_new_883_maintenance_by_date)),
+        ),
+        // Bike history as an A4 PDF made on the phone, shared through the share sheet; the rider chooses costs, shop names, notes, full plate.
+        WhatsNewRelease(
+            884,
+            listOf(Highlight(AppIcons.Document, Res.string.whats_new_884_bike_history_pdf)),
         ),
     )
 
