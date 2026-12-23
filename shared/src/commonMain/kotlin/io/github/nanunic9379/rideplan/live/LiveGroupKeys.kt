@@ -78,10 +78,13 @@ class LiveGroupKeys private constructor(
         return HmacSha256.mac(topicKey, msg).copyOf(16).hex()
     }
 
-    /** Topics a subscriber listens to at [epochSeconds]: the current window and the previous one. */
+    /**
+     * Topics a subscriber listens to at [epochSeconds]: the current window, the previous one and the next one. A sender whose
+     * clock runs ahead (the app accepts up to two minutes) already tags with the next window near the end of this one.
+     */
     fun listeningTopics(epochSeconds: Long): List<String> {
         val w = windowOf(epochSeconds)
-        return listOf(topic(w), topic(w - 1))
+        return listOf(topic(w), topic(w - 1), topic(w + 1))
     }
 
     companion object {
