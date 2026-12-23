@@ -198,6 +198,11 @@ data class Bike(
      */
     val lastRefuelKm: Int? = null,
     val lastRefuelAt: Long? = null,
+    /**
+     * A 50 cc moped (#287): ZTL rules for mopeds apply (the `moped` tag and the checked moped rule)
+     * instead of the motorcycle ones. Only offered for a bike up to 150 cc.
+     */
+    val moped: Boolean = false,
 ) {
     /** Kilometres on a full tank (or charge); null when it is not known. */
     val rangeKm: Int?
@@ -213,6 +218,11 @@ data class Bike(
     /** Under 150 cc motorways are always avoided (#8), whatever the route preferences say. */
     val avoidsMotorways: Boolean get() = engine == Engine.UP_TO_150
 }
+
+/** Whose ZTL rules apply to this bike (#287): a 50 cc moped reads the moped tags and rule, everything else the motorcycle ones. */
+val Bike?.ztlVehicle: io.github.nanunic9379.rideplan.route.ZtlVehicle
+    get() = if (this != null && moped && engine == Engine.UP_TO_150) io.github.nanunic9379.rideplan.route.ZtlVehicle.MOPED
+    else io.github.nanunic9379.rideplan.route.ZtlVehicle.MOTORCYCLE
 
 /** Longest tyre description kept: a brand and a model, not a note. */
 const val TYRES_MAX_LENGTH = 60
@@ -301,6 +311,14 @@ data class AppSettings(
     val viewpointsOnMap: Boolean = false,
     /** Draw the possible restricted zones (ZTL) on the Explore map; one switch of the map layers (#500). */
     val ztlOnMap: Boolean = true,
+    /** Draw the low-emission zones (ZBE) on the map, information only (#287); a switch of the map layers. */
+    val lezOnMap: Boolean = true,
+    /** The ZTL line in "Things to know" of the ride sheet (#287). */
+    val ztlPlanning: Boolean = true,
+    /** The "How much can you trust this?" sheet was shown once, at the first ZTL warning (#287). */
+    val ztlTrustSeen: Boolean = false,
+    /** "Always avoid zones in new routes" was offered once, at the first ZTL warning (#287). */
+    val ztlAvoidOffered: Boolean = false,
     /** Say so over the Explore and planning map when the phone has no signal (#99); one switch of the map layers. */
     val offlineMapNotice: Boolean = true,
     /** Draw the unpaved and closed roads over the Explore map (#9); one switch of the map layers (#143). Off by default. */

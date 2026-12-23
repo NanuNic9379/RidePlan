@@ -99,6 +99,11 @@ import io.github.nanunic9379.rideplan.ride.routeChoicesInStableOrder
 import io.github.nanunic9379.rideplan.ride.RideScreenState
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.RouteActions
+import io.github.nanunic9379.rideplan.route.ZtlAvoid
+import io.github.nanunic9379.rideplan.route.ValhallaRoute
+import io.github.nanunic9379.rideplan.route.ZtlTime
+import io.github.nanunic9379.rideplan.profile.ztlVehicle
+import io.github.nanunic9379.rideplan.personal.localMinutesOfDay
 import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
 import io.github.nanunic9379.rideplan.route.RouteOptions
@@ -551,6 +556,8 @@ class MainActivity : ComponentActivity() {
                 AndroidRideReports.reportsDir(this@MainActivity).deleteRecursively()
             }
             routeSettings().let { rides.options = it.options; rides.defaultOptions = it.options; rides.presets = it.presets }
+            // "Avoid zones in new routes" in Settings (#287) changes the default options of new rides.
+            rides.setDefaultOptions = { saveRouteSettings(routeSettings().copy(options = it)) }
             // After the system closed the app in the background, the saved ride on screen comes back.
             savedInstanceState?.getString(STATE_RIDE)?.let { id -> store.data.rides.firstOrNull { it.id == id } }?.let { saved ->
                 openRide(saved.toRide())
@@ -1804,20 +1811,30 @@ class MainActivity : ComponentActivity() {
         // The ban applies where a crossed country forbids the bike (#148): first the countries of
         // the stops, then, if the road wandered into another one, the countries of the road.
         var options = asked.forBike(bike, MotorwayCountries.of(ride.stops.map { it.point }))
+        // Restricted zones (#287): the engine does not read ZTL hours, so the app routes again with the zones that matter excluded.
+        var avoidUsed = ride.avoid
+        val zones = if (asked.avoidZtl) withContext(Dispatchers.IO) { router.roadNotes(fetch = false)?.ztl.orEmpty() } else emptyList()
+        val ztlAt = ZtlTime.of((ride.date?.let { it * 86_400_000L } ?: (System.currentTimeMillis() / 86_400_000L * 86_400_000L)), localMinutesOfDay())
+        val ztlLanguage = java.util.Locale.getDefault().language
+        fun routeAround(opts: RouteOptions, cancelled: () -> Boolean): ValhallaRoute.Result {
+            val first = router.route(ride, data, opts, alternatives = ride.stops.size == 2, cancelled = cancelled)
+            if (zones.isEmpty()) return first
+            val around = ZtlAvoid.around(first, { it.shape }, zones, ride.avoid, bike.ztlVehicle, ztlAt, ztlLanguage) { avoid ->
+                runCatching { router.route(ride.copy(avoid = avoid), data, opts, alternatives = ride.stops.size == 2, cancelled = cancelled) }.getOrNull()
+            }
+            avoidUsed = around.avoid
+            return around.result
+        }
         val (outcome, baseline) = withContext(Dispatchers.Default) {
             val job = coroutineContext.job
             val cancelled = { !job.isActive }
             // Top curves level still on dirt: one level lower, and the ride sheet says so (#9).
-            var main = CurvesFallback.route(options) {
-                router.route(ride, data, it, alternatives = ride.stops.size == 2, cancelled = cancelled)
-            }
+            var main = CurvesFallback.route(options) { routeAround(it, cancelled) }
             if (!options.noMotorways && bike?.avoidsMotorways == true &&
                 CountryRules.anyForbidsSmallBike(Countries.crossed(main.result.shape))
             ) {
                 options = asked.forBike(bike)
-                main = CurvesFallback.route(options) {
-                    router.route(ride, data, it, alternatives = ride.stops.size == 2, cancelled = cancelled)
-                }
+                main = CurvesFallback.route(options) { routeAround(it, cancelled) }
             }
             // Unless this is already the fastest route, also compute it (#30): the ride sheet and
             // the route settings tell how much longer the ride gets. Same data, no instructions:
@@ -1832,7 +1849,7 @@ class MainActivity : ComponentActivity() {
             val alternatives = outcome.result.alternatives.map { alternative ->
                 ride.routed(alternative, data, outcome.options).copy(sharedOptions = asked)
             }
-            rides.ride = ride.routed(outcome.result.copy(alternatives = emptyList()), data, outcome.options, baseline, outcome.loweredFrom)
+            rides.ride = ride.copy(avoid = avoidUsed).routed(outcome.result.copy(alternatives = emptyList()), data, outcome.options, baseline, outcome.loweredFrom)
                 .copy(sharedOptions = asked, routeAlternatives = alternatives, routeChoiceIndex = 0)
             rides.route = RouteState.Idle
         } else {

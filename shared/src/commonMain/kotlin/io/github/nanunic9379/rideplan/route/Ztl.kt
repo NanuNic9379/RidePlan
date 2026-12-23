@@ -15,8 +15,28 @@ data class Ztl(
     val tags: Map<String, String> = emptyMap(),
     val names: Map<String, String> = emptyMap(),
     val highway: String? = null,
+    /**
+     * The hand-checked rule for motorcycles (and for 50 cc mopeds), from the data build (#287):
+     * optional, older files lack it. It overrides what the OpenStreetMap tags say about who may
+     * enter: a zone the check says is open to the vehicle is never warned about.
+     */
+    val motorcycleRule: ZtlExemption? = null,
+    val mopedRule: ZtlExemption? = null,
+    /** A short note on the rule, where it was read ("Tridente needs a permit"), and its source and date. */
+    val ruleNote: String? = null,
+    val ruleSource: String? = null,
+    val ruleChecked: String? = null,
 ) {
     val isArea: Boolean get() = ring.size >= 4
+
+    /** What the checked rule says for [vehicle]; null when no rule was checked. */
+    fun exemption(vehicle: ZtlVehicle): ZtlExemption? = when (vehicle) {
+        ZtlVehicle.MOTORCYCLE -> motorcycleRule
+        ZtlVehicle.MOPED -> mopedRule
+    }
+
+    /** True when the checked rule lets [vehicle] in: the zone is not warned about. */
+    fun isExempt(vehicle: ZtlVehicle): Boolean = exemption(vehicle) == ZtlExemption.ALLOWED
 
     /** The name in [language] ("it", "de"...), otherwise the local name, otherwise the road number. */
     fun name(language: String?): String? =
@@ -26,14 +46,51 @@ data class Ztl(
     val raw: String
         get() = ZtlRule.ACCESS_KEYS.filter { tags.containsKey(it) }.joinToString("; ") { "$it=${tags[it]}" }
 
-    fun check(vehicle: ZtlVehicle, at: ZtlTime): ZtlVerdict = ZtlRule.check(tags, vehicle, at)
+    fun check(vehicle: ZtlVehicle, at: ZtlTime): ZtlVerdict =
+        if (isExempt(vehicle)) ZtlVerdict.ALLOWED else ZtlRule.check(tags, vehicle, at)
+}
+
+/** What the checked city rule says about a vehicle class: open, closed, or only in part of the zone. */
+enum class ZtlExemption {
+    ALLOWED, NOT_ALLOWED, PARTIAL;
+
+    companion object {
+        /** "allowed" | "not_allowed" | "partial"; anything else (or missing) is no rule at all. */
+        fun parse(text: String?): ZtlExemption? = when (text?.trim()?.lowercase()) {
+            "allowed" -> ALLOWED
+            "not_allowed" -> NOT_ALLOWED
+            "partial" -> PARTIAL
+            else -> null
+        }
+    }
+}
+
+/**
+ * A low-emission zone (ZBE) as mapped on OpenStreetMap (#287): information only, never a warning
+ * and never avoided, because motorcycle rules depend on the Euro class, which the app cannot check.
+ * [tags] are the raw OSM tags, shown as written.
+ */
+data class Lez(
+    val id: String,
+    val ring: List<LatLon> = emptyList(),
+    val line: List<LatLon> = emptyList(),
+    val tags: Map<String, String> = emptyMap(),
+    val names: Map<String, String> = emptyMap(),
+) {
+    val isArea: Boolean get() = ring.size >= 4
+
+    fun name(language: String?): String? =
+        language?.let { names["name:${it.lowercase().take(2)}"] } ?: names["name"] ?: names["ref"]
+
+    /** The OpenStreetMap tags as written. */
+    val raw: String get() = tags.entries.joinToString("; ") { "${it.key}=${it.value}" }
 }
 
 /** The kind of vehicle whose access tags are read: the most specific key first. */
 enum class ZtlVehicle(val keys: List<String>) {
     MOTORCYCLE(listOf("motorcycle", "motor_vehicle", "vehicle", "access")),
 
-    /** Mopeds (up to 50 cc) have their own tag; the garage does not tell them from a 125 yet. */
+    /** Mopeds (up to 50 cc) have their own tag; a bike marked "50 cc moped" in the garage uses it (#287). */
     MOPED(listOf("moped", "motorcycle", "motor_vehicle", "vehicle", "access")),
 }
 
@@ -63,6 +120,11 @@ data class ZtlTime(
     val minute: Int,
     val holiday: Boolean = false,
     val previousHoliday: Boolean = false,
+    /** The day after / two days before is a public holiday: for "PH +1 day" and "PH -1 day". */
+    val nextHoliday: Boolean = false,
+    val holidayTwoBefore: Boolean = false,
+    /** The date falls where school holidays may be (they differ by region and year, so only "maybe"). */
+    val schoolHolidayMaybe: Boolean = false,
 ) {
     val previousDay: Int get() = if (dayOfWeek == 1) 7 else dayOfWeek - 1
 
@@ -81,6 +143,9 @@ data class ZtlTime(
                 minute.coerceIn(0, 1439),
                 holiday = ItalianHolidays.isHoliday(days),
                 previousHoliday = ItalianHolidays.isHoliday(days - 1),
+                nextHoliday = ItalianHolidays.isHoliday(days + 1),
+                holidayTwoBefore = ItalianHolidays.isHoliday(days - 2),
+                schoolHolidayMaybe = ItalianHolidays.mayBeSchoolHoliday(days),
             )
         }
 
@@ -141,6 +206,18 @@ object ItalianHolidays {
         return epochDay == easter || epochDay == easter + 1
     }
 
+    /**
+     * True on dates where Italian school holidays may fall (summer, Christmas, Easter): they differ
+     * by region and year, so "SH" rules are read as "maybe" there and as "no" everywhere else.
+     */
+    fun mayBeSchoolHoliday(epochDay: Long): Boolean {
+        val (y, m, d) = ZtlTime.civil(epochDay)
+        val md = m * 100 + d
+        if (md in 606..917 || md >= 1222 || md <= 107) return true
+        val easter = easter(y)
+        return epochDay in (easter - 5)..(easter + 2)
+    }
+
     /** Easter Sunday of [year] (Gregorian calendar, anonymous algorithm), as an epoch day. */
     internal fun easter(year: Int): Long {
         val a = year % 19
@@ -163,47 +240,87 @@ object ItalianHolidays {
 
 /**
  * Mapped opening-hours-like schedule of a restriction: month ranges, weekdays, national public
- * holidays ("PH") and hour spans, and "off" for days without the restriction. Anything else
- * (school holidays, sunrise, weeks, years, days of the month, "PH +1 day") is not understood and
- * [parse] returns null: the app then says "unknown" instead of guessing.
+ * holidays ("PH", also "PH +1 day" and "PH -1 day"), school holidays ("SH"), hour spans, and "off"
+ * for days (or hours) without the restriction. Anything else (sunrise, weeks, years, days of the
+ * month, other day offsets) is not understood and [parse] returns null: the app then says
+ * "unknown" instead of guessing.
  *
  * Rules for ordinary days add up (two rules for Monday both count: the safer reading of a common
- * mapping mistake); an "off" rule, or a "PH" rule on a holiday, replaces what earlier rules said
- * about that day, as in OpenStreetMap's opening_hours.
+ * mapping mistake); an "off" rule, or a "PH" / "SH" rule on such a day, replaces what earlier rules
+ * said about that day, as in OpenStreetMap's opening_hours. "Mo-Fr 08:00-20:00; Mo-Fr 12:00-14:00 off"
+ * cuts the lunch break out.
+ *
+ * School holidays differ by region and year and are not known: on dates where they may fall
+ * ([ItalianHolidays.mayBeSchoolHoliday]) a schedule whose answer depends on them says [Match.MAYBE],
+ * which the zone check reads as "unknown, may be restricted".
  */
 class ZtlSchedule private constructor(private val rules: List<Rule>) {
+    /** Whether a schedule covers a time: for sure, not at all, or it depends on school holidays. */
+    enum class Match { NO, YES, MAYBE }
+
     private class Rule(
         val months: Set<Int>,
         val days: Set<Int>,
         val spans: List<IntRange>,
-        val ph: Boolean = false,
+        /** Day offsets of "PH" (0), "PH +1 day" (1), "PH -1 day" (-1); empty = no PH selector. */
+        val phOffsets: Set<Int> = emptySet(),
+        val sh: Boolean = false,
         val off: Boolean = false,
     ) {
-        fun selects(month: Int, dow: Int, holiday: Boolean): Boolean {
+        fun selects(month: Int, dow: Int, holiday: (Int) -> Boolean, schoolHoliday: Boolean): Boolean {
             if (months.isNotEmpty() && month !in months) return false
-            if (days.isEmpty() && !ph) return true
-            return dow in days || (ph && holiday)
+            if (days.isEmpty() && phOffsets.isEmpty() && !sh) return true
+            // "SH Mo-Fr" is both: school holidays on those weekdays.
+            if (sh && days.isNotEmpty() && phOffsets.isEmpty()) return schoolHoliday && dow in days
+            return dow in days || phOffsets.any(holiday) || (sh && schoolHoliday)
         }
+
+        fun replaces(holiday: (Int) -> Boolean, schoolHoliday: Boolean): Boolean =
+            off || phOffsets.any(holiday) || (sh && schoolHoliday)
     }
 
     /** The restricted spans of one day; a span whose end is before its start goes past midnight. */
-    private fun daySpans(month: Int, dow: Int, holiday: Boolean): List<IntRange> {
-        val out = ArrayList<IntRange>()
+    private fun daySpans(month: Int, dow: Int, holiday: (Int) -> Boolean, schoolHoliday: Boolean): List<IntRange> {
+        var out = ArrayList<IntRange>()
         for (r in rules) {
-            if (!r.selects(month, dow, holiday)) continue
-            if (r.off || (r.ph && holiday)) out.clear()
-            if (!r.off) out += r.spans.ifEmpty { listOf(0..1440) }
+            if (!r.selects(month, dow, holiday, schoolHoliday)) continue
+            when {
+                // "off" for the whole day clears it; "off" with hours cuts those hours out.
+                r.off && r.spans.isEmpty() -> out.clear()
+                r.off -> out = ArrayList(cut(out, r.spans))
+                else -> {
+                    if (r.replaces(holiday, schoolHoliday)) out.clear()
+                    out += r.spans.ifEmpty { listOf(0..1440) }
+                }
+            }
         }
         return out
     }
 
-    fun matches(at: ZtlTime): Boolean {
-        val today = daySpans(at.month, at.dayOfWeek, at.holiday).any { s ->
+    private fun covers(at: ZtlTime, schoolHoliday: Boolean): Boolean {
+        val today = daySpans(at.month, at.dayOfWeek, { k -> holidayToday(at, k) }, schoolHoliday).any { s ->
             if (s.first <= s.last) at.minute in s.first until s.last else at.minute >= s.first
         }
         // A span that crosses midnight (22:00-06:00) also covers the early hours of the next day.
-        return today || daySpans(at.month, at.previousDay, at.previousHoliday).any { s -> s.first > s.last && at.minute < s.last }
+        return today || daySpans(at.month, at.previousDay, { k -> holidayYesterday(at, k) }, schoolHoliday).any { s -> s.first > s.last && at.minute < s.last }
     }
+
+    private val usesSchoolHolidays = rules.any { it.sh }
+
+    /** Whether the schedule covers [at]: for sure, not at all, or only if it is a school holiday. */
+    fun state(at: ZtlTime): Match {
+        val plain = covers(at, false)
+        if (!usesSchoolHolidays || !at.schoolHolidayMaybe) return if (plain) Match.YES else Match.NO
+        val holiday = covers(at, true)
+        return when {
+            plain && holiday -> Match.YES
+            !plain && !holiday -> Match.NO
+            else -> Match.MAYBE
+        }
+    }
+
+    /** True only when the schedule surely covers [at]. */
+    fun matches(at: ZtlTime): Boolean = state(at) == Match.YES
 
     companion object {
         private val ALWAYS = ZtlSchedule(listOf(Rule(emptySet(), emptySet(), emptyList())))
@@ -214,9 +331,50 @@ class ZtlSchedule private constructor(private val rules: List<Rule>) {
         private val MONTH_RANGE = Regex("^$MONTH(?:\\s*-\\s*$MONTH)?")
         private val DAY_OF_MONTH = Regex("^$MONTH\\s+\\d{1,2}(?![\\d:])")
         private val WEEKDAYS = Regex("^(Mo|Tu|We|Th|Fr|Sa|Su)(?:\\s*-\\s*(Mo|Tu|We|Th|Fr|Sa|Su))?")
+        private val PH_OFFSET = Regex("^PH\\s*([+-])\\s*(\\d+)\\s*days?(?![A-Za-z0-9])")
         private val PH = Regex("^PH(?![A-Za-z0-9])")
+        private val SH = Regex("^SH(?![A-Za-z0-9])")
         private val OFF = Regex("^(off|closed)(?![A-Za-z0-9])", RegexOption.IGNORE_CASE)
         private val SPAN = Regex("^(\\d{1,2}):(\\d{2})\\s*-\\s*(\\d{1,2}):(\\d{2})")
+
+        /** Is the day [k] days before the checked day (negative: after) a holiday, on the checked day. */
+        private fun holidayToday(at: ZtlTime, k: Int): Boolean = when (k) {
+            0 -> at.holiday
+            1 -> at.previousHoliday
+            -1 -> at.nextHoliday
+            else -> false
+        }
+
+        /** The same for the day before the checked day (a span past midnight started then). */
+        private fun holidayYesterday(at: ZtlTime, k: Int): Boolean = when (k) {
+            0 -> at.previousHoliday
+            1 -> at.holidayTwoBefore
+            -1 -> at.holiday
+            else -> false
+        }
+
+        /** [spans] with the minutes of [cuts] taken out; a span past midnight keeps its early hours of the next day. */
+        private fun cut(spans: List<IntRange>, cuts: List<IntRange>): List<IntRange> {
+            val out = ArrayList<IntRange>()
+            for (s in spans) {
+                val crossing = s.first > s.last
+                var pieces = listOf(s.first to (if (crossing) 1440 else s.last))
+                for (c in cuts) {
+                    val cf = c.first
+                    val cl = if (c.first > c.last) 1440 else c.last
+                    pieces = pieces.flatMap { (f, l) ->
+                        if (cl <= f || cf >= l) listOf(f to l)
+                        else buildList {
+                            if (cf > f) add(f to cf)
+                            if (cl < l) add(cl to l)
+                        }
+                    }
+                }
+                pieces.forEach { out += it.first..it.second }
+                if (crossing) out += 1440..s.last
+            }
+            return out
+        }
 
         /** "Mo-Fr 07:30-19:30; Sa 07:30-13:00; PH off" → schedule; null when any part is not understood. */
         fun parse(text: String): ZtlSchedule? {
@@ -247,15 +405,17 @@ class ZtlSchedule private constructor(private val rules: List<Rule>) {
             val out = ArrayList<Rule>()
             var days = HashSet<Int>()
             var spans = ArrayList<IntRange>()
-            var ph = false
+            var phOffsets = HashSet<Int>()
+            var sh = false
             var off = false
-            // False when the rule cannot be read: "off" with hours, or "off" for no day at all.
+            // False when the rule cannot be read: a bare "off" with no day, month or hours.
             fun flush(): Boolean {
-                if (off && (spans.isNotEmpty() || (days.isEmpty() && !ph && months.isEmpty()))) return false
-                if (days.isNotEmpty() || spans.isNotEmpty() || ph || off) out += Rule(months, days, spans, ph, off)
+                if (off && spans.isEmpty() && days.isEmpty() && phOffsets.isEmpty() && !sh && months.isEmpty()) return false
+                if (days.isNotEmpty() || spans.isNotEmpty() || phOffsets.isNotEmpty() || sh || off) out += Rule(months, days, spans, phOffsets, sh, off)
                 days = HashSet()
                 spans = ArrayList()
-                ph = false
+                phOffsets = HashSet()
+                sh = false
                 off = false
                 return true
             }
@@ -263,11 +423,13 @@ class ZtlSchedule private constructor(private val rules: List<Rule>) {
                 rest = rest.trimStart(' ', ',')
                 if (rest.isEmpty()) break
                 val w = WEEKDAYS.find(rest)
+                val po = PH_OFFSET.find(rest)
                 val p = PH.find(rest)
+                val h = SH.find(rest)
                 val o = OFF.find(rest)
                 val s = SPAN.find(rest)
                 when {
-                    w != null || p != null -> {
+                    w != null || po != null || p != null || h != null -> {
                         // "Mo-Fr 07:00-10:00, Sa 08:00-12:00": a weekday after hours starts a new rule.
                         if ((spans.isNotEmpty() || off) && !flush()) return null
                         if (w != null) {
@@ -280,9 +442,18 @@ class ZtlSchedule private constructor(private val rules: List<Rule>) {
                                 i = i % 7 + 1
                             }
                             rest = rest.substring(w.value.length)
+                        } else if (po != null) {
+                            // Only the day before, the day itself or the day after are known.
+                            val n = po.groupValues[2].toIntOrNull() ?: return null
+                            if (n > 1) return null
+                            phOffsets += if (po.groupValues[1] == "+") n else -n
+                            rest = rest.substring(po.value.length)
                         } else if (p != null) {
-                            ph = true
+                            phOffsets += 0
                             rest = rest.substring(p.value.length)
+                        } else if (h != null) {
+                            sh = true
+                            rest = rest.substring(h.value.length)
                         }
                     }
                     o != null -> {
@@ -302,7 +473,7 @@ class ZtlSchedule private constructor(private val rules: List<Rule>) {
                     else -> return null
                 }
             }
-            if (months.isNotEmpty() && days.isEmpty() && spans.isEmpty() && !ph) return listOf(Rule(months, emptySet(), emptyList(), off = off))
+            if (months.isNotEmpty() && days.isEmpty() && spans.isEmpty() && phOffsets.isEmpty() && !sh) return listOf(Rule(months, emptySet(), emptyList(), off = off))
             if (!flush()) return null
             return out.takeIf { it.isNotEmpty() }
         }
@@ -360,7 +531,8 @@ object ZtlRule {
                 // A restriction that applies now wins over an allowance that applies now.
                 return if (matched.any { it.restricts }) ZtlVerdict.ACTIVE else ZtlVerdict.ALLOWED
             }
-            if (parts.any { it.schedule == null }) return ZtlVerdict.UNKNOWN
+            // Unreadable, or depends on school holidays (not known): may be restricted.
+            if (parts.any { it.schedule == null || it.schedule.state(at) == ZtlSchedule.Match.MAYBE }) return ZtlVerdict.UNKNOWN
             val scheduledBan = parts.any { it.restricts }
             if (base != null) {
                 if (base !in ALLOWED) return ZtlVerdict.ACTIVE

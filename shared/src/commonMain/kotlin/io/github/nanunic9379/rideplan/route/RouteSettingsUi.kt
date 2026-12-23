@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.personal.RowIcon
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.forBike
+import io.github.nanunic9379.rideplan.resources.route_avoid_ztl_sub
+import io.github.nanunic9379.rideplan.resources.route_avoid_ztl
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.close
 import io.github.nanunic9379.rideplan.resources.menu_delete
@@ -214,6 +216,13 @@ fun RouteSettingsSheet(
                         ) { draft = draft.copy(avoidMotorroads = it) }
                     }
                     OptionSwitch(stringResource(Res.string.route_avoid_tolls), draft.avoidTolls, enabled = true, last = false) { draft = draft.copy(avoidTolls = it) }
+                    OptionSwitch(
+                        stringResource(Res.string.route_avoid_ztl),
+                        draft.avoidZtl,
+                        enabled = true,
+                        note = stringResource(Res.string.route_avoid_ztl_sub),
+                        last = false,
+                    ) { draft = draft.copy(avoidZtl = it) }
                     OptionSwitch(stringResource(Res.string.route_avoid_ferries), draft.avoidFerries, enabled = true, last = false) { draft = draft.copy(avoidFerries = it) }
                     OptionSwitch(
                         stringResource(Res.string.route_avoid_towns),
