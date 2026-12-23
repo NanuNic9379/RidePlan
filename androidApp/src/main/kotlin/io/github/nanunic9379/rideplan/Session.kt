@@ -167,7 +167,7 @@ class Session(app: Application) : AndroidViewModel(app) {
                 val arrivals = arrivals()
                 val saved = store?.data?.rides.orEmpty().associateBy { it.id }
                 val changed = now.filter { (id, v) ->
-                    val due = if (before == null) v.second?.let { it >= today } != false else before[id] != v
+                    val due = if (before == null) saved[id]?.let(AutoData::lastDay)?.let { it >= today } != false else before[id] != v
                     due && saved[id]?.let { arrivals.skips(it, today) } != true
                 }
                 if (store?.data?.settings?.autoRoadData != false) {
@@ -199,7 +199,7 @@ class Session(app: Application) : AndroidViewModel(app) {
 
     /** The points that tell which road data a ride needs: a drawn track as it is, otherwise the stops. */
     private fun ridePoints(ride: Ride): List<LatLon> =
-        if (ride.route == null && ride.track.size >= 2) AutoData.sample(ride.track) else ride.stops.map { it.point }
+        if (ride.route == null) AutoData.planPoints(ride) else ride.stops.map { it.point }
 
     /** Fetching along the road while navigating; null when it is not running. */
     private var navigationData: Job? = null
