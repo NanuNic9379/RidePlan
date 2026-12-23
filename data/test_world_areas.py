@@ -208,7 +208,7 @@ class NothingBuildsByItselfTest(unittest.TestCase):
         self.assertFalse(self.world & set(select(self.areas, "stale", stats={}, stale_days=1)))
         self.assertFalse(self.world & set(select(self.areas, "new", published=[])))
 
-    def test_the_schedule_skips_the_world_even_when_it_never_built_them(self):
+    def test_the_europe_schedule_skips_the_world_even_when_it_never_built_them(self):
         for cron in routing_areas.SCHEDULE:
             self.assertFalse(self.world & set(routing_areas.select(self.areas, "", cron=cron)), cron)
             self.assertFalse(self.world & set(routing_areas.select(self.areas, "", cron=cron, stats={})), cron)

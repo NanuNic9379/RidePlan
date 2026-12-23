@@ -240,7 +240,47 @@ class SelectTest(unittest.TestCase):
         with open(os.path.join(HERE, "..", ".github", "workflows", "routing-areas.yml"), encoding="utf-8") as f:
             text = f.read()
         crons = [line.split('"')[1] for line in text.splitlines() if line.strip().startswith("- cron:")]
-        self.assertEqual(list(routing_areas.SCHEDULE), crons)
+        self.assertEqual(list(routing_areas.SCHEDULE) + list(routing_areas.WORLD_SCHEDULE), crons)
+
+    def test_world_crons_never_share_a_day_with_europe(self):
+        day = lambda c: c.split()[2]
+        europe = {day(c) for c in routing_areas.SCHEDULE}
+        world = [day(c) for c in routing_areas.WORLD_SCHEDULE]
+        self.assertFalse(europe & set(world))
+        self.assertEqual(len(world), len(set(world)))
+        # Europe's batches finish within hours: no world day is the day after one either, but Asia's is
+        self.assertEqual({"world-na", "world-sa", "world-af", "world-as", "world-oc"},
+                         set(routing_areas.WORLD_SCHEDULE.values()))
+
+    def test_world_cron_builds_its_continent_only(self):
+        for cron, group in routing_areas.WORLD_SCHEDULE.items():
+            ids = routing_areas.select(self.areas, "", cron=cron)
+            self.assertTrue(ids, group)
+            for i in ids:
+                self.assertIn(group, next(a for a in self.areas if a["id"] == i)["groups"])
+        # all continents together are the whole world group
+        every = set()
+        for cron in routing_areas.WORLD_SCHEDULE:
+            every |= set(routing_areas.select(self.areas, "", cron=cron))
+        self.assertEqual({a["id"] for a in self.areas if "world" in a.get("groups", [])}, every)
+
+    def test_world_cron_builds_stale_after_90_days_and_never_published(self):
+        import datetime
+        now = datetime.datetime(2026, 12, 25, tzinfo=datetime.timezone.utc)
+        areas = [{"id": i, "sources": ["u"], "download_mb": 1, "groups": ["world", "world-as"]}
+                 for i in ("old", "fresh", "mid", "new", "rare")]
+        areas.append({"id": "other", "sources": ["u"], "groups": ["world", "world-sa"]})
+        stats = {"old": {"published_at": "2026-09-01T00:00:00Z", "downloads": 9},    # 115 days
+                 "fresh": {"published_at": "2026-12-01T00:00:00Z", "downloads": 9},  # 24 days
+                 "mid": {"published_at": "2026-10-20T00:00:00Z", "downloads": 9},    # 66 days
+                 "rare": {"published_at": "2026-09-20T00:00:00Z", "downloads": 0},   # 96 days, not 180
+                 "other": {"published_at": "2026-01-01T00:00:00Z", "downloads": 1}}
+        skipped = []
+        ids = routing_areas.select(areas, "", cron="0 3 25 * *", stats=stats, now=now, skipped=skipped)
+        self.assertEqual(["old", "new", "rare"], ids)  # "new": no published build at all
+        self.assertEqual(["fresh", "mid"], sorted(s[0] for s in skipped))
+        # without dates the whole continent is built
+        self.assertEqual(5, len(routing_areas.select(areas, "", cron="0 3 25 * *")))
 
     def test_config_says_when_to_cut(self):
         with tempfile.TemporaryDirectory() as d:
