@@ -238,7 +238,7 @@ more, the use per hour.
 
 ## Known limitations
 
-- Beta software. Release v1.0 criteria are in [RELEASES.md](../RELEASES.md).
+- Beta software. Release v1.0 is targeted for 2027-03-15; the criteria are in [RELEASES.md](../RELEASES.md).
 - Android only. No signed iPhone app.
 - Offline road data exists only for the areas configured and built so far (Italy and the Alps); a ride
   outside them cannot be routed offline. Check the Releases for what is currently published.

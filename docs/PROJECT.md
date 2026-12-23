@@ -44,7 +44,7 @@ the person is: anyone can republish a copy with their own key.
 - **Nostr:** routes are published as a replaceable event in a format RidePlan defines itself, so other Nostr apps may not show them; group live positions are encrypted.
 
 ## Milestones
-Planned releases and the v1.0 criteria: [RELEASES.md](RELEASES.md).
+Planned releases and the v1.0 criteria: [RELEASES.md](RELEASES.md). Roadmap recalculated on 2026-12-23: v1.0 is targeted for 2027-03-15, after a two-week release candidate ride.
 
 Status on 5 December 2026 (main). For what the app does today, read the [README](https://github.com/NanuNic9379/RidePlan/blob/main/README.md) and the [handbook product page](handbook/product.md); this list keeps the first milestones.
 
