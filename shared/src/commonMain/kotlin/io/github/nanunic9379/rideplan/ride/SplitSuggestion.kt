@@ -281,13 +281,26 @@ object DayEndReasons {
  * Share, GPX per day and Go work unchanged.
  */
 object DayMoves {
-    /** One candidate end: the ride stop [index], its [name] (null: unnamed) and road [km] from the start. */
-    data class Candidate(val index: Int, val name: String?, val km: Double, val current: Boolean)
+    /**
+     * One candidate end, with [km] road km from the start. A ride stop has its [index] and [name]
+     * (null: unnamed); a town without a stop of the ride has no [index] but the [point] and the
+     * [insertAt] place a new stop takes in the ride. [town]: the town the end is in (#820), null
+     * when the place data has none there.
+     */
+    data class Candidate(
+        val index: Int?,
+        val name: String?,
+        val km: Double,
+        val current: Boolean,
+        val town: String? = null,
+        val point: LatLon? = null,
+        val insertAt: Int = -1,
+    )
 
     /** How far from the end (as a share of the day) a stop may be to be offered. */
     const val WINDOW = 0.25
 
-    fun candidates(ride: Ride, stages: List<Stage>, day: Int, stopKm: List<Double>): List<Candidate> {
+    fun candidates(ride: Ride, stages: List<Stage>, day: Int, stopKm: List<Double>, towns: List<Town> = emptyList()): List<Candidate> {
         val stage = stages.getOrNull(day - 1) ?: return emptyList()
         if (day >= stages.size) return emptyList()
         val next = stages[day]
@@ -298,7 +311,24 @@ object DayMoves {
             i != 0 && i != ride.stops.lastIndex && ride.stops[i].kind == Stop.Kind.STOP &&
                 stopKm.getOrNull(i)?.let { it > lo && it < hi || i == stage.endStop } == true
         }
-        return near.map { i -> Candidate(i, ride.stops[i].name, stopKm[i], i == stage.endStop) }
+        val stops = near.map { i ->
+            // A stop in a town is shown with the town's name: "Albergo Sole, Foggia".
+            val town = towns.filter { abs(it.km - stopKm[i]) <= Stages.WALK_KM }.minByOrNull { abs(it.km - stopKm[i]) }?.name
+                ?: stage.endTown.takeIf { i == stage.endStop }
+            Candidate(i, ride.stops[i].name, stopKm[i], i == stage.endStop, town)
+        }
+        // A town too close to a stop of the ride is that stop: not offered twice.
+        val offered = towns.filter { t ->
+            t.km > lo && t.km < hi && stops.none { abs(it.km - t.km) <= Stages.WALK_KM }
+        }.map { t ->
+            val after = (1 until ride.stops.lastIndex).firstOrNull { (stopKm.getOrNull(it) ?: Double.MAX_VALUE) > t.km } ?: ride.stops.lastIndex
+            Candidate(
+                index = null, name = null, km = t.km,
+                current = stage.endStop == null && stage.endTown == t.name && abs(stage.endKm - t.km) <= Stages.WALK_KM,
+                town = t.name, point = t.point, insertAt = after,
+            )
+        }
+        return (stops + offered).sortedBy { it.km }
     }
 
     /**
@@ -307,7 +337,11 @@ object DayMoves {
      * cuts a day in two.
      */
     fun moved(ride: Ride, stages: List<Stage>, day: Int, candidate: Candidate): Ride {
-        val marked = ride.withOvernight(candidate.index, true)
+        val marked = if (candidate.index != null) ride.withOvernight(candidate.index, true) else {
+            val point = candidate.point ?: return ride
+            val at = candidate.insertAt.coerceIn(1, ride.stops.size.coerceAtLeast(1))
+            ride.copy(stops = ride.stops.toMutableList().also { it.add(at, Stop(candidate.town, point, Stop.Kind.STOP, overnight = true)) })
+        }
         val cap = ride.dayCap?.takeIf { it.valid } ?: return marked
         val after = stages.size - day
         val total = stages.lastOrNull()?.endKm ?: return marked
