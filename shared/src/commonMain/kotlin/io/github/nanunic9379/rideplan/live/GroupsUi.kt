@@ -80,6 +80,10 @@ import io.github.nanunic9379.rideplan.resources.groups_join_text
 import io.github.nanunic9379.rideplan.resources.groups_join_title
 import io.github.nanunic9379.rideplan.resources.groups_joined
 import io.github.nanunic9379.rideplan.resources.groups_list_hint
+import io.github.nanunic9379.rideplan.resources.groups_select_hint
+import io.github.nanunic9379.rideplan.resources.groups_select_row
+import io.github.nanunic9379.rideplan.profile.RideSelection
+import androidx.compose.material3.Checkbox
 import io.github.nanunic9379.rideplan.resources.groups_live
 import io.github.nanunic9379.rideplan.resources.groups_map_nobody
 import io.github.nanunic9379.rideplan.resources.groups_map_open
@@ -170,17 +174,39 @@ fun GroupsEmptyContent(onCreate: () -> Unit, onHaveLink: () -> Unit) {
     }
 }
 
-/** One row per group, the sharing state on the row itself. */
+/**
+ * One row per group, the sharing state on the row itself. A long press picks a row to leave
+ * several groups together; with [selection] active a tap adds or removes the row.
+ */
 @Composable
-fun GroupsListContent(rows: List<GroupRow>, onOpen: (String) -> Unit) {
+fun GroupsListContent(
+    rows: List<GroupRow>,
+    onOpen: (String) -> Unit,
+    selection: RideSelection = RideSelection(),
+    onSelect: (String) -> Unit = {},
+) {
+    val selecting = selection.active
+    val pickLabel = stringResource(Res.string.groups_select_row)
     RowGroup {
         rows.forEachIndexed { i, r ->
             if (i > 0) GroupDivider()
-            NavRow(null, r.name, r.sub, onClick = { onOpen(r.id) }, start = { GroupBadge(r.id, r.name) })
+            NavRow(
+                null, r.name, r.sub,
+                onClick = { if (selecting) onSelect(r.id) else onOpen(r.id) },
+                onLongClick = { onSelect(r.id) },
+                onLongClickLabel = pickLabel,
+                selected = if (selecting) r.id in selection else null,
+                end = if (selecting) ({}) else null,
+                start = {
+                    if (selecting) Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                        Checkbox(checked = r.id in selection, onCheckedChange = null)
+                    } else GroupBadge(r.id, r.name)
+                },
+            )
         }
     }
     Text(
-        stringResource(Res.string.groups_list_hint),
+        stringResource(if (selecting) Res.string.groups_select_hint else Res.string.groups_list_hint),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

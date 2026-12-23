@@ -2,6 +2,8 @@ package io.github.nanunic9379.rideplan.personal
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +53,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
@@ -186,6 +189,9 @@ fun SubPage(
     onBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
     scroll: Boolean = true,
+    /** The icon and the spoken name of the button at the start: Back, or Close while picking rows. */
+    backIcon: ImageVector = AppIcons.Back,
+    backLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(Modifier.fillMaxSize()) {
@@ -194,7 +200,7 @@ fun SubPage(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.size(Touch.Glove)) {
-                        Icon(AppIcons.Back, contentDescription = stringResource(Res.string.nav_back))
+                        Icon(backIcon, contentDescription = backLabel ?: stringResource(Res.string.nav_back))
                     }
                 },
                 actions = actions,
@@ -246,6 +252,7 @@ fun GroupDivider() = HorizontalDivider(Modifier.padding(start = 56.dp), color = 
  * A list row: 64 dp tall, a plain icon in its own column, title, optional line below and
  * something at the end (a value, a chevron, a switch).
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NavRow(
     icon: ImageVector?,
@@ -257,13 +264,31 @@ fun NavRow(
     end: (@Composable () -> Unit)? = null,
     /** Replaces the icon column, e.g. a round badge (#835). */
     start: (@Composable () -> Unit)? = null,
+    /** A long press (#614 style selection); with it the row is a button that can also be picked. */
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
+    /** While rows are being picked: null = not picking, else whether this row is picked. */
+    selected: Boolean? = null,
 ) {
     val alpha = if (enabled) 1f else 0.5f
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (selected == true) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
+            .then(
+                when {
+                    onClick == null || !enabled -> Modifier
+                    onLongClick != null -> Modifier.combinedClickable(
+                        role = if (selected != null) Role.Checkbox else Role.Button,
+                        onLongClickLabel = onLongClickLabel,
+                        onLongClick = onLongClick,
+                        onClick = onClick,
+                    )
+                    else -> Modifier.clickable(onClick = onClick)
+                },
+            )
+            .then(if (selected != null) Modifier.semantics { this.selected = selected } else Modifier)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterStart,
     ) {

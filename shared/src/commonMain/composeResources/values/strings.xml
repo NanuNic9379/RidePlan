@@ -565,9 +565,6 @@
     <string name="crash_report_switch">Save crash reports</string>
     <string name="crash_report_switch_text">Keeps the last crash on your phone only, so you can share it. Never sent automatically.</string>
     <string name="crash_report_share_row">Share last crash report</string>
-    <string name="soon_title">Coming soon</string>
-    <string name="soon_friends">Friends and groups</string>
-    <string name="soon_friends_text">Where the others are during the ride</string>
     <plurals name="rides_hidden_by_filter">
         <item quantity="one">%1$d ride hidden by the filter</item>
         <item quantity="other">%1$d rides hidden by the filter</item>
@@ -3558,7 +3555,7 @@
     <string name="groups_create">Create a group</string>
     <string name="groups_have_link">I have an invite link</string>
     <string name="groups_empty_hint">You can also open a link or scan a QR from a friend: RidePlan asks if you want to join.</string>
-    <string name="groups_list_hint">Groups you created or joined. Tap one to see who is in it and to share your position.</string>
+    <string name="groups_list_hint">Groups you created or joined. Tap one to see who is in it and to share your position. Press and hold to select.</string>
     <string name="groups_row_empty">Invite friends, share where you are</string>
     <string name="groups_row_sharing">%1$s · you are sharing, %2$s left</string>
     <string name="groups_row_idle">%1$s · not sharing</string>
@@ -3619,4 +3616,24 @@
         <item quantity="one">%1$d person</item>
         <item quantity="other">%1$d people</item>
     </plurals>
+    <!-- Leave several groups -->
+    <string name="groups_select_row">Select group</string>
+    <string name="groups_select_hint">Tap to add or remove groups. Leave takes you out of all of them.</string>
+    <string name="groups_leave_action">Leave</string>
+    <string name="groups_leave_selected">Leave selected groups</string>
+    <plurals name="groups_count">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
+    <plurals name="groups_leave_many_title">
+        <item quantity="one">Leave %1$d group?</item>
+        <item quantity="other">Leave %1$d groups?</item>
+    </plurals>
+    <string name="groups_leave_many_text">The group keys are deleted from this phone. To join one again, open its invite link or QR once more. You can undo right after.</string>
+    <string name="groups_leave_sharing">You are sharing your position with %1$s. Sharing stops when you leave.</string>
+    <plurals name="snack_groups_left">
+        <item quantity="one">Left the group</item>
+        <item quantity="other">Left %1$d groups</item>
+    </plurals>
+    <string name="whats_new_891_groups_leave">Groups: press and hold a group to pick several and leave them together, with Undo right after. The Groups row in You now shows how many groups you have, and the Coming soon row is gone.</string>
 </resources>

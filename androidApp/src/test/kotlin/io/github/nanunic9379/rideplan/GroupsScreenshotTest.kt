@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.nanunic9379.rideplan.live.CreateGroupPreview
 import io.github.nanunic9379.rideplan.live.GroupDetailPreview
 import io.github.nanunic9379.rideplan.live.GroupInvitePreview
@@ -26,6 +27,8 @@ import io.github.nanunic9379.rideplan.live.GroupsListPreview
 import io.github.nanunic9379.rideplan.live.GroupsMapPreview
 import io.github.nanunic9379.rideplan.live.RideGroupAttachedPreview
 import io.github.nanunic9379.rideplan.live.RideGroupOfferPreview
+import io.github.nanunic9379.rideplan.personal.GroupsSelectingPreview
+import io.github.nanunic9379.rideplan.personal.YouPrivacyPreview
 import io.github.nanunic9379.rideplan.ui.RidePlanTheme
 import org.junit.Rule
 import org.junit.Test
@@ -67,7 +70,13 @@ abstract class GroupsScreenshotCases {
     @Test fun rideGroupAttached() = variants("groups-ride-attached") { RideGroupAttachedPreview() }
     @Test fun rideGroupOffer() = variants("groups-ride-offer") { RideGroupOfferPreview() }
 
-    private fun variants(name: String, content: @Composable () -> Unit) {
+    @Test fun groupsSelecting() = variants("groups-selecting") { GroupsSelectingPreview(dialog = false) }
+    @Test fun groupsLeaveDialog() = variants("groups-leave-dialog", wholeScreen = true) { GroupsSelectingPreview(dialog = true) }
+    @Test fun youPrivacy() = variants("you-privacy") { YouPrivacyPreview(sharing = false) }
+    @Test fun youPrivacySharing() = variants("you-privacy-sharing") { YouPrivacyPreview(sharing = true) }
+
+    /** [wholeScreen]: also the windows over the content, such as a dialog. */
+    private fun variants(name: String, wholeScreen: Boolean = false, content: @Composable () -> Unit) {
         var dark by mutableStateOf(false)
         var fontScale by mutableFloatStateOf(1f)
         composeRule.setContent {
@@ -80,7 +89,8 @@ abstract class GroupsScreenshotCases {
             dark = d
             fontScale = f
             composeRule.waitForIdle()
-            composeRule.onRoot().captureRoboImage("src/test/screenshots/$name-$lang-${if (d) "dark" else "light"}-font${f.toInt()}.png", TOLERANCE)
+            val file = "src/test/screenshots/$name-$lang-${if (d) "dark" else "light"}-font${f.toInt()}.png"
+            if (wholeScreen) captureScreenRoboImage(file, TOLERANCE) else composeRule.onRoot().captureRoboImage(file, TOLERANCE)
         }
     }
 

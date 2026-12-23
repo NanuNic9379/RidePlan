@@ -84,6 +84,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_886_ride_plan
 import io.github.nanunic9379.rideplan.resources.whats_new_887_ride_plan_days
 import io.github.nanunic9379.rideplan.resources.whats_new_888_music_bubble
 import io.github.nanunic9379.rideplan.resources.whats_new_889_groups
+import io.github.nanunic9379.rideplan.resources.whats_new_891_groups_leave
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
 import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
@@ -590,6 +591,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             890,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_890_live_pill)),
+        ),
+        // Leave several groups together with Undo; the Groups row of You counts them.
+        WhatsNewRelease(
+            891,
+            listOf(Highlight(AppIcons.Group, Res.string.whats_new_891_groups_leave)),
         ),
     )
 

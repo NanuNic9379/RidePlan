@@ -178,11 +178,32 @@ data class SocialData(
         else copy(groups = listOf(g) + groups)
 
     /** Deletes the group and the links to it: its key goes with it. */
-    fun withoutGroup(groupId: String) = copy(
-        groups = groups.filter { it.savedId != groupId },
-        groupLinks = groupLinks.filterValues { it != groupId },
-        groupMembers = groupMembers - groupId,
+    fun withoutGroup(groupId: String) = withoutGroups(setOf(groupId))
+
+    /** [withoutGroup] for several groups in one step. */
+    fun withoutGroups(groupIds: Set<String>) = copy(
+        groups = groups.filter { it.savedId !in groupIds },
+        groupLinks = groupLinks.filterValues { it !in groupIds },
+        groupMembers = groupMembers - groupIds,
     )
+
+    /**
+     * Puts back what [left] took away: each group at the place it had, its ride links (only for
+     * rides in [rideIds] when given, and never over a link made meanwhile) and the names heard.
+     */
+    fun withGroupsRestored(left: LeftGroups, rideIds: Set<String>? = null): SocialData {
+        val list = groups.toMutableList()
+        for ((index, g) in left.groups.sortedBy { it.index }) {
+            if (list.none { it.savedId == g.savedId }) list.add(index.coerceAtMost(list.size), g)
+        }
+        val held = list.mapTo(HashSet()) { it.savedId }
+        val links = left.links.filter { (ride, group) -> group in held && ride !in groupLinks && (rideIds == null || ride in rideIds) }
+        return copy(
+            groups = list,
+            groupLinks = groupLinks + links,
+            groupMembers = left.members.filterKeys { it in held && it !in groupMembers } + groupMembers,
+        )
+    }
 
     /** Remembers [names] as members of [groupId]; a group that is not held is ignored. */
     fun withMembersSeen(groupId: String, names: Collection<String>): SocialData {

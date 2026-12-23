@@ -564,9 +564,6 @@
     <string name="crash_report_switch">Absturzberichte speichern</string>
     <string name="crash_report_switch_text">Behält den letzten Absturz nur auf deinem Handy, damit du ihn teilen kannst. Nie automatisch gesendet.</string>
     <string name="crash_report_share_row">Letzten Absturzbericht teilen</string>
-    <string name="soon_title">Demnächst</string>
-    <string name="soon_friends">Freunde und Gruppen</string>
-    <string name="soon_friends_text">Wo die anderen während der Tour sind</string>
     <plurals name="rides_hidden_by_filter">
         <item quantity="one">%1$d Tour durch den Filter ausgeblendet</item>
         <item quantity="other">%1$d Touren durch den Filter ausgeblendet</item>
@@ -3557,7 +3554,7 @@
     <string name="groups_create">Gruppe erstellen</string>
     <string name="groups_have_link">Ich habe einen Einladungslink</string>
     <string name="groups_empty_hint">Du kannst auch einen Link oder QR-Code eines Freundes öffnen: RidePlan fragt, ob du beitreten möchtest.</string>
-    <string name="groups_list_hint">Gruppen, die du erstellt hast oder denen du beigetreten bist. Tippe auf eine, um zu sehen, wer drin ist, und deine Position zu teilen.</string>
+    <string name="groups_list_hint">Gruppen, die du erstellt hast oder denen du beigetreten bist. Tippe auf eine, um zu sehen, wer drin ist, und deine Position zu teilen. Gedrückt halten zum Auswählen.</string>
     <string name="groups_row_empty">Freunde einladen, Standort teilen</string>
     <string name="groups_row_sharing">%1$s · du teilst, noch %2$s</string>
     <string name="groups_row_idle">%1$s · du teilst nicht</string>
@@ -3618,4 +3615,24 @@
         <item quantity="one">%1$d Person</item>
         <item quantity="other">%1$d Personen</item>
     </plurals>
+    <!-- Leave several groups -->
+    <string name="groups_select_row">Gruppe auswählen</string>
+    <string name="groups_select_hint">Tippe, um Gruppen hinzuzufügen oder zu entfernen. Verlassen führt dich aus allen heraus.</string>
+    <string name="groups_leave_action">Verlassen</string>
+    <string name="groups_leave_selected">Ausgewählte Gruppen verlassen</string>
+    <plurals name="groups_count">
+        <item quantity="one">%1$d Gruppe</item>
+        <item quantity="other">%1$d Gruppen</item>
+    </plurals>
+    <plurals name="groups_leave_many_title">
+        <item quantity="one">%1$d Gruppe verlassen?</item>
+        <item quantity="other">%1$d Gruppen verlassen?</item>
+    </plurals>
+    <string name="groups_leave_many_text">Die Gruppenschlüssel werden von diesem Telefon gelöscht. Um wieder beizutreten, öffne den Einladungslink oder QR-Code noch einmal. Direkt danach kannst du rückgängig machen.</string>
+    <string name="groups_leave_sharing">Du teilst deine Position mit %1$s. Das Teilen endet, wenn du die Gruppe verlässt.</string>
+    <plurals name="snack_groups_left">
+        <item quantity="one">Gruppe verlassen</item>
+        <item quantity="other">%1$d Gruppen verlassen</item>
+    </plurals>
+    <string name="whats_new_891_groups_leave">Gruppen: Halte eine Gruppe gedrückt, um mehrere auszuwählen und gemeinsam zu verlassen, mit Rückgängig direkt danach. Die Zeile Gruppen unter Du zeigt jetzt, wie viele Gruppen du hast, und die Zeile Demnächst ist weg.</string>
 </resources>
