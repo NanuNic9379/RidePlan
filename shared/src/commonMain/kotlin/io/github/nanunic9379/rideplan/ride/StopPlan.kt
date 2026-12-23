@@ -134,15 +134,18 @@ data class Timetable(
             seconds: Double? = ride.route?.seconds,
             legs: List<Double>? = ride.route?.legSeconds,
             dayStartMinutes: Int = DAY_START_MIN,
+            /** The rider's pace against the map's (#819); 1 = the map's time. */
+            paceFactor: Double = 1.0,
         ): Timetable {
             val stops = ride.stops
             val timed = legs?.takeIf { l -> l.size == stops.size - 1 && l.all { it >= 0 && it.isFinite() } && l.sum() > 0 }
             val riding = seconds ?: timed?.sum() ?: (km / ROUGH_KMH * 3600)
             val shares = timed ?: legKm(ride)
+            val pace = paceFactor.takeIf { it.isFinite() && it > 0 } ?: 1.0
             val sum = shares.sum()
             // The legs always add up to the riding time shown in the totals.
             val legSeconds = shares.map { if (sum > 0) riding * it / sum else 0.0 }
-            val model = planModel(ride, legSeconds, shares, dayStartMinutes)
+            val model = planModel(ride, legSeconds, shares, dayStartMinutes, paceFactor)
             val rows = ArrayList<Row>(stops.size)
             var clock: Double? = null
             stops.forEachIndexed { i, stop ->
@@ -166,7 +169,7 @@ data class Timetable(
             }
             return Timetable(
                 rows = rows,
-                ridingSeconds = riding,
+                ridingSeconds = riding * pace,
                 pauseMinutes = stops.sumOf { s -> s.plan?.pauseMinutes ?: 0 }.let { total ->
                     // The pause at the finish is not part of the ride.
                     total - (stops.lastOrNull()?.plan?.pauseMinutes ?: 0)
@@ -181,7 +184,7 @@ data class Timetable(
          * them and [shares] (leg lengths) as the metres along. The finish is a point too, and the
          * model's own [TimeModel.stops] are all the stops, so index i is stop i.
          */
-        fun planModel(ride: Ride, legSeconds: List<Double>, shares: List<Double>, dayStartMinutes: Int = DAY_START_MIN): TimeModel {
+        fun planModel(ride: Ride, legSeconds: List<Double>, shares: List<Double>, dayStartMinutes: Int = DAY_START_MIN, paceFactor: Double = 1.0): TimeModel {
             val stops = ride.stops
             val along = ArrayList<Double>(stops.size).apply { add(0.0) }
             for (i in 1 until stops.size) along += along.last() + maxOf(1.0, shares.getOrElse(i - 1) { 0.0 } * 1000.0)
@@ -194,7 +197,7 @@ data class Timetable(
             val points = stops.mapIndexed { i, s ->
                 TimeModel.StopPoint(along[i], s.plan?.pauseMinutes ?: 0, s.overnight && i > 0 && i < stops.lastIndex)
             }
-            return TimeModel(knots, points, dayStartMinutes)
+            return TimeModel(knots, points, dayStartMinutes, paceFactor)
         }
 
         /**

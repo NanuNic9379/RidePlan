@@ -3447,6 +3447,14 @@
     <string name="whats_new_884_bike_history_pdf">Bike history as a PDF: on the bike history page, “Export PDF” makes an A4 summary with the logbook, what you read on the official sites and the facts worth a look, to share with a buyer or a workshop. You choose whether costs, workshop names, notes and the full plate go in. It is made on your phone and goes nowhere until you share it.</string>
     <string name="day_done_line">Day %1$d of %2$d done, tomorrow %3$s</string>
     <string name="day_done_line_no_time">Day %1$d of %2$d done</string>
+    <string name="rider_pace_switch">Use my own pace</string>
+    <string name="rider_pace_help">RidePlan compares your recorded rides with the map’s time for the same roads and, once it has enough of them, scales riding times, arrival times and day lengths to you. It stays on your phone and is never sent anywhere. Turn it off to use the map’s time.</string>
+    <string name="settings_syn_rider_pace">pace, speed, slower, faster, time, arrival, ETA, days</string>
+    <string name="rider_pace_slower">%1$d%% slower</string>
+    <string name="rider_pace_faster">%1$d%% faster</string>
+    <string name="rider_pace_same">like the map</string>
+    <string name="rider_pace_from">From %1$d recorded rides, %2$s</string>
+    <string name="rider_pace_not_enough">Not enough yet: it needs at least %1$d km of recorded rides</string>
 
     <string name="ride_plan_title">Ride plan</string>
     <string name="ride_plan_fuel_title">Too long for one tank</string>

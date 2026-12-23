@@ -24,6 +24,20 @@ class TimeModelTest {
         assertTrue(abs(expected - actual) <= tolerance, "expected $expected, was $actual")
 
     @Test
+    fun paceFactorScalesRidingNotPauses() {
+        val slow = TimeModel(
+            knots = listOf(TimeModel.Knot(0.0, 0.0), TimeModel.Knot(10_000.0, 1000.0)),
+            stops = listOf(TimeModel.StopPoint(5000.0, 30)),
+            paceFactor = 1.1,
+        )
+        near(1100.0, slow.ridingSeconds)
+        near(550.0, slow.ridingAt(5000.0))
+        near(1100.0 + 30 * 60, slow.etaSeconds(0.0))
+        // A bad factor falls back to the map's time.
+        near(1000.0, TimeModel(listOf(TimeModel.Knot(0.0, 0.0), TimeModel.Knot(1.0, 1000.0)), paceFactor = Double.NaN).ridingSeconds)
+    }
+
+    @Test
     fun ridingIsLinearBetweenKnots() {
         near(500.0, model.ridingAt(5000.0))
         near(300.0, model.ridingSeconds(2000.0, 5000.0))
