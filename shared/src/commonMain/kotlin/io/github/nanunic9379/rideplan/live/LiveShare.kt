@@ -174,10 +174,13 @@ class LiveShareHub(
         if (groupFor(id) == null && source != null) return emptyFlow()
         return flow {
             val (group, positions) = acquireRetrying(id) ?: return@flow
+            // A new listener asks who is sharing: positions are not replayed, and a rider who stands still sends once a minute (#861).
+            val ask = scope.launch { delay(PRESENCE_ASK_DELAY_MS); positions.requestPresence() }
             try {
                 val latest = LatestPositions()
                 positions.friendPositions().collect { emit(latest.add(it)) }
             } finally {
+                ask.cancel()
                 release(group)
             }
         }
@@ -338,6 +341,8 @@ class LiveShareHub(
         // Not sent any more: the next sharing reads the switch again.
         sending?.picture = null
         sending = null
+        lastFix = null
+        lastAnswerMs = null
         sendingGroup = null
         status = null
         if (remember) {
@@ -376,7 +381,29 @@ class LiveShareHub(
         positions.picture = currentPicture()
         val next = current.copy(inPrivateZone = schedule.inPrivateZone, offline = !connected, nearby = nearby != null)
         if (next != current) status = next
+        lastFix = fix
         if (out != null) scope.launch(sendContext) { runCatching { positions.send(out) } }
+    }
+
+    private var lastFix: Fix? = null
+    private var lastAnswerMs: Long? = null
+
+    /**
+     * Someone in the group asked who is sharing (#861): answer at once with the current position,
+     * through the normal path (same schedule: private zones and precision), at most once per
+     * [PRESENCE_ANSWER_GAP_MS]. Nothing is sent when not sharing, in a private zone, or with no fix yet.
+     */
+    private fun answerPresence(group: String) {
+        if (sendingGroup != group) return
+        val positions = sending ?: return
+        val fix = lastFix ?: return
+        val now = clock()
+        lastAnswerMs?.let { if (now - it < PRESENCE_ANSWER_GAP_MS) return }
+        // Fail closed like onFix: unreadable zones send nothing.
+        val zones = try { source?.zones?.invoke().orEmpty() } catch (e: Exception) { return }
+        val out = schedule.now(fix, now, zones) ?: return
+        lastAnswerMs = now
+        scope.launch(sendContext) { runCatching { positions.send(out) } }
     }
 
     private fun currentPicture(): RiderPicture? = runCatching { source?.picture?.invoke() }.getOrNull()
@@ -402,6 +429,8 @@ class LiveShareHub(
         }
         val positions = runCatching { open(group, relays, transport, scope) }.getOrNull() ?: return null
         positions.nearby = nearby
+        positions.onPresenceRequest = { answerPresence(group.id) }
+        positions.answerPresenceRequests()
         positions.diagnostics = diagnostics?.let { log -> { text -> log("group ${group.id}: $text") } }
         diagnostics?.invoke("group ${group.id}: opened on ${relays.distinct().size} relays")
         entries[group.id] = Entry(positions, 1)
@@ -437,5 +466,9 @@ class LiveShareHub(
     private companion object {
         const val ACQUIRE_TRIES = 40
         const val ACQUIRE_RETRY_MS = 3_000L
+        /** Lets the listener's own subscription settle before it asks. */
+        const val PRESENCE_ASK_DELAY_MS = 300L
+        /** At most one answer to "who is there?" per this long. */
+        const val PRESENCE_ANSWER_GAP_MS = 20_000L
     }
 }
