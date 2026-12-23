@@ -97,7 +97,7 @@ jobs:
           expected="${RELEASE_CERT_SHA256:-$(grep -m1 -E '^SHA-256: ' SECURITY.md | sed 's/^SHA-256: //')}"
           expected=$(echo "$expected" | tr -d ': \r' | tr 'A-F' 'a-f')
           echo "$expected" | grep -qE '^[0-9a-f]{64}$' || { echo "::error::No signer certificate SHA-256 in SECURITY.md or vars.RELEASE_CERT_SHA256"; exit 1; }
-          APKSIGNER=$(ls -d "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"/build-tools/*/apksigner | sort -V | tail -n 1)
+          APKSIGNER=$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner | sort -V | tail -n 1)
           status=0
           for f in beta/RidePlan-*.apk; do
             out=$("$APKSIGNER" verify -v --print-certs "$f") || { echo "::error::apksigner failed on $f"; status=1; continue; }
