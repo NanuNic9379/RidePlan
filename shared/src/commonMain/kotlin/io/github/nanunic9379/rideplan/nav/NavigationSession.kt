@@ -345,6 +345,16 @@ class NavigationSession(
     var update by mutableStateOf<NavUpdate?>(null)
         private set
     var muted by mutableStateOf(false)
+    /** Every spoken line goes through here; its once-per-ride keys live as long as the session, re-routes included. */
+    val voice = VoiceBus(
+        speaker = object : VoiceSpeaker {
+            override fun speak(text: String) = platform.speak(text)
+            override fun speakThen(text: String, onDone: () -> Unit) = platform.speakThen(text, onDone)
+        },
+        clock = clock,
+        alongM = { update?.alongM },
+        muted = { muted },
+    )
     var permission by mutableStateOf<Boolean?>(null)
         private set
     var batteryPrompt by mutableStateOf(false)
@@ -517,7 +527,7 @@ class NavigationSession(
 
     fun toggleMute() {
         muted = !muted
-        if (muted) platform.stopSpeaking()
+        if (muted) { voice.clear(); platform.stopSpeaking() }
     }
 
     /**
@@ -570,12 +580,9 @@ class NavigationSession(
         reroute(fix, current, navigator.remainingStopsWith(stop, at.km * 1000))
     }
 
-    fun speakBreakReminder(text: String) {
-        if (!muted) platform.speak(text)
-    }
-
     fun onFix(fix: Fix) {
         if (paused) return
+        voice.pump()
         recorder.add(fix)
         recording?.addFix(fix)
         crash?.onFix(fix)
@@ -685,7 +692,7 @@ class NavigationSession(
             var left = total
             while (left > 0) {
                 // Also when muted: the voice may be the only thing the rider hears.
-                if (t != null && (left == total || left % 15 == 0 || left == 10 || left == 5)) platform.speak(t.countdown(left))
+                if (t != null && (left == total || left % 15 == 0 || left == 10 || left == 5)) voice.say(t.countdown(left), VoiceKind.EMERGENCY)
                 delay(1000)
                 left--
                 alert = alert?.copy(secondsLeft = left)
@@ -722,7 +729,7 @@ class NavigationSession(
                 platform.stopEmergencyCalls()
                 if (emergency.sms && t != null) platform.sendEmergency(EmergencyRequest(emergency.contacts, t.allClear, call = false))
             }
-            t?.cancelled?.let(platform::speak)
+            t?.cancelled?.let { voice.say(it, VoiceKind.EMERGENCY) }
         }
     }
 
@@ -806,7 +813,7 @@ class NavigationSession(
         scope.launch {
             val text = say(a) ?: return@launch
             lastSpoken = text
-            if (!muted) platform.speak(text)
+            voice.say(text, VoiceKind.TURN)
         }
     }
 
@@ -855,7 +862,7 @@ class NavigationSession(
     internal suspend fun run(command: VoiceCommand) {
         val u = update
         when (command) {
-            VoiceCommand.REPEAT -> lastSpoken?.let(platform::speak) ?: reply(VoiceReply.NotUnderstood)
+            VoiceCommand.REPEAT -> lastSpoken?.let { voice.say(it, VoiceKind.REPLY) } ?: reply(VoiceReply.NotUnderstood)
             VoiceCommand.NEXT_STOP -> {
                 val mark = navigator.nextStop
                 if (u == null) reply(VoiceReply.NoPosition)
@@ -892,7 +899,7 @@ class NavigationSession(
                 endAskedAt = clock()
                 // The answer is one tap away: the microphone reopens by itself once the question is spoken.
                 val text = voiceSay(VoiceReply.ConfirmEnd)
-                if (text == null) reopenForAnswer() else platform.speakThen(text) { reopenForAnswer() }
+                if (text == null) reopenForAnswer() else voice.sayThen(text) { reopenForAnswer() }
             }
         }
     }
@@ -906,7 +913,7 @@ class NavigationSession(
     /** An answer to the rider's command: spoken even when guidance is muted, since it was asked for. */
     private suspend fun reply(r: VoiceReply) {
         val text = voiceSay(r) ?: return
-        platform.speak(text)
+        voice.say(text, VoiceKind.REPLY)
     }
 
     /**

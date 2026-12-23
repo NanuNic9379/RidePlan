@@ -51,7 +51,7 @@ internal fun AverageSpeedLayer(sections: List<AverageSpeedOnRide>) {
  * each, unless the rider muted it. [enabled] false (the setting) shows and says nothing.
  */
 @Composable
-internal fun AverageSpeedBanner(session: NavigationSession, sections: List<AverageSpeedOnRide>, platform: NavigationPlatform, enabled: Boolean = true) {
+internal fun AverageSpeedBanner(session: NavigationSession, sections: List<AverageSpeedOnRide>, enabled: Boolean = true) {
     if (!enabled || sections.isEmpty()) return
     val watch = remember(sections) { AverageSpeedWatch(sections) }
     var ahead by remember(watch) { mutableStateOf<AverageSpeedWatch.Ahead?>(null) }
@@ -67,7 +67,7 @@ internal fun AverageSpeedBanner(session: NavigationSession, sections: List<Avera
         else -> stringResource(Res.string.nav_say_average_speed)
     }
     LaunchedEffect(a.section, a.inside, a.announce) {
-        if (a.announce && !session.muted) platform.speak(say)
+        if (a.announce) session.voice.say(say, VoiceKind.AVERAGE_SPEED, validUntilAlongM = a.section.toKm * 1000)
     }
     val scheme = MaterialTheme.colorScheme
     NavWarningSlot(NavWarning.AVERAGE_SPEED) {

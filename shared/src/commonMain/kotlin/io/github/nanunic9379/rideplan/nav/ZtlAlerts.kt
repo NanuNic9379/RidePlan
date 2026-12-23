@@ -136,7 +136,7 @@ internal fun ZtlBanner(
     val a = ahead ?: return
     val say = stringResource(Res.string.nav_say_ztl)
     LaunchedEffect(a.id, a.announce) {
-        if (a.announce && !session.muted) platform.speak(say)
+        if (a.announce) session.voice.say(say, VoiceKind.ZTL)
     }
     if (a.id in dismissed) return
     val slow = u?.speedMps?.let { it * 3.6 < ZTL_TAP_BELOW_KMH } == true

@@ -483,14 +483,12 @@ fun NavigationScreen(
         if (fuelReport == null || left == null || along == null) null
         else FuelRange.warning(fuelReport.stations, fuelReport.totalKm, along / 1000, left)
     }
-    val announcedRange = remember(session) { mutableSetOf<io.github.nanunic9379.rideplan.route.FuelStation>() }
     LaunchedEffect(rangeWarning?.station?.station) {
         val w = rangeWarning ?: return@LaunchedEffect
-        if (!announcedRange.add(w.station.station)) return@LaunchedEffect
-        session.speakBreakReminder(lowRangeSay(w, units))
+        session.voice.say(lowRangeSay(w, units), VoiceKind.LOW_RANGE, key = "fuel:${w.station.station.label}@${w.station.station.point.lat},${w.station.station.point.lon}")
     }
     LaunchedEffect(session.breakReminderDue) {
-        if (session.breakReminderDue) session.speakBreakReminder(getString(Res.string.nav_break_reminder_text))
+        if (session.breakReminderDue) session.voice.say(getString(Res.string.nav_break_reminder_text), VoiceKind.BREAK)
     }
     LaunchedEffect(update?.alongM, update?.speedMps, update?.offRoute, session.muted, hairpinEvents, hairpinWarnings) {
         val u = update ?: return@LaunchedEffect
@@ -505,7 +503,7 @@ fun NavigationScreen(
             val text = if (event.isSeries) {
                 getString(Res.string.nav_hairpins_series, kotlin.math.ceil((event.toM - event.fromM) / 1000.0).toInt().coerceAtLeast(1))
             } else getString(Res.string.nav_hairpin_ahead)
-            platform.speak(text)
+            session.voice.say(text, VoiceKind.HAIRPIN)
         }
     }
     DisposableEffect(session) {
@@ -539,6 +537,8 @@ fun NavigationScreen(
     val pose = rememberRiderPose(update, session.navigator.route.line, glide = !session.saving)
     // The rider's choice for the group warnings (#200), switches in the group menu.
     var warningPrefs by remember(groupWarnings) { mutableStateOf(groupWarnings) }
+    // The rider's voice switches, read by the one voice policy of the session.
+    SideEffect { session.voice.settings = VoiceSettings(warningHints.voice, roadConditionVoice, warningPrefs.speaks, hairpinWarnings) }
     // Friends on the map (#200): their warnings are said like the break reminder, unless muted
     // or the rider turned the voice of the group warnings off.
     val friends = rememberLiveFriends(
@@ -548,7 +548,7 @@ fun NavigationScreen(
         myAlongM = update?.takeIf { !it.offRoute && session.detour == null }?.alongM,
         route = session.plannedRoute.line,
         warnings = warningPrefs,
-        onWarning = { if (warningPrefs.speaks) session.speakBreakReminder(friendWarningSpeech(it, units)) },
+        onWarning = { session.voice.say(friendWarningSpeech(it, units), VoiceKind.GROUP) },
     )
     // Ride Display (#638): the data layer is built only while it is on and the app is not in the small window.
     val groupActive = shareHub != null || friends != null
@@ -760,7 +760,7 @@ fun NavigationScreen(
                                 )
                                 w.station.station.label?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                                 FlowRow(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.End) {
-                                    TextButton(onClick = { session.refueled(); announcedRange.clear(); onRefuelled() }, Modifier.heightIn(min = ButtonHeight)) {
+                                    TextButton(onClick = { session.refueled(); session.voice.clearOnce("fuel:"); onRefuelled() }, Modifier.heightIn(min = ButtonHeight)) {
                                         Text(stringResource(Res.string.nav_low_range_refueled))
                                     }
                                     if (!isStop && session.navigator.route.canReroute) {
@@ -779,12 +779,12 @@ fun NavigationScreen(
                         CheapFuelHintCard(h, (update?.alongM ?: 0.0) / 1000, { dismissedCheap.add(h.stop.at.price.id) })
                     }
                 }
-                SpeedCameraBanner(session, cameras, platform)
-                AverageSpeedBanner(session, averageSpeed, platform)
+                SpeedCameraBanner(session, cameras)
+                AverageSpeedBanner(session, averageSpeed)
                 ZtlBanner(session, ztl, allZtl, platform, ztlWarningM, ztlVehicle)
-                if (reporter != null) RoadConditionBanner(session, conditionsAhead, platform, roadConditionVoice)
-                SunsetBanner(session, navRide.stops.lastOrNull()?.point, platform, sunsetWarnings && warningHints.banner, warningHints.darkLeadMinutes, warningHints.voice)
-                ColdBanner(session, navRide, warningHints.forecast, warningHints.coldC.toDouble(), platform, warningHints.cold && warningHints.banner, warningHints.voice)
+                if (reporter != null) RoadConditionBanner(session, conditionsAhead)
+                SunsetBanner(session, navRide.stops.lastOrNull()?.point, sunsetWarnings && warningHints.banner, warningHints.darkLeadMinutes)
+                ColdBanner(session, navRide, warningHints.forecast, warningHints.coldC.toDouble(), warningHints.cold && warningHints.banner)
                 friends?.let { FriendWarningBanners(it) }
                 io.github.nanunic9379.rideplan.live.DetourBanner(session, Modifier.padding(top = 6.dp))
                 shareHub?.let { io.github.nanunic9379.rideplan.live.ShareStoppedBanner(it, Modifier.padding(top = 6.dp)) }

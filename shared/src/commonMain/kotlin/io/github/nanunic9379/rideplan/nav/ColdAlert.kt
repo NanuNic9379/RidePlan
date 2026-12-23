@@ -63,24 +63,17 @@ internal fun ColdBanner(
     ride: Ride,
     forecast: List<StopWeather>,
     coldC: Double,
-    platform: NavigationPlatform,
     enabled: Boolean,
-    voice: Boolean,
 ) {
     if (!enabled || forecast.isEmpty()) return
-    var announced by remember(ride) { mutableStateOf(false) }
     val along = session.update?.alongM ?: return
     val marks = session.navigator.route.stops
     val hint = ColdAhead.pick(forecast, along / 1000.0, { i -> marks.firstOrNull { it.index == i }?.along?.div(1000.0) }, coldC) ?: return
     val title = stringResource(if (hint.ice) Res.string.nav_cold_ice_title else Res.string.nav_cold_title)
     val line = coldLine(ride, hint)
     val say = stringResource(Res.string.nav_cold_say, title, line)
-    LaunchedEffect(Unit) {
-        if (!announced) {
-            announced = true
-            if (voice && !session.muted) platform.speak(say)
-        }
-    }
+    // Once per ride: the key lives in the session, so adding a fuel stop does not say it again.
+    LaunchedEffect(Unit) { session.voice.say(say, VoiceKind.COLD, key = "cold") }
     NavWarningSlot(NavWarning.COLD) { ColdHintCard(title, line, Modifier.padding(top = 6.dp)) }
 }
 
