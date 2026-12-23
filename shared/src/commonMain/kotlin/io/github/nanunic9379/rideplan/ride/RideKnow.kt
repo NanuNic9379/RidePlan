@@ -248,7 +248,12 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
         }
         items += KnowItem(
             "closures", AppIcons.Snowflake, cool, title,
-            stringResource(if (closures.isNotEmpty()) Res.string.know_closure_line else Res.string.know_avoided_line),
+            // One closure: its sentence already says to check before leaving.
+            when {
+                closures.size == 1 -> null
+                closures.isNotEmpty() -> stringResource(Res.string.know_closure_line)
+                else -> stringResource(Res.string.know_avoided_line)
+            },
         ) { RoadNotesSection(state, actions, setOf(RoadPart.CLOSURES)) }
     } else if (notes != null) clear += stringResource(Res.string.know_clear_closures)
     val ztl = notes?.ztl.orEmpty().takeIf { inputs.ztl.warn }.orEmpty()
