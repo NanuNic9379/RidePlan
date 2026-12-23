@@ -71,11 +71,15 @@ object RoadNotesAlong {
     const val AVOID_HALF_M = 25.0
 
     /** The closed roads the [line] goes over, in order along the ride. [totalKm]: as in [FuelAlong.report]. */
-    fun closures(line: List<LatLon>, closures: List<Closure>, totalKm: Double? = null, skipNever: Boolean = true): List<ClosureOnRide> {
+    fun closures(line: List<LatLon>, closures: List<Closure>, totalKm: Double? = null, skipNever: Boolean = true): List<ClosureOnRide> =
+        closures(RouteIndex.scaledTo(line, totalKm), closures, skipNever)
+
+    fun closures(route: RouteIndex, closures: List<Closure>, skipNever: Boolean = true): List<ClosureOnRide> {
+        val line = route.line
         if (line.size < 2 || closures.isEmpty()) return emptyList()
         val box = Box.of(line, marginM = 200.0)
-        val geo = FuelAlong.Geometry(line, totalKm)
-        val grid = FuelAlong.SegmentGrid(line)
+        val geo = route.geo
+        val grid = route.grid
         val found = ArrayList<ClosureOnRide>()
         for (c in closures) {
             if ((skipNever && c.rule == ClosureRule.Never) || !box.touches(c.line)) continue
@@ -113,11 +117,15 @@ object RoadNotesAlong {
     }
 
     /** The cameras within [CAMERA_NEAR_M] of the [line], with their km; one passed twice appears twice. */
-    fun cameras(line: List<LatLon>, cameras: List<SpeedCamera>, totalKm: Double? = null): List<CameraOnRide> {
+    fun cameras(line: List<LatLon>, cameras: List<SpeedCamera>, totalKm: Double? = null): List<CameraOnRide> =
+        cameras(RouteIndex.scaledTo(line, totalKm), cameras)
+
+    fun cameras(route: RouteIndex, cameras: List<SpeedCamera>): List<CameraOnRide> {
+        val line = route.line
         if (line.size < 2 || cameras.isEmpty()) return emptyList()
         val box = Box.of(line, marginM = 100.0)
-        val geo = FuelAlong.Geometry(line, totalKm)
-        val grid = FuelAlong.SegmentGrid(line)
+        val geo = route.geo
+        val grid = route.grid
         val out = ArrayList<CameraOnRide>()
         for (cam in cameras) {
             if (!box.contains(cam.point)) continue

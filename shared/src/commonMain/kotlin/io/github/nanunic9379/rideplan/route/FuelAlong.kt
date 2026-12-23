@@ -56,10 +56,14 @@ object FuelAlong {
      * A station passed twice (there and back) appears twice. [totalKm]: the ride length shown to
      * the rider (the computed route); the km along the line are scaled to match it.
      */
-    fun report(line: List<LatLon>, stations: List<FuelStation>, totalKm: Double? = null, nearKm: Double = NEAR_KM): FuelReport {
-        val geo = Geometry(line, totalKm)
-        if (line.size < 2) return FuelReport(emptyList(), geo.total)
-        val grid = SegmentGrid(line)
+    fun report(line: List<LatLon>, stations: List<FuelStation>, totalKm: Double? = null, nearKm: Double = NEAR_KM): FuelReport =
+        report(RouteIndex.scaledTo(line, totalKm), stations, nearKm)
+
+    /** As above on a [route]: with an unscaled [RouteIndex] the km compare with the rider's alongM / 1000. */
+    fun report(route: RouteIndex, stations: List<FuelStation>, nearKm: Double = NEAR_KM): FuelReport {
+        val geo = route.geo
+        if (route.line.size < 2) return FuelReport(emptyList(), geo.total)
+        val grid = route.grid
         val out = ArrayList<StationOnRide>()
         for (s in stations) {
             var lastKm = -1.0
@@ -112,6 +116,9 @@ object FuelAlong {
         private val cum = DoubleArray(line.size).also { c ->
             for (i in 1 until line.size) c[i] = c[i - 1] + distanceKm(line[i - 1], line[i])
         }
+        /** km from the start at vertex [i], scaled like [project]. */
+        fun cumKm(i: Int): Double = cum[i] * scale
+
         private val scale = if (totalKm != null && totalKm > 0 && line.size >= 2 && cum.last() > 0) totalKm / cum.last() else 1.0
         val total: Double = if (line.size >= 2) cum.last() * scale else (totalKm ?: 0.0)
 
