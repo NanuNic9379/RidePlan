@@ -200,7 +200,6 @@ import io.github.nanunic9379.rideplan.resources.nav_stop_number
 import io.github.nanunic9379.rideplan.personal.is24HourClock
 import io.github.nanunic9379.rideplan.personal.localMinutesOfDay
 import io.github.nanunic9379.rideplan.ride.rememberAllZtl
-import io.github.nanunic9379.rideplan.ride.rememberNotesOnRide
 import io.github.nanunic9379.rideplan.ride.ZtlZonesLayer
 import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.resources.nav_eta_plan
@@ -227,6 +226,8 @@ import io.github.nanunic9379.rideplan.route.FuelAlong
 import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.route.LowRangeWarning
 import io.github.nanunic9379.rideplan.route.FuelStation
+import io.github.nanunic9379.rideplan.route.RouteIndex
+import io.github.nanunic9379.rideplan.ride.rememberNotesOnRoute
 import io.github.nanunic9379.rideplan.route.TurnSign
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
@@ -441,7 +442,10 @@ fun NavigationScreen(
     val announcedHairpins = remember(navRide, hairpinWarnings) { mutableSetOf<Int>() }
     var stations by remember(navRide) { mutableStateOf<List<FuelStation>?>(null) }
     LaunchedEffect(navRide, fuelStations) { stations = runCatching { fuelStations?.invoke(navRide.line) }.getOrNull() }
-    val fuelReport = remember(stations, navRide) { stations?.let { FuelAlong.report(navRide.line, it, navRide.lengthKm) } }
+    // One distance convention for the whole screen (metres along the polyline, unscaled), built once per
+    // route: stations, cameras, ZTL, road conditions and the rider's alongM all compare with each other.
+    val routeIndex = remember(navRide.line) { RouteIndex(navRide.line) }
+    val fuelReport = remember(stations, routeIndex) { stations?.let { FuelAlong.report(routeIndex, it) } }
     val fuelStops = fuelReport?.stations
     SideEffect { session.fuelStations = fuelStops.orEmpty() }
     // The headset or intercom button (#227): only while this screen is navigating and voice commands are on.
@@ -453,7 +457,7 @@ fun NavigationScreen(
     // The next cheap fill-up (#743): the cheapest plan from where the rider is, replanned every 2 km
     // and when the range changes; only its next stop within reach, never spoken, dismissible.
     val fuelBike = defaultBike ?: bikes.firstOrNull()
-    val cheapView = io.github.nanunic9379.rideplan.ride.rememberCheapFuel(navRide, fuelBike, cheapFuel, fuelStations, stationPrices)
+    val cheapView = io.github.nanunic9379.rideplan.ride.rememberCheapFuel(navRide, fuelBike, cheapFuel, fuelStations, stationPrices, routeIndex)
     val cheapPricing = (cheapView as? io.github.nanunic9379.rideplan.ride.CheapFuelView.Ready)?.pricing
     val dismissedCheap = remember(navRide) { mutableStateListOf<Int>() }
     val cheapKmBucket = ((update?.alongM ?: 0.0) / 2000).toInt()
@@ -465,7 +469,7 @@ fun NavigationScreen(
         val range = FuelRange.fuelKm(fuelBike)
         val kmpl = fuelBike?.kmPerLitre
         value = if (pricing == null || along == null || left == null || range == null || kmpl == null) null
-        else withContext(Dispatchers.Default) { io.github.nanunic9379.rideplan.route.CheapFuel.from(pricing, navRide.lengthKm, along / 1000, left, range, kmpl) }
+        else withContext(Dispatchers.Default) { io.github.nanunic9379.rideplan.route.CheapFuel.from(pricing, routeIndex.lengthKm, along / 1000, left, range, kmpl) }
     }
     val cheapHint = (update?.alongM ?: 0.0).let { along ->
         io.github.nanunic9379.rideplan.route.CheapFuel.hint(cheapSuggestion, along / 1000, dismissedCheap.toSet())
@@ -511,16 +515,16 @@ fun NavigationScreen(
     }
     val line = session.ride.line
     // Positions measured without scaling, like [RouteLine]: they compare with the metres along the line.
-    val notes = rememberNotesOnRide(session.ride.line, totalKm = null, roadNotes)
+    val notes = rememberNotesOnRoute(routeIndex, roadNotes)
     val cameras = notes?.cameras.orEmpty()
     val ztl = notes?.ztl.orEmpty()
     val averageSpeed = notes?.averageSpeed.orEmpty().takeIf { averageSpeedWarnings }.orEmpty()
     // Reported road conditions on this route (#735), matched off the main thread like the hairpins.
     val reporter = roadConditions?.takeIf { roadConditionReports }
     val liveConditions = reporter?.live().orEmpty()
-    val conditionsAhead by produceState(emptyList<io.github.nanunic9379.rideplan.route.ConditionOnRide>(), line, liveConditions) {
+    val conditionsAhead by produceState(emptyList<io.github.nanunic9379.rideplan.route.ConditionOnRide>(), routeIndex, liveConditions) {
         value = if (liveConditions.isEmpty()) emptyList() else withContext(Dispatchers.Default) {
-            io.github.nanunic9379.rideplan.route.RoadConditionsAlong.match(line, liveConditions, nowMs())
+            io.github.nanunic9379.rideplan.route.RoadConditionsAlong.match(routeIndex, liveConditions, nowMs())
         }
     }
     val reportCapture = remember(reporter) { reporter?.let { ReportCapture(it) } }

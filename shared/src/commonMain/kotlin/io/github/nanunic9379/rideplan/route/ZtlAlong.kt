@@ -51,6 +51,8 @@ object ZtlAlong {
     private const val END_KM = 0.1
 
     /** The ZTL roads and zones the [line] goes through, in order along the ride. [totalKm]: as in [FuelAlong.report]. */
+    fun onRide(route: RouteIndex, zones: List<Ztl>): List<ZtlOnRide> = onRide(route.line, zones, route.scaledToKm)
+
     fun onRide(line: List<LatLon>, zones: List<Ztl>, totalKm: Double? = null): List<ZtlOnRide> {
         if (line.size < 2 || zones.isEmpty()) return emptyList()
         val dense = RoadNotesAlong.densify(line, STEP_M)

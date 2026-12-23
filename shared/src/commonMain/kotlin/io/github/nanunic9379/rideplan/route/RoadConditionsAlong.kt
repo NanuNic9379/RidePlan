@@ -49,12 +49,16 @@ object RoadConditionsAlong {
      * appears for each pass whose direction fits. [totalKm]: the route's length, to scale metres
      * like the surface data ([FuelAlong.report]).
      */
-    fun match(line: List<LatLon>, conditions: List<RoadCondition>, nowMs: Long, totalKm: Double? = null): List<ConditionOnRide> {
+    fun match(line: List<LatLon>, conditions: List<RoadCondition>, nowMs: Long, totalKm: Double? = null): List<ConditionOnRide> =
+        match(RouteIndex.scaledTo(line, totalKm), conditions, nowMs)
+
+    fun match(route: RouteIndex, conditions: List<RoadCondition>, nowMs: Long): List<ConditionOnRide> {
+        val line = route.line
         if (line.size < 2 || conditions.isEmpty()) return emptyList()
         val live = RoadCondition.liveAt(conditions, nowMs)
         if (live.isEmpty()) return emptyList()
-        val geo = FuelAlong.Geometry(line, totalKm)
-        val grid = FuelAlong.SegmentGrid(line)
+        val geo = route.geo
+        val grid = route.grid
         val box = bounds(line)
         val out = ArrayList<ConditionOnRide>()
         for (c in live) {

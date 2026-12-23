@@ -66,6 +66,7 @@ import io.github.nanunic9379.rideplan.route.FuelRange
 import io.github.nanunic9379.rideplan.route.FuelStation
 import io.github.nanunic9379.rideplan.route.PriceAge
 import io.github.nanunic9379.rideplan.route.PricedStation
+import io.github.nanunic9379.rideplan.route.RouteIndex
 import io.github.nanunic9379.rideplan.route.StationOnRide
 import io.github.nanunic9379.rideplan.route.StationPriceResult
 import io.github.nanunic9379.rideplan.route.priceDateText
@@ -110,9 +111,11 @@ internal fun rememberCheapFuel(
     enabled: Boolean,
     stations: (suspend (List<LatLon>) -> List<FuelStation>?)?,
     prices: (suspend (List<LatLon>) -> StationPriceResult?)?,
+    /** Navigation passes its unscaled index so the stations' km compare with the rider's alongM. */
+    route: RouteIndex? = null,
 ): CheapFuelView {
     val line = ride?.line.orEmpty()
-    val totalKm = ride?.lengthKm ?: 0.0
+    val totalKm = route?.lengthKm ?: ride?.lengthKm ?: 0.0
     val applies = enabled && ride != null && !ride.straightLines && stations != null && prices != null
     val range = FuelRange.fuelKm(bike)
     val kmPerLitre = bike?.kmPerLitre?.takeIf { bike.engine != Engine.ELECTRIC }
