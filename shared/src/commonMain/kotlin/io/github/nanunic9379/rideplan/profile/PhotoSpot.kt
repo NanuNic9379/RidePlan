@@ -142,9 +142,13 @@ fun ProfileData.visiblePhotoSpots(): List<PhotoSpot> = photoSpots.filter {
     it.enabled && if (it.effectiveKind == PhotoSpotKind.PHOTOGRAPHER) settings.photographerSpots else settings.photoSpots
 }
 
-/** Saving the first spot of a kind turns its layer on, so a new spot is never invisible (#607). */
+/**
+ * Saving a spot turns its layer on, so a spot the rider can see saved is never invisible (#607, #844): a new spot, an
+ * edit that moves it to the other kind, a spot switched on again, a followed one. A switched-off spot changes no layer.
+ */
 fun ProfileData.savePhotoSpotAndShow(spot: PhotoSpot): ProfileData {
     val saved = savePhotoSpot(spot)
+    if (!spot.enabled) return saved
     return if (spot.effectiveKind == PhotoSpotKind.PHOTOGRAPHER) saved.copy(settings = saved.settings.copy(photographerSpots = true))
     else saved.copy(settings = saved.settings.copy(photoSpots = true))
 }

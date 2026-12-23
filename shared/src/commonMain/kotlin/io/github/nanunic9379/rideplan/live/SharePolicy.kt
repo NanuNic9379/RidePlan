@@ -106,6 +106,24 @@ class ShareSchedule(private val precision: SharePrecision = SharePrecision.EXACT
         val last = lastSentMs
         val wait = RoomSharePolicy.intervalMs(SharePolicy.intervalMs(speedKmh, turn, connected, saver), precision)
         if (last != null && nowMs - last < wait) return null
+        return build(fix, nowMs, speedKmh, heading, motion)
+    }
+
+    /**
+     * The position to send right now for [fix], whatever the interval (#861: someone asked who is
+     * there), or null when the normal rules withhold it (private zone). Counts as a send.
+     */
+    fun now(fix: Fix, nowMs: Long, zones: List<PrivateZone>, motion: RideMotion = MotionThresholds.of(fix.speedMps)): LiveFix? {
+        if (!SharePolicy.allowed(fix.point, zones)) {
+            inPrivateZone = true
+            return null
+        }
+        inPrivateZone = false
+        val speedKmh = fix.speedMps?.takeIf { it.isFinite() && it >= 0 }?.times(3.6)
+        return build(fix, nowMs, speedKmh, fix.bearing?.takeIf { it.isFinite() }, motion)
+    }
+
+    private fun build(fix: Fix, nowMs: Long, speedKmh: Double?, heading: Double?, motion: RideMotion): LiveFix {
         lastSentMs = nowMs
         if (heading != null) lastHeading = heading
         return RoomSharePolicy.applyPrecision(

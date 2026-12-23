@@ -1,0 +1,170 @@
+package io.github.nanunic9379.rideplan.live
+
+import io.github.nanunic9379.rideplan.nav.Fix
+import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.PrivateZone
+import io.github.nanunic9379.rideplan.social.RideGroups
+import io.github.nanunic9379.rideplan.social.Secp256k1Verifier
+import io.github.nanunic9379.rideplan.social.SocialStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** #861: a member who starts listening asks "who is there?" and the members who are sharing answer at once. */
+class PresenceRequestTest {
+    private val relays = GroupSharingBothWaysTest.Relays()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    @AfterTest
+    fun tearDown() = scope.cancel()
+
+    private inner class Phone(val zones: List<PrivateZone> = emptyList()) {
+        var saved: String? = null
+        val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
+        @Volatile var now = 0L
+        val hub = LiveShareHub(relays, scope, clock = { now }, sendContext = Dispatchers.Default).apply {
+            source = LiveShareSource(
+                groupFor = { id -> groups.resolve(id) },
+                relays = { listOf("wss://one.example.org") },
+                zones = { zones },
+            )
+        }
+        val fix = Fix(LatLon(41.3, 16.3), 0, speedMps = 0.0, bearing = 0.0)
+
+        fun listen(groupId: String): Channel<List<FriendPosition>> {
+            val ch = Channel<List<FriendPosition>>(Channel.UNLIMITED)
+            scope.launch(start = CoroutineStart.UNDISPATCHED) { hub.positionsOf(groupId).collect { ch.send(it) } }
+            return ch
+        }
+    }
+
+    private fun join(a: Phone, name: String, b: Phone): Pair<String, String> {
+        val made = a.groups.create(name, "Gory")
+        val joined = b.groups.joinStandalone(made.groupKey, name, "Nico")
+        return made.groupId to joined.groupId
+    }
+
+    /** One position sent by [sender] before anybody listens: it is gone, as ephemeral events are. */
+    private suspend fun shareOnce(sender: Phone, groupId: String) {
+        assertTrue(sender.hub.startRoomSharing(groupId, "x", 3_600_000L, SharePrecision.EXACT))
+        sender.hub.onFix(sender.fix)
+        delay(300)
+    }
+
+    @Test
+    fun aNewListenerSeesTheSharingMemberAtOnce() = runBlocking {
+        val gory = Phone()
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        val heard = nico.listen(nicoId)
+        // No further fix from the sender: only the answer to the request can bring the position.
+        val list = withTimeout(5_000) { heard.receive() }
+        assertEquals(listOf("Gory"), list.map { it.nickname })
+    }
+
+    @Test
+    fun aMemberInAPrivateZoneDoesNotAnswer() = runBlocking {
+        val home = PrivateZone("h", "Home", 41.3, 16.3, 500)
+        val gory = Phone(zones = listOf(home))
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        val heard = nico.listen(nicoId)
+        delay(2_000)
+        assertNull(heard.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun answersAreLimitedToOneEveryTwentySeconds() = runBlocking {
+        val gory = Phone()
+        val a = Phone()
+        val b = Phone()
+        val made = gory.groups.create("Barletta", "Gory")
+        val ida = a.groups.joinStandalone(made.groupKey, "Barletta", "A").groupId
+        val idb = b.groups.joinStandalone(made.groupKey, "Barletta", "B").groupId
+        shareOnce(gory, made.groupId)
+        val heardA = a.listen(ida)
+        withTimeout(5_000) { heardA.receive() }
+        val heardB = b.listen(idb)
+        delay(1_500)
+        // B asked within the same 20 s: no second answer, so B has not heard the rider yet.
+        assertNull(heardB.tryReceive().getOrNull())
+        gory.now += 21_000
+        val c = Phone()
+        val idc = c.groups.joinStandalone(made.groupKey, "Barletta", "C").groupId
+        val heardC = c.listen(idc)
+        assertEquals(listOf("Gory"), withTimeout(5_000) { heardC.receive() }.map { it.nickname })
+    }
+
+    @Test
+    fun aSessionNeverAnswersItsOwnRequest() = runBlocking {
+        val gory = Phone()
+        val nico = Phone()
+        val (goryId, _) = join(gory, "Barletta", nico)
+        shareOnce(gory, goryId)
+        // The sender also listens (the map does): its own request must not trigger its own answer.
+        val own = gory.listen(goryId)
+        delay(1_500)
+        assertNull(own.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun nothingIsAnsweredWhenNotSharing() = runBlocking {
+        val gory = Phone()
+        val nico = Phone()
+        val (goryId, nicoId) = join(gory, "Barletta", nico)
+        gory.listen(goryId)
+        delay(300)
+        val heard = nico.listen(nicoId)
+        delay(1_500)
+        assertNull(heard.tryReceive().getOrNull())
+    }
+
+    @Test
+    fun theScheduleWithholdsAPositionInAPrivateZoneAndAppliesTheSamePrecision() {
+        val fix = Fix(LatLon(41.30004, 16.30004), 0, speedMps = 5.0, bearing = 90.0)
+        val zone = PrivateZone("h", "Home", 41.3, 16.3, 500)
+        assertNull(ShareSchedule().now(fix, 1_000, listOf(zone)))
+        val exact = assertNotNull(ShareSchedule(SharePrecision.EXACT).now(fix, 1_000, emptyList()))
+        assertEquals(41.30004, exact.lat, 1e-9)
+        val area = assertNotNull(ShareSchedule(SharePrecision.CITY).now(fix, 1_000, emptyList()))
+        assertFalse(area.lat == 41.30004 && area.lon == 16.30004)
+    }
+
+    @Test
+    fun theRequestIsReadOnlyByTheGroupAndUnknownKindsAreIgnoredByOldApps() {
+        val keys = LiveGroupKeys(ByteArray(32) { it.toByte() })
+        val other = LiveGroupKeys(ByteArray(32) { (it + 1).toByte() })
+        val key = ThrowawayKey()
+        val codec = PresenceRequestCodec(keys, key)
+        val event = codec.seal(1_000_000L)
+        assertTrue(codec.open(event, 1_000_000L, Secp256k1Verifier))
+        // Another group, or a request that is too old, is not an answer to give.
+        assertFalse(PresenceRequestCodec(other, key).open(event, 1_000_000L, Secp256k1Verifier))
+        assertFalse(codec.open(event, 1_000_000L + PresenceRequestCodec.MAX_AGE_SECONDS + 1, Secp256k1Verifier))
+        // A position codec does not take it for a position: older versions drop an unknown kind the same way.
+        assertNull(PositionCodec(keys, key, "x").open(event, 1_000_000L, ReplayGuard(), Secp256k1Verifier))
+    }
+
+    @Test
+    fun theTapOnABubbleZoomsPastTheMergeZoom() {
+        assertTrue(friendClusterTapZoom(5.0) > FRIEND_CLUSTER_MAX_ZOOM)
+        assertTrue(friendClusterTapZoom(17.0) > FRIEND_CLUSTER_MAX_ZOOM)
+        assertTrue(friendClusterTapZoom(18.4) <= 18.5)
+    }
+}

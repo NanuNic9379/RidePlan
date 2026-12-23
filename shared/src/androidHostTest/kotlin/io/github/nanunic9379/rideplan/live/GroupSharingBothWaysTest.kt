@@ -37,7 +37,7 @@ import kotlin.test.assertTrue
  */
 class GroupSharingBothWaysTest {
     /** Relays in memory that forward events to matching subscriptions, like real ones do with ephemeral events. */
-    private class Relays : RelayTransport {
+    internal class Relays : RelayTransport {
         private val lock = Any()
         private val conns = mutableListOf<Conn>()
 

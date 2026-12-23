@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.social
 
+import io.github.nanunic9379.rideplan.profile.savePhotoSpotAndShow
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -400,7 +401,7 @@ class NostrService(
             .mapNotNull(PhotoSpotEvent::parse)
             .firstOrNull() ?: return FollowPhotoSpotOutcome.NotFound
         val saved = spot.copy(sourceAddress = Nip19.naddr(address.copy(relays = relays.take(2))))
-        profile.update { it.savePhotoSpot(saved) }
+        profile.update { it.savePhotoSpotAndShow(saved) }
         return FollowPhotoSpotOutcome.Imported(saved)
     }
 

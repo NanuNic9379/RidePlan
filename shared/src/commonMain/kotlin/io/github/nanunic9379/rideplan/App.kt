@@ -713,8 +713,8 @@ private fun MapScreen(
     navigation: NavigationPlatform? = null,
     /** Explore with the bottom bar under the map: it already keeps clear of the system bar. */
     tabs: Boolean,
-    openPhotoUrl: ((String) -> Unit)? = null,
-    photoSpotPhotos: io.github.nanunic9379.rideplan.personal.PhotoSpotPhotos? = null,
+    openPhotoUrl: ((String) -> Unit)?,
+    photoSpotPhotos: io.github.nanunic9379.rideplan.personal.PhotoSpotPhotos?,
     resolveRideName: (suspend (List<LatLon>) -> String?)? = null,
     /** The app theme: the map uses it only when it cannot tell day from night. */
     appDark: Boolean = false,
@@ -827,6 +827,7 @@ private fun MapScreen(
     val showFuel = store?.data?.settings?.fuelStationsOnMap == true
     val offlineFuel = rememberOfflineFuel(if (showFuel) routeActions?.fuelStationsIn else null, centre)
     var fuelClusterTap by remember { mutableStateOf<LatLon?>(null) }
+    var friendClusterTap by remember { mutableStateOf<LatLon?>(null) }
     // Petrol prices of the stations of the active route (#743): chips on the map and a detail sheet.
     val cheapSettings = store?.data?.settings
     val cheapView = io.github.nanunic9379.rideplan.ride.rememberCheapFuel(
@@ -959,6 +960,7 @@ private fun MapScreen(
         if (friends != null || groupMembers.isNotEmpty()) {
             io.github.nanunic9379.rideplan.live.FriendMarkerLayers(
                 friends?.friends.orEmpty() + groupMembers.map { it.view }, detailed = friends != null,
+                cluster = true, onClusterTap = { friendClusterTap = it },
                 onTap = if (store?.data?.settings?.memberDetails != false) ({ id -> selectedMember = id }) else null,
             )
         }
@@ -985,6 +987,21 @@ private fun MapScreen(
             CameraAnimation.Ease(CameraAnimation.Ease.Standard) { duration = 600.milliseconds },
         )
         fuelClusterTap = null
+    }
+    // A tapped bubble of riders opens on them, past the zoom where they stop merging (#861).
+    LaunchedEffect(friendClusterTap) {
+        val at = friendClusterTap ?: return@LaunchedEffect
+        state.animateCamera(
+            CameraUpdate(
+                center = Position(latitude = at.lat, longitude = at.lon),
+                zoom = io.github.nanunic9379.rideplan.live.friendClusterTapZoom(state.cameraPosition.zoom),
+                bearing = state.cameraPosition.bearing,
+                pitch = state.cameraPosition.pitch,
+                padding = state.cameraPosition.padding,
+            ),
+            CameraAnimation.Ease(CameraAnimation.Ease.Standard) { duration = 600.milliseconds },
+        )
+        friendClusterTap = null
     }
     // The area on screen is remembered each time the map stops moving (not the world overview).
     LaunchedEffect(state, mapViews) {
