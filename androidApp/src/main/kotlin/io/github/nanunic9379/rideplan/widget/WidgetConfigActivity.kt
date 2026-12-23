@@ -442,10 +442,7 @@ private fun PreviewNode(node: WidgetNode, palette: WidgetPalette) {
             }
         }
         is WidgetNode.Header -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(WidgetStyle.LOGO_DP.dp)) {
-                androidx.compose.material3.Icon(painterResource(R.drawable.widget_logo_bg), null, Modifier.fillMaxSize(), tint = accent)
-                androidx.compose.material3.Icon(painterResource(R.drawable.widget_logo_fg), null, Modifier.fillMaxSize(), tint = onAccent)
-            }
+            androidx.compose.foundation.Image(painterResource(R.drawable.widget_app_icon), null, Modifier.size(WidgetStyle.LOGO_DP.dp))
             Spacer(Modifier.width(6.dp))
             WText(node.context, Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = text, fontSize = WidgetStyle.HEADER_SP.sp, fontWeight = FontWeight.Medium)
             if (node.locked) { PreviewIcon(WidgetIcon.LOCK, subtle, WidgetStyle.HEADER_ICON_DP); Spacer(Modifier.width(3.dp)) }

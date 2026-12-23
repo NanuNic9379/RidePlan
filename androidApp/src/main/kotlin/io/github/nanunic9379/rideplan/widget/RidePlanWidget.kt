@@ -122,10 +122,8 @@ class RidePlanWidget : GlanceAppWidget() {
                 }
             }
             is WidgetNode.Header -> Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = GlanceModifier.size(WidgetStyle.LOGO_DP.dp)) {
-                    Image(ImageProvider(R.drawable.widget_logo_bg), null, GlanceModifier.fillMaxSize(), colorFilter = ColorFilter.tint(palette.accent.glance()))
-                    Image(ImageProvider(R.drawable.widget_logo_fg), null, GlanceModifier.fillMaxSize(), colorFilter = ColorFilter.tint(palette.onAccent.glance()))
-                }
+                // The real launcher icon in its own colours, never a tinted symbol.
+                Image(ImageProvider(R.drawable.widget_app_icon), null, GlanceModifier.size(WidgetStyle.LOGO_DP.dp))
                 Spacer(GlanceModifier.width(6.dp))
                 Text(
                     node.context,
