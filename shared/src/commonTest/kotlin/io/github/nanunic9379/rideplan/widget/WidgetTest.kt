@@ -4,6 +4,7 @@ import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.MaintenanceRule
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
+import io.github.nanunic9379.rideplan.profile.ServiceLimit
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.profile.SavedStop
@@ -168,7 +169,7 @@ class WidgetTest {
         val bike = Bike(id = "b", name = "Secret name", odometerKm = 12_480, maintenance = listOf(MaintenanceRule(MaintenanceTask.ENGINE_OIL, everyKm = 6000, lastKm = 6_000)))
         val s = summary(data(bikes = listOf(bike)))
         assertEquals(WidgetValue.Distance(12_480.0, estimate = true), WidgetValues.valueOf(WidgetSlot.BIKE_ODOMETER, s, today))
-        assertEquals(WidgetValue.Distance(-480.0, estimate = true), WidgetValues.valueOf(WidgetSlot.NEXT_SERVICE, s, today))
+        assertEquals(WidgetValue.Service(MaintenanceTask.ENGINE_OIL, ServiceLimit.Km(-480)), WidgetValues.valueOf(WidgetSlot.NEXT_SERVICE, s, today))
         // The bike name is the rider's own label for the garage: the one new text of #695.
         assertEquals("Secret name", s.bike!!.name)
         val none = summary(data())

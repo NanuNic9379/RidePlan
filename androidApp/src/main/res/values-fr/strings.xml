@@ -239,4 +239,36 @@
     <string name="widget_empty_estimate_spoken">pas encore connu</string>
     <string name="update_notification_title_beta">RidePlan bêta %1$s</string>
     <string name="update_notification_text_beta">Touchez Télécharger pour obtenir la nouvelle bêta.</string>
+    <string name="widget_svc_overdue">En retard</string>
+    <string name="widget_svc_today">À faire aujourd’hui</string>
+    <string name="widget_svc_km_left">dans %1$s</string>
+    <string name="widget_svc_km_ago">il y a %1$s</string>
+    <plurals name="widget_svc_days_left">
+        <item quantity="one">dans %1$d jour</item>
+        <item quantity="many">dans %1$d jours</item>
+        <item quantity="other">dans %1$d jours</item>
+    </plurals>
+    <plurals name="widget_svc_days_ago">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="many">il y a %1$d jours</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
+    <string name="widget_task_chain_lube">Lubrifier la chaîne</string>
+    <string name="widget_task_chain_tension">Vérifier la tension de chaîne</string>
+    <string name="widget_task_shaft_oil">Remplacer l’huile du cardan</string>
+    <string name="widget_task_belt_check">Vérifier la courroie</string>
+    <string name="widget_task_engine_oil">Huile moteur</string>
+    <string name="widget_task_tires">Changement des pneus</string>
+    <string name="widget_task_brake_pads">Vérifier les plaquettes de frein</string>
+    <string name="widget_task_brake_fluid">Liquide de frein</string>
+    <string name="widget_task_coolant">Liquide de refroidissement</string>
+    <string name="widget_task_general">Révision générale</string>
+    <string name="widget_task_spark_plugs">Bougies</string>
+    <string name="widget_task_air_filter">Filtre à air</string>
+    <string name="widget_task_valves">Jeu aux soupapes</string>
+    <string name="widget_task_fork_oil">Huile de fourche</string>
+    <string name="widget_task_battery">Batterie</string>
+    <string name="widget_task_inspection">Contrôle technique</string>
+    <string name="widget_task_insurance">Assurance</string>
+    <string name="widget_task_road_tax">Taxe routière</string>
 </resources>

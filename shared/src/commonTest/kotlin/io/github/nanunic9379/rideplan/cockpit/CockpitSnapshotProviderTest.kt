@@ -12,6 +12,8 @@ import io.github.nanunic9379.rideplan.profile.BatterySaverMode
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.MaintenanceRule
 import io.github.nanunic9379.rideplan.profile.MaintenanceTask
+import io.github.nanunic9379.rideplan.profile.ReminderLevel
+import io.github.nanunic9379.rideplan.profile.ServiceLimit
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -132,7 +134,7 @@ class CockpitSnapshotProviderTest {
         assertEquals(12_500, s.odometerKm.value)
         assertTrue(s.odometerKm.estimated)
         // Oil in 3500 km, tyres in -2500 (overdue): the nearest is the overdue one.
-        assertEquals(MaintenanceInfo(MaintenanceTask.TIRES, -2500), s.nextMaintenance.value)
+        assertEquals(MaintenanceInfo(MaintenanceTask.TIRES, -2500, null, ReminderLevel.DUE, ServiceLimit.Km(-2500)), s.nextMaintenance.value)
         val none = build(bike = Bike("b", "New"))
         assertEquals(CockpitState.UNAVAILABLE, none.odometerKm.state)
         assertEquals(CockpitState.UNAVAILABLE, none.nextMaintenance.state)

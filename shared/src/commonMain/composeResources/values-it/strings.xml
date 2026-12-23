@@ -3346,4 +3346,21 @@
     <string name="update_last_checked_date">Ultimo controllo il %1$s, %2$s</string>
     <string name="update_details">Dettagli tecnici</string>
     <string name="update_installed_stable">Installata: %1$s · Stabile</string>
+    <string name="maintenance_insurance">Assicurazione</string>
+    <string name="maintenance_road_tax">Bollo</string>
+    <string name="maint_job_insurance">Assicurazione</string>
+    <string name="maint_job_road_tax">Bollo</string>
+    <string name="maint_act_renewed">Rinnovo</string>
+    <string name="mnt_date_only_note">Questa voce conta solo i mesi: parte da oggi e si sposta in avanti quando la segni come fatta.</string>
+    <plurals name="mnt_days_ago">
+        <item quantity="one">da %1$d giorno</item>
+        <item quantity="other">da %1$d giorni</item>
+    </plurals>
+    <string name="mnt_km_ago">da %1$s</string>
+    <string name="ride_maint_line">%1$s %2$s</string>
+    <string name="ride_maint_today">%1$s: scade oggi</string>
+    <string name="ride_maint_overdue">Scaduto: %1$s, %2$s</string>
+    <string name="ride_maint_title">Promemoria manutenzione sul Ride Display</string>
+    <string name="ride_maint_note">Una riga prima di partire e all’arrivo, solo per una voce scaduta o in arrivo. Mai mentre guidi, mai a voce.</string>
+    <string name="whats_new_882_maintenance_by_date">Assicurazione e bollo si possono seguire nella lista manutenzione, a data. Il widget mostra quanti giorni o km mancano al prossimo tagliando e di quanto è in ritardo se è scaduto. Il Ride Display te lo dice prima di partire e all’arrivo, mai mentre guidi: puoi spegnerlo nelle Impostazioni.</string>
 </resources>

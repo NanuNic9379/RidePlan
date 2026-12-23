@@ -239,4 +239,34 @@
     <string name="widget_empty_estimate_spoken">non ancora noto</string>
     <string name="update_notification_title_beta">RidePlan beta %1$s</string>
     <string name="update_notification_text_beta">Tocca Scarica per ottenere la nuova beta.</string>
+    <string name="widget_svc_overdue">Scaduto</string>
+    <string name="widget_svc_today">Scade oggi</string>
+    <string name="widget_svc_km_left">tra %1$s</string>
+    <string name="widget_svc_km_ago">da %1$s</string>
+    <plurals name="widget_svc_days_left">
+        <item quantity="one">tra %1$d giorno</item>
+        <item quantity="other">tra %1$d giorni</item>
+    </plurals>
+    <plurals name="widget_svc_days_ago">
+        <item quantity="one">da %1$d giorno</item>
+        <item quantity="other">da %1$d giorni</item>
+    </plurals>
+    <string name="widget_task_chain_lube">Lubrifica catena</string>
+    <string name="widget_task_chain_tension">Controlla tensione catena</string>
+    <string name="widget_task_shaft_oil">Cambia olio cardano</string>
+    <string name="widget_task_belt_check">Controlla cinghia</string>
+    <string name="widget_task_engine_oil">Olio motore</string>
+    <string name="widget_task_tires">Cambio pneumatici</string>
+    <string name="widget_task_brake_pads">Controlla pastiglie freno</string>
+    <string name="widget_task_brake_fluid">Liquido freni</string>
+    <string name="widget_task_coolant">Liquido refrigerante</string>
+    <string name="widget_task_general">Tagliando generale</string>
+    <string name="widget_task_spark_plugs">Candele</string>
+    <string name="widget_task_air_filter">Filtro aria</string>
+    <string name="widget_task_valves">Gioco valvole</string>
+    <string name="widget_task_fork_oil">Olio forcella</string>
+    <string name="widget_task_battery">Batteria</string>
+    <string name="widget_task_inspection">Revisione</string>
+    <string name="widget_task_insurance">Assicurazione</string>
+    <string name="widget_task_road_tax">Bollo</string>
 </resources>

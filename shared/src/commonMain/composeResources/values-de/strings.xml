@@ -3346,4 +3346,21 @@
     <string name="update_last_checked_date">Zuletzt geprüft am %1$s, %2$s</string>
     <string name="update_details">Technische Details</string>
     <string name="update_installed_stable">Installiert: %1$s · Stabil</string>
+    <string name="maintenance_insurance">Versicherung</string>
+    <string name="maintenance_road_tax">Kfz-Steuer</string>
+    <string name="maint_job_insurance">Versicherung</string>
+    <string name="maint_job_road_tax">Kfz-Steuer</string>
+    <string name="maint_act_renewed">Erneuert</string>
+    <string name="mnt_date_only_note">Dieser Punkt zählt nur Monate: Er beginnt heute und rückt weiter, wenn du ihn als erledigt markierst.</string>
+    <plurals name="mnt_days_ago">
+        <item quantity="one">vor %1$d Tag</item>
+        <item quantity="other">vor %1$d Tagen</item>
+    </plurals>
+    <string name="mnt_km_ago">vor %1$s</string>
+    <string name="ride_maint_line">%1$s %2$s</string>
+    <string name="ride_maint_today">%1$s: heute fällig</string>
+    <string name="ride_maint_overdue">Überfällig: %1$s, %2$s</string>
+    <string name="ride_maint_title">Wartungshinweise im Ride Display</string>
+    <string name="ride_maint_note">Eine Zeile vor der Fahrt und bei der Ankunft, nur für einen überfälligen oder bald fälligen Punkt. Nie während der Fahrt, nie gesprochen.</string>
+    <string name="whats_new_882_maintenance_by_date">Versicherung und Kfz-Steuer lassen sich jetzt in der Wartungsliste nach Datum verfolgen. Das Widget zeigt, wie viele Tage oder km bis zum nächsten Service bleiben und wie spät er ist, wenn er überfällig ist. Das Ride Display sagt es vor der Fahrt und bei der Ankunft, nie während der Fahrt: in den Einstellungen kannst du es abschalten.</string>
 </resources>

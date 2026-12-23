@@ -163,6 +163,8 @@ import io.github.nanunic9379.rideplan.resources.maintenance_valves
 import io.github.nanunic9379.rideplan.resources.maintenance_fork_oil
 import io.github.nanunic9379.rideplan.resources.maintenance_battery
 import io.github.nanunic9379.rideplan.resources.maintenance_inspection
+import io.github.nanunic9379.rideplan.resources.maintenance_insurance
+import io.github.nanunic9379.rideplan.resources.maintenance_road_tax
 import io.github.nanunic9379.rideplan.resources.maintenance_hint
 import io.github.nanunic9379.rideplan.resources.maintenance_km_interval
 import io.github.nanunic9379.rideplan.resources.maintenance_last
@@ -971,4 +973,6 @@ internal fun maintenanceTaskName(task: MaintenanceTask): String = stringResource
     MaintenanceTask.FORK_OIL -> Res.string.maintenance_fork_oil
     MaintenanceTask.BATTERY -> Res.string.maintenance_battery
     MaintenanceTask.INSPECTION -> Res.string.maintenance_inspection
+    MaintenanceTask.INSURANCE -> Res.string.maintenance_insurance
+    MaintenanceTask.ROAD_TAX -> Res.string.maintenance_road_tax
 })

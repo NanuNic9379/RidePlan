@@ -3,6 +3,7 @@ package io.github.nanunic9379.rideplan.widget
 import androidx.annotation.DrawableRes
 import io.github.nanunic9379.rideplan.R
 import io.github.nanunic9379.rideplan.profile.PlaceIcon
+import io.github.nanunic9379.rideplan.profile.ServiceLimit
 
 /** How a piece of text is drawn: the same in the real widget and in the preview of the set-up screen. */
 enum class WidgetRole { HERO, TITLE, COMPACT, VALUE, SMALL, LABEL, NOTE }
@@ -107,7 +108,7 @@ sealed interface WidgetNode {
     data class AddTile(val label: String, val compact: Boolean = false, val heightDp: Int? = null) : WidgetNode
 
     /** A label on the left and its value on the right: the 2x2 widget is too narrow for two columns. */
-    data class Line(val icon: WidgetIcon?, val label: String, val value: String, val muted: Boolean, val description: String? = null) : WidgetNode
+    data class Line(val icon: WidgetIcon?, val label: String, val value: String, val muted: Boolean, val description: String? = null, val warn: Boolean = false) : WidgetNode
 
     /**
      * A saved place as a tile (#755): [chip] draws the icon and the name side by side in a pill, otherwise the icon sits above
@@ -226,15 +227,21 @@ object WidgetModels {
             // Wider sizes keep the full label unless it is long (German "Kilometerstand"); a hero value has room for any.
             val hero = index == 0 && (size == WidgetSize.S4X2 || tall) && preset != WidgetPreset.START && preset != WidgetPreset.CUSTOM
             val full = text.label(slot)
-            val label = if (size == WidgetSize.S2X2 || (!hero && size != WidgetSize.S2X1 && full.length > 12)) text.label(slot, short = true) else full
+            val service = value as? WidgetValue.Service
+            val label = when {
+                // The next service names its item (and says "Overdue" in words): the wrench icon says it is the service.
+                service != null -> text.serviceLabel(service)
+                size == WidgetSize.S2X2 || (!hero && size != WidgetSize.S2X1 && full.length > 12) -> text.label(slot, short = true)
+                else -> full
+            }
             WidgetCell(
-                label = if (estimate && size == WidgetSize.S2X1) context.getString(R.string.widget_label_est, label) else label,
+                label = if (estimate && size == WidgetSize.S2X1 && service == null) context.getString(R.string.widget_label_est, label) else label,
                 value = text.value(slot, value, today, hidden, short = size != WidgetSize.S2X1),
                 muted = value is WidgetValue.Empty,
                 estimate = estimate,
                 icon = iconOf(slot),
                 bar = (value as? WidgetValue.FuelLeft)?.let { if (hidden) 0f else it.fraction.toFloat() },
-                warn = (value as? WidgetValue.FuelLeft)?.reserve == true,
+                warn = !hidden && ((value as? WidgetValue.FuelLeft)?.reserve == true || service?.overdue == true),
                 reason = (value as? WidgetValue.Empty)?.reason,
             )
         }
@@ -339,6 +346,7 @@ object WidgetModels {
     private fun isEstimate(value: WidgetValue): Boolean = when (value) {
         is WidgetValue.Distance -> value.estimate
         is WidgetValue.FuelLeft -> true
+        is WidgetValue.Service -> value.limit is ServiceLimit.Km
         is WidgetValue.Litres -> value.estimate
         is WidgetValue.Cost -> true
         else -> false
@@ -433,7 +441,7 @@ object WidgetModels {
     private fun lineNode(cell: WidgetCell): WidgetNode = when {
         cell.place != null || cell.addPlace -> cellNode(cell, chip = WidgetStyle.PLACE_CHIP_2X2_DP)
         cell.add -> WidgetNode.AddTile(cell.label, compact = true)
-        else -> WidgetNode.Line(cell.icon, cell.label, cell.value, cell.muted, cell.description)
+        else -> WidgetNode.Line(cell.icon, cell.label, cell.value, cell.muted, cell.description, cell.warn)
     }
 
     private fun placeNode(cell: PlaceCell, chip: Boolean, heightDp: Int): WidgetNode =

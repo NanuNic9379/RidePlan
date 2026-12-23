@@ -239,4 +239,36 @@
     <string name="widget_empty_estimate_spoken">aún no se sabe</string>
     <string name="update_notification_title_beta">RidePlan beta %1$s</string>
     <string name="update_notification_text_beta">Toca Descargar para obtener la nueva beta.</string>
+    <string name="widget_svc_overdue">Vencido</string>
+    <string name="widget_svc_today">Vence hoy</string>
+    <string name="widget_svc_km_left">en %1$s</string>
+    <string name="widget_svc_km_ago">hace %1$s</string>
+    <plurals name="widget_svc_days_left">
+        <item quantity="one">en %1$d día</item>
+        <item quantity="many">en %1$d días</item>
+        <item quantity="other">en %1$d días</item>
+    </plurals>
+    <plurals name="widget_svc_days_ago">
+        <item quantity="one">hace %1$d día</item>
+        <item quantity="many">hace %1$d días</item>
+        <item quantity="other">hace %1$d días</item>
+    </plurals>
+    <string name="widget_task_chain_lube">Lubricar cadena</string>
+    <string name="widget_task_chain_tension">Revisar tensión de la cadena</string>
+    <string name="widget_task_shaft_oil">Cambiar aceite del cardán</string>
+    <string name="widget_task_belt_check">Revisar correa</string>
+    <string name="widget_task_engine_oil">Aceite del motor</string>
+    <string name="widget_task_tires">Cambio de neumáticos</string>
+    <string name="widget_task_brake_pads">Revisar pastillas de freno</string>
+    <string name="widget_task_brake_fluid">Líquido de frenos</string>
+    <string name="widget_task_coolant">Refrigerante</string>
+    <string name="widget_task_general">Revisión general</string>
+    <string name="widget_task_spark_plugs">Bujías</string>
+    <string name="widget_task_air_filter">Filtro de aire</string>
+    <string name="widget_task_valves">Holgura de válvulas</string>
+    <string name="widget_task_fork_oil">Aceite de horquilla</string>
+    <string name="widget_task_battery">Batería</string>
+    <string name="widget_task_inspection">Inspección técnica</string>
+    <string name="widget_task_insurance">Seguro</string>
+    <string name="widget_task_road_tax">Impuesto de circulación</string>
 </resources>

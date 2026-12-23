@@ -212,7 +212,7 @@ class RidePlanWidget : GlanceAppWidget() {
                 // The value keeps its width; the (short) label is the one that gives way (#748).
                 Text(node.label, maxLines = 1, modifier = GlanceModifier.defaultWeight(), style = TextStyle(color = palette.subtle.glance(), fontSize = WidgetStyle.size(WidgetRole.LABEL, false).sp, fontWeight = FontWeight.Medium))
                 Spacer(GlanceModifier.width(4.dp))
-                Text(node.value, maxLines = 1, style = TextStyle(color = if (node.muted) palette.subtle.glance() else palette.text.glance(), fontSize = (if (node.muted) 12 else WidgetStyle.LINE_SP).sp, fontWeight = FontWeight.Bold))
+                Text(node.value, maxLines = 1, style = TextStyle(color = if (node.warn) palette.warn.glance() else if (node.muted) palette.subtle.glance() else palette.text.glance(), fontSize = (if (node.muted) 12 else WidgetStyle.LINE_SP).sp, fontWeight = FontWeight.Bold))
             }
             is WidgetNode.Col -> Column(modifier = if (node.fill) GlanceModifier.fillMaxSize() else GlanceModifier.fillMaxWidth()) {
                 // On a tall widget the flex items share the free height, so the content fills the widget.

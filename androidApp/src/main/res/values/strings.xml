@@ -240,4 +240,34 @@
     <string name="widget_empty_estimate_spoken">not known yet</string>
     <string name="update_notification_title_beta">RidePlan beta %1$s</string>
     <string name="update_notification_text_beta">Tap Download to get the new beta.</string>
+    <string name="widget_svc_overdue">Overdue</string>
+    <string name="widget_svc_today">Due today</string>
+    <string name="widget_svc_km_left">in %1$s</string>
+    <string name="widget_svc_km_ago">%1$s ago</string>
+    <plurals name="widget_svc_days_left">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
+    </plurals>
+    <plurals name="widget_svc_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <string name="widget_task_chain_lube">Lubricate chain</string>
+    <string name="widget_task_chain_tension">Check chain tension</string>
+    <string name="widget_task_shaft_oil">Change shaft oil</string>
+    <string name="widget_task_belt_check">Inspect belt</string>
+    <string name="widget_task_engine_oil">Engine oil</string>
+    <string name="widget_task_tires">Change tires</string>
+    <string name="widget_task_brake_pads">Inspect brake pads</string>
+    <string name="widget_task_brake_fluid">Brake fluid</string>
+    <string name="widget_task_coolant">Coolant</string>
+    <string name="widget_task_general">General service</string>
+    <string name="widget_task_spark_plugs">Spark plugs</string>
+    <string name="widget_task_air_filter">Air filter</string>
+    <string name="widget_task_valves">Valve clearance</string>
+    <string name="widget_task_fork_oil">Fork oil</string>
+    <string name="widget_task_battery">Battery</string>
+    <string name="widget_task_inspection">Inspection</string>
+    <string name="widget_task_insurance">Insurance</string>
+    <string name="widget_task_road_tax">Road tax</string>
 </resources>

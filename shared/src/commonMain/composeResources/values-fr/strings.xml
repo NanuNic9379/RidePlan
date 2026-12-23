@@ -3364,4 +3364,22 @@
     <string name="update_last_checked_date">Dernière vérification le %1$s, %2$s</string>
     <string name="update_details">Détails techniques</string>
     <string name="update_installed_stable">Installée : %1$s · Stable</string>
+    <string name="maintenance_insurance">Assurance</string>
+    <string name="maintenance_road_tax">Taxe routière</string>
+    <string name="maint_job_insurance">Assurance</string>
+    <string name="maint_job_road_tax">Taxe routière</string>
+    <string name="maint_act_renewed">Renouvelée</string>
+    <string name="mnt_date_only_note">Cet élément ne compte que les mois : il démarre aujourd’hui et avance quand tu le marques comme fait.</string>
+    <plurals name="mnt_days_ago">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="many">il y a %1$d jours</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
+    <string name="mnt_km_ago">il y a %1$s</string>
+    <string name="ride_maint_line">%1$s %2$s</string>
+    <string name="ride_maint_today">%1$s : à faire aujourd’hui</string>
+    <string name="ride_maint_overdue">En retard : %1$s, %2$s</string>
+    <string name="ride_maint_title">Rappels d’entretien sur le Ride Display</string>
+    <string name="ride_maint_note">Une ligne avant de partir et à l’arrivée, seulement pour un élément en retard ou bientôt dû. Jamais en roulant, jamais à voix haute.</string>
+    <string name="whats_new_882_maintenance_by_date">L’assurance et la taxe routière peuvent maintenant être suivies dans la liste d’entretien, par date. Le widget montre combien de jours ou de km restent avant le prochain entretien, et le retard s’il est dépassé. Le Ride Display te le dit avant de partir et à l’arrivée, jamais en roulant : tu peux le couper dans les Réglages.</string>
 </resources>

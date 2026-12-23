@@ -12,6 +12,8 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_group_link
 import io.github.nanunic9379.rideplan.resources.settings_syn_group_link_ask
 import io.github.nanunic9379.rideplan.resources.average_speed_warning_note
 import io.github.nanunic9379.rideplan.resources.road_reports_title
+import io.github.nanunic9379.rideplan.resources.ride_maint_note
+import io.github.nanunic9379.rideplan.resources.ride_maint_title
 import io.github.nanunic9379.rideplan.resources.road_reports_note
 import io.github.nanunic9379.rideplan.resources.road_reports_voice_title
 import io.github.nanunic9379.rideplan.resources.road_reports_voice_note
@@ -250,6 +252,10 @@ object SettingEntries {
     val RideDisplay = SettingEntry(
         "ride_display", SettingsSection.RIDING, Res.string.ride_display_title, Res.string.ride_display_note, Res.string.settings_syn_ride_display,
     )
+    val RideMaintenance = SettingEntry(
+        "ride_maintenance", SettingsSection.RIDING, Res.string.ride_maint_title, Res.string.ride_maint_note,
+        toggle = switchOf({ it.maintenanceOnRideDisplay }) { copy(maintenanceOnRideDisplay = it) },
+    )
     val RideLayouts = SettingEntry(
         "ride_layouts", SettingsSection.RIDING, Res.string.ride_layout_title, Res.string.ride_layout_entry_note, Res.string.ride_layout_syn,
         page = Dest.RideLayouts,
@@ -382,7 +388,7 @@ object SettingEntries {
     val Moderation = SettingEntry("moderation", SettingsSection.PEOPLE, Res.string.moderation_title, null, Res.string.settings_syn_moderation, page = Dest.Moderation) { it?.nostr != null }
 
     val all: List<SettingEntry> = listOf(
-        AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideLayouts, Pip, Voice, NowPlaying,
+        AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
         Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,

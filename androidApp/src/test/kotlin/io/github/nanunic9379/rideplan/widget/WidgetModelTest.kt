@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.widget
 
 import android.content.Context
+import io.github.nanunic9379.rideplan.profile.MaintenanceTask
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -150,7 +151,50 @@ class WidgetModelTest {
         val shown = all(build(WidgetConfig.of(WidgetPreset.LAST_RIDE), sample))
         assertTrue(shown.toString(), shown.containsAll(listOf("86.2 km", "2\u00A0h 05", "212\u00A0km")))
         val bike = all(build(WidgetConfig.of(WidgetPreset.BIKE), sample))
-        assertTrue(bike.toString(), bike.containsAll(listOf("~12480\u00A0km", "~520\u00A0km")))
+        assertTrue(bike.toString(), bike.containsAll(listOf("~12480\u00A0km", "in 520\u00A0km")))
+    }
+
+    private fun nextService(bike: WidgetBike, size: WidgetSize = WidgetSize.S4X2): WidgetNode.Cell {
+        val model = build(WidgetConfig(preset = "custom", slots = listOf("next_service")), sample.copy(bike = bike), size = size)
+        return cells(model.root).filterIsInstance<WidgetNode.Cell>().single()
+    }
+
+    private fun serviceBike(days: Int? = null, km: Int? = null, task: MaintenanceTask? = MaintenanceTask.INSPECTION) =
+        sample.bike!!.copy(serviceKmLeft = km, serviceDaysLeft = days, serviceTask = task)
+
+    @Test
+    fun `the next service names the item and the days or km left`() {
+        val km = nextService(serviceBike(km = 1_760, task = MaintenanceTask.ENGINE_OIL))
+        assertEquals("Engine oil", km.label)
+        assertEquals("in 1760\u00A0km", km.value)
+        assertFalse(km.warn)
+        val days = nextService(serviceBike(days = 12))
+        assertEquals("Inspection", days.label)
+        assertEquals("in 12 days", days.value)
+        assertEquals("in 1 day", nextService(serviceBike(days = 1)).value)
+        assertEquals("Due today", nextService(serviceBike(days = 0, task = MaintenanceTask.ROAD_TAX)).value)
+    }
+
+    @Test
+    fun `an overdue service says Overdue in words and is also red`() {
+        val days = nextService(serviceBike(days = -3, task = MaintenanceTask.INSURANCE))
+        assertEquals("Overdue · Insurance", days.label)
+        assertEquals("3 days ago", days.value)
+        assertTrue(days.warn)
+        val km = nextService(serviceBike(km = -200, task = MaintenanceTask.CHAIN_LUBE))
+        assertEquals("200\u00A0km ago", km.value)
+        assertTrue(km.label.startsWith("Overdue"))
+        assertTrue(km.warn)
+        // Hidden figures never leave a red blank.
+        val hidden = cells(WidgetModels.build(WidgetText(context, false), context, WidgetConfig(preset = "custom", slots = listOf("next_service"), hideSensitive = true), sample.copy(bike = serviceBike(days = -3)), true, WidgetSize.S4X2, today).root).filterIsInstance<WidgetNode.Cell>().single()
+        assertFalse(hidden.warn)
+    }
+
+    @Test
+    fun `no service plan is only for a bike with no items`() {
+        val none = nextService(serviceBike(task = null))
+        assertEquals("–", none.value)
+        assertEquals("Next service: No service plan", none.description)
     }
 
     @Test
@@ -242,7 +286,7 @@ class WidgetModelTest {
 
     @Test
     fun `a filled slot keeps the widget and the empty ones become dashes`() {
-        val noPlan = sample.copy(bike = sample.bike!!.copy(serviceKmLeft = null))
+        val noPlan = sample.copy(bike = sample.bike!!.copy(serviceKmLeft = null, serviceTask = null))
         val model = build(WidgetConfig.of(WidgetPreset.BIKE), noPlan)
         val service = cells(model.root).filterIsInstance<WidgetNode.Cell>().single { it.label == "Next service" }
         assertEquals("–", service.value)
@@ -257,7 +301,7 @@ class WidgetModelTest {
 
     @Test
     fun `a dash on the 2x2 keeps its reason too`() {
-        val noPlan = sample.copy(bike = sample.bike!!.copy(serviceKmLeft = null))
+        val noPlan = sample.copy(bike = sample.bike!!.copy(serviceKmLeft = null, serviceTask = null))
         val line = cells(build(WidgetConfig.of(WidgetPreset.BIKE), noPlan, size = WidgetSize.S2X2).root).filterIsInstance<WidgetNode.Line>().single { it.value == "–" }
         assertTrue(line.description!!.endsWith("No service plan"))
     }
