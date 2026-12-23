@@ -18,7 +18,7 @@ import world_areas  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 AREAS = os.path.join(HERE, "routing-areas.json")
 G = "https://download.geofabrik.de/"
-CONTINENTS = {"world-na": 17, "world-sa": 6, "world-af": 6, "world-as": 25, "world-oc": 5}
+CONTINENTS = {"world-na": 17, "world-sa": 8, "world-af": 6, "world-as": 25, "world-oc": 5}
 
 # Places every world area together must cover (lon, lat): capitals, big cities, border towns, islands.
 PROBES = {
@@ -183,7 +183,7 @@ class WorldCatalogueTest(unittest.TestCase):
         outlines = area_geometry.load_outlines(AREAS)
         for name, area_id in {"Anchorage": "us-alaska-hawaii", "Chicago": "us-great-lakes", "Houston": "us-south-central",
                               "Toronto": "ca-central", "Mexico City": "mexico", "Sao Paulo": "br-southeast",
-                              "Buenos Aires": "sa-south", "Lagos": "af-west", "Cape Town": "af-south",
+                              "Buenos Aires": "sa-argentina", "Lagos": "af-west", "Cape Town": "af-south",
                               "Moscow": None, "Novosibirsk": "ru-siberia", "Delhi": "in-north", "Beijing": "cn-north",
                               "Tokyo": "japan", "Jakarta": "id-java", "Sydney": "au-east", "Auckland": "nz"}.items():
             if area_id:
@@ -223,7 +223,7 @@ class NothingBuildsByItselfTest(unittest.TestCase):
         self.assertEqual(self.world, set(select(self.areas, "world")))
         self.assertEqual(["us-pnw"], select(self.areas, "us-pnw"))
         self.assertEqual(17, len(select(self.areas, "world-na")))
-        self.assertEqual(6, len(select(self.areas, "world-sa")))
+        self.assertEqual(8, len(select(self.areas, "world-sa")))
         self.assertEqual(10, len(select(self.areas, "world-us")))
         self.assertEqual(set(select(self.areas, "world-sa")) | {"alps"}, set(select(self.areas, "world-sa,alps")))
         self.assertEqual(self.world, set(select(self.areas, "world-na,world-sa,world-af,world-as,world-oc")))
@@ -234,7 +234,7 @@ class NothingBuildsByItselfTest(unittest.TestCase):
         self.assertEqual(sorted(sizes, reverse=True), sizes)
 
     def test_the_matrix_of_a_whole_continent_fits_a_workflow_run(self):
-        # 256 jobs per matrix: the whole world in one dispatch is 59.
+        # 256 jobs per matrix: the whole world in one dispatch is 61.
         self.assertLessEqual(len(routing_areas.select(self.areas, "world")), 256)
 
 
@@ -297,7 +297,7 @@ class OverlapTest(unittest.TestCase):
     def test_the_land_borders_a_ride_crosses_often_overlap_without_an_exception(self):
         for pair in ["ca-central/us-great-lakes", "ca-west/us-pnw", "ca-east/us-northeast", "mexico/us-south-central",
                   "mexico/us-california", "us-great-lakes/us-plains", "us-mid-atlantic/us-southeast",
-                  "us-northeast/us-mid-atlantic", "br-south/sa-south", "in-north/pakistan-afghan", "in-east/in-south",
+                  "us-northeast/us-mid-atlantic", "br-south/sa-argentina", "in-north/pakistan-afghan", "in-east/in-south",
                   "af-east/af-south", "af-west/af-central", "cn-north/ru-far-east", "central-asia/ru-urals",
                   "au-east/au-west", "iran/tr", "caucasus/iran", "levant-iraq/tr", "af-maghreb/iberia"]:
             k = "/".join(sorted(pair.split("/")))
