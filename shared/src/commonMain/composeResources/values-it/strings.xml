@@ -935,10 +935,9 @@
     <string name="nostr_err_nobody">Nessun relay ha accettato il giro. Controlla la connessione e riprova.</string>
     <string name="closure_closed">Secondo OpenStreetMap, %1$s è chiuso %2$s: controlla prima di partire.</string>
     <string name="closure_partly_period">Secondo OpenStreetMap, %1$s è chiuso in certi orari %2$s: controlla prima di partire.</string>
-    <string name="closure_partly">Secondo OpenStreetMap, %1$s è chiuso in certi orari: controlla prima di partire.</string>
     <string name="closure_unknown">Secondo OpenStreetMap, %1$s è chiuso per una parte dell’anno: controlla prima di partire.</string>
     <string name="closure_period">da %1$s a %2$s</string>
-    <string name="closure_day">%1$d %2$s</string>
+    <string name="closure_day">%1$d %2$s</string>
     <string name="closure_on_closed">La data del giro (%1$s) cade nel periodo di chiusura.</string>
     <string name="closure_on_partly">Nella data del giro (%1$s) può essere chiuso in certi orari.</string>
     <string name="closure_on_outside">La data del giro (%1$s) è fuori da quel periodo, ma le date di apertura cambiano ogni anno con la neve.</string>
@@ -1982,9 +1981,6 @@
     <string name="know_clear_borders">regole di altri Paesi</string>
     <string name="know_sunset_title">Arrivi dopo il tramonto</string>
     <string name="know_sunset_line">Tramonto alle %1$s, arrivo alle %2$s</string>
-    <string name="know_closure_closed">%1$s chiuso %2$s</string>
-    <string name="know_closure_partly">%1$s chiuso in parte %2$s</string>
-    <string name="know_closure_unknown">%1$s potrebbe essere chiuso a volte</string>
     <string name="know_closure_line">Controlla l'apertura prima di partire</string>
     <string name="know_avoided_line">Apri per vederle o riammetterle</string>
     <string name="know_ztl_line">Controlla i cartelli prima di entrare</string>
