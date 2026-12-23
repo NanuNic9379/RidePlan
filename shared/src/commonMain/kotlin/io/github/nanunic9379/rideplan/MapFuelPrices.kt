@@ -25,16 +25,23 @@ import org.maplibre.spatialk.geojson.Point
 
 /**
  * GeoJSON of the price chips (#743): one point for each station of the ride with a price. "p" is
- * the price as the rider reads it, "c" is "1" for the cheapest of the route, "id" the MIMIT id.
+ * the price as the rider reads it, "c" is "1" for the highlighted (cheapest) ones, "id" the MIMIT id.
  */
-internal fun fuelPriceJson(priced: List<PricedStation>, cheapestId: Int?, comma: Boolean): String {
+internal fun fuelPriceJson(priced: List<PricedStation>, cheapestIds: Set<Int>, comma: Boolean): String {
     if (priced.isEmpty()) return """{"type":"FeatureCollection","features":[]}"""
     return priced.joinToString(",", """{"type":"FeatureCollection","features":[""", "]}") { p ->
-        val c = if (p.price.id == cheapestId) "1" else "0"
+        val c = if (p.price.id in cheapestIds) "1" else "0"
         """{"type":"Feature","properties":{"id":${p.price.id},"p":"${Measures.number(p.price.perLitre, 3, comma)}","c":"$c"},""" +
             """"geometry":{"type":"Point","coordinates":[${p.station.station.point.lon},${p.station.station.point.lat}]}}"""
     }
 }
+
+/**
+ * Whole-route zoom (a 1200 km ride at zoom 5-6) would draw hundreds of chips and dots on top of
+ * each other. Below this zoom only the cheapest station of the route is drawn; from here the
+ * others appear too, and close chips hide each other (collision) instead of stacking.
+ */
+internal const val ROUTE_MARKER_MIN_ZOOM = 9f
 
 private val GoodLight = Color(0xFF1B6B3A)
 private val GoodDark = Color(0xFF7BD99A)
@@ -44,17 +51,22 @@ private val ChipDark = Color(0xFF251B15)
 private val Orange = Color(0xFFE18A25)
 
 /**
+ * With [gated] (no fuel data: every station of the route) the dots and the plain chips wait for
+ * [ROUTE_MARKER_MIN_ZOOM]; without it the json already holds only the stations of the reserve points.
+ *
  * The price chips on the stations of the active route (#743): a dot on the station and its price
  * above it, the cheapest in green. Only the stations that have a price; a tap gives the station's
  * id to [onTap]. [dark] follows the map's colours.
  */
 @Composable
-internal fun FuelPriceLayers(json: String, dark: Boolean, onTap: (Int) -> Unit) {
+internal fun FuelPriceLayers(json: String, dark: Boolean, gated: Boolean = true, onTap: (Int) -> Unit) {
+    val minZoom = if (gated) ROUTE_MARKER_MIN_ZOOM else 0f
     val source = rememberGeoJsonSource(GeoJsonData.JsonString(json))
     val cheapest = feature["c"] eq const("1")
     CircleLayer(
         id = "fuel-price-dots",
         source = source,
+        minZoom = minZoom,
         color = const(Orange),
         radius = const(5.dp),
         strokeColor = const(Color.White),
@@ -69,8 +81,8 @@ internal fun FuelPriceLayers(json: String, dark: Boolean, onTap: (Int) -> Unit) 
         strokeColor = const(if (dark) ChipDark else Color.White),
         strokeWidth = const(3.dp),
     )
-    chip("fuel-price-chips", source, false, if (dark) InkDark else Ink, if (dark) ChipDark else Color.White, onTap)
-    chip("fuel-price-chips-cheapest", source, true, if (dark) Color(0xFF1A120D) else Color(0xFFFFF8F5), if (dark) GoodDark else GoodLight, onTap)
+    chip("fuel-price-chips", source, false, minZoom, if (dark) InkDark else Ink, if (dark) ChipDark else Color.White, onTap)
+    chip("fuel-price-chips-cheapest", source, true, minZoom, if (dark) Color(0xFF1A120D) else Color(0xFFFFF8F5), if (dark) GoodDark else GoodLight, onTap)
 }
 
 @Composable
@@ -78,6 +90,7 @@ private fun chip(
     id: String,
     source: org.maplibre.compose.sources.GeoJsonSource,
     cheap: Boolean,
+    minZoom: Float,
     text: Color,
     halo: Color,
     onTap: (Int) -> Unit,
@@ -95,8 +108,11 @@ private fun chip(
         textHaloWidth = const(4.dp),
         textAnchor = const(SymbolAnchor.Bottom),
         textRadialOffset = const(0.9.em),
-        textAllowOverlap = const(true),
-        textIgnorePlacement = const(true),
+        // The cheapest is placed first (top layer) and never hidden; the others give way to it
+        // and to each other, and only show from ROUTE_MARKER_MIN_ZOOM.
+        minZoom = if (cheap) 0f else minZoom,
+        textAllowOverlap = const(cheap),
+        textIgnorePlacement = const(cheap),
         hitPadding = 8.dp,
         onClick = { features ->
             val f = features.firstOrNull()

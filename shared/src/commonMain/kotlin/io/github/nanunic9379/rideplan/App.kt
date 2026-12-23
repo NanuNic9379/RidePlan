@@ -749,8 +749,27 @@ private fun MapScreen(
     )
     val cheapPricing = (cheapView as? io.github.nanunic9379.rideplan.ride.CheapFuelView.Ready)?.pricing
     val cheapComma = decimalComma()
-    val cheapJson = remember(cheapPricing, cheapComma) {
-        cheapPricing?.takeIf { it.priced.isNotEmpty() }?.let { fuelPriceJson(it.priced, it.cheapest?.price?.id, cheapComma) }
+    // Fuel intelligence: only the stations around the points where the reserve would trigger (the bike's range);
+    // without a range every station stays, gated by zoom.
+    val cheapBike = store?.data?.bikeFor(ride)
+    val cheapWindows = remember(cheapPricing, cheapBike) {
+        val fm = io.github.nanunic9379.rideplan.route.FuelModel
+        val leg = fm.fullLegKm(cheapBike)
+        val first = fm.firstLegKm(cheapBike)
+        if (cheapPricing == null || leg == null || first == null) null
+        else io.github.nanunic9379.rideplan.route.FuelReservePoints.windows(cheapPricing.priced, ride?.lengthKm ?: 0.0, first, leg)
+    }
+    val cheapJson = remember(cheapPricing, cheapComma, cheapWindows) {
+        val rp = io.github.nanunic9379.rideplan.route.FuelReservePoints
+        when {
+            cheapPricing == null || cheapPricing.priced.isEmpty() -> null
+            cheapWindows == null -> fuelPriceJson(cheapPricing.priced, setOfNotNull(cheapPricing.cheapest?.price?.id), cheapComma)
+            cheapWindows.isEmpty() -> null
+            else -> {
+                val shown = rp.shownIds(cheapWindows)
+                fuelPriceJson(cheapPricing.priced.filter { it.price.id in shown }, rp.bestIds(cheapWindows), cheapComma)
+            }
+        }
     }
     var selectedPriceId by remember(ride) { mutableStateOf<Int?>(null) }
     val state = rememberMapState(
@@ -772,7 +791,7 @@ private fun MapScreen(
         if (showLez) LezZonesLayer(allLez)
         if (showZtl) ZtlZonesLayer(allZtl, ztlVehicle)
         if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
-        if (cheapJson != null) FuelPriceLayers(cheapJson, darkMap) { selectedPriceId = it }
+        if (cheapJson != null) FuelPriceLayers(cheapJson, darkMap, gated = cheapWindows == null) { selectedPriceId = it }
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends, detailed = true) }
