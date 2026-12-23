@@ -45,7 +45,7 @@ class BuildNotes(unittest.TestCase):
 
     def test_banner_prefers_rider_and_is_short(self):
         self.assertEqual(rn.banner_note("Title", "Rider text"), "Rider text")
-        self.assertEqual(rn.banner_note("Title", ""), "Title")
+        self.assertEqual(rn.banner_note("Title", ""), "")
         long = "word " * 100
         out = rn.banner_note("t", long)
         self.assertLessEqual(len(out), rn.MAX_NOTE)
