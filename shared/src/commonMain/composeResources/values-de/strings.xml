@@ -3637,7 +3637,7 @@
         <item quantity="other">%1$d Gruppen verlassen</item>
     </plurals>
     <string name="whats_new_891_groups_leave">Gruppen: Halte eine Gruppe gedrückt, um mehrere auszuwählen und gemeinsam zu verlassen, mit Rückgängig direkt danach. Die Zeile Gruppen unter Du zeigt jetzt, wie viele Gruppen du hast, und die Zeile Demnächst ist weg.</string>
-    <string name="whats_new_892_zone_area">Private Zonen: Innerhalb einer Zone sendet das Live-Teilen jetzt nur das ungefähre Gebiet (etwa 5 km, ohne Tempo und Richtung) statt nichts, und du bleibst auf der Karte deiner Freunde. Du kannst weiterhin „Nichts senden“ wählen, unter Du, Private Zonen.</string>
+    <string name="whats_new_893_zone_area">Private Zonen: Innerhalb einer Zone sendet das Live-Teilen jetzt nur das ungefähre Gebiet (etwa 5 km, ohne Tempo und Richtung) statt nichts, und du bleibst auf der Karte deiner Freunde. Du kannst weiterhin „Nichts senden“ wählen, unter Du, Private Zonen.</string>
     <string name="zone_share_title">In einer privaten Zone</string>
     <string name="zone_share_area">Ungefähres Gebiet senden</string>
     <string name="zone_share_nothing">Nichts senden</string>

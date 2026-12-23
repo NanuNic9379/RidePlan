@@ -3637,7 +3637,7 @@
         <item quantity="other">Hai lasciato %1$d gruppi</item>
     </plurals>
     <string name="whats_new_891_groups_leave">Gruppi: tieni premuto un gruppo per sceglierne più d’uno e uscirne insieme, con Annulla subito dopo. La riga Gruppi in Tu ora mostra quanti gruppi hai, e la riga In arrivo non c’è più.</string>
-    <string name="whats_new_892_zone_area">Zone private: dentro una zona la condivisione live ora invia solo l’area approssimativa (circa 5 km, senza velocità né direzione) invece di niente, e resti sulla mappa degli amici. Puoi ancora scegliere di non inviare nulla, in Tu, Zone private.</string>
+    <string name="whats_new_893_zone_area">Zone private: dentro una zona la condivisione live ora invia solo l’area approssimativa (circa 5 km, senza velocità né direzione) invece di niente, e resti sulla mappa degli amici. Puoi ancora scegliere di non inviare nulla, in Tu, Zone private.</string>
     <string name="zone_share_title">In una zona privata</string>
     <string name="zone_share_area">Invia l’area approssimativa</string>
     <string name="zone_share_nothing">Non inviare nulla</string>

@@ -3656,7 +3656,7 @@
         <item quantity="other">%1$d groupes quittés</item>
     </plurals>
     <string name="whats_new_891_groups_leave">Groupes : appuyez longuement sur un groupe pour en choisir plusieurs et les quitter ensemble, avec Annuler juste après. La ligne Groupes de Vous indique maintenant combien de groupes vous avez, et la ligne Bientôt a disparu.</string>
-    <string name="whats_new_892_zone_area">Zones privées : dans une zone, le partage en direct envoie désormais seulement la zone approximative (environ 5 km, sans vitesse ni direction) au lieu de rien, et tu restes sur la carte de tes amis. Tu peux toujours choisir de ne rien envoyer, dans Vous, Zones privées.</string>
+    <string name="whats_new_893_zone_area">Zones privées : dans une zone, le partage en direct envoie désormais seulement la zone approximative (environ 5 km, sans vitesse ni direction) au lieu de rien, et tu restes sur la carte de tes amis. Tu peux toujours choisir de ne rien envoyer, dans Vous, Zones privées.</string>
     <string name="zone_share_title">Dans une zone privée</string>
     <string name="zone_share_area">Envoyer la zone approximative</string>
     <string name="zone_share_nothing">Ne rien envoyer</string>

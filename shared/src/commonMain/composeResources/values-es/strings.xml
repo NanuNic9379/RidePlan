@@ -3656,7 +3656,7 @@
         <item quantity="other">Has salido de %1$d grupos</item>
     </plurals>
     <string name="whats_new_891_groups_leave">Grupos: mantén pulsado un grupo para elegir varios y salir de ellos a la vez, con Deshacer justo después. La fila Grupos de Tú ahora muestra cuántos grupos tienes, y la fila Próximamente ya no está.</string>
-    <string name="whats_new_892_zone_area">Zonas privadas: dentro de una, compartir en directo ahora envía solo el área aproximada (unos 5 km, sin velocidad ni dirección) en vez de nada, y sigues en el mapa de tus amigos. Aún puedes elegir no enviar nada, en Tú, Zonas privadas.</string>
+    <string name="whats_new_893_zone_area">Zonas privadas: dentro de una, compartir en directo ahora envía solo el área aproximada (unos 5 km, sin velocidad ni dirección) en vez de nada, y sigues en el mapa de tus amigos. Aún puedes elegir no enviar nada, en Tú, Zonas privadas.</string>
     <string name="zone_share_title">En una zona privada</string>
     <string name="zone_share_area">Enviar el área aproximada</string>
     <string name="zone_share_nothing">No enviar nada</string>
