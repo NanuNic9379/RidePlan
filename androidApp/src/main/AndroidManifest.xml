@@ -153,6 +153,14 @@
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
+        <!-- Entry for launcher shortcuts and widget taps. Not exported: MainActivity is, so it ignores these
+             actions unless they came through here. Any new shortcut or widget entry goes through it too. -->
+        <activity
+            android:name=".InternalEntryActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay" />
         <!-- Keeps navigation going with the screen off or another app open (#65), only while navigating. -->
         <service
             android:name=".NavigationService"

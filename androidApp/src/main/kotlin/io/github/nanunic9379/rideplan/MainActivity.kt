@@ -85,6 +85,7 @@ import io.github.nanunic9379.rideplan.personal.WhatsNewCatalog
 import io.github.nanunic9379.rideplan.ride.GpxExport
 import io.github.nanunic9379.rideplan.ride.ExternalDestination
 import io.github.nanunic9379.rideplan.ride.ExternalDestinations
+import io.github.nanunic9379.rideplan.ride.BoundedRead
 import io.github.nanunic9379.rideplan.ride.ImportError
 import io.github.nanunic9379.rideplan.ride.ImportException
 import io.github.nanunic9379.rideplan.ride.RideImport
@@ -339,7 +340,8 @@ class MainActivity : ComponentActivity() {
 
     private val restoreBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) backupIo {
-            val text = contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
+            // A file is untrusted input: stop reading past the largest backup accepted.
+            val text = contentResolver.openInputStream(uri)!!.use { BoundedRead.capped(it, MAX_BACKUP_BYTES, "backup file too big") }.decodeToString()
             withContext(Dispatchers.Main) { store.restoreFile(text) }
         }
     }
@@ -799,10 +801,11 @@ class MainActivity : ComponentActivity() {
                 },
             )
         }
-        if (intent?.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection()
+        if (intent?.action == ACTION_START_AUTOMATIC_RIDE && InternalEntry.allowed(intent)) startAutomaticRideDetection()
         else if (savedInstanceState == null) handle(intent)
         keepRideShortcutsInSync()
         keepPlaceShortcutsInSync()
+        moveShortcutsToInternalEntry()
         askMaintenancePermission()
         syncFollowedRidesCheck()
     }
@@ -876,7 +879,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         // A link, a notification or a shortcut wants a screen now: the opening animation gives way.
         session.openingIntro = false
-        if (intent.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection() else handle(intent)
+        if (intent.action == ACTION_START_AUTOMATIC_RIDE && InternalEntry.allowed(intent)) startAutomaticRideDetection() else handle(intent)
     }
 
     override fun onResume() {
@@ -897,12 +900,14 @@ class MainActivity : ComponentActivity() {
     /** "Share" from Google Maps (text with the link) or opening a GPX/KML/KMZ file. */
     private fun handle(intent: Intent?) {
         intent ?: return
+        // This activity is exported: shortcut and widget actions count only when they came through InternalEntryActivity.
+        if (!InternalEntry.allowed(intent)) return
         when (intent.action) {
             Intent.ACTION_SEND -> {
                 val stream = streamExtra(intent)
                 val text = intent.getStringExtra(Intent.EXTRA_TEXT)
                 when {
-                    stream != null -> load { RideIntake.fromUri(this, stream) }
+                    stream != null -> loadFile(stream)
                     !text.isNullOrBlank() -> openText(text)
                 }
             }
@@ -910,7 +915,7 @@ class MainActivity : ComponentActivity() {
             PlaceShortcut.ACTION -> goToPlace(intent.getStringExtra(PlaceShortcut.EXTRA_PLACE_ID))
             WidgetIntents.ACTION -> openFromWidget(intent)
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
-                if (uri.scheme == "content" || uri.scheme == "file") load { RideIntake.fromUri(this, uri) }
+                if (uri.scheme == "content" || uri.scheme == "file") loadFile(uri)
                 else openText(uri.toString())
             }
         }
@@ -925,8 +930,9 @@ class MainActivity : ComponentActivity() {
         val link = text.trim().let { it.startsWith("geo:", true) || it.startsWith("google.navigation:", true) }
         when {
             parsed == null && link -> showIncomingError(ImportError.UNKNOWN_FORMAT)
-            parsed == null -> load { RideIntake.fromText(text) }
+            parsed == null -> loadIncoming { RideIntake.fromText(text) }
             parsed is ExternalDestination.ShortLink -> {
+                if (rides.hasPlanInProgress) return showIncomingError(ImportError.DESTINATION_BUSY)
                 // Opening the short link needs the internet: a place and a ride look the same until it is open.
                 rides.error = null
                 rides.busy = true
@@ -936,7 +942,7 @@ class MainActivity : ComponentActivity() {
                     full.onFailure { rides.error = it }.onSuccess { url ->
                         val place = ExternalDestinations.parse(url)
                         if (place != null && place !is ExternalDestination.ShortLink) deliver(place)
-                        else load { RideImport.parse(url) }
+                        else if (rides.hasPlanInProgress) showIncomingError(ImportError.DESTINATION_BUSY) else load { RideImport.parse(url) }
                     }
                 }
             }
@@ -1071,26 +1077,51 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, R.string.auto_ride_shortcut_unavailable, Toast.LENGTH_LONG).show()
             return
         }
-        val shortcutIntent = Intent(this, MainActivity::class.java).apply {
+        val shortcut = automaticRideShortcutInfo()
+        ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
+    }
+
+    private fun automaticRideShortcutInfo(): ShortcutInfoCompat {
+        val shortcutIntent = InternalEntry.wrap(this, Intent().apply {
             action = ACTION_START_AUTOMATIC_RIDE
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        }
-        val shortcut = ShortcutInfoCompat.Builder(this, "automatic-ride-detection")
+        })
+        return ShortcutInfoCompat.Builder(this, "automatic-ride-detection")
             .setShortLabel(getString(R.string.app_name))
             .setLongLabel(getString(R.string.auto_ride_shortcut_long))
             .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
             .setIntent(shortcutIntent)
             .build()
-        ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
+    }
+
+    /**
+     * Shortcuts pinned before MainActivity stopped accepting shortcut actions from outside pointed
+     * straight at it: once, they are pointed at [InternalEntryActivity] instead.
+     */
+    private fun moveShortcutsToInternalEntry() {
+        val prefs = getSharedPreferences("shortcut_entry", MODE_PRIVATE)
+        if (prefs.getBoolean("internal_entry", false)) return
+        runCatching {
+            val updated = ShortcutManagerCompat.getShortcuts(this, ShortcutManagerCompat.FLAG_MATCH_PINNED).mapNotNull { pinned ->
+                val rideId = RideShortcut.rideIdOf(pinned.id)
+                when {
+                    pinned.id == "automatic-ride-detection" -> automaticRideShortcutInfo()
+                    rideId != null && store.data.rides.any { it.id == rideId } -> rideShortcutInfo(rideId, pinned.shortLabel.toString())
+                    else -> null
+                }
+            }
+            if (updated.isNotEmpty()) ShortcutManagerCompat.updateShortcuts(this, updated)
+            prefs.edit().putBoolean("internal_entry", true).apply()
+        }
     }
 
     private fun rideShortcutInfo(rideId: String, name: String): ShortcutInfoCompat {
         // Only the ride id travels in the intent: the ride is looked up in the app when it is tapped.
-        val shortcutIntent = Intent(this, MainActivity::class.java).apply {
+        val shortcutIntent = InternalEntry.wrap(this, Intent().apply {
             action = ACTION_OPEN_RIDE
             putExtra(EXTRA_RIDE_ID, rideId)
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        }
+        })
         return ShortcutInfoCompat.Builder(this, RideShortcut.shortcutId(rideId))
             .setShortLabel(name)
             .setLongLabel(name)
@@ -1153,11 +1184,11 @@ class MainActivity : ComponentActivity() {
 
     private fun placeShortcutInfo(entry: PlaceShortcut.Entry): ShortcutInfoCompat {
         // Only the place id travels in the intent: the place is looked up in the app when it is tapped.
-        val shortcutIntent = Intent(this, MainActivity::class.java).apply {
+        val shortcutIntent = InternalEntry.wrap(this, Intent().apply {
             action = PlaceShortcut.ACTION
             putExtra(PlaceShortcut.EXTRA_PLACE_ID, PlaceShortcut.placeIdOf(entry.shortcutId))
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        }
+        })
         return ShortcutInfoCompat.Builder(this, entry.shortcutId)
             .setShortLabel(entry.label)
             .setLongLabel(entry.label)
@@ -1553,6 +1584,18 @@ class MainActivity : ComponentActivity() {
         }.distinctUntilChanged()
     }
 
+    /** A file from another app: never a local file or one of this app's own providers (#security). */
+    private fun loadFile(uri: Uri) {
+        if (!RideIntake.mayRead(uri, packageName)) return showIncomingError(ImportError.FILE_UNREADABLE)
+        loadIncoming { RideIntake.fromUri(this, uri) }
+    }
+
+    /** A ride from outside: a plan being drawn is never replaced by it, the same as for an incoming place. */
+    private fun loadIncoming(block: () -> Ride) {
+        if (rides.hasPlanInProgress) return showIncomingError(ImportError.DESTINATION_BUSY)
+        load(block)
+    }
+
     private fun load(block: () -> Ride) {
         rides.error = null
         rides.busy = true
@@ -1882,6 +1925,8 @@ class MainActivity : ComponentActivity() {
 
 /** The first activity of this process already decided about the opening animation. */
 private var openingIntroClaimed = false
+/** The largest backup file read back; a ride backup is far smaller, anything bigger is not one. */
+private const val MAX_BACKUP_BYTES = 64 * 1024 * 1024
 private const val STATE_RIDE = "ride"
 private const val STATE_PANEL = "panel"
 private const val ACTION_OPEN_RIDE = "io.github.nanunic9379.rideplan.OPEN_RIDE"

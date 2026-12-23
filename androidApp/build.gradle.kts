@@ -52,6 +52,13 @@ val appVersionCode: Int = commitCount + officialOffset
  */
 val releaseKeystore: String? = System.getenv("RIDEPLAN_KEYSTORE_FILE")?.takeIf { file(it).exists() }
 
+/**
+ * The official release (release.yml sets RIDEPLAN_OFFICIAL_RELEASE=true) must never fall back to the
+ * debug key: a release built without its signing key fails instead of shipping a wrongly signed APK.
+ * Local and CI builds without the flag keep working with the debug key.
+ */
+val officialRelease: Boolean = providers.environmentVariable("RIDEPLAN_OFFICIAL_RELEASE").orNull == "true"
+
 android {
     namespace = "io.github.nanunic9379.rideplan"
     // Compose 1.13 needs compileSdk 37.1+, maplibre-compose 0.21 needs 37.2+ (AAR metadata check).
@@ -101,7 +108,13 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            val release = signingConfigs.findByName("release")
+            if (release == null && officialRelease) {
+                throw GradleException(
+                    "RIDEPLAN_OFFICIAL_RELEASE=true but no release signing key (RIDEPLAN_KEYSTORE_FILE missing or not a file): refusing to sign with the debug key.",
+                )
+            }
+            signingConfig = release ?: signingConfigs.getByName("debug")
         }
     }
 

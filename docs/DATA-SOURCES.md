@@ -25,6 +25,7 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 | Open-Meteo | weather along a ride | CC BY 4.0, free tier non-commercial | yes |
 | EU Weekly Oil Bulletin | petrol price per EU country | CC BY 4.0 | yes |
 | MIMIT prezzi carburanti | petrol price in Italy | IODL 2.0 | yes |
+| Prix des carburants en France (data.gouv.fr) | petrol price per station in France | Licence Ouverte 2.0 | yes |
 | Toll rates | motorcycle toll per km | our own table, no source | no |
 | Vosk speech models | offline voice commands | Apache-2.0 | yes (notice) |
 | Nostr relays | share rides and photo spots, group positions | no data licence; each relay's own rules | no |
@@ -126,7 +127,7 @@ pages to re-read when a source is added or the use grows. What the app sends to 
 * **Licence**: forecast data CC BY 4.0, <https://open-meteo.com/en/license>. The **free API is
   for non-commercial use** and limited to about 10,000 calls a day for all users of one IP;
   terms <https://open-meteo.com/en/terms>.
-* **Use**: `api.open-meteo.com/v1/forecast`, one request when the rider asks for a forecast
+* **Use**: `api.open-meteo.com/v1/forecast`, one request when a ride with a day is opened (or on Retry)
   (`RideWeather.kt`, `WeatherFetch.kt`). Coordinates are rounded; no key.
 * **Where the code honours it**: the footer "Forecast from Open-Meteo for the time you pass
   here." on the ride sheet (`weather_footer`) and "Weather data by Open-Meteo.com" under
@@ -146,8 +147,17 @@ pages to re-read when a source is added or the use grows. What the app sends to 
   published as 1-degree tiles under `stations/it/` of the `prices-data` branch (format in
   `data/PRICES.md`). Changes made: only self-service petrol, coordinates rounded to 1e-5 degrees,
   tiled, rows with an implausible price, position or age dropped. Read by `data/prices.py`.
-  France (Licence Ouverte 2.0) is a later step; Spain, Germany and Austria are not used until their
-  licences are clear.
+* **Ministere de l'Economie, "Prix des carburants en France, flux instantane"** (data.gouv.fr /
+  data.economie.gouv.fr), Licence Ouverte 2.0 (reuse with credit and a note of changes),
+  <https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree>
+  (feed `https://donnees.roulez-eco.fr/opendata/instantane`, a ZIP with one XML): the latest price
+  of each station, published as 1-degree tiles under `stations/fr/` of the `prices-data` branch
+  (#750, format in `data/PRICES.md`). Changes made: of the two Euro-super 95 prices the cheaper is
+  kept (SP95-E10, or SP95 when the station has no E10), the feed has no self-service flag or brand
+  (prices are self-service by default, brand left empty), coordinates converted from 1e-5 degrees,
+  stations outside metropolitan France with Corsica dropped, rows with an implausible price or age
+  (more than 14 days) or far from the national median dropped, tiled. Read by `data/prices.py`.
+  Spain, Germany and Austria are not used until their licences are clear.
 * **Toll rates**: `data/toll-rates.json`, kept by hand. No operator publishes motorcycle rates as
   open data; every row carries its date and a source note, most are marked "approximate"
   (`data/PRICES.md`). Rates are facts, but see the gaps below.

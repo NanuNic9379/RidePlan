@@ -18,6 +18,8 @@ data class NavInput(
     val nextStop: io.github.nanunic9379.rideplan.nav.StopMark?,
     val nextStopSeconds: Double?,
     val pauseMinutes: Int,
+    /** Today's end on a multi-day ride: the Arrival shows the ETA there, not at the end of the trip. */
+    val dayEnd: io.github.nanunic9379.rideplan.nav.DayEnd? = null,
     val rangeLeftKm: Double?,
     val paused: Boolean,
 )
@@ -45,6 +47,7 @@ fun NavigationSession.cockpitNav(): NavInput {
         nextStop = mark,
         nextStopSeconds = if (u != null && mark != null) navigator.secondsBetween(u.alongM, mark.along) else null,
         pauseMinutes = NavEta.pauseMinutes(navigator.upcomingStops),
+        dayEnd = u?.let { navigator.dayEnd(it.alongM) },
         rangeLeftKm = rangeLeftKm,
         paused = paused,
     )
@@ -93,7 +96,7 @@ object CockpitSnapshotProvider {
         put(CockpitWidgets.RemainingTime, CockpitValue.of(u.remainingSeconds, CockpitSource.ROUTE, at, estimated = true))
         put(
             CockpitWidgets.Eta,
-            CockpitValue.of(u.remainingSeconds?.let { EtaInfo(it, nav.pauseMinutes) }, CockpitSource.ROUTE, at, estimated = true),
+            CockpitValue.of((nav.dayEnd?.seconds ?: u.remainingSeconds)?.let { EtaInfo(it, nav.dayEnd?.pauseMinutes ?: nav.pauseMinutes) }, CockpitSource.ROUTE, at, estimated = true),
         )
         nav.nextStop?.let { mark ->
             put(

@@ -1,6 +1,7 @@
 package io.github.nanunic9379.rideplan.widget
 
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -43,7 +44,7 @@ import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import io.github.nanunic9379.rideplan.MainActivity
+import io.github.nanunic9379.rideplan.InternalEntry
 import io.github.nanunic9379.rideplan.R
 import io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes
 import io.github.nanunic9379.rideplan.ride.PlaceShortcut
@@ -244,14 +245,36 @@ class RidePlanWidget : GlanceAppWidget() {
 class RidePlanWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = RidePlanWidget()
 
+    // The receiver is exported, so any app can send these broadcasts: the ids are checked against
+    // what Android says is bound to this provider before anything of the rider's is changed.
+    private fun bound(context: Context): IntArray =
+        AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, RidePlanWidgetReceiver::class.java))
+
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        super.onDeleted(context, appWidgetIds)
-        WidgetStore(context).remove(appWidgetIds)
+        // A widget really taken off the home screen is no longer bound: a still-bound id is a spoof.
+        val gone = WidgetIds.unbound(appWidgetIds, bound(context))
+        if (gone.isEmpty()) return
+        super.onDeleted(context, gone)
+        WidgetStore(context).remove(gone)
     }
 
     override fun onRestored(context: Context, oldWidgetIds: IntArray, newWidgetIds: IntArray) {
-        super.onRestored(context, oldWidgetIds, newWidgetIds)
-        WidgetStore(context).remap(oldWidgetIds, newWidgetIds)
+        val pairs = WidgetIds.restorable(oldWidgetIds, newWidgetIds, bound(context))
+        if (pairs.first.isEmpty()) return
+        super.onRestored(context, pairs.first, pairs.second)
+        WidgetStore(context).remap(pairs.first, pairs.second)
+    }
+}
+
+/** Which widget ids of a broadcast may be believed: pure, so it is tested without a launcher. */
+object WidgetIds {
+    /** The ids of [claimed] that Android no longer has bound to the provider: the ones really deleted. */
+    fun unbound(claimed: IntArray, bound: IntArray): IntArray = claimed.filter { it !in bound.toSet() }.toIntArray()
+
+    /** The (old, new) pairs whose new id is bound to the provider; the rest of a restore is ignored. */
+    fun restorable(oldIds: IntArray, newIds: IntArray, bound: IntArray): Pair<IntArray, IntArray> {
+        val pairs = oldIds.zip(newIds).filter { (_, new) -> new in bound.toSet() }
+        return pairs.map { it.first }.toIntArray() to pairs.map { it.second }.toIntArray()
     }
 }
 
@@ -265,26 +288,27 @@ object WidgetIntents {
     const val TARGET_PLACES = "places"
 
     /**
-     * A tile of the Places widget (#755): the first widget tap that starts something. The intent is explicit
-     * (our own activity), carries the place id only and nothing else: no name, no coordinates. The app looks the
+     * A tile of the Places widget (#755): the first widget tap that starts something. The intent goes through the
+     * non-exported entry activity, carries the place id only and nothing else: no name, no coordinates. The app looks the
      * place up when it is tapped; a place deleted meanwhile is handled there. The address makes every tile its own
      * pending intent.
      */
     fun goTo(context: Context, placeId: String): Intent =
-        Intent(context, MainActivity::class.java)
+        InternalEntry.wrap(context, Intent())
             .setAction(PlaceShortcut.ACTION)
             .putExtra(PlaceShortcut.EXTRA_PLACE_ID, placeId)
             .setData(Uri.Builder().scheme("rideplan-widget").authority("go").appendPath(placeId).build())
 
     /** Opens the Saved places page, to add the first or one more place. */
     fun places(context: Context): Intent =
-        Intent(context, MainActivity::class.java)
+        InternalEntry.wrap(context, Intent())
             .setAction(ACTION)
             .putExtra(EXTRA_TARGET, TARGET_PLACES)
             .setData(Uri.parse("rideplan-widget://places"))
 
+    /** Goes through the non-exported entry activity: MainActivity ignores [ACTION] from anywhere else. */
     fun open(context: Context, widgetId: Int, tap: WidgetTap, nextRideId: String?): Intent =
-        Intent(context, MainActivity::class.java)
+        InternalEntry.wrap(context, Intent())
             .setAction(ACTION)
             .putExtra(EXTRA_TARGET, tap.id)
             .apply { if (tap == WidgetTap.NEXT_RIDE && nextRideId != null) putExtra(EXTRA_RIDE_ID, nextRideId) }
