@@ -58,6 +58,7 @@ import io.github.nanunic9379.rideplan.resources.update_switch_beta_confirm
 import io.github.nanunic9379.rideplan.resources.update_switch_beta_stay
 import io.github.nanunic9379.rideplan.resources.update_switch_beta_text
 import io.github.nanunic9379.rideplan.resources.update_switch_beta_title
+import io.github.nanunic9379.rideplan.resources.update_beta_switch_title
 import io.github.nanunic9379.rideplan.resources.update_switch_stable_confirm
 import io.github.nanunic9379.rideplan.resources.update_switch_stable_stay
 import io.github.nanunic9379.rideplan.resources.update_switch_stable_text
@@ -135,6 +136,17 @@ fun UpdatesSection(
             )
             ChannelOption(stringResource(Res.string.update_channel_stable), stringResource(Res.string.update_channel_stable_text), channel == UpdateChannel.STABLE) { pick(UpdateChannel.STABLE) }
             ChannelOption(stringResource(Res.string.update_channel_beta), stringResource(Res.string.update_channel_beta_text), channel == UpdateChannel.BETA) { pick(UpdateChannel.BETA) }
+            SettingDivider()
+        } else {
+            // Until the channels are on, Beta is one switch: off follows the Release marked "latest",
+            // on follows every build, pre-releases included, and installs them like any update.
+            SettingRow(
+                stringResource(Res.string.update_beta_switch_title),
+                icon = AppIcons.Refresh,
+                checked = channel == UpdateChannel.BETA,
+                onChecked = { on -> pick(if (on) UpdateChannel.BETA else UpdateChannel.STABLE) },
+                explanation = stringResource(Res.string.update_channel_beta_text),
+            )
             SettingDivider()
         }
         installedStableName?.let {

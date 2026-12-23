@@ -3535,4 +3535,5 @@
         <item quantity="other">Precio: la más barata de las %1$d gasolineras de %2$s a %3$s, antes del punto de reserva.</item>
     </plurals>
     <string name="ride_plan_go_day">Ir al día %1$d</string>
+    <string name="update_beta_switch_title">Actualizaciones beta</string>
 </resources>
