@@ -3452,4 +3452,66 @@
     <string name="rider_pace_same">come la mappa</string>
     <string name="rider_pace_from">Da %1$d giri registrati, %2$s</string>
     <string name="rider_pace_not_enough">Non ancora abbastanza: servono almeno %1$d km di giri registrati</string>
+
+    <string name="ride_plan_title">Piano del giro</string>
+    <string name="ride_plan_fuel_title">Troppo lungo per un pieno</string>
+    <string name="ride_plan_days_title">Lungo per un giorno solo</string>
+    <string name="ride_plan_add">Aggiungi al giro</string>
+    <string name="ride_plan_see">Vedi il piano</string>
+    <string name="ride_plan_not_now">Non ora</string>
+    <string name="ride_plan_nothing_added">Non viene aggiunto nulla finché non tocchi. “Non ora” lascia il giro com’è.</string>
+    <string name="ride_plan_stop_row">Benzina a %1$s, %2$s · %3$s €/l</string>
+    <string name="ride_plan_reserve_at">La riserva scatterebbe al %1$s.</string>
+    <string name="ride_plan_stop_own">È già una sosta del tuo giro.</string>
+    <string name="ride_plan_no_station">Nessun distributore tra il %1$s e il %2$s: fai il pieno al %3$s, %4$s.</string>
+    <string name="ride_plan_gap">Nessun distributore tra il %1$s e il %2$s: fai il pieno prima di questo tratto.</string>
+    <string name="ride_plan_why_title">Perché questo distributore</string>
+    <string name="ride_plan_why_reserve">Riserva: la tua riserva scatterebbe al %1$s. Questo è %2$s prima.</string>
+    <string name="ride_plan_why_price_one">Prezzo: l’unico distributore dal %1$s al %2$s.</string>
+    <string name="ride_plan_why_price_earlier">Prezzo: non ci sono distributori dal %1$s al %2$s, questo è l’ultimo prima.</string>
+    <string name="ride_plan_why_route_on">Sulla strada: sul percorso, nessuna deviazione.</string>
+    <string name="ride_plan_why_route_off">Sulla strada: a %1$s dal percorso, una deviazione di %2$s tra andata e ritorno.</string>
+    <string name="ride_plan_others">Altri distributori nella finestra</string>
+    <string name="ride_plan_use">Usa</string>
+    <string name="ride_plan_remove">Rimuovi questa sosta</string>
+    <string name="ride_plan_stop_title">Sosta carburante %1$s: %2$s</string>
+    <string name="ride_plan_stop_meta">%1$s · %2$s €/l</string>
+    <string name="ride_plan_stop_meta_day">Giorno %1$d · %2$s · %3$s €/l</string>
+    <string name="ride_plan_day_header">Giorno %1$d · %2$s · %3$s</string>
+    <string name="ride_plan_day_no_fuel">Nessuna sosta carburante necessaria.</string>
+    <string name="ride_plan_footer_days">Ogni giorno parte con il pieno: fai benzina a fine giornata o la mattina dopo.</string>
+    <string name="ride_plan_footer_one">Il piano parte dal pieno.</string>
+    <string name="ride_plan_price_unit">%1$s €/l</string>
+    <string name="ride_plan_other_name">%1$s, %2$s</string>
+    <string name="ride_plan_fuel_switch">Suggerisci soste carburante</string>
+    <string name="ride_plan_fuel_help">Quando un giro è più lungo della tua autonomia. La scheda Piano del giro propone le soste, spiega perché sono lì e le mostra sulla mappa; la navigazione le preferisce. Usa i prezzi dei distributori di Soste carburante economiche. Non viene aggiunto nulla finché non tocchi.</string>
+    <string name="ride_plan_days_switch">Suggerisci giorni</string>
+    <string name="ride_plan_days_help">Quando un giro è lungo per un giorno solo</string>
+    <string name="ride_plan_stations_switch">Mostra tutti i distributori sulla mappa</string>
+    <string name="ride_plan_stations_help">Prezzi di ogni distributore vicino al percorso</string>
+    <string name="settings_syn_ride_plan">piano del giro, giorni, dividere, giro lungo, soste carburante, benzina, serbatoio, autonomia, riserva, distributori, mappa, prezzi</string>
+    <string name="ride_plan_added">Aggiunto al giro</string>
+    <string name="ride_plan_hint_title">Sosta carburante prevista</string>
+    <string name="ride_plan_hint_price">%1$s €/l · sosta prevista</string>
+    <string name="ride_plan_display_in">Benzina tra %1$s</string>
+    <string name="ride_plan_display_line">%1$s · %2$s €/l · sosta prevista</string>
+    <string name="ride_plan_voice">Sosta carburante prevista tra %1$s.</string>
+    <string name="whats_new_886_ride_plan">Piano del giro: quando un giro è lungo per un giorno solo o più lungo dell’autonomia della tua moto, una scheda nell’anteprima lo dice e propone i giorni e le soste carburante, ognuna con il motivo (il distributore più economico prima del punto di riserva). La mappa non mostra più un prezzo su ogni distributore, solo le soste previste, segnate A, B, C, e le tappe di fine giornata. Aggiungili al giro con un tocco, con un solo annulla, cambia distributore o togli una sosta. La navigazione usa la sosta prevista per il suggerimento carburante e la voce. Interruttori in Impostazioni, Pianificazione.</string>
+    <plurals name="ride_plan_fuel_body">
+        <item quantity="one">La tua moto fa circa %1$s prima della riserva. Proposta: %2$d sosta carburante.</item>
+        <item quantity="other">La tua moto fa circa %1$s prima della riserva. Proposta: %2$d soste carburante.</item>
+    </plurals>
+    <plurals name="ride_plan_days_body">
+        <item quantity="one">%1$s di guida. Proposta: %2$d giorno da circa %3$s, finisce prima del buio.</item>
+        <item quantity="other">%1$s di guida. Proposta: %2$d giorni da circa %3$s, ognuno finisce prima del buio.</item>
+    </plurals>
+    <plurals name="ride_plan_summary">
+        <item quantity="one">%1$d sosta carburante</item>
+        <item quantity="other">%1$d soste carburante</item>
+    </plurals>
+    <plurals name="ride_plan_why_price_many">
+        <item quantity="one">Prezzo: il più economico dei %1$d distributori dal %2$s al %3$s, prima del punto di riserva.</item>
+        <item quantity="other">Prezzo: il più economico dei %1$d distributori dal %2$s al %3$s, prima del punto di riserva.</item>
+    </plurals>
+    <string name="ride_plan_go_day">Vai al giorno %1$d</string>
 </resources>

@@ -9,6 +9,8 @@ import com.valhalla.valhalla.config.ValhallaConfigManager
 import com.valhalla.valhalla.files.ValhallaFile
 import io.github.nanunic9379.rideplan.personal.MapDataItem
 import io.github.nanunic9379.rideplan.profile.civilDate
+import io.github.nanunic9379.rideplan.ride.DayTowns
+import io.github.nanunic9379.rideplan.ride.Town
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.route.MapRetention
@@ -647,6 +649,24 @@ class RouteService(context: Context) {
             }
         }
         return best.map { it?.second }
+    }
+
+    /**
+     * The towns near the road of [ride] (#820), offline from the place indexes already on the
+     * phone (the areas, then the world file); never downloads. Empty where there is no index.
+     */
+    fun townsAlong(ride: Ride): List<Town> {
+        val files = localAreas().map { files(it.id).places }.filter { it.isFile } + listOf(worldPlaces).filter { it.isFile }
+        val found = files.map { file ->
+            try {
+                GZIPInputStream(file.inputStream(), 1 shl 16).bufferedReader().useLines { DayTowns.scan(it, ride) }
+            } catch (e: IOException) {
+                emptyList()
+            } catch (e: IllegalArgumentException) {
+                emptyList()
+            }
+        }
+        return DayTowns.combine(found)
     }
 
     private fun readNotes(area: AreaFiles): RoadNotes? {

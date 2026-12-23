@@ -3452,4 +3452,66 @@
     <string name="rider_pace_same">wie die Karte</string>
     <string name="rider_pace_from">Aus %1$d aufgezeichneten Fahrten, %2$s</string>
     <string name="rider_pace_not_enough">Noch nicht genug: es braucht mindestens %1$d km aufgezeichneter Fahrten</string>
+
+    <string name="ride_plan_title">Tourenplan</string>
+    <string name="ride_plan_fuel_title">Zu lang für eine Tankfüllung</string>
+    <string name="ride_plan_days_title">Zu lang für einen Tag</string>
+    <string name="ride_plan_add">Zur Tour hinzufügen</string>
+    <string name="ride_plan_see">Plan ansehen</string>
+    <string name="ride_plan_not_now">Nicht jetzt</string>
+    <string name="ride_plan_nothing_added">Es wird nichts hinzugefügt, bis du tippst. „Nicht jetzt“ lässt die Tour, wie sie ist.</string>
+    <string name="ride_plan_stop_row">Tanken in %1$s, %2$s · %3$s €/l</string>
+    <string name="ride_plan_reserve_at">Die Reserve würde bei %1$s beginnen.</string>
+    <string name="ride_plan_stop_own">Schon ein Halt deiner Tour.</string>
+    <string name="ride_plan_no_station">Keine Tankstelle zwischen %1$s und %2$s: tanke bei %3$s, %4$s.</string>
+    <string name="ride_plan_gap">Keine Tankstelle zwischen %1$s und %2$s: tanke vor diesem Abschnitt.</string>
+    <string name="ride_plan_why_title">Warum diese Tankstelle</string>
+    <string name="ride_plan_why_reserve">Reserve: Deine Reserve würde bei %1$s beginnen. Das ist %2$s davor.</string>
+    <string name="ride_plan_why_price_one">Preis: die einzige Tankstelle von %1$s bis %2$s.</string>
+    <string name="ride_plan_why_price_earlier">Preis: Von %1$s bis %2$s gibt es keine Tankstelle, das ist die letzte davor.</string>
+    <string name="ride_plan_why_route_on">Auf dem Weg: direkt an der Route, kein Umweg.</string>
+    <string name="ride_plan_why_route_off">Auf dem Weg: %1$s abseits der Route, %2$s Umweg hin und zurück.</string>
+    <string name="ride_plan_others">Andere Tankstellen im Bereich</string>
+    <string name="ride_plan_use">Nehmen</string>
+    <string name="ride_plan_remove">Diesen Halt entfernen</string>
+    <string name="ride_plan_stop_title">Tankstopp %1$s: %2$s</string>
+    <string name="ride_plan_stop_meta">%1$s · %2$s €/l</string>
+    <string name="ride_plan_stop_meta_day">Tag %1$d · %2$s · %3$s €/l</string>
+    <string name="ride_plan_day_header">Tag %1$d · %2$s · %3$s</string>
+    <string name="ride_plan_day_no_fuel">Kein Tankstopp nötig.</string>
+    <string name="ride_plan_footer_days">Jeder Tag beginnt mit vollem Tank: tanke am Tagesende oder am nächsten Morgen.</string>
+    <string name="ride_plan_footer_one">Der Plan geht von einem vollen Tank aus.</string>
+    <string name="ride_plan_price_unit">%1$s €/l</string>
+    <string name="ride_plan_other_name">%1$s, %2$s</string>
+    <string name="ride_plan_fuel_switch">Tankstopps vorschlagen</string>
+    <string name="ride_plan_fuel_help">Wenn eine Tour länger ist als deine Reichweite. Die Karte Tourenplan schlägt die Halte vor, erklärt jeden und zeigt sie auf der Karte; die Navigation bevorzugt sie. Sie nutzt die Stationspreise von „Günstigste Tankstopps“. Es wird nichts hinzugefügt, bis du tippst.</string>
+    <string name="ride_plan_days_switch">Tage vorschlagen</string>
+    <string name="ride_plan_days_help">Wenn eine Tour für einen Tag zu lang ist</string>
+    <string name="ride_plan_stations_switch">Alle Tankstellen auf der Karte zeigen</string>
+    <string name="ride_plan_stations_help">Preise jeder Tankstelle an der Route</string>
+    <string name="settings_syn_ride_plan">tourenplan, tage, aufteilen, lange tour, tankstopps, tanken, tank, reichweite, reserve, tankstellen, karte, preise</string>
+    <string name="ride_plan_added">Zur Tour hinzugefügt</string>
+    <string name="ride_plan_hint_title">Geplanter Tankstopp</string>
+    <string name="ride_plan_hint_price">%1$s €/l · geplanter Halt</string>
+    <string name="ride_plan_display_in">Tanken in %1$s</string>
+    <string name="ride_plan_display_line">%1$s · %2$s €/l · geplanter Halt</string>
+    <string name="ride_plan_voice">Geplanter Tankstopp in %1$s.</string>
+    <string name="whats_new_886_ride_plan">Tourenplan: Ist eine Tour für einen Tag zu lang oder länger als die Reichweite deines Motorrads, sagt es eine Karte in der Routenvorschau und schlägt die Tage und Tankstopps vor, jeweils mit Begründung (die günstigste Tankstelle vor dem Reservepunkt). Die Karte zeigt nicht mehr an jeder Tankstelle einen Preis, nur noch die geplanten Halte, markiert mit A, B, C, und die Tagesenden. Mit einem Tipp zur Tour hinzufügen, mit einmal Rückgängig, eine Tankstelle wechseln oder einen Halt entfernen. Die Navigation nutzt den geplanten Halt für den Tankhinweis und die Sprachansage. Schalter in den Einstellungen, Planung.</string>
+    <plurals name="ride_plan_fuel_body">
+        <item quantity="one">Dein Motorrad schafft etwa %1$s bis zur Reserve. Vorschlag: %2$d Tankstopp.</item>
+        <item quantity="other">Dein Motorrad schafft etwa %1$s bis zur Reserve. Vorschlag: %2$d Tankstopps.</item>
+    </plurals>
+    <plurals name="ride_plan_days_body">
+        <item quantity="one">%1$s Fahrzeit. Vorschlag: %2$d Tag von etwa %3$s, Ende vor der Dunkelheit.</item>
+        <item quantity="other">%1$s Fahrzeit. Vorschlag: %2$d Tage von je etwa %3$s, jeder endet vor der Dunkelheit.</item>
+    </plurals>
+    <plurals name="ride_plan_summary">
+        <item quantity="one">%1$d Tankstopp</item>
+        <item quantity="other">%1$d Tankstopps</item>
+    </plurals>
+    <plurals name="ride_plan_why_price_many">
+        <item quantity="one">Preis: die günstigste von %1$d Tankstellen von %2$s bis %3$s, vor dem Reservepunkt.</item>
+        <item quantity="other">Preis: die günstigste von %1$d Tankstellen von %2$s bis %3$s, vor dem Reservepunkt.</item>
+    </plurals>
+    <string name="ride_plan_go_day">Los: Tag %1$d</string>
 </resources>

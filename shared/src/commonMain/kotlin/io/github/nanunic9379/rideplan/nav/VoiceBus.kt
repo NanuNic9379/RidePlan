@@ -30,6 +30,8 @@ enum class VoiceKind(val priority: VoicePriority, val ignoresMute: Boolean = fal
     COLD(VoicePriority.TRIP),
     SUNSET(VoicePriority.TRIP),
     BREAK(VoicePriority.TRIP),
+    /** The next planned fuel stop of the Ride plan, 10 km before it. */
+    PLANNED_FUEL(VoicePriority.TRIP),
     GROUP(VoicePriority.TRIP),
     /** The answer to a command the rider gave: spoken even when guidance is muted. */
     REPLY(VoicePriority.TURN, ignoresMute = true),

@@ -3471,4 +3471,66 @@
     <string name="rider_pace_same">como el mapa</string>
     <string name="rider_pace_from">De %1$d rutas grabadas, %2$s</string>
     <string name="rider_pace_not_enough">Aún no hay suficientes: hacen falta al menos %1$d km de rutas grabadas</string>
+
+    <string name="ride_plan_title">Plan del recorrido</string>
+    <string name="ride_plan_fuel_title">Demasiado largo para un depósito</string>
+    <string name="ride_plan_days_title">Largo para un solo día</string>
+    <string name="ride_plan_add">Añadir al recorrido</string>
+    <string name="ride_plan_see">Ver el plan</string>
+    <string name="ride_plan_not_now">Ahora no</string>
+    <string name="ride_plan_nothing_added">No se añade nada hasta que lo toques. «Ahora no» deja el recorrido como está.</string>
+    <string name="ride_plan_stop_row">Repostar en %1$s, %2$s · %3$s €/l</string>
+    <string name="ride_plan_reserve_at">La reserva empezaría en %1$s.</string>
+    <string name="ride_plan_stop_own">Ya es una parada de tu recorrido.</string>
+    <string name="ride_plan_no_station">Ninguna gasolinera entre %1$s y %2$s: repostar en %3$s, %4$s.</string>
+    <string name="ride_plan_gap">Ninguna gasolinera entre %1$s y %2$s: repostar antes de este tramo.</string>
+    <string name="ride_plan_why_title">Por qué esta gasolinera</string>
+    <string name="ride_plan_why_reserve">Reserva: tu reserva empezaría en %1$s. Esta está %2$s antes.</string>
+    <string name="ride_plan_why_price_one">Precio: la única gasolinera de %1$s a %2$s.</string>
+    <string name="ride_plan_why_price_earlier">Precio: no hay gasolineras de %1$s a %2$s, así que esta es la última antes.</string>
+    <string name="ride_plan_why_route_on">De camino: en la ruta, sin desvío.</string>
+    <string name="ride_plan_why_route_off">De camino: a %1$s de la ruta, un desvío de %2$s entre ida y vuelta.</string>
+    <string name="ride_plan_others">Otras gasolineras de la franja</string>
+    <string name="ride_plan_use">Usar</string>
+    <string name="ride_plan_remove">Quitar esta parada</string>
+    <string name="ride_plan_stop_title">Parada de combustible %1$s: %2$s</string>
+    <string name="ride_plan_stop_meta">%1$s · %2$s €/l</string>
+    <string name="ride_plan_stop_meta_day">Día %1$d · %2$s · %3$s €/l</string>
+    <string name="ride_plan_day_header">Día %1$d · %2$s · %3$s</string>
+    <string name="ride_plan_day_no_fuel">No hace falta parar a repostar.</string>
+    <string name="ride_plan_footer_days">Cada día empieza con el depósito lleno: reposta al final del día o a la mañana siguiente.</string>
+    <string name="ride_plan_footer_one">El plan parte de un depósito lleno.</string>
+    <string name="ride_plan_price_unit">%1$s €/l</string>
+    <string name="ride_plan_other_name">%1$s, %2$s</string>
+    <string name="ride_plan_fuel_switch">Sugerir paradas de combustible</string>
+    <string name="ride_plan_fuel_help">Cuando un recorrido es más largo que tu autonomía. La tarjeta Plan del recorrido sugiere las paradas, explica por qué y las muestra en el mapa; la navegación las prefiere. Usa los precios de «Paradas de combustible más baratas». No se añade nada hasta que lo toques.</string>
+    <string name="ride_plan_days_switch">Sugerir días</string>
+    <string name="ride_plan_days_help">Cuando un recorrido es largo para un solo día</string>
+    <string name="ride_plan_stations_switch">Mostrar todas las gasolineras en el mapa</string>
+    <string name="ride_plan_stations_help">Precios de cada gasolinera cercana a la ruta</string>
+    <string name="settings_syn_ride_plan">plan del recorrido, días, dividir, recorrido largo, paradas de combustible, repostar, depósito, autonomía, reserva, gasolineras, mapa, precios</string>
+    <string name="ride_plan_added">Añadido al recorrido</string>
+    <string name="ride_plan_hint_title">Parada de combustible prevista</string>
+    <string name="ride_plan_hint_price">%1$s €/l · parada prevista</string>
+    <string name="ride_plan_display_in">Gasolina en %1$s</string>
+    <string name="ride_plan_display_line">%1$s · %2$s €/l · parada prevista</string>
+    <string name="ride_plan_voice">Parada de combustible prevista en %1$s.</string>
+    <string name="whats_new_886_ride_plan">Plan del recorrido: cuando un recorrido es largo para un día o más largo que la autonomía de tu moto, una tarjeta en la vista previa lo dice y sugiere los días y las paradas de combustible, cada una con su motivo (la gasolinera más barata antes del punto de reserva). El mapa ya no muestra un precio en cada gasolinera, solo las paradas previstas, marcadas A, B, C, y los finales de día. Añádelas al recorrido con un toque, con un solo deshacer, cambia de gasolinera o quita una parada. La navegación usa la parada prevista para el aviso de combustible y la voz. Interruptores en Ajustes, Planificación.</string>
+    <plurals name="ride_plan_fuel_body">
+        <item quantity="one">Tu moto hace unos %1$s antes de la reserva. Sugerencia: %2$d parada de combustible.</item>
+        <item quantity="other">Tu moto hace unos %1$s antes de la reserva. Sugerencia: %2$d paradas de combustible.</item>
+    </plurals>
+    <plurals name="ride_plan_days_body">
+        <item quantity="one">%1$s de conducción. Sugerencia: %2$d día de unas %3$s, termina antes de que oscurezca.</item>
+        <item quantity="other">%1$s de conducción. Sugerencia: %2$d días de unas %3$s, cada uno termina antes de que oscurezca.</item>
+    </plurals>
+    <plurals name="ride_plan_summary">
+        <item quantity="one">%1$d parada de combustible</item>
+        <item quantity="other">%1$d paradas de combustible</item>
+    </plurals>
+    <plurals name="ride_plan_why_price_many">
+        <item quantity="one">Precio: la más barata de las %1$d gasolineras de %2$s a %3$s, antes del punto de reserva.</item>
+        <item quantity="other">Precio: la más barata de las %1$d gasolineras de %2$s a %3$s, antes del punto de reserva.</item>
+    </plurals>
+    <string name="ride_plan_go_day">Ir al día %1$d</string>
 </resources>

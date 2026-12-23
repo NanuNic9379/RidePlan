@@ -32,6 +32,10 @@ data class SplitContext(
     val month: Int? = null,
     val marginMinutes: Int = SplitSuggestion.SUNSET_MARGIN_MINUTES,
     val paceFactor: Double = 1.0,
+    /** The fuel layer (#822): a day end never falls after the reserve point without a fuel stop. Null: no fuel shifts. */
+    val fuel: FuelLegs? = null,
+    /** The cold layer (#822): a cold stretch at the start of a day shifts the start or the day before's end. Null: none. */
+    val cold: ColdLayer? = null,
 )
 
 /**
@@ -50,6 +54,8 @@ data class SplitProposal(
     val thresholdHours: Double,
     val sunsetMinutes: Int?,
     val month: Int?,
+    /** What the fuel and cold layers moved (#822); null when no layer was given. */
+    val shift: ShiftPlan? = null,
 )
 
 /**
@@ -115,6 +121,10 @@ object SplitSuggestion {
         val real = Stages.split(ride, cap).size.takeIf { it >= 2 } ?: return null
         // The sunset is named in the "why" when it changes the plan: it fires, or it makes the days shorter than the threshold.
         val sunsetMatters = bySunset || days > minDays(riding, threshold)
+        val shift = if (ctx.fuel != null || ctx.cold != null) {
+            val stages = Stages.split(ride, cap)
+            SplitShift.adjust(stages, stopCandidates(ride), ctx.fuel, ctx.cold)
+        } else null
         return SplitProposal(
             days = real,
             cap = cap,
@@ -125,7 +135,17 @@ object SplitSuggestion {
             thresholdHours = threshold,
             sunsetMinutes = ctx.sunsetMinutes,
             month = ctx.month,
+            shift = shift,
         )
+    }
+
+    /** Road km of the ride stops a day may end at (the start and finish are not ends). */
+    private fun stopCandidates(ride: Ride): List<Double> {
+        val geo = Polyline(ride.line)
+        if (geo.length <= 0) return emptyList()
+        val scale = ride.lengthKm / geo.length
+        val pos = Stages.stopPositions(ride, geo)
+        return ride.stops.indices.filter { it != 0 && it != ride.stops.lastIndex && ride.stops[it].kind == Stop.Kind.STOP }.map { pos[it] * scale }
     }
 
     private fun minDays(riding: Double, threshold: Double): Int = (2..MAX_DAYS).firstOrNull { riding / it <= threshold * 3600 + 1e-6 } ?: MAX_DAYS
@@ -184,6 +204,8 @@ data class DayEndReason(
     val fuel: Fuel?,
     val cold: Cold?,
     val pace: Pace?,
+    /** What the fuel and cold layers moved for this end (#822), in plain data for the "why" lines. */
+    val shifts: List<ShiftNote> = emptyList(),
 ) {
     /** Arrival and sunset as clock minutes; [marginMinutes] between them, [minMarginMinutes] the rule. */
     data class Daylight(val arriveMinutes: Int, val sunsetMinutes: Int, val marginMinutes: Int, val minMarginMinutes: Int)
@@ -201,7 +223,7 @@ data class DayEndReason(
     /** The rider's own pace: [percent] slower (negative: faster) than the map, the day [seconds] instead of [mapSeconds]. */
     data class Pace(val percent: Int, val seconds: Double, val mapSeconds: Double)
 
-    val isEmpty: Boolean get() = daylight == null && fuel == null && cold == null && pace == null
+    val isEmpty: Boolean get() = daylight == null && fuel == null && cold == null && pace == null && shifts.isEmpty()
 }
 
 /** The fuel layer for [DayEndReasons]: the stations along the road and the ranges of [io.github.nanunic9379.rideplan.route.FuelModel]. */
@@ -226,6 +248,7 @@ object DayEndReasons {
         fuel: FuelLegs? = null,
         paceFactor: Double = 1.0,
         minMarginMinutes: Int = SplitSuggestion.SUNSET_MARGIN_MINUTES,
+        shift: ShiftPlan? = null,
     ): List<DayEndReason> {
         if (stages.size < 2) return emptyList()
         val total = stages.last().endKm
@@ -270,7 +293,7 @@ object DayEndReasons {
             val pace = if (abs(percent) >= PACE_MIN_PERCENT) {
                 DayEndReason.Pace(percent, stage.seconds * paceFactor, stage.seconds)
             } else null
-            DayEndReason(stage.day, daylight, fuelReason, cold, pace)
+            DayEndReason(stage.day, daylight, fuelReason, cold, pace, shift?.notesOf(stage.day).orEmpty())
         }
     }
 }
@@ -281,13 +304,26 @@ object DayEndReasons {
  * Share, GPX per day and Go work unchanged.
  */
 object DayMoves {
-    /** One candidate end: the ride stop [index], its [name] (null: unnamed) and road [km] from the start. */
-    data class Candidate(val index: Int, val name: String?, val km: Double, val current: Boolean)
+    /**
+     * One candidate end, with [km] road km from the start. A ride stop has its [index] and [name]
+     * (null: unnamed); a town without a stop of the ride has no [index] but the [point] and the
+     * [insertAt] place a new stop takes in the ride. [town]: the town the end is in (#820), null
+     * when the place data has none there.
+     */
+    data class Candidate(
+        val index: Int?,
+        val name: String?,
+        val km: Double,
+        val current: Boolean,
+        val town: String? = null,
+        val point: LatLon? = null,
+        val insertAt: Int = -1,
+    )
 
     /** How far from the end (as a share of the day) a stop may be to be offered. */
     const val WINDOW = 0.25
 
-    fun candidates(ride: Ride, stages: List<Stage>, day: Int, stopKm: List<Double>): List<Candidate> {
+    fun candidates(ride: Ride, stages: List<Stage>, day: Int, stopKm: List<Double>, towns: List<Town> = emptyList()): List<Candidate> {
         val stage = stages.getOrNull(day - 1) ?: return emptyList()
         if (day >= stages.size) return emptyList()
         val next = stages[day]
@@ -298,7 +334,24 @@ object DayMoves {
             i != 0 && i != ride.stops.lastIndex && ride.stops[i].kind == Stop.Kind.STOP &&
                 stopKm.getOrNull(i)?.let { it > lo && it < hi || i == stage.endStop } == true
         }
-        return near.map { i -> Candidate(i, ride.stops[i].name, stopKm[i], i == stage.endStop) }
+        val stops = near.map { i ->
+            // A stop in a town is shown with the town's name: "Albergo Sole, Foggia".
+            val town = towns.filter { abs(it.km - stopKm[i]) <= Stages.WALK_KM }.minByOrNull { abs(it.km - stopKm[i]) }?.name
+                ?: stage.endTown.takeIf { i == stage.endStop }
+            Candidate(i, ride.stops[i].name, stopKm[i], i == stage.endStop, town)
+        }
+        // A town too close to a stop of the ride is that stop: not offered twice.
+        val offered = towns.filter { t ->
+            t.km > lo && t.km < hi && stops.none { abs(it.km - t.km) <= Stages.WALK_KM }
+        }.map { t ->
+            val after = (1 until ride.stops.lastIndex).firstOrNull { (stopKm.getOrNull(it) ?: Double.MAX_VALUE) > t.km } ?: ride.stops.lastIndex
+            Candidate(
+                index = null, name = null, km = t.km,
+                current = stage.endStop == null && stage.endTown == t.name && abs(stage.endKm - t.km) <= Stages.WALK_KM,
+                town = t.name, point = t.point, insertAt = after,
+            )
+        }
+        return (stops + offered).sortedBy { it.km }
     }
 
     /**
@@ -307,7 +360,11 @@ object DayMoves {
      * cuts a day in two.
      */
     fun moved(ride: Ride, stages: List<Stage>, day: Int, candidate: Candidate): Ride {
-        val marked = ride.withOvernight(candidate.index, true)
+        val marked = if (candidate.index != null) ride.withOvernight(candidate.index, true) else {
+            val point = candidate.point ?: return ride
+            val at = candidate.insertAt.coerceIn(1, ride.stops.size.coerceAtLeast(1))
+            ride.copy(stops = ride.stops.toMutableList().also { it.add(at, Stop(candidate.town, point, Stop.Kind.STOP, overnight = true)) })
+        }
         val cap = ride.dayCap?.takeIf { it.valid } ?: return marked
         val after = stages.size - day
         val total = stages.lastOrNull()?.endKm ?: return marked

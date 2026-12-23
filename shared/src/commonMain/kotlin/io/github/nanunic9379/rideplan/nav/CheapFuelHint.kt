@@ -39,6 +39,10 @@ import io.github.nanunic9379.rideplan.resources.cheap_fuel_display_title
 import io.github.nanunic9379.rideplan.resources.cheap_fuel_hint_line
 import io.github.nanunic9379.rideplan.resources.cheap_fuel_hint_price
 import io.github.nanunic9379.rideplan.resources.cheap_fuel_hint_title
+import io.github.nanunic9379.rideplan.resources.ride_plan_display_in
+import io.github.nanunic9379.rideplan.resources.ride_plan_display_line
+import io.github.nanunic9379.rideplan.resources.ride_plan_hint_price
+import io.github.nanunic9379.rideplan.resources.ride_plan_hint_title
 import io.github.nanunic9379.rideplan.ride.goodColors
 import io.github.nanunic9379.rideplan.ride.moneyText
 import io.github.nanunic9379.rideplan.ride.priceText
@@ -50,7 +54,7 @@ import io.github.nanunic9379.rideplan.ui.Touch
 import org.jetbrains.compose.resources.stringResource
 
 /** The next stop of the cheapest plan ahead of the rider (#743) and what it saves, for the hint. */
-internal class CheapFuelHint(val stop: PlannedStop, val savingEur: Double)
+internal class CheapFuelHint(val stop: PlannedStop, val savingEur: Double, val planned: Boolean = false)
 
 /**
  * "Next cheap fill-up" under the turn banner (#743): the station, how far, its price and the
@@ -73,13 +77,14 @@ internal fun CheapFuelHintCard(hint: CheapFuelHint, alongKm: Double, onDismiss: 
                 Icon(AppIcons.Fuel, contentDescription = null, tint = good.ink, modifier = Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.cheap_fuel_hint_title), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                Text(stringResource(if (hint.planned) Res.string.ride_plan_hint_title else Res.string.cheap_fuel_hint_title), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 Text(
                     stringResource(Res.string.cheap_fuel_hint_line, stationName(hint.stop.at), away),
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    stringResource(Res.string.cheap_fuel_hint_price, priceText(hint.stop.at.price.perLitre), moneyText(hint.savingEur)),
+                    if (hint.planned) stringResource(Res.string.ride_plan_hint_price, priceText(hint.stop.at.price.perLitre))
+                    else stringResource(Res.string.cheap_fuel_hint_price, priceText(hint.stop.at.price.perLitre), moneyText(hint.savingEur)),
                     style = MaterialTheme.typography.bodyMedium, color = good.ink, fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -109,10 +114,11 @@ internal fun RideDisplayCheapFuel(hint: CheapFuelHint, alongKm: Double, onDismis
     ) {
         Icon(AppIcons.Fuel, contentDescription = null, tint = green, modifier = Modifier.size(40.dp))
         Column {
-            Text(stringResource(Res.string.cheap_fuel_display_title), style = TextStyle(fontSize = 14.sp, color = RideInk.Label))
-            Text(away, style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White), maxLines = 1)
+            Text(stringResource(if (hint.planned) Res.string.ride_plan_hint_title else Res.string.cheap_fuel_display_title), style = TextStyle(fontSize = 14.sp, color = RideInk.Label))
+            Text(if (hint.planned) stringResource(Res.string.ride_plan_display_in, away) else away, style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White), maxLines = 1)
             Text(
-                stringResource(Res.string.cheap_fuel_display_price, priceText(hint.stop.at.price.perLitre), stationName(hint.stop.at)),
+                if (hint.planned) stringResource(Res.string.ride_plan_display_line, stationName(hint.stop.at), priceText(hint.stop.at.price.perLitre))
+                else stringResource(Res.string.cheap_fuel_display_price, priceText(hint.stop.at.price.perLitre), stationName(hint.stop.at)),
                 style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = green), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }

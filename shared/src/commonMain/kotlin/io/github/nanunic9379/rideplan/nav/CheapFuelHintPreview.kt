@@ -31,3 +31,24 @@ fun RideDisplayCheapFuelPreview() {
         RideDisplayCheapFuel(exampleHint(), alongKm = 130.0, onDismiss = {})
     }
 }
+
+private fun plannedHint(): CheapFuelHint {
+    val stop = cheapFuelExample().suggestion!!.plan.stops.first()
+    return CheapFuelHint(stop, 0.0, planned = true)
+}
+
+/** The planned fuel stop under the turn banner: the stop of the Ride plan, 38 km ahead. */
+@Composable
+fun PlannedFuelHintPreview() {
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CheapFuelHintCard(plannedHint(), alongKm = 130.0, onDismiss = {})
+    }
+}
+
+/** The planned fuel stop on the Ride Display. */
+@Composable
+fun RideDisplayPlannedFuelPreview() {
+    Column(Modifier.fillMaxWidth().background(Color.Black).padding(12.dp)) {
+        RideDisplayCheapFuel(plannedHint(), alongKm = 130.0, onDismiss = {})
+    }
+}
