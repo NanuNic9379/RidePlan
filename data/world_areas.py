@@ -106,12 +106,15 @@ WORLD = [
     # South America
     ("br-south", "Brazil south and centre-west", "sa", ["world-br"], ["sul", "centro-oeste"]),
     ("br-southeast", "Brazil south-east: Sao Paulo, Rio, Minas Gerais", "sa", ["world-br"], ["sudeste"]),
-    ("br-northeast", "Brazil north and north-east", "sa", ["world-br"], ["nordeste", "norte"]),
+    # Brazil north-east and Argentina etc. were one area each, over the 1000-file limit of a Release
+    # (run 51195006164: 1169 and 1211 files): split in two.
+    ("br-northeast", "Brazil north-east", "sa", ["world-br"], ["nordeste"]),
+    ("br-north", "Brazil north: Amazon", "sa", ["world-br"], ["norte"]),
     ("sa-north", "Colombia, Venezuela, Ecuador and the Guianas", "sa", [],
      ["colombia", "venezuela", "ecuador", "guyana", "suriname"]),
     ("sa-andes", "Peru and Bolivia", "sa", [], ["peru", "bolivia"]),
-    ("sa-south", "Argentina, Chile, Uruguay and Paraguay", "sa", [],
-     ["argentina", "chile", "uruguay", "paraguay"]),
+    ("sa-argentina", "Argentina", "sa", [], ["argentina"]),
+    ("sa-chile", "Chile, Uruguay and Paraguay", "sa", [], ["chile", "uruguay", "paraguay"]),
     # Africa
     ("af-maghreb", "Morocco, Algeria, Tunisia, Libya, Mauritania, Canary Islands", "af", [],
      ["morocco", "algeria", "tunisia", "libya", "mauritania", "canary-islands"]),
