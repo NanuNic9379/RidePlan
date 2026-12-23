@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.cockpit
 
+import io.github.nanunic9379.rideplan.nav.MotionTracker
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -67,26 +68,21 @@ fun rideEditLock(navigating: Boolean, stopped: Boolean): RideEditLock = when {
 }
 
 /**
- * Tells "stopped" from a speed reading: stopped means no speed of [thresholdKmh] or more for
- * [holdMs]. With no reading (no GPS, no ride detection running) nothing says the bike is moving,
- * so it counts as stopped. Before any fast reading it is stopped too: a slow first fix is no move.
+ * Whether the bike has been stopped for [holdMs]: the shared [MotionTracker] state plus a hold, so
+ * the screens do not unlock at a brief dip of speed. With no reading (no GPS, no ride detection
+ * running) nothing says the bike is moving, so it counts as stopped. Before any movement it is
+ * stopped too: a slow first fix is no move.
  */
-class RideStopDetector(private val thresholdKmh: Double = STOPPED_BELOW_KMH, private val holdMs: Long = STOPPED_FOR_MS) {
-    private var lastFastAt: Long? = null
+class RideStopDetector(private val holdMs: Long = STOPPED_FOR_MS) {
+    private val tracker = MotionTracker()
 
     /** Feeds one reading ([speedKmh] null = unknown) taken at [nowMs] and says whether the bike is stopped. */
     fun update(nowMs: Long, speedKmh: Double?): Boolean {
-        if (speedKmh == null || !speedKmh.isFinite()) {
-            lastFastAt = null
-            return true
-        }
-        if (speedKmh >= thresholdKmh) lastFastAt = nowMs
-        val fast = lastFastAt ?: return true
-        return nowMs - fast >= holdMs
+        tracker.update(nowMs, speedKmh?.div(3.6))
+        return tracker.stoppedForMs(nowMs) >= holdMs
     }
 
     companion object {
-        const val STOPPED_BELOW_KMH = 5.0
         const val STOPPED_FOR_MS = 4_000L
     }
 }

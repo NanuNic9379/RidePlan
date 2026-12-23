@@ -188,15 +188,15 @@ class RideLayoutsTest {
     }
 
     @Test
-    fun stoppedNeedsAFewSecondsBelowFiveKmh() {
+    fun stoppedNeedsAFewSecondsBelowTheStopThreshold() {
         val d = RideStopDetector()
         assertTrue(d.update(0, 0.0))
         assertFalse(d.update(1_000, 38.0))
         assertFalse(d.update(2_000, 2.0))
         assertFalse(d.update(4_000, 3.0))
         assertTrue(d.update(6_000, 3.0))
-        assertFalse(d.update(7_000, 5.0))
-        assertFalse(d.update(8_000, 4.9))
+        assertFalse(d.update(7_000, 6.0))
+        assertFalse(d.update(8_000, 5.5))
     }
 
     @Test

@@ -939,7 +939,7 @@ fun NavigationScreen(
     // Finish the quick reports while stopped (#733): not while the picker or the toast is up, and
     // "Later" waits for the next stop.
     if (reporter != null && reportCapture != null) {
-        val stopped = update?.speedMps?.let { it < STOPPED_MPS } == true
+        val stopped = update != null && session.rideMotion == RideMotion.STOPPED
         var settled by remember { mutableStateOf(false) }
         var later by remember { mutableStateOf(false) }
         LaunchedEffect(stopped) {
@@ -1306,8 +1306,7 @@ private const val RECENTER_MS = 700.0
 /** Quiet time after the last map gesture before the camera goes back to the rider (#423). */
 private const val AUTO_RECENTER_MS = 8_000L
 
-/** Below this speed the rider counts as stopped (#733); after [STOPPED_MS] of it the quick reports are offered for completion. */
-private const val STOPPED_MPS = 1.0
+/** After [STOPPED_MS] of [RideMotion.STOPPED] (#733) the quick reports are offered for completion. */
 private const val STOPPED_MS = 6_000L
 /** Margin around a friend framed from the list (#200), degrees: a few hundred metres. */
 private const val FOCUS_PAD_DEG = 0.003
