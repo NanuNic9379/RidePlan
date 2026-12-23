@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
@@ -488,11 +490,17 @@ fun App(
         // The guided tour (#295) lights up real elements: they report where they are to this registry.
         val tourTargets = remember { TourTargets() }
         val touring = rides.tourOpen && !rides.navigating
+        // While a position is shared a 40 dp row under the status bar is kept free for the live pill (never covers a title or the search field).
+        val liveRow = liveShare?.status?.room == true && !rides.navigating && !inPictureInPicture
+        val liveRowTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + io.github.nanunic9379.rideplan.live.LiveShareIndicator.ROW_DP.dp
         Scaffold(snackbarHost = { SnackbarHost(snackbar) }, contentWindowInsets = WindowInsets(0)) { _ ->
           CompositionLocalProvider(LocalTourTargets provides tourTargets) {
             Box(Modifier.fillMaxSize()) {
               // Under the tour the app is only a picture: TalkBack must not land on what the dim hides.
-              Box(if (touring) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
+              Box(
+                  (if (touring) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize())
+                      .then(if (liveRow) Modifier.background(MaterialTheme.colorScheme.background).padding(top = liveRowTop).consumeWindowInsets(WindowInsets.statusBars) else Modifier),
+              ) {
                 val screen = when {
                     rides.navigating && navigation != null && ride != null && !ride.straightLines -> AppScreen.NAVIGATION
                     store == null || rides.ride != null -> AppScreen.RIDE_MAP
@@ -628,7 +636,7 @@ fun App(
                 if (!inPictureInPicture) overlay()
               }
               if (liveShare != null && !rides.navigating && !inPictureInPicture) {
-                  io.github.nanunic9379.rideplan.live.RoomSharePill(liveShare, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 4.dp))
+                  io.github.nanunic9379.rideplan.live.LiveShareIndicatorHost(liveShare, Modifier.statusBarsPadding())
               }
                 // Quick reports still to complete when a ride is over (#733).
                 if (roadConditions != null && settings?.roadConditionReports != false) {

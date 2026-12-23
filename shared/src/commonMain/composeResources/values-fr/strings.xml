@@ -3621,6 +3621,14 @@
     <string name="groups_setting_help">Affiche Groupes dans Personnes et sur la carte, et permet de créer ou rejoindre des groupes en dehors d’un trajet. Désactivé : ils disparaissent et tout partage s’arrête. Vos groupes restent enregistrés sur ce téléphone et les trajets fonctionnent comme avant.</string>
     <string name="settings_syn_groups">groupes, groupe, amis, invitation, partager position, position en direct, personnes</string>
     <string name="room_share_manage_sub">Prolonger d’1 heure, ou arrêter</string>
+    <string name="share_live_pill_desc">Partage avec %1$s, reste %2$s. Touchez pour les détails.</string>
+    <string name="share_live_card_app">RidePlan · position en direct</string>
+    <string name="share_live_card_with">Partage avec %1$s</string>
+    <string name="share_live_prolong">Prolonger d’1 h</string>
+    <string name="share_live_state_sending">Envoi de votre position</string>
+    <string name="share_live_state_held">Retenue dans une zone privée</string>
+    <string name="share_live_state_waiting">En attente de connexion</string>
+    <string name="whats_new_890_live_pill">Tant que le partage de position en direct est actif, une petite pastille avec le temps restant s’affiche dans le coin du haut. Touchez-la pour voir qui reçoit votre position, la prolonger d’1 heure ou l’arrêter.</string>
     <string name="whats_new_889_groups">Groupes : créez un groupe et invitez vos amis avec un QR code ou un lien sans planifier de trajet, partagez votre position avec lui pendant la durée choisie et voyez ses membres sur la carte, une couleur par groupe. Un trajet peut utiliser un groupe, qui reste le vôtre ensuite. À activer dans Réglages, Personnes et confidentialité, Groupes.</string>
     <plurals name="groups_people">
         <item quantity="one">%1$d personne</item>

@@ -62,8 +62,6 @@ import io.github.nanunic9379.rideplan.resources.room_share_manage_with
 import io.github.nanunic9379.rideplan.resources.room_share_no_relays
 import io.github.nanunic9379.rideplan.resources.room_share_not_now
 import io.github.nanunic9379.rideplan.resources.room_share_permission
-import io.github.nanunic9379.rideplan.resources.room_share_pill
-import io.github.nanunic9379.rideplan.resources.room_share_pill_desc
 import io.github.nanunic9379.rideplan.resources.room_share_precision
 import io.github.nanunic9379.rideplan.resources.room_share_start
 import io.github.nanunic9379.rideplan.resources.room_share_stop
@@ -353,39 +351,4 @@ private fun RoomShareManageSheet(hub: LiveShareHub, onDismiss: () -> Unit) {
             ) { Text(stringResource(Res.string.room_share_stop)) }
         }
     }
-}
-
-/**
- * The always-visible sign that the position is shared (#617): a capsule at the top of the app
- * with the room, the time left and Stop. A tap opens the sheet to prolong or stop. Not drawn
- * during navigation, which has its own control.
- */
-@Composable
-fun RoomSharePill(hub: LiveShareHub, modifier: Modifier = Modifier) {
-    ticking()
-    val status = hub.status?.takeIf { it.room } ?: return
-    var managing by remember { mutableStateOf(false) }
-    val left = leftText(hub.roomRemainingMs() ?: 0L)
-    val description = stringResource(Res.string.room_share_pill_desc)
-    Surface(
-        color = MaterialTheme.colorScheme.inverseSurface,
-        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-        shape = MaterialTheme.shapes.extraLarge,
-        shadowElevation = 4.dp,
-        modifier = modifier.padding(horizontal = 12.dp).fillMaxWidth().semantics { contentDescription = description }
-            .heightIn(min = 48.dp).clickable { managing = true },
-    ) {
-        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(Res.string.room_share_pill, status.roomName.orEmpty(), left),
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-            )
-            TextButton(onClick = { hub.stopSharing(ShareStop.BY_RIDER) }, Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(Res.string.room_share_stop), color = MaterialTheme.colorScheme.inversePrimary)
-            }
-        }
-    }
-    if (managing) RoomShareManageSheet(hub, onDismiss = { managing = false })
 }

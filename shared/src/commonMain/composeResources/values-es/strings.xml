@@ -3621,6 +3621,14 @@
     <string name="groups_setting_help">Muestra Grupos en Personas y en el mapa, y permite crear o unirte a grupos fuera de una ruta. Desactivado: desaparecen y se detiene cualquier compartir. Tus grupos siguen guardados en este teléfono y las rutas funcionan como antes.</string>
     <string name="settings_syn_groups">grupos, grupo, amigos, invitación, compartir posición, ubicación en vivo, personas</string>
     <string name="room_share_manage_sub">Prolongar 1 hora, o detener</string>
+    <string name="share_live_pill_desc">Compartiendo con %1$s, quedan %2$s. Toca para ver los detalles.</string>
+    <string name="share_live_card_app">RidePlan · posición en vivo</string>
+    <string name="share_live_card_with">Compartiendo con %1$s</string>
+    <string name="share_live_prolong">Prolongar 1 h</string>
+    <string name="share_live_state_sending">Enviando tu posición</string>
+    <string name="share_live_state_held">Retenida en una zona privada</string>
+    <string name="share_live_state_waiting">Esperando conexión</string>
+    <string name="whats_new_890_live_pill">Mientras compartes tu posición en vivo, verás una pastilla pequeña con el tiempo restante en la esquina de arriba. Tócala para ver quién recibe tu posición, prolongarla 1 hora o detenerla.</string>
     <string name="whats_new_889_groups">Grupos: crea un grupo e invita a tus amigos con un QR o un enlace sin planificar una ruta, comparte tu posición con él durante el tiempo que elijas y mira a sus miembros en el mapa, un color por grupo. Una ruta puede usar un grupo, que sigue siendo tuyo después. Actívalo en Ajustes, Personas y privacidad, Grupos.</string>
     <plurals name="groups_people">
         <item quantity="one">%1$d persona</item>

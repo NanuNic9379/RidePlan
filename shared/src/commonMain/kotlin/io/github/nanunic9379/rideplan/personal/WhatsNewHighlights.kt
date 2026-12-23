@@ -85,6 +85,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_887_ride_plan_days
 import io.github.nanunic9379.rideplan.resources.whats_new_888_music_bubble
 import io.github.nanunic9379.rideplan.resources.whats_new_889_groups
 import io.github.nanunic9379.rideplan.resources.whats_new_891_groups_leave
+import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
 import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
@@ -586,7 +587,12 @@ object WhatsNewHighlights {
             889,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_889_groups)),
         ),
-        // Leave several groups together with Undo; the Groups row of You counts them (the sharing pill is 890).
+        // Live sharing indicator: a small pill with the time left under the status bar, a card to prolong or stop (replaces the wide bar).
+        WhatsNewRelease(
+            890,
+            listOf(Highlight(AppIcons.Group, Res.string.whats_new_890_live_pill)),
+        ),
+        // Leave several groups together with Undo; the Groups row of You counts them.
         WhatsNewRelease(
             891,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_891_groups_leave)),
