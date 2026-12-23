@@ -3444,6 +3444,14 @@
     <string name="bhx_pdf_disclaimer">Diese Seite listet auf, was der Besitzer in RidePlan festgehalten und auf offiziellen Seiten gelesen hat. Sie ist kein Zertifikat. RidePlan sieht und prüft die Daten nicht, und der Besitzer kann sie ändern. Routen, Orte und Fahrtzeiten sind nie enthalten.</string>
     <string name="bhx_pdf_page">Seite %1$s von %2$s</string>
     <string name="whats_new_884_bike_history_pdf">Motorrad-Verlauf als PDF: Auf der Verlaufsseite erstellt „PDF exportieren“ eine A4-Übersicht mit Logbuch, dem, was du auf den offiziellen Seiten gelesen hast, und den Auffälligkeiten, zum Teilen mit einem Käufer oder einer Werkstatt. Du wählst, ob Kosten, Werkstattnamen, Notizen und das vollständige Kennzeichen enthalten sind. Es wird auf deinem Handy erstellt und geht nirgendwohin, bis du es teilst.</string>
+    <string name="rider_pace_switch">Mein eigenes Tempo nutzen</string>
+    <string name="rider_pace_help">RidePlan vergleicht deine aufgezeichneten Fahrten mit der Zeit der Karte für dieselben Straßen und passt Fahrzeiten, Ankunftszeiten und Tageslängen an dich an, sobald genug Daten da sind. Das bleibt auf deinem Handy und wird nirgends hingeschickt. Ausschalten, um die Zeit der Karte zu verwenden.</string>
+    <string name="settings_syn_rider_pace">Tempo, Geschwindigkeit, langsamer, schneller, Zeit, Ankunft, ETA, Tage</string>
+    <string name="rider_pace_slower">%1$d%% langsamer</string>
+    <string name="rider_pace_faster">%1$d%% schneller</string>
+    <string name="rider_pace_same">wie die Karte</string>
+    <string name="rider_pace_from">Aus %1$d aufgezeichneten Fahrten, %2$s</string>
+    <string name="rider_pace_not_enough">Noch nicht genug: es braucht mindestens %1$d km aufgezeichneter Fahrten</string>
 
     <string name="ride_plan_title">Tourenplan</string>
     <string name="ride_plan_fuel_title">Zu lang für eine Tankfüllung</string>

@@ -3444,6 +3444,14 @@
     <string name="bhx_pdf_disclaimer">Questa pagina elenca ciò che il proprietario ha annotato in RidePlan e ciò che ha letto sui siti ufficiali. Non è un certificato. RidePlan non vede né verifica i dati, e il proprietario può modificarli. Percorsi, luoghi e orari dei giri non sono mai inclusi.</string>
     <string name="bhx_pdf_page">Pagina %1$s di %2$s</string>
     <string name="whats_new_884_bike_history_pdf">Storico moto in PDF: nella pagina dello storico, “Esporta PDF” crea un riepilogo A4 con il libretto, ciò che hai letto sui siti ufficiali e i fatti da guardare, da condividere con un acquirente o un’officina. Scegli se includere costi, nomi delle officine, note e targa completa. Viene creato sul telefono e non va da nessuna parte finché non lo condividi.</string>
+    <string name="rider_pace_switch">Usa il mio passo</string>
+    <string name="rider_pace_help">RidePlan confronta i tuoi giri registrati con il tempo della mappa sulle stesse strade e, quando ne ha abbastanza, adatta a te tempi di guida, orari di arrivo e lunghezza delle tappe. Resta sul telefono e non viene inviato da nessuna parte. Disattivalo per usare il tempo della mappa.</string>
+    <string name="settings_syn_rider_pace">passo, ritmo, velocità, più lento, più veloce, tempo, arrivo, ETA, tappe</string>
+    <string name="rider_pace_slower">%1$d%% più lento</string>
+    <string name="rider_pace_faster">%1$d%% più veloce</string>
+    <string name="rider_pace_same">come la mappa</string>
+    <string name="rider_pace_from">Da %1$d giri registrati, %2$s</string>
+    <string name="rider_pace_not_enough">Non ancora abbastanza: servono almeno %1$d km di giri registrati</string>
 
     <string name="ride_plan_title">Piano del giro</string>
     <string name="ride_plan_fuel_title">Troppo lungo per un pieno</string>
