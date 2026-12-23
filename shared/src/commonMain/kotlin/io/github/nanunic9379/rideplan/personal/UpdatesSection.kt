@@ -41,6 +41,11 @@ import io.github.nanunic9379.rideplan.resources.update_checking
 import io.github.nanunic9379.rideplan.resources.update_fdroid_open
 import io.github.nanunic9379.rideplan.resources.update_fdroid_text
 import io.github.nanunic9379.rideplan.resources.update_fdroid_title
+import io.github.nanunic9379.rideplan.resources.update_details
+import io.github.nanunic9379.rideplan.resources.update_installed_stable
+import io.github.nanunic9379.rideplan.resources.update_last_checked_date
+import io.github.nanunic9379.rideplan.resources.update_last_checked_today
+import io.github.nanunic9379.rideplan.resources.update_last_checked_yesterday
 import io.github.nanunic9379.rideplan.resources.update_latest
 import io.github.nanunic9379.rideplan.resources.update_no_apk_text
 import io.github.nanunic9379.rideplan.resources.update_no_apk_title
@@ -62,8 +67,10 @@ import io.github.nanunic9379.rideplan.resources.update_waiting_stable_title
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
+import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.update.UpdateChannel
 import io.github.nanunic9379.rideplan.update.UpdateChannels
+import kotlin.time.Clock
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -85,6 +92,15 @@ fun UpdatesSection(
     backgroundAvailable: Boolean,
     background: Boolean,
     onBackground: (Boolean) -> Unit,
+    /** When the last check succeeded (epoch millis), or null. */
+    lastCheckedMs: Long? = null,
+    /** Error kind or message of the failed check, shown under "Technical details". */
+    failureDetail: String? = null,
+    /** "1.0.0" when this build is a promoted Stable version. */
+    installedStableName: String? = null,
+    initialDetailsExpanded: Boolean = false,
+    /** Millis "now" for the last-checked line; the clock by default (a fixed value in screenshots). */
+    nowMs: Long = Clock.System.now().toEpochMilliseconds(),
 ) {
     var confirm by remember { mutableStateOf<UpdateChannel?>(null) }
     fun pick(to: UpdateChannel) {
@@ -118,7 +134,15 @@ fun UpdatesSection(
         ChannelOption(stringResource(Res.string.update_channel_stable), stringResource(Res.string.update_channel_stable_text), channel == UpdateChannel.STABLE) { pick(UpdateChannel.STABLE) }
         ChannelOption(stringResource(Res.string.update_channel_beta), stringResource(Res.string.update_channel_beta_text), channel == UpdateChannel.BETA) { pick(UpdateChannel.BETA) }
         SettingDivider()
-        UpdateStatus(status, available, onSwitchToBeta = { onChannel(UpdateChannel.BETA) })
+        installedStableName?.let {
+            Text(
+                stringResource(Res.string.update_installed_stable, it),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+        UpdateStatus(status, available, failureDetail, initialDetailsExpanded, onSwitchToBeta = { onChannel(UpdateChannel.BETA) })
         SettingRow(
             stringResource(Res.string.update_check_now),
             icon = AppIcons.Refresh,
@@ -126,6 +150,14 @@ fun UpdatesSection(
             enabled = status != UpdateCheck.CHECKING,
             onClick = onCheck,
         )
+        if (lastCheckedMs != null && status != UpdateCheck.CHECKING) {
+            Text(
+                lastCheckedText(lastCheckedMs, nowMs),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            )
+        }
         SettingDivider()
         // One switch for automatic updates (#517): the check when the app opens; the check in the
         // background is its own choice in the sheet, where the phone allows it.
@@ -176,7 +208,13 @@ private fun ChannelOption(title: String, text: String, selected: Boolean, onSele
 
 /** What the last check found, when it is more than "nothing new": one title, a sentence, sometimes a shortcut. */
 @Composable
-private fun UpdateStatus(status: UpdateCheck, available: String?, onSwitchToBeta: () -> Unit) {
+private fun UpdateStatus(
+    status: UpdateCheck,
+    available: String?,
+    failureDetail: String?,
+    initialDetailsExpanded: Boolean,
+    onSwitchToBeta: () -> Unit,
+) {
     val (title, text) = when (status) {
         UpdateCheck.AVAILABLE -> stringResource(Res.string.update_available_title, available.orEmpty()) to null
         UpdateCheck.LATEST -> stringResource(Res.string.update_latest) to null
@@ -190,10 +228,33 @@ private fun UpdateStatus(status: UpdateCheck, available: String?, onSwitchToBeta
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall)
         if (text != null) Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (status == UpdateCheck.FAILED && !failureDetail.isNullOrBlank()) {
+            // Collapsed by default: the rider rarely needs the message, support does.
+            var expanded by remember { mutableStateOf(initialDetailsExpanded) }
+            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                Text(stringResource(Res.string.update_details))
+            }
+            if (expanded) {
+                Text(failureDetail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         if (status == UpdateCheck.NO_STABLE_YET) {
             TextButton(onClick = onSwitchToBeta, modifier = Modifier.heightIn(min = Touch.Min)) {
                 Text(stringResource(Res.string.update_switch_beta_confirm))
             }
         }
+    }
+}
+
+/** "Last checked today, 09:41", "yesterday, 18:40", or the date, with the phone's 12 or 24 hour clock. */
+@Composable
+private fun lastCheckedText(thenMs: Long, nowMs: Long): String {
+    val thenOffset = localUtcOffsetMinutes(thenMs)
+    val minutes = (((thenMs + thenOffset * 60_000L) / 60_000L) % 1440L).toInt().let { (it + 1440) % 1440 }
+    val time = StopPlan.timeText(minutes, is24HourClock())
+    return when (UpdateChannels.dayRelation(thenMs, nowMs, thenOffset, localUtcOffsetMinutes(nowMs))) {
+        UpdateChannels.DayRelation.TODAY -> stringResource(Res.string.update_last_checked_today, time)
+        UpdateChannels.DayRelation.YESTERDAY -> stringResource(Res.string.update_last_checked_yesterday, time)
+        UpdateChannels.DayRelation.EARLIER -> stringResource(Res.string.update_last_checked_date, dateText(thenMs + thenOffset * 60_000L), time)
     }
 }

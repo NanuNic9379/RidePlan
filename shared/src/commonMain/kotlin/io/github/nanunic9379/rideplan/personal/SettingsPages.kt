@@ -1441,6 +1441,9 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
                 backgroundAvailable = platform.backgroundUpdateChecksAvailable,
                 background = s.backgroundUpdateChecks,
                 onBackground = { v -> store.update { it.copy(settings = it.settings.copy(backgroundUpdateChecks = v)) } },
+                lastCheckedMs = up.lastCheckedMs,
+                failureDetail = up.failureDetail,
+                installedStableName = up.installedStableName,
             )
         }
         platform?.storeUpdates?.let { StoreUpdatesSection(it.open) }

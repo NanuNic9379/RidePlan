@@ -345,6 +345,12 @@ class UpdateActions(
     var channel by mutableStateOf(initialChannel)
         private set
     var latestStableVersionCode by mutableStateOf(latestStableVersionCode)
+    /** When the last check succeeded (epoch millis), null before the first one. */
+    var lastCheckedMs by mutableStateOf<Long?>(null)
+    /** The error kind or message of the last failed check, for "Technical details". */
+    var failureDetail by mutableStateOf<String?>(null)
+    /** "1.0.0" when this build is the promoted Stable version, from the cached Stable manifest. */
+    var installedStableName by mutableStateOf<String?>(null)
 
     /** Saves the channel; the next check uses it. Nothing is installed by the switch itself. */
     fun selectChannel(to: UpdateChannel) {

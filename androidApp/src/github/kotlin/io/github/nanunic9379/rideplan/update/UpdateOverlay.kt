@@ -169,8 +169,20 @@ object UpdateStore {
     }
 
     /** A Stable manifest was seen: its version code, and that Stable exists from now on. */
-    fun recordStable(context: Context, versionCode: Int) {
-        preferences(context).edit().putInt("stable_code", versionCode).apply()
+    fun recordStable(context: Context, versionCode: Int, tag: String?) {
+        preferences(context).edit().putInt("stable_code", versionCode).putString("stable_tag", tag).apply()
+    }
+
+    /** "1.0.0" when this build is the promoted Stable version the cached manifest names. */
+    fun installedStableName(context: Context): String? {
+        val prefs = preferences(context)
+        return prefs.getString("stable_tag", null)?.takeIf { prefs.getInt("stable_code", 0) == BuildConfig.VERSION_CODE }?.removePrefix("v")
+    }
+
+    fun lastCheckedMs(context: Context): Long? = preferences(context).getLong("last_check_ms", -1L).takeIf { it >= 0 }
+
+    fun markChecked(context: Context) {
+        preferences(context).edit().putLong("last_check_ms", System.currentTimeMillis()).apply()
     }
 
     fun latestStableCode(context: Context): Int? = preferences(context).getInt("stable_code", 0).takeIf { it > 0 }
@@ -206,6 +218,10 @@ fun updateActions(context: Context, scope: CoroutineScope): UpdateActions {
                     withContext(Dispatchers.IO) { runCatching { GithubUpdater.check(app, channel) } }
                         .onSuccess { outcome ->
                             actions.latestStableVersionCode = UpdateStore.latestStableCode(app)
+                            actions.installedStableName = UpdateStore.installedStableName(app)
+                            UpdateStore.markChecked(app)
+                            actions.lastCheckedMs = UpdateStore.lastCheckedMs(app)
+                            actions.failureDetail = null
                             // The rider may have switched channel while this was running: that result is stale.
                             if (UpdateStore.channel(app) != channel) return@onSuccess
                             when (outcome) {
@@ -225,7 +241,10 @@ fun updateActions(context: Context, scope: CoroutineScope): UpdateActions {
                                 }
                             }
                         }
-                        .onFailure { actions.status = if (GithubUpdater.isOffline(it)) UpdateCheck.OFFLINE else UpdateCheck.FAILED }
+                        .onFailure {
+                            actions.failureDetail = it.message?.let { m -> "${it.javaClass.simpleName}: $m" } ?: it.javaClass.simpleName
+                            actions.status = if (GithubUpdater.isOffline(it)) UpdateCheck.OFFLINE else UpdateCheck.FAILED
+                        }
                 }
             }
         },
@@ -234,6 +253,8 @@ fun updateActions(context: Context, scope: CoroutineScope): UpdateActions {
         onSetChannel = { UpdateStore.setChannel(app, it) },
         latestStableVersionCode = UpdateStore.latestStableCode(app),
     )
+    actions.lastCheckedMs = UpdateStore.lastCheckedMs(app)
+    actions.installedStableName = UpdateStore.installedStableName(app)
     return actions
 }
 

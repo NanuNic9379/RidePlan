@@ -3341,4 +3341,9 @@
     <string name="update_fdroid_open">Apri F-Droid</string>
     <string name="update_background_beta">Con Beta, al massimo una notifica al giorno.</string>
     <string name="whats_new_879_update_channels">Aggiornamenti Stabili e Beta: in Info e aggiornamenti scegli Stabile, versioni provate prima che arrivino a te, o Beta, ogni miglioria appena è pronta. Se avevi già RidePlan, resti su Beta finché non scegli.</string>
+    <string name="update_last_checked_today">Ultimo controllo oggi, %1$s</string>
+    <string name="update_last_checked_yesterday">Ultimo controllo ieri, %1$s</string>
+    <string name="update_last_checked_date">Ultimo controllo il %1$s, %2$s</string>
+    <string name="update_details">Dettagli tecnici</string>
+    <string name="update_installed_stable">Installata: %1$s · Stabile</string>
 </resources>

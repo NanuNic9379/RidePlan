@@ -75,7 +75,8 @@ object GithubUpdater {
         error is UnknownHostException || error is ConnectException || error is SocketTimeoutException || error is NoRouteToHostException
 
     private fun rememberStable(context: Context, manifestText: String) {
-        runCatching { UpdateManifest.stableVersionCode(manifestText) }.getOrNull()?.let { UpdateStore.recordStable(context, it) }
+        val code = runCatching { UpdateManifest.stableVersionCode(manifestText) }.getOrNull() ?: return
+        UpdateStore.recordStable(context, code, runCatching { UpdateManifest.stableTag(manifestText) }.getOrNull())
     }
 
     /** The Stable manifest, or null when there is no Stable Release yet (GitHub answers 404 for "latest"). */

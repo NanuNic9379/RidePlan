@@ -81,6 +81,20 @@ object UpdateChannels {
         return nowMs < lastNotifiedMs || nowMs - lastNotifiedMs >= BETA_NOTIFICATION_INTERVAL_MS
     }
 
+    enum class DayRelation { TODAY, YESTERDAY, EARLIER }
+
+    /** Whether [thenMs] fell today, yesterday or earlier, by the phone's local days ([offsetMinutes]: its UTC offsets). */
+    fun dayRelation(thenMs: Long, nowMs: Long, thenOffsetMinutes: Int, nowOffsetMinutes: Int): DayRelation {
+        val day = 86_400_000L
+        val a = Math.floorDiv(thenMs + thenOffsetMinutes * 60_000L, day)
+        val b = Math.floorDiv(nowMs + nowOffsetMinutes * 60_000L, day)
+        return when {
+            a >= b -> DayRelation.TODAY
+            a == b - 1 -> DayRelation.YESTERDAY
+            else -> DayRelation.EARLIER
+        }
+    }
+
     /** Where "See changes" goes: the Release page of the offered version. */
     fun changesUrl(tag: String): String = "https://github.com/NanuNic9379/RidePlan/releases/tag/$tag"
 }

@@ -77,6 +77,13 @@ object UpdateManifest {
         return versionCodeOf(json, tag)?.takeIf { channelOf(json, tag) == UpdateChannel.STABLE }
     }
 
+    /** The tag of a Stable manifest ("v1.0.0"), or null when it is a beta. */
+    fun stableTag(text: String): String? {
+        val json = Json.parseToJsonElement(text).jsonObject
+        val tag = json.getValue("tag_name").jsonPrimitive.content
+        return tag.takeIf { channelOf(json, tag) == UpdateChannel.STABLE }
+    }
+
     /**
      * The Beta check: [releasesText] is the answer of the GitHub API for the newest Releases. The
      * pre-release flag is the source of truth: only pre-releases that are not drafts, with a beta tag,
