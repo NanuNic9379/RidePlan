@@ -3,7 +3,6 @@ package io.github.nanunic9379.rideplan.cockpit
 import io.github.nanunic9379.rideplan.live.FriendView
 import io.github.nanunic9379.rideplan.live.FriendsConfig
 import io.github.nanunic9379.rideplan.nav.BatteryLevel
-import io.github.nanunic9379.rideplan.nav.NavEta
 import io.github.nanunic9379.rideplan.nav.NavUpdate
 import io.github.nanunic9379.rideplan.nav.NavigationSession
 import io.github.nanunic9379.rideplan.profile.nextServiceLeft
@@ -47,7 +46,7 @@ fun NavigationSession.cockpitNav(): NavInput {
         fixAgeMs = fixAgeMs(),
         nextStop = mark,
         nextStopSeconds = if (u != null && mark != null) navigator.secondsBetween(u.alongM, mark.along) else null,
-        pauseMinutes = NavEta.pauseMinutes(navigator.upcomingStops),
+        pauseMinutes = navigator.pauseMinutesAhead(),
         dayEnd = u?.let { navigator.dayEnd(it.alongM) },
         rangeLeftKm = rangeLeftKm,
         paused = paused,
