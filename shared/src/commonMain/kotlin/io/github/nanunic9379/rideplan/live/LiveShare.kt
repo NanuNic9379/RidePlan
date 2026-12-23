@@ -74,8 +74,10 @@ class LiveShareHub(
     private val transport: RelayTransport,
     private val scope: CoroutineScope,
     private val clock: () -> Long = TimeSource.Monotonic.markNow().let { start -> { start.elapsedNow().inWholeMilliseconds } },
+    /** This phone's throwaway keys (#864): one per group while the app runs, and the filter for its own echoes. */
+    private val ownKeys: OwnKeys = OwnKeys(),
     private val open: (RideGroup, List<String>, RelayTransport, CoroutineScope) -> LivePositions = { group, relays, t, s ->
-        LivePositions(group.secret, group.nickname, relays, t, s)
+        LivePositions(group.secret, group.nickname, relays, t, s, keyStore = ownKeys, slot = group.id)
     },
     /** Where positions are encrypted and sent, off the main thread; tests pass their own dispatcher. */
     private val sendContext: CoroutineContext = Dispatchers.Default,
@@ -401,6 +403,7 @@ class LiveShareHub(
             return null
         }
         val positions = runCatching { open(group, relays, transport, scope) }.getOrNull() ?: return null
+        positions.ownKeys = ownKeys
         positions.nearby = nearby
         positions.diagnostics = diagnostics?.let { log -> { text -> log("group ${group.id}: $text") } }
         diagnostics?.invoke("group ${group.id}: opened on ${relays.distinct().size} relays")

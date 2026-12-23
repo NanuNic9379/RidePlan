@@ -90,10 +90,14 @@ class GroupSharingBothWaysTest {
     private inner class Phone(val nickname: String, val skewSeconds: Long = 0, refreshMs: Long = LiveRelay.REFRESH_MS) {
         var saved: String? = null
         val groups = RideGroups(SocialStore({ saved }, { saved = it }), { 1L })
+        /** Ids of the groups this phone opened a connection for, one entry per connection. */
+        val opened = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val ownKeys = OwnKeys()
         val hub = LiveShareHub(
-            relays, scope, sendContext = Dispatchers.Default,
+            relays, scope, sendContext = Dispatchers.Default, ownKeys = ownKeys,
             open = { group, urls, t, sc ->
-                LivePositions(group.secret, group.nickname, urls, t, sc, clock = { System.currentTimeMillis() / 1000 + skewSeconds }, relayRefreshMs = refreshMs)
+                opened += group.id
+                LivePositions(group.secret, group.nickname, urls, t, sc, clock = { System.currentTimeMillis() / 1000 + skewSeconds }, relayRefreshMs = refreshMs, keyStore = ownKeys, slot = group.id)
             },
         ).apply {
             source = LiveShareSource(
@@ -239,6 +243,106 @@ class GroupSharingBothWaysTest {
         delay(1_500)
         assertTrue(goryHears.tryReceive().getOrNull().isNullOrEmpty())
         assertTrue(nicoHears.tryReceive().getOrNull().isNullOrEmpty())
+    }
+
+    /** #864: sharing with one group must not blind the map to that group, nor show the rider as a member of it. */
+    @Test
+    fun sharingWithAGroupKeepsItsMembersOnTheMapAndNotTheRiderThemself() = runBlocking {
+        val a = Phone("Claude")
+        val b = Phone("Gory")
+        val g1 = a.groups.create("LogTest", "Claude")
+        val g2 = a.groups.create("Barletta", "Claude")
+        val bg1 = b.groups.joinStandalone(g1.groupKey, "LogTest", "Gory")
+        val bg2 = b.groups.joinStandalone(g2.groupKey, "Barletta", "Gory")
+        // The map listens to every group, the group pages listen to the same ones again.
+        val mapG1 = a.listen(g1.groupId)
+        val mapG2 = a.listen(g2.groupId)
+        val pageG1 = a.listen(g1.groupId)
+        val pageG2 = a.listen(g2.groupId)
+        val bHearsG1 = b.listen(bg1.groupId)
+        val bHearsG2 = b.listen(bg2.groupId)
+        val seenByA = java.util.Collections.synchronizedList(mutableListOf<FriendPosition>())
+        val seenByB = java.util.Collections.synchronizedList(mutableListOf<FriendPosition>())
+        for (ch in listOf(mapG1, mapG2, pageG1, pageG2)) scope.launch { for (l in ch) seenByA += l }
+        for (ch in listOf(bHearsG1)) scope.launch { for (l in ch) seenByB += l }
+        delay(300)
+        for (target in listOf(g1.groupId, g2.groupId, g1.groupId)) {
+            assertTrue(a.share(target))
+            delay(300)
+            a.fix = a.fix.copy(point = LatLon(a.fix.point.lat + 0.001, a.fix.point.lon), timeMs = System.currentTimeMillis())
+            a.hub.onFix(a.fix)
+            delay(300)
+        }
+        // B shares in each group; A, sharing with G1 right now, must hear B in both.
+        assertTrue(b.share(bg1.groupId))
+        withTimeout(20_000) {
+            while (seenByA.none { it.nickname == "Gory" }) {
+                for (p in listOf(a, b)) {
+                    p.fix = p.fix.copy(point = LatLon(p.fix.point.lat + 0.0005, p.fix.point.lon), timeMs = System.currentTimeMillis())
+                    p.hub.onFix(p.fix)
+                }
+                delay(150)
+            }
+        }
+        assertTrue(seenByA.none { it.nickname == "Claude" }, "A heard itself: $seenByA")
+        // B counts one rider from A: the sharing in G1 used one throwaway key the whole time it was open.
+        delay(500)
+        assertEquals(listOf(g1.id, g2.id).sorted(), a.opened.sorted(), "one connection per group on A")
+        val riders = seenByB.filter { it.nickname == "Claude" }.map { it.id }.distinct()
+        assertEquals(1, riders.size, "B saw A as ${riders.size} riders: $riders")
+    }
+
+    /** #864: stopping and sharing again, with nobody listening in between, must not make the others count a second rider. */
+    @Test
+    fun sharingAgainWithTheSameGroupIsTheSameRiderForTheOthers() = runBlocking {
+        val a = Phone("Claude")
+        val b = Phone("Gory")
+        val g1 = a.groups.create("LogTest", "Claude")
+        val g2 = a.groups.create("Barletta", "Claude")
+        val bg1 = b.groups.joinStandalone(g1.groupKey, "LogTest", "Gory")
+        val seenByB = java.util.Collections.synchronizedList(mutableListOf<FriendPosition>())
+        val bHears = b.listen(bg1.groupId)
+        scope.launch { for (l in bHears) seenByB += l }
+        delay(300)
+        for (target in listOf(g1.groupId, g2.groupId, g1.groupId)) {
+            assertTrue(a.share(target))
+            delay(300)
+            if (target == g1.groupId) {
+                val before = seenByB.size
+                withTimeout(10_000) {
+                    while (seenByB.size == before) {
+                        a.fix = a.fix.copy(point = LatLon(a.fix.point.lat + 0.0005, a.fix.point.lon), timeMs = System.currentTimeMillis())
+                        a.hub.onFix(a.fix)
+                        delay(150)
+                    }
+                }
+            }
+        }
+        val riders = seenByB.filter { it.nickname == "Claude" }.map { it.id }.distinct()
+        assertEquals(1, riders.size, "B saw A as ${riders.size} riders: $riders")
+    }
+
+    /** #864: a position signed by any key of this phone is dropped by every connection of it, not only by the one that sent it. */
+    @Test
+    fun aPhoneNeverHearsItsOwnKeysOnAnotherConnection() = runBlocking {
+        val a = Phone("Claude")
+        val g1 = a.groups.create("LogTest", "Claude")
+        val urls = listOf("wss://one.example.org")
+        val sender = LivePositions(g1.secret, "Claude", urls, relays, scope, keyStore = a.ownKeys, slot = g1.id)
+        val listener = LivePositions(g1.secret, "Claude", urls, relays, scope)
+        listener.ownKeys = a.ownKeys
+        val other = LivePositions(g1.secret, "Gory", urls, relays, scope)
+        val heard = java.util.Collections.synchronizedList(mutableListOf<String>())
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { listener.received.collect { heard += it.nickname } }
+        withTimeout(10_000) { while (listener.relayCollectors.value == 0 || listener.connected.value.isEmpty() || sender.connected.value.isEmpty() || other.connected.value.isEmpty()) delay(50) }
+        withTimeout(10_000) {
+            while ("Gory" !in heard) {
+                sender.send(LiveFix(41.3, 16.3))
+                other.send(LiveFix(41.4, 16.4))
+                delay(150)
+            }
+        }
+        assertFalse("Claude" in heard, "heard itself: $heard")
     }
 
     @Test

@@ -89,6 +89,34 @@ internal class ThrowawayKey(private val random: (Int) -> ByteArray = ::secureRan
     }
 }
 
+/**
+ * The throwaway keys this phone signs positions with (#864), shared by every group connection of one
+ * [LiveShareHub]. Two jobs: a group keeps the same key while this app runs ([keyFor]), so a rider who
+ * stops and shares again is not counted as a second rider by the others; and a position signed by any
+ * of the recent keys is this phone's own, whichever connection hears it ([contains]).
+ */
+class OwnKeys(private val maxRecent: Int = 32) {
+    @kotlin.concurrent.Volatile private var bySlot: Map<String, ThrowawayKey> = emptyMap()
+    @kotlin.concurrent.Volatile private var recent: List<String> = emptyList()
+
+    /** The key for [slot] (a group), made on first use. */
+    internal fun keyFor(slot: String): ThrowawayKey =
+        bySlot[slot] ?: ThrowawayKey().also { bySlot = bySlot + (slot to it); add(it.pubkey) }
+
+    @kotlin.concurrent.Volatile private var sequences: Map<String, Long> = emptyMap()
+
+    /** The next sequence number of the key of [slot]: it goes on counting when the group's connection is opened again. */
+    internal fun nextSequence(slot: String): Long = ((sequences[slot] ?: 0L) + 1).also { sequences = sequences + (slot to it) }
+
+    /** Remembers [pubkey] as this phone's own. */
+    fun add(pubkey: String) {
+        if (pubkey in recent) return
+        recent = (recent + pubkey).takeLast(maxRecent)
+    }
+
+    operator fun contains(pubkey: String): Boolean = pubkey in recent
+}
+
 /** Last sequence number seen per sender: replays and out-of-order (older) positions are dropped. */
 internal class ReplayGuard(private val maxSenders: Int = 256) {
     private val last = LinkedHashMap<String, Long>()
