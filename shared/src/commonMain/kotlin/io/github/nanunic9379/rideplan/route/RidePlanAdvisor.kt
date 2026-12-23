@@ -7,7 +7,7 @@ import io.github.nanunic9379.rideplan.ride.distanceKm
 import io.github.nanunic9379.rideplan.ride.stopsEditable
 
 /** One day of the ride in km along the route (the whole ride is one day when it is not split). */
-data class DaySpan(val day: Int, val startKm: Double, val endKm: Double)
+data class DaySpan(val day: Int, val startKm: Double, val endKm: Double, val seconds: Double = 0.0)
 
 /** Why a fuel stop is where it is: what the "Why this station" sheet explains. */
 enum class FuelStopWhy {
@@ -154,7 +154,7 @@ object RidePlanAdvisor {
         val stages = Stages.split(ride)
         if (stages.isEmpty()) return listOf(DaySpan(1, 0.0, totalKm))
         val scale = if (ride.lengthKm > 0) totalKm / ride.lengthKm else 1.0
-        return stages.map { DaySpan(it.day, it.startKm * scale, it.endKm * scale) }
+        return stages.map { DaySpan(it.day, it.startKm * scale, it.endKm * scale, it.seconds) }
     }
 
     /** The stations of [priced] that [ride] already has as a stop in between (a fuel stop the rider added or saved). */

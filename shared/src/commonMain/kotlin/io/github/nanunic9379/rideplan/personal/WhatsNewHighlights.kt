@@ -80,6 +80,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_878_fuel_tank
 import io.github.nanunic9379.rideplan.resources.whats_new_880_world_places
 import io.github.nanunic9379.rideplan.resources.whats_new_882_bike_history
 import io.github.nanunic9379.rideplan.resources.whats_new_884_bike_history_pdf
+import io.github.nanunic9379.rideplan.resources.whats_new_886_ride_plan
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
 import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
@@ -560,6 +561,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             884,
             listOf(Highlight(AppIcons.Document, Res.string.whats_new_884_bike_history_pdf)),
+        ),
+        // Ride plan: one card on the route preview with the days and the fuel stops a long ride needs, each with its reason (885 is reserved).
+        WhatsNewRelease(
+            886,
+            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_886_ride_plan)),
         ),
     )
 

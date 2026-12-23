@@ -121,8 +121,15 @@ import io.github.nanunic9379.rideplan.ride.StopHandles
 import io.github.nanunic9379.rideplan.personal.updateNotice
 import io.github.nanunic9379.rideplan.ride.StopToolbar
 import io.github.nanunic9379.rideplan.ride.StopUndoStack
+import io.github.nanunic9379.rideplan.ride.Stages
+import io.github.nanunic9379.rideplan.ride.RidePlanInput
+import io.github.nanunic9379.rideplan.ride.SplitPrefs
+import io.github.nanunic9379.rideplan.route.RidePlan
+import io.github.nanunic9379.rideplan.route.RidePlanAdvisor
+import io.github.nanunic9379.rideplan.route.withFuelStopsAdded
 import io.github.nanunic9379.rideplan.ride.withStopsRestored
 import io.github.nanunic9379.rideplan.resources.snack_undo
+import io.github.nanunic9379.rideplan.resources.ride_plan_added
 import io.github.nanunic9379.rideplan.resources.map_add_stop_centre
 import io.github.nanunic9379.rideplan.resources.stop_removed
 import io.github.nanunic9379.rideplan.ride.rememberStopInteractions
@@ -381,6 +388,7 @@ fun App(
         var pendingReport by remember { mutableStateOf<io.github.nanunic9379.rideplan.personal.PendingReport?>(null) }
         LaunchedEffect(rides.navigating) {
             platform?.rideDetection?.navigationChanged(rides.navigating)
+            if (!rides.navigating) rides.navDay = null
         }
         LaunchedEffect(ride, rides.plan == null) {
             // The way to the start of a ride (#402) is not a ride of its own: it is not kept.
@@ -454,7 +462,8 @@ fun App(
                 AnimatedContent(screen, Modifier.fillMaxSize(), transitionSpec = { AppScreen.transition(initialState, targetState) }, label = "screen") { shown ->
                 when (shown) {
                     AppScreen.NAVIGATION -> if (navigation != null && ride != null) NavigationScreen(
-                        ride,
+                        // "Go day N" (Ride plan): only that day's slice of the ride.
+                        rides.navDay?.let { d -> if (Stages.active(ride)) Stages.split(ride).getOrNull(d - 1)?.takeIf { it.track.size > 1 }?.toRide(ride, ride.name.orEmpty()) else null } ?: ride,
                         navigation,
                         // A quick trip to a saved place (#170) leaves nothing behind: back to Explore.
                         onExit = { if (rides.quickTrip) { rides.goHome(); rides.page = rides.quickOrigin } else rides.navigating = false },
@@ -501,6 +510,7 @@ fun App(
                         fuelStations = routeActions?.fuelStations,
                         stationPrices = routeActions?.stationPrices,
                         cheapFuel = settings?.cheapFuel == true && settings.autoPrices,
+                        suggestFuelStops = settings?.suggestFuelStops != false,
                         nowPlayingEnabled = settings?.nowPlayingBubble == true,
                         voiceEnabled = settings?.voiceCommands == true,
                         voiceButton = settings?.voiceButton ?: io.github.nanunic9379.rideplan.profile.VoiceButton.DOUBLE,
@@ -773,6 +783,35 @@ private fun MapScreen(
         }
     }
     var selectedPriceId by remember(ride) { mutableStateOf<Int?>(null) }
+    // The Ride plan (days and fuel stops): what the ride needs, from the same ranges and prices as the rest.
+    val planSettings = cheapSettings
+    val planProposal = remember(ride, planSettings?.suggestSplit, planSettings?.suggestSplitHours, planSettings?.splitKeptRoutes, planSettings?.darkLeadMinutes, plan != null) {
+        if (ride == null || plan != null || planSettings == null || ride.straightLines) null
+        else io.github.nanunic9379.rideplan.ride.rideSplitProposal(
+            ride, SplitPrefs(planSettings.suggestSplit, planSettings.suggestSplitHours, planSettings.splitKeptRoutes.toSet()), planSettings.darkLeadMinutes,
+        )
+    }
+    var planChosen by remember(cheapPricing) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+    var planDismissed by remember(cheapPricing) { mutableStateOf<Set<Int>>(emptySet()) }
+    var planNotNow by remember(ride?.stops) { mutableStateOf(false) }
+    var planSheetOpen by remember { mutableStateOf(false) }
+    var planStopSlot by remember { mutableStateOf<Int?>(null) }
+    val fuelPlan = remember(ride, cheapPricing, cheapBike, planProposal, planChosen, planDismissed, planSettings?.suggestFuelStops, plan != null) {
+        if (ride == null || plan != null || ride.straightLines) RidePlan.None
+        else {
+            val priced = cheapPricing?.priced.orEmpty()
+            RidePlanAdvisor.plan(
+                stations = priced,
+                days = RidePlanAdvisor.days(planProposal?.let { ride.copy(dayCap = it.cap) } ?: ride),
+                fullLegKm = io.github.nanunic9379.rideplan.route.FuelModel.fullLegKm(cheapBike),
+                riderStops = RidePlanAdvisor.riderFuelStops(ride, priced),
+                chosen = planChosen,
+                dismissed = planDismissed,
+                enabled = planSettings?.suggestFuelStops == true && cheapPricing != null,
+            )
+        }
+    }
+    val plannedJson = remember(fuelPlan) { plannedStopsJson(fuelPlan.stops) }
     val state = rememberMapState(
         baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(
@@ -792,7 +831,9 @@ private fun MapScreen(
         if (showLez) LezZonesLayer(allLez)
         if (showZtl) ZtlZonesLayer(allZtl, ztlVehicle)
         if (ride != null) { RideLayers(ride); RoadNotesLayers(ride, roadNotes); RoadConditionLayers(conditionItems) }
-        if (cheapJson != null) FuelPriceLayers(cheapJson, darkMap, gated = cheapWindows == null) { selectedPriceId = it }
+        // Only the planned stops are drawn; the price chips of every station come back with "Show all stations".
+        if (cheapJson != null && planSettings?.showAllStations == true) FuelPriceLayers(cheapJson, darkMap, gated = cheapWindows == null) { selectedPriceId = it }
+        if (fuelPlan.stops.isNotEmpty() && !planNotNow) PlannedFuelLayers(plannedJson) { planStopSlot = it }
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends, detailed = true) }
@@ -984,6 +1025,32 @@ private fun MapScreen(
             if (scaffold.snackbarHostState.showSnackbar(stopRemovedMessage, undoLabel, withDismissAction = false, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed && editCount == token) undoStopEdit()
         }
     }
+    // "Add to the ride": the days and the fuel stops together, as normal stops, with one undo (the snackbar).
+    val planAddedMessage = stringResource(Res.string.ride_plan_added)
+    fun undoPlanAdd(before: io.github.nanunic9379.rideplan.ride.Ride) {
+        val current = rides.ride ?: return
+        selected = null
+        rides.stopsEdited = true
+        if (current.stops == before.stops) { rides.ride = current.copy(dayCap = before.dayCap); return }
+        val back = stopUndo.undo(current.stops) ?: before.stops
+        routeActions?.editStops?.invoke(current.withStopsRestored(back).copy(dayCap = before.dayCap))
+    }
+    fun addPlan() {
+        val before = rides.ride ?: return
+        val withDays = planProposal?.let { before.copy(dayCap = it.cap) } ?: before
+        val fresh = withDays.withFuelStopsAdded(fuelPlan.suggested.map { it.station.station })
+        if (fresh == before) return
+        planSheetOpen = false
+        planNotNow = true
+        if (fresh.stops == before.stops) rides.ride = fresh
+        else edit { fresh }
+        scope.launch {
+            scaffold.snackbarHostState.currentSnackbarData?.dismiss()
+            if (scaffold.snackbarHostState.showSnackbar(planAddedMessage, undoLabel, withDismissAction = false, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) undoPlanAdd(before)
+        }
+    }
+    val canAddPlan = ride != null && routeActions != null && plan == null && ride.stopsEditable && rides.route == RouteState.Idle &&
+        (fuelPlan.suggested.isNotEmpty() || planProposal != null)
     val density = LocalDensity.current
     val navBar = if (tabs) 0.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -1003,7 +1070,7 @@ private fun MapScreen(
     }
 
     // What the road needs without signal is fetched by itself once navigation starts (#521).
-    val navigate = { rides.navigating = true }
+    val navigate = { rides.navDay = null; rides.navigating = true }
     // "Take me there" (#401): once the road to the pin is ready, keep it as a ride and navigate.
     LaunchedEffect(ride, rides.route, rides.plan) {
         val name = pendingPinName ?: return@LaunchedEffect
@@ -1111,6 +1178,8 @@ private fun MapScreen(
                         // outing: its first outing carries the track (#526). savedAt moves on a
                         // rename, so the first outing is the mark, not the save time.
                         roadConditions = conditionsInput,
+                        ridePlan = if (planNotNow || (!fuelPlan.needed && planProposal == null)) null
+                        else RidePlanInput(fuelPlan, planProposal, if (canAddPlan) ({ addPlan() }) else null, { planSheetOpen = true }, { planNotNow = true }),
                         ztl = ZtlPlanning(
                             vehicle = ztlVehicle,
                             warn = store?.data?.settings?.ztlPlanning != false,
@@ -1481,6 +1550,27 @@ private fun MapScreen(
                 }
             }
         }
+    }
+    if (planSheetOpen) io.github.nanunic9379.rideplan.ride.RidePlanSheet(
+        fuelPlan, if (canAddPlan) ({ addPlan() }) else null,
+        onOpenStop = { planStopSlot = it },
+        onDismiss = { planSheetOpen = false },
+        onNotNow = { planNotNow = true; planSheetOpen = false },
+        // Only for days the ride really has (not the proposal), on a routed ride with navigation.
+        onGoDay = if (navigation != null && ride != null && !ride.straightLines && Stages.active(ride) && rides.route == RouteState.Idle) ({ d ->
+            planSheetOpen = false
+            rides.navDay = d
+            rides.navigating = true
+        }) else null,
+    )
+    planStopSlot?.let { slot ->
+        val stop = fuelPlan.stops.firstOrNull { it.slot == slot }
+        if (stop == null) planStopSlot = null else io.github.nanunic9379.rideplan.ride.FuelStopSheet(
+            stop, fuelPlan.days.size,
+            onUse = { other -> planChosen = planChosen + (stop.slot to other.price.id); planStopSlot = null },
+            onRemove = { planDismissed = planDismissed + stop.station.price.id; planStopSlot = null },
+            onDismiss = { planStopSlot = null },
+        )
     }
     selectedPriceId?.let { id ->
         val priced = cheapPricing?.priced?.firstOrNull { it.price.id == id }

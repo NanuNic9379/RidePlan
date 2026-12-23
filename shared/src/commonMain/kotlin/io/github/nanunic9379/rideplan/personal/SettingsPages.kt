@@ -924,6 +924,12 @@ private fun PlanningSettings(store: ProfileStore) {
     // The Ride plan (fuel part): stops suggested when a ride is longer than the range, and the old price chips.
     SettingGroup(stringResource(Res.string.ride_plan_title)) {
         SettingRow(
+            SettingEntries.SuggestDays,
+            checked = s.suggestSplit,
+            onChecked = { v -> store.editSettings { copy(suggestSplit = v) } },
+        )
+        SettingDivider()
+        SettingRow(
             SettingEntries.SuggestFuelStops,
             checked = s.suggestFuelStops,
             onChecked = { v -> store.editSettings { copy(suggestFuelStops = v) } },

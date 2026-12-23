@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -43,8 +42,11 @@ import io.github.nanunic9379.rideplan.personal.distanceUnit
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.ride_plan_add
 import io.github.nanunic9379.rideplan.resources.ride_plan_day_header
+import io.github.nanunic9379.rideplan.resources.ride_plan_days_body
+import io.github.nanunic9379.rideplan.resources.ride_plan_days_title
 import io.github.nanunic9379.rideplan.resources.ride_plan_day_no_fuel
 import io.github.nanunic9379.rideplan.resources.ride_plan_footer_days
+import io.github.nanunic9379.rideplan.resources.ride_plan_go_day
 import io.github.nanunic9379.rideplan.resources.ride_plan_footer_one
 import io.github.nanunic9379.rideplan.resources.ride_plan_fuel_body
 import io.github.nanunic9379.rideplan.resources.ride_plan_fuel_title
@@ -77,11 +79,23 @@ import io.github.nanunic9379.rideplan.route.FuelStopPlan
 import io.github.nanunic9379.rideplan.route.FuelStopWhy
 import io.github.nanunic9379.rideplan.route.PricedStation
 import io.github.nanunic9379.rideplan.route.RidePlan
+import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+
+/** What the route preview needs for the Ride plan card: the plan, the days line, and what the three buttons do. */
+class RidePlanInput(
+    val plan: RidePlan,
+    val proposal: SplitProposal?,
+    /** Null when there is nothing to add or the stops cannot be edited. */
+    val onAdd: (() -> Unit)?,
+    val onSee: () -> Unit,
+    val onNotNow: () -> Unit,
+)
 
 /** The amber of the fuel stop letters: the same on the map, in the card and in the sheets. */
 internal val FuelLetterColor = Color(0xFFFFD27A)
@@ -90,6 +104,10 @@ internal val FuelLetterInk = Color(0xFF241A12)
 /** "km 238": the kilometre as the day sees it (counted from the start of the day), with the unit of the app. */
 @Composable
 internal fun planKm(km: Double): String = distanceUnit() + "\u00A0" + distanceNumber(km.coerceAtLeast(0.0))
+
+/** The day's riding time in whole half hours, as the card says it ("about 5 h"). */
+@Composable
+private fun roundedHours(seconds: Double): String = durationText(((seconds / 1800.0).roundToInt().coerceAtLeast(1)) * 1800.0)
 
 /** A stop's km from the start of its day. */
 private fun FuelStopPlan.dayKm(km: Double = this.km): Double = km - dayStartKm
@@ -134,16 +152,28 @@ fun RidePlanCard(
     onSee: () -> Unit,
     onNotNow: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Another item of the plan, shown above the fuel line (the days). */
-    days: (@Composable ColumnScope.() -> Unit)? = null,
+    /** "Long for one day": the days line, above the fuel line. Null when the ride fits one day. */
+    proposal: SplitProposal? = null,
 ) {
-    if (!plan.needed) return
+    if (!plan.needed && proposal == null) return
+    val fuelLine = plan.needed
     val scheme = MaterialTheme.colorScheme
     Surface(color = scheme.surfaceContainerHigh, shape = Radius.Card, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(Res.string.ride_plan_title), style = MaterialTheme.typography.titleSmall, color = scheme.primary, modifier = Modifier.semantics { heading() })
-            days?.invoke(this)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+            if (proposal != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                    Icon(AppIcons.Calendar, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(22.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(Res.string.ride_plan_days_title), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            pluralStringResource(Res.plurals.ride_plan_days_body, proposal.days, durationText(proposal.ridingSeconds), proposal.days, roundedHours(proposal.daySeconds)),
+                            style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            if (fuelLine) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
                 Icon(AppIcons.Fuel, contentDescription = null, tint = scheme.tertiary, modifier = Modifier.size(22.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(stringResource(Res.string.ride_plan_fuel_title), style = MaterialTheme.typography.titleSmall)
@@ -158,10 +188,10 @@ fun RidePlanCard(
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (onAdd != null && plan.suggested.isNotEmpty()) {
+                if (onAdd != null) {
                     Button(onClick = onAdd, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.ride_plan_add)) }
                 }
-                if (plan.stops.isNotEmpty()) {
+                if (plan.stops.isNotEmpty() || proposal != null) {
                     FilledTonalButton(onClick = onSee, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.ride_plan_see)) }
                 }
                 TextButton(onClick = onNotNow, modifier = Modifier.heightIn(min = Touch.Min)) { Text(stringResource(Res.string.ride_plan_not_now)) }
@@ -179,14 +209,16 @@ internal fun RidePlanSheet(
     onAdd: (() -> Unit)?,
     onOpenStop: (Int) -> Unit,
     onDismiss: () -> Unit,
+    onNotNow: () -> Unit,
+    onGoDay: ((Int) -> Unit)? = null,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        RidePlanSheetBody(plan, onAdd, onOpenStop, onDismiss)
+        RidePlanSheetBody(plan, onAdd, onOpenStop, onNotNow, onGoDay)
     }
 }
 
 @Composable
-internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop: (Int) -> Unit, onNotNow: () -> Unit) {
+internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop: (Int) -> Unit, onNotNow: () -> Unit, onGoDay: ((Int) -> Unit)? = null) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
@@ -199,7 +231,7 @@ internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop:
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (several) {
                         Text(
-                            stringResource(Res.string.ride_plan_day_header, day.day, distanceText(day.endKm - day.startKm)),
+                            stringResource(Res.string.ride_plan_day_header, day.day, distanceText(day.endKm - day.startKm), durationText(day.seconds)),
                             style = MaterialTheme.typography.titleSmall,
                         )
                     }
@@ -208,6 +240,11 @@ internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop:
                         Text(stringResource(Res.string.ride_plan_day_no_fuel), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                     }
                     stops.forEach { s -> StopRow(s) { onOpenStop(s.slot) } }
+                    if (onGoDay != null) {
+                        FilledTonalButton(onClick = { onGoDay(day.day) }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                            Text(stringResource(Res.string.ride_plan_go_day, day.day))
+                        }
+                    }
                 }
             }
             noStationLines(plan).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant) }
@@ -217,7 +254,7 @@ internal fun RidePlanSheetBody(plan: RidePlan, onAdd: (() -> Unit)?, onOpenStop:
             style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (onAdd != null && plan.suggested.isNotEmpty()) {
+            if (onAdd != null) {
                 Button(onClick = onAdd, modifier = Modifier.weight(1f).heightIn(min = Touch.Min)) { Text(stringResource(Res.string.ride_plan_add)) }
             }
             OutlinedButton(onClick = onNotNow, modifier = Modifier.weight(1f).heightIn(min = Touch.Min)) { Text(stringResource(Res.string.ride_plan_not_now)) }

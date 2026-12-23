@@ -57,6 +57,13 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_external_links
 import io.github.nanunic9379.rideplan.resources.place_search_online_help
 import io.github.nanunic9379.rideplan.resources.place_search_online_switch
 import io.github.nanunic9379.rideplan.resources.cheap_fuel_help
+import io.github.nanunic9379.rideplan.resources.ride_plan_days_help
+import io.github.nanunic9379.rideplan.resources.ride_plan_days_switch
+import io.github.nanunic9379.rideplan.resources.ride_plan_fuel_help
+import io.github.nanunic9379.rideplan.resources.ride_plan_fuel_switch
+import io.github.nanunic9379.rideplan.resources.ride_plan_stations_help
+import io.github.nanunic9379.rideplan.resources.ride_plan_stations_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_ride_plan
 import io.github.nanunic9379.rideplan.resources.cheap_fuel_switch
 import io.github.nanunic9379.rideplan.resources.prices_auto_help
 import io.github.nanunic9379.rideplan.resources.prices_auto_switch
@@ -311,6 +318,10 @@ object SettingEntries {
         "cheap_fuel", SettingsSection.PLANNING, Res.string.cheap_fuel_switch, Res.string.cheap_fuel_help, Res.string.settings_syn_cheap_fuel,
         toggle = switchOf({ it.cheapFuel }) { copy(cheapFuel = it) },
     )
+    val SuggestDays = SettingEntry(
+        "suggest_days", SettingsSection.PLANNING, Res.string.ride_plan_days_switch, Res.string.ride_plan_days_help, Res.string.settings_syn_ride_plan,
+        toggle = switchOf({ it.suggestSplit }) { copy(suggestSplit = it) },
+    )
     val SuggestFuelStops = SettingEntry(
         "suggest_fuel_stops", SettingsSection.PLANNING, Res.string.ride_plan_fuel_switch, Res.string.ride_plan_fuel_help, Res.string.settings_syn_ride_plan,
         toggle = switchOf({ it.suggestFuelStops }) { copy(suggestFuelStops = it) },
@@ -397,7 +408,7 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
