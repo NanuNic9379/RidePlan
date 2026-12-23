@@ -171,9 +171,9 @@ class LiveShareHub(
      * Opened with the first collector and closed with the last, like the ride's [feed].
      */
     fun positionsOf(id: String?): Flow<List<FriendPosition>> {
-        val group = groupFor(id) ?: return emptyFlow()
+        if (groupFor(id) == null && source != null) return emptyFlow()
         return flow {
-            val positions = acquire(group) ?: return@flow
+            val (group, positions) = acquireRetrying(id) ?: return@flow
             try {
                 val latest = LatestPositions()
                 positions.friendPositions().collect { emit(latest.add(it)) }
@@ -185,9 +185,9 @@ class LiveShareHub(
 
     /** True while the group's organiser has made a new link (#835); see [FriendsFeed.renewed]. */
     fun renewedOf(id: String?): Flow<Boolean> {
-        val group = groupFor(id) ?: return emptyFlow()
+        if (groupFor(id) == null && source != null) return emptyFlow()
         return flow {
-            val positions = acquire(group) ?: return@flow
+            val (group, positions) = acquireRetrying(id) ?: return@flow
             try {
                 emitAll(positions.renewed)
             } finally {
@@ -198,9 +198,9 @@ class LiveShareHub(
 
     /** The pictures the members of the group share, by member id. */
     fun picturesOf(id: String?): Flow<Map<String, RiderPicture>> {
-        val group = groupFor(id) ?: return emptyFlow()
+        if (groupFor(id) == null && source != null) return emptyFlow()
         return flow {
-            val positions = acquire(group) ?: return@flow
+            val (group, positions) = acquireRetrying(id) ?: return@flow
             try {
                 emitAll(positions.pictures)
             } finally {
@@ -408,6 +408,21 @@ class LiveShareHub(
         return positions
     }
 
+    /**
+     * The group of [id] and its connection, resolved when the collection starts. The app may ask before the stores are read
+     * or before a relay is set (the map listens from the start): then it waits a little instead of ending for good, which
+     * left the listener dead until the page was opened again (#856). Null when there is no such group.
+     */
+    private suspend fun acquireRetrying(id: String?): Pair<RideGroup, LivePositions>? {
+        repeat(ACQUIRE_TRIES) {
+            val group = groupFor(id)
+            if (group != null) acquire(group)?.let { return group to it }
+            else if (source != null && source?.relays?.invoke()?.isNotEmpty() == true) return null
+            delay(ACQUIRE_RETRY_MS)
+        }
+        return null
+    }
+
     private fun release(group: RideGroup) = release(group.id)
 
     private fun release(id: String) {
@@ -417,5 +432,10 @@ class LiveShareHub(
             entries.remove(id)
             e.positions.close()
         }
+    }
+
+    private companion object {
+        const val ACQUIRE_TRIES = 40
+        const val ACQUIRE_RETRY_MS = 3_000L
     }
 }

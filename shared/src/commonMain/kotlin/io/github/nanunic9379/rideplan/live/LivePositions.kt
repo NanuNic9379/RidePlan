@@ -55,10 +55,13 @@ class LivePositions(
     private val clock: () -> Long = { Clock.System.now().epochSeconds },
     private val verifier: SchnorrVerifier = Secp256k1Verifier,
     backoff: Backoff = Backoff(),
+    relayRefreshMs: Long = LiveRelay.REFRESH_MS,
 ) {
     private val keys = LiveGroupKeys(groupSecret)
     private val key = ThrowawayKey()
-    private val codec = PositionCodec(keys, key, nickname)
+    private val codec = PositionCodec(keys, key, nickname).also { c -> c.onReject = { why -> rejects.update { it + (why to ((it[why] ?: 0) + 1)) } } }
+    /** Position events from others that were dropped, by reason (diagnostics). */
+    private val rejects = MutableStateFlow<Map<String, Int>>(emptyMap())
     private val pictureCodec = PictureCodec(keys, key)
     private val renewedCodec = RenewedNoticeCodec(keys, key)
     private val renewedHeard = MutableStateFlow(false)
@@ -68,7 +71,7 @@ class LivePositions(
     private val pictureCache = MutableStateFlow(PictureCache())
     /** Riders heard so far (throwaway keys): a new one gets the picture again. */
     private val ridersSeen = MutableStateFlow<Set<String>>(emptySet())
-    private val relay = LiveRelay(transport, relays, scope, filtersAt(clock()), backoff, verifier)
+    private val relay = LiveRelay(transport, relays, scope, filtersAt(clock()), backoff, verifier, relayRefreshMs)
     private val sendLock = Mutex()
     private var sequence = 0L
     private val radio = MutableStateFlow<NearbyRadio?>(null)
@@ -208,7 +211,13 @@ class LivePositions(
             delay(200)
             waited += 200
         }
-        return runCatching { relay.publish(renewedCodec.seal(clock())) }.getOrDefault(0)
+        // Said a few times, a new event each: a rider whose connection blinked at the first one still hears the next (#856).
+        var took = 0
+        repeat(RENEWAL_REPEATS) { i ->
+            if (i > 0) delay(RENEWAL_GAP_MS)
+            took = maxOf(took, runCatching { relay.publish(renewedCodec.seal(clock())) }.getOrDefault(0))
+        }
+        return took
     }
 
     /** The picture after a position, when [announcer] says so; over the relays only, never Bluetooth. */
@@ -226,7 +235,7 @@ class LivePositions(
 
     /** Stops sharing and receiving. */
     fun close() {
-        diagnostics?.invoke("closed: heard=$heardEvents readable=$heardPositions sent=$sentPositions unsent=$sentToNobody")
+        diagnostics?.invoke("closed: heard=$heardEvents readable=$heardPositions sent=$sentPositions unsent=$sentToNobody dropped=${rejects.value}")
         nearby = null
         relay.close()
         pictureCache.value = PictureCache()
@@ -243,7 +252,7 @@ class LivePositions(
         // differ), heard but not readable (key or clock), sent to nobody (no relay took it).
         diagnostics?.invoke(
             "window rotated: relays=${connected.value.size} collectors=${relayCollectors.value} " +
-                "heard=$heardEvents readable=$heardPositions sent=$sentPositions unsent=$sentToNobody riders=${ridersSeen.value.size}",
+                "heard=$heardEvents readable=$heardPositions sent=$sentPositions unsent=$sentToNobody riders=${ridersSeen.value.size} dropped=${rejects.value}",
         )
     }
 
@@ -252,6 +261,8 @@ class LivePositions(
         const val MAX_HEARD = 256
         /** Riders counted for [PictureAnnouncer]: more than any real group. */
         const val MAX_RIDERS = 256
+        const val RENEWAL_REPEATS = 3
+        const val RENEWAL_GAP_MS = 1_500L
     }
 
     private fun filtersAt(now: Long) = listOf(NostrFilter(kinds = listOf(PositionCodec.KIND, PictureCodec.KIND, RenewedNoticeCodec.KIND), t = keys.listeningTopics(now)))

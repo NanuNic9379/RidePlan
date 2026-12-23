@@ -52,6 +52,7 @@ import io.github.nanunic9379.rideplan.live.GroupRow
 import io.github.nanunic9379.rideplan.live.GroupsEmptyContent
 import io.github.nanunic9379.rideplan.live.GroupsListContent
 import io.github.nanunic9379.rideplan.live.ownMemberRow
+import io.github.nanunic9379.rideplan.resources.group_renewed
 import io.github.nanunic9379.rideplan.live.MemberRow
 import io.github.nanunic9379.rideplan.live.RidePick
 import io.github.nanunic9379.rideplan.live.RoomShareCard
@@ -277,6 +278,9 @@ fun GroupDetailPage(
     val heard = live.map { it.view.nickname }
     LaunchedEffect(heard) { if (heard.isNotEmpty()) groups.noteMembers(groupId, heard) }
     val me = group.nickname.ifBlank { store.data.profile.name }
+    // A member on an old link hears nothing and sees nobody: if the organiser's notice reached this phone, say so (#856).
+    var linkRenewed by remember(groupId, hub?.keyIdOf(groupId)) { mutableStateOf(false) }
+    LaunchedEffect(hub, groupId, hub?.keyIdOf(groupId)) { hub?.renewedOf(groupId)?.collect { linkRenewed = it } }
     val members = buildList {
         add(ownMemberRow(me.ifBlank { name }, hub?.status, groupId))
         val sharing = live.associateBy { it.view.nickname }
@@ -290,6 +294,15 @@ fun GroupDetailPage(
             Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = io.github.nanunic9379.rideplan.ui.Radius.Control) {
                 Text(
                     stringResource(Res.string.groups_joined, name, group.nickname),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                )
+            }
+        }
+        if (linkRenewed && !group.organizer) {
+            Surface(color = MaterialTheme.colorScheme.errorContainer, shape = io.github.nanunic9379.rideplan.ui.Radius.Control) {
+                Text(
+                    stringResource(Res.string.group_renewed),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
                 )

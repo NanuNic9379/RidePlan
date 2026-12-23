@@ -139,29 +139,33 @@ internal class PositionCodec(
         return key.sign(NostrDraft(KIND, listOf(listOf("t", topic)), content), now)
     }
 
+    /** Why a position was dropped, one word, for the counts in the diagnostics (#856); never any content. */
+    var onReject: ((String) -> Unit)? = null
+    private fun reject(why: String): ReceivedPosition? { onReject?.invoke(why); return null }
+
     /**
      * The position in [event], or null when it is not for this group (wrong key, wrong topic),
      * tampered with, badly signed, stale, or a replay according to [guard].
      */
     fun open(event: NostrEvent, now: Long, guard: ReplayGuard, verifier: SchnorrVerifier): ReceivedPosition? {
-        if (event.kind != KIND) return null
+        if (event.kind != KIND) return reject("kind")
         val w = LiveGroupKeys.windowOf(now)
-        val topic = event.tag("t") ?: return null
-        if (topic != keys.topic(w) && topic != keys.topic(w - 1) && topic != keys.topic(w + 1)) return null
-        if (!event.verify(verifier)) return null
-        val text = Nip44.decrypt(event.content, keys.conversationKey) ?: return null
-        val p = runCatching { json.decodeFromString(PositionPayload.serializer(), text) }.getOrNull() ?: return null
-        if (p.version != 1 || p.pubkey != event.pubkey) return null
+        val topic = event.tag("t") ?: return reject("topic-missing")
+        if (topic != keys.topic(w) && topic != keys.topic(w - 1) && topic != keys.topic(w + 1)) return reject("topic")
+        if (!event.verify(verifier)) return reject("signature")
+        val text = Nip44.decrypt(event.content, keys.conversationKey) ?: return reject("decrypt")
+        val p = runCatching { json.decodeFromString(PositionPayload.serializer(), text) }.getOrNull() ?: return reject("payload")
+        if (p.version != 1 || p.pubkey != event.pubkey) return reject("identity")
         // A follow link holds the read keys, so anyone with it can make a ciphertext that decrypts:
         // only a member's tag shows the position was sent by a member. A wrong tag is never accepted.
-        if (p.tag != null) { if (!keys.verifies(p.macMessage(), p.tag)) return null }
-        else if (!acceptUnsigned && keys.canWrite) return null
-        if (p.sentAt < now - MAX_AGE_SECONDS || p.sentAt > now + MAX_FUTURE_SECONDS) return null
-        if (p.lat !in -90 * COORD_SCALE..90 * COORD_SCALE || p.lon !in -180 * COORD_SCALE..180 * COORD_SCALE) return null
-        if (p.speedBucket != null && p.speedBucket !in 0..MAX_SPEED_BUCKET) return null
-        if (p.headingSector != null && p.headingSector !in 0 until HEADING_SECTORS) return null
-        if (p.sequence < 0) return null
-        if (!guard.accept(event.pubkey, p.sequence)) return null
+        if (p.tag != null) { if (!keys.verifies(p.macMessage(), p.tag)) return reject("tag") }
+        else if (!acceptUnsigned && keys.canWrite) return reject("unsigned")
+        if (p.sentAt < now - MAX_AGE_SECONDS || p.sentAt > now + MAX_FUTURE_SECONDS) return reject("clock")
+        if (p.lat !in -90 * COORD_SCALE..90 * COORD_SCALE || p.lon !in -180 * COORD_SCALE..180 * COORD_SCALE) return reject("coordinates")
+        if (p.speedBucket != null && p.speedBucket !in 0..MAX_SPEED_BUCKET) return reject("speed")
+        if (p.headingSector != null && p.headingSector !in 0 until HEADING_SECTORS) return reject("heading")
+        if (p.sequence < 0) return reject("sequence")
+        if (!guard.accept(event.pubkey, p.sequence)) return reject("replay")
         return ReceivedPosition(
             rider = event.pubkey,
             nickname = cleanNickname(p.nickname),
@@ -199,10 +203,13 @@ internal class PositionCodec(
         const val HEADING_SECTORS = 16
         const val MAX_NICKNAME = 32
 
-        /** Positions older than this are dropped (stale or replayed). */
-        const val MAX_AGE_SECONDS = 300L
-        /** Tolerance for a sender's clock running ahead. */
-        const val MAX_FUTURE_SECONDS = 120L
+        /**
+         * Positions older than this are dropped (stale or replayed). Relays do not keep ephemeral events, so the limit is mostly
+         * the two phones' clocks disagreeing: one window, as far as the topics reach (#856).
+         */
+        const val MAX_AGE_SECONDS = 600L
+        /** Tolerance for a sender's clock running ahead: before it was 2 minutes, and a phone 3 minutes fast was never heard. */
+        const val MAX_FUTURE_SECONDS = 600L
 
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
 
