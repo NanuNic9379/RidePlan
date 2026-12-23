@@ -119,6 +119,8 @@ internal fun jobName(job: MaintenanceJob): String = stringResource(when (job) {
     MaintenanceJob.FORK -> Res.string.maint_job_fork
     MaintenanceJob.BATTERY -> Res.string.maint_job_battery
     MaintenanceJob.INSPECTION -> Res.string.maint_job_inspection
+    MaintenanceJob.INSURANCE -> Res.string.maint_job_insurance
+    MaintenanceJob.ROAD_TAX -> Res.string.maint_job_road_tax
 })
 
 @Composable
@@ -146,6 +148,7 @@ internal fun actionName(action: MaintenanceAction): String = stringResource(when
     MaintenanceAction.PRESSURE -> Res.string.maint_act_pressure
     MaintenanceAction.SEALS -> Res.string.maint_act_seals
     MaintenanceAction.PASSED -> Res.string.maint_act_passed
+    MaintenanceAction.RENEWED -> Res.string.maint_act_renewed
 })
 
 @Composable

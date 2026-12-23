@@ -12,8 +12,17 @@ data class NextStopInfo(val name: String?, val number: Int, val distanceM: Doubl
 /** Time to the finish: [seconds] of riding plus the pauses still planned. The clock is worked out by the screen. */
 data class EtaInfo(val remainingSeconds: Double, val pauseMinutes: Int)
 
-/** The next maintenance to do by kilometres: negative [kmLeft] = overdue. */
-data class MaintenanceInfo(val task: io.github.nanunic9379.rideplan.profile.MaintenanceTask, val kmLeft: Int)
+/**
+ * The next maintenance to do (one source: Bike.nextService). [kmLeft] and [daysLeft] are negative once overdue and null when
+ * the item has no limit of that kind; [limit] is the one that comes first, the one to show. [level] is the Garage's own level.
+ */
+data class MaintenanceInfo(
+    val task: io.github.nanunic9379.rideplan.profile.MaintenanceTask,
+    val kmLeft: Int?,
+    val daysLeft: Int? = null,
+    val level: io.github.nanunic9379.rideplan.profile.ReminderLevel = io.github.nanunic9379.rideplan.profile.ReminderLevel.OK,
+    val limit: io.github.nanunic9379.rideplan.profile.ServiceLimit? = null,
+)
 
 /**
  * One friend of the group as the cockpit shows them. A friend with no recent news is [stale]: the

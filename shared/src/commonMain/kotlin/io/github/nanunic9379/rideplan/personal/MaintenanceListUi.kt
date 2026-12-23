@@ -45,6 +45,7 @@ import io.github.nanunic9379.rideplan.profile.SNOOZE_KM
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.profile.afterDone
 import io.github.nanunic9379.rideplan.profile.appliesTo
+import io.github.nanunic9379.rideplan.profile.dateOnly
 import io.github.nanunic9379.rideplan.profile.needsManual
 import io.github.nanunic9379.rideplan.profile.withSuggestedValues
 import io.github.nanunic9379.rideplan.profile.followedRules
@@ -417,9 +418,11 @@ fun MaintenanceEditPage(store: ProfileStore, rides: RideScreenState, bikeId: Str
         var monthsText by remember(bikeId, task) { mutableStateOf(start.everyMonths?.toString().orEmpty()) }
         var lastText by remember(bikeId, task) { mutableStateOf(start.lastKm?.let { units.of(it.toDouble()).roundToInt().toString() }.orEmpty()) }
         var source by remember(bikeId, task) { mutableStateOf(start.source) }
-        val everyKm = kmText.toIntOrNull()?.takeIf { it > 0 }?.let { units.toKm(it.toDouble()).roundToInt() }
+        // Insurance and road tax count months only: no km field.
+        val dateOnly = task.dateOnly
+        val everyKm = kmText.toIntOrNull()?.takeIf { it > 0 && !dateOnly }?.let { units.toKm(it.toDouble()).roundToInt() }
         val everyMonths = monthsText.toIntOrNull()?.takeIf { it in 1..240 }
-        val lastKm = lastText.toIntOrNull()?.takeIf { it >= 0 }?.let { units.toKm(it.toDouble()).roundToInt() }
+        val lastKm = lastText.toIntOrNull()?.takeIf { it >= 0 && !dateOnly }?.let { units.toKm(it.toDouble()).roundToInt() }
         val valid = everyKm != null || everyMonths != null
         // The date of the last time is kept when the km are left as they were; a new starting point is today.
         val keepsBaseline = lastKm == start.lastKm
@@ -427,10 +430,11 @@ fun MaintenanceEditPage(store: ProfileStore, rides: RideScreenState, bikeId: Str
             everyKm = everyKm,
             everyMonths = everyMonths,
             lastKm = lastKm,
-            lastAt = if (keepsBaseline) start.lastAt else store.time().takeIf { lastKm != null },
+            // A date item starts counting today, the day the rider adds it; "Done" moves it forward later.
+            lastAt = if (dateOnly) start.lastAt ?: store.time() else if (keepsBaseline) start.lastAt else store.time().takeIf { lastKm != null },
             source = source,
         )
-        OutlinedTextField(
+        if (!dateOnly) OutlinedTextField(
             value = kmText,
             onValueChange = { kmText = it.filter(Char::isDigit).take(6) },
             label = { Text(stringResource(Res.string.maintenance_km_interval)) },
@@ -447,8 +451,8 @@ fun MaintenanceEditPage(store: ProfileStore, rides: RideScreenState, bikeId: Str
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(stringResource(Res.string.mnt_edit_first), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(
+        Text(stringResource(if (dateOnly) Res.string.mnt_date_only_note else Res.string.mnt_edit_first), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (!dateOnly) OutlinedTextField(
             value = lastText,
             onValueChange = { lastText = it.filter(Char::isDigit).take(7) },
             label = { Text(stringResource(Res.string.mnt_edit_last)) },
@@ -457,7 +461,7 @@ fun MaintenanceEditPage(store: ProfileStore, rides: RideScreenState, bikeId: Str
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
         )
-        if (bike.odometerKm > 0) {
+        if (bike.odometerKm > 0 && !dateOnly) {
             TextButton(onClick = { lastText = units.of(bike.odometerKm.toDouble()).roundToInt().toString() }, modifier = Modifier.heightIn(min = Touch.Min)) {
                 Text(stringResource(Res.string.mnt_edit_from_today, kmText(bike.odometerKm, units)))
             }

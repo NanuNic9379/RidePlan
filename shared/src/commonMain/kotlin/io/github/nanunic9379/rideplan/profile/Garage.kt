@@ -39,8 +39,14 @@ enum class MaintenanceTask {
     CHAIN_LUBE, CHAIN_TENSION, SHAFT_OIL, BELT_CHECK, ENGINE_OIL, TIRES, BRAKE_PADS,
     BRAKE_FLUID, COOLANT, GENERAL_SERVICE,
     // Added with the maintenance list (#611): followed only when the rider adds them.
-    SPARK_PLUGS, AIR_FILTER, VALVES, FORK_OIL, BATTERY, INSPECTION
+    SPARK_PLUGS, AIR_FILTER, VALVES, FORK_OIL, BATTERY, INSPECTION,
+    // Date-only items (no km): followed only when the rider adds them.
+    INSURANCE, ROAD_TAX
 }
+
+/** Items that only have a calendar interval: the editor has no km field for them. */
+val MaintenanceTask.dateOnly: Boolean
+    get() = this == MaintenanceTask.INSURANCE || this == MaintenanceTask.ROAD_TAX
 
 @Serializable
 data class MaintenanceRule(
@@ -90,7 +96,7 @@ fun MaintenanceTask.appliesTo(drive: FinalDrive, cooling: Cooling): Boolean = wh
     MaintenanceTask.VALVES -> cooling != Cooling.ELECTRIC && drive != FinalDrive.ELECTRIC
     MaintenanceTask.TIRES, MaintenanceTask.BRAKE_PADS, MaintenanceTask.BRAKE_FLUID,
     MaintenanceTask.GENERAL_SERVICE, MaintenanceTask.FORK_OIL, MaintenanceTask.BATTERY,
-    MaintenanceTask.INSPECTION -> true
+    MaintenanceTask.INSPECTION, MaintenanceTask.INSURANCE, MaintenanceTask.ROAD_TAX -> true
 }
 
 fun defaultMaintenanceRules(drive: FinalDrive, cooling: Cooling): List<MaintenanceRule> =
@@ -127,6 +133,7 @@ fun genericRule(task: MaintenanceTask): MaintenanceRule? = when (task) {
     MaintenanceTask.FORK_OIL -> MaintenanceRule(task, everyMonths = 24)
     MaintenanceTask.BATTERY -> MaintenanceRule(task, everyMonths = 12)
     MaintenanceTask.INSPECTION -> MaintenanceRule(task, everyMonths = 24)
+    MaintenanceTask.INSURANCE, MaintenanceTask.ROAD_TAX -> MaintenanceRule(task, everyMonths = 12)
     MaintenanceTask.VALVES -> MaintenanceRule(task, everyKm = 24000)
     MaintenanceTask.SPARK_PLUGS -> MaintenanceRule(task, everyKm = 12000)
     MaintenanceTask.AIR_FILTER -> MaintenanceRule(task, everyKm = 12000, everyMonths = 12)
@@ -513,6 +520,8 @@ data class AppSettings(
     val averageSpeedWarnings: Boolean = true,
     /** The Report button on the Ride Display and the road-condition warnings ahead (#732, #735, epic #623). */
     val roadConditionReports: Boolean = true,
+    /** One line about an overdue or coming-up maintenance item before and after a ride on the Ride Display (never while riding, never spoken). */
+    val maintenanceOnRideDisplay: Boolean = true,
     /** Say the warning about a reported road condition ahead aloud (#735); off: it is only shown. */
     val roadConditionVoice: Boolean = false,
     /** Periodic GitHub update notifications; requires explicit opt-in and Android notification permission. */

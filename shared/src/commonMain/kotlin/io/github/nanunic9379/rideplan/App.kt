@@ -486,6 +486,7 @@ fun App(
                         roadConditions = roadConditions,
                         roadConditionReports = settings?.roadConditionReports ?: true,
                         roadConditionVoice = settings?.roadConditionVoice ?: false,
+                        maintenanceOnRideDisplay = settings?.maintenanceOnRideDisplay ?: true,
                         sunsetWarnings = settings?.sunsetWarnings ?: true,
                         warningHints = NavWarningHints(
                             cold = settings?.coldWarnings ?: true,
