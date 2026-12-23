@@ -115,6 +115,12 @@ class LiveFriends internal constructor(config: FriendsConfig) {
     internal val state = FriendsState(config)
     var friends by mutableStateOf<List<FriendView>>(emptyList())
         internal set
+    /** The group's organiser made a new link: this phone's copy no longer reaches the group. */
+    var renewed by mutableStateOf(false)
+        internal set
+    /** Nobody has been heard for [QUIET_AFTER_MS] since the group was opened. */
+    var quiet by mutableStateOf(false)
+        internal set
     /** Warnings on screen, the newest last; each goes away by itself or with a tap. */
     val warnings = mutableStateListOf<FriendWarning>()
 
@@ -163,16 +169,21 @@ fun rememberLiveFriends(
         }
     }
     LaunchedEffect(live) {
+        feed.renewed(ride, savedId).collect { live.renewed = it }
+    }
+    LaunchedEffect(live) {
         feed.pictures(ride, savedId).collect {
             live.state.pictures(it)
             arrived.trySend(Unit)
         }
     }
     LaunchedEffect(live) {
+        val openedAt = Clock.System.now().toEpochMilliseconds()
         while (true) {
             val (p, along, line) = current
             val snapshot = live.state.update(p, along, line, Clock.System.now().toEpochMilliseconds())
             live.friends = snapshot.friends
+            live.quiet = snapshot.friends.isEmpty() && Clock.System.now().toEpochMilliseconds() - openedAt >= QUIET_AFTER_MS
             // Computed even when off, so turning them on does not bring back old ones.
             val shown = prefs.toShow(snapshot.warnings)
             if (shown.isNotEmpty()) {
@@ -187,6 +198,8 @@ fun rememberLiveFriends(
 }
 
 private const val REFRESH_MS = 5_000L
+/** With nobody heard for this long the group menu says so, and that the link may have been renewed. */
+internal const val QUIET_AFTER_MS = 10 * 60_000L
 /** How often a gliding marker is redrawn: the map source is rebuilt each time, so not every frame. */
 private const val GLIDE_STEP_MS = 100L
 

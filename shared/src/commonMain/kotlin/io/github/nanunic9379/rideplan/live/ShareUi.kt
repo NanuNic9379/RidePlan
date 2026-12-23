@@ -36,6 +36,9 @@ import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.resources.follow_confirm_ok
 import io.github.nanunic9379.rideplan.resources.follow_confirm_text
 import io.github.nanunic9379.rideplan.resources.follow_confirm_title
+import io.github.nanunic9379.rideplan.resources.follow_read_only
+import io.github.nanunic9379.rideplan.resources.group_quiet
+import io.github.nanunic9379.rideplan.resources.group_renewed
 import io.github.nanunic9379.rideplan.resources.follow_share
 import io.github.nanunic9379.rideplan.resources.follow_switch
 import io.github.nanunic9379.rideplan.resources.route_cancel
@@ -268,6 +271,8 @@ fun GroupMenuSheet(
     onWarnings: (GroupWarningPrefs) -> Unit = {},
     /** Bluetooth between nearby bikes (#201); null where the phone or platform cannot. */
     nearby: NearbyMenuActions? = null,
+    /** What to say when nobody is listed: see [GroupEmptyNote]. */
+    emptyNote: GroupEmptyNote = GroupEmptyNote.YET,
 ) {
     var confirmFollow by remember { mutableStateOf(false) }
     // The switches of the group (#522) are in a sheet of their own: the menu keeps sharing, "Show everyone" and the riders.
@@ -290,7 +295,7 @@ fun GroupMenuSheet(
         AlertDialog(
             onDismissRequest = { confirmFollow = false },
             title = { Text(stringResource(Res.string.follow_confirm_title)) },
-            text = { Text(stringResource(Res.string.follow_confirm_text)) },
+            text = { FollowConfirmText() },
             confirmButton = {
                 TextButton(onClick = { confirmFollow = false; follow.onShare() }, Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(Res.string.follow_confirm_ok))
@@ -344,7 +349,7 @@ fun GroupMenuSheet(
                 }
                 if (friends.isEmpty()) {
                     item(key = "empty") {
-                        Text(stringResource(Res.string.friends_empty), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 8.dp))
+                        Text(stringResource(emptyNote.text), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 8.dp))
                     }
                 } else {
                     items(friends, key = { "f:" + it.id }) { f ->
@@ -358,6 +363,43 @@ fun GroupMenuSheet(
                     Text(stringResource(Res.string.close), style = MaterialTheme.typography.titleMedium)
                 }
             }
+        }
+    }
+}
+
+/** Why nobody is listed in the group menu. */
+enum class GroupEmptyNote(val text: org.jetbrains.compose.resources.StringResource) {
+    /** Nothing heard yet: normal at the start. */
+    YET(Res.string.friends_empty),
+    /** Nobody heard for a while, and no notice of a new link. */
+    QUIET(Res.string.group_quiet),
+    /** The organiser renewed the link: ask them for the new one. */
+    RENEWED(Res.string.group_renewed),
+    ;
+
+    companion object {
+        fun of(renewed: Boolean, quiet: Boolean) = if (renewed) RENEWED else if (quiet) QUIET else YET
+    }
+}
+
+/** The follow confirmation: who sees what, and that followers only watch. */
+@Composable
+internal fun FollowConfirmText() {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.follow_confirm_text))
+        Text(stringResource(Res.string.follow_read_only), style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+/** The follow confirmation as the rider sees it (screenshot tests). */
+@Composable
+fun FollowConfirmPreview() {
+    androidx.compose.material3.Surface(
+        Modifier.padding(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.extraLarge,
+    ) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(stringResource(Res.string.follow_confirm_title), style = MaterialTheme.typography.headlineSmall)
+            FollowConfirmText()
         }
     }
 }

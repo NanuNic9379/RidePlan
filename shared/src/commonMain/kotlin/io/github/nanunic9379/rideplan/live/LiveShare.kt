@@ -168,6 +168,18 @@ class LiveShareHub(
             }
         }
 
+        override fun renewed(ride: io.github.nanunic9379.rideplan.ride.Ride, savedId: String?): Flow<Boolean> {
+            val group = groupFor(savedId) ?: return emptyFlow()
+            return flow {
+                val positions = acquire(group) ?: return@flow
+                try {
+                    emitAll(positions.renewed)
+                } finally {
+                    release(group)
+                }
+            }
+        }
+
         override fun pictures(ride: io.github.nanunic9379.rideplan.ride.Ride, savedId: String?): Flow<Map<String, RiderPicture>> {
             val group = groupFor(savedId) ?: return emptyFlow()
             return flow {
@@ -178,6 +190,22 @@ class LiveShareHub(
                     release(group)
                 }
             }
+        }
+    }
+
+    /**
+     * Before the organiser's link changes: tells the riders still on the old link that it was
+     * renewed (best effort, over the same relays and proxy as every live message). Stops this
+     * rider's own sharing on that group first. [group] is the group as it was; call this before
+     * replacing its key. How many relays took the notice; 0 when none did or nothing can be sent.
+     */
+    suspend fun announceRenewal(group: RideGroup): Int {
+        if (status?.savedId == group.savedId) stopSharing(ShareStop.BY_RIDER, remember = false)
+        val positions = acquire(group) ?: return 0
+        return try {
+            positions.announceRenewal()
+        } finally {
+            release(group)
         }
     }
 

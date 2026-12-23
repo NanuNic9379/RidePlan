@@ -54,4 +54,10 @@ fun interface FriendsFeed {
      * arrives or goes; empty by default. Friends without one are drawn with their initials.
      */
     fun pictures(ride: Ride, savedId: String?): Flow<Map<String, RiderPicture>> = emptyFlow()
+
+    /**
+     * True once the group heard that the organiser renewed its link (the rider's copy no longer
+     * reaches the group); empty by default.
+     */
+    fun renewed(ride: Ride, savedId: String?): Flow<Boolean> = emptyFlow()
 }

@@ -1114,6 +1114,22 @@ private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform
             )
             SettingDivider()
         }
+        // Renewing the link of a group the rider organises: off by default; the prompt after a ride is a second switch.
+        if (platform?.nostr != null) {
+            SettingRow(
+                SettingEntries.GroupLink,
+                checked = s.groupLinkRenewal,
+                onChecked = { v -> store.editSettings { copy(groupLinkRenewal = v) } },
+            )
+            SettingDivider()
+            SettingRow(
+                SettingEntries.GroupLinkAsk,
+                checked = s.groupLinkAskAfterRide,
+                enabled = s.groupLinkRenewal,
+                onChecked = { v -> store.editSettings { copy(groupLinkAskAfterRide = v) } },
+            )
+            SettingDivider()
+        }
         // Launcher widgets (#643): the summary they read is saved only when this is on; "hide" blanks their values.
         if (platform?.homeWidgets != null) {
             SettingRow(

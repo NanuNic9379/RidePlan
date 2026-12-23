@@ -452,6 +452,13 @@ data class AppSettings(
     val roomShareDuration: io.github.nanunic9379.rideplan.live.RoomShareDuration = io.github.nanunic9379.rideplan.live.RoomShareDuration.ONE_HOUR,
     /** How exactly a new sharing in a room is sent unless the rider picks another (#617). */
     val roomSharePrecision: io.github.nanunic9379.rideplan.live.SharePrecision = io.github.nanunic9379.rideplan.live.SharePrecision.EXACT,
+    /**
+     * "Make new link" on the page of a ride whose group the rider organises: the old link, its QR and
+     * the follow links stop working. Off by default; off hides the button.
+     */
+    val groupLinkRenewal: Boolean = false,
+    /** With [groupLinkRenewal]: after a group ride the rider organised, ask whether to make a new link. Off by default. */
+    val groupLinkAskAfterRide: Boolean = false,
     /** The rider read the explanation shown before the first sharing in a room (#617). */
     val roomShareExplained: Boolean = false,
     /** Recenter the navigation map on the rider 8 seconds after the last gesture (#423). */

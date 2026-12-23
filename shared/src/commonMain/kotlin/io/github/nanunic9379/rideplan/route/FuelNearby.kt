@@ -18,11 +18,8 @@ object FuelNearby {
     /** The search covers this share of the km left: a bike near empty must reach what is offered. */
     const val RANGE_SHARE = 0.8
 
-    /** A price counts only when it is younger than this (days): the stations change prices often. */
-    const val MAX_PRICE_AGE_DAYS = 3
-
-    /** A farther station is chosen only when it saves more than this per litre (EUR). */
-    const val MIN_SAVING = 0.02
+    /** A farther station is chosen only when it saves at least this per litre (EUR): the same cents [FuelPlanner] ignores. */
+    const val MIN_SAVING = FuelPlanner.STOP_NUISANCE_EUR
 
     /** A station around the rider: [km] in a straight line, with its [price] when a fresh enough one is matched. */
     data class Candidate(val station: FuelStation, val km: Double, val price: StationPrice? = null, val ageDays: Int? = null)
@@ -50,13 +47,13 @@ object FuelNearby {
     }
 
     /**
-     * The cheapest station with a price under [MAX_PRICE_AGE_DAYS] days old; when a closer one costs less than
-     * [MIN_SAVING] more per litre, the closest of those wins. No usable price: the nearest station, [Choice.pricesKnown]
+     * The cheapest station with a usable price (the rule of [FuelPlanner.candidates]: not [PriceAge.STALE]); when a closer
+     * one costs less than [MIN_SAVING] more per litre, the closest of those wins. No usable price: the nearest station, [Choice.pricesKnown]
      * false. No station: null.
      */
     fun choose(candidates: List<Candidate>): Choice? {
         if (candidates.isEmpty()) return null
-        val fresh = candidates.filter { it.price != null && (it.ageDays ?: Int.MAX_VALUE) < MAX_PRICE_AGE_DAYS }
+        val fresh = candidates.filter { it.price != null && StationPrices.age(it.ageDays ?: Int.MAX_VALUE) != PriceAge.STALE }
         if (fresh.isEmpty()) return Choice(candidates.minBy { it.km }, pricesKnown = false)
         val cheapest = fresh.minWith(compareBy<Candidate>({ it.price!!.perLitre }, { it.km }))
         val best = fresh.filter { savingMilli(it, cheapest) < MIN_SAVING * 1000 }.minBy { it.km }

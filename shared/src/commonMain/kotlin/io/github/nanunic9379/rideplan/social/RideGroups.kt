@@ -33,6 +33,19 @@ class RideGroups(private val store: SocialStore, private val now: () -> Long) {
         return group
     }
 
+    /**
+     * "Make new link" (group link renewal): the organizer's group of [savedRideId] gets a new random
+     * secret, same nickname. The old secret is forgotten at once, so the old link, its QR and every
+     * follow link made from it stop reaching this phone's group; riders must be given the new link.
+     * Null when the rider is not the organizer of a group of that ride: nobody else can renew it.
+     */
+    fun renew(savedRideId: String): RideGroup? {
+        val old = groupFor(savedRideId)?.takeIf { it.organizer } ?: return null
+        val group = old.copy(key = RideGroupKey.random().code, joinedAt = now())
+        store.update { it.withGroup(group) }
+        return group
+    }
+
     /** Joins the group of a link opened for [savedRideId] (replaces any earlier group of that ride). */
     fun join(savedRideId: String, key: RideGroupKey, nickname: String): RideGroup {
         val old = groupFor(savedRideId)

@@ -1,8 +1,8 @@
 package io.github.nanunic9379.rideplan.profile
 
 import io.github.nanunic9379.rideplan.route.FuelRange
+import io.github.nanunic9379.rideplan.route.TankEstimate
 import kotlinx.serialization.Serializable
-import kotlin.math.roundToInt
 
 /** What the bike held at a fill-up: the odometer, the time and the litres after it. Any part can be unknown. */
 @Serializable
@@ -84,13 +84,6 @@ val Bike.reserveLevel: Double?
         return (reserveLitres?.takeIf { it > 0 } ?: (tank * RESERVE_SHARE)).coerceAtMost(tank)
     }
 
-/** The fuel left in the tank, worked out: [litresLeft] and what it is worth in km ([kmLeft], the cautious 85%). */
-data class TankEstimate(val litresLeft: Double, val kmLeft: Int, val tankLitres: Double, val reserveLitres: Double) {
-    /** How full the tank is, 0..1. */
-    val fraction: Double get() = (litresLeft / tankLitres).coerceIn(0.0, 1.0)
-    val inReserve: Boolean get() = litresLeft <= reserveLitres
-}
-
 /**
  * Litres after the last fill-up, less the km since then at the bike's consumption, between 0 and the tank. Null (shown
  * as "–") when anything is missing: the tank, the consumption, a fill-up with its litres and odometer, or the
@@ -99,13 +92,11 @@ data class TankEstimate(val litresLeft: Double, val kmLeft: Int, val tankLitres:
 val Bike.tankEstimate: TankEstimate?
     get() {
         if (!fuelEstimate || !odometerFromRides) return null
-        val tank = tankLitresOrNull ?: return null
-        val perLitre = kmPerLitre?.takeIf { it > 0 } ?: return null
-        val after = litresAfterRefuel ?: return null
-        val since = kmSinceRefuel ?: return null
-        val left = (after - since / perLitre).coerceIn(0.0, tank)
-        return TankEstimate(left, (left * perLitre * FuelRange.USABLE).roundToInt(), tank, reserveLevel ?: return null)
+        return FuelRange.tankLeft(tankLitresOrNull, kmPerLitre, litresAfterRefuel, kmSinceRefuel, reserveLevel)
     }
+
+/** Km left in the tank when a trip starts: what navigation counts down from, the figure the widget shows (#878). Null = a full tank. */
+val Bike.rangeStartKm: Double? get() = tankEstimate?.kmLeft?.toDouble()
 
 /** The estimate for the widget: also off when the rider turned the widget warning off, only for "Reserve". */
 val Bike.reserveShown: Boolean get() = reserveOnWidget && tankEstimate?.inReserve == true

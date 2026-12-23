@@ -28,6 +28,7 @@ import io.github.nanunic9379.rideplan.cockpit.RideDisplayProfile
 import io.github.nanunic9379.rideplan.cockpit.RideLayouts
 import io.github.nanunic9379.rideplan.cockpit.RideSize
 import io.github.nanunic9379.rideplan.cockpit.RideSlot
+import io.github.nanunic9379.rideplan.live.FollowConfirmPreview
 import io.github.nanunic9379.rideplan.live.FriendView
 import io.github.nanunic9379.rideplan.nav.NavUpdate
 import io.github.nanunic9379.rideplan.nav.PlacedManeuver
@@ -81,6 +82,7 @@ import io.github.nanunic9379.rideplan.personal.RoadReportWrongFilePreview
 import io.github.nanunic9379.rideplan.personal.MaintenanceAddPreview
 import io.github.nanunic9379.rideplan.personal.MaintenanceListPreview
 import io.github.nanunic9379.rideplan.route.RoadDataStatesPreview
+import io.github.nanunic9379.rideplan.ride.GroupLinkRenewalPreview
 import io.github.nanunic9379.rideplan.ride.HomePlacesPreview
 import io.github.nanunic9379.rideplan.ride.QuickTripPreview
 import io.github.nanunic9379.rideplan.ride.QuickTripPreviewState
@@ -361,6 +363,12 @@ abstract class ScreenshotCases {
 
     @Test
     fun sunsetColdTimeline() = variants("sunset-cold-timeline") { RideTimelinePreview() }
+
+    @Test
+    fun groupLinkRenewal() = variants("group-link-renewal") { GroupLinkRenewalPreview() }
+
+    @Test
+    fun followReadOnly() = variants("follow-read-only") { FollowConfirmPreview() }
 
     @Test
     fun sunsetColdRideDisplay() = variants("sunset-cold-ride-display") { ColdHintPreview() }

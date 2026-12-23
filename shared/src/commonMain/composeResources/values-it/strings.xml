@@ -3289,4 +3289,22 @@
     <string name="bike_fuel_reserve_notice">Avviso in riserva</string>
     <string name="bike_fuel_reserve_notice_text">Un solo avviso breve per serbatoio, senza cifre. Spento finché non lo attivi.</string>
     <string name="whats_new_878_fuel_tank">Carburante rimasto, sul widget: litri e km calcolati dall’ultimo rifornimento, una barra di livello, «Pieno fatto» con Annulla e lo stato «Riserva». In riserva un tocco porta al distributore più economico vicino, dietro la solita striscia Annulla. Ogni parte ha il suo interruttore e le cifre restano nascoste se nascondi i dati sulla schermata iniziale.</string>
+    <string name="group_link_title">Link del gruppo</string>
+    <string name="group_link_text">Chi ha il link può unirsi al gruppo e vederlo sulla mappa. Se è finito alle persone sbagliate, creane uno nuovo.</string>
+    <string name="group_link_make">Crea un nuovo link</string>
+    <string name="group_link_sheet_title">Creare un nuovo link?</string>
+    <string name="group_link_old">Il vecchio link e il QR smettono di funzionare, e così i link per seguire il giro.</string>
+    <string name="group_link_give">I motociclisti devono ricevere il nuovo link.</string>
+    <string name="group_link_ask">Chi ha ancora il vecchio link vedrà un avviso che gli dice di chiederti quello nuovo.</string>
+    <string name="group_link_keep">Tieni il link attuale</string>
+    <string name="group_renewed">Il link di questo gruppo è stato rinnovato. Chiedi quello nuovo a chi organizza.</string>
+    <string name="group_quiet">Non si vede nessuno da un po’. Se chi organizza ha creato un nuovo link, chiedilo.</string>
+    <string name="follow_read_only">Chi segue può guardare, non inviare.</string>
+    <string name="group_link_setting_title">Rinnova il link del gruppo</string>
+    <string name="group_link_setting_help">Mostra «Link del gruppo» nella pagina di un giro che organizzi, con un pulsante per creare un nuovo link: il vecchio link, il suo QR e i link per seguire smettono di funzionare. Spento: il pulsante è nascosto.</string>
+    <string name="group_link_ask_title">Chiedimelo dopo ogni giro</string>
+    <string name="group_link_ask_help">Dopo un giro di gruppo che hai organizzato, chiede se creare un nuovo link per il prossimo. Spento di default.</string>
+    <string name="settings_syn_group_link">link del gruppo, rinnova, nuovo link, qr, invito, revoca, gruppo, organizzatore</string>
+    <string name="settings_syn_group_link_ask">chiedi dopo il giro, nuovo link, link del gruppo, rinnova, organizzatore</string>
+    <string name="whats_new_877_group_link">Link del gruppo: se organizzi un giro di gruppo, puoi creare un nuovo link che ferma il vecchio link, il suo QR e i link per seguire, e chi ha ancora il vecchio viene invitato a chiedertelo. I link per seguire ora permettono solo di guardare. Attivalo in Impostazioni, Persone e privacy.</string>
 </resources>

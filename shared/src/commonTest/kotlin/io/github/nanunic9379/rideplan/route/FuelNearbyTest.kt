@@ -49,7 +49,7 @@ class FuelNearbyTest {
 
     @Test
     fun aCloserStationWinsWhenTheSavingIsUnderTwoCents() {
-        // 1.839 vs 1.859: 2.0 cents exactly is a saving worth the detour; 1.5 cents is not.
+        // 1.839 vs 1.859: 2.0 cents exactly is a saving worth the detour; 1.5 cents is not (the cents FuelPlanner ignores).
         val worth = assertNotNull(FuelNearby.choose(listOf(candidate(2.0, 1.859), candidate(8.0, 1.839))))
         assertEquals(8.0, worth.candidate.km, 1e-9)
         val notWorth = assertNotNull(FuelNearby.choose(listOf(candidate(2.0, 1.854), candidate(8.0, 1.839))))
@@ -63,12 +63,13 @@ class FuelNearbyTest {
     }
 
     @Test
-    fun aPriceOfThreeDaysOrMoreIsNotUsed() {
-        val old = assertNotNull(FuelNearby.choose(listOf(candidate(2.0, 1.90, age = 0), candidate(6.0, 1.50, age = 3))))
-        assertEquals(2.0, old.candidate.km, 1e-9)
-        assertTrue(old.pricesKnown)
-        val twoDays = assertNotNull(FuelNearby.choose(listOf(candidate(2.0, 1.90, age = 0), candidate(6.0, 1.50, age = 2))))
-        assertEquals(6.0, twoDays.candidate.km, 1e-9)
+    fun aPriceIsUsedUnderTheSameAgeRuleAsTheCheapFuelPlanner() {
+        // Under 15 days counts (a price from 4 days ago is "check at the pump", not dropped); older is not used.
+        val warn = assertNotNull(FuelNearby.choose(listOf(candidate(2.0, 1.90, age = 0), candidate(6.0, 1.50, age = 5))))
+        assertEquals(6.0, warn.candidate.km, 1e-9)
+        val stale = assertNotNull(FuelNearby.choose(listOf(candidate(2.0, 1.90, age = 0), candidate(6.0, 1.50, age = StationPrices.STALE_DAYS + 1))))
+        assertEquals(2.0, stale.candidate.km, 1e-9)
+        assertTrue(stale.pricesKnown)
     }
 
     @Test
@@ -76,7 +77,7 @@ class FuelNearbyTest {
         val none = assertNotNull(FuelNearby.choose(listOf(candidate(7.0, null), candidate(3.0, null))))
         assertFalse(none.pricesKnown)
         assertEquals(3.0, none.candidate.km, 1e-9)
-        val tooOld = assertNotNull(FuelNearby.choose(listOf(candidate(7.0, 1.7, age = 5), candidate(3.0, null))))
+        val tooOld = assertNotNull(FuelNearby.choose(listOf(candidate(7.0, 1.7, age = 20), candidate(3.0, null))))
         assertFalse(tooOld.pricesKnown)
         assertEquals(3.0, tooOld.candidate.km, 1e-9)
     }

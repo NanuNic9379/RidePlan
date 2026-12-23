@@ -324,6 +324,22 @@ fun App(
         // A ride received by link waits in "Received" until you keep or discard it (#48, #21).
         // A ride being planned (#33) is saved only on "Done", when the plan ends.
         val notices = rememberCoroutineScope()
+        // "Ask me after each ride" (group link renewal): only for a group the rider organises, with both switches on.
+        if (store != null) {
+            var rodeSaved by remember { mutableStateOf<String?>(null) }
+            var askRenew by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(rides.navigating) {
+                if (rides.navigating) rodeSaved = rides.savedId
+                else rodeSaved?.let { id ->
+                    rodeSaved = null
+                    val s = store.data.settings
+                    if (s.groupLinkRenewal && s.groupLinkAskAfterRide && platform?.nostr?.groups?.groupFor(id)?.organizer == true) askRenew = id
+                }
+            }
+            io.github.nanunic9379.rideplan.ride.GroupLinkRenewalHost(
+                store, rides, importActions, platform, askRenew?.let { id -> store.data.rides.firstOrNull { it.id == id } }, onClose = { askRenew = null },
+            )
+        }
         // The last crash (#388): asked once per start; nothing is sent unless the rider shares it.
         platform?.crashReport?.let { crash ->
             var askedAlready by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }

@@ -68,7 +68,14 @@ internal data class PositionPayload(
     @SerialName("s") val speedBucket: Int? = null,
     @SerialName("h") val headingSector: Int? = null,
     @SerialName("st") val stopped: Boolean = false,
-)
+    /** Member tag ([LiveGroupKeys.sign] of [macMessage]); missing in positions of older app versions. */
+    @SerialName("g") val tag: String? = null,
+) {
+    /** What the tag covers: everything a follower could otherwise change or invent, with a label so no other message type fits. */
+    fun macMessage(): ByteArray =
+        listOf("pos", version, pubkey, nickname, sequence, sentAt, lat, lon, speedBucket ?: "-", headingSector ?: "-", if (stopped) 1 else 0)
+            .joinToString("|").encodeToByteArray()
+}
 
 /** Signing key generated for one group session and thrown away after: never the rider's Nostr identity. */
 internal class ThrowawayKey(private val random: (Int) -> ByteArray = ::secureRandomBytes) {
@@ -107,6 +114,8 @@ internal class PositionCodec(
     private val keys: LiveGroupKeys,
     private val key: ThrowawayKey,
     nickname: String,
+    /** See [ACCEPT_UNSIGNED_POSITIONS]; a parameter so tests can run with the old versions switched off. */
+    private val acceptUnsigned: Boolean = ACCEPT_UNSIGNED_POSITIONS,
 ) {
     private val nickname = cleanNickname(nickname)
 
@@ -124,7 +133,8 @@ internal class PositionCodec(
             headingSector = fix.headingDeg?.takeIf { it.isFinite() }?.let(::headingSector),
             stopped = fix.stopped,
         )
-        val content = Nip44.encrypt(json.encodeToString(PositionPayload.serializer(), payload), keys.conversationKey)
+        val signed = payload.copy(tag = keys.sign(payload.macMessage()))
+        val content = Nip44.encrypt(json.encodeToString(PositionPayload.serializer(), signed), keys.conversationKey)
         val topic = keys.topic(LiveGroupKeys.windowOf(now))
         return key.sign(NostrDraft(KIND, listOf(listOf("t", topic)), content), now)
     }
@@ -142,6 +152,10 @@ internal class PositionCodec(
         val text = Nip44.decrypt(event.content, keys.conversationKey) ?: return null
         val p = runCatching { json.decodeFromString(PositionPayload.serializer(), text) }.getOrNull() ?: return null
         if (p.version != 1 || p.pubkey != event.pubkey) return null
+        // A follow link holds the read keys, so anyone with it can make a ciphertext that decrypts:
+        // only a member's tag shows the position was sent by a member. A wrong tag is never accepted.
+        if (p.tag != null) { if (!keys.verifies(p.macMessage(), p.tag)) return null }
+        else if (!acceptUnsigned && keys.canWrite) return null
         if (p.sentAt < now - MAX_AGE_SECONDS || p.sentAt > now + MAX_FUTURE_SECONDS) return null
         if (p.lat !in -90 * COORD_SCALE..90 * COORD_SCALE || p.lon !in -180 * COORD_SCALE..180 * COORD_SCALE) return null
         if (p.speedBucket != null && p.speedBucket !in 0..MAX_SPEED_BUCKET) return null
@@ -168,6 +182,16 @@ internal class PositionCodec(
          * wallet connect, 24133 remote signing, 27235 HTTP auth).
          */
         const val KIND = 24711
+
+        /**
+         * Positions without a member tag, as sent by app versions before follow links became
+         * read-only, are still accepted. A follower can forge those, so this is a bridge for one
+         * release only.
+         *
+         * TODO(#group-link-renewal): set to false (and then delete the legacy path) one release after
+         * the one that adds the tag; by then every member's app signs its positions.
+         */
+        const val ACCEPT_UNSIGNED_POSITIONS = true
 
         const val COORD_SCALE = 10_000
         const val SPEED_BUCKET_KMH = 10

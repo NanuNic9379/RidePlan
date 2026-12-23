@@ -99,7 +99,7 @@ import io.github.nanunic9379.rideplan.compactMapOverlay
 import io.github.nanunic9379.rideplan.personal.LocalUnits
 import io.github.nanunic9379.rideplan.personal.decimalComma
 import io.github.nanunic9379.rideplan.personal.RoadSurfacePicker
-import io.github.nanunic9379.rideplan.profile.tankEstimate
+import io.github.nanunic9379.rideplan.profile.rangeStartKm
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.EmergencySettings
 import io.github.nanunic9379.rideplan.profile.HairpinWarningMode
@@ -421,7 +421,7 @@ fun NavigationScreen(
             emergency = emergency,
             emergencyTexts = { emergencyTexts() },
             bikeRangeKm = (defaultBike ?: bikes.firstOrNull())?.rangeKm,
-            rangeStartKm = (defaultBike ?: bikes.firstOrNull())?.tankEstimate?.kmLeft?.toDouble(),
+            rangeStartKm = (defaultBike ?: bikes.firstOrNull())?.rangeStartKm,
             voiceSay = { voiceText(it, units) },
             voiceLanguage = Locale.current.language,
             onVoiceEnd = { latestExit() },
@@ -878,6 +878,7 @@ fun NavigationScreen(
                 focus = listOfNotNull(f.point, update?.position)
             },
             onDismiss = { groupMenuOpen = false },
+            emptyNote = io.github.nanunic9379.rideplan.live.GroupEmptyNote.of(friends?.renewed == true, friends?.quiet == true),
             detours = io.github.nanunic9379.rideplan.live.GroupDetourActions(
                 enabled = showDetours,
                 onEnabled = { showDetours = it; onGroupDetours(it) },

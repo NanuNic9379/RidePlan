@@ -3307,4 +3307,22 @@
     <string name="bike_fuel_reserve_notice">Notification à la réserve</string>
     <string name="bike_fuel_reserve_notice_text">Une seule notification courte par réservoir, sans chiffres. Désactivée tant que vous ne l’activez pas.</string>
     <string name="whats_new_878_fuel_tank">Carburant restant, sur le widget : litres et km calculés depuis votre dernier plein, une barre de niveau, « Plein fait » avec Annuler et l’état « Réserve ». En réserve, un appui mène à la station la moins chère à proximité, derrière le bandeau Annuler habituel. Chaque partie a son interrupteur, et les chiffres restent masqués quand vous masquez les données sur l’écran d’accueil.</string>
+    <string name="group_link_title">Lien du groupe</string>
+    <string name="group_link_text">Qui a le lien peut rejoindre le groupe et le voir sur la carte. S’il est tombé entre de mauvaises mains, crée-en un nouveau.</string>
+    <string name="group_link_make">Créer un nouveau lien</string>
+    <string name="group_link_sheet_title">Créer un nouveau lien ?</string>
+    <string name="group_link_old">L’ancien lien et le QR code ne fonctionnent plus, les liens de suivi non plus.</string>
+    <string name="group_link_give">Les motards doivent recevoir le nouveau lien.</string>
+    <string name="group_link_ask">Ceux qui ont encore l’ancien lien verront un message leur disant de te demander le nouveau.</string>
+    <string name="group_link_keep">Garder le lien actuel</string>
+    <string name="group_renewed">Le lien de ce groupe a été renouvelé. Demande le nouveau à l’organisateur.</string>
+    <string name="group_quiet">Personne n’a été vu depuis un moment. Si l’organisateur a créé un nouveau lien, demande-le.</string>
+    <string name="follow_read_only">Ceux qui suivent peuvent regarder, pas envoyer.</string>
+    <string name="group_link_setting_title">Renouveler le lien du groupe</string>
+    <string name="group_link_setting_help">Affiche « Lien du groupe » sur la page d’une sortie que tu organises, avec un bouton pour créer un nouveau lien : l’ancien lien, son QR code et les liens de suivi ne fonctionnent plus. Désactivé : le bouton est masqué.</string>
+    <string name="group_link_ask_title">Me demander après chaque sortie</string>
+    <string name="group_link_ask_help">Après une sortie de groupe que tu as organisée, demande s’il faut créer un nouveau lien pour la suivante. Désactivé par défaut.</string>
+    <string name="settings_syn_group_link">lien du groupe, renouveler, nouveau lien, qr, invitation, révoquer, groupe, organisateur</string>
+    <string name="settings_syn_group_link_ask">demander après la sortie, nouveau lien, lien du groupe, renouveler, organisateur</string>
+    <string name="whats_new_877_group_link">Lien du groupe : si tu organises une sortie de groupe, tu peux créer un nouveau lien qui arrête l’ancien lien, son QR code et les liens de suivi, et ceux qui ont encore l’ancien sont invités à te le demander. Les liens de suivi permettent maintenant seulement de regarder. À activer dans Réglages, Personnes et confidentialité.</string>
 </resources>
