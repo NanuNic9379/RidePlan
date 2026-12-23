@@ -376,7 +376,7 @@ matrix starts the biggest downloads first, at most 6 at a time (20 free runners 
 one failed area never stops the others, and "Re-run failed jobs" builds only those, as a new
 Release (attempt 2).
 
-## The rest of the world: 61 areas (#666)
+## The rest of the world: 72 areas (#666)
 
 Phase 3 is written into `data/routing-areas.json` like Europe, by `data/world_areas.py` (same method as
 `data/europe_areas.py`: core extracts plus the border strips of the neighbours, an outline, a cut). **Nothing
@@ -395,10 +395,10 @@ gh workflow run routing-areas.yml -f areas=br-south,nz   # single areas
 |---|---|---|---|---|---|
 | North America | `world-na` | 17 | 32.5 GB | 9.8 h | 47 min (ca-east) |
 | South America | `world-sa` | 8 | 8.3 GB | 2.9 h | 31 min (br-southeast) |
-| Africa | `world-af` | 6 | 11.5 GB | 3.6 h | 45 min (af-east) |
+| Africa | `world-af` | 16 | 14.1 GB | 5.5 h | 45 min (af-east) |
 | Asia | `world-as` | 25 | 25.5 GB | 9.3 h | 54 min (japan) |
 | Oceania | `world-oc` | 6 | 1.7 GB | 1.3 h | 24 min (au-east) |
-| World | `world` | 61 | 79.5 GB | 26.9 h | 54 min |
+| World | `world` | 72 | 82.4 GB | 29.1 h | 54 min |
 
 The runner time is an *estimate* (`world_areas.estimate_minutes`, calibrated on the measured Italy, Balkans,
 Turkey and Alps builds): 10 min of setup and publishing, 12 min per GB of cut data, 5 min per GB of download
@@ -425,7 +425,8 @@ about 79 GB from Geofabrik: run a continent at a time and stagger them.
   districts already are; Russia north-west and centre, one area at first, had 1171 files in run 51134095303 and is now
   `russia-northwest` and `russia-central`; Brazil north-east
   (1169 files) and South America south (1211 files, run 51195006164) became `br-northeast` + `br-north` and
-  `sa-argentina` + `sa-chile`).
+  `sa-argentina` + `sa-chile`; the five Africa areas that failed in run 51357648760, 1149 to 1505 files
+  each, became sixteen with at most about 700 files each, estimated from the 1-degree land cells of each outline).
 * **Mirrors**: `data/osm_mirrors.py` now knows the openstreetmap.fr file of about 180 more Geofabrik extracts
   (checked), and three sources that exist there only in pieces (britain-and-ireland, the Gulf states, Malaysia
   and Brunei...) are fetched piece by piece and merged by `data/fetch.sh`. Where the site has no equivalent cut

@@ -115,22 +115,34 @@ WORLD = [
     ("sa-andes", "Peru and Bolivia", "sa", [], ["peru", "bolivia"]),
     ("sa-argentina", "Argentina", "sa", [], ["argentina"]),
     ("sa-chile", "Chile, Uruguay and Paraguay", "sa", [], ["chile", "uruguay", "paraguay"]),
-    # Africa
-    ("af-maghreb", "Morocco, Algeria, Tunisia, Libya, Mauritania, Canary Islands", "af", [],
-     ["morocco", "algeria", "tunisia", "libya", "mauritania", "canary-islands"]),
-    ("af-northeast", "Egypt, Sudan, Ethiopia and the Horn", "af", [],
-     ["egypt", "sudan", "south-sudan", "eritrea", "djibouti", "ethiopia", "somalia"]),
+    # Africa. Every Africa area was one of six, over the 1000-file limit of a Release (run 51357648760:
+    # 1149 to 1505 files each; af-east, 472 files, was the only one that fitted): split in sixteen, each
+    # estimated at 300 to 700 files (about 1.05 packs per 1-degree land cell of the outline, 2 x 1.08 files per pack).
+    ("af-morocco", "Morocco, Western Sahara, Mauritania, Canary Islands", "af", [],
+     ["morocco", "mauritania", "canary-islands"]),
+    ("af-algeria", "Algeria", "af", [], ["algeria"]),
+    ("af-libya", "Libya and Tunisia", "af", [], ["libya", "tunisia"]),
+    ("af-egypt", "Egypt", "af", [], ["egypt"]),
+    ("af-sudan", "Sudan and South Sudan", "af", [], ["sudan", "south-sudan"]),
+    ("af-horn", "Eritrea, Ethiopia, Djibouti and Somalia", "af", [],
+     ["eritrea", "ethiopia", "djibouti", "somalia"]),
     ("af-east", "Kenya, Uganda, Tanzania, Rwanda, Burundi", "af", [],
      ["kenya", "uganda", "tanzania", "rwanda", "burundi"]),
-    ("af-west", "West Africa", "af", [],
-     ["nigeria", "benin", "togo", "ghana", "ivory-coast", "burkina-faso", "mali", "niger",
-      "senegal-and-gambia", "guinea", "guinea-bissau", "sierra-leone", "liberia", "cape-verde"]),
-    ("af-central", "Central Africa and Angola", "af", [],
-     ["cameroon", "chad", "central-african-republic", "congo-democratic-republic", "congo-brazzaville",
-      "gabon", "equatorial-guinea", "angola", "sao-tome-and-principe"]),
-    ("af-south", "Southern Africa and Madagascar", "af", [],
-     ["south-africa-and-lesotho", "swaziland", "namibia", "botswana", "zimbabwe", "zambia", "malawi",
-      "mozambique", "madagascar", "mauritius", "comores", "seychelles"]),
+    ("af-west-gulf", "Nigeria, Benin, Togo, Ghana, Ivory Coast", "af", [],
+     ["nigeria", "benin", "togo", "ghana", "ivory-coast"]),
+    ("af-sahel", "Niger and Burkina Faso", "af", [], ["niger", "burkina-faso"]),
+    ("af-west-atlantic", "Mali, Senegal, Gambia, Guinea, Guinea-Bissau, Sierra Leone, Liberia, Cape Verde", "af", [],
+     ["mali", "senegal-and-gambia", "guinea", "guinea-bissau", "sierra-leone", "liberia", "cape-verde"]),
+    ("af-central-north", "Chad, Cameroon, Central African Republic", "af", [],
+     ["chad", "cameroon", "central-african-republic"]),
+    ("af-congo", "Democratic Republic of the Congo", "af", [], ["congo-democratic-republic"]),
+    ("af-central-west", "Angola, Gabon, Congo, Equatorial Guinea, Sao Tome and Principe", "af", [],
+     ["angola", "gabon", "congo-brazzaville", "equatorial-guinea", "sao-tome-and-principe"]),
+    ("af-southafrica", "South Africa, Lesotho, Eswatini", "af", [],
+     ["south-africa-and-lesotho", "swaziland"]),
+    ("af-southwest", "Namibia, Botswana, Zimbabwe", "af", [], ["namibia", "botswana", "zimbabwe"]),
+    ("af-southeast", "Zambia, Malawi, Mozambique, Madagascar and the Indian Ocean islands", "af", [],
+     ["zambia", "malawi", "mozambique", "madagascar", "mauritius", "comores", "seychelles"]),
     # Asia
     ("ru-urals", "Russia: Urals", "as", ["world-ru"], ["ural-fed-district"]),
     ("ru-siberia", "Russia: Siberia", "as", ["world-ru"], ["siberian-fed-district"]),
@@ -197,7 +209,8 @@ SEA_CONTACT = {frozenset(p) for p in [
     ("id-east", "pacific-islands"), ("au-east", "id-east"), ("au-east", "melanesia"),     # Palau, Torres Strait
     ("nz", "au-east"), ("melanesia", "pacific-islands"), ("pacific-islands", "japan"),
     ("ca-north", "ca-east"), 
-    ("us-southeast", "central-america"), ("af-northeast", "arabia"), ("arabia", "iran"),   # Florida Strait, Red Sea, Gulf
+    ("us-southeast", "central-america"), ("af-egypt", "arabia"), ("af-horn", "arabia"),   # Florida Strait, Red Sea
+    ("arabia", "iran"), ("af-algeria", "iberia"),   # Gulf, Mediterranean off Oran
 ]}
 # Extracts a world area does not carry although its outline meets the strip: only sea (or an uninhabited
 # island) is within STRIP_KM of the area there.
@@ -207,7 +220,8 @@ NO_STRIP = {
     "ru-far-east": {"us/alaska", "hokkaido"}, "japan": {"south-korea", "american-oceania"},
     "taiwan": {"kyushu"}, "in-south": {"sri-lanka", "maldives", "myanmar", "sumatra"},
     "sea-mainland": {"hainan"}, "id-java": {"kalimantan", "sulawesi", "maluku"},
-    "levant-iraq": {"cyprus"}, "arabia": {"israel-and-palestine"}, "af-northeast": {"gcc-states", "yemen"},
+    "levant-iraq": {"cyprus"}, "arabia": {"israel-and-palestine"}, "af-horn": {"gcc-states", "yemen"},
+    "af-algeria": {"andalucia"},
     "au-east": {"papua", "papua-new-guinea"}, "nz": {"tasmania"},
     "melanesia": {"tonga", "micronesia", "tuvalu", "wallis-et-futuna"},
 }
@@ -372,12 +386,17 @@ def main():
               f"~{entry['est_min']:3} min  strips {strips}")
         out.append(entry)
 
-    rest = [a for a in data["areas"] if a["id"] not in set(ids)]
+    # An area that was in the list and is not any more (split into others) goes away with its outline.
+    gone = old_world - set(ids)
+    for g in gone:
+        if os.path.exists(os.path.join(OUTLINES, g + ".poly")):
+            os.remove(os.path.join(OUTLINES, g + ".poly"))
+    rest = [a for a in data["areas"] if a["id"] not in set(ids) | gone]
     # Before the placeholder "planet" (bbox only): it stays last.
     tail = [a for a in rest if a["id"] == "planet"]
     data["areas"] = [a for a in rest if a["id"] != "planet"] + out + tail
     data["overlap_exceptions"] = {k: v for k, v in data.get("overlap_exceptions", {}).items()
-                                  if not set(k.split("/")) & set(ids)}
+                                  if not set(k.split("/")) & (set(ids) | gone)}
     write(data)
     data["overlap_exceptions"].update(exceptions(ids))
     data["overlap_exceptions"] = dict(sorted(data["overlap_exceptions"].items()))
