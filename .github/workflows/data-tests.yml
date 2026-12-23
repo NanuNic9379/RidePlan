@@ -1,7 +1,7 @@
 name: Data tests
 
 # Self-tests of the data pipeline scripts under data/ (routing areas, releases, prices, places,
-# mirrors, fetch.sh). Standard library only: no pip install, no osmium. The fetch.sh tests need
+# mirrors, fetch.sh), and actionlint on every workflow. Standard library only: no pip install, no osmium. The fetch.sh tests need
 # bash, curl and md5sum, all present on the GitHub-hosted runner. Nothing is published from here.
 
 on:
@@ -9,11 +9,11 @@ on:
     branches: [main]
     paths:
       - "data/**"
-      - ".github/workflows/routing-areas.yml"
-      - ".github/workflows/routing-data.yml"
-      - ".github/workflows/data-tests.yml"
-  # No path filter on pull requests: "Python tests" is the single runner of data/ tests and must
-  # report on every PR (it takes seconds), so the check can never stay pending.
+      - ".github/workflows/**"
+  # No path filter on pull requests: "Python tests" and "Lint workflows" must report on every PR
+  # (they take seconds), so a PR that touches only .github/workflows/routing-*.yml is checked too
+  # and the checks can never stay pending. routing-data.yml and routing-areas.yml run only on
+  # main and by hand, never on a pull request: this is the only check their edits get before merge.
   pull_request:
 
 permissions:
@@ -34,4 +34,25 @@ jobs:
           persist-credentials: false
 
       - name: Run the data tests
-        run: python3 -m unittest discover -s data -v
+        run: python3 -I -m unittest discover -s data -v
+
+  actionlint:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # actionlint v1.7.12 (rhysd/actionlint, commit 914e7df21a07ef503a81201c76d2b11c789d3fca),
+      # fetched from its release and checked against a pinned SHA-256. Uses the runner's shellcheck.
+      - name: Install actionlint
+        run: |
+          curl -fsSL -o actionlint.tar.gz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+
+      - name: Lint the workflows
+        run: ./actionlint -color

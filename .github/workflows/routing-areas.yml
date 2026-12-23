@@ -299,7 +299,7 @@ jobs:
           python3 data/routing_releases.py publish "$RELEASE" "${{ matrix.area }}" \
             out/*.zip out/*.tsv notes/road-notes.json places/places.tsv.gz out/cells.json \
             --target="${{ github.sha }}"
-          python3 data/build_report.py mark report done
+          python3 data/build_report.py mark report "done"
       # Also when a step failed or timed out: the report then shows how far the build went.
       - name: Build report
         if: always()
