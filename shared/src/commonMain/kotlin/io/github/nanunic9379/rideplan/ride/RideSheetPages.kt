@@ -121,6 +121,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * The pages behind the two rows of the ride sheet (#498). "Options" opens [OPTIONS]; "Things to
@@ -160,6 +161,7 @@ internal class RideSheetEnv(
     val fallbackName: String,
     val shareFiles: ((List<Pair<String, String>>) -> Unit)?,
     val saved: @Composable () -> Unit,
+    val zones: List<PrivateZone> = emptyList(),
 )
 
 // ---- what the ride sheet itself shows -------------------------------------------------------
@@ -501,6 +503,7 @@ private fun DaysPage(env: RideSheetEnv) {
         fallbackName = env.fallbackName,
         onChange = { state.ride = it },
         share = env.shareFiles,
+        zones = env.zones,
     )
 }
 
@@ -581,8 +584,12 @@ internal fun ModeTile(
  */
 internal fun DrawScope.drawModeTileArt(tile: RideModeTile, look: TileLook, compact: Boolean) {
     drawRect(look.background)
-    // The sliders sit on the right of the drawing: a narrow tile keeps them in view.
-    sliced(170f, 92f, anchorX = if (compact && tile == RideModeTile.CUSTOM) 0.85f else 0.5f) { tile.draw(this, look) }
+    if (tile == RideModeTile.CUSTOM) {
+        // The sliders sit on the right and are drawn whole: a wide tile cropped them (they stay fully in view at any shape).
+        fitted(170f, 92f) { tile.draw(this, look) }
+    } else {
+        sliced(170f, 92f) { tile.draw(this, look) }
+    }
 }
 
 /** One line that gets smaller (down to 9 sp) instead of being cut when the tile is narrow. */
@@ -600,6 +607,15 @@ private fun ShrinkingLabel(label: String, color: Color, selected: Boolean, modif
         onTextLayout = { if (it.didOverflowWidth && size > 9f) size -= 0.5f },
         modifier = modifier,
     )
+}
+
+/** Scales a [w] x [h] drawing to fit whole inside the canvas, on its right edge. */
+private fun DrawScope.fitted(w: Float, h: Float, block: DrawScope.() -> Unit) {
+    val factor = min(size.width / w, size.height / h)
+    withTransform({
+        translate(size.width - w * factor, (size.height - h * factor) / 2f)
+        scale(factor, factor, pivot = Offset.Zero)
+    }) { block() }
 }
 
 /** Scales a [w] x [h] drawing to cover the canvas, centred (or at [anchorX]), like an SVG `slice`. */

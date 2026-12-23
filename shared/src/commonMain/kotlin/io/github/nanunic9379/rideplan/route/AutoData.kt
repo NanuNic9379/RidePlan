@@ -2,6 +2,8 @@ package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.profile.MobileDownloads
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.Stages
 import io.github.nanunic9379.rideplan.profile.SavedRide
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -32,12 +34,33 @@ object AutoData {
     fun savedHolder(rideId: String): String = SAVED_PREFIX + rideId
 
     /**
-     * The holders to keep: the saved rides that have not been ridden yet, that is their day is
-     * ahead (today included) or not chosen. Once the day has passed, or the ride is deleted
-     * (not in [rides]), its road data may go. [today]: days since 1970-01-01, like [SavedRide.date].
+     * The days a saved ride takes, counted like the ride sheet: the stages when it has overnight
+     * stops or a day limit ([Stages.split]), otherwise one.
+     */
+    fun days(ride: SavedRide): Int {
+        val r = ride.toRide()
+        return if (Stages.active(r)) Stages.split(r).size.coerceAtLeast(1) else 1
+    }
+
+    /** The last day of a saved ride, days since 1970-01-01: its day plus the further days of a multi-day trip. Null without a day. */
+    fun lastDay(ride: SavedRide): Int? = ride.date?.let { it + days(ride) - 1 }
+
+    /**
+     * The holders to keep: the saved rides that have not been ridden yet, that is their last day
+     * (the first day plus the further days of a multi-day trip, see [lastDay]) is ahead (today
+     * included) or not chosen. Once it has passed, or the ride is deleted (not in [rides]), its
+     * road data may go. [today]: days since 1970-01-01, like [SavedRide.date].
      */
     fun savedHolders(rides: List<SavedRide>, today: Int): Set<String> =
-        rides.filter { r -> r.date?.let { it >= today } != false }.map { savedHolder(it.id) }.toSet()
+        rides.filter { r -> lastDay(r)?.let { it >= today } != false }.map { savedHolder(it.id) }.toSet()
+
+    /**
+     * The points that tell which road data [ride] needs: a drawn track or route line (as the
+     * navigation pre-download uses it, sampled), otherwise the stops. The corridor is the same
+     * ([RoutingCells.touched]), so a GPX with two stops follows its real bend.
+     */
+    fun planPoints(ride: Ride): List<LatLon> =
+        if (ride.track.size >= 2) sample(ride.track) else ride.stops.map { it.point }
 
     /** How a download that the route needs goes ahead. */
     enum class Decision {
