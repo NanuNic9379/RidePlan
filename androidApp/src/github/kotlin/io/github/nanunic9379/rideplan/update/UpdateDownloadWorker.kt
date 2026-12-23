@@ -35,7 +35,7 @@ class UpdateDownloadWorker(context: Context, params: WorkerParameters) : Corouti
         return try {
             ensureChannel(applicationContext)
             setForeground(foregroundInfo(applicationContext, null))
-            val newest = withContext(Dispatchers.IO) { GithubUpdater.latestNewer() } ?: requested
+            val newest = withContext(Dispatchers.IO) { runCatching { GithubUpdater.latestNewer(applicationContext, UpdateStore.channel(applicationContext)) }.getOrNull() } ?: requested
             var lastProgress = -1
             val apk = withContext(Dispatchers.IO) {
                 GithubUpdater.download(applicationContext, newest) { progress ->
@@ -150,6 +150,8 @@ class UpdateDownloadWorker(context: Context, params: WorkerParameters) : Corouti
         internal const val KEY_APK_URL = "apk_url"
         internal const val KEY_SHA256 = "sha256"
         internal const val KEY_SIZE = "size"
+        internal const val KEY_VERSION_CODE = "version_code"
+        internal const val KEY_CHANNEL = "channel"
         private const val PROGRESS_NOTIFICATION_ID = 35
         internal const val READY_NOTIFICATION_ID = 36
         private const val FAILURE_NOTIFICATION_ID = 37
@@ -172,6 +174,8 @@ class UpdateDownloadWorker(context: Context, params: WorkerParameters) : Corouti
             .putString(KEY_APK_URL, apkUrl)
             .putString(KEY_SHA256, sha256)
             .putLong(KEY_SIZE, size)
+            .putInt(KEY_VERSION_CODE, versionCode)
+            .putString(KEY_CHANNEL, channel.name)
             .build()
 
         private fun Data.toRelease(): ReleaseInfo? {
@@ -180,7 +184,8 @@ class UpdateDownloadWorker(context: Context, params: WorkerParameters) : Corouti
             val url = getString(KEY_APK_URL) ?: return null
             val sha = getString(KEY_SHA256) ?: return null
             val size = getLong(KEY_SIZE, -1L)
-            return ReleaseInfo(tag, name, url, sha, size)
+            val code = getInt(KEY_VERSION_CODE, 0).takeIf { it > 0 } ?: UpdateRules.versionCodeFromTag(tag) ?: return null
+            return ReleaseInfo(tag, name, url, sha, size, versionCode = code, channel = UpdateChannel.parse(getString(KEY_CHANNEL)) ?: UpdateChannel.BETA)
         }
 
         internal fun intent(context: Context, release: ReleaseInfo): Intent =
@@ -190,6 +195,8 @@ class UpdateDownloadWorker(context: Context, params: WorkerParameters) : Corouti
                 putExtra(KEY_APK_URL, release.apkUrl)
                 putExtra(KEY_SHA256, release.sha256)
                 putExtra(KEY_SIZE, release.size)
+                putExtra(KEY_VERSION_CODE, release.versionCode)
+                putExtra(KEY_CHANNEL, release.channel.name)
             }
 
         private fun errorData(error: UpdateError, detail: String?): Data = workDataOf(
@@ -218,12 +225,15 @@ class UpdateDownloadWorker(context: Context, params: WorkerParameters) : Corouti
 class UpdateDownloadReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != UpdateDownloadWorker.ACTION_DOWNLOAD) return
+        val tag = intent.getStringExtra(UpdateDownloadWorker.KEY_RELEASE_TAG) ?: return
         val release = ReleaseInfo(
-            tag = intent.getStringExtra(UpdateDownloadWorker.KEY_RELEASE_TAG) ?: return,
+            tag = tag,
             apkName = intent.getStringExtra(UpdateDownloadWorker.KEY_APK_NAME) ?: return,
             apkUrl = intent.getStringExtra(UpdateDownloadWorker.KEY_APK_URL) ?: return,
             sha256 = intent.getStringExtra(UpdateDownloadWorker.KEY_SHA256) ?: return,
             size = intent.getLongExtra(UpdateDownloadWorker.KEY_SIZE, -1L),
+            versionCode = intent.getIntExtra(UpdateDownloadWorker.KEY_VERSION_CODE, 0).takeIf { it > 0 } ?: UpdateRules.versionCodeFromTag(tag) ?: return,
+            channel = UpdateChannel.parse(intent.getStringExtra(UpdateDownloadWorker.KEY_CHANNEL)) ?: UpdateChannel.BETA,
         )
         NotificationManagerCompat.from(context).cancel(UpdateCheckWorker.NOTIFICATION_ID)
         UpdateDownloadWorker.enqueue(context, release)

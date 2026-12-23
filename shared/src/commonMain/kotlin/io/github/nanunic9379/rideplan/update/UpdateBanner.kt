@@ -19,7 +19,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.update_action
+import io.github.nanunic9379.rideplan.resources.update_available_beta_text
+import io.github.nanunic9379.rideplan.resources.update_available_beta_title
 import io.github.nanunic9379.rideplan.resources.update_available_text
+import io.github.nanunic9379.rideplan.resources.update_channel_beta
+import io.github.nanunic9379.rideplan.resources.update_channel_stable
+import io.github.nanunic9379.rideplan.resources.update_checksum_title
+import io.github.nanunic9379.rideplan.resources.update_migration_ok
+import io.github.nanunic9379.rideplan.resources.update_migration_text
+import io.github.nanunic9379.rideplan.resources.update_migration_title
+import io.github.nanunic9379.rideplan.resources.update_open_releases
+import io.github.nanunic9379.rideplan.resources.update_see_changes
+import io.github.nanunic9379.rideplan.resources.update_signature_title
 import io.github.nanunic9379.rideplan.resources.update_available_title
 import io.github.nanunic9379.rideplan.resources.update_downloading
 import io.github.nanunic9379.rideplan.resources.update_err_aborted
@@ -47,17 +58,38 @@ fun UpdateBanner(
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    /** "See changes" on a Beta offer: opens the Release page of the offered version. */
+    onSeeChanges: (String) -> Unit = {},
+    /** The signature-mismatch card sends the rider to the Releases page. */
+    onOpenReleases: () -> Unit = {},
 ) {
     Card(modifier.safeDrawingPadding().padding(12.dp).fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (state) {
                 is UpdateUi.Available -> {
-                    Text(stringResource(Res.string.update_available_title, state.versionName), style = MaterialTheme.typography.titleMedium)
+                    val beta = state.channel == UpdateChannel.BETA
+                    // The channel is always visible (#183).
+                    Text(
+                        stringResource(if (beta) Res.string.update_channel_beta else Res.string.update_channel_stable),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        stringResource(if (beta) Res.string.update_available_beta_title else Res.string.update_available_title, state.versionName),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                     state.notes?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     }
-                    Text(stringResource(Res.string.update_available_text))
-                    Actions(primary = stringResource(Res.string.update_action), onPrimary = onUpdate, onDismiss = onDismiss)
+                    Text(stringResource(if (beta) Res.string.update_available_beta_text else Res.string.update_available_text))
+                    val tag = state.tag
+                    Actions(
+                        primary = stringResource(Res.string.update_action),
+                        onPrimary = onUpdate,
+                        onDismiss = onDismiss,
+                        secondary = if (beta && tag != null) stringResource(Res.string.update_see_changes) else null,
+                        onSecondary = { tag?.let(onSeeChanges) },
+                    )
                 }
                 is UpdateUi.Downloading -> {
                     Text(stringResource(Res.string.update_downloading), style = MaterialTheme.typography.titleMedium)
@@ -78,9 +110,20 @@ fun UpdateBanner(
                     Text(stringResource(Res.string.update_installing_text))
                 }
                 is UpdateUi.Failed -> {
-                    Text(stringResource(Res.string.update_failed_title), style = MaterialTheme.typography.titleMedium)
+                    val signature = state.reason == UpdateError.SIGNATURE_CONFLICT
+                    val title = when (state.reason) {
+                        UpdateError.SIGNATURE_CONFLICT -> Res.string.update_signature_title
+                        UpdateError.CHECKSUM -> Res.string.update_checksum_title
+                        else -> Res.string.update_failed_title
+                    }
+                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                     Text(failureText(state))
-                    Actions(primary = stringResource(Res.string.update_retry), onPrimary = onUpdate, onDismiss = onDismiss)
+                    // A copy signed differently can never be updated by the app: the Releases page is the way out.
+                    if (signature) {
+                        Actions(primary = stringResource(Res.string.update_open_releases), onPrimary = onOpenReleases, onDismiss = onDismiss)
+                    } else {
+                        Actions(primary = stringResource(Res.string.update_retry), onPrimary = onUpdate, onDismiss = onDismiss)
+                    }
                 }
             }
         }
@@ -88,9 +131,16 @@ fun UpdateBanner(
 }
 
 @Composable
-private fun Actions(primary: String, onPrimary: () -> Unit, onDismiss: () -> Unit) {
+private fun Actions(
+    primary: String,
+    onPrimary: () -> Unit,
+    onDismiss: () -> Unit,
+    secondary: String? = null,
+    onSecondary: () -> Unit = {},
+) {
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         TextButton(onClick = onDismiss) { Text(stringResource(Res.string.update_later)) }
+        if (secondary != null) TextButton(onClick = onSecondary) { Text(secondary) }
         Button(onClick = onPrimary, shape = Radius.Control) { Text(primary) }
     }
 }
@@ -107,5 +157,16 @@ private fun failureText(state: UpdateUi.Failed): String {
             UpdateError.OTHER -> Res.string.update_err_other
         },
     )
-    return if (state.detail != null && state.reason != UpdateError.CHECKSUM) "$text (${state.detail})" else text
+    return if (state.detail != null && state.reason != UpdateError.CHECKSUM && state.reason != UpdateError.SIGNATURE_CONFLICT) "$text (${state.detail})" else text
+}
+
+/** The one-time notice for riders who already had RidePlan: they stay on Beta (#183). */
+@Composable
+fun ChannelMigrationDialog(onDismiss: () -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.update_migration_title)) },
+        text = { Text(stringResource(Res.string.update_migration_text)) },
+        confirmButton = { Button(onClick = onDismiss, shape = Radius.Control) { Text(stringResource(Res.string.update_migration_ok)) } },
+    )
 }

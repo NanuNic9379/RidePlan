@@ -77,6 +77,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_871_road_reports
 import io.github.nanunic9379.rideplan.resources.whats_new_873_report_files
 import io.github.nanunic9379.rideplan.resources.whats_new_876_sunset_cold
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
+import io.github.nanunic9379.rideplan.resources.whats_new_879_update_channels
 import io.github.nanunic9379.rideplan.resources.whats_new_875_places_widget
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
 import io.github.nanunic9379.rideplan.resources.whats_new_780_ride_display
@@ -518,6 +519,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             877,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_877_group_link)),
+        ),
+        // Stable and Beta update channels (#183): Stable is a tested beta, promoted; existing installs stay on Beta.
+        WhatsNewRelease(
+            879,
+            listOf(Highlight(AppIcons.Download, Res.string.whats_new_879_update_channels)),
         ),
     )
 

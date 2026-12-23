@@ -1,8 +1,10 @@
 name: Release
 
-# On every merge to main: signed APKs, one per processor, published as Release "v0.1.N"
-# (N = number of commits + 100). They download directly, without login, and the app uses them
-# to update itself (#30).
+# On every merge to main: signed APKs, one per processor, published as a beta Release "v0.1.N"
+# (N = number of commits + 100), marked as a pre-release (#183). They download directly, without
+# login, and the app uses them to update itself (#30). A tested beta becomes the Stable version
+# "vX.Y.Z" with promote.yml: the same files copied, never rebuilt. GitHub's "latest" Release is
+# therefore always the newest Stable one.
 
 on:
   push:
@@ -146,8 +148,15 @@ jobs:
                   "digest": f"sha256:{digest.hexdigest()}",
                   "size": path.stat().st_size,
               })
+          # "version_code" is what the app compares (#183): the tag text of a Stable Release does not carry it.
           pathlib.Path("out/rideplan-update.json").write_text(
-              json.dumps({"tag_name": f"v{version}", "assets": assets}), encoding="utf-8"
+              json.dumps({
+                  "tag_name": f"v{version}",
+                  "version_code": int(version.rsplit(".", 1)[1]),
+                  "channel": "beta",
+                  "assets": assets,
+              }),
+              encoding="utf-8",
           )
           PY
           # Notes from the merged PR: its title and its "For the rider" line (#182). A direct push
@@ -202,10 +211,12 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "RidePlan $VERSION (beta)" \
             --notes-file notes.md \
-            --latest
+            --prerelease
 
       # Keep the last KEEP_RELEASES app Releases (#182). Only tags matching ^v0\.1\.\d+$ are
-      # ever candidates (data/release_notes.py), so routing-* Releases and tags are never touched.
+      # ever candidates (data/release_notes.py), so routing-* Releases and tags and every Stable
+      # Release "vX.Y.Z" (promote.yml, #183) are never touched. The Release marked "latest" is
+      # skipped too, as a second guard.
       # The candidates are always logged; with prune_dry_run nothing is deleted.
       - name: Prune old app Releases
         if: steps.key.outputs.ok == 'true'
@@ -214,7 +225,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ github.event.inputs.prune_dry_run || 'false' }}
         run: |
-          gh release list --limit 1000 --json tagName --jq '.[].tagName' > tags.txt
+          gh release list --limit 1000 --json tagName,isLatest --jq '.[] | select(.isLatest | not) | .tagName' > tags.txt
           echo "Releases found: $(wc -l < tags.txt); keeping the newest $KEEP_RELEASES app Releases"
           python3 -I data/release_notes.py prune tags.txt "$KEEP_RELEASES" > prune.txt
           echo "To prune ($(wc -l < prune.txt)):"

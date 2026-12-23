@@ -7,9 +7,11 @@ name: Pages
 
 # Releases are created with GITHUB_TOKEN, and such events start no other workflow, so the Release
 # workflow finishing (workflow_run) is the trigger; "release: published" covers manual Releases.
+# The landing page shows GitHub's latest Release: since #183 that is the newest Stable one, so
+# the Promote workflow is a trigger too (betas are pre-releases and never change the page).
 on:
   workflow_run:
-    workflows: [Release]
+    workflows: [Release, Promote]
     types: [completed]
   release:
     types: [published]

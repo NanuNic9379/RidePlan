@@ -43,10 +43,16 @@ Source: [`seq-route-planning.mmd`](https://github.com/NanuNic9379/RidePlan/blob/
 
 Source: [`seq-update.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/docs/diagrams/seq-update.mmd).
 
-- Only the `github` flavor. The manifest is the static asset `rideplan-update.json` of the latest
-  Release, so the anonymous REST API rate limit is not involved.
-- `UpdateRules.isNewer` compares the Release tag with the installed version code; `pickApk` chooses the
-  APK for the phone's ABI. An asset with no SHA-256 digest is never installed.
+- Only the `github` flavor. The F-Droid flavor checks nothing and shows an "Open F-Droid" button.
+- Two channels (#183), chosen in About and updates. **Stable** reads the static asset
+  `rideplan-update.json` of GitHub's latest Release (never a pre-release), so the anonymous REST API
+  rate limit is not involved; a 404 means "No Stable version yet". **Beta** reads the newest 10
+  Releases from the GitHub API and takes the highest `version_code` among the pre-releases.
+- `UpdateRules.isNewer` compares the manifest's `version_code` (never the text of a Stable tag) with the
+  installed version code, so a switch to Stable never downgrades; `pickApk` chooses the APK for the
+  phone's ABI. An asset with no SHA-256 digest is never installed.
+- Existing installs stay on Beta with a one-time notice; new installs follow Beta until a Stable Release
+  exists. Background notifications on Beta are at most one a day. What's New opens on Stable only.
 - The APK is downloaded into app-private storage; SHA-256 and signing-certificate history are
   verified against the installed app before Android's installer is opened. Android checks update
   compatibility again and asks the rider to confirm. Certificate fingerprint:
@@ -121,7 +127,8 @@ Source: [`release-ci.mmd`](https://github.com/NanuNic9379/RidePlan/blob/main/doc
 |---|---|
 | `ci.yml` | Data script tests, Valhalla version check, Gradle build of debug and GitHub release APKs, host tests, APK size budget, Android emulator launch smoke. Text-only changes are skipped. The iPhone job runs only by hand. |
 | `ci.yml` (job "Merged manifest allowlist") | Compares the merged manifest permissions with the allowlists. |
-| `release.yml` | On every app-affecting push to `main`: signed APKs per ABI, `rideplan-update.json`, GitHub Release `v0.1.N`. Needs the signing secrets. |
+| `release.yml` | On every app-affecting push to `main`: signed APKs per ABI, `rideplan-update.json`, GitHub pre-release `v0.1.N` (beta). Needs the signing secrets. |
+| `promote.yml` | By hand: copies a tested beta to the Stable Release `vX.Y.Z` (latest), without a rebuild (#183). |
 | `routing-data.yml`, `routing-areas.yml` | Road data builds described above. |
 | `dependency-verification.yml` | Manual: regenerates `gradle/verification-metadata.xml` on clean Linux and macOS runners, keeping entries other hosts added. |
 | `docs.yml` | Checks the handbook: links, diagram sources and rendered images. |

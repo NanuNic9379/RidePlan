@@ -211,4 +211,6 @@
     <string name="widget_example_garage">Garage</string>
     <string name="place_shortcut_deleted">Le lieu n’est plus enregistré</string>
     <string name="place_shortcut_off">Désactivé dans les Réglages</string>
+    <string name="update_notification_title_beta">RidePlan bêta %1$s</string>
+    <string name="update_notification_text_beta">Touchez Télécharger pour obtenir la nouvelle bêta.</string>
 </resources>

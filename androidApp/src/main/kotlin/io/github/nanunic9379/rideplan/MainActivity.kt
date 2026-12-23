@@ -131,6 +131,9 @@ import io.github.nanunic9379.rideplan.route.routed
 import io.github.nanunic9379.rideplan.route.toggledStop
 import io.github.nanunic9379.rideplan.route.CurvesFallback
 import io.github.nanunic9379.rideplan.route.TrackBans
+import io.github.nanunic9379.rideplan.update.UpdateChannels
+import io.github.nanunic9379.rideplan.update.currentUpdateChannel
+import io.github.nanunic9379.rideplan.update.storeUpdateActions
 import io.github.nanunic9379.rideplan.update.UpdateOverlay
 import io.github.nanunic9379.rideplan.update.updateActions
 import kotlinx.coroutines.CancellationException
@@ -593,14 +596,18 @@ class MainActivity : ComponentActivity() {
         if (freshInstall && lastSeenVersionCode == null) {
             whatsNewPreferences.edit().putInt("last_seen_version_code", BuildConfig.VERSION_CODE).apply()
         }
-        val showWhatsNew = WhatsNewCatalog.shouldShow(
+        // What's New is for the Stable channel (#183): Beta builds arrive several times a week and get
+        // a short message in the update banner instead. Nothing is recorded as seen on Beta, so the
+        // list of changes is complete when the rider moves to Stable.
+        val fullWhatsNew = BuildConfig.DEBUG || UpdateChannels.showsFullWhatsNew(currentUpdateChannel(this))
+        val showWhatsNew = fullWhatsNew && WhatsNewCatalog.shouldShow(
             versionCode = BuildConfig.VERSION_CODE,
             isDebugBuild = BuildConfig.DEBUG,
             lastSeenVersionCode = lastSeenVersionCode,
             freshInstall = freshInstall,
         )
         // An update with nothing to tell riders is recorded silently.
-        if (!showWhatsNew && lastSeenVersionCode != BuildConfig.VERSION_CODE) {
+        if (fullWhatsNew && !showWhatsNew && lastSeenVersionCode != BuildConfig.VERSION_CODE) {
             whatsNewPreferences.edit().putInt("last_seen_version_code", BuildConfig.VERSION_CODE).apply()
         }
         val whatsNewActions = WhatsNewActions(
@@ -707,7 +714,8 @@ class MainActivity : ComponentActivity() {
             ),
             wipeDevice = ::wipeDevice,
             photoSpotPhotos = photoSpotPhotos(),
-            updates = updateActions(lifecycleScope),
+            updates = updateActions(this, lifecycleScope),
+            storeUpdates = storeUpdateActions(this),
             backgroundUpdateChecksAvailable = BuildConfig.FLAVOR == "github" && !BuildConfig.DEBUG,
             region = android.content.res.Resources.getSystem().configuration.locales[0].country.ifEmpty { null },
             nostr = nostr,
