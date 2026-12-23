@@ -18,7 +18,7 @@ import world_areas  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 AREAS = os.path.join(HERE, "routing-areas.json")
 G = "https://download.geofabrik.de/"
-CONTINENTS = {"world-na": 17, "world-sa": 8, "world-af": 6, "world-as": 25, "world-oc": 5}
+CONTINENTS = {"world-na": 17, "world-sa": 8, "world-af": 6, "world-as": 25, "world-oc": 6}
 
 # Places every world area together must cover (lon, lat): capitals, big cities, border towns, islands.
 PROBES = {
@@ -299,7 +299,7 @@ class OverlapTest(unittest.TestCase):
                   "mexico/us-california", "us-great-lakes/us-plains", "us-mid-atlantic/us-southeast",
                   "us-northeast/us-mid-atlantic", "br-south/sa-argentina", "in-north/pakistan-afghan", "in-east/in-south",
                   "af-east/af-south", "af-west/af-central", "cn-north/ru-far-east", "central-asia/ru-urals",
-                  "au-east/au-west", "iran/tr", "caucasus/iran", "levant-iraq/tr", "af-maghreb/iberia"]:
+                  "au-centre/au-east", "au-centre/au-west", "iran/tr", "caucasus/iran", "levant-iraq/tr", "af-maghreb/iberia"]:
             k = "/".join(sorted(pair.split("/")))
             self.assertTrue(k in self.pairs, k)
             self.assertGreaterEqual(self.pairs[k]["depth"], area_geometry.DEEP_KM, k)
