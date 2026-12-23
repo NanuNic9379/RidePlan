@@ -146,7 +146,7 @@
     <string name="widget_catalog_replace">Replace slot %1$d with…</string>
     <string name="widget_catalog_full">The widget keeps up to %1$d slots. Remove one to add another.</string>
     <string name="widget_catalog_add">Add data</string>
-    <string name="widget_catalog_note">~ marks an estimate. Places never appear on the home screen, only distances, dates and counts.</string>
+    <string name="widget_catalog_note">~ marks an estimate. Numbers show dates and distances; saved places appear only in the Places tiles, and you can hide their names.</string>
     <string name="widget_tap_title">When you tap the widget</string>
     <string name="widget_options_title">Options</string>
     <string name="widget_hide_title">Hide sensitive data</string>
@@ -185,4 +185,27 @@
     <string name="widget_slot_next_ride_distance_short">Length</string>
     <string name="widget_slot_next_ride_day_short">Day</string>
     <string name="widget_planned_ride_short">Planned</string>
+    <string name="widget_preset_places">Places</string>
+    <string name="widget_preset_places_note">Your saved places as one-tap tiles. A tap starts the trip from where you are.</string>
+    <string name="widget_group_places">Places</string>
+    <string name="widget_slot_place_next">Next saved place</string>
+    <string name="widget_go_to">Go to</string>
+    <string name="widget_go_to_place">Go to %1$s</string>
+    <string name="widget_go_to_this_place">Go to this place</string>
+    <string name="widget_place_hidden">Place %1$d</string>
+    <string name="widget_places_empty">No saved places yet.</string>
+    <string name="widget_places_add">Add a place</string>
+    <string name="widget_places_add_short">Add place</string>
+    <string name="widget_places_off">Saved places are turned off in Settings.</string>
+    <string name="widget_places_off_short">Places off</string>
+    <string name="widget_places_pending">Open RidePlan</string>
+    <string name="widget_slots_places">The Places widget shows your saved places in the order of the Go to row. Choose Custom to mix places with numbers.</string>
+    <string name="widget_hide_places_title">Hide place names</string>
+    <string name="widget_hide_places_note">Shows a pin and a number instead of the name. The tap still works.</string>
+    <string name="widget_preview_sample_places">Example places: the widget will show your saved places.</string>
+    <string name="widget_example_home">Home</string>
+    <string name="widget_example_work">Work</string>
+    <string name="widget_example_garage">Garage</string>
+    <string name="place_shortcut_deleted">The place is no longer saved</string>
+    <string name="place_shortcut_off">Turned off in Settings</string>
 </resources>

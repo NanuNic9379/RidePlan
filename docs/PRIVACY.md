@@ -176,6 +176,15 @@ a route or a map; a planned ride's name is left out when it could point to a pla
 zone. The widget never uses location, GPS or the network. **Hide data on home screen widgets** shows
 dots and a lock instead of the values and the bike name. The summary is excluded from backups, and turning the setting off deletes it.
 
+The **Places** widget and the "Go to" tiles of a Custom widget show your saved places (their names and
+pins, never coordinates) while a widget is placed, as long as **Go to on the map and Rides page** is on.
+The names are kept in the same private widget file, outside backups, and removed when no widget is placed
+or the switch is off. Each widget has **Hide place names**, which shows a pin and a number instead. A tile
+starts a trip from your position when you tap it; the tap carries only the place id, and a 4-second Cancel
+strip lets you undo it. **Launcher shortcuts** (Settings, off by default) puts the first four place names
+in the launcher's shortcut menu, and some launchers index shortcut names in their search, which is why it
+is off until you turn it on. Shortcut and widget intents hold the place id only, never the name or position.
+
 ## Sharing
 
 When you share a ride (GPX file, or QR and link) you decide who to send it to. Start and finish

@@ -20,6 +20,21 @@ object QuickTripFlow {
     /** The riding mode a quick trip starts in. */
     val MODE: RidingMode = RidingMode.FAST
 
+    /** How long a trip asked from outside the app waits behind the Cancel strip (#755): enough for a tap in a pocket to be undone. */
+    const val GUARD_MS = 4_000L
+
+    /**
+     * True when the Cancel strip comes before a trip that starts at once (#755): the trip was asked from a widget
+     * or a shortcut ([external]) and the rider has not been through a sheet that made them wait ([waited]).
+     */
+    fun guards(external: Boolean, waited: Boolean): Boolean = external && !waited
+
+    /** True for a step that makes the rider wait on the sheet for the road data (the rider is looking at the phone). */
+    fun waits(step: Step): Boolean = when (step) {
+        is Step.Downloading, is Step.WaitWifi, is Step.Manual, is Step.NoSpace -> true
+        else -> false
+    }
+
     /** Where the quick trip stands, from the state of its route. */
     sealed interface Step {
         /** The road is being looked for or computed. */

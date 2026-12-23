@@ -110,6 +110,8 @@ class PlatformActions(
     val pickPicture: (suspend () -> io.github.nanunic9379.rideplan.live.RiderPicture?)? = null,
     /** "Add to home screen" for a saved ride (#170); null where the launcher cannot pin shortcuts. */
     val rideShortcut: RideShortcutActions? = null,
+    /** Launcher shortcuts to saved places (#755); null where the launcher cannot hold them. */
+    val placeShortcuts: PlaceShortcutActions? = null,
     /** Group positions between nearby bikes over Bluetooth (#201); null = not offered (iOS for now). */
     val nearby: io.github.nanunic9379.rideplan.live.NearbyBluetoothActions? = null,
     /** Sharing the position with a ride group outside navigation (#617); null = not offered (iOS for now). */
@@ -130,6 +132,9 @@ data object HomeWidgetActions
 
 /** Pins a launcher shortcut that opens one saved ride; Android asks the rider to confirm. */
 class RideShortcutActions(val pin: (rideId: String, name: String) -> Unit)
+
+/** Pins a launcher shortcut that starts a trip to one saved place (#755); Android asks the rider to confirm. */
+class PlaceShortcutActions(val pin: (placeId: String, name: String) -> Unit)
 
 /**
  * Controls and status of the always-on background detection (#391): the automatic ride recording

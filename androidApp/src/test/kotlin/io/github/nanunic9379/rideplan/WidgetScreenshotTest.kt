@@ -23,6 +23,8 @@ import io.github.nanunic9379.rideplan.widget.PresetStep
 import io.github.nanunic9379.rideplan.widget.SetupSurface
 import io.github.nanunic9379.rideplan.widget.SlotStep
 import io.github.nanunic9379.rideplan.widget.WidgetConfig
+import io.github.nanunic9379.rideplan.widget.WidgetPlace
+import io.github.nanunic9379.rideplan.widget.WidgetPlaces
 import io.github.nanunic9379.rideplan.widget.WidgetSlot
 import io.github.nanunic9379.rideplan.widget.WidgetSummary
 import io.github.nanunic9379.rideplan.widget.WidgetTheme
@@ -82,7 +84,7 @@ class WidgetScreenshotTest {
                 RidePlanTheme(dark = dark) {
                     Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (size in sizes) {
-                            for (preset in WidgetPreset.entries) {
+                            for (preset in WidgetPreset.entries.filter { it != WidgetPreset.PLACES }) {
                                 val model = WidgetModels.build(WidgetText(context, false, zone = utc), context, configFor(preset, dark), summary, true, size, today, fontScale = fontScale)
                                 WidgetPreview(model, size)
                             }
@@ -237,6 +239,45 @@ class WidgetScreenshotTest {
         composeRule.waitForIdle()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/widget-setup-dark-en.png", TOLERANCE)
     }
+
+    /** The Places widget (#755): every size, then empty, names hidden and the switch off, at 4x2 and 4x1. */
+    private fun places(name: String, dark: Boolean) {
+        val context = RuntimeEnvironment.getApplication()
+        val today = 20_000
+        val theme = (if (dark) WidgetTheme.DARK else WidgetTheme.LIGHT).id
+        val text = WidgetText(context, false, zone = utc)
+        val saved = WidgetPlaces(
+            enabled = true,
+            places = listOf(
+                WidgetPlace("a", "Home", "home"), WidgetPlace("b", "Work", "work"), WidgetPlace("c", "Garage", "garage"),
+                WidgetPlace("d", "Lake Garda viewpoint", "viewpoint"), WidgetPlace("e", "Mario's", "food"), WidgetPlace("f", "Sunday loop", "star"), WidgetPlace("g", "Campsite", "pin"),
+            ),
+        )
+        val config = WidgetConfig.of(WidgetPreset.PLACES).copy(theme = theme)
+        fun model(size: WidgetSize, data: WidgetPlaces? = saved, cfg: WidgetConfig = config) =
+            WidgetModels.build(text, context, cfg, null, false, size, today, places = data)
+        val custom = WidgetConfig.of(WidgetPreset.CUSTOM).copy(theme = theme, slots = listOf("place:a", "km_week", "place_next", "km_month", "place_next", "bike_odometer"))
+        val summary = summary(today)
+        composeRule.setContent {
+            RidePlanTheme(dark = dark) {
+                Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (size in WidgetSize.entries) WidgetPreview(model(size), size)
+                    WidgetPreview(model(WidgetSize.S4X2, WidgetPlaces(enabled = true)), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetSize.S2X1, WidgetPlaces(enabled = true)), WidgetSize.S2X1)
+                    WidgetPreview(model(WidgetSize.S4X2, cfg = config.copy(hidePlaceNames = true)), WidgetSize.S4X2)
+                    WidgetPreview(model(WidgetSize.S4X1, cfg = config.copy(hidePlaceNames = true)), WidgetSize.S4X1)
+                    WidgetPreview(model(WidgetSize.S4X2, WidgetPlaces(enabled = false)), WidgetSize.S4X2)
+                    WidgetPreview(WidgetModels.build(text, context, custom, summary, true, WidgetSize.S4X2, today, places = saved), WidgetSize.S4X2)
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/$name", TOLERANCE)
+    }
+
+    @Test fun placesLight() = places("widget-places-light-en.png", dark = false)
+
+    @Test fun placesDark() = places("widget-places-dark-en.png", dark = true)
 
     private companion object {
         val TOLERANCE = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f))

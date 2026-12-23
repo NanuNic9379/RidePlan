@@ -248,9 +248,10 @@ fun LogPage(store: ProfileStore, rides: RideScreenState) {
 @Composable
 fun PlacesPage(store: ProfileStore, rides: RideScreenState, navigation: io.github.nanunic9379.rideplan.nav.NavigationPlatform?,
     searchPlaces: (suspend (String) -> List<io.github.nanunic9379.rideplan.ride.PlaceResult>)? = null,
+    shortcuts: PlaceShortcutActions? = null,
 ) {
     SubPage(stringResource(Res.string.places_title), onBack = { rides.back() }) {
-        SavedPlacesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } }, searchPlaces = searchPlaces)
+        SavedPlacesSection(store, locate = navigation?.let { nav -> { nav.currentPosition() } }, searchPlaces = searchPlaces, shortcuts = shortcuts)
     }
 }
 

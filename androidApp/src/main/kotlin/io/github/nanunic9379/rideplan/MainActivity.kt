@@ -45,6 +45,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import io.github.nanunic9379.rideplan.ride.RideShortcut
+import io.github.nanunic9379.rideplan.ride.PlaceShortcut
+import io.github.nanunic9379.rideplan.ride.goToFromOutside
 import io.github.nanunic9379.rideplan.widget.HomeWidgets
 import io.github.nanunic9379.rideplan.widget.WidgetIntents
 import io.github.nanunic9379.rideplan.personal.RideShortcutActions
@@ -758,6 +760,7 @@ class MainActivity : ComponentActivity() {
             rideDetection = rideDetection,
             pictureInPictureAvailable = pictureInPictureSupported(),
             rideShortcut = RideShortcutActions(::pinRideShortcut).takeIf { ShortcutManagerCompat.isRequestPinShortcutSupported(this) },
+            placeShortcuts = io.github.nanunic9379.rideplan.personal.PlaceShortcutActions(::pinPlaceShortcut),
         )
         onBackPressedDispatcher.addCallback(this, backToHome)
         addOnPictureInPictureModeChangedListener { info -> inPictureInPicture = info.isInPictureInPictureMode }
@@ -810,6 +813,7 @@ class MainActivity : ComponentActivity() {
         if (intent?.action == ACTION_START_AUTOMATIC_RIDE && InternalEntry.allowed(intent)) startAutomaticRideDetection()
         else if (savedInstanceState == null) handle(intent)
         keepRideShortcutsInSync()
+        keepPlaceShortcutsInSync()
         moveShortcutsToInternalEntry()
         askMaintenancePermission()
         syncFollowedRidesCheck()
@@ -917,6 +921,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             ACTION_OPEN_RIDE -> openRideFromShortcut(intent.getStringExtra(EXTRA_RIDE_ID))
+            PlaceShortcut.ACTION -> goToPlace(intent.getStringExtra(PlaceShortcut.EXTRA_PLACE_ID))
             WidgetIntents.ACTION -> openFromWidget(intent)
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
                 if (uri.scheme == "content" || uri.scheme == "file") loadFile(uri)
@@ -1156,7 +1161,95 @@ class MainActivity : ComponentActivity() {
                 rides.tab(Page.YOU)
                 rides.open(Dest.Garage)
             }
+            WidgetIntents.TARGET_PLACES -> {
+                rides.tab(Page.YOU)
+                rides.open(Dest.Places)
+            }
             else -> Unit
+        }
+    }
+
+    /**
+     * A tap on a "Go to" tile of the widget or on a place shortcut (#755): the one outside tap that starts a trip.
+     * The intent holds the place id only; the place is looked up here. A deleted place opens the Saved places list
+     * and says so, the switch off says so, and during a navigation nothing changes. A trip that can start at once waits
+     * behind a Cancel strip first (see [io.github.nanunic9379.rideplan.ride.QuickTripFlow.GUARD_MS]).
+     */
+    private fun goToPlace(placeId: String?) {
+        when (val target = PlaceShortcut.resolve(placeId, store.data.places, store.data.settings.quickPlaces)) {
+            PlaceShortcut.Target.None -> Unit
+            PlaceShortcut.Target.Off -> Toast.makeText(this, R.string.place_shortcut_off, Toast.LENGTH_LONG).show()
+            PlaceShortcut.Target.Missing -> {
+                Toast.makeText(this, R.string.place_shortcut_deleted, Toast.LENGTH_LONG).show()
+                // Not while navigating (#399): it would end the navigation and lose the recording.
+                if (!rides.navigating) {
+                    rides.tab(Page.YOU)
+                    rides.open(Dest.Places)
+                }
+            }
+            is PlaceShortcut.Target.Open -> if (!rides.navigating) rides.goToFromOutside(target.place)
+        }
+    }
+
+    private fun placeShortcutInfo(entry: PlaceShortcut.Entry): ShortcutInfoCompat {
+        // Only the place id travels in the intent: the place is looked up in the app when it is tapped.
+        val shortcutIntent = InternalEntry.wrap(this, Intent().apply {
+            action = PlaceShortcut.ACTION
+            putExtra(PlaceShortcut.EXTRA_PLACE_ID, PlaceShortcut.placeIdOf(entry.shortcutId))
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        })
+        return ShortcutInfoCompat.Builder(this, entry.shortcutId)
+            .setShortLabel(entry.label)
+            .setLongLabel(entry.label)
+            .setIcon(PlaceShortcutIcons.of(this, entry.icon))
+            .setIntent(shortcutIntent)
+            .build()
+    }
+
+    /** "Add to home screen" on a saved place (#755); Android asks the rider to confirm adding it. */
+    private fun pinPlaceShortcut(placeId: String, name: String) {
+        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) {
+            Toast.makeText(this, R.string.auto_ride_shortcut_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        val place = store.data.places.firstOrNull { it.id == placeId } ?: return
+        val entry = PlaceShortcut.Entry(PlaceShortcut.shortcutId(place.id), place.name.ifBlank { name }, place.icon)
+        ShortcutManagerCompat.requestPinShortcut(this, placeShortcutInfo(entry), null)
+    }
+
+    /**
+     * Keeps the launcher shortcuts of saved places in step with them (#755), the way [keepRideShortcutsInSync] does for rides:
+     * the first 4 places are the dynamic shortcuts; pinned ones follow renames, icons and the delete (disabled with a message,
+     * enabled again by Undo). Turning "Launcher shortcuts" off removes the dynamic ones and disables the pinned ones.
+     */
+    private fun keepPlaceShortcutsInSync() {
+        val known = mutableMapOf<String, PlaceShortcut.Entry?>()
+        var lastDynamic: List<PlaceShortcut.Entry>? = null
+        lifecycleScope.launch {
+            snapshotFlow { Triple(store.data.places, store.data.settings.launcherShortcuts, store.data.settings.quickPlaces) }.collect { (places, shortcuts, goTo) ->
+                runCatching {
+                    val pinned = ShortcutManagerCompat.getShortcuts(this@MainActivity, ShortcutManagerCompat.FLAG_MATCH_PINNED).map { it.id }
+                    val sync = PlaceShortcut.sync(places, shortcuts && goTo, pinned, known, lastDynamic)
+                    sync.dynamic?.let {
+                        ShortcutManagerCompat.setDynamicShortcuts(this@MainActivity, it.map(::placeShortcutInfo))
+                        lastDynamic = it
+                    }
+                    if (sync.refresh.isNotEmpty()) {
+                        val infos = sync.refresh.map(::placeShortcutInfo)
+                        ShortcutManagerCompat.enableShortcuts(this@MainActivity, infos)
+                        ShortcutManagerCompat.updateShortcuts(this@MainActivity, infos)
+                        sync.refresh.forEach { known[it.shortcutId] = it }
+                    }
+                    if (sync.deleted.isNotEmpty()) {
+                        ShortcutManagerCompat.disableShortcuts(this@MainActivity, sync.deleted, getString(R.string.place_shortcut_deleted))
+                        sync.deleted.forEach { known[it] = null }
+                    }
+                    if (sync.off.isNotEmpty()) {
+                        ShortcutManagerCompat.disableShortcuts(this@MainActivity, sync.off, getString(R.string.place_shortcut_off))
+                        sync.off.forEach { known[it] = null }
+                    }
+                }
+            }
         }
     }
 

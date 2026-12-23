@@ -145,7 +145,7 @@
     <string name="widget_catalog_replace">Feld %1$d ersetzen durch …</string>
     <string name="widget_catalog_full">Das Widget behält bis zu %1$d Felder. Entferne eines, um ein anderes hinzuzufügen.</string>
     <string name="widget_catalog_add">Daten hinzufügen</string>
-    <string name="widget_catalog_note">~ kennzeichnet eine Schätzung. Orte erscheinen nie auf dem Startbildschirm, nur Strecken, Daten und Anzahlen.</string>
+    <string name="widget_catalog_note">~ kennzeichnet eine Schätzung. Zahlen zeigen Daten und Strecken; gespeicherte Orte erscheinen nur in den Orte-Kacheln, und du kannst ihre Namen ausblenden.</string>
     <string name="widget_tap_title">Wenn du das Widget antippst</string>
     <string name="widget_options_title">Optionen</string>
     <string name="widget_hide_title">Sensible Daten ausblenden</string>
@@ -184,4 +184,27 @@
     <string name="widget_slot_next_ride_distance_short">Länge</string>
     <string name="widget_slot_next_ride_day_short">Tag</string>
     <string name="widget_planned_ride_short">Geplant</string>
+    <string name="widget_preset_places">Orte</string>
+    <string name="widget_preset_places_note">Deine gespeicherten Orte als Kacheln für einen Tipp. Ein Tipp startet die Fahrt von deinem Standort.</string>
+    <string name="widget_group_places">Orte</string>
+    <string name="widget_slot_place_next">Nächster gespeicherter Ort</string>
+    <string name="widget_go_to">Fahre zu</string>
+    <string name="widget_go_to_place">Fahre zu %1$s</string>
+    <string name="widget_go_to_this_place">Zu diesem Ort fahren</string>
+    <string name="widget_place_hidden">Ort %1$d</string>
+    <string name="widget_places_empty">Noch keine gespeicherten Orte.</string>
+    <string name="widget_places_add">Ort hinzufügen</string>
+    <string name="widget_places_add_short">Ort hinzu</string>
+    <string name="widget_places_off">Gespeicherte Orte sind in den Einstellungen ausgeschaltet.</string>
+    <string name="widget_places_off_short">Orte aus</string>
+    <string name="widget_places_pending">RidePlan öffnen</string>
+    <string name="widget_slots_places">Das Orte-Widget zeigt deine gespeicherten Orte in der Reihenfolge der Fahre-zu-Zeile. Wähle Eigenes, um Orte mit Zahlen zu mischen.</string>
+    <string name="widget_hide_places_title">Ortsnamen ausblenden</string>
+    <string name="widget_hide_places_note">Zeigt eine Nadel und eine Nummer statt des Namens. Der Tipp funktioniert weiter.</string>
+    <string name="widget_preview_sample_places">Beispielorte: das Widget zeigt deine gespeicherten Orte.</string>
+    <string name="widget_example_home">Zuhause</string>
+    <string name="widget_example_work">Arbeit</string>
+    <string name="widget_example_garage">Garage</string>
+    <string name="place_shortcut_deleted">Der Ort ist nicht mehr gespeichert</string>
+    <string name="place_shortcut_off">In den Einstellungen ausgeschaltet</string>
 </resources>

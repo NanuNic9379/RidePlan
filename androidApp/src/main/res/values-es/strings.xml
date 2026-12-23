@@ -145,7 +145,7 @@
     <string name="widget_catalog_replace">Reemplazar el espacio %1$d con…</string>
     <string name="widget_catalog_full">El widget guarda hasta %1$d espacios. Quita uno para añadir otro.</string>
     <string name="widget_catalog_add">Añadir datos</string>
-    <string name="widget_catalog_note">~ indica una estimación. Los lugares nunca aparecen en la pantalla de inicio, solo distancias, fechas y recuentos.</string>
+    <string name="widget_catalog_note">~ indica una estimación. Los números muestran fechas y distancias; los lugares guardados solo aparecen en los bloques Lugares y puedes ocultar sus nombres.</string>
     <string name="widget_tap_title">Al tocar el widget</string>
     <string name="widget_options_title">Opciones</string>
     <string name="widget_hide_title">Ocultar datos sensibles</string>
@@ -184,4 +184,27 @@
     <string name="widget_slot_next_ride_distance_short">Longitud</string>
     <string name="widget_slot_next_ride_day_short">Día</string>
     <string name="widget_planned_ride_short">Planificada</string>
+    <string name="widget_preset_places">Lugares</string>
+    <string name="widget_preset_places_note">Tus lugares guardados como bloques de un toque. Un toque inicia el viaje desde donde estás.</string>
+    <string name="widget_group_places">Lugares</string>
+    <string name="widget_slot_place_next">Siguiente lugar guardado</string>
+    <string name="widget_go_to">Ir a</string>
+    <string name="widget_go_to_place">Ir a %1$s</string>
+    <string name="widget_go_to_this_place">Ir a este lugar</string>
+    <string name="widget_place_hidden">Lugar %1$d</string>
+    <string name="widget_places_empty">Aún no hay lugares guardados.</string>
+    <string name="widget_places_add">Añadir un lugar</string>
+    <string name="widget_places_add_short">Añadir</string>
+    <string name="widget_places_off">Los lugares guardados están desactivados en Ajustes.</string>
+    <string name="widget_places_off_short">Lugares off</string>
+    <string name="widget_places_pending">Abre RidePlan</string>
+    <string name="widget_slots_places">El widget Lugares muestra tus lugares guardados en el orden de la fila Ir a. Elige Personalizado para mezclar lugares con números.</string>
+    <string name="widget_hide_places_title">Ocultar nombres de lugares</string>
+    <string name="widget_hide_places_note">Muestra una chincheta y un número en lugar del nombre. El toque sigue funcionando.</string>
+    <string name="widget_preview_sample_places">Lugares de ejemplo: el widget mostrará tus lugares guardados.</string>
+    <string name="widget_example_home">Casa</string>
+    <string name="widget_example_work">Trabajo</string>
+    <string name="widget_example_garage">Garaje</string>
+    <string name="place_shortcut_deleted">El lugar ya no está guardado</string>
+    <string name="place_shortcut_off">Desactivado en Ajustes</string>
 </resources>
