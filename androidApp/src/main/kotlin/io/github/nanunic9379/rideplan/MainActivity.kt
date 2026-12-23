@@ -1,5 +1,13 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.route.FuelNearby
+import io.github.nanunic9379.rideplan.ride.currentPosition
+import io.github.nanunic9379.rideplan.route.FuelMap
+import io.github.nanunic9379.rideplan.route.StationPriceResult
+import io.github.nanunic9379.rideplan.route.todayIso
+import io.github.nanunic9379.rideplan.profile.SavedPlace
+import io.github.nanunic9379.rideplan.profile.PlaceIcon
+import io.github.nanunic9379.rideplan.profile.tankEstimate
 import io.github.nanunic9379.rideplan.route.LoopTarget
 import io.github.nanunic9379.rideplan.route.LoopSearch
 import io.github.nanunic9379.rideplan.route.LoopOutcome
@@ -186,7 +194,7 @@ class MainActivity : ComponentActivity() {
     }
     /** The notification permission for the maintenance notices (#611), asked when the rider turns them on. */
     private val maintenancePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) MaintenanceNotifier.check(this)
+        if (granted) { MaintenanceNotifier.check(this); FuelReserveNotifier.check(this) }
     }
     /** The notification permission for the daily check of followed rides (#160). */
     private val followedRidesPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -896,6 +904,7 @@ class MainActivity : ComponentActivity() {
         MediaSessionBridge.refreshAccess(this)
         // Maintenance items that came close while the app was away, e.g. after a navigated ride (#611).
         MaintenanceNotifier.check(this)
+        FuelReserveNotifier.check(this)
         // Back in the app: a permission may have changed in the system settings, and a detection
         // left paused after a reboot can start again now that the app is in the foreground (#391).
         if (RideDetectionRuntime.actions != null) {
@@ -923,6 +932,7 @@ class MainActivity : ComponentActivity() {
             ACTION_OPEN_RIDE -> openRideFromShortcut(intent.getStringExtra(EXTRA_RIDE_ID))
             PlaceShortcut.ACTION -> goToPlace(intent.getStringExtra(PlaceShortcut.EXTRA_PLACE_ID))
             WidgetIntents.ACTION -> openFromWidget(intent)
+            WidgetIntents.ACTION_FUEL_STATION -> goToFuelStation()
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
                 if (uri.scheme == "content" || uri.scheme == "file") loadFile(uri)
                 else openText(uri.toString())
@@ -1191,6 +1201,33 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * The "Fuel station" button of the widget (#878), shown only in reserve. The intent carries nothing: the position is read
+     * here, once, and kept nowhere. The cheapest station with a fresh price within reach ([FuelNearby]) becomes a quick trip,
+     * behind the same Cancel strip as a "Go to" tile. No position or no station list says so; no fresh price takes the nearest
+     * station and says so; no road data is the quick trip's own sheet.
+     */
+    private fun goToFuelStation() {
+        if (rides.navigating) return
+        val kmLeft = store.data.defaultBike?.tankEstimate?.kmLeft?.toDouble()
+        lifecycleScope.launch {
+            val here = navigation.lastKnownPosition() ?: navigation.currentPosition()
+            if (here == null) return@launch toastLong(R.string.fuel_station_no_gps)
+            val radius = FuelNearby.radiusKm(kmLeft)
+            val stations = withContext(Dispatchers.IO) { router.fuelIn(FuelMap.around(here, radius)) }
+                ?: return@launch toastLong(R.string.fuel_station_no_list)
+            val prices = (session.stationPrices.along(listOf(here)) as? StationPriceResult.Ready)?.stations.orEmpty()
+            val around = FuelNearby.around(here, radius, stations, prices, todayIso(System.currentTimeMillis()))
+            val choice = FuelNearby.choose(around) ?: return@launch toastLong(R.string.fuel_station_none)
+            if (!choice.pricesKnown) toastLong(R.string.fuel_station_no_prices)
+            val point = choice.candidate.station.point
+            val name = choice.candidate.station.label ?: getString(R.string.fuel_station_default_name)
+            rides.goToFromOutside(SavedPlace("fuel-station", name, point.lat, point.lon, PlaceIcon.PIN.key))
+        }
+    }
+
+    private fun toastLong(res: Int) = Toast.makeText(this, res, Toast.LENGTH_LONG).show()
+
     private fun placeShortcutInfo(entry: PlaceShortcut.Entry): ShortcutInfoCompat {
         // Only the place id travels in the intent: the place is looked up in the app when it is tapped.
         val shortcutIntent = InternalEntry.wrap(this, Intent().apply {
@@ -1278,7 +1315,7 @@ class MainActivity : ComponentActivity() {
     /** Asks for the notification permission when the maintenance notices are turned on (#611). */
     private fun askMaintenancePermission() {
         lifecycleScope.launch {
-            snapshotFlow { store.data.settings.maintenanceNotifications }.collect { on ->
+            snapshotFlow { store.data.settings.maintenanceNotifications || store.data.bikes.any { it.reserveNotification } }.collect { on ->
                 if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     runCatching { maintenancePermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
                 }

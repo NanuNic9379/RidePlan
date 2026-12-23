@@ -76,6 +76,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_870_quick_trips
 import io.github.nanunic9379.rideplan.resources.whats_new_871_road_reports
 import io.github.nanunic9379.rideplan.resources.whats_new_873_report_files
 import io.github.nanunic9379.rideplan.resources.whats_new_876_sunset_cold
+import io.github.nanunic9379.rideplan.resources.whats_new_878_fuel_tank
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
 import io.github.nanunic9379.rideplan.resources.whats_new_875_places_widget
 import io.github.nanunic9379.rideplan.resources.whats_new_848_instagram_photos
@@ -518,6 +519,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             877,
             listOf(Highlight(AppIcons.Group, Res.string.whats_new_877_group_link)),
+        ),
+        // Fuel left on the widget: the estimate from the last fill-up, Filled up with Undo, the reserve state and the cheapest station nearby (#878).
+        WhatsNewRelease(
+            878,
+            listOf(Highlight(AppIcons.Fuel, Res.string.whats_new_878_fuel_tank)),
         ),
     )
 

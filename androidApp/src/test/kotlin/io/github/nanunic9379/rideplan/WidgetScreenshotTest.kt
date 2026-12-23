@@ -160,6 +160,46 @@ class WidgetScreenshotTest {
 
     @Test fun customTallLight() = customTall("widget-custom-tall-light-en.png", dark = false)
 
+    /** Fuel left with its buttons (#878): normal, reserve, undo, hidden figures and unknown, at 4x2, 4x1, 2x2 and 4x3. */
+    private fun fuelTank(name: String, dark: Boolean) {
+        val context = RuntimeEnvironment.getApplication()
+        val today = 20_000
+        val now = today * 86_400_000L + 9 * 3_600_000L + 41 * 60_000L
+        val base = summary(today)
+        fun with(litres: Double?, reserve: Boolean = false, undo: Boolean = false) = base.copy(
+            bike = base.bike!!.copy(
+                fuelLitres = litres, fuelKm = litres?.let { (it * 17).toInt() }, fuelFraction = litres?.div(16.0), reserve = reserve,
+                refuelAt = now - 4 * 86_400_000L, undoUntil = if (undo) now + 60_000 else null,
+            ),
+        )
+        val theme = (if (dark) WidgetTheme.DARK else WidgetTheme.LIGHT).id
+        val text = WidgetText(context, false, zone = utc)
+        fun model(data: WidgetSummary, size: WidgetSize, hide: Boolean = false) =
+            WidgetModels.build(text, context, WidgetConfig.of(WidgetPreset.FUEL).copy(theme = theme, fuelButtons = true, hideSensitive = hide), data, true, size, today, nowMs = now)
+        composeRule.setContent {
+            RidePlanTheme(dark = dark) {
+                Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (size in listOf(WidgetSize.S4X2, WidgetSize.S4X1, WidgetSize.S2X2, WidgetSize.S4X3)) {
+                        WidgetPreview(model(with(9.0), size), size)
+                        WidgetPreview(model(with(2.0, reserve = true), size), size)
+                    }
+                    WidgetPreview(model(with(16.0, undo = true), WidgetSize.S4X2), WidgetSize.S4X2)
+                    WidgetPreview(model(with(2.0, reserve = true), WidgetSize.S4X2, hide = true), WidgetSize.S4X2)
+                    WidgetPreview(model(with(9.0), WidgetSize.S4X2, hide = true), WidgetSize.S4X2)
+                    WidgetPreview(model(with(null), WidgetSize.S4X2), WidgetSize.S4X2)
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/$name", TOLERANCE)
+    }
+
+    @Test fun fuelTankLight() = fuelTank("widget-fuel-tank-light-en.png", dark = false)
+
+    @Test fun fuelTankDark() = fuelTank("widget-fuel-tank-dark-en.png", dark = true)
+
+    @Test @Config(qualifiers = "de-w411dp-h4000dp-xxhdpi") fun fuelTankLightDe() = fuelTank("widget-fuel-tank-light-de.png", dark = false)
+
     /** Custom: the ready mix, one slot filled, none filled, and the fuel empty states (#695). */
     private fun customAndEmpty(name: String, dark: Boolean) {
         val context = RuntimeEnvironment.getApplication()

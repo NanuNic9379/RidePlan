@@ -1,18 +1,25 @@
 package io.github.nanunic9379.rideplan.route
 
 import io.github.nanunic9379.rideplan.ride.Stop
+import kotlin.math.roundToInt
 
 /**
  * The fuel left on the bike while navigating (#109): a full tank gives [fullKm], the km ridden
  * since the start or since "Refueled" are taken off. The estimate is cautious: only
  * [FuelRange.USABLE] of the range counts, because consumption varies with speed, load and wind.
+ *
+ * [startLeftKm] (#878) is what the tank holds when the trip starts, the same figure the widget shows
+ * ([io.github.nanunic9379.rideplan.profile.tankEstimate]); null = a full tank, as before the bike kept its fill-ups.
  */
-class RangeLeft(private val fullKm: Double) {
+class RangeLeft(private val fullKm: Double, startLeftKm: Double? = null) {
+    private val fullLeftKm: Double get() = fullKm * FuelRange.USABLE
+    private var startLeft: Double = (startLeftKm ?: fullLeftKm).coerceIn(0.0, fullLeftKm)
+
     var riddenKm: Double = 0.0
         private set
 
     /** Km the bike can still be ridden, never below zero. */
-    val leftKm: Double get() = (fullKm * FuelRange.USABLE - riddenKm).coerceAtLeast(0.0)
+    val leftKm: Double get() = (startLeft - riddenKm).coerceAtLeast(0.0)
 
     fun add(km: Double) {
         if (km > 0) riddenKm += km
@@ -21,6 +28,7 @@ class RangeLeft(private val fullKm: Double) {
     /** The tank is full again. */
     fun refuel() {
         riddenKm = 0.0
+        startLeft = fullLeftKm
     }
 }
 
@@ -35,9 +43,31 @@ data class LowRangeWarning(
     val toFinish: Boolean,
 )
 
+/**
+ * The fuel left in the tank, worked out (#878): [litresLeft] and what it is worth in km ([kmLeft], the cautious
+ * [FuelRange.USABLE] share). The one result the widget, the Garage and the Ride Display all read.
+ */
+data class TankEstimate(val litresLeft: Double, val kmLeft: Int, val tankLitres: Double, val reserveLitres: Double) {
+    /** How full the tank is, 0..1. */
+    val fraction: Double get() = (litresLeft / tankLitres).coerceIn(0.0, 1.0)
+    val inReserve: Boolean get() = litresLeft <= reserveLitres
+}
+
 object FuelRange {
     /** Share of the nominal range that is counted as usable. */
     const val USABLE = 0.85
+
+    /**
+     * The litres left after [kmSince] km on a tank that held [litresAfter] at the fill-up, at [kmPerLitre], between 0 and
+     * the [tankLitres]; and the km they take the bike with the [USABLE] margin. The single place where this is worked
+     * out: null for any figure that is missing or not positive, so a consumption is never guessed.
+     */
+    fun tankLeft(tankLitres: Double?, kmPerLitre: Double?, litresAfter: Double?, kmSince: Int?, reserveLitres: Double?): TankEstimate? {
+        if (tankLitres == null || tankLitres <= 0 || kmPerLitre == null || kmPerLitre <= 0) return null
+        if (litresAfter == null || kmSince == null || reserveLitres == null) return null
+        val left = (litresAfter - kmSince / kmPerLitre).coerceIn(0.0, tankLitres)
+        return TankEstimate(left, (left * kmPerLitre * USABLE).roundToInt(), tankLitres, reserveLitres)
+    }
 
     /** The warning starts when the station is this close, in km. */
     const val WARN_AHEAD_KM = 10.0
