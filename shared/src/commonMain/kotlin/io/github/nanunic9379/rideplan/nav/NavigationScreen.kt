@@ -693,13 +693,16 @@ fun NavigationScreen(
         CapFontScale(TextScale.NAVIGATION_MAX) { BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
             // Landscape: banner and bar on the left, the road stays visible on the right.
             val landscape = maxWidth > maxHeight
+            // The banner grows with the street name: the chips and the music bubble start below its real bottom.
+            var bannerPx by remember { mutableStateOf(0) }
+            val bannerBottom = if (bannerPx > 0) with(density) { bannerPx.toDp() } else 80.dp
             val panel = if (landscape) Modifier.width(380.dp) else Modifier.fillMaxWidth()
             val bannerRoom = (maxHeight - 8.dp).coerceAtLeast(maxHeight * 0.4f)
             val bannerFit = if (shareHeight) Modifier.heightIn(max = bannerRoom).verticalScroll(rememberScrollState()) else Modifier
             val navWarnings = remember { NavWarnings() }
             CompositionLocalProvider(LocalNavWarnings provides navWarnings) {
             Column(Modifier.align(Alignment.TopStart).then(if (landscape) Modifier.fillMaxWidth() else panel).then(bannerFit)) {
-                Banner(session, onExit, compact = landscape)
+                Box(Modifier.onSizeChanged { bannerPx = it.height }) { Banner(session, onExit, compact = landscape) }
                 // Landscape (design): the banner spans the screen, what comes under it sits in the middle
                 // between the two columns of chips.
                 Column(if (landscape) Modifier.width(340.dp).align(Alignment.CenterHorizontally) else Modifier.fillMaxWidth()) {
@@ -784,7 +787,7 @@ fun NavigationScreen(
                     onNext = platform::skipNowPlaying,
                     onHide = { nowPlayingHide = nowPlayingHide.hide(nowPlaying) },
                     // Fixed at the left (#616): not draggable, clear of the route that climbs from the arrow.
-                    modifier = Modifier.align(Alignment.TopStart).offset(x = if (landscape) 168.dp else 0.dp, y = if (landscape) 80.dp else maxHeight * 0.17f),
+                    modifier = Modifier.align(Alignment.TopStart).offset(x = if (landscape) 168.dp else 0.dp, y = if (landscape) bannerBottom + 4.dp else maxHeight * 0.17f),
                 )
             }
             if (rideOn) RideDisplayLayer(
@@ -805,6 +808,7 @@ fun NavigationScreen(
                     { update?.let { capture.tap(it.position, it.bearing) } }
                 },
                 reportEnabled = update != null,
+                topInset = bannerBottom,
             )
             if (rideOn && reportCapture != null) ReportOverlay(reportCapture, RideDisplayControlsHeight)
             // A friend off the screen is pinned to its edge with the gap along the route (design 11).
@@ -817,7 +821,7 @@ fun NavigationScreen(
                 },
                 width = maxWidth,
                 height = maxHeight,
-                topInset = if (landscape) 80.dp else 120.dp,
+                topInset = if (landscape) bannerBottom + 4.dp else 120.dp,
                 bottomInset = RideDisplayControlsHeight,
                 onShow = { f ->
                     follow = false

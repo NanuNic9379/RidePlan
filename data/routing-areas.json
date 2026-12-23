@@ -1897,30 +1897,38 @@
         "centro-oeste"
       ],
       "carry": [
-        "bolivia"
+        "norte",
+        "bolivia",
+        "uruguay",
+        "paraguay"
       ],
       "clip": true,
       "sources": [
         "https://download.geofabrik.de/south-america/brazil/sul/sul-latest.osm.pbf",
         "https://download.geofabrik.de/south-america/brazil/centro-oeste/centro-oeste-latest.osm.pbf",
-        "https://download.geofabrik.de/south-america/bolivia/bolivia-latest.osm.pbf"
+        "https://download.geofabrik.de/south-america/brazil/norte/norte-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/bolivia/bolivia-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/uruguay/uruguay-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/paraguay/paraguay-latest.osm.pbf"
       ],
       "poly": "data/outlines/br-south.poly",
       "bbox": [
-        -61.7,
+        -62.0,
         -34.9,
         -44.2,
-        -7.3
+        -7.0
       ],
-      "download_mb": 826,
-      "build_mb": 657,
+      "download_mb": 1200,
+      "build_mb": 688,
       "neighbours": [
+        "br-north",
         "br-northeast",
         "br-southeast",
         "sa-andes",
-        "sa-south"
+        "sa-argentina",
+        "sa-chile"
       ],
-      "est_min": 22
+      "est_min": 24
     },
     {
       "id": "br-southeast",
@@ -1963,7 +1971,7 @@
     },
     {
       "id": "br-northeast",
-      "name": "Brazil north and north-east",
+      "name": "Brazil north-east",
       "release": "routing-br-northeast",
       "groups": [
         "world",
@@ -1971,34 +1979,67 @@
         "world-br"
       ],
       "core": [
-        "nordeste",
-        "norte"
+        "nordeste"
       ],
       "carry": [
-        "centro-oeste"
+        "centro-oeste",
+        "norte"
       ],
       "clip": true,
       "sources": [
         "https://download.geofabrik.de/south-america/brazil/nordeste/nordeste-latest.osm.pbf",
-        "https://download.geofabrik.de/south-america/brazil/norte/norte-latest.osm.pbf",
-        "https://download.geofabrik.de/south-america/brazil/centro-oeste/centro-oeste-latest.osm.pbf"
+        "https://download.geofabrik.de/south-america/brazil/centro-oeste/centro-oeste-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/norte/norte-latest.osm.pbf"
       ],
       "poly": "data/outlines/br-northeast.poly",
       "bbox": [
-        -74.1,
+        -49.1,
         -18.6,
         -28.4,
-        5.6
+        2.7
       ],
       "download_mb": 821,
-      "build_mb": 629,
+      "build_mb": 452,
       "neighbours": [
+        "br-north",
         "br-south",
-        "br-southeast",
+        "br-southeast"
+      ],
+      "est_min": 20
+    },
+    {
+      "id": "br-north",
+      "name": "Brazil north: Amazon",
+      "release": "routing-br-north",
+      "groups": [
+        "world",
+        "world-sa",
+        "world-br"
+      ],
+      "core": [
+        "norte"
+      ],
+      "carry": [],
+      "clip": true,
+      "sources": [
+        "https://download.geofabrik.de/south-america/brazil/norte/norte-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/br-north.poly",
+      "bbox": [
+        -74.1,
+        -13.8,
+        -42.8,
+        5.6
+      ],
+      "download_mb": 162,
+      "build_mb": 162,
+      "neighbours": [
+        "br-northeast",
+        "br-south",
         "sa-andes",
         "sa-north"
       ],
-      "est_min": 22
+      "est_min": 13
     },
     {
       "id": "sa-north",
@@ -2041,7 +2082,7 @@
       "download_mb": 1088,
       "build_mb": 654,
       "neighbours": [
-        "br-northeast",
+        "br-north",
         "central-america",
         "sa-andes"
       ],
@@ -2078,58 +2119,93 @@
       "download_mb": 598,
       "build_mb": 441,
       "neighbours": [
-        "br-northeast",
+        "br-north",
         "br-south",
-        "sa-north",
-        "sa-south"
+        "sa-argentina",
+        "sa-chile",
+        "sa-north"
       ],
       "est_min": 18
     },
     {
-      "id": "sa-south",
-      "name": "Argentina, Chile, Uruguay and Paraguay",
-      "release": "routing-sa-south",
+      "id": "sa-argentina",
+      "name": "Argentina",
+      "release": "routing-sa-argentina",
       "groups": [
         "world",
         "world-sa"
       ],
       "core": [
-        "argentina",
-        "chile",
-        "uruguay",
-        "paraguay"
+        "argentina"
       ],
       "carry": [
         "sul",
-        "centro-oeste",
-        "peru",
         "bolivia"
       ],
       "clip": true,
       "sources": [
         "https://download.geofabrik.de/south-america/argentina/argentina-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/brazil/sul/sul-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/bolivia/bolivia-latest.osm.pbf"
+      ],
+      "poly": "data/outlines/sa-argentina.poly",
+      "bbox": [
+        -73.7,
+        -55.7,
+        -53.2,
+        -21.4
+      ],
+      "download_mb": 1055,
+      "build_mb": 461,
+      "neighbours": [
+        "br-south",
+        "sa-andes",
+        "sa-chile"
+      ],
+      "est_min": 21
+    },
+    {
+      "id": "sa-chile",
+      "name": "Chile, Uruguay and Paraguay",
+      "release": "routing-sa-chile",
+      "groups": [
+        "world",
+        "world-sa"
+      ],
+      "core": [
+        "chile",
+        "uruguay",
+        "paraguay"
+      ],
+      "carry": [
+        "peru",
+        "bolivia",
+        "argentina"
+      ],
+      "clip": true,
+      "sources": [
         "https://download.geofabrik.de/south-america/chile/chile-latest.osm.pbf",
         "https://download.geofabrik.de/south-america/uruguay/uruguay-latest.osm.pbf",
         "https://download.geofabrik.de/south-america/paraguay/paraguay-latest.osm.pbf",
-        "https://download.geofabrik.de/south-america/brazil/sul/sul-latest.osm.pbf",
-        "https://download.geofabrik.de/south-america/brazil/centro-oeste/centro-oeste-latest.osm.pbf",
         "https://download.geofabrik.de/south-america/peru/peru-latest.osm.pbf",
-        "https://download.geofabrik.de/south-america/bolivia/bolivia-latest.osm.pbf"
+        "https://download.geofabrik.de/south-america/bolivia/bolivia-latest.osm.pbf",
+        "https://download.geofabrik.de/south-america/argentina/argentina-latest.osm.pbf"
       ],
-      "poly": "data/outlines/sa-south.poly",
+      "poly": "data/outlines/sa-chile.poly",
       "bbox": [
         -113.3,
         -58.5,
-        -52.3,
+        -52.7,
         -17.1
       ],
-      "download_mb": 2092,
-      "build_mb": 1061,
+      "download_mb": 1441,
+      "build_mb": 621,
       "neighbours": [
         "br-south",
-        "sa-andes"
+        "sa-andes",
+        "sa-argentina"
       ],
-      "est_min": 33
+      "est_min": 25
     },
     {
       "id": "af-maghreb",
@@ -2407,7 +2483,7 @@
         23.9
       ],
       "download_mb": 1853,
-      "build_mb": 1097,
+      "build_mb": 1098,
       "neighbours": [
         "af-east",
         "af-maghreb",
@@ -2501,7 +2577,7 @@
         86.1,
         75.0
       ],
-      "download_mb": 2075,
+      "download_mb": 2076,
       "build_mb": 479,
       "neighbours": [
         "central-asia",
@@ -2550,7 +2626,7 @@
         147.7,
         81.9
       ],
-      "download_mb": 1824,
+      "download_mb": 1825,
       "build_mb": 649,
       "neighbours": [
         "central-asia",
@@ -3782,9 +3858,9 @@
     "balkans/it": "Apulia is in both; the other thin places are the Adriatic sea off Venice and Trieste",
     "balkans/tr": "the land border (Thrace) is wide; the thin places are the Aegean sea off Rhodes and Kos",
     "benelux/uk-ireland": "they meet only at sea (no road crosses): the thin places are water",
-    "br-northeast/br-south": "land border, strip 78 km wide; 15 of 9290 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
-    "br-northeast/sa-andes": "land border, strip 59 km wide; 24 of 8413 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
-    "br-northeast/sa-north": "land border, strip 86 km wide; 24 of 12195 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "br-north/sa-andes": "land border, strip 58 km wide; 20 of 8386 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "br-north/sa-north": "land border, strip 86 km wide; 24 of 12194 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
+    "br-south/sa-chile": "land border, strip 55 km wide; 30 of 5069 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
     "ca-central/ca-north": "land border, strip 100 km wide; 243 of 10991 places (2%) are thin, where the strip tapers at a coast or where a third area starts",
     "ca-east/ca-north": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
     "ca-north/greenland": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
@@ -3817,9 +3893,10 @@
     "nordics/poland": "they meet only at sea (no road crosses): the thin places are water",
     "norway/russia-northwest": "the only road crossing (Storskog) is on the Pasvik valley, a strip of land a few km wide",
     "ru-far-east/us-alaska-hawaii": "they meet only across the sea (no road crosses): Geofabrik extracts reach out over the water, so the outlines overlap there; the overlap is water",
-    "ru-urals/russia-northwest": "land border, strip 52 km wide; 33 of 3449 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
+    "ru-urals/russia-northwest": "land border, strip 52 km wide; 33 of 3442 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
+    "sa-andes/sa-chile": "land border, strip 60 km wide; 73 of 5238 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
     "sa-andes/sa-north": "land border, strip 100 km wide; 24 of 9664 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
-    "sa-andes/sa-south": "land border, strip 60 km wide; 74 of 6657 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
+    "sa-argentina/sa-chile": "land border, strip 71 km wide; 20 of 20944 places (0%) are thin, where the strip tapers at a coast or where a third area starts",
     "us-great-lakes/us-mid-atlantic": "land border, strip 48 km wide; 37 of 2476 places (1%) are thin, where the strip tapers at a coast or where a third area starts",
     "us-mid-atlantic/us-northeast": "land border, strip 38 km wide; 47 of 1281 places (4%) are thin, where the strip tapers at a coast or where a third area starts"
   }

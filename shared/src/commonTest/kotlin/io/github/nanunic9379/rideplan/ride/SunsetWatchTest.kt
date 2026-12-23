@@ -78,3 +78,37 @@ class SunsetWatchTest {
         assertNotNull(SunsetWatch.forNavigation(at, almost, start, finish, shown = true))
     }
 }
+
+@OptIn(ExperimentalTime::class)
+class SunsetWatchDaysTest {
+    private val rome = LatLon(41.8933, 12.4829)
+    private val cet = 60
+    private val now = Instant.parse("2026-12-21T07:00:00Z").toEpochMilliseconds()
+    private val midnight = SunsetWatch.localMidnight(now, cet)
+
+    private val ride = Ride(
+        "Two days", emptyList(),
+        listOf(
+            Stop("A", rome, plan = StopPlan(time = 8 * 60)),
+            Stop("B", LatLon(42.0, 12.5), overnight = true),
+            Stop("C", LatLon(42.5, 12.5)),
+        ),
+        Ride.Source.PLANNED,
+    )
+
+    @Test
+    fun theSecondDayIsJudgedOnItsOwnDate() {
+        // Day 1: 08:00 to 13:00. Day 2: 09:00 plus nine hours is 18:00, after that day's sunset.
+        val table = Timetable.of(ride, km = 300.0, seconds = 14 * 3600.0, legs = listOf(5 * 3600.0, 9 * 3600.0))
+        val warning = assertNotNull(SunsetWatch.forSheet(table, ride.stops, midnight))
+        assertEquals(2, warning.stopIndex)
+        // The sunset of 22 December, not of the first day.
+        assertTrue(warning.sunsetMillis > midnight + StopPlan.MINUTES_PER_DAY * 60_000L)
+    }
+
+    @Test
+    fun theSecondMorningIsInDaylight() {
+        val table = Timetable.of(ride, km = 300.0, seconds = 8 * 3600.0, legs = listOf(5 * 3600.0, 3 * 3600.0))
+        assertNull(SunsetWatch.forSheet(table, ride.stops, midnight))
+    }
+}

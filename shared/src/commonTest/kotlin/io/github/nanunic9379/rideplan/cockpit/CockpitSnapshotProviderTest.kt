@@ -55,6 +55,13 @@ class CockpitSnapshotProviderTest {
         CockpitSnapshotProvider.build(CockpitInput(now, nav, bike, friends, battery))
 
     @Test
+    fun arrivalOfAMultiDayRideIsTonightsOvernightStop() {
+        val night = io.github.nanunic9379.rideplan.nav.StopMark(2, io.github.nanunic9379.rideplan.ride.Stop("Hotel", LatLon(45.2, 9.0)), 9000.0, arrival = true, finish = false)
+        val s = build(nav = nav().copy(dayEnd = io.github.nanunic9379.rideplan.nav.DayEnd(night, 3600.0, 5)))
+        assertEquals(EtaInfo(3600.0, 5), s.eta.value)
+    }
+
+    @Test
     fun withoutNavigationEveryNavigationValueIsUnavailable() {
         val s = build(nav = null)
         for (v in listOf<CockpitValue<*>>(s.speedMps, s.speedLimitKmh, s.nextTurn, s.remainingM, s.remainingSeconds, s.eta, s.nextStop, s.rangeLeftKm)) {

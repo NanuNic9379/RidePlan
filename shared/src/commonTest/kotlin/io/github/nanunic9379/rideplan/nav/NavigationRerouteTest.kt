@@ -1,0 +1,281 @@
+package io.github.nanunic9379.rideplan.nav
+
+import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.Stop
+import io.github.nanunic9379.rideplan.ride.distanceKm
+import io.github.nanunic9379.rideplan.route.Maneuver
+import io.github.nanunic9379.rideplan.route.RouteOptions
+import io.github.nanunic9379.rideplan.route.RoutingRegion
+import io.github.nanunic9379.rideplan.route.ValhallaRoute
+import io.github.nanunic9379.rideplan.route.routed
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/**
+ * Rerouting under bad conditions, on a fake clock (the fix times and the session clock are the same
+ * counter): GPS gaps, a reroute that fails and the minimum time between two attempts, so that a
+ * rider off the road never starts a storm of requests.
+ */
+class NavigationRerouteTest {
+    private val mPerDegLat = 6371008.8 * PI / 180
+    private val mPerDegLon = mPerDegLat * cos(45.0 * PI / 180)
+    private fun at(north: Double, east: Double = 0.0) = LatLon(45.0 + north / mPerDegLat, 9.0 + east / mPerDegLon)
+
+    private val region = RoutingRegion("test", listOf(8.0, 44.0, 10.0, 46.0), "test.tar.gz", 1, 1, "ab", "2026-11-22T21:00:00Z", "3.9.2")
+    private val retryMs = (NavConfig().rerouteRetrySeconds * 1000).toLong()
+    private val awayMs = (NavConfig().offRouteSeconds * 1000).toLong()
+
+    private fun road(stops: List<Stop>, points: List<LatLon>): Ride {
+        val last = points.lastIndex
+        val km = (1..last).sumOf { distanceKm(points[it - 1], points[it]) }
+        return Ride("road", emptyList(), stops, Ride.Source.GOOGLE_LINK).routed(
+            ValhallaRoute.Result(points, km, km * 60, listOf(Maneuver(1, "Go.", 0, last, km = km, seconds = km * 60), Maneuver(4, "You have arrived.", last, last))),
+            region, RouteOptions(),
+        )
+    }
+
+    /** 6 km north, a point every 100 m. */
+    private val shape = (0..60).map { at(it * 100.0) }
+    private val ride = road(listOf(Stop("Home", shape.first()), Stop("Bar", shape.last())), shape)
+
+    /** On the road at 3 km, and 400 m beside it. */
+    private val onRoad = at(3000.0)
+    private val away = at(3000.0, 400.0)
+
+    private inner class FakePlatform : NavigationPlatform {
+        var onFix: ((Fix) -> Unit)? = null
+        var fail = false
+        /** When set, a reroute waits for it: a request still on its way. */
+        var gate: CompletableDeferred<Unit>? = null
+        val calls = mutableListOf<Long>()
+        override suspend fun requestLocation() = true
+        override fun startLocation(onFix: (Fix) -> Unit) { this.onFix = onFix }
+        override fun stopLocation() { onFix = null }
+        override fun speak(text: String) = Unit
+        override fun stopSpeaking() = Unit
+        override fun keepScreenOn(on: Boolean) = Unit
+        override suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? {
+            calls += now
+            gate?.await()
+            if (fail) return null
+            return road(listOf(Stop(null, from)) + stops, listOf(from, stops.last().point))
+        }
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+    private var now = 0L
+
+    @AfterTest
+    fun cancelScope() = scope.cancel()
+
+    private fun session(p: FakePlatform) = NavigationSession(ride, p, scope, say = { null }, clock = { now }).also { it.start() }
+
+    /** One fix [advanceMs] after the last. */
+    private fun fix(p: FakePlatform, point: LatLon, advanceMs: Long = 1000) {
+        now += advanceMs
+        p.onFix!!(Fix(point, now, speedMps = 20.0, accuracyM = 5.0))
+    }
+
+    /** One fix a second for [seconds] seconds at [point]. */
+    private fun stay(p: FakePlatform, point: LatLon, seconds: Int) = repeat(seconds) { fix(p, point) }
+
+    private fun ridingToTheMiddle(p: FakePlatform) {
+        (0..30).forEach { fix(p, at(it * 100.0)) }
+    }
+
+    // --- the minimum interval ---
+
+    @Test
+    fun theFirstRerouteComesAfterFiveSecondsAwayAndNotBefore() {
+        val p = FakePlatform()
+        val s = session(p)
+        ridingToTheMiddle(p)
+        stay(p, away, 5)
+        assertEquals(0, p.calls.size, "four seconds away is not off route yet")
+        fix(p, away)
+        assertEquals(1, p.calls.size)
+        assertTrue(s.update!!.offRoute || !s.rerouteFailed)
+    }
+
+    @Test
+    fun aFailedRerouteIsRetriedOnlyAfterTwentySecondsAndNeverMoreOften() {
+        val p = FakePlatform().also { it.fail = true }
+        val s = session(p)
+        ridingToTheMiddle(p)
+        stay(p, away, 6)
+        assertEquals(1, p.calls.size)
+        assertTrue(s.rerouteFailed)
+        assertFalse(s.rerouting)
+        val first = p.calls.single()
+        // 19 more seconds away, one fix a second: still the single attempt.
+        stay(p, away, 19)
+        assertEquals(1, p.calls.size)
+        fix(p, away)
+        assertEquals(2, p.calls.size)
+        assertEquals(retryMs, p.calls[1] - first)
+        // And the same again: exactly one attempt per 20 s however many fixes arrive.
+        stay(p, away, 60)
+        assertEquals(5, p.calls.size)
+        assertTrue(p.calls.zipWithNext { a, b -> b - a }.all { it >= retryMs }, "${p.calls}")
+    }
+
+    @Test
+    fun aRerouteStillOnItsWayIsNeverRequestedAgain() {
+        val p = FakePlatform().also { it.gate = CompletableDeferred() }
+        val s = session(p)
+        ridingToTheMiddle(p)
+        stay(p, away, 90)
+        assertEquals(1, p.calls.size, "no second request while the first one has no answer")
+        assertTrue(s.rerouting)
+        p.gate!!.complete(Unit)
+        assertFalse(s.rerouting)
+        assertFalse(s.rerouteFailed)
+    }
+
+    @Test
+    fun aFailedRerouteSaysSoUntilTheRiderIsBackOnTheRoadThenForgets() {
+        val p = FakePlatform().also { it.fail = true }
+        val s = session(p)
+        ridingToTheMiddle(p)
+        stay(p, away, 8)
+        assertTrue(s.rerouteFailed)
+        fix(p, at(3100.0, 5.0))
+        assertFalse(s.rerouteFailed)
+        assertFalse(s.update!!.offRoute)
+    }
+
+    @Test
+    fun aRetryThatSucceedsReplacesTheRouteAndStops() {
+        val p = FakePlatform().also { it.fail = true }
+        val s = session(p)
+        ridingToTheMiddle(p)
+        stay(p, away, 6)
+        p.fail = false
+        stay(p, away, 20)
+        assertEquals(2, p.calls.size)
+        assertFalse(s.rerouteFailed)
+        // On the new road the rider is on route, so nothing more is asked.
+        stay(p, away, 60)
+        assertEquals(2, p.calls.size)
+    }
+
+    @Test
+    fun aRerouteThatReturnsOnlyStraightLinesCountsAsFailed() {
+        val p = FakePlatform()
+        val straight = object : NavigationPlatform by p {
+            override suspend fun reroute(ride: Ride, from: LatLon, heading: Double?, stops: List<Stop>, options: RouteOptions): Ride? {
+                p.calls += now
+                return Ride("straight", emptyList(), listOf(Stop(null, from)) + stops, Ride.Source.GOOGLE_LINK)
+            }
+        }
+        val s = NavigationSession(ride, straight, scope, say = { null }, clock = { now }).also { it.start() }
+        ridingToTheMiddle(p)
+        stay(p, away, 7)
+        assertTrue(s.rerouteFailed)
+        assertEquals(1, p.calls.size)
+    }
+
+    // --- GPS gaps ---
+
+    @Test
+    fun aLongGapOnTheRoadDoesNotTriggerAReroute() {
+        val p = FakePlatform()
+        val s = session(p)
+        ridingToTheMiddle(p)
+        // The tunnel: nothing for two minutes, then a fix further along the road.
+        fix(p, at(3600.0), advanceMs = 120_000)
+        assertEquals(0, p.calls.size)
+        assertFalse(s.update!!.offRoute)
+    }
+
+    @Test
+    fun aGapThenAFixAwayWaitsForFiveMoreSecondsBeforeRerouting() {
+        val p = FakePlatform()
+        session(p)
+        ridingToTheMiddle(p)
+        // The first fix after two minutes is already away: the clock of "away" starts there, not at the gap.
+        fix(p, away, advanceMs = 120_000)
+        assertEquals(0, p.calls.size)
+        fix(p, away, advanceMs = awayMs - 1)
+        assertEquals(0, p.calls.size)
+        fix(p, away, advanceMs = 1)
+        assertEquals(1, p.calls.size)
+    }
+
+    @Test
+    fun aGapWhileOffRouteGivesOneRetryAndNotOnePerMissedSecond() {
+        val p = FakePlatform().also { it.fail = true }
+        session(p)
+        ridingToTheMiddle(p)
+        stay(p, away, 6)
+        assertEquals(1, p.calls.size)
+        fix(p, away, advanceMs = 300_000)
+        assertEquals(2, p.calls.size)
+        fix(p, away)
+        assertEquals(2, p.calls.size)
+    }
+
+    @Test
+    fun aFixWithTheSameOrAnEarlierTimeAsksForNothing() {
+        val p = FakePlatform().also { it.fail = true }
+        session(p)
+        ridingToTheMiddle(p)
+        stay(p, away, 6)
+        assertEquals(1, p.calls.size)
+        // A receiver that repeats a timestamp, or sends an old one after a gap.
+        repeat(10) { fix(p, away, advanceMs = 0) }
+        repeat(10) { fix(p, away, advanceMs = -500) }
+        assertEquals(1, p.calls.size)
+    }
+
+    @Test
+    fun aBadFixInTheMiddleOfTheRoadNeverReroutes() {
+        val p = FakePlatform()
+        session(p)
+        ridingToTheMiddle(p)
+        fix(p, away)
+        fix(p, onRoad)
+        fix(p, away)
+        fix(p, onRoad)
+        stay(p, onRoad, 30)
+        assertEquals(0, p.calls.size)
+    }
+
+    // --- the navigator alone: the interval to the millisecond ---
+
+    @Test
+    fun theNavigatorAsksAgainExactlyAtTheRetryInterval() {
+        val nav = Navigator(NavRoute(ride))
+        fun fix(t: Long, point: LatLon) = Fix(point, t, speedMps = 20.0, accuracyM = 5.0)
+        nav.update(fix(0, onRoad))
+        nav.update(fix(1_000, away))
+        val first = nav.update(fix(1_000 + awayMs, away))
+        assertTrue(first.reroute)
+        val t0 = 1_000 + awayMs
+        assertFalse(nav.update(fix(t0 + retryMs - 1, away)).reroute)
+        assertTrue(nav.update(fix(t0 + retryMs, away)).reroute)
+        assertFalse(nav.update(fix(t0 + retryMs + 1, away)).reroute)
+        assertFalse(nav.update(fix(t0 + 2 * retryMs - 1, away)).reroute)
+        assertTrue(nav.update(fix(t0 + 2 * retryMs, away)).reroute)
+    }
+
+    @Test
+    fun aRouteThatCannotBeComputedAgainNeverAsks() {
+        val gpx = Ride("track", shape, listOf(Stop("A", shape.first()), Stop("B", shape.last())), Ride.Source.GPX)
+        val nav = Navigator(NavRoute(gpx))
+        nav.update(Fix(onRoad, 0, speedMps = 20.0, accuracyM = 5.0))
+        val asked = (1..200).count { nav.update(Fix(away, it * 1000L, speedMps = 20.0, accuracyM = 5.0)).reroute }
+        assertEquals(0, asked)
+    }
+}
