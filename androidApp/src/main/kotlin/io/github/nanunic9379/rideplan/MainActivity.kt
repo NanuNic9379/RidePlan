@@ -83,6 +83,7 @@ import io.github.nanunic9379.rideplan.personal.WhatsNewCatalog
 import io.github.nanunic9379.rideplan.ride.GpxExport
 import io.github.nanunic9379.rideplan.ride.ExternalDestination
 import io.github.nanunic9379.rideplan.ride.ExternalDestinations
+import io.github.nanunic9379.rideplan.ride.BoundedRead
 import io.github.nanunic9379.rideplan.ride.ImportError
 import io.github.nanunic9379.rideplan.ride.ImportException
 import io.github.nanunic9379.rideplan.ride.RideImport
@@ -136,6 +137,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -342,7 +345,8 @@ class MainActivity : ComponentActivity() {
 
     private val restoreBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) backupIo {
-            val text = contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
+            // A file is untrusted input: stop reading past the largest backup accepted.
+            val text = contentResolver.openInputStream(uri)!!.use { BoundedRead.capped(it, MAX_BACKUP_BYTES, "backup file too big") }.decodeToString()
             withContext(Dispatchers.Main) { store.restoreFile(text) }
         }
     }
@@ -803,9 +807,10 @@ class MainActivity : ComponentActivity() {
                 },
             )
         }
-        if (intent?.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection()
+        if (intent?.action == ACTION_START_AUTOMATIC_RIDE && InternalEntry.allowed(intent)) startAutomaticRideDetection()
         else if (savedInstanceState == null) handle(intent)
         keepRideShortcutsInSync()
+        moveShortcutsToInternalEntry()
         askMaintenancePermission()
         syncFollowedRidesCheck()
     }
@@ -879,7 +884,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         // A link, a notification or a shortcut wants a screen now: the opening animation gives way.
         session.openingIntro = false
-        if (intent.action == ACTION_START_AUTOMATIC_RIDE) startAutomaticRideDetection() else handle(intent)
+        if (intent.action == ACTION_START_AUTOMATIC_RIDE && InternalEntry.allowed(intent)) startAutomaticRideDetection() else handle(intent)
     }
 
     override fun onResume() {
@@ -900,19 +905,21 @@ class MainActivity : ComponentActivity() {
     /** "Share" from Google Maps (text with the link) or opening a GPX/KML/KMZ file. */
     private fun handle(intent: Intent?) {
         intent ?: return
+        // This activity is exported: shortcut and widget actions count only when they came through InternalEntryActivity.
+        if (!InternalEntry.allowed(intent)) return
         when (intent.action) {
             Intent.ACTION_SEND -> {
                 val stream = streamExtra(intent)
                 val text = intent.getStringExtra(Intent.EXTRA_TEXT)
                 when {
-                    stream != null -> load { RideIntake.fromUri(this, stream) }
+                    stream != null -> loadFile(stream)
                     !text.isNullOrBlank() -> openText(text)
                 }
             }
             ACTION_OPEN_RIDE -> openRideFromShortcut(intent.getStringExtra(EXTRA_RIDE_ID))
             WidgetIntents.ACTION -> openFromWidget(intent)
             Intent.ACTION_VIEW -> intent.data?.let { uri ->
-                if (uri.scheme == "content" || uri.scheme == "file") load { RideIntake.fromUri(this, uri) }
+                if (uri.scheme == "content" || uri.scheme == "file") loadFile(uri)
                 else openText(uri.toString())
             }
         }
@@ -927,8 +934,9 @@ class MainActivity : ComponentActivity() {
         val link = text.trim().let { it.startsWith("geo:", true) || it.startsWith("google.navigation:", true) }
         when {
             parsed == null && link -> showIncomingError(ImportError.UNKNOWN_FORMAT)
-            parsed == null -> load { RideIntake.fromText(text) }
+            parsed == null -> loadIncoming { RideIntake.fromText(text) }
             parsed is ExternalDestination.ShortLink -> {
+                if (rides.hasPlanInProgress) return showIncomingError(ImportError.DESTINATION_BUSY)
                 // Opening the short link needs the internet: a place and a ride look the same until it is open.
                 rides.error = null
                 rides.busy = true
@@ -938,7 +946,7 @@ class MainActivity : ComponentActivity() {
                     full.onFailure { rides.error = it }.onSuccess { url ->
                         val place = ExternalDestinations.parse(url)
                         if (place != null && place !is ExternalDestination.ShortLink) deliver(place)
-                        else load { RideImport.parse(url) }
+                        else if (rides.hasPlanInProgress) showIncomingError(ImportError.DESTINATION_BUSY) else load { RideImport.parse(url) }
                     }
                 }
             }
@@ -1073,26 +1081,51 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, R.string.auto_ride_shortcut_unavailable, Toast.LENGTH_LONG).show()
             return
         }
-        val shortcutIntent = Intent(this, MainActivity::class.java).apply {
+        val shortcut = automaticRideShortcutInfo()
+        ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
+    }
+
+    private fun automaticRideShortcutInfo(): ShortcutInfoCompat {
+        val shortcutIntent = InternalEntry.wrap(this, Intent().apply {
             action = ACTION_START_AUTOMATIC_RIDE
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        }
-        val shortcut = ShortcutInfoCompat.Builder(this, "automatic-ride-detection")
+        })
+        return ShortcutInfoCompat.Builder(this, "automatic-ride-detection")
             .setShortLabel(getString(R.string.app_name))
             .setLongLabel(getString(R.string.auto_ride_shortcut_long))
             .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
             .setIntent(shortcutIntent)
             .build()
-        ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
+    }
+
+    /**
+     * Shortcuts pinned before MainActivity stopped accepting shortcut actions from outside pointed
+     * straight at it: once, they are pointed at [InternalEntryActivity] instead.
+     */
+    private fun moveShortcutsToInternalEntry() {
+        val prefs = getSharedPreferences("shortcut_entry", MODE_PRIVATE)
+        if (prefs.getBoolean("internal_entry", false)) return
+        runCatching {
+            val updated = ShortcutManagerCompat.getShortcuts(this, ShortcutManagerCompat.FLAG_MATCH_PINNED).mapNotNull { pinned ->
+                val rideId = RideShortcut.rideIdOf(pinned.id)
+                when {
+                    pinned.id == "automatic-ride-detection" -> automaticRideShortcutInfo()
+                    rideId != null && store.data.rides.any { it.id == rideId } -> rideShortcutInfo(rideId, pinned.shortLabel.toString())
+                    else -> null
+                }
+            }
+            if (updated.isNotEmpty()) ShortcutManagerCompat.updateShortcuts(this, updated)
+            prefs.edit().putBoolean("internal_entry", true).apply()
+        }
     }
 
     private fun rideShortcutInfo(rideId: String, name: String): ShortcutInfoCompat {
         // Only the ride id travels in the intent: the ride is looked up in the app when it is tapped.
-        val shortcutIntent = Intent(this, MainActivity::class.java).apply {
+        val shortcutIntent = InternalEntry.wrap(this, Intent().apply {
             action = ACTION_OPEN_RIDE
             putExtra(EXTRA_RIDE_ID, rideId)
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        }
+        })
         return ShortcutInfoCompat.Builder(this, RideShortcut.shortcutId(rideId))
             .setShortLabel(name)
             .setLongLabel(name)
@@ -1208,9 +1241,7 @@ class MainActivity : ComponentActivity() {
         val social = io.github.nanunic9379.rideplan.social.SocialStore(
             read = { file.takeIf { it.exists() }?.readText() },
             write = { text ->
-                val tmp = File(filesDir, "nostr.json.tmp")
-                tmp.writeText(text)
-                if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+                io.github.nanunic9379.rideplan.profile.DurableFile(file, keepBackup = true).write(text)
             },
         )
         val pool = FollowedRidesWorker.relayPool(social)
@@ -1467,6 +1498,18 @@ class MainActivity : ComponentActivity() {
         }.distinctUntilChanged()
     }
 
+    /** A file from another app: never a local file or one of this app's own providers (#security). */
+    private fun loadFile(uri: Uri) {
+        if (!RideIntake.mayRead(uri, packageName)) return showIncomingError(ImportError.FILE_UNREADABLE)
+        loadIncoming { RideIntake.fromUri(this, uri) }
+    }
+
+    /** A ride from outside: a plan being drawn is never replaced by it, the same as for an incoming place. */
+    private fun loadIncoming(block: () -> Ride) {
+        if (rides.hasPlanInProgress) return showIncomingError(ImportError.DESTINATION_BUSY)
+        load(block)
+    }
+
     private fun load(block: () -> Ride) {
         rides.error = null
         rides.busy = true
@@ -1680,30 +1723,32 @@ class MainActivity : ComponentActivity() {
         val zones = if (asked.avoidZtl) withContext(Dispatchers.IO) { router.roadNotes(fetch = false)?.ztl.orEmpty() } else emptyList()
         val ztlAt = ZtlTime.of((ride.date?.let { it * 86_400_000L } ?: (System.currentTimeMillis() / 86_400_000L * 86_400_000L)), localMinutesOfDay())
         val ztlLanguage = java.util.Locale.getDefault().language
-        fun routeAround(opts: RouteOptions): ValhallaRoute.Result {
-            val first = router.route(ride, data, opts, alternatives = ride.stops.size == 2)
+        fun routeAround(opts: RouteOptions, cancelled: () -> Boolean): ValhallaRoute.Result {
+            val first = router.route(ride, data, opts, alternatives = ride.stops.size == 2, cancelled = cancelled)
             if (zones.isEmpty()) return first
             val around = ZtlAvoid.around(first, { it.shape }, zones, ride.avoid, bike.ztlVehicle, ztlAt, ztlLanguage) { avoid ->
-                runCatching { router.route(ride.copy(avoid = avoid), data, opts, alternatives = ride.stops.size == 2) }.getOrNull()
+                runCatching { router.route(ride.copy(avoid = avoid), data, opts, alternatives = ride.stops.size == 2, cancelled = cancelled) }.getOrNull()
             }
             avoidUsed = around.avoid
             return around.result
         }
         val (outcome, baseline) = withContext(Dispatchers.Default) {
+            val job = coroutineContext.job
+            val cancelled = { !job.isActive }
             // Top curves level still on dirt: one level lower, and the ride sheet says so (#9).
-            var main = CurvesFallback.route(options) { routeAround(it) }
+            var main = CurvesFallback.route(options) { routeAround(it, cancelled) }
             if (!options.noMotorways && bike?.avoidsMotorways == true &&
                 CountryRules.anyForbidsSmallBike(Countries.crossed(main.result.shape))
             ) {
                 options = asked.forBike(bike)
-                main = CurvesFallback.route(options) { routeAround(it) }
+                main = CurvesFallback.route(options) { routeAround(it, cancelled) }
             }
             // Unless this is already the fastest route, also compute it (#30): the ride sheet and
             // the route settings tell how much longer the ride gets. Same data, no instructions:
             // one more local computation. If it fails it does not matter: the ride stays valid.
             val fast = RidingMode.FAST.options.forBike(bike)
             val base = if (options == fast) null
-            else runCatching { router.route(ride, data, fast, instructions = false) }.getOrNull()
+            else runCatching { router.route(ride, data, fast, instructions = false, cancelled = cancelled) }.getOrNull()
             main to base
         }
         if (rides.ride === ride) {
@@ -1751,8 +1796,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStop() {
+        // The writer thread may not get to run if the process is killed in the background.
+        runCatching { RideDetectionRuntime.store(this).flush() }
+        super.onStop()
+    }
+
     override fun onDestroy() {
         navigation.close()
+        runCatching { RideDetectionRuntime.store(this).flush() }
         super.onDestroy()
     }
 
@@ -1763,7 +1815,8 @@ class MainActivity : ComponentActivity() {
     private suspend fun checkTrack(track: List<LatLon>, noMotorways: Boolean): TrackBans? =
         withContext(Dispatchers.IO) {
             val data = router.localData(track, strict = false) ?: return@withContext null
-            runCatching { router.checkTrack(track, data, noMotorways) }.getOrNull()
+            val job = coroutineContext.job
+            runCatching { router.checkTrack(track, data, noMotorways) { !job.isActive } }.getOrNull()
         }
 
     /**
@@ -1776,8 +1829,9 @@ class MainActivity : ComponentActivity() {
             val all = listOf(Stop(null, from)) + stops
             val points = all.map { it.point }
             val data = router.localData(points, strict = false) ?: return@withContext null
+            val job = coroutineContext.job
             val fresh = ride.copy(track = emptyList(), stops = all, route = null, maneuvers = emptyList(), speedLimits = SpeedLimits.NONE)
-            runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading), data, options) }.getOrNull()
+            runCatching { fresh.routed(router.route(fresh, data, options, startHeading = heading, priority = RoutePriority.NAVIGATION, cancelled = { !job.isActive }), data, options) }.getOrNull()
         }
 
     /**
@@ -1788,12 +1842,13 @@ class MainActivity : ComponentActivity() {
         withContext(Dispatchers.IO) {
             if (router.localData(listOf(start), strict = false) == null) return@withContext LoopOutcome.NotCovered
             val options = rides.options.forBike(store.data.bikeFor(rides.ride))
+            val job = coroutineContext.job
             LoopSearch.run(start, target, options.curves, turn, isActive = { isActive }, progress = progress) { points ->
                 val data = router.localData(points) ?: router.localData(points, strict = false)
                     ?: return@run LoopAttempt.NotCovered
                 val ride = Ride(null, emptyList(), LoopSearch.stops(points), Ride.Source.PLANNED)
                 try {
-                    val result = router.route(ride, data, options, instructions = false)
+                    val result = router.route(ride, data, options, instructions = false, cancelled = { !job.isActive })
                     LoopAttempt.Routed(result.km, result.seconds, result.shape)
                 } catch (e: CancellationException) {
                     throw e
@@ -1806,6 +1861,8 @@ class MainActivity : ComponentActivity() {
 
 /** The first activity of this process already decided about the opening animation. */
 private var openingIntroClaimed = false
+/** The largest backup file read back; a ride backup is far smaller, anything bigger is not one. */
+private const val MAX_BACKUP_BYTES = 64 * 1024 * 1024
 private const val STATE_RIDE = "ride"
 private const val STATE_PANEL = "panel"
 private const val ACTION_OPEN_RIDE = "io.github.nanunic9379.rideplan.OPEN_RIDE"

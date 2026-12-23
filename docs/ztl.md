@@ -29,6 +29,7 @@ and exemptions change: every text says "may be restricted, check the signs".
 - Items: `{"id", "highway", "line": [[lon,lat],...]}` for a road, `{"id", "ring": [...]}` for an
   area boundary, each with `tags` and `names`. A zone made of several areas (a relation with more
   than one outer ring) gives one item per ring, `"r123#1"`, `"r123#2"`.
+- Motorcycle rules checked by hand and low-emission zones (`lez`): see [data-format-road-notes.md](data-format-road-notes.md).
 - Files built before this change have no `ztl` key: then the app says nothing about ZTL (it does
   not say "no ZTL"). Rebuilding the data (`routing-data.yml`, about 3-4 hours) publishes it.
 

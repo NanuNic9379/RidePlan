@@ -661,7 +661,6 @@ class RouteService(context: Context) {
      * [instructions]: also the turn instructions (#5), in the app language.
      * [startHeading]: direction of travel at the start, when re-routing on the move.
      */
-    @Synchronized
     fun route(
         ride: Ride,
         data: RoutingData,
@@ -669,11 +668,46 @@ class RouteService(context: Context) {
         instructions: Boolean = true,
         startHeading: Double? = null,
         alternatives: Boolean = false,
+        priority: RoutePriority = RoutePriority.PLANNING,
+        cancelled: () -> Boolean = { false },
     ): ValhallaRoute.Result {
+        // A planning computation steps aside for a waiting reroute and starts again after it:
+        // same result, only later. The engine itself cannot be interrupted, so cancellation and
+        // preemption are checked between its calls (legs, windows, alternatives, road walks).
+        while (true) {
+            try {
+                return gate.run(priority, cancelled) {
+                    synchronized(this) { routeOnce(ride, data, options, instructions, startHeading, alternatives, priority, cancelled) }
+                }
+            } catch (_: RoutePreempted) {
+                Thread.yield()
+            }
+        }
+    }
+
+    /** Between two engine calls: stop for a cancelled job, step aside for a navigation reroute. */
+    private fun checkpoint(priority: RoutePriority, cancelled: () -> Boolean) {
+        if (cancelled()) throw CancellationException("route cancelled")
+        if (priority == RoutePriority.PLANNING && gate.navigationIsWaiting) throw RoutePreempted()
+    }
+
+    private val gate = RouteGate()
+
+    private fun routeOnce(
+        ride: Ride,
+        data: RoutingData,
+        options: RouteOptions,
+        instructions: Boolean,
+        startHeading: Double?,
+        alternatives: Boolean,
+        priority: RoutePriority,
+        cancelled: () -> Boolean,
+    ): ValhallaRoute.Result {
+        checkpoint(priority, cancelled)
         if (data is RoutingData.Across) {
             // Each leg with its own area's engine; the hidden junctions are stops only for the engine.
             val parts = data.parts.mapIndexed { i, part ->
-                route(ride.copy(stops = part.leg.stops(ride.stops)), part.data, options, instructions, startHeading.takeIf { i == 0 })
+                routeOnce(ride.copy(stops = part.leg.stops(ride.stops)), part.data, options, instructions, startHeading.takeIf { i == 0 }, false, priority, cancelled)
             }
             return CrossArea.join(parts, data.parts.map { it.leg })
         }
@@ -691,6 +725,7 @@ class RouteService(context: Context) {
             ) { stops, heading ->
                 val withAlternatives = alternatives && instructions && ride.stops.size == 2 && stops.size == 2
                 fun leg(highwayBias: Double?): ValhallaRoute.Result {
+                    checkpoint(priority, cancelled)
                     val response = try {
                         valhalla.routeRaw(
                             ValhallaRoute.request(
@@ -717,7 +752,9 @@ class RouteService(context: Context) {
                 val default = leg(null)
                 if (!FastestRoute.applies(stops, options)) return@compute default
                 // Fast mode (#30): the quickest by estimated time, not by the engine's cost.
-                val extra = FastestRoute.EXTRA_BIASES.mapNotNull { bias -> runCatching { leg(bias) }.getOrNull() }
+                val extra = FastestRoute.EXTRA_BIASES.mapNotNull { bias ->
+                    try { leg(bias) } catch (e: CancellationException) { throw e } catch (e: RoutePreempted) { throw e } catch (e: Exception) { null }
+                }
                 FastestRoute.pick(listOf(default) + extra, withAlternatives)
             } }
         } catch (e: ValhallaException) {
@@ -728,19 +765,26 @@ class RouteService(context: Context) {
         if (!instructions) return result
         // The same walk also gives the unpaved stretches (#9).
         val roads = try {
-            ValhallaRoadAttributes.compute(result.shape) { valhalla.traceAttributesRaw(it) }
+            ValhallaRoadAttributes.compute(result.shape) { checkpoint(priority, cancelled); valhalla.traceAttributesRaw(it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RoutePreempted) {
+            throw e
         } catch (e: Exception) {
             RoadAttributes.NONE
         }
+        // The road walks swallow their own failures (they split and retry): look again here.
+        checkpoint(priority, cancelled)
         // Under 150 cc (#77): motorroads the motorcycle costing cannot ban, found on the road
         // computed. A failure only leaves the warning out.
         fun motorroads(shape: List<LatLon>, attributes: RoadAttributes?): List<BanStretch> =
             if (!options.noMotorways || attributes == null) emptyList()
-            else runCatching { ValhallaMotorroads.check(shape, attributes.roads) { valhalla.traceAttributesRaw(it) } }.getOrDefault(emptyList())
+            else runCatching { ValhallaMotorroads.check(shape, attributes.roads) { checkpoint(priority, cancelled); valhalla.traceAttributesRaw(it) } }
+                .recoverCatching { if (it is CancellationException || it is RoutePreempted) throw it else emptyList() }.getOrThrow()
         val alternatives = result.alternatives.map { alternative ->
             val altRoads = runCatching {
-                ValhallaRoadAttributes.compute(alternative.shape) { valhalla.traceAttributesRaw(it) }
-            }.getOrNull()
+                ValhallaRoadAttributes.compute(alternative.shape) { checkpoint(priority, cancelled); valhalla.traceAttributesRaw(it) }
+            }.recoverCatching { if (it is CancellationException || it is RoutePreempted) throw it else null }.getOrThrow()
             alternative.copy(
                 speedLimits = altRoads?.speedLimits ?: SpeedLimits.NONE,
                 surfaces = altRoads?.surfaces ?: RoadSurfaces.NONE,
@@ -760,11 +804,16 @@ class RouteService(context: Context) {
     }
 
     /** Roads closed to motorcycles, or motorways under 150 cc, on a track drawn as it is (#9). */
-    @Synchronized
-    fun checkTrack(track: List<LatLon>, data: RoutingData, noMotorways: Boolean): TrackBans? {
-        val valhalla = engineFor(data)
-        return ValhallaTrackCheck.check(track, noMotorways) { valhalla.traceAttributesRaw(it) }
-    }
+    fun checkTrack(track: List<LatLon>, data: RoutingData, noMotorways: Boolean, cancelled: () -> Boolean = { false }): TrackBans? =
+        gate.run(RoutePriority.PLANNING, cancelled) {
+            synchronized(this) {
+                val valhalla = engineFor(data)
+                ValhallaTrackCheck.check(track, noMotorways) {
+                    if (cancelled()) throw CancellationException("track check cancelled")
+                    valhalla.traceAttributesRaw(it)
+                }
+            }
+        }
 
     private fun engineFor(data: RoutingData): Valhalla {
         require(ValhallaDataVersion.compatible(data.valhalla, BuildConfig.VALHALLA_VERSION)) {

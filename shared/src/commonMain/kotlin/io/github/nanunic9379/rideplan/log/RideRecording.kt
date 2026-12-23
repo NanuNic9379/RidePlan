@@ -158,6 +158,23 @@ class RideRecording(
             runCatching { files.delete(DONE) }
         }
 
+        /**
+         * A recording a ride left behind because the service was destroyed before its analysis (#609):
+         * an unsealed temporary file is sealed too (incomplete but valid), so [load] finds it. True
+         * when there is a recording to finish. Call it only when no recording is in progress.
+         */
+        fun recoverPending(files: RecordingFiles): Boolean {
+            if (files.size(DONE) == null) {
+                val temp = runCatching { files.size(TEMP) }.getOrNull() ?: return false
+                if (temp <= RecordingCodec.HEADER_BYTES || !runCatching { files.replace(TEMP, DONE) }.getOrDefault(false)) {
+                    runCatching { files.delete(TEMP) }
+                    return false
+                }
+            }
+            runCatching { files.delete(TEMP) }
+            return true
+        }
+
         /** The sealed recording, read back for the analysis; null when there is none. */
         fun load(files: RecordingFiles): RecordedData? =
             runCatching { files.read(DONE)?.let(RecordingCodec::decode) }.getOrNull()
