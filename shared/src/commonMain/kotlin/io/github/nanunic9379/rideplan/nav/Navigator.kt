@@ -198,7 +198,12 @@ data class NavUpdate(
  * Turn-by-turn navigation (#5), without any platform: feed it GPS fixes, it says where you are
  * on the road, what comes next, what to announce and when the route must be computed again.
  */
-class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()) {
+class Navigator(
+    val route: NavRoute,
+    private val config: NavConfig = NavConfig(),
+    /** Where the rider starts on the line, metres: the first fix looks for the road from here on (the day to start, #821). */
+    private val startAlongM: Double = 0.0,
+) {
     private var along: Double? = null
     private var awaySince: Long? = null
     private var offRoute = false
@@ -383,7 +388,10 @@ class Navigator(val route: NavRoute, private val config: NavConfig = NavConfig()
         val line = route.line
         val limit = config.offRouteM + accuracy
         val last = along
-        if (last == null) return line.firstNear(fix.point, limit) ?: line.snap(fix.point)
+        if (last == null) {
+            if (startAlongM > 0.0) line.firstNear(fix.point, limit, startAlongM)?.let { return it }
+            return line.firstNear(fix.point, limit) ?: line.snap(fix.point)
+        }
         val ahead = maxOf(1000.0, (speed ?: config.defaultSpeedMps) * 60)
         // Forwards first: at the turning point of an out-and-back road both passes are equally
         // close, and the rider is on the one ahead.

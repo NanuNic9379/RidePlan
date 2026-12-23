@@ -3445,6 +3445,8 @@
     <string name="bhx_pdf_disclaimer">This page lists what the owner recorded in RidePlan and what they read on official sites. It is not a certificate. RidePlan does not see or check the data, and the owner can change it. Routes, places and ride times are never included.</string>
     <string name="bhx_pdf_page">Page %1$s of %2$s</string>
     <string name="whats_new_884_bike_history_pdf">Bike history as a PDF: on the bike history page, “Export PDF” makes an A4 summary with the logbook, what you read on the official sites and the facts worth a look, to share with a buyer or a workshop. You choose whether costs, workshop names, notes and the full plate go in. It is made on your phone and goes nowhere until you share it.</string>
+    <string name="day_done_line">Day %1$d of %2$d done, tomorrow %3$s</string>
+    <string name="day_done_line_no_time">Day %1$d of %2$d done</string>
     <string name="rider_pace_switch">Use my own pace</string>
     <string name="rider_pace_help">RidePlan compares your recorded rides with the map’s time for the same roads and, once it has enough of them, scales riding times, arrival times and day lengths to you. It stays on your phone and is never sent anywhere. Turn it off to use the map’s time.</string>
     <string name="settings_syn_rider_pace">pace, speed, slower, faster, time, arrival, ETA, days</string>

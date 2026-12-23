@@ -3463,6 +3463,8 @@
     <string name="bhx_pdf_disclaimer">Cette page liste ce que le propriétaire a noté dans RidePlan et ce qu’il a lu sur les sites officiels. Ce n’est pas un certificat. RidePlan ne voit ni ne vérifie les données, et le propriétaire peut les modifier. Les itinéraires, les lieux et les heures des sorties ne sont jamais inclus.</string>
     <string name="bhx_pdf_page">Page %1$s sur %2$s</string>
     <string name="whats_new_884_bike_history_pdf">Historique de la moto en PDF : sur la page de l’historique, « Exporter en PDF » crée un récapitulatif A4 avec le carnet d’entretien, ce que vous avez lu sur les sites officiels et les points à regarder, à partager avec un acheteur ou un garage. Vous choisissez d’y mettre ou non les coûts, les noms des garages, les notes et la plaque complète. Il est créé sur votre téléphone et ne va nulle part tant que vous ne le partagez pas.</string>
+    <string name="day_done_line">Jour %1$d sur %2$d terminé, demain %3$s</string>
+    <string name="day_done_line_no_time">Jour %1$d sur %2$d terminé</string>
     <string name="rider_pace_switch">Utiliser mon propre rythme</string>
     <string name="rider_pace_help">RidePlan compare tes sorties enregistrées au temps de la carte sur les mêmes routes et, quand il en a assez, adapte à toi les temps de conduite, les heures d’arrivée et la longueur des étapes. Cela reste sur ton téléphone et n’est envoyé nulle part. Désactive pour utiliser le temps de la carte.</string>
     <string name="settings_syn_rider_pace">rythme, vitesse, plus lent, plus rapide, temps, arrivée, ETA, étapes</string>
