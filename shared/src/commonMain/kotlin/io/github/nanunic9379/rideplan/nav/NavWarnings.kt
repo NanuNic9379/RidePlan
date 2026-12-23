@@ -8,17 +8,25 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.nanunic9379.rideplan.nav.hints.Hint
+import io.github.nanunic9379.rideplan.nav.hints.HintArbiter
+import io.github.nanunic9379.rideplan.nav.hints.HintPriority
+import io.github.nanunic9379.rideplan.nav.hints.HintState
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.nav_warnings_more
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -30,24 +38,26 @@ import org.jetbrains.compose.resources.stringResource
  * one, and the rider cannot cycle them away. (The crash alarm is a full-screen dialog over
  * everything and never part of this list.)
  */
-enum class NavWarning(val safety: Boolean) {
-    SPEED_CAMERA(true),
-    AVERAGE_SPEED(true),
-    LOW_RANGE(true),
-    ZTL(false),
+enum class NavWarning(val priority: HintPriority) {
+    SPEED_CAMERA(HintPriority.CRITICAL),
+    AVERAGE_SPEED(HintPriority.CRITICAL),
+    LOW_RANGE(HintPriority.SAFETY),
+    ZTL(HintPriority.TRIP),
 
     /** A reported road condition ahead (#735): below the cameras, above the group and break warnings. */
-    ROAD_CONDITION(false),
-    FRIEND(false),
-    DETOUR(false),
-    BREAK(false),
-    SUNSET(false),
+    ROAD_CONDITION(HintPriority.TRIP),
+    FRIEND(HintPriority.TRIP),
+    DETOUR(HintPriority.TRIP),
+    BREAK(HintPriority.TRIP),
+    SUNSET(HintPriority.TRIP),
 
     /** The cold or ice point of the forecast is within 25 km ahead (#231). */
-    COLD(false),
-    SHARE_STOPPED(false),
-    /** The next cheap fill-up (#743): information, never urgent, the last to be shown. */
-    CHEAP_FUEL(false),
+    COLD(HintPriority.TRIP),
+    SHARE_STOPPED(HintPriority.TRIP),
+    /** The next cheap fill-up (#743): information, never urgent, the last to be shown, only while stopped or slow. */
+    CHEAP_FUEL(HintPriority.INFO);
+
+    val safety: Boolean get() = priority <= HintPriority.SAFETY
 }
 
 /** Which of several warnings is on screen: one at a time, the most urgent first. */
@@ -73,29 +83,36 @@ object NavWarningPriority {
     fun canCycle(active: Set<NavWarning>): Boolean = active.size > 1 && !ordered(active).first().safety
 }
 
-/** The warnings on screen right now; the banners report in, one is shown. */
+/**
+ * The warnings on screen right now; the banners report in, [HintArbiter] decides which one is shown.
+ * [motion] is the bike's state: information hints wait while it is moving.
+ */
 @Stable
 class NavWarnings {
-    private val counts = mutableStateMapOf<NavWarning, Int>()
+    private val counts = mutableStateMapOf<Hint, Int>()
     private var cycle by mutableIntStateOf(0)
+    var motion by mutableStateOf(RideMotion.STOPPED)
 
-    val active: Set<NavWarning> get() = counts.filterValues { it > 0 }.keys
-    val shown: NavWarning? get() = NavWarningPriority.pick(active, cycle)
-    val hidden: Int get() = NavWarningPriority.hidden(active)
-    val canCycle: Boolean get() = NavWarningPriority.canCycle(active)
+    val state: HintState get() = HintArbiter.arbitrate(counts.filterValues { it > 0 }.keys, motion, cycle)
+    val active: Set<NavWarning> get() = counts.filterValues { it > 0 }.keys.mapTo(HashSet()) { it.kind }
+    val shown: NavWarning? get() = state.shown?.kind
+    val hidden: Int get() = state.more
+    val canCycle: Boolean get() = state.canCycle
 
-    internal fun report(w: NavWarning) {
-        counts[w] = (counts[w] ?: 0) + 1
-        if (counts[w] == 1) cycle = 0
+    internal fun report(w: NavWarning, id: String = w.name) {
+        val h = Hint(id, w)
+        counts[h] = (counts[h] ?: 0) + 1
+        if (counts[h] == 1) cycle = 0
     }
 
-    internal fun clear(w: NavWarning) {
-        val n = (counts[w] ?: 0) - 1
+    internal fun clear(w: NavWarning, id: String = w.name) {
+        val h = Hint(id, w)
+        val n = (counts[h] ?: 0) - 1
         if (n <= 0) {
-            counts.remove(w)
+            counts.remove(h)
             cycle = 0
         } else {
-            counts[w] = n
+            counts[h] = n
         }
     }
 
@@ -106,19 +123,42 @@ class NavWarnings {
 
 val LocalNavWarnings = compositionLocalOf<NavWarnings?> { null }
 
-/** Wraps a banner's card: it reports itself and is drawn only when it is the warning to show. */
+/**
+ * Wraps a banner's card: it reports itself ([id]: what it is about, stable across re-routes) and is
+ * drawn only when it is the warning to show. [voice] is spoken once the card is the one on screen
+ * (or is CRITICAL), never while another card hides it; [draw] false keeps the entry in the arbiter
+ * without drawing it here (the Ride Display draws that card itself).
+ */
 @Composable
-fun NavWarningSlot(kind: NavWarning, content: @Composable () -> Unit) {
+fun NavWarningSlot(
+    kind: NavWarning,
+    id: String = kind.name,
+    voice: (suspend () -> Unit)? = null,
+    draw: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     val warnings = LocalNavWarnings.current
+    val say by rememberUpdatedState(voice)
     if (warnings == null) {
-        content()
+        LaunchedEffect(Unit) { say?.invoke() }
+        if (draw) content()
         return
     }
-    DisposableEffect(warnings, kind) {
-        warnings.report(kind)
-        onDispose { warnings.clear(kind) }
+    DisposableEffect(warnings, kind, id) {
+        warnings.report(kind, id)
+        onDispose { warnings.clear(kind, id) }
     }
-    if (warnings.shown == kind) content()
+    val state = warnings.state
+    val mine = Hint(id, kind)
+    val speak = state.mayVoice(mine)
+    var spoken by remember(id) { mutableStateOf(false) }
+    LaunchedEffect(speak) {
+        if (speak && !spoken) {
+            spoken = true
+            say?.invoke()
+        }
+    }
+    if (draw && state.shown == mine) content()
 }
 
 /** "+2": more warnings wait; a tap shows the next one (not while a safety warning is up). */

@@ -72,9 +72,9 @@ internal fun ColdBanner(
     val title = stringResource(if (hint.ice) Res.string.nav_cold_ice_title else Res.string.nav_cold_title)
     val line = coldLine(ride, hint)
     val say = stringResource(Res.string.nav_cold_say, title, line)
-    // Once per ride: the key lives in the session, so adding a fuel stop does not say it again.
-    LaunchedEffect(Unit) { session.voice.say(say, VoiceKind.COLD, key = "cold") }
-    NavWarningSlot(NavWarning.COLD) { ColdHintCard(title, line, Modifier.padding(top = 6.dp)) }
+    // Spoken only while this card is the one on screen; once per ride: the key lives in the session,
+    // so adding a fuel stop does not say it again.
+    NavWarningSlot(NavWarning.COLD, id = "cold:${hint.stop}", voice = { session.voice.say(say, VoiceKind.COLD, key = "cold") }) { ColdHintCard(title, line, Modifier.padding(top = 6.dp)) }
 }
 
 @Composable

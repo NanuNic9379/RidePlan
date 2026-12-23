@@ -55,10 +55,10 @@ internal fun SunsetBanner(session: NavigationSession, finish: LatLon?, enabled: 
     val at = sunset ?: return
     val offset = localUtcOffsetMinutes(at)
     val text = stringResource(Res.string.nav_sunset, StopPlan.timeText(SunsetWatch.clockMinutes(at, offset), is24HourClock()))
-    // The voice speaks once per destination, whatever the ETA does around the sunset afterwards.
-    LaunchedEffect(Unit) { session.voice.say(text, VoiceKind.SUNSET, key = "sunset:${destination.lat},${destination.lon}") }
+    // The voice speaks once per destination (and only while this card is on screen), whatever the ETA does afterwards.
+    val key = "sunset:${destination.lat},${destination.lon}"
     val scheme = MaterialTheme.colorScheme
-    NavWarningSlot(NavWarning.SUNSET) {
+    NavWarningSlot(NavWarning.SUNSET, id = key, voice = { session.voice.say(text, VoiceKind.SUNSET, key = key) }) {
         Surface(color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.padding(top = 6.dp)) {
             Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(AppIcons.Moon, contentDescription = null, modifier = Modifier.size(20.dp))
