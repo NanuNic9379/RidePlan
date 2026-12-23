@@ -163,20 +163,17 @@ object WidgetSummaries {
 
     private fun bikeName(bike: Bike): String? = bike.name.trim().takeIf { it.isNotEmpty() }?.take(MAX_NAME)
 
-    /** The usable share of the range on a full tank (#109): the same cautious 85% as navigation. */
-    private fun safeRange(bike: Bike): Int? = bike.rangeKm?.let { (it * FuelRange.USABLE).roundToInt() }
+    /** The usable share of the range on a full tank (#109): the one figure of [FuelRange.usableKm], shared with the sheet and navigation. */
+    private fun safeRange(bike: Bike): Int? = FuelRange.usableKm(bike)?.roundToInt()
 
     /** The planned ride with the nearest day from today on, with the fuel and cost it needs (#405, #436). */
     private fun nextRide(data: ProfileData, today: Int, prices: PriceBook): WidgetNextRide? {
         val ride = data.rides.filter { (it.date ?: Int.MIN_VALUE) >= today }.minByOrNull { it.date!! } ?: return null
         val bike = data.bikeFor(ride)
-        val perKmLitre = bike?.kmPerLitre.takeIf { bike?.engine != Engine.ELECTRIC }
         // The typed price wins; else the average of the countries crossed, from the prices on the phone.
         val typed = data.settings.fuelPricePerLitre
-        val average = if (typed == null && perKmLitre != null) {
-            runCatching { PriceBooks.rideFuelPrice(prices, Countries.kmByCountry(ride.shape)) }.getOrNull()
-        } else null
-        val estimate = FuelEstimate.of(ride.km, perKmLitre, PriceBooks.pricePerLitre(typed, average))
+        val average = PriceBooks.averageFor(typed, prices) { Countries.kmByCountry(ride.shape) }
+        val estimate = FuelEstimate.forBike(ride.km, bike, typed, average)
         return WidgetNextRide(ride.id, ride.km, ride.date!!, safeName(ride, data), estimate?.litres, estimate?.cost)
     }
 
@@ -297,7 +294,7 @@ object WidgetValues {
                 when {
                     ride == null -> WidgetValue.Empty(WidgetEmpty.NO_NEXT_RIDE)
                     range == null -> WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
-                    else -> WidgetValue.RefuelStop(ride.km > range)
+                    else -> WidgetValue.RefuelStop(ride.km > range.toDouble())
                 }
             }
             WidgetSlot.KM_SINCE_REFUEL -> when {
