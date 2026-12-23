@@ -1198,6 +1198,12 @@ private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform
                 onChecked = { v -> store.editSettings { copy(groupsOn = v) } },
             )
             SettingDivider()
+            SettingRow(
+                SettingEntries.MemberDetails,
+                checked = s.memberDetails,
+                onChecked = { v -> store.editSettings { copy(memberDetails = v) } },
+            )
+            SettingDivider()
         }
         // Renewing the link of a group the rider organises: off by default; the prompt after a ride is a second switch.
         if (platform?.nostr != null) {

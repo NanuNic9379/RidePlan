@@ -587,6 +587,7 @@ fun App(
                         riderSpeeds = settings?.riderSpeeds ?: true,
                         onRiderSpeeds = { v -> store?.update { it.copy(settings = it.settings.copy(riderSpeeds = v)) } },
                         groupDetours = settings?.groupDetours ?: true,
+                        memberDetails = settings?.memberDetails != false,
                         onGroupDetours = { v -> store?.update { it.copy(settings = it.settings.copy(groupDetours = v)) } },
                         groupWarnings = io.github.nanunic9379.rideplan.live.GroupWarningPrefs(
                             shown = settings?.groupWarnings ?: true,
@@ -750,6 +751,7 @@ private fun MapScreen(
     var selectedCamera by remember { mutableStateOf<SpeedCamera?>(null) }
     // A fuel, charger, viewpoint or camera pin tapped on the map (#401).
     var selectedPin by remember { mutableStateOf<MapPin?>(null) }
+    var selectedMember by remember { mutableStateOf<String?>(null) }
     // "Take me there" waits for the road to the pin, then starts navigating (#401).
     var pendingPinName by remember { mutableStateOf<String?>(null) }
     // Every mapped ZTL, ride or not (#287), and the one tapped.
@@ -955,7 +957,10 @@ private fun MapScreen(
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
         if (friends != null || groupMembers.isNotEmpty()) {
-            io.github.nanunic9379.rideplan.live.FriendMarkerLayers(friends?.friends.orEmpty() + groupMembers.map { it.view }, detailed = friends != null)
+            io.github.nanunic9379.rideplan.live.FriendMarkerLayers(
+                friends?.friends.orEmpty() + groupMembers.map { it.view }, detailed = friends != null,
+                onTap = if (store?.data?.settings?.memberDetails != false) ({ id -> selectedMember = id }) else null,
+            )
         }
         store?.data?.visiblePhotoSpots()?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it, photoSpotPhotos, store.data.settings.photoSpotLinkedImages) }
         // Saved places as fixed pins with the icon the rider chose (#501), on the Explore map only.
@@ -1808,6 +1813,28 @@ private fun MapScreen(
                 }
             },
             dismissButton = { androidx.compose.material3.TextButton(onClick = { selectedPin = null }) { Text(stringResource(Res.string.stop_edit_done)) } },
+        )
+    }
+    // The card of a member tapped on the map (#863): who, how fresh, how far, "Go there" and "Open group". It sends nothing.
+    val memberViews = friends?.friends.orEmpty() + groupMembers.map { it.view }
+    val groupNames = rideGroups?.all().orEmpty().associate { it.groupId to io.github.nanunic9379.rideplan.live.groupTitle(it) }
+    val memberInfo = io.github.nanunic9379.rideplan.live.MemberCard.find(selectedMember, memberViews) { v ->
+        val gid = groupMembers.firstOrNull { it.view.id == v.id }?.groupId ?: rideGroupId.takeIf { friends?.friends?.any { f -> f.id == v.id } == true }
+        gid?.takeIf { groupsOn && rideGroups != null }?.let { id -> id to groupNames[id] }
+    }
+    if (memberInfo != null && store?.data?.settings?.memberDetails != false) {
+        val here = me ?: lastKnownPosition()
+        val target = io.github.nanunic9379.rideplan.live.MemberCard.routeTarget(memberInfo.view)
+        io.github.nanunic9379.rideplan.live.MemberCardSheet(
+            info = memberInfo,
+            onGoThere = if (here != null && routeActions != null && navigation != null && rides.plan == null && rides.ride == null) ({
+                selectedMember = null
+                pendingPinName = memberInfo.view.nickname
+                rides.startPlan(here)
+                replan { it.withTap(target) }
+            }) else null,
+            onOpenGroup = memberInfo.groupId?.let { id -> { selectedMember = null; rides.tab(Page.YOU); rides.open(Dest.GroupDetail(id)) } },
+            onDismiss = { selectedMember = null },
         )
     }
     selectedPhotoSpot?.let { spot ->

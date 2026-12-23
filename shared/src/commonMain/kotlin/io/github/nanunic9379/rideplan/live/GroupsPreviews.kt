@@ -202,3 +202,18 @@ fun LiveShareIndicatorPreview(expanded: Boolean, state: ShareLiveState = ShareLi
         }
     }
 }
+
+/** The card of a member tapped on the map (#863): exact position with both buttons, or only the area. */
+@Composable
+fun MemberCardPreview(area: Boolean) {
+    val view = FriendView(
+        id = "$CrewId:a1", nickname = "Marco Rossi", point = io.github.nanunic9379.rideplan.ride.LatLon(45.46, 9.19),
+        speedKmh = null, stopped = false, ageMs = if (area) 120_000L else 20_000L, stale = false,
+        straightM = 1_200.0, gapM = null, approximate = area, colorSeed = CrewId,
+    )
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = Radius.Sheet) {
+        Column(Modifier.padding(top = 16.dp)) {
+            MemberCardContent(MemberCardInfo(view, CrewId, "Sunday Crew"), onGoThere = {}, onOpenGroup = {}, onClose = {})
+        }
+    }
+}
