@@ -752,10 +752,11 @@ private fun MapScreen(
     // without a range every station stays, gated by zoom.
     val cheapBike = store?.data?.bikeFor(ride)
     val cheapWindows = remember(cheapPricing, cheapBike) {
-        val usable = io.github.nanunic9379.rideplan.route.FuelRange.fuelKm(cheapBike)?.let { io.github.nanunic9379.rideplan.route.FuelRange.usableKm(cheapBike) }
-        val left = io.github.nanunic9379.rideplan.route.FuelRange.startLeft(cheapBike)
-        if (cheapPricing == null || usable == null || left == null) null
-        else io.github.nanunic9379.rideplan.route.FuelReservePoints.windows(cheapPricing.priced, ride?.lengthKm ?: 0.0, left, usable)
+        val fm = io.github.nanunic9379.rideplan.route.FuelModel
+        val leg = fm.fullLegKm(cheapBike)
+        val first = fm.firstLegKm(cheapBike)
+        if (cheapPricing == null || leg == null || first == null) null
+        else io.github.nanunic9379.rideplan.route.FuelReservePoints.windows(cheapPricing.priced, ride?.lengthKm ?: 0.0, first, leg)
     }
     val cheapJson = remember(cheapPricing, cheapComma, cheapWindows) {
         val rp = io.github.nanunic9379.rideplan.route.FuelReservePoints
