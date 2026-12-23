@@ -58,6 +58,7 @@ import io.github.nanunic9379.rideplan.resources.update_switch_beta_confirm
 import io.github.nanunic9379.rideplan.resources.update_switch_beta_stay
 import io.github.nanunic9379.rideplan.resources.update_switch_beta_text
 import io.github.nanunic9379.rideplan.resources.update_switch_beta_title
+import io.github.nanunic9379.rideplan.resources.update_beta_switch_title
 import io.github.nanunic9379.rideplan.resources.update_switch_stable_confirm
 import io.github.nanunic9379.rideplan.resources.update_switch_stable_stay
 import io.github.nanunic9379.rideplan.resources.update_switch_stable_text
@@ -173,8 +174,19 @@ fun UpdatesSection(
             facts = if (backgroundAvailable) {
                 listOfNotNull(stringResource(Res.string.update_background_text), stringResource(Res.string.update_background_beta))
             } else emptyList(),
-            options = if (backgroundAvailable) {
-                { SettingOptionSwitch(stringResource(Res.string.update_background_title), background, onChange = onBackground) }
+            // Until the channels are on, Beta is one switch in this sheet: off follows the Release
+            // marked "latest", on follows every build, pre-releases included, installed like any update.
+            options = if (backgroundAvailable || !UpdateChannels.ENABLED) {
+                {
+                    if (backgroundAvailable) SettingOptionSwitch(stringResource(Res.string.update_background_title), background, onChange = onBackground)
+                    if (!UpdateChannels.ENABLED) {
+                        SettingOptionSwitch(
+                            stringResource(Res.string.update_beta_switch_title),
+                            channel == UpdateChannel.BETA,
+                            description = stringResource(Res.string.update_channel_beta_text),
+                        ) { on -> pick(if (on) UpdateChannel.BETA else UpdateChannel.STABLE) }
+                    }
+                }
             } else null,
         )
     }

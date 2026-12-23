@@ -3535,4 +3535,5 @@
         <item quantity="other">Prix : la moins chère des %1$d stations de %2$s à %3$s, avant le point de réserve.</item>
     </plurals>
     <string name="ride_plan_go_day">Aller au jour %1$d</string>
+    <string name="update_beta_switch_title">Mises à jour bêta</string>
 </resources>

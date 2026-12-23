@@ -3517,4 +3517,5 @@
         <item quantity="other">Price: the cheapest of the %1$d stations from %2$s to %3$s, before the reserve point.</item>
     </plurals>
     <string name="ride_plan_go_day">Go day %1$d</string>
+    <string name="update_beta_switch_title">Beta updates</string>
 </resources>

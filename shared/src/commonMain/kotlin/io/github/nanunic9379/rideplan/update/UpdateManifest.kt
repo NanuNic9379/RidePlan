@@ -55,11 +55,18 @@ object UpdateManifest {
      * The Stable check: the manifest of the latest non-pre-release. A manifest that says "beta", or
      * has a beta tag and no channel (the old betas were "latest" before the first promotion), is
      * not a Stable version. A manifest without any version number throws: the check failed.
+     * While the channels are off ([channelsEnabled] false) every build is the Release marked
+     * "latest" and everyone follows it, so its channel is not looked at.
      */
-    fun evaluateStable(text: String, installedVersionCode: Int, supportedAbis: List<String>): UpdateOutcome {
+    fun evaluateStable(
+        text: String,
+        installedVersionCode: Int,
+        supportedAbis: List<String>,
+        channelsEnabled: Boolean = UpdateChannels.ENABLED,
+    ): UpdateOutcome {
         val json = Json.parseToJsonElement(text).jsonObject
         val tag = json.getValue("tag_name").jsonPrimitive.content
-        if (channelOf(json, tag) != UpdateChannel.STABLE) return UpdateOutcome.NoStableYet
+        if (channelsEnabled && channelOf(json, tag) != UpdateChannel.STABLE) return UpdateOutcome.NoStableYet
         val code = versionCodeOf(json, tag) ?: throw IllegalArgumentException("Update manifest has no version_code")
         if (code < installedVersionCode) return UpdateOutcome.WaitingForStable
         if (code == installedVersionCode) return UpdateOutcome.UpToDate
