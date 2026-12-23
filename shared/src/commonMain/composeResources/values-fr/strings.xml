@@ -973,6 +973,10 @@
     <string name="now_playing_controls_hide">Masquer jusqu’au titre suivant</string>
     <string name="now_playing_controls_show">Afficher les commandes multimédias</string>
     <string name="now_playing_controls_reduce">Replier les commandes multimédias</string>
+    <string name="now_playing_move_next">Déplacer vers la place suivante</string>
+    <string name="now_playing_move_stop_first">Arrêtez-vous pour déplacer la bulle de musique</string>
+    <string name="now_playing_position_reset">Réinitialiser la position de la bulle de musique</string>
+    <string name="now_playing_position_reset_done">La bulle de musique est revenue à sa place par défaut</string>
     <string name="nav_camera">Radar dans %1$s</string>
     <string name="nav_warnings_more">%1$d avertissements de plus : touchez pour voir le suivant</string>
     <string name="nav_say_camera">Radar devant</string>
@@ -3518,6 +3522,7 @@
     <string name="ride_plan_display_line">%1$s · %2$s €/l · étape prévue</string>
     <string name="ride_plan_voice">Plein prévu dans %1$s.</string>
     <string name="whats_new_886_ride_plan">Plan du trajet : quand un trajet est long pour une journée ou dépasse l’autonomie de votre moto, une carte de l’aperçu le dit et suggère les jours et les pleins, chacun avec sa raison (la station la moins chère avant le point de réserve). La carte n’affiche plus un prix sur chaque station, seulement les étapes prévues, marquées A, B, C, et les fins de journée. Ajoutez-les au trajet en un geste, avec un seul retour en arrière, changez de station ou retirez une étape. La navigation utilise l’étape prévue pour l’alerte carburant et la voix. Interrupteurs dans Réglages, Planification.</string>
+    <string name="whats_new_888_music_bubble">Déplacez la bulle de musique où vous voulez. Elle s’ouvre en une barre fine.</string>
     <plurals name="ride_plan_fuel_body">
         <item quantity="one">Votre moto fait environ %1$s avant la réserve. Suggestion : %2$d plein.</item>
         <item quantity="other">Votre moto fait environ %1$s avant la réserve. Suggestion : %2$d pleins.</item>

@@ -31,6 +31,8 @@ import io.github.nanunic9379.rideplan.nav.NowPlayingInfo
 import io.github.nanunic9379.rideplan.nav.PlacedManeuver
 import io.github.nanunic9379.rideplan.nav.RideDisplayLayer
 import io.github.nanunic9379.rideplan.nav.RideMusicBubble
+import io.github.nanunic9379.rideplan.nav.RideZones
+import io.github.nanunic9379.rideplan.nav.rideZone
 import io.github.nanunic9379.rideplan.nav.StopMark
 import io.github.nanunic9379.rideplan.nav.TurnBanner
 import io.github.nanunic9379.rideplan.ride.LatLon
@@ -73,24 +75,32 @@ abstract class RideDisplayLandscapeCases {
         val stop = StopMark(1, Stop("Bar Alpina", LatLon(45.1, 9.0)), 8000.0, arrival = true, finish = false)
         val nav = NavInput(update = update, fixAgeMs = 0L, nextStop = stop, nextStopSeconds = 420.0, pauseMinutes = 0, rangeLeftKm = 140.0, paused = false)
         val snapshot = CockpitSnapshotProvider.build(CockpitInput(10_000L, nav))
+        var open by mutableStateOf(false)
         composeRule.setContent {
             RidePlanTheme(dark = true) {
+                val zones = remember { RideZones() }
                 Box(Modifier.fillMaxSize().background(Color(0xFF111111))) {
                     var bannerPx by remember { mutableStateOf(0) }
                     val bannerBottom = with(LocalDensity.current) { bannerPx.toDp() }
-                    Box(Modifier.fillMaxWidth().padding(8.dp).onSizeChanged { bannerPx = it.height }) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma", compact = true) }
+                    Box(Modifier.fillMaxWidth().padding(8.dp).onSizeChanged { bannerPx = it.height }.rideZone(zones, "banner")) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma", compact = true) }
                     Box(Modifier.fillMaxSize().padding(8.dp)) {
-                        RideMusicBubble(
-                            NowPlayingInfo("Song", "Artist", isPlaying = true), spin = false, onToggle = {}, onNext = {}, onHide = {},
-                            modifier = Modifier.align(Alignment.TopStart).offset(x = 168.dp, y = bannerBottom + 4.dp),
-                        )
-                        RideDisplayLayer(snapshot, RideDisplayProfile.TOURING, landscape = true, gpsLost = false, height = 395.dp, onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, onReport = {}, topInset = bannerBottom)
+                        androidx.compose.runtime.key(open) {
+                            RideMusicBubble(
+                                NowPlayingInfo("Heart of Gold", "Neil Young", isPlaying = true), spin = false, onToggle = {}, onNext = {}, onHide = {},
+                                zones = zones, initiallyOpen = open,
+                            )
+                        }
+                        RideDisplayLayer(snapshot, RideDisplayProfile.TOURING, landscape = true, gpsLost = false, height = 395.dp, onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, onReport = {}, topInset = bannerBottom, zones = zones)
                     }
                 }
             }
         }
         composeRule.waitForIdle()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/ride-display-landscape-$lang.png", RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f)))
+        // The open bar, 340 dp wide in landscape (#836).
+        open = true
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/ride-display-landscape-music-bar-$lang.png", RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f)))
     }
 }
 

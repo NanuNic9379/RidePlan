@@ -973,6 +973,10 @@
     <string name="now_playing_controls_hide">Hide until the next track</string>
     <string name="now_playing_controls_show">Show media controls</string>
     <string name="now_playing_controls_reduce">Fold media controls</string>
+    <string name="now_playing_move_next">Move to next spot</string>
+    <string name="now_playing_move_stop_first">Stop to move the music bubble</string>
+    <string name="now_playing_position_reset">Reset music bubble position</string>
+    <string name="now_playing_position_reset_done">Music bubble is back at its default spot</string>
     <string name="nav_camera">Speed camera in %1$s</string>
     <string name="nav_warnings_more">%1$d more warnings: tap to see the next</string>
     <string name="nav_say_camera">Speed camera ahead</string>
@@ -3500,6 +3504,7 @@
     <string name="ride_plan_display_line">%1$s · %2$s €/l · planned stop</string>
     <string name="ride_plan_voice">Planned fuel stop in %1$s.</string>
     <string name="whats_new_886_ride_plan">Ride plan: when a ride is long for one day or longer than your bike’s range, one card on the route preview says so and suggests the days and the fuel stops, each with its reason (the cheapest station before the reserve point). The map no longer shows a price on every station, only the planned stops, marked A, B, C, and the day ends. Add them to the ride in one tap, with one undo, change a station or remove a stop. Navigation uses the planned stop for the fuel hint and the voice. Switches in Settings, Planning.</string>
+    <string name="whats_new_888_music_bubble">Move the music bubble where you want it. It opens into a slim bar.</string>
     <plurals name="ride_plan_fuel_body">
         <item quantity="one">Your bike does about %1$s before the reserve. Suggested: %2$d fuel stop.</item>
         <item quantity="other">Your bike does about %1$s before the reserve. Suggested: %2$d fuel stops.</item>
