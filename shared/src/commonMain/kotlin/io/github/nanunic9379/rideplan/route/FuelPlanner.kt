@@ -68,7 +68,7 @@ object FuelPlanner {
         // The tank levels worth trying after buying at stop j: full, or exactly what reaches
         // another stop (or the finish) with nothing left. Any cheaper plan is made of these.
         val fills = Array(n) { j ->
-            val out = sortedSetOf<Double>()
+            val out = mutableSetOf<Double>()
             out += safeRangeKm
             val off = st[j].station.offKm
             for (k in j + 1 until n) {
@@ -77,7 +77,7 @@ object FuelPlanner {
             }
             val toFinish = off + (totalKm - st[j].km)
             if (toFinish <= safeRangeKm + EPS) out += toFinish.coerceAtMost(safeRangeKm)
-            out.filter { it > off }.toDoubleArray()
+            out.filter { it > off }.sorted().toDoubleArray()
         }
         // best[j][l]: the least cost (with the small nuisance of each stop) with the tank at fills[j][l] after buying at stop j.
         val best = Array(n) { DoubleArray(fills[it].size) { Double.POSITIVE_INFINITY } }
