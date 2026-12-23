@@ -269,6 +269,7 @@ jobs:
       # Fails before publishing if the area breaks a Release limit (2 GiB per file, 1000 files).
       - name: Grid cells
         run: |
+          # shellcheck disable=SC2012  (ls only lists the log and sorts toolchain directories: names are plain)
           python3 data/build_report.py mark report cells
           # Outline of the extract (#60): packs that do not meet it (ferry ends) are not published.
           # Without it (download failed) the bbox of the area is used instead.
@@ -299,7 +300,7 @@ jobs:
           python3 data/routing_releases.py publish "$RELEASE" "${{ matrix.area }}" \
             out/*.zip out/*.tsv notes/road-notes.json places/places.tsv.gz out/cells.json \
             --target="${{ github.sha }}"
-          python3 data/build_report.py mark report done
+          python3 data/build_report.py mark report "done"
       # Also when a step failed or timed out: the report then shows how far the build went.
       - name: Build report
         if: always()

@@ -161,6 +161,7 @@ jobs:
           du -sh data-build/tiles data-build/tiles/*
       - name: Grid cells
         run: |
+          # shellcheck disable=SC2012  (ls only lists the log and sorts toolchain directories: names are plain)
           # Outline of the extract (#60): packs that do not meet it (ferry ends) are not published.
           # Without it (download failed) the bbox of routing-data.json is used instead.
           outline=""

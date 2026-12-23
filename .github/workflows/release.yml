@@ -85,6 +85,7 @@ jobs:
           # Optional override; otherwise the fingerprint published in SECURITY.md is the pin.
           RELEASE_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
         run: |
+          # shellcheck disable=SC2012  (ls only lists the log and sorts toolchain directories: names are plain)
           expected="${RELEASE_CERT_SHA256:-$(grep -m1 -E '^SHA-256: ' SECURITY.md | sed 's/^SHA-256: //')}"
           expected=$(echo "$expected" | tr -d ': \r' | tr 'A-F' 'a-f')
           if ! echo "$expected" | grep -qE '^[0-9a-f]{64}$'; then
