@@ -140,7 +140,7 @@ partial and unchecked results, which rides are checked), `route/OffroadRulesTest
 
 1. Prefer is a preference only: there is no "Adventure" riding mode tile yet (`ComingMode.DIRT`
    stays "coming"). Turn it into a mode that sets Curvy + Prefer?
-2. The fallback lowers Max to More only once. Should it also try Some, or warn instead of
+2. The fallback goes Max, then Lots, then More. Should it also try Normal, or warn instead of
    changing the route?
 3. Track check: should "Recompute on roads" be offered right from the warning (turning the track
    into stops), or is the warning enough?

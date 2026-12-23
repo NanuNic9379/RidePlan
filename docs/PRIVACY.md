@@ -20,8 +20,9 @@ as with any web page, the phone's IP address and the time of the request.
 | You import a Google Maps link | Google (`maps.app.goo.gl`, `google.com`) | The link you pasted or shared |
 | You navigate: the map ahead of you is fetched for use without signal | OpenFreeMap (`tiles.openfreemap.org`) | The map tiles along the ride |
 | You download the road data of an area (roads, fuel stations, road notes) | GitHub (Releases of this repository; the list of areas from `raw.githubusercontent.com`, the `routing-index-data` branch, `areas.json`) | The file name of the area; the list of areas is the same public file for everyone |
-| Fuel prices and toll rates update (on by default, at most once a day, only on Wi-Fi when "road data only on Wi-Fi" is on; Settings > "Update fuel prices and toll rates" turns it off) | GitHub (`raw.githubusercontent.com`, the `prices-data` branch of this repository, `prices.json`; for the cheapest fuel stops also `stations/it/index.json` and the price tiles `stations/it/<lat>_<lon>.json`) | Nothing: a plain download of the same public files for everyone, with no identifier, location or ride. The app chooses on the phone which 1-degree tiles a route crosses; the server only sees the name of a tile, like any file request |
-| You tap "Get forecast" on a ride sheet (Settings > "Weather along the ride" hides it) | Open-Meteo (`api.open-meteo.com`) | The ride's stops rounded to a grid (start and finish to 0.1 degrees, about 11 km; stops in between to 0.05 degrees, about 5 km; a stop inside a private zone is not sent, so the start area is not revealed), the days the ride covers and the list of weather values asked: no ride name, no route, no identifier. Open-Meteo keeps web server logs, which may include these coordinates, for up to 90 days |
+| Fuel prices and toll rates update (on by default, at most once a day, only on Wi-Fi when "road data only on Wi-Fi" is on; Settings > "Update fuel prices and toll rates" turns it off) | GitHub (`raw.githubusercontent.com`, the `prices-data` branch of this repository, `prices.json`; for the cheapest fuel stops also `stations/it/index.json` and `stations/fr/index.json` and the price tiles `stations/it/<lat>_<lon>.json` and `stations/fr/<lat>_<lon>.json`, Italy and France) | Nothing: a plain download of the same public files for everyone, with no identifier, location or ride. The app chooses on the phone which 1-degree tiles a route crosses; the server only sees the name of a tile, like any file request |
+| You open a ride that has a day: the forecast loads by itself on the ride sheet, with a Retry button if it fails (Settings > "Weather along the ride" turns it off) | Open-Meteo (`api.open-meteo.com`) | The ride's stops rounded to a grid (start and finish to 0.1 degrees, about 11 km; stops in between to 0.05 degrees, about 5 km; a stop inside a private zone is not sent, so the start area is not revealed), the days the ride covers and the list of weather values asked: no ride name, no route, no identifier. Open-Meteo keeps web server logs, which may include these coordinates, for up to 90 days |
+| You tap Download for an offline voice model in the voice settings (voice commands are off by default) | Vosk models server (`alphacephei.com`, `/vosk/models/`) | The file name of the model of your language: a plain download of a public file, with no identifier, location or audio. The app checks its size and SHA-256 |
 | You add a circuit in Track mode (off by default) | Overpass API (`overpass-api.de`, OpenStreetMap data) | Once per circuit, the place where you set its start/finish line rounded to 0.001 degrees (about 100 m), to check that OpenStreetMap has a race track there: no name, no ride, no identifier. Sessions and lap times stay on the phone and are never sent |
 | You open the sheet of a viewpoint or photo spot (the sheet's "Load details and photo online" switch turns it off) | Overpass API (`overpass-api.de`, or its mirror `maps.mail.ru` when the main server is busy, then the OpenStreetMap API `api.openstreetmap.org` as a last resort); for the photo, Wikidata (`www.wikidata.org`) and Wikimedia Commons (`commons.wikimedia.org`, `upload.wikimedia.org`) | The position of the spot (not yours), rounded to about a metre, then the name of the Wikidata item or Commons file it links to. Nothing is fetched until you open the sheet |
 | Update check (GitHub version only; foreground checks are automatic when enabled, background checks are optional and run about every 12 hours) | GitHub (`api.github.com`) | No data beyond the request for the latest version; GitHub sees the phone's IP address and request time |
@@ -187,7 +188,7 @@ are often your home or garage, so before anything leaves the phone the app can b
   and the PDF of the ride report (track, planned road, curve markers and curve coordinates; a curve
   that touches a zone is left out and the start or finish marker is not drawn when it was cut), the
   road reports file (reports inside a zone are left out and their times are rounded to the day)
-  and the weather request (a stop inside a zone is not asked about). Track points inside a zone are dropped, a start or finish
+  and the weather request (a stop inside a private zone is not asked about). Track points inside a zone are dropped, a start or finish
   inside a zone is moved to the first point of the ride outside every zone and loses its name, and
   other stops inside a zone are removed. A ride calculated on the phone is then shared as the cut
   track, so whoever opens it does not recalculate the road from your door.
@@ -301,6 +302,26 @@ see which relays you talk to, and Tor does not hide what you publish, which is p
 
 ## GDPR
 
-RidePlan does not operate a server or collect the request metadata listed above. External services
-receive the data shown in the table and process it under their own privacy policies (OpenFreeMap,
-Google, GitHub, Open-Meteo). For questions open an issue or write via the Security tab of the repository.
+**Controller.** The controller is the RidePlan maintainer, reachable at the public project contact
+email [rideplan.app.assistance@gmail.com](mailto:rideplan.app.assistance@gmail.com). RidePlan holds
+no other personal data about you: it has no accounts and no server of its own.
+
+**Legal basis.** Consent and your own action: the app contacts a service only when you ask for it
+(or leave on a default listed in the table, which you can turn off in Settings), and optional features such as Nostr
+publishing, position sharing and voice commands are off until you switch them on.
+
+**Your rights.** You have the right of access, erasure, portability and objection. Your data is on
+your phone, so you exercise them there: you see it in the app, **Delete all data** in Settings
+erases the local data (rides, outings, profile, Nostr settings, kept raw data), the backup and GPX
+exports give you a portable copy, and each online feature can be switched off. For anything the
+app cannot do, write to the contact email above.
+
+**Deleting what you published.** **Delete all data** covers the data on the phone. What you
+published on Nostr is copied to relays run by others: RidePlan can send a deletion request
+(NIP-09), but relays are free to ignore it, so deletion there is best-effort only and cannot be
+guaranteed.
+
+External services receive the data shown in the table and process it under their own privacy
+policies (OpenFreeMap, Google, GitHub, Open-Meteo, Overpass, Wikimedia, Vosk). RidePlan does not
+operate a server or collect the request metadata listed above. For questions open an issue or write
+to the contact email above.

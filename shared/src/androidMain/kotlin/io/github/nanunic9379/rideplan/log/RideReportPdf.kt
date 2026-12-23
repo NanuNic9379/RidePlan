@@ -180,6 +180,13 @@ object RideReportPdf {
         }
         c.restore()
         legend(c, doc, top + h + 14f)
+        // The planned road is computed from OpenStreetMap data (ODbL): credit it when it is drawn.
+        // The ridden track is the rider's own GPS and needs no credit.
+        if (planned.size >= 2) {
+            val p = text(7.5f, MUTED)
+            val credit = "\u00A9 OpenStreetMap contributors"
+            c.drawText(credit, MARGIN + width - p.measureText(credit), PAGE_H - MARGIN - FOOTER_H + 12f, p)
+        }
     }
 
     private fun legend(c: Canvas, doc: RideReportDoc, top: Float) {

@@ -51,7 +51,7 @@ jobs:
         run: >-
           ./gradlew --console=plain --no-build-cache --no-configuration-cache
           :androidApp:assemble${{ matrix.flavor == 'github' && 'Github' || 'Fdroid' }}Release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apk-${{ matrix.flavor }}-${{ matrix.run }}
           path: androidApp/build/outputs/apk/${{ matrix.flavor }}/release/*.apk
@@ -67,7 +67,7 @@ jobs:
         flavor: [github, fdroid]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: apk-${{ matrix.flavor }}-*
           path: apks

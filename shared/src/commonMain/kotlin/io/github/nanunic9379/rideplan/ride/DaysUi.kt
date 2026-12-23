@@ -82,7 +82,8 @@ fun DaysSection(
     fallbackName: String,
     onChange: (Ride) -> Unit,
     share: ((List<Pair<String, String>>) -> Unit)?,
-    zones: List<PrivateZone>,
+    /** The private zones (#6): cut out of every shared day. */
+    zones: List<PrivateZone> = emptyList(),
 ) {
     if (ride.line.size < 2) return
     val cap = ride.dayCap?.takeIf { it.valid }
@@ -124,7 +125,7 @@ fun DaysSection(
                     onClick = {
                         scope.launch {
                             val names = days.associate { it.day to getString(Res.string.day_title, it.day) }
-                            share(StageExport.files(ride, days, zones, fallbackName) { names.getValue(it) })
+                            share(StageExport.files(ride, days, fallbackName, zones) { names.getValue(it) })
                         }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = Touch.Glove),
@@ -237,7 +238,7 @@ private fun DayRow(ride: Ride, day: Stage, fallbackName: String, share: ((List<P
         }
         if (share != null) {
             IconButton(
-                onClick = { share(StageExport.files(ride, listOf(day), zones, fallbackName) { dayName }) },
+                onClick = { share(StageExport.files(ride, listOf(day), fallbackName, zones) { dayName }) },
                 modifier = Modifier.size(Touch.Min),
             ) { Icon(AppIcons.Share, contentDescription = stringResource(Res.string.day_share, day.day)) }
         }

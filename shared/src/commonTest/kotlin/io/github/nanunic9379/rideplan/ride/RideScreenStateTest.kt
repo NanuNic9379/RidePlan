@@ -87,8 +87,10 @@ class RideScreenStateTest {
         assertTrue(s.onMap)
         assertTrue(s.stopsEdited, "the camera does not jump while tapping")
         assertFalse(s.askBeforeLeavingPlan(), "nothing tapped: leave at once")
+        assertFalse(s.hasPlanInProgress, "an empty plan is not work to protect")
         assertNull(s.finishPlan(), "no route without two points")
         s.plan = s.plan!!.withTap(LatLon(45.8, 9.1)).withTap(LatLon(46.0, 9.2)).withName("Lake")
+        assertTrue(s.hasPlanInProgress)
         assertTrue(s.askBeforeLeavingPlan())
         assertTrue(s.planLeaving)
         s.planLeaving = false

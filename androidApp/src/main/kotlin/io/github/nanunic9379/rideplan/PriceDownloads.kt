@@ -61,12 +61,7 @@ class PriceDownloads(
         val book = withContext(Dispatchers.IO) {
             val text = download()
             val parsed = PriceBooks.parse(text) ?: throw IOException("invalid prices file")
-            val tmp = File(file.parentFile, "$FILE.tmp")
-            tmp.writeText(text)
-            if (!tmp.renameTo(file)) {
-                file.delete()
-                if (!tmp.renameTo(file)) throw IOException("cannot keep the prices file")
-            }
+            io.github.nanunic9379.rideplan.profile.DurableFile(file).write(text)
             parsed
         }
         prefs.edit().putLong(KEY_OK, now).apply()

@@ -79,8 +79,11 @@ object RoadConditionExchange {
 
     // ---- Export ------------------------------------------------------------------------
 
-    /** The reports [options] select at [nowMs], oldest first, without those inside a private zone and with the day only as their time ([ShareScrub.conditions]). Reports still waiting for their details never go out. */
-    fun select(all: List<RoadCondition>, options: ExportOptions, nowMs: Long, zones: List<PrivateZone>): List<RoadCondition> =
+    /**
+     * The reports [options] select at [nowMs], oldest first. Reports still waiting for their details
+     * never go out, and neither does one inside a private zone of [zones] (#6): it would say where the rider lives.
+     */
+    fun select(all: List<RoadCondition>, options: ExportOptions, nowMs: Long, zones: List<PrivateZone> = emptyList()): List<RoadCondition> =
         ShareScrub.conditions(all, zones).filter { c ->
             c.status != ConditionStatus.PENDING &&
                 (options.includeFinished || c.isLive(nowMs)) &&
@@ -92,7 +95,7 @@ object RoadConditionExchange {
         c.copy(authorId = null, reviews = emptyList(), note = if (includeNotes) c.note else null)
 
     /** The export file for [options]. */
-    fun export(all: List<RoadCondition>, options: ExportOptions, nowMs: Long, zones: List<PrivateZone>): ExportFile {
+    fun export(all: List<RoadCondition>, options: ExportOptions, nowMs: Long, zones: List<PrivateZone> = emptyList()): ExportFile {
         val items = select(all, options, nowMs, zones).map { redact(it, options.includeNotes) }
         val text = RoadConditionStore.encode(RoadConditionFile(exportedAt = nowMs, conditions = items))
         return ExportFile(fileName(nowMs), text, items.size, text.encodeToByteArray().size)

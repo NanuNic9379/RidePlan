@@ -43,14 +43,11 @@ class AndroidKeyVault(context: Context) : KeyVault {
         cipher.init(Cipher.ENCRYPT_MODE, checkNotNull(wrappingKey(create = true)))
         val wrapped = cipher.iv + cipher.doFinal(secret)
         check(dir.isDirectory || dir.mkdirs())
-        val tmp = File(dir, "$FILE.tmp")
-        tmp.writeBytes(wrapped)
-        check(tmp.renameTo(blob)) { "key file not saved" }
+        io.github.nanunic9379.rideplan.profile.DurableFile(blob, keepBackup = true).write(wrapped)
     }
 
     override fun delete() {
-        blob.delete()
-        File(dir, "$FILE.tmp").delete()
+        io.github.nanunic9379.rideplan.profile.DurableFile(blob, keepBackup = true).delete()
         runCatching { keyStore().deleteEntry(ALIAS) }
     }
 

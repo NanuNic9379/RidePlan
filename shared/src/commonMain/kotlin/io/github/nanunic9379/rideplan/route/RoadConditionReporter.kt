@@ -20,7 +20,7 @@ class RoadConditionReporter(
     private val authorId: () -> String?,
     private val now: () -> Long,
     private val newId: () -> String,
-    /** The rider's private zones: a file of reports leaves out what is inside them. */
+    /** The rider's private zones (#6): no exported report is inside one. */
     private val zones: () -> List<PrivateZone> = { emptyList() },
 ) {
     private var revision by mutableIntStateOf(0)

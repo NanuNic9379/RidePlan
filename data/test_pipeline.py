@@ -238,6 +238,106 @@ class CamerasTest(unittest.TestCase):
                          [(round(x, 3), round(y, 3)) for x, y in points])
 
 
+def zone(i, props, geometry):
+    return json.dumps({"type": "Feature", "id": i, "properties": props, "geometry": geometry})
+
+
+def square(lon, lat, size=0.01):
+    return {"type": "Polygon", "coordinates": [[[lon, lat], [lon + size, lat], [lon + size, lat + size],
+                                                 [lon, lat + size], [lon, lat]]]}
+
+
+class ZtlRulesTest(unittest.TestCase):
+    """Hand-checked motorcycle rules (#287) merged into the ztl items, and low-emission zones."""
+
+    def test_rule_is_merged_by_name_and_place(self):
+        rules = road_notes.load_rules()
+        lines = [
+            zone("w1", {"boundary": "limited_traffic_zone", "name": "ZTL Tridente"}, square(12.47, 41.90)),
+            # Same name in another city: the bbox keeps the Rome rule off it.
+            zone("w2", {"boundary": "limited_traffic_zone", "name": "ZTL Tridente"}, square(9.19, 45.46)),
+            zone("w3", {"boundary": "limited_traffic_zone", "name": "ZTL Centro"}, square(11.25, 43.77)),
+        ]
+        ztl = road_notes.apply_rules(road_notes.notes_all(lines)[2], rules)
+        first, other, florence = ztl
+        self.assertEqual(("not_allowed", "not_allowed", "Roma"),
+                         (first["motorcycleRule"], first["mopedRule"], first["ruleCity"]))
+        self.assertTrue(first["ruleSource"].startswith("https://"))
+        self.assertRegex(first["ruleChecked"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertTrue(first["ruleNote"])
+        self.assertNotIn("motorcycleRule", other)
+        # A rule with only a bbox covers every zone of the city.
+        self.assertEqual("allowed", florence["motorcycleRule"])
+        self.assertEqual("Firenze", florence["ruleCity"])
+
+    def test_rule_by_relation_id_and_ring_suffix(self):
+        rules = [{"city": "X", "match": {"relations": ["r5"]}, "motorcycle": "partial", "moped": "allowed",
+                  "note": "n", "source": "https://example.org", "checked": "2026-01-01", "_re": None}]
+        multi = {"type": "MultiPolygon", "coordinates": [square(1, 1)["coordinates"], square(2, 2)["coordinates"]]}
+        ztl = road_notes.apply_rules(road_notes.notes_all(
+            [zone("r5", {"boundary": "limited_traffic_zone", "name": "A"}, multi)])[2], rules)
+        self.assertEqual(["r5#1", "r5#2"], [z["id"] for z in ztl])
+        self.assertTrue(all(z["motorcycleRule"] == "partial" and z["mopedRule"] == "allowed" for z in ztl))
+
+    def test_city_without_rule_has_no_rule_keys(self):
+        rules = road_notes.load_rules()
+        lines = [zone("w1", {"boundary": "limited_traffic_zone", "name": "ZTL Centro"}, square(7.0, 44.0))]
+        item = road_notes.apply_rules(road_notes.notes_all(lines)[2], rules)[0]
+        for key in ("motorcycleRule", "mopedRule", "ruleCity", "ruleNote", "ruleSource", "ruleChecked"):
+            self.assertNotIn(key, item)
+
+    def test_low_emission_zones(self):
+        a, b = square(9.1, 45.4)["coordinates"][0], square(9.3, 45.4)["coordinates"][0]
+        lines = [
+            zone("r1", {"boundary": "low_emission_zone", "name": "Area B", "name:it": "Area B Milano",
+                        "vehicle:conditional": "no @ (Mo-Fr 07:30-19:30)", "wheelchair": "yes"}, square(9.1, 45.4)),
+            zone("r2", {"boundary": "low_emission_zone", "name": "Two parts", "motor_vehicle": "destination"},
+                 {"type": "MultiPolygon", "coordinates": [[a], [b]]}),
+            # Not an area: no ring, nothing to draw.
+            zone("w3", {"boundary": "low_emission_zone", "name": "Line"},
+                 {"type": "LineString", "coordinates": [[9.1, 45.4], [9.2, 45.5]]}),
+        ]
+        closures, cameras, ztl, lez = road_notes.notes_full(lines)
+        self.assertEqual([], ztl)
+        self.assertEqual(["r1", "r2#1", "r2#2"], [z["id"] for z in lez])
+        self.assertEqual({"vehicle:conditional": "no @ (Mo-Fr 07:30-19:30)"}, lez[0]["tags"])
+        self.assertEqual({"name": "Area B", "name:it": "Area B Milano"}, lez[0]["names"])
+        self.assertEqual(a, lez[1]["ring"])
+        self.assertEqual({"motor_vehicle": "destination"}, lez[1]["tags"])
+        # notes_all keeps its three lists.
+        self.assertEqual(3, len(road_notes.notes_all(lines)))
+
+    def test_rules_file_schema(self):
+        import datetime
+        import re
+        with open(road_notes.RULES, encoding="utf-8") as f:
+            rules = json.load(f)
+        self.assertIsInstance(rules, list)
+        self.assertTrue(rules)
+        for rule in rules:
+            self.assertEqual({"city", "match", "motorcycle", "moped", "note", "source", "checked"}, set(rule), rule)
+            self.assertTrue(rule["city"].strip())
+            self.assertIn(rule["motorcycle"], road_notes.RULE_VALUES)
+            self.assertIn(rule["moped"], road_notes.RULE_VALUES)
+            self.assertTrue(rule["note"].strip())
+            self.assertTrue(rule["source"].startswith("https://"), rule["source"])
+            datetime.date.fromisoformat(rule["checked"])
+            self.assertRegex(rule["checked"], r"^\d{4}-\d{2}-\d{2}$")
+            match = rule["match"]
+            self.assertTrue(match, rule["city"])
+            self.assertLessEqual(set(match), {"relations", "namePattern", "bbox"})
+            for rel in match.get("relations", []):
+                self.assertRegex(rel, r"^r\d+$")
+            if "namePattern" in match:
+                re.compile(match["namePattern"])
+            if "bbox" in match:
+                lon0, lat0, lon1, lat1 = match["bbox"]
+                self.assertTrue(-180 <= lon0 < lon1 <= 180 and -90 <= lat0 < lat1 <= 90, rule["city"])
+            # No bare name pattern: it could hit the same name in another country.
+            if "namePattern" in match:
+                self.assertIn("bbox", match, rule["city"])
+
+
 class AreasFileTest(unittest.TestCase):
     """data/routing-areas.json (#270): merged extracts and outlines kept in the repository."""
     HERE = os.path.dirname(os.path.abspath(__file__))

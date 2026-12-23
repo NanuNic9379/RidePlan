@@ -20,7 +20,7 @@ Every route uses `costing: motorcycle`. The `motorcycle` costing options built b
 | `use_tracks` | unpaved: Avoid 0, Allow 0.5, Prefer 1 | 0 by default | Avoid: tracks cost ×4 and 300 s to enter one; Allow: neutral; Prefer: ×0.8 |
 | `exclude_unpaved` | unpaved = Avoid | true | **ignored by the motorcycle costing in 3.9.2** (only `auto` applies it); sent for newer engines |
 | `destination_only_penalty` | always | 1800 s | entering a road open only to reach a destination (default 600 s) |
-| `use_curvature` | curves | Some 0.6, More 0.75, Max 1.0 | see "What drives the curves" |
+| `use_curvature` | curves | More 0.6, Lots 0.75, Max 1.0 | see "What drives the curves" |
 | `use_highways` | avoid motorways / under 150 cc | 0 | motorway cost +8, trunk +4 (additive factors) |
 | `use_highways` | Balanced / Curvy mode, motorways allowed | 0.25 / 0.1 | motorway +2 / +5.1, trunk half of that |
 | `use_tolls` | avoid tolls | 0 | toll roads cost +2 |
@@ -58,18 +58,18 @@ scores are averaged over the edge and capped at 15. Consequences:
 | Level | `use_curvature` | straight rural road | perfectly curvy road | road in a town (density ≥ 7) |
 |---|---|---|---|---|
 | Normal | not sent | ×1 | ×1 | ×1 |
-| Some | 0.6 | ×1.24 | ×1 | ×2.5 |
-| More | 0.75 | ×2.5 | ×1 | ×5 |
+| More | 0.6 | ×1.24 | ×1 | ×2.5 |
+| Lots | 0.75 | ×2.5 | ×1 | ×5 |
 | Max | 1.0 | ×7 | ×1 | ×14 |
 
 Suburban edges (density 3–6) get the same factor plus up to 10%. Only plain roads count:
 ramps, roundabouts, tracks, service roads and living streets are treated as straight, so with
 curves on they are penalised like the straightest road.
 
-So "More curves" in RidePlan means: straight and urban roads become expensive, the route
+So a higher curves level in RidePlan means: straight and urban roads become expensive, the route
 drifts towards rural roads drawn with many bends. It does not know a pass from a winding
 suburban lane, and it cannot prefer a famous road over an anonymous one. The owner's test ride
-(San Basilio → Padula) got about +14% km at More and +24% at Max.
+(San Basilio → Padula) got about +14% km at Lots and +24% at Max.
 
 ## Safety: dirt, tracks, unnamed roads, limited traffic zones
 
@@ -92,7 +92,7 @@ What is only **made expensive** (a cost, not a ban):
 **The real risk is at "Max".** A curvy unpaved road classified as a normal road (e.g. an
 `unclassified` *strada bianca* with `surface=dirt`) costs about 2.6; a straight paved road at
 Max costs 7. So at Max the engine can prefer the curvy dirt road when the paved alternative is
-straight. At More the two are about even (2.6 against 2.5), at Some the paved road always wins.
+straight. At Lots the two are about even (2.6 against 2.5), at More the paved road always wins.
 Gravel (about 5) only beats a perfectly straight paved road at Max. Tracks never win.
 
 What the engine **cannot see**:
@@ -101,9 +101,8 @@ What the engine **cannot see**:
 - **surface not mapped**: an `unclassified` road without `surface` is taken as paved;
 - **time-based limited traffic zones** (`motor_vehicle:conditional=no @ (...)`, the usual
   tagging of Italian ZTLs): conditional restrictions are evaluated only when the request has a
-  departure time. RidePlan sends none (the ride date is unknown and time-dependent routing uses a
-  different, slower algorithm), so these ZTLs are not enforced. ZTLs tagged as
-  `destination`/`private` get the 30-minute penalty; the town penalty of More/Max (×5/×14 in
+  departure time. RidePlan sends one only when the ride has a saved day (see "Ride day" below, #150), so for a ride without a date these ZTLs are not enforced. ZTLs tagged as
+  `destination`/`private` get the 30-minute penalty; the town penalty of Lots/Max (×5/×14 in
   dense areas) also keeps the route out of historic centres in practice.
 
 ## Comparison with Kurviger
@@ -114,7 +113,7 @@ on the phone, where the engine and the data are):
 1. Rides: Lombard Prealps (Lecco → Valsassina → Passo San Marco), Tuscan-Emilian Apennines
    (Pistoia → Abetone → Pievepelago), Dolomites (Bolzano → Passo Sella → Passo Gardena →
    Corvara), plus one Tuscan *strade bianche* area (Siena → Montalcino) to test the dirt risk.
-2. For each ride: RidePlan at Normal / More / Max and Kurviger "curvy" / "extra curvy";
+2. For each ride: RidePlan at Normal / More / Lots / Max and Kurviger "curvy" / "extra curvy";
    export the GPX of each.
 3. Note km, time, share of the route on roads that Kurviger also uses, and any stretch on
    unpaved, track, unnamed or residents-only roads (check on the OpenStreetMap map).
@@ -134,7 +133,7 @@ Follow-ups, in order of value:
    unpaved roads avoided at Max, a route with at least 300 m of unpaved road away from the stops is
    computed again at More and kept if it has at least 100 m less; the ride sheet says so. Original
    note: Valhalla marks every maneuver that touches an
-   unpaved or rough stretch (`rough` in the maneuver; to verify on 3.9.2). If a More/Max route
+   unpaved or rough stretch (`rough` in the maneuver; to verify on 3.9.2). If a Lots/Max route
    has one in the middle, compute it again one level lower and tell the rider. This turns
    "dirt is expensive" into "dirt is never shown silently". It belongs with #9 (surface).
 2. **Cap "Max" or warn.** If the field check shows dirt at Max, lower Max to 0.85–0.9
@@ -275,7 +274,7 @@ Wish: a route without 15% ramps and single-lane hairpin roads. What the data all
 
 | Switch | Value | Why |
 |---|---|---|
-| `use_curvature` | 0.6 (Some) | pleasant roads without the ×2.5 to ×7 pull towards the narrowest twisty ones that More and Max give |
+| `use_curvature` | 0.6 (More) | pleasant roads without the ×2.5 to ×7 pull towards the narrowest twisty ones that Lots and Max give |
 | `use_tracks` | 0 (unpaved Avoid, default) | tracks cost ×4 plus 5 min to enter |
 | `service_penalty` | 300 s | service roads (yards, car parks, narrow access lanes) |
 | towns avoided | on | `use_living_streets` 0: narrow historic streets |

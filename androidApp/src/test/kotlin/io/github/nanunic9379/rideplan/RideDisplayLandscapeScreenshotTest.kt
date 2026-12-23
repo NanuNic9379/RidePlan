@@ -8,7 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -70,13 +76,15 @@ abstract class RideDisplayLandscapeCases {
         composeRule.setContent {
             RidePlanTheme(dark = true) {
                 Box(Modifier.fillMaxSize().background(Color(0xFF111111))) {
-                    Box(Modifier.fillMaxWidth().padding(8.dp)) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma", compact = true) }
+                    var bannerPx by remember { mutableStateOf(0) }
+                    val bannerBottom = with(LocalDensity.current) { bannerPx.toDp() }
+                    Box(Modifier.fillMaxWidth().padding(8.dp).onSizeChanged { bannerPx = it.height }) { TurnBanner(TurnSign.RIGHT, "300 m", "Turn right", then = null, street = "Via Roma", compact = true) }
                     Box(Modifier.fillMaxSize().padding(8.dp)) {
                         RideMusicBubble(
                             NowPlayingInfo("Song", "Artist", isPlaying = true), spin = false, onToggle = {}, onNext = {}, onHide = {},
-                            modifier = Modifier.align(Alignment.TopStart).offset(x = 168.dp, y = 80.dp),
+                            modifier = Modifier.align(Alignment.TopStart).offset(x = 168.dp, y = bannerBottom + 4.dp),
                         )
-                        RideDisplayLayer(snapshot, RideDisplayProfile.TOURING, landscape = true, gpsLost = false, height = 395.dp, onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, onReport = {})
+                        RideDisplayLayer(snapshot, RideDisplayProfile.TOURING, landscape = true, gpsLost = false, height = 395.dp, onChange = {}, onMenu = {}, onGroup = {}, onRecenter = null, onReport = {}, topInset = bannerBottom)
                     }
                 }
             }

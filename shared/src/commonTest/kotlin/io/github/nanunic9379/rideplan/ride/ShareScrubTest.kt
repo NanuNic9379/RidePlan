@@ -55,7 +55,7 @@ class ShareScrubTest {
         val r = ride()
         val days = Stages.split(r.copy(dayCap = DayCap(DayCap.Unit.KM, 3.0)))
         assertTrue(days.isNotEmpty())
-        val files = StageExport.files(r.copy(dayCap = DayCap(DayCap.Unit.KM, 3.0)), days, zones, "Ride") { "Day $it" }
+        val files = StageExport.files(r.copy(dayCap = DayCap(DayCap.Unit.KM, 3.0)), days, "Ride", zones) { "Day $it" }
         assertTrue(files.isNotEmpty())
         assertTrue(files.none { inZone(it.second) })
     }
