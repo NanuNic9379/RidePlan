@@ -145,17 +145,32 @@ WORLD = [
      ["zambia", "malawi", "mozambique", "madagascar", "mauritius", "comores", "seychelles"]),
     # Asia
     ("ru-urals", "Russia: Urals", "as", ["world-ru"], ["ural-fed-district"]),
-    ("ru-siberia", "Russia: Siberia", "as", ["world-ru"], ["siberian-fed-district"]),
-    ("ru-far-east", "Russia: Far East", "as", ["world-ru"], ["far-eastern-fed-district"]),
+    # Siberia, the Far East, Central Asia and west China were one area each, over the 1000-file limit of a
+    # Release (run 51367367302: 1457 to 2485 files, 675 to 1126 packs; #852): split in smaller areas of 200 to
+    # 400 packs (about 2.2 files per pack). The Russian federal districts are one Geofabrik extract each, so
+    # their areas (and the two halves of Kazakhstan) share the extract and each is cut to its own range of longitude (CUTS below).
+    ("ru-siberia-west", "Russia: West Siberia (Omsk, Novosibirsk, Tomsk, Altai)", "as", ["world-ru"],
+     ["siberian-fed-district"]),
+    ("ru-siberia-centre", "Russia: Central Siberia (Krasnoyarsk, Khakassia, Tuva)", "as", ["world-ru"],
+     ["siberian-fed-district"]),
+    ("ru-siberia-east", "Russia: East Siberia (Irkutsk)", "as", ["world-ru"], ["siberian-fed-district"]),
+    ("ru-transbaikal", "Russia: Buryatia, Zabaikalsky and west Yakutia", "as", ["world-ru"],
+     ["far-eastern-fed-district"]),
+    ("ru-amur", "Russia: Amur, Primorsky and central Yakutia", "as", ["world-ru"], ["far-eastern-fed-district"]),
+    ("ru-okhotsk", "Russia: Khabarovsk, Sakhalin and east Yakutia", "as", ["world-ru"],
+     ["far-eastern-fed-district"]),
+    ("ru-pacific-north", "Russia: Kamchatka, Magadan and Chukotka", "as", ["world-ru"],
+     ["far-eastern-fed-district"]),
     ("cn-north", "China north and north-east", "as", ["world-cn"],
      ["beijing", "tianjin", "hebei", "shanxi", "inner-mongolia", "liaoning", "jilin", "heilongjiang",
       "shandong", "henan"]),
     ("cn-southeast", "China east and south", "as", ["world-cn"],
      ["shanghai", "jiangsu", "zhejiang", "anhui", "fujian", "jiangxi", "hubei", "hunan", "guangdong",
       "guangxi", "hainan", "hong-kong", "macau"]),
-    ("cn-west", "China west and south-west", "as", ["world-cn"],
-     ["shaanxi", "gansu", "ningxia", "qinghai", "xinjiang", "tibet", "sichuan", "chongqing", "guizhou",
-      "yunnan"]),
+    ("cn-xinjiang", "China: Xinjiang", "as", ["world-cn"], ["xinjiang"]),
+    ("cn-tibet", "China: Tibet and Qinghai", "as", ["world-cn"], ["tibet", "qinghai"]),
+    ("cn-southwest", "China: Sichuan, Yunnan, Guizhou, Chongqing, Gansu, Shaanxi, Ningxia", "as", ["world-cn"],
+     ["sichuan", "chongqing", "guizhou", "yunnan", "gansu", "shaanxi", "ningxia"]),
     ("japan", "Japan", "as", [], ["japan"]),
     ("korea", "South and North Korea", "as", [], ["south-korea", "north-korea"]),
     ("taiwan", "Taiwan", "as", [], ["taiwan"]),
@@ -178,8 +193,11 @@ WORLD = [
      ["israel-and-palestine", "jordan", "lebanon", "syria", "iraq"]),
     ("arabia", "Arabian Peninsula", "as", [], ["gcc-states", "yemen"]),
     ("iran", "Iran", "as", [], ["iran"]),
-    ("central-asia", "Central Asia and Mongolia", "as", [],
-     ["kazakhstan", "uzbekistan", "kyrgyzstan", "tajikistan", "turkmenistan", "mongolia"]),
+    ("kazakhstan-west", "Kazakhstan west of 67 degrees east", "as", [], ["kazakhstan"]),
+    ("kazakhstan-east", "Kazakhstan east of 67 degrees east", "as", [], ["kazakhstan"]),
+    ("mongolia", "Mongolia", "as", [], ["mongolia"]),
+    ("central-asia-south", "Uzbekistan, Kyrgyzstan, Tajikistan, Turkmenistan", "as", [],
+     ["uzbekistan", "kyrgyzstan", "tajikistan", "turkmenistan"]),
     # Oceania
     ("au-east", "Australia east: Queensland, New South Wales, Victoria, Tasmania", "oc", [],
      ["queensland", "new-south-wales", "act", "victoria", "tasmania"]),
@@ -197,12 +215,30 @@ WORLD = [
 ]
 
 
+# Areas that share one extract as their core: each keeps only the part of it inside these boxes
+# (min lon, min lat, max lon, max lat), neighbours along the cut (the strip of 25 km each side comes from the
+# extract, so they overlap there).
+CUTS = {
+    "kazakhstan-west": [(0, -90, 67, 90)],
+    "kazakhstan-east": [(67, -90, 180, 90)],
+    "ru-siberia-west": [(0, -90, 91, 90)],
+    "ru-siberia-centre": [(91, -90, 102, 90)],
+    "ru-siberia-east": [(102, -90, 180, 90)],
+    "ru-transbaikal": [(0, -90, 125, 90)],
+    "ru-amur": [(125, -90, 138, 90)],
+    "ru-okhotsk": [(138, -90, 156, 90)],
+    # Chukotka crosses the antimeridian.
+    "ru-pacific-north": [(156, -90, 180, 90), (-180, -90, -160, 90)],
+}
+RU_FAR_EAST = ["ru-transbaikal", "ru-amur", "ru-okhotsk", "ru-pacific-north"]
+
+
 # The Geofabrik outlines reach out over the sea, so two lands a strait apart look like neighbours. Pairs of
 # areas that meet only across open sea (no road, no regular ferry on this scale) carry nothing of each other:
 SEA_CONTACT = {frozenset(p) for p in [
     ("greenland", "ca-north"), ("greenland", "ca-east"),                    # Ellesmere, Labrador Sea
-    ("ru-far-east", "us-alaska-hawaii"), ("ru-far-east", "japan"),         # Bering Strait, La Perouse Strait
-    ("japan", "korea"), ("japan", "taiwan"), ("japan", "ru-far-east"),     # Tsushima, Ryukyu
+    *[(r, "us-alaska-hawaii") for r in RU_FAR_EAST], *[(r, "japan") for r in RU_FAR_EAST],  # Bering, La Perouse Strait
+    ("japan", "korea"), ("japan", "taiwan"),                                # Tsushima, Ryukyu
     ("philippines", "taiwan"), ("philippines", "cn-southeast"), ("philippines", "sea-mainland"),
     ("philippines", "my-sumatra"), ("philippines", "id-east"),             # South China Sea, Sulu and Celebes seas
     ("in-south", "sri-lanka"), ("in-south", "sea-mainland"), ("in-south", "my-sumatra"),  # Palk strait, Andaman Sea
@@ -212,12 +248,17 @@ SEA_CONTACT = {frozenset(p) for p in [
     ("us-southeast", "central-america"), ("af-egypt", "arabia"), ("af-horn", "arabia"),   # Florida Strait, Red Sea
     ("arabia", "iran"), ("af-algeria", "iberia"),   # Gulf, Mediterranean off Oran
 ]}
+# Areas whose outlines meet at a corner too small to need a strip of its own extracts (under MIN_STRIP_KM2), but
+# that are neighbours all the same: the tests then check that they overlap deep enough.
+TOUCHING = {frozenset(p) for p in [
+    ("kazakhstan-east", "mongolia"),   # the Altai, where Kazakhstan, Russia, China and Mongolia meet
+]}
 # Extracts a world area does not carry although its outline meets the strip: only sea (or an uninhabited
 # island) is within STRIP_KM of the area there.
 NO_STRIP = {
     "ca-north": {"ontario"}, "ca-east": {"qikiqtaaluk"}, "greenland": {"norway"},
     "us-southeast": {"bahamas"}, "sa-north": {"honduras", "nicaragua", "jamaica"},
-    "ru-far-east": {"us/alaska", "hokkaido"}, "japan": {"south-korea", "american-oceania"},
+    **{r: {"us/alaska", "hokkaido"} for r in RU_FAR_EAST}, "japan": {"south-korea", "american-oceania"},
     "taiwan": {"kyushu"}, "in-south": {"sri-lanka", "maldives", "myanmar", "sumatra"},
     "sea-mainland": {"hainan"}, "id-java": {"kalimantan", "sulawesi", "maluku"},
     "levant-iraq": {"cyprus"}, "arabia": {"israel-and-palestine"}, "af-horn": {"gcc-states", "yemen"},
@@ -233,7 +274,7 @@ def groups_of(continent, extra):
 
 def main():
     from shapely import ops
-    from shapely.geometry import MultiPolygon, Polygon, shape
+    from shapely.geometry import MultiPolygon, Polygon, box, shape
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=os.path.join(tempfile.gettempdir(), "rideplan-world-areas"))
@@ -264,8 +305,10 @@ def main():
     assert len(ids) == len(set(ids)) and not set(ids) & set(fixed), "repeated area id"
     core_of = {w[0]: w[4] for w in WORLD}
     used = [k for w in WORLD for k in w[4]]
-    assert len(used) == len(set(used)), "an extract is the core of two areas: " + str(
-        sorted({k for k in used if used.count(k) > 1}))
+    shared = {k for k in used if used.count(k) > 1}
+    # An extract may be the core of several areas only when each of them is cut to its own part of it (CUTS).
+    assert all(w[0] in CUTS for w in WORLD if set(w[4]) & shared), "an extract is the core of two areas: " + str(
+        sorted(shared))
     for k in used:
         assert k in feats and url(k), f"no extract {k}"
 
@@ -273,6 +316,9 @@ def main():
     planes, grown, core_geo = {}, {}, {}
     for area_id, name, continent, extra, core in WORLD:
         core_geo[area_id] = ops.unary_union([geom(k) for k in core])
+        if area_id in CUTS:
+            core_geo[area_id] = core_geo[area_id].intersection(
+                ops.unary_union([box(*b) for b in CUTS[area_id]]))
         lon0 = (core_geo[area_id].bounds[0] + core_geo[area_id].bounds[2]) / 2
         planes[area_id] = lon0
 
@@ -318,7 +364,7 @@ def main():
         out = []
         for k in other_core:
             for leaf in leaves(k, area_id):
-                if leaf in out or leaf in NO_STRIP.get(area_id, ()):
+                if leaf in out or leaf in NO_STRIP.get(area_id, ()) or leaf in core_of[area_id]:
                     continue
                 if proj(geom(leaf), planes[area_id]).intersection(grown[area_id]).area >= MIN_STRIP_KM2:
                     out.append(leaf)
@@ -337,12 +383,21 @@ def main():
         for y in ids[n + 1:]:
             if frozenset((x, y)) in SEA_CONTACT:
                 continue
-            x_gets = strip_of(x, core_of[y])   # what x carries if x is the carrier
-            y_gets = strip_of(y, core_of[x])
+            if set(core_of[x]) & set(core_of[y]):   # two cuts of one extract: neighbours if they touch along the cut
+                if proj(core_geo[y], planes[x]).intersects(grown[x]):
+                    neighbours[x].append(y)
+                    neighbours[y].append(x)
+            # What x carries if x is the carrier. A cut area counts only where its own part of the extract is.
+            x_gets = strip_of(x, core_of[y]) if y not in CUTS or proj(core_geo[y], planes[x]).intersects(grown[x]) else []
+            y_gets = strip_of(y, core_of[x]) if x not in CUTS or proj(core_geo[x], planes[y]).intersects(grown[y]) else []
+            if frozenset((x, y)) in TOUCHING and not set(core_of[x]) & set(core_of[y]):
+                neighbours[x].append(y)
+                neighbours[y].append(x)
             if not x_gets and not y_gets:
                 continue
-            neighbours[x].append(y)
-            neighbours[y].append(x)
+            if not set(core_of[x]) & set(core_of[y]):
+                neighbours[x].append(y)
+                neighbours[y].append(x)
             if x_gets and (not y_gets or cost(x_gets) <= cost(y_gets)):
                 carry[x] += [k for k in x_gets if k not in carry[x]]
             else:
@@ -361,7 +416,7 @@ def main():
         build = 0.0
         for k in core + strips:
             g = proj(geom(k), lon0)
-            share = 1.0 if k in core else min(1.0, g.intersection(proj(outline, lon0)).area / g.area)
+            share = 1.0 if k in core and area_id not in CUTS else min(1.0, g.intersection(proj(outline, lon0)).area / g.area)
             build += mb[url(k)] * share
         europe_areas.write_poly(os.path.join(OUTLINES, f"{area_id}.poly"), area_id, outline)
         b = outline.bounds
