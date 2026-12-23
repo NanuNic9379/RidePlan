@@ -1,5 +1,8 @@
 package io.github.nanunic9379.rideplan
 
+import io.github.nanunic9379.rideplan.resources.open_link_label
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -142,7 +145,7 @@ internal fun PlaceSheet(
                         .clickable { runCatching { uri.openUri(credit.pageUrl) } },
                 )
                 val by = listOfNotNull(credit.author, credit.license).joinToString(" · ")
-                if (by.isNotEmpty()) Text(stringResource(Res.string.place_photo_credit, by), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable { runCatching { uri.openUri(credit.pageUrl) } })
+                if (by.isNotEmpty()) Text(stringResource(Res.string.place_photo_credit, by), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.heightIn(min = Touch.Min).wrapContentHeight(Alignment.CenterVertically).clickable(role = Role.Button, onClickLabel = stringResource(Res.string.open_link_label)) { runCatching { uri.openUri(credit.pageUrl) } })
             }
             val title = pin.title ?: info?.name
             Text(title ?: kindName, style = MaterialTheme.typography.titleLarge)
@@ -189,7 +192,8 @@ internal fun PlaceSheet(
                 stringResource(Res.string.place_osm_credit),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable { runCatching { uri.openUri("https://www.openstreetmap.org/copyright") } },
+                modifier = Modifier.heightIn(min = Touch.Min).wrapContentHeight(Alignment.CenterVertically)
+                    .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.open_link_label)) { runCatching { uri.openUri("https://www.openstreetmap.org/copyright") } },
             )
             TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).heightIn(min = Touch.Min)) { Text(stringResource(Res.string.stop_edit_done)) }
         }

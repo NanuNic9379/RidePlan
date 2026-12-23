@@ -16,7 +16,7 @@
     <string name="ride_report_channel">Ride reports</string>
     <string name="ride_report_saved">Ride report saved</string>
     <string name="ride_report_saved_text">%1$s, in %2$s</string>
-    <string name="ride_report_saved_many">%1$d files, in %2$s</string>
+    <string name="ride_report_saved_many">%1$d files, in %2$s</string>
     <string name="ride_report_open">Open</string>
     <string name="ride_report_share">Share</string>
     <string name="auto_ride_channel">Ride and crash detection</string>
@@ -95,8 +95,8 @@
     <string name="widget_empty_service">No service plan</string>
     <string name="widget_empty_unknown">–</string>
     <string name="widget_service_due">Due now</string>
-    <string name="widget_minutes">%1$d min</string>
-    <string name="widget_hours_minutes">%1$d h %2$02d</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_hours_minutes">%1$d h %2$02d</string>
     <string name="widget_today">Today</string>
     <string name="widget_tomorrow">Tomorrow</string>
     <string name="widget_needs_setup">Tap to set up this widget.</string>
@@ -120,7 +120,7 @@
     <string name="widget_cost">~€ %1$s</string>
     <string name="widget_refuel_needed">Needed</string>
     <string name="widget_refuel_not_needed">Not needed</string>
-    <string name="widget_in_days">In %1$d days</string>
+    <string name="widget_in_days">In %1$d days</string>
     <string name="widget_est_mark">~ est.</string>
     <string name="widget_label_est">%1$s · est.</string>
     <string name="widget_context_with">%1$s · %2$s</string>
@@ -130,7 +130,7 @@
     <string name="widget_fuel_set_up">Add tank size and km per litre in the Garage to see your range.</string>
     <string name="widget_open_garage">Open Garage</string>
     <string name="widget_setup_title">Set up RidePlan widget</string>
-    <string name="widget_setup_step">Step %1$d of %2$d · %3$s</string>
+    <string name="widget_setup_step">Step %1$d of %2$d · %3$s</string>
     <string name="widget_step_preset">Preset</string>
     <string name="widget_step_slots">Slots</string>
     <string name="widget_step_options">Tap and options</string>
@@ -143,8 +143,8 @@
     <string name="widget_move_up">Move up</string>
     <string name="widget_move_down">Move down</string>
     <string name="widget_remove">Remove</string>
-    <string name="widget_catalog_replace">Replace slot %1$d with…</string>
-    <string name="widget_catalog_full">The widget keeps up to %1$d slots. Remove one to add another.</string>
+    <string name="widget_catalog_replace">Replace slot %1$d with…</string>
+    <string name="widget_catalog_full">The widget keeps up to %1$d slots. Remove one to add another.</string>
     <string name="widget_catalog_add">Add data</string>
     <string name="widget_catalog_note">~ marks an estimate. Numbers show dates and distances; saved places appear only in the Places tiles, and you can hide their names.</string>
     <string name="widget_tap_title">When you tap the widget</string>
@@ -161,7 +161,7 @@
     <string name="followed_rides_channel">Followed rides</string>
     <string name="followed_rides_title">A followed ride has a new version</string>
     <string name="followed_rides_one">“%1$s” has a new version. Open it to update.</string>
-    <string name="followed_rides_many">%1$d followed rides have a new version. Open them to update.</string>
+    <string name="followed_rides_many">%1$d followed rides have a new version. Open them to update.</string>
     <string name="road_data_channel">Road data</string>
     <string name="road_data_title">Downloading road data · %1$d%%</string>
     <string name="road_data_progress">%1$s of %2$s</string>

@@ -117,6 +117,7 @@ import io.github.nanunic9379.rideplan.route.moneyText
 import io.github.nanunic9379.rideplan.route.optionsKeeping
 import io.github.nanunic9379.rideplan.route.rememberTollEstimate
 import io.github.nanunic9379.rideplan.route.routable
+import io.github.nanunic9379.rideplan.ui.largeText
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Reveal
@@ -453,7 +454,7 @@ private fun OptionsPage(env: RideSheetEnv, onCustom: () -> Unit) {
             ) { state.sheetPage = RidePage.DAYS }
             if (showFuel) LinkRow(
                 stringResource(Res.string.ride_fuel_tolls),
-                toll?.takeIf { env.tollEstimate }?.let { stringResource(Res.string.ride_cost_about, moneyText(it.roundedCost.toString(), it.currency)) },
+                toll?.takeIf { env.tollEstimate }?.let { stringResource(Res.string.ride_cost_about, moneyText(it.roundedCost, it.currency)) },
                 last = true,
             ) { state.sheetPage = RidePage.FUEL_TOLLS }
         }
@@ -533,8 +534,9 @@ private fun DaysPage(env: RideSheetEnv) {
 @Composable
 internal fun ModeTiles(options: RouteOptions, enabled: Boolean, onPick: (RidingMode) -> Unit, onCustom: () -> Unit) {
     val tiles = listOf(RideModeTile.CURVES, RideModeTile.FAST, RideModeTile.BALANCED, RideModeTile.TOURING, RideModeTile.CUSTOM)
+    // At large text a tile is as wide as the sheet: a word like "Ausgewogen" never breaks.
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        tiles.chunked(2).forEach { row ->
+        tiles.chunked(if (largeText()) 1 else 2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { tile ->
                     val mode = tile.mode
@@ -579,19 +581,11 @@ internal fun ModeTile(
     ) {
         Canvas(Modifier.matchParentSize()) { drawModeTileArt(tile, look, compact) }
         val align = Modifier.align(if (tile == RideModeTile.BALANCED) Alignment.TopStart else Alignment.BottomStart)
-        if (compact) {
-            ShrinkingLabel(label, look.label, selected, align.padding(horizontal = 8.dp, vertical = 6.dp))
-        } else {
-            Text(
-                label,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                color = look.label,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = align.padding(horizontal = 12.dp, vertical = 8.dp),
-            )
-        }
+        ShrinkingLabel(
+            label, look.label, selected,
+            align.padding(horizontal = if (compact) 8.dp else 12.dp, vertical = if (compact) 6.dp else 8.dp),
+            baseSize = if (compact) 13f else 16f,
+        )
         // The selection ring is drawn over the art: a 3 dp border in the accent colour.
         Box(Modifier.matchParentSize().border(if (selected) BorderStroke(3.dp, colors.primary) else BorderStroke(1.dp, colors.outlineVariant), shape))
     }
@@ -613,8 +607,8 @@ internal fun DrawScope.drawModeTileArt(tile: RideModeTile, look: TileLook, compa
 
 /** One line that gets smaller (down to 9 sp) instead of being cut when the tile is narrow. */
 @Composable
-private fun ShrinkingLabel(label: String, color: Color, selected: Boolean, modifier: Modifier) {
-    var size by remember(label) { mutableStateOf(13f) }
+private fun ShrinkingLabel(label: String, color: Color, selected: Boolean, modifier: Modifier, baseSize: Float = 13f) {
+    var size by remember(label, baseSize) { mutableStateOf(baseSize) }
     Text(
         label,
         style = MaterialTheme.typography.labelLarge,

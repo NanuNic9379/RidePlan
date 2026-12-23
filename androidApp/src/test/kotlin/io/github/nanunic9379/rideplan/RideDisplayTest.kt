@@ -108,7 +108,7 @@ class RideDisplayTest {
         composeRule.onNode(hasContentDescription("Speed 61 km/h")).assertDoesNotExist()
         composeRule.onNodeWithText("No GPS").assertExists()
         // The stop and the arrival are old: they say so, in words.
-        assertTrue(composeRule.onAllNodes(hasText("seen 1 min ago")).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(composeRule.onAllNodes(hasText("seen 1\u00A0min ago")).fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test

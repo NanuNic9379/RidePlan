@@ -72,6 +72,7 @@ import io.github.nanunic9379.rideplan.resources.room_share_who_city
 import io.github.nanunic9379.rideplan.resources.room_share_who_exact
 import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ui.AppIcons
+import io.github.nanunic9379.rideplan.route.durationFormatter
 import io.github.nanunic9379.rideplan.ui.ChoiceGrid
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -79,11 +80,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/** "1 h 05 min" or "42 min": the time left, rounded up to the minute. */
-internal fun leftText(ms: Long): String {
-    val minutes = ((ms.coerceAtLeast(0) + 59_999L) / 60_000L).toInt()
-    return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${(minutes % 60).toString().padStart(2, '0')} min"
-}
+/** "1 h 05 min" or "42 min": the time left, rounded up to the minute, in the app language. */
+@Composable
+internal fun leftText(ms: Long): String =
+    durationFormatter()(((ms.coerceAtLeast(0) + 59_999L) / 60_000L).toInt())
 
 /** The time of day of [wallMs] (epoch ms) on this phone's clock. */
 @Composable

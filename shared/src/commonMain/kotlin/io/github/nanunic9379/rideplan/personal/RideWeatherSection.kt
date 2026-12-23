@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.personal
 
+import io.github.nanunic9379.rideplan.resources.open_link_label
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -477,12 +479,14 @@ private fun WeatherDetailSheet(ride: Ride, w: StopWeather, offsetMinutes: Int, h
                 modifier = Modifier.padding(top = 4.dp),
             )
             val weatherUri = androidx.compose.ui.platform.LocalUriHandler.current
+            val openLabel = stringResource(Res.string.open_link_label)
             Text(
                 stringResource(Res.string.weather_credit),
                 style = MaterialTheme.typography.bodySmall,
                 color = muted,
                 modifier = Modifier.padding(bottom = 16.dp)
-                    .clickable { runCatching { weatherUri.openUri("https://open-meteo.com/") } },
+                    .heightIn(min = Touch.Min).wrapContentHeight(Alignment.CenterVertically)
+                    .clickable(role = Role.Button, onClickLabel = openLabel) { runCatching { weatherUri.openUri("https://open-meteo.com/") } },
             )
         }
     }

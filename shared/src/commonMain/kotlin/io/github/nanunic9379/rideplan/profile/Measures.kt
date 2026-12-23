@@ -96,10 +96,10 @@ object Measures {
 
     /** "126 km" or "78 mi". */
     fun distance(km: Double, units: Units, comma: Boolean): String =
-        "${lengthNumber(km, units, comma)} ${units.symbol}"
+        "${lengthNumber(km, units, comma)}$NBSP${units.symbol}"
 
     /** A rough distance, whole number in the chosen unit: "5 km" or "3 mi" (never "3.1 mi"). */
-    fun roundDistance(km: Double, units: Units): String = "${units.of(km).roundToLong()} ${units.symbol}"
+    fun roundDistance(km: Double, units: Units): String = "${units.of(km).roundToLong()}$NBSP${units.symbol}"
 
     /**
      * A distance during navigation, [m] metres: tens of metres below 1 km ("450 m"), feet
@@ -110,11 +110,11 @@ object Measures {
         return when (units) {
             Units.KM -> {
                 val tens = (safe / 10).roundToLong() * 10
-                if (tens < 1000) "$tens m" else distance(safe / 1000, units, comma)
+                if (tens < 1000) "$tens${NBSP}m" else distance(safe / 1000, units, comma)
             }
             Units.MILES -> {
                 val feet = safe / FOOT_M
-                if (feet < FEET_PER_TENTH_MILE) "${(feet / 10).roundToLong() * 10} ft"
+                if (feet < FEET_PER_TENTH_MILE) "${(feet / 10).roundToLong() * 10}${NBSP}ft"
                 else distance(safe / 1000, units, comma)
             }
         }
@@ -137,13 +137,41 @@ object Measures {
         }
     }
 
+    /**
+     * [n] with the thousands separator of [language]: "18.420" (de, it, es), "18 420" with a
+     * narrow no-break space (fr), "18,420" (en and the other point languages).
+     */
+    fun grouped(n: Long, language: String?): String {
+        val sep = if (!decimalComma(language)) "," else if (language.orEmpty().lowercase().startsWith("fr")) NNBSP else "."
+        val digits = abs(n).toString()
+        val body = digits.reversed().chunked(3).joinToString(sep).reversed()
+        return if (n < 0) "-$body" else body
+    }
+
+    /**
+     * An amount of money: "12,50 €" for the comma languages (symbol after, no-break space),
+     * "€12.50" for English. Euro gets its symbol, other currencies keep their code.
+     */
+    fun money(amount: Double, currency: String, language: String?, decimals: Int = 2): String {
+        val comma = decimalComma(language)
+        val symbol = if (currency == "EUR") "€" else currency
+        val n = number(amount, decimals, comma)
+        return if (comma) "$n$NBSP$symbol" else if (symbol.length == 1) "$symbol$n" else "$symbol$NBSP$n"
+    }
+
     /** A speed in km/h as shown in the chosen unit (km/h or mph), whole. */
     fun speed(kmh: Double, units: Units): Int = units.of(kmh).roundToLong().toInt()
 
     /** A speed with its unit: "50 km/h" or "31 mph". */
     fun speedText(kmh: Double, units: Units): String =
-        "${speed(kmh, units)} ${if (units == Units.MILES) "mph" else "km/h"}"
+        "${speed(kmh, units)}$NBSP${if (units == Units.MILES) "mph" else "km/h"}"
 }
+
+/** No-break space: keeps a number and its unit on one line. */
+const val NBSP = "\u00A0"
+
+/** Narrow no-break space: the French thousands separator. */
+const val NNBSP = "\u202F"
 
 /** Back to km from a length typed in the chosen unit. */
 fun Units.toKm(shown: Double): Double = if (this == Units.MILES) shown * MILE_KM else shown

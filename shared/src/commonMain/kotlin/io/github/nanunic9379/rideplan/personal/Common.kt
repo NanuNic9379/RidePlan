@@ -74,6 +74,7 @@ import io.github.nanunic9379.rideplan.resources.ride_mi
 import io.github.nanunic9379.rideplan.resources.unit_km
 import io.github.nanunic9379.rideplan.resources.unit_mi
 import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ui.onColorFor
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Brand
 import io.github.nanunic9379.rideplan.ui.CapFontScale
@@ -91,6 +92,13 @@ val LocalFuelUnits = staticCompositionLocalOf { FuelUnits.METRIC }
 
 /** The app language writes decimals with a comma ("12,5 km", #15). */
 fun decimalComma(): Boolean = Measures.decimalComma(Locale.current.language)
+
+/** 18420 as "18.420" (de, it, es), "18 420" (fr) or "18,420" (en): the thousands grouping of the app language. */
+fun groupedText(n: Long): String = Measures.grouped(n, Locale.current.language)
+
+/** An amount of money in the app language: "12,50 €" (de, fr, it, es) or "€12.50" (en). */
+fun formatMoney(amount: Double, currency: String = "EUR", decimals: Int = 2): String =
+    Measures.money(amount, currency, Locale.current.language, decimals)
 
 /** "54 km" or "34 mi". */
 @Composable
@@ -161,8 +169,9 @@ fun Avatar(name: String, color: Int, size: Dp, modifier: Modifier = Modifier, pi
         val initial = name.trim().firstOrNull()?.uppercase()
         val style = if (size >= 80.dp) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineSmall
         // The initial is part of a picture of fixed size: it does not follow large text (#118).
-        if (initial != null) CapFontScale(1f) { Text(initial, style = style, color = Color.White) }
-        else Icon(AppIcons.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(size / 2))
+        val onBg = onColorFor(bg)
+        if (initial != null) CapFontScale(1f) { Text(initial, style = style, color = onBg) }
+        else Icon(AppIcons.Person, contentDescription = null, tint = onBg, modifier = Modifier.size(size / 2))
     }
 }
 

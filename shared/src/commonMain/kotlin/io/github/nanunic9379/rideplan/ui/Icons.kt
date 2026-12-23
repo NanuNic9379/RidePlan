@@ -34,7 +34,8 @@ object AppIcons {
         "Copy",
         "M16,1L4,1c-1.1,0 -2,0.9 -2,2v14h2L4,3h12L16,1zM19,5L8,5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h11c1.1,0 2,-0.9 2,-2L21,7c0,-1.1 -0.9,-2 -2,-2zM19,21L8,21L8,7h11v14z",
     )
-    val Back = icon("Back","M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z")
+    /** Directional icons set [icon]'s `mirror`: they flip in right-to-left languages. */
+    val Back = icon("Back", "M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z", mirror = true)
     val Share = icon(
         "Share",
         "M18,16.08c-0.76,0 -1.44,0.3 -1.96,0.77L8.91,12.7c0.05,-0.23 0.09,-0.46 0.09,-0.7s-0.04,-0.47 -0.09,-0.7l7.05,-4.11" +
@@ -234,7 +235,9 @@ object AppIcons {
     )
     val Play = icon("Play", "M8,5v14l11,-7z")
     val Pause = icon("Pause", "M6,19h4V5H6v14zM14,5v14h4V5h-4z")
-    val Chevron = icon("Chevron", "M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z")
+    val Chevron = icon("Chevron", "M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z", mirror = true)
+    /** Skip to the next item (ride display). */
+    val Next = icon("Next", "M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z", mirror = true)
     val Storage = icon("Storage", "M2,20h20v-4H2v4zM4,17h2v2H4v-2zM2,4v4h20V4H2zM6,7H4V5h2v2zM2,14h20v-4H2v4zM4,11h2v2H4v-2z")
     val Document = icon(
         "Document",
@@ -273,6 +276,7 @@ object AppIcons {
         "Undo",
         "M12.5,8c-2.65,0 -5.05,0.99 -6.9,2.6L2,7v9h9l-3.62,-3.62c1.39,-1.16 3.16,-1.88 5.12,-1.88 3.54,0 6.55,2.31 7.6,5.5" +
             "l2.37,-0.78C21.08,11.03 17.15,8 12.5,8z",
+        mirror = true,
     )
     val MyLocation = icon(
         "MyLocation",
@@ -381,8 +385,8 @@ object AppIcons {
         return builder.clearGroup().build()
     }
 
-    private fun icon(name: String, path: String): ImageVector =
-        ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+    private fun icon(name: String, path: String, mirror: Boolean = false): ImageVector =
+        ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f, autoMirror = mirror)
             .addPath(pathData = addPathNodes(path), fill = SolidColor(Color.Black))
             .build()
 

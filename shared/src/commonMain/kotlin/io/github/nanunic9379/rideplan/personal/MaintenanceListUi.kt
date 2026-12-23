@@ -63,6 +63,7 @@ import io.github.nanunic9379.rideplan.profile.withoutRule
 import io.github.nanunic9379.rideplan.resources.*
 import io.github.nanunic9379.rideplan.ride.Dest
 import io.github.nanunic9379.rideplan.ride.RideScreenState
+import io.github.nanunic9379.rideplan.ui.largeText
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.ui.Radius
 import io.github.nanunic9379.rideplan.ui.Touch
@@ -71,12 +72,12 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** "1,200 km" / "750 mi": a distance in the rider's units, rounded to ten so it reads like a plan. */
+/** "1.200 km" / "750 mi": a distance in the rider's units, rounded to ten so it reads like a plan. */
 @Composable
 internal fun kmText(km: Int, units: Units): String {
     val shown = units.of(km.toDouble()).roundToInt()
     val rounded = if (abs(shown) >= 200) (shown / 10.0).roundToInt() * 10 else shown
-    return "$rounded ${units.symbol}"
+    return "${groupedText(rounded.toLong())}\u00A0${units.symbol}"
 }
 
 /** How far an item is from its next service: "in 1,580 km", "overdue by 620 km", or in days. */
@@ -143,14 +144,22 @@ fun MaintenanceListPage(
                 explanation = stringResource(Res.string.mnt_reminders_switch_text),
             )
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(Res.string.mnt_bike_odometer, bike.name, kmText(bike.odometerKm, units)),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
+        val bikeLine = stringResource(Res.string.mnt_bike_odometer, bike.name, kmText(bike.odometerKm, units))
+        val updateKm = @Composable {
             OutlinedButton(onClick = { askKm = true }, shape = Radius.Control, modifier = Modifier.heightIn(min = Touch.Min)) {
                 Text(stringResource(Res.string.mnt_update_km))
+            }
+        }
+        // At large text the name and the button would squeeze each other to a letter a line: they stack.
+        if (largeText()) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(bikeLine, style = MaterialTheme.typography.bodyLarge)
+                updateKm()
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(bikeLine, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                updateKm()
             }
         }
         if (bike.odometerKm <= 0) {
@@ -308,9 +317,16 @@ private fun ReminderCard(status: ReminderStatus, units: Units, dim: Boolean, onD
         modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(if (dim) stringResource(Res.string.mnt_not_followed) else state, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            val stateText = if (dim) stringResource(Res.string.mnt_not_followed) else state
+            if (largeText()) {
+                // The name and the state would cut each other off at large text: one under the other.
+                Text(name, style = MaterialTheme.typography.titleMedium)
+                Text(stateText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(stateText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                }
             }
             Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(colors.surfaceVariant)) {
                 Box(Modifier.fillMaxWidth(status.progress.coerceIn(0.02f, 1f)).height(8.dp).clip(RoundedCornerShape(4.dp)).background(if (dim) colors.outline else bar))
