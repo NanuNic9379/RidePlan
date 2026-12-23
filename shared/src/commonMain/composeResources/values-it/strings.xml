@@ -3539,4 +3539,5 @@
     <string name="ride_plan_why_price_none">Prezzo: per questo tratto non ci sono prezzi, quindi è l’ultimo distributore da %1$s a %2$s prima della riserva.</string>
     <string name="ride_plan_end_moved">Fine tappa spostata</string>
     <string name="day_done_mark">Segna la tappa come fatta</string>
+    <string name="whats_new_887_ride_plan_days">Piano del giro, tappa per tappa: tocca una tappa nel piano per vedere perché finisce lì (luce, carburante, freddo, il tuo passo) e sposta la sua fine su una sosta o una città vicina. Ogni tappa mostra arrivo e tramonto, e le città danno il nome alle fini tappa. Con “Vai alla tappa N” distanza e arrivo sono quelli della tappa; alla fine segnala la tappa come fatta e prosegui con la prossima. Le tappe seguono la riserva di carburante e il freddo della previsione, e quello che cambi viene ripianificato.</string>
 </resources>

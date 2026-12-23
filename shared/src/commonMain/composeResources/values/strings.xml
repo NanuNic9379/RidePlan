@@ -3540,4 +3540,5 @@
     <string name="ride_plan_why_price_none">Price: no prices for this stretch, so this is the last station from %1$s to %2$s before the reserve point.</string>
     <string name="ride_plan_end_moved">Day end moved</string>
     <string name="day_done_mark">Mark day as done</string>
+    <string name="whats_new_887_ride_plan_days">Ride plan, day by day: tap a day in the plan to see why it ends there (daylight, fuel, cold, your own pace) and move its end to a nearby stop or town. Each day shows its arrival and sunset, and towns name the day ends. With “Go day N” the distance and arrival are those of the day; at the end of the day, mark it as done and go on with the next. The days follow your fuel reserve and the cold of the forecast, and what you change is planned again.</string>
 </resources>

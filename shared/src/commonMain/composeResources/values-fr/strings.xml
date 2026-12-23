@@ -3558,4 +3558,5 @@
     <string name="ride_plan_why_price_none">Prix : aucun prix pour ce tronçon, c’est donc la dernière station de %1$s à %2$s avant le point de réserve.</string>
     <string name="ride_plan_end_moved">Fin de journée déplacée</string>
     <string name="day_done_mark">Marquer la journée comme faite</string>
+    <string name="whats_new_887_ride_plan_days">Le plan de la sortie, jour par jour : touche un jour du plan pour voir pourquoi il finit là (lumière, carburant, froid, ton propre rythme) et déplace sa fin vers un arrêt ou une ville proche. Chaque jour montre son arrivée et le coucher du soleil, et les villes nomment les fins de journée. Avec « Aller au jour N », la distance et l’arrivée sont celles du jour ; à la fin, marque-le comme fait et continue avec le suivant. Les jours suivent ta réserve de carburant et le froid de la prévision, et ce que tu changes est replanifié.</string>
 </resources>
