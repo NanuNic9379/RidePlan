@@ -8,7 +8,7 @@ androidx-activity = "1.13.1"
 # System splash on every Android version (Android 12+ API, back-ported), with the animated icon
 core-splashscreen = "1.2.0"
 compose-multiplatform = "1.13.0"
-compose-material3 = "1.13.0"
+compose-material3 = "1.12.0-alpha03"
 kotlin = "2.5.0"
 kotlinx-serialization = "1.13.0"
 # Tests only: virtual time for coroutine code; the same version as the kotlinx-coroutines-core in use
