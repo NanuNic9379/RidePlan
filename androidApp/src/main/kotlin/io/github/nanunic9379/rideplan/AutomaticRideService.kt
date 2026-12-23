@@ -660,6 +660,7 @@ class AutomaticRideService : Service() {
         if (!plan.recordRides) {
             RideDetectionRuntime.store(this).update { it.countOdometer(track, null) }
             MaintenanceNotifier.check(this)
+            FuelReserveNotifier.check(this)
             return
         }
         // Only the figures by default: the road between planned rides is not kept unless the rider asks (#505).
@@ -678,6 +679,7 @@ class AutomaticRideService : Service() {
         }
         // The km of this ride may have brought a maintenance item close (#611).
         MaintenanceNotifier.check(this)
+        FuelReserveNotifier.check(this)
     }
 
     private fun startMotion(): Boolean {

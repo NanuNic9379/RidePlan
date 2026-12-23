@@ -14,7 +14,7 @@ enum class WidgetPreset(val id: String, val slots: List<WidgetSlot>, val tap: Wi
     BIKE("bike", listOf(WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE, WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.LAST_RIDE_DURATION, WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH, WidgetSlot.KM_YEAR, WidgetSlot.TOTAL_RIDES, WidgetSlot.SAFE_RANGE, WidgetSlot.KM_SINCE_REFUEL), WidgetTap.GARAGE),
 
     /** Range, fuel and cost of the next ride and whether it needs a stop (#695): numbers only, no places. */
-    FUEL("fuel", listOf(WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.GARAGE),
+    FUEL("fuel", listOf(WidgetSlot.FUEL_LEFT, WidgetSlot.KM_LEFT, WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.GARAGE),
 
     /**
      * "Go to" tiles (#755): the saved places in the order of the Home row, one tap each. The slots only mark
@@ -53,6 +53,11 @@ enum class WidgetSlot(val id: String, val group: WidgetSlotGroup) {
     TOTAL_RIDES("total_rides", WidgetSlotGroup.TOTALS),
     BIKE_ODOMETER("bike_odometer", WidgetSlotGroup.BIKE),
     NEXT_SERVICE("next_service", WidgetSlotGroup.BIKE),
+    /** Litres left in the tank, worked out from the last fill-up (#878): "Reserve" at the reserve level, "–" when it cannot be worked out. */
+    FUEL_LEFT("fuel_left", WidgetSlotGroup.FUEL),
+
+    /** Km the estimated fuel still takes the bike (the cautious 85% of the range). */
+    KM_LEFT("km_left", WidgetSlotGroup.FUEL),
     SAFE_RANGE("safe_range", WidgetSlotGroup.FUEL),
     FUEL_NEXT_RIDE("fuel_next_ride", WidgetSlotGroup.FUEL),
     COST_NEXT_RIDE("cost_next_ride", WidgetSlotGroup.FUEL),
@@ -164,6 +169,8 @@ data class WidgetConfig(
     val theme: String = WidgetTheme.WALLPAPER.id,
     /** Show a pin and a number instead of the name of each place (#755): for a home screen others can see. */
     val hidePlaceNames: Boolean = false,
+    /** The "Filled up" and "Fuel station" buttons on this widget (#878): off until the rider turns them on. */
+    val fuelButtons: Boolean = false,
 ) {
     val presetValue: WidgetPreset get() = WidgetPreset.of(preset)
     val tapValue: WidgetTap get() = WidgetTap.of(tap)

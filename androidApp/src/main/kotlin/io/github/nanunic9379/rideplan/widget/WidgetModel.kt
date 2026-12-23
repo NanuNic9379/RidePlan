@@ -55,6 +55,15 @@ sealed interface WidgetTarget {
     /** Opens the Saved places page (the "Add" tile and the empty state). */
     data object PlacesPage : WidgetTarget
 
+    /** "Filled up" (#878): the tank is full. Runs in the background, writes the profile and opens nothing. */
+    data object FilledUp : WidgetTarget
+
+    /** Undoes the fill-up just saved, for 2 minutes. */
+    data object UndoFilledUp : WidgetTarget
+
+    /** The cheapest station nearby, only in reserve: the intent carries no position. */
+    data object FuelStation : WidgetTarget
+
     /** Opens the map tab, where a ride is planned (the empty-state action of ride facts and fuel). */
     data object PlanRide : WidgetTarget
 
@@ -78,7 +87,18 @@ sealed interface WidgetNode {
     data class Header(val context: String, val trailing: String, val locked: Boolean) : WidgetNode
 
     /** An icon and label above a value (#695). */
-    data class Cell(val icon: WidgetIcon?, val label: String, val value: String, val role: WidgetRole, val muted: Boolean, val description: String? = null) : WidgetNode
+    data class Cell(
+        val icon: WidgetIcon?,
+        val label: String,
+        val value: String,
+        val role: WidgetRole,
+        val muted: Boolean,
+        val description: String? = null,
+        /** The fill bar under the value, 0..1 (#878); null = no bar. Blanked data draws the empty track. */
+        val bar: Float? = null,
+        /** The value and the bar are in the warning colour: the tank is in reserve. */
+        val warn: Boolean = false,
+    ) : WidgetNode
 
     /** The quiet action of an empty state: a plus and orange text, no pill (the 2x1 and the 2x2 have no room for one). */
     data class Link(val text: String, val icon: WidgetIcon? = null) : WidgetNode
@@ -117,6 +137,8 @@ data class WidgetCell(
     val description: String? = null,
     /** An "Add" tile that opens the Saved places page (#755): no place is left for this slot. */
     val addPlace: Boolean = false,
+    val bar: Float? = null,
+    val warn: Boolean = false,
 )
 
 /** The place a cell of the widget stands for, already with the text it shows (the name, or "Place 2" when names are hidden). */
@@ -142,6 +164,7 @@ object WidgetModels {
         fontScale: Float = context.resources.configuration.fontScale,
         insets: WidgetInsets = WidgetInsets.DEFAULT,
         places: WidgetPlaces? = null,
+        nowMs: Long = System.currentTimeMillis(),
     ): WidgetModel {
         val app = context.getString(R.string.widget_label)
         if (config == null) {
@@ -180,11 +203,14 @@ object WidgetModels {
         val tall = size.tall
         val rows = if (tall) fitRows(heightDp, fontScale, withLead = preset != WidgetPreset.CUSTOM, max = size.extraRows + (if (preset == WidgetPreset.CUSTOM) 1 else 0), min = if (preset == WidgetPreset.CUSTOM || preset == WidgetPreset.START) 1 else 0, insets = insets) else 0
         val perRow = perRow(fontScale)
-        val capacity = when {
+        // The fuel buttons take the bottom row (#878): 3 slots on 4x2 and taller, 1 on 4x1 and 2x2, none on 2x1.
+        val buttons = fuelButtons(context, config, summary.bike, size, nowMs)
+        val buttonSlots = if (buttons == null) 0 else if (tall || size == WidgetSize.S4X2) perRow else 1
+        val capacity = (when {
             !tall -> size.maxSlots
             preset == WidgetPreset.CUSTOM || preset == WidgetPreset.START -> perRow * rows
             else -> 1 + perRow * rows
-        }
+        } - buttonSlots).coerceAtLeast(1)
         val configured = config.slotsFor(size).take(capacity)
         // A widget saved before the tall sizes has only the first slots of its preset: the preset's later ones fill the new rows.
         val slots = if (tall && preset != WidgetPreset.CUSTOM) {
@@ -207,6 +233,8 @@ object WidgetModels {
                 muted = value is WidgetValue.Empty,
                 estimate = estimate,
                 icon = iconOf(slot),
+                bar = (value as? WidgetValue.FuelLeft)?.let { if (hidden) 0f else it.fraction.toFloat() },
+                warn = (value as? WidgetValue.FuelLeft)?.reserve == true,
                 reason = (value as? WidgetValue.Empty)?.reason,
             )
         }
@@ -216,12 +244,15 @@ object WidgetModels {
         } else emptyList()
         val header = WidgetNode.Header(
             contextOf(preset, summary, text, context, hidden, today),
-            if (size == WidgetSize.S2X1 || size == WidgetSize.S2X2) "" else time(summary, text, cells.any { it.estimate }, locked = hidden),
+            if (size == WidgetSize.S2X1 || size == WidgetSize.S2X2) ""
+            else if (preset == WidgetPreset.FUEL && !hidden && summary.bike?.refuelAt != null) text.filledAgo(summary.bike!!.refuelAt!!, nowMs)
+            else time(summary, text, cells.any { it.estimate }, locked = hidden),
             hidden,
         )
         // Every slot the size draws is empty: one message (the first slot's reason) and one action, not the same words over and over.
         val shown = (cells + tiles).let { if (tall) it else it.take(drawnCount(preset, size)) }
-        val collapsed = WidgetEmptyStates.collapse(shown.mapNotNull(::stateOf), anyReason = true)
+        // The fuel buttons are actions: with them on, the widget never collapses into one message.
+        val collapsed = if (buttons != null) null else WidgetEmptyStates.collapse(shown.mapNotNull(::stateOf), anyReason = true)
         if (collapsed != null) {
             val keep = shown.filter { it.add }
             val body = when {
@@ -241,7 +272,7 @@ object WidgetModels {
             val group = cells.drop(1).take(if (tall) perRow else 3).mapNotNull(::stateOf)
             if (lead != null) WidgetEmptyStates.group(lead, group)?.let(text::groupLine) else null
         } else null
-        val body = layout(preset, size, drawn + tiles, startLabel, context.getString(R.string.widget_navigate), rows, perRow, groupNote)
+        val body = layout(preset, size, drawn + tiles, startLabel, context.getString(R.string.widget_navigate), rows, perRow, groupNote, buttons)
         return WidgetModel(withHeader(header, body, tall), theme)
     }
 
@@ -307,6 +338,7 @@ object WidgetModels {
 
     private fun isEstimate(value: WidgetValue): Boolean = when (value) {
         is WidgetValue.Distance -> value.estimate
+        is WidgetValue.FuelLeft -> true
         is WidgetValue.Litres -> value.estimate
         is WidgetValue.Cost -> true
         else -> false
@@ -340,7 +372,8 @@ object WidgetModels {
         WidgetSlot.TOTAL_RIDES, WidgetSlot.NEXT_RIDE_NAME -> WidgetIcon.FLAG
         WidgetSlot.BIKE_ODOMETER -> WidgetIcon.GAUGE
         WidgetSlot.NEXT_SERVICE -> WidgetIcon.WRENCH
-        WidgetSlot.SAFE_RANGE, WidgetSlot.TANK_SIZE -> WidgetIcon.PUMP
+        WidgetSlot.SAFE_RANGE, WidgetSlot.TANK_SIZE, WidgetSlot.FUEL_LEFT -> WidgetIcon.PUMP
+        WidgetSlot.KM_LEFT -> WidgetIcon.ROUTE
         WidgetSlot.FUEL_NEXT_RIDE -> WidgetIcon.DROP
         WidgetSlot.COST_NEXT_RIDE -> WidgetIcon.COIN
         WidgetSlot.REFUEL_STOP -> WidgetIcon.CHECK
@@ -372,12 +405,29 @@ object WidgetModels {
 
     private fun note(text: String): WidgetNode = WidgetNode.Text(text, WidgetRole.NOTE)
 
+    /**
+     * The "Filled up" and "Fuel station" buttons (#878), a per-widget switch: null when it is off, on a 2x1 widget, or when
+     * the Garage has no tank. They stay when the widget hides its figures. [Undo] replaces "Filled up" for 2 minutes after a
+     * fill-up; "Fuel station" is there only in reserve. One slot is wide enough for one button: Undo, else the station, else Filled up.
+     */
+    internal fun fuelButtons(context: android.content.Context, config: WidgetConfig, bike: WidgetBike?, size: WidgetSize, nowMs: Long): WidgetNode.Row? {
+        if (!config.fuelButtons || size == WidgetSize.S2X1 || bike?.tankLitres == null) return null
+        val undo = bike.undoUntil?.let { nowMs < it } == true
+        fun button(target: WidgetTarget, label: Int, icon: WidgetIcon?, description: Int): WidgetNode =
+            WidgetNode.Tap(target, WidgetNode.Button(context.getString(label), icon), context.getString(description))
+        val fill = if (undo) button(WidgetTarget.UndoFilledUp, R.string.widget_button_undo, null, R.string.widget_button_undo_description)
+        else button(WidgetTarget.FilledUp, R.string.widget_button_filled_up, WidgetIcon.REFUEL, R.string.widget_button_filled_up_description)
+        val station = if (bike.reserve) button(WidgetTarget.FuelStation, R.string.widget_button_station, WidgetIcon.PUMP, R.string.widget_button_station_description) else null
+        val narrow = size == WidgetSize.S4X1 || size == WidgetSize.S2X2
+        return WidgetNode.Row(if (narrow) listOf(if (undo) fill else station ?: fill) else listOfNotNull(fill, station))
+    }
+
     /** [chip]: the height of a "Go to" tile where the widget has no room for the two-line tile (2x1, 2x2, 4x1). */
     private fun cellNode(cell: WidgetCell, role: WidgetRole = WidgetRole.VALUE, chip: Int? = null): WidgetNode = when {
         cell.place != null -> placeNode(cell.place, chip != null, chip ?: WidgetStyle.PLACE_TILE_DP)
         cell.addPlace -> addPlaceNode(cell.label, chip != null, chip ?: WidgetStyle.PLACE_TILE_DP)
         cell.add -> WidgetNode.AddTile(cell.label)
-        else -> WidgetNode.Cell(cell.icon, cell.label, cell.value, role, cell.muted, cell.description)
+        else -> WidgetNode.Cell(cell.icon, cell.label, cell.value, role, cell.muted, cell.description, cell.bar, cell.warn)
     }
 
     private fun lineNode(cell: WidgetCell): WidgetNode = when {
@@ -478,7 +528,7 @@ object WidgetModels {
             listOf(WidgetNode.Row(items), WidgetNode.Gap(5))
         }.dropLast(1)
 
-    internal fun layout(preset: WidgetPreset, size: WidgetSize, cells: List<WidgetCell>, startLabel: String, navigateLabel: String, tallRows: Int = size.extraRows, tallPerRow: Int = 3, groupNote: String? = null): WidgetNode {
+    internal fun layout(preset: WidgetPreset, size: WidgetSize, cells: List<WidgetCell>, startLabel: String, navigateLabel: String, tallRows: Int = size.extraRows, tallPerRow: Int = 3, groupNote: String? = null, bottom: WidgetNode.Row? = null): WidgetNode {
         val perRow = 3
         val button = WidgetNode.Button(startLabel, WidgetIcon.PLAY)
         return when (size) {
@@ -486,17 +536,22 @@ object WidgetModels {
             WidgetSize.S4X1 -> when (preset) {
                 WidgetPreset.START -> WidgetNode.Row(listOf(button) + cells.take(2).map { cellNode(it) })
                 WidgetPreset.NEXT_RIDE -> WidgetNode.Row(cells.take(2).map { cellNode(it) } + WidgetNode.Button(navigateLabel))
-                else -> WidgetNode.Row(cells.take(3).map { cellNode(it, chip = WidgetStyle.PLACE_CHIP_4X1_DP) })
+                // With the fuel buttons one slot of the row is theirs.
+                else -> if (bottom != null) WidgetNode.Row(cells.take(2).map { cellNode(it, chip = WidgetStyle.PLACE_CHIP_4X1_DP) } + bottom)
+                else WidgetNode.Row(cells.take(3).map { cellNode(it, chip = WidgetStyle.PLACE_CHIP_4X1_DP) })
             }
             WidgetSize.S2X2 -> WidgetNode.Col(
                 (if (preset == WidgetPreset.START) listOf(button, WidgetNode.Gap(4)) else emptyList()) +
-                    (if (preset == WidgetPreset.START) cells.take(2) else cells.take(3)).flatMap { listOf(lineNode(it), WidgetNode.Gap(3)) }.dropLast(1),
+                    (if (preset == WidgetPreset.START) cells.take(2) else cells.take(if (bottom != null) 2 else 3)).flatMap { listOf(lineNode(it), WidgetNode.Gap(3)) }.dropLast(1) +
+                    (if (bottom != null) listOf(WidgetNode.Gap(3), bottom) else emptyList()),
             )
-            WidgetSize.S4X3, WidgetSize.S4X4 -> tall(preset, cells, button, navigateLabel, tallRows, tallPerRow, groupNote)
+            WidgetSize.S4X3, WidgetSize.S4X4 -> tall(preset, cells, button, navigateLabel, tallRows, tallPerRow, groupNote, bottom)
             WidgetSize.S4X2 -> when (preset) {
                 WidgetPreset.START -> WidgetNode.Col(listOf(button, WidgetNode.Gap(6), WidgetNode.Row(cells.take(3).map { cellNode(it) })))
                 WidgetPreset.CUSTOM -> WidgetNode.Col(rows(cells, perRow))
-                else -> hero(preset, cells, navigateLabel, groupNote)
+                // A 4x2 widget is about 110 dp tall: with the fuel buttons the bottom row is theirs and the 3 other slots are one row, no hero.
+                else -> if (bottom != null) WidgetNode.Col(listOf(WidgetNode.Row(cells.take(3).map { cellNode(it) }), WidgetNode.Gap(6), bottom))
+                else hero(preset, cells, navigateLabel, groupNote)
             }
         }
     }
@@ -505,7 +560,7 @@ object WidgetModels {
      * The 4x3 and 4x4 widget: the 4x2 layout with more rows of tiles, spread over the whole height so nothing sits
      * crammed at the top. Custom has no hero: only rows. START has its button, then rows.
      */
-    private fun tall(preset: WidgetPreset, cells: List<WidgetCell>, button: WidgetNode, navigateLabel: String, rows: Int, perRow: Int, groupNote: String? = null): WidgetNode {
+    private fun tall(preset: WidgetPreset, cells: List<WidgetCell>, button: WidgetNode, navigateLabel: String, rows: Int, perRow: Int, groupNote: String? = null, bottom: WidgetNode.Row? = null): WidgetNode {
         val items = mutableListOf<WidgetNode>()
         fun add(node: WidgetNode) { if (items.isNotEmpty()) items += WidgetNode.Flex; items += node }
         fun tileRow(nodes: List<WidgetNode>) = WidgetNode.Row(nodes + List((perRow - nodes.size).coerceAtLeast(0)) { WidgetNode.Text("", WidgetRole.LABEL) })
@@ -528,6 +583,7 @@ object WidgetModels {
                 (groupRow + first + others).take(rows).forEach { add(it) }
             }
         }
+        bottom?.let { add(it) }
         // Only the lead value fits (a very large font): it sits in the middle of the free height.
         if (items.size == 1) items += WidgetNode.Flex
         return WidgetNode.Col(items, fill = true)
@@ -537,13 +593,13 @@ object WidgetModels {
     internal fun perRow(fontScale: Float): Int = if (fontScale > 1.3f) 2 else 3
 
     /** A large first value with one row of details under it: only on a 4x2 widget, where there is room. */
-    private fun hero(preset: WidgetPreset, cells: List<WidgetCell>, navigateLabel: String, groupNote: String? = null): WidgetNode {
+    private fun hero(preset: WidgetPreset, cells: List<WidgetCell>, navigateLabel: String, groupNote: String? = null, bottom: WidgetNode.Row? = null): WidgetNode {
         val first = cells.firstOrNull() ?: return WidgetNode.Col(emptyList())
         val rest = cells.drop(1)
         val lead = cellNode(first, WidgetRole.HERO)
         if (groupNote != null && preset != WidgetPreset.NEXT_RIDE) return WidgetNode.Col(listOf(lead, WidgetNode.Gap(5), WidgetNode.Text(groupNote, WidgetRole.VALUE, muted = true)))
         // The Navigate button takes the place of the third detail: a 4x2 widget is only about 110 dp tall.
-        val details = if (preset == WidgetPreset.NEXT_RIDE) rest.take(2).map { cellNode(it) } + WidgetNode.Button(navigateLabel) else rest.take(3).map { cellNode(it) }
-        return WidgetNode.Col(listOf(lead, WidgetNode.Gap(5), WidgetNode.Row(details)))
+        val details = if (preset == WidgetPreset.NEXT_RIDE) rest.take(2).map { cellNode(it) } + WidgetNode.Button(navigateLabel) else rest.take(if (bottom != null) 2 else 3).map { cellNode(it) }
+        return WidgetNode.Col(listOf(lead, WidgetNode.Gap(5), WidgetNode.Row(details)) + (if (bottom != null) listOf(WidgetNode.Gap(4), bottom) else emptyList()))
     }
 }

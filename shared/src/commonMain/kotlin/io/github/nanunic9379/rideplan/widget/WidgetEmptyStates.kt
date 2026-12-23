@@ -37,7 +37,8 @@ enum class WidgetEmptyAction {
             WidgetEmpty.NOTHING_PLANNED, WidgetEmpty.NO_NEXT_RIDE -> PLAN_RIDE
             WidgetEmpty.NO_BIKE -> ADD_BIKE
             WidgetEmpty.NO_FUEL_DATA -> SET_UP_GARAGE
-            WidgetEmpty.NO_SERVICE, WidgetEmpty.NO_PRICE, WidgetEmpty.NO_REFUEL, WidgetEmpty.UNKNOWN_SLOT -> null
+            // "–" for the fuel left: it needs a fill-up and the odometer from rides, nothing one tap fixes (a missing tank is NO_FUEL_DATA).
+            WidgetEmpty.NO_SERVICE, WidgetEmpty.NO_PRICE, WidgetEmpty.NO_REFUEL, WidgetEmpty.NO_ESTIMATE, WidgetEmpty.UNKNOWN_SLOT -> null
         }
     }
 }

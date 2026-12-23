@@ -4,7 +4,10 @@ import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.SavedRide
+import io.github.nanunic9379.rideplan.profile.REFUEL_UNDO_MS
 import io.github.nanunic9379.rideplan.profile.kmSinceRefuel
+import io.github.nanunic9379.rideplan.profile.reserveShown
+import io.github.nanunic9379.rideplan.profile.tankEstimate
 import io.github.nanunic9379.rideplan.ride.FuelEstimate
 import io.github.nanunic9379.rideplan.route.Countries
 import io.github.nanunic9379.rideplan.route.FuelRange
@@ -34,6 +37,16 @@ data class WidgetBike(
     val safeRangeKm: Int? = null,
     val tankLitres: Double? = null,
     val kmSinceRefuel: Int? = null,
+    /** The fuel estimate (#878): litres and km left, how full the tank is (0..1). Null = it cannot be worked out: "–". */
+    val fuelLitres: Double? = null,
+    val fuelKm: Int? = null,
+    val fuelFraction: Double? = null,
+    /** At the reserve level, and the rider wants it on the widget: "Reserve" and the station button. */
+    val reserve: Boolean = false,
+    /** When the last fill-up was saved, for "Filled up 4 days ago". */
+    val refuelAt: Long? = null,
+    /** The fill-up can be undone until this time; null when there is nothing to undo. */
+    val undoUntil: Long? = null,
 )
 
 /**
@@ -136,6 +149,12 @@ object WidgetSummaries {
                     safeRangeKm = safeRange(bike),
                     tankLitres = bike.tankLitres?.takeIf { bike.engine != Engine.ELECTRIC && it > 0 },
                     kmSinceRefuel = bike.kmSinceRefuel,
+                    fuelLitres = bike.tankEstimate?.litresLeft,
+                    fuelKm = bike.tankEstimate?.kmLeft,
+                    fuelFraction = bike.tankEstimate?.fraction,
+                    reserve = bike.reserveShown,
+                    refuelAt = bike.lastRefuelAt,
+                    undoUntil = bike.lastRefuelAt?.takeIf { bike.previousRefuel != null }?.plus(REFUEL_UNDO_MS),
                 )
             },
             nextRide = nextRide(data, today, prices),
@@ -193,6 +212,9 @@ sealed interface WidgetValue {
     /** Fuel in litres (#695); [estimate] when it is worked out, not typed. */
     data class Litres(val litres: Double, val estimate: Boolean = true) : WidgetValue
 
+    /** The fuel left (#878): [reserve] is the state "Reserve", [fraction] fills the bar. Always an estimate. */
+    data class FuelLeft(val litres: Double, val fraction: Double, val reserve: Boolean) : WidgetValue
+
     /** An estimated cost in euros (#436), always an estimate. */
     data class Cost(val eur: Double) : WidgetValue
 
@@ -220,6 +242,9 @@ enum class WidgetEmpty {
 
     /** No "Refuelled" tap saved yet, or no odometer to count from. */
     NO_REFUEL,
+
+    /** The fuel left cannot be worked out (no tank, consumption, fill-up or odometer from rides): shown as "–", never a guess (#878). */
+    NO_ESTIMATE,
 }
 
 /** Which value each slot shows, from the summary and the day it is drawn. */
@@ -250,6 +275,13 @@ object WidgetValues {
             WidgetSlot.TOTAL_RIDES -> if (summary.rideCount > 0) WidgetValue.Count(summary.rideCount) else WidgetValue.Empty(WidgetEmpty.NO_RIDES)
             WidgetSlot.BIKE_ODOMETER ->
                 summary.bike?.takeIf { it.odometerKm > 0 }?.let { WidgetValue.Distance(it.odometerKm.toDouble(), estimate = true) } ?: WidgetValue.Empty(WidgetEmpty.NO_BIKE)
+            WidgetSlot.FUEL_LEFT -> summary.bike?.let { b ->
+                val litres = b.fuelLitres
+                val fraction = b.fuelFraction
+                if (litres == null || fraction == null) WidgetValue.Empty(noEstimate(b)) else WidgetValue.FuelLeft(litres, fraction, b.reserve)
+            } ?: WidgetValue.Empty(WidgetEmpty.NO_BIKE)
+            WidgetSlot.KM_LEFT -> summary.bike?.let { b -> b.fuelKm?.let { WidgetValue.Distance(it.toDouble(), estimate = true) } ?: WidgetValue.Empty(noEstimate(b)) }
+                ?: WidgetValue.Empty(WidgetEmpty.NO_BIKE)
             WidgetSlot.SAFE_RANGE -> summary.bike?.safeRangeKm?.let { WidgetValue.Distance(it.toDouble(), estimate = true) } ?: WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
             WidgetSlot.TANK_SIZE -> summary.bike?.tankLitres?.let { WidgetValue.Litres(it, estimate = false) } ?: WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
             WidgetSlot.FUEL_NEXT_RIDE -> summary.nextRide?.let { ride -> ride.litres?.let { WidgetValue.Litres(it) } ?: WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA) }
@@ -288,6 +320,9 @@ object WidgetValues {
             WidgetSlot.PLACE_NEXT -> WidgetValue.Empty(WidgetEmpty.UNKNOWN_SLOT)
         }
     }
+
+    /** No tank or consumption in the Garage says so (it can be fixed there); anything else missing is "–". */
+    private fun noEstimate(bike: WidgetBike): WidgetEmpty = if (bike.safeRangeKm == null) WidgetEmpty.NO_FUEL_DATA else WidgetEmpty.NO_ESTIMATE
 
     /** A total of 0 km is "no rides yet", not a number styled as data. */
     private fun total(summary: WidgetSummary, from: Int): WidgetValue {

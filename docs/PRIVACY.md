@@ -185,6 +185,16 @@ strip lets you undo it. **Launcher shortcuts** (Settings, off by default) puts t
 in the launcher's shortcut menu, and some launchers index shortcut names in their search, which is why it
 is off until you turn it on. Shortcut and widget intents hold the place id only, never the name or position.
 
+**Fuel left.** The Fuel preset and the "Fuel left" and "Range left" slots show litres and km worked out on the phone
+from your last fill-up and the km since (the odometer counted from your rides), at your bike's consumption. The
+fill-up (odometer, time, litres) is saved on the bike, in the profile and its backup, never sent anywhere; the widget
+file holds only the resulting numbers and the time of the fill-up. The optional **Filled up** and **Undo** buttons
+change your bike's profile on the phone and open nothing. In reserve the **Station** button opens the app, which reads
+your position once, when the button is tapped, and looks for the cheapest nearby station in the station lists and
+prices already on the phone; the widget and its intent hold no position and nothing is kept. The trip then goes
+through the 4-second Cancel strip. The reserve notice (off by default) contains no figures and no place. With
+**Hide data on home screen widgets** on, the figures and the fill bar are blanked; the word "Reserve" and the buttons stay.
+
 ## Sharing
 
 When you share a ride (GPX file, or QR and link) you decide who to send it to. Start and finish

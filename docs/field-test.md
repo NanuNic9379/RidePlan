@@ -67,3 +67,10 @@ the Alps. Write the results as a comment on #63 and open one issue per blocker f
 
 For each section: OK / problem, with phone, Android version and a short note. Attach logcat
 for crashes. Done when the report is on #63 and every blocker has its own issue.
+
+## Release candidate ride (#792)
+
+Before v1.0, the same checklist is ridden with the release candidate for two weeks (RC1 target
+2027-02-08, v1.0 target 2027-03-15, see [RELEASES.md](RELEASES.md)). Also check the device items
+of #73, #74, #75, #76, #77 and #111, and the Bluetooth intercom with a headset. Done when no P1 bug is
+open at the end of the two weeks.

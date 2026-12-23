@@ -9,6 +9,7 @@ import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.profile.SavedStop
 import io.github.nanunic9379.rideplan.profile.epochDay
 import io.github.nanunic9379.rideplan.profile.markRefuelled
+import io.github.nanunic9379.rideplan.profile.rangeStartKm
 import io.github.nanunic9379.rideplan.ride.PrivateZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -284,5 +285,65 @@ class WidgetTest {
         val s = summary(data(ride("a", 10.0, listOf(at(today - 400), at(today)))))
         assertEquals(1, s.days.size)
         assertEquals(2, s.rideCount)
+    }
+
+    // --- Fuel left (#878) ---
+
+    private fun tankBike(km: Int = 10_000, fromRides: Boolean = true) =
+        Bike(id = "b", name = "Guzzi", tankLitres = 16.0, kmPerLitre = 20.0, odometerKm = km, odometerFromRides = fromRides)
+
+    private fun filledData(ridden: Int = 0): ProfileData {
+        val filled = data(bikes = listOf(tankBike())).markRefuelled(null, now)
+        return filled.copy(bikes = filled.bikes.map { it.copy(odometerKm = it.odometerKm + ridden) })
+    }
+
+    @Test
+    fun `fuel left shows the litres and the km worked out from the fill-up`() {
+        val s = summary(filledData(ridden = 100))
+        val left = WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, s, today) as WidgetValue.FuelLeft
+        assertEquals(11.0, left.litres, 1e-9)
+        assertFalse(left.reserve)
+        assertEquals(WidgetValue.Distance(187.0, estimate = true), WidgetValues.valueOf(WidgetSlot.KM_LEFT, s, today))
+    }
+
+    @Test
+    fun `the widget and the Ride Display give the same km left for the same bike`() {
+        for (ridden in listOf(0, 100, 270, 280, 900)) {
+            val d = filledData(ridden)
+            val bike = d.bikes.first()
+            val widgetKm = (WidgetValues.valueOf(WidgetSlot.KM_LEFT, summary(d), today) as WidgetValue.Distance).km
+            val navigation = io.github.nanunic9379.rideplan.route.RangeLeft(bike.rangeKm!!.toDouble(), bike.rangeStartKm).leftKm
+            assertEquals(navigation, widgetKm, 1e-9, "after $ridden km")
+        }
+    }
+
+    @Test
+    fun `fuel left is a dash when anything is missing and never a guess`() {
+        val empty = WidgetValue.Empty(WidgetEmpty.NO_ESTIMATE)
+        assertEquals(empty, WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(data(bikes = listOf(tankBike()))), today))
+        assertEquals(empty, WidgetValues.valueOf(WidgetSlot.KM_LEFT, summary(data(bikes = listOf(tankBike(km = 0))).markRefuelled(null, now)), today))
+        assertEquals(empty, WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(data(bikes = listOf(tankBike(fromRides = false))).markRefuelled(null, now)), today))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA), WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(data(bikes = listOf(tankBike().copy(kmPerLitre = null))).markRefuelled(null, now)), today))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_BIKE), WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(data()), today))
+    }
+
+    @Test
+    fun `the reserve state needs its own switch and the summary says when the fill-up can be undone`() {
+        val low = filledData(ridden = 290)
+        assertTrue((WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(low), today) as WidgetValue.FuelLeft).reserve)
+        val off = low.copy(bikes = low.bikes.map { it.copy(reserveOnWidget = false) })
+        assertFalse((WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(off), today) as WidgetValue.FuelLeft).reserve)
+        val bike = summary(filledData()).bike!!
+        assertEquals(now, bike.refuelAt)
+        assertEquals(now + 120_000L, bike.undoUntil)
+        assertNull(summary(data(bikes = listOf(tankBike()))).bike!!.refuelAt)
+    }
+
+    @Test
+    fun `fuel left leads the Fuel preset and the fuel buttons are off by default`() {
+        assertEquals(listOf(WidgetSlot.FUEL_LEFT, WidgetSlot.KM_LEFT), WidgetPreset.FUEL.slots.take(2))
+        assertFalse(WidgetConfig.of(WidgetPreset.FUEL).fuelButtons)
+        assertEquals(WidgetSlotGroup.FUEL, WidgetSlot.FUEL_LEFT.group)
+        assertEquals(WidgetSlot.KM_LEFT, WidgetSlot.of("km_left"))
     }
 }
