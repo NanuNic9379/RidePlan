@@ -7,13 +7,14 @@ name: Data tests
 on:
   push:
     branches: [main]
-    paths: &paths
+    paths:
       - "data/**"
       - ".github/workflows/routing-areas.yml"
       - ".github/workflows/routing-data.yml"
       - ".github/workflows/data-tests.yml"
+  # No path filter on pull requests: "Python tests" is the single runner of data/ tests and must
+  # report on every PR (it takes seconds), so the check can never stay pending.
   pull_request:
-    paths: *paths
 
 permissions:
   contents: read
@@ -24,7 +25,7 @@ concurrency:
 
 jobs:
   python:
-    name: Python tests (data/)
+    name: Python tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

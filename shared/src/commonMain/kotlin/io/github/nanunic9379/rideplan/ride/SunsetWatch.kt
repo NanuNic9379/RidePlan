@@ -31,6 +31,7 @@ object SunsetWatch {
      * The first stop after the start whose arrival in [table] falls after sunset at that stop,
      * or null when every arrival is in daylight or no time is known. [midnightMillis] is the
      * phone's midnight of the first day ([localMidnight]).
+     * Arrivals of later days are minutes past that midnight, so each day is judged on its own date.
      */
     fun forSheet(table: Timetable, stops: List<Stop>, midnightMillis: Long, leadMinutes: Int = 0): SheetWarning? =
         forArrivals(table.rows.associate { it.index to it.arrival }, stops, midnightMillis, leadMinutes)

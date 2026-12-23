@@ -29,6 +29,7 @@ on:
       - data/routing-data.json
       - data/routing_data.py
       - data/road_notes.py
+      - data/ztl-rules.json
       - data/release_upload.py
       - data/routing_releases.py
       - data/fetch.sh
@@ -99,7 +100,7 @@ jobs:
           osmium tags-filter osm/all.osm.pbf \
             n/highway=speed_camera \
             w/motor_vehicle:conditional,motorcycle:conditional,vehicle:conditional,access:conditional,seasonal,opening_hours \
-            nwr/ztl,designation=ztl,designation=ZTL,name=ZTL,description=ZTL,note=ZTL             nwr/boundary=limited_traffic_zone w/zone:traffic=IT:ZTL             'nwr/name=*ZTL' 'nwr/name=*Ztl' 'nwr/name=*ztl' 'nwr/name=*raffico limitato' 'nwr/name=*raffico Limitato'             'nwr/description=*ZTL' 'nwr/note=*ZTL' \
+            nwr/ztl,designation=ztl,designation=ZTL,name=ZTL,description=ZTL,note=ZTL             nwr/boundary=limited_traffic_zone nwr/boundary=low_emission_zone w/zone:traffic=IT:ZTL             'nwr/name=*ZTL' 'nwr/name=*Ztl' 'nwr/name=*ztl' 'nwr/name=*raffico limitato' 'nwr/name=*raffico Limitato'             'nwr/description=*ZTL' 'nwr/note=*ZTL' \
             -o osm/notes.osm.pbf
           osmium export -f geojsonseq --add-unique-id=type_id --geometry-types=point,linestring,polygon \
             -o osm/notes.geojsonseq osm/notes.osm.pbf

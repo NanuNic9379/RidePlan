@@ -37,16 +37,21 @@ import kotlin.time.Clock
 @Composable
 internal fun SunsetBanner(session: NavigationSession, finish: LatLon?, platform: NavigationPlatform, enabled: Boolean, leadMinutes: Int = 0, voice: Boolean = true) {
     if (!enabled || finish == null) return
-    var sunset by remember(finish) { mutableStateOf<Long?>(null) }
+    // On a multi-day ride the day ends at the next overnight stop, not at the end of the trip.
+    val tonight = session.navigator.dayEnd(session.update?.alongM ?: 0.0)?.stop
+    val destination = tonight?.stop?.point ?: finish
+    var sunset by remember(destination) { mutableStateOf<Long?>(null) }
     // The voice speaks once, whatever the ETA does around the sunset afterwards.
-    var announced by remember(finish) { mutableStateOf(false) }
+    var announced by remember(destination) { mutableStateOf(false) }
     val u = session.update
     LaunchedEffect(u) {
-        val seconds = u?.remainingSeconds
+        val dayEnd = u?.let { session.navigator.dayEnd(it.alongM) }
+        val seconds = dayEnd?.seconds ?: u?.remainingSeconds
+        val pauses = dayEnd?.pauseMinutes ?: NavEta.pauseMinutes(session.navigator.upcomingStops)
         sunset = if (u == null || seconds == null) null else {
             val now = Clock.System.now().toEpochMilliseconds()
-            val eta = now + ((seconds + NavEta.pauseMinutes(session.navigator.upcomingStops) * 60.0) * 1000).toLong()
-            SunsetWatch.forNavigation(now, eta, u.position, finish, shown = sunset != null, leadMinutes = leadMinutes)
+            val eta = now + ((seconds + pauses * 60.0) * 1000).toLong()
+            SunsetWatch.forNavigation(now, eta, u.position, destination, shown = sunset != null, leadMinutes = leadMinutes)
         }
     }
     val at = sunset ?: return
