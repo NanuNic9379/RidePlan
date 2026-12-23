@@ -1,5 +1,7 @@
 package io.github.nanunic9379.rideplan.profile
 
+import io.github.nanunic9379.rideplan.ride.ShareScrub
+import io.github.nanunic9379.rideplan.ride.PrivateZone
 import io.github.nanunic9379.rideplan.log.OutingTrack
 import io.github.nanunic9379.rideplan.ride.GpxExport
 
@@ -307,10 +309,14 @@ data class WipeSummary(val rides: Int, val notes: Int, val outings: Int, val bik
  * Only the ride itself goes in: never notes, history or bikes.
  */
 object RideExport {
-    fun files(rides: List<SavedRide>, fallbackName: (SavedRide) -> String): List<Pair<String, String>> {
+    /**
+     * The GPX files are a share, not the backup (the backup is its own file): the private [zones]
+     * are cut out of each ride ([ShareScrub]), and a ride entirely inside a zone has no file.
+     */
+    fun files(rides: List<SavedRide>, zones: List<PrivateZone>, fallbackName: (SavedRide) -> String): List<Pair<String, String>> {
         val used = mutableSetOf<String>()
-        return rides.map { saved ->
-            val ride = saved.toRide()
+        return rides.mapNotNull { saved ->
+            val ride = ShareScrub.ride(saved.toRide(), zones) ?: return@mapNotNull null
             val fallback = fallbackName(saved)
             val base = GpxExport.fileName(ride, fallback).removeSuffix(".gpx")
             var name = "$base.gpx"

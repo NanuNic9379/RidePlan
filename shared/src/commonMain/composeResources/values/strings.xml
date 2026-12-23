@@ -2485,6 +2485,7 @@
     <string name="photo_spot_from_link">From a link · %1$s</string>
     <string name="photo_spot_from_phone">From your phone</string>
     <string name="photo_spot_link_off">Linked photos are off. Turn them on in Photo spots to see this picture.</string>
+    <string name="photo_spot_link_imported">This place came from someone else, so its picture is not loaded automatically. Use “Open the original link” to see it.</string>
     <string name="photo_spot_not_active">Not active now</string>
     <string name="photo_spot_open_gallery">Open the photographer’s gallery</string>
     <string name="photo_spot_open_original">Open the original link</string>

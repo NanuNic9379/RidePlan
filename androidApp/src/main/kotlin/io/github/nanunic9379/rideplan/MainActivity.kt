@@ -406,7 +406,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
-                    val files = RideExport.files(saved) { "RidePlan" }
+                    val files = RideExport.files(saved, store.data.privateZones) { "RidePlan" }
                     contentResolver.openOutputStream(uri, "wt")!!.use { out ->
                         ZipOutputStream(out).use { zip ->
                             files.forEach { (name, text) ->

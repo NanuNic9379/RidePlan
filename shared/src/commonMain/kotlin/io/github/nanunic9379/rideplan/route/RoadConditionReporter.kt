@@ -1,12 +1,12 @@
 package io.github.nanunic9379.rideplan.route
 
+import io.github.nanunic9379.rideplan.ride.PrivateZone
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import io.github.nanunic9379.rideplan.profile.RoadConditionBackup
 import io.github.nanunic9379.rideplan.ride.LatLon
-import io.github.nanunic9379.rideplan.ride.PrivateZone
 
 /**
  * Making and finishing road-condition reports while riding (#732, #733) on top of the

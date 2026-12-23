@@ -18,17 +18,14 @@ import java.util.concurrent.TimeUnit
  * build works the same. Only wss:// addresses reach here (see Relays.normalize).
  */
 class OkHttpRelayTransport(
-    private val base: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(8, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .pingInterval(20, TimeUnit.SECONDS)
-        .build(),
+    private val base: OkHttpClient = DEFAULT_CLIENT,
     /**
      * The SOCKS proxy (Orbot/Tor) for relay traffic (#161), read at every connection so a change
      * applies at once; null = direct. It throws when the proxy is on but unusable: the connection
      * fails and never falls back to a direct one, which would show the rider's address.
+     * Required (no default): a transport built without the setting would bypass the proxy.
      */
-    private val proxy: () -> RelayProxy? = { null },
+    private val proxy: () -> RelayProxy?,
 ) : RelayTransport {
     override fun connect(url: String, listener: RelayListener): RelaySocket {
         val request = Request.Builder().url(url).header("User-Agent", "RidePlan").build()
@@ -56,5 +53,13 @@ class OkHttpRelayTransport(
                 if (!socket.close(1000, null)) socket.cancel()
             }
         }
+    }
+
+    private companion object {
+        val DEFAULT_CLIENT: OkHttpClient = OkHttpClient.Builder()
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .pingInterval(20, TimeUnit.SECONDS)
+            .build()
     }
 }

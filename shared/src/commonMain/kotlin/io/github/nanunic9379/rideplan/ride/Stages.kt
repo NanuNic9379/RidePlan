@@ -189,9 +189,9 @@ object StageExport {
     fun files(ride: Ride, stages: List<Stage>, fallbackName: String, zones: List<PrivateZone> = emptyList(), dayName: (Int) -> String): List<Pair<String, String>> {
         val base = ride.name ?: fallbackName
         val used = mutableSetOf<String>()
-        return stages.map { stage ->
-            // The private zones (#6) are cut from every day, like from any other shared ride.
-            val day = PrivateZones.apply(stage.toRide(ride, "$base - ${dayName(stage.day)}"), zones)
+        // Zones are cut from each day (#6); a day entirely inside a zone has no file.
+        return stages.mapNotNull { stage ->
+            val day = ShareScrub.ride(stage.toRide(ride, "$base - ${dayName(stage.day)}"), zones) ?: return@mapNotNull null
             val stem = GpxExport.fileName(day, fallbackName).removeSuffix(".gpx")
             var name = "$stem.gpx"
             var n = 2
