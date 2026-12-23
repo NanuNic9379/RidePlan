@@ -46,6 +46,7 @@ class OpeningIntroScreenshotTest {
     }
 
     @Test fun roadLanding() = frame(2.9)
+    @Test fun roadFading() = frame(2.65)
     @Test fun nodDown() = frame(3.4)
     @Test fun nodOvershoot() = frame(3.55)
     @Test fun visorClosing() = frame(3.75)

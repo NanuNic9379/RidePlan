@@ -88,7 +88,7 @@ class IntroFrame(val t: Double) {
 
     /** Share of the logo's own road drawn. */
     val logoRoad get() = dashDrawn(progress(2.68, 0.5, IntroEasing::sineOut))
-    val perspectiveAlpha get() = 1 - progress(2.7, 0.4, IntroEasing::power1InOut)
+    val perspectiveAlpha get() = 1 - progress(2.5, 0.3, IntroEasing::power1InOut)
     private val pin get() = progress(3.0, 0.4, IntroEasing::power3Out)
     val pinAlpha get() = pin
     /** Icon units: the pin lands from above. */
