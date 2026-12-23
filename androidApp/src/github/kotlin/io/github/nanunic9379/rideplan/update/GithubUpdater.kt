@@ -10,7 +10,11 @@ import android.os.Build
 import io.github.nanunic9379.rideplan.BuildConfig
 import java.io.File
 import java.io.IOException
+import java.net.ConnectException
 import java.net.HttpURLConnection
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.net.URL
 import java.security.MessageDigest
 
@@ -22,32 +26,72 @@ data class ReleaseInfo(
     val sha256: String,
     val size: Long,
     val notes: String? = null,
+    /** The number that is compared with the installed one (#183): not the text of the tag. */
+    val versionCode: Int,
+    val channel: UpdateChannel = UpdateChannel.BETA,
 ) {
     val versionName: String get() = tag.removePrefix("v")
+
+    fun toAvailable() = UpdateUi.Available(versionName, notes, channel, tag)
 }
 
 /**
- * Update from the GitHub Releases (#30).
- * Only network request: the repo's latest public Release. No data sent beyond
- * what every web request carries (IP address, "RidePlan-Android" as the client).
+ * Update from the GitHub Releases (#30, #183).
+ * Stable: one static file, the manifest of the latest Release that is not a pre-release.
+ * Beta: the newest ten Releases from the GitHub API, the pre-releases among them. No data sent
+ * beyond what every web request carries (IP address, "RidePlan-Android" as the client).
  */
 object GithubUpdater {
     // Static release asset avoids the anonymous REST API's shared 60-request/hour IP limit.
     private const val LATEST = "https://github.com/${BuildConfig.UPDATE_REPO}/releases/latest/download/rideplan-update.json"
+    private const val RELEASES = "https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases?per_page=${UpdateManifest.BETA_RELEASES_READ}"
     private const val TIMEOUT_MS = 15_000
 
-    /** Latest Release if it is newer, otherwise null. Call off the main thread. */
-    fun latestNewer(): ReleaseInfo? {
-        val conn = open(LATEST).apply {
-            setRequestProperty("Accept", "application/json")
+    /** The outcome of a check on [channel]. Call off the main thread. Throws IOException when GitHub cannot be reached or answers badly. */
+    fun check(context: Context, channel: UpdateChannel): UpdateOutcome {
+        val installed = BuildConfig.VERSION_CODE
+        val abis = Build.SUPPORTED_ABIS.toList()
+        val prefs = context.applicationContext
+        if (channel == UpdateChannel.STABLE) {
+            val text = fetchStable() ?: return UpdateOutcome.NoStableYet
+            return UpdateManifest.evaluateStable(text, installed, abis).also { rememberStable(prefs, text) }
+        }
+        // Beta also looks at Stable when it can: a promoted version whose beta was pruned is still an update.
+        val stableText = runCatching { fetchStable() }.getOrNull()
+        val stable = stableText?.let { runCatching { UpdateManifest.evaluateStable(it, installed, abis) }.getOrNull() }
+        stableText?.let { rememberStable(prefs, it) }
+        val list = fetch(RELEASES, accept = "application/vnd.github+json") ?: throw IOException("GitHub releases list not found")
+        return UpdateManifest.evaluateBeta(list, installed, abis, stable)
+    }
+
+    /** The release to offer on [channel], or null when there is none. */
+    fun latestNewer(context: Context, channel: UpdateChannel): ReleaseInfo? =
+        (check(context, channel) as? UpdateOutcome.Available)?.release?.let {
+            ReleaseInfo(it.tag, it.apkName, it.apkUrl, it.sha256, it.size, it.notes, it.versionCode, it.channel)
+        }
+
+    /** True when the failure means there is no connection, rather than GitHub answering badly. */
+    fun isOffline(error: Throwable): Boolean =
+        error is UnknownHostException || error is ConnectException || error is SocketTimeoutException || error is NoRouteToHostException
+
+    private fun rememberStable(context: Context, manifestText: String) {
+        val code = runCatching { UpdateManifest.stableVersionCode(manifestText) }.getOrNull() ?: return
+        UpdateStore.recordStable(context, code, runCatching { UpdateManifest.stableTag(manifestText) }.getOrNull())
+    }
+
+    /** The Stable manifest, or null when there is no Stable Release yet (GitHub answers 404 for "latest"). */
+    private fun fetchStable(): String? = fetch(LATEST, accept = "application/json")
+
+    private fun fetch(url: String, accept: String): String? {
+        val conn = open(url).apply {
+            setRequestProperty("Accept", accept)
             setRequestProperty("Cache-Control", "no-cache")
             setRequestProperty("Pragma", "no-cache")
         }
         try {
+            if (conn.responseCode == HttpURLConnection.HTTP_NOT_FOUND) return null
             if (conn.responseCode != HttpURLConnection.HTTP_OK) throw IOException("GitHub update manifest HTTP ${conn.responseCode}")
-            val text = conn.inputStream.use { io.github.nanunic9379.rideplan.route.RouteStream.readCapped(it, 262_144) }.decodeToString()
-            val found = UpdateManifest.parse(text, BuildConfig.VERSION_CODE, Build.SUPPORTED_ABIS.toList()) ?: return null
-            return ReleaseInfo(found.tag, found.apkName, found.apkUrl, found.sha256, found.size, found.notes)
+            return conn.inputStream.use { io.github.nanunic9379.rideplan.route.RouteStream.readCapped(it, 524_288) }.decodeToString()
         } finally {
             conn.disconnect()
         }

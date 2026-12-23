@@ -90,7 +90,12 @@ import io.github.nanunic9379.rideplan.route.TurnSign
 import io.github.nanunic9379.rideplan.social.HiddenContentPreview
 import io.github.nanunic9379.rideplan.social.ModerationReportPreview
 import io.github.nanunic9379.rideplan.ui.RidePlanTheme
+import io.github.nanunic9379.rideplan.personal.StoreUpdatesSection
+import io.github.nanunic9379.rideplan.personal.UpdateCheck
+import io.github.nanunic9379.rideplan.personal.UpdatesSection
 import io.github.nanunic9379.rideplan.update.UpdateBanner
+import io.github.nanunic9379.rideplan.update.UpdateChannel
+import io.github.nanunic9379.rideplan.update.UpdateError
 import io.github.nanunic9379.rideplan.update.UpdateUi
 import android.content.ComponentName
 import org.junit.Rule
@@ -238,6 +243,83 @@ abstract class ScreenshotCases {
     @Test
     fun updateBanner() = variants("update-banner") {
         UpdateBanner(UpdateUi.Available("1.2.3"), onUpdate = {}, onOpenSettings = {}, onDismiss = {})
+    }
+
+    // Stable and Beta update channels (#183).
+    @Test
+    fun updateBannerBeta() = variants("update-banner-beta") {
+        UpdateBanner(
+            UpdateUi.Available("0.1.343", "Fuel stops now show their price age.", UpdateChannel.BETA, "v0.1.343"),
+            onUpdate = {}, onOpenSettings = {}, onDismiss = {},
+        )
+    }
+
+    @Test
+    fun updateBannerSignature() = variants("update-banner-signature") {
+        UpdateBanner(UpdateUi.Failed(UpdateError.SIGNATURE_CONFLICT), onUpdate = {}, onOpenSettings = {}, onDismiss = {})
+    }
+
+    private fun updatesSection(
+        channel: UpdateChannel,
+        status: UpdateCheck,
+        available: String? = null,
+        lastCheckedMs: Long? = null,
+        failureDetail: String? = null,
+        expanded: Boolean = false,
+        stableName: String? = null,
+    ) = @Composable {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            UpdatesSection(
+                channel = channel, status = status, available = available, installedVersionCode = 343, latestStableVersionCode = 340,
+                onChannel = {}, onCheck = {}, autoCheck = true, onAutoCheck = {}, backgroundAvailable = true, background = false, onBackground = {},
+                lastCheckedMs = lastCheckedMs, failureDetail = failureDetail, installedStableName = stableName,
+                initialDetailsExpanded = expanded, nowMs = SCREENSHOT_NOW,
+            )
+        }
+    }
+
+    @Test
+    fun updatesStable() = variants("updates-stable", updatesSection(UpdateChannel.STABLE, UpdateCheck.LATEST))
+
+    @Test
+    fun updatesBetaAvailable() = variants("updates-beta-available", updatesSection(UpdateChannel.BETA, UpdateCheck.AVAILABLE, "0.1.344"))
+
+    @Test
+    fun updatesWaitingForStable() = variants("updates-waiting-stable", updatesSection(UpdateChannel.STABLE, UpdateCheck.WAITING_FOR_STABLE))
+
+    @Test
+    fun updatesNoStableYet() = variants("updates-no-stable", updatesSection(UpdateChannel.STABLE, UpdateCheck.NO_STABLE_YET))
+
+    @Test
+    fun updatesLastChecked() {
+        // The line shows local time: pin the zone so the golden is the same on every machine.
+        val zone = java.util.TimeZone.getDefault()
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
+        try {
+            variants(
+                "updates-last-checked",
+                updatesSection(UpdateChannel.STABLE, UpdateCheck.LATEST, lastCheckedMs = SCREENSHOT_NOW - 3_600_000L, stableName = "1.0.0"),
+            )
+        } finally {
+            java.util.TimeZone.setDefault(zone)
+        }
+    }
+
+    @Test
+    fun updatesCheckFailedCollapsed() = variants(
+        "updates-check-failed-collapsed",
+        updatesSection(UpdateChannel.BETA, UpdateCheck.FAILED, failureDetail = "IOException: GitHub update manifest HTTP 503"),
+    )
+
+    @Test
+    fun updatesCheckFailedExpanded() = variants(
+        "updates-check-failed-expanded",
+        updatesSection(UpdateChannel.BETA, UpdateCheck.FAILED, failureDetail = "IOException: GitHub update manifest HTTP 503", expanded = true),
+    )
+
+    @Test
+    fun updatesFdroid() = variants("updates-fdroid") {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) { StoreUpdatesSection(onOpenStore = {}) }
     }
 
     @Test
@@ -454,6 +536,8 @@ abstract class ScreenshotCases {
 
     private companion object {
         // Text anti-aliasing differs a little between the Windows and Linux JVMs: allow 1 % of changed pixels.
+        /** 2026-12-23 10:41 UTC. */
+        const val SCREENSHOT_NOW = 1_798_022_460_000L
         val TOLERANCE = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f))
     }
 }

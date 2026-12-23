@@ -237,4 +237,6 @@
     <string name="fuel_station_no_prices">Pas de prix récents : direction la station la plus proche.</string>
     <string name="fuel_station_default_name">Station-service</string>
     <string name="widget_empty_estimate_spoken">pas encore connu</string>
+    <string name="update_notification_title_beta">RidePlan bêta %1$s</string>
+    <string name="update_notification_text_beta">Touchez Télécharger pour obtenir la nouvelle bêta.</string>
 </resources>

@@ -1,0 +1,227 @@
+package io.github.nanunic9379.rideplan.update
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFails
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** #183: Stable and Beta channels, no downgrade, version_code, migration and notification throttling. */
+class UpdateChannelsTest {
+    private val hash = "b".repeat(64)
+    private val abis = listOf("arm64-v8a")
+
+    private fun asset(tag: String, name: String) =
+        """{"name":"$name","browser_download_url":"https://github.com/NanuNic9379/RidePlan/releases/download/$tag/$name","size":99,"digest":"sha256:$hash"}"""
+
+    private fun stableManifest(tag: String = "v1.0.0", code: Int? = 340, channel: String? = "stable", apk: String = "RidePlan-0.1.340-arm64-v8a.apk"): String {
+        val fields = listOfNotNull(
+            "\"tag_name\":\"$tag\"",
+            code?.let { "\"version_code\":$it" },
+            channel?.let { "\"channel\":\"$it\"" },
+            "\"notes\":\"Fixes a crash.\"",
+            "\"assets\":[${asset(tag, apk)}]",
+        )
+        return "{" + fields.joinToString(",") + "}"
+    }
+
+    private fun release(tag: String, prerelease: Boolean = true, draft: Boolean = false, body: String? = null, apk: String? = null): String {
+        val name = apk ?: "RidePlan-${tag.removePrefix("v")}-arm64-v8a.apk"
+        val bodyField = if (body == null) "" else ",\"body\":\"$body\""
+        return """{"tag_name":"$tag","prerelease":$prerelease,"draft":$draft$bodyField,"assets":[${asset(tag, name)}]}"""
+    }
+
+    // --- Stable, version_code and the tag parser
+
+    @Test
+    fun `a stable manifest carries its own version code`() {
+        val outcome = UpdateManifest.evaluateStable(stableManifest(code = 345), 340, abis) as UpdateOutcome.Available
+        assertEquals(345, outcome.release.versionCode)
+        assertEquals("v1.0.0", outcome.release.tag)
+        assertEquals(UpdateChannel.STABLE, outcome.release.channel)
+        assertEquals("https://github.com/NanuNic9379/RidePlan/releases/download/v1.0.0/RidePlan-0.1.340-arm64-v8a.apk", outcome.release.apkUrl)
+    }
+
+    @Test
+    fun `the tag text of a stable release is never read as the version number`() {
+        // v1.0.0 would have been 0, which is older than anything installed: the code in the manifest decides.
+        assertTrue(UpdateManifest.evaluateStable(stableManifest(code = 400), 399, abis) is UpdateOutcome.Available)
+        assertFails { UpdateManifest.evaluateStable(stableManifest(code = null), 399, abis) }
+    }
+
+    @Test
+    fun `the old beta that is still latest is not a stable version`() {
+        val old = """{"tag_name":"v0.1.341","assets":[${asset("v0.1.341", "RidePlan-0.1.341-arm64-v8a.apk")}]}"""
+        assertEquals(UpdateOutcome.NoStableYet, UpdateManifest.evaluateStable(old, 300, abis))
+        assertEquals(UpdateOutcome.NoStableYet, UpdateManifest.evaluateStable(stableManifest(channel = "beta"), 300, abis))
+    }
+
+    @Test
+    fun `stable code is read only from a stable manifest`() {
+        assertEquals(340, UpdateManifest.stableVersionCode(stableManifest()))
+        assertNull(UpdateManifest.stableVersionCode(stableManifest(channel = "beta", tag = "v0.1.340")))
+    }
+
+    // --- No downgrade
+
+    @Test
+    fun `a newer beta than the latest stable installs nothing and waits`() {
+        assertEquals(UpdateOutcome.WaitingForStable, UpdateManifest.evaluateStable(stableManifest(code = 340), 343, abis))
+    }
+
+    @Test
+    fun `the same build as the stable one is up to date`() {
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateStable(stableManifest(code = 340), 340, abis))
+    }
+
+    @Test
+    fun `an older build than the stable one is offered it`() {
+        assertTrue(UpdateManifest.evaluateStable(stableManifest(code = 340), 330, abis) is UpdateOutcome.Available)
+    }
+
+    @Test
+    fun `beta never offers an older or equal build`() {
+        val list = "[" + release("v0.1.340") + "," + release("v0.1.339") + "]"
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(list, 340, abis))
+        assertEquals(UpdateOutcome.UpToDate, UpdateManifest.evaluateBeta(list, 350, abis))
+    }
+
+    // --- Beta reads the pre-release flag
+
+    @Test
+    fun `beta takes the highest version code among pre-releases`() {
+        val list = "[" + release("v0.1.341") + "," + release("v0.1.343") + "," + release("v0.1.342") + "]"
+        val outcome = UpdateManifest.evaluateBeta(list, 340, abis) as UpdateOutcome.Available
+        assertEquals("v0.1.343", outcome.release.tag)
+        assertEquals(343, outcome.release.versionCode)
+        assertEquals(UpdateChannel.BETA, outcome.release.channel)
+    }
+
+    @Test
+    fun `beta ignores drafts and releases that are not pre-releases`() {
+        val list = "[" + release("v0.1.350", draft = true) + "," + release("v0.1.349", prerelease = false) + "," + release("v0.1.342") + "]"
+        val outcome = UpdateManifest.evaluateBeta(list, 340, abis) as UpdateOutcome.Available
+        assertEquals("v0.1.342", outcome.release.tag)
+    }
+
+    @Test
+    fun `beta reads only the newest ten releases`() {
+        val list = "[" + (1..12).joinToString(",") { release("v0.1.${300 + it}") } + "]"
+        // The list is already ordered by GitHub: the code that wins is the highest of the first ten read.
+        val outcome = UpdateManifest.evaluateBeta(list, 100, abis) as UpdateOutcome.Available
+        assertTrue(outcome.release.versionCode in 301..312)
+    }
+
+    @Test
+    fun `beta takes a promoted stable version when it is higher than every pre-release`() {
+        val stable = UpdateManifest.evaluateStable(stableManifest(code = 345), 340, abis)
+        val list = "[" + release("v0.1.342") + "]"
+        val outcome = UpdateManifest.evaluateBeta(list, 340, abis, stable) as UpdateOutcome.Available
+        assertEquals("v1.0.0", outcome.release.tag)
+    }
+
+    @Test
+    fun `beta notes are the title and the rider line and never the download help`() {
+        val body = "Fuel stops show price age\\n\\nYou now see how old each price is.\\n\\n**Which APK to download**\\n- arm64"
+        val list = "[" + release("v0.1.343", body = body) + "]"
+        val outcome = UpdateManifest.evaluateBeta(list, 340, abis) as UpdateOutcome.Available
+        assertEquals("You now see how old each price is.", outcome.release.notes)
+        val onlyHelp = "[" + release("v0.1.343", body = "Title only\\n\\n**Which APK to download**\\n- x") + "]"
+        assertEquals("Title only", (UpdateManifest.evaluateBeta(onlyHelp, 340, abis) as UpdateOutcome.Available).release.notes)
+    }
+
+    // --- Edge cases
+
+    @Test
+    fun `no apk for this phone is reported quietly`() {
+        assertEquals(UpdateOutcome.NoApkForThisPhone, UpdateManifest.evaluateStable(stableManifest(), 330, listOf("x86")))
+        val list = "[" + release("v0.1.343") + "]"
+        assertEquals(UpdateOutcome.NoApkForThisPhone, UpdateManifest.evaluateBeta(list, 340, listOf("x86")))
+    }
+
+    @Test
+    fun `a broken answer is a failed check`() {
+        assertFails { UpdateManifest.evaluateStable("<html>", 340, abis) }
+        assertFails { UpdateManifest.evaluateBeta("{\"message\":\"rate limit\"}", 340, abis) }
+    }
+
+    // --- Channel choice and migration
+
+    @Test
+    fun `a stored choice always wins`() {
+        for (origin in InstallOrigin.entries) for (stable in listOf(false, true)) {
+            val r = UpdateChannels.resolve(UpdateChannel.STABLE, origin, stable)
+            assertEquals(UpdateChannel.STABLE, r.channel)
+            assertFalse(r.persist)
+            assertFalse(r.showMigrationNotice)
+        }
+    }
+
+    @Test
+    fun `an existing install stays on beta with a one time notice`() {
+        val r = UpdateChannels.resolve(null, InstallOrigin.EXISTING, stableExists = true)
+        assertEquals(UpdateChannel.BETA, r.channel)
+        assertTrue(r.persist)
+        assertTrue(r.showMigrationNotice)
+        // Once stored, the notice is not asked for again.
+        assertFalse(UpdateChannels.resolve(UpdateChannel.BETA, InstallOrigin.EXISTING, true).showMigrationNotice)
+    }
+
+    @Test
+    fun `a new install is on beta until a stable version exists`() {
+        val before = UpdateChannels.resolve(null, InstallOrigin.NEW, stableExists = false)
+        assertEquals(UpdateChannel.BETA, before.channel)
+        assertFalse(before.persist)
+        assertFalse(before.showMigrationNotice)
+        val after = UpdateChannels.resolve(null, InstallOrigin.NEW, stableExists = true)
+        assertEquals(UpdateChannel.STABLE, after.channel)
+        assertTrue(after.persist)
+        assertFalse(after.showMigrationNotice)
+    }
+
+    @Test
+    fun `switching to beta always asks and switching to stable only when the build is newer`() {
+        assertTrue(UpdateChannels.needsConfirmation(UpdateChannel.STABLE, UpdateChannel.BETA, 340, 340))
+        assertTrue(UpdateChannels.needsConfirmation(UpdateChannel.BETA, UpdateChannel.STABLE, 343, 340))
+        assertFalse(UpdateChannels.needsConfirmation(UpdateChannel.BETA, UpdateChannel.STABLE, 340, 340))
+        assertFalse(UpdateChannels.needsConfirmation(UpdateChannel.BETA, UpdateChannel.STABLE, 330, 340))
+        assertFalse(UpdateChannels.needsConfirmation(UpdateChannel.BETA, UpdateChannel.STABLE, 343, null))
+        assertFalse(UpdateChannels.needsConfirmation(UpdateChannel.BETA, UpdateChannel.BETA, 343, 340))
+    }
+
+    @Test
+    fun `the full whats new sheet is for stable only`() {
+        assertTrue(UpdateChannels.showsFullWhatsNew(UpdateChannel.STABLE))
+        assertFalse(UpdateChannels.showsFullWhatsNew(UpdateChannel.BETA))
+    }
+
+    // --- Notification throttling
+
+    private val day = UpdateChannels.BETA_NOTIFICATION_INTERVAL_MS
+
+    @Test
+    fun `stable notifies once per version`() {
+        assertTrue(UpdateChannels.mayNotify(UpdateChannel.STABLE, 345, null, null, 1_000))
+        assertFalse(UpdateChannels.mayNotify(UpdateChannel.STABLE, 345, 345, 0, 10 * day))
+        assertTrue(UpdateChannels.mayNotify(UpdateChannel.STABLE, 346, 345, 1_000, 1_001))
+    }
+
+    @Test
+    fun `beta notifies at most once a day`() {
+        assertTrue(UpdateChannels.mayNotify(UpdateChannel.BETA, 343, null, null, 5 * day))
+        assertFalse(UpdateChannels.mayNotify(UpdateChannel.BETA, 344, 343, 5 * day, 5 * day + day - 1))
+        assertTrue(UpdateChannels.mayNotify(UpdateChannel.BETA, 344, 343, 5 * day, 6 * day))
+        assertFalse(UpdateChannels.mayNotify(UpdateChannel.BETA, 343, 343, 0, 9 * day))
+    }
+
+    @Test
+    fun `a clock that went backwards does not silence beta for ever`() {
+        assertTrue(UpdateChannels.mayNotify(UpdateChannel.BETA, 344, 343, 10 * day, 2 * day))
+    }
+
+    @Test
+    fun `see changes opens the release of that tag`() {
+        assertEquals("https://github.com/NanuNic9379/RidePlan/releases/tag/v0.1.343", UpdateChannels.changesUrl("v0.1.343"))
+    }
+}

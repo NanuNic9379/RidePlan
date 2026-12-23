@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import io.github.nanunic9379.rideplan.update.UpdateChannel
 import io.github.nanunic9379.rideplan.log.RideReportDoc
 import io.github.nanunic9379.rideplan.ride.LatLon
 import kotlinx.serialization.Serializable
@@ -47,6 +48,8 @@ class PlatformActions(
     val wipeDevice: () -> Unit = {},
     /** The update card of Info & updates; null where the store handles updates (F-Droid). */
     val updates: UpdateActions? = null,
+    /** Set on the F-Droid version instead of [updates]: only a button that opens the store app. */
+    val storeUpdates: StoreUpdateActions? = null,
     /** Background update worker exists only in signed GitHub Android builds. */
     val backgroundUpdateChecksAvailable: Boolean = false,
     /** Country of the phone (ISO code, "US"), for the automatic units (#15); null = from the locale. */
@@ -319,16 +322,48 @@ object Links {
     const val SUPPORT_EMAIL = "rideplan.app.assistance@gmail.com"
 }
 
-/** Where the last update check got to (#30). */
-enum class UpdateCheck { IDLE, CHECKING, LATEST, AVAILABLE, FAILED }
+/** Where the last update check got to (#30, #183). */
+enum class UpdateCheck { IDLE, CHECKING, LATEST, AVAILABLE, FAILED, OFFLINE, WAITING_FOR_STABLE, NO_STABLE_YET, NO_APK }
 
-/** "Check now" on Info & updates: [check] asks GitHub and, if there is one, brings back the banner. */
+/**
+ * Updates on Info & updates: [check] asks GitHub and, if there is a new version, brings back the
+ * banner (#30); the rider also picks the channel, Stable or Beta (#183).
+ */
 @Stable
-class UpdateActions(val check: () -> Unit) {
+class UpdateActions(
+    val check: () -> Unit,
+    /** The version code of this build, to tell whether a switch to Stable would have to wait. */
+    val installedVersionCode: Int = 0,
+    initialChannel: UpdateChannel = UpdateChannel.STABLE,
+    private val onSetChannel: (UpdateChannel) -> Unit = {},
+    /** Version code of the latest Stable version, once a check has seen it. */
+    latestStableVersionCode: Int? = null,
+) {
     var status by mutableStateOf(UpdateCheck.IDLE)
     /** The newer version found, when [status] is AVAILABLE. */
     var available by mutableStateOf<String?>(null)
+    var channel by mutableStateOf(initialChannel)
+        private set
+    var latestStableVersionCode by mutableStateOf(latestStableVersionCode)
+    /** When the last check succeeded (epoch millis), null before the first one. */
+    var lastCheckedMs by mutableStateOf<Long?>(null)
+    /** The error kind or message of the last failed check, for "Technical details". */
+    var failureDetail by mutableStateOf<String?>(null)
+    /** "1.0.0" when this build is the promoted Stable version, from the cached Stable manifest. */
+    var installedStableName by mutableStateOf<String?>(null)
+
+    /** Saves the channel; the next check uses it. Nothing is installed by the switch itself. */
+    fun selectChannel(to: UpdateChannel) {
+        if (to == channel) return
+        channel = to
+        status = UpdateCheck.IDLE
+        available = null
+        onSetChannel(to)
+    }
 }
+
+/** RidePlan from an app store (F-Droid): the store updates it, the app checks nothing (#183). */
+class StoreUpdateActions(val open: () -> Unit)
 
 /**
  * The raw data of the last ride (#296 A6), kept only when the rider turned it on: one file in the

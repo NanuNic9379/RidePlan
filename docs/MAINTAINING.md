@@ -111,8 +111,26 @@ Every app-affecting push to `main` starts `.github/workflows/release.yml`. It ch
 history and sets the version code to the number of commits on `main` plus 100 when
 `RIDEPLAN_OFFICIAL_RELEASE=true`. The version name and GitHub Release tag are `0.1.N` and `v0.1.N`,
 where `N = commits + 100`. The release workflow builds GitHub-distribution APKs for each ABI and
-publishes the update manifest. Documentation, data files, routing-data workflows, and other paths
-listed in `paths-ignore` do not trigger an APK release; the workflow can also be run manually.
+publishes the update manifest. Each of these Releases is a **beta**: marked as a pre-release, with
+`version_code` and `channel: beta` in `rideplan-update.json` (#183). Documentation, data files,
+routing-data workflows, and other paths listed in `paths-ignore` do not trigger an APK release; the
+workflow can also be run manually.
+
+### Promote a beta to Stable
+
+Stable is a tested beta, copied without a rebuild (the update channels are described in
+[RELEASES.md](RELEASES.md#update-channels-stable-and-beta-183)). Run Actions > **Promote**
+(`.github/workflows/promote.yml`) with the beta tag and the Stable version:
+
+```
+gh workflow run promote.yml -f beta_tag=v0.1.340 -f version=1.0.0
+```
+
+It checks the checksums, the build attestation and the pinned signer certificate, creates Release
+`v1.0.0` (marked latest) with the same APKs and a manifest with `channel: stable`, and refuses a
+beta that was promoted before or is not newer than the last Stable. The prune step of `release.yml`
+never deletes a Stable Release. A mistaken promotion cannot be reused: Releases and tags are not
+recreated, so promote the next beta under the next version instead.
 
 The signing key is supplied only through GitHub Actions secrets. The workflow currently reads:
 

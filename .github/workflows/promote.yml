@@ -1,0 +1,138 @@
+name: Promote
+
+# Makes a tested beta the Stable version (#183), by hand: copies the APKs and checksums of the beta
+# Release "v0.1.N" to a new Release "vX.Y.Z" marked as the latest one. Nothing is rebuilt, so the
+# bytes, the signature and the version code are exactly what was tested. The app's Stable channel
+# reads GitHub's "latest" Release, and F-Droid builds from the vX.Y.Z tags.
+
+on:
+  workflow_dispatch:
+    inputs:
+      beta_tag:
+        description: "The tested beta to promote, for example v0.1.340"
+        type: string
+        required: true
+      version:
+        description: "The Stable version, X.Y.Z with X at least 1, for example 1.0.0"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# Same group as release.yml: a promotion never runs while a beta is being published or pruned.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Copy the beta to a Stable Release
+    permissions:
+      contents: write # create the Release and its tag
+      attestations: read # gh attestation verify
+    runs-on: ubuntu-latest # never a self-hosted runner: a workflow that publishes releases is not for those
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BETA_TAG: ${{ inputs.beta_tag }}
+      VERSION: ${{ inputs.version }}
+      # Optional override; otherwise the fingerprint published in SECURITY.md is the pin (#771).
+      RELEASE_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the beta's commit must be there to tag the Stable Release with it
+
+      - name: Check the inputs
+        run: |
+          [[ "$BETA_TAG" =~ ^v0\.1\.[0-9]+$ ]] || { echo "::error::beta_tag must look like v0.1.340"; exit 1; }
+          [[ "$VERSION" =~ ^[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must be X.Y.Z with X at least 1"; exit 1; }
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::error::Release v$VERSION already exists"; exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::Tag v$VERSION already exists"; exit 1
+          fi
+          pre=$(gh release view "$BETA_TAG" --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft | not)') \
+            || { echo "::error::Release $BETA_TAG does not exist"; exit 1; }
+          [ "$pre" = "true" ] || { echo "::error::$BETA_TAG is not a published beta (pre-release)"; exit 1; }
+
+      - name: Stop if the beta was promoted before
+        run: |
+          # Every Stable Release says where it came from in its manifest ("promoted_from").
+          gh release list --limit 200 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease | not) | .tagName' > stable.txt
+          : > promoted.txt
+          while read -r tag; do
+            [[ "$tag" =~ ^v[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]] || continue
+            mkdir -p "old/$tag"
+            if gh release download "$tag" --pattern rideplan-update.json --dir "old/$tag" 2> /dev/null; then
+              python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1], encoding="utf-8")); print(m.get("promoted_from") or "-", m.get("version_code", 0), sep=" ")' \
+                "old/$tag/rideplan-update.json" >> promoted.txt
+            fi
+          done < stable.txt
+          if grep -q "^$BETA_TAG " promoted.txt; then
+            echo "::error::$BETA_TAG was already promoted"; exit 1
+          fi
+          # The newest version code any Stable Release carries: a promotion never goes backwards.
+          prev=$(awk '{ if ($2 > m) m = $2 } END { print m + 0 }' promoted.txt)
+          echo "PREV_CODE=$prev" >> "$GITHUB_ENV"
+          echo "Previous Stable version code: $prev"
+
+      - name: Download the beta and check it
+        run: |
+          mkdir -p beta
+          gh release download "$BETA_TAG" --dir beta
+          ls -la beta
+          code="${BETA_TAG##*.}"
+          echo "CODE=$code" >> "$GITHUB_ENV"
+          [ "$code" -gt "$PREV_CODE" ] || { echo "::error::$BETA_TAG is not newer than the last Stable version"; exit 1; }
+          (cd beta && sha256sum -c SHA256SUMS.txt)
+          for f in beta/RidePlan-*.apk; do
+            gh attestation verify "$f" --repo "$GITHUB_REPOSITORY"
+          done
+
+      - name: Check the signer certificate
+        run: |
+          expected="${RELEASE_CERT_SHA256:-$(grep -m1 -E '^SHA-256: ' SECURITY.md | sed 's/^SHA-256: //')}"
+          expected=$(echo "$expected" | tr -d ': \r' | tr 'A-F' 'a-f')
+          echo "$expected" | grep -qE '^[0-9a-f]{64}$' || { echo "::error::No signer certificate SHA-256 in SECURITY.md or vars.RELEASE_CERT_SHA256"; exit 1; }
+          APKSIGNER=$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner | sort -V | tail -n 1)
+          status=0
+          for f in beta/RidePlan-*.apk; do
+            out=$("$APKSIGNER" verify -v --print-certs "$f") || { echo "::error::apksigner failed on $f"; status=1; continue; }
+            actual=$(echo "$out" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d ': ' | tr 'A-F' 'a-f')
+            [ "$actual" = "$expected" ] || { echo "::error::$f is signed by $actual, not the certificate published in SECURITY.md ($expected)"; status=1; }
+            for scheme in v2 v3; do
+              echo "$out" | grep -q "Verified using $scheme scheme.*: true" || { echo "::error::$f is not signed with $scheme"; status=1; }
+            done
+          done
+          exit $status
+
+      - name: Write the Stable manifest and the notes
+        run: |
+          mkdir -p out
+          # The very same files: names, bytes and checksums do not change.
+          cp beta/RidePlan-*.apk beta/SHA256SUMS.txt out/
+          python3 -I data/release_notes.py promote-manifest beta/rideplan-update.json "$VERSION" "$GITHUB_REPOSITORY" > out/rideplan-update.json
+          cat out/rideplan-update.json
+          # The betas since the last Stable version, for the notes.
+          : > releases.jsonl
+          for tag in $(gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -E '^v0\.1\.[0-9]+$'); do
+            n="${tag##*.}"
+            if [ "$n" -gt "$PREV_CODE" ] && [ "$n" -le "$CODE" ]; then
+              gh release view "$tag" --json tagName,name,body --jq '{tag: .tagName, name: .name, body: .body}' >> releases.jsonl
+            fi
+          done
+          python3 -I -c 'import json,sys; print(json.dumps([json.loads(l) for l in open("releases.jsonl", encoding="utf-8") if l.strip()]))' > releases.json
+          python3 -I data/release_notes.py promote-notes releases.json "$PREV_CODE" "$CODE" "$VERSION" > notes.md
+          cat notes.md
+
+      - name: Publish the Stable Release
+        run: |
+          target=$(git rev-parse "$BETA_TAG^{commit}")
+          gh release create "v$VERSION" out/*.apk out/SHA256SUMS.txt out/rideplan-update.json \
+            --target "$target" \
+            --title "RidePlan $VERSION" \
+            --notes-file notes.md \
+            --latest

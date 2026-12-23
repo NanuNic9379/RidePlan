@@ -75,5 +75,57 @@ class Prune(unittest.TestCase):
             rn.select_prune(self.TAGS, 0)
 
 
+class Promote(unittest.TestCase):
+    BETA = {
+        "tag_name": "v0.1.340",
+        "notes": "Fuel stops show price age.",
+        "assets": [{
+            "name": "RidePlan-0.1.340-arm64-v8a.apk",
+            "browser_download_url": "https://github.com/o/r/releases/download/v0.1.340/RidePlan-0.1.340-arm64-v8a.apk",
+            "digest": "sha256:" + "a" * 64,
+            "size": 5,
+        }],
+    }
+
+    def test_manifest_keeps_files_and_checksums_and_gets_its_own_number(self):
+        m = rn.promote_manifest(self.BETA, "1.0.0", "o/r")
+        self.assertEqual(m["tag_name"], "v1.0.0")
+        self.assertEqual(m["version_code"], 340)
+        self.assertEqual(m["channel"], "stable")
+        self.assertEqual(m["promoted_from"], "v0.1.340")
+        a = m["assets"][0]
+        self.assertEqual(a["digest"], "sha256:" + "a" * 64)
+        self.assertEqual(a["name"], "RidePlan-0.1.340-arm64-v8a.apk")
+        self.assertEqual(a["browser_download_url"], "https://github.com/o/r/releases/download/v1.0.0/RidePlan-0.1.340-arm64-v8a.apk")
+
+    def test_explicit_version_code_wins(self):
+        m = rn.promote_manifest(dict(self.BETA, version_code=341), "1.0.1", "o/r")
+        self.assertEqual(m["version_code"], 341)
+
+    def test_a_beta_version_cannot_be_the_stable_one(self):
+        for bad in ("0.1.341", "v1.0.0", "1.0", "x"):
+            with self.assertRaises(ValueError):
+                rn.promote_manifest(self.BETA, bad, "o/r")
+
+    def test_notes_list_the_betas_since_the_last_stable(self):
+        releases = [
+            {"tag": "v0.1.338", "body": "Old\n\nAlready in the last Stable."},
+            {"tag": "v0.1.339", "body": "Title B\n\nRider line B.\n\n**Which APK to download**"},
+            {"tag": "v0.1.340", "body": "Title C\n\n**Which APK to download**"},
+            {"tag": "v0.1.341", "body": "Newer than the promoted one."},
+            {"tag": "routing-x"},
+        ]
+        notes = rn.promote_notes(releases, 338, 340, "1.0.0")
+        self.assertIn("- Title C", notes)
+        self.assertIn("- Rider line B.", notes)
+        self.assertNotIn("Already in the last Stable", notes)
+        self.assertNotIn("Newer than", notes)
+        self.assertLess(notes.index("Title C"), notes.index("Rider line B."))
+
+    def test_stable_tags_are_never_pruned(self):
+        tags = ["v0.1.%d" % n for n in range(300, 345)] + ["v1.0.0", "v1.1.0", "v10.2.3"]
+        self.assertFalse({"v1.0.0", "v1.1.0", "v10.2.3"} & set(rn.select_prune(tags, 1)))
+
+
 if __name__ == "__main__":
     unittest.main()

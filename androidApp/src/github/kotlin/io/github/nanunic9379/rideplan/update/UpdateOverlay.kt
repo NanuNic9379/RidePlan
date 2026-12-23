@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import io.github.nanunic9379.rideplan.BuildConfig
+import io.github.nanunic9379.rideplan.personal.StoreUpdateActions
 import io.github.nanunic9379.rideplan.personal.UpdateActions
 import io.github.nanunic9379.rideplan.personal.UpdateCheck
 import kotlinx.coroutines.CoroutineScope
@@ -55,12 +56,15 @@ object UpdateStore {
             .putString("pending_url", release.apkUrl)
             .putString("pending_sha", release.sha256)
             .putLong("pending_size", release.size)
+            .putInt("pending_code", release.versionCode)
+            .putString("pending_channel", release.channel.name)
             .apply()
     }
 
     fun saveDownloaded(context: Context, release: ReleaseInfo, apk: File) {
         val saved = preferences(context).edit()
             .putString("downloaded_tag", release.tag)
+            .putInt("downloaded_code", release.versionCode)
             .putString("downloaded_apk", apk.absolutePath)
             .commit()
         check(saved) { "Could not persist downloaded update" }
@@ -71,6 +75,10 @@ object UpdateStore {
         ?.takeIf { it.isFile }
 
     fun downloadedTag(context: Context): String? = preferences(context).getString("downloaded_tag", null)
+
+    /** Version code of the downloaded APK; a download saved before channels has only its beta tag. */
+    fun downloadedCode(context: Context): Int? =
+        preferences(context).getInt("downloaded_code", 0).takeIf { it > 0 } ?: downloadedTag(context)?.let(UpdateRules::versionCodeFromTag)
 
     fun beginInstall(context: Context, workId: String): Boolean {
         val prefs = preferences(context)
@@ -87,8 +95,8 @@ object UpdateStore {
      * replaced before [InstallResultReceiver] could clean up), and leftovers of older downloads.
      */
     fun pruneStale(context: Context) {
-        val tag = downloadedTag(context)
-        if (tag != null && !UpdateRules.isNewer(tag, BuildConfig.VERSION_CODE)) clearDownloaded(context)
+        val code = downloadedCode(context)
+        if (downloadedTag(context) != null && (code == null || !UpdateRules.isNewer(code, BuildConfig.VERSION_CODE))) clearDownloaded(context)
         val keep = downloadedApk(context)?.absoluteFile
         File(context.filesDir, "updates").listFiles()?.forEach { file ->
             // A ".part" may belong to a download running right now: download() drops stale ones.
@@ -99,7 +107,7 @@ object UpdateStore {
     fun clearDownloaded(context: Context) {
         val prefs = preferences(context)
         prefs.getString("downloaded_apk", null)?.let { runCatching { File(it).delete() } }
-        prefs.edit().remove("downloaded_tag").remove("downloaded_apk").remove("install_work").apply()
+        prefs.edit().remove("downloaded_tag").remove("downloaded_code").remove("downloaded_apk").remove("install_work").apply()
     }
 
     fun takePending(context: Context): ReleaseInfo? {
@@ -109,15 +117,80 @@ object UpdateStore {
         val url = prefs.getString("pending_url", null)
         val sha = prefs.getString("pending_sha", null)
         val size = prefs.getLong("pending_size", -1L)
-        prefs.edit().remove("pending_tag").remove("pending_apk").remove("pending_url").remove("pending_sha").remove("pending_size").apply()
-        if (tag == null || apk == null || url == null || sha == null || size < 0) return null
-        return ReleaseInfo(tag, apk, url, sha, size)
+        val code = prefs.getInt("pending_code", 0).takeIf { it > 0 } ?: tag?.let(UpdateRules::versionCodeFromTag)
+        val channel = UpdateChannel.parse(prefs.getString("pending_channel", null)) ?: UpdateChannel.BETA
+        prefs.edit().remove("pending_tag").remove("pending_apk").remove("pending_url").remove("pending_sha").remove("pending_size")
+            .remove("pending_code").remove("pending_channel").apply()
+        if (tag == null || apk == null || url == null || sha == null || size < 0 || code == null) return null
+        return ReleaseInfo(tag, apk, url, sha, size, versionCode = code, channel = channel)
     }
 
-    fun lastBackgroundNotification(context: Context): String? = preferences(context).getString("notified_tag", null)
+    fun lastNotifiedCode(context: Context): Int? = preferences(context).getInt("notified_code", 0).takeIf { it > 0 }
 
-    fun markBackgroundNotification(context: Context, tag: String) {
-        preferences(context).edit().putString("notified_tag", tag).apply()
+    fun lastNotifiedMs(context: Context): Long? = preferences(context).getLong("notified_ms", -1L).takeIf { it >= 0 }
+
+    fun markBackgroundNotification(context: Context, versionCode: Int) {
+        preferences(context).edit().putInt("notified_code", versionCode).putLong("notified_ms", System.currentTimeMillis()).apply()
+    }
+
+    /**
+     * The channel in force (#183). Resolved once: an install that already existed when channels
+     * arrived stays on Beta and is told once; a new install follows Beta until a Stable version
+     * has been seen, then Stable.
+     */
+    fun channel(context: Context): UpdateChannel {
+        val prefs = preferences(context)
+        val origin = prefs.getString("origin", null)?.let { runCatching { InstallOrigin.valueOf(it) }.getOrNull() } ?: run {
+            // Never updated since install: a new rider. Recorded now, because later updates would look like "existing".
+            val fresh = runCatching {
+                context.packageManager.getPackageInfo(context.packageName, 0).let { it.firstInstallTime == it.lastUpdateTime }
+            }.getOrDefault(false)
+            (if (fresh) InstallOrigin.NEW else InstallOrigin.EXISTING).also { prefs.edit().putString("origin", it.name).apply() }
+        }
+        val resolved = UpdateChannels.resolve(
+            UpdateChannel.parse(prefs.getString("channel", null)), origin, prefs.getInt("stable_code", 0) > 0,
+        )
+        if (resolved.persist) {
+            val editor = prefs.edit().putString("channel", resolved.channel.name)
+            if (resolved.showMigrationNotice) editor.putBoolean("migration_notice", true)
+            editor.apply()
+        }
+        return resolved.channel
+    }
+
+    /** The rider chose a channel: what was found for the other one is dropped, nothing is installed. */
+    fun setChannel(context: Context, channel: UpdateChannel) {
+        preferences(context).edit().putString("channel", channel.name).remove("notified_code").remove("notified_ms").apply()
+        takePending(context)
+        clearDownloaded(context)
+        dismissed = null
+        release = null
+        ui = null
+    }
+
+    /** A Stable manifest was seen: its version code, and that Stable exists from now on. */
+    fun recordStable(context: Context, versionCode: Int, tag: String?) {
+        preferences(context).edit().putInt("stable_code", versionCode).putString("stable_tag", tag).apply()
+    }
+
+    /** "1.0.0" when this build is the promoted Stable version the cached manifest names. */
+    fun installedStableName(context: Context): String? {
+        val prefs = preferences(context)
+        return prefs.getString("stable_tag", null)?.takeIf { prefs.getInt("stable_code", 0) == BuildConfig.VERSION_CODE }?.removePrefix("v")
+    }
+
+    fun lastCheckedMs(context: Context): Long? = preferences(context).getLong("last_check_ms", -1L).takeIf { it >= 0 }
+
+    fun markChecked(context: Context) {
+        preferences(context).edit().putLong("last_check_ms", System.currentTimeMillis()).apply()
+    }
+
+    fun latestStableCode(context: Context): Int? = preferences(context).getInt("stable_code", 0).takeIf { it > 0 }
+
+    fun migrationNoticePending(context: Context): Boolean = preferences(context).getBoolean("migration_notice", false)
+
+    fun clearMigrationNotice(context: Context) {
+        preferences(context).edit().remove("migration_notice").apply()
     }
 
     fun markDismissed(context: Context, version: String) {
@@ -130,33 +203,67 @@ object UpdateStore {
 }
 
 /**
- * The card on Info & updates (#21): asks GitHub now and, if there is a new Release, brings the
- * banner back even after it was closed.
+ * The Updates group on Info & updates (#21, #183): asks GitHub now, on the channel the rider
+ * chose, and if there is a new version brings the banner back even after it was closed.
  */
-fun updateActions(scope: CoroutineScope): UpdateActions {
+fun updateActions(context: Context, scope: CoroutineScope): UpdateActions {
+    val app = context.applicationContext
     lateinit var actions: UpdateActions
-    actions = UpdateActions(check = {
-        if (actions.status != UpdateCheck.CHECKING) {
-            actions.status = UpdateCheck.CHECKING
-            scope.launch {
-                withContext(Dispatchers.IO) { runCatching { GithubUpdater.latestNewer() } }
-                    .onSuccess { r ->
-                        if (r == null) {
-                            actions.status = UpdateCheck.LATEST
-                        } else {
-                            UpdateStore.release = r
-                            actions.available = r.versionName
-                            actions.status = UpdateCheck.AVAILABLE
-                            // Test builds never offer the install: the signature would not match.
-                            if (!BuildConfig.DEBUG) UpdateStore.ui = UpdateUi.Available(r.versionName, r.notes)
+    actions = UpdateActions(
+        check = {
+            if (actions.status != UpdateCheck.CHECKING) {
+                actions.status = UpdateCheck.CHECKING
+                val channel = UpdateStore.channel(app)
+                scope.launch {
+                    withContext(Dispatchers.IO) { runCatching { GithubUpdater.check(app, channel) } }
+                        .onSuccess { outcome ->
+                            actions.latestStableVersionCode = UpdateStore.latestStableCode(app)
+                            actions.installedStableName = UpdateStore.installedStableName(app)
+                            UpdateStore.markChecked(app)
+                            actions.lastCheckedMs = UpdateStore.lastCheckedMs(app)
+                            actions.failureDetail = null
+                            // The rider may have switched channel while this was running: that result is stale.
+                            if (UpdateStore.channel(app) != channel) return@onSuccess
+                            when (outcome) {
+                                UpdateOutcome.UpToDate -> actions.status = UpdateCheck.LATEST
+                                UpdateOutcome.WaitingForStable -> actions.status = UpdateCheck.WAITING_FOR_STABLE
+                                UpdateOutcome.NoStableYet -> actions.status = UpdateCheck.NO_STABLE_YET
+                                UpdateOutcome.NoApkForThisPhone -> actions.status = UpdateCheck.NO_APK
+                                is UpdateOutcome.Available -> {
+                                    val r = outcome.release.let {
+                                        ReleaseInfo(it.tag, it.apkName, it.apkUrl, it.sha256, it.size, it.notes, it.versionCode, it.channel)
+                                    }
+                                    UpdateStore.release = r
+                                    actions.available = r.versionName
+                                    actions.status = UpdateCheck.AVAILABLE
+                                    // Test builds never offer the install: the signature would not match.
+                                    if (!BuildConfig.DEBUG) UpdateStore.ui = r.toAvailable()
+                                }
+                            }
                         }
-                    }
-                    .onFailure { actions.status = UpdateCheck.FAILED }
+                        .onFailure {
+                            actions.failureDetail = it.message?.let { m -> "${it.javaClass.simpleName}: $m" } ?: it.javaClass.simpleName
+                            actions.status = if (GithubUpdater.isOffline(it)) UpdateCheck.OFFLINE else UpdateCheck.FAILED
+                        }
+                }
             }
-        }
-    })
+        },
+        installedVersionCode = BuildConfig.VERSION_CODE,
+        initialChannel = UpdateStore.channel(app),
+        onSetChannel = { UpdateStore.setChannel(app, it) },
+        latestStableVersionCode = UpdateStore.latestStableCode(app),
+    )
+    actions.lastCheckedMs = UpdateStore.lastCheckedMs(app)
+    actions.installedStableName = UpdateStore.installedStableName(app)
     return actions
 }
+
+/** The channel in force, for the code shared by both flavors (What's New shows on Stable only). */
+fun currentUpdateChannel(context: Context): UpdateChannel = UpdateStore.channel(context)
+
+/** The GitHub version updates itself: no store button. */
+@Suppress("UNUSED_PARAMETER")
+fun storeUpdateActions(context: Context): StoreUpdateActions? = null
 
 /**
  * If the user wants it, checks whether there is a new Release every time the app comes to the
@@ -179,6 +286,8 @@ fun BoxScope.UpdateOverlay(
     val workManager = remember(context) { WorkManager.getInstance(context.applicationContext) }
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { UpdateStore.pruneStale(context) } }
     val enabled by rememberUpdatedState(checkAtStart)
+    var migrationNotice by remember { mutableStateOf(UpdateStore.migrationNoticePending(context)) }
+    if (migrationNotice) ChannelMigrationDialog { UpdateStore.clearMigrationNotice(context); migrationNotice = false }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) UpdateCheckWorker.schedule(context)
         else {
@@ -202,12 +311,12 @@ fun BoxScope.UpdateOverlay(
             if (event != Lifecycle.Event.ON_START && event != Lifecycle.Event.ON_RESUME) return@LifecycleEventObserver
             val pending = UpdateStore.takePending(context)
             if (pending != null) {
-                if (UpdateRules.isNewer(pending.tag, BuildConfig.VERSION_CODE) &&
+                if (UpdateRules.isNewer(pending.versionCode, BuildConfig.VERSION_CODE) &&
                     UpdateRules.mayOfferAutomatically(pending.versionName, UpdateStore.ui, UpdateStore.dismissed)
                 ) {
                     UpdateStore.release = pending
                     if (UpdateStore.ui !is UpdateUi.Downloading) {
-                        UpdateStore.ui = UpdateUi.Available(pending.versionName, pending.notes)
+                        UpdateStore.ui = pending.toAvailable()
                     }
                 }
                 return@LifecycleEventObserver
@@ -219,10 +328,10 @@ fun BoxScope.UpdateOverlay(
             if (!UpdateRules.shouldAutoCheck(now, UpdateStore.lastAutoCheckMs)) return@LifecycleEventObserver
             UpdateStore.lastAutoCheckMs = now
             scope.launch {
-                val found = withContext(Dispatchers.IO) { runCatching { GithubUpdater.latestNewer() }.getOrNull() }
+                val found = withContext(Dispatchers.IO) { runCatching { GithubUpdater.latestNewer(context, UpdateStore.channel(context)) }.getOrNull() }
                 if (found != null && UpdateRules.mayOfferAutomatically(found.versionName, UpdateStore.ui, UpdateStore.dismissed)) {
                     UpdateStore.release = found
-                    UpdateStore.ui = UpdateUi.Available(found.versionName, found.notes)
+                    UpdateStore.ui = found.toAvailable()
                 }
             }
         }
@@ -255,7 +364,7 @@ fun BoxScope.UpdateOverlay(
                     }.getOrDefault(UpdateError.OTHER)
                     UpdateStore.ui = UpdateUi.Failed(reason, info.outputData.getString(UpdateDownloadWorker.KEY_ERROR_DETAIL))
                 }
-                WorkInfo.State.CANCELLED -> UpdateStore.ui = UpdateStore.release?.let { UpdateUi.Available(it.versionName, it.notes) }
+                WorkInfo.State.CANCELLED -> UpdateStore.ui = UpdateStore.release?.toAvailable()
             }
         }
         work.observe(lifecycleOwner, observer)
@@ -277,9 +386,11 @@ fun BoxScope.UpdateOverlay(
             context.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")),
             )
-            UpdateStore.ui = release?.let { UpdateUi.Available(it.versionName, it.notes) }
-                ?: UpdateStore.downloadedTag(context)?.let { UpdateUi.Available(it.removePrefix("v")) }
+            UpdateStore.ui = release?.toAvailable()
+                ?: UpdateStore.downloadedTag(context)?.let { UpdateUi.Available(it.removePrefix("v"), tag = it) }
         },
+        onSeeChanges = { tag -> openUrl(context, UpdateChannels.changesUrl(tag)) },
+        onOpenReleases = { openUrl(context, io.github.nanunic9379.rideplan.personal.Links.RELEASES) },
         onUpdate = update@{
             val alreadyDownloaded = UpdateStore.downloadedApk(context)
             val r = release
@@ -301,8 +412,8 @@ fun BoxScope.UpdateOverlay(
 
 private fun startDownloadedInstall(context: Context, workId: String): UpdateUi {
     val apk = UpdateStore.downloadedApk(context) ?: return UpdateUi.Failed(UpdateError.DOWNLOAD_HTTP, "downloaded APK missing")
-    val tag = UpdateStore.downloadedTag(context)
-    if (tag != null && !UpdateRules.isNewer(tag, BuildConfig.VERSION_CODE)) {
+    val code = UpdateStore.downloadedCode(context)
+    if (code == null || !UpdateRules.isNewer(code, BuildConfig.VERSION_CODE)) {
         UpdateStore.clearDownloaded(context)
         return UpdateUi.Installing
     }
@@ -318,4 +429,8 @@ private fun startDownloadedInstall(context: Context, workId: String): UpdateUi {
         UpdateStore.clearInstall(context)
         UpdateUi.Failed(UpdateError.OTHER, error.message ?: error.javaClass.simpleName)
     }
+}
+
+private fun openUrl(context: Context, url: String) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }

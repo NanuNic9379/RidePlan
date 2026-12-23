@@ -238,4 +238,6 @@
     <string name="fuel_station_no_prices">No fresh prices: going to the nearest station.</string>
     <string name="fuel_station_default_name">Fuel station</string>
     <string name="widget_empty_estimate_spoken">not known yet</string>
+    <string name="update_notification_title_beta">RidePlan beta %1$s</string>
+    <string name="update_notification_text_beta">Tap Download to get the new beta.</string>
 </resources>

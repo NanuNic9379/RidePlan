@@ -237,4 +237,6 @@
     <string name="fuel_station_no_prices">Keine aktuellen Preise: Es geht zur nächsten Tankstelle.</string>
     <string name="fuel_station_default_name">Tankstelle</string>
     <string name="widget_empty_estimate_spoken">noch nicht bekannt</string>
+    <string name="update_notification_title_beta">RidePlan-Beta %1$s</string>
+    <string name="update_notification_text_beta">Tippe auf Herunterladen, um die neue Beta zu holen.</string>
 </resources>

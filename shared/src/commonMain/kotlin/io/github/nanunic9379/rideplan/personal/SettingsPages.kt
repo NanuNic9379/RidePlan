@@ -1426,58 +1426,28 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
                 Text(stringResource(Res.string.info_version, it.versionName), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        platform?.updates?.let { up ->
+            UpdatesSection(
+                channel = up.channel,
+                status = up.status,
+                available = up.available,
+                installedVersionCode = up.installedVersionCode,
+                latestStableVersionCode = up.latestStableVersionCode,
+                // A new channel is looked at right away: the result says what happens (a newer build waits, no downgrade).
+                onChannel = { to -> up.selectChannel(to); up.check() },
+                onCheck = { up.check() },
+                autoCheck = s.checkUpdates,
+                onAutoCheck = { v -> store.update { it.copy(settings = it.settings.copy(checkUpdates = v)) } },
+                backgroundAvailable = platform.backgroundUpdateChecksAvailable,
+                background = s.backgroundUpdateChecks,
+                onBackground = { v -> store.update { it.copy(settings = it.settings.copy(backgroundUpdateChecks = v)) } },
+                lastCheckedMs = up.lastCheckedMs,
+                failureDetail = up.failureDetail,
+                installedStableName = up.installedStableName,
+            )
+        }
+        platform?.storeUpdates?.let { StoreUpdatesSection(it.open) }
         SettingGroup {
-            platform?.updates?.let { up ->
-                // The outcome of a check the rider asked for shows in a snackbar, not on the row.
-                var asked by remember { mutableStateOf(false) }
-                val latestText = stringResource(Res.string.update_latest)
-                val failedText = stringResource(Res.string.update_err_network)
-                LaunchedEffect(up.status) {
-                    if (!asked) return@LaunchedEffect
-                    val message = when (up.status) {
-                        UpdateCheck.LATEST -> latestText
-                        UpdateCheck.FAILED -> failedText
-                        else -> null
-                    }
-                    if (message != null) {
-                        asked = false
-                        snackbar.currentSnackbarData?.dismiss()
-                        snackbar.showSnackbar(message, duration = SnackbarDuration.Short)
-                    }
-                }
-                val status = when (up.status) {
-                    UpdateCheck.CHECKING -> stringResource(Res.string.update_checking)
-                    UpdateCheck.AVAILABLE -> stringResource(Res.string.update_available_title, up.available.orEmpty())
-                    else -> null
-                }
-                SettingRow(
-                    stringResource(Res.string.update_check_now),
-                    icon = AppIcons.Refresh,
-                    value = status,
-                    enabled = up.status != UpdateCheck.CHECKING,
-                    onClick = { asked = true; up.check() },
-                )
-                SettingDivider()
-                // One switch for automatic updates (#517): the check when the app opens; the check in
-                // the background is its own choice in the sheet, where the phone allows it.
-                val background = platform?.backgroundUpdateChecksAvailable == true
-                SettingRow(
-                    stringResource(Res.string.update_auto_title),
-                    icon = AppIcons.Download,
-                    checked = s.checkUpdates,
-                    onChecked = { v -> store.update { it.copy(settings = it.settings.copy(checkUpdates = v)) } },
-                    explanation = stringResource(Res.string.update_check_text),
-                    facts = if (background) listOf(stringResource(Res.string.update_background_text)) else emptyList(),
-                    options = if (background) {
-                        {
-                            SettingOptionSwitch(stringResource(Res.string.update_background_title), s.backgroundUpdateChecks) { v ->
-                                store.update { it.copy(settings = it.settings.copy(backgroundUpdateChecks = v)) }
-                            }
-                        }
-                    } else null,
-                )
-                SettingDivider()
-            }
             SettingRow(stringResource(Res.string.tour_open), icon = AppIcons.Explore, onClick = { choosingTour = true })
             platform?.whatsNew?.takeIf { it.canOpenLatest }?.let { whatsNew ->
                 SettingDivider()

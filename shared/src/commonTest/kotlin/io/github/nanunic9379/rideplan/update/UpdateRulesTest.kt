@@ -10,7 +10,28 @@ class UpdateRulesTest {
     @Test
     fun validTag() {
         assertEquals(42, UpdateRules.versionCodeFromTag("v0.1.42"))
-        assertEquals(7, UpdateRules.versionCodeFromTag(" v1.0.7 "))
+        assertEquals(7, UpdateRules.versionCodeFromTag(" v0.1.7 "))
+    }
+
+    @Test
+    fun `a stable tag has no number in its text`() {
+        // "v1.0.0" used to read as 0 (and "v1.0.7" as 7): the number of a stable version is in the manifest.
+        assertNull(UpdateRules.versionCodeFromTag("v1.0.0"))
+        assertNull(UpdateRules.versionCodeFromTag("v1.0.7"))
+        assertFalse(UpdateRules.isNewer("v1.2.3", 1))
+        assertTrue(UpdateRules.isStableTag("v1.0.0"))
+        assertTrue(UpdateRules.isStableTag("v12.3.4"))
+        assertFalse(UpdateRules.isStableTag("v0.1.340"))
+        assertFalse(UpdateRules.isStableTag("v1.0"))
+        assertTrue(UpdateRules.isBetaTag("v0.1.340"))
+        assertFalse(UpdateRules.isBetaTag("v1.0.0"))
+    }
+
+    @Test
+    fun `only a higher version code is newer`() {
+        assertTrue(UpdateRules.isNewer(341, 340))
+        assertFalse(UpdateRules.isNewer(340, 340))
+        assertFalse(UpdateRules.isNewer(339, 340))
     }
 
     @Test

@@ -28,15 +28,21 @@ import java.util.concurrent.TimeUnit
 class UpdateCheckWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         if (BuildConfig.DEBUG) return Result.success()
+        val channel = UpdateStore.channel(applicationContext)
         val release = try {
-            GithubUpdater.latestNewer()
+            GithubUpdater.latestNewer(applicationContext, channel)
         } catch (_: IOException) {
             return Result.retry()
         } catch (_: Exception) {
             return Result.success()
         } ?: return Result.success()
 
-        if (UpdateStore.lastBackgroundNotification(applicationContext) == release.tag || UpdateStore.wasDismissed(applicationContext, release.versionName)) return Result.success()
+        // Never twice for one version, and on Beta at most one a day (#183).
+        val mayNotify = UpdateChannels.mayNotify(
+            channel, release.versionCode, UpdateStore.lastNotifiedCode(applicationContext),
+            UpdateStore.lastNotifiedMs(applicationContext), System.currentTimeMillis(),
+        )
+        if (!mayNotify || UpdateStore.wasDismissed(applicationContext, release.versionName)) return Result.success()
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             UpdateCheckWorker.cancel(applicationContext)
             return Result.success()
@@ -48,12 +54,13 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : Worker(con
             UpdateCheckWorker.cancel(applicationContext)
             return Result.success()
         }
-        UpdateStore.markBackgroundNotification(applicationContext, release.tag)
+        UpdateStore.markBackgroundNotification(applicationContext, release.versionCode)
         return Result.success()
     }
 
     private fun showNotification(release: ReleaseInfo) {
         val context = applicationContext
+        val beta = release.channel == UpdateChannel.BETA
         val manager = context.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(
@@ -74,8 +81,14 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : Worker(con
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_nav_notification)
-            .setContentTitle(context.getString(R.string.update_notification_title))
-            .setContentText(context.getString(R.string.update_notification_text, release.versionName))
+            .setContentTitle(
+                if (beta) context.getString(R.string.update_notification_title_beta, release.versionName)
+                else context.getString(R.string.update_notification_title),
+            )
+            .setContentText(
+                if (beta) context.getString(R.string.update_notification_text_beta)
+                else context.getString(R.string.update_notification_text, release.versionName),
+            )
             .setContentIntent(openApp)
             .addAction(R.drawable.ic_nav_notification, context.getString(R.string.update_notification_download), download)
             .setAutoCancel(true)

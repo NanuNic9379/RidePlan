@@ -237,4 +237,6 @@
     <string name="fuel_station_no_prices">Sin precios recientes: voy a la gasolinera más cercana.</string>
     <string name="fuel_station_default_name">Gasolinera</string>
     <string name="widget_empty_estimate_spoken">aún no se sabe</string>
+    <string name="update_notification_title_beta">RidePlan beta %1$s</string>
+    <string name="update_notification_text_beta">Toca Descargar para obtener la nueva beta.</string>
 </resources>
