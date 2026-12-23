@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.know_clear
-import io.github.nanunic9379.rideplan.resources.know_closure_closed
+import io.github.nanunic9379.rideplan.resources.closure_closed
 import io.github.nanunic9379.rideplan.resources.know_closure_line
 import io.github.nanunic9379.rideplan.resources.know_fuel_long_title
 import io.github.nanunic9379.rideplan.resources.know_sunset_line
@@ -83,7 +83,7 @@ fun RideKnowPreview() {
     val items = listOf(
         KnowItem("sunset", AppIcons.Moon, warn, stringResource(Res.string.know_sunset_title), stringResource(Res.string.know_sunset_line, "16:48", "17:20")),
         KnowItem("fuel", AppIcons.Fuel, warn, stringResource(Res.string.know_fuel_long_title), stringResource(Res.string.fuel_longest, "62 km")),
-        KnowItem("closure", AppIcons.Snowflake, cool, stringResource(Res.string.know_closure_closed, "Passo dello Stelvio", "Nov – May"), stringResource(Res.string.know_closure_line)),
+        KnowItem("closure", AppIcons.Snowflake, cool, stringResource(Res.string.closure_closed, "Passo dello Stelvio", "Nov – May"), stringResource(Res.string.know_closure_line)),
     )
     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(Res.string.know_title), style = MaterialTheme.typography.titleLarge)

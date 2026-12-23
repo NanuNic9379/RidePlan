@@ -18,7 +18,6 @@ import io.github.nanunic9379.rideplan.personal.distanceText
 import io.github.nanunic9379.rideplan.personal.is24HourClock
 import io.github.nanunic9379.rideplan.personal.localUtcOffsetMinutes
 import io.github.nanunic9379.rideplan.profile.Bike
-import io.github.nanunic9379.rideplan.profile.civilDate
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.know_avoided_line
 import io.github.nanunic9379.rideplan.resources.know_avoided_title
@@ -28,10 +27,7 @@ import io.github.nanunic9379.rideplan.resources.know_clear_borders
 import io.github.nanunic9379.rideplan.resources.know_clear_bans
 import io.github.nanunic9379.rideplan.resources.know_clear_closures
 import io.github.nanunic9379.rideplan.resources.know_clear_ztl
-import io.github.nanunic9379.rideplan.resources.know_closure_closed
 import io.github.nanunic9379.rideplan.resources.know_closure_line
-import io.github.nanunic9379.rideplan.resources.know_closure_partly
-import io.github.nanunic9379.rideplan.resources.know_closure_unknown
 import io.github.nanunic9379.rideplan.resources.know_closures_title
 import io.github.nanunic9379.rideplan.resources.know_country_line
 import io.github.nanunic9379.rideplan.resources.know_fuel_long_title
@@ -56,7 +52,6 @@ import io.github.nanunic9379.rideplan.resources.track_bans_title
 import io.github.nanunic9379.rideplan.resources.track_recomputed
 import io.github.nanunic9379.rideplan.resources.track_recomputed_undo
 import io.github.nanunic9379.rideplan.route.BanKind
-import io.github.nanunic9379.rideplan.route.ClosureRule
 import io.github.nanunic9379.rideplan.route.CountryWarnings
 import io.github.nanunic9379.rideplan.route.RouteActions
 import io.github.nanunic9379.rideplan.route.TollRates
@@ -182,14 +177,14 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     val roadsApply = actions?.roadNotes != null && !ride.straightLines && !planning
     val notes = rememberNotesOnRide(if (roadsApply) ride.line else emptyList(), ride.lengthKm, actions?.roadNotes.takeIf { roadsApply })
     val language = Locale.current.language
-    val trackClosed = if (ride.unroutedTrack) TrackClosures.closedOn(notes?.closures.orEmpty(), rideMonthDay(ride), rideDayStarts(ride)) else emptyList()
+    val trackClosed = if (ride.unroutedTrack) RideClosures.applying(RideClosures.forRide(notes?.closures.orEmpty(), ride)) else emptyList()
     val recompute: ((TrackBans) -> Unit)? = actions?.takeIf { !inputs.busy }?.let { a -> { bans -> a.editStops(state.recomputeTrack(ride, bans.stretches)) } }
     val banned = (ban as? BanCheck.Done)?.takeIf { !it.bans.isEmpty }
     if (banned != null || trackClosed.isNotEmpty()) {
         items += KnowItem(
             "bans", AppIcons.Block, bad,
             stringResource(if (banned != null) Res.string.track_bans_title else Res.string.track_closed_title),
-            if (banned != null) banLine(banned.bans) else closureTitle(trackClosed.first(), language),
+            if (banned != null) banLine(banned.bans) else closureSentence(trackClosed.first(), language),
         ) { TrackBansContent(banned ?: BanCheck.Running, onRecompute = recompute, closed = trackClosed, ride = ride) }
     }
     if (ride.motorroads.isNotEmpty()) {
@@ -246,7 +241,7 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     val closures = TrackClosures.without(notes?.closures.orEmpty(), trackClosed)
     if (closures.isNotEmpty() || ride.avoid.isNotEmpty()) {
         val title = when {
-            closures.size == 1 -> closureTitle(closures.first(), language)
+            closures.size == 1 -> closureSentence(closures.first(), language)
             closures.size > 1 -> pluralStringResource(Res.plurals.know_closures_title, closures.size, closures.size)
             ride.avoid.size == 1 -> stringResource(Res.string.closure_avoiding, ride.avoid.first().name ?: stringResource(Res.string.closure_unnamed))
             else -> pluralStringResource(Res.plurals.know_avoided_title, ride.avoid.size, ride.avoid.size)
@@ -304,17 +299,6 @@ internal fun rememberKnow(inputs: KnowInputs): KnowReport {
     if (ride.route != null && ride.motorroads.isEmpty()) clear += stringResource(Res.string.know_clear_bans)
     else if (ban is BanCheck.Done && ban.bans.isEmpty) clear += stringResource(Res.string.know_clear_bans)
     return KnowReport(items, clear)
-}
-
-@Composable
-internal fun closureTitle(c: io.github.nanunic9379.rideplan.route.ClosureOnRide, language: String): String {
-    val name = c.closure.name(language) ?: stringResource(Res.string.closure_unnamed)
-    val rule = c.rule
-    return when {
-        rule is ClosureRule.Seasonal && rule.closed.isNotEmpty() -> stringResource(Res.string.know_closure_closed, name, periodsText(rule.closed))
-        rule is ClosureRule.Seasonal && rule.partly.isNotEmpty() -> stringResource(Res.string.know_closure_partly, name, periodsText(rule.partly))
-        else -> stringResource(Res.string.know_closure_unknown, name)
-    }
 }
 
 /** The biggest ban of a check in one line: how much of the ride is on roads the bike may not use. */

@@ -935,7 +935,6 @@
     <string name="nostr_err_nobody">Kein Relay hat die Tour angenommen. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="closure_closed">Laut OpenStreetMap ist %1$s %2$s gesperrt: vor der Abfahrt prüfen.</string>
     <string name="closure_partly_period">Laut OpenStreetMap ist %1$s %2$s zeitweise gesperrt: vor der Abfahrt prüfen.</string>
-    <string name="closure_partly">Laut OpenStreetMap ist %1$s zeitweise gesperrt: vor der Abfahrt prüfen.</string>
     <string name="closure_unknown">Laut OpenStreetMap ist %1$s einen Teil des Jahres gesperrt: vor der Abfahrt prüfen.</string>
     <string name="closure_period">vom %1$s bis %2$s</string>
     <string name="closure_day">%1$d. %2$s</string>
@@ -1982,9 +1981,6 @@
     <string name="know_clear_borders">Regeln anderer Länder</string>
     <string name="know_sunset_title">Du kommst nach Sonnenuntergang an</string>
     <string name="know_sunset_line">Sonnenuntergang um %1$s, Ankunft um %2$s</string>
-    <string name="know_closure_closed">%1$s gesperrt %2$s</string>
-    <string name="know_closure_partly">%1$s teilweise gesperrt %2$s</string>
-    <string name="know_closure_unknown">%1$s kann zeitweise gesperrt sein</string>
     <string name="know_closure_line">Prüfe vor der Abfahrt, ob er offen ist</string>
     <string name="know_avoided_line">Öffnen, um sie zu sehen oder wieder zuzulassen</string>
     <string name="know_ztl_line">Prüfe vor der Einfahrt die Schilder</string>

@@ -36,17 +36,12 @@ import io.github.nanunic9379.rideplan.resources.track_recomputed
 import io.github.nanunic9379.rideplan.resources.track_recomputed_undo
 import io.github.nanunic9379.rideplan.route.BanKind
 import io.github.nanunic9379.rideplan.route.ClosureOnRide
-import io.github.nanunic9379.rideplan.route.ClosureRule
 import io.github.nanunic9379.rideplan.route.MonthDay
 import androidx.compose.ui.text.intl.Locale
 import io.github.nanunic9379.rideplan.personal.dateText
 import io.github.nanunic9379.rideplan.profile.civilDate
 import kotlin.time.Clock
-import io.github.nanunic9379.rideplan.resources.closure_closed
 import io.github.nanunic9379.rideplan.resources.closure_date
-import io.github.nanunic9379.rideplan.resources.closure_partly_period
-import io.github.nanunic9379.rideplan.resources.closure_unknown
-import io.github.nanunic9379.rideplan.resources.closure_unnamed
 import io.github.nanunic9379.rideplan.resources.closure_where
 import io.github.nanunic9379.rideplan.route.TrackBans
 import io.github.nanunic9379.rideplan.route.unroutedTrack
@@ -208,13 +203,7 @@ private fun TrackClosedRows(closed: List<ClosureOnRide>, ride: Ride) {
     val date = dateText(rideDayMillis(ride))
     Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (c in closed) {
-            val name = c.closure.name(language) ?: stringResource(Res.string.closure_unnamed)
-            val rule = c.rule
-            val text = when {
-                rule is ClosureRule.Seasonal && rule.closed.isNotEmpty() -> stringResource(Res.string.closure_closed, name, periodsText(rule.closed))
-                rule is ClosureRule.Seasonal && rule.partly.isNotEmpty() -> stringResource(Res.string.closure_partly_period, name, periodsText(rule.partly))
-                else -> stringResource(Res.string.closure_unknown, name)
-            }
+            val text = closureSentence(c, language)
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(AppIcons.Snowflake, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -936,7 +936,6 @@
     <string name="nostr_err_nobody">Ningún relay aceptó la ruta. Comprueba la conexión y vuelve a intentarlo.</string>
     <string name="closure_closed">Según OpenStreetMap, %1$s está cerrado %2$s: compruébalo antes de salir.</string>
     <string name="closure_partly_period">Según OpenStreetMap, %1$s está cerrado en ciertos horarios %2$s: compruébalo antes de salir.</string>
-    <string name="closure_partly">Según OpenStreetMap, %1$s está cerrado en ciertos horarios: compruébalo antes de salir.</string>
     <string name="closure_unknown">Según OpenStreetMap, %1$s está cerrado parte del año: compruébalo antes de salir.</string>
     <string name="closure_period">del %1$s al %2$s</string>
     <string name="closure_day">%1$d de %2$s</string>
@@ -1983,9 +1982,6 @@
     <string name="know_clear_borders">normas de otros países</string>
     <string name="know_sunset_title">Llegas después de la puesta de sol</string>
     <string name="know_sunset_line">Puesta de sol a las %1$s, llegada a las %2$s</string>
-    <string name="know_closure_closed">%1$s cerrado %2$s</string>
-    <string name="know_closure_partly">%1$s cerrado en parte %2$s</string>
-    <string name="know_closure_unknown">%1$s puede estar cerrado a veces</string>
     <string name="know_closure_line">Comprueba que esté abierto antes de salir</string>
     <string name="know_avoided_line">Abre para verlas o permitirlas de nuevo</string>
     <string name="know_ztl_line">Mira las señales antes de entrar</string>
