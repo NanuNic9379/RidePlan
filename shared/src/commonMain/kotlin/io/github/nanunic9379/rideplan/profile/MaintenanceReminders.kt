@@ -76,6 +76,12 @@ const val NEXT_SERVICES_SHOWN = 3
 fun Bike.nextServices(now: Long, limit: Int = NEXT_SERVICES_SHOWN): List<ReminderStatus> =
     if (!maintenanceReminders) emptyList() else reminderStatuses(now).take(limit)
 
+/**
+ * The one service the bike's surfaces name (Garage card, widget, cockpit): the first of [nextServices].
+ * Null when reminders are off, nothing is followed, or the bike has no odometer reading.
+ */
+fun Bike.nextService(now: Long): ReminderStatus? = nextServices(now, 1).firstOrNull()
+
 /** What the badge counts: overdue and coming up. Zero when this bike's reminders are off. */
 data class ReminderCounts(val due: Int, val soon: Int) {
     val total: Int get() = due + soon
