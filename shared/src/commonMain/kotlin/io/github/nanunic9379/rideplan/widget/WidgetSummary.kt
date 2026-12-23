@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.widget
 
+import io.github.nanunic9379.rideplan.profile.nextService
 import io.github.nanunic9379.rideplan.profile.Bike
 import io.github.nanunic9379.rideplan.profile.Engine
 import io.github.nanunic9379.rideplan.profile.ProfileData
@@ -138,10 +139,7 @@ object WidgetSummaries {
             updatedAt = now,
             bike = data.defaultBike?.let { bike ->
                 // 0 = odometer never entered: no service count and no odometer, not "0 km".
-                val left = bike.maintenance.mapNotNull { rule ->
-                    val every = rule.everyKm ?: return@mapNotNull null
-                    (rule.lastKm ?: 0) + every - bike.odometerKm
-                }.minOrNull().takeIf { bike.odometerKm > 0 }
+                val left = bike.nextService(now)?.kmLeft.takeIf { bike.odometerKm > 0 }
                 WidgetBike(
                     odometerKm = bike.odometerKm,
                     serviceKmLeft = left,

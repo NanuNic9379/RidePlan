@@ -173,7 +173,7 @@ class WidgetTest {
         assertEquals("Secret name", s.bike!!.name)
         val none = summary(data())
         assertEquals(WidgetValue.Empty(WidgetEmpty.NO_BIKE), WidgetValues.valueOf(WidgetSlot.BIKE_ODOMETER, none, today))
-        val noPlan = summary(data(bikes = listOf(Bike(id = "b", name = "B", odometerKm = 100))))
+        val noPlan = summary(data(bikes = listOf(Bike(id = "b", name = "B", odometerKm = 100, maintenanceReminders = false))))
         assertEquals(WidgetValue.Empty(WidgetEmpty.NO_SERVICE), WidgetValues.valueOf(WidgetSlot.NEXT_SERVICE, noPlan, today))
         // An odometer never entered is not "0 km".
         val zero = summary(data(bikes = listOf(Bike(id = "b", name = "B"))))
