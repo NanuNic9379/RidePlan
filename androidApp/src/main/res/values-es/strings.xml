@@ -127,7 +127,11 @@
     <string name="widget_choose">Elige qué mostrar</string>
     <string name="widget_add">Añadir</string>
     <string name="widget_fuel_set_up">Añade el depósito y los km por litro en el Garaje para ver tu autonomía.</string>
-    <string name="widget_open_garage">Abrir el Garaje</string>
+    <string name="widget_action_plan_first">Planifica tu primera ruta</string>
+    <string name="widget_action_plan">Planifica una ruta</string>
+    <string name="widget_action_add_bike">Añade tu moto</string>
+    <string name="widget_group_plan_fuel">Planifica una ruta para ver el combustible y el coste.</string>
+    <string name="widget_empty_described">%1$s: %2$s</string>
     <string name="widget_setup_title">Configurar el widget de RidePlan</string>
     <string name="widget_setup_step">Paso %1$d de %2$d · %3$s</string>
     <string name="widget_step_preset">Plantilla</string>
@@ -232,4 +236,5 @@
     <string name="fuel_station_none">No se encontró ninguna gasolinera cerca.</string>
     <string name="fuel_station_no_prices">Sin precios recientes: voy a la gasolinera más cercana.</string>
     <string name="fuel_station_default_name">Gasolinera</string>
+    <string name="widget_empty_estimate_spoken">aún no se sabe</string>
 </resources>

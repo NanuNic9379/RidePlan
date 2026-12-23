@@ -128,7 +128,11 @@
     <string name="widget_choose">Choose what to show</string>
     <string name="widget_add">Add</string>
     <string name="widget_fuel_set_up">Add tank size and km per litre in the Garage to see your range.</string>
-    <string name="widget_open_garage">Open Garage</string>
+    <string name="widget_action_plan_first">Plan your first ride</string>
+    <string name="widget_action_plan">Plan a ride</string>
+    <string name="widget_action_add_bike">Add your bike</string>
+    <string name="widget_group_plan_fuel">Plan a ride to see fuel and cost.</string>
+    <string name="widget_empty_described">%1$s: %2$s</string>
     <string name="widget_setup_title">Set up RidePlan widget</string>
     <string name="widget_setup_step">Step %1$d of %2$d · %3$s</string>
     <string name="widget_step_preset">Preset</string>
@@ -233,4 +237,5 @@
     <string name="fuel_station_none">No fuel station found nearby.</string>
     <string name="fuel_station_no_prices">No fresh prices: going to the nearest station.</string>
     <string name="fuel_station_default_name">Fuel station</string>
+    <string name="widget_empty_estimate_spoken">not known yet</string>
 </resources>

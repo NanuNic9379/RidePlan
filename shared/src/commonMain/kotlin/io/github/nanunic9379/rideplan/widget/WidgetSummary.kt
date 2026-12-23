@@ -281,9 +281,9 @@ object WidgetValues {
             WidgetSlot.FUEL_LEFT -> summary.bike?.let { b ->
                 val litres = b.fuelLitres
                 val fraction = b.fuelFraction
-                if (litres == null || fraction == null) WidgetValue.Empty(WidgetEmpty.NO_ESTIMATE) else WidgetValue.FuelLeft(litres, fraction, b.reserve)
+                if (litres == null || fraction == null) WidgetValue.Empty(noEstimate(b)) else WidgetValue.FuelLeft(litres, fraction, b.reserve)
             } ?: WidgetValue.Empty(WidgetEmpty.NO_BIKE)
-            WidgetSlot.KM_LEFT -> summary.bike?.let { b -> b.fuelKm?.let { WidgetValue.Distance(it.toDouble(), estimate = true) } ?: WidgetValue.Empty(WidgetEmpty.NO_ESTIMATE) }
+            WidgetSlot.KM_LEFT -> summary.bike?.let { b -> b.fuelKm?.let { WidgetValue.Distance(it.toDouble(), estimate = true) } ?: WidgetValue.Empty(noEstimate(b)) }
                 ?: WidgetValue.Empty(WidgetEmpty.NO_BIKE)
             WidgetSlot.SAFE_RANGE -> summary.bike?.safeRangeKm?.let { WidgetValue.Distance(it.toDouble(), estimate = true) } ?: WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
             WidgetSlot.TANK_SIZE -> summary.bike?.tankLitres?.let { WidgetValue.Litres(it, estimate = false) } ?: WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA)
@@ -323,6 +323,9 @@ object WidgetValues {
             WidgetSlot.PLACE_NEXT -> WidgetValue.Empty(WidgetEmpty.UNKNOWN_SLOT)
         }
     }
+
+    /** No tank or consumption in the Garage says so (it can be fixed there); anything else missing is "–". */
+    private fun noEstimate(bike: WidgetBike): WidgetEmpty = if (bike.safeRangeKm == null) WidgetEmpty.NO_FUEL_DATA else WidgetEmpty.NO_ESTIMATE
 
     /** A total of 0 km is "no rides yet", not a number styled as data. */
     private fun total(summary: WidgetSummary, from: Int): WidgetValue {

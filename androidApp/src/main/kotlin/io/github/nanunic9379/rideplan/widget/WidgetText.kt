@@ -173,6 +173,26 @@ class WidgetText(
         },
     )
 
+    /** The spoken form of a dashed slot: "Next service: No service plan". */
+    fun emptyDescribed(label: String, reason: WidgetEmpty): String =
+        context.getString(R.string.widget_empty_described, label, if (reason == WidgetEmpty.NO_ESTIMATE) context.getString(R.string.widget_empty_estimate_spoken) else empty(reason))
+
+    /** The one action of a collapsed widget. */
+    fun action(action: WidgetEmptyAction): String = context.getString(
+        when (action) {
+            WidgetEmptyAction.PLAN_FIRST_RIDE -> R.string.widget_action_plan_first
+            WidgetEmptyAction.PLAN_RIDE -> R.string.widget_action_plan
+            WidgetEmptyAction.ADD_BIKE -> R.string.widget_action_add_bike
+            WidgetEmptyAction.SET_UP_GARAGE -> R.string.widget_empty_fuel
+        },
+    )
+
+    /** The one line that replaces a whole group of details missing for [reason]; null when there is no such line (dashes then). */
+    fun groupLine(reason: WidgetEmpty): String? = when (reason) {
+        WidgetEmpty.NO_NEXT_RIDE, WidgetEmpty.NOTHING_PLANNED -> context.getString(R.string.widget_group_plan_fuel)
+        else -> null
+    }
+
     private fun distance(slot: WidgetSlot?, value: WidgetValue.Distance): String {
         if (slot == WidgetSlot.NEXT_SERVICE && value.km <= 0) return context.getString(R.string.widget_service_due)
         // The last ride is told to the tenth ("86.2 km"); totals and estimates in whole numbers.

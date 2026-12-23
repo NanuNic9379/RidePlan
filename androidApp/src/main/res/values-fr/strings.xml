@@ -127,7 +127,11 @@
     <string name="widget_choose">Choisir quoi afficher</string>
     <string name="widget_add">Ajouter</string>
     <string name="widget_fuel_set_up">Ajoute le réservoir et les km par litre dans le Garage pour voir ton autonomie.</string>
-    <string name="widget_open_garage">Ouvrir le Garage</string>
+    <string name="widget_action_plan_first">Planifie ta première sortie</string>
+    <string name="widget_action_plan">Planifier une sortie</string>
+    <string name="widget_action_add_bike">Ajouter ta moto</string>
+    <string name="widget_group_plan_fuel">Planifie une sortie pour voir carburant et coût.</string>
+    <string name="widget_empty_described">%1$s : %2$s</string>
     <string name="widget_setup_title">Configurer le widget RidePlan</string>
     <string name="widget_setup_step">Étape %1$d sur %2$d · %3$s</string>
     <string name="widget_step_preset">Modèle</string>
@@ -232,4 +236,5 @@
     <string name="fuel_station_none">Aucune station trouvée à proximité.</string>
     <string name="fuel_station_no_prices">Pas de prix récents : direction la station la plus proche.</string>
     <string name="fuel_station_default_name">Station-service</string>
+    <string name="widget_empty_estimate_spoken">pas encore connu</string>
 </resources>

@@ -14,6 +14,7 @@ object WidgetStyle {
     const val BUTTON_SP = 13
     const val BUTTON_VPAD_DP = 5
     const val LINE_SP = 15
+    const val LINK_SP = 13
 
     /** The fill bar of "Fuel left" (#878). */
     const val BAR_DP = 5

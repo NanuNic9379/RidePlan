@@ -323,7 +323,7 @@ class WidgetTest {
         assertEquals(empty, WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(data(bikes = listOf(tankBike()))), today))
         assertEquals(empty, WidgetValues.valueOf(WidgetSlot.KM_LEFT, summary(data(bikes = listOf(tankBike(km = 0))).markRefuelled(null, now)), today))
         assertEquals(empty, WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(data(bikes = listOf(tankBike(fromRides = false))).markRefuelled(null, now)), today))
-        assertEquals(empty, WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(data(bikes = listOf(tankBike().copy(kmPerLitre = null))).markRefuelled(null, now)), today))
+        assertEquals(WidgetValue.Empty(WidgetEmpty.NO_FUEL_DATA), WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(data(bikes = listOf(tankBike().copy(kmPerLitre = null))).markRefuelled(null, now)), today))
         assertEquals(WidgetValue.Empty(WidgetEmpty.NO_BIKE), WidgetValues.valueOf(WidgetSlot.FUEL_LEFT, summary(data()), today))
     }
 

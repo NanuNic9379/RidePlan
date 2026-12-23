@@ -127,7 +127,11 @@
     <string name="widget_choose">Auswählen, was angezeigt wird</string>
     <string name="widget_add">Hinzufügen</string>
     <string name="widget_fuel_set_up">Trage in der Garage Tankgröße und km pro Liter ein, um deine Reichweite zu sehen.</string>
-    <string name="widget_open_garage">Garage öffnen</string>
+    <string name="widget_action_plan_first">Plane deine erste Tour</string>
+    <string name="widget_action_plan">Tour planen</string>
+    <string name="widget_action_add_bike">Motorrad hinzufügen</string>
+    <string name="widget_group_plan_fuel">Plane eine Tour, um Kraftstoff und Kosten zu sehen.</string>
+    <string name="widget_empty_described">%1$s: %2$s</string>
     <string name="widget_setup_title">RidePlan-Widget einrichten</string>
     <string name="widget_setup_step">Schritt %1$d von %2$d · %3$s</string>
     <string name="widget_step_preset">Vorlage</string>
@@ -232,4 +236,5 @@
     <string name="fuel_station_none">Keine Tankstelle in der Nähe gefunden.</string>
     <string name="fuel_station_no_prices">Keine aktuellen Preise: Es geht zur nächsten Tankstelle.</string>
     <string name="fuel_station_default_name">Tankstelle</string>
+    <string name="widget_empty_estimate_spoken">noch nicht bekannt</string>
 </resources>
