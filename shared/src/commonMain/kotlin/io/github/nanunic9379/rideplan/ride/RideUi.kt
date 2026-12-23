@@ -767,7 +767,7 @@ fun RideSheet(
     val know = rememberKnow(
         KnowInputs(
             state, routeActions, bike, busy, tollEstimate, onTollEstimate, tollRates,
-            routeDiffWarning, onRouteDiffWarning, actions?.openFile, sunsetWarnings, fuelCost, roadConditions, ztl, darkLeadMinutes,
+            routeDiffWarning, onRouteDiffWarning, actions?.openFile, sunsetWarnings, fuelCost, roadConditions, darkLeadMinutes, ztl,
         ),
     )
     var linkDialog by remember { mutableStateOf(false) }
