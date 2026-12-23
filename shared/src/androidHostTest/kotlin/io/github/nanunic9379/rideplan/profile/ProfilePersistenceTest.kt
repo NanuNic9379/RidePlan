@@ -1,0 +1,114 @@
+package io.github.nanunic9379.rideplan.profile
+
+import java.io.File
+import java.nio.file.Files
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import kotlin.concurrent.thread
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ProfilePersistenceTest {
+    private val dir: File = Files.createTempDirectory("profile-test").toFile()
+
+    @AfterTest
+    fun clean() { dir.deleteRecursively() }
+
+    private fun open(executor: ((() -> Unit) -> Unit)? = null): ProfileStore {
+        val files = ProfileFiles(dir)
+        return ProfileStore(
+            read = files::read,
+            write = files::write,
+            backup = { files.setAside(it) },
+            now = { 5L },
+            fallbacks = files::fallbacks,
+            executor = executor,
+        )
+    }
+
+    private fun addBike(store: ProfileStore, id: String) =
+        store.update { it.copy(bikes = it.bikes + Bike(id = id, name = id)) }
+
+    @Test
+    fun aFirstLaunchIsNotARecovery() {
+        assertNull(open().recovery)
+    }
+
+    @Test
+    fun anEmptyFileRestoresTheLastGoodCopy() {
+        val store = open()
+        addBike(store, "one")
+        addBike(store, "two")
+        File(dir, "profile.json").writeText("")
+
+        val again = open()
+        assertEquals(ProfileRecovery.RESTORED_FROM_COPY, again.recovery)
+        assertTrue(again.data.bikes.isNotEmpty(), "the copy is used, not a fresh profile")
+        // And the file is whole again for the next start.
+        assertNull(open().recovery)
+    }
+
+    @Test
+    fun aCorruptFileIsSetAsideAndTheBackupIsUsed() {
+        val store = open()
+        addBike(store, "one")
+        addBike(store, "two")
+        File(dir, "profile.json").writeText("{ this is not json")
+
+        val again = open()
+        assertEquals(ProfileRecovery.RESTORED_FROM_COPY, again.recovery)
+        assertEquals(listOf("one"), again.data.bikes.map { it.id })
+        val aside = ProfileFiles(dir).rovinato().single()
+        assertEquals("{ this is not json", aside.readText())
+    }
+
+    @Test
+    fun withNoCopyAtAllAFreshProfileStartsAndTheBadFileStaysAside() {
+        File(dir, "profile.json").writeText("garbage")
+        val store = open()
+        assertEquals(ProfileRecovery.STARTED_FRESH, store.recovery)
+        assertEquals("garbage", ProfileFiles(dir).rovinato().single().readText())
+    }
+
+    @Test
+    fun aFailedReplaceNeverDeletesTheOriginal() {
+        val file = DurableFile(File(dir, "x.json"), keepBackup = true)
+        file.write("good")
+        // A directory where the new file should go makes the write fail before the move.
+        File(dir, "x.json.new").delete()
+        File(dir, "x.json.new").mkdir()
+        check(runCatching { file.write("newer") }.isFailure)
+        assertEquals("good", file.readText())
+    }
+
+    @Test
+    fun onlyTheThreeNewestRovinatoFilesAreKept() {
+        val files = ProfileFiles(dir)
+        (1L..6L).forEach { files.setAside("bad $it", time = 1000 + it) }
+        val kept = files.rovinato().map { it.readText() }.sorted()
+        assertEquals(listOf("bad 4", "bad 5", "bad 6"), kept)
+    }
+
+    @Test
+    fun twoThreadsUpdatingDoNotLoseWrites() {
+        val writer = Executors.newSingleThreadExecutor()
+        val store = open { task -> writer.execute(task) }
+        val start = CountDownLatch(1)
+        val workers = listOf("a", "b").map { tag ->
+            thread {
+                start.await()
+                repeat(100) { addBike(store, "$tag$it") }
+            }
+        }
+        start.countDown()
+        workers.forEach { it.join() }
+        store.flush()
+        writer.shutdown()
+        assertEquals(200, store.data.bikes.size)
+        // What is on disk is the last state, not an older one.
+        assertEquals(200, open().data.bikes.size)
+    }
+}
