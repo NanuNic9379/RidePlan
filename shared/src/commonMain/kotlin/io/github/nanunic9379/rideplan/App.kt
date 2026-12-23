@@ -316,8 +316,13 @@ fun App(
         // Sharing in a room outside a ride (#617) lives only while its switch is on, and the rider is told when it ends.
         if (liveShare != null) {
             val roomShareOn = settings?.roomShare == true
-            LaunchedEffect(liveShare, roomShareOn) {
-                if (!roomShareOn) liveShare.stopRoomSharing(io.github.nanunic9379.rideplan.live.ShareStop.DISABLED)
+            val groupsOn = settings?.groupsOn == true
+            val groupsStore = platform?.nostr?.groups
+            LaunchedEffect(liveShare, roomShareOn, groupsOn) {
+                // A group's own page needs Groups (#835); the card of a ride needs "Share my position in groups" or Groups.
+                val shared = liveShare.status?.takeIf { it.room }?.groupId
+                val onRide = shared != null && groupsStore?.ridesOf(shared).orEmpty().isNotEmpty()
+                if (!groupsOn && (!roomShareOn || !onRide)) liveShare.stopRoomSharing(io.github.nanunic9379.rideplan.live.ShareStop.DISABLED)
             }
             val roomEnded = stringResource(Res.string.room_share_ended)
             val stop = liveShare.lastStop
@@ -438,7 +443,43 @@ fun App(
                 )
             }
         }
-        // Leaving "Your rides" also leaves the ride's group: its key goes with it.
+        // Groups made before they existed on their own move to ids of their own, named after their ride, once (#835).
+        // A rider who already used ride groups keeps them: the Groups switch starts on for them.
+        if (groups != null && store != null) {
+            LaunchedEffect(groups) {
+                val saved = store.data.rides
+                val had = groups.migrateLegacy { id -> saved.firstOrNull { it.id == id }?.name?.takeIf { it.isNotBlank() } }
+                if (had && !store.data.settings.groupsOn) store.update { it.copy(settings = it.settings.copy(groupsOn = true)) }
+            }
+        }
+        // An invite to a group without a ride (#835): the card asks whether to join; joining only saves the key.
+        val groupInviteLink = rides.groupJoin
+        if (groupInviteLink != null && (groups == null || store == null)) {
+            LaunchedEffect(groupInviteLink) { rides.groupJoin = null }
+        } else if (groupInviteLink != null && groups != null && store != null) {
+            if (groups.isMember(groupInviteLink.key)) {
+                // Already in: no need to ask again, show the group.
+                LaunchedEffect(groupInviteLink) {
+                    rides.groupJoin = null
+                    groups.withKey(groupInviteLink.key)?.let { rides.tab(Page.YOU); rides.open(Dest.GroupDetail(it.groupId)) }
+                }
+            } else {
+                io.github.nanunic9379.rideplan.live.GroupJoinCard(
+                    groupInviteLink,
+                    defaultNickname = store.data.profile.name,
+                    onJoin = { nickname ->
+                        val g = groups.joinStandalone(groupInviteLink.key, groupInviteLink.name, nickname)
+                        // Joining is the rider's own choice: the Groups entries appear with it.
+                        if (!store.data.settings.groupsOn) store.update { it.copy(settings = it.settings.copy(groupsOn = true)) }
+                        rides.groupJoin = null
+                        rides.tab(Page.YOU)
+                        rides.open(Dest.GroupDetail(g.groupId, joined = true))
+                    },
+                    onDismiss = { rides.groupJoin = null },
+                )
+            }
+        }
+        // Deleting a ride only drops its link to a group: the group stays (#835).
         if (groups != null && store != null) {
             val savedIds = store.data.rides.map { it.id }.toSet()
             LaunchedEffect(savedIds) { groups.keepOnly(savedIds) }
@@ -750,6 +791,15 @@ private fun MapScreen(
         friendsFeed?.takeIf { groupRide && friendsOnMap }, ride?.takeIf { rides.plan == null }, rides.savedId,
         me = friendsFrom, myAlongM = null, route = null,
     )
+    // Members of the groups on their own that are sharing now (#835), one colour per group: only with
+    // the Groups switch on, only the groups shown on the map, and never twice the group of the ride on screen.
+    val groupsOn = store?.data?.settings?.groupsOn == true
+    val rideGroupId = if (groupRide) rides.savedId?.let { rideGroups?.groupFor(it)?.groupId } else null
+    val mapGroups = if (groupsOn && rideGroups != null) rideGroups.all().filter { it.onMap && it.groupId != rideGroupId } else emptyList()
+    val groupMembers = io.github.nanunic9379.rideplan.live.rememberGroupMembers(
+        roomShare?.hub, mapGroups.map { it.groupId },
+    ) { me ?: lastKnownPosition() }
+    var groupsOpen by remember { mutableStateOf(false) }
     // The map follows daylight where you are, read from the phone, the map centre or the ride.
     var centre by remember { mutableStateOf(MapView(start.lat, start.lon, start.zoom)) }
     val darkMap = rememberDarkMap(mapColors, appDark) {
@@ -893,7 +943,9 @@ private fun MapScreen(
         if (fuelPlan.stops.isNotEmpty() && !planNotNow) PlannedFuelLayers(plannedJson) { planStopSlot = it }
         loopFound?.let { LoopLayers(it) }
         if (ride == null || plan != null) me?.let { MyPositionLayer(it) }
-        friends?.let { io.github.nanunic9379.rideplan.live.FriendMarkerLayers(it.friends, detailed = true) }
+        if (friends != null || groupMembers.isNotEmpty()) {
+            io.github.nanunic9379.rideplan.live.FriendMarkerLayers(friends?.friends.orEmpty() + groupMembers.map { it.view }, detailed = friends != null)
+        }
         store?.data?.visiblePhotoSpots()?.takeIf { it.isNotEmpty() }?.let { PhotoSpotLayers(it, photoSpotPhotos, store.data.settings.photoSpotLinkedImages) }
         // Saved places as fixed pins with the icon the rider chose (#501), on the Explore map only.
         if (ride == null) store?.takeIf { it.data.settings.quickPlaces }?.let { SavedPlaceLayers(it.data.places) { pin -> selectedPin = pin } }
@@ -1423,9 +1475,10 @@ private fun MapScreen(
                     )
                     // Sharing the position with this group outside a ride (#617), under the riders' switch.
                     val savedRide = store.data.rides.firstOrNull { it.id == rides.savedId }
-                    if (savedRide != null) {
+                    val rideGroup = savedRide?.let { rideGroups?.groupFor(it.id) }
+                    if (savedRide != null && rideGroup != null) {
                         io.github.nanunic9379.rideplan.live.RoomShareMapButton(
-                            roomShare, store.data.settings, savedRide.id, io.github.nanunic9379.rideplan.profile.title(savedRide),
+                            roomShare, store.data.settings, rideGroup.groupId, rideGroup.name.ifBlank { io.github.nanunic9379.rideplan.profile.title(savedRide) },
                             onExplained = { store.update { it.copy(settings = it.settings.copy(roomShareExplained = true)) } },
                             modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 12.dp + Touch.Glove + 8.dp, end = 12.dp),
                         )
@@ -1574,6 +1627,30 @@ private fun MapScreen(
                         modifier = Modifier.align(Alignment.BottomEnd)
                             .padding(bottom = navBar + (if (showFab) FabHeight else 0.dp) + (if (navigation != null) Touch.Glove + 16.dp else 0.dp))
                             .padding(16.dp).tourTarget(TourTarget.LAYERS),
+                    )
+                }
+                if (ride == null && !picking && store != null && groupsOn && rideGroups != null && roomShare != null) {
+                    // Groups (#835): one more round button over the layers one; it opens the groups shown on the map.
+                    io.github.nanunic9379.rideplan.live.MapGroupsButton(
+                        onClick = { groupsOpen = true },
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                            .padding(bottom = navBar + (if (showFab) FabHeight else 0.dp) + (if (navigation != null) Touch.Glove + 16.dp else 0.dp) + Touch.Glove + 16.dp)
+                            .padding(16.dp),
+                    )
+                }
+                if (groupsOpen && ride == null && store != null && rideGroups != null) {
+                    val all = rideGroups.all()
+                    val sharingBy = groupMembers.groupBy { it.groupId }
+                    io.github.nanunic9379.rideplan.live.GroupsMapSheet(
+                        rows = all.map { g ->
+                            io.github.nanunic9379.rideplan.live.MapGroupRow(
+                                g.groupId, io.github.nanunic9379.rideplan.live.groupTitle(g),
+                                sharingBy[g.groupId]?.size ?: 0, g.onMap,
+                            )
+                        },
+                        onToggle = { id, on -> rideGroups.setOnMap(id, on) },
+                        onOpenGroups = { groupsOpen = false; rides.tab(Page.YOU); rides.open(io.github.nanunic9379.rideplan.ride.Dest.Groups) },
+                        onDismiss = { groupsOpen = false },
                     )
                 }
                 if (layersOpen && ride == null && store != null) {

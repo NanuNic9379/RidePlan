@@ -255,6 +255,8 @@ fun NavRow(
     enabled: Boolean = true,
     onClick: (() -> Unit)?,
     end: (@Composable () -> Unit)? = null,
+    /** Replaces the icon column, e.g. a round badge (#835). */
+    start: (@Composable () -> Unit)? = null,
 ) {
     val alpha = if (enabled) 1f else 0.5f
     BoxWithConstraints(
@@ -273,7 +275,7 @@ fun NavRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (icon != null) RowIcon(icon, alpha)
+        if (start != null) start() else if (icon != null) RowIcon(icon, alpha)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
             if (subtitle != null) {

@@ -83,6 +83,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_884_bike_history_pdf
 import io.github.nanunic9379.rideplan.resources.whats_new_886_ride_plan
 import io.github.nanunic9379.rideplan.resources.whats_new_887_ride_plan_days
 import io.github.nanunic9379.rideplan.resources.whats_new_888_music_bubble
+import io.github.nanunic9379.rideplan.resources.whats_new_889_groups
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
 import io.github.nanunic9379.rideplan.resources.whats_new_883_maintenance_by_date
 import io.github.nanunic9379.rideplan.resources.whats_new_877_group_link
@@ -578,6 +579,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             888,
             listOf(Highlight(AppIcons.Play, Res.string.whats_new_888_music_bubble)),
+        ),
+        // Groups on their own: create one and invite friends by QR or link with no ride planned, share the position with it for a time, see its members on the map (#835; 885 is reserved).
+        WhatsNewRelease(
+            889,
+            listOf(Highlight(AppIcons.Group, Res.string.whats_new_889_groups)),
         ),
     )
 

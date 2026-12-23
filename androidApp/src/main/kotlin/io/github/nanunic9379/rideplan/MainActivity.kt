@@ -659,7 +659,7 @@ class MainActivity : ComponentActivity() {
         val nostrNow = nostr
         val storeNow = store
         session.liveShare.source = io.github.nanunic9379.rideplan.live.LiveShareSource(
-            groupFor = { id -> nostrNow.groups.groupFor(id) },
+            groupFor = { id -> nostrNow.groups.resolve(id) },
             relays = { nostrNow.data.relays },
             zones = { storeNow.data.privateZones },
             picture = { storeNow.data.profile.groupPicture },
@@ -955,6 +955,8 @@ class MainActivity : ComponentActivity() {
      * coordinates) goes to the planning flow; anything else, like a route with several stops, is a ride.
      */
     private fun openText(text: String) {
+        // An invite to a group without a ride (#835): the card asks whether to join; nothing is sent.
+        io.github.nanunic9379.rideplan.ride.GroupLink.parse(text)?.let { rides.groupJoin = it; return }
         val parsed = ExternalDestinations.parse(text)
         val link = text.trim().let { it.startsWith("geo:", true) || it.startsWith("google.navigation:", true) }
         when {

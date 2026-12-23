@@ -519,6 +519,12 @@ data class AppSettings(
      * is always the rider's choice, for a time they pick; turning this off stops any sharing.
      */
     val roomShare: Boolean = false,
+    /**
+     * Groups on their own, outside any ride (#835): the Groups row in People and the button on the
+     * map. Off by default on a new install; turned on once for a rider who already had ride groups.
+     * Off hides them and stops any sharing; the groups stay saved on this phone.
+     */
+    val groupsOn: Boolean = false,
     /** How long a new sharing in a room lasts unless the rider picks another (#617). */
     val roomShareDuration: io.github.nanunic9379.rideplan.live.RoomShareDuration = io.github.nanunic9379.rideplan.live.RoomShareDuration.ONE_HOUR,
     /** How exactly a new sharing in a room is sent unless the rider picks another (#617). */

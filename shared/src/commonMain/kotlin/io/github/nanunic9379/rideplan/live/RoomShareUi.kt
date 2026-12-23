@@ -56,6 +56,7 @@ import io.github.nanunic9379.rideplan.resources.room_share_for
 import io.github.nanunic9379.rideplan.resources.room_share_hint
 import io.github.nanunic9379.rideplan.resources.room_share_left
 import io.github.nanunic9379.rideplan.resources.room_share_manage
+import io.github.nanunic9379.rideplan.resources.room_share_manage_sub
 import io.github.nanunic9379.rideplan.resources.room_share_manage_title
 import io.github.nanunic9379.rideplan.resources.room_share_manage_with
 import io.github.nanunic9379.rideplan.resources.room_share_no_relays
@@ -87,14 +88,14 @@ internal fun leftText(ms: Long): String =
 
 /** The time of day of [wallMs] (epoch ms) on this phone's clock. */
 @Composable
-private fun clockText(wallMs: Long): String {
+internal fun clockText(wallMs: Long): String {
     val minutes = (((wallMs + localUtcOffsetMinutes(wallMs) * 60_000L) / 60_000L) % 1440L).toInt()
     return StopPlan.timeText(minutes, is24HourClock())
 }
 
 /** Recomposes every [everyMs] so a countdown moves on. */
 @Composable
-private fun ticking(everyMs: Long = 15_000L): Int {
+internal fun ticking(everyMs: Long = 15_000L): Int {
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(everyMs); tick++ } }
     return tick
@@ -109,16 +110,37 @@ private fun ticking(everyMs: Long = 15_000L): Int {
 fun RoomShareCard(
     actions: RoomShareActions?,
     settings: AppSettings,
-    savedId: String,
+    groupId: String,
     roomName: String,
     onExplained: () -> Unit,
+    /** The switch that allows this card: "Share my position in groups", or "Groups" for a group page (#835). */
+    allowed: Boolean = settings.roomShare,
 ) {
-    if (actions == null || !settings.roomShare) return
+    if (actions == null || !allowed) return
     val hub = actions.hub
-    val mine = hub.status?.takeIf { it.room && it.savedId == savedId }
+    val mine = hub.status?.takeIf { it.room && it.groupId == groupId }
     var starting by remember { mutableStateOf(false) }
     var explaining by remember { mutableStateOf(false) }
     var managing by remember { mutableStateOf(false) }
+    if (mine != null) ticking()
+    RoomShareCardContent(
+        roomName = roomName,
+        left = mine?.endsAtWallMs?.let { wall -> stringResource(Res.string.room_share_left, leftText(hub.roomRemainingMs() ?: 0L), clockText(wall)) },
+        active = mine != null,
+        onStart = { if (settings.roomShareExplained) starting = true else explaining = true },
+        onManage = { managing = true },
+    )
+    if (explaining) RoomShareExplanation(
+        onContinue = { explaining = false; onExplained(); starting = true },
+        onDismiss = { explaining = false },
+    )
+    if (starting) RoomShareStartSheet(actions, settings, groupId, roomName, onDismiss = { starting = false })
+    if (managing) RoomShareManageSheet(hub, onDismiss = { managing = false })
+}
+
+/** The card itself, without any state: what it says and its one action (also for screenshots). */
+@Composable
+internal fun RoomShareCardContent(roomName: String, active: Boolean, left: String?, onStart: () -> Unit, onManage: () -> Unit) {
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -129,30 +151,38 @@ fun RoomShareCard(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                 Icon(AppIcons.Group, contentDescription = null, modifier = Modifier.size(24.dp))
-                Text(
-                    stringResource(if (mine != null) Res.string.room_share_card_active else Res.string.room_share_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Column {
+                    Text(
+                        if (active) stringResource(Res.string.room_share_card_active) else stringResource(Res.string.room_share_hint, roomName),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (active && left != null) {
+                        Text(left, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
-            if (mine != null) {
-                OutlinedButton(onClick = { managing = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = Radius.Control) {
-                    Text(stringResource(Res.string.room_share_manage))
+            if (active) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onManage),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(Res.string.room_share_manage), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            stringResource(Res.string.room_share_manage_sub),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
-                Button(
-                    onClick = { if (settings.roomShareExplained) starting = true else explaining = true },
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = Radius.Control,
-                ) { Text(stringResource(Res.string.room_share_title)) }
+                Button(onClick = onStart, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = Radius.Control) {
+                    Text(stringResource(Res.string.room_share_title))
+                }
             }
         }
     }
-    if (explaining) RoomShareExplanation(
-        onContinue = { explaining = false; onExplained(); starting = true },
-        onDismiss = { explaining = false },
-    )
-    if (starting) RoomShareStartSheet(actions, settings, savedId, roomName, onDismiss = { starting = false })
-    if (managing) RoomShareManageSheet(hub, onDismiss = { managing = false })
 }
 
 /**
@@ -164,14 +194,14 @@ fun RoomShareCard(
 fun RoomShareMapButton(
     actions: RoomShareActions?,
     settings: AppSettings,
-    savedId: String,
+    groupId: String,
     roomName: String,
     onExplained: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (actions == null || !settings.roomShare) return
     val hub = actions.hub
-    val mine = hub.status?.takeIf { it.room && it.savedId == savedId }
+    val mine = hub.status?.takeIf { it.room && it.groupId == groupId }
     var starting by remember { mutableStateOf(false) }
     var explaining by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
@@ -193,7 +223,7 @@ fun RoomShareMapButton(
         onContinue = { explaining = false; onExplained(); starting = true },
         onDismiss = { explaining = false },
     )
-    if (starting) RoomShareStartSheet(actions, settings, savedId, roomName, onDismiss = { starting = false })
+    if (starting) RoomShareStartSheet(actions, settings, groupId, roomName, onDismiss = { starting = false })
 }
 
 /** Shown once, before the first sharing: five lines on who sees what, and how it ends. */
@@ -218,7 +248,7 @@ private fun RoomShareExplanation(onContinue: () -> Unit, onDismiss: () -> Unit) 
 private fun RoomShareStartSheet(
     actions: RoomShareActions,
     settings: AppSettings,
-    savedId: String,
+    groupId: String,
     roomName: String,
     onDismiss: () -> Unit,
 ) {
@@ -229,7 +259,7 @@ private fun RoomShareStartSheet(
     var duration by remember { mutableStateOf(settings.roomShareDuration) }
     var precision by remember { mutableStateOf(settings.roomSharePrecision) }
     var denied by remember { mutableStateOf(false) }
-    val reachable = remember { hub.groupFor(savedId) != null }
+    val reachable = remember { hub.groupFor(groupId) != null }
     val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
     val length = RoomSharePolicy.durationMs(duration, now, localUtcOffsetMinutes(now))
     val ends = clockText(now + length)
@@ -253,7 +283,7 @@ private fun RoomShareStartSheet(
             Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = Radius.Control) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        stringResource(if (precision == SharePrecision.CITY) Res.string.room_share_who_city else Res.string.room_share_who_exact, ends),
+                        stringResource(if (precision == SharePrecision.CITY) Res.string.room_share_who_city else Res.string.room_share_who_exact, ends, roomName),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     if (settings.followLinks) {
@@ -269,7 +299,7 @@ private fun RoomShareStartSheet(
                         if (!actions.request()) { denied = true; return@launch }
                         val at = kotlin.time.Clock.System.now().toEpochMilliseconds()
                         val ms = RoomSharePolicy.durationMs(duration, at, localUtcOffsetMinutes(at))
-                        if (hub.startRoomSharing(savedId, roomName, ms, precision)) onDismiss()
+                        if (hub.startRoomSharing(groupId, roomName, ms, precision)) onDismiss()
                     }
                 },
                 enabled = reachable,

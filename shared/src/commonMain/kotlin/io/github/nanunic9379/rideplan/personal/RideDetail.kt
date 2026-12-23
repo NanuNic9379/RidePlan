@@ -108,6 +108,11 @@ import io.github.nanunic9379.rideplan.ride.ShareDialog
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.currentPosition
 import io.github.nanunic9379.rideplan.ride.groupKeyToShare
+import io.github.nanunic9379.rideplan.live.GroupPick
+import io.github.nanunic9379.rideplan.live.PickGroupSheet
+import io.github.nanunic9379.rideplan.live.RideGroupRow
+import io.github.nanunic9379.rideplan.live.UseExistingGroupRow
+import io.github.nanunic9379.rideplan.live.groupTitle
 import io.github.nanunic9379.rideplan.ride.sourceText
 import io.github.nanunic9379.rideplan.route.durationText
 import io.github.nanunic9379.rideplan.route.ownOptions
@@ -193,7 +198,7 @@ internal fun RideShareHost(
             gpxMode = store.data.settings.gpxMode,
         ) { out, asLink, together, mode ->
             onDismiss()
-            if (asLink) qr = savedRideLink(store, rides, saved, out, groupKeyToShare(groups, id, together, store.data.profile.name))
+            if (asLink) qr = savedRideLink(store, rides, saved, out, groupKeyToShare(groups, id, together, store.data.profile.name, name))
             else {
                 store.update { it.copy(settings = it.settings.copy(gpxMode = mode)) }
                 share(out, name, mode)
@@ -374,17 +379,43 @@ fun RideDetailPage(
             )
         }
         RideUpdateCard(store, saved)
-        groups?.groupFor(id)?.let { group ->
+        val attached = groups?.groupFor(id)
+        val groupsOn = store.data.settings.groupsOn
+        if (attached != null && groupsOn && groups != null) {
+            // A group of its own is attached (#835): the sharing card names it, and Detach only drops the link.
+            val groupName = groupTitle(attached)
+            io.github.nanunic9379.rideplan.live.RoomShareCard(
+                platform?.roomShare, store.data.settings, attached.groupId, groupName,
+                onExplained = { store.editSettings { copy(roomShareExplained = true) } },
+                allowed = store.data.settings.roomShare || groupsOn,
+            )
+            RideGroupRow(
+                attached.groupId, groupName, peopleIn(groups, attached.groupId),
+                onOpen = { rides.open(Dest.GroupDetail(attached.groupId)) },
+                onDetach = { groups.detach(id) },
+            )
+        } else if (attached != null && groups != null) {
             RideGroupCard(
-                group,
+                attached,
                 onLeave = { groups.leave(id) },
                 // Only the organiser, and only with the switch in Settings on.
-                onRenew = if (group.organizer && store.data.settings.groupLinkRenewal) ({ renewing = true }) else null,
+                onRenew = if (attached.organizer && store.data.settings.groupLinkRenewal) ({ renewing = true }) else null,
             )
             // Sharing the position outside a ride (#617): only with its switch on, and where the phone can.
             io.github.nanunic9379.rideplan.live.RoomShareCard(
-                platform?.roomShare, store.data.settings, id, name,
+                platform?.roomShare, store.data.settings, attached.groupId, groupTitle(attached),
                 onExplained = { store.editSettings { copy(roomShareExplained = true) } },
+            )
+        } else if (groupsOn && groups != null && groups.all().isNotEmpty()) {
+            // "Ride together" keeps working; one more line offers a group the rider already has.
+            val all = groups.all()
+            var picking by remember { mutableStateOf(false) }
+            val names = all.map { groupTitle(it) }
+            UseExistingGroupRow(names.joinToString(", ")) { picking = true }
+            if (picking) PickGroupSheet(
+                all.zip(names) { g, n -> GroupPick(g.groupId, n) },
+                onPick = { gid -> groups.attach(id, gid); picking = false },
+                onDismiss = { picking = false },
             )
         }
         // The route draws itself once when the page opens (the system "remove animations" setting skips it).

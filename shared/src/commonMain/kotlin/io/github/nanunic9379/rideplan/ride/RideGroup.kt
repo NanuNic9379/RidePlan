@@ -62,9 +62,14 @@ class RideGroupKey private constructor(private val bytes: ByteArray) {
 }
 
 /**
- * The group the rider joined for saved ride [savedId] (#197): the key and the name the others will
- * see. Stored only on this phone, next to the Nostr settings (never in the backup, never in a
- * published ride). Leaving the group deletes it, key included.
+ * A ride group (#197, #835): the key and the name the others will see, kept only on this phone,
+ * next to the Nostr settings (never in the backup, never in a published ride). Leaving the group
+ * deletes it, key included.
+ *
+ * [savedId] is the group's own id. A group made before groups existed on their own (#835) was
+ * saved under the id of its ride, so old files keep the same field; [GroupMigration] gives each
+ * of them an id of its own ([GROUP_PREFIX]) and links the ride to it ([SocialData.groupLinks]).
+ * A ride only holds an optional link to a group; a group never depends on a ride.
  */
 @Serializable
 data class RideGroup(
@@ -75,8 +80,15 @@ data class RideGroup(
     /** True on the phone that created the group. */
     val organizer: Boolean = false,
     val joinedAt: Long = 0,
+    /** The name shown in the lists and on the map (#835); blank for a group not named yet. */
+    val name: String = "",
+    /** Whether this phone draws the group's members on the map (#835); local to this phone. */
+    val onMap: Boolean = true,
 ) {
     val groupKey: RideGroupKey get() = RideGroupKey.parse(key) ?: error("Broken group key")
+
+    /** The group's own id; see [savedId]. */
+    val groupId: String get() = savedId
 
     /** The 32 secret bytes, for the encryption of positions (#198). */
     val secret: ByteArray get() = groupKey.secret
@@ -85,13 +97,23 @@ data class RideGroup(
     val id: String get() = groupKey.id
 
     /** Never the secret. */
-    override fun toString(): String = "RideGroup(savedId=$savedId, id=$id, organizer=$organizer)"
+    override fun toString(): String = "RideGroup(groupId=$savedId, id=$id, organizer=$organizer)"
 
     companion object {
         const val MAX_NICKNAME = 40
+        const val MAX_NAME = 40
+
+        /** Prefix of the ids of groups of their own; a ride's saved id never starts with it. */
+        const val GROUP_PREFIX = "g-"
 
         fun cleanNickname(name: String): String =
             name.filter { it >= ' ' }.trim().take(MAX_NICKNAME)
+
+        fun cleanName(name: String): String =
+            name.filter { it >= ' ' }.trim().take(MAX_NAME)
+
+        /** A new id for a group of its own: 8 random bytes in hex. */
+        fun newId(): String = GROUP_PREFIX + secureRandomBytes(8).joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
     }
 }
 

@@ -10,6 +10,9 @@ import io.github.nanunic9379.rideplan.resources.auto_data_text
 import io.github.nanunic9379.rideplan.resources.group_link_ask_help
 import io.github.nanunic9379.rideplan.resources.group_link_ask_title
 import io.github.nanunic9379.rideplan.resources.group_link_setting_help
+import io.github.nanunic9379.rideplan.resources.groups_setting_help
+import io.github.nanunic9379.rideplan.resources.groups_setting_title
+import io.github.nanunic9379.rideplan.resources.settings_syn_groups
 import io.github.nanunic9379.rideplan.resources.group_link_setting_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_group_link
 import io.github.nanunic9379.rideplan.resources.settings_syn_group_link_ask
@@ -398,6 +401,11 @@ object SettingEntries {
         "room_share", SettingsSection.PEOPLE, Res.string.room_share_setting_title, Res.string.room_share_setting_help, Res.string.settings_syn_room_share,
         available = { it?.roomShare != null },
     )
+    val Groups = SettingEntry(
+        "groups", SettingsSection.PEOPLE, Res.string.groups_setting_title, Res.string.groups_setting_help, Res.string.settings_syn_groups,
+        toggle = switchOf({ it.groupsOn }) { copy(groupsOn = it) },
+        available = { it?.roomShare != null },
+    )
     val GroupLink = SettingEntry(
         "group_link", SettingsSection.PEOPLE, Res.string.group_link_setting_title, Res.string.group_link_setting_help, Res.string.settings_syn_group_link,
         toggle = switchOf({ it.groupLinkRenewal }) { copy(groupLinkRenewal = it) },
@@ -419,7 +427,7 @@ object SettingEntries {
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
-        RoomShare, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,
+        RoomShare, Groups, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,
     )
 }
 

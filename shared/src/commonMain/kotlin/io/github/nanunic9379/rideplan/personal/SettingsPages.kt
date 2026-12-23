@@ -1190,6 +1190,15 @@ private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform
             )
             SettingDivider()
         }
+        // Groups on their own, outside any ride (#835): off on a new install; off hides them and stops any sharing.
+        if (platform?.roomShare != null) {
+            SettingRow(
+                SettingEntries.Groups,
+                checked = s.groupsOn,
+                onChecked = { v -> store.editSettings { copy(groupsOn = v) } },
+            )
+            SettingDivider()
+        }
         // Renewing the link of a group the rider organises: off by default; the prompt after a ride is a second switch.
         if (platform?.nostr != null) {
             SettingRow(
