@@ -51,6 +51,7 @@ import io.github.nanunic9379.rideplan.live.GroupMembersCard
 import io.github.nanunic9379.rideplan.live.GroupRow
 import io.github.nanunic9379.rideplan.live.GroupsEmptyContent
 import io.github.nanunic9379.rideplan.live.GroupsListContent
+import io.github.nanunic9379.rideplan.live.ownMemberRow
 import io.github.nanunic9379.rideplan.live.MemberRow
 import io.github.nanunic9379.rideplan.live.RidePick
 import io.github.nanunic9379.rideplan.live.RoomShareCard
@@ -277,7 +278,7 @@ fun GroupDetailPage(
     LaunchedEffect(heard) { if (heard.isNotEmpty()) groups.noteMembers(groupId, heard) }
     val me = group.nickname.ifBlank { store.data.profile.name }
     val members = buildList {
-        add(MemberRow(me.ifBlank { name }, you = true))
+        add(ownMemberRow(me.ifBlank { name }, hub?.status, groupId))
         val sharing = live.associateBy { it.view.nickname }
         groups.membersSeen(groupId).union(sharing.keys).filter { it != me }.forEach { n ->
             val v = sharing[n]?.view

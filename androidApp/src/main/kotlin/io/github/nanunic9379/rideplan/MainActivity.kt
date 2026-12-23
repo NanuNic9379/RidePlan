@@ -658,6 +658,8 @@ class MainActivity : ComponentActivity() {
         // Groups, relays and private zones as they are now, read again at each use (#199).
         val nostrNow = nostr
         val storeNow = store
+        // Counts only, no positions, names or keys: `adb logcat -s GroupShare` tells why a group member is not heard (#856).
+        session.liveShare.diagnostics = { android.util.Log.i("GroupShare", it) }
         session.liveShare.source = io.github.nanunic9379.rideplan.live.LiveShareSource(
             groupFor = { id -> nostrNow.groups.resolve(id) },
             relays = { nostrNow.data.relays },

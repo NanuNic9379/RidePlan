@@ -381,12 +381,29 @@ class LiveShareHub(
 
     private fun currentPicture(): RiderPicture? = runCatching { source?.picture?.invoke() }.getOrNull()
 
+    /**
+     * The id of the key [id] resolves to now (see [RideGroup.id]), null when it resolves to nothing. It changes when the
+     * organiser makes a new link: whoever listens to the group must start again with it (#856).
+     */
+    fun keyIdOf(id: String?): String? = groupFor(id)?.id
+
+    /**
+     * Where the "GroupShare" diagnostics go (the app logs them). Counts and short ids only: never a
+     * position, a nickname, a key or a relay address.
+     */
+    var diagnostics: ((String) -> Unit)? = null
+
     private fun acquire(group: RideGroup): LivePositions? {
         entries[group.id]?.let { it.users++; return it.positions }
         val relays = source?.relays?.invoke().orEmpty()
-        if (relays.isEmpty()) return null
+        if (relays.isEmpty()) {
+            diagnostics?.invoke("group ${group.id}: not opened, no relay set")
+            return null
+        }
         val positions = runCatching { open(group, relays, transport, scope) }.getOrNull() ?: return null
         positions.nearby = nearby
+        positions.diagnostics = diagnostics?.let { log -> { text -> log("group ${group.id}: $text") } }
+        diagnostics?.invoke("group ${group.id}: opened on ${relays.distinct().size} relays")
         entries[group.id] = Entry(positions, 1)
         return positions
     }

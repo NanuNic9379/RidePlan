@@ -317,7 +317,8 @@ class LivePositionsTest {
         alice.awaitConnected(); bob.awaitConnected()
         val keys = LiveGroupKeys(groupSecret)
         val w = LiveGroupKeys.windowOf(now)
-        assertEquals(setOf(keys.topic(w), keys.topic(w - 1)), fake.subscribedTopics())
+        // The next window too: a sender whose clock runs a little ahead tags with it before this one ends (#856).
+        assertEquals(setOf(keys.topic(w), keys.topic(w - 1), keys.topic(w + 1)), fake.subscribedTopics())
         alice.send(milan)
         assertEquals(1, inbox.next().sequence)
 
@@ -325,7 +326,7 @@ class LivePositionsTest {
         now += LiveGroupKeys.WINDOW_SECONDS
         assertNotEquals(keys.topic(w), keys.topic(w + 1))
         alice.rotate(); bob.rotate()
-        withTimeout(20_000) { while (!fake.everyoneSubscribedTo(keys.topic(w + 1)) || fake.subscribedTopics() != setOf(keys.topic(w + 1), keys.topic(w))) delay(10) }
+        withTimeout(20_000) { while (!fake.everyoneSubscribedTo(keys.topic(w + 2)) || fake.subscribedTopics() != setOf(keys.topic(w + 2), keys.topic(w + 1), keys.topic(w))) delay(10) }
         assertTrue(fake.transcript.any { it.startsWith("[\"CLOSE\"") })
         alice.send(milan.copy(lat = 45.47))
         val p = inbox.next()

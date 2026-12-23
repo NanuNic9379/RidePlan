@@ -50,6 +50,8 @@ import io.github.nanunic9379.rideplan.personal.RowGroup
 import io.github.nanunic9379.rideplan.personal.SectionLabel
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.group_join
+import io.github.nanunic9379.rideplan.resources.live_share_offline
+import io.github.nanunic9379.rideplan.resources.live_share_zone
 import io.github.nanunic9379.rideplan.resources.room_share_manage_title
 import io.github.nanunic9379.rideplan.resources.group_leave
 import io.github.nanunic9379.rideplan.resources.group_link_make
@@ -340,7 +342,15 @@ internal fun GroupJoinBody(invite: GroupLink.Invite, nickname: String, onNicknam
 }
 
 /** A member as the group page shows them: sharing now (with how old the news is) or not. */
-data class MemberRow(val name: String, val you: Boolean = false, val sharing: Boolean = false, val ageMs: Long = 0, val area: Boolean = false)
+data class MemberRow(
+    val name: String,
+    val you: Boolean = false,
+    val sharing: Boolean = false,
+    val ageMs: Long = 0,
+    val area: Boolean = false,
+    /** The rider's own row only: what their sharing is doing, so a private zone or a missing connection shows. */
+    val ownState: ShareLiveState = ShareLiveState.SENDING,
+)
 
 /** "Members · N", one row each. Last seen shows only for members who are sharing right now: no history. */
 @Composable
@@ -350,7 +360,13 @@ fun GroupMembersCard(members: List<MemberRow>) {
         members.forEachIndexed { i, m ->
             if (i > 0) GroupDivider()
             val sub = when {
-                m.you && m.sharing -> stringResource(Res.string.room_share_manage_title)
+                m.you && m.sharing -> stringResource(
+                    when (m.ownState) {
+                        ShareLiveState.HELD_BACK -> Res.string.live_share_zone
+                        ShareLiveState.WAITING -> Res.string.live_share_offline
+                        ShareLiveState.SENDING -> Res.string.room_share_manage_title
+                    },
+                )
                 m.sharing && m.area -> stringResource(Res.string.groups_member_area, groupAgeText(m.ageMs))
                 m.sharing -> stringResource(Res.string.groups_member_seen, groupAgeText(m.ageMs))
                 else -> stringResource(Res.string.groups_member_idle)
@@ -571,4 +587,16 @@ fun MapGroupsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Icon(AppIcons.Group, contentDescription = stringResource(Res.string.groups_title))
     }
+}
+
+/**
+ * The rider's own row on the page of [groupId]: sharing when [status] is a sharing with that group (and not
+ * with another one), with what it is doing (#856). What is heard from other members has no say here.
+ */
+fun ownMemberRow(name: String, status: ShareStatus?, groupId: String): MemberRow {
+    val own = status?.takeIf { it.groupId == groupId }
+    return MemberRow(
+        name, you = true, sharing = own != null,
+        ownState = own?.let { LiveShareIndicator.state(it.inPrivateZone, it.offline) } ?: ShareLiveState.SENDING,
+    )
 }

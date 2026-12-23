@@ -802,7 +802,7 @@ private fun MapScreen(
     // Members of the groups on their own that are sharing now (#835), one colour per group: only with
     // the Groups switch on, only the groups shown on the map, and never twice the group of the ride on screen.
     val groupsOn = store?.data?.settings?.groupsOn == true
-    val rideGroupId = if (groupRide) rides.savedId?.let { rideGroups?.groupFor(it)?.groupId } else null
+    val rideGroupId = if (groupRide && friendsOnMap) rides.savedId?.let { rideGroups?.groupFor(it)?.groupId } else null
     val mapGroups = if (groupsOn && rideGroups != null) rideGroups.all().filter { it.onMap && it.groupId != rideGroupId } else emptyList()
     val groupMembers = io.github.nanunic9379.rideplan.live.rememberGroupMembers(
         roomShare?.hub, mapGroups.map { it.groupId },

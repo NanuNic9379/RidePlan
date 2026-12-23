@@ -146,12 +146,28 @@ class LivePositions(
                 }
                 else -> null
             }
+            if (item is io.github.nanunic9379.rideplan.social.NostrEvent && item.pubkey != key.pubkey && item.kind == PositionCodec.KIND) {
+                heardEvents++
+                if (position != null) heardPositions++
+                if (heardEvents == 1) diagnostics?.invoke("first position event heard, readable=${position != null}")
+            }
             position?.let { p ->
                 ridersSeen.update { if (p.rider in it || it.size >= MAX_RIDERS) it else it + p.rider }
                 emit(p)
             }
         }
     }
+
+    /**
+     * Where the "GroupShare" diagnostics go (#856); null = nowhere. Counts only: never a position,
+     * a nickname, a key or a relay address.
+     */
+    var diagnostics: ((String) -> Unit)? = null
+    /** Other riders' position events that reached this phone, and how many of them could be read (diagnostics). */
+    @kotlin.concurrent.Volatile private var heardEvents = 0
+    @kotlin.concurrent.Volatile private var heardPositions = 0
+    @kotlin.concurrent.Volatile private var sentPositions = 0
+    @kotlin.concurrent.Volatile private var sentToNobody = 0
 
     /** Collectors of the relay events behind [received]; it only sees events sent after it is subscribed (tests wait on it). */
     internal val relayCollectors: StateFlow<Int> get() = relay.eventCollectors
@@ -176,7 +192,10 @@ class LivePositions(
         sequence++
         val now = clock()
         radio.value?.let { r -> runCatching { val f = NearbyFrame.seal(keys, key.pubkey, nickname, fix, sequence, now); r.advertise(f.serviceId, f.data) } }
-        relay.publish(codec.seal(fix, sequence, now)).also { sendPictureIfDue(now) }
+        relay.publish(codec.seal(fix, sequence, now)).also {
+            if (it > 0) sentPositions++ else sentToNobody++
+            sendPictureIfDue(now)
+        }
     }
 
     /**
@@ -207,6 +226,7 @@ class LivePositions(
 
     /** Stops sharing and receiving. */
     fun close() {
+        diagnostics?.invoke("closed: heard=$heardEvents readable=$heardPositions sent=$sentPositions unsent=$sentToNobody")
         nearby = null
         relay.close()
         pictureCache.value = PictureCache()
@@ -219,6 +239,12 @@ class LivePositions(
         val now = clock()
         relay.subscribe(filtersAt(now))
         nearbyIds.value = NearbyFrame.listeningIds(keys, now)
+        // One line per window tells the cases apart: connected but nothing heard (the others' relays or keys
+        // differ), heard but not readable (key or clock), sent to nobody (no relay took it).
+        diagnostics?.invoke(
+            "window rotated: relays=${connected.value.size} collectors=${relayCollectors.value} " +
+                "heard=$heardEvents readable=$heardPositions sent=$sentPositions unsent=$sentToNobody riders=${ridersSeen.value.size}",
+        )
     }
 
     private companion object {

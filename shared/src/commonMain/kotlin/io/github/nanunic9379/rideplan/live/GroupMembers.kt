@@ -26,7 +26,9 @@ data class GroupMember(val groupId: String, val view: FriendView)
 fun rememberGroupMembers(hub: LiveShareHub?, groupIds: List<String>, me: () -> LatLon? = { null }): List<GroupMember> {
     val states = remember(hub) { mutableStateMapOf<String, List<FriendView>>() }
     val currentMe = rememberUpdatedState(me)
-    LaunchedEffect(hub, groupIds) {
+    // A new link of a group changes its key: the listening must start again with it, or it goes on with the old one (#856).
+    val keyIds = groupIds.map { hub?.keyIdOf(it) }
+    LaunchedEffect(hub, groupIds, keyIds) {
         if (hub == null) return@LaunchedEffect
         coroutineScope {
             groupIds.forEach { id ->
