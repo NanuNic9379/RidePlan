@@ -1025,7 +1025,7 @@ class MainActivity : ComponentActivity() {
             } else if (rides.askBeforeLeavingPlan()) {
                 // Planning with points on the map (#33): the map asks before discarding them.
                 Unit
-            } else if (rides.exploringRides && rides.ride == null) {
+            } else if (rides.onMap && rides.exploringRides && rides.ride == null && nostr.data.exploreOn) {
                 // The community rides (#98) close to the Explore map, not to Rides.
                 rides.closeExploreRides()
             } else if (rides.onMap) {

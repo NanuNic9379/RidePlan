@@ -3929,6 +3929,7 @@
     <string name="explore_rides_offline_action">Ouvrir Mes balades</string>
     <string name="explore_rides_saved_header">Enregistrées depuis la communauté</string>
     <string name="explore_rides_loading">Recherche sur tes relais…</string>
+    <string name="explore_rides_error">La recherche sur tes relais a échoué. Vérifie ta connexion et réessaie.</string>
     <string name="explore_rides_answered">%1$d relais sur %2$d ont répondu</string>
     <string name="explore_rides_untitled">Balade sans nom</string>
     <string name="explore_rides_new">nouvelle</string>

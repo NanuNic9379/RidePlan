@@ -65,6 +65,7 @@ import io.github.nanunic9379.rideplan.profile.ProfileStore
 import io.github.nanunic9379.rideplan.profile.SavedRide
 import io.github.nanunic9379.rideplan.profile.Units
 import io.github.nanunic9379.rideplan.ride.Dest
+import io.github.nanunic9379.rideplan.ride.ExploreCamera
 import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.Page
 import io.github.nanunic9379.rideplan.ride.RideLink
@@ -113,6 +114,7 @@ import io.github.nanunic9379.rideplan.resources.explore_rides_author_anonymous
 import io.github.nanunic9379.rideplan.resources.explore_rides_close
 import io.github.nanunic9379.rideplan.resources.explore_rides_count
 import io.github.nanunic9379.rideplan.resources.explore_rides_empty_action
+import io.github.nanunic9379.rideplan.resources.explore_rides_error
 import io.github.nanunic9379.rideplan.resources.explore_rides_empty_text
 import io.github.nanunic9379.rideplan.resources.explore_rides_empty_title
 import io.github.nanunic9379.rideplan.resources.explore_rides_filters
@@ -153,7 +155,9 @@ import io.github.nanunic9379.rideplan.social.searchRides
 import io.github.nanunic9379.rideplan.ui.AppIcons
 import io.github.nanunic9379.rideplan.profile.MapColors
 import io.github.nanunic9379.rideplan.ui.rememberDarkMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import io.github.nanunic9379.rideplan.social.RelayHintApprovalDialog
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -198,18 +202,26 @@ fun ExploreRidesScreen(
     val isOnline by (online ?: remember { flowOf(true) }).collectAsState(true)
     val units = LocalUnits.current
     val comma = decimalComma()
-    val initial = remember { start.copy(zoom = maxOf(start.zoom, START_ZOOM)) }
+    // Kept in RideScreenState: "View on the map" disposes this screen and coming back restores all of it.
+    val initial = remember { rides.exploreCamera?.let { MapView(it.lat, it.lon, it.zoom) } ?: start.copy(zoom = maxOf(start.zoom, START_ZOOM)) }
 
-    var filter by remember { mutableStateOf(ExploreFilter()) }
-    var search by remember { mutableStateOf<ExploreSearch?>(null) }
-    var extras by remember { mutableStateOf(ExploreExtras()) }
+    var filter by rides::exploreFilter
+    var search by rides::exploreSearch
+    var extras by rides::exploreExtras
+    var selectedKey by rides::exploreSelectedKey
     var loading by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
     var moved by remember { mutableStateOf(false) }
-    var selectedKey by remember { mutableStateOf<String?>(null) }
     var filterOpen by remember { mutableStateOf(false) }
     var photoCells by remember { mutableStateOf<Set<String>>(emptySet()) }
     var job by remember { mutableStateOf<Job?>(null) }
     var centre by remember { mutableStateOf(initial) }
+
+    fun openSaved(id: String) {
+        rides.exploringRides = false
+        rides.tab(Page.HOME)
+        rides.open(Dest.RideDetail(id))
+    }
 
     val darkMap = rememberDarkMap(mapColors, appDark) { LatLon(centre.lat, centre.lon) }
     val data = nostr.data
@@ -224,7 +236,7 @@ fun ExploreRidesScreen(
         baseStyle = BaseStyle.Uri(MapDefaults.styleFor(darkMap)),
         initialCameraPosition = CameraPosition(center = Position(latitude = initial.lat, longitude = initial.lon), zoom = initial.zoom),
     ) {
-        val pins = if (isOnline) shown.map { it.coordinate to it.start } else savedByNostr.mapNotNull { r -> r.stops.firstOrNull()?.let { "saved:${r.id}" to LatLon(it.lat, it.lon) } }
+        val pins = if (isOnline) shown.map { it.coordinate to it.start } else savedByNostr.mapNotNull { r -> r.stops.firstOrNull()?.let { "$SAVED_PIN_PREFIX${r.id}" to LatLon(it.lat, it.lon) } }
         val marker = rememberVectorPainter(remember { AppIcons.placeMarker("ExploreRide", AppIcons.Route) })
         val others = pins.filter { it.first != selectedKey }
         if (others.isNotEmpty()) {
@@ -238,7 +250,12 @@ fun ExploreRidesScreen(
                 hitPadding = 6.dp,
                 onClick = { features ->
                     val key = features.firstOrNull()?.properties?.get("key")?.jsonPrimitive?.contentOrNull
-                    if (key == null) ClickResult.Pass else { selectedKey = key; ClickResult.Consume }
+                    when {
+                        key == null -> ClickResult.Pass
+                        // A saved ride (offline) has no preview: it opens as it does from the list.
+                        key.startsWith(SAVED_PIN_PREFIX) -> { openSaved(key.removePrefix(SAVED_PIN_PREFIX)); ClickResult.Consume }
+                        else -> { selectedKey = key; ClickResult.Consume }
+                    }
                 },
             )
         }
@@ -264,18 +281,30 @@ fun ExploreRidesScreen(
         job?.cancel()
         moved = false
         loading = true
+        failed = false
         job = scope.launch {
-            val result = nostr.searchRides(bounds)
-            search = result
-            extras = ExploreExtras()
-            loading = false
-            extras = nostr.exploreExtras(result.rides)
+            try {
+                val result = nostr.searchRides(bounds)
+                search = result
+                extras = ExploreExtras()
+                loading = false
+                extras = nostr.exploreExtras(result.rides)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // A failed search shows its own state, with a way to try again.
+                if (loading) failed = true
+            } finally {
+                loading = false
+            }
         }
     }
 
-    LaunchedEffect(state) {
+    // The first search waits for the map and for a connection: it runs when the signal comes back too.
+    LaunchedEffect(state, isOnline) {
+        if (!isOnline || search != null) return@LaunchedEffect
         snapshotFlow { state.viewport }.filterNotNull().first()
-        if (isOnline) runSearch()
+        runSearch()
     }
     LaunchedEffect(state) {
         snapshotFlow { state.isCameraMoving && state.cameraMoveReason == CameraMoveReason.Gesture }
@@ -283,7 +312,12 @@ fun ExploreRidesScreen(
     }
     LaunchedEffect(state) {
         snapshotFlow { if (state.isCameraMoving) null else state.cameraPosition }
-            .collect { p -> p?.let { centre = MapView(it.center.latitude, it.center.longitude, it.zoom) } }
+            .collect { p ->
+                p?.let {
+                    centre = MapView(it.center.latitude, it.center.longitude, it.zoom)
+                    rides.exploreCamera = ExploreCamera(it.center.latitude, it.center.longitude, it.zoom)
+                }
+            }
     }
     // Photo spots are only asked for once the rider wants "Only with photos".
     LaunchedEffect(filter.onlyPhotos, found) {
@@ -311,6 +345,7 @@ fun ExploreRidesScreen(
                 online = isOnline,
                 search = search,
                 loading = loading,
+                failed = failed,
                 shown = shown,
                 extras = extras,
                 saved = savedByNostr,
@@ -322,7 +357,8 @@ fun ExploreRidesScreen(
                     selectedKey = ride.coordinate
                     scope.launch { state.animateCamera(CameraUpdate(center = Position(latitude = ride.start.lat, longitude = ride.start.lon), zoom = maxOf(state.cameraPosition.zoom, 9.0))) }
                 },
-                onOpenSaved = { id -> rides.exploringRides = false; rides.tab(Page.HOME); rides.open(Dest.RideDetail(id)) },
+                onOpenSaved = { id -> openSaved(id) },
+                onRetry = { runSearch() },
                 onMyRides = { rides.exploringRides = false; rides.tab(Page.HOME) },
                 onWiden = {
                     filter = ExploreFilter()
@@ -393,7 +429,7 @@ fun ExploreRidesScreen(
             units = units,
             comma = comma,
             onBack = { selectedKey = null },
-            onViewMap = { rides.show(Result.success(selected.ride)) },
+            onViewMap = { rides.show(Result.success(selected.ride), fromExplore = true) },
             onPlan = { rides.exploringRides = false; rides.startPlan(selected.start) },
             onShare = shareText?.let { share ->
                 {
@@ -406,6 +442,7 @@ fun ExploreRidesScreen(
 }
 
 private const val START_ZOOM = 9.0
+private const val SAVED_PIN_PREFIX = "saved:"
 private const val AVATAR_COLOR = 0xFF9C4400.toInt()
 
 /** The pins as GeoJSON points carrying their key, for the tap. */
@@ -457,6 +494,7 @@ private fun ResultsSheet(
     online: Boolean,
     search: ExploreSearch?,
     loading: Boolean,
+    failed: Boolean,
     shown: List<ExploreRide>,
     extras: ExploreExtras,
     saved: List<SavedRide>,
@@ -466,6 +504,7 @@ private fun ResultsSheet(
     selectedKey: String?,
     onSelect: (ExploreRide) -> Unit,
     onOpenSaved: (String) -> Unit,
+    onRetry: () -> Unit,
     onMyRides: () -> Unit,
     onWiden: () -> Unit,
 ) {
@@ -480,6 +519,7 @@ private fun ResultsSheet(
             }
             !hasRelays -> MessageCard(AppIcons.Info, stringResource(Res.string.explore_rides_empty_title), stringResource(Res.string.explore_rides_no_relays), null, {})
             search?.tooWide == true -> MessageCard(AppIcons.Search, stringResource(Res.string.explore_rides_empty_title), stringResource(Res.string.explore_rides_too_wide), null, {})
+            failed && !loading -> MessageCard(AppIcons.Info, stringResource(Res.string.explore_rides_empty_title), stringResource(Res.string.explore_rides_error), stringResource(Res.string.explore_rides_search_here), onRetry)
             loading || search == null -> Loading()
             shown.isEmpty() -> {
                 MessageCard(AppIcons.Search, stringResource(Res.string.explore_rides_empty_title), stringResource(Res.string.explore_rides_empty_text), stringResource(Res.string.explore_rides_empty_action), onWiden)
@@ -680,8 +720,37 @@ private fun RidePreview(
     val scope = rememberCoroutineScope()
     var comments by remember(ride.coordinate) { mutableStateOf<Int?>(null) }
     var saving by remember(ride.coordinate) { mutableStateOf(false) }
-    var saved by remember(ride.coordinate) { mutableStateOf(false) }
+    var saved by remember(ride.coordinate) { mutableStateOf(nostr.data.followed.any { it.address.coordinate == ride.coordinate }) }
     var failed by remember(ride.coordinate) { mutableStateOf(false) }
+    var pendingRelay by remember(ride.coordinate) { mutableStateOf<String?>(null) }
+
+    fun save() {
+        if (saved || saving) return
+        saving = true
+        failed = false
+        scope.launch {
+            val outcome = try {
+                nostr.follow(Nip19.naddr(ride.address))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                FollowOutcome.NoAnswer
+            }
+            saving = false
+            when (outcome) {
+                is FollowOutcome.Updated, is FollowOutcome.UpToDate -> saved = true
+                is FollowOutcome.NeedsRelayApproval -> pendingRelay = outcome.relay
+                FollowOutcome.NoAnswer, FollowOutcome.NotFound, FollowOutcome.BadAddress -> failed = true
+            }
+        }
+    }
+    pendingRelay?.let { relay ->
+        RelayHintApprovalDialog(
+            relay = relay,
+            onApprove = { nostr.approveRelayHint(relay); pendingRelay = null; save() },
+            onDecline = { pendingRelay = null },
+        )
+    }
     LaunchedEffect(ride.coordinate) { comments = nostr.loadFeedback(ride.address)?.comments?.size }
     val days = ExploreRides.ageDays(ride.createdAt, Clock.System.now().epochSeconds)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -737,19 +806,7 @@ private fun RidePreview(
                 }
                 OutlinedButton(onClick = onPlan, modifier = Modifier.height(44.dp)) { Text(stringResource(Res.string.explore_preview_plan)) }
                 Button(
-                    onClick = {
-                        if (saved || saving) return@Button
-                        saving = true
-                        failed = false
-                        scope.launch {
-                            val outcome = nostr.follow(Nip19.naddr(ride.address))
-                            saving = false
-                            when (outcome) {
-                                is FollowOutcome.Updated, is FollowOutcome.UpToDate -> saved = true
-                                else -> failed = true
-                            }
-                        }
-                    },
+                    onClick = { save() },
                     modifier = Modifier.weight(1f).height(44.dp),
                 ) {
                     Icon(if (saved) AppIcons.Check else AppIcons.Bookmark, null, Modifier.size(18.dp))

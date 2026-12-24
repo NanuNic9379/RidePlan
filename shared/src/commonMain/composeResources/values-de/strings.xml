@@ -3910,6 +3910,7 @@
     <string name="explore_rides_offline_action">Meine Touren öffnen</string>
     <string name="explore_rides_saved_header">Aus der Community gespeichert</string>
     <string name="explore_rides_loading">Suche auf deinen Relays …</string>
+    <string name="explore_rides_error">Die Suche auf deinen Relays ist fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="explore_rides_answered">%1$d von %2$d Relays haben geantwortet</string>
     <string name="explore_rides_untitled">Tour ohne Namen</string>
     <string name="explore_rides_new">neu</string>

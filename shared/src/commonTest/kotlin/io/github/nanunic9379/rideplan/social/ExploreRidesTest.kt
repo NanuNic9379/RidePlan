@@ -57,6 +57,10 @@ class ExploreRidesTest {
         assertEquals(4, q.precision)
         assertTrue(Geohash.encode(lecco, 4) in q.cells)
         assertTrue(q.cells.all { it.length == 4 })
+        // Rides with too many fine cells carry only precision-3 ones: those are asked for too.
+        assertTrue(Geohash.encode(lecco, 3) in q.parents)
+        assertEquals(q.cells.map { it.take(3) }.distinct(), q.parents)
+        assertEquals((q.cells + q.parents).distinct(), q.filterCells)
         assertEquals(q.cells.size, q.cells.distinct().size)
     }
 
@@ -77,6 +81,8 @@ class ExploreRidesTest {
         assertEquals(3, q.precision)
         assertTrue(Geohash.encode(lecco, 3) in q.cells)
         assertTrue(q.cells.size <= ExploreArea.MAX_CELLS)
+        assertTrue(q.parents.isEmpty())
+        assertEquals(q.cells, q.filterCells)
     }
 
     @Test
@@ -276,7 +282,7 @@ class ExploreRidesTest {
     @Test
     fun theFilterOfRelaysUsesTheGeohashTag() {
         val q = ExploreArea.query(GeoBounds(45.80, 9.33, 45.90, 9.46)) as ExploreArea.Query.Cells
-        val json = NostrFilter(kinds = listOf(RideEvent.KIND), tags = mapOf("g" to q.cells), limit = 5).toJson()
+        val json = NostrFilter(kinds = listOf(RideEvent.KIND), tags = mapOf("g" to q.filterCells), limit = 5).toJson()
         assertTrue(json.contains("\"kinds\":[30455]"))
         assertTrue(json.contains("\"#g\":[\"${q.cells.first()}\""))
     }

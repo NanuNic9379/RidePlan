@@ -3911,6 +3911,7 @@
     <string name="explore_rides_offline_action">Open My rides</string>
     <string name="explore_rides_saved_header">Saved from the community</string>
     <string name="explore_rides_loading">Searching your relays…</string>
+    <string name="explore_rides_error">Could not search your relays. Check your connection and try again.</string>
     <string name="explore_rides_answered">%1$d of %2$d relays answered</string>
     <string name="explore_rides_untitled">Untitled ride</string>
     <string name="explore_rides_new">new</string>

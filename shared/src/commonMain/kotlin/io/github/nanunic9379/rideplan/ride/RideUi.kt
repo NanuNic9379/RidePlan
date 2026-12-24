@@ -276,6 +276,9 @@ enum class StatsSection { FAVOURITES, MONTHS, HOW_YOU_RIDE, HOW_YOU_RIDE_LEAN }
 /** The pages one tap below an outing (#519). */
 enum class OutingSection { FIGURES, LEAN, CURVES, COMPARE, QUALITY }
 
+/** Where the community rides map was looking. */
+data class ExploreCamera(val lat: Double, val lon: Double, val zoom: Double)
+
 /** State of the ride on screen. The platform (file, link) changes it and [App] reads it. */
 @Stable
 class RideScreenState {
@@ -462,6 +465,7 @@ class RideScreenState {
         choosingPhotoSpot = false
         photoSpotCoordinate = null
         exploringRides = false
+        returnToExplore = false
         page = to
     }
 
@@ -470,6 +474,16 @@ class RideScreenState {
 
     /** Set by the community rides screen: closes what is open on it (a ride, the filters) and says so; false when nothing is. */
     var exploreBack: (() -> Boolean)? = null
+
+    /** The community rides' own state, kept here so it survives "View on the map" and coming back. */
+    var exploreFilter by mutableStateOf(io.github.nanunic9379.rideplan.social.ExploreFilter())
+    var exploreSearch by mutableStateOf<io.github.nanunic9379.rideplan.social.ExploreSearch?>(null)
+    var exploreExtras by mutableStateOf(io.github.nanunic9379.rideplan.social.ExploreExtras())
+    var exploreSelectedKey by mutableStateOf<String?>(null)
+    var exploreCamera by mutableStateOf<ExploreCamera?>(null)
+
+    /** The ride on the map was opened by "View on the map" of a community ride: back returns to the community rides. */
+    var returnToExplore by mutableStateOf(false)
 
     /** Back on the community rides: closes what is open on it, else the screen itself. */
     fun closeExploreRides() {
@@ -503,7 +517,10 @@ class RideScreenState {
     }
 
     /** Shows the ride or the error. A new ride is not among the saved ones yet. */
-    fun show(result: Result<Ride>) {
+    fun show(result: Result<Ride>, fromExplore: Boolean = false) {
+        // Only "View on the map" of a community ride (#98) keeps the community rides to come back to.
+        returnToExplore = fromExplore
+        if (!fromExplore) exploringRides = false
         busy = false
         held = null
         groupInvite = result.getOrNull()?.invite
@@ -588,6 +605,9 @@ class RideScreenState {
     fun goHome() {
         // A plan started from the map goes back to the map, any other ride back to the rides.
         val fromPlan = plan != null
+        val backToExplore = returnToExplore
+        returnToExplore = false
+        if (!backToExplore) exploringRides = false
         held = null
         groupInvite = null
         plan = null
@@ -600,7 +620,7 @@ class RideScreenState {
         savedId = null
         sheetPage = null
         // From a community ride seen on the map (#98) back goes to the community rides, still on the map.
-        if (page == Page.MAP && !fromPlan && !exploringRides) page = Page.HOME
+        if (page == Page.MAP && !fromPlan && !backToExplore) page = Page.HOME
         stopsEdited = false
         navigating = false
         approachTo = null

@@ -3929,6 +3929,7 @@
     <string name="explore_rides_offline_action">Abrir Mis rutas</string>
     <string name="explore_rides_saved_header">Guardadas de la comunidad</string>
     <string name="explore_rides_loading">Buscando en tus relays…</string>
+    <string name="explore_rides_error">No se pudo buscar en tus relays. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="explore_rides_answered">%1$d de %2$d relays han respondido</string>
     <string name="explore_rides_untitled">Ruta sin nombre</string>
     <string name="explore_rides_new">nueva</string>

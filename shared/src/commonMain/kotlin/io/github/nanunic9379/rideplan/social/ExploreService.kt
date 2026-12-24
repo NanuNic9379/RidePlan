@@ -30,7 +30,7 @@ suspend fun NostrService.searchRides(bounds: GeoBounds): ExploreSearch {
     if (!data.exploreOn) return ExploreSearch(emptyList(), 0, 0)
     val query = ExploreArea.query(bounds) as? ExploreArea.Query.Cells ?: return ExploreSearch(emptyList(), 0, relays.size, tooWide = true)
     if (relays.isEmpty()) return ExploreSearch(emptyList(), 0, 0)
-    val filter = NostrFilter(kinds = listOf(RideEvent.KIND), tags = mapOf("g" to query.cells), limit = SEARCH_LIMIT)
+    val filter = NostrFilter(kinds = listOf(RideEvent.KIND), tags = mapOf("g" to query.filterCells), limit = SEARCH_LIMIT)
     val (events, answered) = fetchVerified(filter, relays, SEARCH_LIMIT)
     val allowed = events.filter { contentFilter.reasonFor(it.id, it.pubkey) == null }
     val rides = allowed.mapNotNull(ExploreRides::fromEvent)

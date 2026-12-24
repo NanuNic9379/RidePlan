@@ -461,7 +461,7 @@ private fun FollowBox(nostr: NostrService, rides: RideScreenState, enabled: Bool
 }
 
 @Composable
-private fun RelayHintApprovalDialog(relay: String, onApprove: () -> Unit, onDecline: () -> Unit) {
+internal fun RelayHintApprovalDialog(relay: String, onApprove: () -> Unit, onDecline: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDecline,
         title = { Text(stringResource(Res.string.nostr_relay_hint_title)) },

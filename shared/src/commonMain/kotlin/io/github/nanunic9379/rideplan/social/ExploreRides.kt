@@ -58,8 +58,14 @@ object ExploreArea {
     const val MAX_CELLS = 12
 
     sealed interface Query {
-        /** Ask for [cells], all of length [precision]. */
-        data class Cells(val precision: Int, val cells: List<String>) : Query
+        /**
+         * Ask for [cells], all of length [precision]. With precision 4, [parents] are their distinct
+         * precision-3 cells: a ride with too many fine cells carries only coarse ones (see RideEvent).
+         */
+        data class Cells(val precision: Int, val cells: List<String>, val parents: List<String> = emptyList()) : Query {
+            /** What goes in the relay filter's `#g` tag: the cells and their parents. */
+            val filterCells: List<String> get() = (cells + parents).distinct()
+        }
 
         /** The map shows too much for one search. */
         data object TooWide : Query
@@ -69,7 +75,10 @@ object ExploreArea {
     fun query(bounds: GeoBounds): Query {
         for (precision in intArrayOf(4, 3)) {
             val cells = cover(bounds, precision, MAX_CELLS)
-            if (cells != null) return Query.Cells(precision, cells)
+            if (cells != null) {
+                val parents = if (precision == 4) cells.map { it.take(3) }.distinct() else emptyList()
+                return Query.Cells(precision, cells, parents)
+            }
         }
         return Query.TooWide
     }

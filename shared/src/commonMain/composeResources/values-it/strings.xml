@@ -3910,6 +3910,7 @@
     <string name="explore_rides_offline_action">Apri I miei giri</string>
     <string name="explore_rides_saved_header">Salvati dalla community</string>
     <string name="explore_rides_loading">Cerco sui tuoi relay…</string>
+    <string name="explore_rides_error">Non sono riuscito a cercare sui tuoi relay. Controlla la connessione e riprova.</string>
     <string name="explore_rides_answered">%1$d di %2$d relay hanno risposto</string>
     <string name="explore_rides_untitled">Giro senza nome</string>
     <string name="explore_rides_new">nuovo</string>

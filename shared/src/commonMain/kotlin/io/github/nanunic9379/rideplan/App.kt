@@ -514,6 +514,9 @@ fun App(
             val savedIds = store.data.rides.map { it.id }.toSet()
             LaunchedEffect(savedIds) { groups.keepOnly(savedIds) }
         }
+        // Turning "Community rides" off while it is open closes it.
+        val exploreOn = platform?.nostr?.data?.exploreOn == true
+        LaunchedEffect(exploreOn) { if (!exploreOn) rides.exploringRides = false }
         // The map draws edge to edge: each screen handles the system bars itself.
         // The guided tour (#295) lights up real elements: they report where they are to this registry.
         val tourTargets = remember { TourTargets() }
