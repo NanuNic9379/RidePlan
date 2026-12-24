@@ -159,7 +159,17 @@ data class Ride(
      * carried by links, QR and GPX files; their road is computed like the main one, never saved.
      */
     val variants: List<Variant> = emptyList(),
+    /**
+     * Who made the ride (#847); kept for ever, through edits, shares and duplicates. Null = not
+     * known (a GPX file, an older app) or, on a ride planned here, this rider: see [isOwn].
+     */
+    val creator: RiderRef? = null,
+    /** Who sent the ride last, by link or QR (#847); replaced at every new import. Null = not known. */
+    val receivedFrom: RiderRef? = null,
 ) {
+    /** Planned on this phone and never received: "Created by" is this rider, there is no "Received from". */
+    val isOwn: Boolean get() = source == Source.PLANNED && creator == null && receivedFrom == null
+
     /**
      * The sender's [route] with the [stops] (point and kind) and [options] the link came with:
      * once the rider changes the stops, there is nothing left to compare.

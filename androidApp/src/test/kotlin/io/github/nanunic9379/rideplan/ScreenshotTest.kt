@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -74,6 +75,12 @@ import io.github.nanunic9379.rideplan.ride.RoadConditionOtherReportDetailPreview
 import io.github.nanunic9379.rideplan.ride.RoadConditionReportDetailPreview
 import io.github.nanunic9379.rideplan.ride.RoadConditionUnpavedDetailPreview
 import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.NicknameNote
+import io.github.nanunic9379.rideplan.ride.RideCredit
+import io.github.nanunic9379.rideplan.ride.RideDetails
+import io.github.nanunic9379.rideplan.ride.RiderRef
+import io.github.nanunic9379.rideplan.ride.ShareIdentity
+import io.github.nanunic9379.rideplan.personal.RideDetailsCard
 import io.github.nanunic9379.rideplan.ride.SharePreview
 import io.github.nanunic9379.rideplan.ride.SharePreviewText
 import io.github.nanunic9379.rideplan.ride.Stop
@@ -385,6 +392,22 @@ abstract class ScreenshotCases {
         val ride = Ride("Bari to Matera", listOf(a, b), listOf(Stop("Bari", a), Stop("Matera", b)), Ride.Source.PLANNED)
         variants("share-preview") {
             Column(Modifier.fillMaxWidth().padding(16.dp)) { SharePreviewText(SharePreview.of(ride, emptyList(), trimEnds = false)) }
+        }
+    }
+
+    // Created by, Received from and Times on the ride page, and the nickname note of the share dialog (#847).
+    @Test
+    fun rideDetails() {
+        val key = "7e7e9c42a91bfef19fa929e5fda1b72e0ebc1a4c1141673e2794234d86addf4e"
+        val received = RideDetails(RideCredit.Rider(RiderRef("Marco", key)), RideCredit.Rider(RiderRef("Giulia")), 3)
+        val own = RideDetails(RideCredit.You, null, 0)
+        variants("ride-details") {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                RideDetailsCard(received)
+                RideDetailsCard(own)
+                NicknameNote(ShareIdentity(RiderRef("Marco", key), share = true))
+                NicknameNote(ShareIdentity(RiderRef("Marco", key), share = false))
+            }
         }
     }
 

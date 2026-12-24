@@ -403,6 +403,11 @@ data class AppSettings(
     val fuelPricePerLitre: Double? = null,
     /** Show the estimated motorway toll cost on the ride sheet (#404). */
     val tollEstimate: Boolean = true,
+    /**
+     * Send the profile nickname as "Created by" and "Received from" with the rides this rider creates
+     * or sends (#847). Off: they go out as unknown. The nickname is the profile's, see [Profile.name].
+     */
+    val shareNickname: Boolean = true,
     /** Warn on the ride sheet when a ride received by link computes differently from the sender's (#105). */
     val routeDiffWarning: Boolean = true,
     /** Saved places (home, work) on the Explore map (#170): the "Go to" pills and, since #501, their pins. Off hides both. */

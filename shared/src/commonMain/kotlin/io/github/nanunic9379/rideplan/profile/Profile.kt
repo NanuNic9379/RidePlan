@@ -9,6 +9,8 @@ import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideLink
 import io.github.nanunic9379.rideplan.ride.RideUpdate
 import io.github.nanunic9379.rideplan.ride.RideVersion
+import io.github.nanunic9379.rideplan.ride.RiderRef
+import io.github.nanunic9379.rideplan.ride.ShareIdentity
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ride.Variant
@@ -178,6 +180,9 @@ data class SavedRide(
     val endPlace: String? = null,
     /** Short or long options of a stretch of the ride (#88); empty for rides saved before them. */
     val variants: List<SavedVariant> = emptyList(),
+    /** Who made the ride and who sent it last (#847), see [Ride.creator]; null = not known or this rider. */
+    val creator: RiderRef? = null,
+    val receivedFrom: RiderRef? = null,
 ) {
     /** "Bari → Matera", the one town when both ends are in it, or null when none is known (#612). */
     val placesLabel: String? get() = when {
@@ -248,6 +253,8 @@ data class SavedRide(
         date = date,
         avoid = avoid.mapNotNull(SavedAvoid::toAvoidedRoad),
         variants = Variant.sanitize(variants.map(SavedVariant::toVariant), stops.size),
+        creator = creator,
+        receivedFrom = receivedFrom,
     )
 
     companion object {
@@ -275,6 +282,8 @@ data class SavedRide(
             date = ride.date,
             avoid = ride.avoid.map(SavedAvoid::of),
             variants = Variant.sanitize(ride.variants, ride.stops.size).map(SavedVariant::of),
+            creator = ride.creator,
+            receivedFrom = ride.receivedFrom,
         )
     }
 
@@ -388,6 +397,10 @@ data class ProfileData(
      * The bike a ride is for (#102): the one chosen for it while it is in the garage, else the
      * default bike. Its rules route the ride, its range checks fuel, its outings are marked with it.
      */
+    /** The rider as the rides they send show them (#847): the profile nickname, the Nostr key if there is one, and the switch. */
+    fun shareIdentity(pubkey: String?): ShareIdentity =
+        ShareIdentity(RiderRef.of(profile.name, pubkey), settings.shareNickname)
+
     fun bikeFor(ride: Ride?): Bike? = bikeById(ride?.bikeId) ?: defaultBike
 
     /** [bikeFor] for a ride of the list. */
@@ -420,6 +433,9 @@ data class ProfileData(
             update = old.update,
             // The forecast knows which day and times it was asked for: a stale one is never shown.
             forecast = old.forecast,
+            // The ride keeps who made it and who sent it, even when what is saved came from a plain copy.
+            creator = fresh.creator ?: old.creator,
+            receivedFrom = fresh.receivedFrom ?: old.receivedFrom,
         ).keepingShapeOf(old)
         return copy(rides = listOf(saved) + rides.filter { it.id != newId }) to newId
     }
@@ -460,6 +476,9 @@ data class ProfileData(
             // A link from an older app carries no day: the one already here stays.
             date = ride.date ?: old.date,
             forecast = old.forecast,
+            // Who made it never changes; who sent this version replaces the previous sender.
+            creator = ride.creator ?: old.creator,
+            receivedFrom = ride.receivedFrom,
         )
         return copy(rides = listOf(saved) + rides.filter { it.id != old.id }) to old.id
     }

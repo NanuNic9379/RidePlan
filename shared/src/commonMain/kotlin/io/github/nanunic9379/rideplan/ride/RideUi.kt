@@ -771,6 +771,8 @@ fun RideSheet(
     groups: RideGroups? = null,
     /** The rider's name in a group they create: the profile name. */
     nickname: String = "",
+    /** The nickname and key that go with a shared ride (#847); null = none. */
+    identity: ShareIdentity? = null,
     /** Show the estimated toll cost (#404); [onTollEstimate] null = no switch on the sheet. */
     tollEstimate: Boolean = true,
     onTollEstimate: ((Boolean) -> Unit)? = null,
@@ -882,8 +884,10 @@ fun RideSheet(
                         canRideTogether = groups != null && savedId != null,
                         inGroup = savedId != null && groups?.groupFor(savedId) != null,
                         gpxMode = gpxMode,
-                    ) { out, asLink, together, mode ->
+                        identity = identity,
+                    ) { shown, asLink, together, mode ->
                         asking = false
+                        val out = (identity ?: ShareIdentity(null, false)).stamp(shown)
                         if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: state.options, groupKeyToShare(groups, savedId, together, nickname, title))
                         else { onGpxMode(mode); share(out, title, mode) }
                     }
@@ -1058,6 +1062,8 @@ internal fun ShareDialog(
     inGroup: Boolean = false,
     /** The GPX content chosen last time (#93). */
     gpxMode: GpxMode = GpxMode.BOTH,
+    /** The nickname that goes with the ride (#847), told before anything leaves; null = nothing to say. */
+    identity: ShareIdentity? = null,
     onShare: (out: Ride, asLink: Boolean, together: Boolean, mode: GpxMode) -> Unit,
 ) {
     var trim by remember { mutableStateOf(true) }
@@ -1077,6 +1083,7 @@ internal fun ShareDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.share_privacy_note), style = MaterialTheme.typography.bodyMedium)
                 HideZonesOption(zones, hideZones) { hideZones = it }
+                identity?.let { NicknameNote(it) }
                 ShareOption(stringResource(Res.string.share_trim_ends), trim) { trim = it }
                 if (canRideTogether) RideTogetherOption(together) { together = it }
                 SharePreviewText(preview)

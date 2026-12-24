@@ -3653,4 +3653,18 @@
     <string name="zone_share_area">Invia l’area approssimativa</string>
     <string name="zone_share_nothing">Non inviare nulla</string>
     <string name="zone_share_note">In una zona privata la tua posizione esatta non viene mai inviata. L’area approssimativa (circa 5 km, senza velocità né direzione) permette agli amici di vedere più o meno dove sei; con Non inviare nulla sparisci dalla loro mappa finché non esci.</string>
+    <string name="ride_details_title">Dettagli</string>
+    <string name="ride_details_created_by">Creato da</string>
+    <string name="ride_details_received_from">Ricevuto da</string>
+    <string name="ride_details_times">Tempi</string>
+    <string name="ride_details_you">Tu</string>
+    <string name="ride_details_unknown">Sconosciuto</string>
+    <string name="ride_details_note_own">«Ricevuto da» compare solo dopo che qualcuno ti invia questo giro.</string>
+    <string name="ride_details_note_received">«Creato da» non cambia mai. «Ricevuto da» è chi ti ha inviato questo giro per ultimo.</string>
+    <string name="share_nickname_note">Il tuo soprannome %1$s viaggia con questo giro, come «Creato da» o «Ricevuto da». Nient’altro di te. Disattivalo in Impostazioni, Persone e privacy.</string>
+    <string name="share_nickname_off_note">Il tuo soprannome non viaggia con questo giro: gli altri vedono «Sconosciuto». Puoi cambiarlo in Impostazioni, Persone e privacy.</string>
+    <string name="share_nickname_title">Condividi il mio soprannome con i giri che creo o invio</string>
+    <string name="share_nickname_text">Attivo: gli amici vedono «Creato da» e «Ricevuto da» con il soprannome del tuo profilo e una forma breve della tua chiave Nostr, se ne hai una. Disattivo: vedono «Sconosciuto». Nient’altro di te viaggia con un giro.</string>
+    <string name="settings_syn_share_nickname">soprannome, nome, creato da, ricevuto da, dettagli del giro, chi ha inviato, privacy, condividi</string>
+    <string name="whats_new_894_ride_details">Dettagli del giro: ogni giro mostra nella sua pagina chi lo ha creato e chi te lo ha inviato. Il tuo soprannome viaggia con i giri che crei o invii; disattivalo in Impostazioni, Persone e privacy, «Condividi il mio soprannome con i giri che creo o invio», e gli altri vedranno «Sconosciuto». Il foglio di condivisione te lo dice prima che parta qualcosa.</string>
 </resources>

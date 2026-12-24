@@ -3654,4 +3654,18 @@
     <string name="zone_share_area">Send the approximate area</string>
     <string name="zone_share_nothing">Send nothing</string>
     <string name="zone_share_note">Inside a private zone your exact position is never sent. The approximate area (about 5 km, no speed or direction) lets friends see roughly where you are; with nothing, you disappear from their map until you leave.</string>
+    <string name="ride_details_title">Details</string>
+    <string name="ride_details_created_by">Created by</string>
+    <string name="ride_details_received_from">Received from</string>
+    <string name="ride_details_times">Times</string>
+    <string name="ride_details_you">You</string>
+    <string name="ride_details_unknown">Unknown</string>
+    <string name="ride_details_note_own">Received from appears only after someone sends you this ride.</string>
+    <string name="ride_details_note_received">Created by never changes. Received from is whoever sent you this ride last.</string>
+    <string name="share_nickname_note">Your nickname %1$s goes with this ride, as “Created by” or “Received from”. Nothing else about you. Turn it off in Settings, People and privacy.</string>
+    <string name="share_nickname_off_note">Your nickname does not go with this ride: others see “Unknown”. You can change this in Settings, People and privacy.</string>
+    <string name="share_nickname_title">Share my nickname with rides I create or send</string>
+    <string name="share_nickname_text">On: friends see “Created by” and “Received from” with your profile nickname, and a short form of your Nostr key if you have one. Off: they see “Unknown”. Nothing else about you goes with a ride.</string>
+    <string name="settings_syn_share_nickname">nickname, name, created by, received from, ride details, who sent, privacy, share</string>
+    <string name="whats_new_894_ride_details">Ride details: every ride now shows who created it and who sent it to you, on its page. Your nickname goes with the rides you create or send; switch it off in Settings, People and privacy, “Share my nickname with rides I create or send”, and others see “Unknown”. The share sheet tells you before anything leaves.</string>
 </resources>

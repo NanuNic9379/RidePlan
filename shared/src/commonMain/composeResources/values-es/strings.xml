@@ -3672,4 +3672,18 @@
     <string name="zone_share_area">Enviar el área aproximada</string>
     <string name="zone_share_nothing">No enviar nada</string>
     <string name="zone_share_note">En una zona privada tu posición exacta nunca se envía. El área aproximada (unos 5 km, sin velocidad ni dirección) deja que tus amigos vean más o menos dónde estás; con No enviar nada desapareces de su mapa hasta que salgas.</string>
+    <string name="ride_details_title">Detalles</string>
+    <string name="ride_details_created_by">Creada por</string>
+    <string name="ride_details_received_from">Recibida de</string>
+    <string name="ride_details_times">Tiempos</string>
+    <string name="ride_details_you">Tú</string>
+    <string name="ride_details_unknown">Desconocido</string>
+    <string name="ride_details_note_own">«Recibida de» aparece solo cuando alguien te envía esta ruta.</string>
+    <string name="ride_details_note_received">«Creada por» nunca cambia. «Recibida de» es quien te envió esta ruta por última vez.</string>
+    <string name="share_nickname_note">Tu apodo %1$s va con esta ruta, como «Creada por» o «Recibida de». Nada más sobre ti. Desactívalo en Ajustes, Personas y privacidad.</string>
+    <string name="share_nickname_off_note">Tu apodo no va con esta ruta: los demás ven «Desconocido». Puedes cambiarlo en Ajustes, Personas y privacidad.</string>
+    <string name="share_nickname_title">Compartir mi apodo con las rutas que creo o envío</string>
+    <string name="share_nickname_text">Activado: tus amigos ven «Creada por» y «Recibida de» con el apodo de tu perfil y una forma corta de tu clave Nostr, si tienes una. Desactivado: ven «Desconocido». Nada más sobre ti va con una ruta.</string>
+    <string name="settings_syn_share_nickname">apodo, nombre, creada por, recibida de, detalles de la ruta, quién envió, privacidad, compartir</string>
+    <string name="whats_new_894_ride_details">Detalles de la ruta: cada ruta muestra en su página quién la creó y quién te la envió. Tu apodo va con las rutas que creas o envías; desactívalo en Ajustes, Personas y privacidad, «Compartir mi apodo con las rutas que creo o envío», y los demás verán «Desconocido». La hoja de compartir te avisa antes de que salga nada.</string>
 </resources>
