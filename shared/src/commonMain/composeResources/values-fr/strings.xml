@@ -3872,4 +3872,40 @@
     <string name="share_nickname_key_note">Ton pseudo %1$s et ta clé publique Nostr accompagnent cette balade, comme « Créée par » ou « Reçue de ». Les noms ne sont pas vérifiés. Désactive-le dans Réglages, Personnes et confidentialité.</string>
     <string name="share_key_only_note">Ta clé publique Nostr accompagne cette balade, comme « Créée par » ou « Reçue de ». Désactive-le dans Réglages, Personnes et confidentialité.</string>
     <string name="tour_fn_fix_it_6">L’ancien itinéraire en gris après la mise à jour d'une balade|Bannière de la carte ; Réglages, Planification, Afficher l’ancien itinéraire après une mise à jour</string>
+    <!-- Share several rides at once (#850) -->
+    <string name="rides_share_selected">Partager</string>
+    <plurals name="bundle_share_title">
+        <item quantity="one">Partager %1$d trajet</item>
+        <item quantity="other">Partager %1$d trajets</item>
+    </plurals>
+    <string name="bundle_link_hint">L’autre personne ouvre le lien dans RidePlan ; le QR fonctionne aussi avec l’appareil photo.</string>
+    <string name="bundle_share_link">Partager le lien</string>
+    <plurals name="bundle_file_summary">
+        <item quantity="one">%1$d trajet · %2$s</item>
+        <item quantity="other">%1$d trajets · %2$s</item>
+    </plurals>
+    <string name="bundle_file_hint">Il y a trop de trajets pour un QR. Fonctionne sans réseau : l’autre personne ouvre le fichier et RidePlan fait le reste.</string>
+    <string name="bundle_share_file">Partager le fichier</string>
+    <string name="bundle_privacy_note">Le départ et l’arrivée peuvent révéler où vous habitez ou garez votre moto. Vos zones privées sont retirées de chaque trajet.</string>
+    <string name="bundle_nothing_to_share">Tous les trajets sélectionnés sont dans vos zones privées : il n’y a rien à partager.</string>
+    <plurals name="bundle_received">
+        <item quantity="one">%1$d trajet reçu</item>
+        <item quantity="other">%1$d trajets reçus</item>
+    </plurals>
+    <string name="bundle_already_saved">Déjà enregistré</string>
+    <plurals name="bundle_import">
+        <item quantity="one">Importer %1$d trajet</item>
+        <item quantity="other">Importer %1$d trajets</item>
+    </plurals>
+    <string name="bundle_not_now">Pas maintenant</string>
+    <string name="share_many_switch">Partager plusieurs trajets à la fois</string>
+    <string name="share_many_help">Ajoute Partager aux trajets que vous sélectionnez dans la liste : RidePlan les envoie en un seul lien avec QR quand ils tiennent, sinon en un seul fichier. Désactivé : le bouton est masqué. Recevoir des trajets envoyés ainsi fonctionne toujours.</string>
+    <string name="settings_syn_share_many">partager, envoyer, plusieurs trajets, QR, lien, fichier, fichier rideplan, sélectionner</string>
+    <string name="whats_new_1305_share_many">Sélectionnez plusieurs trajets dans Trajets et touchez Partager : RidePlan les envoie ensemble en un lien avec QR, ou en un fichier s’ils sont trop nombreux. L’autre personne voit ce qui est arrivé et choisit ce qu’elle garde. Il a son propre interrupteur dans les Réglages.</string>
+    <string name="bundle_update">Version plus récente d’un trajet que vous avez</string>
+    <string name="bundle_capped">On ne peut partager que %1$d trajets à la fois ; les autres ont été laissés de côté.</string>
+    <plurals name="bundle_left_out">
+        <item quantity="one">%1$d trajet a été laissé de côté : trop nombreux dans un partage, ou illisible.</item>
+        <item quantity="other">%1$d trajets ont été laissés de côté : trop nombreux dans un partage, ou illisibles.</item>
+    </plurals>
 </resources>

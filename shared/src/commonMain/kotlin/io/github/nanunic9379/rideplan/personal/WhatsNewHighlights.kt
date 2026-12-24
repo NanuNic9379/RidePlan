@@ -94,6 +94,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1299_duplicate_many
 import io.github.nanunic9379.rideplan.resources.whats_new_1300_rides_filters
 import io.github.nanunic9379.rideplan.resources.whats_new_1304_day_by_day
 import io.github.nanunic9379.rideplan.resources.whats_new_1306_tour_update
+import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
 import io.github.nanunic9379.rideplan.resources.whats_new_881_world_passes_regions
@@ -582,6 +583,11 @@ object WhatsNewHighlights {
         WhatsNewRelease(
             1304,
             listOf(Highlight(AppIcons.Calendar, Res.string.whats_new_1304_day_by_day)),
+        ),
+        // Share several rides at once from the selection in Rides: one link and QR when they fit, one file when they do not (#850).
+        WhatsNewRelease(
+            1305,
+            listOf(Highlight(AppIcons.Share, Res.string.whats_new_1305_share_many)),
         ),
         // A richer guided tour: steps for groups, Ride plan, Fix it, own pace, rides search and widgets, and the functions each More features step covers (#885).
         WhatsNewRelease(

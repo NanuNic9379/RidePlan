@@ -492,6 +492,23 @@ fun App(
                 )
             }
         }
+        // Several rides in one link or file (#850): the rider ticks what to keep; those already saved start unticked.
+        val bundleReceived = rides.bundleIn
+        if (bundleReceived != null && store == null) {
+            LaunchedEffect(bundleReceived) { rides.bundleIn = null }
+        } else if (bundleReceived != null && store != null && !rides.navigating) {
+            // Not while navigating: the list waits until the navigation is over.
+            io.github.nanunic9379.rideplan.ride.BundleImportDialog(
+                bundleReceived,
+                saved = store.data.rides,
+                onImport = { picked ->
+                    val now = store.time()
+                    store.update(durable = true) { d -> picked.fold(d) { acc, ride -> acc.receive(ride, now).first } }
+                    rides.bundleIn = null
+                },
+                onDismiss = { rides.bundleIn = null },
+            )
+        }
         // Deleting a ride only drops its link to a group: the group stays (#835).
         if (groups != null && store != null) {
             val savedIds = store.data.rides.map { it.id }.toSet()

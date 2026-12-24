@@ -3853,4 +3853,40 @@
     <string name="share_nickname_key_note">Dein Spitzname %1$s und dein öffentlicher Nostr-Schlüssel gehen mit dieser Tour mit, als „Erstellt von“ oder „Erhalten von“. Namen sind nicht überprüft. Du kannst das in den Einstellungen unter Menschen und Datenschutz ausschalten.</string>
     <string name="share_key_only_note">Dein öffentlicher Nostr-Schlüssel geht mit dieser Tour mit, als „Erstellt von“ oder „Erhalten von“. Du kannst das in den Einstellungen unter Menschen und Datenschutz ausschalten.</string>
     <string name="tour_fn_fix_it_6">Die alte Route in Grau nach der Aktualisierung einer Tour|Banner auf der Karte; Einstellungen, Planung, Alte Route nach einer Aktualisierung zeigen</string>
+    <!-- Share several rides at once (#850) -->
+    <string name="rides_share_selected">Teilen</string>
+    <plurals name="bundle_share_title">
+        <item quantity="one">%1$d Tour teilen</item>
+        <item quantity="other">%1$d Touren teilen</item>
+    </plurals>
+    <string name="bundle_link_hint">Die andere Person öffnet den Link in RidePlan; der QR-Code funktioniert auch mit der Kamera.</string>
+    <string name="bundle_share_link">Link teilen</string>
+    <plurals name="bundle_file_summary">
+        <item quantity="one">%1$d Tour · %2$s</item>
+        <item quantity="other">%1$d Touren · %2$s</item>
+    </plurals>
+    <string name="bundle_file_hint">Für einen QR-Code sind das zu viele Touren. Funktioniert ohne Netz: Die andere Person öffnet die Datei, den Rest erledigt RidePlan.</string>
+    <string name="bundle_share_file">Datei teilen</string>
+    <string name="bundle_privacy_note">Start und Ziel können verraten, wo du wohnst oder dein Motorrad parkst. Deine privaten Zonen werden aus jeder Tour herausgeschnitten.</string>
+    <string name="bundle_nothing_to_share">Jede ausgewählte Tour liegt in deinen privaten Zonen, es gibt also nichts zu teilen.</string>
+    <plurals name="bundle_received">
+        <item quantity="one">%1$d Tour erhalten</item>
+        <item quantity="other">%1$d Touren erhalten</item>
+    </plurals>
+    <string name="bundle_already_saved">Bereits gespeichert</string>
+    <plurals name="bundle_import">
+        <item quantity="one">%1$d Tour importieren</item>
+        <item quantity="other">%1$d Touren importieren</item>
+    </plurals>
+    <string name="bundle_not_now">Nicht jetzt</string>
+    <string name="share_many_switch">Mehrere Touren auf einmal teilen</string>
+    <string name="share_many_help">Fügt den in der Liste ausgewählten Touren „Teilen“ hinzu: RidePlan sendet sie als einen Link mit QR-Code, wenn sie passen, sonst als eine Datei. Aus: Die Schaltfläche ist ausgeblendet. Auf diese Weise gesendete Touren zu empfangen funktioniert immer.</string>
+    <string name="settings_syn_share_many">teilen, senden, mehrere Touren, viele Touren, QR, Link, Datei, rideplan-Datei, auswählen</string>
+    <string name="whats_new_1305_share_many">Wähle in Touren mehrere aus und tippe auf Teilen: RidePlan sendet sie zusammen als einen Link mit QR-Code oder, bei zu vielen, als eine Datei. Die andere Person sieht, was angekommen ist, und wählt, was sie behält. Es gibt einen eigenen Schalter in den Einstellungen.</string>
+    <string name="bundle_update">Neuere Version einer Tour, die du hast</string>
+    <string name="bundle_capped">Es können höchstens %1$d Touren auf einmal geteilt werden; die übrigen wurden weggelassen.</string>
+    <plurals name="bundle_left_out">
+        <item quantity="one">%1$d Tour wurde weggelassen: zu viele in einem Teilen oder nicht lesbar.</item>
+        <item quantity="other">%1$d Touren wurden weggelassen: zu viele in einem Teilen oder nicht lesbar.</item>
+    </plurals>
 </resources>

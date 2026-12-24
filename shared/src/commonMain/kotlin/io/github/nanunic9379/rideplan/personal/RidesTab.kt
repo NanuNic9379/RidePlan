@@ -171,6 +171,12 @@ import io.github.nanunic9379.rideplan.resources.snack_rides_deleted
 import io.github.nanunic9379.rideplan.resources.rides_search_clear
 import io.github.nanunic9379.rideplan.resources.rides_sort
 import io.github.nanunic9379.rideplan.resources.share_gpx
+import io.github.nanunic9379.rideplan.resources.bundle_nothing_to_share
+import io.github.nanunic9379.rideplan.resources.bundle_capped
+import io.github.nanunic9379.rideplan.resources.rides_share_selected
+import io.github.nanunic9379.rideplan.ride.BundleShareDialog
+import io.github.nanunic9379.rideplan.ride.RideBundle
+import io.github.nanunic9379.rideplan.ride.SharePreview
 import io.github.nanunic9379.rideplan.resources.snack_deleted
 import io.github.nanunic9379.rideplan.resources.snack_done
 import io.github.nanunic9379.rideplan.resources.sort_done
@@ -306,6 +312,9 @@ fun RidesTab(
     var actionsFor by remember { mutableStateOf<String?>(null) }
     var shareFor by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var bundlePlan by remember { mutableStateOf<RideBundle.Plan?>(null) }
+    val nothingToShare = stringResource(Res.string.bundle_nothing_to_share)
+    val cappedMessage = stringResource(Res.string.bundle_capped, RideBundle.MAX_RIDES)
     val scope = rememberCoroutineScope()
     val titles = data.rides.associate { it.id to title(it) }
     val now = Clock.System.now().toEpochMilliseconds()
@@ -389,8 +398,23 @@ fun RidesTab(
             },
         )
     }
+    bundlePlan?.let { plan ->
+        BundleShareDialog(plan, sendLink = actions?.shareText, sendFile = actions?.shareFiles?.let { send -> { name, content -> send(listOf(name to content)) } }, onDismiss = { bundlePlan = null })
+    }
     // Here, not in the actions sheet: the QR of a shared link stays up after that sheet is gone.
     RideShareHost(store, rides, actions, platform, shareFor?.let { id -> data.rides.firstOrNull { it.id == id } }, onDismiss = { shareFor = null })
+
+    // Several rides in one link or file (#850); the private zones and the trimmed ends apply to every ride, like a single share.
+    val shareSelected: (() -> Unit)? = if (data.settings.shareMany && actions?.shareText != null && actions.shareFiles != null) ({
+        val ids = selection.ids - hiddenIds
+        val entries = RideBundle.capped(data.rides.filter { it.id in ids }).mapNotNull { saved ->
+            val preview = SharePreview.of(saved.toRide(), data.privateZones, trimEnds = true, hideZones = true)
+            if (preview.empty) null else savedRideEntry(store, rides, saved, preview.ride)
+        }
+        val plan = RideBundle.plan(entries)
+        if (plan == null) snackbar?.let { scope.launch { it.showSnackbar(nothingToShare) } } else bundlePlan = plan
+        if (ids.size > RideBundle.MAX_RIDES) snackbar?.let { scope.launch { it.showSnackbar(cappedMessage) } }
+    }) else null
 
     // The rows rise in one after the other only the first time the list appears.
     val stagger = remember { !listShown }
@@ -414,6 +438,7 @@ fun RidesTab(
                     rides.selection = RideSelection()
                     firstCopy = duplicateRides(store, ids, { copyNames[it.id] ?: it.name.orEmpty() }, duplicatedMessage, undoSnackbar)
                 }) else null,
+                onShare = shareSelected,
                 onDelete = { confirmDelete = true },
             )
           } else if (toolsOn && (searching || q.text.isNotEmpty())) {
@@ -1105,9 +1130,9 @@ fun RidesSortSheetPreview() {
 
 enum class RidesToolsCase { FEW, LONG, ACTIVE }
 
-/** The top bar of the selection mode: close, how many are picked, Duplicate (#849) and Delete. */
+/** The top bar of the selection mode: close, how many are picked, Duplicate (#849), Share (#850) and Delete. */
 @Composable
-private fun SelectionBar(count: Int, onExit: () -> Unit, onDuplicate: (() -> Unit)?, onDelete: () -> Unit) {
+private fun SelectionBar(count: Int, onExit: () -> Unit, onDuplicate: (() -> Unit)?, onShare: (() -> Unit)?, onDelete: () -> Unit) {
     Row(Modifier.padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onExit, modifier = Modifier.size(Touch.Glove)) {
             Icon(AppIcons.Close, contentDescription = stringResource(Res.string.rides_select_exit))
@@ -1120,6 +1145,11 @@ private fun SelectionBar(count: Int, onExit: () -> Unit, onDuplicate: (() -> Uni
         if (onDuplicate != null) {
             IconButton(onClick = onDuplicate, modifier = Modifier.size(Touch.Glove)) {
                 Icon(AppIcons.Copy, contentDescription = stringResource(Res.string.rides_duplicate_selected))
+            }
+        }
+        if (onShare != null) {
+            IconButton(onClick = onShare, modifier = Modifier.size(Touch.Glove)) {
+                Icon(AppIcons.Share, contentDescription = stringResource(Res.string.rides_share_selected))
             }
         }
         IconButton(onClick = onDelete, modifier = Modifier.size(Touch.Glove)) {
@@ -1138,7 +1168,7 @@ fun RidesSelectingPreview() {
     )
     val selection = RideSelection(setOf("a", "b"))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SelectionBar(selection.count, onExit = {}, onDuplicate = {}, onDelete = {})
+        SelectionBar(selection.count, onExit = {}, onDuplicate = {}, onShare = {}, onDelete = {})
         for (r in rows) {
             RideRow(
                 r, r.name.orEmpty(), updated = false, selecting = true, selected = r.id in selection,
