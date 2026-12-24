@@ -104,4 +104,38 @@ class OldRouteTest {
         // Got it removes the whole update.
         assertNull(d2.dismissUpdate(id).rides.first { it.id == id }.update)
     }
+
+    private val road = (0..20).map { LatLon(40.0 + it * 0.01, 16.0 + it * 0.01) }
+    private val stops = listOf(Stop("A", road.first()), Stop("B", road.last()))
+    private val v1 = RideVersion("def456def456", 1, "", 1)
+    private val routed = Ride("Sat", road, stops, Ride.Source.PLANNED, route = io.github.nanunic9379.rideplan.route.RouteInfo(52.0, 4000.0, "it", "2026-11-01", "test"), version = v1)
+
+    @Test
+    fun timeOnlyUpdateOfARoutedRideShowsNoOldRoad() {
+        val (d1, id) = ProfileData.fresh(0).receive(routed, 10)
+        // The update arrives as stops only (no road) and only a time changed.
+        val timed = stops.map { it.copy(plan = StopPlan(time = 540)) }
+        val incoming = Ride("Sat", emptyList(), timed, Ride.Source.RIDEPLAN_LINK, version = v1.copy(number = 2, note = "start earlier"))
+        val u = assertNotNull(d1.receive(incoming, 20, by = "Marco").first.rides.first { it.id == id }.update)
+        assertNull(u.oldShape)
+        assertNull(OldRoute.view(u, true))
+        assertEquals(52.0, u.oldKm)
+        assertNull(u.newKm)
+    }
+
+    @Test
+    fun movedStopOfARoutedRideKeepsTheOldRoadAndFillsKmOnceRouted() {
+        val (d1, id) = ProfileData.fresh(0).receive(routed, 10)
+        val moved = listOf(stops[0], Stop("C", LatLon(40.1, 16.3)), stops[1])
+        val incoming = Ride("Sat", emptyList(), moved, Ride.Source.RIDEPLAN_LINK, version = v1.copy(number = 2))
+        val d2 = d1.receive(incoming, 20, by = "Marco").first
+        val u = assertNotNull(d2.rides.first { it.id == id }.update)
+        assertNotNull(u.oldShape)
+        assertNull(u.newKm)
+        // Routed on this phone: the new length is filled in.
+        val newRoad = road.map { LatLon(it.lat, it.lon + 0.05) }
+        val rerouted = incoming.copy(track = newRoad, route = routed.route!!.copy(km = 58.0))
+        val d3 = d2.save(rerouted, id, 30).first
+        assertEquals(58.0, assertNotNull(d3.rides.first { it.id == id }.update).newKm)
+    }
 }

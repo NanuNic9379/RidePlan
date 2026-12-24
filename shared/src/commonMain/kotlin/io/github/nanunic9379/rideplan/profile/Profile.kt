@@ -449,7 +449,14 @@ data class ProfileData(
         val incoming = ride.version ?: return this to old.id
         if (!incoming.isNewerThan(old.version)) return this to old.id
         val fresh = SavedRide.from(ride, old.id, now, old.ridden)
-        val oldShape = OldRoute.keep(old.hasRoadShape, old.shape, fresh.shape)
+        val diff = RideUpdate.between(old.toRide(), ride, now, by)
+        // A routed ride arrives as stops only: its new road is not known yet, so then the stops decide
+        // (a time-only update keeps no old road) and the road is compared once routed.
+        val oldShape = if (fresh.hasRoadShape) {
+            OldRoute.keep(old.hasRoadShape, old.shape, fresh.shape)
+        } else {
+            OldRoute.keep(old.hasRoadShape && diff.routeChanged, old.shape, emptyList())
+        }
         val saved = fresh.copy(
             name = ride.name ?: old.name,
             favourite = old.favourite,
@@ -461,7 +468,11 @@ data class ProfileData(
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
             version = incoming,
-            update = RideUpdate.between(old.toRide(), ride, now, by, oldShape, old.km.takeIf { it > 0 }, fresh.km.takeIf { it > 0 }),
+            update = diff.copy(
+                oldShape = oldShape,
+                oldKm = old.km.takeIf { old.hasRoadShape && it > 0 },
+                newKm = fresh.km.takeIf { fresh.hasRoadShape && it > 0 },
+            ),
             // A newer version from a link carries no bike: the rider's choice stays.
             bikeId = ride.bikeId ?: old.bikeId,
             // A link from an older app carries no day: the one already here stays.

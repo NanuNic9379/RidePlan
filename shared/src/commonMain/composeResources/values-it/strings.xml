@@ -3665,4 +3665,5 @@
     <string name="old_route_help">Quando un giro che hai ricevuto viene aggiornato, la mappa mostra il nuovo percorso come al solito e quello precedente in grigio sotto, con un banner che dice chi lo ha cambiato e perché. Puoi nasconderlo quando vuoi.</string>
     <string name="settings_syn_old_route">vecchio percorso, grigio, giro aggiornato, percorso cambiato, organizzatore, banner</string>
     <string name="whats_new_898_old_route">Quando un giro condiviso viene aggiornato, la mappa mostra il nuovo percorso come al solito e quello vecchio in grigio sotto, con un banner come “Percorso aggiornato da Marco: frana sulla SP12”. La scheda del giro dice come è cambiata la distanza. Nascondi il vecchio percorso con un tocco, o disattivalo in Impostazioni, Pianificazione, Mostra il vecchio percorso dopo un aggiornamento.</string>
+    <string name="old_route_close">Chiudi</string>
 </resources>

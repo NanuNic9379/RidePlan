@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import io.github.nanunic9379.rideplan.ui.Touch
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.old_route_by
+import io.github.nanunic9379.rideplan.resources.old_route_close
 import io.github.nanunic9379.rideplan.resources.old_route_by_reason
 import io.github.nanunic9379.rideplan.resources.old_route_hide
 import io.github.nanunic9379.rideplan.resources.old_route_new
@@ -51,14 +52,15 @@ fun OldRouteBanner(view: OldRoute.View, onHide: () -> Unit, modifier: Modifier =
                 Icon(AppIcons.Route, contentDescription = null, modifier = Modifier.size(24.dp))
                 Text(bannerText(view), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             }
-            if (view.showOld) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (view.showOld) {
                     LegendKey(RouteLegendOrange, stringResource(Res.string.old_route_new))
                     LegendKey(OldRouteGrey, stringResource(Res.string.old_route_old))
-                    Box(Modifier.weight(1f))
-                    TextButton(onClick = onHide, modifier = Modifier.heightIn(min = Touch.Min)) {
-                        Text(stringResource(Res.string.old_route_hide))
-                    }
+                }
+                Box(Modifier.weight(1f))
+                // Without an old road the same button just closes the banner.
+                TextButton(onClick = onHide, modifier = Modifier.heightIn(min = Touch.Min)) {
+                    Text(stringResource(if (view.showOld) Res.string.old_route_hide else Res.string.old_route_close))
                 }
             }
         }
