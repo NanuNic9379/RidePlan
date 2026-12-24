@@ -231,10 +231,11 @@
     <string name="zones_add">Aggiungi una zona privata</string>
     <string name="zones_delete">Elimina</string>
     <string name="zones_radius">%1$d m</string>
-    <string name="zones_suggested">Dove partono o arrivano i tuoi giri:</string>
-    <string name="zones_candidate">Partenza o arrivo di “%1$s” (%2$d giri)</string>
-    <string name="zones_candidate_unnamed">Partenza o arrivo di un giro (%1$d giri)</string>
-    <string name="zones_other_place">Un altro posto</string>
+    <string name="place_input_label">Luogo</string>
+    <string name="place_input_here">Dove sono ora</string>
+    <string name="place_input_saved">Uno dei miei luoghi salvati</string>
+    <string name="place_input_coords">Inserisci coordinate</string>
+    <string name="zones_add_hint">Dentro questo cerchio la tua posizione non viene condivisa.</string>
     <string name="zones_coords">Coordinate (lat, lon)</string>
     <string name="zones_coords_help">Tieni premuto il posto in un’app di mappe e copia le coordinate.</string>
     <string name="zones_coords_invalid">Queste non sono coordinate: scrivile come 40.6667, 16.6043.</string>
@@ -1808,7 +1809,6 @@
     <string name="places_empty">Nessun luogo salvato. Aggiungine uno: compare sulla mappa Esplora, a un tocco dalla strada più veloce.</string>
     <string name="places_add">Aggiungi un luogo</string>
     <string name="places_move_up">Sposta su</string>
-    <string name="places_here">La mia posizione</string>
     <string name="places_here_failed">La posizione non è disponibile ora. Scegli un’altra opzione.</string>
     <string name="places_search">Cerca un indirizzo</string>
     <string name="places_search_loading">Ricerca in corso…</string>
@@ -3791,6 +3791,7 @@
     <string name="tour_fn_ride_feedback_3">Interruttori per valutazioni e commenti|Impostazioni, Persone e privacy, Pubblica su Nostr</string>
     <string name="tour_functions_row">Funzioni incluse (%1$d)</string>
     <string name="whats_new_1306_tour_update">Un tour guidato più ricco: nuovi passi su gruppi di amici, Piano del giro con i giorni, Sistemalo, il tuo passo, la ricerca dei giri e i widget della schermata Home; in Altre funzioni ogni passo elenca le funzioni che include e dove trovarle o spegnerle. Avvialo da Impostazioni, Info e aggiornamenti.</string>
+    <string name="whats_new_1426_place_input">Zone private e luoghi salvati usano lo stesso input: cerca un indirizzo, «Dove sono ora» oppure (per una zona) uno dei tuoi luoghi salvati, con le coordinate in «Inserisci coordinate». Le proposte «Partenza o arrivo di un giro» non ci sono più.</string>
     <string name="tour_functions_expanded">Aperto</string>
     <string name="tour_functions_collapsed">Chiuso</string>
     <string name="old_route_by_reason">Percorso aggiornato da %1$s: %2$s</string>

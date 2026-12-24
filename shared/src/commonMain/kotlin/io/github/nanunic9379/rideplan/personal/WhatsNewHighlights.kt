@@ -94,6 +94,7 @@ import io.github.nanunic9379.rideplan.resources.whats_new_1299_duplicate_many
 import io.github.nanunic9379.rideplan.resources.whats_new_1300_rides_filters
 import io.github.nanunic9379.rideplan.resources.whats_new_1304_day_by_day
 import io.github.nanunic9379.rideplan.resources.whats_new_1306_tour_update
+import io.github.nanunic9379.rideplan.resources.whats_new_1426_place_input
 import io.github.nanunic9379.rideplan.resources.whats_new_1305_share_many
 import io.github.nanunic9379.rideplan.resources.whats_new_890_live_pill
 import io.github.nanunic9379.rideplan.resources.whats_new_1303_old_route
@@ -146,10 +147,10 @@ class WhatsNewRelease(val code: Int, val items: List<Highlight>, val offersTour:
  */
 object WhatsNewHighlights {
     /** Entries up to this code are not checked against [MIN_NEW_CODE]. */
-    const val LEGACY_MAX_CODE = 831
+    const val LEGACY_MAX_CODE = 1306
 
     /** Lowest code a newer entry may use: just above the last release published when it was set. */
-    const val MIN_NEW_CODE = 1289
+    const val MIN_NEW_CODE = 1409
 
     val releases: List<WhatsNewRelease> = listOf(
         WhatsNewRelease(
@@ -594,6 +595,11 @@ object WhatsNewHighlights {
             1306,
             listOf(Highlight(AppIcons.Explore, Res.string.whats_new_1306_tour_update)),
             offersTour = true,
+        ),
+        // Private zones and saved places share one place input: search, Where I am now, a saved place, coordinates folded; no more ride start/finish guesses (#897).
+        WhatsNewRelease(
+            1426,
+            listOf(Highlight(AppIcons.Pin, Res.string.whats_new_1426_place_input)),
         ),
     )
 

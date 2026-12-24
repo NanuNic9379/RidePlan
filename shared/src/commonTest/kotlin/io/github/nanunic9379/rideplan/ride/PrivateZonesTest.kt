@@ -188,20 +188,6 @@ class PrivateZonesTest {
     }
 
     @Test
-    fun candidatesFromSavedRides() {
-        val a = SavedRide.from(Ride("A", line, emptyList(), Ride.Source.GPX), "a", 1)
-        val b = SavedRide.from(Ride("B", listOf(LatLon(40.0005, 16.0), LatLon(41.0, 16.0)), emptyList(), Ride.Source.GPX), "b", 2)
-        val c = PrivateZones.candidates(listOf(a, b), emptyList())
-        // Home is where both start: first, counted twice.
-        assertEquals(2, c.first().rides)
-        assertEquals("A", c.first().rideName)
-        assertEquals(3, c.size)
-        val covered = PrivateZones.candidates(listOf(a, b), listOf(homeZone))
-        assertTrue(covered.none { homeZone.contains(it.point) })
-        assertEquals(2, covered.size)
-    }
-
-    @Test
     fun parseCoordinates() {
         assertEquals(LatLon(40.6667, 16.6043), PrivateZones.parseLatLon("40.6667, 16.6043"))
         assertEquals(LatLon(40.6667, 16.6043), PrivateZones.parseLatLon(" 40.6667 16.6043 "))
