@@ -309,7 +309,12 @@ fun RidesTab(
         kotlinx.coroutines.delay(2500)
         firstCopy = null
     }
-    LaunchedEffect(shown) { rides.selection = rides.selection.keepOnly(shown.mapTo(HashSet()) { it.id }) }
+    // Received rides that moderation hides stay out of the selection: a copy would lose the received mark and escape the check.
+    val hiddenIds = shown.mapNotNullTo(HashSet()) { saved ->
+        val followed = if (nostr != null && saved.received != null) nostr.data.followedFor(saved.id) else null
+        saved.id.takeIf { nostr != null && followed != null && saved.id !in shownAnyway && nostr.moderation.isHidden(followed.address.coordinate, followed.pubkey) != null }
+    }
+    LaunchedEffect(shown, hiddenIds) { rides.selection = rides.selection.keepOnly(shown.mapNotNullTo(HashSet()) { it.id.takeIf { id -> id !in hiddenIds } }) }
     // A narrowed list always keeps its tools, so the filter can be cleared again.
     val tools = data.rides.size > RIDES_TOOLS_FROM || q != RideQuery()
 
@@ -374,7 +379,7 @@ fun RidesTab(
                 selection.count,
                 onExit = { rides.selection = RideSelection() },
                 onDuplicate = if (data.settings.duplicateInSelection) ({
-                    val ids = selection.ids
+                    val ids = selection.ids - hiddenIds
                     rides.selection = RideSelection()
                     firstCopy = duplicateRides(store, ids, { copyNames[it.id] ?: it.name.orEmpty() }, duplicatedMessage, undoSnackbar)
                 }) else null,
