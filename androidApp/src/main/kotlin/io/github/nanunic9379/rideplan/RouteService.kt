@@ -931,14 +931,20 @@ class RouteService(context: Context) {
         if (data is RoutingData.Across) {
             // Each leg with its own area's engine; the hidden junctions are stops only for the engine.
             // A junction the engine cannot put on a road is moved (#913): see AcrossRoute. The search
-            // uses cheap trial routings (the shape and the ferries); each leg then gets its full routing once.
+            // uses cheap trial routings (the shape and the ferries); the legs are then finished from the last
+            // one back, so that the engine of the area the search ended in is still the one open.
             val legs = data.parts.map { it.leg }
             val across = AcrossRoute.route(
                 legs, areas(), junctionHints.toMap(),
                 finish = { index, leg, found ->
                     val fast = options.mode == RidingMode.FAST && !options.avoidHighways && !options.noMotorways
-                    if (!instructions && !fast) found.copy(maneuvers = emptyList())
-                    else routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled)
+                    when {
+                        // Nothing more to ask of the engine: the trial routing is the route.
+                        !instructions && !fast -> found.copy(maneuvers = emptyList())
+                        // The trial is the default routing: only the road walk is added, no second routing.
+                        !fast -> withRoads(found, engineFor(data.parts[index].data), options, priority, cancelled)
+                        else -> routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled)
+                    }
                 },
             ) { index, leg ->
                 routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true)
@@ -1000,6 +1006,17 @@ class RouteService(context: Context) {
         // Speed limits (#31): only for the route that is ridden, once per computation. Any
         // failure only leaves the limits out: the route itself is fine.
         if (!instructions || trial) return result
+        return withRoads(result, valhalla, options, priority, cancelled)
+    }
+
+    /** [result] with the speed limits, surfaces, tolls and motorroads of the roads it follows (#31, #9, #77); also for its alternatives. */
+    private fun withRoads(
+        result: ValhallaRoute.Result,
+        valhalla: Valhalla,
+        options: RouteOptions,
+        priority: RoutePriority,
+        cancelled: () -> Boolean,
+    ): ValhallaRoute.Result {
         // The same walk also gives the unpaved stretches (#9).
         val roads = try {
             ValhallaRoadAttributes.compute(result.shape) { checkpoint(priority, cancelled); valhalla.traceAttributesRaw(it) }

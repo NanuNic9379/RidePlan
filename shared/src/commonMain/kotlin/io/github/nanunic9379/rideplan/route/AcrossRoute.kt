@@ -128,7 +128,8 @@ object AcrossRoute {
             if (best[k]?.let { score >= it.score } != true) best[k] = Best(score, at, part, start[k])
         }
 
-        fun realStart(k: Int) = if (rawStart[k]) legs[k].before else parts[k - 1]!!.shape.last()
+        /** Where leg [k] starts: the raw junction in force (never the one first chosen, which may have moved) or where the leg before really ended. */
+        fun realStart(k: Int) = if (rawStart[k]) after[k - 1] else parts[k - 1]!!.shape.last()
 
         /** Keeps [b] for the change after leg [k]; false when its part was routed from another start (leg [k] must go again). */
         fun settle(k: Int, b: Best): Boolean {
@@ -137,7 +138,7 @@ object AcrossRoute {
             best[k] = null
             if (b.startUsed != start[k]) return false
             parts[k] = b.part
-            if (k + 1 < n) start[k + 1] = if (rawStart[k + 1]) legs[k + 1].before else b.part.shape.last()
+            if (k + 1 < n) start[k + 1] = if (rawStart[k + 1]) b.junction else b.part.shape.last()
             return true
         }
 
@@ -161,9 +162,17 @@ object AcrossRoute {
                 }
                 frozen[k] = true
             }
-            if (!rawStart[i] && start[i] != legs[i].before) {
+            // The junction in force is settled: the leg goes again from the junction itself, not from where the leg before ended.
+            if (!rawStart[i] && start[i] != after[k]) {
                 rawStart[i] = true
-                start[i] = legs[i].before
+                start[i] = after[k]
+                return Step.RETRY
+            }
+            // Not even from there: the junction first chosen worked before this search existed.
+            if (after[k] != legs[k].after) {
+                after[k] = legs[k].after
+                rawStart[i] = false
+                i = k
                 return Step.RETRY
             }
             throw e
@@ -254,13 +263,15 @@ object AcrossRoute {
         }
         // Each leg, once, as the ride asks for it, with the junctions that were chosen.
         val used = legs.indices.map { k -> legs[k].copy(before = start[k], after = after[k]) }
-        val full = used.indices.map { k -> finish(k, used[k], parts[k]!!) }
+        // From the last leg back: the engine of the last area is the one still open after the search.
+        val full = arrayOfNulls<ValhallaRoute.Result>(n)
+        for (k in n - 1 downTo 0) full[k] = finish(k, used[k], parts[k]!!)
         val moved = legs.indices.mapNotNull { k ->
             val first = legs[k].after
             val now = after[k]
             if (first != null && now != null && first != now) first to now else null
         }.toMap()
-        return Routed(full, used, moved)
+        return Routed(full.map { it!! }, used, moved)
     }
 
     /** A leg that ends on a ferry counts as this much further from its junction than it is. */

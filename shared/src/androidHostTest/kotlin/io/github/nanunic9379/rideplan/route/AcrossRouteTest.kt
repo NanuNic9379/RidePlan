@@ -235,8 +235,54 @@ class AcrossRouteTest {
         }
         assertEquals(legs.size, coast.asked.size)
         assertEquals(chosen, coast.asked.first().after)
-        assertEquals(again.legs, finished)
+        assertEquals(again.legs.reversed(), finished)
         assertEquals(chosen, again.legs.first().after)
+    }
+
+    @Test
+    fun aLegThatFailsAfterASettledMovedJunctionStartsAtThatJunctionNotAtTheFirstOne() {
+        val legs = legsTo(lisbon)
+        val j0 = legs[0].after!!
+        val others = alternativesAfter(legs, 0, j0)
+        val a = others.first()
+        // j0 is at sea (the leg ends 14 km off it); its first alternative is the closest that is found (5 km off), every other place has no data.
+        val seaEnd = LatLon(j0.lat + 0.13, j0.lon)
+        val aEnd = LatLon(a.lat + 0.045, a.lon)
+        val ride = listOf(bari, lisbon)
+        val starts = ArrayList<LatLon?>()
+        val routed = AcrossRoute.route(legs, areas) { index, leg ->
+            val stops = leg.points(ride)
+            starts += leg.before
+            val end = when {
+                leg.after == null -> stops.last()
+                leg.after == j0 -> seaEnd
+                leg.after == a -> aEnd
+                leg.after in others -> throw RouteException(RouteError.NO_ROUTE, "no data")
+                else -> leg.after!!
+            }
+            // The leg after cannot start where the engine put the end of the first one, but can from the junction itself.
+            if (index == 1 && leg.before == aEnd) throw RouteException(RouteError.NO_ROUTE, "no road")
+            part(leg.before ?: stops.first(), end)
+        }
+        assertEquals(a, routed.legs[0].after)
+        assertEquals(a, routed.legs[1].before, "the next leg starts at the junction in force")
+        assertTrue(routed.parts[1].shape.first() == a)
+        // Never at the junction first chosen, at sea.
+        assertTrue(starts.none { it == j0 })
+        assertTrue(distanceKm(routed.parts[0].shape.last(), routed.parts[1].shape.first()) < 10.0)
+    }
+
+    @Test
+    fun theLegsAreFinishedFromTheLastOneBack() {
+        val legs = legsTo(lisbon)
+        val order = ArrayList<Int>()
+        val ride = listOf(bari, lisbon)
+        val coast = Coast(emptyList())
+        AcrossRoute.route(legs, areas, emptyMap(), { index, _, part -> order += index; part }) { _, leg ->
+            val stops = leg.points(ride)
+            coast.route(leg, stops.first(), stops.last())
+        }
+        assertEquals(legs.indices.toList().reversed(), order)
     }
 
     @Test
