@@ -27,11 +27,11 @@ import io.github.nanunic9379.rideplan.route.RouteError
 import io.github.nanunic9379.rideplan.route.RouteException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.coroutineContext
 
 /** The road data status of each saved ride (by ride id), for the route card. Not saved: it is rebuilt by the worker. */
 object RoadDataBoard {
@@ -88,7 +88,7 @@ class RoadDataWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     enqueue(app, rideId, force = false, unmetered = true)
                 }
                 AutoData.Plan.DOWNLOAD -> {
-                    val job = coroutineContext.job
+                    val job = currentCoroutineContext().job
                     var last = -1
                     RoadDataBoard.set(rideId, RoadDataStatus.Downloading(0, missing))
                     val progress = { done: Long ->

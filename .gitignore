@@ -11,3 +11,4 @@ __pycache__/
 docs/_data/release.json
 
 .android/
+widget-e2e-out/

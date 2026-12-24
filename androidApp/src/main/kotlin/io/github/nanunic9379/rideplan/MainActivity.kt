@@ -531,7 +531,7 @@ class MainActivity : ComponentActivity() {
             toggleStop = { i -> rides.ride?.let { reroute(it.toggledStop(i)) } },
             editStops = ::editStops,
             findLoops = ::findLoops,
-            fuelStations = { line -> withContext(Dispatchers.IO) { router.fuelNear(line) } },
+            fuelStations = { line -> withContext(Dispatchers.IO) { router.fuelNear(line, fetch = !mustAskForMobile()) } },
             fuelStationsIn = { area -> withContext(Dispatchers.IO) { router.fuelIn(area) } },
             townsAlong = { ride -> withContext(Dispatchers.IO) { router.townsAlong(ride) } },
             stationPrices = { line -> session.stationPrices.along(line) },

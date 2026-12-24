@@ -12,3 +12,9 @@
 -keep class * implements com.sun.jna.** { *; }
 -keep class org.vosk.** { *; }
 -dontwarn java.awt.**
+# The widget buttons (#916): Glance builds an ActionCallback with `getDeclaredConstructor().newInstance()` from its class
+# name. Glance's own rule keeps the class but not its constructor, and R8 removed it ("Filled up" did nothing, a
+# NoSuchMethodException the rider never saw). Keep the no-argument constructor of every callback.
+-keepclassmembers class * extends androidx.glance.appwidget.action.ActionCallback {
+    <init>();
+}

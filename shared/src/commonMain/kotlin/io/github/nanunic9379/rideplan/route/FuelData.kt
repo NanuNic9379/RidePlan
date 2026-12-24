@@ -114,6 +114,126 @@ object FuelData {
         }
     }
 
+    /**
+     * The cells of one area on the phone and how to read the list of one of them (null: not on the
+     * phone). [area]: its id, to say where a list that is missing would be stored.
+     */
+    class Source(val cells: RoutingCells, val area: String = "", val read: (packId: String) -> String?)
+
+    /** A ride is planned with the stations known when the stretch with no list is shorter than this (see [stationsAcross]). */
+    const val MAX_GAP_KM = 60.0
+
+    /**
+     * The part of such a stretch that may lie outside every area on the phone (a coast, a bridge
+     * over a border): no area there means nobody knows its stations, so only a short one is tolerated.
+     */
+    const val MAX_OUTSIDE_KM = 10.0
+
+    /**
+     * The stations that may be near the [line] of a ride across several areas (#912): each point
+     * of the line is read from the first of [sources] that has a list for the cell holding it, and
+     * the cells around it (grown by the usual distance) are read from every source that has them,
+     * so stations are found on both sides of an area border. A station held by two areas counts
+     * once.
+     *
+     * A road can run through cells that were never downloaded (a motorway is in the main-road tiles
+     * of its block): a stretch of the line in cells with no list is tolerated when it is at most
+     * [maxGapKm] long and has a known stretch on both sides; the points of it that no area holds at
+     * all add up to at most [MAX_OUTSIDE_KM]. Null (unknown) when a longer stretch,
+     * or the start or the end of the line, has no list, or the line is empty: a missing list must
+     * never look like "no stations" over a distance a tank cannot cover.
+     */
+    fun stationsAcross(sources: List<Source>, line: List<LatLon>, maxGapKm: Double = MAX_GAP_KM): List<FuelStation>? {
+        if (line.isEmpty() || sources.isEmpty()) return null
+        val level1 = sources.map { s -> s.cells.packs.filter { it.level == 1 } }
+        // The lists, parsed once per pack id (a cell shared by two areas is the same list).
+        val lists = HashMap<Pair<Int, String>, List<FuelStation>?>()
+        fun list(i: Int, id: String) = lists.getOrPut(i to id) {
+            sources[i].read(id)?.let { text -> runCatching { parse(text) }.getOrNull() }
+        }
+        val stations = LinkedHashMap<Pair<Double, Double>, FuelStation>()
+        val wanted = HashSet<Pair<Int, String>>()
+        // The cells that hold a point of the line: their list is needed, the grown neighbours' only if present.
+        val own = HashSet<Pair<Int, String>>()
+        var lastKnown = -1
+        // Points of the current stretch with no list that lie in no area at all, and how far they run.
+        var outsideKm = 0.0
+        for ((k, p) in line.withIndex()) {
+            var covered = false
+            for (i in sources.indices) {
+                val holding = level1[i].filter { it.contains(p) }
+                if (holding.any { list(i, it.id) != null }) { covered = true; break }
+            }
+            if (!covered) {
+                var inArea = false
+                for (i in sources.indices) level1[i].filter { it.contains(p) }.forEach { own += i to it.id; inArea = true }
+                if (!inArea && k > 0) {
+                    outsideKm += io.github.nanunic9379.rideplan.ride.distanceKm(line[k - 1], p)
+                    if (outsideKm > MAX_OUTSIDE_KM) return null
+                }
+                continue
+            }
+            outsideKm = 0.0
+            // A stretch with no list between two known points: how long.
+            if (k - lastKnown > 1) {
+                if (lastKnown < 0) return null
+                if (!gapOk(line, lastKnown, k, maxGapKm)) return null
+            }
+            lastKnown = k
+            val dLat = FuelAlong.NEAR_KM / KM_PER_DEG_LAT
+            val dLon = FuelAlong.NEAR_KM / (KM_PER_DEG_LON * cos(p.lat * PI / 180).coerceAtLeast(0.01))
+            for (i in sources.indices) for (c in level1[i]) {
+                if (p.lon >= c.bbox[0] - dLon && p.lon <= c.bbox[2] + dLon && p.lat >= c.bbox[1] - dLat && p.lat <= c.bbox[3] + dLat) {
+                    wanted += i to c.id
+                }
+            }
+        }
+        if (lastKnown != line.lastIndex) return null
+        for ((i, id) in wanted) {
+            val found = list(i, id)
+            if (found == null) {
+                // No list for a cell near the line: fine if it only touches the line's margin, or another area's list holds that ground.
+                if ((i to id) in own) continue
+                val cell = level1[i].first { it.id == id }
+                val centre = LatLon((cell.bbox[1] + cell.bbox[3]) / 2, (cell.bbox[0] + cell.bbox[2]) / 2)
+                val holdsLine = line.any { cell.contains(it) }
+                val excused = sources.indices.any { j ->
+                    j != i && level1[j].any { it.contains(centre) && list(j, it.id) != null }
+                }
+                if (holdsLine && !excused) return null
+                continue
+            }
+            for (s in found) stations.putIfAbsent(s.point.lat to s.point.lon, s)
+        }
+        return stations.values.toList()
+    }
+
+    private fun gapOk(line: List<LatLon>, from: Int, to: Int, maxGapKm: Double): Boolean {
+        var km = 0.0
+        for (k in from until to) km += io.github.nanunic9379.rideplan.ride.distanceKm(line[k], line[k + 1])
+        return km <= maxGapKm
+    }
+
+    /**
+     * The lists to fetch for [line]: each cell holding a point of the line whose list no source has
+     * on the phone, with the id of the area to keep it in (the first source that publishes a list
+     * for it) and the pack. Empty when nothing is missing or nothing can be fetched.
+     */
+    fun missingLists(sources: List<Source>, line: List<LatLon>): List<Pair<String, RoutingPack>> {
+        val out = LinkedHashMap<String, Pair<String, RoutingPack>>()
+        val level1 = sources.map { s -> s.cells.packs.filter { it.level == 1 } }
+        // Whether a source has a cell's list, looked up once: a line has thousands of points in a few cells.
+        val present = HashMap<Pair<Int, String>, Boolean>()
+        fun has(i: Int, id: String) = present.getOrPut(i to id) { sources[i].read(id) != null }
+        for (p in line) {
+            val holding = sources.indices.flatMap { i -> level1[i].filter { it.contains(p) }.map { i to it } }
+            if (holding.isEmpty() || holding.any { (i, c) -> has(i, c.id) }) continue
+            val (i, c) = holding.firstOrNull { it.second.fuel != null } ?: continue
+            out.putIfAbsent(sources[i].area + "/" + c.id, sources[i].area to c)
+        }
+        return out.values.toList()
+    }
+
     private fun String?.orNullIfBlank(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
     internal const val KM_PER_DEG_LAT = 110.57
