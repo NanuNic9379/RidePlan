@@ -212,14 +212,16 @@ object WidgetModels {
             preset == WidgetPreset.CUSTOM || preset == WidgetPreset.START -> perRow * rows
             else -> 1 + perRow * rows
         } - buttonSlots).coerceAtLeast(1)
-        val configured = config.slotsFor(size).take(capacity)
+        // With the buttons on, tiles that only need a planned ride give way to the next ones, so the buttons never push the tiles out (#887).
+        val skipNoRide = buttons != null && preset == WidgetPreset.FUEL
+        val configured = config.slotsFor(size).take(if (skipNoRide) WIDGET_MAX_SLOTS else capacity)
         // A widget saved before the tall sizes has only the first slots of its preset: the preset's later ones fill the new rows.
         val slots = if (tall && preset != WidgetPreset.CUSTOM) {
             configured + preset.slots.filter { it.id !in config.slots }.map { it as WidgetSlot? }.take((capacity - configured.size).coerceAtLeast(0))
         } else configured
         val placeList = places?.takeIf { it.enabled }?.places.orEmpty()
         val resolved = WidgetPlaceLayout.resolve(config.slots.take(slots.size), placeList, size)
-        val cells = slots.mapIndexed { index, slot ->
+        val allCells = slots.mapIndexed { index, slot ->
             resolved.getOrNull(index)?.let { r -> return@mapIndexed placeCell(context, config, places, r, index) }
             val value = WidgetValues.valueOf(slot, summary, today)
             val estimate = !hidden && isEstimate(value)
@@ -245,6 +247,10 @@ object WidgetModels {
                 reason = (value as? WidgetValue.Empty)?.reason,
             )
         }
+        val cells = if (skipNoRide) {
+            val kept = allCells.filterIndexed { i, c -> i == 0 || c.reason != WidgetEmpty.NO_NEXT_RIDE }
+            kept.take(capacity)
+        } else allCells
         // A custom widget never shows a blank: every unfilled slot of this size is a "+ Add" tile.
         val tiles = if (preset == WidgetPreset.CUSTOM) {
             List((capacity - cells.size).coerceAtLeast(0)) { WidgetCell(context.getString(R.string.widget_add), "", add = true) }

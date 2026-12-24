@@ -356,7 +356,7 @@ class WidgetTest {
         WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL,
         WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE,
     )
-    private val fuel878 = WidgetPreset.FUEL.slots.filter { it != WidgetSlot.LAST_REFUEL }
+    private val fuel878 = WidgetPreset.FUEL.slots.filter { it != WidgetSlot.LAST_REFUEL } + WidgetSlot.NEXT_SERVICE
 
     @Test
     fun `a saved fuel widget with an old default tile set moves to the current default and gets the buttons`() {

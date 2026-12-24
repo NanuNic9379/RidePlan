@@ -307,7 +307,7 @@ class WidgetModelTest {
     }
 
     /** The Fuel preset as it was before "Fuel left" came first: the safe range leads. */
-    private val rangeLead = WidgetConfig.of(WidgetPreset.FUEL).copy(slots = listOf("safe_range", "fuel_next_ride", "cost_next_ride", "refuel_stop"))
+    private val rangeLead = WidgetConfig.of(WidgetPreset.FUEL).copy(fuelButtons = false, slots = listOf("safe_range", "fuel_next_ride", "cost_next_ride", "refuel_stop"))
 
     @Test
     fun `fuel with a range and nothing planned says it once`() {
@@ -676,5 +676,36 @@ class WidgetModelTest {
         assertEquals(WidgetIntents.ACTION_FUEL_STATION, intent.action)
         assertTrue(WidgetIntents.ACTION_FUEL_STATION in io.github.nanunic9379.rideplan.InternalEntry.ACTIONS)
         assertTrue(intent.extras == null || intent.extras!!.keySet().isEmpty())
+    }
+
+    private val oldFuelSlots = listOf(
+        "safe_range", "fuel_next_ride", "cost_next_ride", "refuel_stop", "km_since_refuel", "tank_size", "next_ride_distance", "next_ride_day", "bike_odometer", "next_service",
+    )
+
+    @Test
+    fun `on 4x2 the fuel buttons never push the tiles out when no ride is planned (#887)`() {
+        val config = WidgetConfig(preset = "fuel", slots = oldFuelSlots, fuelButtons = true)
+        val summary = fuelSummary().let { it.copy(bike = it.bike!!.copy(kmSinceRefuel = 120)) }
+        val model = WidgetModels.build(WidgetText(context, false), context, config, summary, true, WidgetSize.S4X2, today, nowMs = nowMs)
+        assertEquals(listOf("Safe range", "Since refuel", "Tank size"), fuelCells(model.root).map { it.label })
+        assertEquals(listOf(WidgetTarget.FilledUp), targets(model))
+        assertFalse(all(model).contains("Plan a ride to see fuel and cost."))
+    }
+
+    @Test
+    fun `the last refuel tile says how long ago, a dash when unknown and blanks with the figures`() {
+        val day = (nowMs / 86_400_000L).toInt()
+        fun tile(summary: WidgetSummary, hide: Boolean = false) = fuelCells(
+            WidgetModels.build(
+                WidgetText(context, false, zone = java.util.TimeZone.getTimeZone("UTC")), context,
+                WidgetConfig.of(WidgetPreset.FUEL).copy(fuelButtons = false, hideSensitive = hide), summary, true, WidgetSize.S4X2, day, nowMs = nowMs,
+            ).root,
+        ).first { it.label.startsWith("Last") }
+        assertEquals("4 days ago", tile(fuelSummary()).value)
+        val none = fuelSummary().let { it.copy(bike = it.bike!!.copy(refuelAt = null)) }
+        assertEquals("–", tile(none).value)
+        assertEquals(WidgetText.BLANK, tile(fuelSummary(), hide = true).value)
+        val today = fuelSummary().let { it.copy(bike = it.bike!!.copy(refuelAt = nowMs)) }
+        assertEquals("Today", tile(today).value)
     }
 }

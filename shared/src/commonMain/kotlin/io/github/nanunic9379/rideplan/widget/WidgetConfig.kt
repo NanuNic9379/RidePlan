@@ -14,7 +14,7 @@ enum class WidgetPreset(val id: String, val slots: List<WidgetSlot>, val tap: Wi
     BIKE("bike", listOf(WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE, WidgetSlot.LAST_RIDE_DISTANCE, WidgetSlot.LAST_RIDE_DURATION, WidgetSlot.KM_WEEK, WidgetSlot.KM_MONTH, WidgetSlot.KM_YEAR, WidgetSlot.TOTAL_RIDES, WidgetSlot.SAFE_RANGE, WidgetSlot.KM_SINCE_REFUEL), WidgetTap.GARAGE),
 
     /** Range, fuel and cost of the next ride and whether it needs a stop (#695): numbers only, no places. */
-    FUEL("fuel", listOf(WidgetSlot.FUEL_LEFT, WidgetSlot.KM_LEFT, WidgetSlot.LAST_REFUEL, WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER, WidgetSlot.NEXT_SERVICE), WidgetTap.GARAGE),
+    FUEL("fuel", listOf(WidgetSlot.FUEL_LEFT, WidgetSlot.KM_LEFT, WidgetSlot.LAST_REFUEL, WidgetSlot.SAFE_RANGE, WidgetSlot.FUEL_NEXT_RIDE, WidgetSlot.COST_NEXT_RIDE, WidgetSlot.REFUEL_STOP, WidgetSlot.KM_SINCE_REFUEL, WidgetSlot.TANK_SIZE, WidgetSlot.NEXT_RIDE_DISTANCE, WidgetSlot.NEXT_RIDE_DAY, WidgetSlot.BIKE_ODOMETER), WidgetTap.GARAGE),
 
     /**
      * "Go to" tiles (#755): the saved places in the order of the Home row, one tap each. The slots only mark

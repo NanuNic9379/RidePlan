@@ -194,6 +194,29 @@ class WidgetScreenshotTest {
         composeRule.onRoot().captureRoboImage("src/test/screenshots/$name", TOLERANCE)
     }
 
+    /** A fuel widget placed before #878 (old tiles) with the buttons on and no ride planned, at 4x2 (#887). */
+    @Test fun fuelOldTilesButtons() {
+        val context = RuntimeEnvironment.getApplication()
+        val today = 20_000
+        val now = today * 86_400_000L + 9 * 3_600_000L + 41 * 60_000L
+        val base = summary(today)
+        val data = base.copy(nextRide = null, bike = base.bike!!.copy(fuelLitres = 9.0, fuelKm = 153, fuelFraction = 0.5625, refuelAt = now - 4 * 86_400_000L))
+        val old = listOf("safe_range", "fuel_next_ride", "cost_next_ride", "refuel_stop", "km_since_refuel", "tank_size", "next_ride_distance", "next_ride_day", "bike_odometer", "next_service")
+        val text = WidgetText(context, false, zone = utc)
+        composeRule.setContent {
+            RidePlanTheme(dark = false) {
+                Column(Modifier.background(MaterialTheme.colorScheme.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val oldModel = WidgetModels.build(text, context, WidgetConfig(preset = "fuel", slots = old, theme = WidgetTheme.LIGHT.id, fuelButtons = true), data, true, WidgetSize.S4X2, today, nowMs = now)
+                    WidgetPreview(oldModel, WidgetSize.S4X2)
+                    val current = WidgetModels.build(text, context, WidgetConfig.of(WidgetPreset.FUEL).copy(theme = WidgetTheme.LIGHT.id), data, true, WidgetSize.S4X2, today, nowMs = now)
+                    WidgetPreview(current, WidgetSize.S4X2)
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/widget-fuel-old-tiles-light-en.png", TOLERANCE)
+    }
+
     @Test fun fuelTankLight() = fuelTank("widget-fuel-tank-light-en.png", dark = false)
 
     @Test fun fuelTankDark() = fuelTank("widget-fuel-tank-dark-en.png", dark = true)
