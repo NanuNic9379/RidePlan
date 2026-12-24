@@ -2,6 +2,7 @@ package io.github.nanunic9379.rideplan.ride
 
 import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.profile.Profile
+import io.github.nanunic9379.rideplan.profile.RideExport
 import io.github.nanunic9379.rideplan.profile.ProfileData
 import io.github.nanunic9379.rideplan.profile.SavedRide
 import kotlin.test.Test
@@ -33,8 +34,8 @@ class RideOriginTest {
         val back = RideLink.decode(RideLink.encode(planned())).ride
         assertNull(back.creator)
         assertNull(back.receivedFrom)
-        assertEquals(RideCredit.Unknown, RideDetails.of(back, 0, null).createdBy)
-        assertEquals(RideCredit.Unknown, RideDetails.of(back, 0, null).receivedFrom)
+        assertEquals(RideCredit.Unknown, RideDetails.of(back, 0).createdBy)
+        assertEquals(RideCredit.Unknown, RideDetails.of(back, 0).receivedFrom)
     }
 
     @Test
@@ -198,7 +199,7 @@ class RideOriginTest {
         val none = stored.stampedFor(null)
         assertNull(none.creator)
         assertNull(none.receivedFrom)
-        val zone = emptyList<io.github.nanunic9379.rideplan.profile.PrivateZone>()
+        val zone = emptyList<PrivateZone>()
         val savedRide = SavedRide.from(stored, "r1", 1L)
         val files = RideExport.files(listOf(savedRide), zone, null) { "x" }
         assertFalse(files.single().second.contains("Giulia"))
