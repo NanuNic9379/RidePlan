@@ -58,30 +58,60 @@ object AcrossRoute {
         return false
     }
 
-    /** What [route] gives back: the part of each leg and the legs as they were routed (junctions moved, starts at the real end of the part before). */
-    class Routed(val parts: List<ValhallaRoute.Result>, val legs: List<AreaLeg>)
+    /**
+     * What [route] gives back: the part of each leg, the legs as they were routed (junctions moved,
+     * starts at the real end of the part before) and the junctions that were moved, by the place
+     * they were first chosen at (to be given back as `hints`, so that a reroute does not search again).
+     */
+    class Routed(val parts: List<ValhallaRoute.Result>, val legs: List<AreaLeg>, val moved: Map<LatLon, LatLon> = emptyMap())
+
+    /** The best junction found so far for one change of area: how far from good it is, and the leg routed with it from [startUsed]. */
+    private class Best(val score: Double, val junction: LatLon, val part: ValhallaRoute.Result, val startUsed: LatLon?)
+
+    private enum class Step { RETRY, ADVANCE }
 
     /**
-     * Routes [legs] one by one with [routeLeg], moving a junction that fails. [areas]: the areas
-     * of the legs (an area that is not in the list keeps its junction as it is).
+     * Routes [legs] one by one with [routeLeg] (a trial routing: no more than the shape and the
+     * ferries is needed), moving a junction that fails. Then [finish] gives each leg its full
+     * routing, once, with the junctions that were chosen. [areas]: the areas of the legs (an area
+     * that is not in the list keeps its junction as it is). [hints]: junctions chosen by an earlier
+     * look at the same ride, tried first.
+     *
+     * A ride that can be routed with the junctions as [CrossArea.split] chose them is never failed
+     * by the search: when it finds nothing better, it goes back to the best junction it saw, and in
+     * the end to the first one. The number of legs routed in all stays within [MAX_ROUTINGS].
      */
-    fun route(legs: List<AreaLeg>, areas: List<RoutingArea>, routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result): Routed {
+    fun route(
+        legs: List<AreaLeg>,
+        areas: List<RoutingArea>,
+        hints: Map<LatLon, LatLon> = emptyMap(),
+        finish: (Int, AreaLeg, ValhallaRoute.Result) -> ValhallaRoute.Result = { _, _, part -> part },
+        routeLeg: (Int, AreaLeg) -> ValhallaRoute.Result,
+    ): Routed {
         val byId = areas.associateBy { it.id }
         val n = legs.size
-        // The junction at the end of leg i (null: none), where the leg really starts, and the junctions already tried.
-        val after = legs.map { it.after }.toMutableList()
+        // The junction at the end of leg i (null: none) and where the leg really starts.
+        val initial = legs.map { l -> l.after?.let { hints[it] } ?: l.after }
+        val after = initial.toMutableList()
         val start = legs.map { it.before }.toMutableList()
+        // What the search for the change after leg i knows, for the start the leg has now (ctxStart).
         val tried = List(n) { ArrayList<LatLon>() }
-        // Alternatives not tried yet for the change after leg i; null until the first failure.
         val spare = arrayOfNulls<ArrayDeque<LatLon>>(n)
-        // The failed attempt that came closest, kept when no junction works.
-        val best = arrayOfNulls<Triple<Double, LatLon, ValhallaRoute.Result>>(n)
+        val best = arrayOfNulls<Best>(n)
+        val ctxStart = start.toMutableList()
+        val lastTry = arrayOfNulls<Pair<LatLon?, LatLon?>>(n)
+        // A junction that is settled (the best one, or the first): not moved any more.
+        val frozen = BooleanArray(n)
+        // The leg starts at the raw junction, as before this search existed (the real end did not work).
+        val rawStart = BooleanArray(n)
         val parts = arrayOfNulls<ValhallaRoute.Result>(n)
         var routings = 0
-        var failure: RouteException? = null
         var i = 0
 
-        /** The next junction to try after leg [k], or null when there is none left. */
+        /** Whether leg [k] and the ones after it can still be routed within the limit, one more time. */
+        fun canSearch(k: Int) = routings + (n - k) <= MAX_ROUTINGS
+
+        /** The next junction to try after leg [k], or false when there is none left. */
         fun move(k: Int): Boolean {
             val from = after[k] ?: return false
             val a = byId[legs[k].area]
@@ -93,56 +123,144 @@ object AcrossRoute {
             return true
         }
 
+        fun note(k: Int, score: Double, part: ValhallaRoute.Result) {
+            val at = after[k] ?: return
+            if (best[k]?.let { score >= it.score } != true) best[k] = Best(score, at, part, start[k])
+        }
+
+        fun realStart(k: Int) = if (rawStart[k]) legs[k].before else parts[k - 1]!!.shape.last()
+
+        /** Keeps [b] for the change after leg [k]; false when its part was routed from another start (leg [k] must go again). */
+        fun settle(k: Int, b: Best): Boolean {
+            after[k] = b.junction
+            frozen[k] = true
+            best[k] = null
+            if (b.startUsed != start[k]) return false
+            parts[k] = b.part
+            if (k + 1 < n) start[k + 1] = if (rawStart[k + 1]) legs[k + 1].before else b.part.shape.last()
+            return true
+        }
+
+        fun failStart(e: RouteException): Step {
+            if (i == 0) throw e
+            val k = i - 1
+            if (!frozen[k]) {
+                tried[k] += after[k]!!
+                if (canSearch(k) && move(k)) { i = k; return Step.RETRY }
+                val b = best[k]
+                if (b != null && b.junction != after[k]) {
+                    // Leg i goes again from where the best part of leg k ends (or leg k again, if that part is of another start).
+                    if (!settle(k, b)) i = k
+                    return Step.RETRY
+                }
+                if (after[k] != legs[k].after) {
+                    after[k] = legs[k].after
+                    frozen[k] = true
+                    i = k
+                    return Step.RETRY
+                }
+                frozen[k] = true
+            }
+            if (!rawStart[i] && start[i] != legs[i].before) {
+                rawStart[i] = true
+                start[i] = legs[i].before
+                return Step.RETRY
+            }
+            throw e
+        }
+
+        fun failAfter(e: RouteException): Step {
+            if (!frozen[i]) {
+                tried[i] += after[i]!!
+                if (canSearch(i) && move(i)) return Step.RETRY
+                val b = best[i]
+                if (b != null) {
+                    return if (settle(i, b)) Step.ADVANCE else Step.RETRY
+                }
+                if (after[i] != legs[i].after) {
+                    after[i] = legs[i].after
+                    frozen[i] = true
+                    return Step.RETRY
+                }
+                frozen[i] = true
+            }
+            // The first junction itself does not work from here: the start is what is wrong.
+            if (start[i] != legs[i].before) return failStart(e)
+            throw e
+        }
+
         while (i < n) {
+            if (ctxStart[i] != start[i]) {
+                // The start changed: what was learned about the junction after this leg was for another start.
+                ctxStart[i] = start[i]
+                tried[i].clear()
+                spare[i] = null
+                best[i] = null
+                lastTry[i] = null
+                if (!frozen[i]) after[i] = initial[i]
+            }
             val leg = legs[i].copy(before = start[i], after = after[i])
             val out = after[i]
-            // A junction that was moved may need data that is not on the phone: that is a failed junction, not a failed ride.
-            val moved = tried[i].isNotEmpty() || (i > 0 && tried[i - 1].isNotEmpty())
+            val previous = lastTry[i]
+            var failure: RouteException? = null
             val part = try {
                 routeLeg(i, leg)
             } catch (e: RouteException) {
-                if (!moved || e.error != RouteError.NO_ROUTE || routings >= MAX_ROUTINGS) throw e
                 failure = e
                 null
             }
             routings++
-            val settled = routings >= MAX_ROUTINGS
+            lastTry[i] = start[i] to after[i]
             if (part == null) {
-                if (tried[i].isNotEmpty() && out != null) {
-                    tried[i] += out
-                    if (move(i)) continue
-                    (best[i] ?: throw failure!!).let { (_, at, bestPart) -> after[i] = at; parts[i] = bestPart }
-                } else {
-                    // The leg after a moved junction cannot start where the one before ended.
-                    tried[i - 1] += after[i - 1]!!
-                    if (move(i - 1)) { i--; continue }
-                    throw failure!!
+                val e = failure!!
+                val afterMoved = after[i] != legs[i].after
+                val startMoved = start[i] != legs[i].before
+                // A ride that does not route with its first junctions fails as it always did.
+                if ((!afterMoved && !startMoved) || routings > 2 * MAX_ROUTINGS) throw e
+                val blameAfter = when {
+                    !startMoved -> true
+                    !afterMoved -> false
+                    previous == null -> false
+                    else -> previous.second != after[i]
                 }
+                val step = if (blameAfter) failAfter(e) else failStart(e)
+                if (step == Step.RETRY) continue
             } else {
                 parts[i] = part
-                if (out != null && !settled && !endsOnLand(part, out)) {
+                if (out != null && !frozen[i] && !endsOnLand(part, out)) {
                     tried[i] += out
                     val miss = part.shape.lastOrNull()?.let { distanceKm(it, out) } ?: Double.MAX_VALUE
-                    val score = miss + if (endsOnFerry(part.maneuvers)) FERRY_PENALTY_KM else 0.0
-                    if (best[i] == null || score < best[i]!!.first) best[i] = Triple(score, out, part)
-                    if (move(i)) continue
+                    note(i, miss + if (endsOnFerry(part.maneuvers)) FERRY_PENALTY_KM else 0.0, part)
+                    if (canSearch(i) && move(i)) continue
                     // No junction on land: keep the one that came closest.
-                    best[i]?.let { (_, at, bestPart) -> after[i] = at; parts[i] = bestPart }
+                    settle(i, best[i]!!)
                 }
             }
-            if (after[i] != null) start[i + 1] = parts[i]!!.shape.last()
-            if (i > 0 && !settled && legs[i].before != null && !startsOnLand(parts[i]!!, start[i]!!)) {
+            if (after[i] != null) start[i + 1] = realStart(i + 1)
+            if (i > 0 && !frozen[i - 1] && legs[i].before != null && !startsOnLand(parts[i]!!, start[i]!!)) {
                 // The next area has no road at the place the last leg ended: the junction before is no good.
-                tried[i - 1] += after[i - 1]!!
-                if (move(i - 1)) {
-                    i--
-                    continue
-                }
+                val k = i - 1
+                val first = parts[i]!!.shape.first()
+                val miss = distanceKm(first, start[i]!!) + if (startsOnFerry(parts[i]!!.maneuvers)) FERRY_PENALTY_KM else 0.0
+                note(k, miss, parts[k]!!)
+                tried[k] += after[k]!!
+                if (canSearch(k) && move(k)) { i = k; continue }
+                val b = best[k]!!
+                val was = start[i]
+                if (b.junction != after[k]) settle(k, b) else frozen[k] = true
+                if (start[i] != was) continue
             }
             i++
         }
+        // Each leg, once, as the ride asks for it, with the junctions that were chosen.
         val used = legs.indices.map { k -> legs[k].copy(before = start[k], after = after[k]) }
-        return Routed(parts.map { it!! }, used)
+        val full = used.indices.map { k -> finish(k, used[k], parts[k]!!) }
+        val moved = legs.indices.mapNotNull { k ->
+            val first = legs[k].after
+            val now = after[k]
+            if (first != null && now != null && first != now) first to now else null
+        }.toMap()
+        return Routed(full, used, moved)
     }
 
     /** A leg that ends on a ferry counts as this much further from its junction than it is. */

@@ -28,6 +28,7 @@ import io.github.nanunic9379.rideplan.route.AutoDataLedger
 import io.github.nanunic9379.rideplan.route.PackRef
 import io.github.nanunic9379.rideplan.route.CellsDownload
 import io.github.nanunic9379.rideplan.route.AcrossRoute
+import io.github.nanunic9379.rideplan.route.RidingMode
 import io.github.nanunic9379.rideplan.route.CrossArea
 import io.github.nanunic9379.rideplan.route.AreaLeg
 import io.github.nanunic9379.rideplan.route.DataDownload
@@ -207,7 +208,19 @@ class RouteService(context: Context) {
     }
 
     /** The areas as last read from the index; only Italy before the first reading. */
-    fun areas(): List<RoutingArea> = runCatching { RoutingAreas.parse(indexCopy.readText()) }.getOrDefault(RoutingAreas.FALLBACK)
+    fun areas(): List<RoutingArea> {
+        // Read at every look of a ride otherwise (every leg of a long ride asks): parsed again only when the file changed.
+        val stamp = indexCopy.lastModified() to indexCopy.length()
+        areasCache?.let { (seen, parsed) -> if (seen == stamp) return parsed }
+        val parsed = runCatching { RoutingAreas.parse(indexCopy.readText()) }.getOrNull() ?: return RoutingAreas.FALLBACK
+        areasCache = stamp to parsed
+        return parsed
+    }
+
+    @Volatile private var areasCache: Pair<Pair<Long, Long>, List<RoutingArea>>? = null
+
+    /** Junctions between areas that were moved to land (#913), by the place first chosen: a reroute starts from them. */
+    private val junctionHints = java.util.concurrent.ConcurrentHashMap<LatLon, LatLon>()
 
     /**
      * Reads the index again (#653, see [RoutingIndex]); when it cannot (offline, not published yet,
@@ -912,14 +925,27 @@ class RouteService(context: Context) {
         alternatives: Boolean,
         priority: RoutePriority,
         cancelled: () -> Boolean,
+        trial: Boolean = false,
     ): ValhallaRoute.Result {
         checkpoint(priority, cancelled)
         if (data is RoutingData.Across) {
             // Each leg with its own area's engine; the hidden junctions are stops only for the engine.
-            // A junction the engine cannot put on a road is moved (#913): see AcrossRoute.
-            val across = AcrossRoute.route(data.parts.map { it.leg }, areas()) { index, leg ->
-                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled)
+            // A junction the engine cannot put on a road is moved (#913): see AcrossRoute. The search
+            // uses cheap trial routings (the shape and the ferries); each leg then gets its full routing once.
+            val legs = data.parts.map { it.leg }
+            val across = AcrossRoute.route(
+                legs, areas(), junctionHints.toMap(),
+                finish = { index, leg, found ->
+                    val fast = options.mode == RidingMode.FAST && !options.avoidHighways && !options.noMotorways
+                    if (!instructions && !fast) found.copy(maneuvers = emptyList())
+                    else routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, instructions, startHeading.takeIf { index == 0 }, false, priority, cancelled)
+                },
+            ) { index, leg ->
+                routeOnce(ride.copy(stops = leg.stops(ride.stops)), data.parts[index].data, options, true, startHeading.takeIf { index == 0 }, false, priority, cancelled, trial = true)
             }
+            if (junctionHints.size > 500) junctionHints.clear()
+            legs.forEach { l -> l.after?.let { junctionHints.remove(it) } }
+            junctionHints.putAll(across.moved)
             return CrossArea.join(across.parts, across.legs)
         }
         val valhalla = engineFor(data)
@@ -961,7 +987,7 @@ class RouteService(context: Context) {
                     }
                 }
                 val default = leg(null)
-                if (!FastestRoute.applies(stops, options)) return@compute default
+                if (trial || !FastestRoute.applies(stops, options)) return@compute default
                 // Fast mode (#30): the quickest by estimated time, not by the engine's cost.
                 val extra = FastestRoute.EXTRA_BIASES.mapNotNull { bias ->
                     try { leg(bias) } catch (e: CancellationException) { throw e } catch (e: RoutePreempted) { throw e } catch (e: Exception) { null }
@@ -973,7 +999,7 @@ class RouteService(context: Context) {
         }
         // Speed limits (#31): only for the route that is ridden, once per computation. Any
         // failure only leaves the limits out: the route itself is fine.
-        if (!instructions) return result
+        if (!instructions || trial) return result
         // The same walk also gives the unpaved stretches (#9).
         val roads = try {
             ValhallaRoadAttributes.compute(result.shape) { checkpoint(priority, cancelled); valhalla.traceAttributesRaw(it) }
