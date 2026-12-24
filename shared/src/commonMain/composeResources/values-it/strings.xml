@@ -1940,6 +1940,12 @@
     <string name="layers_title">Livelli della mappa</string>
     <string name="layers_fuel">Distributori e colonnine</string>
     <string name="layers_offline_notice">Avviso senza segnale</string>
+    <string name="layers_photo_hint">Avviso livello foto vuoto</string>
+    <string name="photo_layer_empty_photo">Nessun punto fotografico salvato. Tieni premuta la mappa per aggiungerne uno.</string>
+    <string name="photo_layer_empty_photographer">Nessun punto fotografo salvato. Tieni premuta la mappa per aggiungerne uno.</string>
+    <string name="photo_layer_off_photo">Tutti i tuoi punti fotografici sono disattivati.</string>
+    <string name="photo_layer_off_photographer">Tutti i tuoi punti fotografo sono disattivati.</string>
+    <string name="photo_layer_manage">Gestisci</string>
     <string name="explore_offline_notice">Nessun segnale: la mappa mostra solo le zone già viste o scaricate per un giro.</string>
     <string name="layers_viewpoints">Punti panoramici</string>
     <string name="layers_ztl">Zone a traffico limitato (ZTL)</string>
