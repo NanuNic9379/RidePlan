@@ -3720,4 +3720,13 @@
     <string name="rides_filters_help">Mostra la ricerca e i filtri nell’elenco dei giri. La ricerca compare quando l’elenco non sta nello schermo; i filtri ordinano e restringono i tuoi giri per lunghezza, durata, date, moto e altro.</string>
     <string name="settings_syn_rides_filters">ricerca, filtro, ordina, elenco giri, lunghezza, durata, moto</string>
     <string name="whats_new_1300_rides_filters">Giri: ricerca e filtri. La lente compare quando l’elenco è lungo, e un foglio ordina e restringe i tuoi giri per lunghezza, durata, date, moto e cosa hai fatto. I filtri attivi compaiono come chip che togli uno a uno. Si disattiva in Impostazioni, Pianificazione.</string>
+    <string name="ride_plan_day_done">fatto</string>
+    <string name="ride_plan_day_after">dopo il giorno %1$d</string>
+    <string name="day_done_title">Giorno %1$d di %2$d fatto</string>
+    <string name="day_done_tomorrow">Domani %1$s</string>
+    <string name="day_done_tomorrow_route">Domani %1$s · da %2$s a %3$s</string>
+    <string name="day_by_day_switch">Navigazione giorno per giorno</string>
+    <string name="day_by_day_help">Affronta un viaggio di più giorni un giorno alla volta. A fine giornata la Ride Display mostra una sola riga, «Giorno 1 di 3 fatto» con la durata di domani, e nel Piano del giro solo il giorno successivo ha «Vai al giorno N»; i giorni dopo si possono comunque consultare. Disattivalo per avere «Vai al giorno N» su ogni giorno.</string>
+    <string name="settings_syn_day_by_day">giorni, più giorni, giorno per giorno, giorno successivo, fatto, tappa</string>
+    <string name="whats_new_1304_day_by_day">Giorno per giorno: in un viaggio di più giorni la Ride Display chiude la giornata con una riga, «Giorno 1 di 3 fatto», e la durata di domani. Nel Piano del giro i giorni finiti hanno la spunta e solo il giorno successivo ha «Vai al giorno N»; i giorni dopo si possono comunque consultare. Un interruttore nelle Impostazioni lo disattiva.</string>
 </resources>

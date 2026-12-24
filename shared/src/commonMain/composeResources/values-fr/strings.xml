@@ -3739,4 +3739,13 @@
     <string name="rides_filters_help">Affiche la recherche et les filtres dans la liste des trajets. La recherche apparaît quand la liste ne tient pas à l’écran ; les filtres trient et restreignent tes trajets par longueur, durée, dates, moto et plus.</string>
     <string name="settings_syn_rides_filters">recherche, filtre, trier, liste des trajets, longueur, durée, moto</string>
     <string name="whats_new_1300_rides_filters">Trajets : recherche et filtres. La loupe apparaît quand la liste est longue, et une feuille trie et restreint tes trajets par longueur, durée, dates, moto et ce que tu as fait. Les filtres actifs s’affichent en pastilles que tu retires une à une. À désactiver dans Réglages, Planification.</string>
+    <string name="ride_plan_day_done">fait</string>
+    <string name="ride_plan_day_after">après le jour %1$d</string>
+    <string name="day_done_title">Jour %1$d sur %2$d terminé</string>
+    <string name="day_done_tomorrow">Demain %1$s</string>
+    <string name="day_done_tomorrow_route">Demain %1$s · de %2$s à %3$s</string>
+    <string name="day_by_day_switch">Navigation jour par jour</string>
+    <string name="day_by_day_help">Faites un trajet de plusieurs jours un jour à la fois. À la fin d’une journée l’écran de conduite affiche une seule ligne, « Jour 1 sur 3 terminé » avec la durée de demain, et dans le Plan du trajet seul le jour suivant a « Aller au jour N » ; les jours d’après restent consultables. Désactivez pour voir « Aller au jour N » sur chaque jour.</string>
+    <string name="settings_syn_day_by_day">jours, plusieurs jours, jour par jour, jour suivant, terminé, étape</string>
+    <string name="whats_new_1304_day_by_day">Jour par jour : sur un trajet de plusieurs jours l’écran de conduite termine la journée par une ligne, « Jour 1 sur 3 terminé », et la durée de demain. Dans le Plan du trajet les jours finis ont une coche et seul le jour suivant a « Aller au jour N » ; les jours d’après restent consultables. Un interrupteur dans les Réglages le désactive.</string>
 </resources>

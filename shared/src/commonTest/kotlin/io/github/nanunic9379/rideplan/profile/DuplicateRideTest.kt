@@ -39,6 +39,24 @@ class DuplicateRideTest {
     }
 
     @Test
+    fun copyStartsTheDaysOver() {
+        val d = ProfileData(version = ProfileData.CURRENT_VERSION, profile = Profile(id = "p", createdAt = 0), rides = listOf(original.copy(daysDone = 2)))
+        val (out, _) = d.duplicate("a", "c", now = 99, newId = "b")!!
+        assertEquals(0, out.rides.first { it.id == "b" }.daysDone)
+        assertEquals(2, out.rides.first { it.id == "a" }.daysDone)
+    }
+
+    @Test
+    fun markDayDoneFollowsTheDayRules() {
+        val d = ProfileData(version = ProfileData.CURRENT_VERSION, profile = Profile(id = "p", createdAt = 0), rides = listOf(original))
+        val one = d.markDayDone("a", 1, 3)
+        assertEquals(1, one.rides.first().daysDone)
+        assertEquals(1, one.markDayDone("a", 3, 3).rides.first().daysDone) // a later day: nothing
+        assertEquals(2, one.markDayDone("a", 2, 3).rides.first().daysDone)
+        assertEquals(0, one.markDayDone("a", 2, 3).markDayDone("a", 3, 3).rides.first().daysDone) // the last day closes the trip
+    }
+
+    @Test
     fun originalIsUntouchedAndCopyIsFirst() {
         val (d, id) = data().duplicate("a", "c", now = 99)!!
         assertNotEquals("a", id)

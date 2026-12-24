@@ -497,6 +497,12 @@ data class AppSettings(
      * the phone, never sent anywhere. Off: the map's time everywhere.
      */
     val riderPace: Boolean = true,
+    /**
+     * Day by day navigation (#821): a multi-day ride is ridden one day at a time, the Ride Display says "Day N of M
+     * done" at a day's end and only the next day of the Ride plan has "Go day N". Off: every day has its button and
+     * the end of a day asks what to do next.
+     */
+    val dayByDay: Boolean = true,
     /** The sunset and cold hints as a banner under the turn arrow in navigation (#231). */
     val rideHints: Boolean = true,
     /** Each hint is also said once per ride, unless the voice is muted (#231). */

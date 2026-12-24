@@ -124,6 +124,8 @@ data class SavedRide(
     val riddenNotes: Map<Long, String> = emptyMap(),
     /** Daily cap of a multi-day trip (#12), see [SavedDayCap]. */
     val dayCap: SavedDayCap? = null,
+    /** Days of the multi-day trip reached so far, from the first (#821); 0 = none. Changing the route starts over. */
+    val daysDone: Int = 0,
     /** Version of the ride (#11); null for rides saved before versions existed. */
     val version: RideVersion? = null,
     /** A newer version replaced this ride (#11): shown until you dismiss it. */
@@ -217,6 +219,7 @@ data class SavedRide(
         version = null,
         update = null,
         forecast = null,
+        daysDone = 0,
     )
     val lastRidden: Long? get() = ridden.maxOrNull()
 
@@ -428,6 +431,7 @@ data class ProfileData(
             riddenNotes = old.riddenNotes,
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
+            daysDone = if (fresh.sameRouteAs(old)) old.daysDone else 0,
             version = nextVersion(old, fresh, ride.version, now),
             // The road of a received update is only known once it is routed here: then the km are too.
             update = old.update?.let { u -> if (u.newKm == null && fresh.hasRoadShape && fresh.km > 0) u.copy(newKm = fresh.km) else u },
@@ -477,6 +481,7 @@ data class ProfileData(
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
             version = incoming,
+            daysDone = if (SavedRide.from(ride, old.id, now).sameRouteAs(old)) old.daysDone else 0,
             update = diff.copy(
                 oldShape = oldShape,
                 oldKm = old.km.takeIf { old.hasRoadShape && it > 0 },
@@ -629,6 +634,11 @@ data class ProfileData(
     fun setOutingSurface(id: String, day: Long, surface: RoadSurface?): ProfileData = change(id) { r ->
         if (day !in r.ridden) r
         else r.copy(riddenSurface = if (surface == null) r.riddenSurface - day else r.riddenSurface + (day to surface.name))
+    }
+
+    /** The days done of a multi-day trip after arriving at the end of [day] of [days] (#821), see [io.github.nanunic9379.rideplan.ride.DayProgress]. */
+    fun markDayDone(id: String, day: Int, days: Int): ProfileData = change(id) {
+        it.copy(daysDone = io.github.nanunic9379.rideplan.ride.DayProgress.afterArrival(it.daysDone, day, days))
     }
 
     /** Removes the last marked outing, for those who tapped by mistake. */

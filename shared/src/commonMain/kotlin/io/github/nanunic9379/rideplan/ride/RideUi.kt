@@ -333,6 +333,8 @@ class RideScreenState {
 
     /** "Go day N" of the Ride plan: navigation rides only that day's slice of the ride; null = the whole ride. */
     var navDay by mutableStateOf<Int?>(null)
+    /** The day of the Ride plan the rider looks at on the map (#821); null = the whole ride. */
+    var focusDay by mutableStateOf<Int?>(null)
     /**
      * What the Ride plan knew about the days of the ride on screen (#829), for "Go day N" in navigation: the towns the
      * day ends were named for ([io.github.nanunic9379.rideplan.ride.DayTowns]) and the rider's pace. Set by the map

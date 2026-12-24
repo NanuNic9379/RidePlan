@@ -3739,4 +3739,13 @@
     <string name="rides_filters_help">Muestra la búsqueda y los filtros en la lista de rutas. La búsqueda aparece cuando la lista no cabe en la pantalla; los filtros ordenan y acotan tus rutas por longitud, duración, fechas, moto y más.</string>
     <string name="settings_syn_rides_filters">búsqueda, filtro, ordenar, lista de rutas, longitud, duración, moto</string>
     <string name="whats_new_1300_rides_filters">Rutas: búsqueda y filtros. La lupa aparece cuando la lista es larga, y una hoja ordena y acota tus rutas por longitud, duración, fechas, moto y lo que has recorrido. Los filtros activos salen como chips que puedes quitar uno a uno. Se desactiva en Ajustes, Planificación.</string>
+    <string name="ride_plan_day_done">hecho</string>
+    <string name="ride_plan_day_after">después del día %1$d</string>
+    <string name="day_done_title">Día %1$d de %2$d hecho</string>
+    <string name="day_done_tomorrow">Mañana %1$s</string>
+    <string name="day_done_tomorrow_route">Mañana %1$s · de %2$s a %3$s</string>
+    <string name="day_by_day_switch">Navegación día a día</string>
+    <string name="day_by_day_help">Haz una ruta de varios días un día cada vez. Al final de un día la pantalla de ruta muestra una sola línea, «Día 1 de 3 hecho» con el tiempo de mañana, y en el Plan de la ruta solo el día siguiente tiene «Ir al día N»; los días posteriores se pueden consultar igualmente. Desactívalo para ver «Ir al día N» en todos los días.</string>
+    <string name="settings_syn_day_by_day">días, varios días, día a día, día siguiente, hecho, etapa</string>
+    <string name="whats_new_1304_day_by_day">Día a día: en una ruta de varios días la pantalla de ruta cierra el día con una línea, «Día 1 de 3 hecho», y el tiempo de mañana. En el Plan de la ruta los días terminados llevan un check y solo el día siguiente tiene «Ir al día N»; los posteriores se pueden consultar igualmente. Un interruptor en Ajustes lo desactiva.</string>
 </resources>

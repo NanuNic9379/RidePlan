@@ -3721,4 +3721,13 @@
     <string name="rides_filters_help">Shows the search and the filters on the Rides list. The search appears when the list does not fit the screen; the filters sort and narrow your rides by length, duration, dates, bike and more.</string>
     <string name="settings_syn_rides_filters">search, filter, sort, rides list, length, duration, bike</string>
     <string name="whats_new_1300_rides_filters">Rides: search and filters. The magnifier appears when the list is long, and one sheet sorts and narrows your rides by length, duration, dates, bike and what you rode. Active filters show as chips you can remove one by one. Switch it off in Settings, Planning.</string>
+    <string name="ride_plan_day_done">done</string>
+    <string name="ride_plan_day_after">after day %1$d</string>
+    <string name="day_done_title">Day %1$d of %2$d done</string>
+    <string name="day_done_tomorrow">Tomorrow %1$s</string>
+    <string name="day_done_tomorrow_route">Tomorrow %1$s · %2$s to %3$s</string>
+    <string name="day_by_day_switch">Day by day navigation</string>
+    <string name="day_by_day_help">Ride a multi-day ride one day at a time. At the end of a day the Ride Display shows one line, “Day 1 of 3 done” with tomorrow’s time, and in the Ride plan only the next day has “Go day N”; later days can still be looked at. Turn it off to see “Go day N” on every day.</string>
+    <string name="settings_syn_day_by_day">days, multi-day, day by day, next day, done, stage</string>
+    <string name="whats_new_1304_day_by_day">Day by day: on a multi-day ride the Ride Display ends a day with one line, “Day 1 of 3 done”, and tomorrow’s time. In the Ride plan the finished days get a check and only the next day has “Go day N”; later days can still be looked at. A switch in Settings turns it off.</string>
 </resources>
