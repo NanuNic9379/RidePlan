@@ -106,7 +106,8 @@ object RideEvent {
         require(!shared.empty) { "Nothing to share: the ride is inside the private zones" }
         require(id.isNotBlank() && id.length <= 64) { "Bad ride id" }
         val ride = shared.ride
-        val link = RideLink.encode(ride, options)
+        // A published ride is public: nobody's nickname, sender or creator goes with it (#847).
+        val link = RideLink.encode(ride.copy(creator = null, receivedFrom = null), options)
         val tags = buildList {
             add(listOf("d", id))
             ride.name?.let(NostrDraft::clean)?.trim()?.take(MAX_TITLE)?.takeIf { it.isNotEmpty() }?.let { add(listOf("title", it)) }

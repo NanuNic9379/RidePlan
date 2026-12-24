@@ -29,6 +29,7 @@ import io.github.nanunic9379.rideplan.live.MemberCardPreview
 import io.github.nanunic9379.rideplan.live.RideGroupAttachedPreview
 import io.github.nanunic9379.rideplan.live.RideGroupOfferPreview
 import io.github.nanunic9379.rideplan.personal.GroupsSelectingPreview
+import io.github.nanunic9379.rideplan.personal.RidesSelectingPreview
 import io.github.nanunic9379.rideplan.personal.YouPrivacyPreview
 import io.github.nanunic9379.rideplan.ui.RidePlanTheme
 import org.junit.Rule
@@ -75,6 +76,7 @@ abstract class GroupsScreenshotCases {
 
     @Test fun groupsSelecting() = variants("groups-selecting") { GroupsSelectingPreview(dialog = false) }
     @Test fun groupsLeaveDialog() = variants("groups-leave-dialog", wholeScreen = true) { GroupsSelectingPreview(dialog = true) }
+    @Test fun ridesSelecting() = variants("rides-selecting") { RidesSelectingPreview() }
     @Test fun youPrivacy() = variants("you-privacy") { YouPrivacyPreview(sharing = false) }
     @Test fun youPrivacySharing() = variants("you-privacy-sharing") { YouPrivacyPreview(sharing = true) }
 

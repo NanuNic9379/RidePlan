@@ -100,12 +100,12 @@ class PrivateZoneExportMatrixTest {
             Out(gpxPoints(gpx), gpx)
         },
         ShareExit.GPX_ALL_RIDES_ZIP to { z ->
-            val all = RideExport.files(listOf(savedRide()), z) { "Ride" }.joinToString("\n") { it.second }
+            val all = RideExport.files(listOf(savedRide()), z, null) { "Ride" }.joinToString("\n") { it.second }
             Out(gpxPoints(all), all)
         },
         ShareExit.GPX_DAYS to { z ->
             val days = Stages.split(ride.copy(dayCap = DayCap(DayCap.Unit.KM, 3.0)))
-            val files = StageExport.files(ride, days, "Evening ride", z) { "Day $it" }
+            val files = StageExport.files(ride, days, "Evening ride", z, null) { "Day $it" }
             val all = files.joinToString("\n") { it.second }
             Out(gpxPoints(all), all)
         },

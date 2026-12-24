@@ -167,17 +167,17 @@ longer saved", and all of them are turned off with "Turned off in Settings" when
 
 ### Fuel left on the widget (#878)
 
-The Fuel preset starts with two slots, **Fuel left** (litres, a fill bar and the state "Reserve") and **Range left**
-(km, the cautious 85 % of the range, `FuelRange.USABLE`); both are also in the Custom picker. They come from one
+The Fuel preset starts with **Fuel left** (litres, a fill bar and the state "Reserve") and **Range left**
+(km, the cautious 85 % of the range, `FuelRange.USABLE`) and **Last refuel** (Today / Yesterday / N days ago / date, "–" when unknown; then the header no longer repeats the fill-up); all are also in the Custom picker. They come from one
 function, `FuelRange.tankLeft`, which the Garage, the widget summary and the Ride Display all call:
 litres after the last fill-up minus km since then divided by km per litre, clamped to 0..tank. The Ride Display
 counts down from the same km (`Bike.rangeStartKm`, `RangeLeft(startLeftKm)`), so the two always agree. A missing
 tank, consumption, fill-up, odometer, or the odometer from rides being off gives "–"; a consumption is never guessed.
 The bike keeps `litresAfterRefuel`, `previousRefuel` (for Undo), `reserveLitres` (default 15 % of the tank) and the
 switches `fuelEstimate`, `reserveOnWidget`, `reserveNotification`. Each widget has a **Fuel buttons** switch
-(`WidgetConfig.fuelButtons`): "Filled up" (a Glance `ActionCallback` that updates the profile with `durable = true`;
-Undo for 2 minutes replaces it) and, only in reserve, "Station". They take the bottom row (3 slots on 4x2 and taller,
-1 on 4x1 and 2x2) and never appear on 2x1. Partial fills and fixing the estimate are in the bike page only.
+(`WidgetConfig.fuelButtons`, on by default for the Fuel preset; `WidgetConfig.migrated()` moves saved version-1 Fuel widgets
+to the current default tiles when they still had an older default list, and turns the buttons on once): "Filled up" (a Glance `ActionCallback` that updates the profile with `durable = true`;
+Undo for 2 minutes replaces it) and, only in reserve, "Station". They take the bottom row (3 slots on 4x2, 1 on 4x1 and 2x2; on 4x3 and taller their own row, never a tile row; tiles that need a planned ride give way to the next ones) and never appear on 2x1. Partial fills and fixing the estimate are in the bike page only.
 "Station" sends the internal action `FUEL_STATION` (no position); the app reads the position, searches within
 min(15 km, 80 % of the range left), at least 5 km (`FuelNearby`), and takes the cheapest station with a usable price
 (the age rule of `FuelPlanner.candidates`: older than 14 days is ignored), preferring a closer one when the saving is

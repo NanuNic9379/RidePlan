@@ -477,7 +477,7 @@ class PersonalAreaTest {
             ride("c", 10.0, name = "stelvio"),
             ride("d", 10.0, name = null),
         )
-        val files = RideExport.files(rides, emptyList()) { "Ride ${it.id}" }
+        val files = RideExport.files(rides, emptyList(), null) { "Ride ${it.id}" }
         assertEquals(listOf("Stelvio.gpx", "Stelvio (2).gpx", "stelvio (3).gpx", "Ride d.gpx"), files.map { it.first })
         assertTrue(files.all { it.second.startsWith("<?xml") })
         assertTrue(files.none { "SECRET" in it.second })

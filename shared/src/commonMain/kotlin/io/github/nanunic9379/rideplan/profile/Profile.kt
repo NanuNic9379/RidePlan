@@ -7,8 +7,11 @@ import io.github.nanunic9379.rideplan.ride.LatLon
 import io.github.nanunic9379.rideplan.ride.PrivateZone
 import io.github.nanunic9379.rideplan.ride.Ride
 import io.github.nanunic9379.rideplan.ride.RideLink
+import io.github.nanunic9379.rideplan.ride.OldRoute
 import io.github.nanunic9379.rideplan.ride.RideUpdate
 import io.github.nanunic9379.rideplan.ride.RideVersion
+import io.github.nanunic9379.rideplan.ride.RiderRef
+import io.github.nanunic9379.rideplan.ride.ShareIdentity
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ride.Variant
@@ -123,6 +126,8 @@ data class SavedRide(
     val riddenNotes: Map<Long, String> = emptyMap(),
     /** Daily cap of a multi-day trip (#12), see [SavedDayCap]. */
     val dayCap: SavedDayCap? = null,
+    /** Days of the multi-day trip reached so far, from the first (#821); 0 = none. Changing the route starts over. */
+    val daysDone: Int = 0,
     /** Version of the ride (#11); null for rides saved before versions existed. */
     val version: RideVersion? = null,
     /** A newer version replaced this ride (#11): shown until you dismiss it. */
@@ -178,7 +183,22 @@ data class SavedRide(
     val endPlace: String? = null,
     /** Short or long options of a stretch of the ride (#88); empty for rides saved before them. */
     val variants: List<SavedVariant> = emptyList(),
+    /**
+     * The sender's route of a ride received without a road yet (#105, #850): until the ride is routed
+     * [km] is the sender's, and the check value waits to be compared. Cleared when the ride is saved again.
+     */
+    val sentRoute: SavedSentRoute? = null,
+    /** Who made the ride and who sent it last (#847), see [Ride.creator]; null = not known or this rider. */
+    val creator: RiderRef? = null,
+    val receivedFrom: RiderRef? = null,
+    /** Made on this phone, even after a newer version came back from somebody else (#847). */
+    val madeHere: Boolean = false,
+    /** When the ride first came to this phone (#845); [savedAt] moves on every edit. Null for rides saved before: then [savedAt]. */
+    val createdAt: Long? = null,
 ) {
+    /** Made on this phone, see [Ride.isOwn]. */
+    val isOwn: Boolean get() = madeHere || (source == Ride.Source.PLANNED.name && creator == null && receivedFrom == null)
+
     /** "Bari → Matera", the one town when both ends are in it, or null when none is known (#612). */
     val placesLabel: String? get() = when {
         startPlace == null && endPlace == null -> null
@@ -187,6 +207,9 @@ data class SavedRide(
         else -> "$startPlace → $endPlace"
     }
     val lastOpened: Long get() = openedAt ?: savedAt
+
+    /** The day the ride was first added, for the "Added" filter and sort. */
+    val created: Long get() = createdAt ?: savedAt
 
     /**
      * A copy to edit later (#632): same stops, road, options, bike, days and notes, under a new
@@ -198,6 +221,7 @@ data class SavedRide(
         id = id,
         name = name,
         savedAt = now,
+        createdAt = now,
         openedAt = null,
         ridden = emptyList(),
         riddenWith = emptyMap(),
@@ -210,6 +234,7 @@ data class SavedRide(
         version = null,
         update = null,
         forecast = null,
+        daysDone = 0,
     )
     val lastRidden: Long? get() = ridden.maxOrNull()
 
@@ -229,6 +254,9 @@ data class SavedRide(
      * Every point of the ride, for drawing its shape: the track, else the calculated road, and
      * only without both the stops joined by straight lines.
      */
+    /** True when [shape] is a real road or track and not the stops joined by straight lines. */
+    val hasRoadShape: Boolean get() = track.size >= 4 || routeShape != null
+
     val shape: List<LatLon>
         get() = when {
             track.size >= 4 -> track.chunked(2).filter { it.size == 2 }.map { LatLon(it[0], it[1]) }
@@ -248,6 +276,9 @@ data class SavedRide(
         date = date,
         avoid = avoid.mapNotNull(SavedAvoid::toAvoidedRoad),
         variants = Variant.sanitize(variants.map(SavedVariant::toVariant), stops.size),
+        sent = sentRoute?.let { s ->
+            Ride.Sent(RideLink.SenderRoute(s.km, s.dataId, s.noMotorways), stops.map { it.toStop() }.map { it.point to it.kind }, options?.let(RideLink::parseOptions))
+        }, creator = creator, receivedFrom = receivedFrom, madeHere = isOwn,
     )
 
     companion object {
@@ -255,6 +286,7 @@ data class SavedRide(
             id = id,
             name = ride.name,
             savedAt = now,
+            createdAt = now,
             km = ride.lengthKm,
             seconds = ride.route?.seconds?.toLong(),
             source = ride.source.name,
@@ -275,6 +307,9 @@ data class SavedRide(
             date = ride.date,
             avoid = ride.avoid.map(SavedAvoid::of),
             variants = Variant.sanitize(ride.variants, ride.stops.size).map(SavedVariant::of),
+            creator = ride.creator,
+            receivedFrom = ride.receivedFrom,
+            madeHere = ride.isOwn,
         )
     }
 
@@ -388,6 +423,10 @@ data class ProfileData(
      * The bike a ride is for (#102): the one chosen for it while it is in the garage, else the
      * default bike. Its rules route the ride, its range checks fuel, its outings are marked with it.
      */
+    /** The rider as the rides they send show them (#847): the profile nickname, the Nostr key if there is one, and the switch. */
+    fun shareIdentity(pubkey: String?, storedKey: String? = null): ShareIdentity =
+        ShareIdentity(RiderRef.of(profile.name, pubkey), settings.shareNickname, storedKey)
+
     fun bikeFor(ride: Ride?): Bike? = bikeById(ride?.bikeId) ?: defaultBike
 
     /** [bikeFor] for a ride of the list. */
@@ -402,7 +441,7 @@ data class ProfileData(
     fun save(ride: Ride, id: String?, now: Long): Pair<ProfileData, String> {
         val old = rides.firstOrNull { it.id == id }
         // The same ride is already here (a link or GPX of a ride you have, #11): update it, no copy.
-        if (old == null) sameRide(ride)?.let { return adopt(it, ride, now) }
+        if (old == null) sameRide(ride)?.let { return adopt(it, ride, now, "") }
         val newId = old?.id ?: newId()
         val fresh = SavedRide.from(ride, newId, now, old?.ridden.orEmpty())
         // An older version shown on the map must not overwrite the newer one you already have.
@@ -411,25 +450,40 @@ data class ProfileData(
             favourite = old.favourite,
             notes = old.notes,
             openedAt = old.openedAt,
+            createdAt = old.created,
             received = old.received,
             riddenWith = old.riddenWith,
             riddenNotes = old.riddenNotes,
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
+            daysDone = if (fresh.sameRouteAs(old)) old.daysDone else 0,
             version = nextVersion(old, fresh, ride.version, now),
-            update = old.update,
+            // The road of a received update is only known once it is routed here: then the km are too.
+            update = old.update?.let { u -> if (u.newKm == null && fresh.hasRoadShape && fresh.km > 0) u.copy(newKm = fresh.km) else u },
             // The forecast knows which day and times it was asked for: a stale one is never shown.
             forecast = old.forecast,
+            // The ride keeps who made it and who sent it, even when what is saved came from a plain copy.
+            creator = fresh.creator ?: old.creator,
+            receivedFrom = fresh.receivedFrom ?: old.receivedFrom,
+            madeHere = old.madeHere || fresh.madeHere,
         ).keepingShapeOf(old)
         return copy(rides = listOf(saved) + rides.filter { it.id != newId }) to newId
     }
 
     /** A ride received by link (#48): saved at once, but in "Received" until you keep it. */
-    fun receive(ride: Ride, now: Long): Pair<ProfileData, String> {
+    fun receive(ride: Ride, now: Long, by: String = ""): Pair<ProfileData, String> {
         val existing = sameRide(ride)
-        if (existing != null) return adopt(existing, ride, now)
+        if (existing != null) return adopt(existing, ride, now, by)
         val (data, id) = save(ride, null, now)
-        return data.change(id) { it.copy(received = Received(now)) } to id
+        // No road yet: the list shows the sender's km, and the check value waits for the first routing.
+        val sent = ride.sent?.takeIf { ride.route == null && ride.needsRoute }
+        return data.change(id) {
+            it.copy(
+                received = Received(now),
+                sentRoute = sent?.let { s -> SavedSentRoute(s.route.km, s.route.dataId, s.route.noMotorways) },
+                km = sent?.route?.km ?: it.km,
+            )
+        } to id
     }
 
     /** The saved ride that is the same ride as [ride] (same [RideVersion.rideId]), if any. */
@@ -440,26 +494,46 @@ data class ProfileData(
      * leaves an [RideUpdate] note; what only lives here (notes, outings, favourite) stays.
      * The same or an older version changes nothing.
      */
-    private fun adopt(old: SavedRide, ride: Ride, now: Long): Pair<ProfileData, String> {
+    private fun adopt(old: SavedRide, ride: Ride, now: Long, by: String): Pair<ProfileData, String> {
         val incoming = ride.version ?: return this to old.id
         if (!incoming.isNewerThan(old.version)) return this to old.id
-        val saved = SavedRide.from(ride, old.id, now, old.ridden).copy(
+        val fresh = SavedRide.from(ride, old.id, now, old.ridden)
+        val diff = RideUpdate.between(old.toRide(), ride, now, by)
+        // A routed ride arrives as stops only: its new road is not known yet, so then the stops decide
+        // (a time-only update keeps no old road) and the road is compared once routed.
+        val oldShape = if (fresh.hasRoadShape) {
+            OldRoute.keep(old.hasRoadShape, old.shape, fresh.shape)
+        } else {
+            OldRoute.keep(old.hasRoadShape && diff.routeChanged, old.shape, emptyList())
+        }
+        val saved = fresh.copy(
             name = ride.name ?: old.name,
             favourite = old.favourite,
             notes = old.notes,
             openedAt = old.openedAt,
+            createdAt = old.created,
             received = old.received,
             riddenWith = old.riddenWith,
             riddenNotes = old.riddenNotes,
             riddenBikeIds = old.riddenBikeIds,
             riddenSurface = old.riddenSurface,
             version = incoming,
-            update = RideUpdate.between(old.toRide(), ride, now),
+            daysDone = if (SavedRide.from(ride, old.id, now).sameRouteAs(old)) old.daysDone else 0,
+            update = diff.copy(
+                oldShape = oldShape,
+                oldKm = old.km.takeIf { old.hasRoadShape && it > 0 },
+                newKm = fresh.km.takeIf { fresh.hasRoadShape && it > 0 },
+            ),
             // A newer version from a link carries no bike: the rider's choice stays.
             bikeId = ride.bikeId ?: old.bikeId,
             // A link from an older app carries no day: the one already here stays.
             date = ride.date ?: old.date,
             forecast = old.forecast,
+            // Who made it never changes; who sent this version replaces the previous sender.
+            // A ride made here stays made here, whoever sent the newer version.
+            creator = if (old.madeHere || old.isOwn) old.creator else ride.creator ?: old.creator,
+            receivedFrom = ride.receivedFrom,
+            madeHere = old.isOwn,
         )
         return copy(rides = listOf(saved) + rides.filter { it.id != old.id }) to old.id
     }
@@ -516,6 +590,39 @@ data class ProfileData(
         if (fresh.sameRouteAs(r)) r else fresh.copy(version = nextVersion(r, fresh, null, now))
     }
 
+    /**
+     * Takes the shorter variant [variantId] of ride [id] (#768): its stops replace the stretch it
+     * skips. The road is rebuilt from the stops, so the calculated shape goes; the kilometres,
+     * riding time and leg times are the estimates the offer showed ([ShorterVariant.result], timed
+     * at the same [Basis], so the sheet reads the same arrival). A ride with a recorded or imported
+     * track is left alone: its road cannot be rebuilt from the stops. A new version for the group (#11).
+     */
+    fun takeShorterVariant(id: String, variantId: String, now: Long): ProfileData = change(id) { r ->
+        if (r.track.isNotEmpty()) return@change r
+        val v = r.variants.firstOrNull { it.id == variantId }?.toVariant() ?: return@change r
+        val basis = io.github.nanunic9379.rideplan.ride.ShorterVariant.Basis(r.km, r.seconds?.toDouble(), r.legSeconds)
+        val taken = io.github.nanunic9379.rideplan.ride.ShorterVariant.result(r.toRide(), v, basis) ?: return@change r
+        val fresh = r.copy(
+            stops = taken.stops.map(SavedStop::of), variants = taken.variants.map(SavedVariant::of), km = taken.km,
+            seconds = taken.seconds?.let { kotlin.math.round(it).toLong() }, legSeconds = taken.legSeconds?.map { kotlin.math.round(it) },
+            routeShape = null, tollKm = null, unpavedKm = null, forecast = null,
+        )
+        fresh.copy(version = nextVersion(r, fresh, null, now))
+    }
+
+    /**
+     * Undo of [takeShorterVariant]: the stops, variants and road of [before] go back onto the ride
+     * as it is now, as an ordinary edit with its own new version, so a group does not take it for an
+     * old one and what changed elsewhere in the ride (notes, outings, day) stays.
+     */
+    fun undoShorterVariant(before: SavedRide, now: Long): ProfileData = change(before.id) { r ->
+        val fresh = r.copy(
+            stops = before.stops, variants = before.variants, km = before.km, seconds = before.seconds, legSeconds = before.legSeconds,
+            track = before.track, routeShape = before.routeShape, tollKm = before.tollKm, unpavedKm = before.unpavedKm, forecast = before.forecast,
+        )
+        if (fresh == r) r else fresh.copy(version = nextVersion(r, fresh, null, now))
+    }
+
     /** The day the rider plans to ride [id] (#167); a new day is a new version for the group (#79). */
     fun setRideDate(id: String, day: Int?, now: Long): ProfileData = change(id) { r ->
         val fresh = r.copy(date = day)
@@ -534,6 +641,9 @@ data class ProfileData(
 
     /** The "updated from vN to vM" note was read. */
     fun dismissUpdate(id: String): ProfileData = change(id) { it.copy(update = null) }
+
+    /** Takes the grey old road off the map (#159): "Hide old route" or closing the banner; the card stays. */
+    fun hideOldRoute(id: String): ProfileData = change(id) { s -> s.copy(update = s.update?.copy(oldShape = null, mapDismissed = true)) }
 
     /** Keeps a received ride among your own. */
     fun keep(id: String): ProfileData = change(id) { it.copy(received = null) }
@@ -566,6 +676,11 @@ data class ProfileData(
     fun setOutingSurface(id: String, day: Long, surface: RoadSurface?): ProfileData = change(id) { r ->
         if (day !in r.ridden) r
         else r.copy(riddenSurface = if (surface == null) r.riddenSurface - day else r.riddenSurface + (day to surface.name))
+    }
+
+    /** The days done of a multi-day trip after arriving at the end of [day] of [days] (#821), see [io.github.nanunic9379.rideplan.ride.DayProgress]. */
+    fun markDayDone(id: String, day: Int, days: Int): ProfileData = change(id) {
+        it.copy(daysDone = io.github.nanunic9379.rideplan.ride.DayProgress.afterArrival(it.daysDone, day, days))
     }
 
     /** Removes the last marked outing, for those who tapped by mistake. */
@@ -608,6 +723,19 @@ data class ProfileData(
     fun duplicate(id: String, copyName: String, now: Long, newId: String = newId()): Pair<ProfileData, String>? {
         val original = rides.firstOrNull { it.id == id } ?: return null
         return copy(rides = listOf(original.duplicate(newId, copyName, now)) + rides) to newId
+    }
+
+    /**
+     * Adds a copy of every ride of [ids] in one step (#849), each named by [copyName] and made like
+     * [duplicate]. The copies go on top in the order of the list, so the first one is the copy of the
+     * first picked ride; their ids come back in that order. Null if none of [ids] exists. Undo is
+     * [deleteRides] of the returned ids: copies have no recorded tracks.
+     */
+    fun duplicateRides(ids: Set<String>, copyName: (SavedRide) -> String, now: Long, newId: () -> String = { Companion.newId() }): Pair<ProfileData, List<String>>? {
+        val originals = rides.filter { it.id in ids }
+        if (originals.isEmpty()) return null
+        val copies = originals.map { it.duplicate(newId(), copyName(it), now) }
+        return copy(rides = copies + rides) to copies.map { it.id }
     }
 
     fun rename(id: String, name: String): ProfileData = change(id) { it.copy(name = name.trim().ifEmpty { null }) }
@@ -725,6 +853,7 @@ data class ProfileData(
             val newest = if (old == null || r.savedAt > old.savedAt) r else old
             val older = if (newest === r) old else r
             merged[r.id] = newest.copy(
+                createdAt = minOf(r.created, old?.created ?: r.created),
                 ridden = (old?.ridden.orEmpty() + r.ridden).distinct().sorted(),
                 riddenWith = r.riddenWith + old?.riddenWith.orEmpty(),
                 riddenNotes = r.riddenNotes + old?.riddenNotes.orEmpty(),
@@ -818,6 +947,9 @@ data class Stats(
  * Daily cap of a multi-day trip (#12). [unit] is the name of [DayCap.Unit], so the file stays
  * readable; an unknown unit (from a newer version) is ignored.
  */
+@Serializable
+data class SavedSentRoute(val km: Double, val dataId: String? = null, val noMotorways: Boolean = false)
+
 @Serializable
 data class SavedDayCap(val unit: String, val value: Double) {
     fun toDayCap(): DayCap? = DayCap.Unit.entries.firstOrNull { it.name == unit }?.let { DayCap(it, value) }?.takeIf { it.valid }

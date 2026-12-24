@@ -279,6 +279,8 @@ enum class OutingSection { FIGURES, LEAN, CURVES, COMPARE, QUALITY }
 /** State of the ride on screen. The platform (file, link) changes it and [App] reads it. */
 @Stable
 class RideScreenState {
+    /** The Rides list needed scrolling when last measured with nothing narrowing it (#845): the magnifier shows. */
+    var listOverflows by mutableStateOf(false)
     var ride by mutableStateOf<Ride?>(null)
     var busy by mutableStateOf(false)
     /** Last error; [ImportStatus] picks the translated text. */
@@ -331,6 +333,8 @@ class RideScreenState {
 
     /** "Go day N" of the Ride plan: navigation rides only that day's slice of the ride; null = the whole ride. */
     var navDay by mutableStateOf<Int?>(null)
+    /** The day of the Ride plan the rider looks at on the map (#821); null = the whole ride. */
+    var focusDay by mutableStateOf<Int?>(null)
     /**
      * What the Ride plan knew about the days of the ride on screen (#829), for "Go day N" in navigation: the towns the
      * day ends were named for ([io.github.nanunic9379.rideplan.ride.DayTowns]) and the rider's pace. Set by the map
@@ -391,6 +395,9 @@ class RideScreenState {
 
     /** An invite to a group without a ride was opened or scanned (#835): the card asks whether to join. */
     var groupJoin by mutableStateOf<GroupLink.Invite?>(null)
+
+    /** Several rides arrived in one link or file (#850): the dialog lists them and imports the ticked ones. */
+    var bundleIn by mutableStateOf<RideBundle.Received?>(null)
     /**
      * A new ride being planned on the map (#33). [ride] is then the draft's ride, routed after
      * every change, and is not saved until "Done".
@@ -608,6 +615,7 @@ class ImportActions(
 )
 
 private val RouteColor = Brand.Orange
+internal val OldRouteGrey = Color(0xFF9CA3AF)
 private val RouteCasing = Color(0xFF7A3300)
 private val StopFill = Color(0xFFFFFFFF)
 private val StopStroke = Brand.Ink
@@ -617,9 +625,14 @@ private val StopStroke = Brand.Ink
  * being calculated (or cannot be) the stops are shown alone, never joined by straight lines.
  */
 @Composable
-fun RideLayers(ride: Ride) {
+fun RideLayers(ride: Ride, oldRoute: List<LatLon> = emptyList()) {
     // The other route choices, drawn quietly under the chosen one (#300).
     // Built once per track, not on every recomposition: for a long ride the JSON is megabytes (#173).
+    // The road before an update, grey under everything else (#159).
+    val oldJson = remember(oldRoute) { if (oldRoute.size >= 2) lineJson(oldRoute) else EMPTY_FEATURES }
+    val old = rememberGeoJsonSource(GeoJsonData.JsonString(oldJson))
+    LineLayer(id = "ride-old-casing", source = old, color = const(Color.White), width = const(6.dp))
+    LineLayer(id = "ride-old", source = old, color = const(OldRouteGrey), width = const(4.dp))
     val othersJson = remember(ride.routeAlternatives) { alternativesJson(ride) }
     val others = rememberGeoJsonSource(GeoJsonData.JsonString(othersJson))
     LineLayer(id = "ride-alt-casing", source = others, color = const(Color.White), width = const(6.dp))
@@ -771,6 +784,8 @@ fun RideSheet(
     groups: RideGroups? = null,
     /** The rider's name in a group they create: the profile name. */
     nickname: String = "",
+    /** The nickname and key that go with a shared ride (#847); null = none. */
+    identity: ShareIdentity? = null,
     /** Show the estimated toll cost (#404); [onTollEstimate] null = no switch on the sheet. */
     tollEstimate: Boolean = true,
     onTollEstimate: ((Boolean) -> Unit)? = null,
@@ -813,7 +828,7 @@ fun RideSheet(
     RideSheetPages(
         RideSheetEnv(
             state, ride, title, busy, routeActions, bike, bikes, know, fuelCost, tollEstimate, onTollEstimate, tollRates,
-            title, actions?.shareFiles, saved, zones,
+            title, actions?.shareFiles, saved, zones, identity,
         ),
     )
     val sheetLabel = stringResource(Res.string.ride_sheet_label)
@@ -882,8 +897,10 @@ fun RideSheet(
                         canRideTogether = groups != null && savedId != null,
                         inGroup = savedId != null && groups?.groupFor(savedId) != null,
                         gpxMode = gpxMode,
-                    ) { out, asLink, together, mode ->
+                        identity = identity,
+                    ) { shown, asLink, together, mode ->
                         asking = false
+                        val out = shown.stampedFor(identity)
                         if (asLink) qr = RideLink.encode(out, ride.ownOptions ?: state.options, groupKeyToShare(groups, savedId, together, nickname, title))
                         else { onGpxMode(mode); share(out, title, mode) }
                     }
@@ -1058,6 +1075,8 @@ internal fun ShareDialog(
     inGroup: Boolean = false,
     /** The GPX content chosen last time (#93). */
     gpxMode: GpxMode = GpxMode.BOTH,
+    /** The nickname that goes with the ride (#847), told before anything leaves; null = nothing to say. */
+    identity: ShareIdentity? = null,
     onShare: (out: Ride, asLink: Boolean, together: Boolean, mode: GpxMode) -> Unit,
 ) {
     var trim by remember { mutableStateOf(true) }
@@ -1077,6 +1096,7 @@ internal fun ShareDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.share_privacy_note), style = MaterialTheme.typography.bodyMedium)
                 HideZonesOption(zones, hideZones) { hideZones = it }
+                identity?.let { NicknameNote(it) }
                 ShareOption(stringResource(Res.string.share_trim_ends), trim) { trim = it }
                 if (canRideTogether) RideTogetherOption(together) { together = it }
                 SharePreviewText(preview)

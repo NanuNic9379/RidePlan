@@ -50,9 +50,25 @@ class StringsTest {
             for (key in listOf(
                 "tour_reopen_hint", "tour_progress", "tour_next", "tour_back", "tour_skip", "tour_done", "tour_open",
                 "tour_show_more", "tour_chapter_pick", "tour_chapter_basics", "tour_chapter_more",
+                "tour_functions_row", "tour_functions_expanded", "tour_functions_collapsed",
             )) {
                 assertTrue(!tr[key].isNullOrBlank(), "Missing $key in ${folder.name}")
             }
+            // The function list of each step (#885): every string exists, is "Function|Where" and none is left over.
+            val expected = mutableSetOf<String>()
+            for (step in io.github.nanunic9379.rideplan.personal.TourStep.entries) {
+                val count = io.github.nanunic9379.rideplan.personal.TourFunctions.of(step).size
+                for (n in 1..count) {
+                    val key = "tour_fn_${step.key}_$n"
+                    expected += key
+                    val text = tr[key]
+                    assertTrue(!text.isNullOrBlank(), "Missing $key in ${folder.name}")
+                    assertEquals(1, text.count { it == '|' }, "$key in ${folder.name} must be \"Function|Where\": $text")
+                    assertTrue(text.substringBefore('|').isNotBlank() && text.substringAfter('|').isNotBlank(), "$key in ${folder.name} has an empty side")
+                }
+            }
+            val leftover = tr.keys.filter { it.startsWith("tour_fn_") } - expected
+            assertTrue(leftover.isEmpty(), "Unused function strings in ${folder.name}: $leftover")
             // Only the steps of the tour: no strings left from removed steps.
             val steps = io.github.nanunic9379.rideplan.personal.TourStep.entries.map { it.key }.toSet()
             val stale = tr.keys.filter { it.matches(Regex("tour_.+_(title|text)")) && it.removePrefix("tour_").substringBeforeLast('_') !in steps + "offer" }

@@ -13,6 +13,27 @@ or policy changes.
 - For app changes, test the affected flow on the Android emulator; use a real phone for release
   candidate field testing. Record the steps and results in the pull request.
 
+## Screenshot tests
+
+Goldens live in `androidApp/src/test/screenshots/`. Do not use `recordRoborazziGithubDebug` to add
+or update a screenshot: it re-encodes every golden, so the PNG bytes of about 70 unchanged screens
+change (the pixels are identical, only the compressed bytes differ) and the diff is full of noise.
+
+Use the verify-then-record task instead. It writes only the goldens that are new or really differ:
+
+```
+./gradlew :androidApp:verifyAndRecordRoborazziGithubDebug
+```
+
+To record one test class (faster), add the standard Gradle filter:
+
+```
+./gradlew :androidApp:verifyAndRecordRoborazziGithubDebug --tests "*EnglishDayDoneScreenshotTest"
+```
+
+Afterwards `git status` must list only the screenshots you meant to change. Then run
+`./gradlew :androidApp:verifyRoborazziGithubDebug` to confirm.
+
 ## Build and publish road data
 
 Road data has two workflows and two release paths:

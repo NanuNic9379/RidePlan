@@ -80,6 +80,7 @@ import io.github.nanunic9379.rideplan.resources.update_ok
 import io.github.nanunic9379.rideplan.resources.update_removed
 import io.github.nanunic9379.rideplan.resources.update_snack
 import io.github.nanunic9379.rideplan.resources.update_replanned
+import io.github.nanunic9379.rideplan.resources.old_route_distance
 import io.github.nanunic9379.rideplan.resources.update_title
 import io.github.nanunic9379.rideplan.resources.update_unnamed
 import io.github.nanunic9379.rideplan.resources.version_note_add
@@ -120,6 +121,12 @@ fun RideUpdateCard(store: ProfileStore, saved: SavedRide) {
             content = MaterialTheme.colorScheme.onSecondaryContainer,
             title = stringResource(Res.string.update_title, update.from, update.to),
         )
+        io.github.nanunic9379.rideplan.ride.OldRoute.distanceChange(update)?.let { (new, old) ->
+            Text(
+                stringResource(Res.string.old_route_distance, distanceText(new), distanceText(old)),
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
         TextButton(onClick = { store.update { it.dismissUpdate(saved.id) } }, modifier = Modifier.heightIn(min = Touch.Min)) {
             Text(stringResource(Res.string.update_ok))
         }
@@ -150,6 +157,8 @@ fun RideSheetSection(
     saved: SavedRide,
     shareText: ((String) -> Unit)?,
     fetchWeather: (suspend (String) -> String)? = null,
+    /** Called after the stops of the ride were replaced or restored (#768): the map shows the ride again. */
+    onStopsReplaced: () -> Unit = {},
 ) {
     val ride = remember(saved) { saved.toRide() }
     val pace = remember(store.data.rides, store.data.tracks, store.data.settings.riderPace) {
@@ -210,14 +219,22 @@ fun RideSheetSection(
     val weather = fetchWeather.takeIf { store.data.settings.weatherForecast }
     val weatherPlan = if (weather != null) rememberWeatherPlan(saved, ride, table, now, store.data.privateZones) else null
     val fetchState = remember(saved.id) { WeatherFetchState() }
-    val warnings = rememberSheetWarnings(store, saved, ride, table, weatherPlan, fetchState, fetchWeather != null, now)
+    val warnings = rememberSheetWarnings(store, saved, ride, table, weatherPlan, fetchState, fetchWeather != null, now, pace)
     var fixDay by remember(saved.id) { mutableStateOf<Int?>(null) }
     var alongDay by remember(saved.id) { mutableStateOf<Int?>(null) }
     var moved by remember(saved.id) { mutableStateOf<Pair<List<Int>, Int>?>(null) }
+    var tookShorter by remember(saved.id) { mutableStateOf<Pair<SavedRide, Double>?>(null) }
     moved?.let { (indices, minutes) ->
         TimesMovedLine(-minutes) {
             store.update { it.shiftStopTimes(saved.id, indices, -minutes, store.time()) }
             moved = null
+        }
+    }
+    tookShorter?.let { (before, km) ->
+        ShorterTakenLine(km) {
+            store.update { it.undoShorterVariant(before, store.time()) }
+            tookShorter = null
+            onStopsReplaced()
         }
     }
     SheetWarningsCard(
@@ -236,6 +253,13 @@ fun RideSheetSection(
         FixSheet(warnings, day, onLeaveEarlier = { minutes, indices ->
             store.update { it.shiftStopTimes(saved.id, indices, minutes, store.time()) }
             moved = indices to minutes
+            tookShorter = null
+        }, onShorter = { offer ->
+            val before = saved
+            store.update { it.takeShorterVariant(saved.id, offer.variant.id, store.time()) }
+            tookShorter = before to offer.newKm
+            moved = null
+            onStopsReplaced()
         }, onDismiss = { fixDay = null })
     }
     alongDay?.let { day ->

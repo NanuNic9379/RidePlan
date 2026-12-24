@@ -29,7 +29,9 @@ import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.resources.Res
 import io.github.nanunic9379.rideplan.resources.close
 import io.github.nanunic9379.rideplan.resources.layers_fuel
+import io.github.nanunic9379.rideplan.resources.layers_ask_location
 import io.github.nanunic9379.rideplan.resources.layers_offline_notice
+import io.github.nanunic9379.rideplan.resources.layers_photo_hint
 import io.github.nanunic9379.rideplan.resources.layers_title
 import io.github.nanunic9379.rideplan.resources.layers_viewpoints
 import io.github.nanunic9379.rideplan.resources.layers_lez
@@ -124,8 +126,14 @@ fun MapLayersSheet(
                     io.github.nanunic9379.rideplan.ride.ZtlLegend(showLez = settings.lezOnMap)
                 }
             }
+            SwitchRow(AppIcons.PhotoSpotMarker, stringResource(Res.string.layers_photo_hint), null, settings.photoLayerHint, preserveIconColors = true) { v ->
+                onSettings { it.copy(photoLayerHint = v) }
+            }
             SwitchRow(AppIcons.Wifi, stringResource(Res.string.layers_offline_notice), null, settings.offlineMapNotice) { v ->
                 onSettings { it.copy(offlineMapNotice = v) }
+            }
+            SwitchRow(AppIcons.MyLocation, stringResource(Res.string.layers_ask_location), null, settings.askToTurnOnLocation) { v ->
+                onSettings { it.copy(askToTurnOnLocation = v) }
             }
             SwitchRow(AppIcons.Landscape, stringResource(Res.string.offroad_toggle), null, offroad, onChange = onOffroad)
             if (offroad) {

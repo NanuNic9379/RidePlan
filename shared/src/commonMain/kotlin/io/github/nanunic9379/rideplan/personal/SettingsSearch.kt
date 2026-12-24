@@ -3,6 +3,9 @@ package io.github.nanunic9379.rideplan.personal
 import io.github.nanunic9379.rideplan.profile.AppSettings
 import io.github.nanunic9379.rideplan.profile.showRidingTrends
 import io.github.nanunic9379.rideplan.resources.rider_pace_switch
+import io.github.nanunic9379.rideplan.resources.day_by_day_switch
+import io.github.nanunic9379.rideplan.resources.day_by_day_help
+import io.github.nanunic9379.rideplan.resources.settings_syn_day_by_day
 import io.github.nanunic9379.rideplan.resources.rider_pace_help
 import io.github.nanunic9379.rideplan.resources.settings_syn_rider_pace
 import io.github.nanunic9379.rideplan.resources.Res
@@ -60,6 +63,9 @@ import io.github.nanunic9379.rideplan.resources.pip_title
 import io.github.nanunic9379.rideplan.resources.place_details_online_help
 import io.github.nanunic9379.rideplan.resources.place_online_switch
 import io.github.nanunic9379.rideplan.resources.settings_syn_place_details
+import io.github.nanunic9379.rideplan.resources.share_many_help
+import io.github.nanunic9379.rideplan.resources.share_many_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_share_many
 import io.github.nanunic9379.rideplan.resources.external_links_help
 import io.github.nanunic9379.rideplan.resources.external_links_switch
 import io.github.nanunic9379.rideplan.resources.settings_syn_external_links
@@ -89,7 +95,12 @@ import io.github.nanunic9379.rideplan.resources.opening_animation_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_opening_animation
 import io.github.nanunic9379.rideplan.resources.report_settings_note
 import io.github.nanunic9379.rideplan.resources.report_settings_title
+import io.github.nanunic9379.rideplan.resources.old_route_help
+import io.github.nanunic9379.rideplan.resources.old_route_switch
 import io.github.nanunic9379.rideplan.resources.route_diff_help
+import io.github.nanunic9379.rideplan.resources.rides_filters_switch
+import io.github.nanunic9379.rideplan.resources.rides_filters_help
+import io.github.nanunic9379.rideplan.resources.settings_syn_rides_filters
 import io.github.nanunic9379.rideplan.resources.route_diff_switch
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_data
 import io.github.nanunic9379.rideplan.resources.settings_syn_auto_recenter
@@ -112,6 +123,9 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_photo_spots
 import io.github.nanunic9379.rideplan.resources.settings_syn_pip
 import io.github.nanunic9379.rideplan.resources.settings_syn_room_share
 import io.github.nanunic9379.rideplan.resources.settings_syn_launcher_shortcuts
+import io.github.nanunic9379.rideplan.resources.settings_syn_share_nickname
+import io.github.nanunic9379.rideplan.resources.share_nickname_text
+import io.github.nanunic9379.rideplan.resources.share_nickname_title
 import io.github.nanunic9379.rideplan.resources.launcher_shortcuts_text
 import io.github.nanunic9379.rideplan.resources.launcher_shortcuts_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_widget_hide
@@ -128,6 +142,7 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_ride_display
 import io.github.nanunic9379.rideplan.resources.ride_display_note
 import io.github.nanunic9379.rideplan.resources.ride_display_title
 import io.github.nanunic9379.rideplan.resources.settings_syn_report
+import io.github.nanunic9379.rideplan.resources.settings_syn_old_route
 import io.github.nanunic9379.rideplan.resources.settings_syn_route_diff
 import io.github.nanunic9379.rideplan.resources.settings_syn_sheet_roads
 import io.github.nanunic9379.rideplan.resources.settings_syn_sunset
@@ -141,6 +156,9 @@ import io.github.nanunic9379.rideplan.resources.settings_syn_weather
 import io.github.nanunic9379.rideplan.resources.settings_syn_wifi_only
 import io.github.nanunic9379.rideplan.resources.sheet_roads_help
 import io.github.nanunic9379.rideplan.resources.sheet_roads_switch
+import io.github.nanunic9379.rideplan.resources.shorter_variant_help
+import io.github.nanunic9379.rideplan.resources.shorter_variant_switch
+import io.github.nanunic9379.rideplan.resources.settings_syn_shorter_variant
 import io.github.nanunic9379.rideplan.resources.sunset_help
 import io.github.nanunic9379.rideplan.resources.sunset_switch
 import io.github.nanunic9379.rideplan.resources.theme_note
@@ -295,6 +313,10 @@ object SettingEntries {
         "external_links", SettingsSection.PLANNING, Res.string.external_links_switch, Res.string.external_links_help, Res.string.settings_syn_external_links,
         toggle = switchOf({ it.openExternalLinks }) { copy(openExternalLinks = it) },
     )
+    val ShareMany = SettingEntry(
+        "share_many", SettingsSection.PLANNING, Res.string.share_many_switch, Res.string.share_many_help, Res.string.settings_syn_share_many,
+        toggle = switchOf({ it.shareMany }) { copy(shareMany = it) },
+    )
     val Weather = SettingEntry(
         "weather", SettingsSection.PLANNING, Res.string.weather_switch, Res.string.weather_help, Res.string.settings_syn_weather,
         toggle = switchOf({ it.weatherForecast }) { copy(weatherForecast = it) },
@@ -303,6 +325,10 @@ object SettingEntries {
         "sunset", SettingsSection.PLANNING, Res.string.sunset_switch, Res.string.sunset_help, Res.string.settings_syn_sunset,
         toggle = switchOf({ it.sunsetWarnings }) { copy(sunsetWarnings = it) },
     )
+    val ShorterVariant = SettingEntry(
+        "shorter_variant", SettingsSection.PLANNING, Res.string.shorter_variant_switch, Res.string.shorter_variant_help, Res.string.settings_syn_shorter_variant,
+        toggle = switchOf({ it.shorterVariant }) { copy(shorterVariant = it) },
+    )
     val Cold = SettingEntry(
         "cold", SettingsSection.PLANNING, Res.string.cold_switch, Res.string.cold_help, Res.string.settings_syn_cold,
         toggle = switchOf({ it.coldWarnings }) { copy(coldWarnings = it) },
@@ -310,6 +336,10 @@ object SettingEntries {
     val RiderPace = SettingEntry(
         "rider_pace", SettingsSection.PLANNING, Res.string.rider_pace_switch, Res.string.rider_pace_help, Res.string.settings_syn_rider_pace,
         toggle = switchOf({ it.riderPace }) { copy(riderPace = it) },
+    )
+    val DayByDay = SettingEntry(
+        "day_by_day", SettingsSection.PLANNING, Res.string.day_by_day_switch, Res.string.day_by_day_help, Res.string.settings_syn_day_by_day,
+        toggle = switchOf({ it.dayByDay }) { copy(dayByDay = it) },
     )
     val RideHints = SettingEntry(
         "ride_hints", SettingsSection.PLANNING, Res.string.ride_hints_switch, Res.string.ride_hints_help, Res.string.settings_syn_ride_hints,
@@ -347,9 +377,17 @@ object SettingEntries {
         "sheet_roads", SettingsSection.PLANNING, Res.string.sheet_roads_switch, Res.string.sheet_roads_help, Res.string.settings_syn_sheet_roads,
         toggle = switchOf({ it.roadMixOnSheet }) { copy(roadMixOnSheet = it) },
     )
+    val OldRoute = SettingEntry(
+        "old_route", SettingsSection.PLANNING, Res.string.old_route_switch, Res.string.old_route_help, Res.string.settings_syn_old_route,
+        toggle = switchOf({ it.showOldRoute }) { copy(showOldRoute = it) },
+    )
     val RouteDiff = SettingEntry(
         "route_diff", SettingsSection.PLANNING, Res.string.route_diff_switch, Res.string.route_diff_help, Res.string.settings_syn_route_diff,
         toggle = switchOf({ it.routeDiffWarning }) { copy(routeDiffWarning = it) },
+    )
+    val RidesFilters = SettingEntry(
+        "rides_filters", SettingsSection.PLANNING, Res.string.rides_filters_switch, Res.string.rides_filters_help, Res.string.settings_syn_rides_filters,
+        toggle = switchOf({ it.ridesFilters }) { copy(ridesFilters = it) },
     )
 
     val MapData = SettingEntry("map_data", SettingsSection.MAPS, Res.string.mapdata_title, null, Res.string.settings_syn_mapdata, page = Dest.MapData) { it?.mapData != null }
@@ -400,6 +438,10 @@ object SettingEntries {
         toggle = switchOf({ it.launcherShortcuts }) { copy(launcherShortcuts = it) },
         available = { it?.placeShortcuts != null },
     )
+    val ShareNickname = SettingEntry(
+        "share_nickname", SettingsSection.PEOPLE, Res.string.share_nickname_title, Res.string.share_nickname_text, Res.string.settings_syn_share_nickname,
+        toggle = switchOf({ it.shareNickname }) { copy(shareNickname = it) },
+    )
     val RoomShare = SettingEntry(
         "room_share", SettingsSection.PEOPLE, Res.string.room_share_setting_title, Res.string.room_share_setting_help, Res.string.settings_syn_room_share,
         available = { it?.roomShare != null },
@@ -431,11 +473,11 @@ object SettingEntries {
 
     val all: List<SettingEntry> = listOf(
         AutoRide, Emergency, BreakReminder, Hairpin, ZtlMap, ZtlPlanning, ZtlAvoid, Ztl, ZtlLez, ZtlTrust, AverageSpeed, RoadReports, RoadReportsVoice, RoadReportData, TrackMode, AutoRecenter, BatterySaver, RideDisplay, RideMaintenance, RideLayouts, Pip, Voice, NowPlaying,
-        Loop, PlaceSearch, PlaceDetails, ExternalLinks, Weather, Sunset, Cold, RiderPace, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff,
+        Loop, PlaceSearch, PlaceDetails, ExternalLinks, ShareMany, Weather, Sunset, Cold, ShorterVariant, RiderPace, DayByDay, RideHints, RideHintsVoice, Toll, Prices, CheapFuel, SuggestDays, SuggestFuelStops, ShowAllStations, SheetRoads, RouteDiff, RidesFilters, OldRoute,
         MapData, WifiOnly, AutoData, BackgroundData, PhotoSpots,
         Lean, RawRide, Trends, Report,
         Language, Units, Theme, MapColors, ReduceMotion, OpeningAnimation,
-        RoomShare, Groups, MemberDetails, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,
+        ShareNickname, RoomShare, Groups, MemberDetails, GroupLink, GroupLinkAsk, WidgetSummary, WidgetHide, LauncherShortcuts, Privacy, Nostr, Moderation,
     )
 }
 
