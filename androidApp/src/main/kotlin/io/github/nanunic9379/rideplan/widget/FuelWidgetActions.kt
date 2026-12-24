@@ -25,7 +25,7 @@ object FuelWidgetActions {
         val app = context.applicationContext
         val store = RideDetectionRuntime.store(app)
         store.update(durable = true) { it.markRefuelled(null, store.time()) }
-        HomeWidgets.writeNow(app, store)
+        HomeWidgets.writeAndWait(app, store)
         // The Undo button goes after 2 minutes; the widget is not drawn again by itself, so a worker does it.
         WorkManager.getInstance(app).enqueueUniqueWork(
             UNDO_EXPIRY,
@@ -39,7 +39,7 @@ object FuelWidgetActions {
         val app = context.applicationContext
         val store = RideDetectionRuntime.store(app)
         store.update(durable = true) { it.undoRefuel(null, store.time()) }
-        HomeWidgets.writeNow(app, store)
+        HomeWidgets.writeAndWait(app, store)
     }
 
     private const val UNDO_EXPIRY = "fuel-widget-undo-expiry"
