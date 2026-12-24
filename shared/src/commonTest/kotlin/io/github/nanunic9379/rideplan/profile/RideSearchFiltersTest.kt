@@ -1,5 +1,8 @@
 package io.github.nanunic9379.rideplan.profile
 
+import io.github.nanunic9379.rideplan.ride.LatLon
+import io.github.nanunic9379.rideplan.ride.Ride
+import io.github.nanunic9379.rideplan.ride.Stop
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -92,5 +95,18 @@ class RideSearchFiltersTest {
         val q = RideQuery(chip = RideChip.FAVOURITES)
         assertEquals(listOf(RideFilterKind.FAVOURITES), q.activeFilters)
         assertEquals(RideChip.ALL, q.without(RideFilterKind.FAVOURITES).chip)
+    }
+
+    @Test
+    fun editingARideKeepsTheDayItWasAdded() {
+        val ride = Ride("Stelvio", emptyList(), listOf(Stop("A", LatLon(46.0, 10.0)), Stop("B", LatLon(46.1, 10.1))), Ride.Source.PLANNED)
+        val empty = ProfileData(version = ProfileData.CURRENT_VERSION, profile = Profile(id = "p", createdAt = 0))
+        val (first, id) = empty.save(ride, null, 100)
+        val (edited, _) = first.save(ride.copy(name = "Stelvio 2"), id, 900)
+        val saved = edited.rides.single()
+        assertEquals(900, saved.savedAt)
+        assertEquals(100, saved.created)
+        // A ride saved before createdAt existed falls back to savedAt.
+        assertEquals(5, ride("old", savedDaysAgo = 0).copy(savedAt = 5, createdAt = null).created)
     }
 }

@@ -306,10 +306,13 @@ fun RidesTab(
     val shown = RideFilter.apply(data.rides, q, data.bikes, { titles[it.id].orEmpty() }, now)
     val listState = rememberLazyListState()
     // Whether the list overflows the screen, measured with no query or filter narrowing it (#845).
-    var overflowed by remember { mutableStateOf(false) }
+    var focusSearch by remember { mutableStateOf(false) }
     val atRest = q.text.isEmpty() && q.activeFilters.isEmpty()
     val canScroll = listState.canScrollForward || listState.canScrollBackward
-    LaunchedEffect(canScroll, atRest) { if (atRest) overflowed = canScroll }
+    // A list that scrolls is long whatever narrows it; only an at-rest list can say it fits. Kept in the
+    // screen state, so the magnifier is right when the tab opens with filters already on.
+    LaunchedEffect(canScroll, atRest) { if (atRest) rides.listOverflows = canScroll else if (canScroll) rides.listOverflows = true }
+    val overflowed = rides.listOverflows
     val searchFocus = remember { FocusRequester() }
     // The parts come as "Not done yet" first; "Done" puts the rides you have ridden on top.
     val order = if (q.sort == RideSort.DONE) listOf(RideSection.RECEIVED, RideSection.DONE, RideSection.TODO) else RideSection.entries
@@ -388,8 +391,15 @@ fun RidesTab(
                 }
             }
           } else if (toolsOn && (searching || q.text.isNotEmpty())) {
-            // The header turns into the search field (#845).
-            LaunchedEffect(Unit) { searchFocus.requestFocus() }
+            // The header turns into the search field (#845); the filter button stays next to it.
+            // The keyboard opens only after a tap on the magnifier, not each time the row comes back.
+            LaunchedEffect(focusSearch) {
+                if (focusSearch) {
+                    runCatching { searchFocus.requestFocus() }
+                    focusSearch = false
+                }
+            }
+            Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = q.text,
                 onValueChange = { rides.query = q.copy(text = it.take(60)) },
@@ -402,14 +412,23 @@ fun RidesTab(
                 },
                 singleLine = true,
                 shape = Radius.Control,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).focusRequester(searchFocus),
+                modifier = Modifier.weight(1f).focusRequester(searchFocus),
             )
+            if (data.rides.isNotEmpty()) IconButton(onClick = { sortSheet = true }, modifier = Modifier.size(Touch.Glove)) {
+                Box {
+                    Icon(AppIcons.Sort, contentDescription = stringResource(Res.string.rides_sort), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (q.activeFilters.isNotEmpty() || q.sort != RideSort.LAST_OPENED) {
+                        Box(Modifier.size(8.dp).align(Alignment.TopEnd).background(MaterialTheme.colorScheme.primary, CircleShape))
+                    }
+                }
+            }
+            }
           } else {
             RidesHeader(
                 showSearch = toolsOn && RideSearch.visible(data.rides.size, overflowed, q.text),
                 showFilter = toolsOn && data.rides.isNotEmpty(),
                 filtered = q.activeFilters.isNotEmpty() || q.sort != RideSort.LAST_OPENED,
-                onSearch = { searching = true },
+                onSearch = { searching = true; focusSearch = true },
                 onFilter = { sortSheet = true },
             )
           }
@@ -432,7 +451,7 @@ fun RidesTab(
             item {
                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(Res.string.rides_empty_filter), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = { rides.query = q.clearedFilters(); searching = false }, modifier = Modifier.heightIn(min = Touch.Min)) {
+                    TextButton(onClick = { rides.query = q.clearedFilters().copy(text = ""); searching = false }, modifier = Modifier.heightIn(min = Touch.Min)) {
                         Text(stringResource(Res.string.filter_reset))
                     }
                 }

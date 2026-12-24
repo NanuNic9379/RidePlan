@@ -163,7 +163,7 @@ object RideFilter {
                 (!q.favourites || r.favourite) &&
                 q.length.matches(r.km) &&
                 q.duration.matches(r.seconds) &&
-                within(q.created, r.savedAt) &&
+                within(q.created, r.created) &&
                 within(q.lastRidden, r.lastRidden) &&
                 (q.bike == null || r.ridden.any { r.bikeName(it, bikes)?.trim().equals(q.bike.trim(), ignoreCase = true) }) &&
                 (words.isEmpty() || searchText(r, title(r)).let { t -> words.all { it in t } })
@@ -178,7 +178,7 @@ object RideFilter {
             RideSort.NAME -> shown.sortedBy { title(it).lowercase() }
             // Rides with no known duration go last.
             RideSort.LONGEST_TIME -> shown.sortedByDescending { it.seconds ?: Long.MIN_VALUE }
-            RideSort.NEWEST -> shown.sortedByDescending { it.savedAt }
+            RideSort.NEWEST -> shown.sortedByDescending { it.created }
         }
     }
 
