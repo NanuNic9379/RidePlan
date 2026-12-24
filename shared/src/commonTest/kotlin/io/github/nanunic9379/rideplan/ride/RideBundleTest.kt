@@ -34,7 +34,7 @@ class RideBundleTest {
 
     @Test
     fun bigBundleBecomesAFileAtTheThreshold() {
-        val rides = (1..12).map { ride("Ride $it", 40.0 + it * 0.1, "id$it", extraStops = 6) }
+        val rides = (1..40).map { ride("Ride $it", 40.0 + it * 0.1, "id$it", extraStops = 6) }
         val all = entries(*rides.toTypedArray())
         val plan = assertNotNull(RideBundle.plan(all, "Marta"))
         assertEquals(RideBundle.Method.FILE, plan.method)
