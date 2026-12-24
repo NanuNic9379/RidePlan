@@ -142,6 +142,7 @@ fun ProfileData.unlinkOuting(id: String, day: Long): Pair<ProfileData, String>? 
         riddenBikeIds = r.riddenBikeIds.filterKeys { it == day },
         riddenSurface = r.riddenSurface.filterKeys { it == day },
         version = RideVersion.first(day),
+        madeHere = true,
     )
     val rest = r.copy(
         ridden = r.ridden.filterNot { it == day },

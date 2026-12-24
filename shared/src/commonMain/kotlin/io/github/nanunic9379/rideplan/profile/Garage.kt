@@ -407,6 +407,11 @@ data class AppSettings(
     val fuelPricePerLitre: Double? = null,
     /** Show the estimated motorway toll cost on the ride sheet (#404). */
     val tollEstimate: Boolean = true,
+    /**
+     * Send the profile nickname as "Created by" and "Received from" with the rides this rider creates
+     * or sends (#847). Off: they go out as unknown. The nickname is the profile's, see [Profile.name].
+     */
+    val shareNickname: Boolean = true,
     /** Warn on the ride sheet when a ride received by link computes differently from the sender's (#105). */
     val routeDiffWarning: Boolean = true,
     /** After a route update the map shows the old road in grey under the new one (#159). */
@@ -428,6 +433,8 @@ data class AppSettings(
      * WhatsApp, a navigation link, a shared map link. Off: a short message and nothing opens.
      */
     val openExternalLinks: Boolean = true,
+    /** Share several rides at once from the Rides list (#850): off hides the Share button of the selection. Receiving always works. */
+    val shareMany: Boolean = true,
     /**
      * Details and a photo for a tapped viewpoint (#589): when its sheet opens, the pin's rounded
      * position goes to OpenStreetMap (Overpass) and, for a photo, Wikimedia. Off: the sheet shows

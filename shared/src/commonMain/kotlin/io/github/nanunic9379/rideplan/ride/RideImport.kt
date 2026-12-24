@@ -14,6 +14,12 @@ enum class ImportError {
 class ImportException(val error: ImportError, val detail: String? = null) : Exception("$error${detail?.let { ": $it" } ?: ""}")
 
 /**
+ * [text] held several rides (#850), a `.rideplan` file or a bundle link: not an error, but not one ride either.
+ * Thrown by [RideImport.parse] so every way in (file, picker, paste, link) reaches the list of received rides.
+ */
+class BundleInput(val received: RideBundle.Received) : Exception("several rides")
+
+/**
  * Reading a ride from GPX, KML or a Google Maps link (#27, #5).
  * Everything happens on the phone. The only thing that goes over the network is opening a
  * Google short link (maps.app.goo.gl), and the platform does that.
@@ -33,6 +39,8 @@ object RideImport {
         parseUnchecked(text)
     } catch (e: ImportException) {
         throw e
+    } catch (e: BundleInput) {
+        throw e
     } catch (e: Exception) {
         // A parser bug on odd input must show the "unreadable" message, not crash the app.
         throw ImportException(ImportError.UNKNOWN_FORMAT, e::class.simpleName)
@@ -42,8 +50,10 @@ object RideImport {
         val trimmed = text.trim().removePrefix("﻿")
         val url = findUrl(trimmed)
         return when {
+            RideBundle.isFile(trimmed) -> throw BundleInput(RideBundle.decodeFile(trimmed))
             trimmed.contains("<gpx", ignoreCase = true) -> Gpx.parse(trimmed)
             trimmed.contains("<kml", ignoreCase = true) -> Kml.parse(trimmed)
+            RideBundle.isLink(trimmed) -> throw BundleInput(RideBundle.decodeLink(trimmed) ?: throw ImportException(ImportError.LINK_BROKEN))
             RideLink.isLink(trimmed) -> RideLink.decode(trimmed).ride
             url != null -> GoogleMapsLink.parse(url)
             else -> throw ImportException(ImportError.UNKNOWN_FORMAT)
@@ -113,7 +123,7 @@ internal object Gpx {
         } else track
         return Ride(
             name, storedTrack, guessed, Ride.Source.GPX, dayCap = parsed.dayCap, version = parsed.version(),
-            date = parsed.date, avoid = parsed.avoid,
+            date = parsed.date, avoid = parsed.avoid, creator = parsed.creator, receivedFrom = parsed.sender,
             variants = Variant.sanitize(parsed.variants.mapNotNull { it.variant() }, guessed.size),
         )
     }
@@ -195,6 +205,8 @@ private data class GpxScanResult(
     val date: Int? = null,
     val avoid: List<io.github.nanunic9379.rideplan.route.AvoidedRoad> = emptyList(),
     val variants: List<GpxVariantData> = emptyList(),
+    val creator: RiderRef? = null,
+    val sender: RiderRef? = null,
 ) {
     fun version(): RideVersion? = versionData?.version()
 }
@@ -217,6 +229,8 @@ private class GpxScanner(private val xml: String) {
     private var versionAttributes: String? = null
     private var dayCap: DayCap? = null
     private var date: Int? = null
+    private var creator: RiderRef? = null
+    private var sender: RiderRef? = null
     /** The roads to avoid (#79), each already in the link form of [RideLink.avoidCode]. */
     private val avoid = mutableListOf<String>()
     /** The `rte` being read when it is a variant (#88); its points are not stops of the ride. */
@@ -240,7 +254,7 @@ private class GpxScanner(private val xml: String) {
         }
         return GpxScanResult(track, routePoints, waypoints, metadataName, trackName, routeName, dayCap,
             versionAttributes?.let { GpxVersionData(it, metadataDescription) }, date,
-            RideLink.parseAvoid(avoid.joinToString("\u001f")), variants)
+            RideLink.parseAvoid(avoid.joinToString("\u001f")), variants, creator, sender)
     }
 
     private fun appendLeafText(from: Int, to: Int) {
@@ -341,6 +355,11 @@ private class GpxScanner(private val xml: String) {
         // The ride day and the roads to avoid (#79).
         if (name == "ride" && activePoint == null && stack.contains("metadata")) {
             if (date == null) date = xmlAttribute(attrs, "date")?.let(RideDate::parse)
+        }
+        // Who made the ride and who sent it (#847): a nickname and a key at most.
+        if (name == "origin" && activePoint == null && stack.contains("metadata")) {
+            creator = RiderRef.of(xmlAttribute(attrs, "creator"), xmlAttribute(attrs, "creatorKey"))
+            sender = RiderRef.of(xmlAttribute(attrs, "sender"), xmlAttribute(attrs, "senderKey"))
         }
         if (name == "avoid" && activePoint == null && stack.contains("metadata") && avoid.size < RideLink.MAX_AVOID) {
             val clean = { s: String? -> s.orEmpty().replace('\u001f', ' ').replace('\u001e', ' ') }

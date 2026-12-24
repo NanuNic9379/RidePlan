@@ -35,6 +35,8 @@ data class MapDataItem(
 @Stable
 class PlatformActions(
     val versionName: String,
+    /** The build number (Android versionCode), shown next to [versionName] in About (#872); 0 hides it. */
+    val buildNumber: Int = 0,
     /** Opens a web page in the browser: the only way the personal area goes online. */
     val openUrl: (String) -> Unit,
     /** "Export all rides": the user chooses where to save a .zip of GPX files. */

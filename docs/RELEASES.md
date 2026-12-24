@@ -58,7 +58,7 @@ other's versions.
 
 | | Stable | Beta |
 |---|---|---|
-| Release tag | `vX.Y.Z` (X at least 1) | `v0.M.N` |
+| Release tag | `vX.Y.Z` (X at least 1) | `v0.M.<build>` (the Release title and APK names show `0.M.P`, P restarting at 0 for every minor) |
 | GitHub flag | not a pre-release, marked **latest** | **pre-release** |
 | Made by | `promote.yml`, by hand | `release.yml`, on every merge to `main` |
 | The app reads | `/releases/latest/download/rideplan-update.json` | the newest 10 Releases from the GitHub API, the highest `version_code` among the pre-releases (about one call every 12 hours) |

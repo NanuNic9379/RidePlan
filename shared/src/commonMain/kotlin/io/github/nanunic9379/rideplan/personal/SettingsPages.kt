@@ -1,5 +1,6 @@
 package io.github.nanunic9379.rideplan.personal
 
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -149,6 +150,7 @@ import io.github.nanunic9379.rideplan.resources.info_source
 import io.github.nanunic9379.rideplan.resources.app_logo
 import io.github.nanunic9379.rideplan.resources.info_title
 import io.github.nanunic9379.rideplan.resources.info_version
+import io.github.nanunic9379.rideplan.resources.info_version_build
 import io.github.nanunic9379.rideplan.resources.language_help
 import io.github.nanunic9379.rideplan.resources.language_phone
 import io.github.nanunic9379.rideplan.resources.language_title
@@ -889,6 +891,12 @@ private fun PlanningSettings(store: ProfileStore) {
         )
         SettingDivider()
         SettingRow(
+            SettingEntries.ShareMany,
+            checked = s.shareMany,
+            onChecked = { v -> store.editSettings { copy(shareMany = v) } },
+        )
+        SettingDivider()
+        SettingRow(
             SettingEntries.Weather,
             checked = s.weatherForecast,
             onChecked = { v -> store.editSettings { copy(weatherForecast = v) } },
@@ -1187,6 +1195,13 @@ private fun LookSettings(store: ProfileStore, rides: RideScreenState, platform: 
 private fun PeopleSettings(store: ProfileStore, rides: RideScreenState, platform: PlatformActions?) {
     val s = store.data.settings
     SettingGroup {
+        // The nickname of the profile goes with the rides this rider creates or sends (#847): on, and off sends "Unknown".
+        SettingRow(
+            SettingEntries.ShareNickname,
+            checked = s.shareNickname,
+            onChecked = { v -> store.editSettings { copy(shareNickname = v) } },
+        )
+        SettingDivider()
         // Sharing the position with a ride group outside a ride (#617): off, and always for a time.
         if (platform?.roomShare != null) {
             val durations = io.github.nanunic9379.rideplan.live.RoomShareDuration.entries
@@ -1538,7 +1553,9 @@ fun InfoPage(store: ProfileStore, rides: RideScreenState, platform: PlatformActi
             Image(painterResource(Res.drawable.app_logo), contentDescription = null, modifier = Modifier.size(64.dp).clip(Radius.Card))
             Text("RidePlan", style = MaterialTheme.typography.headlineSmall)
             platform?.let {
-                Text(stringResource(Res.string.info_version, it.versionName), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    if (it.buildNumber > 0) stringResource(Res.string.info_version_build, it.versionName, it.buildNumber) else stringResource(Res.string.info_version, it.versionName),
+                    style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         platform?.updates?.let { up ->

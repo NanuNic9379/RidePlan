@@ -10,6 +10,8 @@ import io.github.nanunic9379.rideplan.ride.RideLink
 import io.github.nanunic9379.rideplan.ride.OldRoute
 import io.github.nanunic9379.rideplan.ride.RideUpdate
 import io.github.nanunic9379.rideplan.ride.RideVersion
+import io.github.nanunic9379.rideplan.ride.RiderRef
+import io.github.nanunic9379.rideplan.ride.ShareIdentity
 import io.github.nanunic9379.rideplan.ride.Stop
 import io.github.nanunic9379.rideplan.ride.StopPlan
 import io.github.nanunic9379.rideplan.ride.Variant
@@ -181,9 +183,22 @@ data class SavedRide(
     val endPlace: String? = null,
     /** Short or long options of a stretch of the ride (#88); empty for rides saved before them. */
     val variants: List<SavedVariant> = emptyList(),
+    /**
+     * The sender's route of a ride received without a road yet (#105, #850): until the ride is routed
+     * [km] is the sender's, and the check value waits to be compared. Cleared when the ride is saved again.
+     */
+    val sentRoute: SavedSentRoute? = null,
+    /** Who made the ride and who sent it last (#847), see [Ride.creator]; null = not known or this rider. */
+    val creator: RiderRef? = null,
+    val receivedFrom: RiderRef? = null,
+    /** Made on this phone, even after a newer version came back from somebody else (#847). */
+    val madeHere: Boolean = false,
     /** When the ride first came to this phone (#845); [savedAt] moves on every edit. Null for rides saved before: then [savedAt]. */
     val createdAt: Long? = null,
 ) {
+    /** Made on this phone, see [Ride.isOwn]. */
+    val isOwn: Boolean get() = madeHere || (source == Ride.Source.PLANNED.name && creator == null && receivedFrom == null)
+
     /** "Bari → Matera", the one town when both ends are in it, or null when none is known (#612). */
     val placesLabel: String? get() = when {
         startPlace == null && endPlace == null -> null
@@ -261,6 +276,9 @@ data class SavedRide(
         date = date,
         avoid = avoid.mapNotNull(SavedAvoid::toAvoidedRoad),
         variants = Variant.sanitize(variants.map(SavedVariant::toVariant), stops.size),
+        sent = sentRoute?.let { s ->
+            Ride.Sent(RideLink.SenderRoute(s.km, s.dataId, s.noMotorways), stops.map { it.toStop() }.map { it.point to it.kind }, options?.let(RideLink::parseOptions))
+        }, creator = creator, receivedFrom = receivedFrom, madeHere = isOwn,
     )
 
     companion object {
@@ -289,6 +307,9 @@ data class SavedRide(
             date = ride.date,
             avoid = ride.avoid.map(SavedAvoid::of),
             variants = Variant.sanitize(ride.variants, ride.stops.size).map(SavedVariant::of),
+            creator = ride.creator,
+            receivedFrom = ride.receivedFrom,
+            madeHere = ride.isOwn,
         )
     }
 
@@ -402,6 +423,10 @@ data class ProfileData(
      * The bike a ride is for (#102): the one chosen for it while it is in the garage, else the
      * default bike. Its rules route the ride, its range checks fuel, its outings are marked with it.
      */
+    /** The rider as the rides they send show them (#847): the profile nickname, the Nostr key if there is one, and the switch. */
+    fun shareIdentity(pubkey: String?, storedKey: String? = null): ShareIdentity =
+        ShareIdentity(RiderRef.of(profile.name, pubkey), settings.shareNickname, storedKey)
+
     fun bikeFor(ride: Ride?): Bike? = bikeById(ride?.bikeId) ?: defaultBike
 
     /** [bikeFor] for a ride of the list. */
@@ -437,6 +462,10 @@ data class ProfileData(
             update = old.update?.let { u -> if (u.newKm == null && fresh.hasRoadShape && fresh.km > 0) u.copy(newKm = fresh.km) else u },
             // The forecast knows which day and times it was asked for: a stale one is never shown.
             forecast = old.forecast,
+            // The ride keeps who made it and who sent it, even when what is saved came from a plain copy.
+            creator = fresh.creator ?: old.creator,
+            receivedFrom = fresh.receivedFrom ?: old.receivedFrom,
+            madeHere = old.madeHere || fresh.madeHere,
         ).keepingShapeOf(old)
         return copy(rides = listOf(saved) + rides.filter { it.id != newId }) to newId
     }
@@ -446,7 +475,15 @@ data class ProfileData(
         val existing = sameRide(ride)
         if (existing != null) return adopt(existing, ride, now, by)
         val (data, id) = save(ride, null, now)
-        return data.change(id) { it.copy(received = Received(now)) } to id
+        // No road yet: the list shows the sender's km, and the check value waits for the first routing.
+        val sent = ride.sent?.takeIf { ride.route == null && ride.needsRoute }
+        return data.change(id) {
+            it.copy(
+                received = Received(now),
+                sentRoute = sent?.let { s -> SavedSentRoute(s.route.km, s.route.dataId, s.route.noMotorways) },
+                km = sent?.route?.km ?: it.km,
+            )
+        } to id
     }
 
     /** The saved ride that is the same ride as [ride] (same [RideVersion.rideId]), if any. */
@@ -492,6 +529,11 @@ data class ProfileData(
             // A link from an older app carries no day: the one already here stays.
             date = ride.date ?: old.date,
             forecast = old.forecast,
+            // Who made it never changes; who sent this version replaces the previous sender.
+            // A ride made here stays made here, whoever sent the newer version.
+            creator = if (old.madeHere || old.isOwn) old.creator else ride.creator ?: old.creator,
+            receivedFrom = ride.receivedFrom,
+            madeHere = old.isOwn,
         )
         return copy(rides = listOf(saved) + rides.filter { it.id != old.id }) to old.id
     }
@@ -905,6 +947,9 @@ data class Stats(
  * Daily cap of a multi-day trip (#12). [unit] is the name of [DayCap.Unit], so the file stays
  * readable; an unknown unit (from a newer version) is ignored.
  */
+@Serializable
+data class SavedSentRoute(val km: Double, val dataId: String? = null, val noMotorways: Boolean = false)
+
 @Serializable
 data class SavedDayCap(val unit: String, val value: Double) {
     fun toDayCap(): DayCap? = DayCap.Unit.entries.firstOrNull { it.name == unit }?.let { DayCap(it, value) }?.takeIf { it.valid }

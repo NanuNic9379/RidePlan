@@ -282,7 +282,7 @@ class StagesTest {
     fun gpxOneFilePerDay() {
         val r = ride(520.0, listOf(0.0 to stop, 250.0 to stop, 400.0 to stop, 520.0 to stop), DayCap(DayCap.Unit.KM, 300.0))
         val days = Stages.split(r)
-        val files = StageExport.files(r, days, "Ride") { "Day $it" }
+        val files = StageExport.files(r, days, "Ride", emptyList(), null) { "Day $it" }
         assertEquals(days.size, files.size)
         assertEquals(listOf("Tour - Day 1.gpx", "Tour - Day 2.gpx"), files.map { it.first })
         files.zip(days).forEach { (file, day) ->
@@ -302,7 +302,7 @@ class StagesTest {
             .copy(name = null)
         val days = Stages.split(r)
         // A day name that is the same for every day still gives distinct files.
-        val files = StageExport.files(r, days, "A → B") { "Day" }
+        val files = StageExport.files(r, days, "A → B", emptyList(), null) { "Day" }
         assertEquals(listOf("A - B - Day.gpx", "A - B - Day (2).gpx"), files.map { it.first })
         files.forEach { (_, gpx) ->
             assertFalse("<trk>" in gpx)
