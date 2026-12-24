@@ -3790,7 +3790,7 @@
     <string name="tour_fn_ride_feedback_2">Commentaires, d'abord ceux des personnes que vous suivez|Page d'une balade partagée sur Nostr</string>
     <string name="tour_fn_ride_feedback_3">Interrupteurs des notes et des commentaires|Réglages, Personnes et confidentialité, Publier sur Nostr</string>
     <string name="tour_functions_row">Fonctions incluses (%1$d)</string>
-    <string name="whats_new_1304_tour_update">Une visite guidée plus riche : de nouvelles étapes sur les groupes d'amis, le Plan du trajet avec les journées, Corriger, votre propre rythme, la recherche des balades et les widgets de l'écran d'accueil ; dans Autres fonctions chaque étape liste les fonctions qu'elle inclut et où les trouver ou les désactiver. Lancez-la depuis Réglages, Infos et mises à jour.</string>
+    <string name="whats_new_1306_tour_update">Une visite guidée plus riche : de nouvelles étapes sur les groupes d'amis, le Plan du trajet avec les journées, Corriger, votre propre rythme, la recherche des balades et les widgets de l'écran d'accueil ; dans Autres fonctions chaque étape liste les fonctions qu'elle inclut et où les trouver ou les désactiver. Lancez-la depuis Réglages, Infos et mises à jour.</string>
     <string name="tour_functions_expanded">Ouvert</string>
     <string name="tour_functions_collapsed">Fermé</string>
     <string name="old_route_by_reason">Itinéraire mis à jour par %1$s : %2$s</string>

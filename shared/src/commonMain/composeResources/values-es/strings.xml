@@ -3790,7 +3790,7 @@
     <string name="tour_fn_ride_feedback_2">Comentarios, primero los de quien sigues|Página de una ruta compartida en Nostr</string>
     <string name="tour_fn_ride_feedback_3">Interruptores de valoraciones y comentarios|Ajustes, Personas y privacidad, Publicar en Nostr</string>
     <string name="tour_functions_row">Funciones incluidas (%1$d)</string>
-    <string name="whats_new_1304_tour_update">Un recorrido guiado más completo: pasos nuevos sobre grupos de amigos, el Plan del recorrido con días, Arreglarlo, tu propio ritmo, la búsqueda de rutas y los widgets de la pantalla de inicio; en Más funciones cada paso enumera las funciones que incluye y dónde encontrarlas o apagarlas. Empiézalo desde Ajustes, Información y actualizaciones.</string>
+    <string name="whats_new_1306_tour_update">Un recorrido guiado más completo: pasos nuevos sobre grupos de amigos, el Plan del recorrido con días, Arreglarlo, tu propio ritmo, la búsqueda de rutas y los widgets de la pantalla de inicio; en Más funciones cada paso enumera las funciones que incluye y dónde encontrarlas o apagarlas. Empiézalo desde Ajustes, Información y actualizaciones.</string>
     <string name="tour_functions_expanded">Abierto</string>
     <string name="tour_functions_collapsed">Cerrado</string>
     <string name="old_route_by_reason">Ruta actualizada por %1$s: %2$s</string>

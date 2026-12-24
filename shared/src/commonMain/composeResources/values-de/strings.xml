@@ -3771,7 +3771,7 @@
     <string name="tour_fn_ride_feedback_2">Kommentare, zuerst die von Leuten, denen du folgst|Seite einer auf Nostr geteilten Tour</string>
     <string name="tour_fn_ride_feedback_3">Schalter für Bewertungen und Kommentare|Einstellungen, Menschen und Datenschutz, Auf Nostr veröffentlichen</string>
     <string name="tour_functions_row">Enthaltene Funktionen (%1$d)</string>
-    <string name="whats_new_1304_tour_update">Eine reichhaltigere geführte Tour: neue Schritte zu Freundesgruppen, Tourenplan mit Tagen, Beheben, deinem eigenen Tempo, der Tourensuche und den Widgets auf dem Startbildschirm; in Weitere Funktionen listet jeder Schritt die enthaltenen Funktionen auf und wo du sie findest oder ausschaltest. Starte sie unter Einstellungen, Info und Updates.</string>
+    <string name="whats_new_1306_tour_update">Eine reichhaltigere geführte Tour: neue Schritte zu Freundesgruppen, Tourenplan mit Tagen, Beheben, deinem eigenen Tempo, der Tourensuche und den Widgets auf dem Startbildschirm; in Weitere Funktionen listet jeder Schritt die enthaltenen Funktionen auf und wo du sie findest oder ausschaltest. Starte sie unter Einstellungen, Info und Updates.</string>
     <string name="tour_functions_expanded">Geöffnet</string>
     <string name="tour_functions_collapsed">Geschlossen</string>
     <string name="old_route_by_reason">Route aktualisiert von %1$s: %2$s</string>

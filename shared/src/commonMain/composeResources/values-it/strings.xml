@@ -3771,7 +3771,7 @@
     <string name="tour_fn_ride_feedback_2">Commenti, prima quelli di chi segui|Pagina di un giro condiviso su Nostr</string>
     <string name="tour_fn_ride_feedback_3">Interruttori per valutazioni e commenti|Impostazioni, Persone e privacy, Pubblica su Nostr</string>
     <string name="tour_functions_row">Funzioni incluse (%1$d)</string>
-    <string name="whats_new_1304_tour_update">Un tour guidato più ricco: nuovi passi su gruppi di amici, Piano del giro con i giorni, Sistemalo, il tuo passo, la ricerca dei giri e i widget della schermata Home; in Altre funzioni ogni passo elenca le funzioni che include e dove trovarle o spegnerle. Avvialo da Impostazioni, Info e aggiornamenti.</string>
+    <string name="whats_new_1306_tour_update">Un tour guidato più ricco: nuovi passi su gruppi di amici, Piano del giro con i giorni, Sistemalo, il tuo passo, la ricerca dei giri e i widget della schermata Home; in Altre funzioni ogni passo elenca le funzioni che include e dove trovarle o spegnerle. Avvialo da Impostazioni, Info e aggiornamenti.</string>
     <string name="tour_functions_expanded">Aperto</string>
     <string name="tour_functions_collapsed">Chiuso</string>
     <string name="old_route_by_reason">Percorso aggiornato da %1$s: %2$s</string>

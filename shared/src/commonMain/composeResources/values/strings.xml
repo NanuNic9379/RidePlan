@@ -3772,7 +3772,7 @@
     <string name="tour_fn_ride_feedback_2">Comments, those you follow first|Page of a ride shared on Nostr</string>
     <string name="tour_fn_ride_feedback_3">Switches for ratings and comments|Settings, People and privacy, Publish on Nostr</string>
     <string name="tour_functions_row">Included functions (%1$d)</string>
-    <string name="whats_new_1304_tour_update">A richer guided tour: new steps for groups of friends, the Ride plan with days, Fix it, your own pace, searching your rides and the home screen widgets, and in More features each step now lists the functions it covers and where to find or switch each one. Start it from Settings, About and updates.</string>
+    <string name="whats_new_1306_tour_update">A richer guided tour: new steps for groups of friends, the Ride plan with days, Fix it, your own pace, searching your rides and the home screen widgets, and in More features each step now lists the functions it covers and where to find or switch each one. Start it from Settings, About and updates.</string>
     <string name="tour_functions_expanded">Expanded</string>
     <string name="tour_functions_collapsed">Collapsed</string>
     <string name="old_route_by_reason">Route updated by %1$s: %2$s</string>
