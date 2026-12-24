@@ -124,23 +124,34 @@ object CrossArea {
         return from(0, null, held[0])
     }
 
-    /** How many areas the ride may cross with no stop of its own in them (Milan - Munich: the Alps). */
-    const val MAX_BETWEEN = 2
+    /**
+     * How many areas the ride may cross with no stop of its own in them (Milan - Munich: the
+     * Alps; Bari - Tromso: Austria-Hungary, Germany, Nordics...).
+     */
+    const val MAX_BETWEEN = 6
+
+    /** Cells per side of the grid searched for a junction in the overlap of two areas ([overlapJunction]). */
+    private const val GRID = 40
 
     /**
      * How the ride goes from area [a] (which holds [from]) to area [b] (which holds [to]) when the
      * two do not need to overlap: directly, or through areas in between (Paris is in the north of
      * France and Madrid in Iberia, with the south of France between them). Each element is the
-     * area entered and the hidden junction where the ride enters it: the last is [b]. Areas in
-     * between are tried the nearest to [to] first; at most [MAX_BETWEEN] of them. Null if none.
+     * area entered and the hidden junction where the ride enters it: the last is [b]. The fewest areas
+     * in between win (none, then one...), those nearest to [to] first; at most [MAX_BETWEEN] of them. Null if none.
      */
     internal fun through(areas: List<RoutingArea>, a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon): List<Pair<RoutingArea, LatLon>>? {
+        // The deep places of each pair of areas, found once: the grid search is the costly part.
+        val deep = HashMap<Pair<String, String>, List<LatLon>>()
+        fun meet(x: RoutingArea, y: RoutingArea, at: LatLon): LatLon? =
+            junction(x, y, at, to) ?: overlapJunction(x, y, at, to, deep.getOrPut(x.id to y.id) { deepPlaces(x, y) })
+
         fun go(cur: RoutingArea, at: LatLon, used: Set<String>, left: Int): List<Pair<RoutingArea, LatLon>>? {
-            junction(cur, b, at, to)?.let { return listOf(b to it) }
+            meet(cur, b, at)?.let { return listOf(b to it) }
             if (left == 0) return null
             val here = distanceKm(at, to)
-            val next = areas.filter { it.id != b.id && it.id != cur.id && it.id !in used }
-                .mapNotNull { c -> junction(cur, c, at, to)?.takeIf { distanceKm(it, to) < here }?.let { c to it } }
+            val next = areas.filter { it.id != b.id && it.id != cur.id && it.id !in used && boxesMeet(cur, it) }
+                .mapNotNull { c -> meet(cur, c, at)?.takeIf { distanceKm(it, to) < here }?.let { c to it } }
                 .sortedBy { (_, j) -> distanceKm(j, to) }
             for ((c, j) in next) {
                 val rest = go(c, j, used + c.id, left - 1) ?: continue
@@ -148,8 +159,36 @@ object CrossArea {
             }
             return null
         }
-        return go(a, from, setOf(a.id), MAX_BETWEEN)
+        // The fewest areas in between first: every one is a leg routed, and a junction on the way.
+        for (between in 0..MAX_BETWEEN) go(a, from, setOf(a.id), between)?.let { return it }
+        return null
     }
+
+    private fun boxesMeet(a: RoutingArea, b: RoutingArea) =
+        a.bbox[0] <= b.bbox[2] && b.bbox[0] <= a.bbox[2] && a.bbox[1] <= b.bbox[3] && b.bbox[1] <= a.bbox[3]
+
+    /**
+     * Places at least [DEEP_KM] inside both [a] and [b], on a grid over where their boxes meet:
+     * the ride between two stops far apart may pass from one area to the next nowhere near the
+     * straight line between them (Bari - Madrid: the line is at sea, Italy meets France in the Alps).
+     */
+    internal fun deepPlaces(a: RoutingArea, b: RoutingArea): List<LatLon> {
+        if (!boxesMeet(a, b)) return emptyList()
+        val west = maxOf(a.bbox[0], b.bbox[0])
+        val east = minOf(a.bbox[2], b.bbox[2])
+        val south = maxOf(a.bbox[1], b.bbox[1])
+        val north = minOf(a.bbox[3], b.bbox[3])
+        val out = ArrayList<LatLon>()
+        for (i in 0 until GRID) for (k in 0 until GRID) {
+            val p = LatLon(south + (north - south) * (i + 0.5) / GRID, west + (east - west) * (k + 0.5) / GRID)
+            if (a.covers(p) && b.covers(p) && depth(a, b, p) >= DEEP_KM) out += p
+        }
+        return out
+    }
+
+    /** Of the [places] deep in both areas, the one with the least riding from [from] to [to] through it. */
+    private fun overlapJunction(a: RoutingArea, b: RoutingArea, from: LatLon, to: LatLon, places: List<LatLon>): LatLon? =
+        places.minByOrNull { distanceKm(from, it) + distanceKm(it, to) }
 
     /**
      * Where the ride passes from area [a] (which holds [from]) into area [b] (which holds [to]):

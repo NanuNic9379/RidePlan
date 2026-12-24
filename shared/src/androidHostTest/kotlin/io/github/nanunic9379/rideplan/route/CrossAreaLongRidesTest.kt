@@ -1,0 +1,79 @@
+package io.github.nanunic9379.rideplan.route
+
+import io.github.nanunic9379.rideplan.ride.LatLon
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/**
+ * Long rides across the catalogue the app really downloads: a copy of the published areas.json
+ * (routing-index-data branch, #653, 2026-12-24), with only a start and an end so that every area
+ * change is a hidden junction. Bari - Paris / Madrid / Lisbon / Tromso were computed as "no data".
+ */
+class CrossAreaLongRidesTest {
+    private val index = generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+        .map { File(it, "shared/src/androidHostTest/fixtures/published-areas-2026-12-24.json") }
+        .first { it.isFile }
+    private val areas = RoutingAreas.parse(index.readText())
+    private val byId = areas.associateBy { it.id }
+
+    private val bari = LatLon(41.117, 16.871)
+    private val paris = LatLon(48.857, 2.352)
+    private val madrid = LatLon(40.417, -3.704)
+    private val lisbon = LatLon(38.722, -9.139)
+    private val tromso = LatLon(69.649, 18.956)
+
+    private fun legs(to: LatLon): List<AreaLeg> {
+        val ride = listOf(bari, to)
+        val legs = assertNotNull(CrossArea.split(areas, ride), "no way across")
+        assertEquals(0, legs.first().first)
+        assertEquals(ride.lastIndex, legs.last().last)
+        for ((a, b) in legs.zipWithNext()) {
+            val j = assertNotNull(a.after)
+            assertEquals(j, b.before)
+            assertTrue(CrossArea.depth(byId.getValue(a.area), byId.getValue(b.area), j) >= CrossArea.DEEP_KM, "$a then $b")
+        }
+        for (leg in legs) assertTrue(leg.points(ride).all(byId.getValue(leg.area)::covers), "$leg leaves its area")
+        return legs
+    }
+
+    @Test
+    fun theIndexHasEveryAreaOfTheseRides() {
+        for (id in listOf("it", "france-north", "france-south", "iberia", "austria-hungary", "germany-south", "germany-nw", "nordics", "norway")) {
+            assertTrue(id in byId, id)
+        }
+    }
+
+    @Test
+    fun bariToParisThroughSouthernFrance() {
+        assertEquals(listOf("it", "france-south", "france-north"), legs(paris).map { it.area })
+    }
+
+    @Test
+    fun bariToMadridAndLisbonCrossItalyFranceAndIberia() {
+        // The straight line is at sea: Italy meets France only in the Alps, far from it.
+        assertEquals(listOf("it", "france-south", "iberia"), legs(madrid).map { it.area })
+        assertEquals(listOf("it", "france-south", "iberia"), legs(lisbon).map { it.area })
+    }
+
+    @Test
+    fun bariToTromsoCrossesSixAreas() {
+        val ids = legs(tromso).map { it.area }
+        assertEquals("it", ids.first())
+        assertEquals("norway", ids.last())
+        assertTrue(ids.size <= CrossArea.MAX_BETWEEN + 2, "$ids")
+    }
+
+    @Test
+    fun theAreasToReadForTheRideIncludeTheOnesInBetween() {
+        // The app reads the published list of a few areas near the stops only: with those the ride cannot be split.
+        val ride = listOf(bari, madrid)
+        val near = RoutingAreas.candidates(areas, ride).take(4)
+        assertEquals(null, CrossArea.split(near, ride))
+        val toRead = RoutingAreas.toRead(areas, ride, 4)
+        assertTrue(listOf("it", "france-south", "iberia").all { id -> toRead.any { it.id == id } }, "$toRead")
+        assertNotNull(CrossArea.split(toRead, ride))
+    }
+}

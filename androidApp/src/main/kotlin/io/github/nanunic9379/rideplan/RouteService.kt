@@ -242,7 +242,7 @@ class RouteService(context: Context) {
      * data on the phone that covers the stops: an empty list, so that data is used.
      */
     fun publishedAreas(points: List<LatLon>): List<PublishedArea>? {
-        val candidates = RoutingAreas.candidates(refreshAreas(), points).take(MAX_AREAS_TRIED)
+        val candidates = RoutingAreas.toRead(refreshAreas(), points, MAX_AREAS_TRIED)
         if (candidates.isEmpty()) return emptyList()
         val found = ArrayList<PublishedArea>()
         try {

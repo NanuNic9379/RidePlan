@@ -198,6 +198,26 @@ object RoutingAreas {
     }
 
     /**
+     * The areas a ride across several areas goes through, in order, taken from the whole index:
+     * also those with no stop of the ride in them or near it (Bari - Madrid goes through France).
+     * Their published builds are needed to plan the download ([CrossArea.plan]). Empty when one
+     * area holds the ride or no way across exists.
+     */
+    fun crossing(areas: List<RoutingArea>, points: List<LatLon>): List<RoutingArea> {
+        val byId = areas.associateBy { it.id }
+        return CrossArea.split(areas, points)?.takeIf { it.size > 1 }?.map { it.area }?.distinct()?.mapNotNull(byId::get).orEmpty()
+    }
+
+    /**
+     * The areas to read the published build of for the ride: those it crosses ([crossing]) first,
+     * all of them, then the [candidates], so that the list stays at most [max] longer than the way across.
+     */
+    fun toRead(areas: List<RoutingArea>, points: List<LatLon>, max: Int): List<RoutingArea> {
+        val way = crossing(areas, points)
+        return (way + candidates(areas, points).filter { it !in way }.take(max)).distinct()
+    }
+
+    /**
      * Data on the phone that routes the ride with no download. [strict]: only an area whose
      * outline holds every stop (an area with no known outline counts, as before #14). Not strict:
      * any area whose installed cells cover the stops, e.g. offline, or when no area covers them
