@@ -427,9 +427,11 @@ class RouteService(context: Context) {
      */
     private fun downloadFuel(
         area: AreaFiles, base: String, pack: RoutingPack, fuel: FuelFile, fetched: MutableMap<String, ByteArray?>,
+        build: String? = null,
     ) {
         val fuelDir = area.fuel
-        val part = File(fuelDir, pack.id + ".tsv.part")
+        // A list fetched on its own [build] has its own part file: a download of the area may write the same cell.
+        val part = File(fuelDir, pack.id + (if (build == null) "" else "." + java.util.UUID.randomUUID()) + ".tsv.part")
         try {
             fuelDir.mkdirs()
             // Several cells of a block read the same file: one download (null: it failed, not tried again).
@@ -451,6 +453,8 @@ class RouteService(context: Context) {
             FuelData.parse(own)
             part.writeText(own)
             val target = File(fuelDir, pack.id + ".tsv")
+            // The area moved to a new build meanwhile (its lists were wiped): this list is of the old cells.
+            if (build != null && area.cells()?.build != build) return
             target.delete()
             part.renameTo(target)
         } catch (e: IOException) {
@@ -463,19 +467,76 @@ class RouteService(context: Context) {
     }
 
     /**
-     * The fuel stations that may be near [line] (#7), from the lists of the installed cells of
-     * the first area that has them all along the line (#14).
-     * Null when part of the line has no list on the phone: then nothing is said about fuel.
+     * The fuel stations that may be near [line] (#7), from the lists of the cells of every area
+     * on the phone (#14, #912): a ride across areas is covered by the cells of each one, a station
+     * held by two areas counts once. A road can run through cells that were never downloaded (a
+     * motorway is in the main-road tiles): the list of such a cell is fetched on its own, without
+     * its road tiles, when the phone is online and [fetch] allows it (not on a metered network when
+     * the rider wants Wi-Fi only); a short stretch with no list is then tolerated.
+     * Null when too much of the line has no list: then nothing is said about fuel.
      */
-    fun fuelNear(line: List<LatLon>): List<FuelStation>? {
-        for (local in localAreas()) {
-            val cells = local.cells ?: continue
-            val fuelDir = files(local.id).fuel
-            FuelData.stationsAlong(cells, line) { id ->
-                if (id in local.installed) File(fuelDir, "$id.tsv").takeIf { it.isFile }?.readText() else null
-            }?.let { return it }
+    fun fuelNear(line: List<LatLon>, fetch: Boolean = true): List<FuelStation>? {
+        FuelData.stationsAcross(fuelSources(), line)?.let { return it }
+        if (!fetch) return null
+        // Under the lock only the bookkeeping: the downloads run outside it, one per file, and a
+        // second look at the same ride waits for the downloads already going instead of starting them again.
+        val waits = synchronized(fuelTried) {
+            val now = System.currentTimeMillis()
+            val missing = FuelData.missingLists(fuelSources(), line)
+            if (missing.isEmpty()) return null
+            missing.groupBy { (area, pack) -> area + "/" + pack.fuel!!.file }.mapNotNull { (key, group) ->
+                fuelInFlight[key] ?: run {
+                    val due = group.filter { (area, pack) ->
+                        val last = fuelTried[area + "/" + pack.id]
+                        (last == null || now - last >= FUEL_RETRY_MS).also { if (it) fuelTried[area + "/" + pack.id] = now }
+                    }
+                    if (due.isEmpty()) return@run null
+                    val task = java.util.concurrent.FutureTask<Unit> {
+                        try { fetchFuel(due) } finally { fuelInFlight.remove(key) }
+                    }
+                    fuelInFlight[key] = task
+                    fuelPool.execute(task)
+                    task
+                }
+            }
         }
-        return null
+        if (waits.isEmpty()) return null
+        waits.forEach { runCatching { it.get() } }
+        return FuelData.stationsAcross(fuelSources(), line)
+    }
+
+    /** Cells whose list was asked for lately, so that an offline phone does not try again at every look. Also the lock that starts the fetches. */
+    private val fuelTried = HashMap<String, Long>()
+
+    /** The fuel files being fetched on their own now (area id/file), so that two looks share one download. */
+    private val fuelInFlight = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.Future<Unit>>()
+
+    /** Four fuel files at a time, on threads that never keep the app alive. */
+    private val fuelPool = java.util.concurrent.Executors.newFixedThreadPool(FUEL_PARALLEL) { r ->
+        Thread(r, "fuel-fetch").apply { isDaemon = true }
+    }
+
+    private fun fuelSources(): List<FuelData.Source> = localAreas().mapNotNull { local ->
+        val cells = local.cells ?: return@mapNotNull null
+        val fuelDir = files(local.id).fuel
+        // A list fetched on its own belongs to a cell that is not installed: the file is what counts.
+        FuelData.Source(cells, local.id) { id -> File(fuelDir, "$id.tsv").takeIf { it.isFile }?.readText() }
+    }
+
+    /** Fetches the lists of [wanted] (area id, cells of one file); a failure leaves that cell without a list. */
+    private fun fetchFuel(wanted: List<Pair<String, RoutingPack>>) {
+        val releases = areas().associate { it.id to it.release }
+        // Cells of one block share one file: one download for all of them.
+        val fetched = HashMap<String, ByteArray?>()
+        for ((areaId, pack) in wanted) {
+            // A download of the area is writing this cell: it brings the list itself.
+            if (PackRef(areaId, pack.id) in installing) continue
+            val area = files(areaId)
+            val build = area.cells()?.build ?: continue
+            val release = pack.release ?: releases[areaId] ?: continue
+            if (!RoutingAreas.RELEASE.matches(release)) continue
+            downloadFuel(area, releaseUrl(release), pack, pack.fuel!!, fetched, build)
+        }
     }
 
     /**
@@ -1192,6 +1253,8 @@ class RouteService(context: Context) {
         const val READ_PARALLEL = 4
         /** A cell's fuel list is a few kB: anything this big is not one. */
         const val MAX_FUEL_BYTES = 4_000_000
+        const val FUEL_PARALLEL = 4
+        const val FUEL_RETRY_MS = 10 * 60 * 1000L
         /** Cells whose parsed station lists stay in memory: a map view touches a handful (#403). */
         const val FUEL_CACHE_CELLS = 16
         val TILE = Regex("""[012](/\d{3})+\.gph""")
